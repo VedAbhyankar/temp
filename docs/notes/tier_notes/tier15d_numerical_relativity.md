@@ -24,7 +24,7 @@ The same steps applied to the Einstein-Hilbert action give the ADM equations. Th
 (they are only weakly hyperbolic), and the engine evolves the BSSN form instead (Shibata and Nakamura 1995;
 Baumgarte and Shapiro 1999), a change of variables plus added constraints, with 1+log slicing and the Gamma-driver
 shift that let black holes move across the grid as punctures (Baker et al. 2006; Campanelli et al. 2006). This step
-is a choice made for the numerics, not a consequence of the action; `gravity.py` writes it out term by term.
+is a choice made for the numerics; the action leaves it open. `gravity.py` writes it out term by term.
 
 ## Starting data
 
@@ -52,12 +52,54 @@ which Bowen-York data carry a little of (positive, of order 1e-3 here).
 - Two equal holes from rest, 3 apart (Brill-Lindquist, total mass 1, `films/numrel/head_on/`): they fall together,
   a common horizon appears at t of about 23, and the l = 2 wave arrives at radii 20, 30 and 40 with the same shape in
   retarded time t - R (it travels at the speed of light), peak R |psi4| = 0.021. The energy in that wave to retarded
-  time 60 is 4.3e-4 of the mass at R = 40, about 3.9e-4 extrapolated in 1/R; Witek et al. (2011) give 5.3e-4 to 5.6e-4
+  time 60 is 4.3e-4 of the mass at R = 40, about 3.9e-4 extrapolated in 1/R; Sperhake et al. (2011) give 5.32e-4 to 5.56e-4
   for holes starting further apart (proper separations 12 to 22), with the energy growing with the separation, so a
   closer start gives less. The ringdown is not clean at this resolution: a fit after the peak leaves 40 percent
   residual and gives angular frequency 0.29 to 0.35 against 0.3737 for the Schwarzschild l = 2 mode (Leaver 1985).
   A first run with the outer face at 50 gave 0.372, but its late signal was spoiled by reflections. A run at
   spacing 1/32 is the next check.
+
+## The head-on merger on nested boxes
+
+Two holes of bare mass 1/2 from rest at z = +-5 (Brill-Lindquist, total mass M = 1; coordinate separation 10, against
+10.24 in the published run) on seven fixed nested boxes (`worlds/numrel/head_on_refined.py`, `refine.Hierarchy`,
+axisymmetric), at three coarse spacings h0 = 2.8, 2.4 and 2.0 (finest h0/64: 0.044, 0.038 and 0.031, so m/h = 11 to
+16 per hole). Read by `tools/numrel_head_on.py`; the record is in `films/numrel/head_on_refined/`.
+
+- A common apparent horizon forms at t of about 50; at the end of the finest run M_irr = 0.9955 (the finder's
+  tolerance 1e-3 on the expansion).
+- The l = 2 wave reaches r = 20, 30 and 40 with the same shape in retarded time u = t - r*. The two finer runs agree
+  in phase to about 0.5 M through the burst (peak r psi4 = 0.0126 against 0.0121); the coarsest lags by about 3 M.
+- Radiated energy (l = 2 and l = 4, retarded time -15 to 85, r = 40): 4.77e-4, 4.87e-4 and 5.44e-4 of the mass from
+  coarse to fine; within each run the three radii agree to 1 to 5 percent, and fixed-frequency integration agrees
+  with the time-domain sum to 2 percent. Published for the same data at d/M = 10.24: 5.32e-4, uncertain by 1 to 4
+  percent (Sperhake et al. 2011, table I). The finest run is 2.3 percent above it. The three runs are not yet in the
+  convergent regime: the change from 2.4 to 2.0 (12 percent) is larger than from 2.8 to 2.4 (2 percent), where
+  fourth-order convergence would make it smaller. The run's own error is therefore of order 10 percent, a labelled
+  estimate.
+- Ringdown at r = 40, fitted 10 to 40 M after the peak: M omega = 0.3728 and M / tau = 0.0858 on the finest run
+  (residual 2.5 percent of the signal), against 0.3737 and 0.0890 for Schwarzschild l = 2, n = 0 (Leaver 1985), with
+  M_f = M - E within 0.1 percent of M: 0.2 percent in frequency, 3.6 percent in damping.
+- A first box layout put the finest box's face 0.14 outside the final horizon (radius about 1.06); that run turned
+  noisy at t = 100. The boxes now hold the final hole with two spacings of margin.
+
+## A star on the evolving geometry
+
+The TOV star of Font et al. (2002) (`physics/relativity/general/numerical/tov.py`: polytrope K = 100, Gamma = 2,
+rho_c = 1.28e-3; M = 1.40016, R = 9.5856, baryon mass 1.50618; halving the radial step changes M by 1.5e-9) is put on
+the grid as Valencia hydrodynamics (`hydro.c`: HLLE fluxes, MC limiter, an atmosphere of rho = 1e-10) on BSSN, in an
+octant at spacing 0.5 (`worlds/numrel/tov_star.py`, 58 points an axis), and evolved to t = 800 (geometry frozen,
+Cowling) and t = 700 (geometry evolved). Read by `tools/numrel_tov.py`; `films/numrel/tov_star/`.
+
+- The rest mass holds to 1e-7 of 1.506292 in both runs (the scheme conserves it; the baryon mass from the TOV
+  integration is 1.50618).
+- The truncation error of the starting data excites the radial modes. Spectral peaks of rho_c(t) (resolution 0.25 and
+  0.29 kHz): Cowling 2.56, 4.21, 5.83 kHz against 2.696, 4.534, 6.346 for F, H1, H2 (Font et al. 2002, table II);
+  full GR 1.42, 3.63, 5.40 kHz against 1.442, 3.955, 5.916. The frequencies are low by 1.5 to 9 percent, more for the
+  higher overtones, as a coarse surface makes them (Font et al. find the same direction at their coarse grids).
+- With the geometry evolved the central density drifts down by 6 percent over 700 M (the central lapse from 0.6709
+  to 0.6838): the star slowly expands, a resolution error of this grid (R / h = 16 in isotropic radius). A run at
+  spacing 0.25 (16 times the cost) is the convergence check still to run.
 
 ## Point charges
 
@@ -112,5 +154,6 @@ keeps R finite and states it, the classical electron's problem in the open.
 
 References: Arnowitt, Deser & Misner 1962; York 1979; Bowen & York 1980; Shibata & Nakamura 1995; Baumgarte &
 Shapiro 1999; Brandt & Bruegmann 1997; Alcubierre et al. 2001 (cartoon), 2003 (gauges); Baker et al. 2006;
-Campanelli et al. 2006; Gundlach 1998 (horizon flow); Christodoulou 1970; Leaver 1985; Witek et al. 2011,
-arXiv:1105.5391 (head-on energies, E/M about 5.3e-4 to 5.6e-4 for proper separations 12 to 22).
+Campanelli et al. 2006; Gundlach 1998 (horizon flow); Christodoulou 1970; Leaver 1985; Sperhake, Cardoso, Ott,
+Schnetter & Witek 2011, PRD 84 084038, arXiv:1105.5391, table I (equal-mass head-on energies: E/M = 5.32e-4,
+5.39e-4 and 5.56e-4 at coordinate separations d/M = 10.24, 12.74 and 17.51, uncertain by 1 to 4 percent).

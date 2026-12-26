@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import bisect
 from dataclasses import dataclass, field
+from types import SimpleNamespace
 from typing import NamedTuple
 
 from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, DimensionError, Quantity
@@ -55,6 +56,20 @@ class Answer:
     @property
     def ok(self) -> bool:
         return self.error is None
+
+
+@dataclass(frozen=True)
+class Series:
+    """An ask of readings with no moment (rule 6.6.8): the expression's value at the run's steps (floats in SI, thinned
+    to at most SERIES_POINTS of them), the unit, and the title of the plot panel the series is drawn in."""
+
+    title: str
+    unit: str
+    times: tuple
+    values: tuple
+
+
+SERIES_POINTS = 720  # the most moments a series is read at
 
 
 @dataclass(frozen=True)
@@ -124,6 +139,8 @@ def _past_stop(run, what: str, last: float) -> str:
 
 
 def _answer(run, question, records) -> Answer:
+    if question.kind == "series":
+        return Answer(value=_series(run, question), label="estimated", run=run)
     if question.kind == "compare":
         return _compare(run, question, records)
     if question.kind == "evidence":
@@ -178,8 +195,9 @@ def _value(run, question):
         found = run.names.get(("body", of.body)) or run.names.get(("coordinate", of.body))
         if hasattr(found, "coordinate") and isinstance(getattr(found, "system", None), str):
             label = "estimated"  # an action world's state between its steps: Hermite's interpolant (rule 6.6.3a)
-        if getattr(getattr(found, "path", None), "kind", "") == "geodesic":
-            label = "estimated"  # a geodesic of Tier 15b: Dormand-Prince at its tolerance, no enclosure (A15b.5)
+        if getattr(getattr(found, "path", None), "kind", "") in ("geodesic", "evolved"):
+            label = "estimated"  # a geodesic of Tier 15b (Dormand-Prince at its tolerance) or a body of the evolved
+            # field equations (the grid's truncation): no enclosure (A15b.5)
         moment = args["time"]
         if isinstance(moment, F.Question):  # rule 6.6.3b: a moment read from the run, answered first
             moment, moment_label = _value(run, moment)
@@ -248,6 +266,44 @@ _NOW: list = []  # the moment a scan reads its expression at (seconds)
 _SUBSTEPS = 4  # readings of a scan on each side of a turning point
 
 
+def _times(run, name):
+    """The moments of a body's steps: its trace's, or its action system's history's (rules 6.6.3a, 6.6.6: an action
+    world's part is read at the ends of its record's steps)."""
+    first = _body_id(run, name)
+    if hasattr(first, "coordinate") and isinstance(getattr(first, "system", None), str):
+        return [float(moment) for moment, _phase, _h in run.scene.lagrangian_component().get(first.system).history]
+    return list(run.scene.trace(first).time)
+
+
+def _series(run, question):
+    """An ask of readings with no moment (rule 6.6.8): read at each step's start, evenly thinned."""
+    found = sorted(_bodies_of(question, set()))
+    if not found:
+        raise _Cannot("a series reads no body")
+    steps = _times(run, found[0])
+    stride = max(1, -(-len(steps) // SERIES_POINTS))
+    kept = steps[::stride]
+    if steps and kept[-1] != steps[-1]:
+        kept.append(steps[-1])
+    readings_at = [_read_at(run, question.args["of"], moment) for moment in kept]
+    unit = "" if not readings_at else str(readings_at[0].dimension)
+    return Series(question.args["title"].text, "" if unit == "1" else unit, tuple(kept),
+                  tuple(float(reading.value) for reading in readings_at))
+
+
+def series_of(scene, names, questions):
+    """The series of a program's questions on a scene that holds its run so far (the sandbox's preview run), in the
+    program's order, as (name of the ask, Series); a question the run cannot answer is left out."""
+    run = SimpleNamespace(scene=scene, names=names, stop="")
+    found = []
+    for question in questions:
+        if question.kind == "series":
+            got = answer(run, question)
+            if got.ok:
+                found.append((question.label or "", got.value))
+    return found
+
+
 def _bodies_of(question, found):
     for value in question.args.values():
         for part in (value if isinstance(value, tuple) else (value,)):
@@ -293,11 +349,7 @@ def _read_at(run, inner, moment):
 
 
 def _scan_turning_point(run, args, bodies):
-    first = _body_id(run, bodies[0])
-    if hasattr(first, "coordinate") and isinstance(getattr(first, "system", None), str):  # rule 6.6.6: an action
-        steps = [moment for moment, _phase, _h in run.scene.lagrangian_component().get(first.system).history]
-    else:  # world's part is read at the ends of its record's steps (rule 6.6.3a)
-        steps = list(run.scene.trace(first).time)
+    steps = _times(run, bodies[0])
     if len(steps) < 3:
         raise _Cannot("the run has too few steps for a turning point")
     sign = 1.0 if args["kind"].word == "max" else -1.0

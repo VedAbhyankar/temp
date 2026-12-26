@@ -42,7 +42,7 @@ from simulation.language.emit import hamilton_program
 C = 299792458.0
 G = weak_field.G_NEWTON
 COULOMB = 8.9875517923e9  # 1 / (4 pi eps0), N m^2 / C^2 (CODATA 2018)
-THEORIES = ("general_relativity",)
+THEORIES = ("general_relativity", "tree")   # the field equations evolved (default); the tree of known solutions
 
 
 class SpacetimeError(ValueError):
@@ -184,6 +184,10 @@ class SpacetimeMixin:
     """The scene's sources, its inferred metric, and the geodesics of its free bodies and rays (A15b.5, A15b.6)."""
 
     def set_spacetime(self, theory="general_relativity", rtol=1e-10):
+        """general_relativity (the default): Einstein's equations evolved from the sources by the general solver
+        (simulation/spacetime_evolved.py), the sources moving and merging. tree: the opt-in limit that picks a known
+        metric by the tree of theories (Kerr-Newman for one source, the weak field for several) and holds the
+        sources still (A15b.5, A15b.6); its model error is the tree's."""
         if theory not in THEORIES:
             raise SpacetimeError("E803", f"the theory {theory!r} gives no spacetime; write one of {THEORIES}")
         self._spacetime = {"theory": theory, "sources": [], "tracks": {}, "metric": None, "branch": None,
@@ -208,8 +212,28 @@ class SpacetimeMixin:
         a = _f(spin) / (m_kg * C) if _f(spin) else 0.0
         q = math.sqrt(G * COULOMB) * _f(charge) / C ** 2
         space["sources"].append({"name": name, "m": m, "a": a, "q": q, "radius": _f(radius), "place": place,
-                                 "spin_vector": (0.0, 0.0, m * a), "mass": m_kg})
+                                 "spin_vector": (0.0, 0.0, m * a), "mass": m_kg,
+                                 "spin_si": (0.0, 0.0, _f(spin)), "charge": _f(charge)})
+        if space["theory"] == "general_relativity":   # the solver: the source is a hole that moves by the equations
+            k = len(space["sources"]) - 1
+            return self.add_path(name, _evolved_path(self, ("hole", k), self.axes))
         return self.add_path(name, _at_rest(place, self.axes))
+
+    def _evolved(self):
+        """The general solver's run, built at the first query after every source and body is in."""
+        space = self._space()
+        if space.get("evolved") is None:
+            from simulation.spacetime_evolved import Evolved, EvolvedError
+            srcs = [{"name": s["name"], "mass": s["mass"], "place": s["place"], "spin_vector": s["spin_si"],
+                     "charge": s["charge"], "radius": s["radius"]} for s in space["sources"]]
+            if not srcs:
+                raise SpacetimeError("E807", "the spacetime has no source: give a `source` with a mass")
+            try:
+                space["evolved"] = Evolved(srcs, space.setdefault("free", []))
+            except EvolvedError as err:
+                raise SpacetimeError(err.code, str(err)) from None
+            space["metric"] = "evolved"
+        return space["evolved"]
 
     def _build(self):
         space = self._space()
@@ -306,6 +330,11 @@ class SpacetimeMixin:
     def add_geodesic_body(self, name, position, velocity):
         space = self._space()
         place = _vec(position)
+        if space["theory"] == "general_relativity":
+            free = space.setdefault("free", [])
+            free.append({"name": name, "place": place, "velocity": _vec(velocity), "null": False})
+            space["tracks"][name] = ("body", len(free) - 1)
+            return self.add_path(name, _evolved_path(self, ("body", len(free) - 1), self.axes))
         beta = [v / C for v in _vec(velocity)]
         track = _LazyTrack(self, name, place, beta, False, space["rtol"])
         space["tracks"][name] = track
@@ -317,6 +346,11 @@ class SpacetimeMixin:
         n = math.sqrt(sum(x * x for x in d))
         if n == 0.0:
             raise SpacetimeError("E808", f"the ray {name!r} has no direction")
+        if space["theory"] == "general_relativity":
+            free = space.setdefault("free", [])
+            free.append({"name": name, "place": _vec(position), "direction": [x / n for x in d], "null": True})
+            space["tracks"][name] = ("body", len(free) - 1)
+            return self.add_path(name, _evolved_path(self, ("body", len(free) - 1), self.axes))
         track = _LazyTrack(self, name, _vec(position), [x / n for x in d], True, space["rtol"])
         space["tracks"][name] = track
         return self.add_path(name, track.path(self.axes))
@@ -324,6 +358,15 @@ class SpacetimeMixin:
     def geodesic_reading(self, name):
         """The geodesic's proper time tau = lambda / c (0 for a ray: its lambda is an affine parameter with no
         clock), its chart radius, the metric's branch and the reason, at the scene's clock."""
+        space = self._space()
+        if space["theory"] == "general_relativity":
+            ev = self._evolved()
+            k = space["tracks"][name][1]
+            place, vel, _, tp = ev.body(k, self._time.value)
+            holes = [ev.hole(j, self._time.value)[0] for j in range(len(space["sources"]))]
+            return {"tau": 0.0 if ev.bodies[k]["null"] else tp, "r": min(math.dist(place, h) for h in holes),
+                    "branch": "evolved", "why": "Einstein's equations evolved from the sources (the default solver)",
+                    "edge": None, "ended": "", "speed": math.sqrt(sum(v * v for v in vel))}
         space = self._build()
         track = space["tracks"][name].track()
         t = self._time.value
@@ -362,6 +405,32 @@ class _LazyTrack:
                             METRE * SECOND ** (-order))
 
         return curvilinear.Path("geodesic", {"null": self.null}, r, v, a, bound)
+
+
+def _evolved_path(world, which, axes):
+    """A path read from the general solver's run: a free body ("body", k) or a source hole ("hole", k)."""
+    def state(t):
+        space = world._space()
+        if _f(t) == 0.0 and space.get("evolved") is None:   # the first slice as given: no build before every source is in
+            if which[0] == "body":
+                b = space["free"][which[1]]
+                return b["place"], (b.get("velocity") or [C * c for c in b["direction"]]), [0.0, 0.0, 0.0]
+            return space["sources"][which[1]]["place"], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
+        ev = world._evolved()
+        if which[0] == "body":
+            x, v, a, _ = ev.body(which[1], _f(t))
+        else:
+            x, v = ev.hole(which[1], _f(t))
+            a = [0.0, 0.0, 0.0]
+        return x, v, a
+
+    def bound(order, t0, t1):   # A1.24: the light speed over the run's length unit, an estimate
+        L = world._evolved().L
+        return Quantity(C * (C / L) ** (order - 1), METRE * SECOND ** (-order))
+
+    return curvilinear.Path("evolved", {"which": which}, lambda t: _vector(state(t)[0], METRE, axes),
+                            lambda t: _vector(state(t)[1], METRE_PER_SECOND, axes),
+                            lambda t: _vector(state(t)[2], METRE_PER_SECOND_SQUARED, axes), bound)
 
 
 def _at_rest(place, axes):

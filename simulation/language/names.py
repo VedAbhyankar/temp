@@ -536,6 +536,9 @@ class _Names:
     def construct(self, node, owner_row=None):
         word = node.word.text
         row = self.constructs.top.get(word)
+        if word in ("zoom", "link") and owner_row is None:  # the header's view lines (rule 6.7.2): bodies
+            self.view_line(node, word)
+            return
         if row is None:
             if word in PER_BODY_WORDS:
                 self.per_body(node)
@@ -548,6 +551,19 @@ class _Names:
         if node.block is not None:
             for child in node.block.constructs:
                 self.property(row, child)
+
+    def view_line(self, node, word):
+        """`zoom A B ...` and `link A B [C D ...]` (rule 6.7.2): each name a declared body; a link's names in pairs."""
+        if self.phase != 2:
+            return
+        tokens = [_item_name(item) for item in node.phrase.items]
+        if not tokens or any(token is None for token in tokens) or (word == "link" and len(tokens) % 2):
+            self.report("E413", errors.Span.of(self.file, node.word.span),
+                        f"{word} takes the names of bodies" + (", two to a line" if word == "link" else "") + ".",
+                        "zoom Earth Mars" if word == "zoom" else "link Earth Mars")
+            return
+        for token in tokens:
+            self.ref(token, ("body",))
 
     @staticmethod
     def body_of(row, bounds):

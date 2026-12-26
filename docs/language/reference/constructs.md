@@ -6100,17 +6100,11 @@ spacetime <name>
 
 **Semantics**
 
-Names the theory of gravity of the program and its integration tolerance. The program gives only the sources (`source` rows). The compiler then makes the metric:
+Names the theory of gravity of the program and, for `theory tree`, its integration tolerance. The program gives only the sources (`source` rows) and the free bodies and rays.
 
-- One source gives an exact solution. This is Kerr-Newman in Kerr-Schild coordinates, with Schwarzschild, Kerr and Reissner-Nordstrom as its cases. The spin is along the z axis.
+- `general_relativity`, the default: the general solver. Einstein's equations are evolved from the sources (BSSN with moving punctures, simulation/numrel). The sources are black holes that move and merge, charged ones with Maxwell's field evolved beside the geometry; the geodesic bodies and rays are point bodies of negligible mass on the evolving grid. A source with a surface outside its horizon, a charge at or past its mass, or a world the grid cannot resolve within the run's budget is refused (E809); the solver never picks a limit by itself.
 
-- Several sources with |Phi|/c^2 of 1e-2 or less at their surfaces give the weak field g = eta + h. The model error is (Phi/c^2)^2.
-
-- Several sources with |Phi|/c^2 up to 0.1 give the weak field with the second-order term of g_00.
-
-- Larger values are refused (E807). Such a world needs 3+1 numerical relativity, and the engine does not hold it.
-
-The compiler derives Hamilton's equations of H = 1/2 g^mu_nu p_mu p_nu by symbolic differentiation and emits them as C. The step is Dormand-Prince 5(4). `tolerance` is the relative error that one step accepts.
+- `tree`, chosen by the program: the opt-in limit. One source gives Kerr-Newman in Kerr-Schild coordinates; several sources with |Phi|/c^2 of 1e-2 or less give the weak field g = eta + h (model error (Phi/c^2)^2); up to 0.1 the weak field with the second-order term of g_00; larger values are refused (E807). The sources sit still (A15b.6). The compiler derives Hamilton's equations of H = 1/2 g^mu_nu p_mu p_nu symbolically, emits them as C and steps them by Dormand-Prince 5(4) at `tolerance`.
 
 - `set_spacetime(theory=theory, rtol=tolerance)`
 
@@ -6118,23 +6112,24 @@ The compiler derives Hamilton's equations of H = 1/2 g^mu_nu p_mu p_nu by symbol
 
 Phase 3. At most once. Tier 15b, assumption A15b.5.
 
-A program has one `spacetime`. It comes before its sources (E804). Its theory is `general_relativity` (E803).
+A program has one `spacetime`. It comes before its sources (E804). Its theory is `general_relativity` or `tree` (E803).
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
 | name | text | - | yes | - |
-| theory | word: general_relativity | - | yes | - |
+| theory | word: general_relativity \| tree | - | no | general_relativity (A15b.5) |
 | tolerance | number | - | no | 1e-10 (A15b.5) |
 
 | Slot | Word | Tier | Assumption |
 |---|---|---|---|
 | theory | general_relativity | 15b | A15b.5 |
+| theory | tree | 15b | A15b.6 |
 
 **Example**
 
 ```scene
 spacetime "Solar system"
-  theory general_relativity
+  theory tree
 ```
 
 

@@ -8,7 +8,7 @@ axes 3
 step 600.0 s
 
 spacetime "Binary at rest"
-  theory general_relativity
+  theory tree
 
 source Alpha
   mass 1.98847e30 kg
