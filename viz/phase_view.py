@@ -63,10 +63,10 @@ def model(scene, focus=None, kept=None, panel=None):
             heavy["phase"] = dict(heavy["phase"], **action_world.portrait(record))
         heavy["strobe"] = action_world.section_points(record) if panel == "section" else None
     record = scene.lagrangian_component().records[name]
-    particles = (getattr(record.system, "world", None) or {}).get("particles", [])
+    parts = (getattr(record.system, "world", None) or {}).get("particles", [])
     return {
         "row": row,
-        "names": [particle["name"] for particle in particles],
+        "names": [part["name"] for part in parts],
         "others": [r["name"] for r in rows if r["name"] != name],
         **heavy,
         "twins": [t for t in readings.twins(scene) if t["of"] == name],
