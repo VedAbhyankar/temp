@@ -16,7 +16,7 @@ Euler's method, the rule of {{ref:ch:12}}, has lost the ellipse altogether: its 
 The first orbit of the ellipse of eccentricity 0.5 (grey), stepped by the general solver in 100 steps of 2π/100 s by four rules, from the dot at the perihelion on the right. Euler's method (amber) gains energy at every pass of the perihelion and spirals out; Störmer–Verlet (blue), the implicit midpoint rule (green) and the fourth-order Runge–Kutta rule (pink) stay on the ellipse at this scale.
 :::
 
-Three questions follow from the table. How the error of a run depends on its step, which {{ref:ch:12}} answered for Euler's method by halving the step, and which has a general answer, the order of the rule. How a run's error can be known when no closed form is at hand to compare with. And why the energy of Euler's run grows without limit while the energies of two of the others wander and come back.
+The way the error of a run depends on its step has a general answer, the order of the rule, which {{ref:ch:12}} found for Euler's method alone by halving the step. The error of a run can be estimated from the run itself, repeated at a smaller step, where no closed form is at hand to compare with. The energy of Euler's run grows without limit while the energies of two of the others wander and come back, and the cause lies in the geometry of a single step.
 
 ## Truncation and rounding {#sec:two-errors}
 
@@ -54,9 +54,9 @@ The rounding of the quotient comes from the two values of φ, each rounded to th
 
 The sum of the two bounds is least where they are equal, G M h/r³ = 2u|φ|/h:
 
-h* = √(2u|φ| r³/(G M)) = √(2 × 1.11 × 10⁻¹⁶ × 6.674 × 1000/66.743) m = 1.5 × 10⁻⁷ m,
+h⋆ = √(2u|φ| r³/(G M)) = √(2 × 1.11 × 10⁻¹⁶ × 6.674 × 1000/66.743) m = 1.5 × 10⁻⁷ m,
 
-and the least sum is 2 G M h*/r³ = 2.0 × 10⁻⁸ m/s². The quotient computed in binary64 does no better than that, to within the luck of single roundings: its least errors lie between 10⁻⁹ and 1.3 × 10⁻⁸ m/s² for steps near 10⁻⁷ m. Since h* is of the order of √u, the best a forward quotient can give is about half of binary64's sixteen digits.
+and the least sum is 2 G M h⋆/r³ = 2.0 × 10⁻⁸ m/s². The quotient computed in binary64 does no better than that, to within the luck of single roundings: its least errors lie between 10⁻⁹ and 1.3 × 10⁻⁸ m/s² for steps near 10⁻⁷ m. Since h⋆ is of the order of √u, the best a forward quotient can give is about half of binary64's sixteen digits.
 
 ::: figure quotient
 {{svg:intb.quotient_errors}}
@@ -79,10 +79,40 @@ The engine's arithmetic computes the rounding of each operation as it goes. A qu
 
 ## Local error and the order of a rule {#sec:order}
 
+Euler measured his rule by the terms it leaves out. The rule of his Problem 85, which {{ref:ch:12}} set out, holds V constant across each interval. In the next problem of the *Institutiones* he lets V change across the interval, by writing y as its series about the start of the interval, and keeps as many terms of it as he likes.
+
+::: forms Institutiones calculi integralis, Volume I, Problem 86 and its corollaries, §§656–659
+"The preceding method for approximating the integral is to be perfected more, so that it differs less from the true value." For dy/dx = V, the error of the first method "arises thus, since through the individual intervals the function V is considered as constant". With x = a and y = b at the start of an interval, and dy/dx = A, ddy/dx² = B, d³y/dx³ = C, d⁴y/dx⁴ = D there, the value at x = a + ω is
+
+y = b + A ω + (1/2) B ω² + (1/6) C ω³ + (1/24) D ω⁴ + etc.,
+
+where, V being a function of x and y, B = (dV/dx) + V (dV/dy), the brackets marking differentials taken with one variable alone. "If we take only the first two terms of the series found, so that there shall be y = b + Aω, the preceding determination will be in place, from which likewise it is apparent that the whole error here to be equal to the sum of the following terms together" (§658). With more terms the intervals may be larger, but not too large, "especially if the quantities B, C, D etc. are not very great" (§659).[@euler1768institutiones, §§656–659]
+::: modern
+With the step h, f(x, y) = V and its partial derivatives $f_x$ and $f_y$, all taken at $(x_n, y_n)$,
+
+y_{n+1} = y_n + h f + (h²/2)(f_x + f f_y) + (h³/6) y‴ + ⋯.
+
+Kept to the term in hᵖ it is the Taylor-series rule of order p. The error of one step of the rule y_{n+1} = y_n + h f from an exact start is the sum of the terms dropped, of which the first is $½ B h²$: Euler's corollary 2 is the statement that Euler's method has a local error of the order of h².
+:::
+
+His second example shows the price of the improvement. For dy/dx = x² + y² he writes the derivatives of y out to the fifth, and at x = a, y = b they give[@euler1768institutiones, §662]
+
+A = a² + b²,  B = 2a + 2a²b + 2b³,  C = 2 + 4ab + 2a⁴ + 8a²b² + 6b⁴.
+
+Each comes from the one before by the same rule. With $V = x² + y²$, $B = V_x + V V_y = 2a + (a² + b²) 2b$. C is the rate of B along the solution, $C = B_x + V B_y$; here $B_x = 2 + 4ab$ and $B_y = 2a² + 6b²$, so
+
+C = 2 + 4ab + (a² + b²)(2a² + 6b²) = 2 + 4ab + 2a⁴ + 8a²b² + 6b⁴,
+
+as Euler has it. His D has six terms and his E eight, and each term of the series costs the derivatives of the one before it. For the equation of motion the term in h² of the velocity is ½ h² d𝐚/dt, with d𝐚/dt = (𝐯·∇)𝐚, and it needs the derivative of every component of the force along every axis. For the pull of a centre, $𝐚 = −μ 𝐫/r³$, that is the matrix
+
+∂a_i/∂x_j = −μ (δ_{ij} r² − 3 x_i x_j)/r⁵,
+
+nine entries in three dimensions, and the term after it needs twenty-seven. The rules that replaced Euler's series reach the same order without differentiating the force. They evaluate it at more than one point of the step and combine the values so that their expansion in h agrees with the exact one through the required term.
+
 The four rules of the table, written for a body of acceleration 𝐚(𝐫) and a step h from the state (𝐫, 𝐯), are:
 
 1. Euler's method: 𝐫₁ = 𝐫 + h 𝐯, 𝐯₁ = 𝐯 + h 𝐚(𝐫).
-2. Störmer–Verlet: 𝐯_½ = 𝐯 + ½ h 𝐚(𝐫), then 𝐫₁ = 𝐫 + h 𝐯_½, then 𝐯₁ = 𝐯_½ + ½ h 𝐚(𝐫₁); a half kick, a drift, a half kick.
+2. Störmer–Verlet: $𝐯_{½} = 𝐯 + ½ h 𝐚(𝐫)$, then $𝐫₁ = 𝐫 + h 𝐯_{½}$, then $𝐯₁ = 𝐯_{½} + ½ h 𝐚(𝐫₁)$; a half kick, a drift, a half kick.
 3. The implicit midpoint rule: the state y = (𝐫, 𝐯) moves by h times the rate at the midpoint of the step, y₁ = y + h f((y + y₁)/2), with f(y) = (𝐯, 𝐚(𝐫)); y₁ stands on both sides and is found by iteration.
 4. The fourth-order Runge–Kutta rule: four rates k₁ = f(y), k₂ = f(y + ½ h k₁), k₃ = f(y + ½ h k₂), k₄ = f(y + h k₃), and y₁ = y + (h/6)(k₁ + 2k₂ + 2k₃ + k₄).
 
@@ -90,7 +120,9 @@ The second is older than the calculus in one sense. Hairer, Lubich and Wanner po
 
 The measure of a rule is how far one step from an exact state departs from the exact motion. The exact motion over a step has, by Taylor's theorem,
 
-𝐫(t + h) = 𝐫 + h 𝐯 + ½ h² 𝐚 + ⅙ h³ d𝐚/dt + O(h⁴),  𝐯(t + h) = 𝐯 + h 𝐚 + ½ h² d𝐚/dt + O(h³),  {#eq:exact-step}
+𝐫(t + h) = 𝐫 + h 𝐯 + ½ h² 𝐚 + (h³/6) (d𝐚/dt) + O(h⁴),
+
+𝐯(t + h) = 𝐯 + h 𝐚 + ½ h² (d𝐚/dt) + O(h³),  {#eq:exact-step}
 
 where d𝐚/dt is the rate at which the acceleration changes along the motion, and O(hᵏ) stands for terms bounded by a constant times hᵏ for small h. The departure of one step of a rule from equation {{num:eq:exact-step}}, from the same start, is the rule's local error ({{ref:ch:12}}). A rule whose local error is of the order of h^{p+1} is said to be of {{define:order of a method|order}} p.
 
@@ -104,6 +136,8 @@ The idea: expand each stage in h and compare with equation {{num:eq:exact-step}}
 3. The velocity: 𝐯₁ = 𝐯 + ½ h 𝐚 + ½ h (𝐚 + h d𝐚/dt + O(h²)) = 𝐯 + h 𝐚 + ½ h² d𝐚/dt + O(h³), in agreement with the exact velocity through h².
 4. Both departures are of the order of h³, so the order is 2.
 :::
+
+Step 2 is where the rule earns its order. The term ½ h² d𝐚/dt of Euler's series, which his Problem 86 would compute from the nine derivatives of the force, enters the velocity through the force taken at the new place, with no derivative computed.
 
 The implicit midpoint rule is of order 2 as well, and the Runge–Kutta rule of order 4. Both claims can be checked in full on the equation dy/dt = λ y, whose exact step multiplies y by e^{z}, z = λ h. The midpoint rule multiplies it by (1 + z/2)/(1 − z/2), and the Runge–Kutta rule by 1 + z + z²/2 + z³/6 + z⁴/24.
 
@@ -120,16 +154,20 @@ On this equation, the model of every motion near equilibrium, the orders are pro
 
 ## From a step to a run {#sec:global}
 
-A run of N steps to the time T = N h adds a local error at each step, and carries each forward through the steps that follow. If the rule's step does not move two nearby states apart by more than a factor 1 + L h, with L a constant fixed by the force (a Lipschitz constant), and if each local error is at most τ, the error e_n after n steps obeys
+Euler saw what happens next. With smaller intervals each point comes out more accurate, "yet meanwhile the errors in the individual points are joined together, and even if they are much smaller, on account of the multitude of these they add up".[@euler1768institutiones, §652] A run of N steps to the time T = N h adds a local error at each step, and carries each forward through the steps that follow. If the rule's step does not move two nearby states apart by more than a factor 1 + L h, with L a constant fixed by the force (a Lipschitz constant), and if each local error is at most τ, the error e_n after n steps obeys
 
 |e_{n+1}| ≤ (1 + L h) |e_n| + τ.  {#eq:recurrence}
 
 ::: proof The bound on the global error
 The idea: unroll the recurrence into a geometric series, and bound the series by an exponential.
 
-1. With e₀ = 0, equation {{num:eq:recurrence}} gives |e_N| ≤ τ (1 + (1 + L h) + (1 + L h)² + … + (1 + L h)^{N−1}) = τ ((1 + L h)^N − 1)/(L h).
-2. For y ≥ 0, ln(1 + y) ≤ y, since the two sides are equal at y = 0 and the derivative of the left side, 1/(1 + y), is at most 1, the derivative of the right side. So (1 + L h)^N = e^{N ln(1 + L h)} ≤ e^{L N h} = e^{L T}.
-3. Hence |e_N| ≤ (τ/(L h)) (e^{L T} − 1).
+1. With e₀ = 0, equation {{num:eq:recurrence}} gives
+
+   |e_N| ≤ τ (1 + (1 + L h) + (1 + L h)² + … + (1 + L h)^{N−1}) = τ ((1 + L h)^N − 1)/(L h).
+2. For y ≥ 0, ln(1 + y) ≤ y, since the two sides are equal at y = 0 and the derivative of the left side, 1/(1 + y), is at most 1, the derivative of the right side. So $(1 + L h)^N = e^{N ln(1 + L h)} ≤ e^{L N h} = e^{L T}$.
+3. Hence
+
+   |e_N| ≤ (τ/(L h)) (e^{L T} − 1).
 :::
 
 With τ of the order of h^{p+1}, the error at the fixed time T is of the order of hᵖ,
@@ -138,7 +176,7 @@ With τ of the order of h^{p+1}, the error at the fixed time T is of the order o
 
 with C the constant of the local error. One power of h is lost to the number of steps, T/h, and this is why a rule whose local error goes as h³ is called second order: halving the step quarters the error at the end, as halving it halved Euler's error in {{ref:ch:12}}.
 
-The sweep of the Kepler world tests the claim on runs ({{ref:fig:convergence}}). Each rule was run for one orbit at N = 25, 50, 100, 200, 400 and 800 steps an orbit, and Euler's method on to 12 800. The order read from two runs whose steps differ by a factor 2 is log₂ of the ratio of their misses, as equation {{ref:eq:12/observed-order}} has it:
+The sweep of the Kepler world tests the claim on runs ({{ref:fig:convergence}}). Each rule was run for one orbit at N = 25, 50, 100, 200, 400 and 800 steps an orbit, and Euler's method on to 12 800. The order read from two runs whose steps differ by a factor 2 is log₂ of the ratio of their misses, as {{ref:eq:12/observed-order}} has it:
 
 | steps an orbit | Euler | Störmer–Verlet | implicit midpoint | Runge–Kutta 4 |
 |---|---|---|---|---|
@@ -157,7 +195,7 @@ The miss of the start after one orbit of the ellipse against the step, for the f
 :::
 
 ::: sim
-`worlds/book/KEPLER_STEP_SWEEP.scene` holds the body, the centre and the potential −μ m/r; the compiler forms its Lagrangian and the Euler–Lagrange equations by automatic differentiation. The world language does not yet let a program name the rule of an action world, which the solver chooses itself (the implicit midpoint rule for this world, which has no dissipation). The sweep in `tools/book_figures/part2_motion_runs.py` sets each rule on the world's system by `Scene.set_system_integrator` (`forward-euler`, `stormer-verlet`, `implicit-midpoint`, `rk4`; A10.7 to A10.9) and rewrites the program's step for each N; it reads the end state and the energy from the system's trajectory. The 24 runs of one orbit and the ten-orbit runs take 3 minutes on the reference engine.
+`worlds/book/KEPLER_STEP_SWEEP.scene` holds the body, the centre and the potential −μ m/r; the compiler forms its Lagrangian and the Euler–Lagrange equations by automatic differentiation. A program names the rule of an action world by a line `integrator forward_euler` (or `stormer_verlet`, `implicit_midpoint`, `rk4`) under its `theory newtonian`; this world names none, and the solver chooses Störmer–Verlet, since its energy is a kinetic term in the velocities plus a potential in the places (A10.9). The sweep in `tools/book_figures/part2_motion_runs.py` sets each rule on the world's system by `Scene.set_system_integrator` (`forward-euler`, `stormer-verlet`, `implicit-midpoint`, `rk4`; A10.7 to A10.9) and rewrites the program's step for each N; it reads the end state and the energy from the system's trajectory. The runs were repeated this session, in parts under three minutes each, and gave the same end places and energies to the last bit; the 28 runs of one orbit took 26 s together on the reference engine.
 :::
 
 ## Richardson's estimate {#sec:richardson}
@@ -189,14 +227,14 @@ Applied to the end places of the Kepler sweep, with the difference of two end pl
 
 Where the order shows in the runs, the estimate is right to a few parts in a thousand for the second-order rules and to ten per cent for the Runge–Kutta rule, whose observed order, 4.13, is still above 4. The extrapolated place of equation {{num:eq:extrapolated}}, from Störmer–Verlet at 400 and 800 steps, misses the start by 2.2 × 10⁻⁵ m, against 2.8 × 10⁻³ m for the better of the two runs.
 
-Where the order does not show, the estimate fails. Euler's method at 100 and 200 steps an orbit estimates its error at 1.77 m when it is 3.22 m: an estimate that falls short by almost half. The cause is the condition under which equation {{num:eq:richardson}} was derived. If the error in fact goes as h^q with q ≠ p, the true error of the second run is (x_h − x_{h/2})/(2^q − 1), and the estimate errs by the factor
+Where the order does not show, the estimate fails. Euler's method at 100 and 200 steps an orbit estimates its error at 1.77 m when it is 3.22 m: an estimate that falls short by almost half. The cause is the condition under which equation {{num:eq:richardson}} was derived. If the error in fact goes as h^q with q ≠ p, the true error of the second run is $(x_h − x_{h/2})/(2^q − 1)$, and the estimate errs by the factor
 
 (2^q − 1)/(2ᵖ − 1).  {#eq:wrong-order}
 
-Euler's runs at 100 and 200 steps fell off as h^{0.51}; with q = 0.51 and p = 1, equation {{num:eq:wrong-order}} gives (2^{0.51} − 1)/(2 − 1) = 0.42, close to the 0.55 found. An estimate whose order is taken too high falls short, and one whose order is taken too low overstates. The remedy is to check the order before trusting the estimate: three runs at h, h/2 and h/4 give two differences, whose ratio is 2^q by equation {{ref:eq:12/observed-order}}, and the estimate is trusted only when q is near p.
+Euler's runs at 100 and 200 steps fell off as $h^{0.51}$; with q = 0.51 and p = 1, equation {{num:eq:wrong-order}} gives $(2^{0.51} − 1)/(2 − 1)$ = 0.42, close to the 0.55 found. An estimate whose order is taken too high falls short, and one whose order is taken too low overstates. The remedy is to check the order before trusting the estimate: three runs at h, h/2 and h/4 give two differences, whose ratio is $2^q$ by {{ref:eq:12/observed-order}}, and the estimate is trusted only when q is near p.
 
 ::: sim
-The solver declares the truncation of a world it steps in this way. A watch on an action world is computed from runs at h, h/2 and h/4 and printed with the window of Richardson around its time, labelled "estimated" (A10.13); `python tools/world.py run worlds/book/PROJECTILE_WITH_DRAG.scene` prints the ball's landing at 11.033 141 770 929 s within ±4 × 10⁻¹² s, so labelled. A world with a dissipation integrates the energy it loses by the trapezoid rule with the end correction of Euler–Maclaurin over the same three runs and prints the balance with the window of Richardson.
+The solver declares the truncation of a world it steps in this way. A watch on an action world is computed from runs at h, h/2 and h/4 and printed with the window of Richardson around its time, labelled "estimated" (A10.13); `python tools/world.py run worlds/book/PROJECTILE_WITH_DRAG.scene` printed, in a run made this session, the ball's landing at 11.033 141 770 929 s within ±4 × 10⁻¹² s, so labelled. A world with a dissipation keeps a ledger of the energy it loses, integrated by the trapezoid rule with the end correction of Euler–Maclaurin over the same three runs, and judges the balance of its energy by the window of Richardson (`simulation/subsystems.py`).
 :::
 
 ## Stability {#sec:stability}
@@ -207,7 +245,7 @@ Euler's method gives x₁ = x + h v and v₁ = v − ω² h x, the matrix [[1, y
 
 |λ| = √(1 + y²) > 1,  {#eq:euler-growth}
 
-and every oscillation grows at every step, whatever the step. Over one period, 2π/y steps, the size grows by (1 + y²)^{π/y}, close to e^{π y} for small y. This is the spiral of {{ref:fig:paths}}: the orbit's departures from its ellipse are oscillations, and Euler's method feeds them.
+and every oscillation grows at every step, whatever the step. Over one period, 2π/y steps, the size grows by $(1 + y²)^{π/y}$, close to $e^{π y}$ for small y. This is the spiral of {{ref:fig:paths}}: the orbit's departures from its ellipse are oscillations, and Euler's method feeds them.
 
 Störmer–Verlet has a matrix of determinant 1, as every composition of kicks and drifts does, and of trace 2 − y². Its eigenvalues have the product 1 and the sum 2 − y², so they are the roots of
 
@@ -221,9 +259,9 @@ and the run explodes. The limit
 
 ω h < 2  {#eq:stability-limit}
 
-is a property of the rule and has nothing to do with the accuracy: at ω h = 1.9 a Störmer–Verlet run keeps the size of its oscillation and gets its phase badly wrong, with three steps and a third to a period.
+is a property of the rule and has nothing to do with the accuracy: at ω h = 1.9 the Störmer–Verlet run keeps the size of its oscillation and gets its phase badly wrong, with three steps and a third to a period.
 
-The implicit midpoint rule multiplies the state by (1 + i y/2)/(1 − i y/2) in the complex form x + i v/ω, a number of size 1 for every y. The Runge–Kutta rule multiplies it by 1 + z + z²/2 + z³/6 + z⁴/24 at z = i y, whose size is
+The implicit midpoint rule multiplies the state by (1 + i y/2)/(1 − i y/2) in the complex form x + i v/ω, and that factor has the size 1 for every y. The Runge–Kutta rule multiplies it by 1 + z + z²/2 + z³/6 + z⁴/24 at z = i y, whose size is
 
 |λ| = √(1 − y⁶/72 + y⁸/576),  {#eq:rk4-growth}
 
@@ -249,7 +287,7 @@ At 50 steps an orbit and over a hundred orbits the difference decides which rule
 The energy of the ellipse less its starting value, −0.5 J, over a hundred orbits at 50 steps an orbit, from the general solver's runs. Störmer–Verlet (blue) and the implicit midpoint rule (green) depart from it at each perihelion and return; the Runge–Kutta rule (pink) loses 4.8 × 10⁻⁴ J an orbit, steadily.
 :::
 
-The two rules that keep the energy within bounds share a property that the other two lack: each step is a canonical transformation of the phase space, which keeps its areas, as the exact flow of a Hamiltonian system does. Such a rule is called symplectic. A symplectic rule follows exactly, to within terms smaller than any power of h, the flow of a modified energy that differs from the true one by a term of the order of hᵖ; the true energy therefore oscillates about a fixed level and does not drift, over times that grow exponentially as the step shrinks.[@hairer2003geometric, §§4–5] The proof needs the phase space of {{ref:ch:21}} and is the subject of Interlude D. The Runge–Kutta rule is not symplectic; its error of energy, small at each step, has a sign, and adds up.
+The two rules that keep the energy within bounds share a property that the other two lack: each step is a canonical transformation of the phase space, which keeps its areas, as the exact flow of a Hamiltonian system does. Such a rule is called symplectic. A symplectic rule follows exactly, to within terms smaller than any power of h, the flow of a modified energy that differs from the true one by a term of the order of hᵖ; the true energy therefore oscillates about a fixed level and does not drift, over times that grow exponentially as the step shrinks.[@hairer2003geometric, §§4–5] The proof needs the phase space of {{ref:ch:21}} and is the subject of Interlude D. The Runge–Kutta rule is not symplectic; its error of energy, small at each step, has one sign, and adds up.
 
 ## How each error enters a declared range {#sec:declared}
 
@@ -258,7 +296,7 @@ A computed number is printed with a range, and each of the errors met here enter
 | error | its size | how it enters the range | label |
 |---|---|---|---|
 | rounding of each operation | at most u = 2⁻⁵³ of each result | the arithmetic rounds the ends of every enclosure outward (Interlude A) | proven |
-| truncation under a force that does not change along the step | ½ h² a a step for Euler's method, zero for Störmer–Verlet | added at each step from the closed form of the local error | proven |
+| truncation under a force that does not change along the step | ½ h² a in each step of Euler's method, zero for Störmer–Verlet | added at each step from the closed form of the local error | proven |
 | truncation under a general force | C hᵖ, of the order of the step to the rule's power | Richardson's estimate from runs at h, h/2 and h/4, the order checked from the same three | estimated |
 | instability | growth by a factor above 1 a step | no range: a run outside the stability limit is refused or rerun at a smaller step | — |
 | model error (a uniform pull for the planet's, a constant drag coefficient) | the first term the model drops | stated beside the run with the model it belongs to | estimated |
@@ -270,13 +308,13 @@ The first two rows are proven: no run can leave them. The third is the weak one.
 ::: problem central-quotient derivation
 Show that the central quotient (φ(r + h) − φ(r − h))/(2h) has a truncation of the order of h², and find the step that makes the sum of its truncation and rounding least, for φ = −G M/r at r = 10 m with G M = 66.743 m³/s².
 ::: shows
-The terms in h² of the two Taylor series cancel, leaving a truncation of at most h² |φ‴|/6 with φ‴ = 6 G M/r⁴; the rounding is at most u |φ|/h; the sum is least near h = (u |φ| r⁴/(2 G M))^{1/3}, about 5 × 10⁻⁶ m, with an error of order u^{2/3}: about two thirds of the digits.
+The terms in h² of the two Taylor series cancel, leaving a truncation of at most h² |φ‴|/6 with φ‴ = 6 G M/r⁴; the rounding is at most u |φ|/h; the sum is least near $h = (u |φ| r⁴/(2 G M))^{1/3}$, about 5 × 10⁻⁶ m, with an error of the order of $u^{2/3}$: about two thirds of the digits.
 :::
 
 ::: problem verlet-two-step derivation
-Eliminate the velocities from Störmer–Verlet and show that the places obey 𝐫_{n+1} − 2𝐫_n + 𝐫_{n−1} = h² 𝐚(𝐫_n). Explain why this is a difference quotient for the second derivative, and find its truncation.
+Eliminate the velocities from Störmer–Verlet and show that the places obey $𝐫_{n+1} − 2𝐫_n + 𝐫_{n−1} = h² 𝐚(𝐫_n)$. Explain why this is a difference quotient for the second derivative, and find its truncation.
 ::: shows
-From 𝐯_{n+½} = 𝐯_{n−½} + h 𝐚(𝐫_n) and 𝐫_{n+1} − 𝐫_n = h 𝐯_{n+½}; by Taylor's theorem (𝐫(t + h) − 2𝐫(t) + 𝐫(t − h))/h² = d²𝐫/dt² + (h²/12) d⁴𝐫/dt⁴ + ….
+From $𝐯_{n+½} = 𝐯_{n−½} + h 𝐚(𝐫_n)$ and $𝐫_{n+1} − 𝐫_n = h 𝐯_{n+½}$; by Taylor's theorem $(𝐫(t + h) − 2𝐫(t) + 𝐫(t − h))/h² = d²𝐫/dt² + (h²/12) d⁴𝐫/dt⁴ + …$.
 :::
 
 ::: problem richardson-euler computational
@@ -301,4 +339,5 @@ y = 2π/100 = 0.0628, |λ| = 1 − y⁶/144 = 1 − 4.3 × 10⁻¹⁰ a step, ab
 
 - Ernst Hairer, Syvert P. Nørsett and Gerhard Wanner, *Solving Ordinary Differential Equations I*, 2nd ed. (1993), Chapters I and II: local and global error, the order conditions of the Runge–Kutta rules, and Richardson's extrapolation.
 - Ernst Hairer, Christian Lubich and Gerhard Wanner, "Geometric Numerical Integration Illustrated by the Störmer–Verlet Method", *Acta Numerica* 12 (2003): the method's history, its symplecticity and its long-time energy.
+- Leonhard Euler, *Institutiones calculi integralis*, Volume I (1768), Section II, Chapter 7, §§650–663, in Ian Bruce's translation with the Latin beside it: the first stepping rule, its error, and the rule of the Taylor series.
 - Nicholas J. Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed. (2002), Chapters 1 to 3: rounding and its accumulation.
