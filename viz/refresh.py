@@ -14,6 +14,7 @@ from simulation import readings, rockets, system_readings
 from simulation.readings import AXIS_NAMES
 from simulation import tiers as ladder
 from simulation.scene import ValidationError
+from viz.focus import link_pairs, names_to_ids, run_points
 from viz.formatting import body_label, figure_text
 from viz.graph_view import MOST_POINTS, thinned
 from viz.icons import dot
@@ -148,6 +149,7 @@ class Refresh:
         self.time_bar.refresh(snapshot, watch_rows, self.playing)
         self.theory_band.refresh(self.scene)
         self.explainer.set_time(now, self.preset)
+        self.plot_strip.set_time(now)
 
     def _mark_body_tab(self, body):
         """The Body tab carries the selected body's colour, wherever the tab is."""
@@ -184,6 +186,7 @@ class Refresh:
             )
             return
         view = {2: self.plane, 3: self.solid, 4: self.plane}[snapshot["axes"]]
+        self._focus_view(view, snapshot)
         if snapshot["axes"] == 4:  # A1.14: the plane of its first two axes, as a projection
             snapshot = readings.projection(self.scene, snapshot)
             samples = {each: [(t, x[:2], v[:2]) for t, x, v in found]
@@ -218,6 +221,27 @@ class Refresh:
             self.selected,
             self.preview_extents,
         )
+
+    def _focus_view(self, view, snapshot):
+        """The header's `zoom` and `link` given to the plane or solid view (viz.focus): the places the fitted view
+        holds are the zoomed bodies' over the whole previewed run; a program drawn from a frame with no zoom holds
+        every body's. Read from the preview's run once, and again when it or the frame changes."""
+        preset = self.preset
+        view.links = link_pairs(self.scene, getattr(preset, "links", ()))
+        zoom = getattr(preset, "zoom", ())
+        framed = self.framed(snapshot)
+        if not zoom and not (framed and self.program_path is not None):
+            view.focus_points = None
+            return
+        record = self.preview_record
+        run = self.scene if record is None else record.scene
+        chosen = run.frame is not None and framed
+        key = (record, framed, zoom, None if record is not None else len(self.scene.objects()))
+        kept = getattr(self, "_focus_kept", None)
+        if record is None or kept is None or any(a is not b and a != b for a, b in zip(kept[0], key)):
+            names = zoom or [body.name for body in self.scene.objects()]
+            kept = self._focus_kept = (key, run_points(run, names_to_ids(run, names), chosen))
+        view.focus_points = kept[1] or None
 
     def set_stack_mode(self, on):
         """Draw a scene of two axes stacked through time, x', y' and t, or as the plane: a
@@ -311,6 +335,12 @@ class Refresh:
             view = self.phase_view
             focus = None if self.preset is None else self.preset.focus
             kept = None if getattr(self, "_slow_due_now", True) else self.phase_view._model
+            self.phase_view.links = getattr(self.preset, "links", ())
+            record = self.preview_record
+            kept_extent = getattr(self, "_phase_extent", None)
+            if record is not None and (kept_extent is None or kept_extent[0] is not record):
+                kept_extent = self._phase_extent = (record, phase_view.extent_of(record.scene, focus))
+            self.phase_view.extent = () if record is None else kept_extent[1]
             self.phase_view.show_state(phase_view.model(self.scene, focus, kept, self.phase_view.panel))
         if getattr(self, "phase_portrait_action", None) is not None and self.phase_portrait_action.isChecked():
             view = self.phase_diagram_view  # any program's (q, p) panels with their flow, read at the slow rate

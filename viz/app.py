@@ -62,6 +62,7 @@ from viz.menus import Menus
 from viz.programs import Programs
 from viz.paper import BAD, use_paper
 from viz.plane_view import PlaneView
+from viz.plot_strip import PlotStrip
 from viz.readings_panels import CollisionsPanel, ReadingsPanel, RelativePanel
 from viz.refresh import Refresh
 from viz.run_bar import RunBar
@@ -301,7 +302,15 @@ class SandboxWindow(
         beside.setStretchFactor(0, 3)
         beside.setStretchFactor(1, 2)
         beside.setChildrenCollapsible(False)
-        column.addWidget(beside, 1)
+        self.plot_strip = PlotStrip()  # a program's series against time (rule 6.6.8)
+        self.plot_strip.hide()
+        stacked = QSplitter(Qt.Orientation.Vertical)
+        stacked.addWidget(beside)
+        stacked.addWidget(self.plot_strip)
+        stacked.setStretchFactor(0, 3)
+        stacked.setStretchFactor(1, 2)
+        stacked.setChildrenCollapsible(False)
+        column.addWidget(stacked, 1)
         column.addWidget(self.time_bar)
         column.addWidget(self.theory_band)
 
@@ -548,9 +557,13 @@ class SandboxWindow(
         self.compare_panel.show_drifts([])
         self.compare_panel.show_errors([])
         self.preview_extents = {}
+        self.preview_series = []
+        self.plot_strip.show_series([])
+        self._focus_kept = None
         self._component_axes = None
         for view in (self.plane, self.solid, self.stack):
             view.reset_scales()
+            view.focus_points, view.links = None, []
         self.plane.set_y_stretch(getattr(preset, "y_scale", 1.0))  # the header's `scale y K` (a fall beside kilometres)
         if self._gallery is not None:
             self._gallery.select(None if preset is None else preset.key)

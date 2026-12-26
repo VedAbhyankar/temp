@@ -399,6 +399,7 @@ class Clock:
         follow(view)
         view.repaint()
         self.time_bar.show_time(t)
+        self.plot_strip.set_time(t)
         self.explainer.set_time(t, self.preset)
         bar = self.statusBar()
         if not bar.currentMessage():

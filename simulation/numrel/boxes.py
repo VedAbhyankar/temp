@@ -99,7 +99,8 @@ class Forest:
         g.build()
         self.initial_residual = g.initial_residual
         g.lib.nr_interp.argtypes = [P, ctypes.c_int, IP, ctypes.c_long, P, P, P, P]
-        self.u_source = (g.lib, _ptr(g.u), (ctypes.c_int * 3)(1, 1, 1))
+        # the solve's grid reaches `extent`; boxes past it read u on its edge scaled by 1 / r (see Spacetime)
+        self.u_source = (g.lib, _ptr(g.u), (ctypes.c_int * 3)(1, 1, 1), 0.9 * extent)
         self._idgrid = g
 
     def build(self):
@@ -200,12 +201,16 @@ class Forest:
         self._regrid()
 
     def _read_holes(self):
-        """Each hole's place from the finest box that holds it."""
+        """Each hole's place from the finest box that holds it (with the tracker's interpolation stencil, NG points,
+        inside its evolved region). A margin of 2 NG spacings, the earlier choice, equals the half-width of the
+        boxes that follow a hole (8 points), so the place came from the box over both holes at four times the
+        spacing, where the shift of a puncture of mass 1/2 is unresolved: the holes of an orbit crawled at a tenth of
+        their speed."""
         for k in range(len(self.holes)):
             best = None
             for b in self.boxes:
                 x = b.st.holes[k].track[-1][1]
-                if b.st.contains(x, margin=2 * NG * b.st.spec["h_in"]) and (best is None or b.level > best.level):
+                if b.st.contains(x, margin=NG * b.st.spec["h_in"]) and (best is None or b.level > best.level):
                     best = b
             if best is not None:
                 x = best.st.holes[k].track[-1][1]

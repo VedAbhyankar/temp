@@ -573,14 +573,14 @@ def build_c(emitted):
     digest = hashlib.sha256((text + " ".join(flags)).encode()).hexdigest()[:20]
     library = cache_dir() / f"world_{digest}.so"
     if not library.exists():
-        source = cache_dir() / f"world_{digest}.c"
+        source = cache_dir() / f"world_{digest}.{os.getpid()}.c"   # per process: parallel builds never share a file
         source.write_text(text, encoding="utf-8")
         compiler = os.environ.get("CC", "cc")
-        made = subprocess.run([compiler, *flags, str(source), "-o", str(library) + ".tmp", "-lm"],
+        made = subprocess.run([compiler, *flags, str(source), "-o", str(library) + f".{os.getpid()}.tmp", "-lm"],
                               capture_output=True, text=True)
         if made.returncode != 0:
             raise RuntimeError(f"cc failed on the emitted C: {made.stderr.strip()[:400]}")
-        os.replace(str(library) + ".tmp", library)
+        os.replace(str(library) + f".{os.getpid()}.tmp", library)
     return library
 
 
@@ -767,13 +767,13 @@ def build_float_library(text, flags=("-O2", "-std=c99", "-shared", "-fPIC")):
     digest = hashlib.sha256((text + " ".join(flags)).encode()).hexdigest()[:20]
     library = cache_dir() / f"kernel_{digest}.so"
     if not library.exists():
-        source = cache_dir() / f"kernel_{digest}.c"
+        source = cache_dir() / f"kernel_{digest}.{os.getpid()}.c"   # per process: parallel builds never share a file
         source.write_text(text, encoding="utf-8")
-        made = subprocess.run([os.environ.get("CC", "cc"), *flags, str(source), "-o", str(library) + ".tmp", "-lm"],
+        made = subprocess.run([os.environ.get("CC", "cc"), *flags, str(source), "-o", str(library) + f".{os.getpid()}.tmp", "-lm"],
                               capture_output=True, text=True)
         if made.returncode != 0:
             raise RuntimeError(f"cc failed on the float kernel: {made.stderr.strip()[:400]}")
-        os.replace(str(library) + ".tmp", library)
+        os.replace(str(library) + f".{os.getpid()}.tmp", library)
     return ctypes.CDLL(str(library))
 
 

@@ -115,6 +115,10 @@ def quantity_cells(q) -> tuple:
 
 
 def value_cells(value) -> tuple:
+    if isinstance(value, A.Series):  # rule 6.6.8: its count, and its least and greatest value
+        unit = f" {value.unit}" if value.unit else ""
+        return (f"series of {len(value.values)}", f"{num(min(value.values), 6)}{unit}",
+                f"{num(max(value.values), 6)}{unit}")
     if isinstance(value, A.Agreement):
         return value.verdict, "gap", num(value.gap, 6)
     if isinstance(value, Vector):
@@ -174,7 +178,7 @@ def _evidence_row(label, answer) -> tuple:
             _measured(m.value, sigma), num(sigma.value) if sigma is not None else "-",
             num(c.separation) if c.separation is not None else "-",
             num(model.size.value) if model is not None else "-",
-            num(c.combined.value) if model is not None else "-", label)
+            num(c.combined.value) if model is not None and c.combined is not None else "-", label)
 
 
 def _measured(value, sigma) -> str:

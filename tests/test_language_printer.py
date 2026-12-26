@@ -508,7 +508,7 @@ def test_the_show_words_are_the_presets_SHOWS():
     # the others, in the presets' order.
     named = tuple(word.replace(" ", "_") for word in PRESET_SHOWS)
     assert printer.SHOWS == named[: len(printer.SHOWS)]
-    assert named[len(printer.SHOWS) :] == ("phase_portrait", "section")
+    assert named[len(printer.SHOWS) :] == ("phase_portrait", "section", "system")
 
 
 def test_a_part_file_holds_its_title_and_its_params_with_no_header(table):

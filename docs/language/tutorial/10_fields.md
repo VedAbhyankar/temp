@@ -243,13 +243,13 @@ $ python tools/world.py run tests/language/tutorial/10_heat_equation.scene
 program  10_heat_equation.scene
 stop     stop at 10 s
 
-answer  value                        low                    high                   label
-#1      5.013256549262001e-06 m^3 K  5.013256549262001e-06  5.013256549262001e-06  estimated
-#2      0.048989794855663564 m       0.048989794855663564   0.048989794855663564   estimated
-#3      0.4086933201882322 K         0.4086933201882322     0.4086933201882322     estimated
-kept    5.013256549262001e-6 m^3 K   5.013256549261996e-6   5.013256549262005e-6   proven
-width   0.04898979485566356 m        0.04898979485566355    0.04898979485566358    proven
-peak    0.4082482904638630 K         0.4082482904638627     0.4082482904638633     proven
+answer  value                         low                     high                    label
+#1      5.0132565492620014e-06 m^3 K  5.0132565492620014e-06  5.0132565492620014e-06  estimated
+#2      0.048989794855663564 m        0.048989794855663564    0.048989794855663564    estimated
+#3      0.4086933201882323 K          0.4086933201882323      0.4086933201882323      estimated
+kept    5.013256549262001e-6 m^3 K    5.013256549261996e-6    5.013256549262005e-6    proven
+width   0.04898979485566356 m         0.04898979485566355     0.04898979485566358     proven
+peak    0.4082482904638630 K          0.4082482904638627      0.4082482904638633      proven
 ```
 
 The total is kept to the last digit. Each stencil's weights sum to zero, so the sum over a periodic grid of any
@@ -331,6 +331,122 @@ lattice's exact value. That value is the sum over the 64 modes in closed form, w
 The continuum's, k T / (2 sqrt(tension pin)), is 3.1 per cent higher, and the run lies 11.6 errors below it. The
 grid's spacing, half the string's correlation length sqrt(tension / pin), is the model error here, and the sampler
 resolves it.
+
+## Variables: a decay chain and a star
+
+Some laws are over quantities with no place: the atoms of each nucleus of a decay chain, the pressure at a radius in
+a star. The `variable` row declares such a quantity and its start. The `equation` row then writes its law. `X.t =
+RIGHT` is a rate equation in time. `X.Y = RIGHT`, Y another variable, is an equation of equilibrium in Y. Any other
+`LEFT = RIGHT` is an algebraic equation, and `equation NAME least F` makes F least.
+
+Bateman's chain is four rate equations. Each nucleus decays at its constant, and each daughter gains what its parent
+loses. The half-lives are those of NUBASE 2020.
+
+<!-- include: 10_decay_chain.scene -->
+```scene
+scene "Radium's daughters: radon-222 grows in toward radium's activity"
+  description "Bateman's rate equations for radium-226, radon-222, polonium-218 and lead-214, the half-lives of NUBASE 2020 (dataset DECAY_CHAINS). After ten radon half-lives the radon's activity stands at 0.998985 of radium's."
+
+tier 14e
+
+# NUBASE 2020 half-lives, as the dataset DECAY_CHAINS holds them, in seconds
+let radium_life = 5.04922e10 s
+let radon_life = 330177.6 s
+let polonium_life = 185.82 s
+let lead_life = 1623.6 s
+
+step 10 * radon_life
+
+variable radium
+  start 1
+variable radon
+  start 0
+variable polonium
+  start 0
+variable lead
+  start 0
+equation radium_decay radium.t = -log(2) / radium_life * radium
+equation radon_decay radon.t = log(2) / radium_life * radium - log(2) / radon_life * radon
+equation polonium_decay polonium.t = log(2) / radon_life * radon - log(2) / polonium_life * polonium
+equation lead_decay lead.t = log(2) / polonium_life * polonium - log(2) / lead_life * lead
+
+stop at 10 * radon_life
+
+ask activity_ratio = radon.value * radium_life / radon_life
+ask lead_atoms = lead.value
+```
+
+<!-- run: run 10_decay_chain.scene -->
+```console
+$ python tools/world.py run tests/language/tutorial/10_decay_chain.scene
+program  10_decay_chain.scene
+stop     stop at 10 * radon_life
+
+answer          value           low             high            label
+activity_ratio  0.9989846449    0.9989846441    0.9989846457    estimated
+lead_atoms      3.212264063e-8  3.212264060e-8  3.212264065e-8  estimated
+```
+
+The solver steps the four equations by the Radau IIA rule, whose Jacobian it derives from the equations. The rule is
+stable for any step, so the polonium, which lives 3 minutes, does not limit a step of 38 days. After ten half-lives
+of radon, its activity is 0.998985 of radium's. Bateman's closed form of 1910 gives the same figure to 1e-9.
+
+Lane and Emden's equation is an equilibrium. Take a ball of gas with P = K rho^(4/3), and let theta be the cube root
+of the density in units of the centre's. The ball is in balance where theta'' + 2 theta' / xi + theta^3 = 0. The
+variable `xi` stands after the dots, so it is the independent variable. Its `until theta` ends the run at the
+surface, where theta is zero.
+
+<!-- include: 10_polytrope.scene -->
+```scene
+scene "Eddington's standard model: the polytrope n = 3"
+  description "Lane and Emden's equation of hydrostatic balance for a gas ball with P = K rho^(4/3), in Emden's units, from the centre to the surface where theta reaches zero: xi_1 = 6.896849 and a centre 54.1825 times the mean density. With the Sun's mass and radius, the centre is 76 g/cm^3 against the standard solar model's 152.7."
+
+tier 19
+
+let xi0 = 1e-4
+let big_g = 6.67430e-11 N m^2/kg^2
+let sun_gm = 1.3271244e20 m^3/s^2
+let sun_radius = 6.957e8 m
+
+model error "the polytrope n = 3" 1e5 kg/m^3 by "sourced estimate" from "the standard solar model's centre against the polytrope's, Bahcall, Pinsonneault and Basu 2001, Table 5: the opacity and the composition gradient make the core denser than any one polytrope"
+
+variable xi
+  start xi0
+  until theta
+  # the series about the centre, theta = 1 - xi^2 / 6 + n xi^4 / 120: the start's model error is 3 xi0^4 / 120
+variable theta
+  start 1 - xi0^2 / 6
+variable slope
+  start -xi0 / 3
+equation dtheta theta.xi = slope
+equation dslope slope.xi = -theta^3 - 2 * slope / xi
+
+stop at 1 s
+
+ask surface = xi.value
+ask concentration = -xi.value / (3 * slope.value)
+ask centre = -xi.value / (3 * slope.value) * 3 * sun_gm / big_g / (4 * pi * sun_radius^3)
+evidence "The Sun's centre": -xi.value / (3 * slope.value) * 3 * sun_gm / big_g / (4 * pi * sun_radius^3) against dataset SUN "central density" with model "the polytrope n = 3"
+```
+
+<!-- run: run 10_polytrope.scene -->
+```console
+$ python tools/world.py run tests/language/tutorial/10_polytrope.scene
+program  10_polytrope.scene
+stop     stop at 1 s
+
+answer         value             low         high        label
+surface        6.89684862        6.89684859  6.89684864  estimated
+concentration  54.1824811        54.1824803  54.1824818  estimated
+centre         76385.369 kg/m^3  76385.368   76385.370   estimated
+
+verdict    prediction        record           σ  sep/σ  model  combined  evidence
+undecided  76385.369 kg/m^3  152700.0 kg/m^3  -  -      1e5    -         The Sun's centre
+```
+
+The surface is at xi = 6.896849, Emden's figure, and the centre is 54.18 times denser than the mean, Eddington's
+figure of 1926. With the Sun's mass and radius, the model's centre holds 76 grams in each
+cubic centimetre, and the standard solar model's holds 152.7: one polytrope does not describe the Sun's core, and the program states that model error.
 
 ## Exercises
 

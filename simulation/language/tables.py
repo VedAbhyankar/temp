@@ -505,7 +505,7 @@ def _form_tiers(row, where, what, forms):
 # ---- The readings of S6 (build sprint B18b): tables/readings.toml -----------------------------------------------------
 
 READINGS = TABLES / "readings.toml"
-READING_OWNERS = ("body", "event", "system", "field")
+READING_OWNERS = ("body", "event", "system", "field", "variable")
 READING_SHAPES = ("vector", "quantity", "index")
 _READING_FIELDS = ("owner", "member", "shape", "axes", "tier", "source")
 _READING_TYPED = ("dimension", "angle")
