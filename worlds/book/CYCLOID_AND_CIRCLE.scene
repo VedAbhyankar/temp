@@ -1,0 +1,65 @@
+scene "Huygens's cycloid against the circle: four swings each"
+  description "Eight bobs of 1 kg in the Earth's pull, each held on its path by a thread: four swing on a cycloid of axis 0.496845 m, the path of a bob on a thread of 0.99369 m between Huygens's cycloidal cheeks, and four on the circle of a plain thread of the same length. Each pair is let go with its thread at 5, 30, 60 and 85 degrees from the plumb line. The place of each bob is written as a function of one coordinate, the angle of the rolling circle that draws the cycloid or the thread's angle; the compiler forms the Lagrangian and finds each motion."
+  no_evidence "Huygens's thread of 3 Paris feet 8.5 lines; the times to the bottom are read from the run, the closed forms are printed beside them in the book"
+
+tier 10
+
+axes 2
+step 0.002 s
+planet earth
+theory newtonian
+
+let l = 0.99369 m
+let a = l / 4
+
+coordinate p05
+  start 0.174532925199 rad
+  rate 0 rad/s
+coordinate p30
+  start 1.047197551197 rad
+  rate 0 rad/s
+coordinate p60
+  start 2.094395102393 rad
+  rate 0 rad/s
+coordinate p85
+  start 2.967059728390 rad
+  rate 0 rad/s
+coordinate c05
+  start 0.087266462600 rad
+  rate 0 rad/s
+coordinate c30
+  start 0.523598775598 rad
+  rate 0 rad/s
+coordinate c60
+  start 1.047197551197 rad
+  rate 0 rad/s
+coordinate c85
+  start 1.483529864195 rad
+  rate 0 rad/s
+
+body Cycloid05
+  mass 1 kg
+  place = (a * (p05 + sin(p05)), 1 m + a * (1 - cos(p05)))
+body Cycloid30
+  mass 1 kg
+  place = (a * (p30 + sin(p30)), 1 m + a * (1 - cos(p30)))
+body Cycloid60
+  mass 1 kg
+  place = (a * (p60 + sin(p60)), 1 m + a * (1 - cos(p60)))
+body Cycloid85
+  mass 1 kg
+  place = (a * (p85 + sin(p85)), 1 m + a * (1 - cos(p85)))
+body Circle05
+  mass 1 kg
+  place = (l * sin(c05), 2 m - l * cos(c05))
+body Circle30
+  mass 1 kg
+  place = (l * sin(c30), 2 m - l * cos(c30))
+body Circle60
+  mass 1 kg
+  place = (l * sin(c60), 2 m - l * cos(c60))
+body Circle85
+  mass 1 kg
+  place = (l * sin(c85), 2 m - l * cos(c85))
+
+stop at 2.2 s

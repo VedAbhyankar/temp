@@ -339,3 +339,12 @@ def stability():
         ("range", "symplectic Euler and Verlet: 1 up to ω h = 2, then growth"),
     ]))  # fmt: skip
     return svg(560, 360, "Growth of an oscillation per step against omega h", "".join(body))
+
+# Chapter 8 of the rewrite, "Circular motion and the pendulum": drawn in part1_motion.py.
+from book_figures.part1_motion import (  # noqa: E402,F401
+    cheeks,
+    circle_cycloid,
+    cycloid_tangent,
+    richer,
+    wheel,
+)

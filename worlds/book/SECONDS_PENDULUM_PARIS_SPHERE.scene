@@ -1,0 +1,37 @@
+scene "A pendulum of 3 Paris feet 8.5 lines at Paris Observatory, on a turning round Earth"
+  description "Huygens's seconds pendulum, 0.99369 m, swinging 2 cm east and west at Paris Observatory. The pivot is carried round by the Earth's turning, 7.292115e-5 rad/s, and the bob's place is written in the frame of the stars, so the turning acts through the law of motion itself; the Earth as a sphere of radius 6371008.8 m with GM 3.986004418e14 m^3/s^2, the potential -GM m/r, the pivot at latitude 48.8364 deg. The run's half periods give the length that beats seconds there."
+  no_evidence "Richer's comparison of 1672 with the program's own pendulum: a point bob on a weightless thread, no air"
+
+tier 10
+
+axes 3
+step 0.001 s
+theory newtonian
+
+let length = 0.99369 m
+let bob = 1 kg
+let gm = 3.986004418e14 m^3/s^2
+let j2 = 0.0010826359
+let ae = 6378136.6 m
+let spin = 7.292115e-5 rad/s
+let latc = 48.8364 deg
+let r0 = 6371008.8 m
+let hang = sqrt(length^2 - x^2 - z^2)
+let turn = spin * t
+let north_z = (r0 - hang) * sin(latc) + z * cos(latc)
+
+coordinate x
+  start 0.02 m
+  rate 0 m/s
+coordinate z
+  start 0 m
+  rate 0 m/s
+
+anchor Centre
+  place (0 m, 0 m, 0 m)
+body Bob
+  mass 1 kg
+  place = ((r0 - hang) * cos(latc) * cos(turn) - x * sin(turn) - z * sin(latc) * cos(turn), (r0 - hang) * cos(latc) * sin(turn) + x * cos(turn) - z * sin(latc) * sin(turn), north_z)
+potential earth = -1 * gm * bob / distance(Bob, Centre)
+
+stop at 4.2 s
