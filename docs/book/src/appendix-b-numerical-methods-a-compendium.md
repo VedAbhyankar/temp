@@ -43,14 +43,14 @@ with z = (q, q̇) and f(z) = (q̇, q̈).
 | Keeps | linear invariants, the total momentum among them; the step is not symplectic (A10.7), and its energy falls steadily on an oscillation |
 | Declared error | Richardson's estimate from a shadow run at half the substep, labelled estimated (A10.10) |
 | Code | `integrators.rk4` (Tier 10) |
-| Developed in | {{ref:ch:15}}, {{ref:ch:16}} |
+| Developed in | the earlier edition's Lagrange chapter, the earlier edition's Hamilton chapter |
 | History | Runge{{index:Runge, Carl}}'s paper on the numerical solution of differential equations, 1895;[@runge1895numerische]{{chronology:runge1895}} Kutta{{index:Kutta, Martin Wilhelm}}'s paper of 1901 is untraced here |
 
 The growth follows from the step's polynomial. On x″ = −ω² x the step multiplies the complex amplitude by R(i y) = 1 + i y − y²/2 − i y³/6 + y⁴/24, and
 
 |R(i y)|² = 1 − y⁶/72 + y⁸/576,  {#eq:rk4-growth}
 
-which is below 1 for y² < 8. At ω h = 1 the engine's step, read by its Jacobian in dual numbers, shrinks an oscillation by 0.99391 a step, the value equation {{num:eq:rk4-growth}} gives. A method of high order and small truncation still bleeds energy over a long run; {{ref:ch:16}} sets it beside the symplectic steps for that reason.
+which is below 1 for y² < 8. At ω h = 1 the engine's step, read by its Jacobian in dual numbers, shrinks an oscillation by 0.99391 a step, the value equation {{num:eq:rk4-growth}} gives. A method of high order and small truncation still bleeds energy over a long run; the earlier edition's Hamilton chapter sets it beside the symplectic steps for that reason.
 
 ## Symplectic and splitting methods {#sec:symplectic}
 
@@ -87,7 +87,7 @@ In Tier 5's variables, with a = F/m, the same step is x₁ = x + v h + ½ a(x) h
 | Keeps | phase-space area; time reversal; on a linear oscillator the shadow energy H̃ exactly, equation {{num:eq:shadow}}; the total momentum of pairs |
 | Declared error | zero under a uniform field, proven; elsewhere Richardson's table to its second column in Tier 5's World (A5.6), \|run − shadow\| × 4/3 from a shadow at half the step in Tier 6 (A6.8), plus one gap in Tier 9 (A9.6); a proven band on H for a linear oscillator (A10.10) |
 | Code | `World._advance`, `"velocity verlet"` (Tier 5); `Tumbling._verlet` (Tier 6, the angle stepped beside the place); `SpringWorld.advance` (Tier 9); `integrators.stormer_verlet` (Tier 10); `graded.verlet_ray` (Tier 11d, a ray in τ with ds = n dτ); `magnet_and_ring.AxialRun.step` (Tier 11b) |
-| Developed in | {{ref:ch:13}}, {{ref:ch:16}}, {{ref:ch:20}} |
+| Developed in | {{ref:ch:13}}, the earlier edition's Hamilton chapter, {{ref:ch:20}} |
 | History | Störmer{{index:Störmer, Carl}}, 1907, for charged particles in the Earth's magnetic field; Verlet{{index:Verlet, Loup}}, 1967, in molecular dynamics; Hairer, Lubich and Wanner find the scheme in Newton{{index:Newton, Isaac}}'s *Principia* of 1687[@hairer2003geometric, §1.3; @verlet1967computer]{{chronology:stormer1907}}{{chronology:verlet1967}} |
 
 Three variants are the engine's own. Tier 10 refuses the step where H is not separable with a constant mass matrix, since its kicks would miss forces that depend on the velocities (A10.9). Tier 9 meets forces that do depend on the velocity, a dashpot or drag, and takes the end's force at a predicted velocity, corrected once (`stepping.py`). And for a linear oscillator H = p²/(2m) + ½ k q², one step keeps exactly
@@ -113,7 +113,7 @@ The equation is solved for z₁ by Newton's method, its matrix I − (h/2) ∂X/
 | Keeps | phase-space area for every H, separable or not; every quadratic invariant, so a circuit's field energy ½ Iᵀ L I + ½ qᵀ C⁻¹ q where nothing resists or drives |
 | Declared error | Richardson's estimate from a half-step shadow (A10.10); each step's equation proven to have exactly one solution in a box by Krawczyk's test ({{ref:sec:equations}}, A10.8); a step Newton's method fails to solve in 40 iterations is refused (A10.8) |
 | Code | `integrators.implicit_midpoint`, `krawczyk.proven_midpoint`, `krawczyk.midpoint_jacobian` (Tier 10); `network.CoupledCircuits.step`, with the circuits' linear step solved directly (Tier 11b, A11.23) |
-| Developed in | {{ref:ch:16}}, {{ref:ch:18}}, {{ref:ch:ID}} |
+| Developed in | the earlier edition's Hamilton chapter, {{ref:ch:18}}, {{ref:ch:ID}} |
 | History | untraced here |
 
 ### Leapfrog on a grid
@@ -253,7 +253,7 @@ A *dual number* a + b ε with ε² = 0 carries a value and its slope together. E
 | Keeps | the chain rule, exactly; nested duals, one per seed, ordered by their tags, give second derivatives |
 | Declared error | the rounding of each part, held by the parts' ranges (A5.18, A10.2) |
 | Code | `calculus.Dual`, `calculus.partial`, `gradient`, `divergence`, `curl` (Tier 5); `numbers.Jet`, the float dual, and `integrators.step_jacobian`, `field_jacobian` (Tier 10); the slopes of K and E in `elliptic.k_integral` and `e_integral` (Tier 11a); `dipole.force_on_dipole` (Tier 11a) |
-| Developed in | {{ref:ch:15}} |
+| Developed in | the earlier edition's Lagrange chapter |
 | History | Clifford introduced the unit ε with ε² = 0 in his biquaternions, dated 1873;[@delphenich2012representation; @clifford1873preliminary]{{chronology:clifford1873-dual}} Wengert's automatic derivative evaluation program appeared in 1964[@wengert1964simple]{{chronology:wengert1964}} |
 
 ## Special functions with proven ranges {#sec:functions}
@@ -308,7 +308,7 @@ the second with c₀ = k and a tail at most twice the next term, since c_{n+1} =
 | midpoint, along a moving conductor | Σ (v × B) · Δl at each piece's middle | of order 2 in the piece's length | `motional.motional_emf` (Tier 11b) |
 | Gauss–Legendre panels | 8 points on each panel a tenth of a fringe wide | exact for polynomials of degree 15 on a panel; estimated by the gap to twice the panels (A11.70) | `diffraction.integrated` (Tier 11d) |
 
-Developed in {{ref:ch:16}}, {{ref:ch:18}} and {{ref:ch:20}}. The histories of these rules are untraced here.
+Developed in the earlier edition's Hamilton chapter, {{ref:ch:18}} and {{ref:ch:20}}. The histories of these rules are untraced here.
 
 ## Equations and linear systems {#sec:equations}
 
@@ -322,7 +322,7 @@ Newton's method, x₁ = x − F′(x)⁻¹ F(x), converges quadratically near a 
 
 K(X) = c − Y F(c) + (I − Y F′(X))(X − c),  {#eq:krawczyk}
 
-with F′(X) enclosed over the whole box; if K(X) lies inside X, F has exactly one zero in X, and it lies in K(X). The engine widens a box that fails by ε-inflation before it gives up, and halves a step whose equation it cannot prove. Code: `integrators.implicit_midpoint` (Newton), `krawczyk.krawczyk`, `inflated_krawczyk`, `proven_midpoint` (Tier 10, A10.8); `modes.equilibrium` (Tier 10). Developed in {{ref:ch:16}}. Krawczyk published the test in 1969.[@krawczyk1969newton; @moore2009introduction, chap. 8]{{chronology:krawczyk1969-test}}
+with F′(X) enclosed over the whole box; if K(X) lies inside X, F has exactly one zero in X, and it lies in K(X). The engine widens a box that fails by ε-inflation before it gives up, and halves a step whose equation it cannot prove. Code: `integrators.implicit_midpoint` (Newton), `krawczyk.krawczyk`, `inflated_krawczyk`, `proven_midpoint` (Tier 10, A10.8); `modes.equilibrium` (Tier 10). Developed in the earlier edition's Hamilton chapter. Krawczyk published the test in 1969.[@krawczyk1969newton; @moore2009introduction, chap. 8]{{chronology:krawczyk1969-test}}
 
 ### Linear systems
 
@@ -372,7 +372,7 @@ These estimate; none proves. Each result carries a standard error, and a verdict
 | χ² test | Σ (O − E)²/E over bins of at least five expected counts; its tail in closed form for even degrees of freedom | a verdict on a distribution of speeds (A12.7, A12.8) | `statistics.chi_squared`, `chi_squared_tail` |
 | Benettin's twins | step a twin δ₀ away, record ln(δ_k/δ₀) every τ, pull it back to δ₀ | the largest Lyapunov exponent, λ ≈ (1/(N τ)) Σ ln(δ_k/δ₀), and its spread over windows (A10.11) | `chaos.benettin`, `lyapunov_estimate` (Tier 10) |
 
-Every sum of a mean is `math.fsum`'s, correctly rounded, so a mean's rounding is half a unit in the last place, far below its statistical error (A12.62). Developed in {{ref:ch:16}} and {{ref:ch:22}}. The sources, each a paper whose year and title are read in Crossref's record: Metropolis, Rosenbluth, Rosenbluth, Teller and Teller, 1953;[@metropolis1953equation]{{chronology:metropolis1953-montecarlo}} Wolff, 1989;[@wolff1989collective]{{chronology:wolff1989-cluster}} Flyvbjerg and Petersen, 1989;[@flyvbjerg1989error]{{chronology:flyvbjerg1989-blocking}} Benettin, Galgani, Giorgilli and Strelcyn, 1980.[@benettin1980lyapunov]{{chronology:benettin1980-lyapunov}}
+Every sum of a mean is `math.fsum`'s, correctly rounded, so a mean's rounding is half a unit in the last place, far below its statistical error (A12.62). Developed in the earlier edition's Hamilton chapter and {{ref:ch:22}}. The sources, each a paper whose year and title are read in Crossref's record: Metropolis, Rosenbluth, Rosenbluth, Teller and Teller, 1953;[@metropolis1953equation]{{chronology:metropolis1953-montecarlo}} Wolff, 1989;[@wolff1989collective]{{chronology:wolff1989-cluster}} Flyvbjerg and Petersen, 1989;[@flyvbjerg1989error]{{chronology:flyvbjerg1989-blocking}} Benettin, Galgani, Giorgilli and Strelcyn, 1980.[@benettin1980lyapunov]{{chronology:benettin1980-lyapunov}}
 
 ## The methods side by side {#sec:table}
 

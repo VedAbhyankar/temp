@@ -45,21 +45,18 @@ The heavens put into geometry, and then the motions on the Earth: the wandering 
 
 ## Part II. Mechanics becomes analytical
 
-The calculus of Newton, Leibniz and the Bernoullis, and the equation of motion Euler wrote with it for any body in three dimensions, stepped by his own rule.
+The calculus of Newton, Leibniz and the Bernoullis, and the equation of motion Euler wrote with it for any body in three dimensions, stepped by his own rule; bodies that press, strike and rub, and water that runs.
 
 - Chapter 11. The calculus
 - Chapter 12. The equation of motion
 - Interlude B. Stepping a law
+- Chapter 15. Contact, impact and friction
+- Interlude C. Many contacts at once
+- Chapter 16. Fluids
 
 ## From the earlier edition, being rewritten
 
 The pages from here on are the earlier edition. They are rewritten in the order of the outline, and each one rewritten takes its place above this line.
-
-## Part IV. Bodies with extent
-
-Bodies that turn, touch and rest on one another.
-
-- Interlude C. Solving many contacts at once
 
 ## Part V. Vibration and waves
 
@@ -72,8 +69,6 @@ The spring, and a push that travels at a finite speed.
 
 Mechanics rewritten from one principle, and what it says about the long run.
 
-- Chapter 15. Lagrange
-- Chapter 16. Hamilton, phase space and chaos
 - Interlude D. Geometry of numerical integration
 
 ## Part VII. Fields
