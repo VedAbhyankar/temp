@@ -104,6 +104,19 @@ Cowling) and t = 700 (geometry evolved). Read by `tools/numrel_tov.py`; `films/n
   toward the perturbative values: 1.47, 3.88, 5.70 kHz (resolution 0.45 kHz) against 1.442, 3.955, 5.916; the
   overtones' error falls from 8 to 9 percent to 2 to 4 percent.
 
+## Two holes on an orbit in 3D
+
+`worlds/numrel/orbit.py` on moving boxes (`boxes.Forest`): two holes of bare mass 1/2, 6 apart, Bowen-York momenta
+0.133 tangent to the separation, the finest two levels following each hole. A box made by merging two followers
+follows the union of its holes (grows, shrinks, recentres), a box never moves past its parent's evolved points, and
+once the holes meet the finest followers go and the next widen around the final hole (`films/numrel/orbit/`).
+
+- At m/h = 16 (finest 1/32) the holes plunge and meet at t of about 49 after about half an orbit; the (2,2) wave at
+  r = 12 and 16 agrees in retarded time through the merger, peak |r psi4_22| about 0.016.
+- At m/h = 8 (finest 1/16) the separation fell to 5.2 and then grew to 17: the punctures are under-resolved there.
+- The evolution after the merger goes to NaN at t = 94; the ringdown is not measured. One resolution: labelled
+  estimates throughout.
+
 ## Point charges
 
 A body of charge q and mass m enters through its action, S = -m int dtau + q int A_mu dx^mu, spread over a smooth
