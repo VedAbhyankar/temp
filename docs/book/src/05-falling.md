@@ -18,7 +18,7 @@ A motion from rest whose speed grows uniformly, drawn as Oresme drew a uniformly
 :::
 
 ::: proof The triangle AEB and the rectangle AGFB have equal areas
-The idea: the rectangle and the triangle share the trapezium $AIFB$, and the two pieces left over are congruent.
+The rectangle and the triangle share the trapezium $AIFB$, and the two pieces left over are congruent.
 
 - $F$ bisects $EB$, so $EF = FB$, and $FB = GA$ because $AGFB$ is a rectangle; hence $EF = GA$.
 - The angles at $F$ and at $G$ are right, and the angles at $I$ are vertically opposite and so equal.
@@ -237,7 +237,7 @@ or, with equations {{num:eq:uniform-acceleration}} and {{num:eq:mean-speed}}, $d
 The proof is two steps of proportion.
 
 ::: proof Theorem II
-The idea: replace each accelerated motion by its uniform motion at half its last speed, then compound two ratios.
+Replace each accelerated motion by its uniform motion at half its last speed, then compound two ratios.
 
 1. By Theorem I, the distance covered in the time $t₁$ is the distance covered in $t₁$ at the uniform speed $½ v₁$, and likewise for $t₂$ with $½ v₂$.
 2. For uniform motions, the ratio of the distances is the ratio of the speeds compounded with the ratio of the times (Proposition IV of the book on uniform motion that opens the Third Day): $d₁ : d₂ = (½ v₁ : ½ v₂)$ compounded with $(t₁ : t₂)$.
@@ -296,7 +296,7 @@ t_plane : t_fall = l : h.  {#eq:plane-time}
 :::
 
 ::: proof Theorem III, by Theorem I
-The idea: both motions end at the same speed and start from rest, so their mean speeds are equal.
+Both motions end at the same speed and start from rest, so their mean speeds are equal.
 
 1. By the assumption, the body reaches the foot of the plane and the foot of the vertical with the same speed $v$, since the heights are equal.
 2. By Theorem I, each distance is covered in the time it would take at the uniform speed $½ v$, the same for both.
@@ -314,7 +314,7 @@ A body that slides from rest from the top of a vertical circle of diameter $D$ a
 :::
 
 ::: proof Theorem VI, by Theorem III and Corollary II
-The idea: the time down a chord is to the time of falling its height as the chord to that height (Theorem III); the time of falling its height is to the time of falling the diameter as that height to the chord (Corollary II, since the chord is the mean proportional of its height and the diameter). The two ratios cancel.
+The time down a chord is to the time of falling its height as the chord to that height (Theorem III); the time of falling its height is to the time of falling the diameter as that height to the chord (Corollary II, since the chord is the mean proportional of its height and the diameter). The two ratios cancel.
 
 Let the circle have its top at $A$ and its bottom at $F$ ({{ref:fig:chords}}), and let $AB$ be a chord, with $D$ the foot of the perpendicular from $B$ to the diameter $AF$.
 
@@ -430,7 +430,7 @@ The first differences of a list that grows as the squares are the odd numbers, b
 That the odd numbers sum to the squares, $1 + 3 + 5 + … + (2n − 1) = n²$, can be seen in a figure ({{ref:fig:gnomon}}).
 
 ::: proof The first n odd numbers sum to n²
-The idea: a square of $n$ by $n$ dots is a square of $n − 1$ by $n − 1$ dots with an L-shaped border added, and the border has $2n − 1$ dots.
+A square of $n$ by $n$ dots is a square of $n − 1$ by $n − 1$ dots with an L-shaped border added, and the border has $2n − 1$ dots.
 
 1. A square of 1 dot is the first odd number, 1.
 2. A square of $n − 1$ by $n − 1$ dots is enlarged to $n$ by $n$ by adding a row of $n$ dots along one side and a column of $n − 1$ more along the other: $n + (n − 1) = 2n − 1$ dots. The L-shaped border is a *gnomon*, Euclid's name for what is left of a square when a smaller square is taken from its corner.[@euclid1908elements, II Def. 2]

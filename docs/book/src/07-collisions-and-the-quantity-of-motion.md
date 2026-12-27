@@ -168,7 +168,7 @@ It is a most certain axiom in mechanics that by a motion of bodies that comes fr
 Suppose A rebounded more slowly than it came, with CD less than CA. By Proposition IV, B rebounds faster, with CE greater than CB, so that the relative speed is kept, DE = AB. Huygens shows by the geometry of the heights that the two bodies, rising after the collision to L and M, would then lift their common centre of gravity from N to a point O above it. If A rebounded faster than it came, the same holds with the roles exchanged. Either way the centre of gravity would rise by a motion that came from the bodies' weight alone, which the axiom forbids. So each rebounds with its own speed.
 
 ::: proof Proposition VIII in modern form
-The idea: with the relative speed fixed, the rebound with the proper speeds is the one that raises the bodies least, and it raises them exactly to where they fell from.
+With the relative speed fixed, the rebound with the proper speeds is the one that raises the bodies least, and it raises them exactly to where they fell from.
 
 Let the sizes be $m_A$ and $m_B$, the speeds of approach $u_A$ and $u_B$ with $m_A u_A = m_B u_B$, and the speeds of rebound $a$ and $b$. Proposition IV gives $a + b = u_A + u_B$.
 

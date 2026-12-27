@@ -123,7 +123,7 @@ The result is the answer to Hooke. A body that moves on an ellipse with the cent
 
 The same construction answers the other cases of the tract. For an ellipse with the centre of force at its centre, the force comes out in direct proportion to the distance (Proposition 10, the tract's Problem 2): a body on a spring, pulled back by Hooke's law in two directions at once, moves on an ellipse centred on the point of attachment.[@newton1726principia, bk. 1, prop. 10] An ellipse is thus no proof of the inverse square by itself; the position of the centre of force in it decides the law, and the planets' orbits have the Sun at a focus.
 
-{{ref:fig:central-orbits}} shows the two cases as the general solver finds them, from a law of force and a start, with no curve put in. Both bodies start at the same place with the same velocity; the one pulled as the inverse square closes its orbit on an ellipse with the centre at a focus, the one pulled as the distance on an ellipse with the centre at its middle.
+{{ref:fig:central-orbits}} shows the two cases found by stepping the equation of motion from a law of force and a start, with no curve put in. Both bodies start at the same place with the same velocity; the one pulled as the inverse square closes its orbit on an ellipse with the centre at a focus, the one pulled as the distance on an ellipse with the centre at its middle.
 
 ::: figure central-orbits
 {{svg:ch10.central_orbits}}
