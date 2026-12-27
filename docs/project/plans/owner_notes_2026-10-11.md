@@ -911,3 +911,13 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      (mass in the planet's field). The general framework still accepts a prescribed acceleration, velocity or path
      (a prescribed force, constraint or driven coordinate, labelled as prescribed) and any initial state at any t0,
      a scene that starts mid-motion included. These are core rows on the solver path, not an opt-in kinematics layer.
+
+179. (2026-12-27) "the presets etc are not the main point. the language, solvers etc are the main thing. the presets
+     are largely part of the pedagogical aspect and for you to use them as sort of tests for your language
+     expressivity, compiler etc too. with other assets. im planning to use this now tool, to generate mini interactive
+     booklets for physics youtube series's". Decision: the language and the solvers lead. Presets and book worlds are
+     written to test the language's expressivity and the compiler (each gap found goes to the gaps lane), not as a goal
+     in themselves. New product track: `world booklet`, a self-contained interactive HTML booklet built from a short
+     text and a set of worlds. Its figures run live in the browser from code that the emit stage generates for each
+     world (a JavaScript target beside Python and C), with controls bound to the world's parameters and the numbers in
+     the text read from runs.
