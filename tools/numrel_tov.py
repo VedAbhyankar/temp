@@ -57,8 +57,9 @@ def report(runs):
     for f in runs:
         rec = json.load(open(f))
         cow = rec["cowling"]
-        name = "cowling" if cow else "full"
-        json.dump(rec, open(OUT / f"{name}_h{rec['h']}.json", "w"))
+        name = ("cowling" if cow else "full") + ("" if rec["h"] == 0.5 else f"_h{rec['h']}")
+        if Path(f).resolve().parent != OUT.resolve():
+            json.dump(rec, open(OUT / f"{name.split('_h')[0]}_h{rec['h']}.json", "w"))
         t, rho = rec["t"], rec["rho_c"]
         spec, T = spectrum(t, rho)
         df = 1 / (T * T_SUN) / 1e3

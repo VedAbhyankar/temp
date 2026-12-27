@@ -2,9 +2,7 @@
 # tests/test_book.py holds each one to the rule that its main text never names the project ("the engine",
 # "the tier", "the code", "the simulation's code"); the project's narration goes in ::: sim blocks.
 # See docs/book/REWORK.md. Add a line when a document's rework merges.
-14-waves-and-the-speed-of-a-push
 01-numbers
-13-oscillators
 02-falling
 03-the-heavens-before-the-telescope
 29-diffusion

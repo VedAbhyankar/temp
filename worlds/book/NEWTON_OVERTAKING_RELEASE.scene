@@ -1,0 +1,29 @@
+scene "Newton's overtaking pendulums, the first part: the faster ball let go alone"
+  description "The Scholium to the laws of motion, third case: A with 14 parts of motion overtakes B with 5. Two equal balls of 0.157 kg hang on threads of 10 English feet, 3.048 m, their pivots 0.1 m apart. A is let go from rest on the left where the chord of its arc to the lowest point is 14 feet; B, with a chord of 5 feet on the same side, is held and let go later, so that both reach the lowest point together, A moving faster and catching B up. This world swings A alone until B's release, 0.13897397 s, the difference of the two quarter swings sqrt(L/g) K(k) with k = 0.7 and 0.25; NEWTON_OVERTAKING starts from its end (rule 6.4.6)."
+  no_evidence "Newton's method with the program's own numbers: the balls as points, the air left out (Newton corrected for it by the quarter of the lost arc), the release moment from the elliptic integral in the pull at the bottom"
+  view plane
+  follow Faster
+
+tier 10
+
+axes 2
+step 0.000125 s
+theory newtonian
+
+let length = 3.048 m
+let top = 4 m
+let gm = 3.986004418e14 m^3/s^2
+let ball = 0.157 kg
+
+anchor Centre
+  place (0 m, -6371008.8 m)
+
+coordinate a
+  start -1.550794993221506 rad
+  rate 0 rad/s
+body Faster
+  mass 0.157 kg
+  place = (-0.05 m + length * sin(a), top - length * cos(a))
+potential a_weight = -1 * gm * ball / distance(Faster, Centre)
+
+stop at 0.1389739700228354 s

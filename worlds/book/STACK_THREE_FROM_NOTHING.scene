@@ -1,0 +1,37 @@
+scene "Three stacked boxes solved from nothing each step"
+  description "Three 1 kg boxes 0.4 m by 0.2 m stand on a floor in the Earth's pull. Rigid contacts at the corners, restitution 0, ten passes of sequential impulses a step, each step started from no impulse."
+  no_evidence "a method case: the stack of a sequential-impulse solver"
+  view plane
+
+tier 8
+
+axes 2
+step 0.001 s
+planet earth
+collisions contact
+solver tier_8
+warm_starting off
+iterations 10
+
+static Floor
+  shape box 4.0 m by 1.0 m
+  place (0.0 m, -0.5 m)
+body "Box 1"
+  shape box 0.4 m by 0.2 m
+  place (0.0 m, 0.1 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Box 2"
+  shape box 0.4 m by 0.2 m
+  place (0.0 m, 0.3 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Box 3"
+  shape box 0.4 m by 0.2 m
+  place (0.0 m, 0.5 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+
+restitution 0.0
+
+stop at 0.2 s

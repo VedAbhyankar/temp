@@ -21,7 +21,7 @@ film          = "film" [ 'fps' INTEGER ] [ 'size' INTEGER 'x' INTEGER ] NEWLINE 
 shot          = "shot" 'layout' NAME "from" expr "to" expr 'seconds' NUMBER NEWLINE [ block ] ;
 (* the block of a space shot holds view lines: camera, frame, split, table (simulation/language/film.py) *)
 caption       = "caption" "at" expr STRING NEWLINE ;
-still         = "still" "at" expr NEWLINE ;
+still         = 'still' "at" expr NEWLINE ;
 
 watch         = "watch" ( NAME watch_rest | STRING reading_tail condition ) NEWLINE ;
 watch_rest    = ":" target reading_tail condition       (* the watch's label, then what it watches *)

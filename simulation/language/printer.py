@@ -517,6 +517,11 @@ class _Writer:
     def statement_entry(self, index, statement):
         alt = statement.alternative
         lines = self.comments(statement.comments, 0)
+        if isinstance(alt, S.Construct) and alt.word.text == "start" and alt.block is None:
+            lines += self.comments(alt.comments, 0)  # rule 6.4.6: `start from WORLD at MOMENT`, a setting
+            lead = len(lines)
+            lines.append("start " + self.phrase(alt.phrase))
+            return _Entry(SETTINGS, len(self.table_order), index, tuple(lines), None, frozenset(), lead)
         if isinstance(alt, S.Construct):
             row = self.top_row(alt)
             lines += self.comments(alt.comments, 0)
@@ -531,8 +536,11 @@ class _Writer:
         lead = len(lines)
         lines.append(self.single(alt))
         if isinstance(alt, S.Shot) and alt.block is not None:  # the view lines of a space shot, one level in
-            for child in alt.block.constructs:
+            for position, child in enumerate(alt.block.constructs):
+                lines += self.comments(alt.block.comments if position == 0 else (), 1)  # K7: comments stay
+                lines += self.comments(child.comments, 1)
                 lines.append("  " + child.word.text + (" " + self.phrase(child.phrase) if child.phrase.items else ""))
+            lines += self.comments(alt.block.end_comments, 1)
         group = {
             S.Tier: TIERS, S.Include: INCLUDES, S.Let: LETS, S.Param: LETS, S.Bend: BENDS,
             S.ModelError: MODEL, S.Laws: MODEL, S.Watch: WATCHES, S.Stop: STOP,

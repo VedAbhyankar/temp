@@ -35,6 +35,7 @@ class Hierarchy:
         self.kw = dict(planes=planes, axisymmetric=axisymmetric, courant=courant, eta=eta, ko=ko, gravity=gravity)
         self.sources = []
         self.t = 0.0
+        self.u_source = None
 
     def add_black_hole(self, *a, **k):
         self.sources.append(("hole", a, k))
@@ -45,6 +46,21 @@ class Hierarchy:
     def add_body(self, *a, **k):
         self.sources.append(("body", a, k))
 
+    def initial_grid(self, h_in, r_fine, h_out, extent):
+        """Solve the Hamiltonian constraint once on a stretched grid over the domain (with the holes' momenta, spins,
+        charges and the fields' energy); every level reads u from it by interpolation, rather than solving on its own
+        box with an outer condition on the box's faces."""
+        g = Spacetime(h_in=h_in, r_fine=r_fine, h_out=h_out, extent=extent, private_library=True, **self.kw)
+        for kind, a, k in self.sources:
+            getattr(g, {"hole": "add_black_hole", "field": "add_field", "body": "add_body"}[kind])(*a, **k)
+        g.build()
+        self.initial_residual = g.initial_residual
+        g.lib.nr_interp.argtypes = [ctypes.POINTER(ctypes.c_double), ctypes.c_int, ctypes.POINTER(ctypes.c_int),
+                                    ctypes.c_long] + [ctypes.POINTER(ctypes.c_double)] * 4
+        self.u_source = (g.lib, _ptr(g.u), (ctypes.c_int * 3)(1, 1, 1), 0.9 * (max(extent) if isinstance(extent, tuple)
+                                                                                 else extent))
+        self._idgrid = g
+
     def build(self):
         self.levels = []
         for l, (center, half) in enumerate(self.boxes):
@@ -53,6 +69,7 @@ class Hierarchy:
                            private_library=True, **self.kw)
             for kind, a, k in self.sources:
                 getattr(st, {"hole": "add_black_hole", "field": "add_field", "body": "add_body"}[kind])(*a, **k)
+            st.u_source = self.u_source
             st.build()
             self.levels.append(st)
         # the timesteps: each child half its parent's

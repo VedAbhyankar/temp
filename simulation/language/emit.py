@@ -333,7 +333,7 @@ def rows_model(text):
         if part["kind"] != "dissipation":
             raise NotEmitted(f"a non-variational part, {part['kind']}")
     for term in world["terms"]:
-        if term["kind"] not in ("potential", "hamiltonian", "lagrangian", "planet field"):
+        if term["kind"] not in ("potential", "hamiltonian", "lagrangian", "planet field", "gravity field"):
             raise NotEmitted(f"the term {term['kind']}")
     system = action_world.build(text)
     if getattr(system, "coulomb", None):
@@ -397,6 +397,11 @@ def rows_model(text):
         gm, radius = named("GM", PLANETS[planet][0]), named("R", PLANETS[planet][1])
         for m, x in zip(masses, made):
             potential = S.add(potential, planet_potential(m, x, gm, radius))
+    for term in world["terms"]:
+        if term["kind"] == "gravity field":  # A2.14: U = -m g . x on every body
+            g = named("g", term["data"]["g"])
+            for m, x in zip(masses, made):
+                potential = S.add(potential, S.negate(S.multiply(m, _dot(g, x))))
     n = len(coordinates)
     velocities = [velocity(x, n) for x in made]
     model = Model(coordinates, made, [p["name"] for p in world["particles"]], potential, method=method)

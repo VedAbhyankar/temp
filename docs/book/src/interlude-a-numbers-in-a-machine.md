@@ -158,7 +158,7 @@ The recipe's first beat makes the same kind of loss in a product. The gain in sp
 
 The error of a sum rounded to nearest is a number the machine can hold, so it can be computed exactly. Claim: if a and b are binary64 numbers, s = fl(a + b), and nothing overflows, then r = (a + b) − s is a binary64 number.
 
-The idea of the proof: the error is never larger than the smaller operand, and it is made of the same small units that operand is made of.
+The error is never larger than the smaller operand, and it is made of the same small units that operand is made of.
 
 ::: proof The error of a sum is a binary64 number
 Every binary64 number is a whole multiple of the spacing where it lies, and the spacing never shrinks as numbers grow. Write q for the spacing at b, and take |a| ≥ |b|.

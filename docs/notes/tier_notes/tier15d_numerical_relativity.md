@@ -63,22 +63,23 @@ which Bowen-York data carry a little of (positive, of order 1e-3 here).
 
 Two holes of bare mass 1/2 from rest at z = +-5 (Brill-Lindquist, total mass M = 1; coordinate separation 10, against
 10.24 in the published run) on seven fixed nested boxes (`worlds/numrel/head_on_refined.py`, `refine.Hierarchy`,
-axisymmetric), at three coarse spacings h0 = 2.8, 2.4 and 2.0 (finest h0/64: 0.044, 0.038 and 0.031, so m/h = 11 to
-16 per hole). Read by `tools/numrel_head_on.py`; the record is in `films/numrel/head_on_refined/`.
+axisymmetric), at four coarse spacings h0 = 2.8, 2.4, 2.0 and 1.6 (finest h0/64: 0.044 to 0.025, so m/h = 11 to
+20 per hole). Read by `tools/numrel_head_on.py`; the record is in `films/numrel/head_on_refined/`.
 
 - A common apparent horizon forms at t of about 50; at the end of the finest run M_irr = 0.9955 (the finder's
   tolerance 1e-3 on the expansion).
 - The l = 2 wave reaches r = 20, 30 and 40 with the same shape in retarded time u = t - r*. The two finer runs agree
   in phase to about 0.5 M through the burst (peak r psi4 = 0.0126 against 0.0121); the coarsest lags by about 3 M.
-- Radiated energy (l = 2 and l = 4, retarded time -15 to 85, r = 40): 4.77e-4, 4.87e-4 and 5.44e-4 of the mass from
-  coarse to fine; within each run the three radii agree to 1 to 5 percent, and fixed-frequency integration agrees
-  with the time-domain sum to 2 percent. Published for the same data at d/M = 10.24: 5.32e-4, uncertain by 1 to 4
-  percent (Sperhake et al. 2011, table I). The finest run is 2.3 percent above it. The three runs are not yet in the
-  convergent regime: the change from 2.4 to 2.0 (12 percent) is larger than from 2.8 to 2.4 (2 percent), where
-  fourth-order convergence would make it smaller. The run's own error is therefore of order 10 percent, a labelled
-  estimate.
+- Radiated energy (l = 2 and l = 4, r = 40, retarded time 20 to 85, after the spurious pulse of the conformally
+  flat data, which carries about 5 percent more if counted): 4.44e-4, 4.61e-4, 5.19e-4 and 5.24e-4 of the mass from
+  coarse to fine. At r = 30 and r = 40 the finest run agrees to 0.1 percent; r = 20 reads 4 percent more (its near
+  zone). The two finest runs differ by 1.1 percent; the apparent order from the three finest is 12.8, far from the
+  scheme's 4, so the coarser runs are outside the asymptotic range and the order is taken as 4: Richardson from the
+  two finest gives E = 5.28e-4 with a correction of 4.0e-6 (0.8 percent), the run's error estimate (labelled).
+  Published for the same data at d/M = 10.24: 5.32e-4, uncertain by 1 to 4 percent (Sperhake et al. 2011, table I);
+  the difference is 0.7 percent, inside their uncertainty (a start at 10 rather than 10.24 radiates slightly less).
 - Ringdown at r = 40, fitted 10 to 40 M after the peak: M omega = 0.3728 and M / tau = 0.0858 on the finest run
-  (residual 2.5 percent of the signal), against 0.3737 and 0.0890 for Schwarzschild l = 2, n = 0 (Leaver 1985), with
+  (residual 2.5 percent of the signal; 0.3722 and 0.0864 at h0 = 1.6, residual 2.0 percent), against 0.3737 and 0.0890 for Schwarzschild l = 2, n = 0 (Leaver 1985), with
   M_f = M - E within 0.1 percent of M: 0.2 percent in frequency, 3.6 percent in damping.
 - A first box layout put the finest box's face 0.14 outside the final horizon (radius about 1.06); that run turned
   noisy at t = 100. The boxes now hold the final hole with two spacings of margin.
@@ -97,9 +98,24 @@ Cowling) and t = 700 (geometry evolved). Read by `tools/numrel_tov.py`; `films/n
   0.29 kHz): Cowling 2.56, 4.21, 5.83 kHz against 2.696, 4.534, 6.346 for F, H1, H2 (Font et al. 2002, table II);
   full GR 1.42, 3.63, 5.40 kHz against 1.442, 3.955, 5.916. The frequencies are low by 1.5 to 9 percent, more for the
   higher overtones, as a coarse surface makes them (Font et al. find the same direction at their coarse grids).
-- With the geometry evolved the central density drifts down by 6 percent over 700 M (the central lapse from 0.6709
-  to 0.6838): the star slowly expands, a resolution error of this grid (R / h = 16 in isotropic radius). A run at
-  spacing 0.25 (16 times the cost) is the convergence check still to run.
+- With the geometry evolved the central density drifts down by 6 percent over 700 M at spacing 0.5 (the central
+  lapse from 0.6709 to 0.6838): the star slowly expands, a resolution error. At spacing 0.25 (116 points an axis,
+  to t = 450) the drift over 440 M is +0.2 percent against -2.3 percent at 0.5 over the same time, and the peaks move
+  toward the perturbative values: 1.47, 3.88, 5.70 kHz (resolution 0.45 kHz) against 1.442, 3.955, 5.916; the
+  overtones' error falls from 8 to 9 percent to 2 to 4 percent.
+
+## Two holes on an orbit in 3D
+
+`worlds/numrel/orbit.py` on moving boxes (`boxes.Forest`): two holes of bare mass 1/2, 6 apart, Bowen-York momenta
+0.133 tangent to the separation, the finest two levels following each hole. A box made by merging two followers
+follows the union of its holes (grows, shrinks, recentres), a box never moves past its parent's evolved points, and
+once the holes meet the finest followers go and the next widen around the final hole (`films/numrel/orbit/`).
+
+- At m/h = 16 (finest 1/32) the holes plunge and meet at t of about 49 after about half an orbit; the (2,2) wave at
+  r = 12 and 16 agrees in retarded time through the merger, peak |r psi4_22| about 0.016.
+- At m/h = 8 (finest 1/16) the separation fell to 5.2 and then grew to 17: the punctures are under-resolved there.
+- The evolution after the merger goes to NaN at t = 94; the ringdown is not measured. One resolution: labelled
+  estimates throughout.
 
 ## Point charges
 

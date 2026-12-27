@@ -233,7 +233,8 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-26)
 - A moment in `ask` must be a literal time (E407), so "the time of the first beat times n" cannot be written.
 - A step of 0.0005 s over 4.5 s on the rolling ball refuses with E801; 0.002 s runs.
 - `step 1 / 6 s` reads as 1/(6 s) (E401); a step of a sixth of a second must be written as a decimal.
-- A run cannot hand its end state to another world (the ramp of folio 116v into the flight from the table).
+- ~~A run cannot hand its end state to another world (the ramp of folio 116v into the flight from the table).~~ Built
+  (f8a46f747, `start from WORLD at MOMENT`, rule 6.4.6).
 - A body named with a space cannot be reached by a line of an action world (E801); a prescribed `place = (… t …)` needs
   a `mass` although nothing uses it (E605).
 
@@ -286,8 +287,11 @@ Presets (written: `docs/book/src/06-space-and-projectiles.md`; research `docs/bo
   pull toward its centre), the second 4.281 m astern.
 - TAXICAB_THROW (needed): the throw of 116v under `bend A1.26 manhattan` with the planet's pull, so that the bent
   length reaches a law of distance.
-- GALILEO_116V_RAMP_TO_FLIGHT (needed): the ramp and the flight as one world with a contact between ball, ramp and
-  table, once a run can hand its state on or the contact carries the ball over the edge.
+- GALILEO_116V_RAMP and GALILEO_116V_FLIGHT (runs): the throw from 1000 punti in two worlds, the second started from
+  the first at its watch `leave` (rule 6.4.6); the ball leaves the edge at 3.6314 m/s against √(10 g h/7), falls
+  828 punti in 0.398138 s and lands 1538.09 punti out, beside the closed form √(20 hH/7) = 1538.06 and Galileo's 1500.
+  The ramp is one curve that ends level; a contact that carries the ball over the edge of a ramp of plane and table is
+  still needed for the deflector's loss.
 
 ### 7. Collisions and the quantity of motion
 
@@ -342,8 +346,9 @@ run:
   solver from a one-sided constraint; the run's swing time against the cycloid's.
 - HUYGENS_CLOCK_AT_SEA (needed, historical apparatus): a pendulum whose point of suspension rolls with a ship; the
   rate's change with the roll for a circle and for the cheeks.
-- CONICAL_PENDULUM (needed): Huygens's conical pendulum of Part V, the period independent of the cone's angle on a
-  paraboloid.
+- CONICAL_PENDULUM (runs, 2026-12-27): Huygens's conical pendulum of Part V, three bobs on circles of 0.1, 0.3 and
+  0.6 m in the bowl y = (x² + z²)/(2p), p = 0.5 m: periods 1.417764740, 1.417764753 and 1.417764823 s against
+  2π√(p/g) = 1.417764794 s (the spread of 6e-8 is the pull's fall with height); the three angles drawn as one curve.
 - RICHER_IRON_RULE (needed, breakdown): the iron rule's expansion with temperature as a second law in the same world.
 
 Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
@@ -390,8 +395,10 @@ written from its laws, the closed form and the historical figure beside the run:
   own axis in three axes.
 - NEWTON_LODESTONE_AND_IRON (needed): the lodestone and iron floating in vessels on still water, a magnetic pull
   between them and the water's drag; the pair at rest at last.
-- NEWTON_OVERTAKING (needed): the third case of the scholium, 14 parts overtaking 5, which needs two pendulums both
-  moving one way at the bottom, the struck ball released earlier and caught up with.
+- NEWTON_OVERTAKING_RELEASE and NEWTON_OVERTAKING (runs, 2026-12-27): the third case of the scholium, 14 parts
+  overtaking 5: A swung alone until B's release (the difference of the quarter swings, 0.13897 s), then both, by a
+  chained run (rule 6.4.6); after the blow A rises to the chord 5.0008 feet and B to 13.9997, against Newton's 5 and
+  14 within his 3 inches.
 - ACCELERATED_CABIN (needed): Corollary VI, a cabin whose every body is urged alike along parallel lines.
 
 Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
@@ -405,8 +412,9 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-26)
 - `frame turning` turns in a plane (two axes) or with a planet's ground; a vessel turning about its own upright axis
   in three axes cannot be written with it.
 - A gravitational mass apart from the inertial mass has no slot; the pendulum world writes it into the potential.
-- A body cannot be held and let go at a later time (a pendulum released after another); the meeting world starts the
-  struck ball part way up its swing, its state found from the elliptic integral.
+- ~~A body cannot be held and let go at a later time (a pendulum released after another); the meeting world starts the
+  struck ball part way up its swing, its state found from the elliptic integral.~~ Written with a chained run (rule
+  6.4.6): NEWTON_OVERTAKING lets B go from the state of a world that swung A alone.
 - A world of three angles with a contact steps at about 90 ms a step by the fourth-order Runge–Kutta rule on the
   reference engine; the emitted step does it in 0.2 s for 30 000 steps, but its run in intervals widens through the
   stiff contact (and through a stiff cord turning, TWO_GLOBES) until a root of a range below zero stops it.
@@ -445,8 +453,10 @@ figures `tools/book_figures/part1_gravity.py`, from runs reduced by `part1_gravi
 - NEWTONS_MOUNTAIN (written, not yet in the text): the Earth and eight shots of 1 kg from a mountain 5 km high, from
   100.8 m/s to 1.01 times the speed of escape, every pull a term −GMm/r; the emitted step runs it in about 80 s.
   The figure of *De motu corporum liber secundus* (the System of the World) belongs with Prop. 1 or the Moon test.
-- JUPITER_MOONS_THIRD_LAW (needed): Book III, Phenomenon I, the four Galilean moons under Jupiter's pull beside
-  Newton's table of their periods and distances.
+- JUPITER_MOONS_THIRD_LAW (runs, 2026-12-27): Book III, Phenomenon I, Jupiter and the four moons under their mutual
+  gravitation from circles at their mean distances: periods 1.76929, 3.55170, 7.15544 and 16.68482 days against
+  Newton's 1 d 18 h 27 m 34 s, 3 d 13 h 13 m 42 s, 7 d 3 h 42 m 36 s and 16 d 16 h 32 m 9 s, within the model error of
+  a point Jupiter (J2) and the moons' pulls on one another; T²/a³ of Io over Callisto's equal to 1e-3.
 - EARTH_FIGURE_230_229 (needed): a turning, self-gravitating uniform fluid Earth relaxed to its figure, beside
   Newton's 230 to 229 (Book III, Props. 19–20) and the flattening of 1/298.26; needs a continuum on the general path.
 - SHELL_SMOOTH (needed): the shell as a surface density on a grid instead of points, the inside pull falling with the
@@ -489,8 +499,11 @@ run:
 - BRACHISTOCHRONE_FAMILY (runs, 2026-12-27 in the text): the cycloid and four wires bent from it by
   e (φ/φ_B)² (1 − φ/φ_B), e = ±0.1, ±0.2 m; excesses +0.0817, +0.3333, +0.0789, +0.3110 ms; even part of order e²,
   odd part of order e³, first-order coefficient −2.4 × 10⁻⁸ s/m, below the run's error.
-- BRACHISTOCHRONE_CHORDS (needed): Galileo's two and four inscribed chords against the arc, his own comparison of
-  the Third Day, run beside the cycloid.
+- GALILEO_CHORDS_TWO_1, _2 and GALILEO_CHORDS_FOUR_1 to _4 (runs, 2026-12-27): Galileo's two and four inscribed chords
+  of the quarter arc of a circle of 1 m, each chord a world started from the one before at its corner (rule 6.4.6),
+  a free body keeping the time across the hand-overs: 0.598380 s and 0.592785 s against one chord's 0.638218 s and
+  the arc's 0.59166 s, each run against its closed form to 1e-6 (written by `tools/book_figures/
+  galileo_chords_worlds.py`). The cycloid beside them is BRACHISTOCHRONE.
 - BERNOULLI_LAYERS (needed): a ray of light through layered glass whose index follows 1/√(2 g y), traced by the
   optics of a later tier through the general path, beside the bead on the cycloid.
 
@@ -604,8 +617,113 @@ Opens on: a block on a plane that does not slide until the plane is steep enough
 - 15.4 Where two shapes touch. The separating axis; Hertz's contact of 1882, the rigid body as infinite sound speed.
   P: hertz1882. M: convex sets.
 
+Written 2026-12-27 (`src/15-contact-impact-and-friction.md`, dossier `dossiers/ch15.md`; figures
+`tools/book_figures/part2_contact.py`, named in `ch15.py`, from runs reduced by `part2_contact_runs.py` into
+`part2_contact_runs.json`), all four sections in a first draft: Amontons through Hutchings's reading; Coulomb's
+apparatus redrawn from his first chapter, his ninth article in a forms block with the ratios reduced in σ, the angle
+of repose, the sled timed over four feet (his "100 to 42" against √2 − 1); restitution measured by a bouncing ball,
+the spring and dashpot's e proved, Poisson and Darboux on the blow with friction, a slanted ball worked; constraints
+(d'Alembert, the multiplier along ∇g proved, a joint beside an angle, unilateral constraints, the ladder leaving the
+wall at two thirds of its height proved and run, Painlevé's rod derived with its region); convex sets, the separating
+hyperplane theorem and the separating axis of polygons proved, Hertz's contact and impact with his steel balls, the
+rigid body as the limit of infinite stiffness. Amontons's memoir, Painlevé's note, Poisson's *Traité* and d'Alembert's
+principle are marked "Not read" in the dossier. Finished 2026-12-27 in a second session: Coulomb's timed sled and
+Darboux's blow with friction set in forms blocks, the ladder's numbers filled from its run, every world run again (the
+same numbers to the last bit), Hertz's closed form taken with the exact (2/5) B(2/5, 1/2), two problems' answers
+corrected, two revisions against STYLE.md section 3.
+
+Presets for Chapter 15 (2026-12-27), each a world in `worlds/book/`, written from its laws, the closed form or the
+historical figure beside the run:
+- COULOMB_TILTING_PLANE (runs): oak on oak, μ = 1/2.34 (art. 19), the bed tilting 0.1°/s from 20°; holds at 23.139°,
+  slides from 23.140°, against atan(1/2.34) = 23.1395°.
+- COULOMB_SLED (runs, historical apparatus): an 874-livre sled on Coulomb's bed pulled by 120 livres, μ_k = 1/9.5
+  (art. 44); 2 and 4 pieds at 2.167 292 and 3.065 017 s; the last two pieds take 0.414 213 of the first two's time,
+  √2 − 1 = 0.414 214, Coulomb's "100 to 42".
+- GLASS_BALL_BOUNCES (runs): a glass ball one inch across on a spring and dashpot set to Newton's 15/16; rises in ratio
+  0.878 70 to 0.878 77 against e² = 0.878 91, contacts 1.0298 ms against 1.0291 ms.
+- PENDULUM_ON_A_JOINT (runs): a bob held by a joint (a Lagrange multiplier) beside one written by its angle; periods
+  2.151 754 1 and 2.151 754 2 s against the closed form 2.151 754 3 s; the rod held to 10⁻¹³ m.
+- LADDER_LEAVES_THE_WALL (runs): a ladder on a smooth wall and floor, two unilateral constraints; the wall lets go at
+  two thirds of the top's height: the wall's push falls through zero at 0.629 09 s with the top at 1.732 051 m and the
+  ladder at 35.264 39°, against 1.732 051 m and 35.264°; the middle's final speed 1.304 189 m/s against 1.304 190 m/s.
+- HERTZ_STEEL_BALLS (runs): Hertz's 25 mm steel balls at 0.01, 0.1 and 1 m/s through his elastic energy; contacts
+  385.259, 243.082, 153.375 μs, equal to the closed form with (2/5) B(2/5, 1/2) to 1 part in 10⁸; Hertz's own 0.00038 s at 10 mm/s.
+- COULOMB_REPOSE_LAW (needed): the oak's starting friction growing with the time of rest (art. 9), a friction with a
+  state (the age of the contact) whose law the world writes.
+- COULOMB_SLED_STATIC_KINETIC (needed): one sled that starts at μ_s = 0.45 and slides at μ_k = 0.108.
+- PAINLEVE_ROD (needed): a uniform rod sliding on one end on a compliant floor with a regularized Coulomb friction,
+  μ = 1.5, θ = 60°, showing the short violent episodes that stand for the rigid model's missing or double answers.
+- SLANTED_BALL_WITH_SPIN (needed): the example's glass ball striking a rough floor at 45°, as a compliant contact with
+  friction, the rebound angle beside 37.3° and 40.7°.
+- SCHNEEBELI_CONTACT_TIMES (needed, historical): the measured contact times of steel balls against Hertz's law, once a
+  measurement is read in its source.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-27):
+- A friction with two coefficients, static above kinetic: a Rayleigh function positively homogeneous of degree one has
+  one set dR(0) and one sliding force, so μ_s = μ_k (A19.10).
+- A friction whose normal push is the multiplier of a held constraint: a Rayleigh function reads places, coordinates,
+  velocities and t, and no multiplier, so the tilting plane writes N as the part of the weight across the bed.
+- Coulomb's friction on the slip of one point of a body: A19.10 refuses a Rayleigh function of degree one that is not
+  isotropic in all the world's velocities, so a sliding rod's end, a ladder's feet with friction or Painlevé's rod
+  cannot use the event-driven stick.
+- A coordinate's rate inside a dissipation (E447: a dissipation reads members of particles alone); the tilting plane
+  reads the slip as dot(Block.v, along).
+- A square root of a length (E405): Hertz's energy is written sqrt(R d) d², where √R d^{5/2} would be its plain form.
+- A contact written from a distance of bodies loses its overlap in the emitted step, which expands (r − d)² into terms
+  that cancel to 10⁻¹⁴ m² and takes a square root of a negative number; the worlds write each pair by its gap as a
+  coordinate.
+- A joint written `distance(A, B) = l` to an anchor is always eliminated by an angle; a multiplier is had only by
+  writing the condition another way (`distance(A, B) - l = 0 m`).
+- Impacts at a unilateral constraint are perfectly inelastic (decision I1); a restitution e at a held constraint is not
+  a row, so the bouncing ball writes its floor as a stiff potential and dashpot.
+
 [C] Interlude C. Solving many contacts at once. Sequential impulses as an iterative solver, projection,
 convergence, warm starting. From: Interlude C; Ch 12 (in part).
+
+Written: `docs/book/src/interlude-c-solving-many-contacts-at-once.md` (2026-12-27; research `docs/book/dossiers/intc.md`;
+worlds by `tools/book_figures/intc_worlds.py`; runs `intc_runs.py` into `intc_runs.json`, repeated 2026-12-27 to the
+last bit; figures `intc.py`). Opens on the cradle's three outcomes (balls apart, touching with Hertz's law, touching
+with linear springs) and the circle of answers that the two conservation laws leave. Sections: the conditions of
+contact (Signorini's, at the level of velocities, restitution, the friction cone; A = J M⁻¹ Jᵀ; the LCP with Cottle and
+Dantzig's statement and Theorem 12 in a forms block; the least kinetic energy, existence and uniqueness proved; the box
+on two corners; the three touching discs, (−1/3, 2/3, 2/3)), passes over the contacts (projected Gauss–Seidel as the
+least of the energy along each axis, Catto's clamping, the convergence proof; the rate cos²(π/(2n)) of a column proved
+by Jacobi's cosines and the square law of a tridiagonal matrix; boxes on corners 0.821 and 0.9826; heavy on light
+m₂/(m₁ + m₂)), a memory (the stack that sinks at 2.58 mm/s without it; warm starting as one long iteration; residuals
+10⁻¹¹ with it), events and steps (the bouncing ball's accumulation; Hertz's contact time 75.71 μs; the outcome of
+touching balls independent of the stiffness, proved and run; the gap sweep to binary impacts; Moreau, Jean, Stewart and
+Trinkle, Anitescu and Potra; the step's second order), the domino wave (van Leeuwen's speeds 1.678 65 and 1.272 72
+against the runs' 1.6785 and 1.2713; the lean arccos(d/(s + d)) = 1.3040 rad against 1.304 02 in the run; Larham's
+measured 1 to 1.6). Six problems.
+
+Presets (each a world in `worlds/book/`):
+- NEWTONS_CRADLE_HERTZ, NEWTONS_CRADLE_LINEAR (runs): five touching steel balls through the blow, Hertz's law and
+  linear springs, on the general path (emitted Störmer–Verlet); the velocities after, the stiffened runs, the step sweep.
+- NEWTONS_CRADLE_GAPS (runs): the same balls 0.1 mm apart, and at 2 μm with Hertz's law stiffened 10⁻² to 10⁶ times.
+- CRADLE_RIGID_TOUCHING (runs): three discs as rigid contacts with restitution 1 on the reference solver; (−1/3, 2/3,
+  2/3) m/s after one step.
+- STACK_THREE_FROM_NOTHING, STACK_THREE_REMEMBERED, STACK_TEN_FROM_NOTHING, STACK_TEN_REMEMBERED (runs): boxes on
+  corners, ten or thirty passes a step, with and without warm starting; the constraint logs.
+- DOMINO_ROW, DOMINO_ROW_STIFF, DOMINO_ROW_FRICTION (runs): thirty dominoes turning about their front feet, contacts as
+  damped springs, frictionless and with μ = 0.2 (emitted RK4).
+- DOMINO_ROW_RIGID (runs, stops): four dominoes as rigid boxes with friction on the reference solver; stops at 0.1005 s
+  when the first domino's ranges outgrow its outline (A7.19).
+- CRADLE_HUTZLER_DISSIPATION (needed): Hutzler and coauthors' cradle with the dissipation of their §V, against their
+  measured rocking; their parameters not yet read.
+- DOMINO_ROW_SLIDING_FEET (needed): the row with Coulomb friction at the feet on the table, lifting van Leeuwen's
+  idealization of feet that do not slip.
+- STACK_PIVOTED (needed): the stack's step solved by Lemke's pivoting beside the passes; the engine has no pivoting
+  solver.
+
+Primitives the interlude's worlds needed and the language lacks (found 2026-12-26 and 2026-12-27):
+- A sum over a list of bodies: a row of thirty dominoes or five balls is written out term by term by a script.
+- A unit with a half power: Hertz's stiffness in N/m³ᐟ² is written in N/m² with the potential (2/5) K x² √(x · 1 m).
+- Rigid contact on the general path: `collisions contact` runs only on the reference engine's solver; the general path
+  writes each contact as a potential of the overlap.
+- A test of convergence for the passes (`iterations` is a fixed count), and a choice of pivoting solver.
+- With the balls' places as coordinates, the emitter expands the square of each overlap into a polynomial whose terms
+  cancel, and the force across a gap of 0.1 mm came out of the size of the balls' weight; the worlds use the gaps as
+  coordinates instead.
 
 ### 16. Fluids
 

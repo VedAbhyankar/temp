@@ -1,8 +1,8 @@
 # Measure and its error
 
-Eratosthenes found the circumference of the Earth from one angle and one distance. At noon on the day of the summer solstice the Sun cast no shadow at Syene, and at the same hour at Alexandria, which he took to lie on the same meridian, the shadow of a gnomon in a bowl-shaped sundial marked one fiftieth of a whole circle. Syene was 5000 stadia from Alexandria. Taking the Sun's rays at the two places as parallel, he concluded that the circumference was 50 × 5000 = 250 000 stadia.[@heath1913aristarchus, 339] That is the figure Cleomedes reports; Strabo gives 252 000, the figure most quoted in antiquity, and Heath judges it Eratosthenes' own correction of the first, perhaps made to give 700 stadia to a degree.[@heath1913aristarchus, 339]
+At Syene, on the Nile far to the south of Alexandria, an upright pointer cast no shadow at noon on the day of the summer solstice. At the same hour in Alexandria the pointer of a bowl-shaped sundial did cast one, and its tip fell on the bowl one fiftieth of a whole circle away from the bottom. Eratosthenes of Cyrene, who kept the library at Alexandria in the third century BCE, took the two cities to lie on one meridian, 5000 stadia apart, and the Sun's rays at the two places to be parallel. The distance between them is then one fiftieth of the way around the Earth, and the circumference is 50 × 5000 = 250 000 stadia.[@heath1913aristarchus, 339] The account comes to us from Cleomedes, a later writer whose date is uncertain; Strabo gives 252 000, the figure most quoted in antiquity, and Heath judges it Eratosthenes' own correction of the first, perhaps made to give 700 stadia to a degree.[@heath1913aristarchus, 339]
 
-How wrong may 250 000 stadia be? Not even the unit is certain, and the angle and the distance are round numbers whose rounding the source does not state.
+It is hard to say how far 250 000 stadia may be from the truth. Nobody knows for certain how long Eratosthenes' stadion was, and the angle and the distance are round numbers whose rounding the source does not give.
 
 ::: figure eratosthenes
 {{svg:pro2.eratosthenes}}
@@ -40,7 +40,7 @@ The stadion makes this harder than it looks, because k is not known: the length 
 - C = 250 000 × 157.5 m = 39 375 km
 :::
 
-Each step carries an assumption: Pliny's ratio, the royal cubit, and the identification of Eratosthenes' stadion with the one Pliny meant. Heath himself writes that "there is some question" about it. A conversion is only as good as its factor, and here the factor is a larger unknown than the angle or the distance.
+Each step carries an assumption: Pliny's ratio, the royal cubit, and the identification of Eratosthenes' stadion with the one Pliny meant. Heath himself writes that "there is some question" about it. Here the factor of the conversion is less certain than either the angle or the distance.
 
 The units of physics are now defined so that no such question can arise. Since 2019 the second has been defined by fixing the frequency of a transition of the caesium-133 atom at exactly 9 192 631 770 per second, and the metre by fixing the speed of light in vacuum at exactly 299 792 458 metres per second.[@bipm2019si, 2.3.1] A laboratory that can count the oscillations of caesium and time a beam of light holds the same metre as every other.
 
@@ -54,14 +54,10 @@ where [q] is read "the dimension of q". A speed has dimension L T⁻¹, an area 
 
 The dimension says how a quantity's number changes with the units. If the unit of length is made λ times larger, a quantity of dimension Lᵃ has its number divided by λᵃ: a length by λ, an area by λ².
 
-A law of nature cannot depend on the units people choose. From that one requirement it follows that a law may add, subtract or equate only quantities of the same dimension.
+A law of nature cannot depend on the units people choose, and it follows that a law may add, subtract or equate only quantities of the same dimension. Try to add a length x to a duration y. If the sum were a quantity, it would have a dimension, and a change of the unit of length would multiply its number by a single factor. But the change acts on the length and leaves the duration alone, and no single factor does both.
 
-Claim. A length cannot be added to a duration.
-
-The idea: if the sum had a dimension, a change of the unit of length would scale its number by one factor, but it scales the length's part and leaves the duration's part alone.
-
-::: proof Proof of the claim
-Let x be a length and y a duration, and suppose x + y were a quantity of some dimension Lᵃ Tᵇ. Make the unit of length λ times larger, λ = 3, say. The number of x + y in the new units is x/3 + y, since the length changes and the duration does not; it must also be (x + y)/3ᵃ, for every length x and every duration y.
+::: proof Proof
+Suppose x + y were a quantity of some dimension Lᵃ Tᵇ. Make the unit of length λ times larger, λ = 3, say. The number of x + y in the new units is x/3 + y, since the length changes and the duration does not; it must also be (x + y)/3ᵃ, for every length x and every duration y.
 
 1. Take y = 0. Then x/3 = x/3ᵃ, so 3ᵃ = 3.
 2. Take x = 0. Then y = y/3ᵃ, so 3ᵃ = 1.
@@ -81,14 +77,9 @@ The engine holds every quantity as a number in the SI unit of its dimension, wit
 
 ## The least count {#sec:least-count}
 
-Every instrument has a finest division. The finest division its scale shows is its {{define:least count}}: the makers' name for what the *International Vocabulary* calls the resolution of a displaying device, the "smallest difference between displayed indications that can be meaningfully distinguished".[@jcgm2012vim, 4.15] A rule marked in millimetres cannot tell 3.3 mm from 3.4 mm.
+Lay a rule marked in millimetres along the edge of a card. The end of the edge falls between two marks, and the eye can do little better than pick the nearer one. A card 3.3 mm wide and a card 3.4 mm wide are both read as 3 mm. The spacing of the finest marks on a scale is called its {{define:least count}}. The name is the instrument makers'; the *International Vocabulary* calls the same thing the resolution of a displaying device, the "smallest difference between displayed indications that can be meaningfully distinguished".[@jcgm2012vim, 4.15]
 
-Two pieces of notation make the effect of a least count exact.
-
-- The *absolute value* |x| of a number x is its distance from 0: |x| = x if x ≥ 0, and |x| = −x if x < 0. The distance between x and v is |x − v|.
-- An interval [a, b], as in {{ref:sec:P1/circle}}, has its *midpoint* at (a + b)/2 and its *radius*, the half-width, (b − a)/2.
-
-They are joined by a fact: for any x and v and any r ≥ 0,
+How far can a reading be from the length it reads? To answer we need the distance between two numbers. The *absolute value* |x| of a number x is its distance from 0, so |x| = x if x ≥ 0 and |x| = −x if x < 0, and the distance between x and v is |x − v|. A bound on that distance marks out an interval, the same kind of enclosure that held the circle in {{ref:sec:P1/circle}}. An interval [a, b] has its *midpoint* at (a + b)/2 and its *radius*, the half-width, (b − a)/2, and for any x and v and any r ≥ 0,
 
 |x − v| ≤ r exactly when v − r ≤ x ≤ v + r.  {#eq:abs-interval}
 
@@ -99,27 +90,27 @@ Write y = x − v; adding v to every part of −r ≤ y ≤ r gives the right si
 - If y < 0, then |y| = −y, and |y| ≤ r says y ≥ −r; the other half, y ≤ r, holds anyway, since y < 0 ≤ r.
 :::
 
-Now let the marks of a scale stand at the multiples of the least count c. A true value x lies between two neighbouring marks, kc ≤ x ≤ (k + 1)c. Its distances to them add to c, so the nearer is at most c/2 away. A reading R that takes the nearer mark therefore satisfies
+Let the marks of a scale stand at the multiples of the least count c. A true value x lies between two neighbouring marks, kc ≤ x ≤ (k + 1)c. Its distances to the two marks add up to c, so the nearer mark is at most c/2 away. A reading R that takes the nearer mark therefore satisfies
 
 |x − R| ≤ c/2,  {#eq:reading}
 
-and by equation {{num:eq:abs-interval}} the true value lies in [R − c/2, R + c/2]: an enclosure one least count wide, centred on the reading.
+and by equation {{num:eq:abs-interval}} the true value lies in [R − c/2, R + c/2], an interval one least count wide with the reading at its middle.
 
-The bound holds for the error of reading the scale and for nothing else. It says nothing about a scale whose marks are misplaced, an instrument that has drifted, or an observer who read the wrong moment. An enclosure from a least count holds the true value only if reading the scale was the only source of error.
+The bound covers the error of reading the scale and no other. If the marks were ruled in the wrong places, the reading carries their error as well, and the least count does not show it. The same is true of an instrument that has drifted since it was made, or of an observer who took the reading at the wrong moment.
 
-Printed figures have a least count too: the unit of their last digit. In 1818 Henry Kater printed the lengths of his seconds pendulum from twelve runs to the hundred-thousandth of an inch: 39.13857, 39.13822, and so on.[@kater1818pendulum] Read as rounded to the last digit, each stands for an enclosure of radius 0.000 005 inch. The runs themselves differ from their mean by up to 0.000 28 inch, fifty times as much, so the printing is no limit on what they can say; what limits them is the scatter of the runs, which {{ref:sec:propagation}} measures.
+A printed figure has a least count of its own, one unit of its last digit. In 1818 Henry Kater printed the length of his seconds pendulum, found in twelve runs, to the hundred-thousandth of an inch: 39.13857 inches in the first run, 39.13822 in the second, and so on.[@kater1818pendulum] If each figure was rounded to its last digit, it stands for an enclosure of radius 0.000 005 inch. The runs differ from their mean by as much as 0.000 28 inch, more than fifty times that radius, so the rounding of the print hardly matters beside the scatter of the runs. The scatter is taken up in {{ref:sec:propagation}}.
 
-Eratosthenes' figures are stated another way: a whole fraction of a circle, a round number of stadia. Heath calls the 5000 stadia "doubtless taken as a round figure".[@heath1913aristarchus, 339] The source gives no least count for either, so any enclosure built on them rests on an assumption about how they were rounded, and the assumption has to be stated.
+Eratosthenes' figures have no last digit to read a least count from. His angle is a whole fraction of a circle and his distance a round number of stadia; Heath calls the 5000 stadia "doubtless taken as a round figure".[@heath1913aristarchus, 339] Since the source does not say how either was rounded, an enclosure built on them has to rest on an assumption about the rounding, stated with it.
 
 ## The Earth, the Moon and the Sun {#sec:sizes}
 
-With an angle, a distance and Euclid's geometry, Greek astronomers measured the Earth and set out to measure the distances of the Moon and the Sun. Each result can be followed step by step, and each went wrong somewhere the arithmetic could not see.
+Eratosthenes was not the only Greek astronomer to measure the world with a few angles and Euclid's geometry. Aristarchus of Samos, a generation before him, tried to find how much farther away the Sun is than the Moon, and Hipparchus, a century after him, found the Moon's distance in radii of the Earth. Their arguments survive in enough detail to be checked line by line. In each the geometry holds and the trouble lies in what was fed into it.
 
 ### Eratosthenes
 
 The geometry of {{ref:fig:eratosthenes}} is two parallel lines crossed by a third. The ray at Syene runs along the line to the Earth's centre; the ray at Alexandria is parallel to it; so the angle the shadow makes at Alexandria equals the angle at the centre between the two places (Euclid I.29). The arc from Syene to Alexandria is then the same fraction of the whole meridian, and equation {{num:eq:eratosthenes}} gives the circumference.
 
-The method assumes four things, each a source of error the arithmetic cannot see.
+The argument rests on four assumptions, and an error in any of them passes into the result unseen:
 
 1. The Sun is so far away that its rays at Syene and Alexandria are parallel.
 2. Syene and Alexandria lie on one meridian.
@@ -128,7 +119,7 @@ The method assumes four things, each a source of error the arithmetic cannot see
 
 ### Aristarchus
 
-Aristarchus of Samos set out to find how much farther the Sun is than the Moon. *On the Sizes and Distances of the Sun and Moon* states its hypotheses first; the fourth is "That, when the moon appears to us halved, its distance from the sun is then less than a quadrant by one-thirtieth of a quadrant", that is, 87°.[@heath1913aristarchus, Hypothesis 4, 353] At half moon the angle at the Moon between the Earth and the Sun is a right angle, so the Earth, the Moon and the Sun make a right triangle with 87° at the Earth ({{ref:fig:half-moon}}).
+Aristarchus' book *On the Sizes and Distances of the Sun and Moon* states its hypotheses first; the fourth is "That, when the moon appears to us halved, its distance from the sun is then less than a quadrant by one-thirtieth of a quadrant", that is, 87°.[@heath1913aristarchus, Hypothesis 4, 353] At half moon the angle at the Moon between the Earth and the Sun is a right angle, so the Earth, the Moon and the Sun make a right triangle with 87° at the Earth ({{ref:fig:half-moon}}).
 
 ::: figure half-moon
 {{svg:pro2.half_moon}}
@@ -158,7 +149,7 @@ The upper bound. Inscribe in a circle the side of a hexagon, which cuts off one 
 Together, 18 < 1/sin 3° < 20.[@heath1913aristarchus, 377–381] The true value, 19.107, lies inside.
 :::
 
-The proof is valid, and its enclosure holds 1/cos 87°. It does not hold the ratio of the distances, because the hypothesis was wrong. With the Moon's mean distance, 384 400 km,[@williams-moonfacts] and the astronomical unit, 149 597 870 700 m exactly,[@iau2012b2] the ratio is 389.2 and the angle at half moon is arccos(1/389.2) = 89.85°. An error of 3° in the angle became a factor of twenty in the result, and the curve shows why ({{ref:fig:ratio-curve}}): near 90° the ratio 1/cos θ climbs so steeply that a tenth of a degree changes it by a large fraction of itself. Aristarchus' enclosure was proven from a number that carried no enclosure of its own.
+The proof is valid, and its enclosure holds 1/cos 87°. It does not hold the ratio of the distances, because the hypothesis was wrong. With the Moon's mean distance, 384 400 km,[@williams-moonfacts] and the astronomical unit, 149 597 870 700 m exactly,[@iau2012b2] the ratio is 389.2 and the angle at half moon is arccos(1/389.2) = 89.85°. An error of 3° in the angle became a factor of twenty in the result, and the curve shows why ({{ref:fig:ratio-curve}}): near 90° the ratio 1/cos θ climbs so steeply that a tenth of a degree changes it by a large fraction of itself. The input, 87°, carried no enclosure of its own.
 
 ::: figure ratio-curve
 {{svg:pro2.ratio_curve}}
@@ -204,13 +195,13 @@ These rules are tight: each end of each result is reached by some choice of the 
 
 C ∈ [49.5 × 4500, 50.5 × 5500] stadia = [222 750, 277 750] stadia,
 
-an enclosure 22 % wide on its midpoint. Different roundings give different enclosures, and the source supports none in particular; the computation shows how the width of the result follows from the widths of the inputs, and that the relative widths of a product add.
+an enclosure 22 % wide on its midpoint. The inputs were 2 % and 20 % wide, and to first order the relative widths of a product add. Other roundings would give other enclosures, and the source supports none of them in particular.
 
-Monotone functions carry an interval by its ends, and Aristarchus' ratio shows how unequally. The function θ ↦ 1/cos θ rises on [0°, 90°). An angle known to be in [86.5°, 87.5°] gives the ratio in [1/cos 86.5°, 1/cos 87.5°] = [16.38, 22.93]; an angle known to be in [89.35°, 90.35°] gives a ratio with no upper bound at all, since 1/cos θ grows without limit at 90°.
+For a function that only rises, or only falls, the ends of the interval are all that matter. The function θ ↦ 1/cos θ rises on [0°, 90°). An angle known to lie in [86.5°, 87.5°] gives Aristarchus' ratio in [1/cos 86.5°, 1/cos 87.5°] = [16.38, 22.93]. An angle known equally well, to within half a degree, but near the true value, in [89.35°, 90.35°], gives a ratio with no upper bound at all, since 1/cos θ grows without limit at 90°.
 
 ### By standard uncertainties
 
-Bounds are certain and often pessimistic: the ends of an enclosure are reached only if every input is at its worst at once. When the errors of the inputs are independent, they rarely all fall the same way, and a second measure of error describes what to expect. The *standard uncertainty* is the "uncertainty of the result of a measurement expressed as a standard deviation".[@jcgm2008gum, 2.3.1] We write it after the value with ±: 9.80 ± 0.02 m/s² means a value 9.80 m/s² with standard uncertainty 0.02 m/s², and an enclosure is written [9.78, 9.82] m/s². The two notations are kept apart throughout this book.
+Bounds are certain and often pessimistic: the ends of an enclosure are reached only if every input is at its worst at once. When the errors of the inputs are independent, they rarely all fall the same way, and a second measure of error describes what to expect. The *standard uncertainty* is the "uncertainty of the result of a measurement expressed as a standard deviation".[@jcgm2008gum, 2.3.1] It is written after the value with ±, so that 9.80 ± 0.02 m/s² means a value 9.80 m/s² with standard uncertainty 0.02 m/s². An enclosure is written in brackets, [9.78, 9.82] m/s², and means something else: that the value lies between the two ends.
 
 There are two ways to evaluate a standard uncertainty.
 
@@ -251,8 +242,6 @@ Write x = x₀(1 + ε) and y = y₀(1 + η), with ε and η independent errors o
 
 ### Bounds and uncertainties compared
 
-The two measures answer different questions, and neither replaces the other.
-
 | | Enclosure by bounds | Standard uncertainty |
 |---|---|---|
 | States | the true value lies in [a, b] | the value's expected spread |
@@ -268,13 +257,7 @@ A measurement is compared with a prediction, or with another measurement, by the
 
 z = |x − y| / √(u(x)² + u(y)²).  {#eq:verdict}
 
-The book's rule, used from here to the end:
-
-- z ≤ 3: the two agree;
-- z ≥ 5: they disagree;
-- 3 < z < 5: the evidence does not decide.
-
-The thresholds are a convention, and they rest on the law of errors, which comes later in the book. For errors distributed in that law, a difference beyond 3 standard uncertainties in either direction happens by chance 0.27 % of the time, and beyond 5 only 5.7 × 10⁻⁷ of the time.
+In this book two results agree when z ≤ 3 and disagree when z ≥ 5; between 3 and 5 the evidence does not decide. The thresholds are a convention. They rest on the law of errors, which comes later. For errors distributed in that law, a difference beyond 3 standard uncertainties in either direction happens by chance 0.27 % of the time, and beyond 5 only 5.7 × 10⁻⁷ of the time.
 
 ::: figure verdict
 {{svg:pro2.verdict}}
@@ -289,4 +272,4 @@ Kater also measured his pendulum against three different standard scales. Reduce
 `compare(theory, prediction, measurement)` in `simulation/data.py` reads a prediction against a measurement by equation {{num:eq:verdict}}, with the thresholds 3 and 5 as `SIGMAS` and `DISCOVERY`; a truncated theory's model error enters the combined uncertainty beside the measured one. Kater's figures are the record `KATER` in `simulation/datasets/seconds_pendulum.py`: the twelve runs as printed, their mean with the standard uncertainty of {{ref:ex:kater-mean}}, and the three scales' figures as statements without one.
 :::
 
-The ancient results meet the same test by enclosures. Aristarchus' enclosure [18, 20] does not contain the true ratio 389, so his hypothesis is refuted, however sound his geometry. Eratosthenes' circumference cannot be judged so cleanly. In Heath's stadion of 157.5 m his 250 000 stadia are 39 375 km; the meridian of the GRS80 ellipsoid, four times its quadrant, is {{eval:f"{4 * pro2.meridian_quadrant() / 1000:,.1f}".replace(",", " ")}} km,[@moritz2000grs80] and the difference is 1.6 %. But the stadion's length is uncertain by an amount no source states, and the roundings of the angle and the distance, if they were as supposed in {{ref:sec:propagation}}, would allow seven times as much. The figure is consistent with the Earth's size, and the test it passes is a weak one.
+The ancient results meet the same test by enclosures. Aristarchus' enclosure [18, 20] does not contain the true ratio 389, so his hypothesis is refuted, however sound his geometry. Eratosthenes' circumference cannot be judged so cleanly. In Heath's stadion of 157.5 m his 250 000 stadia are 39 375 km; the meridian of the GRS80 ellipsoid, four times its quadrant, is {{eval:f"{4 * pro2.meridian_quadrant() / 1000:,.1f}".replace(",", " ")}} km,[@moritz2000grs80] and the difference is 1.6 %. But the stadion's length is uncertain by an amount no source states, and the roundings of the angle and the distance, if they were as supposed in {{ref:sec:propagation}}, would allow seven times as much. The figure is consistent with the Earth's size, but with so wide an allowance it could hardly have failed.

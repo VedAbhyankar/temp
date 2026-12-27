@@ -498,6 +498,8 @@ void nr_rhs(const double *U, double *R, int with_ham) {
   }
 }
 void nr_set_excision(double alpha_cut) { EXCISE_ALPHA = alpha_cut; }
+/* (Holding only the potentials, the momenta left to evolve so that Gauss's law is kept, was tried on one charged
+   hole, m = 1, Q = 0.6: it went unstable at t = 2.9, as with no excision; the momenta's rates grow at the puncture.) */
 
 /* the algebraic constraints: det gt = 1, tr A = 0, chi above its floor */
 void nr_enforce(double *U) {

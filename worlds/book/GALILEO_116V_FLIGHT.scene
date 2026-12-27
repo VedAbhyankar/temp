@@ -1,0 +1,30 @@
+scene "Folio 116v, the flight: the ball handed on at the table's edge falls to the floor"
+  description "The second half of the throw from 1000 punti. The world starts from GALILEO_116V_RAMP at its watch leave: the ball's place and velocity at the table's edge are that world's, read at the moment of the watch with their ranges (rule 6.4.6), and nothing else of the ramp is carried over. The ball falls 828 punti to the floor in the Earth's pull computed from the planet's mass at its place. The check: the distance from the foot of the table at which it lands, against Galileo's 1500 punti on folio 116v and the closed form sqrt(20 h H / 7) = 1538 punti for a rolling ball, which needs neither the punto nor the pull."
+  no_evidence "Galileo's 1500 punti is read to the punto; his ramp, his ball and the friction of the turn are not recorded, and a ball that loses speed at the deflector lands short of the closed form; the punto at 0.94 mm (Drake 1973)"
+  view plane
+  follow Ball
+  show velocity
+
+tier 10
+
+let punto = 0.00094 m
+let reach = 2000 * punto
+
+axes 2
+step 0.0005 s
+planet earth
+theory newtonian
+
+start from GALILEO_116V_RAMP at leave
+
+body Ball
+  mass 0.05 kg
+
+watch floor: Ball.y reaches 0 m
+
+ask fall_time = floor.time
+ask distance_punti = (Ball.x at (floor.time) - reach) / punto
+compare (Ball.x at (floor.time) - reach) / punto with 1538 +- 1 as "a rolling ball's distance, sqrt(20 h H / 7) punti"
+compare (Ball.x at (floor.time) - reach) / punto with 1500 +- 1 as "Galileo's landing on folio 116v, 1500 punti"
+
+stop when floor

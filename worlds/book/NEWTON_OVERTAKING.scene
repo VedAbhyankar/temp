@@ -1,0 +1,53 @@
+scene "Newton's overtaking pendulums: 14 parts overtake 5, and 9 pass from A to B"
+  description "The Scholium to the laws of motion, third case: if A with 14 parts of motion overtakes B with 5 and goes on with 5, B goes on with 14, 9 parts having passed from A to B. The world starts from NEWTON_OVERTAKING_RELEASE at its end (rule 6.4.6): A, already swinging, is handed on; B is let go from rest where its chord to the lowest point is 5 feet. Both reach the bottom together and A, the faster, strikes B from behind. The balls press each other through a stiff spring of 20000 N/m that acts only while they overlap, with no loss, as Newton's corrected numbers suppose. The chord of each ball's rise after the blow, in feet, is its velocity at the bottom in parts (the proposition known to geometers that the Scholium cites): Newton's 5 and 14, within his 3 inches."
+  no_evidence "Newton's method with the program's own numbers: the balls as points that touch at 0.1 m, the blow perfectly elastic (Newton's corrected figures), the air left out; the release moment from the elliptic integral, so the balls meet within a few millimetres of the bottom, where the chord measures the velocity to a part in 1e-6"
+  view plane
+  follow Slower
+  link Faster Slower
+
+tier 10
+
+axes 2
+step 0.000125 s
+theory newtonian
+
+let length = 3.048 m
+let top = 4 m
+let gm = 3.986004418e14 m^3/s^2
+let ball = 0.157 kg
+let foot = 0.3048 m
+let k = 20000 N/m
+let soft = 0.0005 m
+let touch = 0.1 m
+let press = touch - distance(Faster, Slower)
+let overlap = 1 / 2 * (press + sqrt(press^2 + soft^2))
+
+start from NEWTON_OVERTAKING_RELEASE at end
+
+anchor Centre
+  place (0 m, -6371008.8 m)
+
+coordinate a
+body Faster
+  mass 0.157 kg
+  place = (-0.05 m + length * sin(a), top - length * cos(a))
+potential a_weight = -1 * gm * ball / distance(Faster, Centre)
+
+coordinate b
+  start -0.5053605102841573 rad
+  rate 0 rad/s
+body Slower
+  mass 0.157 kg
+  place = (0.05 m + length * sin(b), top - length * cos(b))
+potential b_weight = -1 * gm * ball / distance(Slower, Centre)
+
+potential contact = 1 / 2 * k * overlap^2
+
+ask a_reach = (Faster.x) max
+ask b_reach = (Slower.x) max
+ask a_after_feet = length * sqrt(2 * (1 - sqrt(1 - ((Faster.x) max + 0.05 m) * ((Faster.x) max + 0.05 m) / (length * length)))) / foot
+ask b_after_feet = length * sqrt(2 * (1 - sqrt(1 - ((Slower.x) max - 0.05 m) * ((Slower.x) max - 0.05 m) / (length * length)))) / foot
+compare length * sqrt(2 * (1 - sqrt(1 - ((Faster.x) max + 0.05 m) * ((Faster.x) max + 0.05 m) / (length * length)))) / foot with 5 +- 0.25 as "A goes on with 5 parts (Newton, within 3 inches)"
+compare length * sqrt(2 * (1 - sqrt(1 - ((Slower.x) max - 0.05 m) * ((Slower.x) max - 0.05 m) / (length * length)))) / foot with 14 +- 0.25 as "B goes on with 14 parts (Newton, within 3 inches)"
+
+stop at 2.3 s

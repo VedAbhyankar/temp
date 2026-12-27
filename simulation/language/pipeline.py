@@ -162,11 +162,30 @@ def check(text: str, *, file: str, folder: Optional[Path] = None, root: Optional
     """Run lex, parse, link, check and lower on a program read from `file`. Parts are read from `folder` (the file's
     folder by default) and the lock from `root`."""
     folder = Path(file).parent if folder is None else Path(folder)
-    table = tables.load_constructs()
     sources = {file: tuple(text.split("\n"))}
+    if not fragment and not declare:
+        from simulation.language import handover  # rule 6.4.6: a world that starts from another world's state
+        try:
+            prepared = handover.prepare(text, file=file, folder=folder, root=root)
+        except Exception as exc:  # the compiler's own failure: E901 on the first line
+            return Checked(file, (_compiler_error(file, text, exc),), sources, None, "the compiler failed")
+        if prepared is not None:
+            if prepared.errors:
+                return Checked(file, _sorted(prepared.errors), sources, None, FAILED)
+            inner = check(prepared.text, file=file, folder=folder, root=root)
+            moved = _sorted(prepared.map_error(e) for e in inner.errors)
+            form = _form_moved(inner.form, prepared) if inner.form is not None else None
+            return Checked(file, moved, {**inner.sources, **sources}, form, inner.lowering)
+    table = tables.load_constructs()
     try:
         linked = link_stage(text, file=file, folder=folder, root=root, table=table, elided=tuple(declare))
-        checked = check_stage(linked, table=table)
+        try:
+            checked = check_stage(linked, table=table)
+        except Exception:  # noqa: BLE001
+            if linked.errors:  # the check failed on a name the link refused (a let named as a unit, E303): the
+                # link's errors are the program's, and the failure that follows from them is no fault of the compiler
+                return Checked(file, _sorted(linked.errors), sources, None, FAILED)
+            raise
         found = list(linked.errors) + list(checked.errors)
         if any(error.primary.file != file for error in found) and linked.expansion is not None:
             sources.update(linked.expansion.sources)
@@ -186,6 +205,29 @@ def check(text: str, *, file: str, folder: Optional[Path] = None, root: Optional
         return Checked(file, (), sources, lowered, "")
     except Exception as exc:  # the compiler's own failure: E901 on the first line
         return Checked(file, (_compiler_error(file, text, exc),), sources, None, "the compiler failed")
+
+
+def _form_moved(form, prepared):
+    """A form lowered from a program with its hand-over written in (rule 6.4.6), its spans moved to the program as
+    written, so that a refusal of the run names the line the author wrote."""
+    def moved(span):
+        if not span:
+            return span
+        head, _, tail = span.rpartition(":")
+        name, _, line = head.rpartition(":")
+        if name != prepared.file or not line.isdigit():
+            return span
+        return f"{name}:{prepared.original_line(int(line))}:{tail}"
+
+    def call(c):
+        args = {k: dataclasses.replace(a, span=moved(a.span)) for k, a in c.args.items()}
+        return dataclasses.replace(c, span=moved(c.span), args=args)
+
+    questions = tuple(dataclasses.replace(q, span=moved(q.span)) for q in form.questions)
+    header = dict(form.header)
+    header["handed"] = F.Text(f"{Path(prepared.source).name} at {prepared.moment}"
+                              + (" (estimated)" if prepared.estimated else ""))
+    return dataclasses.replace(form, calls=tuple(call(c) for c in form.calls), questions=questions, header=header)
 
 
 def _sorted(found) -> tuple:

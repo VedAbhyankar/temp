@@ -81,7 +81,7 @@ A parabola is the section of a right cone by a plane parallel to one of its side
 bd² : fe² = ad : ae. {#eq:parabola-property}
 
 ::: proof The first property of the parabola, after Salviati's proof
-The idea: each ordinate of the parabola is the half-chord of a circle cut from the cone, and its square is a rectangle of which one side does not change.
+Each ordinate of the parabola is the half-chord of a circle cut from the cone, and its square is a rectangle of which one side does not change.
 
 1. Through $d$ the cone's base is a circle with diameter $ik$, and $bd$ is at right angles to $ik$. In a circle the square of a half-chord at right angles to a diameter equals the rectangle of the two pieces of the diameter (*Elements* III.35): $bd² = id · dk$.
 2. Through $e$ pass a plane parallel to the base. It cuts the cone in a circle with diameter $gh$, and in the same way $fe² = ge · eh$.
@@ -149,7 +149,7 @@ One horizontal throw at 3 m/s from 10 m, drawn three ways. Left: the distance ac
 A place in the plane needs two numbers once an origin and two directions are chosen, and different choices give different numbers for the same place. What does not change with the choice is the step from one place to another: its length, its direction and the way two steps combine. A step with these properties is a displacement, and the step from the origin to a body is its position vector $𝐫$. Two steps made one after the other, $𝐚$ then $𝐛$, end where $𝐛$ then $𝐚$ end, at the far corner of the parallelogram on the two ({{ref:fig:steps}}); this sum, $𝐚 + 𝐛$, is the diagonal from the common start. In components along two fixed directions the components add separately: (4, 1) m + (1, 3) m = (5, 4) m.
 
 ::: proof The two orders of two steps end at one place
-The idea: two equal and parallel sides make a parallelogram.
+Two equal and parallel sides make a parallelogram.
 
 1. Walk $𝐚$ from the start $S$ to $P$, then $𝐛$ from $P$ to $Q$. Walk $𝐛$ from $S$ to $P′$.
 2. The segments $SP′$ and $PQ$ are both the step $𝐛$: equal and parallel. A quadrilateral with one pair of opposite sides equal and parallel has its other pair equal and parallel (*Elements* I.33), so $P′Q$ is equal and parallel to $SP$, which is $𝐚$.
