@@ -22,7 +22,7 @@ The resistance caused by friction "only increases or decreases" with the load, "
 ::: modern
 F = μ N,
 
-with F the force that keeps the sliding going, N the push across the surfaces and μ a number that belongs to the pair of surfaces; μ ≈ 1/3 for Amontons's greased metals and wood. The area of contact does not appear.
+with F the force that keeps the sliding going, N the push across the surfaces, and μ, a number that belongs to the pair of surfaces; μ ≈ 1/3 for Amontons's greased metals and wood. The area of contact does not appear.
 :::
 
 The second half of the claim was the surprising one. A brick laid flat presses on the floor with the same weight as the brick stood on its end, over a third of the area, and it seemed obvious to the members that a broader face had more to rub. Philippe de La Hire repeated the test at once with blocks of wood whose faces stood in the ratio 1 to 8 under one load, and found that each needed the same force to start.[@hutchings2021amontons]
@@ -53,10 +53,10 @@ First experiment: the sled alone, 74 livres; after one minute and after ten minu
 | pressure N | rest | starting pull F | μ_s = F/N | σ | atan μ_s |
 |---|---|---|---|---|---|
 | 74 | 1 min, 10 min | 30 | 0.405 | 0.015 | 22.1° |
-| 874 | 1 min, 1 h | 406 | 0.4645 | 0.0013 | 24.9° |
-| 2474 | ½ s | 586 | 0.2369 | 0.0004 | 13.3° |
+| 874 | 1 min, 1 hour | 406 | 0.4645 | 0.0013 | 24.9° |
+| 2474 | 0.5 s | 586 | 0.2369 | 0.0004 | 13.3° |
 | 2474 | 2 s | 1106 | 0.4470 | 0.0004 | 24.1° |
-| 2474 | 1 min, 2 h | 1116 | 0.4511 | 0.0004 | 24.3° |
+| 2474 | 1 min, 2 hours | 1116 | 0.4511 | 0.0004 | 24.3° |
 :::
 
 Worked out for the heaviest sled after two hours:
@@ -90,7 +90,7 @@ The mass and the pull of the Earth cancel. The steepest tilt at which a block ca
 
 The same statement has a picture. The bed's whole push on the block, the vector sum of N and F, makes with the bed's normal an angle whose tangent is F/N. Coulomb's law allows every push whose angle is at most φ, with tan φ = μ_s: the allowed pushes fill a {{define:cone of friction}} about the normal, a wedge of half-angle φ in the plane of {{ref:fig:tilt}}. A block at rest needs a push straight up, equal to its weight, and that push leans from the bed's normal by the tilt θ itself. It lies inside the cone while θ ≤ φ. At θ = φ it lies along the cone's edge, and past it no push the bed can give will hold the block.
 
-The run of {{ref:fig:tilt}} raises the bed by 0.1 degree each second from 20 degrees, and the block holds through the state at 31.39 s, where the tilt is 23.139°, and slides from the state at 31.40 s, at 23.140°. Equation {{num:eq:repose}} puts the slip at 23.1395°, between the two. The bed turns about its foot while the block rests, so the block moves on a circle about the hinge and needs a push toward it of m l ω² for a turning rate ω and a distance l from the hinge; with ω = 0.1 degree a second and l = 1 m, that delays the slip by 1.6 × 10⁻⁵ degree, beneath the run's resolution of 0.001 degree.
+The run of {{ref:fig:tilt}} raises the bed by 0.1 degree each second from 20 degrees, and the block holds through the state at 31.39 s, where the tilt is 23.139°, and slides from the state at 31.40 s, at 23.140°. Equation {{num:eq:repose}} puts the slip at 23.1395°, between the two. The bed turns about its foot while the block rests, so the block moves on a circle about the hinge and needs a push toward it of m l ω² for a turning rate ω at the distance l from the hinge; with ω = 0.1 degree a second and l = 1 m, that delays the slip by 1.6 × 10⁻⁵ degree, beneath the run's resolution of 0.001 degree.
 
 ::: sim
 `worlds/book/COULOMB_TILTING_PLANE.scene` writes the block of 74 livres, 36.223 kg, as one coordinate, its distance up the bed, whose place turns with the tilt 20° + 0.1° t; the Earth pulls it from its centre. The friction is a Rayleigh function, `dissipation friction = mu * block * gm / distance(Block, Centre)^2 * cos(tilt) * sqrt(dot(Block.v, along)^2)`, μ N times the speed along the bed, positively homogeneous of degree one in the velocity. For such a function the solver steps the world event by event (A19.10): at rest it holds the block while the other forces lie inside the set of forces the function allows, μ N along the bed either way, and lets it go along the would-be motion otherwise; a stop is found by bisecting the step. Two limits stand in the world and its principles report. The function has one coefficient for rest and for sliding, so μ_k cannot be set below μ_s in the same world; and N is written as the part of the weight across the bed, since the coordinate has eliminated the bed and the bed's push is no variable of the solver. Run on the reference engine at 0.01 s in 13 s by `python3 tools/book_figures/part2_contact_runs.py COULOMB_TILTING_PLANE`.
@@ -196,7 +196,7 @@ The world `GLASS_BALL_BOUNCES` drops a glass ball one inch across, 0.021 45 kg, 
 | 4 | 0.298 11 m | 0.878 70 | 0.937 66 | 1.0299 ms |
 | 5 | 0.261 95 m | 0.878 70 | 0.937 59 | 1.0300 ms |
 
-against e² = 0.878 91 and e = 0.9375. The run's ratios lie a little above e and its rises a little below e², by 1 and 2 parts in 10⁴. While the ball is pressed into the floor its weight acts too, so the oscillation of the proof is centred m g/k = 1.05 μm below the floor's level, a thousandth of the deepest pressing, and the ball is fastest there; the run measures parting and meeting speeds where the ball crosses the floor's level itself. Each flight lasts 0.937 39 to 0.937 43 of the one before.
+against e² = 0.878 91 and e = 0.9375. The run's ratios lie a little above e and its rises a little below e², by 1 and 2 parts in 10⁴. While the ball is pressed into the floor its weight acts too, so the oscillation of the proof is centred below the floor's level by m g/k, which is 1.05 μm, a thousandth of the deepest pressing, and the ball is fastest there; the run measures parting and meeting speeds where the ball crosses the floor's level itself. Each flight lasts 0.937 39 to 0.937 43 of the one before.
 
 ::: figure bounce
 {{svg:ch15.bounce}}
@@ -234,13 +234,13 @@ We follow the slip of the contact point as the normal impulse grows, in Darboux'
 
 A ball of radius r and mass m, I = (2/5) m r², strikes a level floor at 2 m/s and 45 degrees, with no spin, so that its velocity has the parts u = 1.4142 m/s along the floor and w = 1.4142 m/s into it. The floor and the ball have e = 15/16, and μ is the coefficient of friction during the blow.
 
-The normal impulse is P = (1 + e) m w = 1.9375 × 1.4142 m/s × m = 2.7400 m/s × m. The contact point slides forward at u − r ω, where ω is the ball's spin, positive when it turns forward. A friction impulse J against the slide slows the centre by J/m and spins the ball forward by J r/I = (5/2) J/(m r), so it changes the slip by
+Every impulse below is written per unit of the ball's mass. The normal impulse is P/m = (1 + e) w = 1.9375 × 1.4142 m/s = 2.7400 m/s. The contact point slides forward at u − r ω, where ω is the ball's spin, positive when it turns forward. A friction impulse J against the slide slows the centre by J/m and spins the ball forward by J r/I = (5/2) J/(m r), so it changes the slip by
 
 ΔJ (1/m + r²/I) = (7/2) ΔJ/m.
 
-To stop the slip from u = 1.4142 m/s takes J* = (2/7) m u = 0.4041 m/s × m. The friction can give up to μ P = 2.7400 μ m/s × m during the blow. So:
+To stop the slip from u = 1.4142 m/s takes the impulse J_s with J_s/m = (2/7) u = 0.4041 m/s. The friction can give up to μ P/m = 2.7400 μ m/s during the blow. So:
 
-- if μ ≥ 0.4041/2.7400 = 0.1475, the slip stops during the blow and the ball leaves rolling, with u′ = u − J*/m = (5/7) u = 1.0102 m/s and ω′ r = 1.0102 m/s;
+- if μ ≥ 0.4041/2.7400 = 0.1475, the slip stops during the blow and the ball leaves rolling, with u′ = u − J_s/m = (5/7) u = 1.0102 m/s and ω′ r = 1.0102 m/s;
 - if μ < 0.1475, it slides throughout, and u′ = u − μ (1 + e) w; for μ = 0.1, u′ = 1.1402 m/s.
 
 The ball rises at e w = 1.3258 m/s. It leaves at atan(1.0102/1.3258) = 37.3° from the vertical in the first case and at atan(1.1402/1.3258) = 40.7° in the second, against the 45° at which it came. A rough floor sends a slanted ball off more steeply than it arrived, with forward spin.
@@ -256,7 +256,7 @@ The floor's push across its surface and the bed's push along it while the block 
 
 Jean le Rond d'Alembert{{index:Alembert, Jean le Rond d'}} gave the general principle in his *Traité de dynamique* of 1743. Each body of a system connected by rods, threads and surfaces would move, if it were free, with the motion the applied forces give it. Each such motion can be split into the motion the body takes and a motion that the connections destroy; the destroyed motions must be such that, if they alone were impressed, the system would stay in equilibrium.[@alembert1743, part 2, chap. 1] The problem of motion becomes a problem of statics, the balance of the destroyed motions, which the connections settle by the rules of equilibrium of levers and strings.
 
-Lagrange wrote the condition of equilibrium in the *Méchanique analitique* as a sum of works, and with it d'Alembert's principle.[@lagrange1788] For a connection written as a condition g(q) = 0 on the coordinates q, the motions it allows are those with ∇g · q̇ = 0, tangent to the surface g = 0. An ideal connection, a rod with no friction at its pins, a smooth wire, does no work on any motion it allows. That fixes the direction of its force: the force 𝐐 of an ideal constraint lies along ∇g,
+Lagrange wrote the condition of equilibrium in the *Méchanique analitique* as a sum of works, and with it d'Alembert's principle.[@lagrange1788] For a connection written as a condition g(q) = 0 on the coordinates q, the motions it allows are those with $∇g · q̇ = 0$, tangent to the surface g = 0. An ideal connection, a rod with no friction at its pins, a smooth wire, does no work on any motion it allows. That fixes the direction of its force: the force 𝐐 of an ideal constraint lies along ∇g,
 
 𝐐 = λ ∇g,  {#eq:multiplier}
 
@@ -299,10 +299,10 @@ Claim: a straight ladder of length 2l, of any distribution of its mass m with it
 
 The idea: while both ends touch, the middle moves on a circle about the corner, its horizontal speed grows only while the wall pushes, and the wall stops pushing where that speed is greatest.
 
-1. While both ends touch, the middle is at (l cos θ, l sin θ) from the corner. Its speed is l θ̇, and the ladder turns at θ̇.
-2. Nothing does work but the weight, so ½ m (l² + k²) θ̇² = m g l (sin θ₀ − sin θ), and θ̇² = 2 g l (sin θ₀ − sin θ)/(l² + k²).
-3. The only horizontal force is the wall's push, so the wall pushes while the middle's horizontal speed, l sin θ θ̇, grows, and would have to pull once it falls.
-4. Its square is l² sin²θ θ̇² = C sin²θ (sin θ₀ − sin θ), with C = 2 g l³/(l² + k²). As θ falls, s = sin θ falls from sin θ₀, and s² (sin θ₀ − s) is greatest where 2 s sin θ₀ − 3 s² = 0, at s = (2/3) sin θ₀.
+1. While both ends touch, the middle is at (l cos θ, l sin θ) from the corner. Its speed is $l θ̇$, and the ladder turns at $θ̇$.
+2. Nothing does work but the weight, so $½ m (l² + k²) θ̇² = m g l (sin θ₀ − sin θ)$, and $θ̇² = 2 g l (sin θ₀ − sin θ)/(l² + k²)$.
+3. The only horizontal force is the wall's push, so the wall pushes while the middle's horizontal speed, $l sin θ θ̇$, grows, and would have to pull once it falls.
+4. Its square is $l² sin²θ θ̇² = C sin²θ (sin θ₀ − sin θ)$, with C = 2 g l³/(l² + k²). As θ falls, s = sin θ falls from sin θ₀, and s² (sin θ₀ − s) is greatest where 2 s sin θ₀ − 3 s² = 0, at s = (2/3) sin θ₀.
 5. The top is at the height 2 l sin θ, so it leaves the wall at two thirds of its starting height, whatever k.
 :::
 
@@ -327,13 +327,13 @@ The last line is the turning effect of the floor's push at A, whose place relati
 
 ÿ_A = ÿ_G − l cos θ θ̈ + l sin θ θ̇².
 
-Put in ÿ_G and θ̈:
+Put in $ÿ_G$ and $θ̈$:
 
 ÿ_A = (N/m) (1 + 3 cos²θ − 3 μ sin θ cos θ) − g + l θ̇² sin θ.  {#eq:painleve}
 
-Write it ÿ_A = p N/m + b, with p = 1 + 3 cos²θ − 3 μ sin θ cos θ and b = l θ̇² sin θ − g. The floor obeys equation {{num:eq:unilateral}} with ÿ_A in place of g: N ≥ 0, ÿ_A ≥ 0, N ÿ_A = 0. For small μ, p > 0 and there is one answer: N = 0 if b ≥ 0, and N = −m b/p otherwise. If μ is large enough that p < 0, a push makes the end accelerate down into the floor, and:
+Write it $ÿ_A = p N/m + b$, with $p = 1 + 3 cos²θ − 3 μ sin θ cos θ$ and $b = l θ̇² sin θ − g$. The floor obeys equation {{num:eq:unilateral}} with $ÿ_A$ in place of g: $N ≥ 0$, $ÿ_A ≥ 0$, $N ÿ_A = 0$. For small μ, p > 0 and there is one answer: N = 0 if b ≥ 0, and N = −m b/p otherwise. If μ is large enough that p < 0, a push makes the end accelerate down into the floor, and:
 
-- if b < 0, N = 0 gives ÿ_A = b < 0, into the floor, and ÿ_A = 0 needs N = −m b/p < 0, a pull: no answer;
+- if b < 0, N = 0 gives $ÿ_A = b < 0$, into the floor, and $ÿ_A = 0$ needs N = −m b/p < 0, a pull: no answer;
 - if b > 0, both N = 0, the end lifting off, and N = −m b/p > 0, the end staying on the floor, satisfy every condition: two answers.
 
 The coefficient p is negative where μ > (1 + 3 cos²θ)/(3 sin θ cos θ) = (tan²θ + 4)/(3 tan θ), which is least at tan θ = 2, θ = 63.43°, with μ = 4/3 ({{ref:fig:painleve}}).[@cheesman2021painleve] No material has a coefficient as large as 4/3 often, and the rod was long taken for a curiosity. It shows that the rigid body and Coulomb's law together are not a closed theory: the push across the contact, which the rigid body leaves to the condition, cannot always be fixed by it. The way out is to give the contact a stiffness, so that the push follows from how far the bodies press into each other, as the floor of the bouncing ball did; a rigid body is then the limit of a very stiff one, and the paradoxical motions become very short, violent episodes of that stiff contact.
@@ -361,7 +361,7 @@ Claim: if C and D are convex, closed and disjoint, and one of them is bounded, t
 The idea: take the nearest points of the two sets; the plane halfway between them, at right angles to the segment that joins them, separates the sets, because a point of D on the wrong side would give a nearer pair.
 
 1. The distance |𝐱 − 𝐲| over 𝐱 in D and 𝐲 in C has a least value, attained at a pair 𝐝, 𝐜, because one set is bounded and both are closed. It is greater than zero, since the sets are disjoint.
-2. Let 𝐚 = 𝐝 − 𝐜. Suppose a point 𝐱 of D had 𝐚 · 𝐱 < 𝐚 · 𝐝. The points 𝐝 + t (𝐱 − 𝐝), 0 ≤ t ≤ 1, lie in D, by convexity. Their squared distance from 𝐜 is f(t) = |𝐚 + t (𝐱 − 𝐝)|², and f′(0) = 2 𝐚 · (𝐱 − 𝐝) < 0, so for small t a point of D is nearer to 𝐜 than 𝐝 is, against step 1. So 𝐚 · 𝐱 ≥ 𝐚 · 𝐝 on D.
+2. Let 𝐚 = 𝐝 − 𝐜. Suppose a point 𝐱 of D had 𝐚 · 𝐱 < 𝐚 · 𝐝. The points 𝐝 + t (𝐱 − 𝐝), 0 ≤ t ≤ 1, lie in D, by convexity. Their squared distance from 𝐜 is f(t) = |𝐚 + t (𝐱 − 𝐝)|², and f′(0) = 2 𝐚 · (𝐱 − 𝐝) < 0, so for small enough t, a point of D is nearer to 𝐜 than 𝐝 is, against step 1. So 𝐚 · 𝐱 ≥ 𝐚 · 𝐝 on D.
 3. In the same way 𝐚 · 𝐲 ≤ 𝐚 · 𝐜 on C.
 4. And 𝐚 · 𝐝 − 𝐚 · 𝐜 = |𝐚|² > 0. With b = 𝐚 · (𝐜 + 𝐝)/2, D lies on one side of the plane 𝐚 · 𝐱 = b and C on the other, each at least |𝐚|²/2 from it in the measure 𝐚 · 𝐱.
 :::
@@ -413,7 +413,7 @@ Hertz applied this to the impact of two spheres in the last section of his paper
 
 The contact lasts
 
-T = 2.9432 δ_m/v,  {#eq:hertz-time}
+T = 2.9433 δ_m/v,  {#eq:hertz-time}
 
 or, written out, $T = 2.8683 (m_r²/(R_r E_r² v))^{1/5}$: slower blows last longer, as the inverse fifth root of the speed.
 
@@ -422,27 +422,27 @@ The idea: the approach δ obeys an equation of energy alone, and the time to the
 
 1. While the bodies press, the energy of relative motion and the elastic energy add to a constant: $½ m_r (dδ/dt)² + (8/15) E_r √R_r δ^{5/2} = ½ m_r v²$. With equation {{num:eq:hertz-approach}} this is $(dδ/dt)² = v² (1 − (δ/δ_m)^{5/2})$.
 2. The time from first touch to the deepest point is the integral of dt = dδ/(dδ/dt) from δ = 0 to δ_m. With x = δ/δ_m it is $(δ_m/v) ∫₀^1 dx/√(1 − x^{5/2})$.
-3. Put $x^{5/2} = y$. The integral becomes $(2/5) ∫₀^1 y^{−3/5} (1 − y)^{−1/2} dy$, which is (2/5) B(2/5, 1/2) = (2/5) Γ(2/5) Γ(1/2)/Γ(9/10), with B Euler's beta function and Γ his gamma function. Numerically it is 0.4 × 2.218 16 × 1.772 45/1.068 63 = 1.4716, Hertz's number.
-4. The parting takes as long as the pressing, so T = 2 × 1.4716 δ_m/v = 2.9432 δ_m/v.
+3. Put $x^{5/2} = y$. The integral becomes $(2/5) ∫₀^1 y^{−3/5} (1 − y)^{−1/2} dy$, which is (2/5) B(2/5, 1/2) = (2/5) Γ(2/5) Γ(1/2)/Γ(9/10), with B Euler's beta function and Γ his gamma function. Numerically it is 0.4 × 2.218 16 × 1.772 45/1.068 63 = 1.471 64; Hertz gives 1.4716.
+4. The parting takes as long as the pressing, so T = 2 × 1.471 64 δ_m/v = 2.9433 δ_m/v.
 :::
 
-Hertz worked his example for two equal balls of steel, 25 mm in radius, meeting at 10 mm/s: the circle of contact grows to a radius of 0.13 mm, and the contact lasts 0.00038 s.[@hertz1882, 171] Two balls of steel as large as the Earth, meeting at the same speed, would stay in contact for nearly 27 hours: T grows as the radius, since m_r grows as R³ and m_r²/R_r as R⁵.
+Hertz worked his example for two equal balls of steel, 25 mm in radius, meeting at 10 mm/s: the circle of contact grows to a radius of 0.13 mm, and the contact lasts 0.00038 s.[@hertz1882, 171] Two balls of steel as large as the Earth, meeting at the same speed, would stay in contact for nearly 27 hours: T grows as the radius, since m_r grows as R³ and $m_r²/R_r$ as R⁵.
 
 ::: forms Hertz, "On the contact of elastic solids", the impact of two steel spheres, in the English translation of 1896
 "When the radius of the spheres is 25 mm., the velocity 10 mm/sec, then a_m = 0·13 mm., T = 0·00038 sec"; for spheres as large as the earth, the duration of contact would be "nearly 27 hours".[@hertz1896miscellaneous, 162]
 ::: modern
-For steel with E = 2.0 × 10¹¹ Pa, ν = 0.3 and density 7850 kg/m³, a ball of 25 mm radius has m = 0.5138 kg; for two equal balls m_r = 0.2569 kg, R_r = 12.5 mm and E_r = E/(2 (1 − ν²)) = 1.0989 × 10¹¹ Pa. At v = 0.01 m/s equation {{num:eq:hertz-approach}} gives δ_m = 1.309 μm and the radius of the circle of contact a = √(R_r δ_m) = 0.128 mm, which is Hertz's a_m, and equation {{num:eq:hertz-time}} T = 2.9432 × 1.309 μm/(0.01 m/s) = 385 μs. Hertz's 0.00038 s is 1.7 per cent shorter; his elastic constants for steel are folded into his own numerical coefficients and are not stated with them.
+For steel with E = 2.0 × 10¹¹ Pa, ν = 0.3 and density 7850 kg/m³, a ball of 25 mm radius has m = 0.5138 kg; for two equal balls m_r = 0.2569 kg, R_r = 12.5 mm and E_r = E/(2 (1 − ν²)) = 1.0989 × 10¹¹ Pa. At v = 0.01 m/s equation {{num:eq:hertz-approach}} gives δ_m = 1.309 μm and the radius of the circle of contact a = √(R_r δ_m) = 0.128 mm, which is Hertz's a_m, and equation {{num:eq:hertz-time}} T = 2.9433 × 1.309 μm/(0.01 m/s) = 385 μs. Hertz's 0.00038 s is 1.4 per cent shorter, and his rule for steel, which gives 378.6 μs, 1.7 per cent; his elastic constants for steel are folded into his own numerical coefficients and are not stated with them.
 :::
 
 The world `HERTZ_STEEL_BALLS` sets three pairs of Hertz's steel balls meeting at 0.01, 0.1 and 1 m/s, each pair pressing through the energy of equation {{num:eq:hertz-energy}} and nothing else:
 
 | speed of approach | time of contact, run | equation {{num:eq:hertz-time}} | Hertz's rule for steel | deepest approach, run | greatest force |
 |---|---|---|---|---|---|
-| 0.01 m/s | 385.259 μs | 385.250 μs | 378.6 μs | 1.308 95 μm | 24.5 N |
-| 0.1 m/s | 243.082 μs | 243.076 μs | 238.9 μs | 8.258 90 μm | 389 N |
-| 1 m/s | 153.375 μs | 153.371 μs | 150.7 μs | 52.110 2 μm | 6162 N |
+| 0.01 m/s | 385.259 μs | 385.259 μs | 378.6 μs | 1.308 95 μm | 24.5 N |
+| 0.1 m/s | 243.082 μs | 243.082 μs | 238.9 μs | 8.258 90 μm | 389 N |
+| 1 m/s | 153.375 μs | 153.375 μs | 150.7 μs | 52.110 2 μm | 6162 N |
 
-The runs lie 2 to 3 parts in 10⁵ above the closed form, the width of the softening with which the world starts the contact; the deepest approaches agree with equation {{num:eq:hertz-approach}} to the figures shown; each pair parts at its meeting speed to 2 parts in 10¹⁰. Plotted against the time scaled by its contact, the three forces fall on one curve ({{ref:fig:hertz}}). A blow a hundred times faster is only 2.51 times shorter, since 100 to the power 1/5 is 2.51, and 250 times harder.
+The times of contact of the runs agree with the closed form to 1 part in 10⁸; the deepest approaches agree with equation {{num:eq:hertz-approach}} to the figures shown; each pair parts at its meeting speed to 2 parts in 10¹⁰. Plotted against the time scaled by its contact, the three forces fall on one curve ({{ref:fig:hertz}}). A blow a hundred times faster is only 2.51 times shorter, since 100 to the power 1/5 is 2.51, and 250 times harder.
 
 ::: figure hertz
 {{svg:ch15.hertz}}
@@ -472,7 +472,7 @@ atan(586/2474) = 13.3°, atan(1106/2474) = 24.1°, atan(1116/2474) = 24.3°; a s
 ::: problem sled-viscous derivation
 ★★ Suppose the friction of Coulomb's sled grew in proportion to its speed, F = β v, with no other friction. Pulled from rest by a constant weight, how would the ratio of the times of the last two pieds and the first two of a four-pied course compare with √2 − 1? Is it the same for every weight?
 ::: shows
-The sled approaches a steady speed v∞ = P/β exponentially; x(t) = v∞ (t − τ (1 − e^{−t/τ})), τ = M/β. The second half then takes a larger share of the time than √2 − 1 (it tends to 1 for a course long compared with v∞ τ), and the ratio depends on the weight through v∞ τ/L.
+The sled approaches a steady speed v_T = P/β exponentially; x(t) = v_T (t − τ (1 − e^{−t/τ})), τ = M/β. The second half then takes a larger share of the time than √2 − 1 (it tends to 1 for a course long compared with v_T τ), and the ratio depends on the weight through v_T τ/L.
 :::
 
 ::: problem bounce-total computational
@@ -484,19 +484,19 @@ T = 0.3191 s × 31 = 9.89 s; e^{2n} × 0.5 m < 0.001 m needs n > ln 500/(2 ln(16
 ::: problem tennis-ball estimate
 ★★ The rules of tennis require a ball dropped from 100 inches onto a smooth, rigid block to rebound between 53 and 58 inches. What range of e does that allow, if the air is neglected? Why does the air matter more for a tennis ball than for a glass one?
 ::: shows
-e = √(53/100) = 0.728 to √(58/100) = 0.762. A tennis ball's terminal speed is near 20 m/s, a glass ball's several times larger, so the air takes a larger share of a tennis ball's fall of 2.5 m.
+e = √(53/100) = 0.728 to √(58/100) = 0.762. A tennis ball's terminal speed is near 22 m/s and that of a glass ball one inch across near 38 m/s, so the air takes a larger share of a tennis ball's fall of 2.5 m.
 :::
 
 ::: problem ladder-mass derivation
 ★★ Show that the result of the ladder, a top leaving the wall at two thirds of its starting height, holds for any distribution of the mass along the ladder with its centre of mass at the middle. Where does it change if the centre of mass lies at a distance c from the foot, away from the middle?
 ::: shows
-Steps 1 to 5 of the proof never use k except in C, which drops out of the maximization. With the centre of mass at c from the foot, both ends touching, it is at ((2l − c) cos θ, c sin θ), and the energy gives θ̇² = 2 g c (sin θ₀ − sin θ)/((2l − c)² sin²θ + c² cos²θ + k²). The factor in the denominator now changes with θ, so the wall still lets go where (2l − c) sin θ θ̇ is greatest, but at an angle that depends on c and k: for 2l = 2 m, θ₀ = 60° and k² = 0.1 m², sin θ = 0.494 sin θ₀ with c = 0.5 m and 0.760 sin θ₀ with c = 1.5 m. Two thirds belongs to c = l alone.
+Steps 1 to 5 of the proof never use k except in C, which drops out of the maximization. With the centre of mass at c from the foot, both ends touching, it is at ((2l − c) cos θ, c sin θ), and the energy gives $θ̇² = 2 g c (sin θ₀ − sin θ)/((2l − c)² sin²θ + c² cos²θ + k²)$. The factor in the denominator now changes with θ, so the wall still lets go where $(2l − c) sin θ θ̇$ is greatest, but at an angle that depends on c and k: for 2l = 2 m, θ₀ = 60° and k² = 0.1 m², sin θ = 0.494 sin θ₀ with c = 0.5 m and 0.760 sin θ₀ with c = 1.5 m. Two thirds belongs to c = l alone.
 :::
 
 ::: problem painleve-check computational
-★★ For a uniform rod at θ = 60° sliding away from its centre's foot with μ = 1.5, find p of equation {{num:eq:painleve}}. If the rod is sliding with θ̇ = 0, how many motions does the floor allow?
+★★ For a uniform rod at θ = 60° sliding away from its centre's foot with μ = 1.5, find p of equation {{num:eq:painleve}}. If the rod is sliding with $θ̇ = 0$, how many motions does the floor allow?
 ::: shows
-p = 1 + 3 × 0.25 − 3 × 1.5 × 0.866 × 0.5 = −0.199 < 0. With θ̇ = 0, b = −g < 0: no N ≥ 0 satisfies the conditions, so there is no motion.
+p = 1 + 3 × 0.25 − 3 × 1.5 × 0.866 × 0.5 = −0.199 < 0. With $θ̇ = 0$, $b = −g < 0$: no N ≥ 0 satisfies the conditions, so there is no motion.
 :::
 
 ::: problem sat-triangles derivation

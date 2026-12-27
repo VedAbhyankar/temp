@@ -189,6 +189,8 @@ def glass_ball_bounces():
 
 
 HERTZ = {"E": 2.0e11, "nu": 0.3, "rho": 7850.0, "R": 0.025}
+# the time to the deepest point in units of the deepest approach over the speed, (2/5) B(2/5, 1/2) = 1.471 637 6
+HERTZ_HALF = 0.4 * math.gamma(0.4) * math.gamma(0.5) / math.gamma(0.9)
 
 
 def hertz_closed(v):
@@ -197,7 +199,7 @@ def hertz_closed(v):
     ms, rs, es = m / 2, R / 2, E / (2 * (1 - nu * nu))
     a = (15 * ms * v * v / (16 * es * math.sqrt(rs))) ** 0.4
     return {"mass": m, "reduced_mass": ms, "reduced_radius": rs, "reduced_modulus": es, "approach": a,
-            "time": 2 * 1.4716 * a / v, "force": 4 / 3 * es * math.sqrt(rs) * a**1.5,
+            "time": 2 * HERTZ_HALF * a / v, "force": 4 / 3 * es * math.sqrt(rs) * a**1.5,
             "time_hertz_rule": 0.000024 * (R * 1000) * (v * 1000) ** -0.2}  # fmt: skip
 
 

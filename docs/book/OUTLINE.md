@@ -628,9 +628,10 @@ historical figure beside the run:
 - PENDULUM_ON_A_JOINT (runs): a bob held by a joint (a Lagrange multiplier) beside one written by its angle; periods
   2.151 754 1 and 2.151 754 2 s against the closed form 2.151 754 3 s; the rod held to 10⁻¹³ m.
 - LADDER_LEAVES_THE_WALL (runs): a ladder on a smooth wall and floor, two unilateral constraints; the wall lets go at
-  two thirds of the top's height (see the text for the run's numbers).
+  two thirds of the top's height: the wall's push falls through zero at 0.629 09 s with the top at 1.732 051 m and the
+  ladder at 35.264 39°, against 1.732 051 m and 35.264°; the middle's final speed 1.304 189 m/s against 1.304 190 m/s.
 - HERTZ_STEEL_BALLS (runs): Hertz's 25 mm steel balls at 0.01, 0.1 and 1 m/s through his elastic energy; contacts
-  385.259, 243.082, 153.375 μs against 385.250, 243.076, 153.371 μs; Hertz's own 0.00038 s at 10 mm/s.
+  385.259, 243.082, 153.375 μs, equal to the closed form with (2/5) B(2/5, 1/2) to 1 part in 10⁸; Hertz's own 0.00038 s at 10 mm/s.
 - COULOMB_REPOSE_LAW (needed): the oak's starting friction growing with the time of rest (art. 9), a friction with a
   state (the age of the contact) whose law the world writes.
 - COULOMB_SLED_STATIC_KINETIC (needed): one sled that starts at μ_s = 0.45 and slides at μ_k = 0.108.
