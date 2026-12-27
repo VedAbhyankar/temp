@@ -30,8 +30,8 @@
   --font-mono: "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
   --font-math: "STIX Two Math", "Cambria Math", "Latin Modern Math", "DejaVu Math TeX Gyre", "STIX Two Text",
     "Iowan Old Style", Georgia, serif;
-  --measure: 42rem;
-  --wide: 54rem;
+  --measure: 58rem;
+  --wide: 70rem;
   color-scheme: light;
 }
 
@@ -51,14 +51,14 @@ body {
 
 /* layout */
 .book {
-  max-width: 82rem;
+  max-width: 98rem;
   margin: 0 auto;
   padding: 2rem 16px 5rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
-.book.index { max-width: 56rem; }
+.book.index { max-width: 72rem; }
 main.chapter { min-width: 0; max-width: var(--wide); }
 @media (min-width: 1100px) {
   .book:not(.index) { grid-template-columns: 16rem minmax(0, 1fr); column-gap: 3.5rem; padding-inline: 2rem; }
