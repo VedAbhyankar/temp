@@ -246,6 +246,23 @@ measurement in plain sentences, one fact to a sentence. Use a notation the reade
 only as something seen, and say at once in one plain sentence what it will turn out to be. A result that needs an
 argument (such as "no ratio of whole numbers is exactly √2") comes where its argument is, not in the opening.
 
+### 5c. Framings the owner has struck
+
+Each of these was found in the book and struck by the owner (2026-12-27 and 28). Write the plain description the model
+books write instead.
+
+- A sentence that opens with "Each" or "Every" and states a general verdict before the reader has the cases: "Each is
+  a statement of symmetry: …", "Every square root in the computation is replaced by …", "Each doubling uses one
+  theorem …". Say who does what to which object: "Archimedes doubles the number of sides with one theorem of Euclid".
+- A clause that repeats the sentence it belongs to: "The scribes counted in sixties, … and once the numbers are read
+  that way they make sense."
+- A trailing appositive that names a pattern or a moral: "…, the pattern of Eudoxus' definition and of Archimedes'
+  polygons"; a closing line that generalises a section into a lesson: "Every measurement in this book has a limit of
+  that kind."
+- A dangling opening phrase: "Written in our digits the numbers look meaningless."
+- Lists of three or pairs set up for rhythm ("A in B", "X and Y", "A, B and X, not D"), a colon that announces a
+  verdict, and any sentence that tells the reader what a passage means instead of letting it show.
+
 ## 6. Figures
 
 The book is not a print book. Geometry carries the physics, and every concept gets its picture: a frame drawn when

@@ -40,7 +40,7 @@ The stadion makes this harder than it looks, because k is not known: the length 
 - C = 250 000 × 157.5 m = 39 375 km
 :::
 
-Each step carries an assumption: Pliny's ratio, the royal cubit, and the identification of Eratosthenes' stadion with the one Pliny meant. Heath himself writes that "there is some question" about it. Here the factor of the conversion is less certain than either the angle or the distance.
+The computation assumes Pliny's ratio, the royal cubit of 0.525 m, and that Eratosthenes' stadion is the one Pliny meant. Heath himself writes that "there is some question" about it. Here the factor of the conversion is less certain than either the angle or the distance.
 
 The units of physics are now defined so that no such question can arise. Since 2019 the second has been defined by fixing the frequency of a transition of the caesium-133 atom at exactly 9 192 631 770 per second, and the metre by fixing the speed of light in vacuum at exactly 299 792 458 metres per second.[@bipm2019si, 2.3.1] A laboratory that can count the oscillations of caesium and time a beam of light holds the same metre as every other.
 
@@ -264,7 +264,7 @@ In this book two results agree when z ≤ 3 and disagree when z ≥ 5; between 3
 The verdict scale, in standard uncertainties of the difference: agreement to 3, disagreement from 5, undecided between. Kater's two halves, runs A to F against runs G to M, differ by {{eval:f"{pro2.kater_halves()[2]:.2f}"}}. His figures by two scales differ by 32 times the standard uncertainty of his mean, a standard uncertainty that does not contain the scales' disagreement.
 :::
 
-Kater's twelve runs can be tested against themselves. Split them into the first six and the last six. Each half has its mean and its standard uncertainty, from its own scatter, and the halves are independent: the first gives 39.138 275 ± 0.000 089 inch and the second 39.138 297 ± 0.000 030 inch. Their difference is 0.000 022 inch, and by equation {{num:eq:verdict}} that is z = {{eval:f"{pro2.kater_halves()[2]:.2f}"}}. They agree: the runs behave as twelve draws about one value.
+Kater's twelve runs can be tested against themselves. Split them into the first six and the last six, and give each half the mean and the standard uncertainty of its own scatter. The halves are independent. The first gives 39.138 275 ± 0.000 089 inch and the second 39.138 297 ± 0.000 030 inch. Their difference is 0.000 022 inch, and by equation {{num:eq:verdict}} that is z = {{eval:f"{pro2.kater_halves()[2]:.2f}"}}. They agree: the runs behave as twelve draws about one value.
 
 Kater also measured his pendulum against three different standard scales. Reduced to the level of the sea, the same experiment gave 39.13860 inches by Shuckburgh's scale, 39.13842 by Bird's and 39.13717 by Roy's.[@kater1818pendulum] Shuckburgh's and Roy's figures differ by 0.001 43 inch, which is 32 times the standard uncertainty of the mean. Equation {{num:eq:verdict}} cannot be applied to them: the two figures come from the same twelve runs, so their scatter is shared, and it cancels in the difference. What remains is the difference between two standard scales, an error present in every run and invisible in their scatter. A difference of 32 standard uncertainties between two readings of one length does not show that the length has two values. It shows that the standard uncertainty left something out.
 

@@ -2,7 +2,7 @@
 
 There is a small round clay tablet in the Yale Babylonian Collection, catalogued as YBC 7289. A student in a scribal school wrote it in the Old Babylonian period, nearly four thousand years ago. On it is a square, tipped onto one corner, with both diagonals drawn in ({{ref:fig:tablet}}). Beside the lines the student wrote three numbers: 30 along one side, 1 24 51 10 along a diagonal, and 42 25 35 just below that.[@neugebauer1945mct, 42]
 
-Written in our digits the numbers look meaningless. The scribes counted in sixties, as we still do with minutes and seconds, and once the numbers are read that way they make sense. The first long one is the diagonal of a square whose side is 1, wrong by less than a millionth. The second is the diagonal of the square on the tablet, whose side is 30.
+The scribes counted in sixties, as we still do with minutes and seconds of time. In sixties, the number on the diagonal is 1.414 212 96… in our decimals: the diagonal of a square whose side is 1, wrong by less than a millionth. The number below it is thirty times as much, 42.426 39…, the diagonal of the square drawn on the tablet, whose side is 30.
 
 ::: figure tablet
 {{svg:pro1.tablet}}
@@ -159,7 +159,7 @@ The definition never divides one magnitude by another. It compares multiples, an
 
 ::: figure cut
 {{svg:pro1.cut}}
-Each fraction n/m in lowest terms with m up to 30 lies below √2, where n² < 2m², or above it, where n² > 2m²; none lies on it. The fractions with m up to 12 are named, and 41/29, the next of the side and diagonal numbers. The ratio of the diagonal to the side is fixed by which fractions fall on which side, and the two classes leave no gap that any fraction fills.
+The fractions n/m in lowest terms with m up to 30, placed below √2 where n² < 2m² and above it where n² > 2m². None falls on √2. Those with m up to 12 are labelled, and so is 41/29, the next of the side and diagonal numbers. Which side each fraction falls on fixes the ratio of the diagonal to the side, and no fraction lies between the two sets.
 :::
 
 The definition serves for magnitudes of every kind, lengths, areas, times and weights, commensurable or not. Its modern form keeps the idea and changes what it is applied to. Richard Dedekind, in 1872, took the classes of {{ref:fig:cut}} themselves as the number. Heath, setting the two side by side, finds "an exact correspondence, almost coincidence".[@euclid1908elements, 124]
@@ -191,7 +191,7 @@ The method is to squeeze the circle between polygons ({{ref:fig:polygons}}). The
 A circle between the regular hexagons and dodecagons drawn inside and outside it, the first two of Archimedes' five stages. $O$ is the centre, $A$ the midpoint of a side of the outer hexagon and $C$ the end of that side: the triangle of the first step, with the angle $AOC$ of 30°. The table gives, for each stage, the ratio of perimeter to diameter that follows from Archimedes' own figures, the inner polygon's below π and the outer one's above.
 :::
 
-Each doubling uses one theorem of Euclid (VI.3): the bisector of an angle of a triangle divides the opposite side in the ratio of the two sides about the angle. Let $O$ be the centre, $OA$ a radius to the midpoint $A$ of a side of the outer hexagon, and $C$ the end of that side, so that the angle $AOC$ is 30°. Then OA : AC = √3 : 1 and OC : CA = 2 : 1. Archimedes starts from
+Archimedes doubles the number of sides with one theorem of Euclid (VI.3): the bisector of an angle of a triangle divides the opposite side in the ratio of the two sides about the angle. Let $O$ be the centre, $OA$ a radius to the midpoint $A$ of a side of the outer hexagon, and $C$ the end of that side, so that the angle $AOC$ is 30°. Then OA : AC = √3 : 1 and OC : CA = 2 : 1. Archimedes starts from
 
 265/153 < √3 < 1351/780,
 
@@ -213,7 +213,7 @@ OD : AD > 591⅛ : 153,
 which holds because (591⅛)² = 349 428.8 is less than 349 450. AD is half a side of the outer 12-gon, so the 12-gon's perimeter is to the diameter less than 12 × 153 : 571. The next doubling starts from 571 + 591⅛ = 1162⅛ in place of 265 + 306.
 :::
 
-Every square root in the computation is replaced by a fraction on the side that keeps the bound true. The seven roots Archimedes needs are listed in Heath's introduction, and each lies on the side Archimedes claims; for instance 3013¾ is more than √9 082 321 = 3013.689 and 2339¼ is less than √5 472 132 1/16 = 2339.259.[@archimedes-circle, lxxxiv] Carried through the five stages, his figures give these enclosures of π:
+Archimedes needs seven square roots on the way, and each time he writes down a fraction that errs on the side that keeps his bound true, as with 591⅛ above. Heath's introduction lists all seven and checks them: 3013¾ is more than √9 082 321 = 3013.689 and 2339¼ is less than √5 472 132 1/16 = 2339.259.[@archimedes-circle, lxxxiv] Carried through the five stages, his figures give these enclosures of π:
 
 | Sides | Inner perimeter ÷ diameter, more than | Outer perimeter ÷ diameter, less than | Width |
 |---|---|---|---|
@@ -244,7 +244,7 @@ Archimedes applied the same geometry to weights. *On the Equilibrium of Planes* 
 > 2. If, when weights at certain distances are in equilibrium, something be added to one of the weights, they are not in equilibrium but incline towards that weight to which the addition was made.
 > 3. Similarly, if anything be taken away from one of the weights, they are not in equilibrium but incline towards the weight from which nothing was taken.[@archimedes-planes, 189]
 
-Each is a statement of symmetry: nothing distinguishes one side of a balance from the other except the weights and their distances. From them, with the postulates on centres of gravity, Archimedes proves the law of the lever (Propositions 6 and 7):
+The postulates mention nothing but the weights and their distances from the point of support. From them, with his postulates on centres of gravity, Archimedes proves the law of the lever (Propositions 6 and 7):
 
 > Two magnitudes, whether commensurable [Prop. 6] or incommensurable [Prop. 7], balance at distances reciprocally proportional to the magnitudes.[@archimedes-planes, 192]
 
@@ -272,11 +272,11 @@ The proof for commensurable weights rebuilds the two weights as a row of equal o
 Proposition 6 for weights 3 and 2. Above, A = 3 hangs at $E$ and B = 2 at $D$, with DC : CE = 3 : 2. Below, the same weights cut into ten equal parts spread evenly over $KL$: the four parts of $B$ over $KH$, whose middle is $D$, and the six of $A$ over $HL$, whose middle is $E$. The ten parts balance about the middle of $KL$, which is $C$.
 :::
 
-For incommensurable weights there is no common measure, and Proposition 7 argues by contradiction, as Book V does.[@archimedes-planes, 193–194] Let the weights be A + a and $B$, divided at $C$ in the reciprocal ratio, and suppose that A + a is too heavy to balance $B$. Take from it a part $a$ too small to bring the beam level, but chosen so that what remains, $A$, is commensurable with $B$. Then $E$ still sinks. Yet A : B is less than DC : CE, and by Proposition 6 it is $D$ that sinks. The same argument shows that $B$ is not too heavy, so the two balance. The law holds for every pair of weights because it holds for every commensurable pair and a commensurable pair can be found as near as one likes to any other, the pattern of Eudoxus' definition and of Archimedes' polygons.
+When the weights are incommensurable they have no common part to be divided into, and Proposition 7 argues instead by contradiction, as Euclid's Book V does.[@archimedes-planes, 193–194] Let the weights be A + a and $B$, divided at $C$ in the reciprocal ratio, and suppose that A + a is too heavy to balance $B$. Take from it a part $a$ too small to bring the beam level, but chosen so that what remains, $A$, is commensurable with $B$. Then $E$ still sinks. Yet A : B is less than DC : CE, and by Proposition 6 it is $D$ that sinks. The same argument shows that $B$ is not too heavy, so the two balance.
 
 The argument is Eudoxus's, carried from lengths to weights. Archimedes never needs the exact ratio of two incommensurable weights, any more than Eudoxus needed a fraction equal to the diagonal over the side. It is enough that commensurable weights can be found on either side of the true ones, as close as anyone pleases, and that the beam must tip whenever the inequality runs one way or the other.
 
-A real balance is less delicate than the proof. Hang 3 units at an arm of 2 and 2 units at an arm of 3, and the beam rests level, because 3 × 2 = 2 × 3. Add a hundredth to the 3 and the products become 6.06 and 6, so by the second postulate the beam inclines. Whether anyone could see it incline depends on how freely the beam turns on its pivot and on how small a tilt the eye can make out, and the postulates say nothing about either. Every measurement in this book has a limit of that kind.
+A real balance is less delicate than the proof. Hang 3 units at an arm of 2 and 2 units at an arm of 3, and the beam rests level, because 3 × 2 = 2 × 3. Add a hundredth to the 3 and the products become 6.06 and 6, so by the second postulate the beam inclines. Whether anyone could see it incline depends on how freely the beam turns on its pivot and on how small a tilt the eye can make out, and the postulates say nothing about either.
 
 ::: sim
 The world of this passage is `worlds/book/ARCHIMEDES_LEVER.scene`, written from its laws: a rigid weightless beam turning on a pivot, 3 kg at 2 m and 2 kg at 3 m, in the Earth's pull computed from the planet's mass at each body's place. The program names one coordinate, the beam's angle θ, and the places of the two bodies as functions of it; the compiler forms the Lagrangian from the places and the field, derives θ's equation itself, and steps it at 0.001 s. Nothing in the program states the law of the lever. Run with `python tools/world.py run worlds/book/ARCHIMEDES_LEVER.scene`, the beam is still level after 4 s: its heavier end never falls 1 mm.
