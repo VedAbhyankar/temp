@@ -83,7 +83,7 @@ The remainder approaches the ½ kT of {{ref:eq:energy-expansion}}. For a cavity 
 
 ## Equipartition and the Rayleigh–Jeans law {#sec:rayleigh-jeans}
 
-Each mode is a harmonic oscillator: its field amplitude obeys the equation of {{ref:ch:13}}, with an energy that is a sum of two squares, one in the electric and one in the magnetic field. The equipartition theorem of {{ref:ch:21}} gives each square a mean of ½ kT in equilibrium at temperature T, and each mode kT. Multiplying the mode density {{ref:eq:mode-density}} by kT,
+Each mode is a harmonic oscillator: its field amplitude obeys the equation of a mass on a spring, with an energy that is a sum of two squares, one in the electric and one in the magnetic field. The equipartition theorem of {{ref:ch:21}} gives each square a mean of ½ kT in equilibrium at temperature T, and each mode kT. Multiplying the mode density {{ref:eq:mode-density}} by kT,
 
 u_RJ(ν, T) = 8π ν² k T/c³.  {#eq:rayleigh-jeans}
 

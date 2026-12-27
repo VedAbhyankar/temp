@@ -1,42 +1,31 @@
-# Cloud handover: the language rows, the language gaps and book worlds 2
+# Cloud handover: the book and the language (cloud lanes, from 2026-12-26)
 
-Kept current by the cloud thread that carries on the Mac session's three non-chapter lanes (owner, 2026-12-27:
-"from wherever mac left off"). Chapters 13 onward belong to another cloud thread. Every piece is on a `cloud/*` branch
-off `origin/main`, pushed, never force-pushed, never pushed to `main`. Merge the branches in the order listed.
+Each cloud lane keeps its own section here, current after each piece, so that the Mac session can merge its branches
+into `main` without repeating work. The cloud lanes never push to `main`.
 
-## The first cloud session (2026-12-26, 17:15–21:00 UTC)
+## Book chapters 13 to 16 and Interlude C (cloud lane, started 2026-12-26 23:45 UTC)
 
-Its branches (`cloud/book-continue-*`, `cloud/lang-continue-rows`, `cloud/lang-continue-worlds`) are all merged into
-`main` by the Mac session. Nothing of them is left to merge.
+Picks up the Mac's two lanes "book chapters 13–14" and "book chapters 15–16 with Interlude C", which had pushed
+nothing to `main` when the Mac's limit stopped it at 21:40 UTC on 2026-12-26. Anything those lanes left uncommitted on
+the Mac overlaps this work; compare before merging.
 
-## Where each Mac lane stood on main at 23:45 UTC, 2026-12-26
+Branches, each off `origin/main`, merged into one another in this order:
 
-- Language rows: `density` (7ef2c825), `equation` (00791291, 52b94d97: rate, equilibrium and algebraic equations and
-  least values by Radau IIA), `euclidean` (1f73e7cf and the tests on main), `gauge` (c302ac65: u1, zN, su2). The gauge
-  row excludes SU(3) and SU(N > 2), matter fields on the sites, Wilson loops above one plaquette and the Polyakov loop.
-- Language gaps: rules 4.4a (`1 / 6 s`), 6.2.3a (a prescribed place needs no mass), 6.2.3b (names with spaces),
-  6.6.3a and 6.6.3b (`ask` of an action world at a moment read from the run) built. Chained runs (6.4.6) proposed only.
-- Book worlds 2: views on the book worlds (924614f2, d3020a61), and the Eratosthenes, Kater, Ptolemy and heavy-beam
-  worlds.
-
-## This thread's pieces
-
-All on `cloud/lang-continue-gaps2`, off `origin/main` 1fb02aa4-era main (fetched 23:45 UTC), in this order:
-
-| Piece | Head | State |
+| Branch | Holds | State |
 |---|---|---|
-| Chained runs, rule 6.4.6: `start from WORLD at MOMENT` (a time, a watch, `LABEL[k]`, `end`) | `e43636c2` | Built (`simulation/language/handover.py`, hooked in `pipeline.check`); three tests; spec 6.4.6 marked built; `GALILEO_116V_RAMP` and `GALILEO_116V_FLIGHT` run (1538.09 punti against √(20 hH/7) = 1538.06 and Galileo's 1500). Left out: the handed range carried through an action world's run; a lock entry for the chained-from world. |
-| A rational exponent `^(p/q)`, rules 4.4b and 5.3a | `f0e1525b` | Built through parser, printer, types (E402 where the dimension does not take the power), evaluation, answers, the action IR (`{"pow", "n", "q"}`), the action, field and equation worlds and the emitter; `mathematics.numbers.rational_power` with the slope zero where du is exactly zero and a > 1/2, so `dot(B.v, B.v)^(3/2)` runs from rest; two tests. |
-| A unit's symbol as a name (A, B, C, c, s, g, day) | `7f8003ec`, `82e9e444` | E303 naming the unit instead of E200; a let refused as a unit no longer ends in E901 on line 1; two tests. |
-| Worlds: `CONICAL_PENDULUM` | `82e9e444` | Three circles in a parabolic bowl in one period, 1.41776 s against 2π√(p/g); series panel and zoom. |
-| Worlds: `GALILEO_CHORDS_TWO_*`, `GALILEO_CHORDS_FOUR_*` | `8f4ae929` | Two and four chords chained at their corners: 0.598380 s and 0.592785 s, each against its closed form to 1e-6; written by `tools/book_figures/galileo_chords_worlds.py`. |
+| `cloud/book-ch13-16-base` | the plan makes room: old Chapters 13 to 16 (oscillators, waves, Lagrange, Hamilton) and their dossiers move to `docs/book/earlier/`; Part II of `book.md` holds Chapters 13, 14, 15, Interlude C and 16; Parts IV and V of the old plan go, Part VI keeps Interlude D; the references into the moved chapters become words | pushed |
+| `cloud/book-ch13-16-ch13` | Chapter 13, Vis viva and work (`src/13-vis-viva-and-work.md`, worlds incl. `GRAVESANDE_CLAY`, `part2_energy*.py`, dossier `ch13.md`) | first draft and worlds pushed; figures, sources and revision in progress |
+| `cloud/book-ch13-16-ch14` | Chapter 14, Rigid bodies (`src/14-rigid-bodies.md`, bodies as lumps placed by three angles, `part2_rigid*.py`) | first draft and worlds pushed; in progress |
+| `cloud/book-ch13-16-ch15` | Chapter 15, Contact, impact and friction (`src/15-contact-impact-and-friction.md`, `COULOMB_SLED`, `COULOMB_TILTING_PLANE`, `GLASS_BALL_BOUNCES`, `part2_contact*.py`, dossier `ch15.md`) | first draft and worlds pushed; in progress |
+| `cloud/book-ch13-16-intc` | Interlude C rewritten in place (old text in `earlier/`); worlds of cradles, dominoes and stacks by `intc_worlds.py`; `intc_runs.py`, `intc.py` | draft, worlds and runs pushed; in progress |
+| `cloud/book-ch13-16-ch16` | Chapter 16, Fluids (`src/16-fluids.md`, worlds `TORRICELLI_TANK`, `BERNOULLI_TUBE_1738`, `DALEMBERT_CYLINDER`, `DALEMBERT_EGG`, `POISEUILLE_TUBE_1846`, `SILL_IN_A_STREAM`, `UPWIND_PULSE`, `CENTRED_PULSE`, `part2_fluids*.py`); the move of old Chapter 30 to `earlier/` comes last | first draft and worlds pushed; in progress |
 
-The language suite (`tests/test_architecture.py` and `tests/test_language_*.py`, sandbox test left out for want of
-libEGL here) fails 57 tests on `main` itself at 23:45 UTC; the branch's run after the chained runs failed the same 57.
+Commits titled "wip: … as left when the usage limit stopped the lane" (2026-12-27 02:05 UTC) hold work saved mid-piece; later commits on the same branch finish it.
 
-## Next, in order
+Notes for the merge:
 
-1. `JUPITER_MOONS_THIRD_LAW` (written, running: four moons from circles at their mean distances, checked against
-   Newton's table with Jupiter's J2 as the model error).
-2. An `anchor` with a mass in `gravitation on`, and a sum over a list of bodies (the shell of 162 points).
-3. The remaining (needed) worlds of Part I in OUTLINE.md, and their views.
+- `index.html`, the contents and the apparatus pages were not rebuilt on the base branch; a full
+  `python tools/build_book.py` after the merge rebuilds them.
+- The math check reports faults on `21`, `24`, `31` and Appendix B that are on `main` already; none is on a page this
+  lane writes.
+- The old Chapter 30, Flow, stays in the plan until Chapter 16 lands; the mapping sends it to Chapter 16.
