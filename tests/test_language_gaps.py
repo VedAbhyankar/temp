@@ -3,6 +3,7 @@ docs/language/specification.md checked on its semantics."""
 
 from __future__ import annotations
 
+import math
 from fractions import Fraction
 from pathlib import Path
 
@@ -275,3 +276,16 @@ def test_a_gravitational_mass_apart_from_the_inertial_mass_falls_faster_and_need
     assert abs(float(record.history[-1][1].q[1]) + 9.81) < 1e-3
     found, _result = _run(head + body)
     assert [e.code for e in found] == ["E453"]
+
+
+def test_a_coordinates_rate_is_one_quantity_a_watch_reads_rule_6_6_3b():
+    """`theta.v` was typed as a vector of the scene's axes (E401) and the watch had no body to run on (E801)."""
+    source = ('scene "s"\n\ntier 10\n\naxes 2\nstep 0.002 s\nplanet earth\n\ncoordinate theta\n  start 0.3 rad\n'
+              '  rate 0 rad/s\nbody Bob\n  mass 1 kg\n  place = (1 m * sin(theta), -1 m * cos(theta))\n\n'
+              'watch turn: theta.v reaches 0 rad/s\nwatch low: theta reaches 0 rad\n\nstop at 1.5 s\n')
+    found, result = _run(source)
+    assert not found and result.ok, found
+    g = 3.986004418e14 / 6371008.8 ** 2
+    half = math.pi * math.sqrt(1.0 / g) * (1 + 0.3 ** 2 / 16 + 11 * 0.3 ** 4 / 3072)
+    turn, low = (result.scene.occurrences(result.names[("watch", name)])[0].window for name in ("turn", "low"))
+    assert abs(turn.value - half) < 1e-5 and abs(low.value - half / 2) < 1e-5

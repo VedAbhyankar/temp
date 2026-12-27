@@ -11,7 +11,7 @@ from __future__ import annotations
 from functools import lru_cache
 
 from mathematics.quantity import Dimension
-from simulation.language import errors, evaluate, names, records, tables, types
+from simulation.language import action, errors, evaluate, names, records, tables, types
 from simulation.language import syntax as S
 from simulation.language.syntax import TokenKind as K
 
@@ -57,6 +57,23 @@ def _kind(t) -> str:
     return f"a vector of {t.n} components"
 
 
+def _coordinate_lines(tree) -> dict:
+    """{name: {"start": expression, "rate": expression}} of the program's `coordinate` rows."""
+    found = {}
+    for statement in tree.body.statements:
+        node = statement.alternative
+        if not isinstance(node, S.Construct) or node.word.text != "coordinate" or not node.phrase.items:
+            continue
+        name = action._Rows.name(node.phrase.items)
+        lines = {}
+        for child in node.block.constructs if node.block is not None else ():
+            exprs = [i.expression for i in child.phrase.items if i.expression is not None]
+            if len(exprs) == 1:
+                lines[child.word.text] = exprs[0]
+        found[name] = lines
+    return found
+
+
 class Statements:
     """The job of the walk (check.py) for S20 to S29 and S60 to S64: the readings' types, the moments, and each
     statement's own rules. The names' values are the walk's; an ask's label joins them for the later statements."""
@@ -71,6 +88,7 @@ class Statements:
         self.events = _readings().members("event")
         self.film_length, self.previous_end, self.film_shots = 0.0, None, False
         self.later: list = []  # the captions and stills, judged once the film's length is known
+        self.coordinates = _coordinate_lines(walk.tree)
 
     # ---- errors and text -----------------------------------------------------------------------------------------
 
@@ -99,11 +117,26 @@ class Statements:
         decl = self.decls.get((None, head.text))
         if decl is None or decl.kind == names.LEFT_OUT:
             return types.ERROR  # names reported it (E305, or the left-out statement's own fault)
+        if decl.kind == "body" and head.text in self.coordinates:
+            return self.coordinate_reading(self.coordinates[head.text], steps)
         if decl.kind == "body":
             return self.body_reading(steps)
         if decl.kind == "watch":
             return self.event_reading(steps)
         return types.ERROR  # names reported E306: a reading begins at a body or a watch's label
+
+    def coordinate_reading(self, lines, steps):
+        """A coordinate is one quantity, of its start's unit, and `.v` and `.a` its rates (rule 6.6.3b): never a
+        vector of the scene's axes."""
+        order = {(): 0, ("v",): 1, ("a",): 2}.get(tuple(step.text for step in steps))
+        if order is None:
+            return types.ERROR  # E307 is names'
+        for word, per_second in (("start", 0), ("rate", 1)):  # either line states the unit
+            out = None if lines.get(word) is None else self.value(lines[word], report=False)
+            if self.known(out) and isinstance(out.type, types.QuantityType):
+                dimension = out.type.dimension * _dimension((0, 0, per_second - order, 0, 0))
+                return types.QuantityType(dimension, out.type.angle)
+        raise types.Undecided("a coordinate with no start and no rate takes its unit from the world it starts from")
 
     def body_reading(self, steps):
         if steps and steps[0].kind is K.NAME and steps[0].text in names.AXIS_NAMES:
