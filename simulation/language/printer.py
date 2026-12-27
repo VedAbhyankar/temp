@@ -536,8 +536,11 @@ class _Writer:
         lead = len(lines)
         lines.append(self.single(alt))
         if isinstance(alt, S.Shot) and alt.block is not None:  # the view lines of a space shot, one level in
-            for child in alt.block.constructs:
+            for position, child in enumerate(alt.block.constructs):
+                lines += self.comments(alt.block.comments if position == 0 else (), 1)  # K7: comments stay
+                lines += self.comments(child.comments, 1)
                 lines.append("  " + child.word.text + (" " + self.phrase(child.phrase) if child.phrase.items else ""))
+            lines += self.comments(alt.block.end_comments, 1)
         group = {
             S.Tier: TIERS, S.Include: INCLUDES, S.Let: LETS, S.Param: LETS, S.Bend: BENDS,
             S.ModelError: MODEL, S.Laws: MODEL, S.Watch: WATCHES, S.Stop: STOP,
