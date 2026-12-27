@@ -614,7 +614,10 @@ the spring and dashpot's e proved, Poisson and Darboux on the blow with friction
 wall at two thirds of its height proved and run, Painlevé's rod derived with its region); convex sets, the separating
 hyperplane theorem and the separating axis of polygons proved, Hertz's contact and impact with his steel balls, the
 rigid body as the limit of infinite stiffness. Amontons's memoir, Painlevé's note, Poisson's *Traité* and d'Alembert's
-principle are marked "Not read" in the dossier.
+principle are marked "Not read" in the dossier. Finished 2026-12-27 in a second session: Coulomb's timed sled and
+Darboux's blow with friction set in forms blocks, the ladder's numbers filled from its run, every world run again (the
+same numbers to the last bit), Hertz's closed form taken with the exact (2/5) B(2/5, 1/2), two problems' answers
+corrected, two revisions against STYLE.md section 3.
 
 Presets for Chapter 15 (2026-12-27), each a world in `worlds/book/`, written from its laws, the closed form or the
 historical figure beside the run:
