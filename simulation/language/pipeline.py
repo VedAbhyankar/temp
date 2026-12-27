@@ -179,7 +179,13 @@ def check(text: str, *, file: str, folder: Optional[Path] = None, root: Optional
     table = tables.load_constructs()
     try:
         linked = link_stage(text, file=file, folder=folder, root=root, table=table, elided=tuple(declare))
-        checked = check_stage(linked, table=table)
+        try:
+            checked = check_stage(linked, table=table)
+        except Exception:  # noqa: BLE001
+            if linked.errors:  # the check failed on a name the link refused (a let named as a unit, E303): the
+                # link's errors are the program's, and the failure that follows from them is no fault of the compiler
+                return Checked(file, _sorted(linked.errors), sources, None, FAILED)
+            raise
         found = list(linked.errors) + list(checked.errors)
         if any(error.primary.file != file for error in found) and linked.expansion is not None:
             sources.update(linked.expansion.sources)

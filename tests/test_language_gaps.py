@@ -211,3 +211,12 @@ def test_a_unit_symbol_used_as_a_name_is_refused_by_saying_so():
     refused = [(e.code, e.primary.line) for e in found if e.code == "E303"]
     assert (("E303", 7) in refused) and (("E303", 10) in refused)
     assert any("ampere" in e.message for e in found) and any("second" in e.message for e in found)
+
+
+def test_a_let_named_as_a_unit_is_reported_and_not_hidden_by_a_failure_of_the_compiler():
+    """`let day = 86400 s` used later: E303 on the let, not E901 from the names that depend on it."""
+    source = ('scene "s"\ntier 10\nlet day = 86400 s\nlet week = 7 * day\naxes 2\nstep 1 s\ntheory newtonian\n'
+              'body Ball\n  mass 1 kg\n  place (0 m, 0 m)\n  velocity (0 m/s, 0 m/s)\nstop at week\n')
+    found, _ = _run(source)
+    codes = {e.code for e in found}
+    assert "E303" in codes and "E901" not in codes

@@ -346,8 +346,9 @@ run:
   solver from a one-sided constraint; the run's swing time against the cycloid's.
 - HUYGENS_CLOCK_AT_SEA (needed, historical apparatus): a pendulum whose point of suspension rolls with a ship; the
   rate's change with the roll for a circle and for the cheeks.
-- CONICAL_PENDULUM (needed): Huygens's conical pendulum of Part V, the period independent of the cone's angle on a
-  paraboloid.
+- CONICAL_PENDULUM (runs, 2026-12-27): Huygens's conical pendulum of Part V, three bobs on circles of 0.1, 0.3 and
+  0.6 m in the bowl y = (x² + z²)/(2p), p = 0.5 m: periods 1.417764740, 1.417764753 and 1.417764823 s against
+  2π√(p/g) = 1.417764794 s (the spread of 6e-8 is the pull's fall with height); the three angles drawn as one curve.
 - RICHER_IRON_RULE (needed, breakdown): the iron rule's expansion with temperature as a second law in the same world.
 
 Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
