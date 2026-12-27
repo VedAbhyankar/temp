@@ -79,10 +79,6 @@ class _Abandon(Exception):
         self.index = index
 
 
-_DECLARING = ("body", "particle", "coordinate", "let", "param", "anchor", "rigid", "field", "grid", "variable",
-              "watch", "gauge", "constraint", "kinetic", "potential", "dissipation", "interaction")
-
-
 def describe(token: Token) -> str:
     """A token as E200 names it: its text, or the word for a token with no text."""
     if token.kind is K.NEWLINE:
@@ -183,7 +179,11 @@ class _Parser:
         return self.at(K.KEYWORD) and self.peek().text not in CONNECTIVES
 
     def text_name(self, rule: str) -> Token:
-        """A NAME or a quoted name, as a name node (S2): a quoted name's token holds its text without quotes."""
+        """A NAME, a unit's symbol or a quoted name, as a name node (S2): a quoted name's token holds its text
+        without quotes; a unit's symbol in a name's place is the name (rule 3.6)."""
+        if self.at(K.UNIT):
+            token = self.advance()
+            return Token(kind=K.NAME, text=token.text, span=token.span)
         if self.at(K.STRING):
             return quoted_name(self.advance())
         return self.expect(K.NAME, rule, "NAME")
@@ -295,7 +295,7 @@ class _Parser:
             if name.kind is K.NAME:
                 self.declared.append(name)
         elif top and token.kind is K.NAME:
-            if name.kind is K.NAME:
+            if name.kind in (K.NAME, K.UNIT):
                 self.declared.append(name)
             elif name.kind is K.STRING:
                 self.declared.append(quoted_name(name))
@@ -660,9 +660,11 @@ class _Parser:
         expression is a word (place 10 of section 2.10)."""
         first = self.pos
         token = self.peek()
-        if token.kind is K.NAME and (not self._continues(1)
-                                     or (token.text in VIEW_PLACE_WORDS and self.at(K.LPAREN, k=1))):
+        if token.kind in (K.NAME, K.UNIT) and (not self._continues(1)
+                                               or (token.text in VIEW_PLACE_WORDS and self.at(K.LPAREN, k=1))):
             self.advance()
+            if token.kind is K.UNIT:  # a unit stands after a number: here it is a name (rule 3.6)
+                token = Token(kind=K.NAME, text=token.text, span=token.span)
             return S.Item(word=token, expression=None, connective=None, comments=(), span=self.node_span(first))
         if self._begins_value(token):
             expression = self.value("phrase")
@@ -682,7 +684,7 @@ class _Parser:
         return token.kind in CONTINUES_EXPRESSION or (token.kind is K.KEYWORD and token.text in CONTINUES_KEYWORDS)
 
     def _begins_value(self, token: Token) -> bool:
-        if token.kind in (K.NAME, K.NUMBER, K.STRING, K.LPAREN, K.MINUS):
+        if token.kind in (K.NAME, K.UNIT, K.NUMBER, K.STRING, K.LPAREN, K.MINUS):
             return True
         return token.kind is K.KEYWORD and token.text == "dataset"
 
@@ -737,33 +739,9 @@ class _Parser:
                 message = "the bracket opened here is not closed on its line."
                 self.report(errors.Error("E210", self.err_span(opened, opened), message, _help("E210")))
                 return
-        named = self.unit_as_name(fail.index)
-        if named is not None:  # a unit's symbol where a name is declared or read (A, B, C, c, s, h, ...): say so
-            self.report(errors.Error("E303", self.err_span(fail.index, fail.index), named,
-                                     f"choose another name, such as {token.text}0 or {token.text}_; a unit's symbol "
-                                     f"is reserved in the language."))
-            return
         message = f"in {fail.rule}, expected one of {{{', '.join(fail.expected)}}}, found {describe(token)}."
         help_text = f"the form of {fail.rule}"
         self.report(errors.Error("E200", self.err_span(fail.index, fail.index), message, help_text))
-
-    def unit_as_name(self, index: int):
-        """E303's message where the token at `index` is a unit's symbol standing where a name is declared (after
-        `body`, `coordinate`, `let`, `param` and the other words that declare a name) or read (before `.` or `:`),
-        else None. The lexer makes such a token a UNIT, and the grammar refuses it at its first token."""
-        token = self.tokens[index]
-        if token.kind is not K.UNIT:
-            return None
-        before = self.tokens[index - 1] if index > 0 else None
-        after = self.tokens[index + 1] if index + 1 < len(self.tokens) else None
-        declares = before is not None and before.kind in (K.KEYWORD, K.NAME) and before.text in _DECLARING
-        reads = after is not None and after.text in (".", ":") and (before is None or before.kind is not K.NUMBER)
-        if not (declares or reads):
-            return None
-        from simulation.language import tables
-        unit = tables.load().units.get(token.text)
-        what = getattr(unit, "name_text", None) or token.text
-        return f"{token.text} is the symbol of {what}, a unit, and cannot name a body, a coordinate or a watch."
 
     def open_bracket(self, start: int, end: int) -> Optional[int]:
         """The innermost bracket open between `start` and `end`, or None."""

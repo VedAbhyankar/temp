@@ -22,7 +22,7 @@ Each error prints as `FILE:LINE:FIRST-LAST: error CODE: message.` and a `help:` 
 | E214 | syntax | 4.4 | the unit reads two ways | kg/(m s), or kg s/m |
 | E215 | syntax | 4.4 | a number after a quantity begins its reciprocal unit | separate the values with a word, or write 1 1/s |
 | E216 | syntax | 4.4 | two values stand in a row | join them with the signature's word or a comma |
-| E217 | syntax | 5.3 | an exponent is an integer literal | write the power as one integer |
+| E217 | syntax | 5.3 | an exponent is a number or a fraction in parentheses | write the power as a number, such as 3, 1.5 or (3/2) |
 | E218 | syntax | 4.4 | a unit stands after a number or a vector | 1 s, or (a, b) s |
 | E220 | syntax | 6.2.3 | the phrase matches no form of WORD | WORD's forms, from the construct table |
 | E221 | syntax | 6.2.3 | WORD is no construct of the language | the nearest construct word |

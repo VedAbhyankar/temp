@@ -8,7 +8,7 @@ This book teaches physics as it was found, from measurements. It opens in June 1
 
 Each idea arrives as the answer its discoverers gave to a question in front of them. The experiment behind it is told in full before the modern form: the apparatus drawn, the figures as they were recorded, in the units and words of their time, the reduction, and the uncertainty. Galileo's distances on folio 107v are in punti and Newton's heights in English feet, and you will see each converted, with the error of the conversion, before it is used.
 
-Every number in the book carries its range. A measured figure comes with the least count of the instrument that gave it and the uncertainty its observer stated, or one reconstructed from the record, with the reconstruction shown. A computed figure comes as an interval that the true value is proven to lie inside, and the error of the computer's own arithmetic is counted in that interval with the rest; Chapter 1 and Interlude A show how this is done. A formula that holds only approximately, such as a pull taken as the same at every height near the ground, carries the size of the first thing it leaves out. Where a prediction meets a measurement, the two are compared in units of their combined standard uncertainty: within three of those units they agree, beyond five they disagree, and in between the evidence does not yet decide.
+Every number in the book carries its range. A measured figure comes with the least count of the instrument that gave it and the uncertainty its observer stated, or one reconstructed from the record, with the reconstruction shown. A computed figure comes as an interval that the true value is proven to lie inside, and the error of the computer's own arithmetic is counted in that interval with the rest; the Prologue and Interlude A show how this is done. A formula that holds only approximately, such as a pull taken as the same at every height near the ground, carries the size of the first thing it leaves out. Where a prediction meets a measurement, the two are compared in units of their combined standard uncertainty: within three of those units they agree, beyond five they disagree, and in between the evidence does not yet decide.
 
 The book assumes school algebra, geometry and trigonometry, and the patience to follow an argument one step at a time. The rest of the mathematics is built where the physics first needs it, with its proofs: proportion in the Prologue, coordinates and vectors in Chapter 6, the derivative and the integral in Chapter 11, and later the complex numbers, linear algebra, Fourier analysis and the geometry of curved spaces. The interludes treat the mathematics and the numerical methods of the chapters around them, and the appendices gather the proofs, the methods and the data for reference. Each chapter ends with problems, graded from one star (★) to three (★★★).
 
@@ -29,12 +29,6 @@ Number as the scribes and the geometers knew it, ratio without a common measure,
 - Prologue 1. Number and ratio
 - Prologue 2. Measure and its error
 
-## Describing motion
-
-Where a body is, and how a computer can give its position with a proof of how wrong the position may be.
-
-- Chapter 1. Numbers that know their own error
-
 ## Part I. Mathematical nature
 
 The heavens put into geometry, and then the motions on the Earth: the wandering stars from Ptolemy's circles to Kepler's ellipse and Galileo's telescope, falling bodies timed on an inclined plane and from towers, the path of a thrown body as a curve in coordinates, and what a collision keeps.
@@ -51,17 +45,18 @@ The heavens put into geometry, and then the motions on the Earth: the wandering 
 
 ## Part II. Mechanics becomes analytical
 
-The calculus of Newton, Leibniz and the Bernoullis, and the equation of motion Euler wrote with it for any body in three dimensions, stepped by his own rule.
+The calculus of Newton, Leibniz and the Bernoullis, and the equation of motion Euler wrote with it for any body in three dimensions, stepped by his own rule; bodies that press, strike and rub, and water that runs.
 
 - Chapter 11. The calculus
 - Chapter 12. The equation of motion
 - Interlude B. Stepping a law
+- Chapter 15. Contact, impact and friction
+- Interlude C. Many contacts at once
+- Chapter 16. Fluids
 
-## Part IV. Bodies with extent
+## From the earlier edition, being rewritten
 
-Bodies that turn, touch and rest on one another.
-
-- Interlude C. Solving many contacts at once
+The pages from here on are the earlier edition. They are rewritten in the order of the outline, and each one rewritten takes its place above this line.
 
 ## Part V. Vibration and waves
 
@@ -74,8 +69,6 @@ The spring, and a push that travels at a finite speed.
 
 Mechanics rewritten from one principle, and what it says about the long run.
 
-- Chapter 15. Lagrange
-- Chapter 16. Hamilton, phase space and chaos
 - Interlude D. Geometry of numerical integration
 
 ## Part VII. Fields

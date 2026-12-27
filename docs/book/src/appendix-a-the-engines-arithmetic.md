@@ -93,7 +93,7 @@ A range that always holds the exact value could still be useless, if it were wid
 A tenth of a second added to itself, up to 10 000 times, by the engine. Left: the radius the engine gives the sum (blue) and the true error of the double it holds (pink), worked in exact fractions; both grow as n², the size of each rounding growing with the sum. Right: the true error over the radius, at most 0.914, below the 1 that would put the exact sum at the range's edge: every range holds the exact sum, and none is loose by more than a few times.
 :::
 
-The radius after 10 000 additions is 1.8 × 10⁻¹⁰ s, and the double held is 1.6 × 10⁻¹⁰ s from 1000 s. A bound that holds the truth and lies within a factor of a few of it is what the book's verdicts need: when two ranges fail to overlap, the disagreement is real. A clock that adds its tick to itself this way, with a tick that has no exact binary form, ran slow by a third of a second in a hundred hours in the Patriot battery at Dhahran,{{experiment:gao1992-clock}}{{chronology:gao1992-patriot}} the case {{ref:ch:1}} opens with.
+The radius after 10 000 additions is 1.8 × 10⁻¹⁰ s, and the double held is 1.6 × 10⁻¹⁰ s from 1000 s. A bound that holds the truth and lies within a factor of a few of it is what the book's verdicts need: when two ranges fail to overlap, the disagreement is real. A clock that adds its tick to itself this way, with a tick that has no exact binary form, ran slow by a third of a second in a hundred hours in the Patriot battery at Dhahran,{{experiment:gao1992-clock}}{{chronology:gao1992-patriot}} the case {{ref:ch:IA}} opens with.
 
 ::: figure calculator
 {{applet:appa.calculator}}
@@ -133,6 +133,6 @@ The sum's radius from the session, 2.8 × 10⁻¹² s, about two thousand times 
 - [@moore1966interval]: arithmetic on ranges, the idea the engine's quantities follow.
 - [@higham2002accuracy, chaps. 2 and 4]: rounding, its model {{ref:eq:rounding}}, and the error of sums.
 - [@goldberg1991]: the floating-point number line, drawn for programmers.
-- The engine's own account, with every assumption it makes, is in [Tier 0's notes](../notes/tier_notes/tier0.md); {{ref:ch:1}} and the interlude on numbers in a machine take up these ideas in the course of the book.
+- The engine's own account, with every assumption it makes, is in [Tier 0's notes](../notes/tier_notes/tier0.md); {{ref:ch:IA}} takes up these ideas in the course of the book.
 
 [^epsilon]: Some authors call 2⁻⁵² the machine epsilon, the spacing of doubles at 1, and others give that name to 2⁻⁵³; the book's u is the second, the unit roundoff of Higham's account [@higham2002accuracy, §2.1].

@@ -188,8 +188,78 @@ def vector(*components):
 
 def length(v):
     """|v| = sqrt(v . v) in either arithmetic, its slope carried: Tier 1's magnitude takes
-    the root of a quantity and drops a dual's slope (A10.2)."""
-    return sqrt(v.dot(v))
+    the root of a quantity and drops a dual's slope (A10.2).
+
+    At v = 0, |v| has a corner: its subgradients are the vectors of length at most 1, and the
+    least of them, 0, is taken, with no further slope (specification rule 6.3.9). Where a
+    proven range of v may hold 0, the slope n . dv, |n| <= 1, lies in [-|dv|, |dv|]."""
+    squared = v.dot(v)
+    at = _primal(squared)
+    if isinstance(at, Quantity):
+        if at.upper == 0.0:  # rule 6.3.9: at rest exactly
+            return calculus.sqrt(at)
+        if at.lower <= 0.0 and isinstance(squared, Dual):
+            return _cone(v, squared)
+    elif at == 0.0:  # rule 6.3.9
+        return 0.0
+    return sqrt(squared)
+
+
+def _primal(x):
+    """The value at the bottom of a nest of jets or duals: what every slope is taken of."""
+    while type(x) is Jet or isinstance(x, Dual):
+        x = x.base
+    return x
+
+
+def _cone(v, squared):
+    """|v| where the range of v may hold 0 (rule 6.3.9): the value's range, and the slope n . dv for every unit or
+    shorter n, so within |dv| of zero. A second slope has no bound there and is refused."""
+    total = None
+    for c in v.components:
+        if isinstance(c, Dual) and c.tag == squared.tag:
+            if isinstance(c.base, Dual) or isinstance(c.slope, Dual):
+                raise ValueError("|v| has no bounded second slope where v may be 0 (rule 6.3.9)")
+            part = c.slope * c.slope
+            total = part if total is None else total + part
+    u = squared.base  # v . v >= 0: its range's foot below 0 is the rounding of the products
+    u = Quantity.from_ends(max(u.value, 0.0), max(u.lower, 0.0), max(u.upper, 0.0), u.dimension)
+    root = calculus.sqrt(u)
+    reach = calculus.sqrt(total).upper
+    slope = Quantity.from_ends(0.0, -reach, reach, total.dimension.root())
+    return Dual.of(root, slope, squared.tag)
+
+
+def rational_power(x, p, q=1):
+    """x^(p/q), p/q in lowest terms with q > 0, in either arithmetic (rule 5.3); d u^r = r u^(r-1) du (A10.2).
+
+    At u = 0 with du = 0 (a least value of u) every slope is 0; with du != 0 and r >= 1 the rule
+    r u^(r-1) du holds, and with r < 1 the slope is unbounded and refused (rule 6.3.9)."""
+    if q == 1 and (type(x) is not Jet and not isinstance(x, Dual)):
+        return x**p
+    if type(x) is Jet or isinstance(x, Dual):
+        base = x.base
+        value = rational_power(base, p, q)
+        low = _primal(base)
+        zero = low == 0.0 if not isinstance(low, Quantity) else low.upper == 0.0 and low.lower == 0.0
+        if zero:
+            flat = _primal(x.slope)
+            flat = flat == 0.0 if not isinstance(flat, Quantity) else flat.upper == 0.0 and flat.lower == 0.0
+            if flat:
+                slope = x.slope * 0.0
+            elif 0 < p < q:
+                raise ValueError(f"u^({p}/{q}) has an unbounded slope at u = 0 (rule 6.3.9)")
+            else:
+                slope = rational_power(base, p - q, q) * x.slope * float(p) / float(q)
+        else:
+            slope = value / base * x.slope * float(p) / float(q)
+        return Jet(value, slope, x.tag) if type(x) is Jet else Dual.of(value, slope, x.tag)
+    if isinstance(x, Quantity):
+        from mathematics import functions  # Tier 9's proven exp and log
+        return functions.rational_power(x, p, q)
+    if q == 2:
+        return math.sqrt(x) ** p
+    return math.pow(x, p / q)
 
 
 def sin(x):
@@ -218,6 +288,8 @@ def sqrt(x):
     """The square root, d sqrt u = du / (2 sqrt u), in either arithmetic (A10.2)."""
     if type(x) is Jet:
         root = sqrt(x.base)
+        if _primal(x.base) == 0.0 and _primal(x.slope) == 0.0:  # A10.2: a least value of 0 (rule 6.3.9)
+            return Jet(root, x.slope * 0.0, x.tag)
         return Jet(root, x.slope / (2.0 * root), x.tag)
     if type(x) is float:
         return math.sqrt(x)
@@ -296,83 +368,6 @@ def power(x, exponent):
     if float(exponent).is_integer():
         return x ** int(exponent)
     return exp(exponent * log(x))
-
-
-def rational_power(x, p, q):
-    """x^(p/q) for whole p and q > 0, x at or above zero, in either arithmetic (A10.2): the power of a rational
-    exponent that a program writes as `^(p/q)`.
-
-    The slope is d u^a = a u^(a - 1) du with a = p/q, carried as a power of the same kind, so u^(3/2) has the slope
-    (3/2) u^(1/2), which is zero at u = 0: |v|^3 written (v . v)^(3/2) keeps its first derivative where the body is at
-    rest, which sqrt(v . v)^3 loses (the slope of the root is infinite there). A slope that would need u^(a - 1) at
-    u = 0 with a < 1 is refused there, as the root's is.
-    A quantity's dimension must take the power: each base exponent times p is a multiple of q (m^2/s^2 to the 3/2
-    is m^3/s^3), else DimensionError. Its range: for x surely above zero, x^a = e^(a ln x) by Tier 9's proven exp and
-    log (A9.5), holding x'^a for every x' in the range; for a range that reaches down to zero and a > 0, the power is
-    monotone on it, so it lies between 0 and the upper end's power. A range that may hold a value below zero is
-    refused: the power of a negative number is not real for every p/q.
-    Where du is exactly zero (every part of the slope zero) and a > 1/2, the slope is zero and u^(a - 1) is not formed.
-    The case is u at a double zero (u = v . v at rest: u ~ |v|^2 along every direction, so u^a ~ |v|^(2a), whose slope
-    at zero is zero for 2a > 1) or u not depending on the seed at all; it is the second slope of |v|^3 = (v . v)^(3/2)
-    at rest, zero as the Hessian 3 (|v| I + v v^T / |v|) is there, which the chain rule would form as 0 times
-    u^(-1/2) at u = 0. For a <= 1/2 (sqrt of v . v, which is |v|) the slope at a double zero does not exist and the
-    power is refused there."""
-    if q <= 0 or int(p) != p or int(q) != q:
-        raise ValueError(f"a rational exponent is p/q with whole p and q > 0, not {p}/{q} (A10.2)")
-    if p == 0:  # u^0 = 1, its slope zero, at every u (zero included)
-        if type(x) is Jet:
-            return Jet(rational_power(x.base, 0, q), 0.0 * x.slope, x.tag)
-        if isinstance(x, Dual):
-            return Dual.of(rational_power(x.base, 0, q), x.slope * 0.0, x.tag)
-        return Quantity(1.0) if isinstance(x, Quantity) else 1.0
-    if q == 1:
-        return x ** int(p)
-    a = p / q
-    if type(x) is Jet:
-        inner = rational_power(x.base, p, q)
-        if a > 0.5 and _zero(x.slope):  # du = 0 exactly: the slope is zero, a u^(a - 1) is not needed
-            return Jet(inner, x.slope, x.tag)
-        return Jet(inner, a * rational_power(x.base, p - q, q) * x.slope, x.tag)
-    if isinstance(x, Dual):
-        inner = rational_power(x.base, p, q)
-        if a > 0.5 and _zero(x.slope):
-            return Dual.of(inner, x.slope, x.tag)
-        return Dual.of(inner, x.slope * rational_power(x.base, p - q, q) * p / q, x.tag)
-    if isinstance(x, Quantity):
-        from mathematics.quantity import Dimension, DimensionError
-        exponents = (x.dimension.length, x.dimension.time, x.dimension.mass, x.dimension.temperature,
-                     x.dimension.current)
-        if any((e * p) % q for e in exponents):
-            raise DimensionError(f"{x.dimension} to the power {p}/{q} is no dimension (A10.2)")
-        length, time, mass, temperature, current = (e * p // q for e in exponents)
-        unit = Quantity(1.0, Dimension(length, time, mass=mass, temperature=temperature, current=current))
-        magnitude = Quantity.from_ends(x.value, x.lower, x.upper, DIMENSIONLESS)
-        if magnitude.lower > 0.0:
-            return _proven("exp", _proven("log", magnitude) * p / q) * unit
-        if magnitude.lower == 0.0 and a > 0:
-            top = _proven("exp", _proven("log", Quantity(magnitude.upper)) * p / q) if magnitude.upper > 0 else None
-            upper = top.upper if top is not None else 0.0
-            value = math.pow(magnitude.value, a) if magnitude.value > 0 else 0.0
-            return Quantity.from_ends(min(max(value, 0.0), upper), 0.0, upper, DIMENSIONLESS) * unit
-        raise ValueError(f"{x!r} to the power {p}/{q}: the range may hold a value below zero, or zero to a power "
-                         f"below one (A10.2)")
-    x = float(x)
-    if x < 0.0 or (x == 0.0 and a < 0):
-        raise ValueError(f"{x!r} to the power {p}/{q} is not a real number at this point (A10.2)")
-    return 0.0 if x == 0.0 else math.pow(x, a)
-
-
-def _zero(x):
-    """Whether x, a float, a jet or a quantity (a Dual's slope among them), is exactly zero in every part."""
-    if type(x) is Jet:
-        return _zero(x.base) and _zero(x.slope)
-    if isinstance(x, Dual):
-        return _zero(x.base) and _zero(x.slope)
-    if isinstance(x, Quantity):
-        return x.value == 0.0 and x.lower == 0.0 and x.upper == 0.0
-    if hasattr(x, "components"):
-        return all(_zero(c) for c in x.components)
-    return x == 0.0
 
 
 def _proven(name, x):

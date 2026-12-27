@@ -240,7 +240,7 @@ def _to_symbolic(tree, world):
     if "neg" in tree:
         return S.negate(_to_symbolic(tree["neg"], world))
     if "pow" in tree:
-        return S.power(_to_symbolic(tree["pow"], world), (tree["n"], tree.get("q", 1)))
+        return S.power(_to_symbolic(tree["pow"], world), (tree["n"], tree.get("d", 1)))
     if "op" in tree:
         a, b = _to_symbolic(tree["a"], world), _to_symbolic(tree["b"], world)
         return {"+": S.add, "-": S.subtract, "*": S.multiply, "/": S.divide}[tree["op"]](a, b)

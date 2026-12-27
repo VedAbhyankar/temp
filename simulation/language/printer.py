@@ -181,10 +181,7 @@ class _Writer:
         return _quote(token.text)
 
     def exponent(self, exponent):
-        written = ("-" if exponent.minus is not None else "") + exponent.value.text
-        if getattr(exponent, "denominator", None) is not None:  # rule 5.3a: a rational exponent
-            return f"({written}/{exponent.denominator.text})"
-        return written
+        return exponent.written()
 
     def unit_power(self, power):
         symbol = "deg" if power.symbol.text == "degrees" else power.symbol.text

@@ -21,6 +21,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from mathematics.functions import rational_power
 from mathematics.quantity import Dimension, DimensionError, Quantity, decimal
 from mathematics.vector import Vector
 from simulation.language import errors, syntax, tables, types, units
@@ -538,22 +539,16 @@ def _power(node: syntax.Power, ctx: _Context) -> Outcome:
     base = _postfix(node.base, ctx)
     if node.exponent is None:
         return base
-    span = syntax.join(base.span, node.exponent.value.span)
+    span = syntax.join(base.span, node.exponent.span)
     if base.type is types.ERROR:
         return _refused(span, *base.errors)
-    exponent = node.exponent.fraction()
-    exponent = int(exponent) if exponent.denominator == 1 else exponent
+    exponent = node.exponent.ratio()
     result_type = types.power(base.type, exponent, span=_errspan(ctx, span))
     if isinstance(result_type, errors.Error):
         return _refused(span, result_type)
     if not _known(base.value):
         return Outcome(result_type, None, span)
-    if isinstance(exponent, int):
-        value, refusal = _guard(ctx, span, lambda: base.value**exponent)
-    else:  # rule 5.3a: a rational exponent, mathematics.numbers.rational_power on the engine's range
-        from mathematics import numbers as engine_numbers
-        value, refusal = _guard(ctx, span, lambda: engine_numbers.rational_power(
-            base.value, exponent.numerator, exponent.denominator))
+    value, refusal = _guard(ctx, span, lambda: power_value(base.value, *exponent))
     if refusal is not None:
         return _refused(span, refusal)
     return Outcome(result_type, value, span)
@@ -732,9 +727,9 @@ def negate_value(a):
     return -a
 
 
-def power_value(a, exponent: int):
-    """a to the integer power (S11): the engine's power of a quantity (exponent as the program writes it)."""
-    return a**exponent
+def power_value(a, p: int, q: int = 1):
+    """a to the power p/q (rule 5.3): the engine's power of a quantity."""
+    return a**p if q == 1 else rational_power(a, p, q)
 
 
 def function_slots(node: syntax.Primary) -> list:

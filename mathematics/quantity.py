@@ -155,6 +155,13 @@ class Dimension:
             return NotImplemented
         return _dimension(*(a * exponent for a in self._exponents()))
 
+    def raised(self, p, q):
+        """This dimension to the power p/q, q > 0 (DimensionError where an exponent is not whole)."""
+        exponents = [a * p for a in self._exponents()]
+        if any(a % q for a in exponents):
+            raise DimensionError(f"a quantity in {self} to the power {p}/{q} has no unit")
+        return _dimension(*(a // q for a in exponents))
+
     def root(self):
         """The dimension whose square this is (DimensionError where none is)."""
         if any(a % 2 for a in self._exponents()):

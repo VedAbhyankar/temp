@@ -23,7 +23,7 @@ from mathematics.quantity import (
     require,
     sqrt,
 )
-from mathematics import angles
+from mathematics import angles, functions
 
 PI = angles.PI
 HALF_PI = PI * 0.5  # an exact halving: its range holds pi/2
@@ -52,8 +52,10 @@ def exp(x):
     twice its first term left out, |x / 2^k| <= 1/2.
     """
     _plain(x, "an exponent")
-    if abs(x.value) + x.radius > LARGEST_EXPONENT:  # A0.2: beyond binary64's range
+    if x.upper > LARGEST_EXPONENT:  # A0.2: beyond binary64's range
         raise OverflowError(f"e^{x.value:g} lies beyond binary64's range (A0.2)")
+    if x.lower < -LARGEST_EXPONENT:  # A9.5: a large negative exponent is no error (rule 5.7)
+        return functions.exp(x)
     halvings = 0
     while abs(x.value) / 2.0**halvings > 0.5:
         halvings += 1

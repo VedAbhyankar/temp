@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from mathematics.quantity import Dimension
+from mathematics.quantity import Dimension, DimensionError
 from simulation.language import errors, units
 
 
@@ -177,31 +177,24 @@ def divide(a, b, *, span: errors.Span):
 
 
 def power(a, exponent, *, span: errors.Span):
-    """a ^ n for an integer literal n (S11): Q(D^n, nk); a vector's power gives E404. A rational exponent p/q (rule
-    5.3a) needs each base exponent of D, and the angle's count, times p to be a multiple of q: (m^2/s^2)^(3/2) is
-    m^3/s^3, and m^(1/2) is E402."""
-    from fractions import Fraction
+    """a ^ (p/q) for a constant exact fraction (rule 5.3): Q(D^(p/q), kp/q), where every exponent of D p/q and kp/q
+    is whole, else E406; a vector's power gives E404."""
     if _is_error(a):
         return ERROR
-    if isinstance(exponent, Fraction) and exponent.denominator == 1:
-        exponent = int(exponent)
-    if isinstance(exponent, bool) or not isinstance(exponent, (int, Fraction)):
-        raise TypeError(f"a power is a whole or a rational number, not {exponent!r}")
+    if isinstance(exponent, bool) or not isinstance(exponent, (int, tuple)):
+        raise TypeError(f"a power is a whole number or a fraction (p, q), not {exponent!r}")
+    p, q = (exponent, 1) if isinstance(exponent, int) else exponent
     if isinstance(a, VectorType):
         return _e404(span)
-    if isinstance(exponent, Fraction):
-        p, q = exponent.numerator, exponent.denominator
-        d = a.dimension
-        powers = (d.length, d.time, d.mass, d.temperature, d.current)
-        if any((e * p) % q for e in powers) or (a.angle * p) % q:
-            return errors.Error("E402", span, f"{d} to the power {p}/{q} is no dimension: each base exponent times "
-                                f"{p} must be a multiple of {q} (rule 5.3a).",
-                                "raise a quantity whose dimension takes the power, or make it dimensionless first")
-        from mathematics.quantity import Dimension
-        length, time, mass, temperature, current = (e * p // q for e in powers)
-        return QuantityType(Dimension(length, time, mass=mass, temperature=temperature, current=current),
-                            a.angle * p // q)
-    return QuantityType(a.dimension**exponent, a.angle * exponent)
+    try:
+        dimension = a.dimension.raised(p, q)
+    except DimensionError as refusal:
+        return errors.Error("E406", span, f"the engine's arithmetic refuses this expression: {refusal}",
+                            errors.CODES["E406"]["help"])
+    if a.angle * p % q:
+        return errors.Error("E406", span, f"the engine's arithmetic refuses this expression: an angle to the power "
+                            f"{p}/{q} has no unit", errors.CODES["E406"]["help"])
+    return QuantityType(dimension, a.angle * p // q)
 
 
 def negate(a):

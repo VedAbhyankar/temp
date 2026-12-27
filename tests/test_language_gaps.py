@@ -92,6 +92,70 @@ def test_an_action_world_is_read_at_a_moment_and_at_a_moment_read_from_the_run_r
     assert abs(got["across"].value.value + math.sin(0.5)) < 1e-6
 
 
+def test_a_large_negative_exponent_runs_and_its_range_is_zero_to_the_smallest_number_rule_5_7():
+    """A softened floor, soft log(1 + exp(depth / soft)), half a metre above its surface: e^-4500 is no error."""
+    from mathematics import functions
+    from mathematics.quantity import Quantity
+    tiny = functions.exp(Quantity(-5465.0))
+    assert (tiny.lower, tiny.value, tiny.upper) == (0.0, 0.0, 5e-324)
+    low = functions.exp(Quantity(-720.0))  # subnormal: still its own value, never below 0
+    assert 0.0 < low.lower <= low.value <= low.upper < 3e-312
+    source = ACTION_HEAD + ('coordinate height\n  start 0.5 m\n  rate 0 m/s\nbody Ball\n  mass 0.1 kg\n'
+                            '  place = (0 m, height)\n'
+                            'potential floor = 1 / 2 * 20000 N/m * (0.0001 m * log(1 + exp((0.05 m - height) / 0.0001 m)))^2\n'
+                            '\nstop at 0.4 s\n')
+    found, result = _run(source)
+    assert not found and result.ok, found
+
+
+def test_a_power_of_a_positive_quantity_keeps_whole_units_rule_5_3():
+    from mathematics import functions
+    from mathematics.quantity import Dimension, DimensionError, Quantity
+    cube = functions.rational_power(Quantity(4.0, Dimension(length=2)), 3, 2)
+    assert cube.dimension == Dimension(length=3) and cube.lower <= 8.0 <= cube.upper
+    third = quantity_of(ev("8 m^3 ^ (1/3)"))
+    assert third.dimension == Dimension(length=1) and third.lower <= 2.0 <= third.upper and third.radius < 1e-14
+    assert [e.code for e in _run(ACTION_HEAD + "let a = 2 m ^ 1.5\nstop at 1 s\n")[0]] == ["E406"]
+
+
+def test_a_body_at_rest_under_a_cubic_drag_falls_as_the_closed_form_says_rule_6_3_9():
+    """y(1 s) = 10 m - ln cosh(sqrt(g k)) / k, k = c / m = 0.1 /m: written as norm(v)^3 and as dot(v, v)^(3/2)."""
+    for drag in ("norm(Ball.v)^3", "dot(Ball.v, Ball.v)^(3/2)"):
+        source = ('scene "s"\n\ntier 10\n\naxes 2\nstep 0.002 s\ntheory newtonian\n\ncoordinate height\n  start 10 m\n'
+                  '  rate 0 m/s\nbody Ball\n  mass 0.1 kg\n  place = (0 m, height)\n'
+                  'potential weight = 0.1 kg * 9.80665 m/s^2 * height\n'
+                  f'dissipation drag = 1 / 3 * 0.01 kg/m * {drag}\n\nstop at 1 s\n')
+        found, result = _run(source)
+        assert not found and result.ok, found
+        (record,) = result.scene._lagrangian.records.values()
+        y = record.history[-1][1].q[0]
+        assert abs(float(getattr(y, "value", y)) - 5.735979) < 1e-5
+
+
+def test_the_norm_of_a_vector_at_rest_has_slope_zero_and_a_range_holding_zero_has_every_unit_slope_rule_6_3_9():
+    from mathematics import numbers
+    from mathematics.quantity import Quantity
+    tag = numbers.new_tag(False)
+    still = numbers.Arrow(numbers.Jet(0.0, 1.0, tag), numbers.Jet(0.0, 0.0, tag))
+    assert numbers.length(still) == 0.0
+    tag = numbers.new_tag(True)
+    vague = numbers.vector(numbers.seeded(Quantity(0.0, radius=1e-9), 3.0, tag),
+                           numbers.seeded(Quantity(0.0, radius=1e-9), 4.0, tag))
+    slope = numbers.length(vague).slope
+    assert slope.lower <= -5.0 and slope.upper >= 5.0
+
+
+def test_a_body_and_a_coordinate_may_take_a_units_symbol_as_their_name_rule_3_6():
+    """Bodies A and B and a coordinate c: c(1 s) = F t^2 / (2 (m_A + m_B)) = 0.25 m under 0.1 N on two 0.1 kg."""
+    source = ('scene "s"\n\ntier 10\n\naxes 2\nstep 0.002 s\ntheory newtonian\n\ncoordinate c\n  start 0 m\n'
+              '  rate 0 m/s\nbody A\n  mass 0.1 kg\n  place = (c, 1 m)\nbody B\n  mass 0.1 kg\n'
+              '  place = (c + 1 m, 0 m)\npotential V = 1 / 2 * 10 N/m * (distance(A, B) - 1 m)^2\n'
+              'potential F = -0.1 N * c\n\nwatch far: A.x reaches 0.25 m\n\nstop at 1.1 s\n')
+    found, result = _run(source)
+    assert not found and result.ok, found
+    assert [e.code for e in _run(source.replace("\nwatch far", "\nlet m = 2 kg\nwatch far"))[0]] == ["E303"]
+
+
 _FIRST = """scene "first"
 tier 10
 axes 2
@@ -158,60 +222,6 @@ def test_an_error_after_the_hand_over_names_the_line_the_author_wrote(tmp_path):
     found, _ = _chained(tmp_path, second)
     assert [e.code for e in found] == ["E305"]
     assert found[0].primary.line == second.split("\n").index("ask bad = Nope.x at 0 s") + 1
-
-
-def test_a_rational_exponent_takes_the_power_of_a_dimension_that_holds_it_rule_5_3a():
-    """`(4 m^2/s^2)^(3/2)` is 8 m^3/s^3; m^(1/2) is no dimension (E402); the exponent prints as written."""
-    cube = quantity_of(ev("(4 m^2/s^2)^(3/2)"))
-    assert cube.dimension == Dimension(length=3, time=-3) and contains(cube, Fraction(8))
-    assert contains(quantity_of(ev("4^(-1/2)")), Fraction(1, 2))
-    root = ev("(4 m)^(1/2)")
-    assert [e.code for e in root.errors] == ["E402"]
-    source = 'scene "s"\n\ntier 1\n\nlet a = 2^(247/243)\n'
-    assert "let a = 2^(247/243)" in printer.write_program(parser.parse(source), tables.load_constructs())
-
-
-def test_a_drag_of_the_cube_of_the_speed_starts_at_rest_rule_5_3a():
-    """R = k |v|^3 / 3 written (v . v)^(3/2) runs from rest (its second slope at rest is zero), and the ball falls as
-    v_T tanh(g t / v_T), v_T = sqrt(m g / k), with g the pull near the ground to 1e-4."""
-    import math
-    source = """scene "drag from rest"
-tier 10
-let k = 0.001 kg/m
-axes 2
-step 0.002 s
-planet earth
-theory newtonian
-body Ball
-  mass 0.1 kg
-  place (0 m, 100 m)
-  velocity (0 m/s, 0 m/s)
-dissipation air = 1 / 3 * k * dot(Ball.v, Ball.v)^(3/2)
-ask fall = Ball.v.y at 2 s
-stop at 2 s
-"""
-    from simulation.language import answers, pipeline
-    from simulation.language import run as language_run
-    checked = pipeline.check(source, file="drag.scene")
-    assert checked.form is not None, checked.errors
-    ran = language_run.run(checked.form)
-    assert ran.ok, ran.errors
-    fall = answers.answer_questions(ran, checked.form)[0].value.value
-    g = 9.8203  # the pull 100 m up, to the share the comparison needs
-    terminal = math.sqrt(0.1 * g / 0.001)
-    assert abs(-fall - terminal * math.tanh(g * 2 / terminal)) < 2e-3
-
-
-def test_a_unit_symbol_used_as_a_name_is_refused_by_saying_so():
-    """A body named A, a coordinate named s: E303 names the unit, where the grammar would say only E200."""
-    source = ('scene "names"\ntier 10\naxes 2\nstep 0.01 s\nplanet earth\ntheory newtonian\ncoordinate s\n'
-              '  start 0.5 rad\n  rate 0 rad/s\nbody A\n  mass 1 kg\n  place = (sin(s) * 1 m, -cos(s) * 1 m)\n'
-              'stop at 1 s\n')
-    found, _ = _run(source)
-    refused = [(e.code, e.primary.line) for e in found if e.code == "E303"]
-    assert (("E303", 7) in refused) and (("E303", 10) in refused)
-    assert any("ampere" in e.message for e in found) and any("second" in e.message for e in found)
-
 
 def test_a_let_named_as_a_unit_is_reported_and_not_hidden_by_a_failure_of_the_compiler():
     """`let day = 86400 s` used later: E303 on the let, not E901 from the names that depend on it."""

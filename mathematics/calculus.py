@@ -136,8 +136,17 @@ def sqrt(x):
     """
     if isinstance(x, Dual):
         root = sqrt(x.base)
+        if _nil(x.base) and _nil(x.slope):  # rule 6.3.9: a least value of 0, its slopes 0
+            return Dual.of(root, x.slope / Quantity(1.0, x.base.dimension.root()), x.tag)
         return Dual.of(root, x.slope / (2.0 * root), x.tag)
     return q.sqrt(x)
+
+
+def _nil(x):
+    """Whether a quantity, or the value at the bottom of a dual, is exactly 0."""
+    while isinstance(x, Dual):
+        x = x.base
+    return x.lower == 0.0 and x.upper == 0.0
 
 
 def sin(x):

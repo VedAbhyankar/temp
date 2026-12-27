@@ -67,7 +67,11 @@ line before it opens a block. A block has one indentation (E104).
 3.5 Tokens. The lexer takes the longest match. The token classes are in `lexicon.toml`. A letter must not touch a
 number (E106). A tier label (`13b`) is the exception.
 
-3.6 Keywords. The keywords are reserved. A bare name must not be a keyword, a unit or a function (E302, E303, E304).
+3.6 Keywords. The keywords are reserved. A bare name must not be a keyword or a function (E302, E304). A unit's symbol
+is a unit only where a unit stands: after a number, a vector or a unit. Elsewhere it is a name. So a system (a body,
+a coordinate, a field) and a term may take a unit's symbol as its name (`body A`, `coordinate c`), and `2 A` stays two
+amperes; after a unit, `/ s` extends the unit (`3 m / s`), so divide by a name `s` with `(3 m) / s`. A let, a param, a
+watch's label and an ask's name must not be a unit's symbol (E303), where the two would read alike in one line.
 A quoted name (`"Cue ball"`) can be any text.
 
 3.7 Numbers. A number keeps its text. The checker reads it as an exact decimal. Its value in SI units must be in the
@@ -115,7 +119,8 @@ header's block holds the annotations: `description`, `follow`, `view`, `show`, `
 
 4.4 Syntax. A phrase that the grammar does not derive is refused at its first token (E200). A watch's label is
 followed by a colon (E203). An evidence line has its `against dataset` (E204). Two values do not stand in a row
-(E216). An exponent is an integer literal or a rational one in parentheses, `^(3/2)` (rule 5.3a; else E217). A unit follows a number or a vector (E218). A unit has at most one
+(E216). An exponent is a number or a fraction of numbers in parentheses, each with an
+optional minus: `^ 3`, `^ -1.5`, `^ (3/2)` (E217). A unit follows a number or a vector (E218). A unit has at most one
 slash (E214). A reciprocal unit follows a number: `0.1 1/s` (E215). After a syntax error the parser continues at the
 next line.
 
@@ -126,10 +131,6 @@ so `0.65 m / 65 / 143 m/s` is (0.65 m / 65) / (143 m/s). The reciprocal of a qua
 `1 / (6 s)`, or with a reciprocal unit, `0.1 1/s`. The rule follows the written practice of a quantity (a step of
 `1/6 s`, a sixth of a second): a unit names what the number before it counts, and the number before it is the
 fraction. The parser reads `a / b u` as `a / b` times one `u`, and prints it back as written.
-
-4.4b A rational exponent. A power in an expression may take a rational exponent written in parentheses, `^(p/q)` or
-`^(-p/q)`, with whole p and whole q > 0: `dot(Ball.v, Ball.v)^(3/2)` is |𝐯|³, and `2^(247/243)` the power 1 + 4/243
-of Book I's Proposition 45. A unit's power stays an integer (`m^2`). The dimension rule is 5.3a.
 
 ## 5. Types and dimensions
 
@@ -148,7 +149,10 @@ name of a declaration of the kind K. expr(Γ) is an expression over the names Γ
 - T-Name: `x : τ ∈ Γ` ⟹ `Γ ⊢ x : τ`. A name that Γ does not hold is refused (E305).
 - T-Add: `Γ ⊢ a : Q(d)`, `Γ ⊢ b : Q(d)` ⟹ `Γ ⊢ a ± b : Q(d)`. Different dimensions are refused (E409).
 - T-Mul: `Γ ⊢ a : Q(d₁)`, `Γ ⊢ b : Q(d₂)` ⟹ `Γ ⊢ a * b : Q(d₁ + d₂)` and `Γ ⊢ a / b : Q(d₁ − d₂)`.
-- T-Pow: `Γ ⊢ a : Q(d)`, n an integer literal ⟹ `Γ ⊢ a ^ n : Q(n d)` (E217).
+- T-Pow: `Γ ⊢ a : Q(d)`, r = p/q an exact constant of rule 4.4 and r d whole ⟹ `Γ ⊢ a ^ r : Q(r d)` (E217). A power
+  whose dimension r d is not whole has no unit and is refused (E406): an area to 3/2 is a volume, a length to 3/2 is
+  nothing. Where r is no integer, a must be at or above 0, and a value that may be below 0 is refused (E406). The
+  exponent is exact: `1.5` and `(3/2)` are one exponent.
 - T-Vec: `Γ ⊢ cᵢ : Q(d)` for i = 1 … n ⟹ `Γ ⊢ (c₁, …, cₙ) : V(n, d)`. Components of different dimensions are refused
   (E403). A scalar times a vector is a vector. A product of two vectors has no single meaning (E404); use `dot` or
   `cross`.
@@ -157,14 +161,6 @@ name of a declaration of the kind K. expr(Γ) is an expression over the names Γ
 - T-Read: x declares a system of kind K, and the reading r of K has the type τ in `readings.toml` ⟹
   `Γ ⊢ x.r : τ`. A member that K does not have is refused (E307). An axis that the scene does not have is refused
   (E308). A reading is known after the run only (E309).
-
-5.3a The dimension of a rational power. d^{p/q} is defined when every exponent of d, the angle's among them, times p is
-a multiple of q, and is then (p d)/q: (m²/s²)^{3/2} is m³/s³, and m^{1/2} is refused (E402). The value is x^{p/q} on
-the engine's range (`mathematics.numbers.rational_power`, A10.2): for x surely above zero by the proven exp and log;
-for a range that reaches down to zero and p/q > 0, between 0 and the upper end's power; a range that may hold a value
-below zero is refused (E406, E801). In an action world the slope is (p/q) u^{p/q − 1} du, carried as a power of the
-same kind, and where du is exactly zero and p/q > 1/2 the slope is zero and u^{p/q − 1} is not formed: (𝐯·𝐯)^{3/2}
-has its first and second slopes at rest, where √(𝐯·𝐯)³ has neither.
 
 5.4 Inference. The checker infers the type of each expression bottom up by rule 5.3. It does not need a declared type
 for a `let`. The lets must not make a cycle (E310). The engine's own arithmetic (`physics.units`) gives the result of
@@ -177,6 +173,11 @@ Two vectors must have the same count of components (E410). A count is a whole nu
 5.6 Ranges. A value can carry its range: `V +- R`, `V (quoted)`, `V (exactly)` or `(LOW to HIGH) UNIT`. The low end
 must not be above the high end (E427). A value must lie in its own range (E424). A dataset record `dataset KEY
 "label"` enters a value slot as its 3σ range (rule 6.6.4).
+
+5.7 The range of exp. e^x is positive for each x. For x <= -745 it is below 2^-1074 (about 4.9e-324), the smallest
+binary64 number above 0, so the run gives the range [0, 2^-1074] and does not refuse it. A range of x that reaches
+below -700 takes the ends of e^x, which rises with x. An x above 700 is refused: e^x leaves binary64 (A9.5). Thus a
+softened contact, `soft * log(1 + exp(x / soft))`, is written for any depth below the surface's far side.
 
 ## 6. Core constructs
 
@@ -317,6 +318,21 @@ and `v` (E447). A negative mass is refused unless A2.2 is bent (E446).
 6.3.8 The action. The Lagrangian of the world is L = Σ T + Σ L_int − Σ V over its systems and terms, with the planet's
 pull and the gravitation of the settings as potential terms. The equations of motion are the Euler-Lagrange equations
 of L with the constraints and the Rayleigh forces (`physics.analytical.lagrangian`).
+
+6.3.9 A corner at rest. `norm(a)`, `distance(a, b)`, `sqrt` and a power r of rule 5.3 have derivatives that need
+care where their argument is 0, as a body at rest under a drag does:
+
+- `norm` and `distance` at a vector of exactly 0 have the value 0 and, of their subgradients (the vectors of length
+  at most 1), the least one, 0, with no further derivative;
+- `sqrt` and a power r at exactly 0, where the argument's first derivative is also 0 (a least value of its argument,
+  as `dot(v, v)` at v = 0), have every derivative 0;
+- a power r >= 1 where the argument moves through 0 takes d u^r = r u^(r-1) du; with r < 1 the slope has no bound and
+  the run is refused (E801);
+- where the proven range of a vector may hold 0 without being 0, the slope of its norm along a change dv lies in
+  [-|dv|, |dv|].
+
+So a dissipation `dot(B.v, B.v) ^ (3/2)` or `norm(B.v) ^ 3` starts from rest, and gives the force its law gives there,
+0. The emitted step (`run --backend emitted-c`) does not yet hold these corners; the reference engine does.
 
 ### 6.4 Initial data
 
