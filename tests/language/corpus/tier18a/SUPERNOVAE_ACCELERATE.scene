@@ -1,26 +1,30 @@
-scene "The supernovae's Hubble diagram: flat ΛCDM fits, the empty and the matter-only universes do not"
-  description "1 590 Pantheon+SH0ES supernovae against three models: Einstein–de Sitter and Milne's empty universe lie far from the data, and flat ΛCDM with Ω_m = 0.349 fits."
-  follow "Far host"
-  view plane
+scene "The supernovae's Hubble diagram: flat ΛCDM against the empty and the matter-only universes"
+  description "The luminosity distance d_L = (1 + z) chi, chi the comoving distance integrated from Friedmann's equation, d chi / dz = c / H(z), for three universes at once to z = 1: flat ΛCDM with Pantheon+'s Omega_m = 0.349, Einstein and de Sitter's (Omega_m = 1), and Milne's empty universe (open, chi read through sinh). At z = 1 the matter-only universe's supernovae are 0.54 magnitudes brighter than ΛCDM's; the empty universe's curve crosses ΛCDM's near z = 1, within 0.001 magnitudes. The fit to the 1590 supernovae, which tells the empty universe apart below z = 1, is not run here."
 
 tier 18a
 
-axes 2
-step 1145218817358732.0 s
-integrator velocity_verlet
-gravitation off
+let mpc = 3.0856775814913673e22 m
+let light = 299792458 m/s
+let hubble = 73.04 * 1000 m/s / mpc
+# Brout et al. 2022 (Pantheon+), flat ΛCDM: Omega_m = 0.334 +- 0.018 with SH0ES; 0.349 without the calibrators' H0 prior
+let om = 0.349
 
-body "Near host"
-  place (1.5428387907456835e+24 m (exactly), 0.0 m)
-  velocity (3367999.9999999995 m/s (exactly), 0.0 m/s)
-  mass 1.0 kg
-body "Middle host"
-  place (1.5428387907456836e+25 m (exactly), 0.0 m)
-  velocity (33680000.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Far host"
-  place (6.171355162982735e+25 m (exactly), 0.0 m)
-  velocity (134720000.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+variable z
+  start 0
+  end 1
+variable lcdm
+  start 0 m
+variable matter
+  start 0 m
+variable empty
+  start 0 m
+equation lcdm_distance lcdm.z = light / (hubble * sqrt(om * (1 + z)^3 + 1 - om))
+equation matter_distance matter.z = light / (hubble * sqrt((1 + z)^3))
+# Milne: H = H0 (1 + z), Omega_k = 1; d_L = (1 + z) (c / H0) sinh(H0 chi / c)
+equation empty_distance empty.z = light / (hubble * (1 + z))
 
-stop at 4.580875269434928e+17 s
+stop at 1 s
+
+ask lcdm_mpc = (1 + z.value) * lcdm.value / mpc
+ask matter_minus_lcdm_mag = 5 * log((1 + z.value) * matter.value / ((1 + z.value) * lcdm.value)) / log(10)
+ask empty_minus_lcdm_mag = 5 * log(light / hubble * (exp(hubble * empty.value / light) - exp(-hubble * empty.value / light)) / 2 / lcdm.value) / log(10)

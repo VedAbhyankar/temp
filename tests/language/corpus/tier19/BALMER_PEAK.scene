@@ -1,14 +1,24 @@
 scene "The Balmer lines' peak, and Saha's ionisation of hydrogen"
-  description "The share of hydrogen atoms in the second level peaks near 9870 K, where Saha's equation takes neutral hydrogen away: Boltzmann's excitation alone rises with the temperature, with no peak."
-  view systems
+  description "The share of all hydrogen atoms in the second level, Boltzmann's excitation g_2 exp(-E_2 / k T) / U_0 times Saha's neutral fraction at an electron pressure of 20 N/m^2, made greatest over the temperature: it peaks at 9877 K, where Saha's equation takes neutral hydrogen away. Boltzmann's excitation alone rises with the temperature, with no peak."
 
 tier 19
 
-axes 1
-step 1.0 s
+let kB = 1.380649e-23 J/K
+let hP = 6.62607015e-34 J s
+let me = 9.1093837015e-31 kg
+let chi = 13.605693122994 * 1.602176634e-19 J
+let pe = 20 N/m^2
+# U_0 = 2, the ground state alone: the excited levels add 8 exp(-E_2 / k T) / 2, below 3e-5 of it near 10^4 K
+let u0 = 2
 
-body "Hydrogen's n = 2 share, at the atmosphere's peak"
-  place 0.0 m
-  velocity 0.0 m/s
+model error "U_0 = 2, the ground state alone" 3e-5 * 10000 K by "first omitted term" from "the n = 2 level's share of the partition function at 10^4 K, 4 exp(-3 chi / 4 k T), moving the peak by at most that share of T"
 
-stop at 1.0 s
+variable temp
+  start 9000 K
+# the share in n = 2: g_2 exp(-E_2 / k T) / U_0 times 1 / (1 + S / n_e), S = (2 / U_0) (2 pi m_e k T / h^2)^(3/2) exp(-chi / k T)
+equation peak least 0 - log(8 / u0 * exp(-3 * chi / (4 * kB * temp))) + log(1 + 2 / u0 * sqrt(2 * pi * me * kB * temp / hP^2)^3 * exp(-chi / (kB * temp)) * kB * temp / pe)
+
+stop at 1 s
+
+ask peak_temperature = temp.value
+ask n2_share = 8 / u0 * exp(-3 * chi / (4 * kB * temp.value)) / (1 + 2 / u0 * sqrt(2 * pi * me * kB * temp.value / hP^2)^3 * exp(-chi / (kB * temp.value)) * kB * temp.value / pe)

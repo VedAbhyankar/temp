@@ -1,30 +1,14 @@
 scene "The Hubble tension: Planck's H0 and SH0ES's H0 in σ"
-  description "Planck 2018 gives H0 = 67.36 ± 0.54 from the early universe under ΛCDM; SH0ES gives 73.04 ± 1.04 from Cepheids and supernovae nearby. They differ by 4.85 σ, in tension and short of five sigma."
-  follow "Planck near"
-  view plane
+  description "Planck 2018 gives H0 = 67.36 ± 0.54 km/s/Mpc from the early universe under flat ΛCDM; SH0ES gives 73.04 ± 1.04 from Cepheids and supernovae nearby. The two measurements differ by 4.85 σ, in tension and short of five sigma. The world compares two measurements; it runs no law (the ages they imply are in AGE_OF_THE_UNIVERSE.scene)."
 
 tier 18a
 
-axes 2
-step 1145218817358732.0 s
-integrator velocity_verlet
-gravitation off
+# Planck 2018 VI, Table 2 (dataset PLANCK_2018); Riess et al. 2022, ApJL 934 L7
+let planck = 67.36
+let planck_sigma = 0.54
+let shoes = 73.04
+let shoes_sigma = 1.04
 
-body "SH0ES near"
-  place (-3.085677581491367e+24 m (exactly), 0.0 m)
-  velocity (-7304000.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "SH0ES far"
-  place (-3.0856775814913673e+25 m (exactly), 0.0 m)
-  velocity (-73040000.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Planck near"
-  place (3.085677581491367e+24 m (exactly), 0.0 m)
-  velocity (6735999.999999999 m/s (exactly), 0.0 m/s)
-  mass 1.0 kg
-body "Planck far"
-  place (3.0856775814913673e+25 m (exactly), 0.0 m)
-  velocity (67360000.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+stop at 1 s
 
-stop at 4.580875269434928e+17 s
+ask tension_in_sigma = (shoes - planck) / sqrt(planck_sigma^2 + shoes_sigma^2)

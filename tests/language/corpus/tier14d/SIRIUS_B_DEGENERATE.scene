@@ -1,14 +1,36 @@
 scene "Sirius B held up by degenerate electrons"
-  description "The white dwarf of 1.018 solar masses in 0.008 solar radii: a classical gas at 1e7 K is far too weak to hold it up, its degenerate electrons are not, and the non-relativistic radius overstates the measured one by a factor of about 1.6."
-  view systems
+  description "The white dwarf of 1.018 solar masses. Its electrons, degenerate and slow, have P = K rho^(5/3), K = (hbar^2 / 5 m_e) (3 pi^2)^(2/3) / (mu_e m_u)^(5/3): a polytrope n = 3/2. Lane and Emden's equation, swept to the surface, gives the radius for that mass, which overstates the measured 0.0081 solar radii by a factor of about 1.6 (the electrons at the centre are near the speed of light, which softens the gas)."
 
 tier 14d
 
-axes 1
-step 1.0 s
+# K's unit holds the kilogram to the power -2/3, which a quantity of the language does not hold: the constants are
+# written as their numbers in SI units, and the radius comes out as a number of metres
+let big_g = 6.67430e-11
+let hbar = 1.054571817e-34
+let me = 9.1093837015e-31
+let mu_unit = 1.66053906660e-27
+let sun_gm = 1.3271244e20
+let sun_radius = 6.957e8
+# Sirius B, Bond et al. 2017: M = 1.018 +- 0.011 solar masses, R = 0.0081 +- 0.0001 solar radii
+let mass = 1.018 * sun_gm / big_g
+let measured = 0.0081 * sun_radius
+# carbon and oxygen: two nucleons per electron
+let mu_e = 2
+let k_deg = hbar^2 / (5 * me) * exp(2 / 3 * log(3 * pi^2)) * exp(-5 / 3 * log(mu_e * mu_unit))
+let xi0 = 1e-4
 
-body "Sirius B, at rest"
-  place 0.0 m
-  velocity 0.0 m/s
+variable xi
+  start xi0
+  until theta
+variable theta
+  start 1 - xi0^2 / 6
+variable slope
+  start -xi0 / 3
+equation dtheta theta.xi = slope
+equation dslope slope.xi = -theta * sqrt(theta) - 2 * slope / xi
 
-stop at 1.0 s
+stop at 1 s
+
+ask surface = xi.value
+ask radius_in_suns = xi.value * exp(log(4 * pi * xi.value^2 * -slope.value / mass) / 3) * 2.5 * k_deg / (4 * pi * big_g) / sun_radius
+ask over_measured = xi.value * exp(log(4 * pi * xi.value^2 * -slope.value / mass) / 3) * 2.5 * k_deg / (4 * pi * big_g) / measured

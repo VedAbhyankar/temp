@@ -48,6 +48,11 @@ def _base(b, name_of):
         return name_of(b[1])
     if b[0] == "sum":
         return c_expr(b, name_of)
+    if b[0] == "int":  # Python alone: the integral is a call of mathematics.kronrod, its integrand a lambda
+        _, body, bound, low, high = b
+        param = "_b_" + "".join(ch if ch.isalnum() else "_" for ch in bound)
+        inner = c_expr(body, lambda n: param if n == bound else name_of(n))
+        return f"_integral((lambda {param}: {inner}), {c_expr(low, name_of)}, {c_expr(high, name_of)})"
     return f"{b[1]}({c_expr(b[2], name_of)})"
 
 

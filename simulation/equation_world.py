@@ -21,11 +21,13 @@ from the start of its independent variable to its `end` or the first zero of its
 import math
 
 from mathematics import odes
+from mathematics import kronrod
 from mathematics import symbolic as S
 from mathematics.quantity import Dimension, Quantity
 from simulation.field_world import _py
 
 TIME = "time"
+BOUND = "x_"  # the prefix of an integral's bound variable: no variable's symbol (v_...) begins with it
 RTOL = 1e-11  # A10.41: the relative error a step keeps in each component
 
 
@@ -33,6 +35,24 @@ class EquationWorldError(ValueError):
     def __init__(self, code, message):
         super().__init__(f"{message} ({code})")
         self.assumption_ids = (code,)
+
+
+class _quadrature:
+    """The relative tolerance of every integral evaluated inside the block (mathematics.kronrod.RTOL), restored after:
+    a thousandth of the run's own (A10.45). An adaptive rule's value jumps, by up to its tolerance, where its panels
+    change with the outer variables; at the run's own tolerance the step control sees those jumps as error and
+    shrinks the step without end (a polytrope's luminosity stalled at xi = 0.0016 with steps of 1e-6)."""
+
+    def __init__(self, rtol):
+        self.rtol = rtol
+
+    def __enter__(self):
+        self.saved = kronrod.RTOL[0]
+        kronrod.RTOL[0] = max(min(1e-3 * self.rtol, 1e-8), 1e-15)
+
+    def __exit__(self, *exc):
+        kronrod.RTOL[0] = self.saved
+        return False
 
 
 def _sym(name):
@@ -163,8 +183,9 @@ class EquationWorld:
             s, y, err, _ = odes.integrate(self.rates, self.jacobian, self.s, self.y, s1, rtol=RTOL, atol=atol)
             # A10.41: a shadow run at a tolerance 100 times looser; the gap between the two is the global error's
             # estimate, with the steps' own estimates added
-            _, self._shadow, _, _ = odes.integrate(self.rates, self.jacobian, self.s, shadow, s1, rtol=100.0 * RTOL,
-                                                   atol=[100.0 * a for a in atol])
+            with _quadrature(100.0 * RTOL):  # A10.45: the shadow's integrals 100 times looser too
+                _, self._shadow, _, _ = odes.integrate(self.rates, self.jacobian, self.s, shadow, s1,
+                                                       rtol=100.0 * RTOL, atol=[100.0 * a for a in atol])
             self.s, self.y = s, y
             self._local = [a + b for a, b in zip(getattr(self, "_local", [0.0] * len(y)), err)]
             self.error = [a + abs(p - q) for a, p, q in zip(self._local, y, self._shadow)]
@@ -191,8 +212,9 @@ class EquationWorld:
         runs = []
         for rtol in (RTOL, 100.0 * RTOL):  # A10.42: the run at the kept tolerance and at one 100 times looser
             atol = [1e-300 + 1e-3 * rtol * abs(x) for x in start[1]]
-            runs.append(odes.integrate(self.rates, self.jacobian, start[0], start[1], end, rtol=rtol, atol=atol,
-                                       h=h0, until=until))
+            with _quadrature(rtol):  # A10.45: the integrals at the run's own tolerance, so the gap holds their error
+                runs.append(odes.integrate(self.rates, self.jacobian, start[0], start[1], end, rtol=rtol, atol=atol,
+                                           h=h0, until=until))
         (s, y, err, gap), (s2, y2, _, _) = runs
         # the error estimate: the two runs' gap (the looser run's error, which bounds the kept run's where the error
         # falls with the tolerance), plus the steps' own estimates and the extrapolation to a surface (rule 5)
@@ -237,6 +259,11 @@ def _to_symbolic(tree, world):
         return S.variable(_sym(tree["var"]))
     if "t" in tree:
         return S.variable(TIME)
+    if "bound" in tree:  # A10.45: the variable of an integral, inside its integrand alone
+        return S.variable(BOUND + tree["bound"])
+    if "integral" in tree:  # A10.45: an integral by adaptive Gauss-Kronrod, its integrand any term, an integral too
+        return S.integral(_to_symbolic(tree["integral"], world), BOUND + tree["over"],
+                          _to_symbolic(tree["low"], world), _to_symbolic(tree["high"], world))
     if "neg" in tree:
         return S.negate(_to_symbolic(tree["neg"], world))
     if "pow" in tree:

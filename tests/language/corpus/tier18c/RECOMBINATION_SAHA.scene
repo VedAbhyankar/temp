@@ -1,22 +1,30 @@
-scene "Recombination in Saha's equilibrium: half the hydrogen ionised at z = 1369"
-  description "Hydrogen in ionisation equilibrium at T = T0 (1 + z): the free-electron fraction falls through one half at z = 1369.06, with its range, and the run stops at that cosmic time."
-  follow "Near host"
-  view plane
+scene "Saha's balance from the least free energy: hydrogen half ionised"
+  description "The free energy of electrons, protons and hydrogen atoms, F = sum n k T (ln(n / g n_Q) - 1) - n_H chi, made least over the ionised fraction x, with T = T0 (1 + z) and the baryons of Planck 2018. Swept down in z, x falls through one half at z = 1369.055."
 
 tier 18c
 
-axes 2
-step 19958124160.38923 s (exactly)
-integrator velocity_verlet
-gravitation off
+let kB = 1.380649e-23 J/K
+let hP = 6.62607015e-34 J s
+let me = 9.1093837015e-31 kg
+let mp = 1.67262192369e-27 kg
+let chi = 13.605693122994 * 1.602176634e-19 J / (1 + me / mp)
+# COBE FIRAS (dataset FIRAS); Planck 2018 Omega_b h^2 (dataset PLANCK_2018); Y_p, Aver, Olive and Skillman 2015
+let T0 = 2.72548 K
+let ob = 0.0224
+let Yp = 0.2449
+let big_g = 6.67430e-11 N m^2/kg^2
+let hubble = 100000 m/s / 3.0856775814913673e22 m
+let n0 = (1 - Yp) * ob * 3 * hubble^2 / (8 * pi * big_g) / mp
 
-body "Near host"
-  place (3.085677581491367e+22 m (exactly), 0.0 m)
-  velocity (67360.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Far host"
-  place (3.085677581491367e+23 m (exactly), 0.0 m)
-  velocity (673600.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+variable z
+  start 1600
+  until x - 1 / 2
+  end 600
+variable x
+  start 0.999
+  # per hydrogen nucleus, over k T: electrons (g = 2), protons (g = 1), atoms (g = 2) and the binding chi
+equation free_energy least x * log(x * n0 * (1 + z)^3 / (2 * sqrt(2 * pi * me * kB * T0 * (1 + z) / hP^2)^3)) - x + x * log(x) - x + (1 - x) * log((1 - x) / 2) - (1 - x) - (1 - x) * chi / (kB * T0 * (1 + z))
 
-stop at 7983249664155.691 s (exactly)
+stop at 1 s
+
+ask half_ionised = z.value

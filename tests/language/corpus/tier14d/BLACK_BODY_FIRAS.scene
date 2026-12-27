@@ -1,14 +1,31 @@
 scene "The black body at FIRAS's temperature"
-  description "Planck's spectrum at 2.72548 K, the cosmic background's temperature from COBE's FIRAS, beside Rayleigh and Jeans's line: its peak at 160 GHz, and the total energy density a T^4."
-  view systems
+  description "Planck's spectrum at 2.72548 K, the cosmic background's temperature from COBE's FIRAS. The peak of B_nu is made greatest over the frequency: 160.2 GHz. The energy density is the spectrum integrated over x = h nu / k T, 8 pi (k T)^4 / (h c)^3 times the integral of x^3 / (e^x - 1), set against a T^4. Rayleigh and Jeans's line, 2 nu^2 k T / c^2, overshoots Planck's at the peak by the factor (e^x - 1) / x."
 
 tier 14d
 
-axes 1
-step 1.0 s
+let kB = 1.380649e-23 J/K
+let hP = 6.62607015e-34 J s
+let light = 299792458 m/s
+# COBE FIRAS, Fixsen 2009 (dataset FIRAS): T0 = 2.72548 +- 0.00057 K
+let temp = 2.72548 K
+let x0 = 1e-6
+let radiation_constant = 8 * pi^5 * kB^4 / (15 * hP^3 * light^3)
 
-body "Cavity wall, 2.72548 K"
-  place 0.0 m
-  velocity 0.0 m/s
+variable x
+  start x0
+  end 60
+  # below x0 the integrand is x^2 (Rayleigh and Jeans's limit), so its integral is x0^3 / 3
+variable spectrum_sum
+  start x0^3 / 3
+variable peak
+  start 150e9 1/s
+equation planck spectrum_sum.x = x^3 / (exp(x) - 1)
+# B_nu = 2 h nu^3 / c^2 / (e^(h nu / k T) - 1), made greatest
+equation brightest least 0 - 3 * log(peak * 1 s) + log(exp(hP * peak / (kB * temp)) - 1)
 
-stop at 1.0 s
+stop at 1 s
+
+ask peak_ghz = peak.value / 1e9 * 1 s
+ask energy_density = 8 * pi * (kB * temp)^4 / (hP * light)^3 * spectrum_sum.value
+ask a_t4 = radiation_constant * temp^4
+ask rayleigh_jeans_over_planck = (exp(hP * peak.value / (kB * temp)) - 1) / (hP * peak.value / (kB * temp))

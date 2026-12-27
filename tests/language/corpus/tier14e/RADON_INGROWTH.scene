@@ -1,16 +1,30 @@
-scene "Radium's daughters: radon-222 grows in and holds radium's activity"
-  description "One atom of radium-226, with its daughters at zero: radon-222 has no atoms at the start, grows as radium decays, and after ten of its half-lives stands at 0.998985 of radium's activity at t = 0, nearly secular equilibrium. Polonium-218 and lead-214 follow it down the chain."
-  follow "Ra-226"
-  view plane
+scene "Radium's daughters: radon-222 grows in toward radium's activity"
+  description "Bateman's rate equations for radium-226, radon-222, polonium-218 and lead-214, the half-lives of NUBASE 2020 (dataset DECAY_CHAINS). After ten radon half-lives the radon's activity stands at 0.998985 of radium's."
 
 tier 14e
 
-axes 2
-step 1.0 s
+# NUBASE 2020 half-lives, as the dataset DECAY_CHAINS holds them, in seconds
+let radium_life = 5.04922e10 s
+let radon_life = 330177.6 s
+let polonium_life = 185.82 s
+let lead_life = 1623.6 s
 
-body "Ra-226"
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 3.7528182905e-25 kg
+step 10 * radon_life
 
-stop at 1.0 s
+variable radium
+  start 1
+variable radon
+  start 0
+variable polonium
+  start 0
+variable lead
+  start 0
+equation radium_decay radium.t = -log(2) / radium_life * radium
+equation radon_decay radon.t = log(2) / radium_life * radium - log(2) / radon_life * radon
+equation polonium_decay polonium.t = log(2) / radon_life * radon - log(2) / polonium_life * polonium
+equation lead_decay lead.t = log(2) / polonium_life * polonium - log(2) / lead_life * lead
+
+stop at 10 * radon_life
+
+ask activity_ratio = radon.value * radium_life / radon_life
+ask lead_atoms = lead.value

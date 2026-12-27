@@ -30,6 +30,11 @@ positive, a base with a negative exponent nonzero):
    u > 0, the inverse function's derivative 1 / exp(log u).
 6. Pythagoras. c m sin(u)^2 + c m cos(u)^2 = c m, since sin^2 + cos^2 = 1 (from cos(u - u) = cos^2 u + sin^2 u).
 
+8. Leibniz's rule for an integral. d/dy of the integral of f(x, y) from a(y) to b(y) over x is the integral of df/dy
+   plus f(b, y) db/dy - f(a, y) da/dy, where f and df/dy are continuous on the region (the difference quotient of the
+   integral is the integral of the difference quotient, which converges uniformly, plus the strips at the two ends).
+   The bound variable x is not a variable of the integral: it is never y.
+
 Rules 1 to 4 make `derivative` correct by structural induction on the tree: each case reduces to its parts.
 
 Derivation: docs/project/plans/action_language.md, section 9 (the emit stage).
@@ -38,6 +43,8 @@ Derivation: docs/project/plans/action_language.md, section 9 (the emit stage).
 TIER = (10, "")  # the tier that introduced this module: Euler-Lagrange equations derived from L
 
 import math
+
+from mathematics import kronrod
 
 # ---- exact rationals: (p, q), q > 0, gcd(p, q) = 1 -------------------------------------------------------------------
 
@@ -327,6 +334,13 @@ def log(e):
 FUNCTIONS = {"sin": sin, "cos": cos, "sqrt": sqrt, "exp": exp, "log": log}
 
 
+def integral(body, name, low, high):
+    """The integral of body over the variable `name` from low to high: a base ("int", body, name, low, high)."""
+    if low == high:
+        return ZERO
+    return ("sum", ((ONE_R, ((("int", body, name, low, high), ONE_R),)),))
+
+
 # ---- the derivative --------------------------------------------------------------------------------------------------
 
 _DERIVED = {}
@@ -363,6 +377,18 @@ def _derive_base(base, name):
         return ONE if base[1] == name else ZERO
     if kind == "sum":
         return derivative(base, name)
+    if kind == "int":  # A10.45, rule 8 (Leibniz): the bound variable is never the one derived by
+        _, body, bound, low, high = base
+        if bound == name:
+            raise ValueError(f"{name} is the bound variable of an integral and a variable outside it")
+        inner = derivative(body, name)
+        parts = [integral(inner, bound, low, high)] if inner != ZERO else []
+        dh, dl = derivative(high, name), derivative(low, name)
+        if dh != ZERO:
+            parts.append(multiply(substitute(body, {bound: high}), dh))
+        if dl != ZERO:
+            parts.append(negate(multiply(substitute(body, {bound: low}), dl)))
+        return add(*parts)
     inner = derivative(base[2], name)
     if inner == ZERO:
         return ZERO
@@ -386,6 +412,8 @@ def variables(e):
                 found.add(base[1])
             elif base[0] == "sum":
                 found |= variables(base)
+            elif base[0] == "int":
+                found |= (variables(base[1]) - {base[2]}) | variables(base[3]) | variables(base[4])
             else:
                 found |= variables(base[2])
     return found
@@ -409,6 +437,9 @@ def _substitute_base(base, table):
         return table.get(base[1], ("sum", ((ONE_R, ((base, ONE_R),)),)))
     if base[0] == "sum":
         return substitute(base, table)
+    if base[0] == "int":
+        inner = {k: v for k, v in table.items() if k != base[2]}
+        return integral(substitute(base[1], inner), base[2], substitute(base[3], table), substitute(base[4], table))
     return FUNCTIONS[base[1]](substitute(base[2], table))
 
 
@@ -428,6 +459,9 @@ def _base_value(base, env):
         return env[base[1]]
     if base[0] == "sum":
         return evaluate(base, env)
+    if base[0] == "int":
+        _, body, bound, low, high = base
+        return kronrod.value(lambda x: evaluate(body, {**env, bound: x}), evaluate(low, env), evaluate(high, env))
     return getattr(math, base[1])(evaluate(base[2], env))
 
 
@@ -445,6 +479,10 @@ def abbreviations(exprs, prefix="s"):
                         found.append(base)
                 elif base[0] == "fn":
                     walk(base[2])
+                elif base[0] == "int":
+                    walk(base[1])
+                    walk(base[3])
+                    walk(base[4])
 
     for e in exprs:
         walk(e)
@@ -488,6 +526,8 @@ def _factor_text(base, exponent):
         inner = base[1]
     elif base[0] == "sum":
         inner = f"({text(base)})"
+    elif base[0] == "int":
+        inner = f"integral({text(base[1])}, {base[2]}, {text(base[3])}, {text(base[4])})"
     else:
         inner = f"{base[1]}({text(base[2])})"
     if exponent == ONE_R:

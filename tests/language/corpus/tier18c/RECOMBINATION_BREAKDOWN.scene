@@ -1,22 +1,50 @@
-scene "The breakdown: Saha's z against Planck's z_* = 1089.92"
-  description "Saha's equilibrium puts half-ionisation at z = 1369, 279 above Planck's measured z_*; the run stops at Planck's epoch; the explainer gives the gap in redshift, which is the model's breakdown, with no sigma verdict."
-  follow "Near host"
-  view plane
+scene "The breakdown: Saha's equilibrium against Peebles's rate at Planck's z_* = 1089.92"
+  description "Saha's equilibrium and Peebles's rate equation for hydrogen, run side by side from z = 1800 down to Planck's measured z_* = 1089.92. Saha's balance holds while the rates are fast; at z_* it leaves 0.0038 of the electrons free, while Peebles's rate, held back by the Lyman-alpha escape, still leaves 0.132. Saha puts half-ionisation at z = 1369 (RECOMBINATION_SAHA.scene), 279 above z_*: the gap is the model's breakdown."
 
 tier 18c
 
-axes 2
-step 29355740808.84947 s (exactly)
-integrator velocity_verlet
-gravitation off
+let kB = 1.380649e-23 J/K
+let hP = 6.62607015e-34 J s
+let me = 9.1093837015e-31 kg
+let mp = 1.67262192369e-27 kg
+let light = 299792458 m/s
+let sigma_t = 6.6524587321e-29 m^2
+let chi = 13.605693122994 * 1.602176634e-19 J / (1 + me / mp)
+let T0 = 2.72548 K
+let ob = 0.0224
+let Yp = 0.2449
+let om = 0.3153
+let big_g = 6.67430e-11 N m^2/kg^2
+let mpc = 3.0856775814913673e22 m
+let hubble = 67.36 * 1000 m/s / mpc
+let h100 = 100000 m/s / mpc
+let orad = 2.47282e-5 * (h100 / hubble)^2 * (1 + 0.2271 * 3.046)
+let nh0 = (1 - Yp) * ob * 3 * h100^2 / (8 * pi * big_g) / mp
+let lambda_alpha = 121.567e-9 m
+let two_photon = 8.227 1/s
+let temp = T0 * (1 + z)
+let nh = nh0 * (1 + z)^3
+let rate = hubble * sqrt(om * (1 + z)^3 + orad * (1 + z)^4 + 1 - om - orad)
+let tt = temp / 10000 K
+let alpha_b = 1.14 * 1e-19 m^3/s * 4.309 * exp(-0.6166 * log(tt)) / (1 + 0.6703 * exp(0.53 * log(tt)))
+let beta_b = alpha_b * sqrt(2 * pi * me * kB * temp / hP^2)^3 * exp(-chi / (4 * kB * temp))
+let k_alpha = lambda_alpha^3 / (8 * pi * rate)
+let peebles_c = (1 + k_alpha * two_photon * nh * (1 - x)) / (1 + k_alpha * (two_photon + beta_b) * nh * (1 - x))
 
-body "Near host"
-  place (3.085677581491367e+22 m (exactly), 0.0 m)
-  velocity (67360.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Far host"
-  place (3.085677581491367e+23 m (exactly), 0.0 m)
-  velocity (673600.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+variable z
+  start 1800
+  end 1089.92
+variable x
+  start 1
+variable saha
+  start 0.999
+equation peebles x.z = peebles_c * (alpha_b * nh * x^2 - beta_b * (1 - x) * exp(-3 * chi / (4 * kB * temp))) / ((1 + z) * rate)
+# Saha's balance for the same gas, in logarithms: x^2 / (1 - x) = (2 pi me k T / h^2)^(3/2) exp(-chi / k T) / n_H
+equation balance 2 * log(saha) - log(1 - saha) = log(sqrt(2 * pi * me * kB * temp / hP^2)^3 / nh) - chi / (kB * temp)
 
-stop at 11742296323539.787 s (exactly)
+stop at 1 s
+
+ask peebles_at_z_star = x.value
+ask saha_at_z_star = saha.value
+# Planck 2018 (dataset PLANCK_2018) z_* = 1089.92 +- 0.25; Saha half-ionised at 1369.055 (RECOMBINATION_SAHA.scene)
+ask saha_gap = 1369.055 - 1089.92

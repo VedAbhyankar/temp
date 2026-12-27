@@ -114,10 +114,12 @@ def _norm(v):
 
 
 def newton(g, jac, z0, tol=1e-13, iterations=100):
-    """z with g(z) = 0 (rule 3): damped Newton from z0, to a step below tol (1 + |z|) in every component."""
+    """z with g(z) = 0 (rule 3): damped Newton from z0, to a step below tol (|z| + |z0|) in every component (tol where
+    z0 is 0). The scale is each unknown's own, so an unknown of 1e-21 (a wavenumber in 1/m) converges as one of 1 does."""
     z = list(map(float, z0))
     if not z:
         return z
+    typical = [abs(v) or 1.0 for v in z]
     try:
         r = g(z)
     except (ValueError, ZeroDivisionError, OverflowError) as error:
@@ -138,7 +140,7 @@ def newton(g, jac, z0, tol=1e-13, iterations=100):
         else:
             raise SolveError(f"Newton's method finds no smaller residual from {z}")
         z, r = trial, rt
-        if all(abs(scale * b) <= tol * (1.0 + abs(a)) for a, b in zip(z, step)):
+        if all(abs(scale * b) <= tol * (abs(a) + u) for a, b, u in zip(z, step, typical)):
             return z
     raise SolveError(f"Newton's method does not converge in {iterations} steps; last residual {_norm(r):.3g}")
 
@@ -147,6 +149,7 @@ def least(f, grad, hess, z0, tol=1e-13, iterations=200):
     """z where f is least (rule 4): Newton on grad f = 0, each step halved until f falls; the Hessian at the end must be
     positive definite."""
     z = list(map(float, z0))
+    typical = [abs(v) or 1.0 for v in z]
     try:
         fz = f(z)
     except (ValueError, ZeroDivisionError, OverflowError) as error:
@@ -171,7 +174,7 @@ def least(f, grad, hess, z0, tol=1e-13, iterations=200):
             scale *= 0.5
         else:
             break
-        moved = all(abs(scale * b) <= tol * (1.0 + abs(a)) for a, b in zip(z, step))
+        moved = all(abs(scale * b) <= tol * (abs(a) + u) for a, b, u in zip(z, step, typical))
         z, fz = trial, ft
         if moved:
             break
@@ -196,7 +199,11 @@ def radau_step(f, jac, t, y, h, tol=1e-12):
         return _radau_newton(f, jac, t, y, h, tol, fresh=True)
 
 
-def _stage_matrix(J, h, n):
+def _stage_matrix(J, h, n, w):
+    """The LU factors of the stages' Newton matrix I - h A (x) J in the variables' own scales: the unknown dz_r / w_r,
+    the equation r divided by w_r. Unscaled, a rate of 1e21 beside a variable of order 1 (a star's luminosity beside
+    theta) puts rows of 1e16 against rows of 1, and partial pivoting then sets the small variable's correction from
+    the large rows: the iteration diverged."""
     m = 3 * n
     big = [[0.0] * m for _ in range(m)]
     for i in range(3):
@@ -206,22 +213,29 @@ def _stage_matrix(J, h, n):
                 row = big[i * n + r]
                 Jr = J[r]
                 for c in range(n):
-                    row[j * n + c] = -hij * Jr[c]
+                    row[j * n + c] = -hij * Jr[c] * w[c] / w[r]
                 if i == j:
                     row[j * n + r] += 1.0
     return lu(big)
 
 
+def _scaled_solve(factors, residual, w, n):
+    out = lu_solve(factors, [residual[k] / w[k % n] for k in range(len(residual))])
+    return [out[k] * w[k % n] for k in range(len(out))]
+
+
 def _radau_newton(f, jac, t, y, h, tol, fresh):
     n = len(y)
     m = 3 * n
-    factors = _stage_matrix(jac(t, y), h, n)
+    rate = f(t, y)
+    w = [1e-300 + abs(v) + abs(h * r) for v, r in zip(y, rate)]  # each variable's scale over the step
+    factors = _stage_matrix(jac(t, y), h, n, w)
     z = [0.0] * m
     scale = [1e-300 + abs(v) for v in y]
     last = None
     for sweep in range(30 if fresh else 12):
         if fresh and sweep > 0:
-            factors = _stage_matrix(jac(t + h, [y[r] + z[2 * n + r] for r in range(n)]), h, n)
+            factors = _stage_matrix(jac(t + h, [y[r] + z[2 * n + r] for r in range(n)]), h, n, w)
         fs = []
         for j in range(3):
             fs.append(f(t + NODES[j] * h, [y[r] + z[j * n + r] for r in range(n)]))
@@ -229,7 +243,7 @@ def _radau_newton(f, jac, t, y, h, tol, fresh):
         for i in range(3):
             for r in range(n):
                 residual.append(-(z[i * n + r] - h * sum(RADAU[i][j] * fs[j][r] for j in range(3))))
-        dz = lu_solve(factors, residual)
+        dz = _scaled_solve(factors, residual, w, n)
         z = [a + b for a, b in zip(z, dz)]
         size = max(abs(dz[i * n + r]) / (scale[r] + abs(z[i * n + r]) + 1e-300) for i in range(3) for r in range(n))
         if not math.isfinite(size):

@@ -779,7 +779,7 @@ True, since 3.875 exceeds the prediction's upper end; undecided, since the predi
 :::
 
 ::: problem p-pendulum estimate
-(★★★) By dimensions, a pendulum of length L beats once in a time K √(L/g), K a pure number, and by equation {{num:eq:fall-scaling}} a body falls through h in C √(h/g). Newton gives 193⅓ in for the fall in the first second, and Kater's pendulum beats seconds in London at 39.13860 in. Find K/C from these two figures alone, and compare it with π/√2, the value the laws of {{ref:ch:5}} and {{ref:ch:13}} give. Which figure limits the comparison?
+(★★★) By dimensions, a pendulum of length L beats once in a time K √(L/g), K a pure number, and by equation {{num:eq:fall-scaling}} a body falls through h in C √(h/g). Newton gives 193⅓ in for the fall in the first second, and Kater's pendulum beats seconds in London at 39.13860 in. Find K/C from these two figures alone, and compare it with π/√2, the value the laws of {{ref:ch:5}} and of the pendulum give. Which figure limits the comparison?
 ::: shows
 Both times are 1 s at one place, so K √L = C √h and K/C = √(193⅓/39.13860) = {{eval:number(math.sqrt(580 / 3 / 39.13860), 5)}}, against π/√2 = {{eval:number(math.pi / math.sqrt(2), 5)}}, a difference of 0.05 %. Kater's length is known to about one part in a million from its scatter; Newton's 193⅓ in carries no stated uncertainty, and it limits the comparison.
 :::

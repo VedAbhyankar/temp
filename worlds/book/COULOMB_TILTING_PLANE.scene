@@ -1,0 +1,29 @@
+scene "Coulomb's oak on a plane that tilts slowly: the block holds until tan theta = mu"
+  description "A block of oak of 74 livres (36.223 kg, the livre taken as 0.4895 kg) rests 1 m up a bed of oak whose tilt rises from 20 degrees by 0.1 degree a second about a hinge at its foot. Coulomb found oak on oak, dry, after some minutes of rest, to start at a friction of 1/2.34 of the pressure (Theorie des machines simples, art. 19). The block is one coordinate, its distance up the bed; the Earth pulls it from its centre; the bed's friction is Coulomb's law as a Rayleigh function of degree one, R = mu N |v|, with N the part of the block's weight across the bed, which is the bed's push while the block stays on it and the bed turns slowly. The run holds the block while the pull along the bed lies inside mu N and lets it slide past; the closed form puts the slip at the tilt atan(1/2.34) = 23.139 degrees, at 31.39 s."
+  no_evidence "Coulomb's coefficient for oak after rest (art. 19), one coefficient for rest and sliding as the Rayleigh function of degree one has (A19.10)"
+
+tier 10
+
+axes 2
+step 0.01 s
+theory newtonian
+
+let gm = 3.986004418e14 m^3/s^2
+let block = 36.223 kg
+let mu = 1 / 2.34
+let tilt = 0.3490658503988659 rad + 0.0017453292519943296 rad/s * t
+let along = (cos(tilt), sin(tilt))
+
+anchor Centre
+  place (0 m, -6371008.8 m)
+
+coordinate up
+  start 1 m
+  rate 0 m/s
+body Block
+  mass 36.223 kg
+  place = (up * cos(tilt), up * sin(tilt))
+potential weight = -1 * gm * block / distance(Block, Centre)
+dissipation friction = mu * block * gm / distance(Block, Centre)^2 * cos(tilt) * sqrt(dot(Block.v, along)^2)
+
+stop at 34 s

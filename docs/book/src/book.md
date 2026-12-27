@@ -37,25 +37,20 @@ The heavens put into geometry, and then the motions on the Earth: the wandering 
 
 ## Part II. Mechanics becomes analytical
 
-The calculus of Newton, Leibniz and the Bernoullis, and the equation of motion Euler wrote with it for any body in three dimensions, stepped by his own rule; bodies that press, strike and rub, and water that runs.
+The calculus of Newton, Leibniz and the Bernoullis, and the equation of motion Euler wrote with it for any body in three dimensions, stepped by his own rule; the dispute over vis viva and the work a force does; bodies that turn, bodies that touch, strike and rub, and water that flows.
 
 - Chapter 11. The calculus
 - Chapter 12. The equation of motion
 - Interlude B. Stepping a law
+- Chapter 13. Vis viva and work
+- Chapter 14. Rigid bodies
 - Chapter 15. Contact, impact and friction
-- Interlude C. Many contacts at once
+- Interlude C. Solving many contacts at once
 - Chapter 16. Fluids
 
 ## From the earlier edition, being rewritten
 
 The pages from here on are the earlier edition. They are rewritten in the order of the outline, and each one rewritten takes its place above this line.
-
-## Part V. Vibration and waves
-
-The spring, and a push that travels at a finite speed.
-
-- Chapter 13. Oscillators
-- Chapter 14. Waves, and the speed of a push
 
 ## Part VI. The principle of least action
 
@@ -99,10 +94,9 @@ Clocks that run at different rates at different heights, orbits that turn, light
 
 ## Part XI. Continua
 
-Matter as a field: a dye that spreads and is carried, and a fluid that moves itself.
+Matter as a field: a dye that spreads.
 
 - Chapter 29. Diffusion
-- Chapter 30. Flow
 
 ## Part XII. The quanta
 

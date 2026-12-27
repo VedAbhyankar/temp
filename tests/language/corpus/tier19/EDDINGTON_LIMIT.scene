@@ -1,14 +1,29 @@
 scene "Eddington's limit for the Sun and for a 100 solar-mass star"
-  description "The luminosity at which electron scattering's radiation pressure balances gravity: 3.82 × 10⁴ solar luminosities for the Sun, and a hundredfold more for a 100 solar-mass star, against the Sun's own luminosity."
-  view systems
+  description "The luminosity at which the push of the radiation on the electrons (Thomson scattering, kappa = sigma_T (1 + X) / (2 m_p)) balances gravity on the gas, solved from the balance of the two forces per unit mass: 3.78 × 10⁴ solar luminosities for the Sun, and a hundredfold more for a 100 solar-mass star."
 
 tier 19
 
-axes 1
-step 1.0 s
+let big_g = 6.67430e-11 N m^2/kg^2
+let sun_gm = 1.3271244e20 m^3/s^2
+let light = 299792458 m/s
+let sigma_t = 6.6524587321e-29 m^2
+let mp = 1.67262192369e-27 kg
+# the hydrogen mass fraction of the Sun's surface, Asplund et al. 2009: X = 0.7381
+let hydrogen = 0.7381
+let kappa = sigma_t * (1 + hydrogen) / (2 * mp)
+let sun_l = 3.828e26 W
+# any radius: r^2 cancels from the balance
+let shell = 1 m
 
-body "The Sun at Eddington's limit"
-  place 0.0 m
-  velocity 0.0 m/s
+variable sun_limit
+  start 1e30 W
+variable heavy_limit
+  start 1e32 W
+# per unit mass at a radius r: the radiation's push kappa L / (4 pi r^2 c) against gravity's pull G M / r^2
+equation balance_sun kappa * sun_limit / (4 * pi * shell^2 * light) = sun_gm / shell^2
+equation balance_heavy kappa * heavy_limit / (4 * pi * shell^2 * light) = 100 * sun_gm / shell^2
 
-stop at 1.0 s
+stop at 1 s
+
+ask sun_in_suns = sun_limit.value / sun_l
+ask heavy_in_suns = heavy_limit.value / sun_l

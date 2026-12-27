@@ -715,6 +715,14 @@ its range is the steps' error estimates plus the gap to a run at a tolerance 100
 C.7.6 A term of `least` that begins with `(` or `-` reads as a call or a difference of the word `least`. Write the
 term so that it begins with a name or a number, such as `least 0 - (x - y)^2`.
 
+C.7.7 Integrals. In an `equation` row, `integral(F, x, A, B)` is the integral of F over x from A to B. The name x is
+new: no let, variable or other bound name of the program, and it stands in F alone (E441 otherwise). F may read the
+variables and hold another integral. Typing: A and B have one dimension D, and the integral has F's dimension times D.
+The solver computes it by adaptive Gauss-Kronrod quadrature (15 points, with the 7-point Gauss rule as its error
+estimate) to a thousandth of the run's relative tolerance; an integral that 2000 panels do not bring within it is
+refused (A10.45). The rule never evaluates F at A or B, so an integrable singularity at an end is allowed. An integral
+is a function of the rows; an `ask` does not hold one.
+
 ## Annex B. The view lines of a shot
 
 ### B. The space layout (3D)

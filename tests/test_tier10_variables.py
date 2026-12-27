@@ -73,3 +73,28 @@ def test_the_least_free_energy_gives_sahas_balance_and_a_most_is_refused():
             'equation bad least 0 - (x - sweep)^2\n\nstop at 1 s\n\nask x.value\n')
     errors = _answers(most)
     assert any("A10.43" in str(e) for e in errors), errors
+
+
+def test_an_integral_inside_a_law_nested_or_alone_and_one_with_no_bound_name_is_refused():
+    """A10.45: integral(F, x, A, B) by adaptive Gauss-Kronrod. The 15-point rule is exact to degree 22; a rate holding
+    the integral of x r over x from 0 to r and a nested integral, the integral over x of the integral of w from 0 to x,
+    integrates to 2^4 / 8 + 2 / 6 = 7 / 3; Bose's count of a box, zeta(3/2) Gamma(3/2), fixes T_c by Newton's method
+    through an algebraic equation that holds the integral. An integral whose second argument is no new name is E441."""
+    from mathematics import kronrod
+    for degree in (13, 22):
+        value, _, _ = kronrod.panel(lambda x: (x + 1) ** degree, -1.0, 1.0)
+        assert abs(value / (2 ** (degree + 1) / (degree + 1)) - 1) < 1e-14
+    rate = ('scene "integrals"\n\ntier 10\n\nvariable r\n  start 0\n  end 2\nvariable total\n  start 0\n'
+            'equation area total.r = integral(x * r, x, 0, r) + integral(integral(w, w, 0, x), x, 0, 1)\n\n'
+            'stop at 1 s\n\nask total_area = total.value\n')
+    found = _answers(rate)
+    assert _inside(found["total_area"], 7 / 3) and abs(found["total_area"].value.value - 7 / 3) < 1e-12
+    bose = (ROOT / "tests" / "language" / "tutorial" / "10_bose_box.scene").read_text()
+    found = _answers(bose, "10_bose_box.scene")
+    zeta = 2.6123753486854883  # zeta(3/2), DLMF 25.6
+    hbar, kb, mass = 1.054571817e-34, 1.380649e-23, 86.909180527 * 1.66053906660e-27
+    exact = 2 * math.pi * hbar ** 2 / (mass * kb) * (1e20 / zeta) ** (2 / 3)
+    assert abs(found["critical_temperature"].value.value / exact - 1) < 1e-10
+    from simulation.language import pipeline
+    bad = pipeline.check(rate.replace("integral(x * r, x, 0, r)", "integral(x * r, 2, 0, r)"), file="bad.scene")
+    assert any(e.code == "E441" for e in bad.errors), bad.errors

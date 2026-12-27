@@ -119,21 +119,26 @@ calculators (`simulation/language/principles_late.py`, which imported preset mod
 principles report of these tiers now says that the general solver does not run their law yet
 (`principles.UNSOLVED_TIERS`). The solver must implement these laws:
 
-| Tier | The law that the solver must implement | Row (specification, annex C) |
-|---|---|---|
-| 14b | Schrodinger's density in any potential: eigenstates and evolution; many electrons by Hartree-Fock | `density` |
-| 14d | the least free energy F = E − T S for any spectrum, Bose and Fermi counting | `equation` (a minimizer) |
-| 14e | the Bateman rate equations for any chain; binding from a stated nuclear model | `equation` |
-| 16a | the Dirac and Klein-Gordon densities, evolved by a variational scheme | `density` |
-| 16c | the Pauli limit of Dirac's density in any field; the Lorentz group's composition | `density` |
-| 17a | the scalar field with any boundary and potential; the vacuum sum computed | `density` |
-| 17b | the QED density: Maxwell-Dirac evolution, lattice QED, amplitudes from the density | `density`, `euclidean` |
-| 17c | any lattice action of any gauge group, sampled | `euclidean` |
-| 17d | the Standard Model density: amplitudes, widths, the flow from derived beta functions | `density`, `equation` |
-| 18a | the Einstein-Hilbert action with homogeneous matter (the minisuperspace case) | `density` of the metric |
-| 18c | the Saha minimizer and the Peebles rate equation for any composition | `equation` |
-| 18d | the growth of matter in the expanding background (N-body and fluid) | `density`, `equation` |
-| 19 | hydrostatic balance, transport, an equation of state and nuclear rates | `equation` |
+| Tier | The law that the solver must implement | Row (specification, annex C) | State, 2026-12-27 |
+|---|---|---|---|
+| 14b | Schrodinger's density in any potential: eigenstates and evolution; many electrons by Hartree-Fock | `density` | listed; 0 of 17 corpus programs rewritten |
+| 14d | the least free energy F = E − T S for any spectrum, Bose and Fermi counting | `equation` (a minimizer) | listed; 3 of 4 run (black body, Bose box, Sirius B). The trap's exact level sum is not run: the language holds no sum over a discrete index |
+| 14e | the Bateman rate equations for any chain; binding from a stated nuclear model | `equation` | run, 9 of 9. Open: the fit of Gamow's r0 and of the liquid drop's five coefficients runs outside the language (no least over a parameter of an integral or over a data table) |
+| 16a | the Dirac and Klein-Gordon densities, evolved by a variational scheme | `density` | listed; 0 of 5 rewritten |
+| 16c | the Pauli limit of Dirac's density in any field; the Lorentz group's composition | `density` | listed; 0 of 2 rewritten |
+| 17a | the scalar field with any boundary and potential; the vacuum sum computed | `density` | listed; 0 of 1 rewritten |
+| 17b | the QED density: Maxwell-Dirac evolution, lattice QED, amplitudes from the density | `density`, `euclidean` | listed; 0 of 5 rewritten |
+| 17c | any lattice action of any gauge group, sampled | `euclidean` | listed; the `gauge` row samples u1, zN and su2 (2D U(1) 0.6995(18) against I1/I0 = 0.69777). 0 of 7 corpus programs rewritten: Ising spins need a discrete site field, the Higgs worlds a site field coupled to the links, the critical couplings a sweep of runs |
+| 17d | the Standard Model density: amplitudes, widths, the flow from derived beta functions | `density`, `equation` | listed; 0 of 6 rewritten |
+| 18a | the Einstein-Hilbert action with homogeneous matter (the minisuperspace case) | `density` of the metric | run, 7 of 7, through Friedmann's equation as an `equation` row. Open: the equation is written, not derived from the minisuperspace action; the fit to the 1590 supernovae is not run; HUBBLE_TENSION compares two measurements and runs no law |
+| 18c | the Saha minimizer and the Peebles rate equation for any composition | `equation` | run, 2 of 2 (hydrogen; helium not written) |
+| 18d | the growth of matter in the expanding background (N-body and fluid) | `density`, `equation` | run, 2 of 2 (the linear growth equation and the Jeans dispersion relation). Open: N-body and the nonlinear fluid |
+| 19 | hydrostatic balance, transport, an equation of state and nuclear rates | `equation` | run, 3 of 3. Open: radiative transport and the nuclear rates are not coupled into one star; SOLAR_CORE_LUMINOSITY (14e) integrates the pp rate over a polytrope with a nested integral |
+
+"Run" means every corpus program of the tier computes its figures through the rows; the tier then leaves
+`UNSOLVED_TIERS`. The equation row gained what this needed: Newton's step test in each unknown's own scale (a Jeans
+wavenumber of 1e-21 per metre stopped at its start), the stage system of Radau IIA in the variables' own scales (a
+luminosity of 1e21 W beside theta diverged), and `integral(F, x, A, B)` (A10.45).
 
 ## 3. The core to keep, to generalise, and the plug-and-play layer over it
 

@@ -153,25 +153,25 @@ def tablet():
     """YBC 7289 as a line drawing: the square, its two diagonals and the three numbers, in
     modern digits with Neugebauer's marks (the tablet writes no semicolon and no commas)."""
     body = []
-    cx, cy, half = 420.0, 132.0, 100.0
+    cx, cy, half = 374.0, 134.0, 106.0
     pts = [(cx, cy - half), (cx + half, cy), (cx, cy + half), (cx - half, cy)]  # a square on its corner
     poly = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-    body.append(f'<circle cx="{cx}" cy="{cy}" r="{half + 26}" style="fill:none;stroke:var(--ink-3);stroke-width:1"/>')
+    body.append(f'<circle cx="{cx}" cy="{cy}" r="{half + 14}" style="fill:none;stroke:var(--ink-3);stroke-width:1"/>')
     body.append(f'<polygon points="{poly}" style="fill:none;stroke:var(--ink);stroke-width:1.6"/>')
     body.append(segment(cx - half, cy, cx + half, cy, "ink", 1.2))
     body.append(segment(cx, cy - half, cx, cy + half, "ink", 1.2))
-    body.append(text(cx - half / 2 - 14, cy - half / 2 - 8, "30", "end", "truth", 13))
-    body.append(text(cx - 6, cy - 7, "1 24 51 10", "end", "truth", 12))
-    body.append(text(cx - 6, cy + 20, "42 25 35", "end", "truth", 12))
-    body.append(text(30, 40, "side", "start", "ink-2", 11))
-    body.append(text(30, 56, "30", "start", "ink", 11))
-    body.append(text(30, 92, "diagonal ÷ side", "start", "ink-2", 11))
-    body.append(text(30, 108, "1;24,51,10 = 30547/21600", "start", "ink", 11))
-    body.append(text(30, 144, "diagonal", "start", "ink-2", 11))
-    body.append(text(30, 160, "42;25,35 = 30 × 1;24,51,10", "start", "ink", 11))
-    body.append(text(30, 196, "√2 = 1.414 213 56…", "start", "ink-2", 11))
-    body.append(text(30, 212, "1;24,51,10 = 1.414 212 96…", "start", "ink-2", 11))
-    return svg(560, 268, "YBC 7289: a square, its diagonals and three sexagesimal numbers", "".join(body))
+    body.append(text(cx - half / 2 - 8, cy - half / 2 - 8, "30", "end", "truth", 12))
+    body.append(text(cx - 4, cy - 6, "1 24 51 10", "end", "truth", 11))
+    body.append(text(cx - 6, cy + 20, "42 25 35", "end", "truth", 11))
+    body.append(text(16, 44, "side", "start", "ink-2", 11))
+    body.append(text(16, 62, "30", "start", "ink", 11))
+    body.append(text(16, 100, "diagonal ÷ side", "start", "ink-2", 11))
+    body.append(text(16, 118, "1;24,51,10 = 30547/21600", "start", "ink", 11))
+    body.append(text(16, 156, "diagonal", "start", "ink-2", 11))
+    body.append(text(16, 174, "42;25,35 = 30 × 1;24,51,10", "start", "ink", 11))
+    body.append(text(16, 212, "√2 = 1.414 213 56…", "start", "ink-2", 11))
+    body.append(text(16, 230, "1;24,51,10 = 1.414 212 96…", "start", "ink-2", 11))
+    return svg(500, 270, "YBC 7289: a square, its diagonals and three sexagesimal numbers", "".join(body))
 
 
 def side_and_diagonal():
@@ -195,6 +195,12 @@ def side_and_diagonal():
     body.append(f'<polygon points="{e[0]:.1f},{e[1]:.1f} {c[0]:.1f},{c[1]:.1f} {c[0] + f[0] - e[0]:.1f},'
                 f'{c[1] + f[1] - e[1]:.1f} {f[0]:.1f},{f[1]:.1f}" style="fill:none;stroke:var(--truth);stroke-width:1.4"/>')
     body.append(segment(f[0], f[1], c[0], c[1], "truth", 1.0, "4 3"))
+    # the step once more: the side d − s laid from F along FC leaves 3s − 2d at C, the side of the
+    # third square, whose diagonal 2(d − s) − (2s − d) lies along CG
+    third = s - 2 * small  # (2s − d) − (d − s) = 3s − 2d
+    body.append(f'<polygon points="{c[0]:.1f},{c[1] + third:.1f} {c[0]:.1f},{c[1]:.1f} {c[0] + third:.1f},{c[1]:.1f} '
+                f'{c[0] + third:.1f},{c[1] + third:.1f}" style="fill:none;stroke:var(--range);stroke-width:1.2"/>')
+    body.append(segment(c[0], c[1], c[0] + third, c[1] + third, "range", 1.0, "4 3"))
     for (x, y), name, dx, dy in ((a, "A", -12, 14), (b, "B", 6, 14), (c, "C", 6, -4), (d, "D", -14, -4),
                                  (e, "E", -14, -4), (f, "F", 8, 4)):  # fmt: skip
         body.append(text(x + dx, y + dy, name, "start", "ink-2", 11))
@@ -230,9 +236,10 @@ def cut():
             x, y = frame.x(n / m), frame.y(m)
             body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.6" style="fill:var(--{ink})"/>')
             if m <= 12 or (n, m) == (41, 29):
-                body.append(text(x + (5 if below else -5), y + 3, f"{n}/{m}", "start" if below else "end", ink, 9))
+                body.append(text(x + (5 if below else -5), y + 3, f"{n}/{m}", "start" if below else "end", ink, 10))
     body.append(segment(frame.x(root2), frame.y(0), frame.x(root2), frame.y(31), "truth", 1.2, "4 3"))
     body.append(text(frame.x(root2), frame.y(0) + 30, "√2", "middle", "truth", 11))
+    body.append(text(frame.x(1.45), frame.y(0) + 34, "n/m", "end", "ink-2", 11))
     body.append(text(frame.x(1.381), frame.y(30.2), "n² < 2m²", "start", "range", 10))
     body.append(text(frame.x(1.449), frame.y(30.2), "n² > 2m²", "end", "refuse", 10))
     return svg(560, 220, "Every fraction lies below the square root of 2 or above it", "".join(body))
@@ -240,11 +247,11 @@ def cut():
 
 def polygons():
     """A circle between the inscribed and circumscribed regular hexagons and dodecagons,
-    Archimedes' first two stages."""
+    Archimedes' first two stages, with the triangle of his first step: O the centre, A the
+    midpoint of a side of the outer hexagon, C the end of that side, the angle AOC 30°."""
     body = []
-    cx, cy, r = 140.0, 125.0, 90.0
-    body.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" style="fill:none;stroke:var(--truth);stroke-width:1.6"/>')
-    for n, ink, width in ((6, "range", 1.4), (12, "range", 0.9)):
+    cx, cy, r = 150.0, 136.0, 96.0
+    for n, ink, width in ((6, "range", 1.4), (12, "truth", 1.0)):
         for scale in (1.0, 1 / math.cos(math.pi / n)):
             pts = " ".join(
                 f"{cx + r * scale * math.cos(2 * math.pi * k / n + math.pi / 2):.1f},"
@@ -252,17 +259,35 @@ def polygons():
                 for k in range(n)
             )
             body.append(f'<polygon points="{pts}" style="fill:none;stroke:var(--{ink});stroke-width:{width}"/>')
-    body.append(segment(cx, cy, cx, cy - r / math.cos(math.pi / 6), "ink-3", 0.8, "3 3"))
+    body.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" style="fill:none;stroke:var(--ink);stroke-width:1.6"/>')
+    c = (cx, cy - r / math.cos(math.pi / 6))  # a vertex of the outer hexagon
+    a = (cx + r * math.cos(math.pi / 3), cy - r * math.sin(math.pi / 3))  # the midpoint of its side
+    body.append(segment(cx, cy, c[0], c[1], "ink", 1.0))
+    body.append(segment(cx, cy, a[0], a[1], "ink", 1.0))
+    arc = 24.0
+    body.append(f'<path d="M{cx:.1f},{cy - arc:.1f} A{arc},{arc} 0 0 1 {cx + arc * math.cos(math.pi / 3):.1f},'
+                f'{cy - arc * math.sin(math.pi / 3):.1f}" style="fill:none;stroke:var(--ink);stroke-width:1"/>')
+    body.append(text(cx + 9, cy - arc - 6, "30°", "start", "ink-2", 10))
+    body.append(f'<circle cx="{cx}" cy="{cy}" r="2" style="fill:var(--ink)"/>')
+    body.append(text(cx - 6, cy + 14, "O", "end", "ink", 11))
+    body.append(text(c[0], c[1] - 7, "C", "middle", "ink", 11))
+    body.append(text(a[0] + 7, a[1] - 3, "A", "start", "ink", 11))
     rows = archimedes_rows()
-    body.append(text(290, 40, "perimeter ÷ diameter, from Archimedes' figures", "start", "ink-2", 10))
-    for x, words in ((320, "sides"), (420, "inside, >"), (520, "outside, <")):
-        body.append(text(x, 62, words, "end", "ink-2", 10))
+    body.append(text(300, 36, "perimeter ÷ diameter, from Archimedes' figures", "start", "ink-2", 10))
+    for x, words in ((330, "sides"), (440, "inner polygon"), (550, "outer polygon")):
+        body.append(text(x, 60, words, "end", "ink-2", 10))
     for k, (n, lo, hi) in enumerate(rows):
         y = 82 + 18 * k
-        for x, words in ((320, str(n)), (420, f"{float(lo):.6f}"), (520, f"{float(hi):.6f}")):
+        for x, words in ((330, str(n)), (440, f"{float(lo):.6f}"), (550, f"{float(hi):.6f}")):
             body.append(text(x, y, words, "end", "ink", 10))
-    body.append(text(520, 82 + 18 * 5 + 6, f"π = {math.pi:.6f}…", "end", "truth", 10))
-    return svg(560, 250, "A circle between inscribed and circumscribed polygons", "".join(body))
+    body.append(text(440, 82 + 18 * 5 + 6, "below π", "end", "ink-2", 10))
+    body.append(text(550, 82 + 18 * 5 + 6, "above π", "end", "ink-2", 10))
+    body.append(text(550, 82 + 18 * 6 + 12, f"π = {math.pi:.6f}…", "end", "ink", 10))
+    body.append(segment(300, 230, 322, 230, "range", 1.4))
+    body.append(text(328, 234, "hexagons", "start", "ink-2", 10))
+    body.append(segment(420, 230, 442, 230, "truth", 1.0))
+    body.append(text(448, 234, "dodecagons", "start", "ink-2", 10))
+    return svg(570, 260, "A circle between inscribed and circumscribed polygons", "".join(body))
 
 
 def narrowing():
@@ -277,11 +302,16 @@ def narrowing():
         pts_a.append((math.log10(n), math.log10(float(hi - lo))))
         a, b = polygons_exact(n)
         pts_e.append((math.log10(n), math.log10(b - a)))
-    for pts, ink, words, dy in ((pts_a, "range", "Archimedes' bounds", -14), (pts_e, "truth", "exact polygons", 22)):
+    # the exact polygons drawn first, as open rings, so that Archimedes' dots show inside them
+    for pts, ink, words, dy in ((pts_e, "truth", "exact polygons", 22), (pts_a, "range", "Archimedes' bounds", -14)):
         path = " ".join(f"{frame.x(x):.1f},{frame.y(y):.1f}" for x, y in pts)
         body.append(f'<polyline points="{path}" style="fill:none;stroke:var(--{ink});stroke-width:1.4"/>')
         for x, y in pts:
-            body.append(f'<circle cx="{frame.x(x):.1f}" cy="{frame.y(y):.1f}" r="3" style="fill:var(--{ink})"/>')
+            if ink == "truth":
+                body.append(f'<circle cx="{frame.x(x):.1f}" cy="{frame.y(y):.1f}" r="5" '
+                            f'style="fill:var(--paper);stroke:var(--{ink});stroke-width:1.4"/>')
+            else:
+                body.append(f'<circle cx="{frame.x(x):.1f}" cy="{frame.y(y):.1f}" r="2.6" style="fill:var(--{ink})"/>')
         body.append(text(frame.x(pts[3][0]) + (6 if dy < 0 else -8), frame.y(pts[3][1]) + dy, words, "start" if dy < 0 else "end", ink, 10))
     return svg(560, 250, "Archimedes' enclosure narrows as the square of the number of sides", "".join(body))
 
@@ -296,7 +326,9 @@ def lever():
     body.append(segment(frame.x(-2), y1, frame.x(8), y1, "ink-3", 1.0, "3 3"))
     body.append(segment(frame.x(0), y1, frame.x(5), y1, "ink", 2.4))
     for xv, name in ((0, "D"), (3, "C"), (5, "E"), (-2, "K"), (2, "H"), (8, "L")):
-        body.append(text(frame.x(xv), y1 + 30, name, "middle", "ink-2", 11))
+        body.append(segment(frame.x(xv), y1 - 3, frame.x(xv), y1 + 3, "ink-3", 1))
+        body.append(text(frame.x(xv), y1 + 34, name, "middle", "ink-2", 11))
+        body.append(text(frame.x(xv), y2 + 34, name, "middle", "ink-2", 11))
     tri = f"{frame.x(3):.1f},{y1 + 2:.1f} {frame.x(3) - 7:.1f},{y1 + 16:.1f} {frame.x(3) + 7:.1f},{y1 + 16:.1f}"
     body.append(f'<polygon points="{tri}" style="fill:none;stroke:var(--ink);stroke-width:1.2"/>')
     for xv, w, words in ((0, 2, "B = 2"), (5, 3, "A = 3")):
@@ -315,6 +347,6 @@ def lever():
     body.append(f'<polygon points="{tri2}" style="fill:none;stroke:var(--ink);stroke-width:1.2"/>')
     for xv in range(-2, 9):
         body.append(segment(frame.x(xv), y2 - 3, frame.x(xv), y2 + 3, "ink-3", 1))
-    body.append(text(frame.x(0), y2 + 32, "B in 4 parts over KH, middle D", "middle", "range", 10))
-    body.append(text(frame.x(5), y2 + 32, "A in 6 parts over HL, middle E", "middle", "truth", 10))
-    return svg(560, 250, "Archimedes' lever: two weights and the same weight spread evenly", "".join(body))
+    body.append(text(frame.x(0), y2 + 54, "B in 4 parts over KH, middle D", "middle", "range", 10))
+    body.append(text(frame.x(5), y2 + 70, "A in 6 parts over HL, middle E", "middle", "truth", 10))
+    return svg(560, 256, "Archimedes' lever: two weights and the same weight spread evenly", "".join(body))

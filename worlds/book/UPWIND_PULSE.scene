@@ -1,0 +1,30 @@
+scene "A pulse of dye carried by a uniform stream, stepped by the upwind scheme"
+  description "A Gaussian pulse of dye, 1 kg/m^3 at its peak and exp(-((x - 0.5 m) / 0.05 m)^2) in shape, carried at 1 m/s round a periodic channel 2 m long of 200 cells. The equation is the advection f_t = -U f_x with the term U h/2 f_xx added, h the cell; stepped by forward Euler with central differences, that sum is exactly the upwind scheme f_i^{n+1} = f_i^n - C (f_i^n - f_{i-1}^n), C = U dt / h the Courant number. The step here, 0.005 s, makes C = 0.5; the reduction runs the world at C = 0.25, 0.5 and 0.9 and reads the pulse's width against the modified equation's closed form, and records the solver's refusal at C = 1.05."
+  no_evidence "the stream, the pulse and the grid are chosen"
+
+tier 13b
+
+let flow = 1 m/s
+let cell = 0.01 m
+
+axes 1
+step 0.005 s
+theory newtonian
+  integrator forward_euler
+
+grid channel
+  domain from 0 m to 2 m
+  cells 200
+  boundary periodic
+  section 1 m^2
+field dye on channel
+  start 1 kg/m^3 * exp(-((x - 0.5 m) / 0.05 m)^2)
+equation upwind dye.t = -flow * dye.x + flow * cell / 2 * dye.x.x
+
+stop at 1 s
+
+ask dye.total
+ask dye.centre
+ask dye.width
+ask dye.peak
+ask width_upwind = sqrt((0.05 m)^2 / 2 + 2 * flow * cell / 2 * (1 - flow * 0.005 s / cell) * 1 s)

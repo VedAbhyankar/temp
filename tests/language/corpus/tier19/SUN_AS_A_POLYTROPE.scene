@@ -1,14 +1,48 @@
 scene "The Sun as a polytrope"
-  description "The Sun's mass and radius in three balls of ideal gas: uniform, n = 1.5 and Eddington's n = 3. The central temperature of the n = 3 model is 1.20 × 10⁷ K against 1.57 × 10⁷ K in the standard solar model."
-  view systems
+  description "Lane and Emden's equation of hydrostatic balance for three balls of ideal gas, uniform (n = 0), n = 1.5 and Eddington's n = 3, swept together in theta from the centre to the surface. With the Sun's mass, radius and zero-age composition, the n = 3 ball's centre is at 1.20 × 10⁷ K, against 1.57 × 10⁷ K in the standard solar model."
 
 tier 19
 
-axes 1
-step 1.0 s
+let big_g = 6.67430e-11 N m^2/kg^2
+let sun_gm = 1.3271244e20 m^3/s^2
+let sun_radius = 6.957e8 m
+let kB = 1.380649e-23 J/K
+let mu_unit = 1.66053906660e-27 kg
+# the zero-age composition of Bahcall, Pinsonneault and Basu 2001, Table 5 (dataset SUN): Y = 0.2735, Z = 0.0188
+let mu = 1 / (2 * (1 - 0.2735 - 0.0188) + 3 / 4 * 0.2735 + 0.0188 / 2)
+let scale = mu * mu_unit * sun_gm / (kB * sun_radius)
+# theta runs from the centre's series value, theta = 1 - xi^2 / 6 (its next term n xi^4 / 120, below 1e-15 here)
+let edge = 1e-8
 
-body "The Sun, as a gas ball at rest"
-  place 0.0 m
-  velocity 0.0 m/s
+model error "the polytrope n = 3" 4e6 K by "sourced estimate" from "the standard solar model's centre against the polytrope's, Bahcall, Pinsonneault and Basu 2001, Table 5: the opacity and the composition gradient make the core hotter and denser than one polytrope"
 
-stop at 1.0 s
+variable theta
+  start 1 - edge
+  end 0
+variable xi0
+  start sqrt(6 * edge)
+variable slope0
+  start -sqrt(6 * edge) / 3
+variable xi15
+  start sqrt(6 * edge)
+variable slope15
+  start -sqrt(6 * edge) / 3
+variable xi3
+  start sqrt(6 * edge)
+variable slope3
+  start -sqrt(6 * edge) / 3
+# theta'' + 2 theta' / xi = -theta^n, with theta the independent variable: d xi / d theta = 1 / theta'
+equation radius0 xi0.theta = 1 / slope0
+equation bend0 slope0.theta = (-1 - 2 * slope0 / xi0) / slope0
+equation radius15 xi15.theta = 1 / slope15
+equation bend15 slope15.theta = (-theta * sqrt(theta) - 2 * slope15 / xi15) / slope15
+equation radius3 xi3.theta = 1 / slope3
+equation bend3 slope3.theta = (-theta^3 - 2 * slope3 / xi3) / slope3
+
+stop at 1 s
+
+ask surface_n3 = xi3.value
+ask centre_uniform = scale / (1 * xi0.value * -slope0.value)
+ask centre_n15 = scale / (2.5 * xi15.value * -slope15.value)
+ask centre_n3 = scale / (4 * xi3.value * -slope3.value)
+evidence "The Sun's centre": scale / (4 * xi3.value * -slope3.value) against dataset SUN "central temperature" with model "the polytrope n = 3"

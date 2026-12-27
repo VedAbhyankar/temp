@@ -1,16 +1,43 @@
 scene "The pp reaction at the Sun's centre: the Gamow peak at 6.09 keV and the energy rate"
-  description "A proton pair at the standard solar model's centre, 15.696 million kelvin: the Gamow peak lies at 6.09 keV, the reactivity is 1.59 × 10⁻⁴³ cm³ s⁻¹, and the centre releases 10.8 erg per gram per second. The Sun's mean is 1.93. The Gamow factor is Tier 14e.1's; the cross section is Adelberger et al.'s."
-  follow p
-  view plane
+  description "A proton pair at the standard solar model's centre, 15.696 million kelvin. The Maxwell-Boltzmann factor times Gamow's tunnelling factor, exp(-E / k T - sqrt(E_G / E)), is made greatest over E: the peak lies at 6.09 keV. The reactivity is its integral with Adelberger et al.'s S-factor, <sigma v> = sqrt(8 / pi mu) (k T)^(-3/2) times the integral of S(E) exp(-E / k T - sqrt(E_G / E)) dE, swept in y = E / k T: 1.59 × 10⁻⁴³ cm³/s. The centre releases 10.8 erg per gram per second; the Sun's mean is 1.93."
 
 tier 14e
 
-axes 2
-step 1.0 s
+let kB = 1.380649e-23 J/K
+let mp = 1.67262192369e-27 kg
+let alpha_fs = 7.2973525693e-3
+let kev = 1.602176634e-16 J
+let barn = 1e-28 m^2
+let light = 299792458 m/s
+# the standard solar model's centre, Bahcall, Pinsonneault and Basu 2001, Table 5 (dataset SUN)
+let temp = 1.5696e7 K
+let density = 1.527e5 kg/m^3
+let hydrogen = 1 - 0.6405 - 0.0198
+# Adelberger et al. 2011, Table 1 and Eq. 19: S(0) = (4.01 +- 0.04) x 10^-22 keV b, S'/S = 11.2 +- 0.1 per MeV
+let s0 = 4.01e-22 * kev * barn
+let slope = 11.2 / (1000 * kev)
+# the Gamow energy E_G = 2 mu c^2 (pi alpha)^2, mu = m_p / 2
+let gamow = mp * light^2 * (pi * alpha_fs)^2
+let kt = kB * temp
+# 4 p -> He-4 + 2 e+ + 2 nu, the positrons annihilated, per pp fusion: (4 m_p - m_alpha + 2 m_e) c^2 / 2
+let fusion = 26.731 / 2 * 1000 * kev
+let sun_mean = 3.828e26 W / (1.3271244e20 m^3/s^2 / 6.67430e-11 N m^2/kg^2)
 
-body p
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.6726219237e-27 kg
+model error "the linear S-factor" 0.01 by "first omitted term" from "the quadratic term of S(E), S''/S of order 300 per MeV^2 (Adelberger et al. 2011), at the peak's 6 keV: about 1 per cent of S"
 
-stop at 1.0 s
+variable y
+  start 0.01
+  end 40
+variable gamow_sum
+  start 0 J^2 m^2
+variable peak
+  start 5 * kev
+equation tunnel gamow_sum.y = s0 * (1 + slope * y * kt) * exp(-y - sqrt(gamow / (y * kt))) * kt
+equation brightest least peak / kt + sqrt(gamow / peak)
+
+stop at 1 s
+
+ask peak_kev = peak.value / kev
+ask reactivity_cm3_per_s = sqrt(8 / (pi * mp / 2) / kt^3) * gamow_sum.value / (1e-6 m^3/s)
+ask erg_per_gram_s = (hydrogen * density / mp)^2 / 2 * sqrt(8 / (pi * mp / 2) / kt^3) * gamow_sum.value * fusion / density / (1e-4 W/kg)
+ask sun_mean_erg_per_gram_s = sun_mean / (1e-4 W/kg)

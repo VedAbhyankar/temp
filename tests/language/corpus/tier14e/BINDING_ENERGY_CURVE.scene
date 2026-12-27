@@ -1,16 +1,35 @@
 scene "The binding energy per nucleon: the AME 2020 curve beside the fitted formula"
-  description "The binding per nucleon of eight nuclei, from their atomic masses: 8.79 MeV for iron and nickel, 1.1 for deuterium. The five-term formula, fitted to 2484 measured nuclides with A of 16 and up, beside the five heavy ones; its peak is at A = 58."
-  follow "Ni-62"
-  view plane
+  description "Bethe and Weizsacker's liquid drop, B(A, Z) = a_V A - a_S A^(2/3) - a_C Z (Z - 1) / A^(1/3) - a_A (A - 2 Z)^2 / A + delta, its five coefficients fitted to the 2484 AME 2020 nuclides with A of 16 and up. Its binding per nucleon, with A and Z taken as continuous and the pairing term left out, is made greatest over both: the peak is at A = 59.2 and Z = 26.5 (among whole nuclei, with the pairing term, at A = 58). Beside it, the formula and the AME 2020 binding per nucleon of five heavy nuclei, 8.79 MeV for iron and nickel."
 
 tier 14e
 
-axes 2
-step 1.0 s
+# the fitted coefficients, MeV (physics/quantum/nuclei/semf.py, FITTED; the residual RMS over the 2484 rows is 3.313 MeV)
+let av = 15.41375
+let asurf = 16.86018
+let ac = 0.69524
+let aa = 22.49747
+let ap = 12.02782
 
-body "Ni-62"
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0295342213e-25 kg
+model error "the liquid drop" 3.313 / 56 by "fit residual" from "the formula's RMS residual over the 2484 AME 2020 nuclides with A >= 16, divided by A at the peak"
 
-stop at 1.0 s
+variable nucleons
+  start 60
+variable protons
+  start 27
+equation most_bound least 0 - (av * nucleons - asurf * exp(2 / 3 * log(nucleons)) - ac * protons * (protons - 1) * exp(-log(nucleons) / 3) - aa * (nucleons - 2 * protons)^2 / nucleons) / nucleons
+
+stop at 1 s
+
+ask peak_a = nucleons.value
+ask peak_z = protons.value
+# the AME 2020 binding per nucleon, MeV, from the atomic mass excesses (dataset NUCLEI, with the electrons' binding)
+ask formula_fe56 = (av * 56 - asurf * exp(2 / 3 * log(56)) - ac * 26 * 25 * exp(-log(56) / 3) - aa * 16 / 56 + 1 * ap / sqrt(56)) / 56
+ask measured_fe56 = 8.790356
+ask formula_ni62 = (av * 62 - asurf * exp(2 / 3 * log(62)) - ac * 28 * 27 * exp(-log(62) / 3) - aa * 36 / 62 + 1 * ap / sqrt(62)) / 62
+ask measured_ni62 = 8.794556
+ask formula_pb208 = (av * 208 - asurf * exp(2 / 3 * log(208)) - ac * 82 * 81 * exp(-log(208) / 3) - aa * 1936 / 208 + 1 * ap / sqrt(208)) / 208
+ask measured_pb208 = 7.867453
+ask formula_u235 = (av * 235 - asurf * exp(2 / 3 * log(235)) - ac * 92 * 91 * exp(-log(235) / 3) - aa * 2601 / 235 + 0 * ap / sqrt(235)) / 235
+ask measured_u235 = 7.590915
+ask formula_u238 = (av * 238 - asurf * exp(2 / 3 * log(238)) - ac * 92 * 91 * exp(-log(238) / 3) - aa * 2916 / 238 + 1 * ap / sqrt(238)) / 238
+ask measured_u238 = 7.570126

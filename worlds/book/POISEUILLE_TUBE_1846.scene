@@ -1,0 +1,29 @@
+scene "Water at 10 degrees C forced through Poiseuille's glass tube A: the start of the flow and its parabola"
+  description "Poiseuille's tube A (Sutera and Skalak 1993, after Poiseuille 1846): 100.5 mm long, 0.1411 mm across (the mean of his four diameters at its ends), distilled water at 10 C, under his standard pressure of 775 mm of mercury. The axial speed u(r, t) obeys the Navier-Stokes equation for a flow that is the same along the tube, rho u_t = mu (u_rr + u_r / r) + Delta p / L, written on a diameter from wall to wall, the wall's speed held at zero, from rest. The diameter has an odd number of cells so that no node lies on the axis, where u_r / r is a limit. The reduction integrates 2 pi r u over the section for the flow and compares Poiseuille's empirical constant 2495.224 (mg/s per mm of mercury per mm^3) with the run's."
+  no_evidence "water's viscosity at 10 C, 1.3059 mPa s, and density 999.70 kg/m^3 are standard values not read this session; a millimetre of mercury taken as 133.322 Pa; the entry region, about 0.06 Re d = 0.5 mm, is neglected against the 100.5 mm length; the tube taken as straight and round"
+
+tier 13b
+
+let viscosity = 1.3059e-3 Pa s
+let water = 999.70 kg/m^3
+let bore = 7.055e-5 m
+let long = 0.1005 m
+let head = 775 * 133.322 Pa
+
+axes 1
+step 4e-6 s
+
+grid diameter
+  domain from -7.055e-5 m to 7.055e-5 m
+  cells 41
+  boundary fixed
+  section 1 m^2
+field speed on diameter
+  start 0 m/s
+equation momentum speed.t = viscosity / water * (speed.x.x + speed.x / x) + head / (water * long)
+
+stop at 0.02 s
+
+ask speed.peak
+ask centre = head * bore^2 / (4 * viscosity * long)
+ask flux = pi * head * bore^4 / (8 * viscosity * long)
