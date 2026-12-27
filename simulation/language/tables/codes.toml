@@ -640,6 +640,13 @@ message = "the term NAME is of degree D in the velocities, so it is a K term, no
 help = "write K NAME = ..."
 
 [[code]]
+code = "E452"
+phase = "types"
+rule = "6.3.8"
+message = "NAME has no term in a world of laws, which would leave it out of the run"
+help = "write it as a term of the action: potential, interaction, dissipation or constraint"
+
+[[code]]
 code = "E901"
 phase = "compiler"
 rule = "8.2"

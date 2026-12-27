@@ -249,3 +249,16 @@ def test_still_is_a_name_except_at_the_start_of_a_films_still_at_rule_3_6():
     from simulation.language import pipeline
     checked = pipeline.check(source, file="still.scene")
     assert not checked.errors and "\nstill at 0.5 s\n" in pipeline.format_text(source), checked.errors
+
+
+def test_gravity_in_a_world_of_laws_pulls_and_a_construct_it_cannot_hold_is_refused_rule_6_3_8():
+    """A uniform field was left out of a world of laws' run, silently: the body stayed at rest."""
+    head = ('scene "s"\n\ntier 10\n\naxes 2\nstep 0.001 s\ngravity (0 m/s^2, -9.81 m/s^2)\nbody Bob\n  mass 1 kg\n'
+            '  place (0 m, 0 m)\n  velocity (0 m/s, 0 m/s)\n')
+    law = 'potential s = 1/2 * 0 N/m * dot(Bob, Bob)\n\nstop at 1 s\n'
+    found, result = _run(head + law)
+    assert not found and result.ok, found
+    (record,) = result.scene._lagrangian.records.values()
+    assert abs(float(record.history[-1][1].q[1]) + 4.905) < 1e-3
+    found, _result = _run(head + "spring Bob to (0 m, 0 m)\n" + law)
+    assert "E452" in [e.code for e in found]

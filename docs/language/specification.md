@@ -318,7 +318,10 @@ let or a function (E440). An expression holds no sample, no record and no readin
 and `v` (E447). A negative mass is refused unless A2.2 is bent (E446).
 
 6.3.8 The action. The Lagrangian of the world is L = Σ T + Σ L_int − Σ V over its systems and terms, with the planet's
-pull and the gravitation of the settings as potential terms. The equations of motion are the Euler-Lagrange equations
+pull and the gravitation of the settings as potential terms. `gravity g` adds −m g·x for each body with a mass
+(A2.14). A world of laws holds the settings `axes`, `step`, `start`, `planet`, `gravity`, `gravitation`,
+`speed_of_light` and `frame turning`; any other construct, and the lines of `planet`, would be left out of the run, so
+each is refused (E452). The equations of motion are the Euler-Lagrange equations
 of L with the constraints and the Rayleigh forces (`physics.analytical.lagrangian`).
 
 6.3.9 A corner at rest. `norm(a)`, `distance(a, b)`, `sqrt` and a power r of rule 5.3 have derivatives that need
