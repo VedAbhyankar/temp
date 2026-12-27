@@ -768,6 +768,11 @@ class _Lowering:
         cause = self._slice(condition.expr.span)
         here = self._span_text(condition.expr.span)
         head = steps[0] if steps else None
+        if self._is_coordinate(rest.target.name.text) and steps in ([], ["v"]):  # rule 6.6.3b: one quantity
+            method, slot = ("watch_velocity", "v") if steps else ("watch_position", "x")
+            args = {"object_id": F.Argument(F.Reference("coordinate", rest.target.name.text)),
+                    slot: F.Argument(value, cause, here), "axis": F.Argument(self._axis(None))}
+            return [self._watch_call(index, span, method, args, label)]
         if head == "v":
             method, slot = "watch_velocity", "v"
             axis = self._axis(steps[1] if len(steps) > 1 else None)
