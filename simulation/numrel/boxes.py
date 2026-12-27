@@ -31,12 +31,17 @@ IP = ctypes.POINTER(ctypes.c_int)
 class Box:
     def __init__(self, level, center, half, parent=None, hole=None):
         self.level, self.center, self.half, self.parent, self.hole = level, tuple(center), tuple(half), parent, hole
+        self.pad = tuple(half)   # a follower's reach about each hole it follows (its half-widths when it was made)
         self.children = []
         self.st = None
 
 
 class Forest:
-    def __init__(self, h0, planes="z", courant=0.25, eta=1.0, ko=0.3, shift=0.25, gap=2.0):
+    def __init__(self, h0, planes="z", courant=0.25, eta=1.0, ko=0.3, shift=0.25, gap=2.0, after_merger=None):
+        """after_merger: {level: pad} for the boxes that follow holes once those holes have met (their places within
+        0.3): each listed level takes that pad (the final hole's horizon, about its mass across in these coordinates,
+        must lie inside its finest box), and the following boxes of finer levels are removed."""
+        self.after_merger = after_merger or {}
         self.h0, self.planes = h0, planes
         self.kw = dict(planes=planes, courant=courant, eta=eta, ko=ko)
         self.shift, self.gap = shift, gap
@@ -44,8 +49,9 @@ class Forest:
         self.boxes = []          # all boxes, coarsest first
         self.u_source = None
 
-    def add_black_hole(self, mass, position, momentum=(0, 0, 0), spin=(0, 0, 0)):
-        self.holes.append(dict(mass=mass, position=tuple(position), momentum=tuple(momentum), spin=tuple(spin)))
+    def add_black_hole(self, mass, position, momentum=(0, 0, 0), spin=(0, 0, 0), charge=0.0):
+        self.holes.append(dict(mass=mass, position=tuple(position), momentum=tuple(momentum), spin=tuple(spin),
+                               charge=float(charge)))
         self.positions = [h["position"] for h in self.holes]
 
     def add_box(self, level, center, half, hole=None):
@@ -61,7 +67,7 @@ class Forest:
         st = Spacetime(h_in=h, r_fine=1e9, h_out=h, extent=box.half, center=box.center, private_library=True,
                        **self.kw)
         for hh in self.holes:
-            st.add_black_hole(hh["mass"], hh["position"], hh["momentum"], hh["spin"])
+            st.add_black_hole(hh["mass"], hh["position"], hh["momentum"], hh["spin"], hh.get("charge", 0.0))
         st.u_source = self.u_source
         return st
 
@@ -91,11 +97,12 @@ class Forest:
 
     def initial_grid(self, h_in, r_fine, h_out, extent):
         """Solve the Hamiltonian constraint once on a stretched grid over the domain; every box interpolates u."""
-        if not any(any(h["momentum"]) or any(h["spin"]) for h in self.holes):
+        if not any(any(h["momentum"]) or any(h["spin"]) or h.get("charge") for h in self.holes):
             return
-        g = Spacetime(h_in=h_in, r_fine=r_fine, h_out=h_out, extent=extent, planes=self.planes, private_library=True)
+        g = Spacetime(h_in=h_in, r_fine=r_fine, h_out=h_out, extent=extent, planes=self.planes, private_library=True,
+                      axisymmetric=self.kw.get("axisymmetric", False))
         for hh in self.holes:
-            g.add_black_hole(hh["mass"], hh["position"], hh["momentum"], hh["spin"])
+            g.add_black_hole(hh["mass"], hh["position"], hh["momentum"], hh["spin"], hh.get("charge", 0.0))
         g.build()
         self.initial_residual = g.initial_residual
         g.lib.nr_interp.argtypes = [P, ctypes.c_int, IP, ctypes.c_long, P, P, P, P]
@@ -221,6 +228,7 @@ class Forest:
     # ---- moving and merging -------------------------------------------------------------------------------------------
     def _rebuild(self, old_boxes, level, center, half, hole, parent):
         new = Box(level, center, half, parent=parent, hole=hole)
+        new.pad = tuple(max(ob.pad[k] for ob in old_boxes) for k in range(3))
         new.st = self._spacetime(new)
         new.st.build(initial=False)
         st = new.st
@@ -270,7 +278,32 @@ class Forest:
             self._link(c)
         return new
 
+    def _remove(self, b):
+        for c in list(b.children):
+            self._remove(c)
+        if b.parent and b in b.parent.children:
+            b.parent.children.remove(b)
+        self.boxes.remove(b)
+
+    def _merged_holes(self):
+        """After the holes met: the finest levels dropped, the listed levels' pads widened (`after_merger`)."""
+        if not self.after_merger:
+            return
+        top = max(self.after_merger)
+        for b in list(self.boxes):
+            hs = self._followed(b)
+            if len(hs) < 2 or b not in self.boxes:
+                continue
+            xs = [self.positions[k] for k in hs]
+            if max(math.dist(x, xs[0]) for x in xs) > 0.3:
+                continue
+            if b.level > top:
+                self._remove(b)
+            elif b.level in self.after_merger:
+                b.pad = (self.after_merger[b.level],) * 3
+
     def _regrid(self):
+        self._merged_holes()
         changed = True
         while changed:
             changed = False
@@ -289,17 +322,23 @@ class Forest:
             if changed:
                 continue
             for b in list(self.boxes):
-                if b.hole is None or b.level == 0:
+                target = self._target(b)
+                if target is None:
                     continue
-                x = self.positions[b.hole]
-                h = self.h0 / 2 ** b.level
-                off = [x[a] - b.center[a] for a in range(3) if "xyz"[a] not in self.planes]
-                lim = self.shift * min(b.half[a] for a in range(3) if "xyz"[a] not in self.planes)
-                if max(abs(o) for o in off) > lim:
-                    c = tuple(round(x[a] / h) * h if "xyz"[a] not in self.planes else 0.0 for a in range(3))
-                    self._rebuild([b], b.level, c, b.half, b.hole, b.parent)
+                c, half = target
+                if not self._inside(Box(b.level, c, half), b.parent):
+                    # the moved box would read its ghosts outside its parent's evolved points: a parent that follows
+                    # holes moves first; a fixed parent holds the box where it is
+                    par = b.parent
+                    pt = self._target(par, force=True) if par.hole is not None and par.level > 0 else None
+                    if pt is None or (tuple(pt[0]), tuple(pt[1])) == (tuple(par.center), tuple(par.half)) or not self._inside(Box(par.level, pt[0], pt[1]), par.parent):
+                        continue
+                    self._rebuild([par], par.level, pt[0], pt[1], par.hole, par.parent)
                     changed = True
                     break
+                self._rebuild([b], b.level, c, half, b.hole, b.parent)
+                changed = True
+                break
 
     def _near(self, a, b):
         for k in range(3):
@@ -319,7 +358,42 @@ class Forest:
         parent = a.parent
         if not self._inside(Box(a.level, center, half), parent):
             return   # the parent must grow first (it merges when its own boxes meet)
-        self._rebuild([a, b], a.level, center, half, None, parent)
+        follows = sorted(set(self._followed(a)) | set(self._followed(b)))
+        self._rebuild([a, b], a.level, center, half, tuple(follows) if follows else None, parent)
+
+    @staticmethod
+    def _followed(b):
+        """The holes a box follows: none, one (an index) or several (a merged box, a tuple)."""
+        if b.hole is None:
+            return ()
+        return tuple(b.hole) if isinstance(b.hole, tuple) else (b.hole,)
+
+    def _target(self, b, force=False):
+        """Where a following box should be, or None if it may stay: a box that follows one hole recentres on it when
+        the hole has moved `shift` of its half-width; a merged box keeps every hole it follows `pad` inside its faces,
+        grown (or shrunk) to their bounding box with that pad when a hole comes within (1 - shift) pad of a face."""
+        hs = self._followed(b)
+        if not hs or b.level == 0:
+            return None
+        h = self.h0 / 2 ** b.level
+        free = [a for a in range(3) if "xyz"[a] not in self.planes]
+        if len(hs) == 1:
+            x = self.positions[hs[0]]
+            if not force and max(abs(x[a] - b.center[a]) for a in free) <= self.shift * min(b.half[a] for a in free):
+                return None
+            return tuple(round(x[a] / h) * h if a in free else 0.0 for a in range(3)), b.half
+        xs = [self.positions[k] for k in hs]
+        lo = [min(x[a] for x in xs) for a in range(3)]
+        hi = [max(x[a] for x in xs) for a in range(3)]
+        inner = 1.0 - self.shift
+        planar = [a for a in range(3) if a not in free]
+        if not force and all(b.center[a] - b.half[a] <= lo[a] - inner * b.pad[a] and hi[a] + inner * b.pad[a] <= b.center[a] + b.half[a]
+               for a in free) and all(b.half[a] >= b.pad[a] for a in planar):
+            return None
+        center = tuple(round(0.5 * (lo[a] + hi[a]) / h) * h if a in free else 0.0 for a in range(3))
+        half = tuple(math.ceil((0.5 * (hi[a] - lo[a]) + b.pad[a]) / h) * h if a in free else max(b.half[a], b.pad[a])
+                     for a in range(3))
+        return center, half
 
     # ---- running ------------------------------------------------------------------------------------------------------
     def run(self, t_end, every=1.0, watch=None):
