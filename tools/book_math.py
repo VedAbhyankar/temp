@@ -198,7 +198,7 @@ def _explicit_script(text, i):
             k += 1
         inner, end = text[j + 1 : k - 1], k
     else:
-        match = re.match(r"[−-]?(?:\d+(?:\.\d+)?|[A-Za-z0-9" + GREEK + r"])", text[j:])
+        match = re.match(r"[−-]?(?:\d+(?:\.\d+)?|[A-Za-z0-9∞" + GREEK + r"])", text[j:])
         inner = match.group(0) if match else ""
         end = j + len(inner)
     return _script(which, _parse(inner)), end
@@ -545,14 +545,15 @@ _PROSE_LETTER = "A-Za-z" + "αβγδεζηθικλμνξπρστυφχψωϕϑ"
 _PROSE_OPERATORS = set("=≠<>≤≥≈∝≡+−×·/÷±√∑Σ∏") | set(VULGAR)
 _PROSE_UNIT = re.compile(r"(?<![\w.])\d[\d.  ]*\s(" + UNITS.pattern + r")(?![\w])")
 _PROSE_FUNCTIONS = sorted(FUNCTIONS, key=len, reverse=True)
+_EXPLICIT = r"(?:_\{[^{}]*\}|_[A-Za-z0-9]|\^\{[^{}]*\}|\^[−-]?[A-Za-z0-9∞]+)*"  # x_{n+1}, )^{2/3}, Σ_{n=1}^∞
 _PROSE_TOKEN = re.compile(
     r"(?P<func>(?:" + "|".join(_PROSE_FUNCTIONS) + r")(?![A-Za-z]))"
     r"|(?P<var>[A-Z]{2,3}(?![A-Za-z'’])|\d*[" + _PROSE_LETTER + r"]["
     + re.escape(_SCRIPT_CHARS)
     + r"]*(?:_\{[^{}]*\}|_[A-Za-z0-9]|\^\{[^{}]*\}|\^[−-]?[A-Za-z0-9]+)*(?![" + _PROSE_LETTER + r"'’]))"
     r"|(?P<num>\d+(?:[.,]\d+)*[" + re.escape(_SCRIPT_CHARS) + r"]*)"
-    r"|(?P<op>[=≠<>≤≥≈∝≡+−×·/÷±√∑Σ∏½⅓¼¾⅔…⊥∥∠△])"
-    r"|(?P<open>[(\[|])|(?P<close>[)\]|][" + re.escape(_SCRIPT_CHARS) + r"]*)"
+    r"|(?P<op>[∑Σ∏∫∮]" + _EXPLICIT + r"|[=≠<>≤≥≈∝≡+−×·/÷±√½⅓¼¾⅔…⊥∥∠△])"
+    r"|(?P<open>[(\[|])|(?P<close>[)\]|][" + re.escape(_SCRIPT_CHARS) + r"]*" + _EXPLICIT + r")"
     r"|(?P<colon> : )|(?P<comma>, )|(?P<space> )"
 )
 
@@ -609,7 +610,7 @@ def prose_math(text):
                 stack.pop()
             elif kind == "close":
                 stack.append({")": "(", "]": "[", "|": "|"}[mark[0]])
-        while tokens and tokens[0][0] in ("space", "op") and tokens[0][1] not in "−√±∑Σ":
+        while tokens and tokens[0][0] in ("space", "op") and tokens[0][1][0] not in "−√±∑Σ∏∫∮":
             tokens.pop(0)
         if not tokens:
             i += 1
