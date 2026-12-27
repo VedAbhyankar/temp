@@ -106,3 +106,40 @@ def test_a_large_negative_exponent_runs_and_its_range_is_zero_to_the_smallest_nu
                             '\nstop at 0.4 s\n')
     found, result = _run(source)
     assert not found and result.ok, found
+
+
+def test_a_power_of_a_positive_quantity_keeps_whole_units_rule_5_3():
+    from mathematics import functions
+    from mathematics.quantity import Dimension, DimensionError, Quantity
+    cube = functions.rational_power(Quantity(4.0, Dimension(length=2)), 3, 2)
+    assert cube.dimension == Dimension(length=3) and cube.lower <= 8.0 <= cube.upper
+    third = quantity_of(ev("8 m^3 ^ (1/3)"))
+    assert third.dimension == Dimension(length=1) and third.lower <= 2.0 <= third.upper and third.radius < 1e-14
+    assert [e.code for e in _run(ACTION_HEAD + "let a = 2 m ^ 1.5\nstop at 1 s\n")[0]] == ["E406"]
+
+
+def test_a_body_at_rest_under_a_cubic_drag_falls_as_the_closed_form_says_rule_6_3_9():
+    """y(1 s) = 10 m - ln cosh(sqrt(g k)) / k, k = c / m = 0.1 /m: written as norm(v)^3 and as dot(v, v)^(3/2)."""
+    for drag in ("norm(Ball.v)^3", "dot(Ball.v, Ball.v)^(3/2)"):
+        source = ('scene "s"\n\ntier 10\n\naxes 2\nstep 0.002 s\ntheory newtonian\n\ncoordinate height\n  start 10 m\n'
+                  '  rate 0 m/s\nbody Ball\n  mass 0.1 kg\n  place = (0 m, height)\n'
+                  'potential weight = 0.1 kg * 9.80665 m/s^2 * height\n'
+                  f'dissipation drag = 1 / 3 * 0.01 kg/m * {drag}\n\nstop at 1 s\n')
+        found, result = _run(source)
+        assert not found and result.ok, found
+        (record,) = result.scene._lagrangian.records.values()
+        y = record.history[-1][1].q[0]
+        assert abs(float(getattr(y, "value", y)) - 5.735979) < 1e-5
+
+
+def test_the_norm_of_a_vector_at_rest_has_slope_zero_and_a_range_holding_zero_has_every_unit_slope_rule_6_3_9():
+    from mathematics import numbers
+    from mathematics.quantity import Quantity
+    tag = numbers.new_tag(False)
+    still = numbers.Arrow(numbers.Jet(0.0, 1.0, tag), numbers.Jet(0.0, 0.0, tag))
+    assert numbers.length(still) == 0.0
+    tag = numbers.new_tag(True)
+    vague = numbers.vector(numbers.seeded(Quantity(0.0, radius=1e-9), 3.0, tag),
+                           numbers.seeded(Quantity(0.0, radius=1e-9), 4.0, tag))
+    slope = numbers.length(vague).slope
+    assert slope.lower <= -5.0 and slope.upper >= 5.0

@@ -14,6 +14,7 @@ TIER = (9, "")  # the tier that introduced this module
 import math
 
 from mathematics.quantity import DIMENSIONLESS, Quantity, require
+from mathematics.quantity import sqrt as quantity_sqrt
 
 # ln 2 = 0.693147180559945309417..., held within one ulp of the float nearest it.
 LN2 = Quantity(0.6931471805599453, DIMENSIONLESS, math.ulp(0.6931471805599453))
@@ -75,6 +76,40 @@ def exp(x):
     if found.lower < 0.0:  # A9.5: e^x is positive; among the subnormals the counted rounding reaches past 0
         return Quantity.from_ends(max(found.value, 0.0), 0.0, found.upper)
     return found
+
+
+def rational_power(x, p, q):
+    """x^(p/q), p/q in lowest terms with q > 0, of a quantity x >= 0, its range holding v^(p/q) for every v the
+    range of x allows (specification rule 5.3). The unit of x to the p/q must be a unit: m^2 to 3/2 is m^3, and m
+    to 3/2 is refused.
+
+    q = 1: products. q = 2: the proven square root, then products. Else, on the number x in its unit,
+    x^(p/q) = e^((p/q) ln x), with x^(p/q) = 0 at x = 0 for p > 0."""
+    if q == 1:
+        return x**p
+    if q == 2:
+        return quantity_sqrt(x) ** p
+    dimension = x.dimension.raised(p, q)
+    if x.lower < 0.0:  # A0.11
+        raise ValueError(f"{x!r} may be negative: it has no power {p}/{q}")
+    if x.upper == 0.0:
+        if p < 0:
+            raise ZeroDivisionError("0 to a negative power")
+        return Quantity(0.0, dimension)
+
+    def at(v):
+        number = Quantity.from_ends(v, v, v)
+        return exp(Quantity(float(p)) / Quantity(float(q)) * log(number))
+
+    if x.lower > 0.0:
+        middle, ends = at(x.value), (at(x.lower), at(x.upper))  # x^r is monotone in x
+        low, high = min(e.lower for e in ends), max(e.upper for e in ends)
+        return Quantity.from_ends(min(max(middle.value, low), high), low, high, dimension)
+    if p < 0:
+        raise ZeroDivisionError(f"{x!r} may be 0: it has no negative power")
+    top = at(x.upper).upper
+    middle = at(x.value).value if x.value > 0.0 else 0.0
+    return Quantity.from_ends(min(max(middle, 0.0), top), 0.0, top, dimension)
 
 
 def log(x):

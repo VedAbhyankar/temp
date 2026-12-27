@@ -115,7 +115,8 @@ header's block holds the annotations: `description`, `follow`, `view`, `show`, `
 
 4.4 Syntax. A phrase that the grammar does not derive is refused at its first token (E200). A watch's label is
 followed by a colon (E203). An evidence line has its `against dataset` (E204). Two values do not stand in a row
-(E216). An exponent is an integer literal (E217). A unit follows a number or a vector (E218). A unit has at most one
+(E216). An exponent is a number or a fraction of numbers in parentheses, each with an
+optional minus: `^ 3`, `^ -1.5`, `^ (3/2)` (E217). A unit follows a number or a vector (E218). A unit has at most one
 slash (E214). A reciprocal unit follows a number: `0.1 1/s` (E215). After a syntax error the parser continues at the
 next line.
 
@@ -144,7 +145,10 @@ name of a declaration of the kind K. expr(Γ) is an expression over the names Γ
 - T-Name: `x : τ ∈ Γ` ⟹ `Γ ⊢ x : τ`. A name that Γ does not hold is refused (E305).
 - T-Add: `Γ ⊢ a : Q(d)`, `Γ ⊢ b : Q(d)` ⟹ `Γ ⊢ a ± b : Q(d)`. Different dimensions are refused (E409).
 - T-Mul: `Γ ⊢ a : Q(d₁)`, `Γ ⊢ b : Q(d₂)` ⟹ `Γ ⊢ a * b : Q(d₁ + d₂)` and `Γ ⊢ a / b : Q(d₁ − d₂)`.
-- T-Pow: `Γ ⊢ a : Q(d)`, n an integer literal ⟹ `Γ ⊢ a ^ n : Q(n d)` (E217).
+- T-Pow: `Γ ⊢ a : Q(d)`, r = p/q an exact constant of rule 4.4 and r d whole ⟹ `Γ ⊢ a ^ r : Q(r d)` (E217). A power
+  whose dimension r d is not whole has no unit and is refused (E406): an area to 3/2 is a volume, a length to 3/2 is
+  nothing. Where r is no integer, a must be at or above 0, and a value that may be below 0 is refused (E406). The
+  exponent is exact: `1.5` and `(3/2)` are one exponent.
 - T-Vec: `Γ ⊢ cᵢ : Q(d)` for i = 1 … n ⟹ `Γ ⊢ (c₁, …, cₙ) : V(n, d)`. Components of different dimensions are refused
   (E403). A scalar times a vector is a vector. A product of two vectors has no single meaning (E404); use `dot` or
   `cross`.
@@ -310,6 +314,21 @@ and `v` (E447). A negative mass is refused unless A2.2 is bent (E446).
 6.3.8 The action. The Lagrangian of the world is L = Σ T + Σ L_int − Σ V over its systems and terms, with the planet's
 pull and the gravitation of the settings as potential terms. The equations of motion are the Euler-Lagrange equations
 of L with the constraints and the Rayleigh forces (`physics.analytical.lagrangian`).
+
+6.3.9 A corner at rest. `norm(a)`, `distance(a, b)`, `sqrt` and a power r of rule 5.3 have derivatives that need
+care where their argument is 0, as a body at rest under a drag does:
+
+- `norm` and `distance` at a vector of exactly 0 have the value 0 and, of their subgradients (the vectors of length
+  at most 1), the least one, 0, with no further derivative;
+- `sqrt` and a power r at exactly 0, where the argument's first derivative is also 0 (a least value of its argument,
+  as `dot(v, v)` at v = 0), have every derivative 0;
+- a power r >= 1 where the argument moves through 0 takes d u^r = r u^(r-1) du; with r < 1 the slope has no bound and
+  the run is refused (E801);
+- where the proven range of a vector may hold 0 without being 0, the slope of its norm along a change dv lies in
+  [-|dv|, |dv|].
+
+So a dissipation `dot(B.v, B.v) ^ (3/2)` or `norm(B.v) ^ 3` starts from rest, and gives the force its law gives there,
+0. The emitted step (`run --backend emitted-c`) does not yet hold these corners; the reference engine does.
 
 ### 6.4 Initial data
 

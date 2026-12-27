@@ -1868,6 +1868,8 @@ def evaluate(tree, env):
         return -evaluate(tree["neg"], env)
     if "pow" in tree:
         base, n = evaluate(tree["pow"], env), tree["n"]
+        if "d" in tree:  # rule 5.3: a power n/d of a quantity at or above 0
+            return numbers.rational_power(base, n, tree["d"])
         out = base
         for _ in range(abs(n) - 1):
             out = out * base

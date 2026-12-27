@@ -181,7 +181,7 @@ class _Writer:
         return _quote(token.text)
 
     def exponent(self, exponent):
-        return ("-" if exponent.minus is not None else "") + exponent.value.text
+        return exponent.written()
 
     def unit_power(self, power):
         symbol = "deg" if power.symbol.text == "degrees" else power.symbol.text

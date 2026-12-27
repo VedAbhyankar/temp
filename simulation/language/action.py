@@ -965,7 +965,8 @@ def velocity_degree(tree):
         return velocity_degree(tree["neg"])
     if "pow" in tree:
         base = velocity_degree(tree["pow"])
-        return None if base is None else base * tree["n"]
+        over = tree.get("d", 1)
+        return None if base is None or base * tree["n"] % over else base * tree["n"] // over
     if "part" in tree:
         return velocity_degree(tree["part"])
     if "vec" in tree:
@@ -2380,8 +2381,8 @@ class _Rows:
             base = self.compile(node.base, velocities, what)
             if node.exponent is None or base is None:
                 return base
-            n = int(node.exponent.value.text) * (-1 if node.exponent.minus is not None else 1)
-            return {"pow": base, "n": n}
+            n, d = node.exponent.ratio()
+            return {"pow": base, "n": n} if d == 1 else {"pow": base, "n": n, "d": d}
         if isinstance(node, S.Postfix):
             if node.sample is not None:
                 self.error("E447", node.span, f"{what} holds no sample of the run", "write the place, not a reading")
@@ -2552,7 +2553,10 @@ class _Rows:
                 return dims(x["neg"])
             if "pow" in x:
                 d = dims(x["pow"])
-                return None if d is None else tuple(e * x["n"] for e in d)
+                over = x.get("d", 1)
+                if d is None or any(e * x["n"] % over for e in d):
+                    return None
+                return tuple(e * x["n"] // over for e in d)
             if "vec" in x:
                 return dims(x["vec"][0])
             if "op" in x:

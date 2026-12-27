@@ -8,6 +8,8 @@ where the statements' parser reports E200. Only the returned node carries the co
 
 from __future__ import annotations
 
+from fractions import Fraction
+
 import re
 from dataclasses import dataclass, replace
 from typing import Optional, Union
@@ -188,23 +190,48 @@ class _Parser:
         return S.Power(base=base, exponent=exponent, comments=(), span=self.span(first, self.pos - 1))
 
     def exponent(self) -> Optional[S.Exponent]:
-        """The exponent after the caret at the current token: [ "-" ] INTEGER (G11), else E217."""
+        """The exponent after the caret at the current token: a number, or a fraction of numbers in parentheses, each
+        with an optional minus (rule 5.3), else E217."""
         caret = self.pos
-        if self.integer_ahead(1):
+        if self.number_ahead(1):
             self.advance()
             return self.exponent_digits()
+        if self.at(K.LPAREN, k=1):
+            found = self.grouped_exponent()
+            if found is not None:
+                return found
         self.bad_exponent(caret)
         return None
 
+    def grouped_exponent(self) -> Optional[S.Exponent]:
+        """"(" [ "-" ] NUMBER [ "/" NUMBER ] ")" after the caret, else None with the position left at the caret."""
+        caret = self.pos
+        self.advance()
+        first = self.pos
+        self.advance()
+        minus = self.advance() if self.at(K.MINUS) else None
+        value, below = None, None
+        if self.at(K.NUMBER):
+            value = self.advance()
+            if self.at(K.SLASH) and self.at(K.NUMBER, k=1):
+                self.advance()
+                below = self.advance()
+        if value is None or not self.at(K.RPAREN) or (below is not None and Fraction(below.text) == 0):
+            self.pos = caret
+            return None
+        self.advance()
+        return S.Exponent(minus=minus, value=value, below=below, grouped=True, comments=(),
+                          span=self.span(first, self.pos - 1))
+
     def exponent_digits(self) -> S.Exponent:
-        """[ "-" ] INTEGER, read where an integer is known to follow."""
+        """[ "-" ] NUMBER, read where a number is known to follow."""
         first = self.pos
         minus = self.advance() if self.at(K.MINUS) else None
         value = self.advance()
         return S.Exponent(minus=minus, value=value, comments=(), span=self.span(first, self.pos - 1))
 
     def bad_exponent(self, caret: int) -> None:
-        """E217 at the caret at `caret` through the exponent that is no integer literal: an optional minus and one
+        """E217 at the caret at `caret` through the exponent that is no constant number: an optional minus and one
         name, number or parenthesised group."""
         self.pos = caret + 1
         if self.at(K.MINUS):
@@ -217,7 +244,7 @@ class _Parser:
         else:
             raise _Fail(self.pos)
         found = self.written(caret + 1, self.pos - 1)
-        self.report("E217", caret, self.pos - 1, f"an exponent is an integer literal; found {found}.")
+        self.report("E217", caret, self.pos - 1, f"an exponent is a number or a fraction in parentheses; found {found}.")
 
     def skip_group(self) -> None:
         depth = 0
@@ -232,6 +259,11 @@ class _Parser:
                 depth -= 1
                 if depth == 0:
                     return
+
+    def number_ahead(self, k: int) -> bool:
+        """Whether a number literal, with an optional minus before it, begins k tokens ahead."""
+        j = k + 1 if self.at(K.MINUS, k=k) else k
+        return self.at(K.NUMBER, k=j)
 
     def integer_ahead(self, k: int) -> bool:
         """Whether an integer literal, with an optional minus before it, begins k tokens ahead."""
