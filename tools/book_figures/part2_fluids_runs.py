@@ -180,7 +180,9 @@ def sill_run(cells, step):
 
 def sill_in_a_stream():
     fine = sill_run(600, 0.004)
-    coarse = sill_run(300, 0.004)
+    # on 300 cells the solver's stability check (A10.38) refuses 0.004 s once the flow over the sill has formed,
+    # so the coarse run is stepped at 0.002 s
+    coarse = sill_run(300, 0.002)
     out = {"fine": fine, "coarse": {k: v for k, v in coarse.items() if k in ("crest", "largest_E_gap", "largest_q_gap",
                                                                              "largest_h_gap", "t")}}
     out["order_E"] = math.log2(coarse["largest_E_gap"] / fine["largest_E_gap"])
@@ -195,8 +197,8 @@ def sill_in_a_stream():
 # --- 16.2: d'Alembert --------------------------------------------------------------------------------------------
 
 
-def potential_flow(name, circle):
-    fe, dt = field(name)
+def potential_flow(name, circle, cells=None):
+    fe, dt = field(name) if cells is None else field(name, cells=cells)
     U, a = 1.0, 0.1
     history = []
     prev = list(fe.values("psi"))
@@ -262,6 +264,8 @@ def potential_flow(name, circle):
         fore = {r["theta_deg"]: r["cp"] for r in rows}
         out["ring"]["fore_aft"] = [{"theta_deg": t, "upstream": fore[180 - t], "downstream": fore[t]}
                                    for t in range(0, 91, 15)]
+    if cells is not None:  # a check of the grid: the reductions without the stream function itself
+        return out
     # the stream function on the grid, for the streamlines, rounded to a micrometre-square per second
     out["psi_grid"] = {"lo": g.lo, "h": g.h, "n": n, "values": [round(v, 6) for v in psi]}
     return out
@@ -386,6 +390,8 @@ WORKS = {
     "SILL_IN_A_STREAM": sill_in_a_stream,
     "DALEMBERT_CYLINDER": lambda: potential_flow("DALEMBERT_CYLINDER", True),
     "DALEMBERT_EGG": lambda: potential_flow("DALEMBERT_EGG", False),
+    "DALEMBERT_CYLINDER_48": lambda: potential_flow("DALEMBERT_CYLINDER", True, cells=48),
+    "DALEMBERT_EGG_48": lambda: potential_flow("DALEMBERT_EGG", False, cells=48),
     "POISEUILLE_TUBE_1846": poiseuille_tube,
     "ADVECTION": advection,
 }
