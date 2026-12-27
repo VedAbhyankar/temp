@@ -200,6 +200,9 @@ class _Names:
             help_text = f"declare a {kind} {token.text}."
         else:
             help_text = f"declare a {kind} {token.text}, or name one the program declares: {near}."
+        if token.text in self.lexicon.units:
+            help_text += (f" As a unit, {token.text} ({self.lexicon.units[token.text].name_text}) follows a number: "
+                          f"2 {token.text}.")
         self.report("E305", errors.Span.of(self.file, token.span), f"{token.text} is no name this program declares.", help_text)
 
     def wrong_kind(self, token, decl, expected, message, help_text):
@@ -236,7 +239,8 @@ class _Names:
         if name in self.lexicon.keywords:
             self.report("E302", errors.Span.of(self.file, token.span),
                         f"{name} is a keyword and cannot name {_a(kind)}.", None)
-        elif name in self.lexicon.units:
+        elif name in self.lexicon.units and kind in ("let", "param", "watch", "ask"):
+            # a system's or a term's name may be a unit's symbol: a unit stands only after a number (rule 3.6)
             self.report("E303", errors.Span.of(self.file, token.span),
                         f"{name} is the symbol of {self.lexicon.units[name].name_text}, a unit, and cannot name "
                         f"a {kind}.",

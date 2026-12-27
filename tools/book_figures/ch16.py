@@ -348,3 +348,22 @@ def chronology():
         dx = 5 if anchor == "start" else -5
         body.append(text(frame.x(year) + dx, y, f"{year}  {words}", anchor, "ink", 10))
     return svg(640, 64 + 20 * len(EVENTS), "The stretch's chronology, 1834 to 1992", "".join(body))
+
+
+# --- The rewritten Chapter 16, "Fluids" (2026-12-27): its figures are drawn in part2_fluids.py from the runs of the
+# worlds in worlds/book/ (TORRICELLI_TANK, BERNOULLI_TUBE_1738, DALEMBERT_CYLINDER, DALEMBERT_EGG, SILL_IN_A_STREAM,
+# POISEUILLE_TUBE_1846, UPWIND_PULSE, CENTRED_PULSE), reduced by part2_fluids_runs.py.
+
+from book_figures.part2_fluids import (  # noqa: E402
+    fluids_bernoulli_apparatus,
+    fluids_bernoulli_runs,
+    fluids_courant,
+    fluids_euler_block,
+    fluids_poiseuille,
+    fluids_ring_pressure,
+    fluids_sill,
+    fluids_streamlines,
+    fluids_tank_drain,
+    fluids_tank_jets,
+    fluids_upwind_pulses,
+)

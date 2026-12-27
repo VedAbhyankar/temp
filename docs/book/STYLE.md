@@ -5,6 +5,11 @@ sections 2, 5 and 6) and the owner's judgement of Chapters 1 to 3 and Interlude 
 2026-12-25): unreadable, for faults that section 3 below shows one by one. The outline is `docs/book/OUTLINE.md`, the
 papers `docs/book/papers.json`, the symbols and terms `docs/book/notation.md`.
 
+The models come first. `docs/book/MODELS.md` names the books on this machine that the owner set as the reference for
+voice, history, openings, mathematics on the page, worked examples, figures, citations and scope (2026-12-27), with
+the passage to read for each kind of writing. Read the model passage before writing; where this sheet and the models
+differ, the models win.
+
 The sheet does not give rules to be applied sentence by sentence. A rule applied that way becomes a pattern, and a
 pattern repeated through a chapter is what the owner called formulaic. It shows instead how good books do the things
 ours did badly, with passages from them and from our own chapters, so that a writer learns the judgement and not a
@@ -219,6 +224,27 @@ enters). A proof is motivated before it starts and finished when it ends, as Abb
   uncertainties: within 3σ they agree, beyond 5σ they disagree.
 - An approximation is a result in its own right: derived from the general law, its error bounded, its domain stated.
 - Vectors are written as vectors once the book has them (`notation.md`, conventions).
+
+### 5a. Type on the page (owner, 2026-12-27)
+
+Each typographic device has one job, the same in every chapter:
+
+- Italic: a variable or a symbol (the math setting does it); a technical term in the sentence that defines it, and
+  only there; the title of a book or a journal.
+- Bold: a vector, in mathematics. Never bold in prose.
+- Quotation marks: words quoted from a source, and a word mentioned as a word.
+- No emphasis for effect, no bold lead-ins, no italic for stress.
+
+A convention is never announced in the text. No sentence of the kind "from now on we write vectors in bold" or "every
+chapter uses these consistently". The reader sees the convention by its use. The same holds for any change to the
+book: the change shows in the writing, and the text never mentions it.
+
+### 5b. An opening the reader can follow
+
+The first paragraph of a chapter (and of the book) describes before it concludes. Give the object, the scene or the
+measurement in plain sentences, one fact to a sentence. Use a notation the reader cannot yet read ("1 24 51 10")
+only as something seen, and say at once in one plain sentence what it will turn out to be. A result that needs an
+argument (such as "no ratio of whole numbers is exactly √2") comes where its argument is, not in the opening.
 
 ## 6. Figures
 

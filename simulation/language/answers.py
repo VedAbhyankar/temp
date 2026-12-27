@@ -121,6 +121,9 @@ def answer_questions(run, form, records=None) -> list:
     for question in form.questions:
         got = answer(run, question, records)
         got.name = question.label
+        handed = form.header.get("handed")
+        if handed is not None and getattr(handed, "text", "").endswith("(estimated)") and got.ok:
+            got.label = "estimated"  # rule 6.4.6: a start handed from a reading labelled estimated
         answers.append(got)
     return answers
 
@@ -252,7 +255,8 @@ def _expression(run, question):
         if kind == "negate":
             return evaluate.negate_value(values[0]), label
         if kind == "power":
-            return evaluate.power_value(values[0], args["exponent"].n), label
+            return evaluate.power_value(values[0], args["exponent"].n,
+                                        args["root"].n if "root" in args else 1), label
         return evaluate.call_value(args["name"].word, values), label
     except (ArithmeticError, ValueError, DimensionError) as refusal:
         raise _Refused(errors.Error(

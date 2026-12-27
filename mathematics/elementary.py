@@ -21,7 +21,7 @@ TIER = (11, "a")  # the tier that introduced this module
 import math
 
 from mathematics.quantity import DIMENSIONLESS, IndeterminateError, Quantity, require
-from mathematics import angles
+from mathematics import angles, functions
 from mathematics.angles import PI
 from mathematics.calculus import Dual
 
@@ -41,6 +41,8 @@ def exp(x):
         value = exp(x.base)
         return Dual.of(value, value * x.slope, x.tag)
     require(x, DIMENSIONLESS, "an exponent")
+    if x.lower < -700.0:  # A9.5: a large negative exponent is no error (rule 5.7)
+        return functions.exp(x)
     if x.value > 709.0 or x.radius >= 0.5:
         raise OverflowError(f"e^{x} lies beyond binary64 or is too wide to bound (A11.10)")
     halvings, r = 0, x.value

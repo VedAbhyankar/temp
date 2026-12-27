@@ -67,7 +67,13 @@ line before it opens a block. A block has one indentation (E104).
 3.5 Tokens. The lexer takes the longest match. The token classes are in `lexicon.toml`. A letter must not touch a
 number (E106). A tier label (`13b`) is the exception.
 
-3.6 Keywords. The keywords are reserved. A bare name must not be a keyword, a unit or a function (E302, E303, E304).
+3.6 Keywords. The keywords are reserved. A bare name must not be a keyword or a function (E302, E304). A unit's symbol
+is a unit only where a unit stands: after a number, a vector or a unit. Elsewhere it is a name. The word `still` is a keyword only as the start of the
+film's `still at T`; elsewhere it is a name (`coordinate still`, `body still`). So a system (a body,
+a coordinate, a field) and a term may take a unit's symbol as its name (`body A`, `coordinate c`), and `2 A` stays two
+amperes; after a unit, `/ s` extends the unit (`3 m / s`), so divide by a name `s` with `(3 m) / s`. A let, a param, a
+watch's label and an ask's name must not be a unit's symbol (E303): these are bare values that a line writes beside
+quantities, where `9.8 m / g` would read as metres per gram.
 A quoted name (`"Cue ball"`) can be any text.
 
 3.7 Numbers. A number keeps its text. The checker reads it as an exact decimal. Its value in SI units must be in the
@@ -115,7 +121,8 @@ header's block holds the annotations: `description`, `follow`, `view`, `show`, `
 
 4.4 Syntax. A phrase that the grammar does not derive is refused at its first token (E200). A watch's label is
 followed by a colon (E203). An evidence line has its `against dataset` (E204). Two values do not stand in a row
-(E216). An exponent is an integer literal (E217). A unit follows a number or a vector (E218). A unit has at most one
+(E216). An exponent is a number or a fraction of numbers in parentheses, each with an
+optional minus: `^ 3`, `^ -1.5`, `^ (3/2)` (E217). A unit follows a number or a vector (E218). A unit has at most one
 slash (E214). A reciprocal unit follows a number: `0.1 1/s` (E215). After a syntax error the parser continues at the
 next line.
 
@@ -144,7 +151,10 @@ name of a declaration of the kind K. expr(Γ) is an expression over the names Γ
 - T-Name: `x : τ ∈ Γ` ⟹ `Γ ⊢ x : τ`. A name that Γ does not hold is refused (E305).
 - T-Add: `Γ ⊢ a : Q(d)`, `Γ ⊢ b : Q(d)` ⟹ `Γ ⊢ a ± b : Q(d)`. Different dimensions are refused (E409).
 - T-Mul: `Γ ⊢ a : Q(d₁)`, `Γ ⊢ b : Q(d₂)` ⟹ `Γ ⊢ a * b : Q(d₁ + d₂)` and `Γ ⊢ a / b : Q(d₁ − d₂)`.
-- T-Pow: `Γ ⊢ a : Q(d)`, n an integer literal ⟹ `Γ ⊢ a ^ n : Q(n d)` (E217).
+- T-Pow: `Γ ⊢ a : Q(d)`, r = p/q an exact constant of rule 4.4 and r d whole ⟹ `Γ ⊢ a ^ r : Q(r d)` (E217). A power
+  whose dimension r d is not whole has no unit and is refused (E406): an area to 3/2 is a volume, a length to 3/2 is
+  nothing. Where r is no integer, a must be at or above 0, and a value that may be below 0 is refused (E406). The
+  exponent is exact: `1.5` and `(3/2)` are one exponent.
 - T-Vec: `Γ ⊢ cᵢ : Q(d)` for i = 1 … n ⟹ `Γ ⊢ (c₁, …, cₙ) : V(n, d)`. Components of different dimensions are refused
   (E403). A scalar times a vector is a vector. A product of two vectors has no single meaning (E404); use `dot` or
   `cross`.
@@ -165,6 +175,11 @@ Two vectors must have the same count of components (E410). A count is a whole nu
 5.6 Ranges. A value can carry its range: `V +- R`, `V (quoted)`, `V (exactly)` or `(LOW to HIGH) UNIT`. The low end
 must not be above the high end (E427). A value must lie in its own range (E424). A dataset record `dataset KEY
 "label"` enters a value slot as its 3σ range (rule 6.6.4).
+
+5.7 The range of exp. e^x is positive for each x. For x <= -745 it is below 2^-1074 (about 4.9e-324), the smallest
+binary64 number above 0, so the run gives the range [0, 2^-1074] and does not refuse it. A range of x that reaches
+below -700 takes the ends of e^x, which rises with x. An x above 700 is refused: e^x leaves binary64 (A9.5). Thus a
+softened contact, `soft * log(1 + exp(x / soft))`, is written for any depth below the surface's far side.
 
 ## 6. Core constructs
 
@@ -303,8 +318,26 @@ let or a function (E440). An expression holds no sample, no record and no readin
 and `v` (E447). A negative mass is refused unless A2.2 is bent (E446).
 
 6.3.8 The action. The Lagrangian of the world is L = Σ T + Σ L_int − Σ V over its systems and terms, with the planet's
-pull and the gravitation of the settings as potential terms. The equations of motion are the Euler-Lagrange equations
+pull and the gravitation of the settings as potential terms. `gravity g` adds −m g·x for each body with a mass
+(A2.14). A world of laws holds the settings `axes`, `step`, `start`, `planet`, `gravity`, `gravitation`,
+`speed_of_light` and `frame turning`; any other construct, and the lines of `planet`, would be left out of the run, so
+each is refused (E452). The equations of motion are the Euler-Lagrange equations
 of L with the constraints and the Rayleigh forces (`physics.analytical.lagrangian`).
+
+6.3.9 A corner at rest. `norm(a)`, `distance(a, b)`, `sqrt` and a power r of rule 5.3 have derivatives that need
+care where their argument is 0, as a body at rest under a drag does:
+
+- `norm` and `distance` at a vector of exactly 0 have the value 0 and, of their subgradients (the vectors of length
+  at most 1), the least one, 0, with no further derivative;
+- `sqrt` and a power r at exactly 0, where the argument's first derivative is also 0 (a least value of its argument,
+  as `dot(v, v)` at v = 0), have every derivative 0;
+- a power r >= 1 where the argument moves through 0 takes d u^r = r u^(r-1) du; with r < 1 the slope has no bound and
+  the run is refused (E801);
+- where the proven range of a vector may hold 0 without being 0, the slope of its norm along a change dv lies in
+  [-|dv|, |dv|].
+
+So a dissipation `dot(B.v, B.v) ^ (3/2)` or `norm(B.v) ^ 3` starts from rest, and gives the force its law gives there,
+0. The emitted step (`run --backend emitted-c`) does not yet hold these corners; the reference engine does.
 
 ### 6.4 Initial data
 
@@ -336,34 +369,37 @@ difference (`worlds/tier1/BALL_DROP_PRESCRIBED.scene` beside `worlds/tier0/BALL_
 rates, the fields of a field kind. A world can thus start in the middle of a motion. The solver steps the world from
 that state; it does not ask how the state came to be.
 
-6.4.6 Chained runs (proposed, 2026-12-26; not yet built). A world may start from the state of another world at a
-moment of its run: the ramp of folio 116v hands its ball to the flight from the table.
+6.4.6 Chained runs (built 2026-12-27, simulation/language/handover.py). A world may start from the state of another
+world at a moment of its run: the ramp of folio 116v hands its ball to the flight from the table
+(`worlds/book/GALILEO_116V_RAMP.scene` and `GALILEO_116V_FLIGHT.scene`).
 
 ```
 start from GALILEO_116V_RAMP at leave        # a watch of that world; or a time, `at 0.8 s`; or `at end`
 ```
 
-- Syntax: `start from NAME at MOMENT`, a setting stated once (E606). NAME is a scene file, read from the folder of
-  the program as an include is (rule 6.1.4), hashed in `worlds/scene.lock` (E702, E705). MOMENT is a time, a watch of
-  that world (its first occurrence, `LABEL[k]` for the k-th) or `end`, the stop of its run.
+- Syntax: `start from NAME at MOMENT`, a line at the margin stated once (E606). NAME is a scene file, read from the
+  folder of the program (`NAME.scene`, or a path). MOMENT is a time, a watch of that world (its first occurrence,
+  `LABEL[k]` for the k-th) or `end`, the stop of its run.
 - Meaning: each body of this world that has the name of a body of that world, and states neither `place` nor
-  `velocity`, takes that body's place and velocity at the moment; each coordinate of the same name takes its value
-  and rate. A body that states its own start keeps it. A body of that world that this world does not name is left
-  behind. The clock of this world starts at t₀ = 0 at that moment (rule 6.4.5): a time in this world is a time after
-  the hand-over, and the record of the run names the moment of the hand-over in that world.
+  `velocity`, takes that body's place and velocity at the moment; each coordinate of the same name that states neither
+  `start` nor `rate` takes its value and rate. A body that states its own start keeps it. A body of that world that this
+  world does not name is left behind. The clock of this world starts at t₀ = 0 at that moment (rule 6.4.5): a time in
+  this world is a time after the hand-over, and the form's header records the world and the moment handed from.
+- How: the other world is checked and run with one `ask` added for each handed value (`Ball.x at MOMENT`,
+  `Ball.v.x at MOMENT`, `along at MOMENT`, `along.v at MOMENT`, rules 6.6.3, 6.6.3a and 6.6.3b), and each answer is
+  written into this world as the start its body or coordinate leaves out, with its ends (rule 5.6). The `start from`
+  line becomes a comment; an error the later stages report is mapped back to the line the author wrote, and an error
+  on a written start to the `start from` line.
 - Ranges: the handed state carries the ranges of rule 6.6.3 (a body of the Scene) or 6.6.3a (an action world), and
   the label of each answer of this world is `estimated` where any handed value is. The moment of a watch is its
-  window; the state is the hull over the window (rule 6.6.3b).
-- Refusals: a file that is not found (E701), a chain that returns to itself (E703), a moment past that world's stop
-  or a watch that never fires (E802), a body named here with no start of its own and none handed (E605), and a handed
-  value whose dimension or count of axes differs from the slot of this world (E401, E403). The two worlds may differ
-  in their theory and their bends; each is run under its own.
-- Translation: the compiler runs that world to its stop through the same pipeline before it lowers this one, reads the
-  states by rule 6.6.3, and lowers them as this world's initial data, with their ranges, cited to the run. The
-  compiler computes no physics (rule 1.2): the engine runs both worlds.
-- Why a setting and not an include: an include puts statements in the program, so two worlds would run as one; a
-  chain keeps two worlds with two sets of laws (the ramp's contact, the flight's free fall) and hands only a state
-  across the moment where one set of laws gives way to the other.
+  window; the state is the hull over the window (rule 6.6.3b). An action world takes the start's nominal value: its
+  integrator holds binary64 states, so the handed range is recorded in the program and not carried through the run.
+- The other world is not pinned in `worlds/scene.lock` (decision of 2026-12-27): it is a program, not a part, and is
+  run afresh at each hand-over, so a change to it is a change to this world's start, which the record shows.
+- Refusals: two `start from` lines (E606), a file that is not found (E701), a chain that returns to itself (E703), a
+  moment past that world's stop, a watch that never fires, a world that does not run, or no body or coordinate to hand
+  (E802), a count of axes that differs (E403), and a body named here with no start of its own and none handed (E605).
+  The two worlds may differ in their theory and their bends; each is run under its own.
 
 ### 6.5 Theory and bends
 
@@ -439,6 +475,22 @@ record (rule 6.6.3).
 (`mathematics.trigonometric.atan2`, A11.67); y and x are of one type. It is refused where the ranges reach across
 the negative x axis or hold the origin (E406). With the scan it reads an angle between three bodies: the direction
 of Mars seen from the Earth is `atan2(Mars.y - Earth.y, Mars.x - Earth.x)`, and its turning points are the stations.
+
+6.6.8 `series`. `ask [NAME =] EXPR [as STRING]`, where EXPR reads an axis of a body with no moment and holds no `at`,
+`max` or `min`: the expression as a function of time. The run reads it at the ends of its steps, at most 720 of them,
+evenly taken. The answer is the list of readings, an estimate; `run` prints their count, their least and their
+greatest. The sandbox plots it against time under the view; the series of one `as` title share one panel, one curve
+each, named by NAME. An expression is one a scan reads (rule 6.6.6), so it reads the parts of an action world too
+(their places, rule 6.6.3a).
+
+6.7.2 The header's view lines. They make no Scene call and change no number; they say what the sandbox shows.
+`view vertical | horizontal | plane | solid | front | systems` chooses the view (`front`: a scene of three axes seen
+face on, the x-y plane). `follow BODY` chooses the body of the readings. `show WORD, ...` draws vectors and panels;
+`show system` gives an action world's drawing the whole view. `zoom BODY ...` fits the view to the places those bodies
+take over the whole run; a body outside the view is marked and named at the edge. `link A B [C D ...]` draws a dashed
+line between each pair of bodies (a line of sight, a beam, a thread). Each name is a declared body (E305, E306); `zoom`
+takes at least one and `link` takes pairs (E413). The statement `frame BODY` (Tier 2, A2.20) reads the scene from that
+body, and the view draws it so: the motions and paths as seen from the Earth are `frame Earth`.
 
 ## 7. Derived forms
 

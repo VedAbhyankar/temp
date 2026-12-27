@@ -30,7 +30,7 @@ film          = "film" [ 'fps' INTEGER ] [ 'size' INTEGER 'x' INTEGER ] NEWLINE 
 shot          = "shot" 'layout' NAME "from" expr "to" expr 'seconds' NUMBER NEWLINE [ block ] ;
 (* the block of a space shot holds view lines: camera, frame, split, table (simulation/language/film.py) *)
 caption       = "caption" "at" expr STRING NEWLINE ;
-still         = "still" "at" expr NEWLINE ;
+still         = 'still' "at" expr NEWLINE ;
 
 watch         = "watch" ( NAME watch_rest | STRING reading_tail condition ) NEWLINE ;
 watch_rest    = ":" target reading_tail condition       (* the watch's label, then what it watches *)
@@ -58,7 +58,7 @@ expr          = term { ( "+" | "-" ) term } ;
 term          = unary { ( "*" | "/" ) unary } ;
 unary         = "-" unary | power ;
 power         = postfix [ "^" exponent ] ;
-exponent      = [ "-" ] INTEGER ;
+exponent      = [ "-" ] NUMBER | "(" [ "-" ] NUMBER [ "/" NUMBER ] ")" ;
 postfix       = primary reading_tail [ sample ] ;
 sample        = "at" moment | "max" | "min" ;
 moment        = "each" NAME | primary reading_tail ;

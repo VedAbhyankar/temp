@@ -367,10 +367,14 @@ def test_E217_refuses_a_name_as_an_exponent_through_the_caret():
     assert _span(parsed.errors[0]) == (2, 10, 11)
 
 
-def test_E217_refuses_a_decimal_exponent_through_the_caret():
-    parsed = _program_errors('scene "Example"\nlet p = 2^1.5\n', 2, "2")
+def test_a_decimal_and_a_fraction_are_exponents():
+    for written in ("2^1.5", "2^(3/2)", "2^(-1/3)"):
+        assert _program_errors(f'scene "Example"\nlet p = {written}\n', 2, "2").errors == ()
+
+
+def test_E217_refuses_a_sum_in_an_exponent_through_the_caret():
+    parsed = _program_errors('scene "Example"\nlet p = 2^(1 + x)\n', 2, "2")
     assert [e.code for e in parsed.errors] == ["E217"]
-    assert _span(parsed.errors[0]) == (2, 10, 13)
 
 
 def test_E218_refuses_a_unit_after_a_name_through_the_unit():

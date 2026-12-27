@@ -1,7 +1,9 @@
 scene "Tycho's new star of 1572: the parallax a star at the Moon's distance would show from Hven"
   description "Tycho stood on the turning Earth at 55.9 degrees north and watched the new star in Cassiopeia, circumpolar there, at its highest and its lowest passage of the meridian. Here the observer is carried round the Earth's axis by the Earth's turning, a coordinate on which nothing acts, set going at one turn a sidereal day, and two points stand in the direction of the new star (declination 63.9 degrees): one at the Moon's distance, 60 Earth radii, and one among the fixed stars. The run reads the angle between the two as the observer sees them through a day: about 8 arcmin at the highest passage and 50 at the lowest, toward the horizon each time, so a star at the Moon's distance would move nearly a degree against Cassiopeia between the two passages. Tycho found the distances from Cassiopeia's stars unchanged within the minute or two he could read: the new star was among the fixed stars."
   no_evidence "the Earth a sphere of 6371 km turning once in 86164.09 s about a fixed axis, its motion round the Sun and the refraction of the air left out; the declination and latitude chosen to give the chapter's altitudes, 82 and 29.8 degrees; the far point at 1e17 m stands for the fixed stars. Check: a point at distance D = 60 R seen from radius R at geocentric zenith distance z is shifted by p, tan p = sin z / (60 - cos z): 8.0 and 50.1 arcmin at the two passages, 57.3 at the horizon (the Moon's horizontal parallax, sin p = 1/60)"
-  view space
+  zoom Pole Sky_Nova Sky_Star
+  link Pole Sky_Star Sky_Star Sky_Nova
+  show system
 
 tier 10
 
@@ -26,10 +28,37 @@ body Nova
 body Star
   place = (far * cos(declination), 0 m, far * sin(declination))
 
+# The sky as Tycho sees it facing north, for the view: the east and up parts of each unit direction from the observer,
+# times 57.3 so that a degree of arc is about a metre, the offset of the new star from the fixed star drawn 10 times as
+# large. North, east and up are the observer's own at Hven, turned with the Earth by the angle turn.
+let turn = 2 * pi * 1 rad / (86164.09 s) * t
+let up_x = cos(latitude) * cos(turn)
+let up_y = cos(latitude) * sin(turn)
+let up_z = sin(latitude)
+let nova_x = D * cos(declination) - R * up_x
+let nova_y = -R * up_y
+let nova_z = D * sin(declination) - R * up_z
+let nova_far = sqrt(nova_x^2 + nova_y^2 + nova_z^2)
+let skyunit = 57.29577951308232 m
+let star_across = -cos(declination) * sin(turn) * skyunit
+let star_high = (cos(declination) * up_x + sin(declination) * up_z) * skyunit
+let nova_across = (-nova_x * sin(turn) + nova_y * cos(turn)) / nova_far * skyunit
+let nova_high = (nova_x * up_x + nova_y * up_y + nova_z * up_z) / nova_far * skyunit
+
+body Pole
+  place = (0 m, sin(latitude) * skyunit, 0 m)
+body Sky_Star
+  place = (star_across, star_high, 0 m)
+body Sky_Nova
+  place = (star_across + 10 * (nova_across - star_across), star_high + 10 * (nova_high - star_high), 0 m)
+
 # The angle at Tycho between the new star and the fixed star, in arcmin.
 ask highest_arcmin = (atan2(sqrt(((Nova.y - Tycho.y) * (Star.z - Tycho.z) - (Nova.z - Tycho.z) * (Star.y - Tycho.y))^2 + ((Nova.z - Tycho.z) * (Star.x - Tycho.x) - (Nova.x - Tycho.x) * (Star.z - Tycho.z))^2 + ((Nova.x - Tycho.x) * (Star.y - Tycho.y) - (Nova.y - Tycho.y) * (Star.x - Tycho.x))^2), (Nova.x - Tycho.x) * (Star.x - Tycho.x) + (Nova.y - Tycho.y) * (Star.y - Tycho.y) + (Nova.z - Tycho.z) * (Star.z - Tycho.z)) / 1 rad * 3437.746770784939) min
 ask lowest_arcmin = (atan2(sqrt(((Nova.y - Tycho.y) * (Star.z - Tycho.z) - (Nova.z - Tycho.z) * (Star.y - Tycho.y))^2 + ((Nova.z - Tycho.z) * (Star.x - Tycho.x) - (Nova.x - Tycho.x) * (Star.z - Tycho.z))^2 + ((Nova.x - Tycho.x) * (Star.y - Tycho.y) - (Nova.y - Tycho.y) * (Star.x - Tycho.x))^2), (Nova.x - Tycho.x) * (Star.x - Tycho.x) + (Nova.y - Tycho.y) * (Star.y - Tycho.y) + (Nova.z - Tycho.z) * (Star.z - Tycho.z)) / 1 rad * 3437.746770784939) max
 ask lowest_passage = (atan2(sqrt(((Nova.y - Tycho.y) * (Star.z - Tycho.z) - (Nova.z - Tycho.z) * (Star.y - Tycho.y))^2 + ((Nova.z - Tycho.z) * (Star.x - Tycho.x) - (Nova.x - Tycho.x) * (Star.z - Tycho.z))^2 + ((Nova.x - Tycho.x) * (Star.y - Tycho.y) - (Nova.y - Tycho.y) * (Star.x - Tycho.x))^2), (Nova.x - Tycho.x) * (Star.x - Tycho.x) + (Nova.y - Tycho.y) * (Star.y - Tycho.y) + (Nova.z - Tycho.z) * (Star.z - Tycho.z))).time max
+
+ask parallax_arcmin = atan2(sqrt(((Nova.y - Tycho.y) * (Star.z - Tycho.z) - (Nova.z - Tycho.z) * (Star.y - Tycho.y))^2 + ((Nova.z - Tycho.z) * (Star.x - Tycho.x) - (Nova.x - Tycho.x) * (Star.z - Tycho.z))^2 + ((Nova.x - Tycho.x) * (Star.y - Tycho.y) - (Nova.y - Tycho.y) * (Star.x - Tycho.x))^2), (Nova.x - Tycho.x) * (Star.x - Tycho.x) + (Nova.y - Tycho.y) * (Star.y - Tycho.y) + (Nova.z - Tycho.z) * (Star.z - Tycho.z)) / 1 rad * 3437.746770784939 as "a star at the Moon's distance, its shift against the fixed stars, arcmin"
+ask altitude = atan2(Sky_Star.y / 57.29577951308232 m, sqrt(1 - (Sky_Star.y / 57.29577951308232 m)^2)) / 1 deg as "altitude of the new star at Hven, degrees"
 
 # The closed forms beside the run: a point at D = 60 R seen at the geocentric zenith distance z is shifted by p with
 # tan p = sin z / (60 - cos z); z = declination - latitude above the pole, 180 - declination - latitude below it.

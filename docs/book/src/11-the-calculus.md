@@ -142,7 +142,7 @@ Claim (the fundamental theorem of the calculus). Let f be continuous on [a, b], 
 
 ∫_a^b f(x) dx = G(b) − G(a).  {#eq:fundamental}
 
-The idea: the area over a thin strip of width h is the strip's height times h, to within the change of f across the strip, and that change goes to zero with h.
+The area over a thin strip of width h is the strip's height times h, to within the change of f across the strip, and that change goes to zero with h.
 
 ::: proof The fundamental theorem
 1. Take h > 0 small. F(x + h) − F(x) is the integral of f over [x, x + h]. Let $m_h$ and $M_h$ be the smallest and largest values of f on that interval. Every rectangle in the sum {{num:eq:integral}} over it has a height between m_h and M_h, so
@@ -281,7 +281,7 @@ Claim (Taylor's theorem with remainder). If f has continuous derivatives up to t
 
 f(x) = Σ_{k=0}^{n} f⁽ᵏ⁾(0) xᵏ/k! + R_n(x),  R_n(x) = ∫₀ˣ f⁽ⁿ⁺¹⁾(t) (x − t)ⁿ/n! dt.  {#eq:remainder}
 
-The idea: start from the fundamental theorem, $f(x) = f(0) + ∫₀ˣ f′(t) dt$, and move one derivative at a time from f onto a power of x − t.
+Start from the fundamental theorem, $f(x) = f(0) + ∫₀ˣ f′(t) dt$, and move one derivative at a time from f onto a power of x − t.
 
 ::: proof Taylor's theorem with remainder
 1. For n = 0, {{num:eq:remainder}} is the fundamental theorem {{num:eq:fundamental}} with G = f.
@@ -361,7 +361,7 @@ The value at h = 0 itself does not enter. The difference quotient (f(x + h) − 
 The difference quotient of x³ at x = 1, q(h) = ((1 + h)³ − 1)/h = 3 + 3h + h², undefined at h = 0 (open circle). For ε = 0.5 the band 3 ± ε is shaded blue; δ = min(1, ε/4) = 0.125 gives the pink strip. Over the whole strip the curve (green) lies inside the band.
 :::
 
-Claim. The derivative of x³ at 1 is 3: for every ε > 0, δ = min(1, ε/4) makes |q(h) − 3| < ε whenever 0 < |h| < δ.
+The derivative of x³ at 1 is 3. To show it by the definition we must find a δ for each ε, and δ = min(1, ε/4) will do: it makes |q(h) − 3| < ε whenever 0 < |h| < δ.
 
 ::: proof The derivative of x³ at 1 by ε and δ
 1. (1 + h)³ − 1 = 3h + 3h² + h³, so for h ≠ 0, q(h) = 3 + 3h + h², and |q(h) − 3| = |h| |3 + h|.

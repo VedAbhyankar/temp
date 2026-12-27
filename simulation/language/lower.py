@@ -235,7 +235,8 @@ def _unsampled(expr) -> bool:
     """Whether an ask's expression reads bodies with no moment and no extreme anywhere (rule 6.6.8): at least one
     reading of an axis (Mars.y, Venus.v.x) and no `at`, `max` or `min` in the expression."""
     found = [node for node in S.walk(expr) if isinstance(node, S.Postfix)]
-    if any(node.sample is not None for node in found):
+    if any(node.sample is not None or (node.primary.name is not None and node.primary.name.text.startswith("value_at_"))
+           for node in found):
         return False
     return any(node.reading.steps and node.primary.name is not None and len(node.reading.steps) <= 2
                and node.reading.steps[-1].text in ("x", "y", "z") for node in found)
@@ -482,13 +483,15 @@ class _Lowering:
         return F.Question("negate", span, None, {"of": _scalar(self._unary_question(unary.operand))})
 
     def _power_question(self, power) -> F.Question:
-        """A power (S.Power): the base, with an integer exponent as kind "power" (E-free: the check made it)."""
+        """A power (S.Power): the base, with a constant exponent p/q as kind "power" (E-free: the check made it)."""
         base = self._postfix_question(power.base)
         if power.exponent is None:
             return base
-        exponent = int(("-" if power.exponent.minus is not None else "") + power.exponent.value.text)
-        return F.Question("power", self._span_text(power.span), None,
-                          {"of": _scalar(base), "exponent": F.Count(exponent)})
+        p, q = power.exponent.ratio()
+        args = {"of": _scalar(base), "exponent": F.Count(p)}
+        if q != 1:
+            args["root"] = F.Count(q)
+        return F.Question("power", self._span_text(power.span), None, args)
 
     def _postfix_question(self, postfix) -> F.Question:
         """A reading, a call over readings, a grouping, or a literal with no reading in it (S.Postfix)."""

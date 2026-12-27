@@ -54,7 +54,11 @@ A source that states its uncertainty as a multiple of σ is divided by the multi
 
 σ = PE / 0.6745 = 1.4826 PE.  {#eq:probable-error}
 
-The GUM's own rule is u = 1.48 a for an interval of half-width a with a level of confidence of 50 percent.[@jcgm2008gum, 4.3.5] The engine holds the quartile as `QUARTILE`, 0.6744897501960817, with a radius that covers its rounding, and `measured(..., kind="probable")` makes the conversion (A0.40).
+The GUM's own rule is u = 1.48 a for an interval of half-width a with a level of confidence of 50 percent.[@jcgm2008gum, 4.3.5]
+
+::: sim
+The engine holds the quartile as `QUARTILE`, 0.6744897501960817, with a radius that covers its rounding, and `measured(..., kind="probable")` makes the conversion (A0.40).
+:::
 
 A source that states only bounds, a value "within ± a", carries no information on where within them the value lies. The GUM reads it as a *rectangular* distribution, of density 1/(2a) between the bounds and zero outside.[@jcgm2008gum, 4.3.7] Its variance is
 
@@ -128,7 +132,11 @@ p = erf(k/√2),  {#eq:coverage}
 
 which gives 68.27 % for k = 1, 95.45 % for k = 2 and 99.73 % for k = 3, the GUM's Table G.1.[@jcgm2008gum, Table G.1] The GUM recommends k between 2 and 3, and for a distribution that is near normal with many effective degrees of freedom takes k = 3 to give "approximately 99 percent".[@jcgm2008gum, 6.3.1, 6.3.3] It also insists that the factor be stated, since multiplying by a constant "provides no new information".[@jcgm2008gum, 6.2.3]
 
-The engine's measured range is the expanded uncertainty with k = 3: `Measurement.range` widens the value by `SIGMAS` = 3 standard uncertainties either side (A0.40). It is the range a measured figure carries when it enters a scene, as the CODATA value of G enters Tier 5. {{ref:fig:coverage}} draws what k = 3 holds for the two distributions the Type B rules assume.
+::: sim
+The engine's measured range is the expanded uncertainty with k = 3: `Measurement.range` widens the value by `SIGMAS` = 3 standard uncertainties either side (A0.40). It is the range a measured figure carries when it enters a scene, as the CODATA value of G does.
+:::
+
+{{ref:fig:coverage}} draws what an expanded uncertainty with k = 3 holds for the two distributions the Type B rules assume.
 
 ::: figure coverage
 {{svg:appc.coverage}}
@@ -143,7 +151,7 @@ To compare a theory with a measurement is to ask whether the measured value and 
 
 z = |P − m| / σ,  {#eq:separation}
 
-and, since a prediction is itself a range, takes the least z that the prediction's range allows. The verdict of `simulation.data.compare` is that the two *agree* when the least z is at most 3, *disagree* when it exceeds 5, and stand *in tension* between (A0.40). The thresholds are those of {{ref:ch:1}}: under a normal distribution a deviation beyond 3σ either way has a probability of 0.27 %, and one beyond 5σ in a given direction 2.9 × 10⁻⁷, the significance particle physics has long asked before it announces a discovery.[@lyons2013discovering] Each verdict is labelled statistical.
+and, since a prediction is itself a range, takes the least z that the prediction's range allows. The verdict of `simulation.data.compare` is that the two *agree* when the least z is at most 3, *disagree* when it exceeds 5, and stand *in tension* between (A0.40). The thresholds are those of {{ref:ch:P2}}: under a normal distribution a deviation beyond 3σ either way has a probability of 0.27 %, and one beyond 5σ in a given direction 2.9 × 10⁻⁷, the significance particle physics has long asked before it announces a discovery.[@lyons2013discovering] Each verdict is labelled statistical.
 
 {{ref:fig:verdicts}} sets the book's measured data with a σ beside their predictions. Cavendish's density agrees with Newton's law at 1.6σ. The power of the time on folio 107v agrees with the law of squares at 0.7σ with its first distance read as 33, and stands in tension with it at 3.9σ read as 32; a uniform speed misses it by 278σ. The power of the height on folio 116v agrees with the semi-parabola, b = ½, at 1.0σ, and disagrees with a distance in proportion to the height at 33σ.
 

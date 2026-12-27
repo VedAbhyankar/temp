@@ -1,0 +1,26 @@
+scene "A cylinder in a stream of perfect fluid: the steady potential flow, and no force on the body"
+  description "A uniform stream of 1 m/s flows past a circular cylinder 0.2 m across, set in the middle of a square duct 1.2 m on a side. The flow is that of a perfect fluid without rotation, so its stream function psi obeys Laplace's equation, with psi held at the stream's own value U y on the duct's walls and at zero on the body. The world finds that steady state as the end of a relaxation in a fictitious time, psi_t = D (psi_xx + psi_yy) - K m(x, y) psi, where m is 1 inside the body and 0 outside (written 1 / (1 + (r^2 / a^2)^20)), so that the term K m psi holds psi at zero in the body. D = 0.003125 m^2/s and K = 100 s^-1 are numbers of the method, not of the fluid. The reduction reads the velocity from psi, the pressure from Bernoulli's integral of Euler's equation, and the force on the body as the flux of momentum through a square around it."
+  no_evidence "a perfect fluid, incompressible and without rotation, in two dimensions; the duct is chosen 6 radii from the axis; the body's edge is spread over about half a cell by the penalty"
+
+tier 13b
+
+let stream = 1 m/s
+let size = 0.1 m
+let relax = 0.003125 m^2/s
+let wall = 100 s^-1
+
+axes 2
+step 0.01 s
+
+grid plane
+  domain from (-0.6 m, -0.6 m) to (0.6 m, 0.6 m)
+  cells 96
+  boundary fixed
+  section 1 m
+field psi on plane
+  start stream * y
+equation relaxation psi.t = relax * (psi.x.x + psi.y.y) - wall * psi / (1 + ((x^2 + y^2) / size^2)^20)
+
+stop at 160 s
+
+ask psi.peak

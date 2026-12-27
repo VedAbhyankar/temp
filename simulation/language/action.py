@@ -965,7 +965,8 @@ def velocity_degree(tree):
         return velocity_degree(tree["neg"])
     if "pow" in tree:
         base = velocity_degree(tree["pow"])
-        return None if base is None else base * tree["n"]
+        over = tree.get("d", 1)
+        return None if base is None or base * tree["n"] % over else base * tree["n"] // over
     if "part" in tree:
         return velocity_degree(tree["part"])
     if "vec" in tree:
@@ -1700,6 +1701,8 @@ ACTION_WORDS = ("theory", "particle", "anchor", "coordinate", "constraint", "pot
                 "euclidean", "gauge")
 DENSITY = (-1, -2, 1, 0, 0)  # J/m^3, a Lagrangian density's (annex C)
 FIELD_STEPS = ("t", "x", "y", "z")  # a field's rate and its derivatives along the axes, in a density
+# rule 6.3.8: the settings a world of laws holds beside its rows; any other construct would be dropped (E452)
+ACTION_SETTINGS = ("axes", "step", "start", "planet", "gravity", "gravitation", "speed_of_light", "frame")
 INTEGRATORS = {"rk4": "rk4", "forward_euler": "forward-euler", "stormer_verlet": "stormer-verlet",
                "implicit_midpoint": "implicit-midpoint"}  # decision A9.1: the `theory` row's integrator, by its word
 FUNCTIONS = ("distance", "dot", "norm", "sin", "cos", "sqrt", "exp", "log", "larger", "smaller")
@@ -1742,6 +1745,7 @@ class _Rows:
         self.theory, self.planet, self.first = "newtonian", None, None
         self.precision, self.integrator, self.frame = None, None, None
         self.light = None  # `speed_of_light`: the world's c where the program sets it
+        self.uniform = None  # `gravity g`: a uniform field on every body with a mass (A2.14)
         self.gravitation, self.power = False, None  # decision S1: Tier 5's gravitation over the particles (A5.3)
         self.reach = None  # decision S3: where a bent power's pull equals Newton's, 1 m where not given
         self.momenta = False  # A2: p(q) is allowed while a `hamiltonian` row is compiled
@@ -1820,6 +1824,14 @@ class _Rows:
             if node is None:
                 continue
             word = node.word.text
+            planetary = word == "planet" and node.block is not None and node.block.constructs  # item: not yet held
+            if planetary or not (_action_row(node) or word in ACTION_SETTINGS and (word != "frame")):
+                self.error("E452", node.word.span, f"{word} has no term in a world of laws, which would leave it "
+                           "out of the run" if not planetary else
+                           "planet's centred, turning and oblateness have no term in a world of laws", None)
+            if word == "gravity":
+                g = self.value(node.phrase.items)
+                self.uniform = None if g is None else self.form_value(g)
             if word == "planet":
                 planet = self.name(node.phrase.items)
                 self.planet = planet if planet not in (None, "none") else None
@@ -2392,8 +2404,8 @@ class _Rows:
             base = self.compile(node.base, velocities, what)
             if node.exponent is None or base is None:
                 return base
-            n = int(node.exponent.value.text) * (-1 if node.exponent.minus is not None else 1)
-            return {"pow": base, "n": n}
+            n, d = node.exponent.ratio()
+            return {"pow": base, "n": n} if d == 1 else {"pow": base, "n": n, "d": d}
         if isinstance(node, S.Postfix):
             if node.sample is not None:
                 self.error("E447", node.span, f"{what} holds no sample of the run", "write the place, not a reading")
@@ -2609,7 +2621,10 @@ class _Rows:
                 return dims(x["neg"])
             if "pow" in x:
                 d = dims(x["pow"])
-                return None if d is None else tuple(e * x["n"] for e in d)
+                over = x.get("d", 1)
+                if d is None or any(e * x["n"] % over for e in d):
+                    return None
+                return tuple(e * x["n"] // over for e in d)
             if "vec" in x:
                 return dims(x["vec"][0])
             if "op" in x:
@@ -2665,6 +2680,9 @@ class _Rows:
         terms += list(self._gauge_parts.values())
         if self.planet is not None:
             terms.append(Part("planet field", f"the pull of {self.planet}", data={"planet": F.Text(self.planet)}))
+        if self.uniform is not None:
+            terms.append(Part("gravity field", "a uniform field g on every body with a mass: U = -m g . x (A2.14)",
+                              data={"g": self.uniform}))
         if self.frame is not None:
             terms.append(self.frame)
         if self.light is not None:

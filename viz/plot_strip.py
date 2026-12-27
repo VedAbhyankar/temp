@@ -101,7 +101,7 @@ class PlotStrip(QWidget):
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawRect(box)
         unit = curves[0][1].unit
-        heading = f"{title} ({unit})" if unit else title
+        heading = f"{title} ({unit})" if unit and not title.endswith(f", {unit}") else title
         painter.setPen(ink)
         painter.drawText(QPointF(box.left(), box.top() - 6), heading)
         metrics = painter.fontMetrics()

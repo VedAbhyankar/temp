@@ -1,6 +1,6 @@
 # Stepping a law
 
-A body of 1 kg moves about a fixed centre that pulls it with the force μ/r², μ = 1 m³/s², toward the centre. Started 0.5 m from the centre at √3 m/s across the line to the centre, it runs on an ellipse of semi-major axis 1 m and eccentricity 0.5, and returns to its start after 2π s with its energy unchanged at −0.5 J. Step the same world through one orbit in 100 equal steps of 2π/100 s, by four rules that the general solver provides:
+A body of 1 kg moves about a fixed centre that pulls it with the force μ/r², μ = 1 m³/s², toward the centre. Started 0.5 m from the centre at √3 m/s across the line to the centre, it runs on an ellipse of semi-major axis 1 m and eccentricity 0.5, and returns to its start after 2π s with its energy unchanged at −0.5 J. Step the same world through one orbit in 100 equal steps of 2π/100 s, by four rules:
 
 | rule | miss of the start after one orbit | change of the energy |
 |---|---|---|
@@ -13,7 +13,7 @@ Euler's method, the rule of {{ref:ch:12}}, has lost the ellipse altogether: its 
 
 ::: figure paths
 {{svg:intb.kepler_paths}}
-The first orbit of the ellipse of eccentricity 0.5 (grey), stepped by the general solver in 100 steps of 2π/100 s by four rules, from the dot at the perihelion on the right. Euler's method (amber) gains energy at every pass of the perihelion and spirals out; Störmer–Verlet (blue), the implicit midpoint rule (green) and the fourth-order Runge–Kutta rule (pink) stay on the ellipse at this scale.
+The first orbit of the ellipse of eccentricity 0.5 (grey), stepped in 100 steps of 2π/100 s by four rules, from the dot at the perihelion on the right. Euler's method (amber) gains energy at every pass of the perihelion and spirals out; Störmer–Verlet (blue), the implicit midpoint rule (green) and the fourth-order Runge–Kutta rule (pink) stay on the ellipse at this scale.
 :::
 
 The way the error of a run depends on its step has a general answer, the order of the rule, which {{ref:ch:12}} found for Euler's method alone by halving the step. The error of a run can be estimated from the run itself, repeated at a smaller step, where no closed form is at hand to compare with. The energy of Euler's run grows without limit while the energies of two of the others wander and come back, and the cause lies in the geometry of a single step.
@@ -33,7 +33,7 @@ The truncation of the quotient follows from Taylor's theorem with the remainder 
 ::: proof Taylor's theorem with Lagrange's remainder, to the second term
 Claim: if φ has a continuous second derivative between r and r + h, then φ(r + h) = φ(r) + h φ′(r) + ½ h² φ″(ξ) for some ξ between r and r + h.
 
-The idea: the remainder, divided by ½ h², is a number K; a function built to vanish at both ends of the step has, by Rolle's theorem, a point between them where its derivative vanishes, and at that point φ″ equals K.
+The remainder, divided by ½ h², is a number K; a function built to vanish at both ends of the step has, by Rolle's theorem, a point between them where its derivative vanishes, and at that point φ″ equals K.
 
 1. Define K by φ(r + h) = φ(r) + h φ′(r) + ½ h² K.
 2. Let g(s) = φ(r + h) − φ(s) − (r + h − s) φ′(s) − ½ (r + h − s)² K for s between r and r + h. Then g(r + h) = 0, and g(r) = 0 by step 1.
@@ -124,12 +124,12 @@ The measure of a rule is how far one step from an exact state departs from the e
 
 𝐯(t + h) = 𝐯 + h 𝐚 + ½ h² (d𝐚/dt) + O(h³),  {#eq:exact-step}
 
-where d𝐚/dt is the rate at which the acceleration changes along the motion, and O(hᵏ) stands for terms bounded by a constant times hᵏ for small h. The departure of one step of a rule from equation {{num:eq:exact-step}}, from the same start, is the rule's local error ({{ref:ch:12}}). A rule whose local error is of the order of h^{p+1} is said to be of {{define:order of a method|order}} p.
+where d𝐚/dt is the rate at which the acceleration changes along the motion, and O(hᵏ) stands for terms bounded by a constant times hᵏ for small h. The departure of one step of a rule from these two series, from the same start, is the rule's local error ({{ref:ch:12}}). A rule whose local error is of the order of h^{p+1} is said to be of {{define:order of a method|order}} p.
 
 Euler's method keeps the first two terms of each series and drops ½ h² 𝐚 from the place: its local error is of the order of h², and its order is 1. Störmer–Verlet keeps one more term in each.
 
 ::: proof The local error of Störmer–Verlet is of the order of h³
-The idea: expand each stage in h and compare with equation {{num:eq:exact-step}} term by term.
+Expand each stage in h and compare with the two series of the exact step term by term.
 
 1. The place: 𝐫₁ = 𝐫 + h (𝐯 + ½ h 𝐚) = 𝐫 + h 𝐯 + ½ h² 𝐚. It agrees with the exact place through h² and lacks ⅙ h³ d𝐚/dt.
 2. The acceleration at the new place: 𝐫₁ − 𝐫 = h 𝐯 + O(h²), so by Taylor's theorem in each component 𝐚(𝐫₁) = 𝐚 + h (𝐯·∇)𝐚 + O(h²) = 𝐚 + h d𝐚/dt + O(h²), since along the motion d𝐚/dt = (𝐯·∇)𝐚.
@@ -142,7 +142,7 @@ Step 2 is where the rule earns its order. The term ½ h² d𝐚/dt of Euler's se
 The implicit midpoint rule is of order 2 as well, and the Runge–Kutta rule of order 4. Both claims can be checked in full on the equation dy/dt = λ y, whose exact step multiplies y by e^{z}, z = λ h. The midpoint rule multiplies it by (1 + z/2)/(1 − z/2), and the Runge–Kutta rule by 1 + z + z²/2 + z³/6 + z⁴/24.
 
 ::: proof The two factors against e^z
-The idea: expand each factor in powers of z and find the first term where it departs from e^z = 1 + z + z²/2 + z³/6 + z⁴/24 + z⁵/120 + ….
+Expand each factor in powers of z and find the first term where it departs from e^z = 1 + z + z²/2 + z³/6 + z⁴/24 + z⁵/120 + ….
 
 1. The midpoint rule: y₁ = y + z (y + y₁)/2, so y₁ (1 − z/2) = y (1 + z/2) and the factor is (1 + z/2)/(1 − z/2).
 2. For |z| < 2, 1/(1 − z/2) = 1 + z/2 + z²/4 + z³/8 + …, and multiplying by 1 + z/2 gives 1 + z + z²/2 + z³/4 + …. It departs from e^z at z³, by z³/4 − z³/6 = z³/12: a local error of the order of h³, order 2.
@@ -159,7 +159,7 @@ Euler saw what happens next. With smaller intervals each point comes out more ac
 |e_{n+1}| ≤ (1 + L h) |e_n| + τ.  {#eq:recurrence}
 
 ::: proof The bound on the global error
-The idea: unroll the recurrence into a geometric series, and bound the series by an exponential.
+Unroll the recurrence into a geometric series, and bound the series by an exponential.
 
 1. With e₀ = 0, equation {{num:eq:recurrence}} gives
 
@@ -191,7 +191,7 @@ Störmer–Verlet and the midpoint rule show their order 2 from 100 steps an orb
 
 ::: figure convergence
 {{svg:intb.convergence}}
-The miss of the start after one orbit of the ellipse against the step, for the four rules, on logarithmic axes, from the general solver's runs at 25 to 800 steps an orbit (Euler's method to 12 800). The dotted guides have slopes 1, 2 and 4. Störmer–Verlet (blue) and the implicit midpoint rule (green) fall as h², the Runge–Kutta rule (pink) as h⁴, and Euler's method (amber) bends toward slope 1 only at the smallest steps.
+The miss of the start after one orbit of the ellipse against the step, for the four rules, on logarithmic axes, from runs at 25 to 800 steps an orbit (Euler's method to 12 800). The dotted guides have slopes 1, 2 and 4. Störmer–Verlet (blue) and the implicit midpoint rule (green) fall as h², the Runge–Kutta rule (pink) as h⁴, and Euler's method (amber) bends toward slope 1 only at the smallest steps.
 :::
 
 ::: sim
@@ -267,11 +267,15 @@ The implicit midpoint rule multiplies the state by (1 + i y/2)/(1 − i y/2) in 
 
 just below 1 for small y, so that every oscillation is damped a little at every step, and above 1 for y > 2√2 = 2.83.
 
-The world `SPRING_STABILITY`, a body of 1 kg on a spring of 1 N/m, ω = 1 rad/s, was stepped by each rule at eight values of ω h from 0.5 to 2.9, forty steps each. The factor per step read from each run agrees with equations {{num:eq:euler-growth}} to {{num:eq:rk4-growth}} to the four figures printed ({{ref:fig:stability}}): Euler's method 1.1180 at ω h = 0.5 and 2.1471 at 1.9; Störmer–Verlet 1 below 2 and 1.2213 at 2.01; the midpoint rule 1 throughout; the Runge–Kutta rule 0.8009 at 1.9, 0.9307 at 2.8 and 1.1931 at 2.9.
+A body of 1 kg on a spring of 1 N/m, ω = 1 rad/s, was stepped by each rule at eight values of ω h from 0.5 to 2.9, forty steps each. The factor per step read from each run agrees with equations {{num:eq:euler-growth}} to {{num:eq:rk4-growth}} to the four figures printed ({{ref:fig:stability}}): Euler's method 1.1180 at ω h = 0.5 and 2.1471 at 1.9; Störmer–Verlet 1 below 2 and 1.2213 at 2.01; the midpoint rule 1 throughout; the Runge–Kutta rule 0.8009 at 1.9, 0.9307 at 2.8 and 1.1931 at 2.9.
 
 ::: figure stability
 {{svg:intb.stability}}
-The factor by which one step multiplies the size of an oscillation d²x/dt² = −ω² x, against ω h, for the four rules: the closed forms (lines) and the factors read from the general solver's runs of the spring at eight steps (rings). Euler's method (amber) grows at every step; Störmer–Verlet (blue) keeps the size exactly up to ω h = 2 and grows fast beyond; the implicit midpoint rule (green) keeps it at every step; the Runge–Kutta rule (pink) damps it below ω h = 2.83 and grows above.
+The factor by which one step multiplies the size of an oscillation d²x/dt² = −ω² x, against ω h, for the four rules: the closed forms (lines) and the factors read from runs of the spring at eight steps (rings). Euler's method (amber) grows at every step; Störmer–Verlet (blue) keeps the size exactly up to ω h = 2 and grows fast beyond; the implicit midpoint rule (green) keeps it at every step; the Runge–Kutta rule (pink) damps it below ω h = 2.83 and grows above.
+:::
+
+::: sim
+The spring runs are the world `worlds/book/SPRING_STABILITY.scene`, stepped by each of the four rules at the eight values of ω h, forty steps each.
 :::
 
 A stiff spring is where the limit binds. A mass of 0.1 kg on a spring of 10⁴ N/m has ω = √(10⁵) s⁻¹ = 316 s⁻¹, and Störmer–Verlet must take steps shorter than 2/ω = 6.3 ms, whatever accuracy the rest of the world needs; the implicit midpoint rule has no such limit, at the price of solving an equation at every step.
@@ -284,7 +288,7 @@ At 50 steps an orbit and over a hundred orbits the difference decides which rule
 
 ::: figure energy
 {{svg:intb.energy_long}}
-The energy of the ellipse less its starting value, −0.5 J, over a hundred orbits at 50 steps an orbit, from the general solver's runs. Störmer–Verlet (blue) and the implicit midpoint rule (green) depart from it at each perihelion and return; the Runge–Kutta rule (pink) loses 4.8 × 10⁻⁴ J an orbit, steadily.
+The energy of the ellipse less its starting value, −0.5 J, over a hundred orbits at 50 steps an orbit. Störmer–Verlet (blue) and the implicit midpoint rule (green) depart from it at each perihelion and return; the Runge–Kutta rule (pink) loses 4.8 × 10⁻⁴ J an orbit, steadily.
 :::
 
 The two rules that keep the energy within bounds share a property that the other two lack: each step is a canonical transformation of the phase space, which keeps its areas, as the exact flow of a Hamiltonian system does. Such a rule is called symplectic. A symplectic rule follows exactly, to within terms smaller than any power of h, the flow of a modified energy that differs from the true one by a term of the order of hᵖ; the true energy therefore oscillates about a fixed level and does not drift, over times that grow exponentially as the step shrinks.[@hairer2003geometric, §§4–5] The proof needs the phase space of {{ref:ch:21}} and is the subject of Interlude D. The Runge–Kutta rule is not symplectic; its error of energy, small at each step, has one sign, and adds up.

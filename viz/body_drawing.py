@@ -249,8 +249,10 @@ class BodyDrawing:
 
     def _draw_off_screen(self, painter, point, colour, name=None):
         """A small marker at the edge for a body outside the view, pointing to it."""
-        x = min(max(point.x(), 10.0), self.width() - 10.0)
-        y = min(max(point.y(), 10.0), self.height() - 10.0)
+        low = getattr(self, "_left", 0.0) + 10.0  # clear of the plane's bands of numbers
+        foot = 34.0 if hasattr(self, "_left") else 10.0
+        x = min(max(point.x(), low), self._drawn_width() - 10.0)
+        y = min(max(point.y(), 10.0), self.height() - foot)
         dx, dy = point.x() - x, point.y() - y
         length = math.hypot(dx, dy) or 1.0
         ux, uy = dx / length, dy / length

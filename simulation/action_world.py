@@ -1493,6 +1493,9 @@ def _build(world, theory):
             params["reach"] = value_of(found["data"]["reach"])
         gravitation = (tuple(k for k, x in enumerate(world["particles"]) if x["mass"] is not None), power,
                        METRICS["euclidean"])
+    field = next((t for t in world["terms"] if t["kind"] == "gravity field"), None)
+    if field is not None:
+        params["gravity"] = value_of(field["data"]["g"])
     params["joule"] = Quantity(1.0, Dimension(2, -2, mass=1))  # the zero of an energy is 0 J
     params["watt"] = Quantity(1.0, Dimension(2, -3, mass=1))  # the zero of a Rayleigh function is 0 W
     dissipations = [t for t in world["nonvariational"] if t["kind"] == "dissipation"]
@@ -1525,6 +1528,9 @@ def _build(world, theory):
         if planet is not None:
             for name, x in zip(masses, here):
                 total = total + planet_pull(getattr(p, name), x, p.gm, p.radius)
+        if field is not None:  # A2.14: U = -m g . x on every body
+            for name, x in zip(masses, here):
+                total = total - getattr(p, name) * _dot(p.gravity, x)
         if gravitation is not None:
             total = total + gravitation_u(here, t, p, gravitation)
         return total
@@ -1868,6 +1874,8 @@ def evaluate(tree, env):
         return -evaluate(tree["neg"], env)
     if "pow" in tree:
         base, n = evaluate(tree["pow"], env), tree["n"]
+        if "d" in tree:  # rule 5.3: a power n/d of a quantity at or above 0
+            return numbers.rational_power(base, n, tree["d"])
         out = base
         for _ in range(abs(n) - 1):
             out = out * base

@@ -118,8 +118,8 @@ help = "join them with the signature's word or a comma"
 code = "E217"
 phase = "syntax"
 rule = "5.3"
-message = "an exponent is an integer literal"
-help = "write the power as one integer"
+message = "an exponent is a number or a fraction in parentheses"
+help = "write the power as a number, such as 3, 1.5 or (3/2)"
 
 [[code]]
 code = "E218"
@@ -638,6 +638,13 @@ phase = "types"
 rule = "6.3.3"
 message = "the term NAME is of degree D in the velocities, so it is a K term, not a K' term"
 help = "write K NAME = ..."
+
+[[code]]
+code = "E452"
+phase = "types"
+rule = "6.3.8"
+message = "NAME has no term in a world of laws, which would leave it out of the run"
+help = "write it as a term of the action: potential, interaction, dissipation or constraint"
 
 [[code]]
 code = "E901"

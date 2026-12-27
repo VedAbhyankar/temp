@@ -179,7 +179,11 @@ class _Parser:
         return self.at(K.KEYWORD) and self.peek().text not in CONNECTIVES
 
     def text_name(self, rule: str) -> Token:
-        """A NAME or a quoted name, as a name node (S2): a quoted name's token holds its text without quotes."""
+        """A NAME, a unit's symbol or a quoted name, as a name node (S2): a quoted name's token holds its text
+        without quotes; a unit's symbol in a name's place is the name (rule 3.6)."""
+        if self.at(K.UNIT):
+            token = self.advance()
+            return Token(kind=K.NAME, text=token.text, span=token.span)
         if self.at(K.STRING):
             return quoted_name(self.advance())
         return self.expect(K.NAME, rule, "NAME")
@@ -291,7 +295,7 @@ class _Parser:
             if name.kind is K.NAME:
                 self.declared.append(name)
         elif top and token.kind is K.NAME:
-            if name.kind is K.NAME:
+            if name.kind in (K.NAME, K.UNIT):
                 self.declared.append(name)
             elif name.kind is K.STRING:
                 self.declared.append(quoted_name(name))
@@ -302,12 +306,13 @@ class _Parser:
         if part and token.kind is K.KEYWORD and token.text == "scene":
             self.part_holds(token, "scene", ".")
             raise _Abandon(start)
-        if token.kind is K.NAME:
+        presentation = token.kind is K.NAME and token.text == "still" and self.at(K.KEYWORD, "at", k=1)
+        if token.kind is K.NAME and not presentation:  # `still at T` is the film's; else still is a name (rule 3.6)
             if part and token.text in ANNOTATIONS:
                 self.part_holds(token, token.text, ".")
             construct = self.construct()
             return S.Statement(alternative=construct, comments=(), span=self.node_span(start))
-        if token.kind is K.KEYWORD and token.text in STATEMENT_WORDS:
+        if presentation or token.kind is K.KEYWORD and token.text in STATEMENT_WORDS:
             if part and token.text in ("tier", "stop", "include") + FILM_WORDS:
                 tail = "; the scene that includes it says when it ends." if token.text == "stop" else "."
                 self.part_holds(token, token.text, tail)
@@ -656,9 +661,11 @@ class _Parser:
         expression is a word (place 10 of section 2.10)."""
         first = self.pos
         token = self.peek()
-        if token.kind is K.NAME and (not self._continues(1)
-                                     or (token.text in VIEW_PLACE_WORDS and self.at(K.LPAREN, k=1))):
+        if token.kind in (K.NAME, K.UNIT) and (not self._continues(1)
+                                               or (token.text in VIEW_PLACE_WORDS and self.at(K.LPAREN, k=1))):
             self.advance()
+            if token.kind is K.UNIT:  # a unit stands after a number: here it is a name (rule 3.6)
+                token = Token(kind=K.NAME, text=token.text, span=token.span)
             return S.Item(word=token, expression=None, connective=None, comments=(), span=self.node_span(first))
         if self._begins_value(token):
             expression = self.value("phrase")
@@ -678,7 +685,7 @@ class _Parser:
         return token.kind in CONTINUES_EXPRESSION or (token.kind is K.KEYWORD and token.text in CONTINUES_KEYWORDS)
 
     def _begins_value(self, token: Token) -> bool:
-        if token.kind in (K.NAME, K.NUMBER, K.STRING, K.LPAREN, K.MINUS):
+        if token.kind in (K.NAME, K.UNIT, K.NUMBER, K.STRING, K.LPAREN, K.MINUS):
             return True
         return token.kind is K.KEYWORD and token.text == "dataset"
 

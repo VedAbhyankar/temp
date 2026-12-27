@@ -362,7 +362,7 @@ def _functions_table() -> dict:
 
 def test_every_row_of_the_function_table_has_a_rule_the_walk_can_give_a_type():
     # The table's arguments and the names the walk knows agree: a row the walk lacks would fail here.
-    rules = {"polar", "sqrt", "sin", "cos", "tan", "exp", "log", "norm", "dot", "cross", "angle", "surface_pull", "uniform_field_model_error", "turning_model_error", "hull", "riccioli_drag_shift", "pi"}
+    rules = {"polar", "sqrt", "sin", "cos", "tan", "exp", "log", "norm", "dot", "cross", "angle", "surface_pull", "uniform_field_model_error", "turning_model_error", "hull", "riccioli_drag_shift", "pi", "atan2", "value_at_min", "value_at_max"}
     assert set(_functions_table()) == rules
     assert [a.name for a in _functions_table()["dot"].args] == ["u", "w"]
 

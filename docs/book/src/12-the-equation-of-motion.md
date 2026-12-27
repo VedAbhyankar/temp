@@ -61,7 +61,7 @@ A force at an angle to the motion is the harder case. Proposition 21 takes a for
 𝐚 = (dv/dt) 𝐭 + (v²/ρ) 𝐧.  {#eq:tangent-normal}
 
 ::: proof The acceleration along and across the path
-The idea: the velocity is the speed times the unit vector along the path, and that unit vector turns as the body goes round the curve.
+The velocity is the speed times the unit vector along the path, and that unit vector turns as the body goes round the curve.
 
 1. Write the velocity as 𝐯 = v 𝐭. By the rule for the derivative of a product, 𝐚 = d𝐯/dt = (dv/dt) 𝐭 + v d𝐭/dt.
 2. The vector 𝐭 has unit length at every instant, so its change is at right angles to it: from 𝐭·𝐭 = 1, 2 𝐭·d𝐭/dt = 0. The change points along 𝐧.
@@ -91,7 +91,7 @@ or, with the place 𝐫 = (x, y, z) and the force 𝐅 = (F_x, F_y, F_z) in a ba
 Euler says in the next section how his quantities are measured. The mass M "expresses at the same time the weight that the body would have near the surface of the earth", so that M and P are quantities of one kind; and a speed is the speed a heavy body acquires falling from a height, so that the square of the speed, dx²/dt², is that height.[@euler1752decouverte, §21, trans. Langton] With those two choices the factor 2 is forced.
 
 ::: proof Euler's 2M ddx = P dt² in the units of the second and the newton
-The idea: write Euler's time and force in terms of the second and the newton, and the 2 and the g cancel.
+Write Euler's time and force in terms of the second and the newton, and the 2 and the g cancel.
 
 1. Let τ be Euler's time and t the time in seconds. In Euler's units a body that has fallen from rest through the height h moves with the speed u = dx/dτ, where u² = h. In seconds the same body has the speed V = dx/dt, where V² = 2 g h by equation {{num:eq:speed-height}}. So u² = V²/(2g), and since u/V = dt/dτ, dτ = √(2g) dt.
 2. Euler measures force in weights. A force F, in newtons, is F/(m g) times the weight of the body; so P/M = F/(m g).
@@ -178,7 +178,7 @@ v_T = √(0.0410 kg × 9.820 m/s² / 8.064 × 10⁻⁵ kg/m) = √(4993 m²/s²)
 The equation is of the form dv/dt = f(v), with f(v) = g (1 − v²/v_T²), and separates.
 
 ::: proof The fall with resistance as the square of the speed
-The idea: separate the variables, recognize the integral of the inverse hyperbolic tangent, and integrate once more for the place.
+Separate the variables, recognize the integral of the inverse hyperbolic tangent, and integrate once more for the place.
 
 1. With f(v) = g (1 − v²/v_T²), equation {{num:eq:separation}} gives, for a start at t = 0 with the speed v₀ < v_T, g t equal to the integral of dv/(1 − v²/v_T²) from v₀ to v.
 2. The derivative of v_T atanh(v/v_T) is 1/(1 − v²/v_T²) for |v| < v_T, so the integral is v_T atanh(v/v_T) − v_T atanh(v₀/v_T).
@@ -218,7 +218,7 @@ m d²x/dt² = −k √(ẋ² + ẏ²) ẋ,  m d²y/dt² = −m g − k √(ẋ²
 
 The basis is fixed, but the force on each component depends on the other through the speed. Neither equation contains one unknown alone, so neither separates; the energy integral is lost, since the air takes energy from the ball at the rate k |𝐯|³; and no combination of the place and velocity has been found that the motion keeps. The equations of the thrown ball in air have no solution in terms of the elementary functions of the time; the most that can be done by hand is to reduce them to integrals that must themselves be computed numerically.
 
-The motion can still be found, by stepping the equations from the start in small times. The general solver does exactly this for the world `PROJECTILE_WITH_DRAG`: the musket ball launched at 100 m/s and 45 degrees through still air, a second ball launched alike with no air, and the ball thrown down at 1 m/s from 300 m, all three in the pull of the Earth computed from its mass at each ball's place. The run gives:
+The motion can still be found, by stepping the equations from the start in small times. Take three cases: the musket ball launched at 100 m/s and 45 degrees through still air, a second ball launched alike with no air, and the ball thrown down at 1 m/s from 300 m, all three in the pull of the Earth computed from its mass at each ball's place. Stepped in this way they give:
 
 | | in air | no air |
 |---|---|---|
@@ -233,7 +233,7 @@ The air takes more than half the range. The path in air is not a parabola and no
 
 ::: figure paths
 {{svg:ch12.drag_paths}}
-The musket ball, 0.0410 kg and 0.019 05 m across, launched at 100 m/s and 45 degrees, with air resisting as −k|𝐯|𝐯 (blue) and with no air (pink), as the general solver steps them; the dots mark each whole second. In air the ball lands at 441.6 m after 11.03 s, against 1018.3 m after 14.40 s, and its path falls more steeply than it rises.
+The musket ball, 0.0410 kg and 0.019 05 m across, launched at 100 m/s and 45 degrees, with air resisting as −k|𝐯|𝐯 (blue) and with no air (pink), found by stepping; the dots mark each whole second. In air the ball lands at 441.6 m after 11.03 s, against 1018.3 m after 14.40 s, and its path falls more steeply than it rises.
 :::
 
 The run carries its own checks. The ball in a vacuum stays in the air for 14.4018 s, longer than the parabola's 2 v₀ sin 45°/g = 14.4010 s with g at the ground by 5 parts in 10⁵, because the run's pull weakens with height, by 2h/R = 8 × 10⁻⁵ of itself at the top of the flight, R being the Earth's radius. The longer flight carries the ball 5.4 cm farther. The pull also points at the Earth's centre, which lies a little behind the vertical of a ball that has moved across, and so leans back against the ball's horizontal motion by g x/R, which over the flight takes back g u t³/(6R) = 5.4 cm. The ball lands at 1018.3068 m, and the parabola's v₀²/g is 1018.3068 m, the same to 7 micrometres. The ball thrown down reaches the ground at 8.5024 s. Equation {{num:eq:lncosh}} gives 8.5021 s with g taken at the ground and 8.5025 s with g taken at the height of 300 m, and the run lies between the two.
@@ -269,7 +269,7 @@ x ≈ v_T t − 2 ln 2 × F,
 with 2 ln 2 = 1.3863, Newton's number. His 245 ft 5⅓ in is $v_T t$ and his 20 ft ½ in is 1.3863F. The Wikisource text prints "2/3 of the diameter"; the 13⅓ inches that follow, 8/3 of 5 inches, and Proposition 38 fix the fraction as 8/3.
 :::
 
-The world `ST_PAULS_AIR_GLOBES` drops the six air globes of Newton's table, each of its weight and diameter, from 220 ft in the Earth's pull and with Newton's resistance. For the fifth globe it gives $v_T$ = 9.136 m/s, which makes F = 4.419 m, against Newton's 14 ft 5½ in = 4.407 m, and a fall of 225.68 ft in 8.2 s, against his 225 ft 5 in = 225.42 ft. The globe reaches the floor at 8.010 s. The six together:
+Drop the six air globes of Newton's table, each of its weight and diameter, from 220 ft in the Earth's pull and with Newton's resistance, and step their falls. For the fifth globe the run gives $v_T$ = 9.136 m/s, which makes F = 4.419 m, against Newton's 14 ft 5½ in = 4.407 m, and a fall of 225.68 ft in 8.2 s, against his 225 ft 5 in = 225.42 ft. The globe reaches the floor at 8.010 s. The six together:
 
 | globe | weight, diameter | observed time | Newton's corrected time | run: time to the floor | run: fall in the corrected time | Newton's theory: fall in the corrected time |
 |---|---|---|---|---|---|---|
@@ -280,7 +280,7 @@ The world `ST_PAULS_AIR_GLOBES` drops the six air globes of Newton's table, each
 | 5 | 483 gr, 5.0 in | 8.50 s | 8.20 s | 8.010 s | 225.68 ft | 225.42 ft |
 | 6 | 641 gr, 5.2 in | 8.00 s | 7.70 s | 7.365 s | 231.13 ft | 230.58 ft |
 
-The run reproduces Newton's own reduction to between 0.25 and 0.56 ft in 225. The difference comes chiefly from the water: Newton puts the weight of the water a 5-inch globe displaces at 16600 grains, where the volume of a sphere 5 inches across gives 16 551, and his F is shorter by the same 0.3 per cent. Both say the same of the experiment: by the law with $C_d$ = ½ every globe reaches the floor before Newton's corrected time, by 0.15 to 0.34 s, 2 to 4 per cent. A time read on a pendulum beating seconds and counted to a quarter of a second is within an eighth of a second of the truth, σ = 0.072 s, and the differences are two to five times that. The correction of 18‴ = 0.30 s is larger than any of them and was estimated, not measured; an error in it lengthens or shortens every time alike, and no figure in the record bounds it. With the modern $C_d$ = 0.47 the globes would fall faster still, by 0.18 to 0.20 s; the air the globe drags with it, half the air it displaces, adds 0.013 s. Newton called the difference insensible. On the record it is a difference between two times, one of them corrected by an amount nobody measured, and the differences are of the size of that correction.
+The run reproduces Newton's own reduction to between 0.25 and 0.56 ft in 225. The difference comes chiefly from the water: Newton puts the weight of the water a 5-inch globe displaces at 16600 grains, where the volume of a sphere 5 inches across gives 16 551, and his F is shorter by the same 0.3 per cent. Both say the same of the experiment: by the law with $C_d$ = ½ every globe reaches the floor before Newton's corrected time, by 0.15 to 0.34 s, 2 to 4 per cent. A time read on a pendulum beating seconds and counted to a quarter of a second is within an eighth of a second of the truth, σ = 0.072 s, and the differences are two to five times that. The correction of 18‴ = 0.30 s is larger than any of them and was an estimate; an error in it lengthens or shortens every time alike, and no figure in the record bounds it. With the modern $C_d$ = 0.47 the globes would fall faster still, by 0.18 to 0.20 s; the air the globe drags with it, half the air it displaces, adds 0.013 s. Newton called the difference insensible. On the record it is a difference between two times, one of them corrected by an amount nobody measured, and the differences are of the size of that correction.
 
 ::: sim
 `worlds/book/ST_PAULS_AIR_GLOBES.scene` gives each globe the mass of its weight in air and the air it displaces, $m = W + ρ V$; a potential −G M W/r from the Earth's centre, the weight in air; and the Rayleigh function $(k/3) |𝐯|³$, k = ½ × ½ ρ π D²/4, with air of 1/860 the density of water. The compiler forms the six Lagrangians and steps them by the fourth-order Runge–Kutta rule at 0.02 s. Each globe starts 0.01 s after its release, where its own acceleration, $g_e$ = 0.96 g, would have taken it, 0.47 mm down at 0.094 m/s, since the compiler cannot differentiate |𝐯|³ at 𝐯 = 0; the time added back is exact to the resistance in that hundredth of a second, below 10⁻⁷ s. `tools/book_figures/part2_motion_runs.py ST_PAULS_AIR_GLOBES` reads the floor times from the trajectory; they agree with the closed form t = (v_T/g_e) arcosh(exp(H g_e/v_T²)) for the height H, with g taken halfway down, to 8 × 10⁻⁶ s, and the run made this session at 0.01 s gave the same times to 2 × 10⁻⁹ s.
@@ -330,7 +330,7 @@ At the time t = n h the true place is ½ g n² h². The difference is
 The stepped body is behind by ½ g h t. The lag grows in proportion to the time and to the step: after 10 s with g = 9.82 m/s² and h = 0.1 s it is 4.91 m, and with h = 0.05 s, 2.455 m. It signifies that in this case the global error is exactly proportional to h. Its source is that each step moves the body at the speed it had at the start of the step, which is less than its mean speed over the step.
 :::
 
-The thrown ball in air is the case the method exists for, since its equations ({{num:eq:drag-components}}) have no closed form to compare with. The world `EULER_STEP_HALVING` is the musket ball of `PROJECTILE_WITH_DRAG` alone. It is stepped by Euler's method at h = 0.04 s, 0.02 s and 0.01 s, and, for a reference, by the fourth-order Runge–Kutta rule at 0.001 s, whose own error at the landing is far smaller than any of the three:
+The thrown ball in air is the case the method exists for, since its equations ({{num:eq:drag-components}}) have no closed form to compare with. Take the musket ball in air alone, and step it by Euler's method at h = 0.04 s, 0.02 s and 0.01 s and, for a reference, by the fourth-order Runge–Kutta rule at 0.001 s, whose own error at the landing is far smaller than any of the three:
 
 | method and step | landing place | error |
 |---|---|---|

@@ -1,0 +1,92 @@
+scene "A heavy beam pivoted off its centre: its weight acts at its centre of gravity"
+  description "Four beams of 4 kg and 5 m, each pivoted 1 m from its centre, with a weight on the short side 1.5 m from the pivot. The first is the beam itself; the second is a weightless bar with the whole 4 kg at the beam's centre. With 8/3 kg both stay level: the beam's weight acts at its centre of gravity, 8/3 kg at 1.5 m against 4 kg at 1 m (Archimedes' Planes, the law of the lever for a body with weight). With 3 kg both turn, the short side down, the bar with the mass at one point faster: for equilibrium the centre of gravity stands for the whole body, for motion it does not."
+  link LevelEnd1 LevelEnd2 LevelPointWeight LevelPointMass TippedEnd1 TippedEnd2 TippedPointWeight TippedPointMass
+  show system
+  no_evidence "idealized rigid beams of the scenario's own numbers and frictionless pivots, no air; the uniform beam is its three points of the same mass, centre and moment of inertia (M/6 at each end, 2M/3 at the middle), exact for a rigid beam turning in a plane. Check: at the start the angular acceleration is g (m a - M d) over M L^2/12 + M d^2 + m a^2 for the beam and over M d^2 + m a^2 for the point, 0.257 and 0.457 rad/s^2 with 3 kg"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+let M = 4 kg
+let L = 5 m
+let d = 1 m
+let a = 1.5 m
+let second = -3 m
+let right = 7 m
+
+coordinate level
+  start 0 rad
+  rate 0 rad/s
+coordinate level_point
+  start 0 rad
+  rate 0 rad/s
+coordinate tipped
+  start 0 rad
+  rate 0 rad/s
+coordinate tipped_point
+  start 0 rad
+  rate 0 rad/s
+
+body Pivot
+  place = (0 m, 0 m)
+body LevelWeight
+  mass 8/3 kg
+  place = (-a * cos(level), -a * sin(level))
+body LevelEnd1
+  mass 4/6 kg
+  place = ((d - L / 2) * cos(level), (d - L / 2) * sin(level))
+body LevelMiddle
+  mass 8/3 kg
+  place = (d * cos(level), d * sin(level))
+body LevelEnd2
+  mass 4/6 kg
+  place = ((d + L / 2) * cos(level), (d + L / 2) * sin(level))
+
+body PivotPoint
+  place = (right, 0 m)
+body LevelPointWeight
+  mass 8/3 kg
+  place = (right - a * cos(level_point), -a * sin(level_point))
+body LevelPointMass
+  mass 4 kg
+  place = (right + d * cos(level_point), d * sin(level_point))
+
+body PivotTipped
+  place = (0 m, second)
+body TippedWeight
+  mass 3 kg
+  place = (-a * cos(tipped), second - a * sin(tipped))
+body TippedEnd1
+  mass 4/6 kg
+  place = ((d - L / 2) * cos(tipped), second + (d - L / 2) * sin(tipped))
+body TippedMiddle
+  mass 8/3 kg
+  place = (d * cos(tipped), second + d * sin(tipped))
+body TippedEnd2
+  mass 4/6 kg
+  place = ((d + L / 2) * cos(tipped), second + (d + L / 2) * sin(tipped))
+
+body PivotTippedPoint
+  place = (right, second)
+body TippedPointWeight
+  mass 3 kg
+  place = (right - a * cos(tipped_point), second - a * sin(tipped_point))
+body TippedPointMass
+  mass 4 kg
+  place = (right + d * cos(tipped_point), second + d * sin(tipped_point))
+
+watch beam_down: TippedWeight.y reaches -3.2 m
+watch point_down: TippedPointWeight.y reaches -3.2 m
+ask beam_down_time = beam_down.time
+ask point_down_time = point_down.time
+ask level_height = LevelWeight.y at 2 s
+ask level_point_height = LevelPointWeight.y at 2 s
+ask level_tilt = atan2(LevelMiddle.y, LevelMiddle.x) as "tilt of the beams with 8/3 kg, rad"
+ask level_point_tilt = atan2(LevelPointMass.y, LevelPointMass.x - 7 m) as "tilt of the beams with 8/3 kg, rad"
+ask beam_tilt = atan2(TippedMiddle.y + 3 m, TippedMiddle.x) as "tilt with 3 kg, rad: the beam and the point"
+ask point_tilt = atan2(TippedPointMass.y + 3 m, TippedPointMass.x - 7 m) as "tilt with 3 kg, rad: the beam and the point"
+stop at 1.2 s
