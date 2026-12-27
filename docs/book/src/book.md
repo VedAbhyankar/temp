@@ -94,10 +94,9 @@ Clocks that run at different rates at different heights, orbits that turn, light
 
 ## Part XI. Continua
 
-Matter as a field: a dye that spreads and is carried, and a fluid that moves itself.
+Matter as a field: a dye that spreads.
 
 - Chapter 29. Diffusion
-- Chapter 30. Flow
 
 ## Part XII. The quanta
 
