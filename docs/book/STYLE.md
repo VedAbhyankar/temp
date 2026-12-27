@@ -220,6 +220,27 @@ enters). A proof is motivated before it starts and finished when it ends, as Abb
 - An approximation is a result in its own right: derived from the general law, its error bounded, its domain stated.
 - Vectors are written as vectors once the book has them (`notation.md`, conventions).
 
+### 5a. Type on the page (owner, 2026-12-27)
+
+Each typographic device has one job, the same in every chapter:
+
+- Italic: a variable or a symbol (the math setting does it); a technical term in the sentence that defines it, and
+  only there; the title of a book or a journal.
+- Bold: a vector, in mathematics. Never bold in prose.
+- Quotation marks: words quoted from a source, and a word mentioned as a word.
+- No emphasis for effect, no bold lead-ins, no italic for stress.
+
+A convention is never announced in the text. No sentence of the kind "from now on we write vectors in bold" or "every
+chapter uses these consistently". The reader sees the convention by its use. The same holds for any change to the
+book: the change shows in the writing, and the text never mentions it.
+
+### 5b. An opening the reader can follow
+
+The first paragraph of a chapter (and of the book) describes before it concludes. Give the object, the scene or the
+measurement in plain sentences, one fact to a sentence. Use a notation the reader cannot yet read ("1 24 51 10")
+only as something seen, and say at once in one plain sentence what it will turn out to be. A result that needs an
+argument (such as "no ratio of whole numbers is exactly √2") comes where its argument is, not in the opening.
+
 ## 6. Figures
 
 The book is not a print book. Geometry carries the physics, and every concept gets its picture: a frame drawn when

@@ -1,6 +1,8 @@
 # Number and ratio
 
-A school tablet of the Old Babylonian period, now in the Yale Babylonian Collection as YBC 7289, carries a square with its two diagonals and three numbers ({{ref:fig:tablet}}). Along one side is 30. Along a diagonal is 1 24 51 10, and below it 42 25 35.[@neugebauer1945mct, 42] Read in the way the scribes wrote numbers, 1 24 51 10 is the ratio of the diagonal of a square to its side, correct to better than one part in two million, and 42 25 35 is the diagonal of the square whose side is 30. No ratio of two whole numbers is exactly that ratio, and so no number written with finitely many places is either.
+There is a small round clay tablet in the Yale Babylonian Collection, catalogued as YBC 7289. A student in a scribal school wrote it in the Old Babylonian period, nearly four thousand years ago. On it is a square, tipped onto one corner, with both diagonals drawn in ({{ref:fig:tablet}}). Beside the lines the student wrote three numbers: 30 along one side, 1 24 51 10 along a diagonal, and 42 25 35 just below that.[@neugebauer1945mct, 42]
+
+Written in our digits the numbers look meaningless. The scribes counted in sixties, as we still do with minutes and seconds, and once the numbers are read that way they make sense. The first long one is the diagonal of a square whose side is 1, wrong by less than a millionth. The second is the diagonal of the square on the tablet, whose side is 30.
 
 ::: figure tablet
 {{svg:pro1.tablet}}
@@ -281,7 +283,9 @@ Proposition 6 for weights 3 and 2. Above, A = 3 hangs at $E$ and B = 2 at $D$, w
 
 For incommensurable weights there is no common measure, and Proposition 7 argues by contradiction, as Book V does.[@archimedes-planes, 193–194] Let the weights be A + a and $B$, divided at $C$ in the reciprocal ratio, and suppose that A + a is too heavy to balance $B$. Take from it a part $a$ too small to bring the beam level, but chosen so that what remains, $A$, is commensurable with $B$. Then $E$ still sinks. Yet A : B is less than DC : CE, and by Proposition 6 it is $D$ that sinks. The same argument shows that $B$ is not too heavy, so the two balance. The law holds for every pair of weights because it holds for every commensurable pair and a commensurable pair can be found as near as one likes to any other, the pattern of Eudoxus' definition and of Archimedes' polygons.
 
-A lever with weights 3 and 2 at arms 2 and 3 balances, since 3 × 2 = 2 × 3. Add a hundredth to the weight of 3 and the products are 6.06 and 6: by the second postulate the lever inclines toward the heavier side.
+The argument is Eudoxus's, carried from lengths to weights. Archimedes never needs the exact ratio of two incommensurable weights, any more than Eudoxus needed a fraction equal to the diagonal over the side. It is enough that commensurable weights can be found on either side of the true ones, as close as anyone pleases, and that the beam must tip whenever the inequality runs one way or the other.
+
+A real balance is less delicate than the proof. Hang 3 units at an arm of 2 and 2 units at an arm of 3, and the beam rests level, because 3 × 2 = 2 × 3. Add a hundredth to the 3 and the products become 6.06 and 6, so by the second postulate the beam inclines. Whether anyone could see it incline depends on how freely the beam turns on its pivot and on how small a tilt the eye can make out, and the postulates say nothing about either. Every measurement in this book has a limit of that kind.
 
 ::: sim
 The world of this passage is `worlds/book/ARCHIMEDES_LEVER.scene`, written from its laws: a rigid weightless beam turning on a pivot, 3 kg at 2 m and 2 kg at 3 m, in the Earth's pull computed from the planet's mass at each body's place. The program names one coordinate, the beam's angle θ, and the places of the two bodies as functions of it; the compiler forms the Lagrangian from the places and the field, derives θ's equation itself, and steps it at 0.001 s. Nothing in the program states the law of the lever. Run with `python tools/world.py run worlds/book/ARCHIMEDES_LEVER.scene`, the beam is still level after 4 s: its heavier end never falls 1 mm.
