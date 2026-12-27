@@ -68,7 +68,8 @@ line before it opens a block. A block has one indentation (E104).
 number (E106). A tier label (`13b`) is the exception.
 
 3.6 Keywords. The keywords are reserved. A bare name must not be a keyword or a function (E302, E304). A unit's symbol
-is a unit only where a unit stands: after a number, a vector or a unit. Elsewhere it is a name. So a system (a body,
+is a unit only where a unit stands: after a number, a vector or a unit. Elsewhere it is a name. The word `still` is a keyword only as the start of the
+film's `still at T`; elsewhere it is a name (`coordinate still`, `body still`). So a system (a body,
 a coordinate, a field) and a term may take a unit's symbol as its name (`body A`, `coordinate c`), and `2 A` stays two
 amperes; after a unit, `/ s` extends the unit (`3 m / s`), so divide by a name `s` with `(3 m) / s`. A let, a param, a
 watch's label and an ask's name must not be a unit's symbol (E303): these are bare values that a line writes beside

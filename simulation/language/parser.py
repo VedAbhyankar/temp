@@ -306,12 +306,13 @@ class _Parser:
         if part and token.kind is K.KEYWORD and token.text == "scene":
             self.part_holds(token, "scene", ".")
             raise _Abandon(start)
-        if token.kind is K.NAME:
+        presentation = token.kind is K.NAME and token.text == "still" and self.at(K.KEYWORD, "at", k=1)
+        if token.kind is K.NAME and not presentation:  # `still at T` is the film's; else still is a name (rule 3.6)
             if part and token.text in ANNOTATIONS:
                 self.part_holds(token, token.text, ".")
             construct = self.construct()
             return S.Statement(alternative=construct, comments=(), span=self.node_span(start))
-        if token.kind is K.KEYWORD and token.text in STATEMENT_WORDS:
+        if presentation or token.kind is K.KEYWORD and token.text in STATEMENT_WORDS:
             if part and token.text in ("tier", "stop", "include") + FILM_WORDS:
                 tail = "; the scene that includes it says when it ends." if token.text == "stop" else "."
                 self.part_holds(token, token.text, tail)

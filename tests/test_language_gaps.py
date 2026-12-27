@@ -240,3 +240,12 @@ def test_a_chained_world_prints_and_reads_back_rule_6_4_6():
     text = (ROOT_DIR / "worlds" / "book" / "GALILEO_116V_FLIGHT.scene").read_text(encoding="utf-8")
     once = pipeline.format_text(text)
     assert once is not None and "\nstart from GALILEO_116V_RAMP at leave\n" in once and pipeline.format_text(once) == once
+
+
+def test_still_is_a_name_except_at_the_start_of_a_films_still_at_rule_3_6():
+    source = ACTION_HEAD + ('coordinate still\n  start 0 m\n  rate 0 m/s\nbody Ball\n  mass 0.1 kg\n'
+                            '  place = (still, 1 m)\npotential push = -0.1 N * still\n\nstop at 1 s\nask x = still at 1 s\n'
+                            'film fps 30 size 640 x 360\nshot layout plane from 0 s to 1 s seconds 2\nstill at 0.5 s\n')
+    from simulation.language import pipeline
+    checked = pipeline.check(source, file="still.scene")
+    assert not checked.errors and "\nstill at 0.5 s\n" in pipeline.format_text(source), checked.errors
