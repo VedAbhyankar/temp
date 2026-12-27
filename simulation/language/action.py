@@ -1748,6 +1748,7 @@ class _Rows:
         from simulation.language import names
         self.lets = names.action_lets(tree)  # A6.8: a let of t and the world's names, compiled where it is named
         self.expanding = set()
+        self.bound_names = []  # A10.45: the variables of the integrals around the expression being compiled
         self.grids, self.fields, self.densities = {}, {}, []  # annex C: the density row's grids and fields
         self.on_domain = False  # an expression of the place on a grid (a field's start, a density): x, y, z name it
         self.in_density = False  # a density reads the fields' rates and derivatives
@@ -2418,6 +2419,8 @@ class _Rows:
                            "write FIELD(BODY), the field's value at a body's place")
                 return None
             return {"sample": node.name.text, "body": body}
+        if node.name is not None and node.name.text == "integral" and self.in_equation:
+            return self.integral(node, velocities, what)
         if node.name is not None:
             fn = node.name.text
             if fn not in FUNCTIONS:
@@ -2451,8 +2454,30 @@ class _Rows:
             return None
         return node.name.text
 
+    def integral(self, node, velocities, what):
+        """A10.45: `integral(F, x, A, B)`, the integral of F over x from A to B, x a name of its own inside F alone;
+        F may hold another integral. The solver integrates it by adaptive Gauss-Kronrod (mathematics/kronrod.py)."""
+        items = node.arguments.items
+        over = self._name_of(items[1].expression) if len(items) == 4 and items[1].expression is not None else None
+        if over is None or over in self.env or over in self.variables or over in self.bound_names or over == "t":
+            self.error("E441", node.name.span, "an integral is integral(F, x, A, B), x a new name: the variable of "
+                       "the integrand (A10.45)", "write integral(F, x, A, B), x no name of the program")
+            return None
+        low = self.compile(items[2].expression, velocities, what)
+        high = self.compile(items[3].expression, velocities, what)
+        self.bound_names.append(over)
+        try:
+            body = self.compile(items[0].expression, velocities, what)
+        finally:
+            self.bound_names.pop()
+        if body is None or low is None or high is None:
+            return None
+        return {"integral": body, "over": over, "low": low, "high": high}
+
     def leaf(self, token, velocities, what):
         name = token.text
+        if name in self.bound_names:  # A10.45: an integral's variable, inside its integrand
+            return {"bound": name}
         if name == "t":
             return {"t": 1}
         if name in self.lets and name not in self.expanding:  # A6.8: the let's term in its place
@@ -2531,7 +2556,20 @@ class _Rows:
     def dimension_of(self, tree):
         """The dimension of a tree, by its parts: a place is m, a velocity m/s, a coordinate 1, t s; None where it
         has no one dimension (a sum of two)."""
+        bound = {}
+
         def dims(x):
+            if "bound" in x:  # A10.45: an integral's variable, in its limits' unit
+                return bound.get(x["bound"])
+            if "integral" in x:  # A10.45: the integrand's unit times the variable's
+                low, high = dims(x["low"]), dims(x["high"])
+                if low is None or low != high:
+                    return None
+                saved = bound.get(x["over"])
+                bound[x["over"]] = low
+                inner = dims(x["integral"])
+                bound[x["over"]] = saved
+                return None if inner is None else tuple(p + q for p, q in zip(inner, low))
             if "c" in x:
                 return tuple(_qdim(self.constants[x["c"]]))
             if "part" in x:

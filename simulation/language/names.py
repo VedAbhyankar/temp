@@ -267,6 +267,8 @@ class _Names:
 
     def name_use(self, token):
         """A name in an expression (S3): it may be used above its declaration; a let it uses is an edge (S8)."""
+        if token.text in getattr(self, "bound_names", ()):  # A10.45: an integral's variable, inside its integrand
+            return
         decl = self.ref(token)
         if decl is not None and decl.kind == "let" and self.current_let is not None and self.phase == 2:
             self.edges.setdefault(self.current_let, {}).setdefault(token.text, token.span)
@@ -404,6 +406,19 @@ class _Names:
             self.expr(item, model)
 
     def call(self, node, model):
+        items = node.arguments.items
+        if node.name.text == "integral" and len(items) == 4 and items[1].expression is not None \
+                and _bare(items[1].expression) is not None:  # A10.45: integral(F, x, A, B), x bound inside F
+            for index in (2, 3):
+                if items[index].expression is not None:
+                    self.expr(items[index].expression, model)
+            self.bound = getattr(self, "bound_names", ()) + (_bare(items[1].expression).text,)
+            try:
+                if items[0].expression is not None:
+                    self.expr(items[0].expression, model)
+            finally:
+                self.bound_names = self.bound_names[:-1]
+            return
         fn = self.lexicon.functions.get(node.name.text)
         if fn is None:
             decl = self.lookup(node.name)

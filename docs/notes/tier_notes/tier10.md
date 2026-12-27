@@ -699,6 +699,37 @@ Ref:
 - P. J. E. Peebles, ApJ 153 (1968) 1.
 - S. Seager, D. Sasselov and D. Scott, ApJ 523 (1999) L1.
 
+## Integrals inside a law, and the corpus of five tiers (2026-12-27)
+
+Adaptive Gauss-Kronrod quadrature (`mathematics/kronrod.py`, A10.45) computes `integral(F, x, A, B)` in an equation
+row. The 15-point Kronrod rule holds the 7-point Gauss rule's nodes, so one panel gives both sums: G7 is exact to
+degree 13, K15 to degree 22, and |K15 - G7| is the labelled estimate of the error. The panel with the largest estimate
+is split until the sum is below a thousandth of the run's tolerance. A tolerance equal to the run's own failed: the
+adaptive rule's value jumps by up to its tolerance where its panels change, and the step control shrank the step
+without end. The symbolic Jacobian takes the integral's derivative by Leibniz's rule, an integral of the integrand's
+derivative plus the two ends' terms.
+
+Two defects of the equation row came out of the corpus. Newton's step test was tol (1 + |z|), absolute for an unknown
+of 1e-21 (a Jeans wavenumber in 1/m), which stopped at its start; it is now tol (|z| + |z0|). The stage system of
+Radau IIA mixed a luminosity's rows, of size 1e16 after the step, with theta's, of size 1: partial pivoting set
+theta's correction from the large rows, and the iteration diverged. The system is now solved in each variable's own
+scale.
+
+| Check | Run | Value |
+|---|---|---|
+| a nested integral in a rate | `tests/test_tier10_variables.py` | 7/3 within 1e-12 |
+| Bose's count of a box of 87Rb, T_c through an algebraic equation | `tests/language/tutorial/10_bose_box.scene` | 398.33069 nK, the closed form's to ten digits |
+| the pp chain over an n = 3 polytrope, its reactivity an integral at each radius | `tests/language/corpus/tier14e/SOLAR_CORE_LUMINOSITY.scene` | 0.4450 L_sun at mu = 0.6135, 1.8527 at mu_c = 0.8549; Fowler's asymptotic form 1.9e-4 above |
+| 15 alpha emitters, their Gamow integrals together | `tier14e/ALPHA_DECAY_GAMOW.scene` | polonium-210 1.24 decades from the model, the rest within 0.34 |
+| Saha against Peebles at z_* | `tier18c/RECOMBINATION_BREAKDOWN.scene` | x_e 0.0038 against 0.132 |
+| the age of three universes | `tier18a/AGE_OF_THE_UNIVERSE.scene` | 13.795, 12.723 and 9.677 Gyr |
+| linear growth at a = 0.5 | `tier18d/GROWTH_BASE.scene` | D(0.5)/D(1) = 0.60666 |
+| three polytropes swept together in theta | `tier19/SUN_AS_A_POLYTROPE.scene` | T_c of n = 3, 1.2026e7 K |
+
+The corpus programs of Tiers 14e, 18a, 18c, 18d and 19 now run their laws through the equation row, and those tiers
+left `principles.UNSOLVED_TIERS`. What the other eight lack is counted in `docs/project/plans/general_solver_rework.md`,
+section 2a.
+
 ## Deliberately left out
 
 Symbolic differentiation in the Lagrangian of bodies (the density row uses it for fields). Nonholonomic constraints (a coin rolling without slipping). Rayleigh's dissipation function.

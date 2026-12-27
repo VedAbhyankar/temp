@@ -667,7 +667,9 @@ def continuum(world, scene=None):
 
 # GOAL.md withdraws the calculator world (decisions A11.23 and A12.4). The tiers whose law the general solver does not
 # run yet are listed with that law in docs/project/plans/general_solver_rework.md, section 2a.
-UNSOLVED_TIERS = ("14b", "14d", "14e", "16a", "16c", "17a", "17b", "17c", "17d", "18a", "18c", "18d", "19")
+# The corpus programs of 14e, 18a, 18c, 18d and 19 run their laws through the equation row (2026-12-27); what each of
+# the listed tiers still lacks is counted in section 2a.
+UNSOLVED_TIERS = ("14b", "14d", "16a", "16c", "17a", "17b", "17c", "17d")
 
 
 def geodesic(world, scene=None):

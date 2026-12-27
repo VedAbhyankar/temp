@@ -503,6 +503,52 @@ The surface is at xi = 6.896849, Emden's figure, and the centre is 54.18 times d
 figure of 1926. With the Sun's mass and radius, the model's centre holds 76 grams in each
 cubic centimetre, and the standard solar model's holds 152.7: one polytrope does not describe the Sun's core, and the program states that model error.
 
+## An integral inside a law
+
+A law can hold an integral whose integrand changes with the unknowns. `integral(F, x, A, B)` is the integral of F over
+x from A to B, and x is a new name that stands in F alone. Bose's count fixes the temperature at which a gas of bosons
+condenses: there n lambda^3 = zeta(3/2), lambda^2 = 2 pi hbar^2 / (m k T). zeta(3/2) Gamma(3/2) is the integral of
+sqrt(x) / (e^x - 1), written here over u = sqrt(x), so that the integrand stays finite at 0.
+
+<!-- include: 10_bose_box.scene -->
+```scene
+scene "A box of 87Rb at its condensation: the critical temperature from Bose's count"
+
+tier 10
+
+let kB = 1.380649e-23 J/K
+let hbar = 1.054571817e-34 J s
+# 87Rb: 86.909180527 u (AME 2020), at 1e20 atoms per cubic metre
+let mass = 86.909180527 * 1.66053906660e-27 kg
+let density = 1e20 1/m^3
+
+variable critical
+  start 300e-9 K
+# n lambda^3 = zeta(3/2) at T_c, lambda^2 = 2 pi hbar^2 / (m k T), squared on both sides; zeta(3/2) Gamma(3/2) is the
+# integral of sqrt(x) / (e^x - 1) over x, here over u = sqrt(x)
+equation count density^2 * (2 * pi * hbar^2 / (mass * kB * critical))^3 = (2 / sqrt(pi) * integral(2 * u^2 / (exp(u^2) - 1), u, 0, 8))^2
+
+stop at 1 s
+
+ask critical_temperature = critical.value
+```
+
+The equation is algebraic in `critical`, so Newton's method solves it. The solver computes the integral each time it
+evaluates the equation, by adaptive Gauss-Kronrod quadrature. The integrand may itself hold another integral.
+
+<!-- run: run 10_bose_box.scene -->
+```console
+$ python tools/world.py run tests/language/tutorial/10_bose_box.scene
+program  10_bose_box.scene
+stop     stop at 1 s
+
+answer                value                low                high               label
+critical_temperature  3.983306915287e-7 K  3.983306915283e-7  3.983306915291e-7  estimated
+```
+
+The closed form, (2 pi hbar^2 / m k) (n / zeta(3/2))^(2/3) with zeta(3/2) = 2.6123753, gives 398.33069 nK: the run
+agrees to ten digits.
+
 ## Exercises
 
 1. Give the Klein-Gordon grid 128 cells. By how much does the gap of the third frequency fall?

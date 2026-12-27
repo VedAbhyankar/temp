@@ -334,6 +334,18 @@ ASSUMPTIONS = (
         [f"{_GAU}test_the_mean_plaquette_of_two_dimensional_gauge_theories_is_the_exact_one",
          f"{_GAU}test_a_group_the_code_does_not_hold_and_an_action_of_another_reading_are_refused"],
     ),
+    Assumption(
+        "A10.45",
+        "An integral inside a law, by adaptive Gauss-Kronrod quadrature, its error a labelled estimate",
+        "`integral(F, x, A, B)` in an equation row is the integral of F over x from A to B, x a new name bound inside "
+        "F alone; F may hold another integral. It is computed by the 15-point Kronrod rule with its 7-point Gauss "
+        "rule, the panel with the largest |K15 - G7| split until the sum is below a thousandth of the run's relative "
+        "tolerance, or refused past 2000 panels. Its derivative by an outer variable is Leibniz's rule. The run at a "
+        "tolerance 100 times looser takes its integrals 100 times looser too, so the two runs' gap holds their error.",
+        ["mathematics.kronrod.integral", "simulation.language.action._Rows.integral",
+         "simulation.equation_world._to_symbolic", "mathematics.symbolic._derive_base"],
+        [f"{_VAR}test_an_integral_inside_a_law_nested_or_alone_and_one_with_no_bound_name_is_refused"],
+    ),
 )
 
 TIER = 10  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)

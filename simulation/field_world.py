@@ -35,6 +35,7 @@ import array
 import ctypes
 import math
 
+from mathematics import kronrod
 from mathematics import symbolic as S
 from physics.analytical import field_theory as FT
 from simulation.language.emit_targets import build_float_library
@@ -247,7 +248,7 @@ def _py(e):
     syms = sorted(S.variables(e))
     code = c_expr(e, lambda n: f"_e[{n!r}]")
     return eval("lambda _e: " + code, {"pow": math.pow, "sqrt": math.sqrt, "sin": math.sin, "cos": math.cos,
-                                       "exp": math.exp, "log": math.log}), syms
+                                       "exp": math.exp, "log": math.log, "_integral": kronrod.value}), syms
 
 
 def _invert(m):

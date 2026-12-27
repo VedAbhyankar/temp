@@ -1,5 +1,5 @@
 scene "The Sun's luminosity from an n = 3 core: 0.45 of it at the zero-age composition"
-  description "An n = 3 polytrope of the Sun's mass and radius, swept by Lane and Emden's equation, its centre at mu = 0.6135 and again at the centre's own mu_c = 0.8549. The pp chain's energy rate, 1/2 n_p^2 <sigma v> Q / rho, is integrated over its mass, dL = (M / omega_3) epsilon theta^3 xi^2 dxi, with the reactivity in Fowler's asymptotic form about the Gamow peak. At mu = 0.6135 the ball gives 0.45 of the Sun's 3.828 × 10²⁶ W, at mu_c 1.85 of it: the luminosity is steep in the centre's temperature, and the two ends of mu bracket the Sun."
+  description "An n = 3 polytrope of the Sun's mass and radius, swept by Lane and Emden's equation, its centre at mu = 0.6135 and again at the centre's own mu_c = 0.8549. The pp chain's energy rate, 1/2 n_p^2 <sigma v> Q / rho, is integrated over its mass, dL = (M / omega_3) epsilon theta^3 xi^2 dxi, the reactivity <sigma v> = sqrt(8 / pi mu) (k T)^(-3/2) times the integral of S(E) exp(-E / k T - sqrt(E_G / E)) dE computed at each radius, an integral inside the rate equation. Fowler's asymptotic form about the Gamow peak runs beside it as the check. At mu = 0.6135 the ball gives 0.45 of the Sun's 3.828 × 10²⁶ W, at mu_c 1.85 of it: the luminosity is steep in the centre's temperature, and the two ends of mu bracket the Sun."
 
 tier 14e
 
@@ -30,7 +30,7 @@ let slope = 11.2 / (1000 * kev)
 let gamow = mp * light^2 * (pi * alpha_fs)^2
 let xi0 = 1e-4
 
-model error "Fowler's asymptotic reactivity" 0.01 by "first omitted term" from "the terms of order 1 / tau^2 of the expansion about the Gamow peak, tau = 3 E_0 / k T = 13.6 at the centre: about 1 per cent"
+model error "the linear S-factor" 0.01 by "first omitted term" from "the quadratic term of S(E), S''/S of order 300 per MeV^2 (Adelberger et al. 2011), at the peak's 6 keV: about 1 per cent of S"
 
 variable xi
   start xi0
@@ -43,15 +43,20 @@ variable power_low
   start 0
 variable power_high
   start 0
+variable power_fowler
+  start 0
 equation dtheta theta.xi = slope_theta
 equation dslope slope_theta.xi = -theta^3 - 2 * slope_theta / xi
-# Fowler et al. 1967: <sigma v> = sqrt(8 / pi mu) (k T)^(-3/2) S_eff (sqrt(pi) / 2) Delta exp(-tau), Delta = (4 / sqrt 3) sqrt(E_0 k T),
-# S_eff = S(0) (1 + 5 / 12 tau + (S' / S) (E_0 + 35 k T / 36))
-equation burn_low power_low.xi = mass / omega3 * (hydrogen * rho_c * theta^3 / mp)^2 / 2 * sqrt(8 / (pi * mp / 2)) / sqrt((kB * t_low * theta)^3) * s0 * (1 + 5 / (12 * (3 * exp(2 / 3 * log((kB * t_low * theta) / 2) + log(gamow) / 3) / (kB * t_low * theta))) + slope * (exp(2 / 3 * log((kB * t_low * theta) / 2) + log(gamow) / 3) + 35 / 36 * (kB * t_low * theta))) * sqrt(pi) / 2 * 4 / sqrt(3) * sqrt(exp(2 / 3 * log((kB * t_low * theta) / 2) + log(gamow) / 3) * (kB * t_low * theta)) * exp(-(3 * exp(2 / 3 * log((kB * t_low * theta) / 2) + log(gamow) / 3) / (kB * t_low * theta))) * fusion / (rho_c * theta^3) * theta^3 * xi^2
-equation burn_high power_high.xi = mass / omega3 * (hydrogen * rho_c * theta^3 / mp)^2 / 2 * sqrt(8 / (pi * mp / 2)) / sqrt((kB * t_high * theta)^3) * s0 * (1 + 5 / (12 * (3 * exp(2 / 3 * log((kB * t_high * theta) / 2) + log(gamow) / 3) / (kB * t_high * theta))) + slope * (exp(2 / 3 * log((kB * t_high * theta) / 2) + log(gamow) / 3) + 35 / 36 * (kB * t_high * theta))) * sqrt(pi) / 2 * 4 / sqrt(3) * sqrt(exp(2 / 3 * log((kB * t_high * theta) / 2) + log(gamow) / 3) * (kB * t_high * theta)) * exp(-(3 * exp(2 / 3 * log((kB * t_high * theta) / 2) + log(gamow) / 3) / (kB * t_high * theta))) * fusion / (rho_c * theta^3) * theta^3 * xi^2
+# the reactivity's integral over y = E / k T, at the radius's own temperature (the integrand is below e^-40 past y = 40)
+equation burn_low power_low.xi = mass / omega3 * (hydrogen * rho_c * theta^3 / mp)^2 / 2 * sqrt(8 / (pi * mp / 2) / (kB * t_low * theta)^3) * (kB * t_low * theta) * integral(s0 * (1 + slope * y * (kB * t_low * theta)) * exp(-y - sqrt(gamow / (y * (kB * t_low * theta)))), y, 0, 40) * fusion / (rho_c * theta^3) * theta^3 * xi^2
+equation burn_high power_high.xi = mass / omega3 * (hydrogen * rho_c * theta^3 / mp)^2 / 2 * sqrt(8 / (pi * mp / 2) / (kB * t_high * theta)^3) * (kB * t_high * theta) * integral(s0 * (1 + slope * y * (kB * t_high * theta)) * exp(-y - sqrt(gamow / (y * (kB * t_high * theta)))), y, 0, 40) * fusion / (rho_c * theta^3) * theta^3 * xi^2
+# the check: Fowler et al. 1967, <sigma v> = sqrt(8 / pi mu) (k T)^(-3/2) S_eff (sqrt(pi) / 2) Delta exp(-tau),
+# Delta = (4 / sqrt 3) sqrt(E_0 k T), S_eff = S(0) (1 + 5 / 12 tau + (S' / S) (E_0 + 35 k T / 36)), at mu = 0.6135
+equation burn_fowler power_fowler.xi = mass / omega3 * (hydrogen * rho_c * theta^3 / mp)^2 / 2 * sqrt(8 / (pi * mp / 2)) / sqrt((kB * t_low * theta)^3) * s0 * (1 + 5 / (12 * (3 * exp(2 / 3 * log((kB * t_low * theta) / 2) + log(gamow) / 3) / (kB * t_low * theta))) + slope * (exp(2 / 3 * log((kB * t_low * theta) / 2) + log(gamow) / 3) + 35 / 36 * (kB * t_low * theta))) * sqrt(pi) / 2 * 4 / sqrt(3) * sqrt(exp(2 / 3 * log((kB * t_low * theta) / 2) + log(gamow) / 3) * (kB * t_low * theta)) * exp(-(3 * exp(2 / 3 * log((kB * t_low * theta) / 2) + log(gamow) / 3) / (kB * t_low * theta))) * fusion / (rho_c * theta^3) * theta^3 * xi^2
 
 stop at 1 s
 
 ask centre_temperature_low = t_low
 ask in_suns_low = power_low.value / sun_l
 ask in_suns_high = power_high.value / sun_l
+ask fowler_over_integral = power_fowler.value / power_low.value
