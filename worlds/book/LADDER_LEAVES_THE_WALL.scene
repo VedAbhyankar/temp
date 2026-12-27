@@ -1,0 +1,43 @@
+scene "A ladder slides down a smooth wall: the top leaves the wall at two thirds of its starting height"
+  description "A straight ladder 3 m long, three equal masses of 5 kg at its foot, its middle and its top, held rigid by writing their places from three coordinates (the middle's place x, y and the ladder's angle with the floor), leans at 60 degrees against a smooth wall on a smooth floor and is let go from rest. The floor and the wall are unilateral constraints: the foot stays at or above the floor (Foot.y at_least 0 m) and the top at or right of the wall (Top.x at_least 0 m), each held by a Lagrange multiplier while it pushes and let go when its multiplier would pull. The Earth pulls each mass from its centre. The closed form, for any distribution of the mass along the ladder, has the top leave the wall when its height has fallen to two thirds of its starting height, 1.732051 m here, at the angle asin(2/3 sin 60 degrees) = 35.26 degrees."
+  no_evidence "a smooth wall and a smooth floor, an idealization with the program's own numbers"
+
+tier 10
+
+axes 2
+step 0.0005 s
+theory newtonian
+
+let length = 3 m
+let gm = 3.986004418e14 m^3/s^2
+let piece = 5 kg
+
+anchor Centre
+  place (0 m, -6371008.8 m)
+
+coordinate x
+  start 0.75 m
+  rate 0 m/s
+coordinate y
+  start 1.299038105676658 m
+  rate 0 m/s
+coordinate tilt
+  start 1.0471975511965976 rad
+  rate 0 rad/s
+
+body Foot
+  mass 5 kg
+  place = (x + length / 2 * cos(tilt), y - length / 2 * sin(tilt))
+body Middle
+  mass 5 kg
+  place = (x, y)
+body Top
+  mass 5 kg
+  place = (x - length / 2 * cos(tilt), y + length / 2 * sin(tilt))
+
+potential weight = -1 * gm * piece / distance(Foot, Centre) - gm * piece / distance(Middle, Centre) - gm * piece / distance(Top, Centre)
+
+constraint floor Foot.y at_least 0 m
+constraint wall Top.x at_least 0 m
+
+stop at 0.88 s

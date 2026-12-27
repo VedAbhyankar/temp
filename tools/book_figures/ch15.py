@@ -469,3 +469,19 @@ def foucault_figure():
     body.append(arrow(cx + r - 2, cy + 8, -6, 22, "range", 1.4, 6))
     body.append(text(cx, cy + r + 22, "seen from above", "middle", "ink-3", 10))
     return svg(640, 300, "Foucault's cellar pendulum and its turning plane", "".join(body))
+
+
+# --- The rewritten Chapter 15, "Contact, impact and friction" (2026-12-27): its figures are drawn in part2_contact.py
+# from the runs of its worlds in worlds/book/, reduced by part2_contact_runs.py, and from geometry.
+
+from book_figures.part2_contact import (  # noqa: E402
+    bounce,
+    coulomb_apparatus,
+    coulomb_repose,
+    hertz,
+    ladder,
+    painleve,
+    separating_axis,
+    sled_run,
+    tilting_plane,
+)

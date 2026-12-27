@@ -1,0 +1,36 @@
+scene "A pendulum held by a joint beside one written by its angle: the joint does no work"
+  description "Two bobs of 1 kg hang on rods of 1 m, light and rigid, from pivots 2 m apart, and are let go from rest 60 degrees from the vertical. The first is a free point in the plane, two Cartesian coordinates, held at 1 m from its pivot by a joint, a constraint distance(Bob, Pivot) = 1 m, that a Lagrange multiplier keeps. The second is written by its angle alone, so that the rod is eliminated before the motion is computed. The Earth pulls both from its centre. The two must move alike; the joint's push lies along the rod, across every motion the joint allows, so it does no work and the energy of the first bob is kept as the second's is. The closed form of the period for the amplitude 60 degrees is 4 K(sin 30 degrees) sqrt(l/g) = 2.1518 s at g = 9.8202 m/s^2, the pull at the pivots' height."
+  no_evidence "an ideal pendulum with the program's own numbers"
+
+tier 10
+
+axes 2
+step 0.002 s
+theory newtonian
+
+let gm = 3.986004418e14 m^3/s^2
+let length = 1 m
+
+anchor Centre
+  place (0 m, -6371008.8 m)
+anchor Pivot
+  place (0 m, 2 m)
+anchor Hook
+  place (2 m, 2 m)
+
+body Bob
+  mass 1 kg
+  place (0.8660254037844386 m, 1.5 m)
+  velocity (0 m/s, 0 m/s)
+potential bob_weight = -1 * gm * 1 kg / distance(Bob, Centre)
+constraint rod distance(Bob, Pivot) - length = 0 m
+
+coordinate swing
+  start 1.0471975511965976 rad
+  rate 0 rad/s
+body Twin
+  mass 1 kg
+  place = (2 m + length * sin(swing), 2 m - length * cos(swing))
+potential twin_weight = -1 * gm * 1 kg / distance(Twin, Centre)
+
+stop at 4.4 s

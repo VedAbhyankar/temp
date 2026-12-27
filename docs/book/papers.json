@@ -1447,7 +1447,10 @@
    "chapters": [
     15
    ],
-   "reference": "amontons1699"
+   "reference": "amontons1699",
+   "dossiers": [
+    "15.md"
+   ]
   },
   {
    "id": "newton1711analysi",
@@ -2544,7 +2547,10 @@
    "chapters": [
     15
    ],
-   "reference": "coulomb1785machines"
+   "reference": "coulomb1785machines",
+   "dossiers": [
+    "15.md"
+   ]
   },
   {
    "id": "laplace1785",
@@ -3312,6 +3318,35 @@
    ]
   },
   {
+   "id": "darboux1880",
+   "register": false,
+   "authors": [
+    "Gaston Darboux"
+   ],
+   "title": "Étude géométrique sur les percussions et le choc des corps",
+   "venue": "Bulletin des sciences mathématiques et astronomiques, 2e série, 4, 126-160",
+   "year": 1880,
+   "link": "https://www.numdam.org/item/BSMA_1880_2_4_1_126_1/",
+   "link_kind": "digitized",
+   "link_checked": "2026-12-27",
+   "established": "Blows with friction: the normal impulse as the measure of the blow, Coulomb's law applied to the impulses while the contact slides; the compression of elastic bodies ends when the normal impulse has reached half its final value, as Poisson's theory assumed.",
+   "takes_up": [
+    {
+     "id": "coulomb1785machines",
+     "kind": "solid"
+    }
+   ],
+   "passes_on": [],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    15
+   ],
+   "reference": "darboux1880",
+   "dossiers": [
+    "15.md"
+   ]
+  },
+  {
    "id": "hertz1882",
    "register": false,
    "authors": [
@@ -3333,7 +3368,8 @@
    "doi": "10.1515/crll.1882.92.156",
    "reference": "hertz1882",
    "dossiers": [
-    "11.md"
+    "11.md",
+    "15.md"
    ]
   },
   {
@@ -3418,6 +3454,35 @@
     "08.md",
     "16.md",
     "22.md"
+   ]
+  },
+  {
+   "id": "painleve1895",
+   "register": false,
+   "authors": [
+    "Paul Painlevé"
+   ],
+   "title": "Sur les lois du frottement de glissement",
+   "venue": "Comptes rendus de l'Académie des sciences 121, 112-115",
+   "year": 1895,
+   "link": "https://search.worldcat.org/search?q=Painlev%C3%A9%20Sur%20les%20lois%20du%20frottement%20de%20glissement%201895",
+   "link_kind": "catalogue",
+   "link_checked": false,
+   "established": "A rigid body with Coulomb's friction at a unilateral contact can have no motion or several (Painlevé's paradox).",
+   "takes_up": [
+    {
+     "id": "coulomb1785machines",
+     "kind": "solid"
+    }
+   ],
+   "passes_on": [],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    15
+   ],
+   "reference": "painleve1895",
+   "dossiers": [
+    "15.md"
    ]
   },
   {

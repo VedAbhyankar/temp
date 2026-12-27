@@ -617,6 +617,66 @@ Opens on: a block on a plane that does not slide until the plane is steep enough
 - 15.4 Where two shapes touch. The separating axis; Hertz's contact of 1882, the rigid body as infinite sound speed.
   P: hertz1882. M: convex sets.
 
+Written 2026-12-27 (`src/15-contact-impact-and-friction.md`, dossier `dossiers/ch15.md`; figures
+`tools/book_figures/part2_contact.py`, named in `ch15.py`, from runs reduced by `part2_contact_runs.py` into
+`part2_contact_runs.json`), all four sections in a first draft: Amontons through Hutchings's reading; Coulomb's
+apparatus redrawn from his first chapter, his ninth article in a forms block with the ratios reduced in σ, the angle
+of repose, the sled timed over four feet (his "100 to 42" against √2 − 1); restitution measured by a bouncing ball,
+the spring and dashpot's e proved, Poisson and Darboux on the blow with friction, a slanted ball worked; constraints
+(d'Alembert, the multiplier along ∇g proved, a joint beside an angle, unilateral constraints, the ladder leaving the
+wall at two thirds of its height proved and run, Painlevé's rod derived with its region); convex sets, the separating
+hyperplane theorem and the separating axis of polygons proved, Hertz's contact and impact with his steel balls, the
+rigid body as the limit of infinite stiffness. Amontons's memoir, Painlevé's note, Poisson's *Traité* and d'Alembert's
+principle are marked "Not read" in the dossier. Finished 2026-12-27 in a second session: Coulomb's timed sled and
+Darboux's blow with friction set in forms blocks, the ladder's numbers filled from its run, every world run again (the
+same numbers to the last bit), Hertz's closed form taken with the exact (2/5) B(2/5, 1/2), two problems' answers
+corrected, two revisions against STYLE.md section 3.
+
+Presets for Chapter 15 (2026-12-27), each a world in `worlds/book/`, written from its laws, the closed form or the
+historical figure beside the run:
+- COULOMB_TILTING_PLANE (runs): oak on oak, μ = 1/2.34 (art. 19), the bed tilting 0.1°/s from 20°; holds at 23.139°,
+  slides from 23.140°, against atan(1/2.34) = 23.1395°.
+- COULOMB_SLED (runs, historical apparatus): an 874-livre sled on Coulomb's bed pulled by 120 livres, μ_k = 1/9.5
+  (art. 44); 2 and 4 pieds at 2.167 292 and 3.065 017 s; the last two pieds take 0.414 213 of the first two's time,
+  √2 − 1 = 0.414 214, Coulomb's "100 to 42".
+- GLASS_BALL_BOUNCES (runs): a glass ball one inch across on a spring and dashpot set to Newton's 15/16; rises in ratio
+  0.878 70 to 0.878 77 against e² = 0.878 91, contacts 1.0298 ms against 1.0291 ms.
+- PENDULUM_ON_A_JOINT (runs): a bob held by a joint (a Lagrange multiplier) beside one written by its angle; periods
+  2.151 754 1 and 2.151 754 2 s against the closed form 2.151 754 3 s; the rod held to 10⁻¹³ m.
+- LADDER_LEAVES_THE_WALL (runs): a ladder on a smooth wall and floor, two unilateral constraints; the wall lets go at
+  two thirds of the top's height: the wall's push falls through zero at 0.629 09 s with the top at 1.732 051 m and the
+  ladder at 35.264 39°, against 1.732 051 m and 35.264°; the middle's final speed 1.304 189 m/s against 1.304 190 m/s.
+- HERTZ_STEEL_BALLS (runs): Hertz's 25 mm steel balls at 0.01, 0.1 and 1 m/s through his elastic energy; contacts
+  385.259, 243.082, 153.375 μs, equal to the closed form with (2/5) B(2/5, 1/2) to 1 part in 10⁸; Hertz's own 0.00038 s at 10 mm/s.
+- COULOMB_REPOSE_LAW (needed): the oak's starting friction growing with the time of rest (art. 9), a friction with a
+  state (the age of the contact) whose law the world writes.
+- COULOMB_SLED_STATIC_KINETIC (needed): one sled that starts at μ_s = 0.45 and slides at μ_k = 0.108.
+- PAINLEVE_ROD (needed): a uniform rod sliding on one end on a compliant floor with a regularized Coulomb friction,
+  μ = 1.5, θ = 60°, showing the short violent episodes that stand for the rigid model's missing or double answers.
+- SLANTED_BALL_WITH_SPIN (needed): the example's glass ball striking a rough floor at 45°, as a compliant contact with
+  friction, the rebound angle beside 37.3° and 40.7°.
+- SCHNEEBELI_CONTACT_TIMES (needed, historical): the measured contact times of steel balls against Hertz's law, once a
+  measurement is read in its source.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-27):
+- A friction with two coefficients, static above kinetic: a Rayleigh function positively homogeneous of degree one has
+  one set dR(0) and one sliding force, so μ_s = μ_k (A19.10).
+- A friction whose normal push is the multiplier of a held constraint: a Rayleigh function reads places, coordinates,
+  velocities and t, and no multiplier, so the tilting plane writes N as the part of the weight across the bed.
+- Coulomb's friction on the slip of one point of a body: A19.10 refuses a Rayleigh function of degree one that is not
+  isotropic in all the world's velocities, so a sliding rod's end, a ladder's feet with friction or Painlevé's rod
+  cannot use the event-driven stick.
+- A coordinate's rate inside a dissipation (E447: a dissipation reads members of particles alone); the tilting plane
+  reads the slip as dot(Block.v, along).
+- A square root of a length (E405): Hertz's energy is written sqrt(R d) d², where √R d^{5/2} would be its plain form.
+- A contact written from a distance of bodies loses its overlap in the emitted step, which expands (r − d)² into terms
+  that cancel to 10⁻¹⁴ m² and takes a square root of a negative number; the worlds write each pair by its gap as a
+  coordinate.
+- A joint written `distance(A, B) = l` to an anchor is always eliminated by an angle; a multiplier is had only by
+  writing the condition another way (`distance(A, B) - l = 0 m`).
+- Impacts at a unilateral constraint are perfectly inelastic (decision I1); a restitution e at a held constraint is not
+  a row, so the bouncing ball writes its floor as a stiff potential and dashpot.
+
 [C] Interlude C. Solving many contacts at once. Sequential impulses as an iterative solver, projection,
 convergence, warm starting. From: Interlude C; Ch 12 (in part).
 
