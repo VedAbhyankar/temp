@@ -76,11 +76,13 @@ def test_each_refusal_of_the_action_rows_has_its_code():
         assert {e.code for e in _check(want).errors} == {want}, want
 
 
-def test_the_principles_of_launch_45_keep_e_and_the_momentum_across_the_field():
+def test_the_principles_of_launch_45_keep_e_and_break_both_momenta_under_the_planets_pull():
     from simulation.language import principles
     sections, _checked = principles.for_program(ROOT / "worlds/tier1/LAUNCH_45.scene")
     lines = dict(sections)["Symmetries and what they keep (Noether)"]
-    assert any("translation along x" in line and "promised A10.6" in line for line in lines)
+    assert any("shift in time" in line and "promised A10.6" in line for line in lines)
+    # planet earth pulls toward the Earth's centre, not along -y: neither momentum of the scene's axes is kept
+    assert any("translation along x" in line and "broken" in line for line in lines)
     assert any("translation along y" in line and "broken" in line for line in lines)
 
 

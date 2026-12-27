@@ -57,7 +57,7 @@ def test_each_reading_row_names_a_reading_the_engine_gives():
         name = symbol.split(" ")[0]
         if path == "simulation/readings.py":
             assert hasattr(readings_module, name), row.source
-        elif row.owner == "field":  # a field's reading: a function or method of the module of its world (annex C)
+        elif row.owner in ("field", "variable"):  # a field's or a variable's reading: a function or method of the module of its world (annex C)
             found = importlib.import_module(path[:-3].replace("/", "."))
             for part in name.split("."):
                 found = getattr(found, part)
