@@ -298,13 +298,20 @@ class _Parser:
         reading = self.reading_tail()
         return S.Moment(event=None, primary=primary, reading=reading, comments=(), span=self.span(first, self.pos - 1))
 
+    def name_token(self) -> Token:
+        """A NAME, or a unit's symbol where a member is named (`A.m`): no unit stands after a dot (rule 3.6)."""
+        if self.at(K.UNIT):
+            token = self.advance()
+            return Token(kind=K.NAME, text=token.text, span=token.span)
+        return self.expect(K.NAME)
+
     def reading_tail(self) -> S.ReadingTail:
         first = self.pos
         steps: list[Token] = []
         while True:
             if self.at(K.DOT):
                 self.advance()
-                steps.append(self.expect(K.NAME))
+                steps.append(self.name_token())
             elif self.at(K.LBRACKET):
                 self.advance()
                 index = self.expect(K.NUMBER)
@@ -322,9 +329,11 @@ class _Parser:
         token = self.peek()
         if token.kind is K.NUMBER:
             return self.number()
-        if token.kind is K.NAME:
+        if token.kind in (K.NAME, K.UNIT):  # a unit stands after a number, never here: a name (rule 3.6)
             first = self.pos
             self.advance()
+            if token.kind is K.UNIT:
+                token = Token(kind=K.NAME, text=token.text, span=token.span)
             arguments = self.arguments() if self.at(K.LPAREN) else None
             if arguments is None and token.text in _constants():  # a constant (`pi`): a call with no arguments
                 arguments = S.Arguments(items=(), comments=(), span=token.span)

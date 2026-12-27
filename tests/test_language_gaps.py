@@ -143,3 +143,14 @@ def test_the_norm_of_a_vector_at_rest_has_slope_zero_and_a_range_holding_zero_ha
                            numbers.seeded(Quantity(0.0, radius=1e-9), 4.0, tag))
     slope = numbers.length(vague).slope
     assert slope.lower <= -5.0 and slope.upper >= 5.0
+
+
+def test_a_body_and_a_coordinate_may_take_a_units_symbol_as_their_name_rule_3_6():
+    """Bodies A and B and a coordinate c: c(1 s) = F t^2 / (2 (m_A + m_B)) = 0.25 m under 0.1 N on two 0.1 kg."""
+    source = ('scene "s"\n\ntier 10\n\naxes 2\nstep 0.002 s\ntheory newtonian\n\ncoordinate c\n  start 0 m\n'
+              '  rate 0 m/s\nbody A\n  mass 0.1 kg\n  place = (c, 1 m)\nbody B\n  mass 0.1 kg\n'
+              '  place = (c + 1 m, 0 m)\npotential V = 1 / 2 * 10 N/m * (distance(A, B) - 1 m)^2\n'
+              'potential F = -0.1 N * c\n\nwatch far: A.x reaches 0.25 m\n\nstop at 1.1 s\n')
+    found, result = _run(source)
+    assert not found and result.ok, found
+    assert [e.code for e in _run(source.replace("\nwatch far", "\nlet m = 2 kg\nwatch far"))[0]] == ["E303"]

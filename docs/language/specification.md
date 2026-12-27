@@ -67,7 +67,11 @@ line before it opens a block. A block has one indentation (E104).
 3.5 Tokens. The lexer takes the longest match. The token classes are in `lexicon.toml`. A letter must not touch a
 number (E106). A tier label (`13b`) is the exception.
 
-3.6 Keywords. The keywords are reserved. A bare name must not be a keyword, a unit or a function (E302, E303, E304).
+3.6 Keywords. The keywords are reserved. A bare name must not be a keyword or a function (E302, E304). A unit's symbol
+is a unit only where a unit stands: after a number, a vector or a unit. Elsewhere it is a name. So a system (a body,
+a coordinate, a field) and a term may take a unit's symbol as its name (`body A`, `coordinate c`), and `2 A` stays two
+amperes; after a unit, `/ s` extends the unit (`3 m / s`), so divide by a name `s` with `(3 m) / s`. A let, a param, a
+watch's label and an ask's name must not be a unit's symbol (E303), where the two would read alike in one line.
 A quoted name (`"Cue ball"`) can be any text.
 
 3.7 Numbers. A number keeps its text. The checker reads it as an exact decimal. Its value in SI units must be in the
