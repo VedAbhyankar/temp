@@ -17,7 +17,7 @@ from simulation.language.tables import TableError
 TABLES = Path(tables.TABLES)
 
 KEYWORDS_L9 = frozenset("""
-scene part tier let param include bend model watch stop ask evidence compare laws film shot caption still
+scene part tier let param include bend model watch stop ask evidence compare laws film shot caption
 on off from to at when with as by in over reaches meets max min each between and against
 dataset quoted exactly
 """.split())
@@ -101,9 +101,9 @@ def real():
     return tables.load()
 
 
-def test_the_44_keywords_of_L9(real):
+def test_the_keywords_of_L9_and_still_is_contextual_rule_3_6(real):
     assert real.keywords == KEYWORDS_L9
-    assert len(real.keywords) == 40
+    assert "still" not in real.keywords  # a keyword only as `still at T` (tests/test_language_gaps.py)
 
 
 def test_the_token_classes_are_L7s_in_L7s_order(real):

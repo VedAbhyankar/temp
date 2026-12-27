@@ -250,10 +250,13 @@ it is a count (D7, rule S14).
 L9. The keywords are reserved: a bare name may not be one (D3, rule S2).
 
 ```
-scene part tier let param include bend model watch stop ask evidence compare laws film shot caption still
+scene part tier let param include bend model watch stop ask evidence compare laws film shot caption
 on off from to at when with as by in over reaches meets max min each between and against
 dataset quoted exactly
 ```
+
+`still` is contextual, not reserved: it is a keyword only where a line reads `still at T`, the film's still, and a
+name elsewhere (docs/language/specification.md, rule 3.6).
 
 The words that begin the Scene's constructs (`body`, `mass`, `planet`, `spring` and the rest of the construct table,
 section 2.8) are names. The construct table grows with the tiers and its words stay free. A program may name a let
