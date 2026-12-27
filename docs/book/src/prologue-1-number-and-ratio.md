@@ -1,6 +1,8 @@
 # Number and ratio
 
-A school tablet of the Old Babylonian period, now in the Yale Babylonian Collection as YBC 7289, carries a square with its two diagonals and three numbers ({{ref:fig:tablet}}). Along one side is 30. Along a diagonal is 1 24 51 10, and below it 42 25 35.[@neugebauer1945mct, 42] Read in the way the scribes wrote numbers, 1 24 51 10 is the ratio of the diagonal of a square to its side, correct to better than one part in two million, and 42 25 35 is the diagonal of the square whose side is 30. No ratio of two whole numbers is exactly that ratio, and so no number written with finitely many places is either.
+There is a small round clay tablet in the Yale Babylonian Collection, catalogued as YBC 7289. A student in a scribal school wrote it in the Old Babylonian period, nearly four thousand years ago. On it is a square, tipped onto one corner, with both diagonals drawn in ({{ref:fig:tablet}}). Beside the lines the student wrote three numbers: 30 along one side, 1 24 51 10 along a diagonal, and 42 25 35 just below that.[@neugebauer1945mct, 42]
+
+Written in our digits the numbers look meaningless. The scribes counted in sixties, as we still do with minutes and seconds, and once the numbers are read that way they make sense. The first long one is the diagonal of a square whose side is 1, wrong by less than a millionth. The second is the diagonal of the square on the tablet, whose side is 30.
 
 ::: figure tablet
 {{svg:pro1.tablet}}
@@ -18,18 +20,15 @@ The numbers of this chapter are worked in exact fractions by `tools/book_figures
 
 ## Counting in sixties {#sec:sixties}
 
-The scribes wrote numbers in base sixty, with place value. A numeral is a row of places. Each place holds a digit from 1 to 59, written as a group of two signs, a vertical wedge for one and a corner wedge for ten, so that 24 is two corner wedges and four vertical ones. A digit's worth depends on its place: each place to the left is worth sixty times the place to its right.
+A Babylonian numeral is a row of digits, and each digit is a small cluster of wedges pressed into the clay. A vertical wedge stands for one and a corner wedge for ten, so 24 is written as two corner wedges followed by four vertical ones. The largest digit is 59, because sixty begins a new place, just as ten does for us, and a digit one place further left is worth sixty times as much.
 
-Two features of the writing differ from ours.
+Two things we take for granted are missing. The scribes of this period had no sign for an empty place: where we would write a zero, they left a gap, or nothing at all. Nor did they mark where the whole part of a number ends and the fraction begins. The row 1 24 51 10 is the same row whether its first digit counts ones, sixtieths or sixties, and the reader was expected to know from the problem which was meant.
 
-- The Old Babylonian scribes had no sign for an empty place. An empty place could be left as a gap, or not marked at all.
-- No mark separates the whole part from the fraction. The row 1 24 51 10 is the same row whether its first place counts ones, sixtieths or sixties; the reader supplies the scale from the problem.
-
-The modern transcription, Neugebauer's, adds what the tablet leaves out: commas between places, and a semicolon after the ones.[@neugebauer1945mct] With one whole place,
+When Otto Neugebauer and Abraham Sachs published the tablet in 1945, they supplied the missing marks: commas between the places, and a semicolon after the ones.[@neugebauer1945mct] Taking the first digit as ones, the tablet's number is
 
 1;24,51,10 = 1 + 24/60 + 51/60² + 10/60³.  {#eq:ybc}
 
-Put over the common denominator 60³ = 216 000:
+Over the common denominator 60³ = 216 000 it becomes 30 547/21 600, which is 1.414 212 96… in decimals.
 
 ::: proof The value of 1;24,51,10
 - 1 × 216 000 = 216 000
@@ -78,13 +77,9 @@ The scribes divided by multiplying by a reciprocal, read from a table. A standar
 | 12 | 0;5 | 36 | 0;1,40 | 75 | 0;0,48 |
 | 15 | 0;4 | — | — | 80, 81 | 0;0,45 and 0;0,44,26,40 |
 
-The numbers missing from the list, 7, 11, 13, 14 and the rest, are missing for a reason.
+Seven is missing, and so are 11, 13 and 14. The gaps follow a rule. A fraction that ends after k places in base sixty is a whole number divided by 60ᵏ, and the only primes in 60 = 2² × 3 × 5 are 2, 3 and 5. A whole number n therefore has a reciprocal that ends after finitely many places exactly when 2, 3 and 5 are its only prime factors, and those are the numbers in the table.
 
-Claim. A whole number n has a reciprocal with finitely many sexagesimal places exactly when its only prime factors are 2, 3 and 5.
-
-The idea: a fraction with k places is a whole number over 60ᵏ, and 60 = 2² × 3 × 5.
-
-::: proof Proof of the claim
+::: proof Proof
 Suppose 1/n = a/60ᵏ for whole numbers a and k. Then $n a = 60^k = 2^{2k} 3^k 5^k$, so every prime that divides n divides 60ᵏ, and is 2, 3 or 5.
 
 Conversely, suppose $n = 2^p 3^q 5^r$. Choose a whole number k at least as large as p/2, q and r. Then
@@ -98,7 +93,7 @@ Seven has no such reciprocal. Its places repeat for ever: 1/7 = 0;8,34,17,8,34,1
 
 ### Where the tablet's number might come from
 
-The tablet gives no method. Start from x = 3/2 and replace x by the mean of x and 2/x, which lies between them:
+The tablet does not say how the number was found. One route that leads to exactly these digits is to guess and average. If a guess x is too large for √2, then 2/x is too small, and the mean of the two is a better guess than either. Starting from 3/2:
 
 | x | x in base sixty | x² − 2 |
 |---|---|---|
@@ -110,13 +105,11 @@ The first four places of 577/408 are the tablet's 1;24,51,10. Cut after four pla
 
 ## The incommensurable {#sec:incommensurable}
 
-The tablet's number is not √2, and no number written with finitely many places, in base sixty or base ten, could be: such a number is a whole number over a power of the base, a ratio of whole numbers. The Greek geometers put the question about lengths.
+The tablet's number is not √2, and no number written with finitely many places could be. Such a number, in base sixty or in base ten, is a whole number divided by a power of the base, and so it is a ratio of two whole numbers. The Greek geometers discovered that √2 is no such ratio, and they stated the discovery as a fact about lengths.
 
 Two lengths are {{define:commensurable}} if some third length, a *common measure*, fits a whole number of times into each. If a length u fits p times into a and q times into b, then a and b stand in the ratio of the whole numbers p to q. Lengths with no common measure are *incommensurable*.
 
-Claim. The diagonal and the side of a square are incommensurable.
-
-The idea: a common measure would give whole numbers p and q, in lowest terms, with p² = 2q², and that equation forces both to be even.
+The diagonal and the side of a square are incommensurable. The best-known proof works with whole numbers. If the two lengths had a common measure, the diagonal would be p of it and the side q, and the theorem of Pythagoras would require p² = 2q². That equation has no solution in whole numbers.
 
 ::: proof Proof by even and odd
 Suppose the diagonal is to the side as p to q, whole numbers with no common factor. The square on the diagonal is twice the square on the side (Euclid I.47, the theorem of Pythagoras, for the right triangle cut off by the diagonal), so p² = 2q².
@@ -130,7 +123,7 @@ No such p and q exist.
 
 Heath gives this proof from the appendix to Euclid's Book X, where it stood in the older texts as X.117; he notes that it is an interpolation, and that Aristotle refers to the argument (*Prior Analytics* I.23, 41a26–27) as the proof "that the same number is both odd and even" if the diagonal were commensurable.[@euclid1908elements3, 2]
 
-A second proof is drawn, and it shows something the first does not ({{ref:fig:side-diagonal}}). Lay the side $AB$ along the diagonal $AC$ from $A$, to $E$. What is left, $EC$, is d − s, where d is the diagonal and s the side. The perpendicular to $AC$ at $E$ meets $BC$ at $F$. The angle at $C$ is half a right angle, so the right triangle $CEF$ has two equal sides, EC = EF; and the right triangles $AEF$ and $ABF$ share the side $AF$ and have AE = AB, so EF = FB. So $FC$, the rest of the side, is s − (d − s) = 2s − d. The square on $EC$ has side d − s and diagonal FC = 2s − d: it is the first figure again, smaller. The same step applies to it, and to the next, without end.
+A second proof is made with a drawing, and it shows more than the first ({{ref:fig:side-diagonal}}). Lay the side $AB$ along the diagonal $AC$ from $A$, to $E$. What is left, $EC$, is d − s, where d is the diagonal and s the side. The perpendicular to $AC$ at $E$ meets $BC$ at $F$. The angle at $C$ is half a right angle, so the right triangle $CEF$ has two equal sides, EC = EF; and the right triangles $AEF$ and $ABF$ share the side $AF$ and have AE = AB, so EF = FB. So $FC$, the rest of the side, is s − (d − s) = 2s − d. The square on $EC$ has side d − s and diagonal FC = 2s − d: it is the first figure again, smaller. The same step applies to it, and to the next, without end.
 
 ::: figure side-diagonal
 {{svg:pro1.side_and_diagonal}}
@@ -139,7 +132,7 @@ The side laid along the diagonal leaves a smaller square of the same shape. $AE$
 
 Euclid's Book X opens with the principle that turns this picture into a proof (X.2): if the less of two magnitudes is subtracted from the greater in turn, again and again, and the remainder never measures the magnitude before it, the two are incommensurable.[@euclid1908elements3, X.2, 17] A common measure u of the side and the diagonal would measure every remainder, since each is a difference of earlier ones; but the remainders shrink below any length, and u cannot fit a whole number of times into a remainder smaller than itself.
 
-Run backward on whole numbers, the same step gives fractions ever closer to the ratio. From a side s and diagonal d, the pair s + d and 2s + d is the next larger pair:
+Run the other way, upward from small whole numbers, the same step gives fractions that come closer and closer to the ratio. If s and d are a side and a diagonal, then s + d and 2s + d are the next pair:
 
 | s | 1 | 2 | 5 | 12 | 29 | 70 | 169 | 408 |
 |---|---|---|---|---|---|---|---|---|
@@ -185,7 +178,7 @@ What the modern form adds is arithmetic. Euclid nowhere calls a ratio a number o
 
 ## Archimedes' circle {#sec:circle}
 
-A cut fixes a number by the fractions on either side of it. A computation that gives two fractions, one known to lie below the number and one above, has caught the number in the interval between them. Proposition 3 of Archimedes' *Measurement of a Circle* does this for the circle:
+A cut fixes a number by the fractions that lie on either side of it, and the same idea gives a way to compute a number no fraction equals. Find one fraction that is certainly below it and one that is certainly above, and the number is caught between them. Archimedes of Syracuse did this for the circle in the third century BCE, in Proposition 3 of his *Measurement of a Circle*:
 
 > The ratio of the circumference of any circle to its diameter is less than 3 1/7 but greater than 3 10/71.[@archimedes-circle, Prop. 3, 93]
 
@@ -281,7 +274,9 @@ Proposition 6 for weights 3 and 2. Above, A = 3 hangs at $E$ and B = 2 at $D$, w
 
 For incommensurable weights there is no common measure, and Proposition 7 argues by contradiction, as Book V does.[@archimedes-planes, 193–194] Let the weights be A + a and $B$, divided at $C$ in the reciprocal ratio, and suppose that A + a is too heavy to balance $B$. Take from it a part $a$ too small to bring the beam level, but chosen so that what remains, $A$, is commensurable with $B$. Then $E$ still sinks. Yet A : B is less than DC : CE, and by Proposition 6 it is $D$ that sinks. The same argument shows that $B$ is not too heavy, so the two balance. The law holds for every pair of weights because it holds for every commensurable pair and a commensurable pair can be found as near as one likes to any other, the pattern of Eudoxus' definition and of Archimedes' polygons.
 
-A lever with weights 3 and 2 at arms 2 and 3 balances, since 3 × 2 = 2 × 3. Add a hundredth to the weight of 3 and the products are 6.06 and 6: by the second postulate the lever inclines toward the heavier side.
+The argument is Eudoxus's, carried from lengths to weights. Archimedes never needs the exact ratio of two incommensurable weights, any more than Eudoxus needed a fraction equal to the diagonal over the side. It is enough that commensurable weights can be found on either side of the true ones, as close as anyone pleases, and that the beam must tip whenever the inequality runs one way or the other.
+
+A real balance is less delicate than the proof. Hang 3 units at an arm of 2 and 2 units at an arm of 3, and the beam rests level, because 3 × 2 = 2 × 3. Add a hundredth to the 3 and the products become 6.06 and 6, so by the second postulate the beam inclines. Whether anyone could see it incline depends on how freely the beam turns on its pivot and on how small a tilt the eye can make out, and the postulates say nothing about either. Every measurement in this book has a limit of that kind.
 
 ::: sim
 The world of this passage is `worlds/book/ARCHIMEDES_LEVER.scene`, written from its laws: a rigid weightless beam turning on a pivot, 3 kg at 2 m and 2 kg at 3 m, in the Earth's pull computed from the planet's mass at each body's place. The program names one coordinate, the beam's angle θ, and the places of the two bodies as functions of it; the compiler forms the Lagrangian from the places and the field, derives θ's equation itself, and steps it at 0.001 s. Nothing in the program states the law of the lever. Run with `python tools/world.py run worlds/book/ARCHIMEDES_LEVER.scene`, the beam is still level after 4 s: its heavier end never falls 1 mm.

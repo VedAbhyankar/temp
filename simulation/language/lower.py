@@ -483,13 +483,15 @@ class _Lowering:
         return F.Question("negate", span, None, {"of": _scalar(self._unary_question(unary.operand))})
 
     def _power_question(self, power) -> F.Question:
-        """A power (S.Power): the base, with an integer exponent as kind "power" (E-free: the check made it)."""
+        """A power (S.Power): the base, with a constant exponent p/q as kind "power" (E-free: the check made it)."""
         base = self._postfix_question(power.base)
         if power.exponent is None:
             return base
-        exponent = int(("-" if power.exponent.minus is not None else "") + power.exponent.value.text)
-        return F.Question("power", self._span_text(power.span), None,
-                          {"of": _scalar(base), "exponent": F.Count(exponent)})
+        p, q = power.exponent.ratio()
+        args = {"of": _scalar(base), "exponent": F.Count(p)}
+        if q != 1:
+            args["root"] = F.Count(q)
+        return F.Question("power", self._span_text(power.span), None, args)
 
     def _postfix_question(self, postfix) -> F.Question:
         """A reading, a call over readings, a grouping, or a literal with no reading in it (S.Postfix)."""

@@ -188,8 +188,78 @@ def vector(*components):
 
 def length(v):
     """|v| = sqrt(v . v) in either arithmetic, its slope carried: Tier 1's magnitude takes
-    the root of a quantity and drops a dual's slope (A10.2)."""
-    return sqrt(v.dot(v))
+    the root of a quantity and drops a dual's slope (A10.2).
+
+    At v = 0, |v| has a corner: its subgradients are the vectors of length at most 1, and the
+    least of them, 0, is taken, with no further slope (specification rule 6.3.9). Where a
+    proven range of v may hold 0, the slope n . dv, |n| <= 1, lies in [-|dv|, |dv|]."""
+    squared = v.dot(v)
+    at = _primal(squared)
+    if isinstance(at, Quantity):
+        if at.upper == 0.0:  # rule 6.3.9: at rest exactly
+            return calculus.sqrt(at)
+        if at.lower <= 0.0 and isinstance(squared, Dual):
+            return _cone(v, squared)
+    elif at == 0.0:  # rule 6.3.9
+        return 0.0
+    return sqrt(squared)
+
+
+def _primal(x):
+    """The value at the bottom of a nest of jets or duals: what every slope is taken of."""
+    while type(x) is Jet or isinstance(x, Dual):
+        x = x.base
+    return x
+
+
+def _cone(v, squared):
+    """|v| where the range of v may hold 0 (rule 6.3.9): the value's range, and the slope n . dv for every unit or
+    shorter n, so within |dv| of zero. A second slope has no bound there and is refused."""
+    total = None
+    for c in v.components:
+        if isinstance(c, Dual) and c.tag == squared.tag:
+            if isinstance(c.base, Dual) or isinstance(c.slope, Dual):
+                raise ValueError("|v| has no bounded second slope where v may be 0 (rule 6.3.9)")
+            part = c.slope * c.slope
+            total = part if total is None else total + part
+    u = squared.base  # v . v >= 0: its range's foot below 0 is the rounding of the products
+    u = Quantity.from_ends(max(u.value, 0.0), max(u.lower, 0.0), max(u.upper, 0.0), u.dimension)
+    root = calculus.sqrt(u)
+    reach = calculus.sqrt(total).upper
+    slope = Quantity.from_ends(0.0, -reach, reach, total.dimension.root())
+    return Dual.of(root, slope, squared.tag)
+
+
+def rational_power(x, p, q=1):
+    """x^(p/q), p/q in lowest terms with q > 0, in either arithmetic (rule 5.3); d u^r = r u^(r-1) du (A10.2).
+
+    At u = 0 with du = 0 (a least value of u) every slope is 0; with du != 0 and r >= 1 the rule
+    r u^(r-1) du holds, and with r < 1 the slope is unbounded and refused (rule 6.3.9)."""
+    if q == 1 and (type(x) is not Jet and not isinstance(x, Dual)):
+        return x**p
+    if type(x) is Jet or isinstance(x, Dual):
+        base = x.base
+        value = rational_power(base, p, q)
+        low = _primal(base)
+        zero = low == 0.0 if not isinstance(low, Quantity) else low.upper == 0.0 and low.lower == 0.0
+        if zero:
+            flat = _primal(x.slope)
+            flat = flat == 0.0 if not isinstance(flat, Quantity) else flat.upper == 0.0 and flat.lower == 0.0
+            if flat:
+                slope = x.slope * 0.0
+            elif 0 < p < q:
+                raise ValueError(f"u^({p}/{q}) has an unbounded slope at u = 0 (rule 6.3.9)")
+            else:
+                slope = rational_power(base, p - q, q) * x.slope * float(p) / float(q)
+        else:
+            slope = value / base * x.slope * float(p) / float(q)
+        return Jet(value, slope, x.tag) if type(x) is Jet else Dual.of(value, slope, x.tag)
+    if isinstance(x, Quantity):
+        from mathematics import functions  # Tier 9's proven exp and log
+        return functions.rational_power(x, p, q)
+    if q == 2:
+        return math.sqrt(x) ** p
+    return math.pow(x, p / q)
 
 
 def sin(x):
@@ -218,6 +288,8 @@ def sqrt(x):
     """The square root, d sqrt u = du / (2 sqrt u), in either arithmetic (A10.2)."""
     if type(x) is Jet:
         root = sqrt(x.base)
+        if _primal(x.base) == 0.0 and _primal(x.slope) == 0.0:  # A10.2: a least value of 0 (rule 6.3.9)
+            return Jet(root, x.slope * 0.0, x.tag)
         return Jet(root, x.slope / (2.0 * root), x.tag)
     if type(x) is float:
         return math.sqrt(x)

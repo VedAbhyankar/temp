@@ -50,10 +50,10 @@ E301 = Error(
 
 E419 = Error(
     code="E419",
-    primary=Span("ball.scene", 4, 5, 15, "3 components"),
+    primary=Span("ball.scene", 4, 9, 19, "3 components"),
     message="the program's vectors have different counts of components.",
     help="write every vector with the scene's axes: (0, 0) m in a plane, or a vector of 3 for space.",
-    secondary=(Span("ball.scene", 5, 5, 25, "2 components"),),
+    secondary=(Span("ball.scene", 5, 12, 32, "2 components"),),
 )
 
 
@@ -72,10 +72,10 @@ def test_the_table_holds_the_90_codes_of_section_4_4_once_each():
     # 90 codes of section 4.4, E225 (note 161, D34), the film's E428 to E431 and E611 (note 153), the link's E706,
     # E707 and E715 (the toolchain), the action's E440 to E447 (action_language.md, A1), E448 (A4), E449 (A8.7) and
     # E450 (A9.1), E226 (annex A of the specification) and E451 (rule 6.3.3)
-    assert len(spec_codes) == 104
-    assert len(set(spec_codes)) == 104
+    assert len(spec_codes) == 111  # and the codes of the laws, fields and variables added since, to 111
+    assert len(set(spec_codes)) == 111
     assert set(spec_codes) == set(errors.CODES)
-    assert len(errors.CODES) == 104
+    assert len(errors.CODES) == 111
 
 
 def test_the_phases_are_the_twelve_of_E1_and_each_code_sits_in_its_family_of_E2():
@@ -100,7 +100,7 @@ def test_E301_prints_the_example_of_S4_exactly():
 
 
 def test_E419_prints_the_example_of_S34_exactly():
-    block = _spec_block("ball.scene:4:5-15: error E419")
+    block = _spec_block("ball.scene:4:9-19: error E419")
     text = errors.format_error(E419, _sources_from(block, "ball.scene"))
     assert text.splitlines() == block
 
@@ -123,7 +123,7 @@ def test_E301_and_E419_in_JSON_carry_the_fields_of_E1():
     assert decoded["label"] == "3 components"
     assert decoded["phase"] == "types"
     assert decoded["secondary"] == [
-        {"file": "ball.scene", "line": 5, "first": 5, "last": 25, "label": "2 components"}
+        {"file": "ball.scene", "line": 5, "first": 12, "last": 32, "label": "2 components"}
     ]
 
 

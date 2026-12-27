@@ -15,6 +15,7 @@ equality (K2): two trees that differ only in where their text stands are equal.
 
 from __future__ import annotations
 
+from fractions import Fraction
 from dataclasses import dataclass, field, fields, is_dataclass
 from enum import Enum
 from typing import Optional, Union
@@ -519,12 +520,28 @@ class Power:
 
 @dataclass(frozen=True)
 class Exponent:
-    """exponent = [ "-" ] INTEGER ;"""
+    """exponent = [ "-" ] NUMBER | "(" [ "-" ] NUMBER [ "/" NUMBER ] ")" ;"""
 
     minus: Optional[Token]
     value: Token
     comments: tuple[str, ...]
     span: Span = field(compare=False)
+    below: Optional[Token] = None
+    grouped: bool = False
+
+    def ratio(self) -> tuple[int, int]:
+        """The exponent as the exact fraction p/q in lowest terms, q > 0 (rule 5.3, T-Pow): 1.5 is (3, 2)."""
+        exact = Fraction(self.value.text) / Fraction(self.below.text if self.below is not None else 1)
+        if self.minus is not None:
+            exact = -exact
+        return exact.numerator, exact.denominator
+
+    def written(self) -> str:
+        """The exponent as written, in its canonical spacing."""
+        text = ("-" if self.minus is not None else "") + self.value.text
+        if self.below is not None:
+            text += "/" + self.below.text
+        return f"({text})" if self.grouped else text
 
 
 @dataclass(frozen=True)

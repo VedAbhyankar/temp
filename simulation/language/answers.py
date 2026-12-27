@@ -252,7 +252,8 @@ def _expression(run, question):
         if kind == "negate":
             return evaluate.negate_value(values[0]), label
         if kind == "power":
-            return evaluate.power_value(values[0], args["exponent"].n), label
+            return evaluate.power_value(values[0], args["exponent"].n,
+                                        args["root"].n if "root" in args else 1), label
         return evaluate.call_value(args["name"].word, values), label
     except (ArithmeticError, ValueError, DimensionError) as refusal:
         raise _Refused(errors.Error(

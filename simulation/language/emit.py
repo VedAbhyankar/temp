@@ -274,7 +274,7 @@ class _Trees:
             x = self(tree["neg"])
             return [S.negate(c) for c in x] if isinstance(x, list) else S.negate(x)
         if "pow" in tree:
-            return S.power(self(tree["pow"]), tree["n"])
+            return S.power(self(tree["pow"]), (tree["n"], tree["d"]) if "d" in tree else tree["n"])
         if "part" in tree:
             return self(tree["part"])[tree["i"]]
         if "vec" in tree:
@@ -304,7 +304,7 @@ class _Trees:
                 return S.sqrt(_dot(args[0], args[0]))
             if name == "dot":
                 return _dot(args[0], args[1])
-            if name in S.FUNCTIONS:
+            if name in ("sin", "cos", "sqrt"):
                 return S.FUNCTIONS[name](args[0])
             raise NotEmitted(f"the function {name}: the emitted runtime holds sin, cos and sqrt")
         raise NotEmitted(f"an expression tree {tree!r}")

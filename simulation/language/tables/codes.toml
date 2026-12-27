@@ -118,8 +118,8 @@ help = "join them with the signature's word or a comma"
 code = "E217"
 phase = "syntax"
 rule = "5.3"
-message = "an exponent is an integer literal"
-help = "write the power as one integer"
+message = "an exponent is a number or a fraction in parentheses"
+help = "write the power as a number, such as 3, 1.5 or (3/2)"
 
 [[code]]
 code = "E218"

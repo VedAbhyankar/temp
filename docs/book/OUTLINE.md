@@ -395,13 +395,13 @@ written from its laws, the closed form and the historical figure beside the run:
 - ACCELERATED_CABIN (needed): Corollary VI, a cabin whose every body is urged alike along parallel lines.
 
 Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
-- `exp` of a large negative argument is refused (A9.5: e^−5465 lies beyond binary64), so a contact softened by
-  log(1 + exp(x/s)) cannot be written; the worlds use the algebraic ramp (x + √(x² + s²))/2.
-- A dissipation `1/3 * c * norm(B.v)^3` stops with a division by zero when a body is at rest (the derivative of the
+- ~~`exp` of a large negative argument is refused (A9.5: e^−5465 lies beyond binary64), so a contact softened by
+  log(1 + exp(x/s)) cannot be written; the worlds use the algebraic ramp (x + √(x² + s²))/2.~~ Fixed (3c93d08d1, rule 5.7).
+- ~~A dissipation `1/3 * c * norm(B.v)^3` stops with a division by zero when a body is at rest (the derivative of the
   norm at zero); an exponent must be an integer (E217), so (𝐯·𝐯)^{3/2} cannot be written. The worlds start every
-  pendulum with a rate of 10⁻⁹ rad/s.
-- A body or coordinate named A, B, C or c collides with a unit or a constant (ampere, coulomb, the speed of light) and
-  is refused with E200 messages that do not say so.
+  pendulum with a rate of 10⁻⁹ rad/s.~~ Fixed (c3ad4bffb, rules 5.3 and 6.3.9); the emitted step still holds no corner at rest.
+- ~~A body or coordinate named A, B, C or c collides with a unit or a constant (ampere, coulomb, the speed of light) and
+  is refused with E200 messages that do not say so.~~ Fixed (aee237186, rule 3.6).
 - `frame turning` turns in a plane (two axes) or with a planet's ground; a vessel turning about its own upright axis
   in three axes cannot be written with it.
 - A gravitational mass apart from the inertial mass has no slot; the pendulum world writes it into the potential.
@@ -455,7 +455,7 @@ figures `tools/book_figures/part1_gravity.py`, from runs reduced by `part1_gravi
 Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
 - An `anchor` takes no mass, so a fixed source is written as a potential term of each body it pulls; with no sum
   over a list of bodies, a shell of 162 points is 162 terms written out by a script.
-- `^` takes only an integer exponent; the power 1 + 4/243 is written with `exp` and `log`.
+- ~~`^` takes only an integer exponent; the power 1 + 4/243 is written with `exp` and `log`.~~ Fixed (c3ad4bffb, rule 5.3): `x^(247/243)` for a pure number.
 - The fall from the tangent, the area swept and the angle of the apsides are reduced from the trajectory in Python;
   `ask` was not used on the action worlds (it fails on them, as Chapter 7 found).
 - The Runge–Kutta rule is chosen per system from Python, as in Chapter 8.
@@ -498,8 +498,8 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-26)
 - A body's place written as a function of a coordinate whose speed vanishes at a point (the cycloid's cusp) gives a
   singular mass there; the bead starts at φ = 0.001 rad. An arc-length coordinate would need the inverse of the arc
   length, which the language cannot yet write.
-- The coordinates `s` and `c` are refused as names (they read as the second and the unit c); the world names them
-  `along`, `turn` and `roll`.
+- ~~The coordinates `s` and `c` are refused as names (they read as the second and the unit c); the world names them
+  `along`, `turn` and `roll`.~~ Fixed (aee237186, rule 3.6).
 - (Withdrawn 2026-12-27.) The language names an action world's rule by a line `integrator rk4` under
   `theory newtonian`; the runs set it from Python as well, to the same effect.
 
@@ -540,9 +540,9 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-26)
   no line, the solver chooses by A10.9 (Störmer–Verlet for a separable H, the midpoint rule where M depends on q, RK4
   with a dissipation).
 - A run at several steps (h, h/2, h/4) of one program is not a construct; the reduction rewrites the `step` line.
-- A Rayleigh function in |𝐯|³ cannot start at 𝐯 = 0 (E801, division by zero in the nested dual numbers): the ball
+- ~~A Rayleigh function in |𝐯|³ cannot start at 𝐯 = 0 (E801, division by zero in the nested dual numbers): the ball
   thrown down starts at 1 m/s, and each air globe 0.01 s after its release, at the place and speed its own
-  acceleration gives (a start at the full g put every globe 0.4 ms early).
+  acceleration gives (a start at the full g put every globe 0.4 ms early).~~ Fixed (c3ad4bffb, rule 6.3.9).
 - The watches' windows fail (A0.2, an infinite width) on a system stepped by `forward-euler`; the landing is read from
   the trajectory.
 - The principles report's Rayleigh balance integrates 2R whatever the degree of R; for R = k|𝐯|³/3 the power is 3R, and

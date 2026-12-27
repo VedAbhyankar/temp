@@ -815,7 +815,7 @@ def _to_symbolic(tree, world, axes):
         x = _to_symbolic(tree["neg"], world, axes)
         return [S.negate(c) for c in x] if isinstance(x, list) else S.negate(x)
     if "pow" in tree:
-        return S.power(_to_symbolic(tree["pow"], world, axes), (tree["n"], 1))
+        return S.power(_to_symbolic(tree["pow"], world, axes), (tree["n"], tree.get("d", 1)))
     if "op" in tree:
         a, b = _to_symbolic(tree["a"], world, axes), _to_symbolic(tree["b"], world, axes)
         op = tree["op"]

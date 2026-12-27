@@ -4,23 +4,15 @@ From a stone let fall to the quanta, every number with its range.
 
 ### Preface
 
-This book teaches physics as it was found, from measurements. It opens in June 1710, with two glass globes dropped together from the top of St Paul's in London and timed against a pendulum that beat seconds, and it asks what the numbers in Newton's record of that trial mean: what it is for a height to be 220 feet, how far a reading of 4 seconds can be from the time the globes took, and what a theory must do to predict that time. From there it follows the questions that measurements put to physics, in about the order they were put: how bodies move, and why; force and mass, energy and momentum; one law of gravitation for the apple and the Moon, and what it takes to follow an orbit for centuries; bodies that turn, collide and rest on one another; the spring and the wave; the principle of least action; charges, currents and light; temperature, entropy and the direction of time; a speed of light that is the same for every observer, and gravitation as the geometry of spacetime; matter as a continuum; and the quanta.
+This book teaches physics in the order in which it was found out. It also insists on something most textbooks leave to the laboratory course: a measured number means little until you know how far it might be from the truth.
 
-Each idea arrives as the answer its discoverers gave to a question in front of them. The experiment behind it is told in full before the modern form: the apparatus drawn, the figures as they were recorded, in the units and words of their time, the reduction, and the uncertainty. Galileo's distances on folio 107v are in punti and Newton's heights in English feet, and you will see each converted, with the error of the conversion, before it is used.
+I start further back than is usual. Before anyone could measure anything, someone had to write numbers down and find out what they could express, so the two opening chapters are about number itself. A Babylonian scribe wrote the diagonal of a square to within a millionth of its true length. Some centuries later a Greek geometer proved that no ratio of whole numbers would ever give it exactly. The gap between what can be written and what is true never closes, and every measurement later in the book has to be read with it in mind.
 
-Every number in the book carries its range. A measured figure comes with the least count of the instrument that gave it and the uncertainty its observer stated, or one reconstructed from the record, with the reconstruction shown. A computed figure comes as an interval that the true value is proven to lie inside, and the error of the computer's own arithmetic is counted in that interval with the rest; Chapter 1 and Interlude A show how this is done. A formula that holds only approximately, such as a pull taken as the same at every height near the ground, carries the size of the first thing it leaves out. Where a prediction meets a measurement, the two are compared in units of their combined standard uncertainty: within three of those units they agree, beyond five they disagree, and in between the evidence does not yet decide.
+From there the book follows the history, more or less. Each idea arrives with the experiment that forced it on its discoverers, and I give their numbers as they recorded them, in their own units, before translating. When Galileo writes punti, so do we, until we have worked out how long a punto was. The mathematics is the mathematics of the time. Galileo argued by proportion, as Euclid had taught him to, and his proofs appear here in that form; the calculus has to wait for Chapter 11, where Newton and Leibniz invent it.
 
-The book assumes school algebra, geometry and trigonometry, and the patience to follow an argument one step at a time. The rest of the mathematics is built where the physics first needs it, with its proofs: proportion in the Prologue, coordinates and vectors in Chapter 6, the derivative and the integral in Chapter 11, and later the complex numbers, linear algebra, Fourier analysis and the geometry of curved spaces. The interludes treat the mathematics and the numerical methods of the chapters around them, and the appendices gather the proofs, the methods and the data for reference. Each chapter ends with problems, graded from one star (★) to three (★★★).
+You will need the algebra and geometry taught at school, with enough trigonometry to read a sine. Each chapter closes with problems, graded by stars from one to three.
 
-Every figure is computed from the numbers it shows as the page is made; none is drawn by hand. Where moving a parameter teaches more than a page, the figure runs in your browser on the same arithmetic, and its controls can be dragged. Where a whole scene teaches more than a figure, a card beside the text names a preset: a world you open in the sandbox, a program that runs on your own computer, where you can play the world, pause it, step it, drag its bodies and change its settings. From the folder that holds the book's sources, the ball dropped from 20 m opens with
-
-```
-python tools/world.py open worlds/tier0/BALL_DROP.scene
-```
-
-and each card prints the line for its own world, with the shorter `python -m viz --preset KEY` that opens the same preset by its name. The file the line names is a short program in plain words: the scene, its bodies, their masses, places and velocities, and when the run stops. Change a number in it and open it again, and the world runs with the change. Add `--run` to run the world to its stop as it opens, or `--screenshot PICTURE.png` to save the window as a picture. A preset whose world has not yet been written out as a file opens by its name alone, and its card gives that line.
-
-The blocks titled "In the simulation", closed until you open them, say how a passage is computed: the function that does it, the assumptions it checks as it runs, the preset that shows it, and the numbers a run gives. They are there for the reader who wants to see the machinery or check a figure. A reader who never opens one reads a complete physics book.
+The book was written alongside a physics engine, a program that computes the worlds the chapters describe. Wherever the engine supplies a number, a closed box headed "In the simulation" explains how it was computed and gives the command that opens that world on your own computer. Nothing in the text depends on those boxes, and you can read the whole book without opening one.
 
 ## Prologue. Number and measure
 
@@ -28,12 +20,6 @@ Number as the scribes and the geometers knew it, ratio without a common measure,
 
 - Prologue 1. Number and ratio
 - Prologue 2. Measure and its error
-
-## Describing motion
-
-Where a body is, and how a computer can give its position with a proof of how wrong the position may be.
-
-- Chapter 1. Numbers that know their own error
 
 ## Part I. Mathematical nature
 
@@ -51,17 +37,18 @@ The heavens put into geometry, and then the motions on the Earth: the wandering 
 
 ## Part II. Mechanics becomes analytical
 
-The calculus of Newton, Leibniz and the Bernoullis, and the equation of motion Euler wrote with it for any body in three dimensions, stepped by his own rule.
+The calculus of Newton, Leibniz and the Bernoullis, and the equation of motion Euler wrote with it for any body in three dimensions, stepped by his own rule; bodies that press, strike and rub, and water that runs.
 
 - Chapter 11. The calculus
 - Chapter 12. The equation of motion
 - Interlude B. Stepping a law
+- Chapter 15. Contact, impact and friction
+- Interlude C. Many contacts at once
+- Chapter 16. Fluids
 
-## Part IV. Bodies with extent
+## From the earlier edition, being rewritten
 
-Bodies that turn, touch and rest on one another.
-
-- Interlude C. Solving many contacts at once
+The pages from here on are the earlier edition. They are rewritten in the order of the outline, and each one rewritten takes its place above this line.
 
 ## Part V. Vibration and waves
 
@@ -74,8 +61,6 @@ The spring, and a push that travels at a finite speed.
 
 Mechanics rewritten from one principle, and what it says about the long run.
 
-- Chapter 15. Lagrange
-- Chapter 16. Hamilton, phase space and chaos
 - Interlude D. Geometry of numerical integration
 
 ## Part VII. Fields

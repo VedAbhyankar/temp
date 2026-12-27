@@ -181,7 +181,7 @@ class _Writer:
         return _quote(token.text)
 
     def exponent(self, exponent):
-        return ("-" if exponent.minus is not None else "") + exponent.value.text
+        return exponent.written()
 
     def unit_power(self, power):
         symbol = "deg" if power.symbol.text == "degrees" else power.symbol.text
@@ -511,6 +511,7 @@ class _Writer:
             else:
                 line = self.head(child)
             lines.append("  " * indent + line)
+        lines += self.comments(block.end_comments, indent)  # K7: a comment at the header's end stays
         return lines
 
     def statement_entry(self, index, statement):
