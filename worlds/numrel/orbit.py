@@ -12,7 +12,9 @@ FINEST = 6   # the finest level: 5 gives m / h = 8 per hole, 6 gives 16
 
 
 def build(h0=2.0):
-    f = Forest(h0, planes="z", gap=0.5)
+    # after the merger the final hole (mass about 0.95, horizon about 1 across in these coordinates) must sit inside
+    # its finest box: level 5 widens to 1.5, level 4 to 2.5, level 6 goes (the run without this went NaN at t = 84)
+    f = Forest(h0, planes="z", gap=0.5, after_merger={4: 2.5, 5: 1.5})
     d, p = SEPARATION / 2, MOMENTUM
     f.add_black_hole(0.5, (d, 0, 0), (0, p, 0))
     f.add_black_hole(0.5, (-d, 0, 0), (0, -p, 0))

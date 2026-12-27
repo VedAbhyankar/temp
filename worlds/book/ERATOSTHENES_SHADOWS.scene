@@ -1,0 +1,67 @@
+scene "Eratosthenes: the noon shadows at Syene and Alexandria on the solstice"
+  description "The Sun, one astronomical unit away, and the Earth, a sphere of 6371 km turning under it. Two gnomons of 1 m stand at Syene (24.09 degrees north) and Alexandria (31.20 degrees north) on the meridian that passes the Sun at the run's noon. Light goes in straight lines: each shadow's tip is where the ray from the Sun through the gnomon's tip meets the ground. Each gnomon and its shadow are drawn in the site's own frame (north to the right, up upward, east out of the picture), the two side by side. At noon Syene's shadow all but vanishes and Alexandria's is at its shortest, 7.5 degrees from the vertical: the difference of the two, 7.1 degrees, is the arc between the cities, about one fiftieth of the circle. The wheel drawn below them turns once a day with the Earth and shows the hour."
+  link SyeneTip SyeneShadow AlexTip AlexShadow SyeneFoot SyeneTip AlexFoot AlexTip DialCentre Dial
+  show system
+  no_evidence "Cleomedes reports 7.2 degrees, a fiftieth of the circle, at Alexandria and no shadow at Syene; the latitudes (from the outline, not checked), an obliquity of 23.73 degrees for about 240 BC, and Alexandria taken on Syene's meridian (it lies 3 degrees west) are the run's"
+
+tier 10
+
+axes 3
+step 60 s
+theory newtonian
+
+let AU = 149597870700 m
+let R = 6371000 m
+let dec = 23.73 deg
+let gnomon = 1 m
+
+# The hour angle of the Sun from the meridian of the two sites: -30 degrees two hours before noon, 15 degrees an hour.
+let turn = -30 deg + 2 * pi * 1 rad / (86400 s) * t
+# The dial below the gnomons turns with the hour angle: a free wheel, set going at one turn a day.
+coordinate hour
+  start -30 deg
+  rate 2 * pi * 1 rad / (86400 s)
+body Dial
+  mass 1 kg
+  place = (0.4 m + 0.15 m * sin(hour), -0.4 m + 0.15 m * cos(hour), 0 m)
+body DialCentre
+  place = (0.4 m, -0.4 m, 0 m)
+
+let latSyene = 24.09 deg
+# S . north, S . east and S . up - R, with S the Sun and north, east, up the site's own directions.
+let northSyene = AU * (sin(dec) * cos(latSyene) - cos(dec) * sin(latSyene) * cos(turn))
+let eastSyene = -AU * cos(dec) * sin(turn)
+let upSyene = AU * (cos(latSyene) * cos(dec) * cos(turn) + sin(latSyene) * sin(dec)) - (R + gnomon)
+body SyeneFoot
+  place = (0 m, 0 m, 0 m)
+body SyeneTip
+  place = (0 m, gnomon, 0 m)
+body SyeneShadow
+  place = (0 m - gnomon * northSyene / upSyene, 0 m, -gnomon * eastSyene / upSyene)
+
+let latAlex = 31.20 deg
+# S . north, S . east and S . up - R, with S the Sun and north, east, up the site's own directions.
+let northAlex = AU * (sin(dec) * cos(latAlex) - cos(dec) * sin(latAlex) * cos(turn))
+let eastAlex = -AU * cos(dec) * sin(turn)
+let upAlex = AU * (cos(latAlex) * cos(dec) * cos(turn) + sin(latAlex) * sin(dec)) - (R + gnomon)
+body AlexFoot
+  place = (0.8 m, 0 m, 0 m)
+body AlexTip
+  place = (0.8 m, gnomon, 0 m)
+body AlexShadow
+  place = (0.8 m - gnomon * northAlex / upAlex, 0 m, -gnomon * eastAlex / upAlex)
+
+ask Syene_angle = atan2(sqrt((SyeneShadow.x - SyeneFoot.x)^2 + (SyeneShadow.z - SyeneFoot.z)^2), gnomon) / 1 deg as "angle of the noon shadow from the gnomon, degrees"
+ask Alex_angle = atan2(sqrt((AlexShadow.x - AlexFoot.x)^2 + (AlexShadow.z - AlexFoot.z)^2), gnomon) / 1 deg as "angle of the noon shadow from the gnomon, degrees"
+
+ask shortest_Alexandria_deg = (atan2(sqrt((AlexShadow.x - AlexFoot.x)^2 + (AlexShadow.z - AlexFoot.z)^2), gnomon) / 1 deg) min
+ask noon_Syene_deg = (atan2(sqrt((SyeneShadow.x - SyeneFoot.x)^2 + (SyeneShadow.z - SyeneFoot.z)^2), gnomon) / 1 deg) min
+ask arc_between_deg = (atan2(sqrt((AlexShadow.x - AlexFoot.x)^2 + (AlexShadow.z - AlexFoot.z)^2), gnomon) / 1 deg) min - (atan2(sqrt((SyeneShadow.x - SyeneFoot.x)^2 + (SyeneShadow.z - SyeneFoot.z)^2), gnomon) / 1 deg) min
+# The closed forms beside the run: at noon a site's zenith distance of the Sun is latitude less declination.
+ask closed_Alexandria_deg = (latAlex - dec) / 1 deg
+ask closed_Syene_deg = (latSyene - dec) / 1 deg
+# Eratosthenes's figure, a fiftieth of the circle, read to a tenth of a degree.
+let fiftieth = 7.2 +- 0.1
+compare (atan2(sqrt((AlexShadow.x - AlexFoot.x)^2 + (AlexShadow.z - AlexFoot.z)^2), gnomon) / 1 deg) min - (atan2(sqrt((SyeneShadow.x - SyeneFoot.x)^2 + (SyeneShadow.z - SyeneFoot.z)^2), gnomon) / 1 deg) min with fiftieth as "the arc from Syene to Alexandria, a fiftieth of the circle"
+
+stop at 14400 s

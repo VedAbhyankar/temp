@@ -1,0 +1,85 @@
+scene "Kater's reversible pendulum: one period from either knife edge"
+  description "A weightless bar with two knife edges 39.13829 inches apart (Kater's measured length of the seconds pendulum), a weight of 5 kg below the lower edge and a slider of 4 kg between the edges. Hung from one edge it is pendulum A, turned over and hung from the other it is pendulum B; the two are drawn side by side. With the slider at 17.851 cm from the upper edge their angles keep step: the periods are equal, and then the distance between the edges is the length of the simple pendulum of that period. C and D are the same bar with the slider 3 cm lower: hung from either edge they drift apart."
+  link PivotA A1 B1 B2 PivotC C1 D1 D2
+  show system
+  no_evidence "a weightless bar with two point weights and ideal knife edges, no air; the check is Kater's principle: equal periods give the length of the equivalent simple pendulum, here the distance between the edges; Kater's own length 39.13829 in (Phil. Trans. 108, 1818; the record seconds_pendulum) is the edge distance"
+
+tier 10
+
+axes 2
+step 0.01 s
+planet earth
+theory newtonian
+
+let knives = 39.13829 * 0.0254 m
+let weight = 1.1 m
+let slider = 0.1785132 m
+let moved = slider + 0.03 m
+
+coordinate thA
+  start 3 deg
+  rate 0 rad/s
+coordinate thB
+  start 3 deg
+  rate 0 rad/s
+coordinate thC
+  start 3 deg
+  rate 0 rad/s
+coordinate thD
+  start 3 deg
+  rate 0 rad/s
+body PivotA
+  place = (0.0 m, 0 m)
+body A1
+  mass 5 kg
+  place = (0.0 m + (weight) * sin(thA), -(weight) * cos(thA))
+body A2
+  mass 4 kg
+  place = (0.0 m + (slider) * sin(thA), -(slider) * cos(thA))
+body PivotB
+  place = (0.9 m, 0 m)
+body B1
+  mass 5 kg
+  place = (0.9 m + (knives - weight) * sin(thB), -(knives - weight) * cos(thB))
+body B2
+  mass 4 kg
+  place = (0.9 m + (knives - slider) * sin(thB), -(knives - slider) * cos(thB))
+body PivotC
+  place = (2.2 m, 0 m)
+body C1
+  mass 5 kg
+  place = (2.2 m + (weight) * sin(thC), -(weight) * cos(thC))
+body C2
+  mass 4 kg
+  place = (2.2 m + (moved) * sin(thC), -(moved) * cos(thC))
+body PivotD
+  place = (3.1 m, 0 m)
+body D1
+  mass 5 kg
+  place = (3.1 m + (knives - weight) * sin(thD), -(knives - weight) * cos(thD))
+body D2
+  mass 4 kg
+  place = (3.1 m + (knives - moved) * sin(thD), -(knives - moved) * cos(thD))
+
+watch swing_A: A2.x reaches 0.0 m
+watch swing_B: B2.x reaches 0.9 m
+watch swing_C: C2.x reaches 2.2 m
+watch swing_D: D2.x reaches 3.1 m
+
+ask angle_A = atan2(A2.x - 0.0 m, -A2.y) / 1 deg as "angle of the bar, degrees: A and B (slider right)"
+ask angle_B = atan2(B2.x - 0.9 m, -B2.y) / 1 deg as "angle of the bar, degrees: A and B (slider right)"
+ask angle_C = atan2(C2.x - 2.2 m, -C2.y) / 1 deg as "angle of the bar, degrees: C and D (slider 3 cm low)"
+ask angle_D = atan2(D2.x - 3.1 m, -D2.y) / 1 deg as "angle of the bar, degrees: C and D (slider 3 cm low)"
+ask period_A = (swing_A[21].time - swing_A[1].time) / 10
+ask period_B = (swing_B[21].time - swing_B[1].time) / 10
+ask period_C = (swing_C[21].time - swing_C[1].time) / 10
+ask period_D = (swing_D[21].time - swing_D[1].time) / 10
+
+# The simple pendulum of the edges' distance, at the planet's pull at its surface.
+ask closed_period = 2 * pi * sqrt(knives / surface_pull(earth))
+# With the swing of 3 degrees the period is longer by the factor 1 + theta^2 / 16 (the first term of the elliptic integral).
+ask closed_period_at_3_deg = 2 * pi * sqrt(knives / surface_pull(earth)) * (1 + (3 / 180 * pi)^2 / 16)
+ask slider_right_A_less_B = (swing_A[21].time - swing_A[1].time - (swing_B[21].time - swing_B[1].time)) / 10
+ask slider_low_C_less_D = (swing_C[21].time - swing_C[1].time - (swing_D[21].time - swing_D[1].time)) / 10
+
+stop at 30 s

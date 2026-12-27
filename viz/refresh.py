@@ -336,10 +336,11 @@ class Refresh:
             focus = None if self.preset is None else self.preset.focus
             kept = None if getattr(self, "_slow_due_now", True) else self.phase_view._model
             self.phase_view.links = getattr(self.preset, "links", ())
+            self.phase_view.zoom = getattr(self.preset, "zoom", ())
             record = self.preview_record
             kept_extent = getattr(self, "_phase_extent", None)
             if record is not None and (kept_extent is None or kept_extent[0] is not record):
-                kept_extent = self._phase_extent = (record, phase_view.extent_of(record.scene, focus))
+                kept_extent = self._phase_extent = (record, phase_view.extent_of(record.scene, focus, self.phase_view.zoom))
             self.phase_view.extent = () if record is None else kept_extent[1]
             self.phase_view.show_state(phase_view.model(self.scene, focus, kept, self.phase_view.panel))
         if getattr(self, "phase_portrait_action", None) is not None and self.phase_portrait_action.isChecked():

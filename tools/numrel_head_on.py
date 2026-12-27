@@ -207,13 +207,13 @@ def report(runs, umax, u0=20.0):
     return summary, E
 
 
-def run(h0, until, out):
+def run(h0, until, out, world="head_on_refined"):
     """Evolve the world at coarse spacing h0 and record psi4 (l = 2, 4) at the radii, the tracks and the horizon."""
     import importlib.util
     import time
     from simulation.numrel.horizon import HorizonFinder
     from simulation.numrel.waves import Extractor
-    spec = importlib.util.spec_from_file_location("w", ROOT / "worlds" / "numrel" / "head_on_refined.py")
+    spec = importlib.util.spec_from_file_location("w", ROOT / "worlds" / "numrel" / f"{world}.py")
     w = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(w)
     t0 = time.time()
@@ -263,9 +263,10 @@ def main():
     p.add_argument("--h0", type=float)
     p.add_argument("--until", type=float, default=135.0)
     p.add_argument("--out")
+    p.add_argument("--world", default="head_on_refined", help="a world of worlds/numrel built on nested boxes")
     a = p.parse_args()
     if a.cmd == "run":
-        run(a.h0, a.until, a.out)
+        run(a.h0, a.until, a.out, a.world)
     else:
         report(a.runs, a.umax)
 

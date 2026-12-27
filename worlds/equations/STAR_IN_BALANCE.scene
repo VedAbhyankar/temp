@@ -1,0 +1,30 @@
+scene "A star in hydrostatic balance, in SI units, with a polytropic equation of state"
+  description "dP/dr = -G m rho / r^2 and dm/dr = 4 pi r^2 rho, with the equation of state P = K rho^(4/3) solved for rho at each radius, from the centre to the surface where the pressure reaches zero. The radius is Lane-Emden's alpha xi_1."
+
+tier 19
+
+let big_g = 6.67430e-11 N m^2/kg^2
+let rho_c = 76000 kg/m^3
+let unit_rho = 1 kg/m^3
+let k_poly = 3.8e10 Pa
+let r0 = 1000 m
+let p_c = k_poly * (rho_c / unit_rho) * exp(log(rho_c / unit_rho) / 3)
+
+variable r
+  start r0
+  until pressure
+variable pressure
+  start p_c - 2 / 3 * pi * big_g * rho_c^2 * r0^2
+variable mass
+  start 4 / 3 * pi * r0^3 * rho_c
+variable rho
+  start rho_c
+equation balance pressure.r = -big_g * mass * rho / r^2
+equation shell mass.r = 4 * pi * r^2 * rho
+equation state pressure = k_poly * (rho / unit_rho) * exp(log(rho / unit_rho) / 3)
+
+stop at 1 s
+
+ask radius = r.value
+ask star_mass = mass.value
+ask emden_radius = sqrt(4 * k_poly / (4 * pi * big_g) * exp(-2 / 3 * log(rho_c / unit_rho)) / unit_rho^2) * 6.896848619

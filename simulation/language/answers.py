@@ -169,6 +169,11 @@ def _value(run, question):
     if kind in ("arith", "negate", "power", "call"):
         return _expression(run, question)
     label = "estimated" if readings.world_estimate(run.scene) is not None else "proven"
+    if kind == "variable":  # annex C: a variable at the stop, an estimate (A10.41)
+        world = run.names.get(("variable", args["variable"].name))
+        if world is None:
+            raise _Cannot(f"there is no variable {args['variable'].name!r} in the run")
+        return world.quantity(args["variable"].name), "estimated"
     if kind == "field":  # annex C: a field's reading of the run, an estimate (A10.36)
         return _field_reading(run, args["field"].name, args["reading"].word), "estimated"
     if getattr(run.names.get(("body", getattr(args.get("body"), "name", None))), "field_trace", None) is not None:

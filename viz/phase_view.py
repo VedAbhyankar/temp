@@ -74,7 +74,7 @@ def model(scene, focus=None, kept=None, panel=None):
     }
 
 
-def extent_of(scene, focus=None):
+def extent_of(scene, focus=None, zoom=()):
     """Every place (x, y) the focus system's particles took in the run `scene` holds, thinned: the box the drawing
     keeps while it plays."""
     rows = [r for r in readings.lagrangian_systems(scene) if r["twin_of"] is None]
@@ -86,8 +86,11 @@ def extent_of(scene, focus=None):
     stride = max(1, len(history) // 200)
     found = []
     for _, phase, _ in history[::stride] + [history[-1]]:
-        for place in record.system.places(list(phase.q), phase.t):
-            found.append(tuple(float(getattr(c, "value", c)) for c in place[:2]))
+        places = record.system.places(list(phase.q), phase.t)
+        names = [part["name"] for part in (getattr(record.system, "world", None) or {}).get("particles", [])]
+        for name, place in zip(names or [None] * len(places), places):
+            if not zoom or name in zoom:
+                found.append(tuple(float(getattr(c, "value", c)) for c in place[:2]))
     return tuple(found)
 
 
@@ -104,6 +107,7 @@ class PhaseView(QWidget):
         self._trail = []  # the focus system's places as shown, for its trace (no physics)
         self.panel = None  # A2: "phase portrait", "section" or "system" gives that panel the whole view; None, all four
         self.links = ()  # the header's `link` (rule 6.7.2): names of particles, in pairs
+        self.zoom = ()  # the header's `zoom`: the particles the drawing is fitted to; the others may lie outside it
         self.extent = ()  # every place of the run previewed, (x, y), so the drawing holds still while it plays
 
     def overlay_shown(self):
@@ -193,12 +197,17 @@ class PhaseView(QWidget):
         if not places:
             return
         trace = [p for shown in self._trail for p in shown] + list(self.extent)
-        xs = [0.0] + [p[0] for p in places + trace]
-        ys = [0.0] + [p[1] for p in places + trace]
+        if self.zoom and self.extent:  # the zoomed particles' places over the run alone
+            xs, ys = [p[0] for p in self.extent], [p[1] for p in self.extent]
+        else:
+            xs = [0.0] + [p[0] for p in places + trace]
+            ys = [0.0] + [p[1] for p in places + trace]
         span = max(max(xs) - min(xs), max(ys) - min(ys), 1e-12) * 1.3
         cx, cy = 0.5 * (max(xs) + min(xs)), 0.5 * (max(ys) + min(ys))
         frame = _square(box, (cx - span / 2, cx + span / 2, cy - span / 2, cy + span / 2))
         chain = row["kind"] in ("pendulum", "double pendulum", "triple pendulum")
+        painter.save()
+        painter.setClipRect(box)
         for k in range(len(places)):
             _line(painter, box, frame, [shown[k] for shown in self._trail], QPen(FAINT, 1))
         points = [_map(box, frame, 0.0, 0.0)] + [_map(box, frame, *p) for p in places]
@@ -222,7 +231,8 @@ class PhaseView(QWidget):
         if self.panel == "system" and len(named) <= 12:
             painter.setPen(ink)
             for label, point in named.items():
-                painter.drawText(point + QPointF(8, -8), label)
+                painter.drawText(point + QPointF(8, -8), label.replace("_", " "))
+        painter.restore()
         lines = [f"t = {number(row['time'], 6)} s",
                  f"H = {number(row['hamiltonian'], 9)} J, drift {number(row['hamiltonian_drift'], 3)} J"]  # fmt: skip
         for twin in self._model["twins"]:

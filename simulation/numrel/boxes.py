@@ -37,7 +37,11 @@ class Box:
 
 
 class Forest:
-    def __init__(self, h0, planes="z", courant=0.25, eta=1.0, ko=0.3, shift=0.25, gap=2.0):
+    def __init__(self, h0, planes="z", courant=0.25, eta=1.0, ko=0.3, shift=0.25, gap=2.0, after_merger=None):
+        """after_merger: {level: pad} for the boxes that follow holes once those holes have met (their places within
+        0.3): each listed level takes that pad (the final hole's horizon, about its mass across in these coordinates,
+        must lie inside its finest box), and the following boxes of finer levels are removed."""
+        self.after_merger = after_merger or {}
         self.h0, self.planes = h0, planes
         self.kw = dict(planes=planes, courant=courant, eta=eta, ko=ko)
         self.shift, self.gap = shift, gap
@@ -45,8 +49,9 @@ class Forest:
         self.boxes = []          # all boxes, coarsest first
         self.u_source = None
 
-    def add_black_hole(self, mass, position, momentum=(0, 0, 0), spin=(0, 0, 0)):
-        self.holes.append(dict(mass=mass, position=tuple(position), momentum=tuple(momentum), spin=tuple(spin)))
+    def add_black_hole(self, mass, position, momentum=(0, 0, 0), spin=(0, 0, 0), charge=0.0):
+        self.holes.append(dict(mass=mass, position=tuple(position), momentum=tuple(momentum), spin=tuple(spin),
+                               charge=float(charge)))
         self.positions = [h["position"] for h in self.holes]
 
     def add_box(self, level, center, half, hole=None):
@@ -62,7 +67,7 @@ class Forest:
         st = Spacetime(h_in=h, r_fine=1e9, h_out=h, extent=box.half, center=box.center, private_library=True,
                        **self.kw)
         for hh in self.holes:
-            st.add_black_hole(hh["mass"], hh["position"], hh["momentum"], hh["spin"])
+            st.add_black_hole(hh["mass"], hh["position"], hh["momentum"], hh["spin"], hh.get("charge", 0.0))
         st.u_source = self.u_source
         return st
 
@@ -92,11 +97,12 @@ class Forest:
 
     def initial_grid(self, h_in, r_fine, h_out, extent):
         """Solve the Hamiltonian constraint once on a stretched grid over the domain; every box interpolates u."""
-        if not any(any(h["momentum"]) or any(h["spin"]) for h in self.holes):
+        if not any(any(h["momentum"]) or any(h["spin"]) or h.get("charge") for h in self.holes):
             return
-        g = Spacetime(h_in=h_in, r_fine=r_fine, h_out=h_out, extent=extent, planes=self.planes, private_library=True)
+        g = Spacetime(h_in=h_in, r_fine=r_fine, h_out=h_out, extent=extent, planes=self.planes, private_library=True,
+                      axisymmetric=self.kw.get("axisymmetric", False))
         for hh in self.holes:
-            g.add_black_hole(hh["mass"], hh["position"], hh["momentum"], hh["spin"])
+            g.add_black_hole(hh["mass"], hh["position"], hh["momentum"], hh["spin"], hh.get("charge", 0.0))
         g.build()
         self.initial_residual = g.initial_residual
         g.lib.nr_interp.argtypes = [P, ctypes.c_int, IP, ctypes.c_long, P, P, P, P]
@@ -272,7 +278,32 @@ class Forest:
             self._link(c)
         return new
 
+    def _remove(self, b):
+        for c in list(b.children):
+            self._remove(c)
+        if b.parent and b in b.parent.children:
+            b.parent.children.remove(b)
+        self.boxes.remove(b)
+
+    def _merged_holes(self):
+        """After the holes met: the finest levels dropped, the listed levels' pads widened (`after_merger`)."""
+        if not self.after_merger:
+            return
+        top = max(self.after_merger)
+        for b in list(self.boxes):
+            hs = self._followed(b)
+            if len(hs) < 2 or b not in self.boxes:
+                continue
+            xs = [self.positions[k] for k in hs]
+            if max(math.dist(x, xs[0]) for x in xs) > 0.3:
+                continue
+            if b.level > top:
+                self._remove(b)
+            elif b.level in self.after_merger:
+                b.pad = (self.after_merger[b.level],) * 3
+
     def _regrid(self):
+        self._merged_holes()
         changed = True
         while changed:
             changed = False
@@ -355,11 +386,13 @@ class Forest:
         lo = [min(x[a] for x in xs) for a in range(3)]
         hi = [max(x[a] for x in xs) for a in range(3)]
         inner = 1.0 - self.shift
+        planar = [a for a in range(3) if a not in free]
         if not force and all(b.center[a] - b.half[a] <= lo[a] - inner * b.pad[a] and hi[a] + inner * b.pad[a] <= b.center[a] + b.half[a]
-               for a in free):
+               for a in free) and all(b.half[a] >= b.pad[a] for a in planar):
             return None
         center = tuple(round(0.5 * (lo[a] + hi[a]) / h) * h if a in free else 0.0 for a in range(3))
-        half = tuple(math.ceil((0.5 * (hi[a] - lo[a]) + b.pad[a]) / h) * h if a in free else b.half[a] for a in range(3))
+        half = tuple(math.ceil((0.5 * (hi[a] - lo[a]) + b.pad[a]) / h) * h if a in free else max(b.half[a], b.pad[a])
+                     for a in range(3))
         return center, half
 
     # ---- running ------------------------------------------------------------------------------------------------------

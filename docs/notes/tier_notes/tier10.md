@@ -621,6 +621,84 @@ N. Madras and A. D. Sokal, J. Stat. Phys. 50 (1988) 109; U. Wolff, Comput. Phys.
 G. Munster, Quantum Fields on a Lattice (Cambridge, 1994), ch. 1 and 7; D. Blackman and S. Vigna, ACM Trans. Math.
 Softw. 47 (2021) 36 (xoshiro256**).
 
+## The gauge row: lattice gauge fields (2026-12-27)
+
+A gauge field on a lattice lives on the links: one group element U_mu(x) for each site and axis (Wilson 1974). The
+plaquette is the product around a square: U_p = U_mu(x) U_nu(x + mu) U_mu(x + nu)^-1 U_nu(x)^-1. An action of
+P = Re tr U_p / n is gauge invariant.
+
+`simulation/gauge_ensemble.py` samples such an action for u1 (angles), zN (the
+angles 2 pi k / N) and su2 (unit quaternions), on a periodic grid of any number of axes (A10.44). Metropolis's chain
+samples u1 and su2, with the step U -> R U and R near the identity. The proposal density of R is a function of its
+angle alone, so it is symmetric under the Haar measure.
+
+The heat-bath samples zN: each link takes each of its N
+values with the weight exp(-S_k). A Metropolis flip of z2 is deterministic, and with ΔS = 0 it is always taken.
+Swept in a fixed order, the chain then stays in one class: a 3 x 3 torus at beta 0.5 gave <P> = 0.528(6) against the
+exact 0.4638 (an enumeration of the 2^18 configurations). With the heat-bath the chain is irreducible.
+
+In two dimensions the plaquettes of a gauge-fixed lattice are independent. The mean plaquette is then a
+one-plaquette integral over the group, with finite-volume terms of order <P>^V.
+
+| Check | Run | Value |
+|---|---|---|
+| U(1), beta 2, 8 x 8, 1000 sweeps | `tests/test_tier10_gauge.py` | <P> against I1(2) / I0(2) = 0.697775, within 4 errors |
+| Z2, beta 0.8 | `tests/test_tier10_gauge.py` | <P> against tanh(0.8) = 0.664037; 12 x 12 gave 0.6615(34) |
+| Z4, beta 0.8 | `tests/test_tier10_gauge.py` | <P> against sinh(0.8) / (cosh(0.8) + 1) = 0.37995; 8 x 8 gave 0.3766(26) |
+| SU(2), beta 2 | `tests/test_tier10_gauge.py` | <P> against I2(2) / I1(2) = 0.433127; 8 x 8 gave 0.4328(30) |
+| U(1), beta 2, 16 x 16, 2000 sweeps | the language, `gauge` and `euclidean` rows | 0.6976(10) against 0.697775 (-0.2 errors) |
+| U(1), beta 2, 12 x 12, 1000 sweeps | `worlds/fields/U1_PLAQUETTE.scene` | 0.6995(18) against 0.697775 (+1.0 errors) |
+
+Left out:
+
+- SU(3) and SU(N) above 2, whose links are unitary matrices with their own projection back to the group;
+- the Creutz and Kennedy-Pendleton heat-bath for SU(2), faster than Metropolis but not needed for a correct chain;
+- matter fields on the sites coupled to the links;
+- Wilson loops larger than one plaquette and the Polyakov loop as readings.
+
+These are named in `docs/project/plans/general_solver_rework.md`, section 2a.
+
+Ref: K. G. Wilson, Phys. Rev. D 10 (1974) 2445; M. Creutz, Phys. Rev. D 21 (1980) 2308 (heat-bath for gauge groups);
+D. J. Gross and E. Witten, Phys. Rev. D 21 (1980) 446 (the two-dimensional lattice in closed form); I. Montvay and
+G. Munster, Quantum Fields on a Lattice (Cambridge, 1994), ch. 3 and 7.
+
+## The equation row over variables (2026-12-27)
+
+A law over quantities with no place enters as `variable` rows and `equation` rows over them
+(`simulation/equation_world.py`). A variable with `X.t = F` has a rate in time. A variable with `X.Y = F` has a slope
+in the variable Y, and Y is then the independent variable of an equilibrium. A variable with no rate is fixed at each
+evaluation by the algebraic equations and the least values. Their count must match (A10.41).
+
+`mathematics/odes.py` steps the rates by the three-stage Radau IIA rule. It is of order 5, L-stable and stiffly
+accurate, so a decay chain whose half-lives span 1e8 takes steps of the longest scale. The solver derives the
+Jacobian symbolically. Where algebraic variables enter, the step reads them through the implicit function, dz/dy = -R_z^-1
+R_y. The solver sets grad F = 0 for a least value, and refuses it where the Hessian is not positive definite
+(A10.43). The error estimate is
+the steps' Richardson estimates plus the gap to a shadow run at a tolerance 100 times looser.
+
+| Check | World | Value |
+|---|---|---|
+| Bateman's chain, NUBASE 2020 half-lives | `worlds/equations/RADON_INGROWTH.scene` | radon at 0.9989846 of radium's activity after ten radon half-lives; the closed form to 1e-9 |
+| Lane-Emden, n = 3 | `worlds/equations/LANE_EMDEN_N3.scene` | xi_1 = 6.8968486, rho_c / rho_mean = 54.18248 (Emden; Eddington 1926: 54.18) |
+| The same star in SI, its equation of state algebraic | `worlds/equations/STAR_IN_BALANCE.scene` | radius 2.191931e9 m, range 2.191930e9 to 2.191932e9, holds alpha xi_1 = 2.1919308e9 m |
+| Saha from the least free energy | `worlds/equations/SAHA_HALF_IONISED.scene` | half ionised at z = 1369.05511, the closed form 1369.05511 |
+| Peebles's three-level atom | `worlds/equations/PEEBLES_RECOMBINATION.scene` | x_e = 0.13198 at Planck's z_* = 1089.92 |
+
+Model error: the polytrope's centre with the Sun's mass and radius is 76.4 g/cm^3, the standard solar model's 152.7
+g/cm^3 (Bahcall, Pinsonneault and Basu 2001, Table 5). Peebles's atom omits helium and uses the fudge factor 1.14 of
+RECFAST. The redshift where the optical depth from today is one needs a reading over the stored run. The row does not
+give it yet.
+
+Ref:
+
+- H. Bateman, Proc. Cambridge Phil. Soc. 15 (1910) 423.
+- E. Hairer and G. Wanner, Solving Ordinary Differential Equations II, 2nd ed., section IV.5 (Radau IIA, table 5.6).
+- S. Chandrasekhar, An Introduction to the Study of Stellar Structure (1939), ch. IV.
+- A. S. Eddington, The Internal Constitution of the Stars (1926).
+- M. N. Saha, Phil. Mag. 40 (1920) 472.
+- P. J. E. Peebles, ApJ 153 (1968) 1.
+- S. Seager, D. Sasselov and D. Scott, ApJ 523 (1999) L1.
+
 ## Deliberately left out
 
 Symbolic differentiation in the Lagrangian of bodies (the density row uses it for fields). Nonholonomic constraints (a coin rolling without slipping). Rayleigh's dissipation function.

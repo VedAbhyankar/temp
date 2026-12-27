@@ -409,4 +409,8 @@ k = g₀/(6 r₀) with r₀ = R + 1000 m, nearly the same, 2.57 × 10⁻⁷ s⁻
 
 ## Further reading
 
-David Goldberg's "What Every Computer Scientist Should Know About Floating-Point Arithmetic" (1991) is still the clearest account of rounding to nearest and its consequences, with proofs.[@goldberg1991] William Kahan's lecture notes on the status of IEEE 754 explain why the standard chose what it chose.[@kahan1997status] Dekker's paper of 1971 is short and complete, and Ogita, Rump and Oishi's "Accurate sum and dot product" (2005) shows how far error-free transformations reach.[@dekker1971; @ogita2005accurate] Moore, Kearfott and Cloud's *Introduction to Interval Analysis* (2009) is the modern textbook of enclosures.[@moore2009introduction]
+- David Goldberg, "What Every Computer Scientist Should Know About Floating-Point Arithmetic", *ACM Computing Surveys* 23 (1991): still the clearest account of rounding to nearest and its consequences, with proofs.
+- William Kahan, *Lecture Notes on the Status of IEEE Standard 754 for Binary Floating-Point Arithmetic* (1997): why the standard chose what it chose.
+- T. J. Dekker, "A Floating-Point Technique for Extending the Available Precision", *Numerische Mathematik* 18 (1971): short and complete.
+- Takeshi Ogita, Siegfried M. Rump and Shin'ichi Oishi, "Accurate Sum and Dot Product", *SIAM Journal on Scientific Computing* 26 (2005): how far error-free transformations reach.
+- Ramon E. Moore, R. Baker Kearfott and Michael J. Cloud, *Introduction to Interval Analysis* (2009): the modern textbook of enclosures.

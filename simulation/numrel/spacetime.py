@@ -389,11 +389,12 @@ class Spacetime:
         self.initial_residual = 0.0
         AA, psibl = _doubles(self.npt), _doubles(self.npt)
         L.nr_puncture_terms(ctypes.c_int(n), m, pos, mom, spin, AA, psibl)
+        base = None   # the Maxwell momenta the world set itself, under the charged holes' field
         moving = any(any(h.momentum) or any(h.spin) for h in self.holes)
         if self.fields and not self.gravity:   # flat space: no gravitational constraint to solve
             for theory, initial in self.fields:
                 self.matter.initial(self, theory, initial)
-        elif self.fields or self.fluid:
+        elif (self.fields or self.fluid) and self.u_source is None:
             for theory, initial in self.fields:
                 if any(k.startswith("Pi_") for k in initial) and not self.allow_unsolved_momentum:
                     raise NumericalRelativityError("NR5", "a field's starting momentum makes S_i nonzero, and the "
@@ -428,12 +429,16 @@ class Spacetime:
                     print(f"constraint solve pass {it}: residual {res:.3e}", flush=True)
                 if res < 1e-10:
                     break
-        elif moving and self.u_source is not None:   # u solved on another grid (a refinement box's): interpolated
+        elif (moving or self.fields) and self.u_source is not None:   # u solved on another grid (a box's): interpolated
+            for theory, initial in self.fields:
+                self.matter.initial(self, theory, initial)
             src_lib, src_u, src_par = self.u_source[:3]
             reach = self.u_source[3] if len(self.u_source) > 3 else None
             X = [a.x for a in self.axes]
             nx = self.nx
             pts = [(X[0][p % nx[0]], X[1][(p // nx[0]) % nx[1]], X[2][p // (nx[0] * nx[1])]) for p in range(self.npt)]
+            if self.axisymmetric:   # u is a scalar: read at the point turned into the plane y = 0
+                pts = [(math.hypot(q[0], q[1]), 0.0, q[2]) for q in pts]
             scale = [1.0] * self.npt
             if reach:   # past the solve's grid u falls off as 1 / r (its monopole): read on the grid's edge, scaled
                 for p, q in enumerate(pts):

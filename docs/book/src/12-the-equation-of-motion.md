@@ -54,7 +54,7 @@ v = √(2 g s).  {#eq:speed-height}
 
 The speed gained in a fall goes as the square root of the height fallen, the rule Galileo assumed for the balls of folio 116v ({{ref:ch:6}}).
 
-Euler made equation {{num:eq:speed-height}} his measure of speed. Later in the *Mechanica*, and again in the memoir of 1750, a speed is named by the height from which a heavy body must fall to acquire it;[@dias2017euler, on *Mechanica* §§196–201] this choice of units fixes the number n, and it reappears below as a factor 2 in his equations of 1750.
+Euler made equation {{num:eq:speed-height}} his measure of speed. Later in the *Mechanica*, and again in the memoir of 1750, a speed is named by the height from which a heavy body must fall to acquire it;[@dias2017euler, on the Mechanica, §§196–201] this choice of units fixes the number n, and it reappears below as a factor 2 in his equations of 1750.
 
 A force at an angle to the motion is the harder case. Proposition 21 takes a force oblique to the path and finds that only its part along the path changes the speed.[@euler1736mechanica, §§160–161] The part across the path changes the direction, and how sharply the path then bends depends on its radius of curvature, Huygens's radius of the evolute ({{ref:ch:8}}). Let 𝐭 be the vector of unit length along the path in the direction of motion and 𝐧 the vector of unit length across it, toward the centre of curvature, and let ρ be the radius of curvature at the body's place. The acceleration is then
 
@@ -151,7 +151,7 @@ The step from dv/dt = f(v) to equation {{num:eq:separation}} is the rule for the
 
 Air resistance gives equations of exactly this kind for a body moving along one line. A ball moving through air at a few tens of metres per second is pushed back along its path by a force that grows as the square of its speed,
 
-𝐅_air = −k |𝐯| 𝐯,  k = ½ ρ C_d A,  {#eq:drag}
+𝐅_{air} = −k |𝐯| 𝐯,  k = ½ ρ C_d A,  {#eq:drag}
 
 with ρ the density of the air, A the area of the ball's cross-section and C_d a number, the drag coefficient, measured for each shape. The law with the square of the speed is a model. For a smooth sphere C_d stays near 0.47 while the Reynolds number ρ v D/μ, with D the diameter and μ the viscosity of the air, lies between about 10³ and 2 × 10⁵, falls sharply near 3 × 10⁵, the drag crisis, and rises again toward the speed of sound.
 
@@ -183,7 +183,7 @@ The idea: separate the variables, recognize the integral of the inverse hyperbol
 1. With f(v) = g (1 − v²/v_T²), equation {{num:eq:separation}} gives, for a start at t = 0 with the speed v₀ < v_T, g t equal to the integral of dv/(1 − v²/v_T²) from v₀ to v.
 2. The derivative of v_T atanh(v/v_T) is 1/(1 − v²/v_T²) for |v| < v_T, so the integral is v_T atanh(v/v_T) − v_T atanh(v₀/v_T).
 3. Write φ = atanh(v₀/v_T). Then g t/v_T = atanh(v/v_T) − φ, and v = v_T tanh(g t/v_T + φ).
-4. The place: dx/dt = v_T tanh(g t/v_T + φ). The derivative of ln cosh(u) is tanh(u), so with x = 0 at t = 0, x = (v_T²/g) ln(cosh(g t/v_T + φ)/cosh φ).
+4. The place: dx/dt = v_T tanh(g t/v_T + φ). The derivative of ln cosh(u) is tanh(u), so with x = 0 at t = 0, $x = (v_T²/g) ln(cosh(g t/v_T + φ) / cosh(φ))$.
 :::
 
 The speed of the falling ball is
@@ -192,7 +192,7 @@ v = v_T tanh(g t/v_T + φ),  φ = atanh(v₀/v_T),  {#eq:tanh}
 
 and its distance fallen
 
-x = (v_T²/g) ln(cosh(g t/v_T + φ)/cosh φ).  {#eq:lncosh}
+x = (v_T²/g) ln(cosh(g t/v_T + φ) / cosh(φ)).  {#eq:lncosh}
 
 The speed approaches v_T from below as t grows; tanh 2 = 0.964, so the ball is within 4 % of its terminal speed once g t/v_T + φ = 2, after about 14 s. Thrown down at v₀ = 1 m/s from 300 m, φ = atanh(1/70.66) = 0.014 15. Setting x = 300 m in equation {{num:eq:lncosh}} and solving,
 
@@ -247,6 +247,45 @@ The speeds of the two balls in air against the time, from the run. Blue: the bal
 `worlds/book/PROJECTILE_WITH_DRAG.scene` writes the air's push as a Rayleigh function, `dissipation air = resist / 3 * norm(Ball.v)^3`, whose gradient with respect to the velocity is k |𝐯| 𝐯; the compiler subtracts it from the Euler–Lagrange equations of the three balls (A10.1) and, since the world has a dissipation, steps it by the fourth-order Runge–Kutta rule of Interlude B, here at 0.01 s for 15 s. The third ball is thrown down at 1 m/s. A start from rest stops the build with a division by zero (E801): the compiler differentiates |𝐯| = √(𝐯·𝐯) by the chain rule, which divides by |𝐯|, although |𝐯|³ itself has two continuous derivatives at 𝐯 = 0. The principles report gives the regime's estimate of the step's reach, 0.0015 m, and the energy the air takes from the two resisted balls over the run's 15 s, 406.2 J, which is the integral of the power k|𝐯|³ = 3R; the same report's balance line integrates 2R, the power of a Rayleigh function quadratic in the velocities, and prints 270.8 J, two thirds of it. The landing places are read from the trajectory by the cubic through the two states that bracket each landing, in `tools/book_figures/part2_motion_runs.py`.
 :::
 
+Newton tested the law of the square of the speed on falling bodies. His law for a globe, Book II, Proposition 38, is that the resistance would take away the globe's whole motion while the globe moved through eight thirds of its diameter, if the fluid were as dense as the globe, and in proportion less for a rarer fluid. In modern terms the force that would take away the momentum m v over the length 8D/3 at the speed v is $3 m v²/(8D)$; with $m = ρ_g π D³/6$ for a globe of density $ρ_g$, and the factor $ρ/ρ_g$ for the fluid,
+
+F = (ρ/ρ_g) × 3 m v²/(8D) = ρ π D² v²/16,
+
+which is equation {{num:eq:drag}} with A = π D²/4 and $C_d$ = ½, slightly above the 0.47 measured today for a sphere at these speeds.
+
+In June 1710 two glass globes, one full of quicksilver and the other of air, were let fall together from the top of St Paul's in London, 220 English feet above the floor, and the drop was made six times. The globes lay on a wooden table hinged on one side and held up on the other by a wooden pin; an iron wire reaching to the ground pulled out the pin, the table swung down on its hinges and let the globes drop, and the same pull let go a pendulum beating seconds, which timed the falls.[@newton1729, Book II, Prop. 40, Scholium, Exper. 13] The quicksilver globes took about 4 s, against the 3″ 42‴ that 220 feet takes in a vacuum; Newton concluded that the table had turned too slowly and held every globe back about 18‴, a little more for the large globes of air, which lay longest on it, and subtracted 18‴ from each time. (Newton counts the second in sixtieths, the thirds ‴, and the thirds in sixtieths, the fourths ⁗.)
+
+::: forms Principia, Book II, Proposition 40, Scholium, Experiment 13 (Motte's translation, 1729)
+"Therefore the fifth in order among the globes that were full of air, being 5 inches in diameter, and 483 grains in weight, fell in 8″12‴, describing a space of 220 feet. The weight of a bulk of water equal to this globe is 16600 grains; and the weight of an equal bulk of air is 16600/860 grains, or 19 3/10 grains; and therefore the weight of the globe in vacuo is 502 3/10 grains; and this weight is to the weight of a bulk of air equal to the globe as 502 3/10 to 19 3/10, and so is 2F to 8/3 of the diameter of the globe, that is, to 13 1/3 inches. Whence 2F becomes 28 feet 11 inches. … with that weight 483 grains in vacuo [it] will describe the space F or 14 feet 5½ inches, in the time of 57‴ 58⁗, and acquire the greatest velocity it is capable of descending with in the air. With this velocity the globe in 8″12‴ of time will describe 245 feet and 5 1/3 inches. Subduct 1,3863F or 20 feet and ½ an inch, and there remain 225 feet 5 inches. This space therefore the falling globe ought by the theory to describe in 8″12‴. But by the experiment it described a space of 220 feet. The difference is insensible."[@newton1729, Book II, Prop. 40, Scholium, Exper. 13]
+::: modern
+The globe's weight in air, W = 483 grains, pulls it down; its mass is that of 502.3 grains, the glass and the air inside together; the air resists it with $k v²$, k = ρ π D²/16. Its terminal speed is $v_T = √(W g/k)$, and F, the height through which W alone would bring the mass from rest to $v_T$ in a vacuum, is $v_T²/(2 g_e)$ with $g_e$ = (483/502.3) g. Newton's 2F = (502.3/19.3) × (8/3) D is the same quantity, since both are $8m/(ρ π D²)$. The distance fallen from rest in the time t is
+
+x = (v_T²/g_e) ln cosh(g_e t/v_T),
+
+and for $g_e t/v_T$ large, ln cosh u = u − ln 2 + (terms that vanish as $e^{−2u}$), so
+
+x ≈ v_T t − 2 ln 2 × F,
+
+with 2 ln 2 = 1.3863, Newton's number. His 245 ft 5⅓ in is $v_T t$ and his 20 ft ½ in is 1.3863F. The Wikisource text prints "2/3 of the diameter"; the 13⅓ inches that follow, 8/3 of 5 inches, and Proposition 38 fix the fraction as 8/3.
+:::
+
+The world `ST_PAULS_AIR_GLOBES` drops the six air globes of Newton's table, each of its weight and diameter, from 220 ft in the Earth's pull and with Newton's resistance. For the fifth globe it gives $v_T$ = 9.136 m/s, which makes F = 4.419 m, against Newton's 14 ft 5½ in = 4.407 m, and a fall of 225.68 ft in 8.2 s, against his 225 ft 5 in = 225.42 ft. The globe reaches the floor at 8.010 s. The six together:
+
+| globe | weight, diameter | observed time | Newton's corrected time | run: time to the floor | run: fall in the corrected time | Newton's theory: fall in the corrected time |
+|---|---|---|---|---|---|---|
+| 1 | 510 gr, 5.1 in | 8.50 s | 8.20 s | 7.962 s | 227.20 ft | 226.92 ft |
+| 2 | 642 gr, 5.2 in | 8.00 s | 7.70 s | 7.360 s | 231.29 ft | 230.75 ft |
+| 3 | 599 gr, 5.1 in | 8.00 s | 7.70 s | 7.451 s | 228.15 ft | 227.83 ft |
+| 4 | 515 gr, 5.0 in | 8.25 s | 7.95 s | 7.799 s | 224.67 ft | 224.42 ft |
+| 5 | 483 gr, 5.0 in | 8.50 s | 8.20 s | 8.010 s | 225.68 ft | 225.42 ft |
+| 6 | 641 gr, 5.2 in | 8.00 s | 7.70 s | 7.365 s | 231.13 ft | 230.58 ft |
+
+The run reproduces Newton's own reduction to between 0.25 and 0.56 ft in 225. The difference comes chiefly from the water: Newton puts the weight of the water a 5-inch globe displaces at 16600 grains, where the volume of a sphere 5 inches across gives 16 551, and his F is shorter by the same 0.3 per cent. Both say the same of the experiment: by the law with $C_d$ = ½ every globe reaches the floor before Newton's corrected time, by 0.15 to 0.34 s, 2 to 4 per cent. A time read on a pendulum beating seconds and counted to a quarter of a second is within an eighth of a second of the truth, σ = 0.072 s, and the differences are two to five times that. The correction of 18‴ = 0.30 s is larger than any of them and was an estimate; an error in it lengthens or shortens every time alike, and no figure in the record bounds it. With the modern $C_d$ = 0.47 the globes would fall faster still, by 0.18 to 0.20 s; the air the globe drags with it, half the air it displaces, adds 0.013 s. Newton called the difference insensible. On the record it is a difference between two times, one of them corrected by an amount nobody measured, and the differences are of the size of that correction.
+
+::: sim
+`worlds/book/ST_PAULS_AIR_GLOBES.scene` gives each globe the mass of its weight in air and the air it displaces, $m = W + ρ V$; a potential −G M W/r from the Earth's centre, the weight in air; and the Rayleigh function $(k/3) |𝐯|³$, k = ½ × ½ ρ π D²/4, with air of 1/860 the density of water. The compiler forms the six Lagrangians and steps them by the fourth-order Runge–Kutta rule at 0.02 s. Each globe starts 0.01 s after its release, where its own acceleration, $g_e$ = 0.96 g, would have taken it, 0.47 mm down at 0.094 m/s, since the compiler cannot differentiate |𝐯|³ at 𝐯 = 0; the time added back is exact to the resistance in that hundredth of a second, below 10⁻⁷ s. `tools/book_figures/part2_motion_runs.py ST_PAULS_AIR_GLOBES` reads the floor times from the trajectory; they agree with the closed form t = (v_T/g_e) arcosh(exp(H g_e/v_T²)) for the height H, with g taken halfway down, to 8 × 10⁻⁶ s, and the run made this session at 0.01 s gave the same times to 2 × 10⁻⁹ s.
+:::
+
 ## Euler's method {#sec:euler-method}
 
 Euler gave the way to step such an equation in the first volume of his *Institutiones calculi integralis* of 1768, in the chapter on the approximate integration of differential equations.[@euler1768institutiones, sec. II, chap. 7] Its first problem asks for an approximate value of the complete integral of any differential equation of the first order, dy/dx = V, with V a function of x and y.
@@ -265,15 +304,15 @@ Euler saw both what the method gives and what it costs. The values become more a
 
 The equation of motion is of the second order, but it is two equations of the first order for the place and the velocity together,
 
-d𝐫/dt = 𝐯,  d𝐯/dt = 𝐅(𝐫, 𝐯)/m,
+d𝐫/dt = 𝐯,  d𝐯/dt = (1/m) 𝐅(𝐫, 𝐯),
 
 and Euler's rule applies to each with the same step h. *Euler's method*{{index:Euler's method}} for a body is
 
-𝐫_{n+1} = 𝐫_n + h 𝐯_n,  𝐯_{n+1} = 𝐯_n + h 𝐅(𝐫_n, 𝐯_n)/m,  t_{n+1} = t_n + h.  {#eq:euler-method}
+𝐫_{n+1} = 𝐫_n + h 𝐯_n,  𝐯_{n+1} = 𝐯_n + (h/m) 𝐅(𝐫_n, 𝐯_n),  t_{n+1} = t_n + h.  {#eq:euler-method}
 
 The error of one step follows from the series Euler himself used. Over the time h the true motion from the state (𝐫, 𝐯) is
 
-𝐫(t + h) = 𝐫 + h 𝐯 + ½ h² 𝐚 + ⅙ h³ d𝐚/dt + …,
+𝐫(t + h) = 𝐫 + h 𝐯 + ½ h² 𝐚 + (h³/6)(d𝐚/dt) + …,
 
 so the step misses ½ h² 𝐚 on the place, and in the same way ½ h² d𝐚/dt on the velocity. The error a method makes in one step from an exact start is its {{define:local error}}; for Euler's method it is of the order of h². A run to the time T takes T/h steps. If each adds an error of the order of h², and the errors made early are carried forward without growing much, the error at T, the {{define:global error}}, is of the order of (T/h) × h², that is, of h. Halving the step halves the error at the end. Interlude B proves the bound and the conditions under which the errors are carried forward without growing much; one case can be done exactly here.
 
@@ -306,7 +345,7 @@ The order can be read from the three runs of Euler's method alone, without the r
 
 R_h − R_{h/2} = C h/2 + ¾ D h² + …,  R_{h/2} − R_{h/4} = C h/4 + (3/16) D h² + …,
 
-and the ratio of the two differences is 2 when the term in h dominates. For a method whose error goes as h^p the ratio is 2^p, so
+and the ratio of the two differences is 2 when the term in h dominates. For a method whose error goes as hᵖ the ratio is 2ᵖ, so
 
 p = log₂((R_h − R_{h/2})/(R_{h/2} − R_{h/4})).  {#eq:observed-order}
 
@@ -318,7 +357,7 @@ The musket ball in air stepped by Euler's method. Left: the error of the landing
 :::
 
 ::: sim
-`worlds/book/EULER_STEP_HALVING.scene` holds the ball and its air as `PROJECTILE_WITH_DRAG` writes them. The world language cannot yet name the rule that steps an action world: a world with a dissipation is stepped by the fourth-order Runge–Kutta rule whatever its `integrator` line says. The reduction in `tools/book_figures/part2_motion_runs.py` therefore rewrites the program's step to 0.04, 0.02 and 0.01 s and sets the rule of the ball's system to `forward-euler` by `Scene.set_system_integrator`, which the solver's action systems provide (A10.7 to A10.9), and runs the reference at 0.001 s by `rk4`.
+`worlds/book/EULER_STEP_HALVING.scene` holds the ball and its air as `PROJECTILE_WITH_DRAG` writes them. A program names the rule that steps an action world by a line `integrator forward_euler` under its `theory newtonian`; with no such line, a world with a dissipation is stepped by the fourth-order Runge–Kutta rule (A10.9). The reduction in `tools/book_figures/part2_motion_runs.py` rewrites the program's step to 0.04, 0.02 and 0.01 s and sets the rule of the ball's system to `forward-euler` by `Scene.set_system_integrator`, which has the same effect as the line (A10.7 to A10.9), and runs the reference at 0.001 s by `rk4`. The four runs, repeated this session, gave the same landing places to the last bit.
 :::
 
 ## Problems
@@ -352,3 +391,10 @@ For the throw in a vacuum, x = u t and y = w t − ½ g t², find dv/dt and v²/
 ::: shows
 dv/dt = −g ẏ/v and v²/ρ = g ẋ/v, the projections of the downward pull on 𝐭 = (ẋ, ẏ)/v and on 𝐧.
 :::
+
+## Further reading
+
+- Leonhard Euler, *Mechanica sive motus scientia analytice exposita*, Volume I (1736), Chapter 2, in Ian Bruce's translation: the increase of the speed as the force times the element of time, Propositions 19 and 20.
+- Leonhard Euler, "Découverte d'un nouveau principe de mécanique" (1752), in Langton's English translation: the equation of motion in three components, §§20–23.
+- Isaac Newton, *The Mathematical Principles of Natural Philosophy*, tr. Andrew Motte (1729), Book II, Sections 6 and 7: the resistance of a globe, and the experiments with falling globes in water and from St Paul's.
+- Leonhard Euler, *Institutiones calculi integralis*, Volume I (1768), Section II, Chapter 7, in Ian Bruce's translation with the Latin: the first rule of stepping.
