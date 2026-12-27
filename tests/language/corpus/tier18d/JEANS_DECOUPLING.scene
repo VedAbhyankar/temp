@@ -1,22 +1,59 @@
 scene "The Jeans scale at decoupling: before and after z_* = 1089.92"
-  description "The baryons' Jeans length falls from the photon-baryon fluid's, about 1.3 Mpc, to the adiabatic gas's, about 55 pc, as the baryons decouple at Planck's z_*; the run stops at that epoch."
-  follow "Near host"
-  view plane
+  description "Peebles's rate equation carries hydrogen's free-electron fraction down to Planck's z_*. At z_* the linear fluid's dispersion relation, omega^2 = c_s^2 k^2 - 4 pi G rho_b, sets the Jeans wavenumber where omega = 0, twice: with the photon-baryon fluid's sound speed c / sqrt(3 (1 + R)), and with the adiabatic gas's sqrt(5 k T / (3 mu m_p)) at the free-electron fraction the run reaches. The Jeans length falls from about 1.3 Mpc to about 55 pc."
 
-tier 18d
+tier 18c
 
-axes 2
-step 29355740808.84947 s (exactly)
-integrator velocity_verlet
-gravitation off
+let kB = 1.380649e-23 J/K
+let hP = 6.62607015e-34 J s
+let me = 9.1093837015e-31 kg
+let mp = 1.67262192369e-27 kg
+let light = 299792458 m/s
+let sigma_t = 6.6524587321e-29 m^2
+let chi = 13.605693122994 * 1.602176634e-19 J / (1 + me / mp)
+let T0 = 2.72548 K
+let ob = 0.0224
+let Yp = 0.2449
+let om = 0.3153
+let big_g = 6.67430e-11 N m^2/kg^2
+let mpc = 3.0856775814913673e22 m
+let hubble = 67.36 * 1000 m/s / mpc
+let h100 = 100000 m/s / mpc
+let orad = 2.47282e-5 * (h100 / hubble)^2 * (1 + 0.2271 * 3.046)
+let nh0 = (1 - Yp) * ob * 3 * h100^2 / (8 * pi * big_g) / mp
+let lambda_alpha = 121.567e-9 m
+let two_photon = 8.227 1/s
+let temp = T0 * (1 + z)
+let nh = nh0 * (1 + z)^3
+let rate = hubble * sqrt(om * (1 + z)^3 + orad * (1 + z)^4 + 1 - om - orad)
+let tt = temp / 10000 K
+let alpha_b = 1.14 * 1e-19 m^3/s * 4.309 * exp(-0.6166 * log(tt)) / (1 + 0.6703 * exp(0.53 * log(tt)))
+let beta_b = alpha_b * sqrt(2 * pi * me * kB * temp / hP^2)^3 * exp(-chi / (4 * kB * temp))
+let k_alpha = lambda_alpha^3 / (8 * pi * rate)
+let peebles_c = (1 + k_alpha * two_photon * nh * (1 - x)) / (1 + k_alpha * (two_photon + beta_b) * nh * (1 - x))
 
-body "Near host"
-  place (3.085677581491367e+22 m (exactly), 0.0 m)
-  velocity (67360.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Far host"
-  place (3.085677581491367e+23 m (exactly), 0.0 m)
-  velocity (673600.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+let rho_b = ob * 3 * h100^2 / (8 * pi * big_g) * (1 + z)^3
+let rho_gamma = 4 * 2 * pi^5 * kB^4 / (15 * hP^3 * light^2) * temp^4 / light^3
+let c_before = light / sqrt(3 * (1 + 3 * rho_b / (4 * rho_gamma)))
+# after decoupling at z_*, the gas's temperature is the photons' there: T_b = T0 (1 + z_*)
+let c_after = sqrt(5 / 3 * kB * temp / ((1 / ((1 - Yp) * (1 + x) + Yp / 4)) * mp))
+let parsec = mpc / 1000000
 
-stop at 11742296323539.787 s (exactly)
+variable z
+  start 1800
+  end 1089.92
+variable x
+  start 1
+variable k_before
+  start 1e-21 1/m
+variable k_after
+  start 1e-17 1/m
+equation peebles x.z = peebles_c * (alpha_b * nh * x^2 - beta_b * (1 - x) * exp(-3 * chi / (4 * kB * temp))) / ((1 + z) * rate)
+# the Jeans wavenumber: omega = 0 in omega^2 = c_s^2 k^2 - 4 pi G rho_b
+equation jeans_before c_before^2 * k_before^2 = 4 * pi * big_g * rho_b
+equation jeans_after c_after^2 * k_after^2 = 4 * pi * big_g * rho_b
+
+stop at 1 s
+
+ask free_electrons = x.value
+ask before_in_mpc = 2 * pi / k_before.value / mpc
+ask after_in_pc = 2 * pi / k_after.value / parsec

@@ -1,16 +1,45 @@
 scene "Uranium-238 and thorium-234: the secular equilibrium of the uranium series' head"
-  description "Uranium-238 (4.46 billion years) gives thorium-234 (24.1 days), which gives uranium-234 (245 thousand years), thorium-230 and radium-226. After half a year thorium-234 stands at 99.5 per cent of uranium-238's activity; uranium-234 reaches 94 per cent after a million years."
-  follow "U-238"
-  view plane
+  description "Bateman's rate equations for uranium-238 (4.463 billion years), thorium-234 (24.107 days), uranium-234 (245.5 thousand years), thorium-230 (75.4 thousand years) and radium-226, NUBASE 2020, run for a million years. Uranium-234 reaches 94 per cent of uranium-238's activity. A second copy of the chain runs on a clock slowed by half a year over a million years, so it ends at half a year: thorium-234 stands at 99.5 per cent of uranium-238's activity."
 
 tier 14e
 
-axes 2
-step 1.0 s
+# NUBASE 2020 half-lives (dataset DECAY_CHAINS), in seconds; protactinium-234m (1.159 min) is left out of the chain
+let u238_life = 1.408415688e17 s
+let th234_life = 2082844.8 s
+let u234_life = 7747390800000.0 s
+let th230_life = 2379443040000.0 s
+let ra226_life = 50492160000.0 s
+let year = 31556952 s
+# the second copy's clock: half a year of the chain for each million years of the run
+let slow = 0.5 / 1000000
 
-body "U-238"
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 3.9520829785e-25 kg
+step 1000 * year
 
-stop at 1.0 s
+variable u238
+  start 1
+variable th234
+  start 0
+variable u234
+  start 0
+variable th230
+  start 0
+variable ra226
+  start 0
+equation u238_decay u238.t = -log(2) / u238_life * u238
+equation th234_decay th234.t = log(2) / u238_life * u238 - log(2) / th234_life * th234
+equation u234_decay u234.t = log(2) / th234_life * th234 - log(2) / u234_life * u234
+equation th230_decay th230.t = log(2) / u234_life * u234 - log(2) / th230_life * th230
+equation ra226_decay ra226.t = log(2) / th230_life * th230 - log(2) / ra226_life * ra226
+
+variable early_u238
+  start 1
+variable early_th234
+  start 0
+equation early_u238_decay early_u238.t = -slow * log(2) / u238_life * early_u238
+equation early_th234_decay early_th234.t = slow * (log(2) / u238_life * early_u238 - log(2) / th234_life * early_th234)
+
+stop at 1000000 * year
+
+ask th234_at_half_a_year = early_th234.value * u238_life / (early_u238.value * th234_life)
+ask u234_at_a_million_years = u234.value * u238_life / (u238.value * u234_life)
+ask th230_at_a_million_years = th230.value * u238_life / (u238.value * th230_life)

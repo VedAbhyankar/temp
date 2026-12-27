@@ -1,16 +1,22 @@
 scene "Barium-140 and lanthanum-140: transient equilibrium, 1.152 times the parent"
-  description "Barium-140 (12.75 days) feeds lanthanum-140 (40.3 hours). The parent lives longer, so the daughter's activity settles at lambda_La / (lambda_La - lambda_Ba) = 1.152 times the parent's, and stays there while the parent decays. Secular equilibrium, with the activities equal, does not hold."
-  follow "Ba-140"
-  view plane
+  description "Bateman's rate equations for barium-140 (12.7534 days) and lanthanum-140 (40.289 hours), NUBASE 2020. The parent lives longer, so after ten parent half-lives the daughter's activity stands at lambda_La / (lambda_La - lambda_Ba) = 1.152 times the parent's. Secular equilibrium, with the activities equal, does not hold."
 
 tier 14e
 
-axes 2
-step 1.0 s
+# NUBASE 2020 half-lives (dataset DECAY_CHAINS), in seconds
+let barium_life = 1101893.76 s
+let lanthanum_life = 145040.4 s
 
-body "Ba-140"
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 2.3247546932e-25 kg
+step barium_life
 
-stop at 1.0 s
+variable barium
+  start 1
+variable lanthanum
+  start 0
+equation barium_decay barium.t = -log(2) / barium_life * barium
+equation lanthanum_decay lanthanum.t = log(2) / barium_life * barium - log(2) / lanthanum_life * lanthanum
+
+stop at 10 * barium_life
+
+ask activity_ratio = lanthanum.value * barium_life / (barium.value * lanthanum_life)
+ask transient = barium_life / (barium_life - lanthanum_life)

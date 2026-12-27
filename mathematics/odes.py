@@ -114,10 +114,12 @@ def _norm(v):
 
 
 def newton(g, jac, z0, tol=1e-13, iterations=100):
-    """z with g(z) = 0 (rule 3): damped Newton from z0, to a step below tol (1 + |z|) in every component."""
+    """z with g(z) = 0 (rule 3): damped Newton from z0, to a step below tol (|z| + |z0|) in every component (tol where
+    z0 is 0). The scale is each unknown's own, so an unknown of 1e-21 (a wavenumber in 1/m) converges as one of 1 does."""
     z = list(map(float, z0))
     if not z:
         return z
+    typical = [abs(v) or 1.0 for v in z]
     try:
         r = g(z)
     except (ValueError, ZeroDivisionError, OverflowError) as error:
@@ -138,7 +140,7 @@ def newton(g, jac, z0, tol=1e-13, iterations=100):
         else:
             raise SolveError(f"Newton's method finds no smaller residual from {z}")
         z, r = trial, rt
-        if all(abs(scale * b) <= tol * (1.0 + abs(a)) for a, b in zip(z, step)):
+        if all(abs(scale * b) <= tol * (abs(a) + u) for a, b, u in zip(z, step, typical)):
             return z
     raise SolveError(f"Newton's method does not converge in {iterations} steps; last residual {_norm(r):.3g}")
 
@@ -147,6 +149,7 @@ def least(f, grad, hess, z0, tol=1e-13, iterations=200):
     """z where f is least (rule 4): Newton on grad f = 0, each step halved until f falls; the Hessian at the end must be
     positive definite."""
     z = list(map(float, z0))
+    typical = [abs(v) or 1.0 for v in z]
     try:
         fz = f(z)
     except (ValueError, ZeroDivisionError, OverflowError) as error:
@@ -171,7 +174,7 @@ def least(f, grad, hess, z0, tol=1e-13, iterations=200):
             scale *= 0.5
         else:
             break
-        moved = all(abs(scale * b) <= tol * (1.0 + abs(a)) for a, b in zip(z, step))
+        moved = all(abs(scale * b) <= tol * (abs(a) + u) for a, b, u in zip(z, step, typical))
         z, fz = trial, ft
         if moved:
             break

@@ -1,16 +1,21 @@
 scene "Thorium X regrows after separation: the apparatus of 1902"
-  description "Thorium-228 gives radium-224 (thorium X): separated from its parent, the thorium X regrows toward the parent's equilibrium activity, 0.5008 of it in one half-life, 3.63 days. The 1902 apparatus is not read; no figure of it is held."
-  follow "Th-228"
-  view plane
+  description "Bateman's rate equations for thorium-228 (1.9125 years) and radium-224, thorium X (3.6316 days), NUBASE 2020. Separated from its parent, the thorium X regrows toward the parent's activity: 0.5008 of it after one thorium X half-life. The 1902 apparatus is not read; no figure of it is held."
 
 tier 14e
 
-axes 2
-step 1.0 s
+# NUBASE 2020 half-lives (dataset DECAY_CHAINS), in seconds
+let thorium_life = 60353910.0 s
+let x_life = 313770.24 s
 
-body "Th-228"
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 3.7860290718e-25 kg
+step x_life
 
-stop at 1.0 s
+variable thorium
+  start 1
+variable thorium_x
+  start 0
+equation thorium_decay thorium.t = -log(2) / thorium_life * thorium
+equation thorium_x_decay thorium_x.t = log(2) / thorium_life * thorium - log(2) / x_life * thorium_x
+
+stop at x_life
+
+ask regrown = thorium_x.value * thorium_life / (thorium.value * x_life)
