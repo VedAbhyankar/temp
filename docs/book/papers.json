@@ -3421,6 +3421,157 @@
    ]
   },
   {
+   "id": "cottle1967complementary",
+   "register": false,
+   "authors": [
+    "Richard W. Cottle",
+    "George B. Dantzig"
+   ],
+   "title": "Complementary Pivot Theory of Mathematical Programming",
+   "venue": "Technical Report 67-2, Operations Research House, Stanford University; Linear Algebra and its Applications 1 (1968), 103-125",
+   "year": 1967,
+   "link": "https://doi.org/10.21236/AD0653874",
+   "link_kind": "doi",
+   "link_checked": false,
+   "established": "The linear complementarity problem posed as one problem; the principal pivoting method ends in a solution when the matrix has positive principal minors.",
+   "takes_up": [],
+   "passes_on": [],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    15
+   ],
+   "doi": "10.21236/AD0653874",
+   "reference": "cottle1967complementary",
+   "dossiers": [
+    "intc.md"
+   ]
+  },
+  {
+   "id": "moreau1988unilateral",
+   "register": false,
+   "authors": [
+    "J. J. Moreau"
+   ],
+   "title": "Unilateral Contact and Dry Friction in Finite Freedom Dynamics",
+   "venue": "Nonsmooth Mechanics and Applications, CISM Courses and Lectures 302, Springer, 1-82",
+   "year": 1988,
+   "link": "https://doi.org/10.1007/978-3-7091-2624-0_1",
+   "link_kind": "doi",
+   "link_checked": false,
+   "established": "Contact dynamics with velocity jumps and impulses as measures; the time-stepping of rigid contacts at the level of velocities.",
+   "takes_up": [],
+   "passes_on": [],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    15
+   ],
+   "doi": "10.1007/978-3-7091-2624-0_1",
+   "reference": "moreau1988unilateral",
+   "dossiers": [
+    "intc.md"
+   ]
+  },
+  {
+   "id": "stewart1996implicit",
+   "register": false,
+   "authors": [
+    "D. E. Stewart",
+    "J. C. Trinkle"
+   ],
+   "title": "An Implicit Time-Stepping Scheme for Rigid Body Dynamics with Inelastic Collisions and Coulomb Friction",
+   "venue": "International Journal for Numerical Methods in Engineering 39, 2673-2691",
+   "year": 1996,
+   "link": "https://doi.org/10.1002/(SICI)1097-0207(19960815)39:15<2673::AID-NME972>3.0.CO;2-I",
+   "link_kind": "doi",
+   "link_checked": false,
+   "established": "An implicit time step for rigid bodies with impacts and Coulomb friction that prevents interpenetration.",
+   "takes_up": [
+    {
+     "id": "moreau1988unilateral",
+     "kind": "solid"
+    },
+    {
+     "id": "cottle1967complementary",
+     "kind": "dashed"
+    }
+   ],
+   "passes_on": [],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    15
+   ],
+   "doi": "10.1002/(SICI)1097-0207(19960815)39:15<2673::AID-NME972>3.0.CO;2-I",
+   "reference": "stewart1996implicit",
+   "dossiers": [
+    "intc.md"
+   ]
+  },
+  {
+   "id": "anitescu1997formulating",
+   "register": false,
+   "authors": [
+    "M. Anitescu",
+    "F. A. Potra"
+   ],
+   "title": "Formulating Dynamic Multi-Rigid-Body Contact Problems with Friction as Solvable Linear Complementarity Problems",
+   "venue": "Nonlinear Dynamics 14, 231-247",
+   "year": 1997,
+   "link": "https://doi.org/10.1023/A:1008292328909",
+   "link_kind": "doi",
+   "link_checked": false,
+   "established": "Each step of many rigid bodies with friction written as a linear complementarity problem that always has a solution.",
+   "takes_up": [
+    {
+     "id": "stewart1996implicit",
+     "kind": "solid"
+    },
+    {
+     "id": "cottle1967complementary",
+     "kind": "solid"
+    }
+   ],
+   "passes_on": [],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    15
+   ],
+   "doi": "10.1023/A:1008292328909",
+   "reference": "anitescu1997formulating",
+   "dossiers": [
+    "intc.md"
+   ]
+  },
+  {
+   "id": "jean1999nonsmooth",
+   "register": false,
+   "authors": [
+    "M. Jean"
+   ],
+   "title": "The Non-Smooth Contact Dynamics Method",
+   "venue": "Computer Methods in Applied Mechanics and Engineering 177, 235-257",
+   "year": 1999,
+   "link": "https://doi.org/10.1016/S0045-7825(98)00383-1",
+   "link_kind": "doi",
+   "link_checked": false,
+   "established": "Non-smooth contact dynamics: implicit solution of frictional contact among many bodies, granular media and masonry.",
+   "takes_up": [
+    {
+     "id": "moreau1988unilateral",
+     "kind": "solid"
+    }
+   ],
+   "passes_on": [],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    15
+   ],
+   "doi": "10.1016/S0045-7825(98)00383-1",
+   "reference": "jean1999nonsmooth",
+   "dossiers": [
+    "intc.md"
+   ]
+  },
+  {
    "id": "chenciner2000",
    "register": false,
    "authors": [
@@ -3450,6 +3601,92 @@
     20
    ],
    "doi": "10.2307/2661357"
+  },
+  {
+   "id": "hutzler2004rocking",
+   "register": false,
+   "authors": [
+    "Stefan Hutzler",
+    "Gary Delaney",
+    "Denis Weaire",
+    "Finn MacLeod"
+   ],
+   "title": "Rocking Newton's Cradle",
+   "venue": "American Journal of Physics 72, 1508-1516",
+   "year": 2004,
+   "link": "https://doi.org/10.1119/1.1783898",
+   "link_kind": "doi",
+   "link_checked": false,
+   "established": "Newton's cradle simulated with Hertz's law and dissipation and measured; small gaps remove the many-ball collisions.",
+   "takes_up": [
+    {
+     "id": "hertz1882",
+     "kind": "solid"
+    }
+   ],
+   "passes_on": [],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    15
+   ],
+   "doi": "10.1119/1.1783898",
+   "reference": "hutzler2004rocking",
+   "dossiers": [
+    "intc.md"
+   ]
+  },
+  {
+   "id": "catto2005iterative",
+   "register": false,
+   "authors": [
+    "Erin Catto"
+   ],
+   "title": "Iterative Dynamics with Temporal Coherence",
+   "venue": "Crystal Dynamics, Menlo Park",
+   "year": 2005,
+   "link": "https://box2d.org/files/ErinCatto_IterativeDynamics_GDC2005.pdf",
+   "link_kind": "digitized",
+   "link_checked": false,
+   "established": "Projected Gauss-Seidel on clamped impulses for game physics, with the impulses cached between steps; a stack of ten boxes stands.",
+   "takes_up": [
+    {
+     "id": "cottle1967complementary",
+     "kind": "dashed"
+    }
+   ],
+   "passes_on": [],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    15
+   ],
+   "reference": "catto2005iterative",
+   "dossiers": [
+    "intc.md"
+   ]
+  },
+  {
+   "id": "vanleeuwen2008domino",
+   "register": false,
+   "authors": [
+    "J. M. J. van Leeuwen"
+   ],
+   "title": "The Domino Effect",
+   "venue": "arXiv physics/0401018 (2008); American Journal of Physics 78 (2010), 721-727",
+   "year": 2008,
+   "link": "https://arxiv.org/abs/physics/0401018",
+   "link_kind": "digitized",
+   "link_checked": false,
+   "established": "The asymptotic speed of a row of falling dominoes with Coulomb friction between them, compared with measurement.",
+   "takes_up": [],
+   "passes_on": [],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    15
+   ],
+   "reference": "vanleeuwen2008domino",
+   "dossiers": [
+    "intc.md"
+   ]
   },
   {
    "id": "boyle1662defence",
