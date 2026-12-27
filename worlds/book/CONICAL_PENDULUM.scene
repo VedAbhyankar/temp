@@ -1,0 +1,62 @@
+scene "Huygens's conical pendulum: bobs going round a parabolic bowl at three heights in one time"
+  description "Horologium oscillatorium, Part V: bodies that go round on the inside of a parabolic conoid with its axis upright all go round in one time, the time of a double swing of a pendulum whose length is half the latus rectum. Here three bobs, each held to the bowl y = (x^2 + z^2) / (2 p), y upward with p = 0.5 m, go round in circles of radius 0.1, 0.3 and 0.6 m at the rate sqrt(g / p) in the Earth's pull computed from the planet's mass at each bob's place. The half latus rectum of this bowl is p, so the check is 2 pi sqrt(p / pull) = 1.4179 s for every bob."
+  no_evidence "the bowl is smooth and the bobs are points held to it; the pull differs between the bobs' heights (0.01 m to 0.36 m) by 1e-7 of itself, which the check's 1e-6 holds"
+  view solid
+  follow Wide
+  zoom Narrow Middle Wide
+
+tier 10
+
+let p = 0.5 m
+let pull = surface_pull(earth)
+
+axes 3
+step 0.002 s
+planet earth
+theory newtonian
+
+coordinate x1
+  start 0.1 m
+  rate 0 m/s
+coordinate z1
+  start 0 m
+  rate 0.1 m * sqrt(surface_pull(earth) / (0.5 m))
+coordinate x2
+  start 0.3 m
+  rate 0 m/s
+coordinate z2
+  start 0 m
+  rate 0.3 m * sqrt(surface_pull(earth) / (0.5 m))
+coordinate x3
+  start 0.6 m
+  rate 0 m/s
+coordinate z3
+  start 0 m
+  rate 0.6 m * sqrt(surface_pull(earth) / (0.5 m))
+
+body Narrow
+  mass 0.1 kg
+  place = (x1, (x1 * x1 + z1 * z1) / (2 * p), z1)
+body Middle
+  mass 0.1 kg
+  place = (x2, (x2 * x2 + z2 * z2) / (2 * p), z2)
+body Wide
+  mass 0.1 kg
+  place = (x3, (x3 * x3 + z3 * z3) / (2 * p), z3)
+
+watch narrow_round: Narrow.z reaches 0 m
+watch middle_round: Middle.z reaches 0 m
+watch wide_round: Wide.z reaches 0 m
+
+ask narrow_turn = atan2(Narrow.z, Narrow.x) as "each bob's angle round the axis: one curve for three circles"
+ask middle_turn = atan2(Middle.z, Middle.x) as "each bob's angle round the axis: one curve for three circles"
+ask wide_turn = atan2(Wide.z, Wide.x) as "each bob's angle round the axis: one curve for three circles"
+ask narrow_time = narrow_round.time * 2
+ask middle_time = middle_round.time * 2
+ask wide_time = wide_round.time * 2
+ask huygens_time = 2 * pi * sqrt(p / pull)
+compare narrow_round.time * 2 / (2 * pi * sqrt(p / pull)) with 1 +- 0.000001 as "the narrow circle against 2 pi sqrt(p/g)"
+compare wide_round.time * 2 / (2 * pi * sqrt(p / pull)) with 1 +- 0.000001 as "the wide circle against 2 pi sqrt(p/g)"
+compare wide_round.time / narrow_round.time with 1 +- 0.000001 as "the widest circle in the narrowest circle's time"
+
+stop at 1.6 s

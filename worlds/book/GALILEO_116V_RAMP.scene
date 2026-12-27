@@ -1,0 +1,33 @@
+scene "Folio 116v, the ramp: a ball rolls from 1000 punti above the table and leaves it moving level"
+  description "The first half of a throw of folio 116v. Galileo let a ball roll down a ramp from a chosen height and turned it level at the table's edge. Here the ramp is one curve that ends level at the edge, y = H + h (1 - x/L)^2 with h = 1000 punti, H = 828 punti and L = 2000 punti, and the ball rolls on it without slipping in the Earth's pull computed from the planet's mass at its place. The watch leave fires as it reaches the edge; GALILEO_116V_FLIGHT starts from this world at that moment (rule 6.4.6). The check: the speed at the edge against the closed form for a rolling ball, sqrt(10 g h / 7)."
+  no_evidence "the ramp's shape is not recorded: a curve that ends level stands for the plane and its deflector, and the speed at the edge does not depend on it; the spin is written 1/5 m |v|^2 for a solid ball rolling without slipping, whose curvature term (the ball's radius against the curve's, about 1e-3) is left out; the punto at 0.94 mm (Drake 1973)"
+  view plane
+  follow Ball
+
+tier 10
+
+let punto = 0.00094 m
+let drop = 1000 * punto
+let table = 828 * punto
+let reach = 2000 * punto
+
+axes 2
+step 0.0005 s
+planet earth
+theory newtonian
+
+coordinate along
+  start 0 m
+  rate 0 m/s
+body Ball
+  mass 0.05 kg
+  place = (along, table + drop * (1 - along / reach) * (1 - along / reach))
+
+kinetic spin = 1 / 2 * 2 / 5 * 0.05 kg * dot(Ball.v, Ball.v)
+
+watch leave: Ball.x reaches reach
+
+ask edge_speed = Ball.v.x at (leave.time)
+compare Ball.v.x at (leave.time) / sqrt(10 / 7 * surface_pull(earth) * drop) with 1 +- 0.000001 as "the speed at the edge over sqrt(10 g h / 7), g at the ground; first omitted term, the pull 1.7 m up, 3e-7"
+
+stop when leave

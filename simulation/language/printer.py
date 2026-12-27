@@ -517,6 +517,11 @@ class _Writer:
     def statement_entry(self, index, statement):
         alt = statement.alternative
         lines = self.comments(statement.comments, 0)
+        if isinstance(alt, S.Construct) and alt.word.text == "start" and alt.block is None:
+            lines += self.comments(alt.comments, 0)  # rule 6.4.6: `start from WORLD at MOMENT`, a setting
+            lead = len(lines)
+            lines.append("start " + self.phrase(alt.phrase))
+            return _Entry(SETTINGS, len(self.table_order), index, tuple(lines), None, frozenset(), lead)
         if isinstance(alt, S.Construct):
             row = self.top_row(alt)
             lines += self.comments(alt.comments, 0)

@@ -4,10 +4,13 @@ docs/language/specification.md checked on its semantics."""
 from __future__ import annotations
 
 from fractions import Fraction
+from pathlib import Path
 
 from mathematics.quantity import Dimension
 from simulation.language import parser, printer, tables
 from tests.test_language_evaluate import contains, ev, quantity_of
+
+ROOT_DIR = Path(__file__).resolve().parents[1]
 
 
 def test_a_fraction_before_its_unit_is_one_quantity_rule_4_4a():
@@ -154,3 +157,86 @@ def test_a_body_and_a_coordinate_may_take_a_units_symbol_as_their_name_rule_3_6(
     found, result = _run(source)
     assert not found and result.ok, found
     assert [e.code for e in _run(source.replace("\nwatch far", "\nlet m = 2 kg\nwatch far"))[0]] == ["E303"]
+
+
+_FIRST = """scene "first"
+tier 10
+axes 2
+step 0.01 s
+planet earth
+theory newtonian
+coordinate th
+  start 0.5 rad
+  rate 0 rad/s
+body Bob
+  mass 1 kg
+  place = (sin(th) * 1 m, -cos(th) * 1 m)
+watch bottom: Bob.x reaches 0 m
+stop at 3 s
+"""
+
+
+def _chained(tmp_path, second: str):
+    from simulation.language import answers, pipeline
+    from simulation.language import run as language_run
+    (tmp_path / "FIRST.scene").write_text(_FIRST, encoding="utf-8")
+    path = tmp_path / "SECOND.scene"
+    path.write_text(second, encoding="utf-8")
+    checked = pipeline.check(second, file=str(path), folder=tmp_path)
+    if checked.form is None:
+        return checked.errors, None
+    ran = language_run.run(checked.form)
+    return ran.errors, {a.name: a for a in answers.answer_questions(ran, checked.form)}
+
+
+def test_a_chained_run_starts_from_the_other_worlds_state_at_its_moment_rule_6_4_6(tmp_path):
+    """The pendulum handed on at its second pass through the bottom keeps the energy it had: the bob's speed there is
+    the speed of a fall through 1 m (1 - cos 0.5) from rest, in the first world's pull, and the clock starts at 0."""
+    second = _FIRST.replace('"first"', '"second"').replace("  start 0.5 rad\n  rate 0 rad/s\n", "")
+    second = second.replace("watch bottom", "start from FIRST at bottom[2]\nwatch bottom")
+    second = second.replace("stop at 3 s", "ask rate0 = th.v at 0 s\nask angle0 = th at 0 s\nask half = bottom.time\n"
+                            "stop at 2 s")
+    found, got = _chained(tmp_path, second)
+    assert not found
+    g = 9.82  # near the ground, to the share the comparison needs (rate to 1e-3)
+    expected = (2 * g * (1 - __import__("math").cos(0.5))) ** 0.5
+    assert abs(abs(got["rate0"].value.value) - expected) < 2e-3 * expected
+    assert abs(got["angle0"].value.value) < 1e-3
+    assert got["rate0"].label == "estimated"  # handed from an action world's interpolant (rule 6.6.3a)
+    # the next pass through the bottom comes half a period later, 1.0187 s for 1 m at 0.5 rad (T0 (1 + θ²/16) / 2)
+    assert abs(got["half"].value.value - 1.0187) < 2e-3
+
+
+def test_a_chained_run_refuses_a_moment_past_the_stop_a_missing_file_and_a_cycle(tmp_path):
+    late = _FIRST.replace('"first"', '"late"').replace("  start 0.5 rad\n  rate 0 rad/s\n", "")
+    late = late.replace("watch bottom", "start from FIRST at 9 s\nwatch bottom")
+    found, _ = _chained(tmp_path, late)
+    assert [e.code for e in found] == ["E802"] and found[0].primary.line == late.split("\n").index("start from FIRST at 9 s") + 1
+    missing = late.replace("FIRST at 9 s", "NOWHERE at 1 s")
+    assert [e.code for e in _chained(tmp_path, missing)[0]] == ["E701"]
+    loop = late.replace("FIRST at 9 s", "SECOND at 1 s")
+    assert [e.code for e in _chained(tmp_path, loop)[0]] == ["E703"]
+
+
+def test_an_error_after_the_hand_over_names_the_line_the_author_wrote(tmp_path):
+    second = _FIRST.replace('"first"', '"second"').replace("  start 0.5 rad\n  rate 0 rad/s\n", "")
+    second = second.replace("watch bottom", "start from FIRST at end\nwatch bottom")
+    second = second.replace("stop at 3 s", "ask bad = Nope.x at 0 s\nstop at 1 s")
+    found, _ = _chained(tmp_path, second)
+    assert [e.code for e in found] == ["E305"]
+    assert found[0].primary.line == second.split("\n").index("ask bad = Nope.x at 0 s") + 1
+
+def test_a_let_named_as_a_unit_is_reported_and_not_hidden_by_a_failure_of_the_compiler():
+    """`let day = 86400 s` used later: E303 on the let, not E901 from the names that depend on it."""
+    source = ('scene "s"\ntier 10\nlet day = 86400 s\nlet week = 7 * day\naxes 2\nstep 1 s\ntheory newtonian\n'
+              'body Ball\n  mass 1 kg\n  place (0 m, 0 m)\n  velocity (0 m/s, 0 m/s)\nstop at week\n')
+    found, _ = _run(source)
+    codes = {e.code for e in found}
+    assert "E303" in codes and "E901" not in codes
+
+
+def test_a_chained_world_prints_and_reads_back_rule_6_4_6():
+    from simulation.language import pipeline
+    text = (ROOT_DIR / "worlds" / "book" / "GALILEO_116V_FLIGHT.scene").read_text(encoding="utf-8")
+    once = pipeline.format_text(text)
+    assert once is not None and "\nstart from GALILEO_116V_RAMP at leave\n" in once and pipeline.format_text(once) == once

@@ -71,7 +71,8 @@ number (E106). A tier label (`13b`) is the exception.
 is a unit only where a unit stands: after a number, a vector or a unit. Elsewhere it is a name. So a system (a body,
 a coordinate, a field) and a term may take a unit's symbol as its name (`body A`, `coordinate c`), and `2 A` stays two
 amperes; after a unit, `/ s` extends the unit (`3 m / s`), so divide by a name `s` with `(3 m) / s`. A let, a param, a
-watch's label and an ask's name must not be a unit's symbol (E303), where the two would read alike in one line.
+watch's label and an ask's name must not be a unit's symbol (E303): these are bare values that a line writes beside
+quantities, where `9.8 m / g` would read as metres per gram.
 A quoted name (`"Cue ball"`) can be any text.
 
 3.7 Numbers. A number keeps its text. The checker reads it as an exact decimal. Its value in SI units must be in the
@@ -364,34 +365,37 @@ difference (`worlds/tier1/BALL_DROP_PRESCRIBED.scene` beside `worlds/tier0/BALL_
 rates, the fields of a field kind. A world can thus start in the middle of a motion. The solver steps the world from
 that state; it does not ask how the state came to be.
 
-6.4.6 Chained runs (proposed, 2026-12-26; not yet built). A world may start from the state of another world at a
-moment of its run: the ramp of folio 116v hands its ball to the flight from the table.
+6.4.6 Chained runs (built 2026-12-27, simulation/language/handover.py). A world may start from the state of another
+world at a moment of its run: the ramp of folio 116v hands its ball to the flight from the table
+(`worlds/book/GALILEO_116V_RAMP.scene` and `GALILEO_116V_FLIGHT.scene`).
 
 ```
 start from GALILEO_116V_RAMP at leave        # a watch of that world; or a time, `at 0.8 s`; or `at end`
 ```
 
-- Syntax: `start from NAME at MOMENT`, a setting stated once (E606). NAME is a scene file, read from the folder of
-  the program as an include is (rule 6.1.4), hashed in `worlds/scene.lock` (E702, E705). MOMENT is a time, a watch of
-  that world (its first occurrence, `LABEL[k]` for the k-th) or `end`, the stop of its run.
+- Syntax: `start from NAME at MOMENT`, a line at the margin stated once (E606). NAME is a scene file, read from the
+  folder of the program (`NAME.scene`, or a path). MOMENT is a time, a watch of that world (its first occurrence,
+  `LABEL[k]` for the k-th) or `end`, the stop of its run.
 - Meaning: each body of this world that has the name of a body of that world, and states neither `place` nor
-  `velocity`, takes that body's place and velocity at the moment; each coordinate of the same name takes its value
-  and rate. A body that states its own start keeps it. A body of that world that this world does not name is left
-  behind. The clock of this world starts at t₀ = 0 at that moment (rule 6.4.5): a time in this world is a time after
-  the hand-over, and the record of the run names the moment of the hand-over in that world.
+  `velocity`, takes that body's place and velocity at the moment; each coordinate of the same name that states neither
+  `start` nor `rate` takes its value and rate. A body that states its own start keeps it. A body of that world that this
+  world does not name is left behind. The clock of this world starts at t₀ = 0 at that moment (rule 6.4.5): a time in
+  this world is a time after the hand-over, and the form's header records the world and the moment handed from.
+- How: the other world is checked and run with one `ask` added for each handed value (`Ball.x at MOMENT`,
+  `Ball.v.x at MOMENT`, `along at MOMENT`, `along.v at MOMENT`, rules 6.6.3, 6.6.3a and 6.6.3b), and each answer is
+  written into this world as the start its body or coordinate leaves out, with its ends (rule 5.6). The `start from`
+  line becomes a comment; an error the later stages report is mapped back to the line the author wrote, and an error
+  on a written start to the `start from` line.
 - Ranges: the handed state carries the ranges of rule 6.6.3 (a body of the Scene) or 6.6.3a (an action world), and
   the label of each answer of this world is `estimated` where any handed value is. The moment of a watch is its
-  window; the state is the hull over the window (rule 6.6.3b).
-- Refusals: a file that is not found (E701), a chain that returns to itself (E703), a moment past that world's stop
-  or a watch that never fires (E802), a body named here with no start of its own and none handed (E605), and a handed
-  value whose dimension or count of axes differs from the slot of this world (E401, E403). The two worlds may differ
-  in their theory and their bends; each is run under its own.
-- Translation: the compiler runs that world to its stop through the same pipeline before it lowers this one, reads the
-  states by rule 6.6.3, and lowers them as this world's initial data, with their ranges, cited to the run. The
-  compiler computes no physics (rule 1.2): the engine runs both worlds.
-- Why a setting and not an include: an include puts statements in the program, so two worlds would run as one; a
-  chain keeps two worlds with two sets of laws (the ramp's contact, the flight's free fall) and hands only a state
-  across the moment where one set of laws gives way to the other.
+  window; the state is the hull over the window (rule 6.6.3b). An action world takes the start's nominal value: its
+  integrator holds binary64 states, so the handed range is recorded in the program and not carried through the run.
+- The other world is not pinned in `worlds/scene.lock` (decision of 2026-12-27): it is a program, not a part, and is
+  run afresh at each hand-over, so a change to it is a change to this world's start, which the record shows.
+- Refusals: two `start from` lines (E606), a file that is not found (E701), a chain that returns to itself (E703), a
+  moment past that world's stop, a watch that never fires, a world that does not run, or no body or coordinate to hand
+  (E802), a count of axes that differs (E403), and a body named here with no start of its own and none handed (E605).
+  The two worlds may differ in their theory and their bends; each is run under its own.
 
 ### 6.5 Theory and bends
 

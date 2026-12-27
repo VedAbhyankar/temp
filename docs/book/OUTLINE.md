@@ -233,7 +233,8 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-26)
 - A moment in `ask` must be a literal time (E407), so "the time of the first beat times n" cannot be written.
 - A step of 0.0005 s over 4.5 s on the rolling ball refuses with E801; 0.002 s runs.
 - `step 1 / 6 s` reads as 1/(6 s) (E401); a step of a sixth of a second must be written as a decimal.
-- A run cannot hand its end state to another world (the ramp of folio 116v into the flight from the table).
+- ~~A run cannot hand its end state to another world (the ramp of folio 116v into the flight from the table).~~ Built
+  (f8a46f747, `start from WORLD at MOMENT`, rule 6.4.6).
 - A body named with a space cannot be reached by a line of an action world (E801); a prescribed `place = (… t …)` needs
   a `mass` although nothing uses it (E605).
 
@@ -286,8 +287,11 @@ Presets (written: `docs/book/src/06-space-and-projectiles.md`; research `docs/bo
   pull toward its centre), the second 4.281 m astern.
 - TAXICAB_THROW (needed): the throw of 116v under `bend A1.26 manhattan` with the planet's pull, so that the bent
   length reaches a law of distance.
-- GALILEO_116V_RAMP_TO_FLIGHT (needed): the ramp and the flight as one world with a contact between ball, ramp and
-  table, once a run can hand its state on or the contact carries the ball over the edge.
+- GALILEO_116V_RAMP and GALILEO_116V_FLIGHT (runs): the throw from 1000 punti in two worlds, the second started from
+  the first at its watch `leave` (rule 6.4.6); the ball leaves the edge at 3.6314 m/s against √(10 g h/7), falls
+  828 punti in 0.398138 s and lands 1538.09 punti out, beside the closed form √(20 hH/7) = 1538.06 and Galileo's 1500.
+  The ramp is one curve that ends level; a contact that carries the ball over the edge of a ramp of plane and table is
+  still needed for the deflector's loss.
 
 ### 7. Collisions and the quantity of motion
 
@@ -342,8 +346,9 @@ run:
   solver from a one-sided constraint; the run's swing time against the cycloid's.
 - HUYGENS_CLOCK_AT_SEA (needed, historical apparatus): a pendulum whose point of suspension rolls with a ship; the
   rate's change with the roll for a circle and for the cheeks.
-- CONICAL_PENDULUM (needed): Huygens's conical pendulum of Part V, the period independent of the cone's angle on a
-  paraboloid.
+- CONICAL_PENDULUM (runs, 2026-12-27): Huygens's conical pendulum of Part V, three bobs on circles of 0.1, 0.3 and
+  0.6 m in the bowl y = (x² + z²)/(2p), p = 0.5 m: periods 1.417764740, 1.417764753 and 1.417764823 s against
+  2π√(p/g) = 1.417764794 s (the spread of 6e-8 is the pull's fall with height); the three angles drawn as one curve.
 - RICHER_IRON_RULE (needed, breakdown): the iron rule's expansion with temperature as a second law in the same world.
 
 Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
@@ -390,8 +395,10 @@ written from its laws, the closed form and the historical figure beside the run:
   own axis in three axes.
 - NEWTON_LODESTONE_AND_IRON (needed): the lodestone and iron floating in vessels on still water, a magnetic pull
   between them and the water's drag; the pair at rest at last.
-- NEWTON_OVERTAKING (needed): the third case of the scholium, 14 parts overtaking 5, which needs two pendulums both
-  moving one way at the bottom, the struck ball released earlier and caught up with.
+- NEWTON_OVERTAKING_RELEASE and NEWTON_OVERTAKING (runs, 2026-12-27): the third case of the scholium, 14 parts
+  overtaking 5: A swung alone until B's release (the difference of the quarter swings, 0.13897 s), then both, by a
+  chained run (rule 6.4.6); after the blow A rises to the chord 5.0008 feet and B to 13.9997, against Newton's 5 and
+  14 within his 3 inches.
 - ACCELERATED_CABIN (needed): Corollary VI, a cabin whose every body is urged alike along parallel lines.
 
 Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
@@ -405,8 +412,9 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-26)
 - `frame turning` turns in a plane (two axes) or with a planet's ground; a vessel turning about its own upright axis
   in three axes cannot be written with it.
 - A gravitational mass apart from the inertial mass has no slot; the pendulum world writes it into the potential.
-- A body cannot be held and let go at a later time (a pendulum released after another); the meeting world starts the
-  struck ball part way up its swing, its state found from the elliptic integral.
+- ~~A body cannot be held and let go at a later time (a pendulum released after another); the meeting world starts the
+  struck ball part way up its swing, its state found from the elliptic integral.~~ Written with a chained run (rule
+  6.4.6): NEWTON_OVERTAKING lets B go from the state of a world that swung A alone.
 - A world of three angles with a contact steps at about 90 ms a step by the fourth-order Runge–Kutta rule on the
   reference engine; the emitted step does it in 0.2 s for 30 000 steps, but its run in intervals widens through the
   stiff contact (and through a stiff cord turning, TWO_GLOBES) until a root of a range below zero stops it.
@@ -445,8 +453,10 @@ figures `tools/book_figures/part1_gravity.py`, from runs reduced by `part1_gravi
 - NEWTONS_MOUNTAIN (written, not yet in the text): the Earth and eight shots of 1 kg from a mountain 5 km high, from
   100.8 m/s to 1.01 times the speed of escape, every pull a term −GMm/r; the emitted step runs it in about 80 s.
   The figure of *De motu corporum liber secundus* (the System of the World) belongs with Prop. 1 or the Moon test.
-- JUPITER_MOONS_THIRD_LAW (needed): Book III, Phenomenon I, the four Galilean moons under Jupiter's pull beside
-  Newton's table of their periods and distances.
+- JUPITER_MOONS_THIRD_LAW (runs, 2026-12-27): Book III, Phenomenon I, Jupiter and the four moons under their mutual
+  gravitation from circles at their mean distances: periods 1.76929, 3.55170, 7.15544 and 16.68482 days against
+  Newton's 1 d 18 h 27 m 34 s, 3 d 13 h 13 m 42 s, 7 d 3 h 42 m 36 s and 16 d 16 h 32 m 9 s, within the model error of
+  a point Jupiter (J2) and the moons' pulls on one another; T²/a³ of Io over Callisto's equal to 1e-3.
 - EARTH_FIGURE_230_229 (needed): a turning, self-gravitating uniform fluid Earth relaxed to its figure, beside
   Newton's 230 to 229 (Book III, Props. 19–20) and the flattening of 1/298.26; needs a continuum on the general path.
 - SHELL_SMOOTH (needed): the shell as a surface density on a grid instead of points, the inside pull falling with the
@@ -489,8 +499,11 @@ run:
 - BRACHISTOCHRONE_FAMILY (runs, 2026-12-27 in the text): the cycloid and four wires bent from it by
   e (φ/φ_B)² (1 − φ/φ_B), e = ±0.1, ±0.2 m; excesses +0.0817, +0.3333, +0.0789, +0.3110 ms; even part of order e²,
   odd part of order e³, first-order coefficient −2.4 × 10⁻⁸ s/m, below the run's error.
-- BRACHISTOCHRONE_CHORDS (needed): Galileo's two and four inscribed chords against the arc, his own comparison of
-  the Third Day, run beside the cycloid.
+- GALILEO_CHORDS_TWO_1, _2 and GALILEO_CHORDS_FOUR_1 to _4 (runs, 2026-12-27): Galileo's two and four inscribed chords
+  of the quarter arc of a circle of 1 m, each chord a world started from the one before at its corner (rule 6.4.6),
+  a free body keeping the time across the hand-overs: 0.598380 s and 0.592785 s against one chord's 0.638218 s and
+  the arc's 0.59166 s, each run against its closed form to 1e-6 (written by `tools/book_figures/
+  galileo_chords_worlds.py`). The cycloid beside them is BRACHISTOCHRONE.
 - BERNOULLI_LAYERS (needed): a ray of light through layered glass whose index follows 1/√(2 g y), traced by the
   optics of a later tier through the general path, beside the bead on the cycloid.
 
