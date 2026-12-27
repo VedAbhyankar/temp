@@ -121,6 +121,9 @@ def answer_questions(run, form, records=None) -> list:
     for question in form.questions:
         got = answer(run, question, records)
         got.name = question.label
+        handed = form.header.get("handed")
+        if handed is not None and getattr(handed, "text", "").endswith("(estimated)") and got.ok:
+            got.label = "estimated"  # rule 6.4.6: a start handed from a reading labelled estimated
         answers.append(got)
     return answers
 

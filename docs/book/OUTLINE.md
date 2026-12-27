@@ -233,7 +233,8 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-26)
 - A moment in `ask` must be a literal time (E407), so "the time of the first beat times n" cannot be written.
 - A step of 0.0005 s over 4.5 s on the rolling ball refuses with E801; 0.002 s runs.
 - `step 1 / 6 s` reads as 1/(6 s) (E401); a step of a sixth of a second must be written as a decimal.
-- A run cannot hand its end state to another world (the ramp of folio 116v into the flight from the table).
+- A run cannot hand its end state to another world (the ramp of folio 116v into the flight from the table). (Built
+  2026-12-27: `start from WORLD at MOMENT`, rule 6.4.6.)
 - A body named with a space cannot be reached by a line of an action world (E801); a prescribed `place = (… t …)` needs
   a `mass` although nothing uses it (E605).
 
@@ -286,8 +287,11 @@ Presets (written: `docs/book/src/06-space-and-projectiles.md`; research `docs/bo
   pull toward its centre), the second 4.281 m astern.
 - TAXICAB_THROW (needed): the throw of 116v under `bend A1.26 manhattan` with the planet's pull, so that the bent
   length reaches a law of distance.
-- GALILEO_116V_RAMP_TO_FLIGHT (needed): the ramp and the flight as one world with a contact between ball, ramp and
-  table, once a run can hand its state on or the contact carries the ball over the edge.
+- GALILEO_116V_RAMP and GALILEO_116V_FLIGHT (runs): the throw from 1000 punti in two worlds, the second started from
+  the first at its watch `leave` (rule 6.4.6); the ball leaves the edge at 3.6314 m/s against √(10 g h/7), falls
+  828 punti in 0.398138 s and lands 1538.09 punti out, beside the closed form √(20 hH/7) = 1538.06 and Galileo's 1500.
+  The ramp is one curve that ends level; a contact that carries the ball over the edge of a ramp of plane and table is
+  still needed for the deflector's loss.
 
 ### 7. Collisions and the quantity of motion
 
