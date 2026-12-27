@@ -225,7 +225,7 @@ def _contours(grid, levels):
 
 
 def _egg(x, y, a=0.1):
-    w = 0.75 + 0.25 * math.tanh(x / a)
+    w = 0.75 + 0.25 * math.tanh(x / a)  # the world writes it 1 - 0.5 / (1 + exp(2 x / a))
     return x * x / (a * a) + y * y / (a * w) ** 2
 
 
