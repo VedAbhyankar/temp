@@ -135,7 +135,7 @@ def ringdown(rec, r=40.0, start=10.0, span=30.0):
             "data": pts}
 
 
-def report(runs, umax):
+def report(runs, umax, u0=20.0):
     OUT.mkdir(parents=True, exist_ok=True)
     recs = sorted((json.load(open(f)) for f in runs), key=lambda r: -r["h0"])
     for rec in recs:
@@ -143,8 +143,8 @@ def report(runs, umax):
     radii = (20.0, 30.0, 40.0)
     rows, ffi, fits = [], [], []
     for rec in recs:
-        rows.append([energy(rec, r, u0=-15, u1=umax) for r in radii])
-        ffi.append([energy_ffi(rec, r, umax=umax) for r in radii])
+        rows.append([energy(rec, r, u0=u0, u1=umax) for r in radii])
+        ffi.append([energy_ffi(rec, r, u0=u0, umax=umax) for r in radii])
         fits.append(ringdown(rec))
     fine = recs[-1]
     colours = ["#1f77b4", "#d62728", "#2ca02c"]
@@ -165,10 +165,29 @@ def report(runs, umax):
     lines = ["# head_on_refined", "",
              "Runs of `worlds/numrel/head_on_refined.py` (two holes of bare mass 1/2 from rest at z = +-5, Brill-Lindquist "
              "data, BSSN with moving punctures, seven nested boxes, finest spacing h0/64) by `tools/numrel_head_on.py`.", "",
-             "## Radiated energy (l = 2 and l = 4, m = 0), E/M, retarded time -15 to %g" % umax, "",
+             "## Radiated energy (l = 2 and l = 4, m = 0), E/M, retarded time %g to %g" % (u0, umax), "",
+             "The spurious pulse of the conformally flat data passes before u = 10 (about 5 percent of the total if "
+             "counted); the window starts after it, as the published runs do.", "",
              "| h0 | finest | r = 20 | r = 30 | r = 40 | r = 40, fixed-frequency |", "|---|---|---|---|---|---|"]
     for rec, row, fr in zip(recs, rows, ffi):
         lines.append(f"| {rec['h0']} | {rec['h0'] / 64:.4f} | " + " | ".join(f"{e:.3e}" for e in row) + f" | {fr[2]:.3e} |")
+    if len(recs) >= 3:
+        (ha, Ea), (hb, Eb), (hc, Ec) = [(rec["h0"], row[2]) for rec, row in zip(recs[-3:], rows[-3:])]
+        R = (Ea - Eb) / (Eb - Ec) if Eb != Ec else float("inf")
+        lo, hi = 0.1, 20.0
+        f = lambda q: (ha ** q - hb ** q) / (hb ** q - hc ** q) - R
+        for _ in range(200):
+            mid = 0.5 * (lo + hi)
+            lo, hi = (lo, mid) if f(lo) * f(mid) <= 0 else (mid, hi)
+        p_meas = 0.5 * (lo + hi)
+        E4 = Ec + (Ec - Eb) * hc ** 4 / (hb ** 4 - hc ** 4)
+        lines += ["", f"Convergence at r = 40 from the three finest runs: apparent order {p_meas:.1f} (differences "
+                  f"{Ea - Eb:.2e}, {Eb - Ec:.2e}); Richardson with the scheme's order 4 from the two finest: "
+                  f"E = {E4:.3e}, correction {E4 - Ec:+.2e} (the error estimate, a labelled estimate).",
+                  ""]
+        summary_extra = {"apparent_order": p_meas, "richardson4": E4}
+    else:
+        summary_extra = {}
     lines += ["", f"Published for the same data at d/M = 10.24 (this run: 10): {PUBLISHED[0]:.2e}, uncertain by 1 to 4 "
               "percent (Sperhake et al. 2011, PRD 84 084038, arXiv:1105.5391, table I).", ""]
     lines += ["## Ringdown at r = 40", "", "| h0 | M omega | M / tau | relative residual |", "|---|---|---|---|"]
@@ -181,7 +200,7 @@ def report(runs, umax):
         hz = rec["horizon"][-1] if rec["horizon"] else None
         lines.append(f"- h0 = {rec['h0']}: " + (f"last apparent horizon at t = {hz[0]:.1f}, M_irr = {hz[2]:.4f}" if hz else "none found"))
     summary = {"h0": hs, "energy": rows, "energy_ffi": ffi,
-               "ringdown": [f and {k: v for k, v in f.items() if k not in ("curve", "data")} for f in fits]}
+               "ringdown": [f and {k: v for k, v in f.items() if k not in ("curve", "data")} for f in fits], **summary_extra}
     json.dump(summary, open(OUT / "summary.json", "w"), indent=1)
     (OUT / "README.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
