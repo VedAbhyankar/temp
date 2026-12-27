@@ -79,6 +79,8 @@ def is_law_world(tree: S.File) -> bool:
             return True
         if word == "frame" and len(items) == 1 and items[0].word is not None and items[0].word.text == "turning":
             return True
+        if word in ("body", "particle") and "gravitational_mass" in _lines(node):  # A5.48: the particle holds it
+            return True
     return False
 
 

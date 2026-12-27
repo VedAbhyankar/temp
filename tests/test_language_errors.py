@@ -72,10 +72,10 @@ def test_the_table_holds_the_90_codes_of_section_4_4_once_each():
     # 90 codes of section 4.4, E225 (note 161, D34), the film's E428 to E431 and E611 (note 153), the link's E706,
     # E707 and E715 (the toolchain), the action's E440 to E447 (action_language.md, A1), E448 (A4), E449 (A8.7) and
     # E450 (A9.1), E226 (annex A of the specification) and E451 (rule 6.3.3)
-    assert len(spec_codes) == 112  # and the codes of the laws, fields and variables added since, to 111
-    assert len(set(spec_codes)) == 112
+    assert len(spec_codes) == 113  # and the codes of the laws, fields and variables added since, to 111
+    assert len(set(spec_codes)) == 113
     assert set(spec_codes) == set(errors.CODES)
-    assert len(errors.CODES) == 112
+    assert len(errors.CODES) == 113
 
 
 def test_the_phases_are_the_twelve_of_E1_and_each_code_sits_in_its_family_of_E2():

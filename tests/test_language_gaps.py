@@ -262,3 +262,16 @@ def test_gravity_in_a_world_of_laws_pulls_and_a_construct_it_cannot_hold_is_refu
     assert abs(float(record.history[-1][1].q[1]) + 4.905) < 1e-3
     found, _result = _run(head + "spring Bob to (0 m, 0 m)\n" + law)
     assert "E452" in [e.code for e in found]
+
+
+def test_a_gravitational_mass_apart_from_the_inertial_mass_falls_faster_and_needs_the_bend_of_a5_48():
+    """Twice the gravitational mass falls with twice g; in our universe the program is refused."""
+    head = 'scene "s"\n\ntier 10\n\naxes 2\nstep 0.001 s\ngravity (0 m/s^2, -9.81 m/s^2)\n'
+    body = ('body Bob\n  mass 1 kg\n  gravitational_mass 2 kg\n  place (0 m, 0 m)\n  velocity (0 m/s, 0 m/s)\n'
+            '\nstop at 1 s\n')
+    found, result = _run(head + "bend A5.48 on\n" + body)
+    assert not found and result.ok, found
+    (record,) = result.scene._lagrangian.records.values()
+    assert abs(float(record.history[-1][1].q[1]) + 9.81) < 1e-3
+    found, _result = _run(head + body)
+    assert [e.code for e in found] == ["E453"]

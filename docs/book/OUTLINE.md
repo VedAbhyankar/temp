@@ -411,7 +411,8 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-26)
   is refused with E200 messages that do not say so.~~ Fixed (aee237186, rule 3.6).
 - `frame turning` turns in a plane (two axes) or with a planet's ground; a vessel turning about its own upright axis
   in three axes cannot be written with it.
-- A gravitational mass apart from the inertial mass has no slot; the pendulum world writes it into the potential.
+- ~~A gravitational mass apart from the inertial mass has no slot; the pendulum world writes it into the potential.~~
+  Fixed (rule 6.3.10, A5.48): `gravitational_mass`; EOTVOS_TORSION_BALANCE and NEWTON_PENDULUMS_BOOK_III use it.
 - ~~A body cannot be held and let go at a later time (a pendulum released after another); the meeting world starts the
   struck ball part way up its swing, its state found from the elliptic integral.~~ Written with a chained run (rule
   6.4.6): NEWTON_OVERTAKING lets B go from the state of a world that swung A alone.

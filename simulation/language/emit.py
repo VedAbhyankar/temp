@@ -368,8 +368,11 @@ def rows_model(text):
     trees = _Trees(constants, anchors, names, index)
     places = []
     offset = 0
+    weights = []  # A5.48: the gravitational masses, the inertial ones where none is stated apart
     for p in world["particles"]:
         masses.append(named(f"m_{p['name']}", p["mass"]))
+        stated = p.get("data", {}).get("gravitational_mass")
+        weights.append(masses[-1] if stated is None else named(f"mg_{p['name']}", stated))
         if p["held"] == "by":
             tree = p["data"]["tree"]["tree"]
             places.append(lambda tree=tree: trees(tree))
@@ -395,12 +398,12 @@ def rows_model(text):
     planet = next((t["data"]["planet"]["text"] for t in world["terms"] if t["kind"] == "planet field"), None)
     if planet is not None:
         gm, radius = named("GM", PLANETS[planet][0]), named("R", PLANETS[planet][1])
-        for m, x in zip(masses, made):
+        for m, x in zip(weights, made):
             potential = S.add(potential, planet_potential(m, x, gm, radius))
     for term in world["terms"]:
         if term["kind"] == "gravity field":  # A2.14: U = -m g . x on every body
             g = named("g", term["data"]["g"])
-            for m, x in zip(masses, made):
+            for m, x in zip(weights, made):
                 potential = S.add(potential, S.negate(S.multiply(m, _dot(g, x))))
     n = len(coordinates)
     velocities = [velocity(x, n) for x in made]

@@ -2371,6 +2371,7 @@ Phase 3. Any number of times. Tier 10, assumption A10.1.
 |---|---|---|---|---|
 | name | text | - | yes | - |
 | mass | quantity kg | M | yes | - |
+| gravitational_mass | quantity kg | M | no | - |
 | place | vector m | L | no | - |
 | velocity | vector m/s | L T^-1 | no | - |
 | place = | expression | - | no | - |

@@ -1915,6 +1915,12 @@ class _Rows:
             self.error("E446", (stated["@mass"] if "@mass" in stated else node.word).span,
                        f"the particle {name} has the mass {mass}: the kinetic term 1/2 m |v|^2 is not positive "
                        "definite, so the energy has no floor and the world is ill-posed (A2.2)")
+        weighs = self.value(stated.get("gravitational_mass", ()))
+        if isinstance(weighs, Quantity) and isinstance(mass, Quantity) and "A5.48" not in self.bends \
+                and (weighs.upper < mass.lower or mass.upper < weighs.lower):  # A5.48: the two masses are one
+            self.error("E453", (stated["@gravitational_mass"] if "@gravitational_mass" in stated else node.word).span,
+                       f"the particle {name} has the gravitational mass {weighs} and the inertial mass {mass}: in our "
+                       "universe they are equal (A5.48)", None)
         if has_by:
             tree = self.compile_items(stated["place_by"], velocities=False, what="a place")
             self.particles[name][1]["#tree"] = tree
@@ -2623,10 +2629,13 @@ class _Rows:
             place, velocity = self.value(stated.get("place", ())), self.value(stated.get("velocity", ()))
             ruled = any(c.bodies == (name,) for c in self.constraints)
             held = "by" if "place_by" in stated else ("rule" if ruled else "")
+            data = {"tree": {"tree": stated["#tree"]}} if held == "by" else {}
+            weighs = self.value(stated.get("gravitational_mass", ()))
+            if weighs is not None:  # A5.48: stated apart, by its three numbers (I4)
+                data["gravitational_mass"] = F.encode_value(self.form_value(weighs))
             particles.append(Particle(name, None if place is None else self.form_value(place),
                                       None if velocity is None else self.form_value(velocity),
-                                      None if mass is None else self.form_value(mass), held,
-                                      data={"tree": {"tree": stated["#tree"]}} if held == "by" else {}))
+                                      None if mass is None else self.form_value(mass), held, data=data))
         anchors = tuple(Anchor(n, self.form_value(self.value(s.get("place", ()))))
                         for n, (_node, s) in self.anchors.items())
         coordinates = tuple((n, self.form_value(self.value(s.get("start", ()))),

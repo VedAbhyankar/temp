@@ -36,6 +36,7 @@ word = "particle"
 forms = ["particle <name>"]
 slots.name = { type = "text", required = true }
 slots.mass = { type = "quantity kg", required = true, assumption = "A10.1" }
+slots.gravitational_mass = { type = "quantity kg", required = false, assumption = "A5.48" }
 slots.place = { type = "vector m", required = false, assumption = "A10.1" }
 slots.velocity = { type = "vector m/s", required = false, assumption = "A10.1" }
 slots.place_by = { type = "expression", required = false, assumption = "A10.1" }

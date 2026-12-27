@@ -685,6 +685,24 @@ ASSUMPTIONS = (
             "_lie_inside_a_radius",
         ],
     ),
+    Assumption(
+        "A5.48",
+        "A body's gravitational mass is its inertial mass",
+        "The mass gravitation acts on, and by which a body pulls, is the mass in its kinetic energy, so every body "
+        "falls alike whatever it is made of (the weak equivalence principle). Measured: MICROSCOPE's titanium and "
+        "platinum fall alike to eta = -1.5e-15 +- 2.75e-15 (simulation/datasets/falling.py). A body of the general "
+        "path may state a gravitational_mass; where it differs from its mass the program is refused unless it bends "
+        "this (A0.43). Newton's pull and reaction share one gravitational mass, active and passive. General "
+        "relativity holds the two as one, so post-Newtonian stepping refuses the bend.",
+        [
+            "simulation.language.action._Rows._particle",
+            "simulation.action_world.gravitation_u",
+        ],
+        [
+            "tests/test_language_gaps.py::test_a_gravitational_mass_apart_from_the_inertial_mass_falls_faster"
+            "_and_needs_the_bend_of_a5_48",
+        ],
+    ),
 )
 
 TIER = 5  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)

@@ -2056,6 +2056,7 @@ refuses for a reason the checker can see. Each E901 found is a missing rule.
 | E450 | types | action A9.1 | a turning frame needs its rate, and a latitude on a planet's ground in three axes | `rate` in rad/s or a planet; a latitude in three axes |
 | E451 | types | specification 6.3.3 | the term NAME is of degree D in the velocities, so it is a K term, not a K' term | write K NAME = ... |
 | E452 | types | specification 6.3.8 | NAME has no term in a world of laws, which would leave it out of the run | write it as a term of the action |
+| E453 | types | specification 6.3.10 | a gravitational mass apart from the inertial mass: in our universe they are equal | give one value, or bend A5.48 |
 | E501 | tiers | S30 | T is no tier of the ladder | the nearest labels |
 | E502 | tiers | S30 | this scene stands on Tier T, and C needs Tier T' (A) | tier T', or leave C out |
 | E503 | tiers | S33 | the id written is no assumption a scene may bend. | the bendable ids, physics/assumptions/ |

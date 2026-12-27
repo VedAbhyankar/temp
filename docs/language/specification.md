@@ -339,6 +339,11 @@ care where their argument is 0, as a body at rest under a drag does:
 So a dissipation `dot(B.v, B.v) ^ (3/2)` or `norm(B.v) ^ 3` starts from rest, and gives the force its law gives there,
 0. The emitted step (`run --backend emitted-c`) does not yet hold these corners; the reference engine does.
 
+6.3.10 Gravitational mass. A particle's line `gravitational_mass m_g` is the mass gravitation acts on: the planet's
+pull (−G M m_g / |x|), `gravity` (−m_g g·x) and `gravitation on` (−G m_g m_g′ / r) read it, and the kinetic term
+reads `mass`. Without the line m_g is the mass. A value apart from the mass is refused (E453) unless the program bends
+A5.48; post-Newtonian stepping refuses it. A body with the line is a particle of the action (rule 1.2a).
+
 ### 6.4 Initial data
 
 6.4.1 `WORD value`. The line gives the value of the slot at t = 0, or a constant of the system. Typing: the type of the

@@ -135,7 +135,8 @@ def gravitation_u(xs, t, p, gravitation):
             d = xs[i] - xs[j]
             r = numbers.sqrt(d.dot(d)) if metric.name == "euclidean" else metric.length(d)
             gi, gj = getattr(p, f"gm{i}", None), getattr(p, f"gm{j}", None)
-            mi, mj = getattr(p, f"m{i}"), getattr(p, f"m{j}")
+            mi = getattr(p, f"mg{i}", getattr(p, f"m{i}"))  # A5.48: gravitation reads the gravitational mass
+            mj = getattr(p, f"mg{j}", getattr(p, f"m{j}"))
             strength = gj * mi if gj is not None else gi * mj if gi is not None else p.G * mi * mj
             u = -strength / r
             for _ in range(power - 2):
@@ -1448,6 +1449,8 @@ def _build(world, theory):
         name = particle["name"]
         params[f"m{k}"] = quantity(particle["mass"])
         masses.append(f"m{k}")
+        weighs = particle.get("data", {}).get("gravitational_mass")  # A5.48: the gravitational mass, where stated apart
+        params[f"mg{k}"] = params[f"m{k}"] if weighs is None else value_of(weighs)
         place, velocity = value_of(particle["place"]), value_of(particle["velocity"])
         if particle["held"] == "by":
             makers.append(_by(particle["data"]["tree"]["tree"]))
@@ -1526,11 +1529,11 @@ def _build(world, theory):
         for tree in potentials:
             total = total + evaluate(tree, env)
         if planet is not None:
-            for name, x in zip(masses, here):
-                total = total + planet_pull(getattr(p, name), x, p.gm, p.radius)
+            for k, x in enumerate(here):
+                total = total + planet_pull(getattr(p, f"mg{k}"), x, p.gm, p.radius)  # A5.48
         if field is not None:  # A2.14: U = -m g . x on every body
-            for name, x in zip(masses, here):
-                total = total - getattr(p, name) * _dot(p.gravity, x)
+            for k, x in enumerate(here):
+                total = total - getattr(p, f"mg{k}") * _dot(p.gravity, x)  # A5.48
         if gravitation is not None:
             total = total + gravitation_u(here, t, p, gravitation)
         return total
@@ -1542,6 +1545,9 @@ def _build(world, theory):
     if pn and (gravitation is None or gravitation[1] != 2):  # decision S2: the expansion of GR's inverse square
         raise ValueError("post-Newtonian stepping expands general relativity's weak field about Newton's inverse "
                          "square in three axes: it needs `gravitation on` with our law (A5.3, A1.14 unbent)")
+    if pn and any(p.get("data", {}).get("gravitational_mass") for p in world["particles"]):
+        raise ValueError("post-Newtonian stepping expands general relativity, which holds one mass: a gravitational "
+                         "mass apart from the inertial one (A5.48 bent) has no expansion")
     light = next((t for t in world["terms"] if t["kind"] == "speed of light"), None)
     if special or pn or light is not None:  # the world's own c where a `speed_of_light` row sets it, else ours
         params["c"] = quantity(light["data"]["c"]) if light is not None else Quantity(SPEED_OF_LIGHT, Dimension(1, -1))

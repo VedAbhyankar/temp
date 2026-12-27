@@ -1,0 +1,64 @@
+scene "Eotvos's torsion balance: two equal weights on a beam at latitude 47.5 degrees"
+  description "A beam 0.4 m long carries two bodies of one weight, W = m_g g with m_g = 30 g, and hangs at Budapest's latitude on a fibre of 9.5e-4 N m/rad, damped by the air. The Earth's turning, 7.292115e-5 rad/s, carries it round: the fibre is turned by the difference of the two bodies' inertial masses, which the centrifugal pull reads, and by nothing else. In the first balance the two bodies are alike. In the second the body at the east end has its gravitational mass above its inertial mass by 1e-3, Newton's limit of 1687; in the third by 5e-9, the order of Eotvos's limit. The beam's angle at rest is l a_c m_g eta / ((1 + eta) kappa), a_c = Omega^2 R cos(psi) sin(psi)."
+  no_evidence "Eotvos's apparatus reduced to two point bodies, a massless beam and a linear fibre, with the program's own numbers"
+
+tier 10
+
+axes 3
+step 0.1 s
+theory newtonian
+planet earth
+bend A5.48 on
+
+frame turning
+  latitude 0.82903139469730654 rad
+  rate 7.292115e-5 rad/s
+
+let l = 0.2 m
+let kappa = 9.5e-4 J
+let drag = 0.026 kg/s
+let weight = 0.03 kg
+
+coordinate alike
+  start 0 rad
+  rate 0 rad/s
+body AlikeEast
+  mass 0.03 kg
+  place = (l * cos(alike), 1 m, l * sin(alike))
+body AlikeWest
+  mass 0.03 kg
+  place = (-l * cos(alike), 1 m, -l * sin(alike))
+potential alike_fibre = 1 / 2 * kappa * alike^2
+dissipation alike_air = 1 / 2 * drag * (dot(AlikeEast.v, AlikeEast.v) + dot(AlikeWest.v, AlikeWest.v))
+
+coordinate newton
+  start 0 rad
+  rate 0 rad/s
+body NewtonEast
+  mass 0.029970029970 kg
+  gravitational_mass weight
+  place = (10 m + l * cos(newton), 1 m, l * sin(newton))
+body NewtonWest
+  mass 0.03 kg
+  place = (10 m - l * cos(newton), 1 m, -l * sin(newton))
+potential newton_fibre = 1 / 2 * kappa * newton^2
+dissipation newton_air = 1 / 2 * drag * (dot(NewtonEast.v, NewtonEast.v) + dot(NewtonWest.v, NewtonWest.v))
+
+coordinate eotvos
+  start 0 rad
+  rate 0 rad/s
+body EotvosEast
+  mass 0.02999999985 kg
+  gravitational_mass weight
+  place = (20 m + l * cos(eotvos), 1 m, l * sin(eotvos))
+body EotvosWest
+  mass 0.03 kg
+  place = (20 m - l * cos(eotvos), 1 m, -l * sin(eotvos))
+potential eotvos_fibre = 1 / 2 * kappa * eotvos^2
+dissipation eotvos_air = 1 / 2 * drag * (dot(EotvosEast.v, EotvosEast.v) + dot(EotvosWest.v, EotvosWest.v))
+
+ask alike_angle = alike at 60 s
+ask newton_angle = newton at 60 s
+ask eotvos_angle = eotvos at 60 s
+
+stop at 60 s

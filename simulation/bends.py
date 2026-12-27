@@ -991,6 +991,38 @@ universe.register_bend(
 )
 
 
+# --- Tier 5: the gravitational mass apart from the inertial mass (A5.48) -----------------------
+
+
+def _masses_apart(on):
+    if not isinstance(on, bool):
+        raise ValueError(f"the two masses may differ (on) or not (off), not {on!r}")
+    return on
+
+
+def _masses_rule(on):
+    if on:
+        return ("a body may have a gravitational mass apart from its inertial mass: gravitation reads the first and "
+                "its kinetic energy the second")
+    return "a body's gravitational mass is its inertial mass: every body falls alike (Galileo, Eotvos)"
+
+
+universe.register_bend(
+    "A5.48",
+    "The gravitational mass is the inertial mass",
+    tier=5,
+    ours="the mass gravitation acts on is the mass in the kinetic energy, to 3e-15 (MICROSCOPE, Ti against Pt)",
+    parameter="a gravitational mass apart from the inertial mass",
+    kind="switch",
+    ours_value=False,
+    allowed="on or off",
+    meaning="On, a particle's gravitational_mass may differ from its mass, as a composition-dependent fifth force "
+    "would make it. Energy is still kept; bodies of different make fall differently and a torsion balance twists.",
+    checked=_masses_apart,
+    rule=_masses_rule,
+)
+
+
 # --- Tier 5: a body inside a body's radius (A5.47) -------------------------------------------
 
 
