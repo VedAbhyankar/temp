@@ -917,3 +917,11 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      expressivity, compiler etc too." Decision: the language and the solvers lead. Presets and book worlds are written
      to test the language's expressivity and the compiler (each gap found goes to the gaps lane), not as a goal in
      themselves. The owner's own plan for using the tool is the owner's; no product work is started from it.
+180. (2026-12-28) "regarding the model you need to compare costs to judge how quickly you use the usage limits and
+     swap models accordingly." The samples of 2026-12-27 (one task each of prose, debugging and physics, Sonnet 5.6 at
+     low effort against Opus 5.5 at medium): scores 7/9/9.5 against 7.5/9/9; tokens 73k/59k/73k (205k) against
+     61k/47k/69k (177k). At $2/$10 per million against $4/$20 (cache reads $0.10 against $0.20), Sonnet's runs cost
+     about 0.58 of Opus's, so a usage limit carries about 1.7 times the work. Decision: engine, solver, language,
+     tool, test and world lanes run on Sonnet 5.6 at low effort from their next launch; the book (prose, chapters,
+     figure review) stays on Opus 5.5, where the prose sample was better; my own coordination stays on this session's
+     model. A lane is moved up a rung only where a task of its kind fails review twice.
