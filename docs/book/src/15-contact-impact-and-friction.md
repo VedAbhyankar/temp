@@ -280,7 +280,7 @@ The idea: while both ends touch, the middle moves on a circle about the corner, 
 5. The top is at the height 2 l sin θ, so it leaves the wall at two thirds of its starting height, whatever k.
 :::
 
-The world `LADDER_LEAVES_THE_WALL` sets a ladder 3 m long, three masses of 5 kg at its foot, middle and top, at 60 degrees, with its top at 2.598 076 m: the floor and the wall are written as two unilateral constraints. The closed form has the top leave the wall at the height 1.732 051 m and the angle 35.264°. In the run, the wall's push, which is the whole ladder's horizontal acceleration times its mass, falls through zero at LEAVE_T s, where the top is at LEAVE_H m and the ladder at LEAVE_A°. After that the middle keeps the horizontal speed it had, FINAL_RUN m/s against the closed form's FINAL_CLOSED m/s ({{ref:fig:ladder}}).
+The world `LADDER_LEAVES_THE_WALL` sets a ladder 3 m long, three masses of 5 kg at its foot, middle and top, at 60 degrees, with its top at 2.598 076 m: the floor and the wall are written as two unilateral constraints. The closed form has the top leave the wall at the height 1.732 051 m and the angle 35.264°. In the run, the wall's push, which is the whole ladder's horizontal acceleration times its mass, starts at 38.27 N and falls through zero at 0.629 09 s, where the top is at 1.732 051 m and the ladder at 35.264 39°. After that nothing pushes the ladder sideways, and its middle keeps the horizontal speed it had there, 1.304 189 m/s against the closed form's 1.304 190 m/s ({{ref:fig:ladder}}). While both ends touch, the foot stays on the floor to 7 × 10⁻¹⁵ m and the top on the wall to 3 × 10⁻¹⁰ m.
 
 ::: figure ladder
 {{svg:ch15.ladder}}
