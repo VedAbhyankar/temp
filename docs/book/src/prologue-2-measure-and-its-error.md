@@ -6,7 +6,7 @@ How wrong may 250 000 stadia be? Not even the unit is certain, and the angle and
 
 ::: figure eratosthenes
 {{svg:pro2.eratosthenes}}
-Eratosthenes' measurement, drawn to its angle. The Sun's rays reach Syene and Alexandria parallel; the gnomon at Syene, upright to its ground, casts no shadow, and the gnomon at Alexandria makes with the ray an angle of 7.2°, one fiftieth of a circle. That angle equals the angle the two places make at the Earth's centre, since the ray and the line through Syene are parallel and the line through Alexandria crosses both (Euclid I.29).
+Eratosthenes' measurement, every angle drawn at its true 7.2°. Left, the Earth to scale: the Sun's rays reach Syene and Alexandria parallel, and the radii to the two places meet at the centre at 7.2°, one fiftieth of a circle. Right, the ground between the two places magnified, the gnomons not to scale: the gnomon at Syene, upright to its ground, casts no shadow; the ray past the tip of the gnomon at Alexandria makes 7.2° with it and ends its shadow. The two angles are equal, since the ray and the line through Syene are parallel and the line through Alexandria crosses both (Euclid I.29).
 :::
 
 ::: sim
@@ -132,7 +132,7 @@ Aristarchus of Samos set out to find how much farther the Sun is than the Moon. 
 
 ::: figure half-moon
 {{svg:pro2.half_moon}}
-Aristarchus' triangle at half moon, drawn to his angle. The Moon $C$ is half lit, so the angle at $C$ between the Earth $B$ and the Sun $A$ is right; Aristarchus took the angle at $B$ as 87°. The Sun is then 1/cos 87° = 19.1 times as far as the Moon. The true angle, from the mean distances, is 89.85°, and the true ratio 389.
+Aristarchus' triangle at half moon: above, to scale; below, its corner at the Earth and the Moon magnified six times, where the angles can be seen. The Moon $C$ is half lit, so the angle at $C$ between the Earth $B$ and the Sun $A$ is right; Aristarchus took the angle at $B$ as 87°. The Sun is then 1/cos 87° = 19.1 times as far as the Moon. The true angle, from the mean distances, is 89.85°, and the true ratio 389.
 :::
 
 In modern terms the ratio of the Sun's distance to the Moon's is 1/cos 87° = 19.107. Aristarchus had no table of cosines, and his Proposition 7 encloses the ratio instead:

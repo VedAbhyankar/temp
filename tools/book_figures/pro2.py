@@ -85,73 +85,117 @@ def half_moon_angle():
 
 
 def eratosthenes():
-    """Left: the Earth's meridian through Syene and Alexandria, the two radii 7.2° apart (1/50 of
-    a circle), drawn to that angle. Right: the two gnomons magnified, the Sun's rays parallel; at
-    Syene the ray runs down the gnomon, at Alexandria it makes 7.2° with it."""
+    """Left, the Earth to scale: the Sun's rays, parallel, reach Syene and Alexandria, whose radii
+    meet at the centre at 7.2° (1/50 of a circle). Right, the ground between the two places
+    magnified, on a circle of radius 1350 units: the gnomons stand along the radii; at Syene the ray
+    runs down the gnomon, at Alexandria it passes the tip at 7.2° to the gnomon and ends its shadow.
+    Every angle drawn is the true 7.2°."""
     body = []
-    cx, cy, r = 150.0, 165.0, 120.0
     angle = math.radians(7.2)
+    # to scale
+    cx, cy, r = 140.0, 172.0, 110.0
     body.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" style="fill:none;stroke:var(--ink);stroke-width:1.4"/>')
     syene = (cx, cy - r)
     alex = (cx - r * math.sin(angle), cy - r * math.cos(angle))
-    body.append(segment(cx, cy, syene[0], syene[1], "ink-3", 1.0))
-    body.append(segment(cx, cy, alex[0], alex[1], "ink-3", 1.0))
-    body.append(text(syene[0] + 6, syene[1] - 6, "Syene", "start", "ink-2", 10))
-    body.append(text(alex[0] - 6, alex[1] - 6, "Alexandria", "end", "ink-2", 10))
-    arc_r = 70
-    a0, a1 = -math.pi / 2, -math.pi / 2 - angle
-    p0 = (cx + arc_r * math.cos(a0), cy + arc_r * math.sin(a0))
-    p1 = (cx + arc_r * math.cos(a1), cy + arc_r * math.sin(a1))
+    for x, y in (syene, alex):
+        body.append(segment(x, 26, x, y, "refuse", 1.0))
+        body.append(segment(cx, cy, x, y, "ink-3", 1.0))
+    body.append(text(syene[0] + 6, syene[1] + 22, "Syene", "start", "ink-2", 10))
+    body.append(text(alex[0] - 6, alex[1] + 22, "Alexandria", "end", "ink-2", 10))
+    arc_r = 64
+    p0 = (cx, cy - arc_r)
+    p1 = (cx - arc_r * math.sin(angle), cy - arc_r * math.cos(angle))
     body.append(f'<path d="M{p0[0]:.1f},{p0[1]:.1f} A{arc_r},{arc_r} 0 0 0 {p1[0]:.1f},{p1[1]:.1f}" '
                 'style="fill:none;stroke:var(--truth);stroke-width:1.6"/>')
-    body.append(text(cx - 14, cy - arc_r + 18, "7.2°", "end", "truth", 10))
-    body.append(text(cx, cy + 16, "the Earth's centre", "middle", "ink-3", 9))
-    # right panel: the two gnomons, magnified, each upright to its own ground
-    for gx, tilt, name in ((470.0, 0.0, "Syene"), (370.0, angle, "Alexandria")):
-        gy = 190.0
-        ux, uy = -math.sin(tilt), -math.cos(tilt)  # the local upward direction, leaning by the arc
-        body.append(segment(gx - 40 * uy * -1 * 0 - 40 * math.cos(tilt), gy - 40 * math.sin(tilt),
-                            gx + 40 * math.cos(tilt), gy + 40 * math.sin(tilt), "ink", 1.2))  # the ground
-        top = (gx + 70 * ux, gy + 70 * uy)
-        body.append(segment(gx, gy, top[0], top[1], "ink", 2.2))  # the gnomon
-        body.append(segment(top[0], top[1] - 60, top[0], gy + 70 * math.tan(tilt) * math.sin(tilt) + 2, "refuse", 1.0))
-        body.append(text(gx, gy + 24, name, "middle", "ink-2", 10))
-    # the angle at Alexandria's tip between the gnomon and the ray
-    tx, ty = 370.0 - 70 * math.sin(angle), 190.0 - 70 * math.cos(angle)
-    body.append(text(tx + 6, ty + 30, "7.2°", "start", "truth", 10))
-    body.append(text(420, 40, "the Sun's rays, parallel", "middle", "refuse", 10))
-    for k in range(5):
-        x = 345 + 35 * k
-        body.append(segment(x, 50, x, 70, "refuse", 0.8))
-    return svg(560, 300, "Eratosthenes' measurement of the Earth: parallel rays and two gnomons", "".join(body))
+    body.append(text(p1[0] - 6, p1[1] + 6, "7.2°", "end", "truth", 10))
+    body.append(f'<circle cx="{cx}" cy="{cy}" r="2" style="fill:var(--ink)"/>')
+    body.append(text(cx, cy + 16, "the Earth's centre", "middle", "ink-2", 10))
+    body.append(text(cx + 22, 40, "the Sun's rays", "start", "refuse", 10))
+    # magnified: a circle of radius R, Syene at its top, Alexandria 7.2° round to the left
+    big, ox, top_y, h = 1350.0, 520.0, 236.0, 100.0
+    oy = top_y + big
+    ground = []
+    for k in range(41):
+        a = math.radians(-9.0 + 10.5 * k / 40)
+        ground.append(f"{ox + big * math.sin(a):.1f},{oy - big * math.cos(a):.1f}")
+    body.append(f'<polyline points="{" ".join(ground)}" style="fill:none;stroke:var(--ink);stroke-width:1.4"/>')
+    feet = ((ox, top_y, 0.0), (ox - big * math.sin(angle), oy - big * math.cos(angle), angle))
+    for fx, fy, a in feet:
+        tip = (fx - h * math.sin(a), fy - h * math.cos(a))
+        body.append(segment(fx, fy, tip[0], tip[1], "ink", 2.4))  # the gnomon, along the radius
+        body.append(segment(fx, fy, fx + 46 * math.sin(a), fy + 46 * math.cos(a), "ink-3", 1.0, "4 3"))  # the radius
+        ground_y = oy - math.sqrt(big * big - (tip[0] - ox) ** 2)  # where the ray past the tip meets the ground
+        body.append(segment(tip[0], 26, tip[0], ground_y, "refuse", 1.0))
+        if a:
+            body.append(segment(fx, fy, tip[0], ground_y, "ink", 3.4))  # the shadow
+            ar = 62.0
+            q0 = (tip[0], tip[1] + ar)
+            q1 = (tip[0] + ar * math.sin(a), tip[1] + ar * math.cos(a))
+            body.append(f'<path d="M{q0[0]:.1f},{q0[1]:.1f} A{ar},{ar} 0 0 0 {q1[0]:.1f},{q1[1]:.1f}" '
+                        'style="fill:none;stroke:var(--truth);stroke-width:1.6"/>')
+            body.append(text(tip[0] - 6, tip[1] + ar - 4, "7.2°", "end", "truth", 10))
+            body.append(text(tip[0] - 8, tip[1] + 4, "gnomon", "end", "ink-2", 10))
+            body.append(text(tip[0] - 6, ground_y + 18, "shadow", "end", "ink-2", 10))
+    body.append(text(feet[0][0] + 8, top_y + 20, "Syene", "start", "ink-2", 10))
+    body.append(text(feet[1][0] + 10, feet[1][1] - 8, "Alexandria", "start", "ink-2", 10))
+    body.append(text((feet[0][0] + feet[1][0]) / 2 + 20, top_y - 30, "5000 stadia apart", "middle", "ink-2", 10))
+    body.append(text(feet[1][0] + 10, feet[1][1] + 40, "radii, to the centre", "start", "ink-3", 10))
+    body.append(text(ox + 8, 40, "the Sun's rays", "start", "refuse", 10))
+    return svg(580, 296, "Eratosthenes' measurement of the Earth: parallel rays and two gnomons", "".join(body))
 
 
 def half_moon():
     """Aristarchus' triangle at half moon: the Earth B, the Moon C and the Sun A, the angle at C
-    right, the angle at B 87° (his hypothesis), drawn with the Sun 19.1 times as far as the Moon,
-    beside the true angle, 89.85°."""
+    right, the angle at B 87° (his hypothesis). Above, to scale, the Sun 19.1 times as far as the
+    Moon; below, the corner at B and C magnified six times, where the two angles can be seen."""
     body = []
-    bx, by = 40.0, 210.0
-    moon_len = 24.0
-    sun_len = moon_len / math.cos(math.radians(87))
     ang = math.radians(87)
+    # to scale
+    bx, by, sun_len = 40.0, 66.0, 480.0
+    moon_len = sun_len * math.cos(ang)
     ax, ay = bx + sun_len, by
     cx_, cy_ = bx + moon_len * math.cos(ang), by - moon_len * math.sin(ang)
+    body.append(text(4, 14, "to scale", "start", "ink-2", 10))
     body.append(segment(bx, by, ax, ay, "ink", 1.4))
     body.append(segment(bx, by, cx_, cy_, "ink", 1.4))
     body.append(segment(cx_, cy_, ax, ay, "ink-3", 1.0))
-    body.append(f'<circle cx="{ax:.1f}" cy="{ay:.1f}" r="7" style="fill:none;stroke:var(--refuse);stroke-width:1.6"/>')
-    body.append(f'<circle cx="{cx_:.1f}" cy="{cy_:.1f}" r="3" style="fill:none;stroke:var(--ink);stroke-width:1.2"/>')
-    body.append(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="4" style="fill:none;stroke:var(--range);stroke-width:1.4"/>')
-    body.append(text(bx - 6, by + 18, "Earth B", "start", "range", 10))
-    body.append(text(cx_ + 6, cy_ - 6, "Moon C, half lit", "start", "ink-2", 10))
-    body.append(text(ax, ay + 22, "Sun A", "middle", "refuse", 10))
-    body.append(text(bx + 30, by - 14, "87°", "start", "truth", 10))
-    body.append(text(cx_ + 10, cy_ + 16, "90°", "start", "ink-3", 9))
-    body.append(text(bx, 30, "BA : BC = 1 : cos 87° = 19.1 (Aristarchus: between 18 and 20)", "start", "ink", 10))
-    body.append(text(bx, 48, f"with the true angle, {half_moon_angle():.2f}°, BA : BC = {sun_over_moon():.0f}", "start", "ink-2", 10))
-    body.append(text(bx, 66, "the drawing keeps the 87° and the ratio 19.1", "start", "ink-3", 9))
-    return svg(560, 240, "Aristarchus' triangle at half moon", "".join(body))
+    body.append(f'<circle cx="{ax:.1f}" cy="{ay:.1f}" r="6" style="fill:none;stroke:var(--refuse);stroke-width:1.6"/>')
+    body.append(text(bx - 6, by + 4, "B", "end", "range", 11))
+    body.append(text(cx_ - 6, cy_ + 4, "C", "end", "ink-2", 11))
+    body.append(text(ax, ay + 20, "A, the Sun", "middle", "refuse", 10))
+    body.append(text((bx + ax) / 2, by + 20, "BA = 19.1 BC", "middle", "ink-2", 10))
+    # the corner magnified six times
+    mag = 6.0
+    b2 = (40.0, 278.0)
+    c2 = (b2[0] + mag * moon_len * math.cos(ang), b2[1] - mag * moon_len * math.sin(ang))
+    to_sun = (ax - cx_, ay - cy_)
+    norm = math.hypot(*to_sun)
+    u = (to_sun[0] / norm, to_sun[1] / norm)  # along CA
+    body.append(text(4, 106, "the corner at B and C, magnified six times", "start", "ink-2", 10))
+    body.append(segment(b2[0], b2[1], 270, b2[1], "ink", 1.4))
+    body.append(segment(b2[0], b2[1], c2[0], c2[1], "ink", 1.4))
+    reach = (270 - c2[0]) / u[0]
+    body.append(segment(c2[0], c2[1], c2[0] + reach * u[0], c2[1] + reach * u[1], "ink-3", 1.0))
+    v = ((b2[0] - c2[0]) / (mag * moon_len), (b2[1] - c2[1]) / (mag * moon_len))  # along CB
+    box = 10.0
+    body.append(f'<polyline points="{c2[0] + box * v[0]:.1f},{c2[1] + box * v[1]:.1f} '
+                f'{c2[0] + box * (v[0] + u[0]):.1f},{c2[1] + box * (v[1] + u[1]):.1f} '
+                f'{c2[0] + box * u[0]:.1f},{c2[1] + box * u[1]:.1f}" style="fill:none;stroke:var(--ink);stroke-width:1"/>')
+    arc = 34.0
+    body.append(f'<path d="M{b2[0] + arc:.1f},{b2[1]:.1f} A{arc},{arc} 0 0 0 {b2[0] + arc * math.cos(ang):.1f},'
+                f'{b2[1] - arc * math.sin(ang):.1f}" style="fill:none;stroke:var(--truth);stroke-width:1.4"/>')
+    body.append(text(b2[0] + 30, b2[1] - 28, "87°", "start", "truth", 10))
+    body.append(f'<circle cx="{b2[0]:.1f}" cy="{b2[1]:.1f}" r="4" style="fill:none;stroke:var(--range);stroke-width:1.4"/>')
+    body.append(f'<circle cx="{c2[0]:.1f}" cy="{c2[1]:.1f}" r="4" style="fill:none;stroke:var(--ink);stroke-width:1.2"/>')
+    body.append(text(b2[0] - 6, b2[1] + 18, "B, the Earth", "start", "range", 10))
+    body.append(text(c2[0] + 8, c2[1] - 6, "C, the Moon, half lit", "start", "ink-2", 10))
+    body.append(text(c2[0] + 22, c2[1] + 28, "90°", "start", "ink-2", 10))
+    body.append(text(272, b2[1] + 4, "to A", "start", "ink-2", 10))
+    body.append(text(272, c2[1] + reach * u[1] + 4, "to A", "start", "ink-2", 10))
+    body.append(text(316, 190, "BA : BC = 1 : cos 87° = 19.1", "start", "ink", 10))
+    body.append(text(316, 208, "Aristarchus: between 18 and 20", "start", "ink-2", 10))
+    body.append(text(316, 232, f"true angle {half_moon_angle():.2f}°: BA : BC = {sun_over_moon():.0f}", "start", "ink-2", 10))
+    return svg(560, 300, "Aristarchus' triangle at half moon", "".join(body))
 
 
 def ratio_curve():
@@ -169,7 +213,7 @@ def ratio_curve():
     body.append(f'<polyline points="{path}" style="fill:none;stroke:var(--ink);stroke-width:1.4"/>')
     x87 = frame.x(87)
     body.append(segment(x87, frame.y(math.log10(18)), x87, frame.y(math.log10(20)), "range", 4))
-    body.append(text(x87 + 8, frame.y(math.log10(19.1)) + 4, "87°: 19.1, Aristarchus' bounds 18 and 20", "start", "range", 10))
+    body.append(text(x87 + 8, frame.y(math.log10(19.1)) + 15, "87°: 19.1, in Aristarchus' bounds 18 to 20", "start", "range", 10))
     tx, ty = frame.x(half_moon_angle()), frame.y(math.log10(sun_over_moon()))
     body.append(f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="3.4" style="fill:var(--truth)"/>')
     body.append(text(tx - 6, ty - 2, f"{half_moon_angle():.2f}°: {sun_over_moon():.0f}", "end", "truth", 10))
@@ -193,7 +237,7 @@ def kater_runs():
     body.append(segment(frame.x(0.5), frame.y(m - s), frame.x(12.5), frame.y(m - s), "ink-3", 0.8, "4 3"))
     for k, (_, v) in enumerate(KATER_RUNS):
         body.append(f'<circle cx="{frame.x(k + 1):.1f}" cy="{frame.y(float(v)):.1f}" r="3" style="fill:var(--ink)"/>')
-    body.append(text(frame.x(12.4), frame.y(m) - 4, f"mean {m:.7f}", "end", "range", 10))
+    body.append(text(frame.x(1.35), frame.y(m) - 5, f"mean {m:.7f}", "start", "range", 10))
     body.append(text(frame.x(12.4), frame.y(m + s) - 4, "mean ± s", "end", "ink-3", 9))
     return svg(560, 250, "Kater's twelve runs, their mean and its standard uncertainty", "".join(body))
 

@@ -127,7 +127,7 @@ A second proof is made with a drawing, and it shows more than the first ({{ref:f
 
 ::: figure side-diagonal
 {{svg:pro1.side_and_diagonal}}
-The side laid along the diagonal leaves a smaller square of the same shape. $AE$ is the side s of the square $ABCD$; the remainder EC = d − s is the side of the square on $EC$, whose diagonal $FC$ is 2s − d. The step repeats on the smaller square without end, so the side and the diagonal have no common measure.
+The side laid along the diagonal leaves a smaller square of the same shape. $AE$ is the side s of the square $ABCD$; the remainder EC = d − s is the side of the square on $EC$, whose diagonal $FC$ is 2s − d. The step repeats on the smaller square: the blue square is the third, on the remainder of $FC$. It goes on without end, so the side and the diagonal have no common measure.
 :::
 
 Euclid's Book X opens with the principle that turns this picture into a proof (X.2): if the less of two magnitudes is subtracted from the greater in turn, again and again, and the remainder never measures the magnitude before it, the two are incommensurable.[@euclid1908elements3, X.2, 17] A common measure u of the side and the diagonal would measure every remainder, since each is a difference of earlier ones; but the remainders shrink below any length, and u cannot fit a whole number of times into a remainder smaller than itself.
@@ -188,7 +188,7 @@ The method is to squeeze the circle between polygons ({{ref:fig:polygons}}). The
 
 ::: figure polygons
 {{svg:pro1.polygons}}
-A circle between the regular hexagons and dodecagons drawn inside and outside it, the first two of Archimedes' five stages. The table gives, for each stage, the ratio of perimeter to diameter that follows from Archimedes' own figures, the inner polygon's below π and the outer one's above.
+A circle between the regular hexagons and dodecagons drawn inside and outside it, the first two of Archimedes' five stages. $O$ is the centre, $A$ the midpoint of a side of the outer hexagon and $C$ the end of that side: the triangle of the first step, with the angle $AOC$ of 30°. The table gives, for each stage, the ratio of perimeter to diameter that follows from Archimedes' own figures, the inner polygon's below π and the outer one's above.
 :::
 
 Each doubling uses one theorem of Euclid (VI.3): the bisector of an angle of a triangle divides the opposite side in the ratio of the two sides about the angle. Let $O$ be the centre, $OA$ a radius to the midpoint $A$ of a side of the outer hexagon, and $C$ the end of that side, so that the angle $AOC$ is 30°. Then OA : AC = √3 : 1 and OC : CA = 2 : 1. Archimedes starts from
