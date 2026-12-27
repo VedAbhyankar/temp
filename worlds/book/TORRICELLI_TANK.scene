@@ -1,0 +1,27 @@
+scene "A tank of water drains through a hole in its bottom: Torricelli's efflux, from Euler's equation along a streamline"
+  description "A cylinder 0.30 m across holds water 0.50 m deep. At t = 0 a round hole 5/8 inch across in its bottom is opened, the size of the hole Newton measured in Principia II, Prop. 36. The water leaves as a jet that narrows, half an inch below the hole, to 21/40 of an inch, Newton's own measurement, so the jet's least section is (21/25)^2 = 0.7056 of the hole's. The world follows the level and the jet's speed by Euler's equation integrated along the streamline from the surface to the narrowest section, where the pressure is the air's: the column's inertia (the level times the ratio of the sections, plus a length of 0.0159 m, one diameter of the hole, for the water that converges into it) times the jet's acceleration equals g times the level less half the difference of the squared speeds at the jet and at the surface. Continuity ties the level's fall to the jet. The run gives the level and the speed at each step; Torricelli's speed sqrt(2 g h) and the drain time of the quasi-steady law are printed beside it."
+  no_evidence "the tank's size and depth and the converging length are chosen; the hole and the contraction are Newton's; the flow is taken as one-dimensional (one speed across each section), without viscosity or surface tension; the contraction is held at Newton's ratio as the level falls"
+
+tier 13b
+
+let grav = 9.80665 m/s^2
+let start_level = 0.5 m
+let jet = 0.7056 * pi * (0.0079375 m)^2
+let tank = pi * (0.15 m)^2
+let neck = 0.0159 m
+
+step 0.5 s
+
+variable level
+  start start_level
+variable speed
+  start 0 m/s
+equation drain level.t = -jet / tank * speed
+equation streamline speed.t = (grav * level - (1 - (jet / tank)^2) * speed^2 / 2) / (neck + jet / tank * level)
+
+stop at 150 s
+
+ask level.value
+ask speed.value
+ask empties = tank / jet * sqrt(2 * start_level * (1 - (jet / tank)^2) / grav)
+ask quasi_steady = start_level * (1 - 150 s / (tank / jet * sqrt(2 * start_level * (1 - (jet / tank)^2) / grav)))^2
