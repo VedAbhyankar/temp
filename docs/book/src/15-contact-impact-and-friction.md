@@ -1,8 +1,8 @@
 # Contact, impact and friction
 
-Lay a block of oak on a plank of oak and lift one end of the plank slowly. At ten degrees the block stays where it is, and at twenty it still stays. Somewhere past twenty-three degrees it starts, all at once, and slides away faster and faster. The equation of motion of {{ref:ch:12}} has an account of the slide and none of the rest. The block's weight has a part m g sin θ along the plank, which is not zero at ten degrees, and the block does not move: so the plank pushes the block along its own surface, by exactly as much as the weight pulls, and it does so up to a limit and no further. The plank also pushes across its surface, by whatever keeps the block from sinking into the wood. Neither push has a law of the kind that gravitation has, a rule giving the force from the places of the bodies. Each is whatever the motion needs, inside bounds that experiment fixes.
+Lay a block of oak on a plank of oak and lift one end of the plank slowly. At ten degrees the block stays where it is, and at twenty it still stays. Somewhere past twenty-three degrees it starts, all at once, and slides away faster and faster. The equation of motion of {{ref:ch:12}} has an account of the slide and none of the rest. The block's weight has a part m g sin θ along the plank, which is not zero at ten degrees, and the block does not move: so the plank pushes the block along its own surface, by exactly as much as the weight pulls, up to a limit and no further. The plank also pushes across its surface, by whatever keeps the block from sinking into the wood. Neither push has a law of the kind that gravitation has, a rule giving the force from the places of the bodies. Each is whatever the motion needs, inside bounds that experiment fixes.
 
-The same holds, in a sharper form, when two bodies strike. Newton's pendulums gave the parting speed of two balls as a fraction of their meeting speed, five ninths for wool and fifteen sixteenths for glass ({{ref:ch:9}}), and left the fraction as a property of the pair to be measured. The forces that act in such a blow last a fraction of a millisecond, and the question of what they are is the question of what happens where two surfaces meet. This chapter takes the push along a surface first, from Amontons's experiments of 1699 and Coulomb's of the 1770s and 1780s, then the blow, then the forces that hold bodies to a surface or a rod, and last the place where two shapes touch, which Hertz worked out in 1881 from the theory of elasticity.
+The same holds, in a sharper form, when two bodies strike. Newton's pendulums gave the parting speed of two balls as a fraction of their meeting speed, five ninths for wool and fifteen sixteenths for glass ({{ref:ch:9}}), and left the fraction as a property of the pair to be measured. The forces that act in such a blow last a fraction of a millisecond, and they are set by what happens where the two surfaces meet. The push along a surface was measured first, by Amontons in 1699 and by Coulomb in the 1770s and 1780s, with springs, weights and cords.
 
 ::: figure tilt
 {{svg:ch15.tilting_plane}}
@@ -93,12 +93,22 @@ The same statement has a picture. The bed's whole push on the block, the vector 
 The run of {{ref:fig:tilt}} raises the bed by 0.1 degree each second from 20 degrees, and the block holds through the state at 31.39 s, where the tilt is 23.139°, and slides from the state at 31.40 s, at 23.140°. Equation {{num:eq:repose}} puts the slip at 23.1395°, between the two. The bed turns about its foot while the block rests, so the block moves on a circle about the hinge and needs a push toward it of m l ω² for a turning rate ω and a distance l from the hinge; with ω = 0.1 degree a second and l = 1 m, that delays the slip by 1.6 × 10⁻⁵ degree, beneath the run's resolution of 0.001 degree.
 
 ::: sim
-`worlds/book/COULOMB_TILTING_PLANE.scene` writes the block of 74 livres, 36.223 kg, as one coordinate, its distance up the bed, whose place turns with the tilt 20° + 0.1° t; the Earth pulls it from its centre. The friction is a Rayleigh function, `dissipation friction = mu * block * gm / distance(Block, Centre)^2 * cos(tilt) * sqrt(dot(Block.v, along)^2)`, μ N times the speed along the bed, positively homogeneous of degree one in the velocity. For such a function the solver steps the world event by event (A19.10): at rest it holds the block while the other forces lie inside the set of forces the function allows, μ N along the bed either way, and lets it go along the would-be motion otherwise; a stop is found by bisecting the step. Two limits stand in the world and its principles report. The function has one coefficient for rest and for sliding, so μ_k cannot be set below μ_s in the same world; and N is written as the part of the weight across the bed, since the coordinate has eliminated the bed and the bed's push is no variable of the solver. Run on the reference engine at 0.01 s in 11 s by `python3 tools/book_figures/part2_contact_runs.py COULOMB_TILTING_PLANE`.
+`worlds/book/COULOMB_TILTING_PLANE.scene` writes the block of 74 livres, 36.223 kg, as one coordinate, its distance up the bed, whose place turns with the tilt 20° + 0.1° t; the Earth pulls it from its centre. The friction is a Rayleigh function, `dissipation friction = mu * block * gm / distance(Block, Centre)^2 * cos(tilt) * sqrt(dot(Block.v, along)^2)`, μ N times the speed along the bed, positively homogeneous of degree one in the velocity. For such a function the solver steps the world event by event (A19.10): at rest it holds the block while the other forces lie inside the set of forces the function allows, μ N along the bed either way, and lets it go along the would-be motion otherwise; a stop is found by bisecting the step. Two limits stand in the world and its principles report. The function has one coefficient for rest and for sliding, so μ_k cannot be set below μ_s in the same world; and N is written as the part of the weight across the bed, since the coordinate has eliminated the bed and the bed's push is no variable of the solver. Run on the reference engine at 0.01 s in 13 s by `python3 tools/book_figures/part2_contact_runs.py COULOMB_TILTING_PLANE`.
 :::
 
 ### A friction that does not depend on the speed
 
-The friction of sliding in equation {{num:eq:coulomb}} has no speed in it. Coulomb tested that with the same apparatus. A sled pulled along the bed by a hanging weight greater than its friction moves off from rest. If the friction is the same at every speed, the force on the sled and its weight is constant, the motion is uniformly accelerated, and the distances grow as the squares of the times, as in Galileo's fall ({{ref:ch:5}}). Coulomb timed the sled over a course of 4 pieds with a pendulum that beat half-seconds, and compared the time of the first 2 pieds with the time of the last 2. In general, he wrote, "les deux premiers pieds ont été parcourus dans un temps un peu plus que double des deux derniers", the first two feet were run in a little more than twice the time of the last two, and he put the ratio of the times as about 100 to 42.[@coulomb1785machines, chap. 2] From that he concluded "il fallait que la force retardatrice du frottement fût aussi une quantité constante": the retarding force of friction had to be constant too.
+The friction of sliding in equation {{num:eq:coulomb}} has no speed in it. Coulomb tested that with the same apparatus. A sled pulled along the bed by a hanging weight greater than its friction moves off from rest. If the friction is the same at every speed, the force on the sled and its weight is constant, the motion is uniformly accelerated, and the distances grow as the squares of the times, as in Galileo's fall ({{ref:ch:5}}). Coulomb timed the sled over a course of 4 pieds with a pendulum that beat half-seconds, and compared the time of the first 2 pieds with the time of the last 2.
+
+::: forms Théorie des machines simples, chap. 2, the sled timed over four pieds
+"Les deux premiers pieds ont été parcourus dans un temps un peu plus que double des deux derniers": the first two feet were run in a little more than double the time of the last two. The times stood "à peu près comme 100 est à 42", about as 100 is to 42; and so "il fallait que la force retardatrice du frottement fût aussi une quantité constante", the retarding force of friction had to be a constant quantity too.[@coulomb1785machines, chap. 2]
+::: modern
+With t₁ the time of the first 2 pieds and t₂ − t₁ the time of the last 2, both counted in beats of the pendulum,
+
+(t₂ − t₁)/t₁ ≈ 42/100 = 0.42,
+
+"a little more than double" being t₁ > 2 (t₂ − t₁). A constant retarding force, with the constant pull of the weight, gives the sled a constant acceleration a, and the ratio of the times is then a number fixed by the course alone, worked out below.
+:::
 
 The ratio follows from uniform acceleration. From rest, with the acceleration a, the distance s is reached at t = √(2s/a). The first half of a course of length L takes
 
@@ -126,7 +136,7 @@ a = g (P − μ_k N_s)/(M_s + M_P) = 9.8202 m/s² × (58.74 − 427.82/9.5)/(427
 with N_s = M_s g the pressure of the sled and P = M_P g the hanging weight, all in kilograms and their weights. The run reaches 2 pieds at 2.167 292 s and 4 pieds at 3.065 017 s, against the closed form's 2.167 294 s and 3.065 017 s. The second half of the course takes 0.414 213 of the first half's time, and √2 − 1 = 0.414 214.
 
 ::: sim
-`worlds/book/COULOMB_SLED.scene`: a coordinate `drawn`, the sled at (drawn, 0.1 m) and the weight at a fixed place across from the pulley, falling by `drawn`, so the cord is inextensible and the pulley's mass and friction are left out (Coulomb put the pulley's friction at a hundred-and-fiftieth part of the sled's). The friction is `mu * sled * gm / distance(Sled, Centre)^2 * norm(Sled.v)`, a Rayleigh function of degree one (A19.10). From rest the weight's pull exceeds the set of forces the friction allows, so the run lets the sled go at once. Run at 0.005 s on the reference engine in 5 s; the times are read where the coordinate crosses 2 and 4 pieds.
+`worlds/book/COULOMB_SLED.scene`: a coordinate `drawn`, the sled at (drawn, 0.1 m) and the weight at a fixed place across from the pulley, falling by `drawn`, so the cord is inextensible and the pulley's mass and friction are left out (Coulomb put the pulley's friction at a hundred-and-fiftieth part of the sled's). The friction is `mu * sled * gm / distance(Sled, Centre)^2 * norm(Sled.v)`, a Rayleigh function of degree one (A19.10). From rest the weight's pull exceeds the set of forces the friction allows, so the run lets the sled go at once. Run at 0.005 s on the reference engine in 6 s; the times are read where the coordinate crosses 2 and 4 pieds.
 :::
 
 ### Why the area drops out
@@ -186,7 +196,7 @@ The world `GLASS_BALL_BOUNCES` drops a glass ball one inch across, 0.021 45 kg, 
 | 4 | 0.298 11 m | 0.878 70 | 0.937 66 | 1.0299 ms |
 | 5 | 0.261 95 m | 0.878 70 | 0.937 59 | 1.0300 ms |
 
-against e² = 0.878 91 and e = 0.9375. The run's ratios lie a little above e and its rises a little below e², by 1 and 2 parts in 10⁴. While the ball is pressed into the floor its weight acts too, and the balance of the weight against the spring shifts where the contact begins and ends by m g/k = 1.05 μm, a thousandth of the deepest pressing; the run measures parting and meeting speeds where the ball crosses the floor's level, not where the spring is unloaded. Each flight lasts 0.937 39 to 0.937 43 of the one before.
+against e² = 0.878 91 and e = 0.9375. The run's ratios lie a little above e and its rises a little below e², by 1 and 2 parts in 10⁴. While the ball is pressed into the floor its weight acts too, so the oscillation of the proof is centred m g/k = 1.05 μm below the floor's level, a thousandth of the deepest pressing, and the ball is fastest there; the run measures parting and meeting speeds where the ball crosses the floor's level itself. Each flight lasts 0.937 39 to 0.937 43 of the one before.
 
 ::: figure bounce
 {{svg:ch15.bounce}}
@@ -199,9 +209,25 @@ A glass ball one inch across, let fall with its lowest point 0.5 m above a glass
 
 ### Impulses: Poisson and Darboux
 
-Newton's e is a ratio of velocities. A second definition counts the blow itself. The push across the contact grows while the bodies press together and falls while they spring apart; split the blow at the instant of greatest pressing, when the two contact points have stopped approaching, into the *compression* before and the *restitution* after. Siméon-Denis Poisson took the impulse of the restitution, the integral of the push over that part, as a fixed fraction of the impulse of the compression.[@darboux1880, 141] For two bodies meeting along the line of their centres the two definitions agree: the impulse of the compression stops the relative motion, the impulse of the restitution restarts it, and their ratio is the ratio of the relative speeds. Gaston Darboux{{index:Darboux, Gaston}} put the point in terms of the normal impulse itself: for perfectly elastic bodies, the compression ends "quand l'intégrale ∫ N dt a acquis la moitié de sa valeur définitive", when the integral of the push has reached half its final value, and he noted that Poisson's theory assumed as much.[@darboux1880, 143]
+Newton's e is a ratio of velocities. A second definition counts the blow itself. The push across the contact grows while the bodies press together and falls while they spring apart; split the blow at the instant of greatest pressing, when the two contact points have stopped approaching, into the *compression* before and the *restitution* after. Siméon-Denis Poisson took the impulse of the restitution, the integral of the push over that part, as a fixed fraction of the impulse of the compression.[@darboux1880, 141] For two bodies meeting along the line of their centres the two definitions agree: the impulse of the compression stops the relative motion, the impulse of the restitution restarts it, and their ratio is the ratio of the relative speeds. Gaston Darboux{{index:Darboux, Gaston}} put the point in terms of the normal impulse itself.
 
-Darboux's memoir of 1880 is about blows with friction. A ball that strikes a floor at a slant also slides on it during the blow, and the floor's friction pushes back along the surface. Darboux took the friction during the blow to follow the ordinary law, the tangential impulse "égale à la valeur commune des percussions normales multipliée par le coefficient de frottement", the normal impulse times the coefficient of friction, while the surfaces slide.[@darboux1880, 146] The normal impulse then serves as the clock of the blow: as it grows from zero, the friction's impulse grows with it at the rate μ, and the slip of the contact point is followed until it stops or the blow ends.
+Darboux's memoir of 1880 is about blows with friction. A ball that strikes a floor at a slant also slides on it during the blow, and the floor's friction pushes back along the surface. He took the friction during the blow to follow the ordinary law while the surfaces slide.
+
+::: forms Darboux, "Étude géométrique sur les percussions et le choc des corps", 1880
+For perfectly elastic bodies the compression ends "quand l'intégrale ∫ N dt a acquis la moitié de sa valeur définitive", when the integral ∫ N dt has reached half its final value: "c'est le point que l'on admettait dans la théorie de Poisson", the point admitted in Poisson's theory.[@darboux1880, 143] While the bodies slide, the tangential percussions are "égales à la valeur commune des percussions normales multipliée par le coefficient de frottement", equal to the common value of the normal percussions multiplied by the coefficient of friction.[@darboux1880, 146]
+::: modern
+N is the push across the contact and P(t) = ∫₀ᵗ N dt the normal impulse, Darboux's percussion, up to the instant t of the blow. With P_c its value at the end of the compression and P_f its final value, Poisson's ratio is e = (P_f − P_c)/P_c, so
+
+P_c = P_f/(1 + e),
+
+and Darboux's half, P_c = P_f/2, is the case e = 1. While the contact slides, the friction's impulse J along the surface grows with the normal one,
+
+dJ = μ dP,
+
+with μ Coulomb's coefficient of sliding, the law of equation {{num:eq:coulomb}} integrated over the blow.
+:::
+
+The normal impulse then serves as the clock of the blow: as it grows from zero, the friction's impulse grows with it at the rate μ, and the slip of the contact point is followed until it stops or the blow ends.
 
 ::: example slanted-ball A glass ball strikes a floor at a slant
 We follow the slip of the contact point as the normal impulse grows, in Darboux's manner, and see whether the friction can stop it before the blow is over.
@@ -224,11 +250,11 @@ The rebound of a ball depends on two numbers of the pair of surfaces, e and μ, 
 
 ## Constraints {#sec:constraints}
 
-The floor's push across its surface and the bed's push along it while the block sticks are forces of one kind: each is fixed by a condition on the motion, not by a law of its own. A {{define:constraint}} is such a condition: a rod that keeps a bob at a fixed distance from its pivot, a bead held on a wire, a floor that a foot may not enter. The force that keeps it is a constraint force{{index:constraint force}}, and it takes whatever size the condition needs.
+The floor's push across its surface and the bed's push along it while the block sticks are forces of one kind: each is fixed by a condition on the motion and has no law of its own. A {{define:constraint}} is such a condition: a rod that keeps a bob at a fixed distance from its pivot, a bead held on a wire, a floor that a foot may not enter. The force that keeps it is a constraint force{{index:constraint force}}, and it takes whatever size the condition needs.
 
 ### Forces that do no work
 
-Jean le Rond d'Alembert{{index:Alembert, Jean le Rond d'}} gave the general principle in his *Traité de dynamique* of 1743. Each body of a system connected by rods, threads and surfaces would move, if it were free, with the motion the applied forces give it. Each such motion can be split into the motion the body actually takes and a motion that the connections destroy; the destroyed motions must be such that, if they alone were impressed, the system would stay in equilibrium.[@alembert1743, part 2, chap. 1] The problem of motion becomes a problem of statics, the balance of the destroyed motions, which the connections settle by the rules of equilibrium of levers and strings.
+Jean le Rond d'Alembert{{index:Alembert, Jean le Rond d'}} gave the general principle in his *Traité de dynamique* of 1743. Each body of a system connected by rods, threads and surfaces would move, if it were free, with the motion the applied forces give it. Each such motion can be split into the motion the body takes and a motion that the connections destroy; the destroyed motions must be such that, if they alone were impressed, the system would stay in equilibrium.[@alembert1743, part 2, chap. 1] The problem of motion becomes a problem of statics, the balance of the destroyed motions, which the connections settle by the rules of equilibrium of levers and strings.
 
 Lagrange wrote the condition of equilibrium in the *Méchanique analitique* as a sum of works, and with it d'Alembert's principle.[@lagrange1788] For a connection written as a condition g(q) = 0 on the coordinates q, the motions it allows are those with ∇g · q̇ = 0, tangent to the surface g = 0. An ideal connection, a rod with no friction at its pins, a smooth wire, does no work on any motion it allows. That fixes the direction of its force: the force 𝐐 of an ideal constraint lies along ∇g,
 
@@ -255,7 +281,7 @@ held by a multiplier. The equations of motion are then m 𝐚 = 𝐅 + λ ∇g, 
 The world `PENDULUM_ON_A_JOINT` hangs two bobs of 1 kg on rods of 1 m, let go 60 degrees from the vertical: one written by its angle, the other a free point held by a multiplier. Both swing with the period 2.151 754 s, the joint's bob in 2.151 754 1 s and the angle's in 2.151 754 2 s, and the closed form for this amplitude, 4 K(sin 30°) √(l/g) with K the complete elliptic integral and g = 9.8202 m/s², is 2.151 754 3 s. The two bobs never differ in angle by more than 9 × 10⁻⁷ rad. The joint holds its bob at 1 m to 1 × 10⁻¹³ m, and the energy of the world stays the same to 7 × 10⁻⁸ J, the rounding of its potential energy, as equation {{num:eq:multiplier}} says it must: the joint's push lies across every motion the joint allows.
 
 ::: sim
-`worlds/book/PENDULUM_ON_A_JOINT.scene` writes the joint as `constraint rod distance(Bob, Pivot) - length = 0 m`. Written as `distance(Bob, Pivot) = length`, the language recognizes a rod to an anchor and eliminates it by the bob's angle; written as a difference, no rule eliminates it, and the solver holds it by a Lagrange multiplier, projecting the state back onto g = 0 after each step (decision I1). Run on the reference engine at 0.002 s, 4.4 s of motion in 117 s.
+`worlds/book/PENDULUM_ON_A_JOINT.scene` writes the joint as `constraint rod distance(Bob, Pivot) - length = 0 m`. Written as `distance(Bob, Pivot) = length`, the language recognizes a rod to an anchor and eliminates it by the bob's angle; written as a difference, no rule eliminates it, and the solver holds it by a Lagrange multiplier, projecting the state back onto g = 0 after each step (decision I1). Run on the reference engine at 0.002 s, 4.4 s of motion in 164 s.
 :::
 
 ### Floors and walls: constraints that only push
@@ -288,7 +314,7 @@ A ladder 3 m long let go at 60 degrees against a smooth wall on a smooth floor, 
 :::
 
 ::: sim
-`worlds/book/LADDER_LEAVES_THE_WALL.scene` writes the ladder as three coordinates, the middle's x and y and the angle, and three bodies whose places follow from them, so that the ladder is rigid by construction; `constraint floor Foot.y at_least 0 m` and `constraint wall Top.x at_least 0 m` are held by multipliers that only push. The solver finds the active set at each state (each closed constraint that is not opening, less any whose multiplier would pull) and finds the instant a multiplier falls below zero by bisecting the step (decision I1). The reduction reads the wall's push from the change of the horizontal momentum between states. Run on the reference engine at 0.5 ms, 0.88 s in about 200 s; the energy stays within 6 × 10⁻⁷ J of −9.384 707 5 × 10⁸ J, the rounding of the potential energy measured from the Earth's centre.
+`worlds/book/LADDER_LEAVES_THE_WALL.scene` writes the ladder as three coordinates, the middle's x and y and the angle, and three bodies whose places follow from them, so that the ladder is rigid by construction; `constraint floor Foot.y at_least 0 m` and `constraint wall Top.x at_least 0 m` are held by multipliers that only push. The solver finds the active set at each state (each closed constraint that is not opening, less any whose multiplier would pull) and finds the instant a multiplier falls below zero by bisecting the step (decision I1). The reduction reads the wall's push from the change of the horizontal momentum between states. Run on the reference engine at 0.5 ms, 0.88 s in 254 s; the energy stays within 6 × 10⁻⁷ J of −9.384 707 5 × 10⁸ J, the rounding of the potential energy measured from the Earth's centre.
 :::
 
 ### Painlevé's rod
@@ -433,7 +459,7 @@ Hertz's solution is the elastic body's answer, and it uses the static theory of 
 
 Equation {{num:eq:hertz-time}} shows how the rigid body arises. Make the material stiffer with everything else held: T goes as $E_r^{−2/5}$, and the deepest approach as $E_r^{−2/5}$ too. As E_r grows without bound the contact lasts no time and the balls do not press into each other at all, while the impulse they exchange stays what conservation of momentum and energy demand. The instantaneous blow of the rigid body is the limit of infinite stiffness, and since the speed of sound in a material goes as √(E/ρ), the limit of an infinite speed of sound. A rigid body is a body in which a push at one end is felt at once at the other.
 
-The limit is singular in two ways that this chapter has met. The rigid model fixes the outcome of a blow only once e is given, and e is what the elastic and inelastic details of the contact decide, which the limit has discarded. And with friction the rigid model can lose its answer altogether, as Painlevé's rod does. Both difficulties are worst when many contacts act at once. A box resting on a floor touches it at four corners, a stack of boxes at every face between them, a heap of sand at every grain, and each contact's push depends on all the others through the bodies they share. One contact, or two, can be worked out as this chapter has done. Many at once are a problem of their own, of the inequalities of equation {{num:eq:unilateral}} written for every contact together and solved together.
+The limit is singular in two ways. The rigid model fixes the outcome of a blow only once e is given, and e is what the elastic and inelastic details of the contact decide, which the limit has discarded. And with friction the rigid model can lose its answer altogether, as Painlevé's rod does. Both difficulties are worst when many contacts act at once. A box resting on a floor touches it at four corners, a stack of boxes at every face between them, a heap of sand at every grain, and each contact's push depends on all the others through the bodies they share. One contact, or two, can be worked out by hand, as the ladder's and the rod's were. Many at once are a problem of their own, of the inequalities of equation {{num:eq:unilateral}} written for every contact together and solved together.
 
 ## Problems
 
@@ -452,7 +478,7 @@ The sled approaches a steady speed v∞ = P/β exponentially; x(t) = v∞ (t −
 ::: problem bounce-total computational
 ★ A glass ball with e = 15/16 is dropped from 0.5 m. Find the time until it comes to rest by equation {{num:eq:bounce-time}}, the number of bounces before its rise is less than 1 mm, and the time taken by those bounces.
 ::: shows
-T = 0.3191 s × 31 = 9.89 s; e^{2n} × 0.5 m < 0.001 m needs n > ln 500/(2 ln(16/15)) = 48.2, so 49 bounces, which take t₀ (1 + 2e (1 − e⁴⁸)/(1 − e)) ≈ 9.53 s.
+T = 0.3191 s × 31 = 9.89 s; e^{2n} × 0.5 m < 0.001 m needs n > ln 500/(2 ln(16/15)) = 48.2, so the rise first falls below 1 mm after the 49th bounce. That bounce comes at t₀ (1 + 2e (1 − e⁴⁸)/(1 − e)) = 0.3191 s × 29.65 = 9.46 s, and the infinitely many bounces after it take the remaining 0.43 s.
 :::
 
 ::: problem tennis-ball estimate
@@ -461,10 +487,10 @@ T = 0.3191 s × 31 = 9.89 s; e^{2n} × 0.5 m < 0.001 m needs n > ln 500/(2 ln(16
 e = √(53/100) = 0.728 to √(58/100) = 0.762. A tennis ball's terminal speed is near 20 m/s, a glass ball's several times larger, so the air takes a larger share of a tennis ball's fall of 2.5 m.
 :::
 
-::: problem ladder-friction derivation
-★★ Show that the result of the ladder, a top leaving the wall at two thirds of its starting height, holds for any distribution of the mass along the ladder with its centre of mass at the middle. Where does it change if the centre of mass lies at a distance c from the foot, not at the middle?
+::: problem ladder-mass derivation
+★★ Show that the result of the ladder, a top leaving the wall at two thirds of its starting height, holds for any distribution of the mass along the ladder with its centre of mass at the middle. Where does it change if the centre of mass lies at a distance c from the foot, away from the middle?
 ::: shows
-Steps 1 to 5 of the proof never use k except in C. With the centre of mass at c, the horizontal speed of the centre of mass is c sin θ θ̇ with θ̇² = 2 g c (sin θ₀ − sin θ)/(c² + k²), and the same maximization gives sin θ = (2/3) sin θ₀ again; the ends' places differ, but the angle does not.
+Steps 1 to 5 of the proof never use k except in C, which drops out of the maximization. With the centre of mass at c from the foot, both ends touching, it is at ((2l − c) cos θ, c sin θ), and the energy gives θ̇² = 2 g c (sin θ₀ − sin θ)/((2l − c)² sin²θ + c² cos²θ + k²). The factor in the denominator now changes with θ, so the wall still lets go where (2l − c) sin θ θ̇ is greatest, but at an angle that depends on c and k: for 2l = 2 m, θ₀ = 60° and k² = 0.1 m², sin θ = 0.494 sin θ₀ with c = 0.5 m and 0.760 sin θ₀ with c = 1.5 m. Two thirds belongs to c = l alone.
 :::
 
 ::: problem painleve-check computational

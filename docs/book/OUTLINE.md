@@ -645,13 +645,13 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-27)
 - A friction with two coefficients, static above kinetic: a Rayleigh function positively homogeneous of degree one has
   one set dR(0) and one sliding force, so μ_s = μ_k (A19.10).
 - A friction whose normal push is the multiplier of a held constraint: a Rayleigh function reads places, coordinates,
-  velocities and t, not a multiplier, so the tilting plane writes N as the part of the weight across the bed.
+  velocities and t, and no multiplier, so the tilting plane writes N as the part of the weight across the bed.
 - Coulomb's friction on the slip of one point of a body: A19.10 refuses a Rayleigh function of degree one that is not
   isotropic in all the world's velocities, so a sliding rod's end, a ladder's feet with friction or Painlevé's rod
   cannot use the event-driven stick.
 - A coordinate's rate inside a dissipation (E447: a dissipation reads members of particles alone); the tilting plane
   reads the slip as dot(Block.v, along).
-- A square root of a length (E405): Hertz's energy is written sqrt(R d) d² instead of √R d^{5/2}.
+- A square root of a length (E405): Hertz's energy is written sqrt(R d) d², where √R d^{5/2} would be its plain form.
 - A contact written from a distance of bodies loses its overlap in the emitted step, which expands (r − d)² into terms
   that cancel to 10⁻¹⁴ m² and takes a square root of a negative number; the worlds write each pair by its gap as a
   coordinate.
