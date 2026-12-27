@@ -1,52 +1,27 @@
 scene "The expanding universe with Omega_Lambda = 0.9: the turn comes at z = 1.62"
-  description "The same grid in a flat universe with Omega_m = 0.1 and Omega_Lambda = 0.9, from z = 3 to today."
-  view plane
+  description "A flat universe with Omega_m = 0.1 and Omega_Lambda = 0.9, run by Friedmann's equation from z = 3 until the deceleration a'' / a = -H0^2 (Omega_m / (2 a^3) - Omega_Lambda) turns to acceleration."
 
 tier 18a
 
-axes 2
-step 1168313450397023.2 s (exactly)
+let mpc = 3.0856775814913673e22 m
+let gyr = 3.15576e16 s
+# Planck 2018 (dataset PLANCK_2018): H0 = 67.36 km/s/Mpc; radiation left out (Omega_r a^-4 below 4e-4 of the matter's at z = 3)
+let hubble = 67.36 * 1000 m/s / mpc
+let om = 0.1
+let ol = 0.9
+let spacing = 250 * mpc
 
-universe "Lambda 0.9"
-  hubble 67.36
-  matter 0.1
-  dark_energy 0.9
-  radiation 0.0
-  start_redshift 3.0
-comoving_galaxy "Galaxy 0,0"
-  place (0.0 m, 0.0 m)
-comoving_galaxy "Galaxy 0,1"
-  place (0.0 m, 7.714193953728418e+24 m (exactly))
-comoving_galaxy "Galaxy 0,2"
-  place (0.0 m, 1.5428387907456836e+25 m (exactly))
-comoving_galaxy "Galaxy 0,3"
-  place (0.0 m, 2.3142581861185255e+25 m (exactly))
-comoving_galaxy "Galaxy 1,0"
-  place (7.714193953728418e+24 m (exactly), 0.0 m)
-comoving_galaxy "Galaxy 1,1"
-  place (7.714193953728418e+24 m (exactly), 7.714193953728418e+24 m (exactly))
-comoving_galaxy "Galaxy 1,2"
-  place (7.714193953728418e+24 m (exactly), 1.5428387907456836e+25 m (exactly))
-comoving_galaxy "Galaxy 1,3"
-  place (7.714193953728418e+24 m (exactly), 2.3142581861185255e+25 m (exactly))
-comoving_galaxy "Galaxy 2,0"
-  place (1.5428387907456836e+25 m (exactly), 0.0 m)
-comoving_galaxy "Galaxy 2,1"
-  place (1.5428387907456836e+25 m (exactly), 7.714193953728418e+24 m (exactly))
-comoving_galaxy "Galaxy 2,2"
-  place (1.5428387907456836e+25 m (exactly), 1.5428387907456836e+25 m (exactly))
-comoving_galaxy "Galaxy 2,3"
-  place (1.5428387907456836e+25 m (exactly), 2.3142581861185255e+25 m (exactly))
-comoving_galaxy "Galaxy 3,0"
-  place (2.3142581861185255e+25 m (exactly), 0.0 m)
-comoving_galaxy "Galaxy 3,1"
-  place (2.3142581861185255e+25 m (exactly), 7.714193953728418e+24 m (exactly))
-comoving_galaxy "Galaxy 3,2"
-  place (2.3142581861185255e+25 m (exactly), 1.5428387907456836e+25 m (exactly))
-comoving_galaxy "Galaxy 3,3"
-  place (2.3142581861185255e+25 m (exactly), 2.3142581861185255e+25 m (exactly))
-event "Deceleration turns to acceleration"
-  time 9.391896206670333e+16 s (exactly)
-  place (0.0 m, 0.0 m)
+variable a
+  start 1 / 4
+  end 1
+  until om / (2 * a^3) - ol
+variable elapsed
+  start 0 s
+equation clock elapsed.a = 1 / (a * hubble * sqrt(om / a^3 + ol))
 
-stop at 4.6732538015880934e+17 s (exactly)
+stop at 1 s
+
+ask turn_redshift = 1 / a.value - 1
+ask elapsed_gyr = elapsed.value / gyr
+ask galaxies_apart_in_mpc = a.value * spacing / mpc
+ask deceleration = (om / (2 * a.value^3) - ol) / (om / a.value^3 + ol)

@@ -1,22 +1,35 @@
 scene "Growth of structure: D(a) at a = 0.5, slower than a under Lambda"
-  description "An overdensity in matter grows as a in an Einstein-de Sitter universe and more slowly here: D(0.5) = 0.606706 with D(1) = 1, against 0.5 in the matter-only case, and the growth rate f = d ln D / d ln a is read beside Omega_m(a)^0.55."
-  follow "Near host"
-  view plane
+  description "The linear growth of an overdensity in pressureless matter, D'' + (3 / a + E' / E) D' = 3 Omega_m D / (2 a^5 E^2), in Planck 2018's flat universe. Two copies of the equation run together over q, one at a = q and one at a = 2 q, so the run ends with D(0.5) / D(1) = 0.6067, against 0.5 in Einstein and de Sitter's matter-only universe. The growth rate f = d ln D / d ln a at a = 0.5 is read beside Omega_m(a)^0.55."
 
 tier 18d
 
-axes 2
-step 460882862963909.1 s (exactly)
-integrator velocity_verlet
-gravitation off
+# Planck 2018, TT,TE,EE+lowE+lensing (dataset PLANCK_2018): Omega_m = 0.3153; radiation left out
+let om = 0.3153
+let s0 = 0.001
+# E(a)^2 = H^2 / H0^2 at a = q and at a = 2 q
+let e1 = om / q^3 + 1 - om
+let e2 = om / (2 * q)^3 + 1 - om
 
-body "Near host"
-  place (3.085677581491367e+22 m (exactly), 0.0 m)
-  velocity (67360.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Far host"
-  place (3.085677581491367e+23 m (exactly), 0.0 m)
-  velocity (673600.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+model error "radiation left out" 4e-4 by "first omitted term" from "the radiation's share of E^2 against the matter's, Omega_r / (Omega_m a) = 6e-4 at a = 0.5 (Omega_r = 9.1e-5), times D(0.5)"
 
-stop at 1.8435314518556365e+17 s (exactly)
+variable q
+  start s0
+  end 0.5
+variable early
+  start s0
+variable early_rate
+  start 1
+variable late
+  start 2 * s0
+variable late_rate
+  start 1
+equation grow1 early.q = early_rate
+equation bend1 early_rate.q = -(3 / q - 3 * om / (2 * q^4 * e1)) * early_rate + 3 * om / (2 * q^5 * e1) * early
+equation grow2 late.q = 2 * late_rate
+equation bend2 late_rate.q = 2 * (-(3 / (2 * q) - 3 * om / (2 * (2 * q)^4 * e2)) * late_rate + 3 * om / (2 * (2 * q)^5 * e2) * late)
+
+stop at 1 s
+
+ask growth_at_half = early.value / late.value
+ask growth_rate_at_half = q.value * early_rate.value / early.value
+ask omega_m_power = exp(0.55 * log(om / q.value^3 / (om / q.value^3 + 1 - om)))

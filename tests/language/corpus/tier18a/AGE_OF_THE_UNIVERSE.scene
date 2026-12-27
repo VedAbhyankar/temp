@@ -1,22 +1,42 @@
 scene "The age of the universe: Planck's 13.79 Gyr, and the matter-only universe's 9.7 Gyr"
-  description "Planck's parameters give 13.79 Gyr and SH0ES's H0 with Planck's Ω_m 12.7 Gyr, both within 1.5 σ of the globular clusters' 13.5 ± 0.52 Gyr; Einstein–de Sitter gives 9.68 Gyr at Planck's H0, 7.3 σ short."
-  follow "Far host"
-  view plane
+  description "Friedmann's equation, H^2 = H0^2 (Omega_r a^-4 + Omega_m a^-3 + Omega_Lambda), integrated as dt / da = 1 / (a H) from the radiation era to today, for three flat universes at once: Planck 2018's, SH0ES's H0 with Planck's Omega_m, and Einstein and de Sitter's matter-only universe at Planck's H0. Each age is set against the globular clusters' 13.5 +- 0.52 Gyr."
 
 tier 18a
 
-axes 2
-step 1088500518000000.0 s
-integrator velocity_verlet
-gravitation off
+let mpc = 3.0856775814913673e22 m
+let gyr = 3.15576e16 s
+let h100 = 100000 m/s / mpc
+# Planck 2018 (dataset PLANCK_2018): H0 = 67.36, Omega_m = 0.3153; SH0ES 2022 (Riess et al.): H0 = 73.04
+let planck_h = 67.36 * 1000 m/s / mpc
+let shoes_h = 73.04 * 1000 m/s / mpc
+let om = 0.3153
+# photons at T0 = 2.72548 K and three neutrino species (N_eff = 3.046), massless
+let orad_planck = 2.47282e-5 * (h100 / planck_h)^2 * (1 + 0.2271 * 3.046)
+let orad_shoes = 2.47282e-5 * (h100 / shoes_h)^2 * (1 + 0.2271 * 3.046)
+# globular clusters, Valcin et al. 2020: 13.5 +- 0.52 Gyr
+let clusters = 13.5
+let clusters_sigma = 0.52
+let a0 = 1e-8
 
-body "Near host"
-  place (1.5428387907456835e+24 m (exactly), 0.0 m)
-  velocity (3367999.9999999995 m/s (exactly), 0.0 m/s)
-  mass 1.0 kg
-body "Far host"
-  place (6.171355162982735e+25 m (exactly), 0.0 m)
-  velocity (134720000.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+variable a
+  start a0
+  end 1
+  # the radiation era below a0: H = H0 sqrt(Omega_r) / a^2, so t = a^2 / (2 H0 sqrt(Omega_r))
+variable planck_age
+  start a0^2 / (2 * planck_h * sqrt(orad_planck))
+variable shoes_age
+  start a0^2 / (2 * shoes_h * sqrt(orad_shoes))
+variable matter_age
+  start 2 / 3 * sqrt(a0^3) / planck_h
+equation planck_clock planck_age.a = 1 / (a * planck_h * sqrt(orad_planck / a^4 + om / a^3 + 1 - om - orad_planck))
+equation shoes_clock shoes_age.a = 1 / (a * shoes_h * sqrt(orad_shoes / a^4 + om / a^3 + 1 - om - orad_shoes))
+equation matter_clock matter_age.a = 1 / (a * planck_h * sqrt(1 / a^3))
 
-stop at 4.354002072e+17 s
+stop at 1 s
+
+ask planck_gyr = planck_age.value / gyr
+ask shoes_gyr = shoes_age.value / gyr
+ask matter_gyr = matter_age.value / gyr
+ask planck_sigmas = (planck_age.value / gyr - clusters) / clusters_sigma
+ask shoes_sigmas = (shoes_age.value / gyr - clusters) / clusters_sigma
+ask matter_sigmas = (matter_age.value / gyr - clusters) / clusters_sigma

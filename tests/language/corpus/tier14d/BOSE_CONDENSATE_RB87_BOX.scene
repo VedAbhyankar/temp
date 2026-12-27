@@ -1,14 +1,26 @@
 scene "A box of 87Rb through its condensation"
-  description "87Rb at 1e20 atoms per cubic metre: the critical temperature from zeta(3/2), 398 nK, and the condensate fraction 1 - (T/T_c)^(3/2) at each temperature below it."
-  view systems
+  description "87Rb at 1e20 atoms per cubic metre. Bose's count of the atoms over the levels of a large box, at the chemical potential's limit mu = 0, is the integral of the density of states sqrt(x) / (e^x - 1), x = E / k T, swept here in u = sqrt(x): it gives zeta(3/2) Gamma(3/2). The critical temperature, where that count holds every atom, is 398 nK; below it the condensate holds 1 - (T / T_c)^(3/2) of them."
 
 tier 14d
 
-axes 1
-step 1.0 s
+let kB = 1.380649e-23 J/K
+let hbar = 1.054571817e-34 J s
+# 87Rb: 86.909180527 u (AME 2020)
+let mass = 86.909180527 * 1.66053906660e-27 kg
+let density = 1e20 1/m^3
+let u0 = 1e-6
+let below = 200e-9 K
 
-body "Rb-87 gas in a box, at rest"
-  place 0.0 m
-  velocity 0.0 m/s
+variable u
+  start u0
+  end 8
+  # near 0 the integrand is 2, so the start holds 2 u0
+variable count
+  start 2 * u0
+equation bose count.u = 2 * u^2 / (exp(u^2) - 1)
 
-stop at 1.0 s
+stop at 1 s
+
+ask zeta_three_halves = count.value / (sqrt(pi) / 2)
+ask critical_temperature = 2 * pi * hbar^2 / (mass * kB) * exp(2 / 3 * log(density * 1 m^3 / (count.value / (sqrt(pi) / 2)))) / 1 m^2
+ask condensate_at_200_nk = 1 - exp(3 / 2 * log(below / (2 * pi * hbar^2 / (mass * kB) * exp(2 / 3 * log(density * 1 m^3 / (count.value / (sqrt(pi) / 2)))) / 1 m^2)))

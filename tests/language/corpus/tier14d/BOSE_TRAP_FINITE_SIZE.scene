@@ -1,14 +1,28 @@
 scene "A trap of 100000 atoms, and the shift its size makes"
-  description "100000 atoms in an isotropic 100 Hz trap: the leading critical temperature from zeta(3), 209.5 nK, its model error from the finite size, and the level sum solved exactly, which lies inside that error."
-  view systems
+  description "100000 atoms in an isotropic 100 Hz trap. Bose's count over the trap's levels, at mu = 0 and in the limit of many levels, is the integral of x^2 / (e^x - 1) over x = E / k T, which gives 2 zeta(3); the critical temperature where it holds every atom is 209.5 nK. The finite trap shifts it down by the first omitted term, zeta(2) / (2 zeta(3)^(2/3)) N^(-1/3) of itself (Grossmann and Holthaus 1995), 1.57 per cent, with zeta(2) from the integral of x / (e^x - 1). The exact sum over the levels is not run: the language holds no sum over a discrete index."
 
 tier 14d
 
-axes 1
-step 1.0 s
+let kB = 1.380649e-23 J/K
+let hbar = 1.054571817e-34 J s
+let atoms = 100000
+let trap = 2 * pi * 100 1/s
+let x0 = 1e-6
 
-body "Rb-87 cloud in a trap, at rest"
-  place 0.0 m
-  velocity 0.0 m/s
+variable x
+  start x0
+  end 60
+  # near 0 the integrands are x and 1: the starts hold x0^2 / 2 and x0
+variable count3
+  start x0^2 / 2
+variable count2
+  start x0
+equation bose3 count3.x = x^2 / (exp(x) - 1)
+equation bose2 count2.x = x / (exp(x) - 1)
 
-stop at 1.0 s
+stop at 1 s
+
+ask zeta3 = count3.value / 2
+ask zeta2 = count2.value
+ask critical_temperature = hbar * trap / kB * exp(log(atoms / (count3.value / 2)) / 3)
+ask finite_size_shift = count2.value / (2 * exp(2 / 3 * log(count3.value / 2))) * exp(-log(atoms) / 3)
