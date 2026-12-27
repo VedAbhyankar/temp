@@ -1,0 +1,55 @@
+scene "Four dominoes as rigid boxes, solved by sequential impulses"
+  description "Four dominoes 48 mm by 7.5 mm, 8.5 g, 24 mm apart on a felt table, wood on wood mu = 0.2; the first is tipped 0.25 rad onto its front corner and let go. The rigid contacts are solved by sequential impulses with a memory, 20 passes a step."
+  no_evidence "a method case: rigid toppling, which the reference engine cannot yet carry far"
+  view plane
+
+tier 8
+
+axes 2
+step 0.0005 s
+planet earth
+collisions contact
+solver tier_8
+warm_starting on
+iterations 20
+
+static Floor
+  shape box 4.0 m by 0.1 m
+  place (0.5 m, -0.05 m)
+  surface felt
+body "Domino 1"
+  shape box 0.0075 m by 0.048 m
+  place (0.006054 m, 0.024382 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  mass 0.0085 kg
+  surface wood
+  angle -0.25 rad
+body "Domino 2"
+  shape box 0.0075 m by 0.048 m
+  place (0.024000 m, 0.024 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  mass 0.0085 kg
+  surface wood
+body "Domino 3"
+  shape box 0.0075 m by 0.048 m
+  place (0.048000 m, 0.024 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  mass 0.0085 kg
+  surface wood
+body "Domino 4"
+  shape box 0.0075 m by 0.048 m
+  place (0.072000 m, 0.024 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  mass 0.0085 kg
+  surface wood
+
+restitution 0.0
+
+friction between wood and felt
+  static 0.6
+  kinetic 0.5
+friction between wood and wood
+  static 0.2
+  kinetic 0.2
+
+stop at 0.3 s

@@ -1,0 +1,59 @@
+scene "Newton's cradle with Hertz's contact: newtons cradle gaps"
+  description "Five carbon-steel balls 2 cm across, 0.03288 kg each, hang 0.1 mm apart in a row at the bottom of their threads of 15 cm; the first reaches the others at 0.31684 m/s, the speed of a fall from 15 degrees in the Earth's pull at the ground, and the run starts 0.1 mm short of them. Over the few milliseconds of the blow the threads and the Earth's pull are left out: the motion along the row alone. Each pair presses through Hertz's law F = K x^(3/2), K = (4/3) E* sqrt(R*) with E = 210 GPa, nu = 0.3, R* = 5 mm, written as the potential (2/5) K x^(5/2) of the overlap x, softened over 10^-12 m, its root over 10^-9 m. No energy is lost: the contacts are elastic and there is no air."
+  no_evidence "a cradle of nominal steel balls; the measured cradle is a check, not an input"
+  view plane
+
+tier 10
+
+axes 2
+step 2.5e-07 s
+theory newtonian
+
+let ball = 0.03288200310757317 kg
+let touch = 0.02 m
+let soft = 1e-12 m
+let root = 1e-9 m
+let stiff = 10878565864.408422 N/m^2
+
+coordinate x1
+  start 0 m
+  rate 0.3168355948791758 m/s
+coordinate g1
+  start 0.0001 m
+  rate -0.3168355948791758 m/s
+coordinate g2
+  start 0.0001 m
+  rate 0.0 m/s
+coordinate g3
+  start 0.0001 m
+  rate 0.0 m/s
+coordinate g4
+  start 0.0001 m
+  rate 0.0 m/s
+
+body Ball1
+  mass ball
+  place = (x1, 0 m)
+body Ball2
+  mass ball
+  place = (x1 + touch + g1, 0 m)
+body Ball3
+  mass ball
+  place = (x1 + touch + g1 + touch + g2, 0 m)
+body Ball4
+  mass ball
+  place = (x1 + touch + g1 + touch + g2 + touch + g3, 0 m)
+body Ball5
+  mass ball
+  place = (x1 + touch + g1 + touch + g2 + touch + g3 + touch + g4, 0 m)
+
+let overlap1 = 1 / 2 * (sqrt(g1^2 + soft^2) - g1)
+potential contact1 = 2 / 5 * stiff * overlap1^2 * sqrt(overlap1 * 1 m + root^2)
+let overlap2 = 1 / 2 * (sqrt(g2^2 + soft^2) - g2)
+potential contact2 = 2 / 5 * stiff * overlap2^2 * sqrt(overlap2 * 1 m + root^2)
+let overlap3 = 1 / 2 * (sqrt(g3^2 + soft^2) - g3)
+potential contact3 = 2 / 5 * stiff * overlap3^2 * sqrt(overlap3 * 1 m + root^2)
+let overlap4 = 1 / 2 * (sqrt(g4^2 + soft^2) - g4)
+potential contact4 = 2 / 5 * stiff * overlap4^2 * sqrt(overlap4 * 1 m + root^2)
+
+stop at 0.003 s

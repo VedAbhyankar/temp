@@ -680,6 +680,51 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-27)
 [C] Interlude C. Solving many contacts at once. Sequential impulses as an iterative solver, projection,
 convergence, warm starting. From: Interlude C; Ch 12 (in part).
 
+Written: `docs/book/src/interlude-c-solving-many-contacts-at-once.md` (2026-12-27; research `docs/book/dossiers/intc.md`;
+worlds by `tools/book_figures/intc_worlds.py`; runs `intc_runs.py` into `intc_runs.json`, repeated 2026-12-27 to the
+last bit; figures `intc.py`). Opens on the cradle's three outcomes (balls apart, touching with Hertz's law, touching
+with linear springs) and the circle of answers that the two conservation laws leave. Sections: the conditions of
+contact (Signorini's, at the level of velocities, restitution, the friction cone; A = J M⁻¹ Jᵀ; the LCP with Cottle and
+Dantzig's statement and Theorem 12 in a forms block; the least kinetic energy, existence and uniqueness proved; the box
+on two corners; the three touching discs, (−1/3, 2/3, 2/3)), passes over the contacts (projected Gauss–Seidel as the
+least of the energy along each axis, Catto's clamping, the convergence proof; the rate cos²(π/(2n)) of a column proved
+by Jacobi's cosines and the square law of a tridiagonal matrix; boxes on corners 0.821 and 0.9826; heavy on light
+m₂/(m₁ + m₂)), a memory (the stack that sinks at 2.58 mm/s without it; warm starting as one long iteration; residuals
+10⁻¹¹ with it), events and steps (the bouncing ball's accumulation; Hertz's contact time 75.71 μs; the outcome of
+touching balls independent of the stiffness, proved and run; the gap sweep to binary impacts; Moreau, Jean, Stewart and
+Trinkle, Anitescu and Potra; the step's second order), the domino wave (van Leeuwen's speeds 1.678 65 and 1.272 72
+against the runs' 1.6785 and 1.2713; the lean arccos(d/(s + d)) = 1.3040 rad against 1.304 02 in the run; Larham's
+measured 1 to 1.6). Six problems.
+
+Presets (each a world in `worlds/book/`):
+- NEWTONS_CRADLE_HERTZ, NEWTONS_CRADLE_LINEAR (runs): five touching steel balls through the blow, Hertz's law and
+  linear springs, on the general path (emitted Störmer–Verlet); the velocities after, the stiffened runs, the step sweep.
+- NEWTONS_CRADLE_GAPS (runs): the same balls 0.1 mm apart, and at 2 μm with Hertz's law stiffened 10⁻² to 10⁶ times.
+- CRADLE_RIGID_TOUCHING (runs): three discs as rigid contacts with restitution 1 on the reference solver; (−1/3, 2/3,
+  2/3) m/s after one step.
+- STACK_THREE_FROM_NOTHING, STACK_THREE_REMEMBERED, STACK_TEN_FROM_NOTHING, STACK_TEN_REMEMBERED (runs): boxes on
+  corners, ten or thirty passes a step, with and without warm starting; the constraint logs.
+- DOMINO_ROW, DOMINO_ROW_STIFF, DOMINO_ROW_FRICTION (runs): thirty dominoes turning about their front feet, contacts as
+  damped springs, frictionless and with μ = 0.2 (emitted RK4).
+- DOMINO_ROW_RIGID (runs, stops): four dominoes as rigid boxes with friction on the reference solver; stops at 0.1005 s
+  when the first domino's ranges outgrow its outline (A7.19).
+- CRADLE_HUTZLER_DISSIPATION (needed): Hutzler and coauthors' cradle with the dissipation of their §V, against their
+  measured rocking; their parameters not yet read.
+- DOMINO_ROW_SLIDING_FEET (needed): the row with Coulomb friction at the feet on the table, lifting van Leeuwen's
+  idealization of feet that do not slip.
+- STACK_PIVOTED (needed): the stack's step solved by Lemke's pivoting beside the passes; the engine has no pivoting
+  solver.
+
+Primitives the interlude's worlds needed and the language lacks (found 2026-12-26 and 2026-12-27):
+- A sum over a list of bodies: a row of thirty dominoes or five balls is written out term by term by a script.
+- A unit with a half power: Hertz's stiffness in N/m³ᐟ² is written in N/m² with the potential (2/5) K x² √(x · 1 m).
+- Rigid contact on the general path: `collisions contact` runs only on the reference engine's solver; the general path
+  writes each contact as a potential of the overlap.
+- A test of convergence for the passes (`iterations` is a fixed count), and a choice of pivoting solver.
+- With the balls' places as coordinates, the emitter expands the square of each overlap into a polynomial whose terms
+  cancel, and the force across a gap of 0.1 mm came out of the size of the balls' weight; the worlds use the gaps as
+  coordinates instead.
+
 ### 16. Fluids
 
 Opens on: water from a hole in a tank, faster the deeper the hole. From: Ch 30.

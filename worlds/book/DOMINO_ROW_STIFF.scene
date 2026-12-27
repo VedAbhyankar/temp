@@ -1,0 +1,794 @@
+scene "A row of dominoes: domino row stiff"
+  description "DOMINO_ROW with contacts ten times as stiff, 2 x 10^5 N/m, and the Rayleigh coefficient raised by sqrt(10) to 47.4 kg/s, so that the damping keeps its share of the critical."
+  no_evidence "van Leeuwen's row (d/h = 0.179, s/h = 0.5) at the size of a common domino"
+  view plane
+
+tier 10
+
+axes 2
+step 5e-06 s
+theory newtonian
+
+let gm = 398600441522203.8 m^3/s^2
+let tall = 0.048 m
+let thick = 0.008592 m
+let pitch = 0.032592 m
+let piece = 0.0085 kg
+let stiff = 200000.0 N/m
+let damp = 47.4 kg/s
+let soft = 0.000001 m
+
+anchor Centre
+  place (0 m, -6371008.8 m)
+
+coordinate t1
+  start 0.25 rad
+  rate 0 rad/s
+body Top1
+  mass 0.002125 kg
+  place = ((0 * pitch + thick) + tall * sin(t1), tall * cos(t1))
+body Heavy1
+  mass 0.0063750000000000005 kg
+  place = ((0 * pitch + thick) + tall / 3 * sin(t1) - 2 * thick / 3 * cos(t1), tall / 3 * cos(t1) + 2 * thick / 3 * sin(t1))
+potential top_weight1 = -1 * gm * piece / 4 / distance(Top1, Centre)
+potential heavy_weight1 = -3 * gm * piece / 4 / distance(Heavy1, Centre)
+let heel1 = -1 * thick * sin(t1)
+potential heel_floor1 = 1 / 2 * stiff * (1 / 2 * (heel1 + sqrt(heel1^2 + soft^2)))^2
+let head1 = -1 * tall * cos(t1)
+potential head_floor1 = 1 / 2 * stiff * (1 / 2 * (head1 + sqrt(head1^2 + soft^2)))^2
+
+coordinate t2
+  start 0.0 rad
+  rate 0 rad/s
+body Top2
+  mass 0.002125 kg
+  place = ((1 * pitch + thick) + tall * sin(t2), tall * cos(t2))
+body Heavy2
+  mass 0.0063750000000000005 kg
+  place = ((1 * pitch + thick) + tall / 3 * sin(t2) - 2 * thick / 3 * cos(t2), tall / 3 * cos(t2) + 2 * thick / 3 * sin(t2))
+potential top_weight2 = -1 * gm * piece / 4 / distance(Top2, Centre)
+potential heavy_weight2 = -3 * gm * piece / 4 / distance(Heavy2, Centre)
+let heel2 = -1 * thick * sin(t2)
+potential heel_floor2 = 1 / 2 * stiff * (1 / 2 * (heel2 + sqrt(heel2^2 + soft^2)))^2
+let head2 = -1 * tall * cos(t2)
+potential head_floor2 = 1 / 2 * stiff * (1 / 2 * (head2 + sqrt(head2^2 + soft^2)))^2
+
+coordinate t3
+  start 0.0 rad
+  rate 0 rad/s
+body Top3
+  mass 0.002125 kg
+  place = ((2 * pitch + thick) + tall * sin(t3), tall * cos(t3))
+body Heavy3
+  mass 0.0063750000000000005 kg
+  place = ((2 * pitch + thick) + tall / 3 * sin(t3) - 2 * thick / 3 * cos(t3), tall / 3 * cos(t3) + 2 * thick / 3 * sin(t3))
+potential top_weight3 = -1 * gm * piece / 4 / distance(Top3, Centre)
+potential heavy_weight3 = -3 * gm * piece / 4 / distance(Heavy3, Centre)
+let heel3 = -1 * thick * sin(t3)
+potential heel_floor3 = 1 / 2 * stiff * (1 / 2 * (heel3 + sqrt(heel3^2 + soft^2)))^2
+let head3 = -1 * tall * cos(t3)
+potential head_floor3 = 1 / 2 * stiff * (1 / 2 * (head3 + sqrt(head3^2 + soft^2)))^2
+
+coordinate t4
+  start 0.0 rad
+  rate 0 rad/s
+body Top4
+  mass 0.002125 kg
+  place = ((3 * pitch + thick) + tall * sin(t4), tall * cos(t4))
+body Heavy4
+  mass 0.0063750000000000005 kg
+  place = ((3 * pitch + thick) + tall / 3 * sin(t4) - 2 * thick / 3 * cos(t4), tall / 3 * cos(t4) + 2 * thick / 3 * sin(t4))
+potential top_weight4 = -1 * gm * piece / 4 / distance(Top4, Centre)
+potential heavy_weight4 = -3 * gm * piece / 4 / distance(Heavy4, Centre)
+let heel4 = -1 * thick * sin(t4)
+potential heel_floor4 = 1 / 2 * stiff * (1 / 2 * (heel4 + sqrt(heel4^2 + soft^2)))^2
+let head4 = -1 * tall * cos(t4)
+potential head_floor4 = 1 / 2 * stiff * (1 / 2 * (head4 + sqrt(head4^2 + soft^2)))^2
+
+coordinate t5
+  start 0.0 rad
+  rate 0 rad/s
+body Top5
+  mass 0.002125 kg
+  place = ((4 * pitch + thick) + tall * sin(t5), tall * cos(t5))
+body Heavy5
+  mass 0.0063750000000000005 kg
+  place = ((4 * pitch + thick) + tall / 3 * sin(t5) - 2 * thick / 3 * cos(t5), tall / 3 * cos(t5) + 2 * thick / 3 * sin(t5))
+potential top_weight5 = -1 * gm * piece / 4 / distance(Top5, Centre)
+potential heavy_weight5 = -3 * gm * piece / 4 / distance(Heavy5, Centre)
+let heel5 = -1 * thick * sin(t5)
+potential heel_floor5 = 1 / 2 * stiff * (1 / 2 * (heel5 + sqrt(heel5^2 + soft^2)))^2
+let head5 = -1 * tall * cos(t5)
+potential head_floor5 = 1 / 2 * stiff * (1 / 2 * (head5 + sqrt(head5^2 + soft^2)))^2
+
+coordinate t6
+  start 0.0 rad
+  rate 0 rad/s
+body Top6
+  mass 0.002125 kg
+  place = ((5 * pitch + thick) + tall * sin(t6), tall * cos(t6))
+body Heavy6
+  mass 0.0063750000000000005 kg
+  place = ((5 * pitch + thick) + tall / 3 * sin(t6) - 2 * thick / 3 * cos(t6), tall / 3 * cos(t6) + 2 * thick / 3 * sin(t6))
+potential top_weight6 = -1 * gm * piece / 4 / distance(Top6, Centre)
+potential heavy_weight6 = -3 * gm * piece / 4 / distance(Heavy6, Centre)
+let heel6 = -1 * thick * sin(t6)
+potential heel_floor6 = 1 / 2 * stiff * (1 / 2 * (heel6 + sqrt(heel6^2 + soft^2)))^2
+let head6 = -1 * tall * cos(t6)
+potential head_floor6 = 1 / 2 * stiff * (1 / 2 * (head6 + sqrt(head6^2 + soft^2)))^2
+
+coordinate t7
+  start 0.0 rad
+  rate 0 rad/s
+body Top7
+  mass 0.002125 kg
+  place = ((6 * pitch + thick) + tall * sin(t7), tall * cos(t7))
+body Heavy7
+  mass 0.0063750000000000005 kg
+  place = ((6 * pitch + thick) + tall / 3 * sin(t7) - 2 * thick / 3 * cos(t7), tall / 3 * cos(t7) + 2 * thick / 3 * sin(t7))
+potential top_weight7 = -1 * gm * piece / 4 / distance(Top7, Centre)
+potential heavy_weight7 = -3 * gm * piece / 4 / distance(Heavy7, Centre)
+let heel7 = -1 * thick * sin(t7)
+potential heel_floor7 = 1 / 2 * stiff * (1 / 2 * (heel7 + sqrt(heel7^2 + soft^2)))^2
+let head7 = -1 * tall * cos(t7)
+potential head_floor7 = 1 / 2 * stiff * (1 / 2 * (head7 + sqrt(head7^2 + soft^2)))^2
+
+coordinate t8
+  start 0.0 rad
+  rate 0 rad/s
+body Top8
+  mass 0.002125 kg
+  place = ((7 * pitch + thick) + tall * sin(t8), tall * cos(t8))
+body Heavy8
+  mass 0.0063750000000000005 kg
+  place = ((7 * pitch + thick) + tall / 3 * sin(t8) - 2 * thick / 3 * cos(t8), tall / 3 * cos(t8) + 2 * thick / 3 * sin(t8))
+potential top_weight8 = -1 * gm * piece / 4 / distance(Top8, Centre)
+potential heavy_weight8 = -3 * gm * piece / 4 / distance(Heavy8, Centre)
+let heel8 = -1 * thick * sin(t8)
+potential heel_floor8 = 1 / 2 * stiff * (1 / 2 * (heel8 + sqrt(heel8^2 + soft^2)))^2
+let head8 = -1 * tall * cos(t8)
+potential head_floor8 = 1 / 2 * stiff * (1 / 2 * (head8 + sqrt(head8^2 + soft^2)))^2
+
+coordinate t9
+  start 0.0 rad
+  rate 0 rad/s
+body Top9
+  mass 0.002125 kg
+  place = ((8 * pitch + thick) + tall * sin(t9), tall * cos(t9))
+body Heavy9
+  mass 0.0063750000000000005 kg
+  place = ((8 * pitch + thick) + tall / 3 * sin(t9) - 2 * thick / 3 * cos(t9), tall / 3 * cos(t9) + 2 * thick / 3 * sin(t9))
+potential top_weight9 = -1 * gm * piece / 4 / distance(Top9, Centre)
+potential heavy_weight9 = -3 * gm * piece / 4 / distance(Heavy9, Centre)
+let heel9 = -1 * thick * sin(t9)
+potential heel_floor9 = 1 / 2 * stiff * (1 / 2 * (heel9 + sqrt(heel9^2 + soft^2)))^2
+let head9 = -1 * tall * cos(t9)
+potential head_floor9 = 1 / 2 * stiff * (1 / 2 * (head9 + sqrt(head9^2 + soft^2)))^2
+
+coordinate t10
+  start 0.0 rad
+  rate 0 rad/s
+body Top10
+  mass 0.002125 kg
+  place = ((9 * pitch + thick) + tall * sin(t10), tall * cos(t10))
+body Heavy10
+  mass 0.0063750000000000005 kg
+  place = ((9 * pitch + thick) + tall / 3 * sin(t10) - 2 * thick / 3 * cos(t10), tall / 3 * cos(t10) + 2 * thick / 3 * sin(t10))
+potential top_weight10 = -1 * gm * piece / 4 / distance(Top10, Centre)
+potential heavy_weight10 = -3 * gm * piece / 4 / distance(Heavy10, Centre)
+let heel10 = -1 * thick * sin(t10)
+potential heel_floor10 = 1 / 2 * stiff * (1 / 2 * (heel10 + sqrt(heel10^2 + soft^2)))^2
+let head10 = -1 * tall * cos(t10)
+potential head_floor10 = 1 / 2 * stiff * (1 / 2 * (head10 + sqrt(head10^2 + soft^2)))^2
+
+coordinate t11
+  start 0.0 rad
+  rate 0 rad/s
+body Top11
+  mass 0.002125 kg
+  place = ((10 * pitch + thick) + tall * sin(t11), tall * cos(t11))
+body Heavy11
+  mass 0.0063750000000000005 kg
+  place = ((10 * pitch + thick) + tall / 3 * sin(t11) - 2 * thick / 3 * cos(t11), tall / 3 * cos(t11) + 2 * thick / 3 * sin(t11))
+potential top_weight11 = -1 * gm * piece / 4 / distance(Top11, Centre)
+potential heavy_weight11 = -3 * gm * piece / 4 / distance(Heavy11, Centre)
+let heel11 = -1 * thick * sin(t11)
+potential heel_floor11 = 1 / 2 * stiff * (1 / 2 * (heel11 + sqrt(heel11^2 + soft^2)))^2
+let head11 = -1 * tall * cos(t11)
+potential head_floor11 = 1 / 2 * stiff * (1 / 2 * (head11 + sqrt(head11^2 + soft^2)))^2
+
+coordinate t12
+  start 0.0 rad
+  rate 0 rad/s
+body Top12
+  mass 0.002125 kg
+  place = ((11 * pitch + thick) + tall * sin(t12), tall * cos(t12))
+body Heavy12
+  mass 0.0063750000000000005 kg
+  place = ((11 * pitch + thick) + tall / 3 * sin(t12) - 2 * thick / 3 * cos(t12), tall / 3 * cos(t12) + 2 * thick / 3 * sin(t12))
+potential top_weight12 = -1 * gm * piece / 4 / distance(Top12, Centre)
+potential heavy_weight12 = -3 * gm * piece / 4 / distance(Heavy12, Centre)
+let heel12 = -1 * thick * sin(t12)
+potential heel_floor12 = 1 / 2 * stiff * (1 / 2 * (heel12 + sqrt(heel12^2 + soft^2)))^2
+let head12 = -1 * tall * cos(t12)
+potential head_floor12 = 1 / 2 * stiff * (1 / 2 * (head12 + sqrt(head12^2 + soft^2)))^2
+
+coordinate t13
+  start 0.0 rad
+  rate 0 rad/s
+body Top13
+  mass 0.002125 kg
+  place = ((12 * pitch + thick) + tall * sin(t13), tall * cos(t13))
+body Heavy13
+  mass 0.0063750000000000005 kg
+  place = ((12 * pitch + thick) + tall / 3 * sin(t13) - 2 * thick / 3 * cos(t13), tall / 3 * cos(t13) + 2 * thick / 3 * sin(t13))
+potential top_weight13 = -1 * gm * piece / 4 / distance(Top13, Centre)
+potential heavy_weight13 = -3 * gm * piece / 4 / distance(Heavy13, Centre)
+let heel13 = -1 * thick * sin(t13)
+potential heel_floor13 = 1 / 2 * stiff * (1 / 2 * (heel13 + sqrt(heel13^2 + soft^2)))^2
+let head13 = -1 * tall * cos(t13)
+potential head_floor13 = 1 / 2 * stiff * (1 / 2 * (head13 + sqrt(head13^2 + soft^2)))^2
+
+coordinate t14
+  start 0.0 rad
+  rate 0 rad/s
+body Top14
+  mass 0.002125 kg
+  place = ((13 * pitch + thick) + tall * sin(t14), tall * cos(t14))
+body Heavy14
+  mass 0.0063750000000000005 kg
+  place = ((13 * pitch + thick) + tall / 3 * sin(t14) - 2 * thick / 3 * cos(t14), tall / 3 * cos(t14) + 2 * thick / 3 * sin(t14))
+potential top_weight14 = -1 * gm * piece / 4 / distance(Top14, Centre)
+potential heavy_weight14 = -3 * gm * piece / 4 / distance(Heavy14, Centre)
+let heel14 = -1 * thick * sin(t14)
+potential heel_floor14 = 1 / 2 * stiff * (1 / 2 * (heel14 + sqrt(heel14^2 + soft^2)))^2
+let head14 = -1 * tall * cos(t14)
+potential head_floor14 = 1 / 2 * stiff * (1 / 2 * (head14 + sqrt(head14^2 + soft^2)))^2
+
+coordinate t15
+  start 0.0 rad
+  rate 0 rad/s
+body Top15
+  mass 0.002125 kg
+  place = ((14 * pitch + thick) + tall * sin(t15), tall * cos(t15))
+body Heavy15
+  mass 0.0063750000000000005 kg
+  place = ((14 * pitch + thick) + tall / 3 * sin(t15) - 2 * thick / 3 * cos(t15), tall / 3 * cos(t15) + 2 * thick / 3 * sin(t15))
+potential top_weight15 = -1 * gm * piece / 4 / distance(Top15, Centre)
+potential heavy_weight15 = -3 * gm * piece / 4 / distance(Heavy15, Centre)
+let heel15 = -1 * thick * sin(t15)
+potential heel_floor15 = 1 / 2 * stiff * (1 / 2 * (heel15 + sqrt(heel15^2 + soft^2)))^2
+let head15 = -1 * tall * cos(t15)
+potential head_floor15 = 1 / 2 * stiff * (1 / 2 * (head15 + sqrt(head15^2 + soft^2)))^2
+
+coordinate t16
+  start 0.0 rad
+  rate 0 rad/s
+body Top16
+  mass 0.002125 kg
+  place = ((15 * pitch + thick) + tall * sin(t16), tall * cos(t16))
+body Heavy16
+  mass 0.0063750000000000005 kg
+  place = ((15 * pitch + thick) + tall / 3 * sin(t16) - 2 * thick / 3 * cos(t16), tall / 3 * cos(t16) + 2 * thick / 3 * sin(t16))
+potential top_weight16 = -1 * gm * piece / 4 / distance(Top16, Centre)
+potential heavy_weight16 = -3 * gm * piece / 4 / distance(Heavy16, Centre)
+let heel16 = -1 * thick * sin(t16)
+potential heel_floor16 = 1 / 2 * stiff * (1 / 2 * (heel16 + sqrt(heel16^2 + soft^2)))^2
+let head16 = -1 * tall * cos(t16)
+potential head_floor16 = 1 / 2 * stiff * (1 / 2 * (head16 + sqrt(head16^2 + soft^2)))^2
+
+coordinate t17
+  start 0.0 rad
+  rate 0 rad/s
+body Top17
+  mass 0.002125 kg
+  place = ((16 * pitch + thick) + tall * sin(t17), tall * cos(t17))
+body Heavy17
+  mass 0.0063750000000000005 kg
+  place = ((16 * pitch + thick) + tall / 3 * sin(t17) - 2 * thick / 3 * cos(t17), tall / 3 * cos(t17) + 2 * thick / 3 * sin(t17))
+potential top_weight17 = -1 * gm * piece / 4 / distance(Top17, Centre)
+potential heavy_weight17 = -3 * gm * piece / 4 / distance(Heavy17, Centre)
+let heel17 = -1 * thick * sin(t17)
+potential heel_floor17 = 1 / 2 * stiff * (1 / 2 * (heel17 + sqrt(heel17^2 + soft^2)))^2
+let head17 = -1 * tall * cos(t17)
+potential head_floor17 = 1 / 2 * stiff * (1 / 2 * (head17 + sqrt(head17^2 + soft^2)))^2
+
+coordinate t18
+  start 0.0 rad
+  rate 0 rad/s
+body Top18
+  mass 0.002125 kg
+  place = ((17 * pitch + thick) + tall * sin(t18), tall * cos(t18))
+body Heavy18
+  mass 0.0063750000000000005 kg
+  place = ((17 * pitch + thick) + tall / 3 * sin(t18) - 2 * thick / 3 * cos(t18), tall / 3 * cos(t18) + 2 * thick / 3 * sin(t18))
+potential top_weight18 = -1 * gm * piece / 4 / distance(Top18, Centre)
+potential heavy_weight18 = -3 * gm * piece / 4 / distance(Heavy18, Centre)
+let heel18 = -1 * thick * sin(t18)
+potential heel_floor18 = 1 / 2 * stiff * (1 / 2 * (heel18 + sqrt(heel18^2 + soft^2)))^2
+let head18 = -1 * tall * cos(t18)
+potential head_floor18 = 1 / 2 * stiff * (1 / 2 * (head18 + sqrt(head18^2 + soft^2)))^2
+
+coordinate t19
+  start 0.0 rad
+  rate 0 rad/s
+body Top19
+  mass 0.002125 kg
+  place = ((18 * pitch + thick) + tall * sin(t19), tall * cos(t19))
+body Heavy19
+  mass 0.0063750000000000005 kg
+  place = ((18 * pitch + thick) + tall / 3 * sin(t19) - 2 * thick / 3 * cos(t19), tall / 3 * cos(t19) + 2 * thick / 3 * sin(t19))
+potential top_weight19 = -1 * gm * piece / 4 / distance(Top19, Centre)
+potential heavy_weight19 = -3 * gm * piece / 4 / distance(Heavy19, Centre)
+let heel19 = -1 * thick * sin(t19)
+potential heel_floor19 = 1 / 2 * stiff * (1 / 2 * (heel19 + sqrt(heel19^2 + soft^2)))^2
+let head19 = -1 * tall * cos(t19)
+potential head_floor19 = 1 / 2 * stiff * (1 / 2 * (head19 + sqrt(head19^2 + soft^2)))^2
+
+coordinate t20
+  start 0.0 rad
+  rate 0 rad/s
+body Top20
+  mass 0.002125 kg
+  place = ((19 * pitch + thick) + tall * sin(t20), tall * cos(t20))
+body Heavy20
+  mass 0.0063750000000000005 kg
+  place = ((19 * pitch + thick) + tall / 3 * sin(t20) - 2 * thick / 3 * cos(t20), tall / 3 * cos(t20) + 2 * thick / 3 * sin(t20))
+potential top_weight20 = -1 * gm * piece / 4 / distance(Top20, Centre)
+potential heavy_weight20 = -3 * gm * piece / 4 / distance(Heavy20, Centre)
+let heel20 = -1 * thick * sin(t20)
+potential heel_floor20 = 1 / 2 * stiff * (1 / 2 * (heel20 + sqrt(heel20^2 + soft^2)))^2
+let head20 = -1 * tall * cos(t20)
+potential head_floor20 = 1 / 2 * stiff * (1 / 2 * (head20 + sqrt(head20^2 + soft^2)))^2
+
+coordinate t21
+  start 0.0 rad
+  rate 0 rad/s
+body Top21
+  mass 0.002125 kg
+  place = ((20 * pitch + thick) + tall * sin(t21), tall * cos(t21))
+body Heavy21
+  mass 0.0063750000000000005 kg
+  place = ((20 * pitch + thick) + tall / 3 * sin(t21) - 2 * thick / 3 * cos(t21), tall / 3 * cos(t21) + 2 * thick / 3 * sin(t21))
+potential top_weight21 = -1 * gm * piece / 4 / distance(Top21, Centre)
+potential heavy_weight21 = -3 * gm * piece / 4 / distance(Heavy21, Centre)
+let heel21 = -1 * thick * sin(t21)
+potential heel_floor21 = 1 / 2 * stiff * (1 / 2 * (heel21 + sqrt(heel21^2 + soft^2)))^2
+let head21 = -1 * tall * cos(t21)
+potential head_floor21 = 1 / 2 * stiff * (1 / 2 * (head21 + sqrt(head21^2 + soft^2)))^2
+
+coordinate t22
+  start 0.0 rad
+  rate 0 rad/s
+body Top22
+  mass 0.002125 kg
+  place = ((21 * pitch + thick) + tall * sin(t22), tall * cos(t22))
+body Heavy22
+  mass 0.0063750000000000005 kg
+  place = ((21 * pitch + thick) + tall / 3 * sin(t22) - 2 * thick / 3 * cos(t22), tall / 3 * cos(t22) + 2 * thick / 3 * sin(t22))
+potential top_weight22 = -1 * gm * piece / 4 / distance(Top22, Centre)
+potential heavy_weight22 = -3 * gm * piece / 4 / distance(Heavy22, Centre)
+let heel22 = -1 * thick * sin(t22)
+potential heel_floor22 = 1 / 2 * stiff * (1 / 2 * (heel22 + sqrt(heel22^2 + soft^2)))^2
+let head22 = -1 * tall * cos(t22)
+potential head_floor22 = 1 / 2 * stiff * (1 / 2 * (head22 + sqrt(head22^2 + soft^2)))^2
+
+coordinate t23
+  start 0.0 rad
+  rate 0 rad/s
+body Top23
+  mass 0.002125 kg
+  place = ((22 * pitch + thick) + tall * sin(t23), tall * cos(t23))
+body Heavy23
+  mass 0.0063750000000000005 kg
+  place = ((22 * pitch + thick) + tall / 3 * sin(t23) - 2 * thick / 3 * cos(t23), tall / 3 * cos(t23) + 2 * thick / 3 * sin(t23))
+potential top_weight23 = -1 * gm * piece / 4 / distance(Top23, Centre)
+potential heavy_weight23 = -3 * gm * piece / 4 / distance(Heavy23, Centre)
+let heel23 = -1 * thick * sin(t23)
+potential heel_floor23 = 1 / 2 * stiff * (1 / 2 * (heel23 + sqrt(heel23^2 + soft^2)))^2
+let head23 = -1 * tall * cos(t23)
+potential head_floor23 = 1 / 2 * stiff * (1 / 2 * (head23 + sqrt(head23^2 + soft^2)))^2
+
+coordinate t24
+  start 0.0 rad
+  rate 0 rad/s
+body Top24
+  mass 0.002125 kg
+  place = ((23 * pitch + thick) + tall * sin(t24), tall * cos(t24))
+body Heavy24
+  mass 0.0063750000000000005 kg
+  place = ((23 * pitch + thick) + tall / 3 * sin(t24) - 2 * thick / 3 * cos(t24), tall / 3 * cos(t24) + 2 * thick / 3 * sin(t24))
+potential top_weight24 = -1 * gm * piece / 4 / distance(Top24, Centre)
+potential heavy_weight24 = -3 * gm * piece / 4 / distance(Heavy24, Centre)
+let heel24 = -1 * thick * sin(t24)
+potential heel_floor24 = 1 / 2 * stiff * (1 / 2 * (heel24 + sqrt(heel24^2 + soft^2)))^2
+let head24 = -1 * tall * cos(t24)
+potential head_floor24 = 1 / 2 * stiff * (1 / 2 * (head24 + sqrt(head24^2 + soft^2)))^2
+
+coordinate t25
+  start 0.0 rad
+  rate 0 rad/s
+body Top25
+  mass 0.002125 kg
+  place = ((24 * pitch + thick) + tall * sin(t25), tall * cos(t25))
+body Heavy25
+  mass 0.0063750000000000005 kg
+  place = ((24 * pitch + thick) + tall / 3 * sin(t25) - 2 * thick / 3 * cos(t25), tall / 3 * cos(t25) + 2 * thick / 3 * sin(t25))
+potential top_weight25 = -1 * gm * piece / 4 / distance(Top25, Centre)
+potential heavy_weight25 = -3 * gm * piece / 4 / distance(Heavy25, Centre)
+let heel25 = -1 * thick * sin(t25)
+potential heel_floor25 = 1 / 2 * stiff * (1 / 2 * (heel25 + sqrt(heel25^2 + soft^2)))^2
+let head25 = -1 * tall * cos(t25)
+potential head_floor25 = 1 / 2 * stiff * (1 / 2 * (head25 + sqrt(head25^2 + soft^2)))^2
+
+coordinate t26
+  start 0.0 rad
+  rate 0 rad/s
+body Top26
+  mass 0.002125 kg
+  place = ((25 * pitch + thick) + tall * sin(t26), tall * cos(t26))
+body Heavy26
+  mass 0.0063750000000000005 kg
+  place = ((25 * pitch + thick) + tall / 3 * sin(t26) - 2 * thick / 3 * cos(t26), tall / 3 * cos(t26) + 2 * thick / 3 * sin(t26))
+potential top_weight26 = -1 * gm * piece / 4 / distance(Top26, Centre)
+potential heavy_weight26 = -3 * gm * piece / 4 / distance(Heavy26, Centre)
+let heel26 = -1 * thick * sin(t26)
+potential heel_floor26 = 1 / 2 * stiff * (1 / 2 * (heel26 + sqrt(heel26^2 + soft^2)))^2
+let head26 = -1 * tall * cos(t26)
+potential head_floor26 = 1 / 2 * stiff * (1 / 2 * (head26 + sqrt(head26^2 + soft^2)))^2
+
+coordinate t27
+  start 0.0 rad
+  rate 0 rad/s
+body Top27
+  mass 0.002125 kg
+  place = ((26 * pitch + thick) + tall * sin(t27), tall * cos(t27))
+body Heavy27
+  mass 0.0063750000000000005 kg
+  place = ((26 * pitch + thick) + tall / 3 * sin(t27) - 2 * thick / 3 * cos(t27), tall / 3 * cos(t27) + 2 * thick / 3 * sin(t27))
+potential top_weight27 = -1 * gm * piece / 4 / distance(Top27, Centre)
+potential heavy_weight27 = -3 * gm * piece / 4 / distance(Heavy27, Centre)
+let heel27 = -1 * thick * sin(t27)
+potential heel_floor27 = 1 / 2 * stiff * (1 / 2 * (heel27 + sqrt(heel27^2 + soft^2)))^2
+let head27 = -1 * tall * cos(t27)
+potential head_floor27 = 1 / 2 * stiff * (1 / 2 * (head27 + sqrt(head27^2 + soft^2)))^2
+
+coordinate t28
+  start 0.0 rad
+  rate 0 rad/s
+body Top28
+  mass 0.002125 kg
+  place = ((27 * pitch + thick) + tall * sin(t28), tall * cos(t28))
+body Heavy28
+  mass 0.0063750000000000005 kg
+  place = ((27 * pitch + thick) + tall / 3 * sin(t28) - 2 * thick / 3 * cos(t28), tall / 3 * cos(t28) + 2 * thick / 3 * sin(t28))
+potential top_weight28 = -1 * gm * piece / 4 / distance(Top28, Centre)
+potential heavy_weight28 = -3 * gm * piece / 4 / distance(Heavy28, Centre)
+let heel28 = -1 * thick * sin(t28)
+potential heel_floor28 = 1 / 2 * stiff * (1 / 2 * (heel28 + sqrt(heel28^2 + soft^2)))^2
+let head28 = -1 * tall * cos(t28)
+potential head_floor28 = 1 / 2 * stiff * (1 / 2 * (head28 + sqrt(head28^2 + soft^2)))^2
+
+coordinate t29
+  start 0.0 rad
+  rate 0 rad/s
+body Top29
+  mass 0.002125 kg
+  place = ((28 * pitch + thick) + tall * sin(t29), tall * cos(t29))
+body Heavy29
+  mass 0.0063750000000000005 kg
+  place = ((28 * pitch + thick) + tall / 3 * sin(t29) - 2 * thick / 3 * cos(t29), tall / 3 * cos(t29) + 2 * thick / 3 * sin(t29))
+potential top_weight29 = -1 * gm * piece / 4 / distance(Top29, Centre)
+potential heavy_weight29 = -3 * gm * piece / 4 / distance(Heavy29, Centre)
+let heel29 = -1 * thick * sin(t29)
+potential heel_floor29 = 1 / 2 * stiff * (1 / 2 * (heel29 + sqrt(heel29^2 + soft^2)))^2
+let head29 = -1 * tall * cos(t29)
+potential head_floor29 = 1 / 2 * stiff * (1 / 2 * (head29 + sqrt(head29^2 + soft^2)))^2
+
+coordinate t30
+  start 0.0 rad
+  rate 0 rad/s
+body Top30
+  mass 0.002125 kg
+  place = ((29 * pitch + thick) + tall * sin(t30), tall * cos(t30))
+body Heavy30
+  mass 0.0063750000000000005 kg
+  place = ((29 * pitch + thick) + tall / 3 * sin(t30) - 2 * thick / 3 * cos(t30), tall / 3 * cos(t30) + 2 * thick / 3 * sin(t30))
+potential top_weight30 = -1 * gm * piece / 4 / distance(Top30, Centre)
+potential heavy_weight30 = -3 * gm * piece / 4 / distance(Heavy30, Centre)
+let heel30 = -1 * thick * sin(t30)
+potential heel_floor30 = 1 / 2 * stiff * (1 / 2 * (heel30 + sqrt(heel30^2 + soft^2)))^2
+let head30 = -1 * tall * cos(t30)
+potential head_floor30 = 1 / 2 * stiff * (1 / 2 * (head30 + sqrt(head30^2 + soft^2)))^2
+
+let dx1 = (0 * pitch + thick + tall * sin(t1)) - (1 * pitch + thick - thick * cos(t2))
+let dy1 = (tall * cos(t1)) - (thick * sin(t2))
+let press1 = dx1 * cos(t2) - dy1 * sin(t2)
+let overlap1 = 1 / 2 * (press1 + sqrt(press1^2 + soft^2))
+let share1 = 1 / 2 * (1 + press1 / sqrt(press1^2 + soft^2))
+let spin2 = (Top2.v.x * cos(t2) - Top2.v.y * sin(t2)) / tall
+let closing1 = Top1.v.x * cos(t2) - Top1.v.y * sin(t2) - spin2 * (dx1 * sin(t2) + dy1 * cos(t2))
+potential push1 = 1 / 2 * stiff * overlap1^2
+dissipation knock1 = 1 / 2 * damp * share1 * closing1^2
+
+let dx2 = (1 * pitch + thick + tall * sin(t2)) - (2 * pitch + thick - thick * cos(t3))
+let dy2 = (tall * cos(t2)) - (thick * sin(t3))
+let press2 = dx2 * cos(t3) - dy2 * sin(t3)
+let overlap2 = 1 / 2 * (press2 + sqrt(press2^2 + soft^2))
+let share2 = 1 / 2 * (1 + press2 / sqrt(press2^2 + soft^2))
+let spin3 = (Top3.v.x * cos(t3) - Top3.v.y * sin(t3)) / tall
+let closing2 = Top2.v.x * cos(t3) - Top2.v.y * sin(t3) - spin3 * (dx2 * sin(t3) + dy2 * cos(t3))
+potential push2 = 1 / 2 * stiff * overlap2^2
+dissipation knock2 = 1 / 2 * damp * share2 * closing2^2
+
+let dx3 = (2 * pitch + thick + tall * sin(t3)) - (3 * pitch + thick - thick * cos(t4))
+let dy3 = (tall * cos(t3)) - (thick * sin(t4))
+let press3 = dx3 * cos(t4) - dy3 * sin(t4)
+let overlap3 = 1 / 2 * (press3 + sqrt(press3^2 + soft^2))
+let share3 = 1 / 2 * (1 + press3 / sqrt(press3^2 + soft^2))
+let spin4 = (Top4.v.x * cos(t4) - Top4.v.y * sin(t4)) / tall
+let closing3 = Top3.v.x * cos(t4) - Top3.v.y * sin(t4) - spin4 * (dx3 * sin(t4) + dy3 * cos(t4))
+potential push3 = 1 / 2 * stiff * overlap3^2
+dissipation knock3 = 1 / 2 * damp * share3 * closing3^2
+
+let dx4 = (3 * pitch + thick + tall * sin(t4)) - (4 * pitch + thick - thick * cos(t5))
+let dy4 = (tall * cos(t4)) - (thick * sin(t5))
+let press4 = dx4 * cos(t5) - dy4 * sin(t5)
+let overlap4 = 1 / 2 * (press4 + sqrt(press4^2 + soft^2))
+let share4 = 1 / 2 * (1 + press4 / sqrt(press4^2 + soft^2))
+let spin5 = (Top5.v.x * cos(t5) - Top5.v.y * sin(t5)) / tall
+let closing4 = Top4.v.x * cos(t5) - Top4.v.y * sin(t5) - spin5 * (dx4 * sin(t5) + dy4 * cos(t5))
+potential push4 = 1 / 2 * stiff * overlap4^2
+dissipation knock4 = 1 / 2 * damp * share4 * closing4^2
+
+let dx5 = (4 * pitch + thick + tall * sin(t5)) - (5 * pitch + thick - thick * cos(t6))
+let dy5 = (tall * cos(t5)) - (thick * sin(t6))
+let press5 = dx5 * cos(t6) - dy5 * sin(t6)
+let overlap5 = 1 / 2 * (press5 + sqrt(press5^2 + soft^2))
+let share5 = 1 / 2 * (1 + press5 / sqrt(press5^2 + soft^2))
+let spin6 = (Top6.v.x * cos(t6) - Top6.v.y * sin(t6)) / tall
+let closing5 = Top5.v.x * cos(t6) - Top5.v.y * sin(t6) - spin6 * (dx5 * sin(t6) + dy5 * cos(t6))
+potential push5 = 1 / 2 * stiff * overlap5^2
+dissipation knock5 = 1 / 2 * damp * share5 * closing5^2
+
+let dx6 = (5 * pitch + thick + tall * sin(t6)) - (6 * pitch + thick - thick * cos(t7))
+let dy6 = (tall * cos(t6)) - (thick * sin(t7))
+let press6 = dx6 * cos(t7) - dy6 * sin(t7)
+let overlap6 = 1 / 2 * (press6 + sqrt(press6^2 + soft^2))
+let share6 = 1 / 2 * (1 + press6 / sqrt(press6^2 + soft^2))
+let spin7 = (Top7.v.x * cos(t7) - Top7.v.y * sin(t7)) / tall
+let closing6 = Top6.v.x * cos(t7) - Top6.v.y * sin(t7) - spin7 * (dx6 * sin(t7) + dy6 * cos(t7))
+potential push6 = 1 / 2 * stiff * overlap6^2
+dissipation knock6 = 1 / 2 * damp * share6 * closing6^2
+
+let dx7 = (6 * pitch + thick + tall * sin(t7)) - (7 * pitch + thick - thick * cos(t8))
+let dy7 = (tall * cos(t7)) - (thick * sin(t8))
+let press7 = dx7 * cos(t8) - dy7 * sin(t8)
+let overlap7 = 1 / 2 * (press7 + sqrt(press7^2 + soft^2))
+let share7 = 1 / 2 * (1 + press7 / sqrt(press7^2 + soft^2))
+let spin8 = (Top8.v.x * cos(t8) - Top8.v.y * sin(t8)) / tall
+let closing7 = Top7.v.x * cos(t8) - Top7.v.y * sin(t8) - spin8 * (dx7 * sin(t8) + dy7 * cos(t8))
+potential push7 = 1 / 2 * stiff * overlap7^2
+dissipation knock7 = 1 / 2 * damp * share7 * closing7^2
+
+let dx8 = (7 * pitch + thick + tall * sin(t8)) - (8 * pitch + thick - thick * cos(t9))
+let dy8 = (tall * cos(t8)) - (thick * sin(t9))
+let press8 = dx8 * cos(t9) - dy8 * sin(t9)
+let overlap8 = 1 / 2 * (press8 + sqrt(press8^2 + soft^2))
+let share8 = 1 / 2 * (1 + press8 / sqrt(press8^2 + soft^2))
+let spin9 = (Top9.v.x * cos(t9) - Top9.v.y * sin(t9)) / tall
+let closing8 = Top8.v.x * cos(t9) - Top8.v.y * sin(t9) - spin9 * (dx8 * sin(t9) + dy8 * cos(t9))
+potential push8 = 1 / 2 * stiff * overlap8^2
+dissipation knock8 = 1 / 2 * damp * share8 * closing8^2
+
+let dx9 = (8 * pitch + thick + tall * sin(t9)) - (9 * pitch + thick - thick * cos(t10))
+let dy9 = (tall * cos(t9)) - (thick * sin(t10))
+let press9 = dx9 * cos(t10) - dy9 * sin(t10)
+let overlap9 = 1 / 2 * (press9 + sqrt(press9^2 + soft^2))
+let share9 = 1 / 2 * (1 + press9 / sqrt(press9^2 + soft^2))
+let spin10 = (Top10.v.x * cos(t10) - Top10.v.y * sin(t10)) / tall
+let closing9 = Top9.v.x * cos(t10) - Top9.v.y * sin(t10) - spin10 * (dx9 * sin(t10) + dy9 * cos(t10))
+potential push9 = 1 / 2 * stiff * overlap9^2
+dissipation knock9 = 1 / 2 * damp * share9 * closing9^2
+
+let dx10 = (9 * pitch + thick + tall * sin(t10)) - (10 * pitch + thick - thick * cos(t11))
+let dy10 = (tall * cos(t10)) - (thick * sin(t11))
+let press10 = dx10 * cos(t11) - dy10 * sin(t11)
+let overlap10 = 1 / 2 * (press10 + sqrt(press10^2 + soft^2))
+let share10 = 1 / 2 * (1 + press10 / sqrt(press10^2 + soft^2))
+let spin11 = (Top11.v.x * cos(t11) - Top11.v.y * sin(t11)) / tall
+let closing10 = Top10.v.x * cos(t11) - Top10.v.y * sin(t11) - spin11 * (dx10 * sin(t11) + dy10 * cos(t11))
+potential push10 = 1 / 2 * stiff * overlap10^2
+dissipation knock10 = 1 / 2 * damp * share10 * closing10^2
+
+let dx11 = (10 * pitch + thick + tall * sin(t11)) - (11 * pitch + thick - thick * cos(t12))
+let dy11 = (tall * cos(t11)) - (thick * sin(t12))
+let press11 = dx11 * cos(t12) - dy11 * sin(t12)
+let overlap11 = 1 / 2 * (press11 + sqrt(press11^2 + soft^2))
+let share11 = 1 / 2 * (1 + press11 / sqrt(press11^2 + soft^2))
+let spin12 = (Top12.v.x * cos(t12) - Top12.v.y * sin(t12)) / tall
+let closing11 = Top11.v.x * cos(t12) - Top11.v.y * sin(t12) - spin12 * (dx11 * sin(t12) + dy11 * cos(t12))
+potential push11 = 1 / 2 * stiff * overlap11^2
+dissipation knock11 = 1 / 2 * damp * share11 * closing11^2
+
+let dx12 = (11 * pitch + thick + tall * sin(t12)) - (12 * pitch + thick - thick * cos(t13))
+let dy12 = (tall * cos(t12)) - (thick * sin(t13))
+let press12 = dx12 * cos(t13) - dy12 * sin(t13)
+let overlap12 = 1 / 2 * (press12 + sqrt(press12^2 + soft^2))
+let share12 = 1 / 2 * (1 + press12 / sqrt(press12^2 + soft^2))
+let spin13 = (Top13.v.x * cos(t13) - Top13.v.y * sin(t13)) / tall
+let closing12 = Top12.v.x * cos(t13) - Top12.v.y * sin(t13) - spin13 * (dx12 * sin(t13) + dy12 * cos(t13))
+potential push12 = 1 / 2 * stiff * overlap12^2
+dissipation knock12 = 1 / 2 * damp * share12 * closing12^2
+
+let dx13 = (12 * pitch + thick + tall * sin(t13)) - (13 * pitch + thick - thick * cos(t14))
+let dy13 = (tall * cos(t13)) - (thick * sin(t14))
+let press13 = dx13 * cos(t14) - dy13 * sin(t14)
+let overlap13 = 1 / 2 * (press13 + sqrt(press13^2 + soft^2))
+let share13 = 1 / 2 * (1 + press13 / sqrt(press13^2 + soft^2))
+let spin14 = (Top14.v.x * cos(t14) - Top14.v.y * sin(t14)) / tall
+let closing13 = Top13.v.x * cos(t14) - Top13.v.y * sin(t14) - spin14 * (dx13 * sin(t14) + dy13 * cos(t14))
+potential push13 = 1 / 2 * stiff * overlap13^2
+dissipation knock13 = 1 / 2 * damp * share13 * closing13^2
+
+let dx14 = (13 * pitch + thick + tall * sin(t14)) - (14 * pitch + thick - thick * cos(t15))
+let dy14 = (tall * cos(t14)) - (thick * sin(t15))
+let press14 = dx14 * cos(t15) - dy14 * sin(t15)
+let overlap14 = 1 / 2 * (press14 + sqrt(press14^2 + soft^2))
+let share14 = 1 / 2 * (1 + press14 / sqrt(press14^2 + soft^2))
+let spin15 = (Top15.v.x * cos(t15) - Top15.v.y * sin(t15)) / tall
+let closing14 = Top14.v.x * cos(t15) - Top14.v.y * sin(t15) - spin15 * (dx14 * sin(t15) + dy14 * cos(t15))
+potential push14 = 1 / 2 * stiff * overlap14^2
+dissipation knock14 = 1 / 2 * damp * share14 * closing14^2
+
+let dx15 = (14 * pitch + thick + tall * sin(t15)) - (15 * pitch + thick - thick * cos(t16))
+let dy15 = (tall * cos(t15)) - (thick * sin(t16))
+let press15 = dx15 * cos(t16) - dy15 * sin(t16)
+let overlap15 = 1 / 2 * (press15 + sqrt(press15^2 + soft^2))
+let share15 = 1 / 2 * (1 + press15 / sqrt(press15^2 + soft^2))
+let spin16 = (Top16.v.x * cos(t16) - Top16.v.y * sin(t16)) / tall
+let closing15 = Top15.v.x * cos(t16) - Top15.v.y * sin(t16) - spin16 * (dx15 * sin(t16) + dy15 * cos(t16))
+potential push15 = 1 / 2 * stiff * overlap15^2
+dissipation knock15 = 1 / 2 * damp * share15 * closing15^2
+
+let dx16 = (15 * pitch + thick + tall * sin(t16)) - (16 * pitch + thick - thick * cos(t17))
+let dy16 = (tall * cos(t16)) - (thick * sin(t17))
+let press16 = dx16 * cos(t17) - dy16 * sin(t17)
+let overlap16 = 1 / 2 * (press16 + sqrt(press16^2 + soft^2))
+let share16 = 1 / 2 * (1 + press16 / sqrt(press16^2 + soft^2))
+let spin17 = (Top17.v.x * cos(t17) - Top17.v.y * sin(t17)) / tall
+let closing16 = Top16.v.x * cos(t17) - Top16.v.y * sin(t17) - spin17 * (dx16 * sin(t17) + dy16 * cos(t17))
+potential push16 = 1 / 2 * stiff * overlap16^2
+dissipation knock16 = 1 / 2 * damp * share16 * closing16^2
+
+let dx17 = (16 * pitch + thick + tall * sin(t17)) - (17 * pitch + thick - thick * cos(t18))
+let dy17 = (tall * cos(t17)) - (thick * sin(t18))
+let press17 = dx17 * cos(t18) - dy17 * sin(t18)
+let overlap17 = 1 / 2 * (press17 + sqrt(press17^2 + soft^2))
+let share17 = 1 / 2 * (1 + press17 / sqrt(press17^2 + soft^2))
+let spin18 = (Top18.v.x * cos(t18) - Top18.v.y * sin(t18)) / tall
+let closing17 = Top17.v.x * cos(t18) - Top17.v.y * sin(t18) - spin18 * (dx17 * sin(t18) + dy17 * cos(t18))
+potential push17 = 1 / 2 * stiff * overlap17^2
+dissipation knock17 = 1 / 2 * damp * share17 * closing17^2
+
+let dx18 = (17 * pitch + thick + tall * sin(t18)) - (18 * pitch + thick - thick * cos(t19))
+let dy18 = (tall * cos(t18)) - (thick * sin(t19))
+let press18 = dx18 * cos(t19) - dy18 * sin(t19)
+let overlap18 = 1 / 2 * (press18 + sqrt(press18^2 + soft^2))
+let share18 = 1 / 2 * (1 + press18 / sqrt(press18^2 + soft^2))
+let spin19 = (Top19.v.x * cos(t19) - Top19.v.y * sin(t19)) / tall
+let closing18 = Top18.v.x * cos(t19) - Top18.v.y * sin(t19) - spin19 * (dx18 * sin(t19) + dy18 * cos(t19))
+potential push18 = 1 / 2 * stiff * overlap18^2
+dissipation knock18 = 1 / 2 * damp * share18 * closing18^2
+
+let dx19 = (18 * pitch + thick + tall * sin(t19)) - (19 * pitch + thick - thick * cos(t20))
+let dy19 = (tall * cos(t19)) - (thick * sin(t20))
+let press19 = dx19 * cos(t20) - dy19 * sin(t20)
+let overlap19 = 1 / 2 * (press19 + sqrt(press19^2 + soft^2))
+let share19 = 1 / 2 * (1 + press19 / sqrt(press19^2 + soft^2))
+let spin20 = (Top20.v.x * cos(t20) - Top20.v.y * sin(t20)) / tall
+let closing19 = Top19.v.x * cos(t20) - Top19.v.y * sin(t20) - spin20 * (dx19 * sin(t20) + dy19 * cos(t20))
+potential push19 = 1 / 2 * stiff * overlap19^2
+dissipation knock19 = 1 / 2 * damp * share19 * closing19^2
+
+let dx20 = (19 * pitch + thick + tall * sin(t20)) - (20 * pitch + thick - thick * cos(t21))
+let dy20 = (tall * cos(t20)) - (thick * sin(t21))
+let press20 = dx20 * cos(t21) - dy20 * sin(t21)
+let overlap20 = 1 / 2 * (press20 + sqrt(press20^2 + soft^2))
+let share20 = 1 / 2 * (1 + press20 / sqrt(press20^2 + soft^2))
+let spin21 = (Top21.v.x * cos(t21) - Top21.v.y * sin(t21)) / tall
+let closing20 = Top20.v.x * cos(t21) - Top20.v.y * sin(t21) - spin21 * (dx20 * sin(t21) + dy20 * cos(t21))
+potential push20 = 1 / 2 * stiff * overlap20^2
+dissipation knock20 = 1 / 2 * damp * share20 * closing20^2
+
+let dx21 = (20 * pitch + thick + tall * sin(t21)) - (21 * pitch + thick - thick * cos(t22))
+let dy21 = (tall * cos(t21)) - (thick * sin(t22))
+let press21 = dx21 * cos(t22) - dy21 * sin(t22)
+let overlap21 = 1 / 2 * (press21 + sqrt(press21^2 + soft^2))
+let share21 = 1 / 2 * (1 + press21 / sqrt(press21^2 + soft^2))
+let spin22 = (Top22.v.x * cos(t22) - Top22.v.y * sin(t22)) / tall
+let closing21 = Top21.v.x * cos(t22) - Top21.v.y * sin(t22) - spin22 * (dx21 * sin(t22) + dy21 * cos(t22))
+potential push21 = 1 / 2 * stiff * overlap21^2
+dissipation knock21 = 1 / 2 * damp * share21 * closing21^2
+
+let dx22 = (21 * pitch + thick + tall * sin(t22)) - (22 * pitch + thick - thick * cos(t23))
+let dy22 = (tall * cos(t22)) - (thick * sin(t23))
+let press22 = dx22 * cos(t23) - dy22 * sin(t23)
+let overlap22 = 1 / 2 * (press22 + sqrt(press22^2 + soft^2))
+let share22 = 1 / 2 * (1 + press22 / sqrt(press22^2 + soft^2))
+let spin23 = (Top23.v.x * cos(t23) - Top23.v.y * sin(t23)) / tall
+let closing22 = Top22.v.x * cos(t23) - Top22.v.y * sin(t23) - spin23 * (dx22 * sin(t23) + dy22 * cos(t23))
+potential push22 = 1 / 2 * stiff * overlap22^2
+dissipation knock22 = 1 / 2 * damp * share22 * closing22^2
+
+let dx23 = (22 * pitch + thick + tall * sin(t23)) - (23 * pitch + thick - thick * cos(t24))
+let dy23 = (tall * cos(t23)) - (thick * sin(t24))
+let press23 = dx23 * cos(t24) - dy23 * sin(t24)
+let overlap23 = 1 / 2 * (press23 + sqrt(press23^2 + soft^2))
+let share23 = 1 / 2 * (1 + press23 / sqrt(press23^2 + soft^2))
+let spin24 = (Top24.v.x * cos(t24) - Top24.v.y * sin(t24)) / tall
+let closing23 = Top23.v.x * cos(t24) - Top23.v.y * sin(t24) - spin24 * (dx23 * sin(t24) + dy23 * cos(t24))
+potential push23 = 1 / 2 * stiff * overlap23^2
+dissipation knock23 = 1 / 2 * damp * share23 * closing23^2
+
+let dx24 = (23 * pitch + thick + tall * sin(t24)) - (24 * pitch + thick - thick * cos(t25))
+let dy24 = (tall * cos(t24)) - (thick * sin(t25))
+let press24 = dx24 * cos(t25) - dy24 * sin(t25)
+let overlap24 = 1 / 2 * (press24 + sqrt(press24^2 + soft^2))
+let share24 = 1 / 2 * (1 + press24 / sqrt(press24^2 + soft^2))
+let spin25 = (Top25.v.x * cos(t25) - Top25.v.y * sin(t25)) / tall
+let closing24 = Top24.v.x * cos(t25) - Top24.v.y * sin(t25) - spin25 * (dx24 * sin(t25) + dy24 * cos(t25))
+potential push24 = 1 / 2 * stiff * overlap24^2
+dissipation knock24 = 1 / 2 * damp * share24 * closing24^2
+
+let dx25 = (24 * pitch + thick + tall * sin(t25)) - (25 * pitch + thick - thick * cos(t26))
+let dy25 = (tall * cos(t25)) - (thick * sin(t26))
+let press25 = dx25 * cos(t26) - dy25 * sin(t26)
+let overlap25 = 1 / 2 * (press25 + sqrt(press25^2 + soft^2))
+let share25 = 1 / 2 * (1 + press25 / sqrt(press25^2 + soft^2))
+let spin26 = (Top26.v.x * cos(t26) - Top26.v.y * sin(t26)) / tall
+let closing25 = Top25.v.x * cos(t26) - Top25.v.y * sin(t26) - spin26 * (dx25 * sin(t26) + dy25 * cos(t26))
+potential push25 = 1 / 2 * stiff * overlap25^2
+dissipation knock25 = 1 / 2 * damp * share25 * closing25^2
+
+let dx26 = (25 * pitch + thick + tall * sin(t26)) - (26 * pitch + thick - thick * cos(t27))
+let dy26 = (tall * cos(t26)) - (thick * sin(t27))
+let press26 = dx26 * cos(t27) - dy26 * sin(t27)
+let overlap26 = 1 / 2 * (press26 + sqrt(press26^2 + soft^2))
+let share26 = 1 / 2 * (1 + press26 / sqrt(press26^2 + soft^2))
+let spin27 = (Top27.v.x * cos(t27) - Top27.v.y * sin(t27)) / tall
+let closing26 = Top26.v.x * cos(t27) - Top26.v.y * sin(t27) - spin27 * (dx26 * sin(t27) + dy26 * cos(t27))
+potential push26 = 1 / 2 * stiff * overlap26^2
+dissipation knock26 = 1 / 2 * damp * share26 * closing26^2
+
+let dx27 = (26 * pitch + thick + tall * sin(t27)) - (27 * pitch + thick - thick * cos(t28))
+let dy27 = (tall * cos(t27)) - (thick * sin(t28))
+let press27 = dx27 * cos(t28) - dy27 * sin(t28)
+let overlap27 = 1 / 2 * (press27 + sqrt(press27^2 + soft^2))
+let share27 = 1 / 2 * (1 + press27 / sqrt(press27^2 + soft^2))
+let spin28 = (Top28.v.x * cos(t28) - Top28.v.y * sin(t28)) / tall
+let closing27 = Top27.v.x * cos(t28) - Top27.v.y * sin(t28) - spin28 * (dx27 * sin(t28) + dy27 * cos(t28))
+potential push27 = 1 / 2 * stiff * overlap27^2
+dissipation knock27 = 1 / 2 * damp * share27 * closing27^2
+
+let dx28 = (27 * pitch + thick + tall * sin(t28)) - (28 * pitch + thick - thick * cos(t29))
+let dy28 = (tall * cos(t28)) - (thick * sin(t29))
+let press28 = dx28 * cos(t29) - dy28 * sin(t29)
+let overlap28 = 1 / 2 * (press28 + sqrt(press28^2 + soft^2))
+let share28 = 1 / 2 * (1 + press28 / sqrt(press28^2 + soft^2))
+let spin29 = (Top29.v.x * cos(t29) - Top29.v.y * sin(t29)) / tall
+let closing28 = Top28.v.x * cos(t29) - Top28.v.y * sin(t29) - spin29 * (dx28 * sin(t29) + dy28 * cos(t29))
+potential push28 = 1 / 2 * stiff * overlap28^2
+dissipation knock28 = 1 / 2 * damp * share28 * closing28^2
+
+let dx29 = (28 * pitch + thick + tall * sin(t29)) - (29 * pitch + thick - thick * cos(t30))
+let dy29 = (tall * cos(t29)) - (thick * sin(t30))
+let press29 = dx29 * cos(t30) - dy29 * sin(t30)
+let overlap29 = 1 / 2 * (press29 + sqrt(press29^2 + soft^2))
+let share29 = 1 / 2 * (1 + press29 / sqrt(press29^2 + soft^2))
+let spin30 = (Top30.v.x * cos(t30) - Top30.v.y * sin(t30)) / tall
+let closing29 = Top29.v.x * cos(t30) - Top29.v.y * sin(t30) - spin30 * (dx29 * sin(t30) + dy29 * cos(t30))
+potential push29 = 1 / 2 * stiff * overlap29^2
+dissipation knock29 = 1 / 2 * damp * share29 * closing29^2
+
+stop at 1.4 s
