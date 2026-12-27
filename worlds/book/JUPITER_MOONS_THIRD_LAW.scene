@@ -1,0 +1,59 @@
+scene "Jupiter's four moons: the periods of Newton's table from one pull of the inverse square"
+  description "Principia, Book III, Phenomenon I: the moons of Jupiter describe areas proportional to the times, and their periodic times are as the 3/2 power of their distances from Jupiter's centre. Newton's table gives the periods 1 d 18 h 27 m 34 s, 3 d 13 h 13 m 42 s, 7 d 3 h 42 m 36 s and 16 d 16 h 32 m 9 s, and the distances, from the periods, 5.667, 9.017, 14.384 and 25.299 semidiameters of Jupiter. Here Jupiter and the four moons move under their mutual gravitation, each moon started on a circle at its mean distance (Io 421 700 km, Europa 671 034 km, Ganymede 1 070 412 km, Callisto 1 882 709 km) a quarter turn from the one before, with the speed of a circle about Jupiter. Each moon's watch fires each half turn; the second firing is one period. The checks: each period against Newton's, and the third law within the run, T^2 / a^3 the same for Io and Callisto."
+  no_evidence "masses and distances from JPL's satellite tables (GM of Jupiter 126 686 534 km^3/s^2; the moons' GM 5959.9, 3202.7, 9887.8 and 7179.3 km^3/s^2); Jupiter is a point: its oblateness, J2 = 0.0147 at the equatorial radius 71 492 km, shortens a period by (3/2) J2 (R/a)^2, 6.4e-4 at Io and 3.2e-5 at Callisto, the first omitted term, and the moons' pulls on one another (the Laplace resonance of Io, Europa and Ganymede) move a single period by up to about 1e-4: the checks hold 1e-3 at Io and Europa, 3e-4 at Ganymede and Callisto"
+  view plane
+  follow Jupiter
+  zoom Callisto
+
+tier 10
+
+let gj = 126686534000000000 m^3/s^2
+let G = 0.000000000066743 m^3/(kg s^2)
+let io_a = 421700000 m
+let eu_a = 671034000 m
+let ga_a = 1070412000 m
+let ca_a = 1882709000 m
+
+axes 2
+step 120 s
+theory newtonian
+gravitation on
+
+body Jupiter
+  mass gj / G
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+body Io
+  mass 5959.9 km^3/s^2 / G
+  place (io_a, 0 m)
+  velocity (0 m/s, sqrt(gj / io_a))
+body Europa
+  mass 3202.7 km^3/s^2 / G
+  place (0 m, eu_a)
+  velocity (-sqrt(gj / eu_a), 0 m/s)
+body Ganymede
+  mass 9887.8 km^3/s^2 / G
+  place (-ga_a, 0 m)
+  velocity (0 m/s, -sqrt(gj / ga_a))
+body Callisto
+  mass 7179.3 km^3/s^2 / G
+  place (0 m, -ca_a)
+  velocity (sqrt(gj / ca_a), 0 m/s)
+
+watch io_half: Io.y reaches 0 m
+watch europa_half: Europa.x reaches 0 m
+watch ganymede_half: Ganymede.y reaches 0 m
+watch callisto_half: Callisto.x reaches 0 m
+
+ask io_days = io_half[2].time / (1 day)
+ask europa_days = europa_half[2].time / (1 day)
+ask ganymede_days = ganymede_half[2].time / (1 day)
+ask callisto_days = callisto_half[2].time / (1 day)
+
+compare io_half[2].time / (1 day + 18 * 3600 s + 27 * 60 s + 34 s) with 1 +- 0.001 as "Io against Newton's 1 d 18 h 27 m 34 s"
+compare europa_half[2].time / (3 day + 13 * 3600 s + 13 * 60 s + 42 s) with 1 +- 0.001 as "Europa against Newton's 3 d 13 h 13 m 42 s"
+compare ganymede_half[2].time / (7 day + 3 * 3600 s + 42 * 60 s + 36 s) with 1 +- 0.0003 as "Ganymede against Newton's 7 d 3 h 42 m 36 s"
+compare callisto_half[2].time / (16 day + 16 * 3600 s + 32 * 60 s + 9 s) with 1 +- 0.0003 as "Callisto against Newton's 16 d 16 h 32 m 9 s"
+compare (io_half[2].time / callisto_half[2].time) * (io_half[2].time / callisto_half[2].time) / ((io_a / ca_a) * (io_a / ca_a) * (io_a / ca_a)) with 1 +- 0.001 as "the third law in the run: T^2 / a^3 for Io over Callisto's"
+
+stop at 17 day

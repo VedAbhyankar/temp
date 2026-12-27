@@ -450,8 +450,10 @@ figures `tools/book_figures/part1_gravity.py`, from runs reduced by `part1_gravi
 - NEWTONS_MOUNTAIN (written, not yet in the text): the Earth and eight shots of 1 kg from a mountain 5 km high, from
   100.8 m/s to 1.01 times the speed of escape, every pull a term −GMm/r; the emitted step runs it in about 80 s.
   The figure of *De motu corporum liber secundus* (the System of the World) belongs with Prop. 1 or the Moon test.
-- JUPITER_MOONS_THIRD_LAW (needed): Book III, Phenomenon I, the four Galilean moons under Jupiter's pull beside
-  Newton's table of their periods and distances.
+- JUPITER_MOONS_THIRD_LAW (runs, 2026-12-27): Book III, Phenomenon I, Jupiter and the four moons under their mutual
+  gravitation from circles at their mean distances: periods 1.76929, 3.55170, 7.15544 and 16.68482 days against
+  Newton's 1 d 18 h 27 m 34 s, 3 d 13 h 13 m 42 s, 7 d 3 h 42 m 36 s and 16 d 16 h 32 m 9 s, within the model error of
+  a point Jupiter (J2) and the moons' pulls on one another; T²/a³ of Io over Callisto's equal to 1e-3.
 - EARTH_FIGURE_230_229 (needed): a turning, self-gravitating uniform fluid Earth relaxed to its figure, beside
   Newton's 230 to 229 (Book III, Props. 19–20) and the flattening of 1/298.26; needs a continuum on the general path.
 - SHELL_SMOOTH (needed): the shell as a surface density on a grid instead of points, the inside pull falling with the
