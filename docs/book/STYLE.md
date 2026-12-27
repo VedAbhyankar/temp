@@ -5,6 +5,11 @@ sections 2, 5 and 6) and the owner's judgement of Chapters 1 to 3 and Interlude 
 2026-12-25): unreadable, for faults that section 3 below shows one by one. The outline is `docs/book/OUTLINE.md`, the
 papers `docs/book/papers.json`, the symbols and terms `docs/book/notation.md`.
 
+The models come first. `docs/book/MODELS.md` names the books on this machine that the owner set as the reference for
+voice, history, openings, mathematics on the page, worked examples, figures, citations and scope (2026-12-27), with
+the passage to read for each kind of writing. Read the model passage before writing; where this sheet and the models
+differ, the models win.
+
 The sheet does not give rules to be applied sentence by sentence. A rule applied that way becomes a pattern, and a
 pattern repeated through a chapter is what the owner called formulaic. It shows instead how good books do the things
 ours did badly, with passages from them and from our own chapters, so that a writer learns the judgement and not a
