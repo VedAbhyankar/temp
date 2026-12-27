@@ -1,0 +1,32 @@
+scene "Galileo's chords, 2 chords from 90 degrees: chord 1 of 2, from 90 to 45 degrees"
+  description "Two New Sciences, Third Day, Theorem XXII and its scholium: a body that descends from a point of a vertical circle to its lowest point by two chords through a point of the arc arrives sooner than by the one chord, and the more chords, the sooner. Here a bead slides without friction from rest at 90 degrees on a circle of radius 1 m (lowest point at the origin) along 2 equal chords inscribed in the quarter arc, in the Earth's pull computed from the planet's mass at its place. Each chord is a world; each world after the first starts from the one before at its watch corner (rule 6.4.6), which hands on the distance travelled along the chords and its rate, so the bead keeps its speed at each corner as Galileo assumes. A free body, Clock, moving 1 m in each second on its own line, is handed on with it and keeps the time across the hand-overs."
+  no_evidence "the turn at each corner loses no speed (Galileo's assumption; a real bead on a bent wire loses some); the bead is a point; the time of one chord to the lowest point is sqrt(4 R / g) = 0.638218 s whatever the chord (GALILEO_CHORDS); the arc from rest at 90 degrees takes sqrt(R/g) K(sin 45 deg) = 0.59168 s, the large-swing pendulum's quarter period"
+  view plane
+  follow Bead
+
+# Written by tools/book_figures/galileo_chords_worlds.py.
+tier 10
+
+axes 2
+step 0.0002 s
+planet earth
+theory newtonian
+
+coordinate along
+  start 0 m
+  rate 0 m/s
+coordinate ticks
+  start 0 m
+  rate 1 m/s
+body Bead
+  mass 0.01 kg
+  place = (-1.0 m + (along - 0 m) * 0.38268343236508984, 0.9999999999999999 m + (along - 0 m) * -0.9238795325112866)
+body Clock
+  mass 1 kg
+  place = (ticks, 2 m)
+
+watch corner: Bead.y reaches 0.2928932188134524 m
+
+ask this_chord = corner.time
+
+stop when corner

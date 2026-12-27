@@ -494,8 +494,11 @@ run:
 - BRACHISTOCHRONE_FAMILY (runs, 2026-12-27 in the text): the cycloid and four wires bent from it by
   e (φ/φ_B)² (1 − φ/φ_B), e = ±0.1, ±0.2 m; excesses +0.0817, +0.3333, +0.0789, +0.3110 ms; even part of order e²,
   odd part of order e³, first-order coefficient −2.4 × 10⁻⁸ s/m, below the run's error.
-- BRACHISTOCHRONE_CHORDS (needed): Galileo's two and four inscribed chords against the arc, his own comparison of
-  the Third Day, run beside the cycloid.
+- GALILEO_CHORDS_TWO_1, _2 and GALILEO_CHORDS_FOUR_1 to _4 (runs, 2026-12-27): Galileo's two and four inscribed chords
+  of the quarter arc of a circle of 1 m, each chord a world started from the one before at its corner (rule 6.4.6),
+  a free body keeping the time across the hand-overs: 0.598380 s and 0.592785 s against one chord's 0.638218 s and
+  the arc's 0.59166 s, each run against its closed form to 1e-6 (written by `tools/book_figures/
+  galileo_chords_worlds.py`). The cycloid beside them is BRACHISTOCHRONE.
 - BERNOULLI_LAYERS (needed): a ray of light through layered glass whose index follows 1/√(2 g y), traced by the
   optics of a later tier through the general path, beside the bead on the cycloid.
 
