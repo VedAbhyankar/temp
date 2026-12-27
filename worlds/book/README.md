@@ -17,6 +17,7 @@ general path, and prints the closed form or the historical figure as a check bes
 | `CONICAL_PENDULUM` | 8 | Horologium Part V: three circles in a parabolic bowl in one period, 1.41776 s, against 2 pi sqrt(p/g) |
 | `GALILEO_CHORDS_TWO_*`, `GALILEO_CHORDS_FOUR_*` | 11 | Third Day, Thm. XXII: two and four chords from 90 degrees, chained at their corners: 0.598380 s and 0.592785 s against one chord's 0.638218 s; written by `tools/book_figures/galileo_chords_worlds.py` |
 | `JUPITER_MOONS_THIRD_LAW` | 10 | Book III, Phen. I: the four moons' periods from one inverse-square pull against Newton's table; the third law within the run |
+| `NEWTON_OVERTAKING_RELEASE`, `NEWTON_OVERTAKING` | 9 | the Scholium's third case as a chained run: 14 parts overtake 5; the chords after the blow 5.0008 and 13.9997 feet against Newton's 5 and 14 |
 | `STEPPED_FALL` | Interlude A | the quotients of the distances in seconds 2, 3, 4 by the first: 3.000003083, 5.000015413, 7.000043157, Galileo's 3, 5, 7 plus the first-order excess of a pull that grows with descent |
 | `MOON_TEST`, `MOON_MONTH` | 10 | the Moon's fall in a minute against an apple's in a second; Newton's 15 1/12 Paris feet and Huygens's 15.096 |
 | `CENTRAL_FORCES` | 10 | Book I, Props. 1, 10, 11 and 45: equal areas for four laws; the apsides of the power 2 4/243 |

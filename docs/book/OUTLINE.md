@@ -395,8 +395,10 @@ written from its laws, the closed form and the historical figure beside the run:
   own axis in three axes.
 - NEWTON_LODESTONE_AND_IRON (needed): the lodestone and iron floating in vessels on still water, a magnetic pull
   between them and the water's drag; the pair at rest at last.
-- NEWTON_OVERTAKING (needed): the third case of the scholium, 14 parts overtaking 5, which needs two pendulums both
-  moving one way at the bottom, the struck ball released earlier and caught up with.
+- NEWTON_OVERTAKING_RELEASE and NEWTON_OVERTAKING (runs, 2026-12-27): the third case of the scholium, 14 parts
+  overtaking 5: A swung alone until B's release (the difference of the quarter swings, 0.13897 s), then both, by a
+  chained run (rule 6.4.6); after the blow A rises to the chord 5.0008 feet and B to 13.9997, against Newton's 5 and
+  14 within his 3 inches.
 - ACCELERATED_CABIN (needed): Corollary VI, a cabin whose every body is urged alike along parallel lines.
 
 Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
