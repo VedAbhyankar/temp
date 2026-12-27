@@ -400,8 +400,8 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-26)
 - ~~A dissipation `1/3 * c * norm(B.v)^3` stops with a division by zero when a body is at rest (the derivative of the
   norm at zero); an exponent must be an integer (E217), so (𝐯·𝐯)^{3/2} cannot be written. The worlds start every
   pendulum with a rate of 10⁻⁹ rad/s.~~ Fixed (c3ad4bffb, rules 5.3 and 6.3.9); the emitted step still holds no corner at rest.
-- A body or coordinate named A, B, C or c collides with a unit or a constant (ampere, coulomb, the speed of light) and
-  is refused with E200 messages that do not say so.
+- ~~A body or coordinate named A, B, C or c collides with a unit or a constant (ampere, coulomb, the speed of light) and
+  is refused with E200 messages that do not say so.~~ Fixed (aee237186, rule 3.6).
 - `frame turning` turns in a plane (two axes) or with a planet's ground; a vessel turning about its own upright axis
   in three axes cannot be written with it.
 - A gravitational mass apart from the inertial mass has no slot; the pendulum world writes it into the potential.
@@ -498,8 +498,9 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-26)
 - A body's place written as a function of a coordinate whose speed vanishes at a point (the cycloid's cusp) gives a
   singular mass there; the bead starts at φ = 0.001 rad. An arc-length coordinate would need the inverse of the arc
   length, which the language cannot yet write.
-- The coordinates `s` and `c` are refused as names (they read as the second and the unit c); the world names them
-  `along`, `turn` and `roll`.
+- ~~The coordinates `s` and `c` are refused as names (they read as the second and the unit c); the world names them
+  `along`, `turn` and `roll`.~~ Fixed (aee237186, rule 3.6).
+
 - (Withdrawn 2026-12-27.) The language names an action world's rule by a line `integrator rk4` under
   `theory newtonian`; the runs set it from Python as well, to the same effect.
 
