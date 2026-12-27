@@ -30,7 +30,7 @@ P V = K,  at a fixed temperature and a fixed amount of air.  {#eq:boyle}
 
 What carries over unchanged is the proportion. What the modern form adds is the conditions: the same parcel of air, which Boyle's column A names, and the same temperature, which his table does not mention; {{ref:sec:temperature}} adds the dependence of K on both. What was reinterpreted is the "spring": for Boyle, the air behaves as though made of springs, its push growing as it is pressed into less room;[@ou2026boyle] for the kinetic theory of this chapter, the momentum of moving molecules. The book's title for the second edition of 1662, *New Experiments Physico-Mechanicall, Touching the Spring of the Air*, names it.[@boyle1662defence]
 
-The table has no uncertainties, and its digits are no guide to its precision: Boyle wrote heights to a sixteenth of an inch because his scale was so divided. Read as though each figure were good to half a sixteenth, the table departs from {{ref:eq:boyle}} at 7 to 8σ (see {{ref:ch:1}}). An honest σ comes from the table itself. Fit the one constant K to all twenty-five rows, as the geometric mean of D A, and take the residuals as shares of each reading,
+The table has no uncertainties, and its digits are no guide to its precision: Boyle wrote heights to a sixteenth of an inch because his scale was so divided. Read as though each figure were good to half a sixteenth, the table departs from {{ref:eq:boyle}} at 7 to 8σ (see {{ref:ch:P2}}). An honest σ comes from the table itself. Fit the one constant K to all twenty-five rows, as the geometric mean of D A, and take the residuals as shares of each reading,
 
 r_A = ln(D_A A / K).  {#eq:boyle-residual}
 

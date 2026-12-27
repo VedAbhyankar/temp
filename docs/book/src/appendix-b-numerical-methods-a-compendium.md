@@ -271,7 +271,7 @@ The engine sums each elementary function from its Taylor series in its own arith
 | asin, acos, atan2 | enclosed through the sines: a rising function's inverse lies between two angles whose proven sines bracket y | the bracket | `functions` (Tier 11d, A11.67) |
 | J₀, J₁; Fresnel's C and S | series to \|u\| = 3, then the auxiliary functions of NIST's DLMF, 7.12 | the first term left out | `functions` and `diffraction.fresnel_integrals` (Tier 11d, A11.70) |
 
-The sine shows the cost of an unreduced series ({{ref:fig:sine}}). At x the terms climb to about xᵏ/k! before they cancel; their sizes sum to sinh x, and each carries a rounding of u times its size, so the radius grows like u sinh x: 1.2 × 10⁻¹⁶ at 0.5 rad, 4.5 × 10⁻¹³ at 8 rad. The reduction by whole turns brings every angle within π, where the radius is at most 2.1 × 10⁻¹⁵. Developed in the independence of the axes in the chapter on space and {{ref:sec:1/verdict}}.
+The sine shows the cost of an unreduced series ({{ref:fig:sine}}). At x the terms climb to about xᵏ/k! before they cancel; their sizes sum to sinh x, and each carries a rounding of u times its size, so the radius grows like u sinh x: 1.2 × 10⁻¹⁶ at 0.5 rad, 4.5 × 10⁻¹³ at 8 rad. The reduction by whole turns brings every angle within π, where the radius is at most 2.1 × 10⁻¹⁵. Developed in the independence of the axes in the chapter on space and {{ref:sec:P2/verdict}}.
 
 ::: figure sine
 {{svg:appb.sine}}
