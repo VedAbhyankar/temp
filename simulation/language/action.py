@@ -1698,7 +1698,7 @@ def decode(text: str) -> ActionWorld:
 
 ACTION_WORDS = ("theory", "particle", "anchor", "coordinate", "constraint", "potential", "lagrangian", "hamiltonian",
                 "dissipation", "subsystem", "idealization", "grid", "field", "density", "variable", "equation",
-                "euclidean")
+                "euclidean", "gauge")
 DENSITY = (-1, -2, 1, 0, 0)  # J/m^3, a Lagrangian density's (annex C)
 FIELD_STEPS = ("t", "x", "y", "z")  # a field's rate and its derivatives along the axes, in a density
 INTEGRATORS = {"rk4": "rk4", "forward_euler": "forward-euler", "stormer_verlet": "stormer-verlet",
@@ -1756,6 +1756,7 @@ class _Rows:
         self.equations = []  # annex C: the equation row's laws, one a field
         self.euclideans = []  # annex C: the euclidean row's actions, sampled
         self._field_dims = {}
+        self.gauges, self._gauge_parts = {}, {}  # annex C.6: the gauge fields of a lattice gauge action
         self.variables, self._var_parts = {}, {}  # annex C: the equation row's unknowns (variables) and their parts
 
     # -- helpers
@@ -1832,7 +1833,7 @@ class _Rows:
                 self.light = None if light is None else self.form_value(light)
             if _action_row(node) and self.first is None:
                 self.first = statement
-            if word in ("particle", "anchor", "coordinate", "subsystem", "grid", "field", "variable"):
+            if word in ("particle", "anchor", "coordinate", "subsystem", "grid", "field", "variable", "gauge"):
                 stated = self.bound(node)
                 getattr(self, word + "s")[self.name(stated.get("name"))] = (node, stated)
         for statement in statements:
@@ -2253,6 +2254,16 @@ class _Rows:
         data = {"field": F.Text(head), "order": F.Count(order), "tree": {"tree": tree}}
         self.equations.append(Part("equation", name, (), data))
 
+    def _gauge(self, node, stated):
+        """A10.44: a gauge field on the links of a periodic grid, its group (u1, zN or su2); a cold start."""
+        name = self.name(stated.get("name"))
+        grid = self.name(stated.get("grid"))
+        if grid not in self.grids:
+            self.error("E440", node.phrase.span, f"{grid} is no grid of this world", "declare `grid NAME` first")
+            return
+        self._gauge_parts[name] = Part("gauge", name, (), {"grid": F.Text(grid),
+                                                         "group": F.Text(self.name(stated.get("group")) or "u1")})
+
     def _euclidean(self, node, stated):
         """A10.39: a Euclidean action as a density over the grid, in 1/m^3 (S_E in units of hbar, or a classical
         field's energy over k T), of the fields, their derivatives along the axes and the place; the ensemble's
@@ -2487,6 +2498,12 @@ class _Rows:
                            "any chain of the axes " + ", ".join(AXIS_NAMES[:self.axes]) + ", such as u.x.x")
                 return None
             return {"field": head.text, "dd": [steps.count(a) for a in AXIS_NAMES[:3]]}
+        if head is not None and head.text in self.gauges and self.in_density:  # A10.44: the plaquette's trace
+            if steps != ["plaquette"]:
+                self.error("E447", node.span, f"{head.text} has no member {'.'.join(steps)} in a Euclidean action",
+                           "a gauge field is read in its action as NAME.plaquette, Re tr U_p / n")
+                return None
+            return {"plaquette": head.text}
         if head is not None and head.text in self.variables and self.in_equation:  # annex C: X.t, X.Y
             if len(steps) != 1 or (steps[0] != "t" and steps[0] not in self.variables):
                 self.error("E447", node.span, f"{head.text} has no member {'.'.join(steps)} in an equation",
@@ -2532,6 +2549,8 @@ class _Rows:
                 return ACTION
             if "at" in x:
                 return (1, 0, 0, 0, 0)
+            if "plaquette" in x:  # A10.44: a normalized trace, of no unit
+                return (0, 0, 0, 0, 0)
             if "var" in x:  # A10.41: the start's unit, over a second (X.t) or over the other variable's (X.Y)
                 d = self.variable_dimension(x["var"])
                 step = x.get("d")
@@ -2609,6 +2628,7 @@ class _Rows:
         terms += [self._var_parts[n] for n in self.variables if n in self._var_parts]
         terms += self.equations
         terms += self.euclideans
+        terms += list(self._gauge_parts.values())
         if self.planet is not None:
             terms.append(Part("planet field", f"the pull of {self.planet}", data={"planet": F.Text(self.planet)}))
         if self.frame is not None:
@@ -2668,6 +2688,8 @@ def rows(tree, *, file, sources, table, axes, env=None):
 
 def rows_call(world, span) -> F.Call:
     """The one Scene call of a world of the action's rows (field_call for a world with a density)."""
+    if any(p.kind == "gauge" for p in world.terms):
+        return gauge_call(world, span)
     if any(p.kind == "euclidean" for p in world.terms):
         return ensemble_call(world, span)
     if any(p.kind == "equation" and "field" in p.data for p in world.terms):
@@ -2699,6 +2721,14 @@ def field_equation_call(world, span) -> F.Call:
     """The one Scene call of a world of field equations (A10.37): add_field_system, its fields built from the world's
     JSON by simulation.field_equation.build."""
     system = F.Build("simulation.field_equation.build", {"text": F.Text(encode(world))})
+    return F.Call("add_field_system", 3, "particle", span, {"name": F.Argument(F.Text("world")),
+                                                             "system": F.Argument(system)})
+
+
+def gauge_call(world, span) -> F.Call:
+    """The one Scene call of a world of a lattice gauge action (A10.44): add_field_system, its links built from the
+    world's JSON by simulation.gauge_ensemble.build."""
+    system = F.Build("simulation.gauge_ensemble.build", {"text": F.Text(encode(world))})
     return F.Call("add_field_system", 3, "particle", span, {"name": F.Argument(F.Text("world")),
                                                              "system": F.Argument(system)})
 

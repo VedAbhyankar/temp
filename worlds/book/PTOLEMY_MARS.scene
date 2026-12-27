@@ -1,0 +1,56 @@
+scene "Ptolemy's Mars beside the Mars of gravitation, August 1580 to February 1581"
+  description "On the left, Ptolemy's machine for Mars seen from the Earth at rest: a deferent with its equant, and an epicycle on it, with the Almagest's ratios, eccentricity 6 and epicycle 39;30 in a deferent of 60 (X.7); the apogee and the mean motion are re-determined for 1580, and the epicycle's radius turns with the mean Sun. On the right, the Sun, the Earth-Moon barycentre and Mars under their mutual gravitation from JPL's states of 1 August 1580, drawn 600 million km to the right. The dashed lines are the two lines of sight to Mars. The model is a kinematic model, a description with no law of force."
+  link Ptolemy_Earth Ptolemy_Mars Earth Mars Ptolemy_Centre Ptolemy_K Ptolemy_K Ptolemy_Mars
+  show system
+  no_evidence "a labelled kinematic model set beside the run of the laws: the Almagest's e = 6 and r = 39;30 (X.7, R = 60), apogee 149.98 degrees, mean longitude and mean motion fitted to DE441 over 1580 to 1600 (tools/book_figures/part1_sky.py, rms 0.30 degrees, largest 1.26); Horizons DE441 gives the start states"
+
+tier 10
+
+axes 2
+step 86400 s
+theory newtonian
+gravitation on
+
+let au = 149597870700 m
+let unit = 1.5237 * au
+let shift = 600000000000 m
+let e = 6 / 60
+let r = 39.5 / 60
+let apogee = 2.6176855325 * 1 rad
+let L = 0.0744533553 * 1 rad + 1.058600696409e-07 * 1 rad/s * t
+let sun = 2.5369216969 * 1 rad + 1.990986604186e-07 * 1 rad/s * t
+let M = L - apogee
+let rho = -e * cos(M) + sqrt(e^2 * cos(M)^2 + 1 - e^2)
+# The epicycle's centre K on the deferent, seen from the equant at the mean anomaly M, in the apogee's frame.
+let kx = 2 * e + rho * cos(M)
+let ky = rho * sin(M)
+let Kx = unit * (kx * cos(apogee) - ky * sin(apogee))
+let Ky = unit * (kx * sin(apogee) + ky * cos(apogee))
+
+body Ptolemy_Earth
+  place = (0 m, 0 m)
+body Ptolemy_Centre
+  place = (unit * e * cos(apogee), unit * e * sin(apogee))
+body Ptolemy_K
+  place = (Kx, Ky)
+body Ptolemy_Mars
+  place = (Kx + unit * r * cos(sun), Ky + unit * r * sin(sun))
+body Sun
+  mass 1.9884098707e+30 kg
+  place (-230204523.215668 m + shift, 888353456.147606 m)
+  velocity (-13.87308653941356 m/s, -1.019100391230335 m/s)
+body Earth
+  mass 6.0456262919e+24 kg
+  place (122350397153.304108 m + shift, -88044257904.734192 m)
+  velocity (16987.00544048848 m/s, 24009.00226151544 m/s)
+body Mars
+  mass 6.4169090122e+23 kg
+  place (206528531351.294189 m + shift, 38382343372.649170 m)
+  velocity (-3344.141816234247 m/s, 25866.7854038117 m/s)
+
+stop at 15552000 s
+
+ask Ptolemy = atan2(Ptolemy_Mars.y - Ptolemy_Earth.y, Ptolemy_Mars.x - Ptolemy_Earth.x) / 1 deg as "longitude of Mars seen from the Earth, degrees"
+ask gravitation = atan2(Mars.y - Earth.y, Mars.x - Earth.x) / 1 deg as "longitude of Mars seen from the Earth, degrees"
+ask Ptolemy_less_gravitation = atan2(Ptolemy_Mars.y - Ptolemy_Earth.y, Ptolemy_Mars.x - Ptolemy_Earth.x) / 1 deg - atan2(Mars.y - Earth.y, Mars.x - Earth.x) / 1 deg as "Ptolemy less gravitation, degrees"
+ask largest_difference = (atan2(Ptolemy_Mars.y - Ptolemy_Earth.y, Ptolemy_Mars.x - Ptolemy_Earth.x) / 1 deg - atan2(Mars.y - Earth.y, Mars.x - Earth.x) / 1 deg) max

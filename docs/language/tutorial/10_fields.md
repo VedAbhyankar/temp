@@ -332,6 +332,61 @@ The continuum's, k T / (2 sqrt(tension pin)), is 3.1 per cent higher, and the ru
 grid's spacing, half the string's correlation length sqrt(tension / pin), is the model error here, and the sampler
 resolves it.
 
+## A lattice gauge field
+
+A gauge field on a lattice lives on the links between the sites: one element of a group on each link. The `gauge`
+row declares it and its group. The product of the four links around a square is the plaquette, and an action of its
+trace P is gauge invariant. Wilson's action is beta (1 - P) per plaquette. In two dimensions the plaquettes of a
+gauge-fixed lattice are independent. The mean of P is then a one-plaquette integral: I1(beta) / I0(beta) for U(1).
+
+<!-- include: 10_u1_plaquette.scene -->
+```scene
+scene "Two-dimensional U(1) lattice gauge theory: the mean plaquette against I1(beta) / I0(beta)"
+
+tier 10
+
+let beta = 2
+let bessel_ratio = 0.6977746579640081
+
+axes 2
+step 1 s
+
+grid lattice
+  domain from (0 m, 0 m) to (12 m, 12 m)
+  cells 12
+  boundary periodic
+  section 1 m
+gauge theta on lattice
+  group u1
+euclidean wilson = beta * (1 - theta.plaquette) / (1 m^3)
+  sweeps 1000
+  thermalise 100
+  seed 1
+
+stop at 1 s
+
+ask theta.plaquette
+ask bessel_ratio
+```
+
+Each link is an angle theta, and P is the cosine of the sum of the four angles around the square, with their signs. A
+sweep visits each link, proposes a step of its angle, and accepts it with probability min(1, exp(-Delta S)). For a
+group zN, each link instead takes one of its N angles by the heat-bath.
+
+<!-- run: run 10_u1_plaquette.scene -->
+```console
+$ python tools/world.py run tests/language/tutorial/10_u1_plaquette.scene
+program  10_u1_plaquette.scene
+stop     stop at 1 s
+
+answer  value               low                 high                label
+#1      0.699               0.698               0.701               estimated
+#2      0.6977746579640081  0.6977746579640079  0.6977746579640082  proven
+```
+
+The run gives 0.6995 with an error of 0.0018. I1(2) / I0(2) = 0.69777 is 1.0 error below it, inside the range of one
+standard error. On a 12 x 12 torus the finite-volume term is of order (I1(2) / I0(2))^144, about 1e-23.
+
 ## Variables: a decay chain and a star
 
 Some laws are over quantities with no place: the atoms of each nucleus of a decay chain, the pressure at a radius in

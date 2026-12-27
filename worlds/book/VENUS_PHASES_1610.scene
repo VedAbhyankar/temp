@@ -1,5 +1,8 @@
 scene "Venus's phases, 1610 to 1611"
   description "The Sun, the Earth-Moon barycentre and Venus under their mutual gravitation from JPL's states of 1 October 1610. Seen from the Earth, Venus's lit fraction and apparent diameter run through the whole cycle that Galileo saw in the winter of 1610 (a crescent that grows, a disc that shrinks); Ptolemy's epicycle, centred on the line to the Sun, would never show it more than half lit."
+  zoom Earth Venus Sun
+  link Earth Venus
+  view front
   no_evidence "a check beside the run: the apparent diameter against the NASA Venus fact sheet's 9.7 to 66.0 arcsec, the elongation against Venus's greatest elongation of about 47 degrees; the run starts from DE441's states"
 
 # Start values: JPL Horizons API 1.2, DE441, vector table, centre 500@0, ecliptic of J2000, TDB, 1610-Oct-01 00:00
@@ -12,6 +15,7 @@ axes 3
 step 86400 s
 integrator velocity_verlet
 gravitation on
+frame Earth
 
 body Sun
   gm 1.327124400e+20 m^3/s^2
@@ -38,6 +42,11 @@ ask greatest_diameter_arcsec = (2 * 6051800 m / sqrt((Earth.x - Venus.x)^2 + (Ea
 ask greatest_diameter_time = (2 * 6051800 m / sqrt((Earth.x - Venus.x)^2 + (Earth.y - Venus.y)^2 + (Earth.z - Venus.z)^2) * 206264.80624709636).time max
 ask greatest_elongation_deg = (atan2(sqrt((((Sun.x - Earth.x) * (Venus.y - Earth.y) - (Sun.y - Earth.y) * (Venus.x - Earth.x))^2 + ((Sun.y - Earth.y) * (Venus.z - Earth.z) - (Sun.z - Earth.z) * (Venus.y - Earth.y))^2 + ((Sun.z - Earth.z) * (Venus.x - Earth.x) - (Sun.x - Earth.x) * (Venus.z - Earth.z))^2)), ((Sun.x - Earth.x) * (Venus.x - Earth.x) + (Sun.y - Earth.y) * (Venus.y - Earth.y) + (Sun.z - Earth.z) * (Venus.z - Earth.z))) / 1 rad * 57.29577951308232) max
 ask greatest_elongation_time = (atan2(sqrt((((Sun.x - Earth.x) * (Venus.y - Earth.y) - (Sun.y - Earth.y) * (Venus.x - Earth.x))^2 + ((Sun.y - Earth.y) * (Venus.z - Earth.z) - (Sun.z - Earth.z) * (Venus.y - Earth.y))^2 + ((Sun.z - Earth.z) * (Venus.x - Earth.x) - (Sun.x - Earth.x) * (Venus.z - Earth.z))^2)), ((Sun.x - Earth.x) * (Venus.x - Earth.x) + (Sun.y - Earth.y) * (Venus.y - Earth.y) + (Sun.z - Earth.z) * (Venus.z - Earth.z)))).time max
+
+# The view's curves: what Galileo's telescope showed, night by night.
+ask lit_fraction = (1 + ((Sun.x - Venus.x) * (Earth.x - Venus.x) + (Sun.y - Venus.y) * (Earth.y - Venus.y) + (Sun.z - Venus.z) * (Earth.z - Venus.z)) / (sqrt((Sun.x - Venus.x)^2 + (Sun.y - Venus.y)^2 + (Sun.z - Venus.z)^2) * sqrt((Earth.x - Venus.x)^2 + (Earth.y - Venus.y)^2 + (Earth.z - Venus.z)^2))) / 2 as "lit fraction of Venus"
+ask diameter = 2 * 6051800 m / sqrt((Earth.x - Venus.x)^2 + (Earth.y - Venus.y)^2 + (Earth.z - Venus.z)^2) * 206264.80624709636 as "apparent diameter of Venus, arcsec"
+ask elongation = atan2(sqrt(((Sun.x - Earth.x) * (Venus.y - Earth.y) - (Sun.y - Earth.y) * (Venus.x - Earth.x))^2 + ((Sun.y - Earth.y) * (Venus.z - Earth.z) - (Sun.z - Earth.z) * (Venus.y - Earth.y))^2 + ((Sun.z - Earth.z) * (Venus.x - Earth.x) - (Sun.x - Earth.x) * (Venus.z - Earth.z))^2), (Sun.x - Earth.x) * (Venus.x - Earth.x) + (Sun.y - Earth.y) * (Venus.y - Earth.y) + (Sun.z - Earth.z) * (Venus.z - Earth.z)) / 1 deg as "angle from the Sun, degrees"
 
 # The checks beside the run. The apparent diameter of Venus runs from 9.7 to 66.0 arcsec (NASA Venus fact sheet); the
 # greatest elongation east or west is 45 to 47.8 degrees (the almanac range over Venus's eight-year cycle).

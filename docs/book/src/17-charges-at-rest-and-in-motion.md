@@ -161,7 +161,7 @@ The lines of B round a current element are circles, and circles close. So the fl
 
 ## The Lorentz force {#sec:lorentz}
 
-Two protons leave one place at the same moment, one moving right at 10⁶ m/s, the other left, across a magnetic field of 1 T. Every law of {{ref:ch:15}}, L = T − U(q), gives both the same force at that place, −∇U, so their paths bend the same way. In [Tier 10's trigger: opposite curves](preset:OPPOSITE_CURVES) they bend to opposite sides. {{ref:fig:opposite}} draws the run.
+Two protons leave one place at the same moment, one moving right at 10⁶ m/s, the other left, across a magnetic field of 1 T. Every law of the earlier edition's Lagrange chapter, L = T − U(q), gives both the same force at that place, −∇U, so their paths bend the same way. In [Tier 10's trigger: opposite curves](preset:OPPOSITE_CURVES) they bend to opposite sides. {{ref:fig:opposite}} draws the run.
 
 ::: figure opposite
 {{svg:ch17.opposite_curves}}

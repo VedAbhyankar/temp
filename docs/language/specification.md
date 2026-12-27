@@ -464,6 +464,22 @@ record (rule 6.6.3).
 the negative x axis or hold the origin (E406). With the scan it reads an angle between three bodies: the direction
 of Mars seen from the Earth is `atan2(Mars.y - Earth.y, Mars.x - Earth.x)`, and its turning points are the stations.
 
+6.6.8 `series`. `ask [NAME =] EXPR [as STRING]`, where EXPR reads an axis of a body with no moment and holds no `at`,
+`max` or `min`: the expression as a function of time. The run reads it at the ends of its steps, at most 720 of them,
+evenly taken. The answer is the list of readings, an estimate; `run` prints their count, their least and their
+greatest. The sandbox plots it against time under the view; the series of one `as` title share one panel, one curve
+each, named by NAME. An expression is one a scan reads (rule 6.6.6), so it reads the parts of an action world too
+(their places, rule 6.6.3a).
+
+6.7.2 The header's view lines. They make no Scene call and change no number; they say what the sandbox shows.
+`view vertical | horizontal | plane | solid | front | systems` chooses the view (`front`: a scene of three axes seen
+face on, the x-y plane). `follow BODY` chooses the body of the readings. `show WORD, ...` draws vectors and panels;
+`show system` gives an action world's drawing the whole view. `zoom BODY ...` fits the view to the places those bodies
+take over the whole run; a body outside the view is marked and named at the edge. `link A B [C D ...]` draws a dashed
+line between each pair of bodies (a line of sight, a beam, a thread). Each name is a declared body (E305, E306); `zoom`
+takes at least one and `link` takes pairs (E413). The statement `frame BODY` (Tier 2, A2.20) reads the scene from that
+body, and the view draws it so: the motions and paths as seen from the Earth are `frame Earth`.
+
 ## 7. Derived forms
 
 7.1 A derived form is a part (rule 6.1.4) that holds only core statements. It has no engine code. The engine gets new
@@ -640,6 +656,18 @@ F.square` that of its square, and `ask F.correlation` the two-point function G(r
 sites and axes for r = 0 to cells / 2 (a periodic grid). Each is an estimate whose range is one standard error,
 sqrt(2 tau_int var / n), tau_int the integrated autocorrelation time summed to Sokal's window; a window that does not
 close within half the run is E801 (A10.40).
+
+C.6.4 A gauge field. `gauge NAME on GRID` puts one element of a group on each link of GRID, the line from a site to
+its neighbour along an axis. Its block holds `group`: `u1`, `zN` with N >= 2 (`z2`, `z3`, ...) or `su2`. The grid is
+periodic, of two axes or more. The plaquette is the product of the four links around a square. In a `euclidean` row,
+`NAME.plaquette` is its P = Re tr U_p / n. S reads P alone, so the action is gauge invariant (A10.44).
+
+Wilson's
+action is `beta * (1 - NAME.plaquette) / (1 m^3)` on a grid of unit cells. The world lowers to one call,
+`add_field_system`, built by `simulation/gauge_ensemble.py`. The links start at the identity. Metropolis's chain samples
+u1 and su2, with a step R U, R near the identity and its angle tuned as in C.6.2; the heat-bath samples zN, each link
+drawn from its N values with the weight exp(-S). `ask NAME.plaquette` gives the mean of P and `ask NAME.action` the
+mean of S_E per plaquette, each with its error as in C.6.3.
 
 C.7 Variables and their equations.
 

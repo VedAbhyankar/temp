@@ -1,15 +1,39 @@
 scene "Archimedes' lever with incommensurable weights"
-  description "Weights of sqrt(2) kg and 1 kg at arms of 1 m and sqrt(2) m on a weightless beam in the Earth's pull (Archimedes, Equilibrium of Planes I, Prop. 7): the weights and the arms have no common measure, and the beam stays level. The Lagrangian is formed from the places; the run holds the beam level to the engine's rounding."
-  no_evidence "an idealized lever with the proposition's own numbers: a rigid massless beam, a frictionless pivot, no air; the check is the proposition: equal moments, sqrt(2) kg times 1 m against 1 kg times sqrt(2) m, balance"
+  description "Two weightless beams in the Earth's pull, each with arms of 1 m and sqrt(2) m and 1 kg on the long arm (Archimedes, Equilibrium of Planes I, Prop. 7). The upper carries sqrt(2) kg on the short arm: the weights and the arms have no common measure, and it stays level. The lower carries 7/5 kg, a rational weight near sqrt(2): its moments differ by one part in a hundred, and it turns. The Lagrangian is formed from the places."
+  link Near Far Near75 Far75
+  show system
+  no_evidence "an idealized lever with the proposition's own numbers: rigid massless beams, frictionless pivots, no air; the check is the proposition: equal moments, sqrt(2) kg times 1 m against 1 kg times sqrt(2) m, balance"
 
 tier 10
 
 axes 2
-step 0.001 s
+step 0.002 s
 planet earth
 theory newtonian
 
-include lever with near_mass = sqrt(2) * 1 kg, near_arm = 1 m, far_mass = 1 kg, far_arm = sqrt(2) * 1 m
+coordinate theta
+  start 0 rad
+  rate 0 rad/s
+coordinate phi
+  start 0 rad
+  rate 0 rad/s
+body Near
+  mass sqrt(2) * 1 kg
+  place = (1 m * cos(theta), 1 m * sin(theta))
+body Far
+  mass 1 kg
+  place = (-sqrt(2) * 1 m * cos(theta), -sqrt(2) * 1 m * sin(theta))
+body Near75
+  mass 7 / 5 * 1 kg
+  place = (1 m * cos(phi), -1.5 m + 1 m * sin(phi))
+body Far75
+  mass 1 kg
+  place = (-sqrt(2) * 1 m * cos(phi), -1.5 m - sqrt(2) * 1 m * sin(phi))
 
 watch tip: Near.y reaches -0.001 m
+watch tip75: Near75.y reaches -1.4 m
+
+ask tilt_balanced = Near.y as "height of the short arm's end above its pivot, m"
+ask tilt_seven_fifths = Near75.y + 1.5 m as "height of the short arm's end above its pivot, m"
+
 stop at 4 s

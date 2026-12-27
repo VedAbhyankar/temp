@@ -687,8 +687,8 @@ class _Names:
 
 ACTION_ROW_WORDS = ("theory", "particle", "anchor", "coordinate", "constraint", "potential", "lagrangian",
                     "hamiltonian", "dissipation", "subsystem", "grid", "field", "density", "variable", "equation",
-                    "euclidean")  # the action's own rows (action.ACTION_WORDS)
-_WORLD_NAMES = ("particle", "anchor", "coordinate", "field", "variable")
+                    "euclidean", "gauge")  # the action's own rows (action.ACTION_WORDS)
+_WORLD_NAMES = ("particle", "anchor", "coordinate", "field", "variable", "gauge")
 
 
 def action_lets(tree) -> dict:

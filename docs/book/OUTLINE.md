@@ -486,8 +486,11 @@ run:
 - BRACHISTOCHRONE (runs): three beads from rest at A on the straight line, Galileo's quarter circle and the cycloid
   to B, 1 m lower and 1 m across, in the Earth's pull from its centre; 0.6382186, 0.5916524 and 0.5825922 s against
   the closed forms 2√(R/g), K(sin 45°)√(R/g) and φ_B √(a/g), each within 7 × 10⁻⁸ s.
-- BRACHISTOCHRONE_FAMILY (needed): beads on a family of curves through A and B (cycloids of other sizes, parabolas,
-  Galileo's two chords), the times against the cycloid's as the curve is varied, the first variation made visible.
+- BRACHISTOCHRONE_FAMILY (runs, 2026-12-27 in the text): the cycloid and four wires bent from it by
+  e (φ/φ_B)² (1 − φ/φ_B), e = ±0.1, ±0.2 m; excesses +0.0817, +0.3333, +0.0789, +0.3110 ms; even part of order e²,
+  odd part of order e³, first-order coefficient −2.4 × 10⁻⁸ s/m, below the run's error.
+- BRACHISTOCHRONE_CHORDS (needed): Galileo's two and four inscribed chords against the arc, his own comparison of
+  the Third Day, run beside the cycloid.
 - BERNOULLI_LAYERS (needed): a ray of light through layered glass whose index follows 1/√(2 g y), traced by the
   optics of a later tier through the general path, beside the bead on the cycloid.
 
@@ -497,8 +500,8 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-26)
   length, which the language cannot yet write.
 - The coordinates `s` and `c` are refused as names (they read as the second and the unit c); the world names them
   `along`, `turn` and `roll`.
-- The integrator is chosen per system from Python (`set_system_integrator`); the language cannot yet say
-  "step by the fourth-order Runge–Kutta rule".
+- (Withdrawn 2026-12-27.) The language names an action world's rule by a line `integrator rk4` under
+  `theory newtonian`; the runs set it from Python as well, to the same effect.
 
 ### 12. The equation of motion
 
@@ -519,18 +522,27 @@ written from its laws, the closed form beside the run:
   vacuum twin on the parabola to 7 μm; the thrown-down ball between the tanh closed forms at g aloft and at the ground.
 - EULER_STEP_HALVING (runs): the same ball by Euler's method at 0.04, 0.02 and 0.01 s against RK4 at 0.001 s; errors
   0.283, 0.143, 0.072 m, observed order 0.980.
+- ST_PAULS_AIR_GLOBES (runs, historical apparatus, 2026-12-27): Newton's six glass globes of air from 220 ft (Principia
+  II, Prop. 40, Exper. 13), each of its weight and diameter, the mass with its air, the buoyant weight, Newton's
+  resistance (C_d = ½); floor times 7.36 to 8.01 s, the falls in Newton's corrected times within 0.25 to 0.56 ft of
+  his own theoretical spaces, and 0.15 to 0.34 s short of his corrected times.
+- DESAGULIERS_BLADDERS (needed, historical apparatus): Exper. 14, five hogs' bladders from 272 ft beside a leaden
+  globe (the dataset holds every time), the bladders' fluttering named as the model's limit.
+- NEWTON_WATER_GLOBES (needed): the globes of wax and lead falling in water of Exper. 1 to 12.
 - ROBINS_PENDULUM (needed, historical apparatus): Robins's ballistic pendulum of 1742, the ball's speed from the swing,
   with his own numbers, once they are read.
 - EULER_1753_TRAJECTORY (needed): the projectile in a square-law medium reduced to quadratures in the path's angle
   (Euler, E217, not yet read), the quadrature beside the run.
 
 Primitives the chapter's worlds needed and the language lacks (found 2026-12-26):
-- An action world cannot name its integrator: a world with a dissipation is stepped by RK4 and any other by the
-  implicit midpoint rule, whatever its `integrator` line says (the line is read only by the Tier 0 to 9 World). The
-  runs set `forward-euler`, `rk4` per system from Python (`Scene.set_system_integrator`).
+- (Withdrawn 2026-12-27.) An action world names its integrator by a line `integrator forward_euler` (stormer_verlet,
+  implicit_midpoint, rk4) under `theory newtonian`, checked by building EULER_STEP_HALVING and KEPLER_STEP_SWEEP; with
+  no line, the solver chooses by A10.9 (Störmer–Verlet for a separable H, the midpoint rule where M depends on q, RK4
+  with a dissipation).
 - A run at several steps (h, h/2, h/4) of one program is not a construct; the reduction rewrites the `step` line.
 - A Rayleigh function in |𝐯|³ cannot start at 𝐯 = 0 (E801, division by zero in the nested dual numbers): the ball
-  thrown down starts at 1 m/s.
+  thrown down starts at 1 m/s, and each air globe 0.01 s after its release, at the place and speed its own
+  acceleration gives (a start at the full g put every globe 0.4 ms early).
 - The watches' windows fail (A0.2, an infinite width) on a system stepped by `forward-euler`; the landing is read from
   the trajectory.
 - The principles report's Rayleigh balance integrates 2R whatever the degree of R; for R = k|𝐯|³/3 the power is 3R, and
@@ -538,6 +550,25 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-26)
 
 [C] Interlude B. Stepping a law. Truncation and rounding, the order of a method, Richardson's estimate, stability,
 and how each enters a declared range. From: Interlude B; Ch 2 (the integrator, in part); Ch 8 (Richardson).
+
+Written: `docs/book/src/interlude-b-stepping-a-law.md` (draft 2026-12-26 by a cloud lane; Euler's Problem 86 and
+§§652, 658, 662 added 2026-12-27; research `docs/book/dossiers/intb.md`; figures `tools/book_figures/intb.py` and
+`intb_steps.py` from `part2_motion_runs.py`). Sections: truncation and rounding (the forward quotient's best step
+near √u), local error and order (Euler's rule of the series in a forms block, his coefficients checked, the four
+rules, the order proofs), from a step to a run (the global bound; the Kepler sweep's observed orders), Richardson's
+estimate (and its failure where the order does not show), stability (the factor per step of each rule on the
+spring), the energy over long runs (symplectic against RK4), how each error enters a declared range.
+
+Presets (each a world in `worlds/book/`):
+- KEPLER_STEP_SWEEP (runs): the ellipse of eccentricity 0.5 in 25 to 800 steps an orbit by forward Euler,
+  Störmer–Verlet, the implicit midpoint rule and RK4 (Euler to 12 800); misses, observed orders, ten- and
+  hundred-orbit energies. Repeated 2026-12-27, the same to the bit.
+- SPRING_STABILITY (runs): the oscillator at ω h from 0.5 to 2.9 by each rule; the factor per step against the closed
+  forms.
+- EULER_TAYLOR_RULE (needed): Euler's rule of the series of §656 kept to the second term, as a stepping rule of the
+  solver, on the Kepler world beside Störmer–Verlet; the engine's steppers do not include it.
+- STIFF_SPRING (needed): the mass of 0.1 kg on 10⁴ N/m stepped by Störmer–Verlet at 6.2 and 6.4 ms and by the midpoint
+  rule, the stability limit 2/ω shown in a run.
 
 ### 13. Vis viva and work
 

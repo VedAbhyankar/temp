@@ -39,3 +39,4 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A10.41 | 10 | engine | Equations over variables by Radau IIA and Newton's method, their error from two tolerances | - |
 | A10.42 | 10 | engine | An equilibrium system ends at its end or at the zero of its until | - |
 | A10.43 | 10 | engine | A least value is a minimum | - |
+| A10.44 | 10 | engine | A lattice gauge field: links of a group on a periodic grid, an action of the plaquette's trace | - |

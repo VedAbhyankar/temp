@@ -316,6 +316,26 @@ The two sides are in one unit (E409 over variables, E441 over fields). Over fiel
 example = "axes 1\nlet D = 1e-3 m^2/s\ngrid line\n  domain from -1 m to 1 m\n  cells 100\n  section 1 m^2\nfield u on line\n  start exp(-x^2 / (2 * (0.05 m)^2))\nequation heat u.t = D * u.x.x"
 
 [[construct]]
+word = "gauge"
+forms = ["gauge <name> on <grid>"]
+slots.name = { type = "text", required = true }
+slots.grid = { type = "ref grid", required = true, assumption = "A10.44" }
+slots.group = { type = "word: u1 | z2 | z3 | z4 | z5 | z6 | su2", required = false, default = "u1", assumption = "A10.44", words = { u1 = { tier = "10", assumption = "A10.44", engine = "u1" }, z2 = { tier = "10", assumption = "A10.44", engine = "z2" }, z3 = { tier = "10", assumption = "A10.44", engine = "z3" }, z4 = { tier = "10", assumption = "A10.44", engine = "z4" }, z5 = { tier = "10", assumption = "A10.44", engine = "z5" }, z6 = { tier = "10", assumption = "A10.44", engine = "z6" }, su2 = { tier = "10", assumption = "A10.44", engine = "su2" } } }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.44"
+calls = []
+declares = "field"
+semantics = """
+Declares a gauge field on the links of a periodic grid: one element of its group for each site and axis (Wilson 1974). The group is u1 (an angle), zN (the angles 2 pi k / N) or su2 (a unit quaternion). The links start at the identity. In a `euclidean` row, `NAME.plaquette` is P = Re tr U_p / n, the normalized trace of the product of the four links around a plaquette; the row's term is evaluated for each plaquette and weighted as a cell. The solver samples the links by Metropolis's chain (A10.44). `ask NAME.plaquette` gives the mean of P with its statistical error.
+"""
+constraints = """
+The grid is periodic and has two axes or more. The term of the `euclidean` row reads the link field as NAME.plaquette alone (E447).
+"""
+example = "axes 2\ngrid lattice\n  domain from (0 m, 0 m) to (8 m, 8 m)\n  cells 8\n  boundary periodic\n  section 1 m\ngauge theta on lattice\n  group u1\neuclidean wilson = 2 * (1 - theta.plaquette) / (1 m^3)\n  sweeps 1000\n  thermalise 100\n  seed 1"
+
+[[construct]]
 word = "euclidean"
 forms = ["euclidean <name> = <term>"]
 slots.name = { type = "text", required = true }
