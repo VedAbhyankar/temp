@@ -180,13 +180,20 @@ def sill_run(cells, step):
 
 def sill_in_a_stream():
     fine = sill_run(600, 0.004)
-    # on 300 cells the solver's stability check (A10.38) refuses 0.004 s once the flow over the sill has formed,
-    # so the coarse run is stepped at 0.002 s
+    finer = sill_run(1200, 0.002)
+    # on 300 cells, five to the sill's half-width, the solver's stability check (A10.38) refuses 0.004 s once the flow
+    # over the sill has formed; the run at 0.002 s is recorded as it comes
     coarse = sill_run(300, 0.002)
-    out = {"fine": fine, "coarse": {k: v for k, v in coarse.items() if k in ("crest", "largest_E_gap", "largest_q_gap",
-                                                                             "largest_h_gap", "t")}}
-    out["order_E"] = math.log2(coarse["largest_E_gap"] / fine["largest_E_gap"])
-    out["order_h"] = math.log2(coarse["largest_h_gap"] / fine["largest_h_gap"])
+    return sill_reduce(fine, finer, coarse)
+
+
+def sill_reduce(fine, finer, coarse):
+    keys = ("crest", "largest_E_gap", "largest_q_gap", "largest_h_gap", "t")
+    out = {"fine": fine, "finer": {k: v for k, v in finer.items() if k in keys},
+           "coarse": {k: v for k, v in coarse.items() if k in keys}}
+    out["order_E"] = math.log2(fine["largest_E_gap"] / finer["largest_E_gap"])
+    out["order_h"] = math.log2(fine["largest_h_gap"] / finer["largest_h_gap"])
+    out["order_q"] = math.log2(fine["largest_q_gap"] / finer["largest_q_gap"])
     # thin the profile for the figure to |x| <= 0.6 m
     keep = [i for i, x in enumerate(fine["x"]) if abs(x) <= 0.6 + 1e-9]
     for key in ("x", "h", "u", "b", "q", "E", "h_closed"):
