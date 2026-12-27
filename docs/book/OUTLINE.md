@@ -500,7 +500,6 @@ Primitives the chapter's worlds needed and the language lacks (found 2026-12-26)
   length, which the language cannot yet write.
 - ~~The coordinates `s` and `c` are refused as names (they read as the second and the unit c); the world names them
   `along`, `turn` and `roll`.~~ Fixed (aee237186, rule 3.6).
-
 - (Withdrawn 2026-12-27.) The language names an action world's rule by a line `integrator rk4` under
   `theory newtonian`; the runs set it from Python as well, to the same effect.
 
