@@ -541,14 +541,19 @@ def _power(node: syntax.Power, ctx: _Context) -> Outcome:
     span = syntax.join(base.span, node.exponent.value.span)
     if base.type is types.ERROR:
         return _refused(span, *base.errors)
-    sign = "-" if node.exponent.minus is not None else ""
-    exponent = int(sign + node.exponent.value.text)
+    exponent = node.exponent.fraction()
+    exponent = int(exponent) if exponent.denominator == 1 else exponent
     result_type = types.power(base.type, exponent, span=_errspan(ctx, span))
     if isinstance(result_type, errors.Error):
         return _refused(span, result_type)
     if not _known(base.value):
         return Outcome(result_type, None, span)
-    value, refusal = _guard(ctx, span, lambda: base.value**exponent)
+    if isinstance(exponent, int):
+        value, refusal = _guard(ctx, span, lambda: base.value**exponent)
+    else:  # rule 5.3a: a rational exponent, mathematics.numbers.rational_power on the engine's range
+        from mathematics import numbers as engine_numbers
+        value, refusal = _guard(ctx, span, lambda: engine_numbers.rational_power(
+            base.value, exponent.numerator, exponent.denominator))
     if refusal is not None:
         return _refused(span, refusal)
     return Outcome(result_type, value, span)

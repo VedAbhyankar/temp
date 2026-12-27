@@ -255,6 +255,9 @@ def _expression(run, question):
         if kind == "negate":
             return evaluate.negate_value(values[0]), label
         if kind == "power":
+            if "below" in args:  # rule 5.3a: a rational exponent
+                from mathematics import numbers as engine_numbers
+                return engine_numbers.rational_power(values[0], args["exponent"].n, args["below"].n), label
             return evaluate.power_value(values[0], args["exponent"].n), label
         return evaluate.call_value(args["name"].word, values), label
     except (ArithmeticError, ValueError, DimensionError) as refusal:

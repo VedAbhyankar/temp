@@ -115,7 +115,7 @@ header's block holds the annotations: `description`, `follow`, `view`, `show`, `
 
 4.4 Syntax. A phrase that the grammar does not derive is refused at its first token (E200). A watch's label is
 followed by a colon (E203). An evidence line has its `against dataset` (E204). Two values do not stand in a row
-(E216). An exponent is an integer literal (E217). A unit follows a number or a vector (E218). A unit has at most one
+(E216). An exponent is an integer literal or a rational one in parentheses, `^(3/2)` (rule 5.3a; else E217). A unit follows a number or a vector (E218). A unit has at most one
 slash (E214). A reciprocal unit follows a number: `0.1 1/s` (E215). After a syntax error the parser continues at the
 next line.
 
@@ -126,6 +126,10 @@ so `0.65 m / 65 / 143 m/s` is (0.65 m / 65) / (143 m/s). The reciprocal of a qua
 `1 / (6 s)`, or with a reciprocal unit, `0.1 1/s`. The rule follows the written practice of a quantity (a step of
 `1/6 s`, a sixth of a second): a unit names what the number before it counts, and the number before it is the
 fraction. The parser reads `a / b u` as `a / b` times one `u`, and prints it back as written.
+
+4.4b A rational exponent. A power in an expression may take a rational exponent written in parentheses, `^(p/q)` or
+`^(-p/q)`, with whole p and whole q > 0: `dot(Ball.v, Ball.v)^(3/2)` is |𝐯|³, and `2^(247/243)` the power 1 + 4/243
+of Book I's Proposition 45. A unit's power stays an integer (`m^2`). The dimension rule is 5.3a.
 
 ## 5. Types and dimensions
 
@@ -153,6 +157,14 @@ name of a declaration of the kind K. expr(Γ) is an expression over the names Γ
 - T-Read: x declares a system of kind K, and the reading r of K has the type τ in `readings.toml` ⟹
   `Γ ⊢ x.r : τ`. A member that K does not have is refused (E307). An axis that the scene does not have is refused
   (E308). A reading is known after the run only (E309).
+
+5.3a The dimension of a rational power. d^{p/q} is defined when every exponent of d, the angle's among them, times p is
+a multiple of q, and is then (p d)/q: (m²/s²)^{3/2} is m³/s³, and m^{1/2} is refused (E402). The value is x^{p/q} on
+the engine's range (`mathematics.numbers.rational_power`, A10.2): for x surely above zero by the proven exp and log;
+for a range that reaches down to zero and p/q > 0, between 0 and the upper end's power; a range that may hold a value
+below zero is refused (E406, E801). In an action world the slope is (p/q) u^{p/q − 1} du, carried as a power of the
+same kind, and where du is exactly zero and p/q > 1/2 the slope is zero and u^{p/q − 1} is not formed: (𝐯·𝐯)^{3/2}
+has its first and second slopes at rest, where √(𝐯·𝐯)³ has neither.
 
 5.4 Inference. The checker infers the type of each expression bottom up by rule 5.3. It does not need a declared type
 for a `let`. The lets must not make a cycle (E310). The engine's own arithmetic (`physics.units`) gives the result of

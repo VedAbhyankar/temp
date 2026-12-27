@@ -86,6 +86,8 @@ def _expr(tree, constants, outer) -> str:
     if "neg" in tree:
         return "-" + _expr(tree["neg"], constants, 3)
     if "pow" in tree:
+        if tree.get("q", 1) != 1:
+            return f"{_expr(tree['pow'], constants, 4)}^({tree['n']}/{tree['q']})"
         return f"{_expr(tree['pow'], constants, 4)}^{tree['n']}"
     if "part" in tree:
         return f"{_expr(tree['part'], constants, 4)}.{action.AXIS_NAMES[tree['i']]}"

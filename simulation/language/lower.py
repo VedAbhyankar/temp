@@ -487,9 +487,11 @@ class _Lowering:
         base = self._postfix_question(power.base)
         if power.exponent is None:
             return base
-        exponent = int(("-" if power.exponent.minus is not None else "") + power.exponent.value.text)
-        return F.Question("power", self._span_text(power.span), None,
-                          {"of": _scalar(base), "exponent": F.Count(exponent)})
+        exponent = power.exponent.fraction()
+        args = {"of": _scalar(base), "exponent": F.Count(exponent.numerator)}
+        if exponent.denominator != 1:  # rule 5.3a: a rational exponent's denominator
+            args["below"] = F.Count(exponent.denominator)
+        return F.Question("power", self._span_text(power.span), None, args)
 
     def _postfix_question(self, postfix) -> F.Question:
         """A reading, a call over readings, a grouping, or a literal with no reading in it (S.Postfix)."""

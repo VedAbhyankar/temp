@@ -274,7 +274,7 @@ class _Trees:
             x = self(tree["neg"])
             return [S.negate(c) for c in x] if isinstance(x, list) else S.negate(x)
         if "pow" in tree:
-            return S.power(self(tree["pow"]), tree["n"])
+            return S.power(self(tree["pow"]), (tree["n"], tree.get("q", 1)))
         if "part" in tree:
             return self(tree["part"])[tree["i"]]
         if "vec" in tree:

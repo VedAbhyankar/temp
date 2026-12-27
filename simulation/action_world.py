@@ -1868,6 +1868,8 @@ def evaluate(tree, env):
         return -evaluate(tree["neg"], env)
     if "pow" in tree:
         base, n = evaluate(tree["pow"], env), tree["n"]
+        if tree.get("q", 1) != 1:  # rule 5.3a: a rational exponent, its slope a u^(a - 1) (A10.2)
+            return numbers.rational_power(base, n, tree["q"])
         out = base
         for _ in range(abs(n) - 1):
             out = out * base

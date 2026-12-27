@@ -519,12 +519,20 @@ class Power:
 
 @dataclass(frozen=True)
 class Exponent:
-    """exponent = [ "-" ] INTEGER ;"""
+    """exponent = [ "-" ] INTEGER | "(" [ "-" ] INTEGER "/" INTEGER ")" ; the second, a rational exponent, in an
+    expression's power only (rule 5.3a), never in a unit's."""
 
     minus: Optional[Token]
     value: Token
     comments: tuple[str, ...]
     span: Span = field(compare=False)
+    denominator: Optional[Token] = field(default=None)
+
+    def fraction(self):
+        """The exponent as a Fraction: p, or p/q in lowest terms."""
+        from fractions import Fraction
+        whole = int(self.value.text) * (-1 if self.minus is not None else 1)
+        return Fraction(whole, int(self.denominator.text)) if self.denominator is not None else Fraction(whole)
 
 
 @dataclass(frozen=True)

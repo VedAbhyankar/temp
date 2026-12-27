@@ -193,8 +193,37 @@ class _Parser:
         if self.integer_ahead(1):
             self.advance()
             return self.exponent_digits()
+        rational = self.rational_exponent(caret)
+        if rational is not None:
+            return rational
         self.bad_exponent(caret)
         return None
+
+    def rational_exponent(self, caret: int) -> Optional[S.Exponent]:
+        """`^(p/q)` and `^(-p/q)`, whole p and whole q > 0 (rule 5.3a), or None with the position unmoved."""
+        kinds = [self.peek(k).kind for k in range(1, 7)]
+        texts = [self.peek(k).text for k in range(1, 7)]
+        shape = [K.LPAREN, K.NUMBER, K.SLASH, K.NUMBER, K.RPAREN]
+        signed = [K.LPAREN, K.MINUS, K.NUMBER, K.SLASH, K.NUMBER, K.RPAREN]
+        minus_at = None
+        if kinds[:5] == shape:
+            numerator, denominator = 2, 4
+        elif kinds[:6] == signed:
+            minus_at, numerator, denominator = 2, 3, 5
+        else:
+            return None
+        if not (texts[numerator - 1].isdigit() and texts[denominator - 1].isdigit()) or int(texts[denominator - 1]) == 0:
+            return None
+        self.advance()  # the caret
+        first = self.pos
+        self.advance()  # (
+        minus = self.advance() if minus_at is not None else None
+        value = self.advance()
+        self.advance()  # /
+        below = self.advance()
+        self.advance()  # )
+        return S.Exponent(minus=minus, value=value, comments=(), span=self.span(first, self.pos - 1),
+                          denominator=below)
 
     def exponent_digits(self) -> S.Exponent:
         """[ "-" ] INTEGER, read where an integer is known to follow."""

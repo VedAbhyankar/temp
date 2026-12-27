@@ -965,7 +965,11 @@ def velocity_degree(tree):
         return velocity_degree(tree["neg"])
     if "pow" in tree:
         base = velocity_degree(tree["pow"])
-        return None if base is None else base * tree["n"]
+        if base is None:
+            return None
+        degree = base * tree["n"]
+        q = tree.get("q", 1)
+        return None if degree % q else degree // q  # a rational power of a velocity is a polynomial only when whole
     if "part" in tree:
         return velocity_degree(tree["part"])
     if "vec" in tree:
@@ -2391,8 +2395,10 @@ class _Rows:
             base = self.compile(node.base, velocities, what)
             if node.exponent is None or base is None:
                 return base
-            n = int(node.exponent.value.text) * (-1 if node.exponent.minus is not None else 1)
-            return {"pow": base, "n": n}
+            exponent = node.exponent.fraction()
+            if exponent.denominator != 1:  # rule 5.3a: a rational exponent, p/q
+                return {"pow": base, "n": exponent.numerator, "q": exponent.denominator}
+            return {"pow": base, "n": exponent.numerator}
         if isinstance(node, S.Postfix):
             if node.sample is not None:
                 self.error("E447", node.span, f"{what} holds no sample of the run", "write the place, not a reading")
@@ -2571,7 +2577,10 @@ class _Rows:
                 return dims(x["neg"])
             if "pow" in x:
                 d = dims(x["pow"])
-                return None if d is None else tuple(e * x["n"] for e in d)
+                q = x.get("q", 1)
+                if d is None or any((e * x["n"]) % q for e in d):
+                    return None
+                return tuple(e * x["n"] // q for e in d)
             if "vec" in x:
                 return dims(x["vec"][0])
             if "op" in x:

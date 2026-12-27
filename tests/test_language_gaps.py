@@ -158,3 +158,45 @@ def test_an_error_after_the_hand_over_names_the_line_the_author_wrote(tmp_path):
     found, _ = _chained(tmp_path, second)
     assert [e.code for e in found] == ["E305"]
     assert found[0].primary.line == second.split("\n").index("ask bad = Nope.x at 0 s") + 1
+
+
+def test_a_rational_exponent_takes_the_power_of_a_dimension_that_holds_it_rule_5_3a():
+    """`(4 m^2/s^2)^(3/2)` is 8 m^3/s^3; m^(1/2) is no dimension (E402); the exponent prints as written."""
+    cube = quantity_of(ev("(4 m^2/s^2)^(3/2)"))
+    assert cube.dimension == Dimension(length=3, time=-3) and contains(cube, Fraction(8))
+    assert contains(quantity_of(ev("4^(-1/2)")), Fraction(1, 2))
+    root = ev("(4 m)^(1/2)")
+    assert [e.code for e in root.errors] == ["E402"]
+    source = 'scene "s"\n\ntier 1\n\nlet a = 2^(247/243)\n'
+    assert "let a = 2^(247/243)" in printer.write_program(parser.parse(source), tables.load_constructs())
+
+
+def test_a_drag_of_the_cube_of_the_speed_starts_at_rest_rule_5_3a():
+    """R = k |v|^3 / 3 written (v . v)^(3/2) runs from rest (its second slope at rest is zero), and the ball falls as
+    v_T tanh(g t / v_T), v_T = sqrt(m g / k), with g the pull near the ground to 1e-4."""
+    import math
+    source = """scene "drag from rest"
+tier 10
+let k = 0.001 kg/m
+axes 2
+step 0.002 s
+planet earth
+theory newtonian
+body Ball
+  mass 0.1 kg
+  place (0 m, 100 m)
+  velocity (0 m/s, 0 m/s)
+dissipation air = 1 / 3 * k * dot(Ball.v, Ball.v)^(3/2)
+ask fall = Ball.v.y at 2 s
+stop at 2 s
+"""
+    from simulation.language import answers, pipeline
+    from simulation.language import run as language_run
+    checked = pipeline.check(source, file="drag.scene")
+    assert checked.form is not None, checked.errors
+    ran = language_run.run(checked.form)
+    assert ran.ok, ran.errors
+    fall = answers.answer_questions(ran, checked.form)[0].value.value
+    g = 9.8203  # the pull 100 m up, to the share the comparison needs
+    terminal = math.sqrt(0.1 * g / 0.001)
+    assert abs(-fall - terminal * math.tanh(g * 2 / terminal)) < 2e-3
