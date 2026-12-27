@@ -20,7 +20,7 @@
    "energy_in": 0.0016504265571300625,
    "method": "stormer-verlet",
    "h": 2.5e-07,
-   "seconds": 0.2
+   "seconds": 0.11
   },
   "hertz_stiff": {
    "after": [
@@ -37,7 +37,7 @@
    "energy_in": 0.0016504265571300625,
    "method": "stormer-verlet",
    "h": 3.962232981152783e-08,
-   "seconds": 0.16
+   "seconds": 0.11
   },
   "hertz_half_step": {
    "after": [
@@ -54,7 +54,7 @@
    "energy_in": 0.0016504265571300625,
    "method": "stormer-verlet",
    "h": 1.25e-07,
-   "seconds": 0.1
+   "seconds": 0.14
   },
   "linear": {
    "after": [
@@ -71,7 +71,7 @@
    "energy_in": 0.0016504265571300625,
    "method": "stormer-verlet",
    "h": 2.5e-07,
-   "seconds": 0.09
+   "seconds": 0.13
   },
   "linear_stiff": {
    "after": [
@@ -88,7 +88,7 @@
    "energy_in": 0.0016504265571300625,
    "method": "stormer-verlet",
    "h": 2.5e-08,
-   "seconds": 0.15
+   "seconds": 0.17
   },
   "gaps": {
    "after": [
@@ -105,7 +105,7 @@
    "energy_in": 0.0016504265571300625,
    "method": "stormer-verlet",
    "h": 2.5e-07,
-   "seconds": 0.15
+   "seconds": 0.12
   },
   "contact_time": {
    "hertz": 7.571304810320555e-05,
@@ -6543,7 +6543,7 @@
     "energy_in": 0.0016504265571300625,
     "method": "stormer-verlet",
     "h": 2.3885851886849853e-06,
-    "seconds": 0.15,
+    "seconds": 0.19,
     "factor": 0.01,
     "gap": 2e-06,
     "compression": 5.142494410321956e-05
@@ -6563,7 +6563,7 @@
     "energy_in": 0.0016504265571300625,
     "method": "stormer-verlet",
     "h": 9.50912891093371e-07,
-    "seconds": 0.2,
+    "seconds": 0.11,
     "factor": 0.1,
     "gap": 2e-06,
     "compression": 2.0472638992804494e-05
@@ -6583,7 +6583,7 @@
     "energy_in": 0.0016504265571300625,
     "method": "stormer-verlet",
     "h": 3.7856524051602774e-07,
-    "seconds": 0.25,
+    "seconds": 0.12,
     "factor": 1.0,
     "gap": 2e-06,
     "compression": 8.150304383188596e-06
@@ -6603,7 +6603,7 @@
     "energy_in": 0.0016504265571300625,
     "method": "stormer-verlet",
     "h": 1.5070953677173994e-07,
-    "seconds": 0.18,
+    "seconds": 0.14,
     "factor": 10.0,
     "gap": 2e-06,
     "compression": 3.2446946171409784e-06
@@ -6623,7 +6623,7 @@
     "energy_in": 0.0016504265571300625,
     "method": "stormer-verlet",
     "h": 5.999854725962563e-08,
-    "seconds": 0.15,
+    "seconds": 0.1,
     "factor": 100.0,
     "gap": 2e-06,
     "compression": 1.2917361933401578e-06
@@ -6643,7 +6643,7 @@
     "energy_in": 0.0016504265571300625,
     "method": "stormer-verlet",
     "h": 2.388585188684985e-08,
-    "seconds": 0.16,
+    "seconds": 0.11,
     "factor": 1000.0,
     "gap": 2e-06,
     "compression": 5.142494410321955e-07
@@ -6663,7 +6663,7 @@
     "energy_in": 0.0016504265571300625,
     "method": "stormer-verlet",
     "h": 9.509128910933707e-09,
-    "seconds": 0.16,
+    "seconds": 0.1,
     "factor": 10000.0,
     "gap": 2e-06,
     "compression": 2.0472638992804488e-07
@@ -6683,7 +6683,7 @@
     "energy_in": 0.0016504265571300625,
     "method": "stormer-verlet",
     "h": 3.785652405160276e-09,
-    "seconds": 0.16,
+    "seconds": 0.1,
     "factor": 100000.0,
     "gap": 2e-06,
     "compression": 8.150304383188594e-08
@@ -6703,7 +6703,7 @@
     "energy_in": 0.0016504265571300625,
     "method": "stormer-verlet",
     "h": 1.5070953677173994e-09,
-    "seconds": 0.21,
+    "seconds": 0.13,
     "factor": 1000000.0,
     "gap": 2e-06,
     "compression": 3.244694617140978e-08
@@ -7353,7 +7353,7 @@
    "count": 3,
    "logged": 200,
    "stopped": null,
-   "seconds": 12.5
+   "seconds": 15.2
   },
   "STACK_THREE_REMEMBERED": {
    "steps": {
@@ -8501,7 +8501,7 @@
    "count": 3,
    "logged": 1000,
    "stopped": null,
-   "seconds": 46.5
+   "seconds": 81.4
   },
   "STACK_TEN_REMEMBERED": {
    "steps": {
@@ -9053,7 +9053,7 @@
    "count": 10,
    "logged": 100,
    "stopped": null,
-   "seconds": 41.8
+   "seconds": 60.8
   },
   "STACK_TEN_FROM_NOTHING": {
    "steps": {
@@ -9285,7 +9285,7 @@
    "count": 10,
    "logged": 31,
    "stopped": null,
-   "seconds": 12.9
+   "seconds": 14.0
   },
   "CRADLE_RIGID_TOUCHING": {
    "Disc 1": [
@@ -22742,7 +22742,7 @@
      ]
     ]
    },
-   "seconds": 60.5
+   "seconds": 44.8
   },
   "DOMINO_ROW_STIFF": {
    "hits": [
@@ -36168,7 +36168,7 @@
      ]
     ]
    },
-   "seconds": 66.5
+   "seconds": 38.3
   },
   "DOMINO_ROW_FRICTION": {
    "hits": [
@@ -49594,7 +49594,7 @@
      ]
     ]
    },
-   "seconds": 143.1
+   "seconds": 63.4
   }
  }
 }
