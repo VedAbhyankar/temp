@@ -1,16 +1,158 @@
 scene "Alpha decay by tunnelling: 24 decades of half-life"
-  description "Fifteen even-even emitters, from polonium-212's 0.29 μs to thorium-232's 14.0 Gy, against Gamow's model with one parameter, the well's radius, and its own scatter of 0.38 decades. Fourteen agree; polonium-210, 1.2 decades slower, disagrees."
-  follow "Po-212"
-  view plane
+  description "Gamow's model for fifteen even-even emitters, from polonium-212's 0.29 microseconds to thorium-232's 14.0 billion years: the alpha in a well of radius r0 A^(1/3), tunnelling through the daughter's Coulomb barrier with the WKB probability exp(-2 G), G the integral of sqrt(2 mu (V - Q)) / hbar from the well to the turning point. All fifteen integrals run together over path, with r = r_t - (r_t - R) path^2. The half-life is ln 2 / (nu exp(-2 G)), nu = v / 2R. Each answer is log10 of the model's half-life over the measured one; the model's own scatter is 0.38 decades, and polonium-210 lies 1.2 decades from it."
 
 tier 14e
 
-axes 2
-step 1.0 s
+# lengths in fm and energies in MeV, as numbers (CODATA 2018)
+let hbar_c = 197.3269804
+let coulomb = 1.439964548
+let alpha_mass = 3727.379378
+let nucleon = 931.49410242
+let light_fm = 2.99792458e23
+# the model's one parameter, fitted to the fifteen half-lives by least squares on log10 t1/2 (physics/quantum/nuclei/alpha.fit_r0)
+let r0 = 1.4759910846977662
 
-body "Po-212"
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 3.5203428212e-25 kg
+model error "Gamow's model" 0.38 by "fit residual" from "the scatter of log10 t1/2 about the model over the fifteen emitters, n - 1 degrees of freedom"
 
-stop at 1.0 s
+# Po-210: Q = 5.407530 MeV (AME 2020 mass excesses), t1/2 = 11955686.4 s (NUBASE 2020)
+let q_po210 = 5.407530130
+let well_po210 = r0 * exp(log(210) / 3)
+let turn_po210 = 2 * 82 * coulomb / q_po210
+let mu_po210 = alpha_mass * 206 * nucleon / (alpha_mass + 206 * nucleon)
+# Po-212: Q = 8.954195 MeV (AME 2020 mass excesses), t1/2 = 2.944e-07 s (NUBASE 2020)
+let q_po212 = 8.954195130
+let well_po212 = r0 * exp(log(212) / 3)
+let turn_po212 = 2 * 82 * coulomb / q_po212
+let mu_po212 = alpha_mass * 208 * nucleon / (alpha_mass + 208 * nucleon)
+# Po-214: Q = 7.833541 MeV (AME 2020 mass excesses), t1/2 = 0.00016347 s (NUBASE 2020)
+let q_po214 = 7.833541130
+let well_po214 = r0 * exp(log(214) / 3)
+let turn_po214 = 2 * 82 * coulomb / q_po214
+let mu_po214 = alpha_mass * 210 * nucleon / (alpha_mass + 210 * nucleon)
+# Po-216: Q = 6.906349 MeV (AME 2020 mass excesses), t1/2 = 0.144 s (NUBASE 2020)
+let q_po216 = 6.906349130
+let well_po216 = r0 * exp(log(216) / 3)
+let turn_po216 = 2 * 82 * coulomb / q_po216
+let mu_po216 = alpha_mass * 212 * nucleon / (alpha_mass + 212 * nucleon)
+# Rn-220: Q = 6.404742 MeV (AME 2020 mass excesses), t1/2 = 55.6 s (NUBASE 2020)
+let q_rn220 = 6.404742130
+let well_rn220 = r0 * exp(log(220) / 3)
+let turn_rn220 = 2 * 84 * coulomb / q_rn220
+let mu_rn220 = alpha_mass * 216 * nucleon / (alpha_mass + 216 * nucleon)
+# Rn-222: Q = 5.590389 MeV (AME 2020 mass excesses), t1/2 = 330177.6 s (NUBASE 2020)
+let q_rn222 = 5.590389130
+let well_rn222 = r0 * exp(log(222) / 3)
+let turn_rn222 = 2 * 84 * coulomb / q_rn222
+let mu_rn222 = alpha_mass * 218 * nucleon / (alpha_mass + 218 * nucleon)
+# Ra-224: Q = 5.788922 MeV (AME 2020 mass excesses), t1/2 = 313770.24 s (NUBASE 2020)
+let q_ra224 = 5.788922130
+let well_ra224 = r0 * exp(log(224) / 3)
+let turn_ra224 = 2 * 86 * coulomb / q_ra224
+let mu_ra224 = alpha_mass * 220 * nucleon / (alpha_mass + 220 * nucleon)
+# Ra-226: Q = 4.870703 MeV (AME 2020 mass excesses), t1/2 = 50492160000.0 s (NUBASE 2020)
+let q_ra226 = 4.870703130
+let well_ra226 = r0 * exp(log(226) / 3)
+let turn_ra226 = 2 * 86 * coulomb / q_ra226
+let mu_ra226 = alpha_mass * 222 * nucleon / (alpha_mass + 222 * nucleon)
+# Th-228: Q = 5.520151 MeV (AME 2020 mass excesses), t1/2 = 60353910.0 s (NUBASE 2020)
+let q_th228 = 5.520151130
+let well_th228 = r0 * exp(log(228) / 3)
+let turn_th228 = 2 * 88 * coulomb / q_th228
+let mu_th228 = alpha_mass * 224 * nucleon / (alpha_mass + 224 * nucleon)
+# Th-230: Q = 4.770020 MeV (AME 2020 mass excesses), t1/2 = 2379443040000.0 s (NUBASE 2020)
+let q_th230 = 4.770020130
+let well_th230 = r0 * exp(log(230) / 3)
+let turn_th230 = 2 * 88 * coulomb / q_th230
+let mu_th230 = alpha_mass * 226 * nucleon / (alpha_mass + 226 * nucleon)
+# Th-232: Q = 4.081600 MeV (AME 2020 mass excesses), t1/2 = 4.418064e+17 s (NUBASE 2020)
+let q_th232 = 4.081600130
+let well_th232 = r0 * exp(log(232) / 3)
+let turn_th232 = 2 * 88 * coulomb / q_th232
+let mu_th232 = alpha_mass * 228 * nucleon / (alpha_mass + 228 * nucleon)
+# U-234: Q = 4.857531 MeV (AME 2020 mass excesses), t1/2 = 7747390800000.0 s (NUBASE 2020)
+let q_u234 = 4.857531130
+let well_u234 = r0 * exp(log(234) / 3)
+let turn_u234 = 2 * 90 * coulomb / q_u234
+let mu_u234 = alpha_mass * 230 * nucleon / (alpha_mass + 230 * nucleon)
+# U-236: Q = 4.572956 MeV (AME 2020 mass excesses), t1/2 = 739078992000000.0 s (NUBASE 2020)
+let q_u236 = 4.572956130
+let well_u236 = r0 * exp(log(236) / 3)
+let turn_u236 = 2 * 90 * coulomb / q_u236
+let mu_u236 = alpha_mass * 232 * nucleon / (alpha_mass + 232 * nucleon)
+# U-238: Q = 4.269858 MeV (AME 2020 mass excesses), t1/2 = 1.408415688e+17 s (NUBASE 2020)
+let q_u238 = 4.269858130
+let well_u238 = r0 * exp(log(238) / 3)
+let turn_u238 = 2 * 90 * coulomb / q_u238
+let mu_u238 = alpha_mass * 234 * nucleon / (alpha_mass + 234 * nucleon)
+# Pu-242: Q = 4.984228 MeV (AME 2020 mass excesses), t1/2 = 11834100000000.0 s (NUBASE 2020)
+let q_pu242 = 4.984228130
+let well_pu242 = r0 * exp(log(242) / 3)
+let turn_pu242 = 2 * 92 * coulomb / q_pu242
+let mu_pu242 = alpha_mass * 238 * nucleon / (alpha_mass + 238 * nucleon)
+
+variable path
+  start 0
+  end 1
+variable g_po210
+  start 0
+variable g_po212
+  start 0
+variable g_po214
+  start 0
+variable g_po216
+  start 0
+variable g_rn220
+  start 0
+variable g_rn222
+  start 0
+variable g_ra224
+  start 0
+variable g_ra226
+  start 0
+variable g_th228
+  start 0
+variable g_th230
+  start 0
+variable g_th232
+  start 0
+variable g_u234
+  start 0
+variable g_u236
+  start 0
+variable g_u238
+  start 0
+variable g_pu242
+  start 0
+equation gamow_po210 g_po210.path = 2 * sqrt((turn_po210 - well_po210)^3 * 2 * mu_po210 * q_po210) / hbar_c * path^2 / sqrt(turn_po210 - (turn_po210 - well_po210) * path^2)
+equation gamow_po212 g_po212.path = 2 * sqrt((turn_po212 - well_po212)^3 * 2 * mu_po212 * q_po212) / hbar_c * path^2 / sqrt(turn_po212 - (turn_po212 - well_po212) * path^2)
+equation gamow_po214 g_po214.path = 2 * sqrt((turn_po214 - well_po214)^3 * 2 * mu_po214 * q_po214) / hbar_c * path^2 / sqrt(turn_po214 - (turn_po214 - well_po214) * path^2)
+equation gamow_po216 g_po216.path = 2 * sqrt((turn_po216 - well_po216)^3 * 2 * mu_po216 * q_po216) / hbar_c * path^2 / sqrt(turn_po216 - (turn_po216 - well_po216) * path^2)
+equation gamow_rn220 g_rn220.path = 2 * sqrt((turn_rn220 - well_rn220)^3 * 2 * mu_rn220 * q_rn220) / hbar_c * path^2 / sqrt(turn_rn220 - (turn_rn220 - well_rn220) * path^2)
+equation gamow_rn222 g_rn222.path = 2 * sqrt((turn_rn222 - well_rn222)^3 * 2 * mu_rn222 * q_rn222) / hbar_c * path^2 / sqrt(turn_rn222 - (turn_rn222 - well_rn222) * path^2)
+equation gamow_ra224 g_ra224.path = 2 * sqrt((turn_ra224 - well_ra224)^3 * 2 * mu_ra224 * q_ra224) / hbar_c * path^2 / sqrt(turn_ra224 - (turn_ra224 - well_ra224) * path^2)
+equation gamow_ra226 g_ra226.path = 2 * sqrt((turn_ra226 - well_ra226)^3 * 2 * mu_ra226 * q_ra226) / hbar_c * path^2 / sqrt(turn_ra226 - (turn_ra226 - well_ra226) * path^2)
+equation gamow_th228 g_th228.path = 2 * sqrt((turn_th228 - well_th228)^3 * 2 * mu_th228 * q_th228) / hbar_c * path^2 / sqrt(turn_th228 - (turn_th228 - well_th228) * path^2)
+equation gamow_th230 g_th230.path = 2 * sqrt((turn_th230 - well_th230)^3 * 2 * mu_th230 * q_th230) / hbar_c * path^2 / sqrt(turn_th230 - (turn_th230 - well_th230) * path^2)
+equation gamow_th232 g_th232.path = 2 * sqrt((turn_th232 - well_th232)^3 * 2 * mu_th232 * q_th232) / hbar_c * path^2 / sqrt(turn_th232 - (turn_th232 - well_th232) * path^2)
+equation gamow_u234 g_u234.path = 2 * sqrt((turn_u234 - well_u234)^3 * 2 * mu_u234 * q_u234) / hbar_c * path^2 / sqrt(turn_u234 - (turn_u234 - well_u234) * path^2)
+equation gamow_u236 g_u236.path = 2 * sqrt((turn_u236 - well_u236)^3 * 2 * mu_u236 * q_u236) / hbar_c * path^2 / sqrt(turn_u236 - (turn_u236 - well_u236) * path^2)
+equation gamow_u238 g_u238.path = 2 * sqrt((turn_u238 - well_u238)^3 * 2 * mu_u238 * q_u238) / hbar_c * path^2 / sqrt(turn_u238 - (turn_u238 - well_u238) * path^2)
+equation gamow_pu242 g_pu242.path = 2 * sqrt((turn_pu242 - well_pu242)^3 * 2 * mu_pu242 * q_pu242) / hbar_c * path^2 / sqrt(turn_pu242 - (turn_pu242 - well_pu242) * path^2)
+
+stop at 1 s
+
+ask decades_po210 = (log(log(2) * 2 * well_po210 / (light_fm * sqrt(2 * q_po210 / alpha_mass)) * exp(2 * g_po210.value)) - log(11955686.4)) / log(10)
+ask decades_po212 = (log(log(2) * 2 * well_po212 / (light_fm * sqrt(2 * q_po212 / alpha_mass)) * exp(2 * g_po212.value)) - log(2.944e-07)) / log(10)
+ask decades_po214 = (log(log(2) * 2 * well_po214 / (light_fm * sqrt(2 * q_po214 / alpha_mass)) * exp(2 * g_po214.value)) - log(0.00016347)) / log(10)
+ask decades_po216 = (log(log(2) * 2 * well_po216 / (light_fm * sqrt(2 * q_po216 / alpha_mass)) * exp(2 * g_po216.value)) - log(0.144)) / log(10)
+ask decades_rn220 = (log(log(2) * 2 * well_rn220 / (light_fm * sqrt(2 * q_rn220 / alpha_mass)) * exp(2 * g_rn220.value)) - log(55.6)) / log(10)
+ask decades_rn222 = (log(log(2) * 2 * well_rn222 / (light_fm * sqrt(2 * q_rn222 / alpha_mass)) * exp(2 * g_rn222.value)) - log(330177.6)) / log(10)
+ask decades_ra224 = (log(log(2) * 2 * well_ra224 / (light_fm * sqrt(2 * q_ra224 / alpha_mass)) * exp(2 * g_ra224.value)) - log(313770.24)) / log(10)
+ask decades_ra226 = (log(log(2) * 2 * well_ra226 / (light_fm * sqrt(2 * q_ra226 / alpha_mass)) * exp(2 * g_ra226.value)) - log(50492160000.0)) / log(10)
+ask decades_th228 = (log(log(2) * 2 * well_th228 / (light_fm * sqrt(2 * q_th228 / alpha_mass)) * exp(2 * g_th228.value)) - log(60353910.0)) / log(10)
+ask decades_th230 = (log(log(2) * 2 * well_th230 / (light_fm * sqrt(2 * q_th230 / alpha_mass)) * exp(2 * g_th230.value)) - log(2379443040000.0)) / log(10)
+ask decades_th232 = (log(log(2) * 2 * well_th232 / (light_fm * sqrt(2 * q_th232 / alpha_mass)) * exp(2 * g_th232.value)) - log(4.418064e+17)) / log(10)
+ask decades_u234 = (log(log(2) * 2 * well_u234 / (light_fm * sqrt(2 * q_u234 / alpha_mass)) * exp(2 * g_u234.value)) - log(7747390800000.0)) / log(10)
+ask decades_u236 = (log(log(2) * 2 * well_u236 / (light_fm * sqrt(2 * q_u236 / alpha_mass)) * exp(2 * g_u236.value)) - log(739078992000000.0)) / log(10)
+ask decades_u238 = (log(log(2) * 2 * well_u238 / (light_fm * sqrt(2 * q_u238 / alpha_mass)) * exp(2 * g_u238.value)) - log(1.408415688e+17)) / log(10)
+ask decades_pu242 = (log(log(2) * 2 * well_pu242 / (light_fm * sqrt(2 * q_pu242 / alpha_mass)) * exp(2 * g_pu242.value)) - log(11834100000000.0)) / log(10)

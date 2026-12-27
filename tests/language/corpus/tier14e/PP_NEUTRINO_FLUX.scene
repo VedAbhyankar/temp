@@ -1,16 +1,30 @@
 scene "The pp neutrino flux the Sun's photons require: 6.4 × 10¹⁰ per square centimetre per second"
-  description "Two pp neutrinos per cycle of four protons, and 26.73 MeV of photons per cycle: the Sun's photon power requires a pp neutrino flux at the Earth of 6.36 to 6.56 × 10¹⁰ cm⁻² s⁻¹. Borexino's measured pp flux, (6.6 ± 0.7) × 10¹⁰, stands beside it: with the other branches' 8.6 per cent share carried as the model error, they agree at 0.16 standard uncertainties."
-  follow pp
-  view plane
+  description "Energy is kept through the pp chain: each cycle of four protons gives 26.731 MeV and two neutrinos, and the neutrinos carry between 0 and their endpoint, 0.4202 MeV each, away from the photons. The balance of the Sun's photon power against the cycles at the Earth's distance, solved for the neutrino flux, gives 6.36 to 6.56 × 10¹⁰ cm⁻² s⁻¹. Borexino's measured pp flux, (6.6 ± 0.7) × 10¹⁰, stands beside it, with the other branches' 8.6 per cent share carried as the model error."
 
 tier 14e
 
-axes 2
-step 1.0 s
+let mev = 1.602176634e-13 J
+let au = 1.495978707e11 m
+let sun_l = 3.828e26 W
+# (4 m_p - m_alpha + 2 m_e) c^2 and the pp neutrino's endpoint (2 m_p - m_d - m_e) c^2, CODATA 2018
+let cycle = 26.731 * mev
+let endpoint = 0.4202 * mev
+let per_cm2_s = 1e4 1/(m^2 s)
+# Borexino 2014, Nature 512, 383: (6.6 +- 0.7) x 10^10 cm^-2 s^-1
+let borexino = 6.6e10
+let borexino_sigma = 0.7e10
+let other_branches = 0.086
 
-body pp
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.6726219237e-27 kg
+variable all_photons
+  start 6e14 1/(m^2 s)
+variable fewest_photons
+  start 6e14 1/(m^2 s)
+# the photon power at 1 AU against two neutrinos per cycle: the neutrinos take 0, or both their endpoint
+equation most sun_l / (4 * pi * au^2) = all_photons / 2 * cycle
+equation least_energy sun_l / (4 * pi * au^2) = fewest_photons / 2 * (cycle - 2 * endpoint)
 
-stop at 1.0 s
+stop at 1 s
+
+ask flux_low = all_photons.value / per_cm2_s
+ask flux_high = fewest_photons.value / per_cm2_s
+ask borexino_sigmas = (borexino - (all_photons.value + fewest_photons.value) / 2 / per_cm2_s) / sqrt(borexino_sigma^2 + (other_branches * (all_photons.value + fewest_photons.value) / 2 / per_cm2_s)^2)
