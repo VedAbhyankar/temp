@@ -200,3 +200,14 @@ stop at 2 s
     g = 9.8203  # the pull 100 m up, to the share the comparison needs
     terminal = math.sqrt(0.1 * g / 0.001)
     assert abs(-fall - terminal * math.tanh(g * 2 / terminal)) < 2e-3
+
+
+def test_a_unit_symbol_used_as_a_name_is_refused_by_saying_so():
+    """A body named A, a coordinate named s: E303 names the unit, where the grammar would say only E200."""
+    source = ('scene "names"\ntier 10\naxes 2\nstep 0.01 s\nplanet earth\ntheory newtonian\ncoordinate s\n'
+              '  start 0.5 rad\n  rate 0 rad/s\nbody A\n  mass 1 kg\n  place = (sin(s) * 1 m, -cos(s) * 1 m)\n'
+              'stop at 1 s\n')
+    found, _ = _run(source)
+    refused = [(e.code, e.primary.line) for e in found if e.code == "E303"]
+    assert (("E303", 7) in refused) and (("E303", 10) in refused)
+    assert any("ampere" in e.message for e in found) and any("second" in e.message for e in found)

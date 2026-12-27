@@ -79,6 +79,10 @@ class _Abandon(Exception):
         self.index = index
 
 
+_DECLARING = ("body", "particle", "coordinate", "let", "param", "anchor", "rigid", "field", "grid", "variable",
+              "watch", "gauge", "constraint", "kinetic", "potential", "dissipation", "interaction")
+
+
 def describe(token: Token) -> str:
     """A token as E200 names it: its text, or the word for a token with no text."""
     if token.kind is K.NEWLINE:
@@ -733,9 +737,33 @@ class _Parser:
                 message = "the bracket opened here is not closed on its line."
                 self.report(errors.Error("E210", self.err_span(opened, opened), message, _help("E210")))
                 return
+        named = self.unit_as_name(fail.index)
+        if named is not None:  # a unit's symbol where a name is declared or read (A, B, C, c, s, h, ...): say so
+            self.report(errors.Error("E303", self.err_span(fail.index, fail.index), named,
+                                     f"choose another name, such as {token.text}0 or {token.text}_; a unit's symbol "
+                                     f"is reserved in the language."))
+            return
         message = f"in {fail.rule}, expected one of {{{', '.join(fail.expected)}}}, found {describe(token)}."
         help_text = f"the form of {fail.rule}"
         self.report(errors.Error("E200", self.err_span(fail.index, fail.index), message, help_text))
+
+    def unit_as_name(self, index: int):
+        """E303's message where the token at `index` is a unit's symbol standing where a name is declared (after
+        `body`, `coordinate`, `let`, `param` and the other words that declare a name) or read (before `.` or `:`),
+        else None. The lexer makes such a token a UNIT, and the grammar refuses it at its first token."""
+        token = self.tokens[index]
+        if token.kind is not K.UNIT:
+            return None
+        before = self.tokens[index - 1] if index > 0 else None
+        after = self.tokens[index + 1] if index + 1 < len(self.tokens) else None
+        declares = before is not None and before.kind in (K.KEYWORD, K.NAME) and before.text in _DECLARING
+        reads = after is not None and after.text in (".", ":") and (before is None or before.kind is not K.NUMBER)
+        if not (declares or reads):
+            return None
+        from simulation.language import tables
+        unit = tables.load().units.get(token.text)
+        what = getattr(unit, "name_text", None) or token.text
+        return f"{token.text} is the symbol of {what}, a unit, and cannot name a body, a coordinate or a watch."
 
     def open_bracket(self, start: int, end: int) -> Optional[int]:
         """The innermost bracket open between `start` and `end`, or None."""
