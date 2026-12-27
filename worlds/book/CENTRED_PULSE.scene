@@ -1,0 +1,26 @@
+scene "The same pulse carried by central differences alone"
+  description "The pulse of UPWIND_PULSE under the advection f_t = -U f_x with nothing added, its derivative the central difference of the method of lines. Stepped by forward Euler the scheme amplifies every wave at every step, and the solver refuses it before the run (A10.38); stepped by the classical Runge-Kutta rule at C = 0.5 it runs, keeps the pulse's height and spreads its short waves behind it at the grid's group velocity. The reduction records both."
+  no_evidence "as UPWIND_PULSE"
+
+tier 13b
+
+let flow = 1 m/s
+
+axes 1
+step 0.005 s
+
+grid channel
+  domain from 0 m to 2 m
+  cells 200
+  boundary periodic
+  section 1 m^2
+field dye on channel
+  start 1 kg/m^3 * exp(-((x - 0.5 m) / 0.05 m)^2)
+equation advection dye.t = -flow * dye.x
+
+stop at 1 s
+
+ask dye.total
+ask dye.centre
+ask dye.width
+ask dye.peak

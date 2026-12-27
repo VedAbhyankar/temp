@@ -1,0 +1,26 @@
+scene "An egg-shaped body in a stream of perfect fluid: the pressure differs fore and aft, and the force is still zero"
+  description "The world DALEMBERT_CYLINDER with the circle replaced by a body without fore-and-aft symmetry: the region x^2/a^2 + y^2/(a w(x))^2 < 1 with a = 0.1 m and w(x) = 0.75 + 0.25 tanh(x/a), narrow at the upstream end and broad downstream. The stream function relaxes to Laplace's equation outside the body, zero on it and U y on the duct's walls; the reduction reads the pressure round the body and the force on it."
+  no_evidence "as DALEMBERT_CYLINDER; the shape is chosen"
+
+tier 13b
+
+let stream = 1 m/s
+let size = 0.1 m
+let relax = 0.003125 m^2/s
+let wall = 100 s^-1
+
+axes 2
+step 0.01 s
+
+grid plane
+  domain from (-0.6 m, -0.6 m) to (0.6 m, 0.6 m)
+  cells 96
+  boundary fixed
+  section 1 m
+field psi on plane
+  start stream * y
+equation relaxation psi.t = relax * (psi.x.x + psi.y.y) - wall * psi / (1 + (x^2 / size^2 + y^2 / (size * (0.75 + 0.25 * tanh(x / size)))^2)^20)
+
+stop at 160 s
+
+ask psi.peak

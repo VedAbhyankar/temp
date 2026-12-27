@@ -1648,6 +1648,78 @@
    ]
   },
   {
+   "id": "torricelli1644",
+   "register": false,
+   "authors": [
+    "Evangelista Torricelli"
+   ],
+   "title": "De motu gravium naturaliter descendentium et proiectorum (in Opera geometrica)",
+   "venue": "Amadorus Masse et Laurentius de Landis, Florence",
+   "year": 1644,
+   "link": "https://archive.org/details/operageometrica00torr",
+   "link_kind": "digitized",
+   "link_checked": false,
+   "established": "Water leaving a hole moves as fast as a drop fallen from the surface to the hole; a jet from a side hole is a parabola.",
+   "takes_up": [
+    {
+     "id": "A5",
+     "kind": "solid"
+    }
+   ],
+   "passes_on": [
+    {
+     "id": "pascal1663",
+     "kind": "solid"
+    },
+    {
+     "id": "B2",
+     "kind": "solid"
+    }
+   ],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    16
+   ],
+   "reference": "torricelli1644opera",
+   "dossiers": [
+    "ch16.md"
+   ]
+  },
+  {
+   "id": "pascal1663",
+   "register": false,
+   "authors": [
+    "Blaise Pascal"
+   ],
+   "title": "Traitez de l'équilibre des liqueurs, et de la pesanteur de la masse de l'air",
+   "venue": "Guillaume Desprez, Paris",
+   "year": 1663,
+   "link": "https://search.worldcat.org/search?q=Traitez%20de%20l%27%C3%A9quilibre%20des%20liqueurs",
+   "link_kind": "catalogue",
+   "link_checked": false,
+   "established": "The pressure in a liquid at rest acts equally in every direction and grows with the depth; the hydraulic press.",
+   "takes_up": [
+    {
+     "id": "torricelli1644",
+     "kind": "solid"
+    }
+   ],
+   "passes_on": [
+    {
+     "id": "B2",
+     "kind": "solid"
+    }
+   ],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    16
+   ],
+   "reference": "pascal1663traitez",
+   "dossiers": [
+    "ch16.md"
+   ]
+  },
+  {
    "id": "B2",
    "register": true,
    "authors": [
@@ -1703,7 +1775,8 @@
    ],
    "reference": "bernoulli1738hydrodynamica",
    "dossiers": [
-    "21.md"
+    "21.md",
+    "ch16.md"
    ]
   },
   {
@@ -2035,6 +2108,10 @@
    "part": "II Mechanics becomes analytical",
    "chapters": [
     16
+   ],
+   "reference": "alembert1752essai",
+   "dossiers": [
+    "ch16.md"
    ]
   },
   {
@@ -2179,6 +2256,44 @@
    "part": "II Mechanics becomes analytical",
    "chapters": [
     16
+   ],
+   "reference": "euler1757principes",
+   "dossiers": [
+    "ch16.md"
+   ]
+  },
+  {
+   "id": "alembert1768",
+   "register": false,
+   "authors": [
+    "Jean le Rond d'Alembert"
+   ],
+   "title": "Opuscules mathématiques, vol. 5",
+   "venue": "Briasson, Paris",
+   "year": 1768,
+   "link": "https://search.worldcat.org/search?q=Opuscules%20math%C3%A9matiques%20d%27Alembert",
+   "link_kind": "catalogue",
+   "link_checked": false,
+   "established": "The theory of a perfect fluid gives, in several cases, no resistance at all: 'a singular paradox'.",
+   "takes_up": [
+    {
+     "id": "alembert1752",
+     "kind": "solid"
+    }
+   ],
+   "passes_on": [
+    {
+     "id": "stokes1845",
+     "kind": "solid"
+    }
+   ],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    16
+   ],
+   "reference": "alembert1768opuscules",
+   "dossiers": [
+    "ch16.md"
    ]
   },
   {
@@ -2956,6 +3071,78 @@
    "part": "II Mechanics becomes analytical",
    "chapters": [
     16
+   ],
+   "reference": "navier1827memoire",
+   "dossiers": [
+    "ch16.md"
+   ]
+  },
+  {
+   "id": "hagen1839",
+   "register": false,
+   "authors": [
+    "Gotthilf Hagen"
+   ],
+   "title": "Über die Bewegung des Wassers in engen cylindrischen Röhren",
+   "venue": "Annalen der Physik und Chemie 46, 423-442",
+   "year": 1839,
+   "link": "https://search.worldcat.org/search?q=%C3%9Cber%20die%20Bewegung%20des%20Wassers%20in%20engen%20cylindrischen%20R%C3%B6hren",
+   "link_kind": "catalogue",
+   "link_checked": false,
+   "established": "The flow of water through brass tubes as the fourth power of the diameter and the pressure's fall.",
+   "takes_up": [
+    {
+     "id": "navier1822",
+     "kind": "solid"
+    }
+   ],
+   "passes_on": [
+    {
+     "id": "poiseuille1846",
+     "kind": "solid"
+    }
+   ],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    16
+   ],
+   "reference": "hagen1839bewegung",
+   "dossiers": [
+    "ch16.md"
+   ]
+  },
+  {
+   "id": "poiseuille1846",
+   "register": false,
+   "authors": [
+    "Jean Léonard Marie Poiseuille"
+   ],
+   "title": "Recherches expérimentales sur le mouvement des liquides dans les tubes de très-petits diamètres",
+   "venue": "Mémoires présentés par divers savants 9, 433-544",
+   "year": 1846,
+   "link": "https://search.worldcat.org/search?q=Recherches%20exp%C3%A9rimentales%20sur%20le%20mouvement%20des%20liquides%20Poiseuille",
+   "link_kind": "catalogue",
+   "link_checked": false,
+   "established": "Q = K P D^4 / L for water in glass capillaries, K measured against temperature (2495.224 at 10 °C).",
+   "takes_up": [
+    {
+     "id": "hagen1839",
+     "kind": "solid"
+    }
+   ],
+   "passes_on": [
+    {
+     "id": "stokes1851",
+     "kind": "solid"
+    }
+   ],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    16
+   ],
+   "reference": "poiseuille1846recherches",
+   "dossiers": [
+    "ch16.md"
    ]
   },
   {
@@ -3227,6 +3414,72 @@
    "part": "II Mechanics becomes analytical",
    "chapters": [
     16
+   ],
+   "reference": "stokes1845theories",
+   "dossiers": [
+    "ch16.md"
+   ]
+  },
+  {
+   "id": "stokes1851",
+   "register": false,
+   "authors": [
+    "George Gabriel Stokes"
+   ],
+   "title": "On the Effect of the Internal Friction of Fluids on the Motion of Pendulums",
+   "venue": "Transactions of the Cambridge Philosophical Society 9, 8-106",
+   "year": 1851,
+   "link": "https://search.worldcat.org/search?q=On%20the%20Effect%20of%20the%20Internal%20Friction%20of%20Fluids%20on%20the%20Motion%20of%20Pendulums",
+   "link_kind": "catalogue",
+   "link_checked": false,
+   "established": "The drag 6 pi mu a U on a slowly moving sphere.",
+   "takes_up": [
+    {
+     "id": "stokes1845",
+     "kind": "solid"
+    }
+   ],
+   "passes_on": [],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    16
+   ],
+   "reference": "stokes1851effect",
+   "dossiers": [
+    "ch16.md"
+   ]
+  },
+  {
+   "id": "reynolds1883",
+   "register": false,
+   "authors": [
+    "Osborne Reynolds"
+   ],
+   "title": "An Experimental Investigation of the Circumstances Which Determine Whether the Motion of Water Shall Be Direct or Sinuous",
+   "venue": "Philosophical Transactions of the Royal Society 174, 935-982",
+   "year": 1883,
+   "link": "https://doi.org/10.1098/rstl.1883.0029",
+   "link_kind": "doi",
+   "link_checked": false,
+   "established": "Flow in a pipe turns from direct to sinuous at a critical value of the number now named for Reynolds.",
+   "takes_up": [
+    {
+     "id": "stokes1845",
+     "kind": "solid"
+    },
+    {
+     "id": "poiseuille1846",
+     "kind": "solid"
+    }
+   ],
+   "passes_on": [],
+   "part": "II Mechanics becomes analytical",
+   "chapters": [
+    16
+   ],
+   "reference": "reynolds1883experimental",
+   "dossiers": [
+    "ch16.md"
    ]
   },
   {
@@ -4199,7 +4452,8 @@
    "reference": "courant1928partiellen",
    "dossiers": [
     "30.md",
-    "appb.md"
+    "appb.md",
+    "ch16.md"
    ]
   },
   {
