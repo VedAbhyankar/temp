@@ -22,7 +22,7 @@ from __future__ import annotations
 import math
 
 from mathematics import symbolic as S
-from simulation.language.emit import (AXIS_NAMES, Emitted, NotEmitted, Program, _dot, planet_potential)
+from simulation.language.emit_program import (AXIS_NAMES, Emitted, NotEmitted, Program, _dot, planet_potential)
 
 TERMS = ("uniform field", "planet field", "given force", "pair force", "gravitation", "gravity field", "scheduled field",
          "field switch")

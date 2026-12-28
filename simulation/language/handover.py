@@ -145,7 +145,7 @@ def _quantity_text(value) -> str:
     return printer.value_text(shown)
 
 
-def prepare(text: str, *, file: str, folder=None, root=None):
+def prepare(text: str, *, file: str, folder=None, root=None, check_fn=None, run_fn=None, default_root=None):
     """The program with its hand-over written in (rule 6.4.6), or None where it has no `start from` line."""
     lines = text.split("\n")
     starts = [(n, START.match(line)) for n, line in enumerate(lines, start=1) if START.match(line)]
@@ -215,12 +215,12 @@ def prepare(text: str, *, file: str, folder=None, root=None):
             asks[(thing, "v", None)] = f"{thing}.v at {moment}"
     labels = {key: f"{PREFIX}{k}" for k, key in enumerate(asks)}
     added = "\n".join(f"ask {labels[key]} = {reading}" for key, reading in asks.items())
-    from simulation.language import answers, pipeline, run as run_module
+    from simulation.language import answers
 
     token = _CHAIN.set(chain + (here,))
     try:
-        checked = pipeline.check(other_text + "\n" + added + "\n", file=str(path), folder=path.parent,
-                                 root=root if root is not None else pipeline.ROOT)
+        checked = check_fn(other_text + "\n" + added + "\n", file=str(path), folder=path.parent,
+                           root=root if root is not None else default_root)
         if checked.form is None:
             first = checked.errors[0] if checked.errors else None
             if first is not None and first.code == "E703":  # the chain returns to itself further on
@@ -231,7 +231,7 @@ def prepare(text: str, *, file: str, folder=None, root=None):
             found.append(_error("E802", file, line, lines[line - 1], name_first, name_first + len(name) - 1,
                                 f"{path.name} does not run, so it hands nothing: {why}"))
             return Prepared(text, line, errors=tuple(found), file=file)
-        ran = run_module.run(checked.form)
+        ran = run_fn(checked.form)
         if not ran.ok:
             found.append(_error("E802", file, line, lines[line - 1], name_first, name_first + len(name) - 1,
                                 f"the run of {path.name} stops before the moment: {ran.errors[0].message}"))

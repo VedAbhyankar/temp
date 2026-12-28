@@ -37,7 +37,7 @@ from physics.kinematics import curvilinear
 from physics.relativity.general import solutions, weak_field
 from physics.relativity.general.spacetime import Metric
 from simulation.language import emit_targets
-from simulation.language.emit import hamilton_program
+from simulation.language.emit_program import hamilton_program
 
 C = 299792458.0
 G = weak_field.G_NEWTON

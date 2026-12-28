@@ -1138,9 +1138,9 @@ FORCE_KINDS = ("given force", "pair force", "one-sided pair force")
 
 def inertia_of(particle):
     """A rigid body's moment of inertia about its centre from its shape and mass (A6.2), as the Scene takes it."""
-    from simulation.language import run
+    from simulation.language.values import to_engine_value
     rigid = particle.data["rigid"]
-    shape = run._engine(rigid["shape"], {})
+    shape = to_engine_value(rigid["shape"], {})
     return shape.inertia(particle.mass.to_quantity())
 
 

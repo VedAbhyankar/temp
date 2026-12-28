@@ -321,19 +321,7 @@ class ScheduledAcceleration:
         )
 
 
-class ScheduledForce:
-    """At `time`, the body `object_id`'s force `name` becomes `force`, or ends
-    (force None). `reaction`: the change is the second body's half of a pair
-    (A2.18)."""
-
-    __slots__ = ("time", "object_id", "name", "force", "reaction")
-
-    def __init__(self, time, object_id, name, force, reaction=False):
-        self.time, self.object_id, self.name, self.force = time, object_id, name, force
-        self.reaction = reaction
-
-    def __repr__(self):
-        return f"ScheduledForce({self.object_id!r}, at {self.time}, {self.name} = {self.force})"
+from simulation.scene_types import ScheduledForce, Watch  # noqa: F401
 
 
 class ScheduledField:
@@ -527,22 +515,7 @@ def _descartes_after(first, second, least_speed, least_size):
     return (right_after, left_after), kept
 
 
-class Watch:
-    """A question asked of the motion. kind "position": when does the body
-    object_ids[0] reach `target`, a position? "velocity": when does it reach
-    `target`, a velocity? "meeting": when are the bodies object_ids[0] and [1]
-    at the same place (target None)? In a scene of two or three axes, `axis`
-    names the axis asked about (A1.15); on a line it is None."""
-
-    __slots__ = ("kind", "object_ids", "target", "axis")
-
-    def __init__(self, kind, object_ids, target, axis=None):
-        self.kind, self.object_ids, self.target = kind, tuple(object_ids), target
-        self.axis = axis
-
-    def __repr__(self):
-        along = "" if self.axis is None else f", axis {self.axis}"
-        return f"Watch({self.kind!r}, {self.object_ids}, {self.target}{along})"
+# Watch is imported and re-exported from simulation.scene_types above.
 
 
 class Occurrence:

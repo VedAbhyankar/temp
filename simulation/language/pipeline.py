@@ -15,93 +15,21 @@ from pathlib import Path
 from typing import Optional
 
 from simulation.language import action, check as check_module, errors, expand, form as F, lexer, lower, names, parser
-from simulation.language import printer, tables
+from simulation.language import printer, run_core, tables
+from simulation.language.stages import (  # noqa: F401
+    ROOT,
+    Linked,
+    _Elided,
+    check_stage,
+    lex_stage,
+    link_stage,
+    parse_stage,
+)
 
-ROOT = Path(__file__).resolve().parents[2]
 STAGES = ("lex", "parse", "link", "check", "action", "emit", "lower", "run")
 FAILED = "the program has an error"
 FRAGMENT_REASON = "a fragment is checked and not lowered"
 SUPPRESSED_BY_FRAGMENT = ("E604",)
-
-
-# ---- lex and parse --------------------------------------------------------------------------------------------------
-
-
-def lex_stage(text: str, file: str) -> lexer.Lexed:
-    """Text to tokens (L1 to L11)."""
-    return lexer.lex(text, file=file)
-
-
-def parse_stage(text: str, file: str) -> parser.ParsedProgram:
-    """Text to the syntax tree (sections 2.2 to 2.7). The parser lexes the text itself."""
-    return parser.parse_program(text, path=file)
-
-
-# ---- link -------------------------------------------------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class Linked:
-    """A parsed program with its includes replaced by the parts' statements (each part checked against
-    worlds/scene.lock) and its names resolved.
-
-    flat: the text with the parts in place; origin: (file, line) of each line of flat; parts: F.Source of each part;
-    parsed: the parse of flat; resolution: names.Resolution; errors: the parse's, the parts' and the names' errors."""
-
-    file: str
-    text: str
-    flat: str
-    origin: Optional[tuple]
-    parts: tuple
-    parsed: parser.ParsedProgram
-    resolution: Optional[names.Resolution]
-    errors: tuple
-    expansion: object = None
-
-
-@dataclass(frozen=True)
-class _Elided:
-    """A name that the lines a fragment's `...` stands for declare: a name token with no span (B16, B26)."""
-
-    text: str
-    span: object = None
-
-
-def link_stage(text: str, *, file: str, folder: Optional[Path] = None, root: Optional[Path] = ROOT,
-               parsed: Optional[parser.ParsedProgram] = None, table=None, elided=()) -> Linked:
-    """Parse to linked: includes resolved against worlds/scene.lock (E701 to E705), names resolved (E301 to E310)."""
-    folder = Path(file).parent if folder is None else Path(folder)
-    table = table if table is not None else tables.load_constructs()
-    parsed = parsed if parsed is not None else parse_stage(text, file)
-    expansion = expand.expand(text, file=file, folder=folder, root=root)
-    found = list(parsed.errors) + list(expansion.errors)
-    if parsed.tree is None:
-        return Linked(file, text, text, None, (), parsed, None, _sorted(found), expansion)
-    flat, origin, parts, program = text, None, (), parsed
-    if not (parsed.errors or expansion.errors):
-        flat, origin, parts = lower._flatten(text, file=file, folder=folder, root=root)
-        program = parser.parse_program(flat, path=file)
-        if program.tree is None:
-            return Linked(file, text, flat, origin, parts, program, None, _sorted(found + list(program.errors)),
-                          expansion)
-    declared = tuple(program.declared) + tuple(_Elided(name) for name in elided)
-    resolution = names.resolve(program.tree, file=file, source=flat, constructs=table, declared=declared)
-    return Linked(file, text, flat, origin, parts, program, resolution, _sorted(found + list(resolution.errors)),
-                  expansion)
-
-
-# ---- check, lower ----------------------------------------------------------------------------------------------
-
-
-def check_stage(linked: Linked, *, table=None) -> check_module.Checked:
-    """Linked to the check stage's result: the errors of types, units, slots, statements, counts, tiers, axes and
-    assumptions (the link's errors not repeated), the values, the axes and the tier, in one walk (check.py)."""
-    table = table if table is not None else tables.load_constructs()
-    if linked.parsed.tree is None:
-        return check_module.Checked((), {}, (), 1, "0", "0")
-    checked = check_module.check(linked.parsed.tree, file=linked.file, source=linked.flat, table=table,
-                                 resolution=linked.resolution)
-    return dataclasses.replace(checked, errors=tuple(e for e in checked.errors if e not in linked.errors))
 
 
 def action_stage(linked: Linked, *, table=None, checked=None):
@@ -166,7 +94,9 @@ def check(text: str, *, file: str, folder: Optional[Path] = None, root: Optional
     if not fragment and not declare:
         from simulation.language import handover  # rule 6.4.6: a world that starts from another world's state
         try:
-            prepared = handover.prepare(text, file=file, folder=folder, root=root)
+            prepared = handover.prepare(
+                text, file=file, folder=folder, root=root, check_fn=check, run_fn=run_core.run, default_root=ROOT
+            )
         except Exception as exc:  # the compiler's own failure: E901 on the first line
             return Checked(file, (_compiler_error(file, text, exc),), sources, None, "the compiler failed")
         if prepared is not None:

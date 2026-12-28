@@ -68,8 +68,7 @@ _DIGITS = re.compile(r"[0-9]+")
 _INTEGER = re.compile(r"[0-9]+")
 
 
-class NotLowered(Exception):
-    """A program or a feature the lowering does not build yet: its sprint or ruling is named in the message."""
+from simulation.language.stages import NotLowered, _flatten  # noqa: F401
 
 
 class LowerError(Exception):
@@ -97,64 +96,18 @@ class _Pending:
 def lower(text, *, file="program.scene", table=None, folder=None, root=None) -> F.Form:
     """The intermediate form of a program (I1), before the action IR. Its includes are read from `folder`, then from
     worlds/parts/ under `root` (S44). Raises LowerError with the errors of the link and the check, or with E224."""
-    from simulation.language import pipeline
+    from simulation.language import stages
 
-    linked = pipeline.link_stage(text, file=file, folder=Path(folder) if folder is not None else Path("."), root=root,
-                                 table=table)
+    linked = stages.link_stage(
+        text, file=file, folder=Path(folder) if folder is not None else Path("."), root=root, table=table
+    )
     for first in (linked.parsed.errors, linked.expansion.errors):  # the parse's, then the parts' (S44, S45)
         if first:
             raise LowerError(first)
-    checked = pipeline.check_stage(linked, table=table)
+    checked = stages.check_stage(linked, table=table)
     if linked.errors or checked.errors:
         raise LowerError(sorted(dict.fromkeys(linked.errors + checked.errors), key=errors.sort_key))
     return _Lowering(linked, checked, table if table is not None else tables.load_constructs()).form()
-
-
-def _flatten(text, *, file, folder, root):
-    """W1's include: each include line replaced by its part's statements, each bound param's value replaced by the
-    binding's expression. The expansion has checked the part's hash (S45, E702, E705) before this. Returns the
-    program's text, the file and line of each of its lines, and the parts' sources (path and hash, I1)."""
-    folder = Path(folder) if folder is not None else Path(".")
-    parsed = parser.parse_program(text, path=file)
-    main = text.split("\n")
-    flat, origin, parts = [], [], []
-    cursor = 1  # the next line of the program to copy, counted from 1
-    for statement in parsed.tree.body.statements:
-        alt = statement.alternative
-        if not isinstance(alt, S.Include):
-            continue
-        first = statement.span.start_line
-        flat.extend(main[cursor - 1:first - 1])
-        origin.extend((file, n) for n in range(cursor, first))
-        found = expand._find_part(alt.name.text, folder, root)
-        shown = expand._shown_path(found, root)
-        data = found.read_bytes()
-        parts.append(F.Source(shown, expand.part_hash(data)))
-        part_text = data.decode("utf-8")
-        part = parser.parse_program(part_text, path=shown).tree
-        bound = {b.name.text: b for b in alt.bindings}
-        lines = part_text.split("\n")
-        body = list(part.body.statements)
-        start = min(st.span.start_line for st in body) if body else len(lines) + 1
-        edits = {}
-        for st in body:
-            if isinstance(st.alternative, S.Param) and st.alternative.name.text in bound:
-                target = st.alternative.value.span
-                binding = bound[st.alternative.name.text].value.span
-                if target.start_line != target.end_line or binding.start_line != binding.end_line:
-                    raise NotLowered(f"the binding of {st.alternative.name.text}: a value over two lines")
-                edits[target.start_line] = (target, S.text(main, binding))
-        for number in range(start, len(lines) + 1):
-            line = lines[number - 1]
-            if number in edits:
-                target, value = edits[number]
-                line = line[:target.start_col - 1] + value + line[target.end_col:]
-            flat.append(line)
-            origin.append((shown, number))
-        cursor = statement.span.end_line + 1
-    flat.extend(main[cursor - 1:])
-    origin.extend((file, n) for n in range(cursor, len(main) + 1))
-    return "\n".join(flat), tuple(origin), tuple(parts)
 
 
 def _ordered(pending) -> list:

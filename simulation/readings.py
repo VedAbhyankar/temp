@@ -63,7 +63,8 @@ from simulation import propagation as propagation_rows
 from simulation import rigidity as limits
 from simulation import universe as universes
 from simulation import relativity as relativistic
-from simulation.scene import ScheduledForce, Watch
+from simulation.reading_core import _readings_now, figure, reading_of  # noqa: F401
+from simulation.scene_types import ScheduledForce, Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
 AXIS_NAMES = ("x", "y", "z", "w")  # along, up, across (A1.10), and the fourth of four (A1.14)
@@ -71,25 +72,7 @@ RESTARTS = ("v", "collision", "contact")  # A4.11, A7.15: velocities set in an i
 
 
 
-@state_cached
-def _readings_now(scene):
-    """Every body's reading at this state, the system's accelerations read once for all of them
-    (a body that raises keeps its error, raised again where that body is read)."""
-    shared, found = {"fixed": True}, {}  # "fixed": no step runs between the readings
-    for obj in scene.objects():
-        try:
-            found[obj.id] = scene.reading(obj.id, shared)
-        except Exception as failure:
-            found[obj.id] = failure
-    return found
-
-
-def reading_of(scene, object_id):
-    """The body's reading now (Scene.reading), taken once for each state of the scene."""
-    found = _readings_now(scene)[object_id]
-    if isinstance(found, Exception):
-        raise found
-    return found
+# _readings_now and reading_of are imported and re-exported from simulation.reading_core.
 
 
 def forces_of(scene, object_id):
@@ -129,20 +112,7 @@ def _bent_ends(scene, x):
     return {"x_ends": (x.lower, x.upper)}
 
 
-def figure(value, norm=None):
-    """A quantity as plain data, {"value", "radius", "unit"}; a vector as
-    {"unit", "axes", "components": [{"value", "radius"}, ...], "magnitude"}:
-    every component with its own range, and the length with its own (A1.18).
-    norm: the scene's norm the length is read by (A1.26); None is Euclid's."""
-    if isinstance(value, Vector):
-        size = value.magnitude() if norm is None else norm.length(value)  # A1.26, as bent
-        return {
-            "unit": str(value.dimension),
-            "axes": value.axes,
-            "components": [{"value": c.value, "radius": c.radius} for c in value],
-            "magnitude": figure(size),
-        }
-    return {"value": value.value, "radius": value.radius, "unit": str(value.dimension)}
+# figure is imported and re-exported from simulation.reading_core.
 
 
 def _values(value):

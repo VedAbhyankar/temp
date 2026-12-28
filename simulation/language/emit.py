@@ -25,141 +25,21 @@ import math
 from dataclasses import dataclass, field
 
 from mathematics import symbolic as S
-
-AXIS_NAMES = ("x", "y", "z", "w")
-METHODS = ("stormer-verlet", "rk4", "boris")
-
-
-class NotEmitted(Exception):
-    """A world the emit stage does not hold yet: the reason names the part (the reference engine runs it)."""
-
-
-# ---- the program: straight-line interval operations ------------------------------------------------------------------
-
-
-def enclose(r):
-    """(lo, hi) floats around the exact rational r: Python's int / int rounds correctly to the nearest float, so one
-    step each way encloses r; an r a float holds exactly is the point (r, r)."""
-    p, q = r
-    v = p / q
-    if v.as_integer_ratio() == (p, q):
-        return (v, v)
-    return (math.nextafter(v, -math.inf), math.nextafter(v, math.inf))
-
-
-class Program:
-    """Interval operations in order. Each instruction is (op, args...) and makes one value, named by its index:
-
-    in NAME | k LO HI | add A B | sub A B | mul A B | div A B | neg A | sqr A | sqrt A | sin A | cos A
-    guard A WHY (A itself; the run fails, naming WHY, where A may lie below 0)
-
-    `value` lowers an expression of mathematics.symbolic into instructions, with every subexpression made once."""
-
-    def __init__(self):
-        self.code, self.inputs, self.outputs = [], [], []
-        self._made, self._consts, self._cache = {}, {}, {}
-
-    def emit(self, *instruction):
-        found = self._made.get(instruction)
-        if found is None:
-            found = self._made[instruction] = len(self.code)
-            self.code.append(instruction)
-        return found
-
-    def input(self, name):
-        index = self.emit("in", name)
-        self.inputs.append(name)
-        return index
-
-    def const(self, r):
-        lo, hi = enclose(r)
-        return self.emit("k", lo, hi)
-
-    def point(self, index):
-        """The float of a point constant, else None."""
-        ins = self.code[index]
-        return ins[1] if ins[0] == "k" and ins[1] == ins[2] else None
-
-    def add(self, a, b):
-        return self.emit("add", *sorted((a, b)))
-
-    def sub(self, a, b):
-        return self.emit("sub", a, b)
-
-    def mul(self, a, b):
-        return self.emit("mul", *sorted((a, b)))
-
-    def div(self, a, b):
-        return self.emit("div", a, b)
-
-    def total(self, values):
-        out = values[0]
-        for v in values[1:]:
-            out = self.add(out, v)
-        return out
-
-    def value(self, e, env):
-        """The instruction that gives expression e, each variable from env (name -> instruction)."""
-        key = (e, tuple(sorted(env.items())))
-        found = self._cache.get(key)
-        if found is not None:
-            return found
-        if e == S.ZERO:
-            found = self.const(S.ZERO_R)
-        else:
-            plus, minus = [], []
-            for coef, mono in e[1]:
-                size = (abs(coef[0]), coef[1])
-                term = self._monomial(size, mono, env)
-                (plus if coef[0] > 0 else minus).append(term)
-            if plus:
-                found = self.total(plus)
-                for m in minus:
-                    found = self.sub(found, m)
-            else:
-                found = self.emit("neg", self.total(minus))
-        self._cache[key] = found
-        return found
-
-    def _monomial(self, coef, mono, env):
-        factors = [self._factor(base, exponent, env) for base, exponent in mono]
-        if not factors:
-            return self.const(coef)
-        out = factors[0]
-        for f in factors[1:]:
-            out = self.mul(out, f)
-        if coef != S.ONE_R:
-            if coef[0] == 1 and coef[1] > 1:  # 1/q: one division, tighter than times an enclosed 1/q
-                return self.div(out, self.const((coef[1], 1)))
-            out = self.mul(self.const(coef), out)
-        return out
-
-    def _base(self, base, env):
-        if base[0] == "var":
-            if base[1] not in env:
-                raise NotEmitted(f"the variable {base[1]} has no value in this program")
-            return env[base[1]]
-        if base[0] == "sum":
-            return self.value(base, env)
-        return self.emit(base[1], self.value(base[2], env))
-
-    def _factor(self, base, exponent, env):
-        b = self._base(base, env)
-        p, q = exponent
-        if q == 2:
-            b, p = self.emit("sqrt", b), p
-        elif q != 1:
-            raise NotEmitted(f"an exponent {p}/{q}: the emitted arithmetic holds integer and half-integer powers")
-        n = abs(p)
-        out = self._integer_power(b, n)
-        return self.div(self.const(S.ONE_R), out) if p < 0 else out
-
-    def _integer_power(self, b, n):
-        if n == 1:
-            return b
-        if n % 2 == 0:
-            return self.emit("sqr", self._integer_power(b, n // 2))
-        return self.mul(self._integer_power(b, n - 1), b)
+from simulation.language.emit_program import (  # noqa: F401
+    AXIS_NAMES,
+    METHODS,
+    Emitted,
+    NotEmitted,
+    Program,
+    _auxiliaries,
+    _dot,
+    _renamed,
+    enclose,
+    geodesic_rates_program,
+    hamilton_program,
+    metric_program,
+    planet_potential,
+)
 
 
 # ---- the model of a world written with the action's rows -------------------------------------------------------------
@@ -184,10 +64,6 @@ def _vec_sub(a, b):
 
 def _scale(s, v):
     return [S.multiply(s, x) for x in v]
-
-
-def _dot(a, b):
-    return S.add(*(S.multiply(x, y) for x, y in zip(a, b)))
 
 
 class Names:
@@ -308,14 +184,6 @@ class _Trees:
                 return S.FUNCTIONS[name](args[0])
             raise NotEmitted(f"the function {name}: the emitted runtime holds sin, cos, sqrt, exp and log")
         raise NotEmitted(f"an expression tree {tree!r}")
-
-
-def planet_potential(m, x, gm, radius):
-    """U = G M m (r - R) / (r R), written as the reference writes it (physics.analytical.potentials.planet_pull):
-    rise = |x|^2 + 2 R y, r = sqrt(rise + R^2), U = G M m rise / (R r (r + R))."""
-    rise = S.add(_dot(x, x), S.multiply(S.number(2), radius, x[1]))
-    r = S.sqrt(S.add(rise, S.power(radius, 2)))
-    return S.divide(S.multiply(gm, m, rise), S.multiply(radius, r, S.add(r, radius)))
 
 
 def rows_model(text):
@@ -687,67 +555,6 @@ def _blocks(mass):
 
 
 # ---- the emitted world -----------------------------------------------------------------------------------------------
-
-
-@dataclass
-class Emitted:
-    """A world's emitted step: the state's names, the programs, and what the run reads."""
-
-    name: str
-    method: str
-    h: float
-    state: list  # names of the state's intervals, in order (the last is t)
-    init: Program  # the start's numbers -> the state
-    step: Program  # the state -> the state one step on
-    observe: Program  # the state -> the watched quantities
-    start: list  # the init program's inputs, floats
-    observables: list = field(default_factory=list)  # names of observe's outputs
-    stop_steps: int = 0  # stop after so many steps (0: by a watch)
-    watches: list = field(default_factory=list)  # (label, observable index, value)
-    stop_watch: str = ""
-    listing: list = field(default_factory=list)  # the equations as text, for `stage emit`
-    compare: list = field(default_factory=list)  # the state's indices the reference also reports
-    scene_bodies: list = field(default_factory=list)  # the Scene's bodies in the state's order (method "scene")
-    phases: list = field(default_factory=list)  # (first step, step program) of each phase; [] or [(0, step)]: one
-    observed_compare: list = field(default_factory=list)  # (observe output, the reference's index) also compared
-    jacobian: Program = None  # the box of states -> the step's Jacobian over it, row-major (Lohner's method);
-    # for the implicit midpoint rule, the Jacobian of the field X
-    field: Program = None  # the implicit midpoint rule: the state -> X = (q', p'); then `step` is None
-
-    def __post_init__(self):
-        if not self.phases:
-            self.phases = [(0, self.step)]
-
-    def blocks(self):
-        """The coordinates in groups that do not act on one another: the connected parts of the step's Jacobian,
-        from its exact zeros. Lohner's frame is carried for each group apart (decision E9)."""
-        nc = len(self.state) - 1
-        if self.jacobian is None:
-            return [list(range(nc))]
-        zero = self.jacobian.code
-        group = list(range(nc))
-
-        def root(i):
-            while group[i] != i:
-                group[i] = group[group[i]]
-                i = group[i]
-            return i
-
-        for i in range(nc):
-            for j in range(nc):
-                ins = zero[self.jacobian.outputs[i * nc + j]]
-                if i != j and not (ins[0] == "k" and ins[1] == 0.0 and ins[2] == 0.0):
-                    group[root(i)] = root(j)
-        found = {}
-        for i in range(nc):
-            found.setdefault(root(i), []).append(i)
-        return sorted(found.values())
-
-    def source_key(self):
-        return json.dumps([self.method, self.h, self.state, self.init.code, self.step.code if self.step else None,
-                           self.observe.code, self.jacobian.code if self.jacobian else None,
-                           self.field.code if self.field else None, self.start]
-                          + [[k, p.code] for k, p in self.phases[1:]], sort_keys=True)
 
 
 def _apparatus(form):
@@ -1267,18 +1074,6 @@ class _GeodesicEquations:
         self.accelerations = accelerations
 
 
-def _renamed(metric):
-    """The metric's parameters put in and its coordinates renamed q0..q3 (the emit stage's names)."""
-    bound = metric.bound(metric.parameters) if metric.parameters else metric
-    return bound, {x: S.variable(f"q{i}") for i, x in enumerate(bound.coordinates)}
-
-
-def _auxiliaries(program, bound, ren, env):
-    """Each auxiliary of the metric (Kerr-Schild's r) made once from its expression, into env."""
-    for name, (e, _) in bound.auxiliary.items():
-        env[name] = program.value(S.substitute(e, ren), env)
-
-
 def emit_geodesic(metric, h, start, steps, name="a geodesic"):
     """One geodesic of `metric` as an emitted RK4 run in proven ranges (rules 3 and 4 of spacetime.py).
 
@@ -1311,40 +1106,3 @@ def emit_geodesic(metric, h, start, steps, name="a geodesic"):
     listing = [f"d2 {x}/dlambda2 = {S.text(a)}" for x, a in zip(bound.coordinates, acc)]
     return Emitted(name, "rk4", h, state, init, step, observe, list(start) + [0.0], names, stop_steps=steps,
                    listing=listing, jacobian=_rows_jacobian(_GeodesicEquations(acc), state, 4, hr, "rk4"))
-
-
-def hamilton_program(metric):
-    """The rates (dx^mu/dlambda, dp_mu/dlambda) of rule 5 of spacetime.py as one Program: inputs q0..q3, p0..p3,
-    outputs the eight rates. For the float kernels of many rays (the ray tracer)."""
-    bound, ren = _renamed(metric)
-    mom = [f"p{i}" for i in range(4)]
-    dx, dp = bound.hamilton_equations(mom)
-    program = Program()
-    env = {f"q{i}": program.input(f"q{i}") for i in range(4)}
-    env.update({p: program.input(p) for p in mom})
-    _auxiliaries(program, bound, ren, env)
-    program.outputs = [program.value(S.substitute(e, ren), env) for e in dx + dp]
-    return program
-
-
-def metric_program(metric):
-    """g_mu_nu (row-major, 16 outputs) as one Program of inputs q0..q3: for tetrads and redshifts at points."""
-    bound, ren = _renamed(metric)
-    program = Program()
-    env = {f"q{i}": program.input(f"q{i}") for i in range(4)}
-    _auxiliaries(program, bound, ren, env)
-    program.outputs = [program.value(S.substitute(bound.g[i][j], ren), env) for i in range(4) for j in range(4)]
-    return program
-
-
-def geodesic_rates_program(metric):
-    """(v, -Gamma v v) of rules 3 and 4 as one Program: inputs q0..q3, v0..v3, outputs the eight rates."""
-    bound, ren = _renamed(metric)
-    vel = [f"v{i}" for i in range(4)]
-    acc = [S.substitute(a, ren) for a in bound.geodesic_accelerations(vel)]
-    program = Program()
-    env = {f"q{i}": program.input(f"q{i}") for i in range(4)}
-    env.update({v: program.input(v) for v in vel})
-    _auxiliaries(program, bound, ren, env)
-    program.outputs = [env[v] for v in vel] + [program.value(a, env) for a in acc]
-    return program

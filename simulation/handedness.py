@@ -79,7 +79,7 @@ def about_origin(scene, object_id, state=None):
     `state`: the body's (x, v) at another moment (a recorded sample), the scene's reading now when None.
     """
     if state is None:
-        from simulation.readings import reading_of  # the state's one reading of the body
+        from simulation.reading_core import reading_of  # the state's one reading of the body
 
         reading = reading_of(scene, object_id)
         place, velocity = reading.x, reading.v

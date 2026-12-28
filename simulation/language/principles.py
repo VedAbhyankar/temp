@@ -1884,7 +1884,7 @@ def ideal_parts(world, scene):
     """Decision I2: each ideal part's edge with its small parameter read from the run, and decision I1's energy
     ledger: the energy each unilateral impact takes, and the balance E0 - E - (the impacts) over the main run."""
     from physics.theories import tree as theory_tree
-    from simulation.language import regime
+    from simulation.language import regime_core as regime
     rows = []
     record = scene.lagrangian_component().records.get("world") if scene is not None else None
     system = record.system if record is not None else None
@@ -1932,7 +1932,7 @@ def ideal_parts(world, scene):
 def _regime(world, groups, scene=None, names=None):
     """The tree's inference over the run's states (simulation/language/regime.py: infer, then walk from the node it
     picks to the root), and the steps; at the start alone (the sandbox's Guide, no run) the walk is left to the run."""
-    from simulation.language import regime
+    from simulation.language import regime_core as regime
     pairs, walk = [], []
     if scene is None:
         pairs.append(("regime walk", "read from a run: tools/world.py principles or theory"))
