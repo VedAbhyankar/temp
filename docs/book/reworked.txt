@@ -1,16 +1,25 @@
-# Documents of docs/book/src/ whose rework is finished: one per line, the file's name without .md.
-# tests/test_book.py holds each one to the rule that its main text never names the project ("the engine",
-# "the tier", "the code", "the simulation's code"); the project's narration goes in ::: sim blocks.
-# See docs/book/REWORK.md. Add a line when a document's rework merges.
-01-numbers
-02-falling
+# Documents of docs/book/src/ held to the rule that main text never names the project ("the engine",
+# "the tier", "the code", "the simulation's code"); project notes live in ::: sim blocks.
+prologue-1-number-and-ratio
+prologue-2-measure-and-its-error
 03-the-heavens-before-the-telescope
-29-diffusion
 04-keplers-orbits-and-galileos-telescope
+05-falling
+06-space-and-projectiles
+07-collisions-and-the-quantity-of-motion
+08-circular-motion-and-the-pendulum
+09-newtons-laws
+10-universal-gravitation
+11-the-calculus
+12-the-equation-of-motion
+15-contact-impact-and-friction
+16-fluids
 20-optics
 21-temperature-and-pressure
 23-the-same-speed-for-everyone
 25-clocks-in-gravity
 26-orbits-in-curved-spacetime
-30-flow
+29-diffusion
 interlude-a-numbers-in-a-machine
+interlude-b-stepping-a-law
+interlude-c-solving-many-contacts-at-once

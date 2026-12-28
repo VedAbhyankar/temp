@@ -1,9 +1,18 @@
 # How the book is written
 
-This sheet replaces the style sheet of 2026-11-15. It follows the rewrite plan (`docs/project/plans/book_rewrite.md`,
-sections 2, 5 and 6) and the owner's judgement of Chapters 1 to 3 and Interlude A (note 175, and again on
-2026-12-25): unreadable, for faults that section 3 below shows one by one. The outline is `docs/book/OUTLINE.md`, the
-papers `docs/book/papers.json`, the symbols and terms `docs/book/notation.md`.
+This sheet governs `docs/book/` as a self-contained graduate+ physics monograph (revised 2026-12-28). `docs/book/` is exempt from `tools/style.py`'s technical-doc regexes so prose keeps natural scholarly cadence, rhetorical momentum, and mathematical precision. The models come first: `docs/book/MODELS.md` (Arnold, Weinberg, Landau–Lifshitz, MTW, Griffiths, Shankar, Tao, Stein–Shakarchi, Nahin).
+
+## 0. The graduate+ monograph standard (non-negotiable)
+
+1. **Mathematical depth without freshman filler.** Build the genuine mathematical architecture from first principles—manifolds, Banach contraction proofs, Grönwall stability, symplectic 2-forms, convex analysis, Cauchy stress, tensor calculus, spectral theory—rather than spending pages on elementary algebra or single-variable Calc I steps. Every theorem cited in an argument is proved self-contained or explicitly referenced to its proof earlier in the book.
+2. **Natural, authoritative scholarly prose.** Write like a master physicist addressing a sharp graduate student—varied sentence rhythm, physical sharpness, clear intellectual tension, and zero robotic parataxis. Never sacrifice clarity or voice to mechanical phrase-ban regexes.
+3. **Zero synthetic simulation padding in main prose.** The text must stand as a timeless monograph even if no software existed. Never interrupt exposition with "The world `FOO_BAR` sets up..." summaries or 6-digit synthetic run readouts. Computational notes, world file paths, and numerical verification details live strictly inside collapsed `::: sim` blocks and the dedicated computational interludes.
+4. **Honest scholarship.** Cite primary texts only when read and verified; never invent parameters to work around garbled OCR, and state systematic measurement uncertainties plainly.
+5. **Substantive worked examples and graduate problems.** Every chapter includes non-trivial worked `::: example` derivations and graduate-level `::: problem` sets testing genuine mathematical and physical mastery, followed by a concise `## Notes and references` section.
+
+---
+
+The earlier diagnostic notes below remain for reference on specific faults already identified in Chapters 1 to 3.
 
 The models come first. `docs/book/MODELS.md` names the books on this machine that the owner set as the reference for
 voice, history, openings, mathematics on the page, worked examples, figures, citations and scope (2026-12-27), with

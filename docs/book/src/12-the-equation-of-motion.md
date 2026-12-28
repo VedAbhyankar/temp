@@ -1,400 +1,480 @@
 # The equation of motion
 
-The second law of the *Principia* reads: "Mutationem motus proportionalem esse vi motrici impressae, & fieri secundum lineam rectam qua vis illa imprimitur", the change of motion is proportional to the motive force impressed, and takes place along the straight line in which that force is impressed.[@newton1726principia, Axioms, Law II] The change it speaks of is a finite change of the quantity of motion: a given force produces a given change, twice the force twice the change, whether the force acts at once or by degrees. A force that acts without pause, like the pull of the Sun on a planet, Newton handles in the first proposition of Book I as a series of blows at equal small intervals, and lets the intervals shrink until the polygon of the motion becomes a curve.[@newton1726principia, Book I, Prop. 1] Every orbit of Book I and every resisted motion of Book II is then found by a construction made for that problem: a figure, a sagitta, an area, a limit of ratios worked out on that figure.
+Newton's second law in the *Principia* is not a differential equation. It is a geometric statement of proportion between an impressed impulse and the resulting change of momentum: "Mutationem motus proportionalem esse vi motrici impressae, & fieri secundum lineam rectam qua vis illa imprimitur."[@newton1726principia, Axioms, Law II] When a force acts continuously—gravity pulling a planet, a fluid resisting a projectile—Newton approximates it in Book I, Proposition 1 as a sequence of discrete blows at equal infinitesimal intervals, constructs a polygonal trajectory, and passes to the limit of ratios on a diagram tailored to that individual force law.[@newton1726principia, Book I, Prop. 1] Every new force requires a new geometric construction.
 
-The law therefore gives no equation into which a force can be put and from which the motion can be taken. A stone thrown through air, pulled down by its weight and pushed back along its path by the air, needs a figure of its own, and so does a stone thrown through air of another density. Two things were missing. One was a calculus in which a rate and its change are quantities that can be written down and integrated, the subject of {{ref:ch:11}}. The other was a way of dividing a motion in three dimensions into parts that can each be treated alone. Leonhard Euler{{index:Euler, Leonhard}} wrote the law as a differential equation for a point in his *Mechanica* of 1736, divided it along three fixed directions in a memoir of 1750, and in 1768 gave a way to follow its solution step by step where no integral can be found.
+Turning mechanics from a gallery of geometric problems into a general theory of dynamical systems required two conceptual shifts, both carried out by Leonhard Euler{{index:Euler, Leonhard}}: writing the law of motion as an ordinary differential equation in the *Mechanica* (1736), and resolving that equation along a fixed Cartesian frame independent of the trajectory in his 1750 Berlin memoir. Once the law stands as a first-order vector field on phase space, the deepest questions of classical mechanics become theorems of analysis rather than acts of faith: does an initial state determine a unique future? How rapidly can nearby trajectories diverge? Does the motion survive for all time, or can a smooth force drive a body to infinity in finite time? What geometric quantities survive under the flow, and what happens when a force law resists closed-form quadrature and forces numerical discretization?
 
-## Mechanica {#sec:mechanica}
+This chapter develops that machinery from first principles—from Euler's intrinsic equations and fixed inertial bases, through the Banach contraction proof of Picard–Lindelöf uniqueness, Grönwall stability, finite-time blow-up, Norton's breakdown of Lipschitz determinism, and Liouville's divergence theorem, down to the hodograph reduction of quadratic aerodynamic drag and the global convergence theorem for Euler's polygonal scheme.
 
-The title of Euler's two volumes of 1736 is a programme: *Mechanica sive motus scientia analytice exposita*, mechanics, or the science of motion set out analytically.[@euler1736mechanica] The first volume treats a free point. Its second chapter takes a point that moves along a straight line, with a force pulling it the way it moves, and asks how much its speed grows in a small time. Proposition 19 answers that the increment of the speed is as the force times the element of the time, and the twentieth makes the proportion an equation, with the point's quantity of matter in the denominator.[@euler1736mechanica, §§150–155]
+## Intrinsic geometry and Euler's *Mechanica* {#sec:mechanica}
+
+Euler's *Mechanica sive motus scientia analytice exposita* (1736) systematically translates Newton's geometric dynamics into differential analysis.[@euler1736mechanica] For a point mass moving along a straight line under a tangential force, Propositions 19 and 20 express the speed increment in terms of the force, the mass, and the time or arc-length element.[@euler1736mechanica, §§150–157]
 
 ::: forms Mechanica, Book I, Proposition 20, Corollaries 1 and 3
 "dc = npdt/A" … "cdc = npds/A", with c the speed of the point, p the force pulling along its motion, A its quantity of matter, dt the element of the time, ds the element of the path, and n "the same number" in all cases, depending "neither on the size of the force, on the element of the time, or on the quantity of matter".[@euler1736mechanica, §§155, 157]
 ::: modern
-dv = (F/m) dt  and  v dv = (F/m) ds,
+dv/dt = F/m,   v dv = (F/m) ds,
 
-with v the speed, F the force along the motion, m the mass. The number n carries the units: in SI units, the newton being defined as the force that gives a kilogram one metre per second in each second, n = 1. The second form follows from the first, since ds = v dt.
+with v = ds/dt the speed, F the tangential force, and m the inertial mass. The dimensional constant n reduces to unity in any coherent system where unit force imparts unit acceleration to unit mass.
 :::
 
-The first form states that the force fixes the rate at which the speed changes. Written with the derivative of {{ref:ch:11}},
+Writing v = ds/dt turns the first corollary into a second-order *ordinary differential equation*{{index:differential equation!ordinary}},
 
 dv/dt = F/m,  {#eq:mechanica}
 
-and since the speed is the rate at which the path is covered, v = ds/dt, the equation is a statement about the second derivative of the place:
-
 d²s/dt² = F/m.  {#eq:second-order}
 
-An equation of this kind is an *ordinary differential equation*{{index:differential equation!ordinary}}: an equation that ties an unknown function of one variable, here s(t), to its derivatives. Its *order* is the order of the highest derivative it contains, and equation {{num:eq:second-order}} is of the second order. It does not fix one motion. It fixes how every motion under the force F proceeds, and a particular motion is chosen by giving its state at one instant, the place and the speed.
+In the special case of constant acceleration F/m = g from initial state (s₀, v₀), two elementary quadratures recover
 
-The simplest force shows how the equation yields the motion. Let the force be the weight of the body, F = m g, with g the pull of the Earth per unit mass, taken the same at every height; the body starts at the place s₀ with the speed v₀ at t = 0, and s is measured downward. Equation {{num:eq:mechanica}} becomes
+s(t) = s₀ + v₀ t + ½ g t²,  {#eq:uniform-fall}
 
-dv/dt = g.
-
-The function whose derivative is the constant g is g t plus a constant, and at t = 0 the speed is v₀:
-
-v = v₀ + g t.
-
-The place is the function whose derivative is v:
-
-ds/dt = v₀ + g t,
-
-s = s₀ + v₀ t + ½ g t².  {#eq:uniform-fall}
-
-Galileo's law of fall ({{ref:ch:5}}) is the case v₀ = 0: the distances from rest go as the squares of the times. Two integrations of one equation give what the Third Day of the *Two New Sciences* proved by a chain of theorems in proportion.
-
-The second form of the corollary gives the speed reached at a place without passing through the time. With F = m g and a start from rest at s = 0,
-
-v dv = g ds.
-
-The left side is the differential of ½ v², the right side the differential of g s, and both vanish at the start:
-
-½ v² = g s,
+and eliminating t via v dv = g ds yields the energy relation from rest,
 
 v = √(2 g s).  {#eq:speed-height}
 
-The speed gained in a fall goes as the square root of the height fallen, the rule Galileo assumed for the balls of folio 116v ({{ref:ch:6}}).
+Euler adopted equation {{num:eq:speed-height}} as his convention for speed throughout the *Mechanica* and the 1750 memoir, measuring every speed by the free-fall height h = v²/(2g) that would produce it.[@dias2017euler, on the Mechanica, §§196–201]
 
-Euler made equation {{num:eq:speed-height}} his measure of speed. Later in the *Mechanica*, and again in the memoir of 1750, a speed is named by the height from which a heavy body must fall to acquire it;[@dias2017euler, on the Mechanica, §§196–201] this choice of units fixes the number n, and it reappears below as a factor 2 in his equations of 1750.
+The genuine difficulty begins in three dimensions, where a force acts obliquely to the trajectory. Consider a regular C³ space curve 𝐫(s) parametrized by arclength s, so that the unit tangent 𝐭 = d𝐫/ds satisfies 𝐭·𝐭 = 1. Differentiating gives 𝐭·(d𝐭/ds) = 0; wherever the curvature κ(s) = |d𝐭/ds| does not vanish, define the principal unit normal 𝐧 = κ⁻¹ d𝐭/ds (with radius of curvature ρ = κ⁻¹) and the binormal 𝐛 = 𝐭 × 𝐧. The moving orthonormal triad E(s) = (𝐭, 𝐧, 𝐛) belongs to SO(3) at every point, so its derivative satisfies Eᵀ (dE/ds) + (dEᵀ/ds) E = 0. Skew-symmetry immediately forces the Frenet–Serret equations:
 
-A force at an angle to the motion is the harder case. Proposition 21 takes a force oblique to the path and finds that only its part along the path changes the speed.[@euler1736mechanica, §§160–161] The part across the path changes the direction, and how sharply the path then bends depends on its radius of curvature, Huygens's radius of the evolute ({{ref:ch:8}}). Let 𝐭 be the vector of unit length along the path in the direction of motion and 𝐧 the vector of unit length across it, toward the centre of curvature, and let ρ be the radius of curvature at the body's place. The acceleration is then
+d𝐭/ds = κ 𝐧,   d𝐧/ds = −κ 𝐭 + τ 𝐛,   d𝐛/ds = −τ 𝐧,
 
-𝐚 = (dv/dt) 𝐭 + (v²/ρ) 𝐧.  {#eq:tangent-normal}
+where τ = −(d𝐛/ds)·𝐧 is the torsion measuring the rate at which the osculating plane rotates about 𝐭.
 
-::: proof The acceleration along and across the path
-The velocity is the speed times the unit vector along the path, and that unit vector turns as the body goes round the curve.
+Transforming from arclength to time via ds/dt = v gives the velocity 𝐯 = v 𝐭 and, by the product rule, the acceleration in the moving intrinsic basis:
 
-1. Write the velocity as 𝐯 = v 𝐭. By the rule for the derivative of a product, 𝐚 = d𝐯/dt = (dv/dt) 𝐭 + v d𝐭/dt.
-2. The vector 𝐭 has unit length at every instant, so its change is at right angles to it: from 𝐭·𝐭 = 1, 2 𝐭·d𝐭/dt = 0. The change points along 𝐧.
-3. In the time dt the body covers the arc v dt. Along an arc of the circle of curvature the direction of the path turns by the angle subtended at the centre, the arc divided by the radius, v dt/ρ. So 𝐭 turns through v dt/ρ, and since it has unit length its change has the length v dt/ρ: d𝐭/dt = (v/ρ) 𝐧.
-4. So 𝐚 = (dv/dt) 𝐭 + (v²/ρ) 𝐧.
+𝐚 = d𝐯/dt = (dv/dt) 𝐭 + (v²/ρ) 𝐧.  {#eq:tangent-normal}
+
+::: proof Decomposition of acceleration along the Frenet–Serret triad
+Since 𝐯 = v 𝐭 and dt/ds = v⁻¹, differentiating along the curve yields
+
+𝐚 = d(v 𝐭)/dt = (dv/dt) 𝐭 + v (d𝐭/ds)(ds/dt) = (dv/dt) 𝐭 + v² κ 𝐧 = (dv/dt) 𝐭 + (v²/ρ) 𝐧.
+
+The binormal component of acceleration vanishes identically at every point of any smooth curve: a particle's instantaneous acceleration always lies entirely within the osculating plane spanned by 𝐭 and 𝐧, while the torsion τ enters only in the third derivative d𝐚/dt (the jerk).
 :::
 
-The first term is equation {{num:eq:mechanica}}; the second is the v²/r of Huygens's whirled stone, now with the radius of curvature of whatever path the body takes. Equation {{num:eq:tangent-normal}} is exact, and it is awkward to use. The directions 𝐭 and 𝐧 and the radius ρ belong to the path, and the path is what the problem asks for. A force given at each place in space has to be resolved along directions that are not yet known, so the two equations, one for the speed and one for the bending, are coupled through the curve ({{ref:fig:axes}}). Resolved this way, each kind of force asks for its own treatment, much as each asked for its own figure in the *Principia*.
+Equation {{num:eq:tangent-normal}} is exact, geometric, and—as a general engine for solving mechanical problems—structurally awkward. The basis vectors 𝐭(t) and 𝐧(t) and the radius ρ(t) are functionals of the unknown curve 𝐫(t) itself. Projecting an ambient force field 𝐅(t, 𝐫, 𝐯) onto the osculating plane entangles the force law with the unknown curvature of the trajectory ({{ref:fig:axes}}). For a single particle constrained to a prescribed wire, the intrinsic frame is ideal because 𝐭 and 𝐧 are known in advance; for coupled bodies moving freely in three-dimensional space, the intrinsic formulation leaves each problem isolated.
 
 ::: figure axes
 {{svg:ch12.moving_and_fixed_axes}}
-A ball thrown at 30 m/s and 45 degrees, with no air and g = 9.82 m/s², and its place 0.7 s after the throw. Left: the directions along the path (𝐭) and across it (𝐧) at that place, with the circle of curvature, of radius 80.6 m there; both directions and the radius change from place to place. Right: the same velocity resolved along two directions fixed in space, into 21.21 m/s across and 14.34 m/s up; the directions are the same at every place.
+A ball launched at 30 m/s and 45° under g = 9.82 m/s² without air resistance, shown at t = 0.7 s. Left: the intrinsic Frenet frame (𝐭, 𝐧) and osculating circle of radius ρ = 80.6 m, both evolving with the unknown trajectory. Right: resolution in a fixed inertial basis (v_x = 21.21 m/s, v_y = 14.34 m/s), where the basis vectors have zero time derivative.
 :::
 
-## F = ma in components {#sec:components}
+## Fixed inertial bases and phase space {#sec:components}
 
-Euler's memoir *Découverte d'un nouveau principe de mécanique* was written in 1750 and printed in the Berlin academy's volume for that year, which appeared in 1752.[@euler1752decouverte] Its subject is the rotation of a solid body about an axis that moves, and Euler needed for it a principle that holds for every particle of the body, whatever the shape of its path. He starts from a body infinitely small, of mass M, and from one fixed plane. Let x be the body's distance from the plane at the present instant and P the force on it, resolved at right angles to the plane. Then, with the element of the time dt taken constant,
+Euler broke out of the intrinsic trap in his 1750 memoir *Découverte d'un nouveau principe de mécanique* (published 1752), motivated by rigid-body rotation about a moving axis.[@euler1752decouverte] Rather than attaching axes to the path, he referred every mass element to three mutually orthogonal fixed planes.
 
 ::: forms Découverte d'un nouveau principe de mécanique, §§20–22
 "2M ddx = ±P dt²", "according as the force P tends to make the body recede from or approach the plane", and "it is this formula alone, which contains all the principles of Mechanics." For three planes at right angles: "I. 2M ddx = P dt², II. 2M ddy = Q dt², III. 2M ddz = R dt²", with y and z the distances from the second and third planes and Q and R the forces at right angles to them.[@euler1752decouverte, §§20–22, trans. Langton]
 ::: modern
-m d²x/dt² = F_x,  m d²y/dt² = F_y,  m d²z/dt² = F_z,
+m d²x/dt² = F_x,   m d²y/dt² = F_y,   m d²z/dt² = F_z,
 
-or, with the place 𝐫 = (x, y, z) and the force 𝐅 = (F_x, F_y, F_z) in a basis fixed in space, m d²𝐫/dt² = 𝐅. Euler's ddx is the second differential of x with dt held constant, so ddx/dt² is d²x/dt². The factor 2 and the absence of g come from his units: M is measured by the weight of the body and P in the same units of weight, and a speed by the height of fall that produces it.
+equivalently m d²𝐫/dt² = 𝐅(t, 𝐫, 𝐫̇) in a fixed orthonormal basis. Euler's units express mass M and force P in weights (P/M = F/(mg)) and time τ via free-fall height (dx/dτ)² = h = V²/(2g), so dτ = √(2g) dt. Substituting both scales into 2 d²x/dτ² = P/M cancels 2 and g identically, recovering d²x/dt² = F/m.
 :::
 
-Euler says in the next section how his quantities are measured. The mass M "expresses at the same time the weight that the body would have near the surface of the earth", so that M and P are quantities of one kind; and a speed is the speed a heavy body acquires falling from a height, so that the square of the speed, dx²/dt², is that height.[@euler1752decouverte, §21, trans. Langton] With those two choices the factor 2 is forced.
+Why does referring motion to three fixed planes simplify the law so dramatically? Because Euclidean space ℝ³ carries a flat affine connection whose Cartesian basis vectors 𝐞₁, 𝐞₂, 𝐞₃ are parallel across space and constant in time. In a general time-dependent orthonormal frame 𝐞′_a(t) = R(t) 𝐞_a with R(t) ∈ SO(3), writing 𝐫 = Σ_a q_a 𝐞′_a and differentiating twice introduces the skew-symmetric angular velocity matrix Ω = Rᵀ Ṙ (equivalently the axial vector 𝛚 via Ω 𝐮 = 𝛚 × 𝐮):
 
-::: proof Euler's 2M ddx = P dt² in the units of the second and the newton
-Write Euler's time and force in terms of the second and the newton, and the 2 and the g cancel.
+d𝐫/dt = R(𝐪̇ + Ω 𝐪),   d²𝐫/dt² = R(𝐪̈ + 2 Ω 𝐪̇ + Ω̇ 𝐪 + Ω² 𝐪).
 
-1. Let τ be Euler's time and t the time in seconds. In Euler's units a body that has fallen from rest through the height h moves with the speed u = dx/dτ, where u² = h. In seconds the same body has the speed V = dx/dt, where V² = 2 g h by equation {{num:eq:speed-height}}. So u² = V²/(2g), and since u/V = dt/dτ, dτ = √(2g) dt.
-2. Euler measures force in weights. A force F, in newtons, is F/(m g) times the weight of the body; so P/M = F/(m g).
-3. Euler's equation is 2 d²x/dτ² = P/M. With dτ² = 2 g dt² and P/M = F/(m g) it reads 2 d²x/(2 g dt²) = F/(m g).
-4. Multiply by g: d²x/dt² = F/m.
-:::
+The connection terms 2 𝛚 × 𝐪̇ (Coriolis), 𝛚̇ × 𝐪 (Euler), and 𝛚 × (𝛚 × 𝐪) (centrifugal) vanish identically if and only if the frame has zero angular velocity and zero linear acceleration relative to the inertial class of {{ref:ch:9}}. In such an inertial Cartesian basis, differentiation commutes with component extraction, yielding the universal vector form
 
-The plane is what makes the equation simple. The distance x of a body from a plane that does not move changes only because the body moves at right angles to the plane, so dx/dt is the component of the velocity along the plane's normal and d²x/dt² the component of the acceleration along it. The direction of that normal does not change, and no term like the v²/ρ of equation {{num:eq:tangent-normal}} appears. A force given at each place is resolved along the three fixed normals once, at each place, without knowing the path; the three equations then say how each of the three distances changes. Euler adds that with no force the three equations integrate to dx/dt, dy/dt and dz/dt constant, uniform motion in a straight line: the first law is the case P = Q = R = 0.[@euler1752decouverte, §23]
+m 𝐚 = 𝐅(t, 𝐫, 𝐫̇),   𝐚 = d²𝐫/dt².  {#eq:newton-vector}
 
-In the language of {{ref:ch:6}}, three directions fixed in space are a *basis*{{index:basis}}, and the three distances are the components of the position vector 𝐫 in it. The rule of components, that the components of a sum are the sums of the components, holds for derivatives as well: the components of d𝐫/dt are dx/dt, dy/dt and dz/dt, because the basis does not change in time. Euler's three equations are one equation between vectors,
+For a system of N particles with masses m₁, …, m_N and configuration vector 𝐪 = (𝐫₁, …, 𝐫_N) lying in an open domain U ⊂ ℝ^{3N} (for instance, ℝ^{3N} minus the collision diagonals 𝐫_i = 𝐫_j under inverse-square gravity), introducing velocities 𝐯 = 𝐪̇ converts the 3N second-order equations into a *first-order system* of dimension d = 6N on the velocity phase space (the tangent bundle) M = U × ℝ^{3N}:
 
-m 𝐚 = 𝐅,  𝐚 = d²𝐫/dt²,  {#eq:newton-vector}
+d𝐳/dt = X(t, 𝐳),   𝐳 = (𝐪, 𝐯),   X(t, 𝐪, 𝐯) = (𝐯, M⁻¹ 𝐅(t, 𝐪, 𝐯)),
 
-read in a fixed basis. In a basis that turns, the derivative of a component is no longer the component of the derivative, and equation {{num:eq:tangent-normal}} shows the extra term. The basis must also belong to a frame in which a body with no force on it moves uniformly in a straight line, an inertial frame in the sense of {{ref:ch:9}}. Euler's planes are "fixed"; which frames may count as fixed is the question that chapter answers.
-
-The thrown body shows what the components give. Take x across and y up, with the pull of the Earth −m g along y and no air. The two equations are
-
-d²x/dt² = 0,  d²y/dt² = −g.
-
-Each holds one unknown and is integrated alone, as equation {{num:eq:uniform-fall}} was. From the place (0, 0) and the velocity (u, w),
-
-x = u t,  y = w t − ½ g t².
-
-The horizontal motion is uniform and the vertical motion is a fall, and they do not disturb each other: the composition of motions that Galileo assumed and Sagredo named ({{ref:ch:6}}) is now a consequence of the equation in a fixed basis. A force that depends on all three coordinates couples the equations without spoiling their form. The pull of a planet of mass M_E on a body at the place 𝐫 from its centre, with r = |𝐫|, is −G M_E m 𝐫/r³, and its three equations are
-
-d²x/dt² = −G M_E x/r³,  d²y/dt² = −G M_E y/r³,  d²z/dt² = −G M_E z/r³,
-
-each with the same form as Euler's, each containing all three coordinates through r.
+where M = diag(m₁ I₃, …, m_N I₃) is the constant mass matrix. Whenever 𝐅 depends explicitly on time, adjoining an extra coordinate τ with dτ/dt = 1 lifts the system to an autonomous vector field X̃(τ, 𝐳) = (1, X(τ, 𝐳)) on the extended phase space ℝ × M. Every problem in Newtonian particle mechanics—from a single harmonic oscillator to the gravitational N-body problem—now has one mathematical structure: an integral curve of a vector field on a finite-dimensional manifold.
 
 ::: sim
-Every world of the book is solved by this equation. The compiler of the world language writes each body as its Cartesian coordinates in a fixed basis, forms the Lagrangian of {{ref:ch:18}}, the sum of ½ m |𝐯|² over the bodies less the potential energy of the planet's pull and of the other terms the world names, and derives its Euler–Lagrange equations by automatic differentiation; in Cartesian coordinates those are m d²x/dt² = −∂U/∂x for each coordinate, Euler's three equations with the force derived from a potential. A resistance written as a Rayleigh function R of the velocities adds −∂R/∂ẋ to each (A10.1). The principles report of `worlds/book/PROJECTILE_WITH_DRAG.scene`, printed by `python tools/world.py principles FILE`, lists each ball as "a point in a plane, no size, shape or spin", the planet as held still with its pull felt at once (A5.1), and the force of the air as a non-variational part that breaks the conservation of energy.
+In the world language, Cartesian coordinates of particles in an inertial basis form the state 𝐳 = (𝐪, 𝐯) directly. Conservative potentials U(𝐪, t) enter the Euler–Lagrange equations via automatic differentiation as −∂U/∂𝐪, while non-conservative velocity forces enter through a Rayleigh dissipation function R(𝐪, 𝐯, t) as −∂R/∂𝐯 (A10.1).
 :::
 
-## Solving it {#sec:solving}
+## Determinism as a theorem: existence, uniqueness, and breakdown {#sec:well-posedness}
 
-Equation {{num:eq:newton-vector}} holds for every force. Solving it for a given force, finding 𝐫(t) from the starting place and velocity, is another matter, and two devices carry most of the problems that can be done in closed form.
+Laplace famously imagined an intellect that, knowing all forces and the instantaneous positions and velocities of every particle in the universe, could compute both future and past without uncertainty. Mathematically, that claim is not self-evident from writing down d𝐳/dt = X(t, 𝐳); it is a theorem with hypotheses, and when those hypotheses fail, Newtonian mechanics itself ceases to be deterministic.
 
-The first is an *integral of motion*{{index:integral of motion}}: a combination of the place and the velocity that keeps its value along every motion the equation allows. Two appeared already. Along a coordinate on which no force acts, the component of the velocity is such an integral. And for a motion along one line under a force that depends on the place alone, the second form of the *Mechanica*'s corollary gives one. Multiply m d²x/dt² = F(x) by dx/dt:
+Equip ℝ^d with a norm ‖·‖ (for definiteness, the Euclidean norm). A vector field X : I × Ω → ℝ^d is *locally Lipschitz* in 𝐳 if for every compact K ⊂ I × Ω there exists a constant L ≥ 0 such that
 
-m (dx/dt) (d²x/dt²) = F(x) (dx/dt).
+‖X(t, 𝐳₁) − X(t, 𝐳₂)‖ ≤ L ‖𝐳₁ − 𝐳₂‖   for all (t, 𝐳₁), (t, 𝐳₂) ∈ K.
 
-The left side is the derivative of ½ m (dx/dt)² with respect to t. The right side is the derivative of ∫ F(x) dx taken from a fixed place to x(t). Two functions with equal derivatives differ by a constant, so
+Every C¹ vector field is locally Lipschitz by the mean value theorem, with L = sup_K ‖D_𝐳 X‖_{op}.
 
-½ m (dx/dt)² − ∫ F dx = constant  {#eq:energy-integral}
+### The Picard–Lindelöf theorem
 
-along the motion. With F = m g this is ½ v² = g s, equation {{num:eq:speed-height}}. The combination is the energy integral, whose name and history are the subject of {{ref:ch:13}}. It turns the equation of the second order into one of the first, v = dx/dt as a function of x, and leaves a single integration for the time.
+Let X : [t₀ − T, t₀ + T] × B̄_R(𝐳₀) → ℝ^d be continuous, bounded by ‖X(t, 𝐳)‖ ≤ M₀, and Lipschitz in 𝐳 with constant L on the closed cylinder Q = [t₀ − T, t₀ + T] × B̄_R(𝐳₀). Set α = min(T, R/M₀, θ/L) for any fixed θ ∈ (0, 1) (with θ/L = ∞ if L = 0). Then the Cauchy problem
 
-The second device is the *separation of variables*{{index:separation of variables}}. An equation of the first order dv/dt = f(v), in which the right side depends on v alone, can be written with each variable on its own side,
+d𝐳/dt = X(t, 𝐳),   𝐳(t₀) = 𝐳₀,
 
-dv/f(v) = dt,
+possesses a unique continuously differentiable solution 𝐳 : [t₀ − α, t₀ + α] → B̄_R(𝐳₀).
 
-and integrated on each side:
+::: proof Picard–Lindelöf via the Banach contraction mapping principle
+1. Equivalence to an integral equation. By the fundamental theorem of calculus, a continuous function 𝐳 : [t₀ − α, t₀ + α] → B̄_R(𝐳₀) solves the Cauchy problem if and only if it is a fixed point of the Picard operator
 
-t − t₀ = ∫_{v₀}^{v} dv/f(v).  {#eq:separation}
+   (𝒫𝐳)(t) = 𝐳₀ + ∫_{t₀}^{t} X(s, 𝐳(s)) ds.  {#eq:picard}
 
-The step from dv/dt = f(v) to equation {{num:eq:separation}} is the rule for the derivative of an inverse function: where f does not vanish, v(t) rises or falls steadily, t can be read as a function of v, and dt/dv = 1/f(v).
+2. Complete metric space. Let 𝒳 = C([t₀ − α, t₀ + α], B̄_R(𝐳₀)) endowed with the uniform norm ‖𝐮 − 𝐰‖_∞ = sup_{|t − t₀| ≤ α} ‖𝐮(t) − 𝐰(t)‖. Since B̄_R(𝐳₀) ⊂ ℝ^d is closed and uniform limits of continuous functions are continuous, (𝒳, ‖·‖_∞) is a complete metric space.
 
-Air resistance gives equations of exactly this kind for a body moving along one line. A ball moving through air at a few tens of metres per second is pushed back along its path by a force that grows as the square of its speed,
+3. Self-map property. For any 𝐳 ∈ 𝒳 and |t − t₀| ≤ α,
 
-𝐅_{air} = −k |𝐯| 𝐯,  k = ½ ρ C_d A,  {#eq:drag}
+   ‖(𝒫𝐳)(t) − 𝐳₀‖ ≤ |∫_{t₀}^{t} ‖X(s, 𝐳(s))‖ ds| ≤ M₀ |t − t₀| ≤ M₀ α ≤ R.
 
-with ρ the density of the air, A the area of the ball's cross-section and C_d a number, the drag coefficient, measured for each shape. The law with the square of the speed is a model. For a smooth sphere C_d stays near 0.47 while the Reynolds number ρ v D/μ, with D the diameter and μ the viscosity of the air, lies between about 10³ and 2 × 10⁵, falls sharply near 3 × 10⁵, the drag crisis, and rises again toward the speed of sound.
+   Continuity of t ↦ (𝒫𝐳)(t) is immediate from the continuity of the integrand, so 𝒫 maps 𝒳 into 𝒳.
 
-Take a lead ball 3/4 inch across, the size of a musket ball: D = 0.019 05 m, of mass m = 0.0410 kg, in dry air at 20 °C, ρ = 1.204 kg/m³. Then
+4. Contraction. For any 𝐮, 𝐰 ∈ 𝒳 and |t − t₀| ≤ α,
 
-A = π (0.009 525 m)² = 2.850 × 10⁻⁴ m²,
+   ‖(𝒫𝐮)(t) − (𝒫𝐰)(t)‖ ≤ |∫_{t₀}^{t} ‖X(s, 𝐮(s)) − X(s, 𝐰(s))‖ ds| ≤ L |t − t₀| ‖𝐮 − 𝐰‖_∞ ≤ α L ‖𝐮 − 𝐰‖_∞.
 
-k = ½ × 1.204 kg/m³ × 0.47 × 2.850 × 10⁻⁴ m² = 8.064 × 10⁻⁵ kg/m.
+   Taking the supremum over t gives ‖𝒫𝐮 − 𝒫𝐰‖_∞ ≤ θ ‖𝐮 − 𝐰‖_∞ with θ = α L < 1.
 
-At 100 m/s the Reynolds number is 1.2 × 10⁵ and the Mach number 0.29, inside the range where the constant C_d holds.
+5. Convergence and uniqueness. Starting from the constant function 𝐳^{(0)}(t) ≡ 𝐳₀, define iterates 𝐳^{(k+1)} = 𝒫(𝐳^{(k)}). By induction, ‖𝐳^{(k+1)} − 𝐳^{(k)}‖_∞ ≤ θᵏ ‖𝐳^{(1)} − 𝐳^{(0)}‖_∞, so for m > n,
 
-A ball moving straight down, with x measured downward, obeys
+   ‖𝐳^{(m)} − 𝐳^{(n)}‖_∞ ≤ (θⁿ / (1 − θ)) ‖𝐳^{(1)} − 𝐳^{(0)}‖_∞ → 0.
 
-m dv/dt = m g − k v².
-
-The force vanishes at the speed where the air's push equals the weight, the {{define:terminal speed}},
-
-v_T = √(m g/k),  {#eq:terminal}
-
-and with g = 9.820 m/s² at the ground the ball's is
-
-v_T = √(0.0410 kg × 9.820 m/s² / 8.064 × 10⁻⁵ kg/m) = √(4993 m²/s²) = 70.66 m/s.
-
-The equation is of the form dv/dt = f(v), with f(v) = g (1 − v²/v_T²), and separates.
-
-::: proof The fall with resistance as the square of the speed
-Separate the variables, recognize the integral of the inverse hyperbolic tangent, and integrate once more for the place.
-
-1. With f(v) = g (1 − v²/v_T²), equation {{num:eq:separation}} gives, for a start at t = 0 with the speed v₀ < v_T, g t equal to the integral of dv/(1 − v²/v_T²) from v₀ to v.
-2. The derivative of v_T atanh(v/v_T) is 1/(1 − v²/v_T²) for |v| < v_T, so the integral is v_T atanh(v/v_T) − v_T atanh(v₀/v_T).
-3. Write φ = atanh(v₀/v_T). Then g t/v_T = atanh(v/v_T) − φ, and v = v_T tanh(g t/v_T + φ).
-4. The place: dx/dt = v_T tanh(g t/v_T + φ). The derivative of ln cosh(u) is tanh(u), so with x = 0 at t = 0, $x = (v_T²/g) ln(cosh(g t/v_T + φ) / cosh(φ))$.
+   Thus (𝐳^{(k)}) is Cauchy in the complete space 𝒳 and converges uniformly to a limit 𝐳 ∈ 𝒳. Continuity of 𝒫 gives 𝒫(𝐳) = lim 𝒫(𝐳^{(k)}) = lim 𝐳^{(k+1)} = 𝐳. If 𝐰 ∈ 𝒳 also satisfies 𝒫(𝐰) = 𝐰, then ‖𝐳 − 𝐰‖_∞ = ‖𝒫(𝐳) − 𝒫(𝐰)‖_∞ ≤ θ ‖𝐳 − 𝐰‖_∞ forces ‖𝐳 − 𝐰‖_∞ = 0.
 :::
 
-The speed of the falling ball is
+In fact, equipping C([t₀ − α, t₀ + α], B̄_R(𝐳₀)) with the exponentially weighted Bielecki norm ‖𝐮‖_β = sup_t e^{−β|t − t₀|} ‖𝐮(t)‖ (choosing β > L) removes the restriction α < 1/L entirely, yielding uniqueness and existence across the full geometric window α = min(T, R/M₀).
 
-v = v_T tanh(g t/v_T + φ),  φ = atanh(v₀/v_T),  {#eq:tanh}
+### Grönwall's inequality and continuous dependence
 
-and its distance fallen
+Physical initial data are never known to infinite precision; they occupy an uncertainty ball of radius ε₀ around 𝐳₀, and every mathematical model omits small perturbations of size δ. Controlling how rapidly those uncertainties grow requires Grönwall's inequality.
 
-x = (v_T²/g) ln(cosh(g t/v_T + φ) / cosh(φ)).  {#eq:lncosh}
+::: proof Grönwall's inequality and perturbation bound
+Claim: let u : [t₀, t₁] → [0, ∞) be continuous, and suppose u(t) ≤ C + ∫_{t₀}^{t} L u(s) ds for constants C ≥ 0, L > 0. Then u(t) ≤ C e^{L(t − t₀)} on [t₀, t₁].
 
-The speed approaches v_T from below as t grows; tanh 2 = 0.964, so the ball is within 4 % of its terminal speed once g t/v_T + φ = 2, after about 14 s. Thrown down at v₀ = 1 m/s from 300 m, φ = atanh(1/70.66) = 0.014 15. Setting x = 300 m in equation {{num:eq:lncosh}} and solving,
+1. Define G(t) = C + ∫_{t₀}^{t} L u(s) ds. Then G is C¹ with G(t₀) = C and u(t) ≤ G(t), hence G′(t) = L u(t) ≤ L G(t).
+2. Multiply by the integrating factor e^{−L(t − t₀)}:
 
-cosh(g t/v_T + φ) = cosh φ × exp(300 m × g/v_T²) = 1.000 10 × exp(0.590 08) = 1.8043,
+   d/dt [e^{−L(t − t₀)} G(t)] = e^{−L(t − t₀)} (G′(t) − L G(t)) ≤ 0.
 
-g t/v_T + φ = 1.1958,
+3. Integrating from t₀ to t gives e^{−L(t − t₀)} G(t) ≤ G(t₀) = C, so u(t) ≤ G(t) ≤ C e^{L(t − t₀)}.
 
-t = (1.1958 − 0.0142) × 70.66 m/s / 9.820 m/s² = 8.502 s.
+Now let 𝐳(t) solve d𝐳/dt = X(t, 𝐳) and 𝐰(t) solve the perturbed system d𝐰/dt = X(t, 𝐰) + Δ(t, 𝐰) with ‖Δ‖ ≤ δ on [t₀, t₁]. Subtracting their integral equations and applying the triangle inequality yields
 
-In a vacuum the same throw takes (√(v₀² + 2 g × 300 m) − v₀)/g = 7.715 s. The air costs the ball 0.79 s, and it lands at 58.8 m/s against 76.8 m/s.
+‖𝐳(t) − 𝐰(t)‖ ≤ ‖𝐳₀ − 𝐰₀‖ + δ (t − t₀) + ∫_{t₀}^{t} L ‖𝐳(s) − 𝐰(s)‖ ds.
 
-A ball moving horizontally with no weight, the other single component, separates as well. From m dv/dt = −k v²,
+Applying the same integrating factor to H(t) = ‖𝐳₀ − 𝐰₀‖ + δ (t − t₀) + ∫_{t₀}^{t} L ‖𝐳(s) − 𝐰(s)‖ ds gives H′ − L H ≤ δ, whose integration yields the fundamental stability bound:
 
-∫_{v₀}^{v} dv/v² = −(k/m) t,
+‖𝐳(t) − 𝐰(t)‖ ≤ ‖𝐳₀ − 𝐰₀‖ e^{L|t − t₀|} + (δ/L)(e^{L|t − t₀|} − 1).  {#eq:gronwall}
+:::
 
-1/v = 1/v₀ + k t/m,
+Equation {{num:eq:gronwall}} simultaneously proves that solutions depend continuously on initial data and force perturbations on any compact time interval, and exposes the fundamental horizon of predictability. Even a tiny error ‖𝐳₀ − 𝐰₀‖ = 10⁻¹⁵ can amplify by e^{LT}; when trajectories diverge exponentially (positive Lyapunov exponent, as in the gravitational three-body problem), strict interval enclosures inflate exponentially regardless of machine precision.
 
-so the speed falls as the inverse of the time, and stays above zero at every finite time.
+### Finite-time blow-up and failure of uniqueness
 
-The thrown ball has both components at once, and here the devices fail. In components, with the speed |𝐯| = √(ẋ² + ẏ²) and ẋ, ẏ written for dx/dt, dy/dt,
+Picard–Lindelöf guarantees only *local* existence and depends sharply on the Lipschitz hypothesis. Two concrete Newtonian examples show that neither caveat is a technicality.
 
-m d²x/dt² = −k √(ẋ² + ẏ²) ẋ,  m d²y/dt² = −m g − k √(ẋ² + ẏ²) ẏ.  {#eq:drag-components}
+::: example blowup Finite-time escape in a smooth conservative potential
+Consider a unit mass moving on ℝ in the smooth cubic potential U(x) = −⅔ x³, giving the equation of motion ẍ = 2 x². Start at x(0) = x₀ > 0 with velocity ẋ(0) = √(4/3) x₀^{3/2}, which sets the total energy E = ½ ẋ² + U(x) = 0.
 
-The basis is fixed, but the force on each component depends on the other through the speed. Neither equation contains one unknown alone, so neither separates; the energy integral is lost, since the air takes energy from the ball at the rate k |𝐯|³; and no combination of the place and velocity has been found that the motion keeps. The equations of the thrown ball in air have no solution in terms of the elementary functions of the time; the most that can be done by hand is to reduce them to integrals that must themselves be computed numerically.
+Since E = 0, the motion satisfies ẋ = (2/√3) x^{3/2}. Separating variables gives
 
-The motion can still be found, by stepping the equations from the start in small times. Take three cases: the musket ball launched at 100 m/s and 45 degrees through still air, a second ball launched alike with no air, and the ball thrown down at 1 m/s from 300 m, all three in the pull of the Earth computed from its mass at each ball's place. Stepped in this way they give:
+∫_{x₀}^{x} u^{−3/2} du = (2/√3) t  ⇒  2(x₀^{−1/2} − x^{−1/2}) = (2/√3) t,
 
-| | in air | no air |
-|---|---|---|
-| time of flight | 11.033 s | 14.402 s |
-| range | 441.6 m | 1018.3 m |
-| greatest height | 151.7 m | 254.6 m |
-| time to the top | 5.02 s | 7.20 s |
-| least speed | 37.3 m/s | 70.7 m/s |
-| speed at landing | 51.6 m/s | 100.0 m/s |
+so
 
-The air takes more than half the range. The path in air is not a parabola and not symmetric ({{ref:fig:paths}}): the ball rises for 5.02 s and falls for 6.01 s, and comes down more steeply than it went up, because the air has been taking its horizontal speed all the way. Its speed is least just past the top and then grows toward the terminal speed without reaching it ({{ref:fig:speeds}}).
+x(t) = (x₀^{−1/2} − t/√3)^{−2}.
+
+The force F(x) = 2x² is C^∞ everywhere on ℝ, yet the particle reaches x = +∞ in the finite blow-up time t_* = √3 x₀^{−1/2}. By the escape lemma of ODE theory, a maximal solution on (t_−, t_+) can fail to extend past a finite t_+ only by leaving every compact subset of the phase space M. Consequently, any conservative system whose energy sublevel sets {(𝐪, 𝐯) : ½ 𝐯ᵀ M 𝐯 + U(𝐪) ≤ E} are compact in M is automatically complete: its solutions exist for all t ∈ (−∞, +∞).
+:::
+
+What happens if continuity holds but the Lipschitz condition fails? Consider John Norton's dome: a point mass sliding without friction on a radially symmetric surface of height z(r) = −(2/(3g)) k r^{3/2} parametrized by arclength r ≥ 0 from the apex. The tangential component of gravity along the dome is
+
+d²r/dt² = −g dz/dr = k r^{1/2}.
+
+The right-hand side is continuous everywhere on [0, ∞), but its derivative ½ k r^{−1/2} blows up at the apex r = 0, destroying the Lipschitz condition there. Place the particle at rest at the apex: r(0) = 0, ṙ(0) = 0. The static solution r(t) ≡ 0 satisfies Newton's law for all t ≥ 0. Yet for *any* arbitrary waiting time T ≥ 0, the C² function
+
+r_T(t) = 0   (t ≤ T),   r_T(t) = (k²/144) (t − T)⁴   (t > T)
+
+satisfies r̈_T(t) = (k²/12)(t − T)² = k √((k²/144)(t − T)⁴) = k r_T(t)^{1/2}, vanishes with zero velocity at t = 0, and conserves mechanical energy E = ½ ṙ² − ⅔ k r^{3/2} = 0 identically at every instant. Uncountably many distinct futures branch spontaneously out of the exact same initial state without any external trigger. Classical determinism is strictly contingent on local Lipschitz regularity of the force law.
+
+## Phase flows, first integrals, and Liouville's theorem {#sec:flows-integrals}
+
+When X is locally Lipschitz and autonomous on M ⊂ ℝ^d, uniqueness allows us to assemble all solution curves into a single geometric object: the *phase flow* Φ_t : U_t → M, mapping each initial state 𝐳₀ to the state Φ_t(𝐳₀) reached after elapsed time t. Uniqueness of solutions immediately implies the local *one-parameter group law*:
+
+Φ₀ = id,   Φ_{t+s}(𝐳) = Φ_t(Φ_s(𝐳)),   Φ_{−t} = (Φ_t)⁻¹
+
+wherever both sides are defined, with infinitesimal generator X(𝐳) = dΦ_t(𝐳)/dt evaluated at t = 0. Moreover, if X is C^r, each map Φ_t is a local C^r diffeomorphism whose Jacobian matrix J(t) = D_𝐳 Φ_t(𝐳₀) solves the *variational equation*
+
+dJ/dt = D_𝐳 X(Φ_t(𝐳₀)) J(t),   J(0) = I.
+
+### First integrals and foliation of phase space
+
+A smooth function I : M → ℝ is a *first integral*{{index:integral of motion}} (or constant of motion) of X if it is invariant along every integral curve, I(Φ_t(𝐳)) = I(𝐳). Differentiating at t = 0 shows this is equivalent to the vanishing of the *Lie derivative* of I along X:
+
+L_X I = (d/dt)|_{t=0} I(Φ_t(𝐳)) = ∇I · X = 0.
+
+Geometrically, the integral curves of X are tangent everywhere to the level hypersurfaces I⁻¹(c). If a system possesses k functionally independent first integrals I₁, …, I_k (meaning dI₁ ∧ … ∧ dI_k ≠ 0 on an open dense set), the motion is confined to (d − k)-dimensional invariant submanifolds.
+
+For a single particle on ℝ in a positional force F(x) = −U′(x), the vector field X(x, v) = (v, −U′(x)/m) immediately satisfies L_X E = 0 for the mechanical energy
+
+E(x, v) = ½ m v² + U(x) = constant.  {#eq:energy-integral}
+
+Because d = 2 and k = 1, the one-dimensional level curves E(x, v) = E₀ determine the phase portrait globally without solving any differential equation:
+- Isolated local minima of U(x) with U″(x_*) > 0 are surrounded by nested closed orbits (elliptic centers), whose oscillation period between turning points x_− < x_+ is the quadrature
+
+  T(E₀) = √(2m) ∫_{x_−}^{x_+} dx / √(E₀ − U(x)).
+
+- Non-degenerate local maxima of U(x) with U″(x_*) < 0 are hyperbolic saddle points whose invariant stable and unstable manifolds form separatrices (homoclinic or heteroclinic orbits) dividing bound librations from unbound motion, with logarithmically diverging approach times as E → U(x_*).
+
+For any autonomous scalar first-order equation dv/dt = f(v), separation of variables is simply one-dimensional quadrature of the inverse flow: wherever f(v) ≠ 0, the map t ↦ v(t) is strictly monotone with inverse dt/dv = 1/f(v), giving
+
+t − t₀ = ∫_{v₀}^{v} dv / f(v).  {#eq:separation}
+
+### Liouville's divergence theorem
+
+How does a compact ensemble Ω₀ ⊂ M of initial states deform as it is carried along by the flow Φ_t? By the change-of-variables theorem, its d-dimensional phase-space volume is V(t) = ∫_{Φ_t(Ω₀)} d^d z = ∫_{Ω₀} det(D_𝐳 Φ_t(𝐳₀)) d^d z₀. The rate of change of the Jacobian determinant is governed by Liouville's theorem (1838).[@liouville1838note]
+
+::: proof Liouville's divergence theorem via Jacobi's identity
+Claim: along any integral curve of a C¹ vector field X on ℝ^d, the Jacobian determinant Δ(t) = det(D_𝐳 Φ_t(𝐳₀)) obeys
+
+dΔ/dt = (∇ · X)(Φ_t(𝐳₀)) Δ(t),  {#eq:liouville}
+
+and therefore V′(t) = ∫_{Φ_t(Ω₀)} (∇ · X)(𝐳) d^d z.
+
+1. First-order expansion of the determinant. For any matrix A and small ε, det(I + ε A) = 1 + ε tr(A) + O(ε²), since every off-diagonal permutation term contains at least two factors of ε.
+2. Differentiate J(t) = D_𝐳 Φ_t(𝐳₀). Because J(t) is invertible (its inverse is D_𝐳 Φ_{−t} at Φ_t(𝐳₀)),
+
+   det(J(t + ε)) = det(J(t) + ε J′(t) + O(ε²)) = det(J(t)) det(I + ε J(t)⁻¹ J′(t) + O(ε²)).
+
+3. Substituting the variational equation J′(t) = A(t) J(t) with A(t) = D_𝐳 X(Φ_t(𝐳₀)) and using tr(J⁻¹ A J) = tr(A) gives
+
+   dΔ/dt = Δ(t) tr(D_𝐳 X(Φ_t(𝐳₀))) = (∇ · X)(Φ_t(𝐳₀)) Δ(t).
+
+4. Integrating over Ω₀ and changing variables back to 𝐳 = Φ_t(𝐳₀) yields V′(t) = ∫_{Φ_t(Ω₀)} (∇ · X) d^d z.
+:::
+
+Now compute the phase-space divergence of any Newtonian system 𝐳 = (𝐪, 𝐯), X = (𝐯, M⁻¹ 𝐅(t, 𝐪, 𝐯)):
+
+∇_𝐳 · X = Σ_i ∂v_i/∂q_i + Σ_i (1/m_i) ∂F_i/∂v_i = Σ_i (1/m_i) ∂F_i/∂v_i.
+
+Two sweeping physical consequences follow at once:
+1. For any positional force law 𝐅(t, 𝐪)—even time-dependent or non-conservative in space—∂F_i/∂v_i = 0, so ∇_𝐳 · X ≡ 0. The flow strictly preserves phase-space volume, ruling out asymptotically stable attractors or limit cycles! (The same holds for magnetic Lorentz forces q 𝐯 × 𝐁, since ∂(𝐯 × 𝐁)_i/∂v_i = 0.)
+2. For dissipative velocity-dependent drag, ∇_𝐳 · X < 0 everywhere away from rest. Phase-space volumes shrink strictly to zero along trajectories, collapsing ensembles onto lower-dimensional attractors (such as the terminal-velocity fixed point or rest).
+
+## Scaling, quadrature, and quadratic aerodynamic resistance {#sec:solving}
+
+A body of characteristic diameter D and cross-section A moving at speed v through an incompressible fluid of density ρ and dynamic viscosity μ transfers momentum to the wake at a rate governed by one dimensionless group, the Reynolds number Re = ρ v D / μ. At Re ≪ 1, viscous shear dominates and drag is linear in velocity (Stokes's law, F ∝ μ D v). Across the broad inertial plateau 10³ ≲ Re ≲ 2 × 10⁵ before boundary-layer turbulence triggers the drag crisis near Re ≈ 3 × 10⁵, inertial momentum flux dominates and the drag law takes the quadratic form
+
+𝐅_{air} = −k |𝐯| 𝐯,   k = ½ ρ C_d A,  {#eq:drag}
+
+with an approximately constant dimensionless drag coefficient C_d (near 0.47 for a smooth sphere in the subcritical plateau).
+
+### Dimensionless universality and one-dimensional asymptotics
+
+For a projectile of mass m under uniform gravity −m g 𝐞_y and quadratic drag {{num:eq:drag}}, there is a single intrinsic speed—the {{define:terminal speed}} where drag balances weight,
+
+v_T = √(m g / k),  {#eq:terminal}
+
+together with an intrinsic timescale t_T = v_T / g and length scale L_T = v_T² / g. Rescaling time, velocity, and position by these natural units,
+
+τ = g t / v_T,   𝐮 = 𝐯 / v_T,   𝛏 = g 𝐫 / v_T²,
+
+strips away m, g, ρ, C_d, and A simultaneously, reducing every quadratic-drag projectile in any gravitational field and any fluid to a single parameter-free dynamical system:
+
+d𝐮/dτ = −𝐞_y − |𝐮| 𝐮,   d𝛏/dτ = 𝐮.
+
+Every qualitative property of the flight—asymmetry of the arc, optimal launch angle below 45°, terminal approach, and finite horizontal range—depends strictly on the launch elevation θ₀ and the dimensionless launch speed u₀ = v₀ / v_T.
+
+Along the vertical axis (measuring x downward, u = v/v_T < 1), the system reduces to du/dτ = 1 − u², which separates via {{num:eq:separation}} to give
+
+v(t) = v_T tanh(g t / v_T + φ),   φ = atanh(v₀ / v_T),  {#eq:tanh}
+
+x(t) = (v_T² / g) ln(cosh(g t / v_T + φ) / cosh φ).  {#eq:lncosh}
+
+For a start from rest (φ = 0) at large τ = g t / v_T ≫ 1, expanding ln cosh τ = τ − ln 2 + ln(1 + e^{−2τ}) = τ − ln 2 + e^{−2τ} + O(e^{−4τ}) reveals an exact asymptotic offset:
+
+x(t) = v_T t − (ln 2) (v_T² / g) + O(e^{−2 g t / v_T}).
+
+The body falls asymptotically as if it had travelled at terminal speed v_T from the start, lagging behind that steady asymptote by a fixed distance (ln 2) L_T = (2 ln 2) F ≈ 1.3863 F, where F = v_T²/(2g) is the vacuum drop height required to reach v_T.
+
+Newton derived this exact asymptotic offset geometrically in Book II, Propositions 38–40 of the *Principia* (with theoretical C_d = ½ from his impact model) and tested it in June 1710 by dropping six air-filled glass globes alongside mercury-filled globes 220 English feet inside St Paul's Cathedral.[@newton1729, Book II, Prop. 40, Scholium, Exper. 13]
+
+::: forms Principia, Book II, Proposition 40, Scholium, Experiment 13 (Motte's translation, 1729)
+"Therefore the fifth in order among the globes that were full of air, being 5 inches in diameter, and 483 grains in weight, fell in 8″12‴, describing a space of 220 feet. The weight of a bulk of water equal to this globe is 16600 grains; and the weight of an equal bulk of air is 16600/860 grains, or 19 3/10 grains; and therefore the weight of the globe in vacuo is 502 3/10 grains; and this weight is to the weight of a bulk of air equal to the globe as 502 3/10 to 19 3/10, and so is 2F to 8/3 of the diameter of the globe, that is, to 13 1/3 inches. Whence 2F becomes 28 feet 11 inches. … With this velocity the globe in 8″12‴ of time will describe 245 feet and 5 1/3 inches. Subduct 1,3863F or 20 feet and ½ an inch, and there remain 225 feet 5 inches. This space therefore the falling globe ought by the theory to describe in 8″12‴. But by the experiment it described a space of 220 feet. The difference is insensible."[@newton1729, Book II, Prop. 40, Scholium, Exper. 13]
+::: modern
+Here the effective downward weight is W = 483 grains (net of buoyancy), the total inertial mass is m = 502.3 grains (glass plus enclosed air, giving effective gravity g_e = (483/502.3) g), and F = v_T²/(2 g_e) = 4 m / (ρ π D²). Newton's asymptotic subtraction 1.3863 F is precisely (2 ln 2) F from equation {{num:eq:lncosh}}.
+:::
+
+A rigorous uncertainty audit exposes a subtlety Newton smoothed over. Because the hinged release board swung away slowly, the heavy mercury globes took about 4 s instead of the vacuum time 3.70 s; Newton therefore subtracted an estimated systematic correction of 18 thirds (0.30 s) from every raw timing. Across all six globes, the quadratic theory with C_d = ½ predicts arrival 0.15 to 0.34 s *earlier* than Newton's corrected times (about 2 to 4% of the fall)—a discrepancy 2 to 5 times larger than the quarter-second pendulum reading uncertainty (σ ≈ 0.072 s), and comparable in magnitude to the unmeasured 0.30 s board-release offset itself. Switching to the modern subcritical C_d = 0.47 widens the gap by another 0.19 s, while the added mass of accelerated ambient air (½ ρ V for a sphere in potential flow) restores only 0.013 s. Newton's data confirm the order of magnitude of quadratic scaling, while illustrating that an unmeasured systematic bias larger than the statistical scatter precludes a decisive precision verdict.
+
+### Two-dimensional drag: Liouville contraction and Bernoulli's hodograph quadrature
+
+In two dimensions, the Cartesian components couple through the speed |𝐯| = √(ẋ² + ẏ²):
+
+m d²x/dt² = −k √(ẋ² + ẏ²) ẋ,   m d²y/dt² = −m g − k √(ẋ² + ẏ²) ẏ.  {#eq:drag-components}
+
+Applying Liouville's divergence formula {{num:eq:liouville}} in d spatial dimensions to X = (𝐯, −g 𝐞_y − (k/m)|𝐯|𝐯) gives
+
+∇_𝐳 · X = −(k/m) Σ_{j=1}^{d} ∂(|𝐯| v_j)/∂v_j = −(k/m) Σ_{j=1}^{d} (|𝐯| + v_j²/|𝐯|) = −(d + 1)(k/m) |𝐯|.
+
+Thus phase-space volume contracts at rate −3(k/m)|𝐯| in the plane and −4(k/m)|𝐯| in three dimensions, immediately obstructing any Hamiltonian or volume-preserving reformulation.
+
+Yet it is a common misconception that equation {{num:eq:drag-components}} resists exact analysis altogether. Following Johann Bernoulli (1719), pass to *hodograph coordinates* (v, θ), where v = |𝐯| and θ is the inclination angle of the velocity vector (v_x = v cos θ, v_y = v sin θ). Projecting equation {{num:eq:drag-components}} onto the Frenet directions (𝐭, 𝐧) yields
+
+dv/dt = −g sin θ − (k/m) v²,   v dθ/dt = −g cos θ.
+
+Dividing the first equation by the second eliminates time and yields a Bernoulli differential equation for v(θ), which becomes linear in w(θ) = v⁻²:
+
+dw/dθ + 2 tan θ · w = −(2 k / (m g)) sec θ.  {#eq:hodograph}
+
+Multiplying by the integrating factor sec²θ solves it in closed form.
+
+::: proof Exact hodograph integration of two-dimensional quadratic drag
+1. From v_x = v cos θ and v_y = v sin θ, differentiating gives ẍ = v̇ cos θ − v θ̇ sin θ and ÿ = v̇ sin θ + v θ̇ cos θ. Taking projections along 𝐭 = (cos θ, sin θ) and 𝐧 = (−sin θ, cos θ) yields
+
+   v̇ = −g sin θ − (k/m) v²,   v θ̇ = −g cos θ.
+
+2. Dividing v̇ by θ̇ = −(g/v) cos θ gives
+
+   dv/dθ = v tan θ + (k/(mg)) v³ sec θ.
+
+3. Set w = v⁻², so dw/dθ = −2 v⁻³ dv/dθ. Substituting yields the linear first-order ODE
+
+   dw/dθ + 2 tan θ · w = −(2k/(mg)) sec θ.
+
+4. Multiply by the integrating factor sec²θ (since d(sec²θ)/dθ = 2 sec²θ tan θ):
+
+   d(w sec²θ)/dθ = −(2k/(mg)) sec³θ.
+
+5. Integrate using the elementary antiderivative 2 ∫ sec³θ dθ = sec θ tan θ + ln(sec θ + tan θ):
+
+   v(θ)⁻² sec²θ = v₀⁻² sec²θ₀ + (k/(mg)) [F(θ₀) − F(θ)],   F(θ) = sec θ tan θ + ln(sec θ + tan θ).
+
+6. Because v_x = v cos θ = 1 / √(v⁻² sec²θ), the horizontal velocity is given explicitly as a closed-form function of inclination angle θ:
+
+   v_x(θ) = 1 / √(v_{x0}⁻² + (k/(mg)) (F(θ₀) − F(θ))).
+:::
+
+This exact integral delivers two sharp geometric theorems invisible in raw Cartesian coordinates. First, as θ → −π/2, F(θ) → −∞, so v_x(θ) → 0 and v(θ) → v_T from below or above depending on the launch. Second, changing integration variable from t to θ via dx = v cos θ dt = −(v²/g) dθ gives the total horizontal excursion down to vertical asymptote θ → −π/2:
+
+x_∞ = (1/g) ∫_{−π/2}^{θ₀} v(θ)² dθ = (1/g) ∫_{−π/2}^{θ₀} sec²θ · [v_x0⁻² + (k/(mg))(F(θ₀) − F(θ))]⁻¹ dθ < ∞.
+
+As θ → −π/2⁺ (setting ε = θ + π/2 → 0⁺), F(θ) = sec θ tan θ + ln(sec θ + tan θ) ∼ −ε⁻², so the bracket grows as (k/(mg)) ε⁻², cancelling the sec²θ ∼ ε⁻² numerator and driving v(θ)² → mg/k = v_T² smoothly. Because v(θ)² stays bounded across the finite interval [−π/2, θ₀], the integral converges unconditionally: every projectile under quadratic drag approaches a vertical asymptote at a finite horizontal distance x_∞—an exact qualitative feature completely absent from the vacuum parabola ({{ref:fig:paths}}, {{ref:fig:speeds}}).
+
+What fails to be elementary is inverting t(θ) = −(1/g) ∫ v(θ) sec θ dθ to express 𝐫(t) explicitly in terms of t. Computing trajectories as functions of time therefore requires numerical integration. For a 41 g lead sphere (D = 19.05 mm, C_d = 0.47, ρ = 1.204 kg/m³, v_T = 70.66 m/s) launched at 100 m/s (u₀ = 1.415) and 45°, quadratic drag cuts the range from 1018.3 m to 441.6 m, drops the apex from 254.6 m to 151.7 m, shifts the speed minimum past the apex (37.3 m/s), and makes the descent markedly steeper than the ascent (6.01 s falling vs. 5.02 s rising).
 
 ::: figure paths
 {{svg:ch12.drag_paths}}
-The musket ball, 0.0410 kg and 0.019 05 m across, launched at 100 m/s and 45 degrees, with air resisting as −k|𝐯|𝐯 (blue) and with no air (pink), found by stepping; the dots mark each whole second. In air the ball lands at 441.6 m after 11.03 s, against 1018.3 m after 14.40 s, and its path falls more steeply than it rises.
+Trajectory of a 41 g, 19.05 mm lead sphere launched at 100 m/s (u₀ = 1.415) and 45° with quadratic air resistance (blue) and in vacuum (pink), dots marking 1 s intervals. Drag reduces range by 56.6% (441.6 m vs. 1018.3 m) and breaks front–back symmetry as the trajectory bends toward its vertical asymptote.
 :::
-
-The run carries its own checks. The ball in a vacuum stays in the air for 14.4018 s, longer than the parabola's 2 v₀ sin 45°/g = 14.4010 s with g at the ground by 5 parts in 10⁵, because the run's pull weakens with height, by 2h/R = 8 × 10⁻⁵ of itself at the top of the flight, R being the Earth's radius. The longer flight carries the ball 5.4 cm farther. The pull also points at the Earth's centre, which lies a little behind the vertical of a ball that has moved across, and so leans back against the ball's horizontal motion by g x/R, which over the flight takes back g u t³/(6R) = 5.4 cm. The ball lands at 1018.3068 m, and the parabola's v₀²/g is 1018.3068 m, the same to 7 micrometres. The ball thrown down reaches the ground at 8.5024 s. Equation {{num:eq:lncosh}} gives 8.5021 s with g taken at the ground and 8.5025 s with g taken at the height of 300 m, and the run lies between the two.
 
 ::: figure speeds
 {{svg:ch12.drag_speeds}}
-The speeds of the two balls in air against the time, from the run. Blue: the ball launched at 100 m/s and 45 degrees, slowest just past the top of its path. Green: the ball thrown down at 1 m/s from 300 m, which reaches 58.8 m/s at the ground; the pink rings are the closed form v_T tanh(g t/v_T + φ) of equation {{num:eq:tanh}}, with g at the ground. The dashed line is the terminal speed, 70.66 m/s.
+Speed versus time under quadratic drag. Blue: the 45° launch (100 m/s), attaining its minimum speed slightly after the apex before accelerating toward the terminal asymptote v_T = 70.66 m/s (dashed). Green: vertical downward release from 300 m at 1 m/s against the exact hyperbolic tangent law {{num:eq:tanh}} (rings).
 :::
 
 ::: sim
-`worlds/book/PROJECTILE_WITH_DRAG.scene` writes the air's push as a Rayleigh function, `dissipation air = resist / 3 * norm(Ball.v)^3`, whose gradient with respect to the velocity is k |𝐯| 𝐯; the compiler subtracts it from the Euler–Lagrange equations of the three balls (A10.1) and, since the world has a dissipation, steps it by the fourth-order Runge–Kutta rule of Interlude B, here at 0.01 s for 15 s. The third ball is thrown down at 1 m/s. A start from rest stops the build with a division by zero (E801): the compiler differentiates |𝐯| = √(𝐯·𝐯) by the chain rule, which divides by |𝐯|, although |𝐯|³ itself has two continuous derivatives at 𝐯 = 0. The principles report gives the regime's estimate of the step's reach, 0.0015 m, and the energy the air takes from the two resisted balls over the run's 15 s, 406.2 J, which is the integral of the power k|𝐯|³ = 3R; the same report's balance line integrates 2R, the power of a Rayleigh function quadratic in the velocities, and prints 270.8 J, two thirds of it. The landing places are read from the trajectory by the cubic through the two states that bracket each landing, in `tools/book_figures/part2_motion_runs.py`.
+`worlds/book/PROJECTILE_WITH_DRAG.scene` and `worlds/book/ST_PAULS_AIR_GLOBES.scene` represent quadratic drag via the cubic Rayleigh dissipation function R = (k/3)|𝐯|³ (giving −∂R/∂𝐯 = −k|𝐯|𝐯) and step the coupled equations with classical fourth-order Runge–Kutta (`tools/book_figures/part2_motion_runs.py`). In the vacuum check at 100 m/s over the spherical Earth, the +5.4 cm gain from altitude weakening of g (δg/g ≈ −2h/R) cancels the −5.4 cm horizontal restoring component (−g x/R) to within 7 μm—a clean illustration of why second-order spherical-Earth corrections cancel to leading order in flat-range checks at 45°. Note also a subtle automatic-differentiation edge case: differentiating |𝐯| = √(𝐯·𝐯) via the chain rule divides by |𝐯| at 𝐯 = 0 even though |𝐯|³ is C² at the origin.
 :::
 
-Newton tested the law of the square of the speed on falling bodies. His law for a globe, Book II, Proposition 38, is that the resistance would take away the globe's whole motion while the globe moved through eight thirds of its diameter, if the fluid were as dense as the globe, and in proportion less for a rarer fluid. In modern terms the force that would take away the momentum m v over the length 8D/3 at the speed v is $3 m v²/(8D)$; with $m = ρ_g π D³/6$ for a globe of density $ρ_g$, and the factor $ρ/ρ_g$ for the fluid,
+## Discretization, global error bounds, and stability {#sec:euler-method}
 
-F = (ρ/ρ_g) × 3 m v²/(8D) = ρ π D² v²/16,
-
-which is equation {{num:eq:drag}} with A = π D²/4 and $C_d$ = ½, slightly above the 0.47 measured today for a sphere at these speeds.
-
-In June 1710 two glass globes, one full of quicksilver and the other of air, were let fall together from the top of St Paul's in London, 220 English feet above the floor, and the drop was made six times. The globes lay on a wooden table hinged on one side and held up on the other by a wooden pin; an iron wire reaching to the ground pulled out the pin, the table swung down on its hinges and let the globes drop, and the same pull let go a pendulum beating seconds, which timed the falls.[@newton1729, Book II, Prop. 40, Scholium, Exper. 13] The quicksilver globes took about 4 s, against the 3″ 42‴ that 220 feet takes in a vacuum; Newton concluded that the table had turned too slowly and held every globe back about 18‴, a little more for the large globes of air, which lay longest on it, and subtracted 18‴ from each time. (Newton counts the second in sixtieths, the thirds ‴, and the thirds in sixtieths, the fourths ⁗.)
-
-::: forms Principia, Book II, Proposition 40, Scholium, Experiment 13 (Motte's translation, 1729)
-"Therefore the fifth in order among the globes that were full of air, being 5 inches in diameter, and 483 grains in weight, fell in 8″12‴, describing a space of 220 feet. The weight of a bulk of water equal to this globe is 16600 grains; and the weight of an equal bulk of air is 16600/860 grains, or 19 3/10 grains; and therefore the weight of the globe in vacuo is 502 3/10 grains; and this weight is to the weight of a bulk of air equal to the globe as 502 3/10 to 19 3/10, and so is 2F to 8/3 of the diameter of the globe, that is, to 13 1/3 inches. Whence 2F becomes 28 feet 11 inches. … with that weight 483 grains in vacuo [it] will describe the space F or 14 feet 5½ inches, in the time of 57‴ 58⁗, and acquire the greatest velocity it is capable of descending with in the air. With this velocity the globe in 8″12‴ of time will describe 245 feet and 5 1/3 inches. Subduct 1,3863F or 20 feet and ½ an inch, and there remain 225 feet 5 inches. This space therefore the falling globe ought by the theory to describe in 8″12‴. But by the experiment it described a space of 220 feet. The difference is insensible."[@newton1729, Book II, Prop. 40, Scholium, Exper. 13]
-::: modern
-The globe's weight in air, W = 483 grains, pulls it down; its mass is that of 502.3 grains, the glass and the air inside together; the air resists it with $k v²$, k = ρ π D²/16. Its terminal speed is $v_T = √(W g/k)$, and F, the height through which W alone would bring the mass from rest to $v_T$ in a vacuum, is $v_T²/(2 g_e)$ with $g_e$ = (483/502.3) g. Newton's 2F = (502.3/19.3) × (8/3) D is the same quantity, since both are $8m/(ρ π D²)$. The distance fallen from rest in the time t is
-
-x = (v_T²/g_e) ln cosh(g_e t/v_T),
-
-and for $g_e t/v_T$ large, ln cosh u = u − ln 2 + (terms that vanish as $e^{−2u}$), so
-
-x ≈ v_T t − 2 ln 2 × F,
-
-with 2 ln 2 = 1.3863, Newton's number. His 245 ft 5⅓ in is $v_T t$ and his 20 ft ½ in is 1.3863F. The Wikisource text prints "2/3 of the diameter"; the 13⅓ inches that follow, 8/3 of 5 inches, and Proposition 38 fix the fraction as 8/3.
-:::
-
-Drop the six air globes of Newton's table, each of its weight and diameter, from 220 ft in the Earth's pull and with Newton's resistance, and step their falls. For the fifth globe the run gives $v_T$ = 9.136 m/s, which makes F = 4.419 m, against Newton's 14 ft 5½ in = 4.407 m, and a fall of 225.68 ft in 8.2 s, against his 225 ft 5 in = 225.42 ft. The globe reaches the floor at 8.010 s. The six together:
-
-| globe | weight, diameter | observed time | Newton's corrected time | run: time to the floor | run: fall in the corrected time | Newton's theory: fall in the corrected time |
-|---|---|---|---|---|---|---|
-| 1 | 510 gr, 5.1 in | 8.50 s | 8.20 s | 7.962 s | 227.20 ft | 226.92 ft |
-| 2 | 642 gr, 5.2 in | 8.00 s | 7.70 s | 7.360 s | 231.29 ft | 230.75 ft |
-| 3 | 599 gr, 5.1 in | 8.00 s | 7.70 s | 7.451 s | 228.15 ft | 227.83 ft |
-| 4 | 515 gr, 5.0 in | 8.25 s | 7.95 s | 7.799 s | 224.67 ft | 224.42 ft |
-| 5 | 483 gr, 5.0 in | 8.50 s | 8.20 s | 8.010 s | 225.68 ft | 225.42 ft |
-| 6 | 641 gr, 5.2 in | 8.00 s | 7.70 s | 7.365 s | 231.13 ft | 230.58 ft |
-
-The run reproduces Newton's own reduction to between 0.25 and 0.56 ft in 225. The difference comes chiefly from the water: Newton puts the weight of the water a 5-inch globe displaces at 16600 grains, where the volume of a sphere 5 inches across gives 16 551, and his F is shorter by the same 0.3 per cent. Both say the same of the experiment: by the law with $C_d$ = ½ every globe reaches the floor before Newton's corrected time, by 0.15 to 0.34 s, 2 to 4 per cent. A time read on a pendulum beating seconds and counted to a quarter of a second is within an eighth of a second of the truth, σ = 0.072 s, and the differences are two to five times that. The correction of 18‴ = 0.30 s is larger than any of them and was an estimate; an error in it lengthens or shortens every time alike, and no figure in the record bounds it. With the modern $C_d$ = 0.47 the globes would fall faster still, by 0.18 to 0.20 s; the air the globe drags with it, half the air it displaces, adds 0.013 s. Newton called the difference insensible. On the record it is a difference between two times, one of them corrected by an amount nobody measured, and the differences are of the size of that correction.
-
-::: sim
-`worlds/book/ST_PAULS_AIR_GLOBES.scene` gives each globe the mass of its weight in air and the air it displaces, $m = W + ρ V$; a potential −G M W/r from the Earth's centre, the weight in air; and the Rayleigh function $(k/3) |𝐯|³$, k = ½ × ½ ρ π D²/4, with air of 1/860 the density of water. The compiler forms the six Lagrangians and steps them by the fourth-order Runge–Kutta rule at 0.02 s. Each globe starts 0.01 s after its release, where its own acceleration, $g_e$ = 0.96 g, would have taken it, 0.47 mm down at 0.094 m/s, since the compiler cannot differentiate |𝐯|³ at 𝐯 = 0; the time added back is exact to the resistance in that hundredth of a second, below 10⁻⁷ s. `tools/book_figures/part2_motion_runs.py ST_PAULS_AIR_GLOBES` reads the floor times from the trajectory; they agree with the closed form t = (v_T/g_e) arcosh(exp(H g_e/v_T²)) for the height H, with g taken halfway down, to 8 × 10⁻⁶ s, and the run made this session at 0.01 s gave the same times to 2 × 10⁻⁹ s.
-:::
-
-## Euler's method {#sec:euler-method}
-
-Euler gave the way to step such an equation in the first volume of his *Institutiones calculi integralis* of 1768, in the chapter on the approximate integration of differential equations.[@euler1768institutiones, sec. II, chap. 7] Its first problem asks for an approximate value of the complete integral of any differential equation of the first order, dy/dx = V, with V a function of x and y.
+When closed-form integration of d𝐳/dt = X(t, 𝐳) is unavailable, Euler's *Institutiones calculi integralis* (1768) supplies the prototype for every time-stepping scheme: freeze the tangent vector X(t_n, 𝐳_n) across a short step h and advance along the chord.[@euler1768institutiones, sec. II, chap. 7]
 
 ::: forms Institutiones calculi integralis, Volume I, Problem 85, §650
-Let the integral pass through x = a, y = b. Over a small interval from a to a′ hold V at its value A at (a, b), so that there "y = b + A(x − a)", and at a′ the value b′ = b + A(a′ − a). From (a′, b′) compute the value A′ of V there, and carry on: b″ = b′ + A′(a″ − a′), b‴ = b″ + A″(a‴ − a″), "through the individual intervals".[@euler1768institutiones, §650]
+Hold V = dy/dx at its value A at (a, b) over a small interval to a′, giving b′ = b + A(a′ − a), then evaluate A′ at (a′, b′) and continue b″ = b′ + A′(a″ − a′), "through the individual intervals".[@euler1768institutiones, §650]
 ::: modern
-With the step h = a′ − a = a″ − a′ = … and f(x, y) = V,
-
-y_{n+1} = y_n + h f(x_n, y_n),  x_{n+1} = x_n + h.
-
-Euler writes a, a′, a″ for the places where the modern form writes x₀, x₁, x₂, and allows unequal intervals.
+𝐳_{n+1} = 𝐳_n + h X(t_n, 𝐳_n),   t_{n+1} = t_n + h.
 :::
 
-Euler saw both what the method gives and what it costs. The values become more accurate as the intervals are taken smaller, "yet meanwhile the errors in the individual points are joined together", and they are the more to be feared the faster V changes from one interval to the next.[@euler1768institutiones, §§652–653] In the next problem he keeps more terms of the series of y about each point, y = b + A ω + B ω²/2 + C ω³/6 + …, with ω the interval, so that the step "differs less from the true value".[@euler1768institutiones, §656]
+Applied to the phase-space state 𝐳 = (𝐫, 𝐯), *forward Euler's method*{{index:Euler's method}} reads
 
-The equation of motion is of the second order, but it is two equations of the first order for the place and the velocity together,
+𝐫_{n+1} = 𝐫_n + h 𝐯_n,   𝐯_{n+1} = 𝐯_n + (h/m) 𝐅(t_n, 𝐫_n, 𝐯_n),   t_{n+1} = t_n + h.  {#eq:euler-method}
 
-d𝐫/dt = 𝐯,  d𝐯/dt = (1/m) 𝐅(𝐫, 𝐯),
+Euler warned in §§652–653 that errors made at each step accumulate through subsequent steps. Turning that warning into a theorem requires distinguishing local truncation error, global error, and linear stability.
 
-and Euler's rule applies to each with the same step h. *Euler's method*{{index:Euler's method}} for a body is
+### The global error theorem
 
-𝐫_{n+1} = 𝐫_n + h 𝐯_n,  𝐯_{n+1} = 𝐯_n + (h/m) 𝐅(𝐫_n, 𝐯_n),  t_{n+1} = t_n + h.  {#eq:euler-method}
+Assume 𝐳(t) is a C² exact solution on [t₀, t₀ + T] with M₂ = sup_{[t₀, t₀+T]} ‖𝐳̈(t)‖ < ∞, and that X is Lipschitz in 𝐳 with constant L on a neighborhood enclosing both exact and discrete trajectories. Expanding by Taylor's theorem gives the {{define:local error}} of one step from the exact curve:
 
-The error of one step follows from the series Euler himself used. Over the time h the true motion from the state (𝐫, 𝐯) is
+𝐳(t_{n+1}) − [𝐳(t_n) + h X(t_n, 𝐳(t_n))] = ∫_{t_n}^{t_{n+1}} (t_{n+1} − s) 𝐳̈(s) ds,
 
-𝐫(t + h) = 𝐫 + h 𝐯 + ½ h² 𝐚 + (h³/6)(d𝐚/dt) + …,
+whose norm is bounded uniformly by ½ M₂ h². Let e_n = ‖𝐳(t_n) − 𝐳_n‖ denote the {{define:global error}} after n steps, starting from e₀ = 0.
 
-so the step misses ½ h² 𝐚 on the place, and in the same way ½ h² d𝐚/dt on the velocity. The error a method makes in one step from an exact start is its {{define:local error}}; for Euler's method it is of the order of h². A run to the time T takes T/h steps. If each adds an error of the order of h², and the errors made early are carried forward without growing much, the error at T, the {{define:global error}}, is of the order of (T/h) × h², that is, of h. Halving the step halves the error at the end. Interlude B proves the bound and the conditions under which the errors are carried forward without growing much; one case can be done exactly here.
+::: proof Global convergence of Euler's method via the discrete Grönwall lemma
+1. Error recurrence. Subtracting 𝐳_{n+1} = 𝐳_n + h X(t_n, 𝐳_n) from the exact Taylor expansion and applying the triangle inequality and Lipschitz bound yields
 
-::: example uniform Euler's method in a uniform pull
-The strategy is to step a fall from rest under a pull g that is the same everywhere, and compare the stepped place after n steps with ½ g t², equation {{num:eq:uniform-fall}}.
+   e_{n+1} ≤ e_n + h ‖X(t_n, 𝐳(t_n)) − X(t_n, 𝐳_n)‖ + ½ M₂ h² ≤ (1 + h L) e_n + ½ M₂ h².
 
-The solution starts from x₀ = 0 and v₀ = 0, with x measured downward. The velocity after k steps is v_k = k g h, exactly, since the acceleration does not change. The place after n steps is the sum of the steps h v_k for k from 0 to n − 1:
+2. Discrete Grönwall induction. Iterating this linear recurrence from e₀ = 0 gives a finite geometric series:
 
-x_n = h Σ_{k=0}^{n−1} k g h = g h² × n(n − 1)/2.
+   e_n ≤ ½ M₂ h² Σ_{j=0}^{n−1} (1 + h L)ʲ = (M₂ h / (2 L)) [(1 + h L)ⁿ − 1].
 
-At the time t = n h the true place is ½ g n² h². The difference is
+3. Exponential envelope. Since 1 + x ≤ eˣ for all x ≥ 0, we have (1 + h L)ⁿ ≤ e^{n h L} = e^{L(t_n − t₀)}, establishing the global error theorem:
 
-½ g n² h² − ½ g n(n − 1) h² = ½ g n h² = ½ g h t.
-
-The stepped body is behind by ½ g h t. The lag grows in proportion to the time and to the step: after 10 s with g = 9.82 m/s² and h = 0.1 s it is 4.91 m, and with h = 0.05 s, 2.455 m. It signifies that in this case the global error is exactly proportional to h. Its source is that each step moves the body at the speed it had at the start of the step, which is less than its mean speed over the step.
+   ‖𝐳(t_n) − 𝐳_n‖ ≤ (h M₂ / (2 L)) (e^{L(t_n − t₀)} − 1).  {#eq:euler-global}
 :::
 
-The thrown ball in air is the case the method exists for, since its equations ({{num:eq:drag-components}}) have no closed form to compare with. Take the musket ball in air alone, and step it by Euler's method at h = 0.04 s, 0.02 s and 0.01 s and, for a reference, by the fourth-order Runge–Kutta rule at 0.001 s, whose own error at the landing is far smaller than any of the three:
+Equation {{num:eq:euler-global}} proves rigorous first-order convergence (sup_{n h ≤ T} e_n = O(h) as h → 0), while revealing two structural limits that govern all of computational physics:
+1. The exponential amplification factor e^{LT} is the discrete twin of Grönwall's bound {{num:eq:gronwall}}—tight for unstable directions, wildly pessimistic for dissipative or oscillatory systems.
+2. Linear stability on the test equation. Consider the linear scalar test problem ż = λ z (λ ∈ ℂ), which models each eigenmode of a linearized Jacobian D_𝐳 X. Forward Euler maps z_{n+1} = (1 + h λ) z_n. Boundedness requires |1 + h λ| ≤ 1—the closed unit disc centered at −1 in the complex h λ-plane. Crucially, the imaginary axis lies *entirely outside* this disc (except at the origin): for any pure undamped oscillation λ = ±i ω, |1 ± i h ω| = √(1 + h² ω²) > 1 for every h > 0! Forward Euler is therefore unconditionally unstable on conservative harmonic oscillators and Kepler orbits, pumping artificial energy into the motion at every step regardless of how small h is chosen—a geometric failure rectified by the symplectic methods of Interlude B.
 
-| method and step | landing place | error |
-|---|---|---|
-| fourth-order Runge–Kutta, 0.001 s | 441.609 m | reference |
-| Euler's method, 0.04 s | 441.893 m | +0.283 m |
-| Euler's method, 0.02 s | 441.752 m | +0.143 m |
-| Euler's method, 0.01 s | 441.681 m | +0.072 m |
+::: example uniform Exact global error and asymptotic expansion
+Under constant acceleration g from rest, 𝐳̈ is constant and L = 0 (since F does not depend on 𝐳). The discrete velocity is exact, v_k = k g h, while x_n = h Σ_{k=0}^{n−1} k g h = ½ g h² n(n − 1) = ½ g t_n² − ½ g h t_n. The global error is identically ½ g h t_n—saturating the L → 0 limit of {{num:eq:euler-global}} (½ M₂ h t_n) with zero higher-order remainder.
 
-The error of Euler's method falls from 0.28 m to 0.14 m to 0.07 m as the step is halved twice, by factors of 1.982 and 1.992 ({{ref:fig:halving}}). The ratios lie just below 2 and come nearer to it at the smaller step. The error is proportional to h only to leading order, and the next term, of the order of h², which pulls the ratio away from 2, shrinks faster than the leading one.
+For general smooth vector fields, Euler's global error admits an asymptotic expansion in powers of h (proved by Gragg and Stetter,[@hairer1993solving, §II.8]):
 
-The order can be read from the three runs of Euler's method alone, without the reference. If the landing place at the step h is R_h = R + C h + D h² + …, with R the true landing place, then
+R_h = R + C h + D h² + O(h³).
 
-R_h − R_{h/2} = C h/2 + ¾ D h² + …,  R_{h/2} − R_{h/4} = C h/4 + (3/16) D h² + …,
+Evaluating any scalar observable R_h at three halved steps h, h/2, and h/4 yields an empirical convergence order without needing an exact solution:
 
-and the ratio of the two differences is 2 when the term in h dominates. For a method whose error goes as hᵖ the ratio is 2ᵖ, so
+p = log₂((R_h − R_{h/2}) / (R_{h/2} − R_{h/4})).  {#eq:observed-order}
 
-p = log₂((R_h − R_{h/2})/(R_{h/2} − R_{h/4})).  {#eq:observed-order}
-
-The three runs give differences of 0.140 m and 0.071 m, and p = 0.980: Euler's method is of the first order in the step, read from the runs. The difference between two runs also measures the error of the better one: with the error proportional to h, R_{h/2} − R ≈ R_h − R_{h/2}, which here says that the run at 0.01 s errs by about 0.0712 m, against the 0.0718 m the reference shows. Interlude B makes that estimate exact to its order, with Richardson's name on it.
+For the 45° resisted lead sphere above, Euler's method yields ranges of 441.893 m (h = 0.04 s), 441.752 m (h = 0.02 s), and 441.681 m (h = 0.01 s), against a fourth-order Runge–Kutta reference of 441.609 m at h = 0.001 s. The successive differences 0.141 m and 0.071 m give p = 0.980, and one Richardson extrapolation 2 R_{0.01} − R_{0.02} = 441.610 m eliminates the O(h) term, recovering the reference to 0.6 mm ({{ref:fig:halving}}).
+:::
 
 ::: figure halving
 {{svg:ch12.euler_halving}}
-The musket ball in air stepped by Euler's method. Left: the error of the landing place against the step, 0.04, 0.02 and 0.01 s, on logarithmic axes; the dashed line has slope one, an error proportional to the step, and the three errors, 0.283, 0.143 and 0.072 m, lie on it. Right: the landing place against the step, with the reference stepped by the fourth-order Runge–Kutta rule at 0.001 s (dotted, 441.609 m); the straight line through the two smaller steps, carried to h = 0, meets the axis at the ring, 441.610 m, within 0.6 mm of the reference.
+Step-halving convergence of forward Euler on the 45° resisted sphere. Left: landing-range error versus step size (0.04, 0.02, 0.01 s) on log–log axes beside the unit-slope O(h) reference line. Right: linear extrapolation of R_h to h → 0 (441.610 m) meeting the RK4 reference (441.609 m) to 0.6 mm.
 :::
 
 ::: sim
-`worlds/book/EULER_STEP_HALVING.scene` holds the ball and its air as `PROJECTILE_WITH_DRAG` writes them. A program names the rule that steps an action world by a line `integrator forward_euler` under its `theory newtonian`; with no such line, a world with a dissipation is stepped by the fourth-order Runge–Kutta rule (A10.9). The reduction in `tools/book_figures/part2_motion_runs.py` rewrites the program's step to 0.04, 0.02 and 0.01 s and sets the rule of the ball's system to `forward-euler` by `Scene.set_system_integrator`, which has the same effect as the line (A10.7 to A10.9), and runs the reference at 0.001 s by `rk4`. The four runs, repeated this session, gave the same landing places to the last bit.
+`worlds/book/EULER_STEP_HALVING.scene` specifies `integrator forward_euler` explicitly under `theory newtonian`; without it, dissipative worlds default to fourth-order Runge–Kutta (A10.9). `tools/book_figures/part2_motion_runs.py` executes the three Euler steps and the 0.001 s RK4 reference.
 :::
 
 ## Problems
 
-::: problem fall-from-rest derivation
-From Euler's dc = n p dt/A, with n = 1, p the weight m g and A = m, find the speed and the place of a body falling from rest, and show that the distances fallen in successive equal times stand as 1 : 3 : 5 : 7.
+::: problem picard-contraction derivation
+Consider the nonlinear pendulum θ̈ = −ω₀² sin θ written as a first-order system on ℝ² with the weighted norm ‖(θ, v)‖ = √(ω₀² θ² + v²). Compute the exact global Lipschitz constant L of the vector field X(θ, v) = (v, −ω₀² sin θ) with respect to this norm, and apply Picard–Lindelöf to prove global existence and uniqueness on all of ℝ without invoking energy compactness.
 ::: shows
-v = g t and s = ½ g t²; the distance in the k-th interval of length τ is ½ g τ² (k² − (k − 1)²) = ½ g τ² (2k − 1).
+Since |sin θ₁ − sin θ₂| ≤ |θ₁ − θ₂|, we have ‖X(θ₁, v₁) − X(θ₂, v₂)‖² = ω₀²(v₁ − v₂)² + ω₀⁴(sin θ₁ − sin θ₂)² ≤ ω₀²(v₁ − v₂)² + ω₀⁴(θ₁ − θ₂)² = ω₀² ‖(θ₁, v₁) − (θ₂, v₂)‖², so L = ω₀ globally on ℝ² (attained at θ = 0). Because X is globally Lipschitz with uniform constant L = ω₀, Picard–Lindelöf extends any solution step by step in uniform intervals of fixed length α < 1/ω₀ across all of (−∞, ∞).
 :::
 
-::: problem euler-units computational
-In Euler's units of 1750 a speed is the square root of the height of fall that produces it. Take the Rhenish foot, 0.3139 m, as the unit of length and g = 9.81 m/s². How many seconds make one unit of time in these units? What is the speed of 10 m/s in them?
+::: problem blowup-cubic derivation
+A unit mass moves on ℝ in the potential U(x) = −¼ x⁴ (force F = x³), starting from x(0) = x₀ > 0 with velocity ẋ(0) = v₀ ≥ 0. Show that for every v₀ ≥ 0 the trajectory blows up to +∞ in finite time t_*(x₀, v₀), find the exact closed-form blow-up time when v₀ = x₀²/√2, and express t_*(x₀, 0) as a complete elliptic integral.
 ::: shows
-With lengths in feet, g = 31.25 ft/s² and √(2g) = 7.906 √ft/s; from dτ = √(2g) dt, one unit of τ is 1/7.906 s = 0.1265 s. The speed 10 m/s is 31.86 ft/s, and u = V/√(2g) = 4.030, the speed gained in a fall of u² = 16.24 ft, which is 5.10 m = V²/(2g).
+Conservation of energy gives ½ ẋ² − ¼ x⁴ = E = ½ v₀² − ¼ x₀⁴, so ẋ = √(½ x⁴ + 2E). For x large, ẋ ∼ x²/√2, whose reciprocal is integrable at ∞: t_* = ∫_{x₀}^∞ dx / √(½ x⁴ + 2E) < ∞ for all E ≥ −¼ x₀⁴. At E = 0 (v₀ = x₀²/√2), t_* = √2 ∫_{x₀}^∞ x⁻² dx = √2 / x₀. At v₀ = 0, setting x = x₀/u yields t_*(x₀, 0) = (√2/x₀) ∫₀¹ du / √(1 − u⁴) = (1/x₀) K(1/√2), where K is the complete elliptic integral of the first kind.
 :::
 
-::: problem terminal-check estimate
-A raindrop 2 mm across falls through air. Taking C_d = 0.47 and the density of water as 1000 kg/m³, estimate its terminal speed, and check whether the constant C_d is a fair model at that speed.
+::: problem norton-energy conceptual
+On Norton's dome r̈ = k r^{1/2}, prove that every solution r_T(t) starting from r(0) = 0, ṙ(0) = 0 preserves total mechanical energy E = 0 for all t ≥ 0, and verify directly that no solution exists for any power law r̈ = k r^α with α ≥ 1 that departs from equilibrium at finite T > 0. What happens for 0 < α < 1?
 ::: shows
-m = 4.19 × 10⁻⁶ kg, A = 3.14 × 10⁻⁶ m², k = 8.9 × 10⁻⁷ kg/m, v_T = √(m g/k) = 6.8 m/s; the Reynolds number is about 900, inside the range where C_d stays near 0.47.
+Along r_T(t), ṙ_T = (k²/36)(t − T)³ for t > T, so ½ ṙ_T² = (k⁴/2592)(t − T)⁶ and ⅔ k r_T^{3/2} = ⅔ k (k³/1728)(t − T)⁶ = (k⁴/2592)(t − T)⁶, hence E ≡ 0. For α ≥ 1, f(r) = k r^α is locally Lipschitz near r = 0 (f′(r) = α k r^{α−1} is bounded near 0), so Picard–Lindelöf makes r ≡ 0 the unique solution. For any 0 < α < 1, separation of variables from E = 0 gives r_T(t) = [((1 − α)² k / (2(1 + α))) (t − T)²]^{1/(1 − α)} for t > T, producing the exact same family of spontaneous departures.
 :::
 
-::: problem euler-two-steps computational
-Step the ball thrown down at 1 m/s through two steps of Euler's method with h = 0.5 s, using m dv/dt = m g − k v² with v_T = 70.66 m/s and g = 9.820 m/s². Compare the speed after 1 s with equation {{num:eq:tanh}}.
+::: problem liouville-drag derivation
+Compute the phase-space divergence ∇_𝐳 · X for a particle in ℝ^d subject to general power-law drag 𝐅_d = −k |𝐯|^{p−1} 𝐯 (p > 0) in an arbitrary positional potential U(𝐫). Show that a phase-space ensemble of initial volume V₀ contracts strictly whenever p > 0, and determine the exact exponential decay rate V(t)/V₀ for linear Stokes drag (p = 1).
 ::: shows
-v₁ = 1 + 0.5 × 9.820 × (1 − 1/4993) = 5.909 m/s; v₂ = 5.909 + 0.5 × 9.820 × (1 − 34.92/4993) = 10.785 m/s; equation {{num:eq:tanh}} gives 10.74 m/s.
+Differentiating |𝐯|^{p−1} v_j with respect to v_j gives |𝐯|^{p−1} + (p − 1) |𝐯|^{p−3} v_j². Summing over j = 1, …, d yields ∇_𝐳 · X = −(k/m)(d + p − 1)|𝐯|^{p−1} < 0 for every p > 0 and 𝐯 ≠ 0. For linear Stokes drag (p = 1), ∇_𝐳 · X = −d k/m is constant across phase space, so Liouville's theorem integrates immediately to V(t) = V₀ exp(−d k t / m).
 :::
 
-::: problem tangent-normal derivation
-For the throw in a vacuum, x = u t and y = w t − ½ g t², find dv/dt and v²/ρ from equation {{num:eq:tangent-normal}} and show that they are the components of (0, −g) along the path and across it.
+::: problem hodograph-asymptote derivation
+From the hodograph integral v_x(θ) = 1 / √(v_{x0}⁻² + (k/(mg))(F(θ₀) − F(θ))) derived in Section {{ref:sec:solving}}, prove rigorously that x_∞ = (1/g) ∫_{−π/2}^{θ₀} v(θ)² dθ converges for every launch angle θ₀ ∈ (−π/2, π/2) and launch speed v₀ > 0, and determine the asymptotic behavior of the trajectory y(x) as x → x_∞⁻.
 ::: shows
-dv/dt = −g ẏ/v and v²/ρ = g ẋ/v, the projections of the downward pull on 𝐭 = (ẋ, ẏ)/v and on 𝐧.
+Set ε = θ + π/2 → 0⁺. Then sec θ ∼ 1/ε and tan θ ∼ −1/ε, so F(θ) = sec θ tan θ + ln(sec θ + tan θ) ∼ −1/ε². Hence v_x(θ)⁻² ∼ (k/(mg)) ε⁻², giving v_x(θ) ∼ v_T ε and v(θ) = v_x(θ) sec θ ∼ v_T (confirming terminal speed!). Consequently v(θ)² → v_T² is bounded as ε → 0⁺, so the integral for x_∞ = (1/g) ∫_{−π/2}^{θ₀} v(θ)² dθ converges trivially. Moreover, x_∞ − x(θ) ∼ (v_T²/g) ε while dy/dθ = (v²/g) tan θ ∼ −(v_T²/g) ε⁻¹, yielding y(x) ∼ (v_T²/g) ln(x_∞ − x) → −∞ logarithmically as x → x_∞⁻.
 :::
 
-## Further reading
+::: problem euler-stability-compare derivation
+Apply forward Euler, backward (implicit) Euler 𝐳_{n+1} = 𝐳_n + h X(𝐳_{n+1}), and symplectic Euler (q_{n+1} = q_n + h v_n, v_{n+1} = v_n − h ω² q_{n+1}) to the undamped harmonic oscillator q̇ = v, v̇ = −ω² q. Compute the determinant and spectral radius of each 2 × 2 step matrix A(h ω), showing that forward Euler expands phase area as 1 + (h ω)², backward Euler damps it as (1 + (h ω)²)⁻¹, and symplectic Euler preserves det A = 1 identically and remains bounded for all h ω < 2.
+::: shows
+Forward Euler: A_FE = [[1, h], [−h ω², 1]], det A_FE = 1 + (h ω)², eigenvalues 1 ± i h ω, spectral radius √(1 + (h ω)²) > 1. Backward Euler: A_BE = A_FE⁻¹, det A_BE = (1 + (h ω)²)⁻¹, spectral radius (1 + (h ω)²)⁻¹/² < 1 (artificial damping). Symplectic Euler: A_SE = [[1, h], [−h ω², 1 − (h ω)²]], det A_SE = 1 identically, trace = 2 − (h ω)²; its eigenvalues lie on the unit circle |λ| = 1 precisely when |2 − (h ω)²| < 2, i.e., 0 < h ω < 2.
+:::
 
-- Leonhard Euler, *Mechanica sive motus scientia analytice exposita*, Volume I (1736), Chapter 2, in Ian Bruce's translation: the increase of the speed as the force times the element of time, Propositions 19 and 20.
-- Leonhard Euler, "Découverte d'un nouveau principe de mécanique" (1752), in Langton's English translation: the equation of motion in three components, §§20–23.
-- Isaac Newton, *The Mathematical Principles of Natural Philosophy*, tr. Andrew Motte (1729), Book II, Sections 6 and 7: the resistance of a globe, and the experiments with falling globes in water and from St Paul's.
-- Leonhard Euler, *Institutiones calculi integralis*, Volume I (1768), Section II, Chapter 7, in Ian Bruce's translation with the Latin: the first rule of stepping.
+## Notes and references
+
+- Euler (1736, 1750, 1768): *Mechanica sive motus scientia analytice exposita*, vol. I, ch. 2 (§§150–161) develops intrinsic tangential–normal dynamics; "Découverte d'un nouveau principe de mécanique" (written 1750, printed 1752, §§20–23) introduces the three-plane Cartesian form; *Institutiones calculi integralis*, vol. I, sec. II, ch. 7 (§§650–656) states Euler's polygonal integration rule and flags error accumulation.
+- Existence, uniqueness, and flows: Cauchy proved local existence for analytic equations and Lipschitz refined the continuity hypothesis; Picard (1890) introduced the successive-approximation iteration, cast in modern Banach-space form by Banach (1922). For a rigorous geometric treatment of flows, completeness, and manifolds, see V. I. Arnold, *Ordinary Differential Equations* (3rd ed., Springer, 1992).
+- Liouville (1838): J. Liouville, "Note sur la théorie de la variation des constantes arbitraires," *J. Math. Pures Appl.* 3 (1838): 342–349,[@liouville1838note] derives the determinant transport identity {{num:eq:liouville}}.
+- Aerodynamic resistance and St Paul's: I. Newton, *Principia*, Book II, Props. 38–40, Scholium, Exper. 13 (Motte's 1729 translation).[@newton1729] Johann Bernoulli's hodograph reduction appeared in *Acta Eruditorum* (May 1719).
+- Convergence and geometric integration: E. Hairer, S. P. Nørsett, and G. Wanner, *Solving Ordinary Differential Equations I* (2nd ed., Springer, 1993),[@hairer1993solving] §§I.7–I.10 and II.8, give the complete theory of Grönwall bounds, asymptotic error expansions, and step-size control; geometric and symplectic stability are developed in Hairer, Lubich, and Wanner (2003).[@hairer2003geometric]
