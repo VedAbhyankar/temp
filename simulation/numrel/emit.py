@@ -53,6 +53,12 @@ def _base(b, name_of):
         param = "_b_" + "".join(ch if ch.isalnum() else "_" for ch in bound)
         inner = c_expr(body, lambda n: param if n == bound else name_of(n))
         return f"_integral((lambda {param}: {inner}), {c_expr(low, name_of)}, {c_expr(high, name_of)})"
+    if b[0] == "series":  # Python alone, as the integral: a call of mathematics.series
+        _, body, bound, low, high = b
+        param = "_b_" + "".join(ch if ch.isalnum() else "_" for ch in bound)
+        inner = c_expr(body, lambda n: param if n == bound else name_of(n))
+        top = "None" if high is None else c_expr(high, name_of)
+        return f"_series((lambda {param}: {inner}), {c_expr(low, name_of)}, {top})"
     return f"{b[1]}({c_expr(b[2], name_of)})"
 
 

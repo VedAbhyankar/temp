@@ -99,6 +99,7 @@ Each error prints as `FILE:LINE:FIRST-LAST: error CODE: message.` and a `help:` 
 | E451 | types | 6.3.3 | the term NAME is of degree D in the velocities, so it is a K term, not a K' term | write K NAME = ... |
 | E452 | types | 6.3.8 | NAME has no term in a world of laws, which would leave it out of the run | write it as a term of the action: potential, interaction, dissipation or constraint |
 | E453 | types | 6.3.10 | a gravitational mass apart from the inertial mass: in our universe they are equal | give the gravitational_mass the value of mass, or bend A5.48 to run a universe where they differ |
+| E454 | types | C.7.8 | a sum is sum(F, n, A, B) or sum(F, n, A), n a new name and A, B whole numbers | give the index a name of no other thing, and limits with no unit that hold no variable |
 | E901 | compiler | 8.2 | the compiler failed on this line: the exception | report it; the program may be correct |
 | E427 | types | 5.6 | the ends of R are written backwards: LOW is above HIGH | the lower end first, then the upper: LOW to HIGH UNIT, with LOW at most HIGH |
 | E440 | types | 6.3.7 | NAME is no particle, anchor, coordinate or function of an action's expression | name a particle, an anchor, a coordinate, the time t, or one of distance, dot, norm, sin, cos, sqrt, exp, log |

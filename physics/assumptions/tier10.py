@@ -346,6 +346,18 @@ ASSUMPTIONS = (
          "simulation.equation_world._to_symbolic", "mathematics.symbolic._derive_base"],
         [f"{_VAR}test_an_integral_inside_a_law_nested_or_alone_and_one_with_no_bound_name_is_refused"],
     ),
+    Assumption(
+        "A10.46",
+        "A sum over whole numbers inside a law, to its limit or to convergence, its remainder a labelled estimate",
+        "`sum(F, n, A, B)` in an equation row is the sum of F over the whole numbers n from A to B, and "
+        "`sum(F, n, A)` the sum from A on. The second reads blocks of 16 terms and stops where the last block's size M "
+        "and its ratio r to the block before give a tail M r / (1 - r) below the integrals' tolerance times the sum: a "
+        "geometric fall is assumed past that point, so the remainder is an estimate. A series that does not reach it "
+        "in 10^6 terms is refused. Its derivative is taken term by term.",
+        ["mathematics.series.total", "simulation.language.action._Rows.series",
+         "simulation.equation_world._to_symbolic", "mathematics.symbolic._derive_base"],
+        [f"{_VAR}test_a_sum_over_a_discrete_index_finite_or_to_convergence_and_a_slow_one_is_refused"],
+    ),
 )
 
 TIER = 10  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)

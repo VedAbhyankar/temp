@@ -34,6 +34,10 @@ positive, a base with a negative exponent nonzero):
    plus f(b, y) db/dy - f(a, y) da/dy, where f and df/dy are continuous on the region (the difference quotient of the
    integral is the integral of the difference quotient, which converges uniformly, plus the strips at the two ends).
    The bound variable x is not a variable of the integral: it is never y.
+9. A sum over a whole-number index n is differentiated term by term: d/dy of the sum of f(n, y) is the sum of df/dy.
+   For a finite sum this is rule 1. For a sum to infinity it holds where the sum of df/dy converges uniformly near y
+   (assumed, as the sum's convergence is, A10.46). The limits of a sum do not depend on y (a whole number has no
+   derivative); n is not a variable of the sum.
 
 Rules 1 to 4 make `derivative` correct by structural induction on the tree: each case reduces to its parts.
 
@@ -45,6 +49,7 @@ TIER = (10, "")  # the tier that introduced this module: Euler-Lagrange equation
 import math
 
 from mathematics import kronrod
+from mathematics import series as _series
 
 # ---- exact rationals: (p, q), q > 0, gcd(p, q) = 1 -------------------------------------------------------------------
 
@@ -341,6 +346,14 @@ def integral(body, name, low, high):
     return ("sum", ((ONE_R, ((("int", body, name, low, high), ONE_R),)),))
 
 
+def series(body, name, low, high=None):
+    """The sum of body over the whole numbers `name` from low to high, or from low on where high is None: a base
+    ("series", body, name, low, high). The limits hold no variable of the expression around them (rule 9)."""
+    if high is not None and low == high:
+        return substitute(body, {name: low})
+    return ("sum", ((ONE_R, ((("series", body, name, low, high), ONE_R),)),))
+
+
 # ---- the derivative --------------------------------------------------------------------------------------------------
 
 _DERIVED = {}
@@ -389,6 +402,14 @@ def _derive_base(base, name):
         if dl != ZERO:
             parts.append(negate(multiply(substitute(body, {bound: low}), dl)))
         return add(*parts)
+    if kind == "series":  # A10.46, rule 9: term by term
+        _, body, bound, low, high = base
+        if bound == name:
+            raise ValueError(f"{name} is the index of a sum and a variable outside it")
+        if name in variables(low) or (high is not None and name in variables(high)):
+            raise ValueError(f"the limits of a sum do not depend on {name}: a whole number has no derivative")
+        inner = derivative(body, name)
+        return series(inner, bound, low, high) if inner != ZERO else ZERO
     inner = derivative(base[2], name)
     if inner == ZERO:
         return ZERO
@@ -414,6 +435,9 @@ def variables(e):
                 found |= variables(base)
             elif base[0] == "int":
                 found |= (variables(base[1]) - {base[2]}) | variables(base[3]) | variables(base[4])
+            elif base[0] == "series":
+                found |= (variables(base[1]) - {base[2]}) | variables(base[3])
+                found |= set() if base[4] is None else variables(base[4])
             else:
                 found |= variables(base[2])
     return found
@@ -440,6 +464,10 @@ def _substitute_base(base, table):
     if base[0] == "int":
         inner = {k: v for k, v in table.items() if k != base[2]}
         return integral(substitute(base[1], inner), base[2], substitute(base[3], table), substitute(base[4], table))
+    if base[0] == "series":
+        inner = {k: v for k, v in table.items() if k != base[2]}
+        high = None if base[4] is None else substitute(base[4], table)
+        return series(substitute(base[1], inner), base[2], substitute(base[3], table), high)
     return FUNCTIONS[base[1]](substitute(base[2], table))
 
 
@@ -462,6 +490,10 @@ def _base_value(base, env):
     if base[0] == "int":
         _, body, bound, low, high = base
         return kronrod.value(lambda x: evaluate(body, {**env, bound: x}), evaluate(low, env), evaluate(high, env))
+    if base[0] == "series":
+        _, body, bound, low, high = base
+        return _series.value(lambda n: evaluate(body, {**env, bound: n}), evaluate(low, env),
+                             None if high is None else evaluate(high, env))
     return getattr(math, base[1])(evaluate(base[2], env))
 
 
@@ -483,6 +515,11 @@ def abbreviations(exprs, prefix="s"):
                     walk(base[1])
                     walk(base[3])
                     walk(base[4])
+                elif base[0] == "series":
+                    walk(base[1])
+                    walk(base[3])
+                    if base[4] is not None:
+                        walk(base[4])
 
     for e in exprs:
         walk(e)
@@ -528,6 +565,9 @@ def _factor_text(base, exponent):
         inner = f"({text(base)})"
     elif base[0] == "int":
         inner = f"integral({text(base[1])}, {base[2]}, {text(base[3])}, {text(base[4])})"
+    elif base[0] == "series":
+        high = "" if base[4] is None else f", {text(base[4])}"
+        inner = f"sum({text(base[1])}, {base[2]}, {text(base[3])}{high})"
     else:
         inner = f"{base[1]}({text(base[2])})"
     if exponent == ONE_R:

@@ -41,3 +41,4 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A10.43 | 10 | engine | A least value is a minimum | - |
 | A10.44 | 10 | engine | A lattice gauge field: links of a group on a periodic grid, an action of the plaquette's trace | - |
 | A10.45 | 10 | engine | An integral inside a law, by adaptive Gauss-Kronrod quadrature, its error a labelled estimate | - |
+| A10.46 | 10 | engine | A sum over whole numbers inside a law, to its limit or to convergence, its remainder a labelled estimate | - |

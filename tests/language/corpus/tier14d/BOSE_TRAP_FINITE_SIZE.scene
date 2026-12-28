@@ -1,5 +1,5 @@
 scene "A trap of 100000 atoms, and the shift its size makes"
-  description "100000 atoms in an isotropic 100 Hz trap. Bose's count over the trap's levels, at mu = 0 and in the limit of many levels, is the integral of x^2 / (e^x - 1) over x = E / k T, which gives 2 zeta(3); the critical temperature where it holds every atom is 209.5 nK. The finite trap shifts it down by the first omitted term, zeta(2) / (2 zeta(3)^(2/3)) N^(-1/3) of itself (Grossmann and Holthaus 1995), 1.57 per cent, with zeta(2) from the integral of x / (e^x - 1). The exact sum over the levels is not run: the language holds no sum over a discrete index."
+  description "100000 atoms in an isotropic 100 Hz trap. Bose's count over the trap's levels, at mu = 0 and in the limit of many levels, is the integral of x^2 / (e^x - 1) over x = E / k T, which gives 2 zeta(3); the critical temperature where it holds every atom is 209.5 nK. The finite trap shifts it down by the first omitted term, zeta(2) / (2 zeta(3)^(2/3)) N^(-1/3) of itself (Grossmann and Holthaus 1995), 1.57 per cent, with zeta(2) from the integral of x / (e^x - 1). The exact count is the sum over the levels themselves, (n + 1)(n + 2) / 2 states at n quanta above the ground state, taken to convergence and solved for T_c: the exact shift, which the first omitted term estimates."
 
 tier 14d
 
@@ -19,6 +19,10 @@ variable count2
   start x0
 equation bose3 count3.x = x^2 / (exp(x) - 1)
 equation bose2 count2.x = x / (exp(x) - 1)
+# Bose's count of the excited atoms over the trap's own levels, mu at the ground level: every atom at T_c
+variable exact
+  start 200e-9 K
+equation levels sum((n + 1) * (n + 2) / 2 / (exp(n * hbar * trap / (kB * exact)) - 1), n, 1) = atoms
 
 stop at 1 s
 
@@ -26,3 +30,5 @@ ask zeta3 = count3.value / 2
 ask zeta2 = count2.value
 ask critical_temperature = hbar * trap / kB * exp(log(atoms / (count3.value / 2)) / 3)
 ask finite_size_shift = count2.value / (2 * exp(2 / 3 * log(count3.value / 2))) * exp(-log(atoms) / 3)
+ask exact_critical_temperature = exact.value
+ask exact_shift = 1 - exact.value / (hbar * trap / kB * exp(log(atoms / (count3.value / 2)) / 3))

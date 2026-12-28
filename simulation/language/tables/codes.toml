@@ -654,6 +654,13 @@ message = "a gravitational mass apart from the inertial mass: in our universe th
 help = "give the gravitational_mass the value of mass, or bend A5.48 to run a universe where they differ"
 
 [[code]]
+code = "E454"
+phase = "types"
+rule = "C.7.8"
+message = "a sum is sum(F, n, A, B) or sum(F, n, A), n a new name and A, B whole numbers"
+help = "give the index a name of no other thing, and limits with no unit that hold no variable"
+
+[[code]]
 code = "E901"
 phase = "compiler"
 rule = "8.2"

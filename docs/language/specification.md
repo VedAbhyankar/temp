@@ -723,6 +723,15 @@ estimate) to a thousandth of the run's relative tolerance; an integral that 2000
 refused (A10.45). The rule never evaluates F at A or B, so an integrable singularity at an end is allowed. An integral
 is a function of the rows; an `ask` does not hold one.
 
+C.7.8 Sums over a whole-number index. In an `equation` row, `sum(F, n, A, B)` is the sum of F over the whole numbers
+n from A to B, and `sum(F, n, A)` the sum from A on, taken until it converges. The name n is new, as in C.7.7, and it
+stands in F alone. A and B are whole numbers with no unit that hold no variable and not the time (E454 otherwise). F
+may read the variables and hold another sum or an integral. The sum has F's dimension. A sum to convergence is read in
+blocks of 16 terms; it stops where the tail bound of the last two blocks, a geometric series, is below the integrals'
+tolerance (C.7.7) times the sum. The remainder is an estimate. A series that does not reach it in 10^6 terms, such as
+one whose terms fall as a power of n, is refused (A10.46). The derivative of a sum is taken term by term. An `ask`
+does not hold a sum.
+
 ## Annex B. The view lines of a shot
 
 ### B. The space layout (3D)

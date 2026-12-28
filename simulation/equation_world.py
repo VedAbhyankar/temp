@@ -96,6 +96,10 @@ class EquationWorld:
         self.ind_symbol = ind
         ys, zs = [_sym(n) for n in self.diff], [_sym(n) for n in self.alg]
         self._ys, self._zs = ys, zs
+        # the algebraic equations that read neither the independent variable nor a rate equation's variable have one
+        # solution for the whole run: it is solved once and kept
+        self._alg_fixed = not any(S.variables(r) & (set(ys) | {ind}) for r in residuals)
+        self._alg_solved = None
         self._rates = [_py(rates[n]) for n in self.diff]
         self._fy = [[_py(S.derivative(rates[n], y)) for y in ys] for n in self.diff]
         self._fz = [[_py(S.derivative(rates[n], z)) for z in zs] for n in self.diff]
@@ -130,6 +134,8 @@ class EquationWorld:
         """The algebraic variables at (s, y): Newton from z0 (A10.41); the least values' Hessian checked (A10.43)."""
         if not self._zs:
             return []
+        if self._alg_solved is not None:
+            return list(self._alg_solved)
         def g(z):
             e = self.env(s, y, z)
             return [self._call(r, e) for r in self._res]
@@ -147,6 +153,8 @@ class EquationWorld:
             if not odes.cholesky_ok(h):
                 raise EquationWorldError("A10.43", f"the stationary point of the least value at {s:.6g} is no minimum: "
                                          "its Hessian is not positive definite")
+        if self._alg_fixed:
+            self._alg_solved = list(z)
         return z
 
     def solve_algebraic(self):
@@ -264,6 +272,10 @@ def _to_symbolic(tree, world):
     if "integral" in tree:  # A10.45: an integral by adaptive Gauss-Kronrod, its integrand any term, an integral too
         return S.integral(_to_symbolic(tree["integral"], world), BOUND + tree["over"],
                           _to_symbolic(tree["low"], world), _to_symbolic(tree["high"], world))
+    if "series" in tree:  # A10.46: a sum over whole numbers, to its upper limit or to convergence
+        high = None if tree["high"] is None else _to_symbolic(tree["high"], world)
+        return S.series(_to_symbolic(tree["series"], world), BOUND + tree["over"],
+                        _to_symbolic(tree["low"], world), high)
     if "neg" in tree:
         return S.negate(_to_symbolic(tree["neg"], world))
     if "pow" in tree:

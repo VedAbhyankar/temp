@@ -4,6 +4,8 @@ equilibrium, algebraic equations and least values, each checked against a closed
 import math
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 WORLDS = ROOT / "worlds" / "equations"
 
@@ -98,3 +100,29 @@ def test_an_integral_inside_a_law_nested_or_alone_and_one_with_no_bound_name_is_
     from simulation.language import pipeline
     bad = pipeline.check(rate.replace("integral(x * r, x, 0, r)", "integral(x * r, 2, 0, r)"), file="bad.scene")
     assert any(e.code == "E441" for e in bad.errors), bad.errors
+
+
+def test_a_sum_over_a_discrete_index_finite_or_to_convergence_and_a_slow_one_is_refused():
+    """A10.46: sum(F, n, A, B) and sum(F, n, A). The sum of n^2 from 1 to 10 is 385; the geometric series of x^n from 0
+    is 1 / (1 - x), so sum = 4 gives x = 3/4 by Newton's method through the derivative term by term. The trap of 1e5
+    atoms: the exact count over its levels gives a T_c 1.5 per cent below the continuum's, within the first omitted
+    term's own error. A limit that is no whole number is E454, and a harmonic series is refused."""
+    from mathematics import series
+    program = ('scene "sums"\n\ntier 10\n\nvariable x\n  start 0.5\nvariable top\n  start 100\n'
+               'equation geometric sum(x^n, n, 0) = 4\nequation finite top = sum(k^2, k, 1, 10)\n\n'
+               'stop at 1 s\n\nask ratio = x.value\nask squares = top.value\n')
+    found = _answers(program)
+    assert abs(found["ratio"].value.value - 0.75) < 1e-12 and abs(found["squares"].value.value - 385) < 1e-9
+    trap = (ROOT / "tests" / "language" / "corpus" / "tier14d" / "BOSE_TRAP_FINITE_SIZE.scene").read_text()
+    found = _answers(trap, "trap.scene")
+    hbar, kb, omega = 1.054571817e-34, 1.380649e-23, 2 * math.pi * 100
+    temperature = found["exact_critical_temperature"].value.value
+    step = hbar * omega / (kb * temperature)
+    count = math.fsum((n + 1) * (n + 2) / 2 / math.expm1(n * step) for n in range(1, 4000))
+    assert abs(count / 1e5 - 1) < 1e-10
+    assert abs(found["exact_shift"].value.value - found["finite_size_shift"].value.value) < 0.002
+    from simulation.language import pipeline
+    bad = pipeline.check(program.replace("k, 1, 10", "k, 1.5, 10"), file="bad.scene")
+    assert any(e.code == "E454" for e in bad.errors), bad.errors
+    with pytest.raises(series.SeriesError):
+        series.total(lambda n: 1 / n, 1, rtol=1e-8)

@@ -411,9 +411,11 @@ class _Names:
 
     def call(self, node, model):
         items = node.arguments.items
-        if node.name.text == "integral" and len(items) == 4 and items[1].expression is not None \
-                and _bare(items[1].expression) is not None:  # A10.45: integral(F, x, A, B), x bound inside F
-            for index in (2, 3):
+        bound = (node.name.text == "integral" and len(items) == 4) or \
+            (node.name.text == "sum" and len(items) in (3, 4))
+        if bound and items[1].expression is not None \
+                and _bare(items[1].expression) is not None:  # A10.45, A10.46: F, x, A[, B], x bound inside F
+            for index in range(2, len(items)):
                 if items[index].expression is not None:
                     self.expr(items[index].expression, model)
             self.bound = getattr(self, "bound_names", ()) + (_bare(items[1].expression).text,)

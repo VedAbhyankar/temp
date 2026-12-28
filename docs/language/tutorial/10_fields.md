@@ -549,6 +549,22 @@ critical_temperature  3.983306915287e-7 K  3.983306915283e-7  3.983306915291e-7 
 The closed form, (2 pi hbar^2 / m k) (n / zeta(3/2))^(2/3) with zeta(3/2) = 2.6123753, gives 398.33069 nK: the run
 agrees to ten digits.
 
+## A sum over levels
+
+A trap's levels are discrete, so its count is a sum over a whole number n, not an integral. `sum(F, n, A, B)` adds F
+from n = A to B. `sum(F, n, A)` adds from A on until the terms' geometric tail is below the integrals' tolerance.
+
+<!-- include: 10_trap_sum.scene -->
+```scene
+```
+
+<!-- run: run 10_trap_sum.scene -->
+```console
+```
+
+The integral that replaces the sum for many levels gives 209.507 nK; the sum over the levels gives 206.167 nK, 1.59 per
+cent lower. The first correction to the integral, zeta(2) / (2 zeta(3)^(2/3)) N^(-1/3), is 1.57 per cent.
+
 ## Exercises
 
 1. Give the Klein-Gordon grid 128 cells. By how much does the gap of the third frequency fall?

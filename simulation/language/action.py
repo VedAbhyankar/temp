@@ -1605,6 +1605,13 @@ POWER = (2, -3, 1, 0, 0)  # W, a Rayleigh function's
 ACTION = (2, -1, 1, 0, 0)  # J s, the momentum conjugate to a coordinate (a coordinate is of dimension 1)
 
 
+def _holds(tree, keys):
+    """Whether a compiled tree holds a node of one of the keys."""
+    if isinstance(tree, dict):
+        return any(k in tree for k in keys) or any(_holds(v, keys) for v in tree.values())
+    return isinstance(tree, list) and any(_holds(v, keys) for v in tree)
+
+
 def _construct(statement):
     alt = statement.alternative
     return alt if isinstance(alt, S.Construct) else None
@@ -2333,6 +2340,8 @@ class _Rows:
             return {"sample": node.name.text, "body": body}
         if node.name is not None and node.name.text == "integral" and self.in_equation:
             return self.integral(node, velocities, what)
+        if node.name is not None and node.name.text == "sum" and self.in_equation:
+            return self.series(node, velocities, what)
         if node.name is not None:
             fn = node.name.text
             if fn not in FUNCTIONS:
@@ -2385,6 +2394,35 @@ class _Rows:
         if body is None or low is None or high is None:
             return None
         return {"integral": body, "over": over, "low": low, "high": high}
+
+    def series(self, node, velocities, what):
+        """A10.46: `sum(F, n, A, B)`, the sum of F over the whole numbers n from A to B, or `sum(F, n, A)`, from A
+        on until it converges (mathematics/series.py). n is a name of its own inside F alone; the limits are whole
+        numbers, with no unit, that hold no variable and not the time."""
+        items = node.arguments.items
+        over = self._name_of(items[1].expression) if len(items) in (3, 4) and items[1].expression is not None else None
+        usage = "write sum(F, n, A, B), or sum(F, n, A) to convergence, n no name of the program, A and B whole numbers"
+        if over is None or over in self.env or over in self.variables or over in self.bound_names or over == "t":
+            self.error("E454", node.name.span, "a sum is sum(F, n, A, B) or sum(F, n, A), n a new name: the index of "
+                       "the terms (A10.46)", usage)
+            return None
+        limits = [self.compile(i.expression, velocities, what) for i in items[2:]]
+        if any(x is None for x in limits):
+            return None
+        for x in limits:
+            value = float(self.constants[x["c"]].value) if "c" in x else None
+            if _holds(x, ("var", "t", "field", "coord")) or (value is not None and value != round(value)):
+                self.error("E454", node.name.span, "a sum's limits are whole numbers that hold no variable and not "
+                           "the time (A10.46)", usage)
+                return None
+        self.bound_names.append(over)
+        try:
+            body = self.compile(items[0].expression, velocities, what)
+        finally:
+            self.bound_names.pop()
+        if body is None:
+            return None
+        return {"series": body, "over": over, "low": limits[0], "high": limits[1] if len(limits) == 2 else None}
 
     def leaf(self, token, velocities, what):
         name = token.text
@@ -2473,6 +2511,15 @@ class _Rows:
         def dims(x):
             if "bound" in x:  # A10.45: an integral's variable, in its limits' unit
                 return bound.get(x["bound"])
+            if "series" in x:  # A10.46: the term's unit; the index and the limits have none
+                none = (0, 0, 0, 0, 0)
+                if dims(x["low"]) != none or (x["high"] is not None and dims(x["high"]) != none):
+                    return None
+                saved = bound.get(x["over"])
+                bound[x["over"]] = none
+                inner = dims(x["series"])
+                bound[x["over"]] = saved
+                return inner
             if "integral" in x:  # A10.45: the integrand's unit times the variable's
                 low, high = dims(x["low"]), dims(x["high"])
                 if low is None or low != high:

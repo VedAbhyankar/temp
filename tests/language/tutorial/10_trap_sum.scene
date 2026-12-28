@@ -1,0 +1,18 @@
+scene "A trap of 100000 atoms: the condensation temperature from the count over its levels"
+
+tier 10
+
+let kB = 1.380649e-23 J/K
+let hbar = 1.054571817e-34 J s
+let atoms = 100000
+let trap = 2 * pi * 100 1/s
+
+variable critical
+  start 200e-9 K
+# a level of n quanta above the ground state holds (n + 1)(n + 2) / 2 states; Bose's count of the atoms above the
+# ground state, at its chemical potential, holds every atom at T_c
+equation levels sum((n + 1) * (n + 2) / 2 / (exp(n * hbar * trap / (kB * critical)) - 1), n, 1) = atoms
+
+stop at 1 s
+
+ask critical_temperature = critical.value
