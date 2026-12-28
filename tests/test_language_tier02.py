@@ -21,7 +21,7 @@ from simulation.scene import Scene
 from tests.test_language_tier00 import _construct, _lines, _program
 
 CONSTRUCTS = tables.CONSTRUCTS
-CORPUS = Path(__file__).resolve().parent / "language" / "corpus" / "tier2"
+CORPUS = Path(__file__).resolve().parents[1] / "worlds" / "tier2"
 TIER2_WORDS = ("force", "pair", "third_law", "frame")
 ROW_PHASE = {"force": 4, "pair": 4, "third_law": 1, "frame": 4}
 SCHEDULE_PHASE = 5  # I3: schedule_force and schedule_force_pair stand in phase 5

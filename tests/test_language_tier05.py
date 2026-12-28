@@ -21,7 +21,7 @@ from tests.test_language_tier00 import _construct, _lines
 from tests.test_language_tier01 import _program
 
 CONSTRUCTS = tables.CONSTRUCTS
-CORPUS = Path(__file__).resolve().parent / "language" / "corpus" / "tier5"
+CORPUS = Path(__file__).resolve().parents[1] / "worlds" / "tier5"
 ROWS = ("gravitation", "spring", "remove_spring", "formulation", "phase_patch")
 TIERS = {"gravitation": ("5", "A5.1"), "spring": ("9", "A9.1"), "remove_spring": ("9", "A9.17"),
          "formulation": ("5", "A5.12"), "phase_patch": ("5", "A5.44")}

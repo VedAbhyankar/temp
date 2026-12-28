@@ -29,7 +29,7 @@ import migrate  # noqa: E402
 
 from simulation.scene import Scene  # noqa: E402
 
-CORPUS0 = ROOT / "tests" / "language" / "corpus" / "tier0"
+CORPUS0 = ROOT / "worlds" / "tier0"
 CAUSES = ("surface_pull",)  # the values the Scene holds with no record of their cause (M13: written at the cutover)
 SKIP = ("watch ", "stop ", "bend ", "model error", "# not yet", "#", "language", "scene", "tier", "evidence ", "ask ",
         "compare ")  # the evidence and the questions are written at the cutover (M11), from no call

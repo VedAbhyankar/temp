@@ -18,7 +18,7 @@ from simulation.scene import Scene
 from tests.test_language_tier00 import _checkable, _construct, _lines
 
 CONSTRUCTS = tables.CONSTRUCTS
-CORPUS = Path(__file__).resolve().parent / "language" / "corpus" / "tier6"
+CORPUS = Path(__file__).resolve().parents[1] / "worlds" / "tier6"
 SHAPES = {  # kind: (its form, its slots, its class in physics.rotation.shapes)
     "disc": ("shape disc <disc_radius>", ("disc_radius",), shapes.Disc),
     "box": ("shape box <box_width> by <box_height>", ("box_width", "box_height"), shapes.Box),

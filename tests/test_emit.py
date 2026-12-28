@@ -137,7 +137,7 @@ def test_a_body_with_no_mass_steps_by_euler_inside_the_emitted_step():
 
 
 def test_a_body_with_a_mass_steps_by_its_action_inside_the_emitted_step():
-    made, _ = _holds("tests/language/corpus/tier2/CRATE_ON_THE_MOON.scene")
+    made, _ = _holds("worlds/tier2/CRATE_ON_THE_MOON.scene")
     assert any("by its action" in line for line in made.listing)
 
 

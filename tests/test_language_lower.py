@@ -19,6 +19,7 @@ from simulation.language import lower, tables
 from simulation.language import expand
 
 ROOT = Path(__file__).resolve().parents[1]
+WORLDS = ROOT / "worlds"
 CORPUS = ROOT / "tests" / "language" / "corpus"
 FIXTURES = ROOT / "tests" / "language" / "fixtures"
 FILE = "program.scene"
@@ -210,7 +211,8 @@ def test_a_path_is_made_by_its_builder_with_the_builder_arguments():
 
 def _corpus_files():
     for tier in ("tier0", "tier1"):
-        yield from sorted((CORPUS / tier).glob("*.scene"))
+        folder = WORLDS / tier if (WORLDS / tier).is_dir() else CORPUS / tier
+        yield from sorted(folder.glob("*.scene"))
 
 
 @pytest.mark.parametrize("path", list(_corpus_files()), ids=lambda p: f"{p.parent.name}/{p.name}")

@@ -679,8 +679,15 @@ def test_a_statement_comment_after_the_header_annotations_prints_stable(table):
 def test_the_print_of_every_corpus_program_is_a_fixed_point_of_print_after_parse():
     from simulation.language import pipeline
 
-    unstable = []
+    seen = {}
+    for folder in sorted((ROOT / "worlds").glob("tier*")):
+        if folder.is_dir():
+            for path in sorted(folder.glob("*.scene")):
+                seen[(folder.name, path.name)] = path
     for path in sorted((ROOT / "tests" / "language" / "corpus").rglob("*.scene")):
+        seen.setdefault((path.parent.name, path.name), path)
+    unstable = []
+    for path in (seen[key] for key in sorted(seen)):
         once = pipeline.format_text(path.read_text(encoding="utf-8"), file=str(path))
         if once is not None and pipeline.format_text(once, file=str(path)) != once:
             unstable.append(path.name)

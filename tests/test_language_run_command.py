@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from scene_tools import run as runner  # noqa: E402
 
-BALL_DROP = ROOT / "tests" / "language" / "corpus" / "tier0" / "BALL_DROP.scene"
+BALL_DROP = ROOT / "worlds" / "tier0" / "BALL_DROP.scene"
 ASKS = "ask landing = w1.time\nask top = Ball.y max\nask late = Ball.y at 9 s\n"
 
 

@@ -30,9 +30,23 @@ from simulation.language import parser, pipeline, printer, tables  # noqa: E402
 from test_language_names import FRAGMENT_ELIDED  # noqa: E402
 
 LANGUAGE = ROOT / "tests" / "language"
+WORLDS = ROOT / "worlds"
 GOLDEN_DIRS = (LANGUAGE / "golden", LANGUAGE / "golden_stance")
 ACCEPTED = sorted((LANGUAGE / "accepted").glob("*.scene"))
-CORPUS = sorted((LANGUAGE / "corpus").glob("*/*.scene"))
+
+
+def _all_corpus():
+    seen = {}
+    for folder in sorted(WORLDS.glob("tier*")):
+        if folder.is_dir():
+            for path in sorted(folder.glob("*.scene")):
+                seen[(folder.name, path.name)] = path
+    for path in sorted((LANGUAGE / "corpus").glob("*/*.scene")):
+        seen.setdefault((path.parent.name, path.name), path)
+    return [seen[key] for key in sorted(seen)]
+
+
+CORPUS = _all_corpus()
 NO_ELIDED_STOP = frozenset({"E604_no_stop"})  # the one golden case whose stop is absent from the program itself
 
 # The golden cases whose output differs from the .out, each with its reason. Generated from one run: the reasons name
@@ -282,7 +296,7 @@ CORPUS_GAPS = {}  # B38's corpus round-trips; GALILEOS_INCLINED_PLANE's comment 
 ORDER_GAPS = {
     ident: "the printed settings stand in the construct table's row order (K5, group 7: step before planet), and the "
            "lowering keeps the program's order within the group (lower.py's _ordered), so the calls come in another order"
-    for ident in ("tier1/STONE_FROM_THE_MAST", "tier1/GALILEOS_FOLIO_116V_FLIGHTS", "tier9/A_MILLION_BEADS",
+    for ident in ("tier5/TIDAL_FIELD_ROUND_THE_EARTH", "tier9/A_MILLION_BEADS",
                   "tier9/PLUCKED_AT_A_FIFTH")
 }
 

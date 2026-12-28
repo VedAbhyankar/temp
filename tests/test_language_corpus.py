@@ -27,7 +27,7 @@ _spec.loader.exec_module(LC)
 
 def _programs():
     for tier in FAST_TIERS:
-        for path in sorted((CORPUS / tier).glob("*.scene")):
+        for path in sorted(LC.tier_dir(tier).glob("*.scene")):
             yield f"{tier}/{path.name}", path
 
 
@@ -49,7 +49,8 @@ def test_the_corpus_program_checks_and_lowers(name, path):
 
 @pytest.mark.parametrize("name", sorted(KNOWN_FAILURES))
 def test_a_known_failure_still_fails_with_its_code(name):
-    path = CORPUS / name
+    tier, filename = name.split("/", 1)
+    path = LC.tier_dir(tier) / filename
     assert path.exists(), f"{name} is not a corpus program"
     code, _reason = KNOWN_FAILURES[name]
     checked = pipeline.check(path.read_text(encoding="utf-8"), file=name, folder=path.parent)

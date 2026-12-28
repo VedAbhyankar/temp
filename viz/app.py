@@ -633,7 +633,7 @@ class SandboxWindow(
 
     # --- presets and comparisons ------------------------------------------------------
 
-    def load_preset(self, key):
+    def load_preset(self, key, *, preview=True):
         """Replace the scene with a preset's, built by its own calls."""
         self.pause()
         preset = presets.find_preset(key)
@@ -656,11 +656,17 @@ class SandboxWindow(
         self._raise_panel("Guide")
         self.show_gallery(False)
         self._retitle()
-        self.loading_key = preset.key  # the preview of the preset as built: from the run cache
-        try:
-            self._preview(saved=self.saved_run_panel.found)  # decision 6: no long run on loading
-        finally:
-            self.loading_key = None
+        if preview:
+            self.loading_key = preset.key  # the preview of the preset as built: from the run cache
+            try:
+                self._preview(saved=self.saved_run_panel.found)  # decision 6: no long run on loading
+            finally:
+                self.loading_key = None
+        else:
+            self._preview_generation += 1
+            self.preview_pending = False
+            self.preview_record = None
+            self.horizon = 1.0
         self._say(f"Loaded {preset.name}.")
         self.refresh()
         return True

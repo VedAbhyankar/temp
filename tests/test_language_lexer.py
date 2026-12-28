@@ -18,9 +18,22 @@ from simulation.language.syntax import TokenKind as K
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
+WORLDS = ROOT / "worlds"
 CORPUS = ROOT / "tests" / "language" / "corpus"
 GOLDEN = ROOT / "tests" / "language" / "golden"
 LAYOUT = {K.NEWLINE, K.INDENT, K.DEDENT, K.EOF}
+
+
+def _corpus_programs():
+    """Every tier program: worlds/tier*/ for cut-over tiers, plus remaining tiers in tests/language/corpus/."""
+    seen = {}
+    for folder in sorted(WORLDS.glob("tier*")):
+        if folder.is_dir():
+            for path in sorted(folder.glob("*.scene")):
+                seen[(folder.name, path.name)] = path
+    for path in sorted(CORPUS.rglob("*.scene")):
+        seen.setdefault((path.parent.name, path.name), path)
+    return [seen[key] for key in sorted(seen)]
 
 
 def _after_version(line):
@@ -47,7 +60,7 @@ def test_every_accepted_program_lexes_without_error(path):
 
 
 def test_the_corpus_lexes_without_error():
-    programs = sorted(CORPUS.rglob("*.scene"))
+    programs = _corpus_programs()
     assert len(programs) >= 500, "the corpus of B8 holds 570 programs"
     failures = []
     for path in programs:

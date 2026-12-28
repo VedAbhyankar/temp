@@ -2,8 +2,9 @@
 
     python tools/language_coverage.py [--only GLOB]
 
-For each preset in simulation.presets.ALL, the program of the preset is the migrated file of
-tests/language/corpus/tierN/KEY.scene (the corpus of the migration, M2 to M5), and the compiler of
+For each preset in simulation.presets.ALL, the program of the preset is the file in
+worlds/tierN/KEY.scene (for cut-over tiers 0 to 7) or tests/language/corpus/tierN/KEY.scene
+(the corpus of the migration, M2 to M5), and the compiler of
 simulation/language checks it. The state of a preset is
 
     whole           the program has no "# not yet:" line and the checker finds no error
@@ -30,14 +31,18 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+WORLDS = ROOT / "worlds"
 CORPUS = ROOT / "tests" / "language" / "corpus"
 ORDER = ["whole", "partly", "does not check", "no program"]
 
 
 def program_file(key):
-    """The corpus file of the preset `key`, or None."""
-    found = sorted(CORPUS.glob(f"tier*/{key}.scene"))
-    return found[0] if found else None
+    """The program file of the preset `key` (worlds/tier*/ first, then tests/language/corpus/tier*/), or None."""
+    for folder in (WORLDS, CORPUS):
+        found = sorted(folder.glob(f"tier*/{key}.scene"))
+        if found:
+            return found[0]
+    return None
 
 
 def state_of(key):

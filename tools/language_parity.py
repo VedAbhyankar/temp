@@ -1,6 +1,6 @@
 """The bit-for-bit round trip of every preset's program (language_spec.md Q6, M5, M12).
 
-    python tools/language_parity.py --tier 0                 every Tier 0 preset, its program in tests/language/corpus/tier0
+    python tools/language_parity.py --tier 0                 every Tier 0 preset, its program in worlds/tier0
     python tools/language_parity.py --tier 1 --keys LAUNCH_45 one preset
     python tools/language_parity.py --tier 0 --out DIR        the log directory (default logs/language_parity_<stamp>/)
     python tools/language_parity.py --tier 9 --action --short the calls and 20 steps alone, for presets whose runs
@@ -56,10 +56,22 @@ from simulation.language import run as engine_run  # noqa: E402
 from scene_recorder import record_build  # noqa: E402
 from compare_runs import differences, plain  # noqa: E402
 
+WORLDS = ROOT / "worlds"
 CORPUS = ROOT / "tests" / "language" / "corpus"
 STEPS = 20  # Q6, part 2: the snapshot after 20 steps
 _ADDRESS = re.compile(r" at 0x[0-9a-fA-F]+")
 _ID_PARAM = re.compile(r"(^|_)ids?$|^watch$")  # a parameter that names an object by its id or its Watch
+
+
+def tier_dir(tier):
+    """The tier folder: worlds/tierT for cut-over tiers, else tests/language/corpus/tierT."""
+    name = f"tier{tier}"
+    if str(tier) in presets.CUT_OVER and (WORLDS / name).is_dir():
+        return WORLDS / name
+    corpus_dir = CORPUS / name
+    if corpus_dir.is_dir():
+        return corpus_dir
+    return WORLDS / name
 
 
 @dataclass
@@ -475,14 +487,14 @@ def _check_form(preset, form, file):
         rows_python = _normal(python_kept, python_ctx)
         rows_form = _normal(form_kept, form_ctx)
         order_only = sorted(map(repr, rows_python)) == sorted(map(repr, rows_form))
-    if THROUGH_ACTION:  # the action's steps: the runs agree within their ranges, not bit for bit
+    if THROUGH_ACTION:  # the action's steps: the runs agree within their ranges
         readings_difference = compare_readings_within(python_scene, form_scene, [call.method for call in form.calls],
                                                       form_scene.step_size)
     else:
         readings_difference = compare_readings(preset.key, python_scene, python_made, form_scene,
                                                [call.method for call in form.calls])
     if not readings_difference and not SHORT:
-        readings_difference = compare_evidence(preset, python_scene, form_scene, CORPUS / f"tier{preset.tier}" / file)
+        readings_difference = compare_evidence(preset, python_scene, form_scene, tier_dir(preset.tier) / file)
     calls ={"first": difference, "order_only": order_only} if difference else {}
     tag = " (order)" if order_only else ""
     if readings_difference:
@@ -503,7 +515,7 @@ def _check_form(preset, form, file):
 
 
 def program_text(preset, tier):
-    path = CORPUS / f"tier{tier}" / f"{preset.key}.scene"
+    path = tier_dir(tier) / f"{preset.key}.scene"
     if not path.exists():
         return None, path.name
     return path.read_text(encoding="utf-8"), path.name

@@ -28,9 +28,10 @@ from simulation.scene import Scene
 from tests.test_language_tier00 import _checkable, _construct, _lines
 
 CONSTRUCTS = tables.CONSTRUCTS
+WORLDS = Path(__file__).resolve().parents[1] / "worlds"
 CORPORA = (
-    Path(__file__).resolve().parent / "language" / "corpus" / "tier0",
-    Path(__file__).resolve().parent / "language" / "corpus" / "tier1",
+    WORLDS / "tier0",
+    WORLDS / "tier1",
 )
 METRIC_WORDS = {"euclidean": ("1", "A1.3"), "manhattan": ("5", "A5.14"), "chebyshev": ("5", "A5.14")}
 METRIC_CORPUS_LINES = 0  # the metric lines of the Tier 0 and Tier 1 programs, counted by the last test of this file

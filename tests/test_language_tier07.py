@@ -26,7 +26,7 @@ from simulation.scene import COLLISIONS, Scene
 from tests.test_language_tier00 import _construct, _lines, _program
 
 CONSTRUCTS = tables.CONSTRUCTS
-CORPUS = Path(__file__).resolve().parent / "language" / "corpus" / "tier7"
+CORPUS = Path(__file__).resolve().parents[1] / "worlds" / "tier7"
 K9_WORDS = ("static", "friction", "solver")
 PHASES = {"static": 3, "friction": 4, "solver": 2, "collisions": 2}
 TIERS = {"static": "7", "friction": "8", "solver": "7", "collisions": "4"}

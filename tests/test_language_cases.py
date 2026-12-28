@@ -20,6 +20,7 @@ from simulation.language.scene_program import scene_program
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+WORLDS = ROOT / "worlds"
 CORPUS = ROOT / "tests" / "language" / "corpus"
 
 
@@ -39,7 +40,8 @@ def _errors(lines):
 @pytest.mark.parametrize("key, tier", (("BALL_DROP", 0), ("LAUNCH_45", 1)))
 def test_round_trip_reads_what_the_preset_reads(key, tier):
     preset_scene = presets.load(presets.find_preset(key))
-    path = CORPUS / f"tier{tier}" / f"{key}.scene"
+    folder = WORLDS / f"tier{tier}" if (WORLDS / f"tier{tier}").is_dir() else CORPUS / f"tier{tier}"
+    path = folder / f"{key}.scene"
     built = language_run.build(path.read_text(encoding="utf-8"), file=str(path), folder=path.parent)
     assert built.ok
     compiled = built.scene

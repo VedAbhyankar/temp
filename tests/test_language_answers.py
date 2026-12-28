@@ -22,7 +22,7 @@ from simulation.language import form as F
 from simulation.language.form import form_from_json, form_to_json
 
 ROOT = Path(__file__).resolve().parents[1]
-CORPUS = ROOT / "tests" / "language" / "corpus" / "tier0"
+CORPUS = ROOT / "worlds" / "tier0"
 
 
 def _bits_of(value):
@@ -69,7 +69,7 @@ def _bits(q):
 def _agree_within_ranges(got, want, calculator=None):
     """Since the action drives (docs/lab/language_cutover.md) a body with mass steps by Stormer-Verlet on its action: the run's
     window is the step's hull (2.018 s to 2.020 s), the preset's the finer one (2.018 s to 2.019 s); they agree within their
-    ranges, not bit for bit: the run's window encloses the preset's, and both hold the calculator's landing when given."""
+    ranges: the run's window encloses the preset's, and both hold the calculator's landing when given."""
     assert got.lower <= want.lower and want.upper <= got.upper
     if calculator is not None:
         assert got.lower <= calculator <= got.upper and want.lower <= calculator <= want.upper

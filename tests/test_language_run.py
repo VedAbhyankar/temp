@@ -19,7 +19,7 @@ from simulation.language import run as R
 from simulation.scene import Scene
 
 ROOT = Path(__file__).resolve().parents[1]
-CORPUS = ROOT / "tests" / "language" / "corpus" / "tier0"
+CORPUS = ROOT / "worlds" / "tier0"
 BALL_DROP = (CORPUS / "BALL_DROP.scene").read_text(encoding="utf-8")
 
 

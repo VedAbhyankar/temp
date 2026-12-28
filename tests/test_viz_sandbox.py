@@ -47,6 +47,20 @@ def window(app):
     sandbox.close()
 
 
+@pytest.fixture(scope="module")
+def sweep_window(app):
+    from PySide6 import QtCore
+    from viz.app import SandboxWindow
+
+    sandbox = SandboxWindow()
+    yield sandbox
+    sandbox.pause()
+    sandbox.close()
+    sandbox.deleteLater()
+    app.sendPostedEvents(None, QtCore.QEvent.Type.DeferredDelete)
+    app.processEvents()
+
+
 def type_into(field, text):
     field.setText(text)
     field.editingFinished.emit()
@@ -123,26 +137,26 @@ SLOW_PRESETS = {"DOUBLE_PENDULUM_SECTIONS", "LAGRANGE_POINTS", "KEPLER_IN_HAMILT
         for preset in presets.ALL
     ],  # fmt: skip
 )
-def test_every_preset_loads_runs_to_its_stop_and_shows_its_events_validated(window, key):
-    window.load_preset(key)
-    assert window.run_to_stop()
-    window.readings_panel.set_ranges(True)  # each value with its range
+def test_every_preset_loads_runs_to_its_stop_and_shows_its_events_validated(sweep_window, key):
+    sweep_window.load_preset(key, preview=False)
+    assert sweep_window.run_to_stop()
+    sweep_window.readings_panel.set_ranges(True)  # each value with its range
 
-    rows = window.events_panel.rows()
-    events = readings.event_rows(window.scene)
+    rows = sweep_window.events_panel.rows()
+    events = readings.event_rows(sweep_window.scene)
     assert len(rows) == len(events)
     # No closed form follows a body that gravitation pulls: its events are undetermined and
     # its agreement reads "-" (A5.9); every other event is validated and every other body
     # agrees, a body outside gravitation's set included (A5.15).
-    scene = window.scene
+    scene = sweep_window.scene
     for row, event in zip(rows, events):
         pulled = any(scene.pulled(body["id"]) for body in event["bodies"])
         assert row[5].startswith("undetermined" if pulled else "validated")
     snapshot = readings.snapshot(scene)
-    for row, body in zip(window.readings_panel.rows(), snapshot["objects"]):
+    for row, body in zip(sweep_window.readings_panel.rows(), snapshot["objects"]):
         agrees = "-" if scene.pulled(body["id"]) else "yes"
         assert row[0] == body["name"] and row[1] == figure_text(body["x"], 9) and row[6] == agrees
-    assert not window.track.grab().isNull() and not window.graphs.grab().isNull()
+    assert not sweep_window.track.grab().isNull() and not sweep_window.graphs.grab().isNull()
 
 
 def test_the_ball_drop_built_by_hand_lands_exactly_as_the_presets_does(window):

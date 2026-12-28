@@ -30,13 +30,14 @@ from simulation.language.syntax import Block, Construct, Expr, Item, Phrase, Spa
 from simulation.scene import Scene
 
 CONSTRUCTS = tables.CONSTRUCTS
-CORPUS = Path(__file__).resolve().parent / "language" / "corpus" / "tier0"
-CORPUS_TIER1 = Path(__file__).resolve().parent / "language" / "corpus" / "tier1"
+WORLDS = Path(__file__).resolve().parents[1] / "worlds"
+CORPUS = WORLDS / "tier0"
+CORPUS_TIER1 = WORLDS / "tier1"
 TIER0_WORDS = ("axes", "step", "integrator", "planet", "accelerate", "clock", "body")
 PHASES = {"axes": 2, "step": 2, "integrator": 2, "planet": 2, "accelerate": 5, "clock": 2, "body": 3}
 BODY_SLOTS = ("name", "x", "v", "a", "mass", "gm", "radius", "rate")
 PENDING_SLOTS = {"body": {"shape"}}  # K8 adds the slot shape; add_rigid_body names it until then
-BODY_BODIES_IN_CORPUS = 189  # the body lines of the Tier 0 and Tier 1 programs, counted by the last test of this file
+BODY_BODIES_IN_CORPUS = 192  # the body lines of the Tier 0 and Tier 1 programs, counted by the last test of this file
 OPERATORS_OPEN_AN_EXPRESSION = (
     TokenKind.MINUS, TokenKind.PLUS, TokenKind.STAR, TokenKind.SLASH, TokenKind.CARET, TokenKind.LPAREN, TokenKind.DOT,
 )
@@ -195,10 +196,14 @@ def _checkable(construct, row):
     return dataclasses.replace(construct, block=block)
 
 
-def _slot_properties_are_slots(construct, row):
+def _slot_properties_are_slots(construct, row, table=None):
     if construct.block is None:
         return True
-    return all(child.word.text in row.slots for child in construct.block.constructs)
+    return all(
+        child.word.text in row.slots
+        or (table is not None and (row.word, child.word.text) in table.properties)
+        for child in construct.block.constructs
+    )
 
 
 def test_every_form_is_a_signature_whose_holes_name_slots(table):
@@ -320,7 +325,7 @@ def test_every_body_line_of_the_tier0_and_tier1_programs_matches_its_row(table):
     found = 0
     for name, text in _tier0_and_tier1_programs():
         for construct in _body_constructs(text):
-            assert _slot_properties_are_slots(construct, row), (name, construct.word.text)
+            assert _slot_properties_are_slots(construct, row, table), (name, construct.word.text)
             assert signatures.check(_checkable(construct, row), table, name) == [], (name, construct.word.text)
             found += 1
     assert found == BODY_BODIES_IN_CORPUS, found

@@ -30,6 +30,7 @@ import re
 
 FUNCTIONS = {
     "sin", "cos", "tan", "cot", "sec", "csc", "exp", "ln", "log", "lim", "max", "min",
+    "sup", "inf", "tr", "diag", "atanh", "arcosh",
     "sgn", "sign", "curl", "div", "grad", "arg", "det", "erf", "arcsin", "arccos",
     "arctan", "sinh", "cosh", "tanh", "fl", "ulp",
 }  # fmt: skip
@@ -541,19 +542,22 @@ def display_equation(paragraph):
 # a folio (107v); a letter inside a quotation unless it carries an operator or a script.
 
 _SCRIPT_CHARS = "".join(SUBSCRIPTS) + "".join(SUPERSCRIPTS) + "′″" + BAR
-_PROSE_LETTER = "A-Za-z" + "αβγδεζηθικλμνξπρστυφχψωϕϑ"
+_BOLD_VECTORS = "𝐚-𝐳𝐀-𝐙𝛚𝛏"
+_SPECIAL_LETTERS = "ℝℂℤℕℚ𝒫𝒳𝓜∂∇"
+_PROSE_LETTER = "A-Za-z" + "αβγδεζηθικλμνξπρστυφχψωϕϑ" + "ΓΔΘΛΞΠΣΦΨΩ" + _BOLD_VECTORS + _SPECIAL_LETTERS
 _PROSE_OPERATORS = set("=≠<>≤≥≈∝≡+−×·/÷±√∑Σ∏") | set(VULGAR)
 _PROSE_UNIT = re.compile(r"(?<![\w.])\d[\d.  ]*\s(" + UNITS.pattern + r")(?![\w])")
 _PROSE_FUNCTIONS = sorted(FUNCTIONS, key=len, reverse=True)
-_EXPLICIT = r"(?:_\{[^{}]*\}|_[A-Za-z0-9]|\^\{[^{}]*\}|\^[−-]?[A-Za-z0-9∞]+)*"  # x_{n+1}, )^{2/3}, Σ_{n=1}^∞
+_SUB_ATOM = r"[A-Za-z0-9∞𝐚-𝐳𝐀-𝐙α-ωϕϑ*]"
+_EXPLICIT = r"(?:_\{[^{}]*\}|_" + _SUB_ATOM + r"|\^\{[^{}]*\}|\^[−-]?" + _SUB_ATOM + r"+)*"
 _PROSE_TOKEN = re.compile(
-    r"(?P<func>(?:" + "|".join(_PROSE_FUNCTIONS) + r")(?![A-Za-z]))"
-    r"|(?P<var>[A-Z]{2,3}(?![A-Za-z'’])|\d*[" + _PROSE_LETTER + r"]["
-    + re.escape(_SCRIPT_CHARS)
-    + r"]*(?:_\{[^{}]*\}|_[A-Za-z0-9]|\^\{[^{}]*\}|\^[−-]?[A-Za-z0-9]+)*(?![" + _PROSE_LETTER + r"'’]))"
+    r"(?P<func>(?:" + "|".join(_PROSE_FUNCTIONS) + r")(?![A-Za-z])" + _EXPLICIT + r")"
+    r"|(?P<var>[A-Z]{2,3}(?![A-Za-z'’])|d[" + _PROSE_LETTER + r"](?![" + _PROSE_LETTER + r"'’])"
+    r"|\d*[" + _PROSE_LETTER + r"][" + re.escape(_SCRIPT_CHARS) + r"]*" + _EXPLICIT + r"(?![" + _PROSE_LETTER + r"'’]))"
     r"|(?P<num>\d+(?:[.,]\d+)*[" + re.escape(_SCRIPT_CHARS) + r"]*)"
-    r"|(?P<op>[∑Σ∏∫∮]" + _EXPLICIT + r"|[=≠<>≤≥≈∝≡+−×·/÷±√½⅓¼¾⅔…⊥∥∠△])"
-    r"|(?P<open>[(\[|])|(?P<close>[)\]|][" + re.escape(_SCRIPT_CHARS) + r"]*" + _EXPLICIT + r")"
+    r"|(?P<op>[∑Σ∏∫∮]" + _EXPLICIT + r"|[=≠<>≤≥≈∝≡+−×·/÷±√½⅓¼¾⅔…⊥∥∠△∈∉⊂→←⇒⇔↦∼∧∞])"
+    r"|(?P<bar>[|‖](?:[" + re.escape(_SCRIPT_CHARS) + r"]*" + _EXPLICIT + r")?)"
+    r"|(?P<open>[(\[])|(?P<close>[)\]]" + r"[" + re.escape(_SCRIPT_CHARS) + r"]*" + _EXPLICIT + r")"
     r"|(?P<colon> : )|(?P<comma>, )|(?P<space> )"
 )
 
@@ -586,12 +590,19 @@ def prose_math(text):
             if not m:
                 break
             kind, mark = m.lastgroup, m.group(0)
-            if kind in ("open", "close") and mark[0] == "|":  # a bar closes an open bar, else opens one
-                kind = "close" if stack and stack[-1] == "|" and tokens and tokens[-1][0] != "open" else "open"
+            if kind == "bar":  # a bar closes an open bar (with any trailing script), else opens a bare bar
+                if stack and stack[-1] == mark[0] and tokens and tokens[-1][0] != "open":
+                    kind = "close"
+                else:
+                    kind, mark = "open", mark[0]
+                    j = m.start() + 1
+                    stack.append(mark)
+                    tokens.append((kind, mark, m.start()))
+                    continue
             if kind == "open":
                 stack.append(mark[0])
             elif kind == "close":
-                if not stack or stack[-1] != {")": "(", "]": "[", "|": "|"}[mark[0]]:
+                if not stack or stack[-1] != {")": "(", "]": "[", "|": "|", "‖": "‖"}[mark[0]]:
                     break
                 stack.pop()
             if kind == "comma" and not stack:
@@ -609,7 +620,7 @@ def prose_math(text):
             if kind == "open":
                 stack.pop()
             elif kind == "close":
-                stack.append({")": "(", "]": "[", "|": "|"}[mark[0]])
+                stack.append({")": "(", "]": "[", "|": "|", "‖": "‖"}[mark[0]])
         while tokens and tokens[0][0] in ("space", "op") and tokens[0][1][0] not in "−√±∑Σ∏∫∮":
             tokens.pop(0)
         if not tokens:
