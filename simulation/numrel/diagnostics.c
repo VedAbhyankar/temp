@@ -273,3 +273,20 @@ void nr_horizon_data(const double *U, const int *par, long n, const double *xs, 
     o[36] = trK;
   }
 }
+
+/* per variable over the evolved points: the largest magnitude (infinity for a value that is not a number) and the
+   point that holds it, out[2 v] and out[2 v + 1] */
+void nr_scan(const double *U, double *out) {
+  #pragma omp parallel for schedule(static)
+  for (int v = 0; v < NVAR; v++) {
+    double mx = -1.0; long at = 0;
+    for (long p = 0; p < NPT; p++) {
+      int ix[3]; index_of(p, ix);
+      if (!is_interior(ix) || (CARTOON && ix[1] != NX[1] / 2)) continue;
+      double a = fabs(U[(long)v * NPT + p]);
+      if (!(a <= 1e300)) a = INFINITY;
+      if (a > mx) { mx = a; at = p; }
+    }
+    out[2 * v] = mx; out[2 * v + 1] = (double)at;
+  }
+}

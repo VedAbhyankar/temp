@@ -19,6 +19,7 @@ interpolated to every box (`initial_grid`).
 
 import ctypes
 import math
+import pickle
 
 from simulation.numrel.refine import _ptr
 from simulation.numrel.spacetime import NG, Spacetime
@@ -120,6 +121,42 @@ class Forest:
             b.st.build()
         for b in self.boxes:
             b.st.dt = self.boxes[0].st.dt / 2 ** b.level
+            if b.parent:
+                self._link(b)
+        return self
+
+    # ---- checkpoints --------------------------------------------------------------------------------------------------
+    def save(self, path):
+        """Write the state at a step of the coarsest level (every level at the same time): the tree, each box's
+        variables and the holes' places. `load` on a world built by the same program continues the run."""
+        ix = {id(b): n for n, b in enumerate(self.boxes)}
+        rec = dict(t=self.t, positions=self.positions,
+                   boxes=[dict(level=b.level, center=b.center, half=b.half, pad=b.pad, hole=b.hole, t=b.st.t,
+                               dt=b.st.dt, parent=ix[id(b.parent)] if b.parent else None, U=bytes(b.st.U))
+                          for b in self.boxes])
+        with open(path, "wb") as f:
+            pickle.dump(rec, f, protocol=pickle.HIGHEST_PROTOCOL)
+
+    def load(self, path):
+        """Restore a `save`d state into this Forest (its holes added as for the run that saved it; `build` not called)."""
+        with open(path, "rb") as f:
+            rec = pickle.load(f)
+        self.t, self.positions, self.boxes = rec["t"], rec["positions"], []
+        for r in rec["boxes"]:
+            b = Box(r["level"], r["center"], r["half"], hole=r["hole"])
+            b.pad = r["pad"]
+            b.st = self._spacetime(b)
+            b.st.build(initial=False)
+            ctypes.memmove(b.st.U, r["U"], len(r["U"]))
+            b.st.t, b.st.dt = r["t"], r["dt"]
+            for k, h in enumerate(b.st.holes):
+                h.track = [(b.st.t, self.positions[k])]
+            self.boxes.append(b)
+        for b, r in zip(self.boxes, rec["boxes"]):
+            if r["parent"] is not None:
+                b.parent = self.boxes[r["parent"]]
+                b.parent.children.append(b)
+        for b in self.boxes:
             if b.parent:
                 self._link(b)
         return self

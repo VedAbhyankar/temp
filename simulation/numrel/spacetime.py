@@ -700,6 +700,17 @@ class Spacetime:
             x = [x[a] - self.dt * b[a] for a in range(3)]
             h.track.append((self.t + self.dt, tuple(x)))
 
+    def scan(self):
+        """{variable: (largest magnitude over the evolved points, its place)}; infinity where a value is not a number."""
+        out = _doubles(2 * self.nvar)
+        self.lib.nr_scan(self.U, out)
+        X, nx = [a.x for a in self.axes], self.nx
+        res = {}
+        for v, name in enumerate(self.names):
+            p = int(out[2 * v + 1])
+            res[name] = (out[2 * v], (X[0][p % nx[0]], X[1][(p // nx[0]) % nx[1]], X[2][p // (nx[0] * nx[1])]))
+        return res
+
     def constraint_norm(self, exclude=None):
         """The Hamiltonian constraint's root mean square over the evolved points outside radius `exclude` of every
         puncture (the punctures' own neighbourhood is never resolved), and its maximum there."""
