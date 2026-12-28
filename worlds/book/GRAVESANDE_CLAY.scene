@@ -1,0 +1,58 @@
+scene "'s Gravesande's balls in clay: Experiment 3 of the Mathematical Elements"
+  description "'s Gravesande's machine for bodies falling directly (Mathematical Elements, Book II, chapter 3, sections 833-835): three brass balls an inch and a half across, one solid and two hollow, whose weights stand as 1, 2 and 3, let go from rest with their lowest points 9, 18, 27 and 36 inches above a bed of clay. Here are the drops of his sections 835 and 855, eight balls side by side in one world: the three balls from 9 inches, the second and third from 18 inches, and the first from 18, 27 and 36 inches, in the Earth's pull computed from the planet's mass. The clay is a plastic medium: while a ball is in it, the clay pushes back against the ball's motion with its yield pressure, 1 MPa, over the circle in which the ball's surface crosses the clay's surface, of area pi (2 R z - z^2) at the depth z of the ball's lowest point. The push is written as a Rayleigh function, the pressure times that area times the speed, sqrt(v . v + eps^2) with eps = 0.02 m/s so that the function is smooth where a ball comes to rest. The work the clay takes is the pressure times the volume of the cavity, so the cavity measures the energy the ball brings."
+  view plane
+  no_evidence "the balls' size, their ratio of weights and the heights are 's Gravesande's (Desaguliers's translation of 1747, sections 834-835); the brass's density, 8500 kg/m^3, which fixes the solid ball's mass, and the clay's yield pressure are chosen, since he gives neither; a real clay's resistance grows with the speed of the impact and the clay springs back a little, neither of which this model has; the dent's volume is read from the depth by the volume of a spherical cap"
+
+tier 10
+
+let R = 0.01905 m
+let yield = 1000000 Pa
+let eps = 0.02 m/s
+
+axes 2
+step 0.00001 s
+planet earth
+theory newtonian
+
+body First9
+  mass 0.08205 kg
+  place (0.0 m, 0.24765 m)
+  velocity (0 m/s, 0 m/s)
+dissipation clay_first9 = yield * pi * larger(0 m, R - First9.y) * (R + First9.y) * sqrt(dot(First9.v, First9.v) + eps^2)
+body Second9
+  mass 0.16410 kg
+  place (0.1 m, 0.24765 m)
+  velocity (0 m/s, 0 m/s)
+dissipation clay_second9 = yield * pi * larger(0 m, R - Second9.y) * (R + Second9.y) * sqrt(dot(Second9.v, Second9.v) + eps^2)
+body Third9
+  mass 0.24615 kg
+  place (0.2 m, 0.24765 m)
+  velocity (0 m/s, 0 m/s)
+dissipation clay_third9 = yield * pi * larger(0 m, R - Third9.y) * (R + Third9.y) * sqrt(dot(Third9.v, Third9.v) + eps^2)
+body Second18
+  mass 0.16410 kg
+  place (0.3 m, 0.47625 m)
+  velocity (0 m/s, 0 m/s)
+dissipation clay_second18 = yield * pi * larger(0 m, R - Second18.y) * (R + Second18.y) * sqrt(dot(Second18.v, Second18.v) + eps^2)
+body Third18
+  mass 0.24615 kg
+  place (0.4 m, 0.47625 m)
+  velocity (0 m/s, 0 m/s)
+dissipation clay_third18 = yield * pi * larger(0 m, R - Third18.y) * (R + Third18.y) * sqrt(dot(Third18.v, Third18.v) + eps^2)
+body First18
+  mass 0.08205 kg
+  place (0.5 m, 0.47625 m)
+  velocity (0 m/s, 0 m/s)
+dissipation clay_first18 = yield * pi * larger(0 m, R - First18.y) * (R + First18.y) * sqrt(dot(First18.v, First18.v) + eps^2)
+body First27
+  mass 0.08205 kg
+  place (0.6 m, 0.70485 m)
+  velocity (0 m/s, 0 m/s)
+dissipation clay_first27 = yield * pi * larger(0 m, R - First27.y) * (R + First27.y) * sqrt(dot(First27.v, First27.v) + eps^2)
+body First36
+  mass 0.08205 kg
+  place (0.7 m, 0.93345 m)
+  velocity (0 m/s, 0 m/s)
+dissipation clay_first36 = yield * pi * larger(0 m, R - First36.y) * (R + First36.y) * sqrt(dot(First36.v, First36.v) + eps^2)
+
+stop at 0.45 s

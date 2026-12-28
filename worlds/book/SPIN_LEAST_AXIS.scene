@@ -1,0 +1,49 @@
+scene "A free body spun about its axis of least moment"
+  description "A rigid body of four lumps of 0.5 kg, two 0.1 m from its centre on one line and two 0.141421 m from it on a line at right angles, so that its moments about its three principal axes are 0.01, 0.02 and 0.03 kg m^2 (the third axis is at right angles to the lumps' plane). It is spun once a second about the axis of least moment, 0.01 kg m^2, with a hundredth of that rate about each of the other two axes, and nothing acts on it. The place of every lump is written as a function of three angles of the body, phi, theta and psi (Euler's angles about z, then x, then z, the columns of the turning written out as lets), and the compiler forms the Lagrangian from the lumps' speeds and finds the motion; no equation of a rigid body is written in the program. The chart's third axis is kept off the spin axis and the start is turned so that the angular momentum points along z, which keeps theta away from 0 and pi, where the chart fails."
+  no_evidence "Euler's equations and their solution in Jacobi's elliptic functions (the period of the wobble or of the flip) and Poinsot's two integrals, |L| and the energy, are printed beside the run in the book"
+
+# Start: the body's angular velocity (2 pi, 0.02 pi, 0.02 pi) rad/s along the chart's axes x, y, z, whose moments are
+# 0.01, 0.03, 0.02 kg m^2; theta and psi turn the body so that its angular momentum lies along z
+# (sin(theta) sin(psi), sin(theta) cos(psi), cos(theta) = L/|L| in the body), and the rates follow from the angular
+# velocity by theta' = w1 cos(psi) - w2 sin(psi), phi' = (w1 sin(psi) + w2 cos(psi)) / sin(theta),
+# psi' = w3 - phi' cos(theta).
+tier 10
+
+axes 3
+step 0.005 s
+theory newtonian
+  integrator rk4
+
+let near = 0.1 m
+let far = 0.1414213562373095 m
+let c1x = cos(phi) * cos(psi) - sin(phi) * cos(theta) * sin(psi)
+let c1y = sin(phi) * cos(psi) + cos(phi) * cos(theta) * sin(psi)
+let c1z = sin(theta) * sin(psi)
+let c3x = sin(phi) * sin(theta)
+let c3y = -1 * cos(phi) * sin(theta)
+let c3z = cos(theta)
+
+coordinate phi
+  start 0.0 rad
+  rate 6.283499082409599 rad/s
+coordinate theta
+  start 1.5508079831567816 rad
+  rate 0.12560719561757294 rad/s
+coordinate psi
+  start 1.5408053219380187 rad
+  rate -0.06275652264549386 rad/s
+
+body Near1
+  mass 0.5 kg
+  place = (near * c3x, near * c3y, near * c3z)
+body Near2
+  mass 0.5 kg
+  place = (-1 * near * c3x, -1 * near * c3y, -1 * near * c3z)
+body Far1
+  mass 0.5 kg
+  place = (far * c1x, far * c1y, far * c1z)
+body Far2
+  mass 0.5 kg
+  place = (-1 * far * c1x, -1 * far * c1y, -1 * far * c1z)
+
+stop at 12 s

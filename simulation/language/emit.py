@@ -594,8 +594,19 @@ def _hamilton(model, eq, n):
 
 
 def solve_symbolic(mass, right):
-    """M^-1 r: exact rationals where M is constant, the adjugate over the determinant for up to three coordinates."""
+    """M^-1 r: exact rationals where M is constant, the adjugate over the determinant for up to three coordinates.
+    A mass matrix that falls into blocks (no entry joins two sets of coordinates, as the centre and the attitude of a
+    rigid body whose places are measured from its centre of mass) is solved block by block, each block by the same
+    rules."""
     n = len(mass)
+    blocks = _blocks(mass)
+    if len(blocks) > 1:
+        out = [None] * n
+        for block in blocks:
+            sub = [[mass[i][j] for j in block] for i in block]
+            for i, value in zip(block, solve_symbolic(sub, [right[i] for i in block])):
+                out[i] = value
+        return out
     if all(S.is_number(e) for row in mass for e in row):
         inv = rational_inverse([[S.value_of(e) for e in row] for row in mass])
         return [S.add(*(S.multiply(S.number(inv[i][j]), right[j]) for j in range(n))) for i in range(n)]
@@ -613,7 +624,27 @@ def solve_symbolic(mass, right):
                for i in range(3)]
         det = S.add(*(S.multiply(m[0][j], cof[0][j]) for j in range(3)))
         return [S.divide(S.add(*(S.multiply(cof[j][i], right[j]) for j in range(3))), det) for i in range(3)]
-    raise NotEmitted("a mass matrix of more than three coordinates that moves with the state")
+    raise NotEmitted("a block of the mass matrix of more than three coordinates that moves with the state")
+
+
+def _blocks(mass):
+    """The sets of coordinates that the mass matrix's entries other than zero join, each in increasing order."""
+    n = len(mass)
+    seen, blocks = set(), []
+    for start in range(n):
+        if start in seen:
+            continue
+        block, stack = [], [start]
+        seen.add(start)
+        while stack:
+            i = stack.pop()
+            block.append(i)
+            for j in range(n):
+                if j not in seen and (mass[i][j] != S.ZERO or mass[j][i] != S.ZERO):
+                    seen.add(j)
+                    stack.append(j)
+        blocks.append(sorted(block))
+    return blocks
 
 
 # ---- the emitted world -----------------------------------------------------------------------------------------------

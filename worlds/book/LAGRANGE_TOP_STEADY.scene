@@ -1,0 +1,51 @@
+scene "Lagrange's top: a heavy symmetric top on a fixed point, in steady precession"
+  description "A top of three lumps of 0.03 kg on a ring of radius 0.03 m, the ring's centre 0.04 m up the top's axis from its point, which is held fixed on the ground; about its point the moments are I3 = 8.1e-05 kg m^2 about the axis and I1 = 0.0001845 kg m^2 about any line at right angles to it there. Its axis leans 30 degrees from the vertical, and it is started in its steady precession: turning about the vertical at the slower of the two rates that keep its tilt, 3.030468929 rad/s, the rate the quadratic I1 cos(theta) W^2 - I3 w3 W + M g l = 0 gives for w3 = 150 rad/s. The place of every lump is written as a function of Euler's three angles (phi about the vertical, theta the lean, psi about the top's axis); the Earth pulls each lump from its centre, a sphere of GM 3.986004418e14 m^3/s^2 and radius 6371008.8 m; the compiler forms the Lagrangian and finds the motion."
+  no_evidence "the closed forms of Lagrange's solution (the steady precession's rate, the dip, the period of the nodding and the mean precession) are printed beside the run in the book"
+
+tier 10
+
+axes 3
+step 0.001 s
+theory newtonian
+  integrator rk4
+
+let lump = 0.03 kg
+let gm = 398600441800000.0 m^3/s^2
+let up = 0.04 m
+let ring = 0.03 m
+let cosine = -0.5
+let sine = 0.8660254037844386
+let c1x = cos(phi) * cos(psi) - sin(phi) * cos(theta) * sin(psi)
+let c1y = sin(phi) * cos(psi) + cos(phi) * cos(theta) * sin(psi)
+let c1z = sin(theta) * sin(psi)
+let c2x = -1 * cos(phi) * sin(psi) - sin(phi) * cos(theta) * cos(psi)
+let c2y = -1 * sin(phi) * sin(psi) + cos(phi) * cos(theta) * cos(psi)
+let c2z = sin(theta) * cos(psi)
+let c3x = sin(phi) * sin(theta)
+let c3y = -1 * cos(phi) * sin(theta)
+let c3z = cos(theta)
+
+coordinate phi
+  start 0 rad
+  rate 3.030468928757964 rad/s
+coordinate theta
+  start 0.5235987755982988 rad
+  rate 0 rad/s
+coordinate psi
+  start 0 rad
+  rate 147.3755369223162 rad/s
+
+anchor Centre
+  place (0 m, 0 m, -6371008.8 m)
+body First
+  mass 0.03 kg
+  place = (up * c3x + ring * c1x, up * c3y + ring * c1y, up * c3z + ring * c1z)
+body Second
+  mass 0.03 kg
+  place = (up * c3x + ring * (cosine * c1x + sine * c2x), up * c3y + ring * (cosine * c1y + sine * c2y), up * c3z + ring * (cosine * c1z + sine * c2z))
+body Third
+  mass 0.03 kg
+  place = (up * c3x + ring * (cosine * c1x - sine * c2x), up * c3y + ring * (cosine * c1y - sine * c2y), up * c3z + ring * (cosine * c1z - sine * c2z))
+potential earth = -1 * gm * lump * (1 / distance(First, Centre) + 1 / distance(Second, Centre) + 1 / distance(Third, Centre))
+
+stop at 2.5 s

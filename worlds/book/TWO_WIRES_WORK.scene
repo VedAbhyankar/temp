@@ -1,0 +1,45 @@
+scene "The work of the weight and the work of the air on two wires between the same points"
+  description "Four hollow balls of 40 mm and 2.7 g, the size and mass of a table-tennis ball, are threaded on smooth wires from the point A, 2 m above the ground, to the point B, 1 m lower and 1 m to the side, in the Earth's pull computed from the planet's mass. Two wires are straight, two are Galileo's quarter circle of radius 1 m with its centre level with A and above B. One ball on each wire moves in a vacuum; the other moves in still air that resists it with the force -k |v| v, k = 1/2 rho C_d A, rho = 1.204 kg/m^3, C_d = 0.47, written as the Rayleigh function k (v . v + eps^2)^(3/2) / 3 with eps = 0.001 m/s so that it is smooth where the ball starts from rest. Each ball's place is written as a function of one coordinate, the distance along the line or the angle of the circle's radius."
+  no_evidence "the wires, the balls and the air are chosen; the wires hold the balls without friction; the coefficient 0.47 is a sphere's at Reynolds numbers 10^3 to 2 x 10^5, and the ball's lies between 0 and 1.2 x 10^4"
+  view plane
+
+tier 10
+
+axes 2
+step 0.0002 s
+planet earth
+theory newtonian
+
+let R = 1 m
+let resist = 1 / 2 * 1.204 kg/m^3 * 0.47 * pi * (0.02 m)^2
+let eps = 0.001 m/s
+
+coordinate along
+  start 0 m
+  rate 0 m/s
+coordinate turn
+  start 0 rad
+  rate 0 rad/s
+coordinate along_air
+  start 0 m
+  rate 0 m/s
+coordinate turn_air
+  start 0 rad
+  rate 0 rad/s
+
+body Line
+  mass 0.0027 kg
+  place = (along / sqrt(2), 2 m - along / sqrt(2))
+body Circle
+  mass 0.0027 kg
+  place = (R - R * cos(turn), 2 m - R * sin(turn))
+body LineAir
+  mass 0.0027 kg
+  place = (along_air / sqrt(2), 2 m - along_air / sqrt(2))
+dissipation air_line = resist / 3 * (dot(LineAir.v, LineAir.v) + eps^2) * sqrt(dot(LineAir.v, LineAir.v) + eps^2)
+body CircleAir
+  mass 0.0027 kg
+  place = (R - R * cos(turn_air), 2 m - R * sin(turn_air))
+dissipation air_circle = resist / 3 * (dot(CircleAir.v, CircleAir.v) + eps^2) * sqrt(dot(CircleAir.v, CircleAir.v) + eps^2)
+
+stop at 0.8 s

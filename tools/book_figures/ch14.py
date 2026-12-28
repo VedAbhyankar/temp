@@ -285,3 +285,16 @@ def poisson_from_speeds():
     b, s = bulk.value.value, rod.value.value
     db, ds = bulk.sigma.value * a, rod.sigma.value * a  # the bound, σ √3
     return nu((b - db) / (s + ds)), nu(b / s), nu((b + db) / (s - ds))
+
+
+# --- The rewritten Chapter 14, "Rigid bodies" (2026-12-27): its figures are drawn in part2_rigid.py from the runs of
+# worlds/book/SPIN_*, LAGRANGE_TOP_* and MOON_LIBRATION*, reduced by part2_rigid_runs.py.
+
+from book_figures.part2_rigid import (  # noqa: E402
+    rigid_herpolhode,
+    rigid_inertia_ellipse,
+    rigid_libration,
+    rigid_polhodes,
+    rigid_three_spins,
+    rigid_top_path,
+)

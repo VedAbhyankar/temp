@@ -175,3 +175,17 @@ def pendulum_period():
         ("truth", "1 / M(1, cos(θ₀/2)), exact"), ("ink-2", "1 + θ₀²/16", "dash"),
         ("range", "Gauss's table (1799), Werke III, 403", "dot")], size=10))  # fmt: skip
     return svg(640, 320, "a pendulum's period against its amplitude", "".join(body))
+
+
+# --- The rewritten Chapter 13, "Vis viva and work" (2026-12-27): its figures are drawn in part2_energy.py from the
+# runs of worlds/book/GRAVESANDE_CLAY, EQUAL_MOMENTUM_CLAY, TWO_WIRES_WORK and LEIBNIZ_POUND_AND_FOOT, reduced by
+# part2_energy_runs.py.
+
+from book_figures.part2_energy import (  # noqa: E402,F401
+    clay_dents,
+    clay_drop,
+    fields,
+    leibniz_bodies,
+    two_measures,
+    two_wires,
+)

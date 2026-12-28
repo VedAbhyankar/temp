@@ -596,6 +596,51 @@ Opens on: 's Gravesande's balls dropped into clay: twice the speed, four times t
 - 13.4 When a force has a potential. Path independence; the energy integral. P: lagrange1773potential. M: exact
   differentials.
 
+Written 2026-12-27 (`src/13-vis-viva-and-work.md`, dossier `dossiers/ch13.md`; figures `tools/book_figures/part2_energy.py`
+from runs reduced by `part2_energy_runs.py`), all four sections; revised the same day against the model books, with
+'s Gravesande's apparatus and his table of cavities (Desaguliers's translation of 1747, §§833–856), du Châtelet's
+French of 1740 (§584), Leibniz's Latin of 1686 and Lagrange's memoir for 1777 (Œuvres IV, arts. 1–9) read in the
+originals. Not read and marked in the dossier: the *Essai* of 1722, the Latin *Physices elementa* of 1742, Coriolis's
+book of 1829 beyond the preface and articles 13–18.
+
+Presets for Chapter 13 (2026-12-27), each a world in `worlds/book/`, written from its laws, the closed form beside the
+run:
+- LEIBNIZ_POUND_AND_FOOT (runs): one pound from 4 ft and four pounds from 1 ft onto a springing floor in the Earth's
+  pull; speeds 4.8934 and 2.4467 m/s (ratio 1.99999) against the closed forms; m v as 1 : 2, m v² equal to five
+  figures; each body climbs back to its height within 0.1 mm.
+- GRAVESANDE_CLAY (runs, historical apparatus): 's Gravesande's machine (Mathematical Elements, §§833–835, 855): balls
+  an inch and a half across of weights 1, 2, 3 from 9, 18, 27 and 36 inches into a plastic clay (yield pressure 1 MPa
+  over the area of contact, a Rayleigh function); his equal cavities for equal weight times height, and his five
+  cavities A to E, recorded as 80, 162, 243, 320, 489 thousandths of the hemisphere, beside the run's volumes; the
+  depths against the energy balance m g (h + z) = p V(z).
+- EQUAL_MOMENTUM_CLAY (runs): du Châtelet's report of 's Gravesande's test (Institutions, sec. 584), balls of mass 3 and
+  1 at speeds 1 and 3 into a fixed clay (hollows 0.300 and 0.900 cm³, the impulses equal, the works 1 : 3) and a pair
+  into a free clay ball (all at rest at the end; hollows 0.376 and 0.826 cm³, between the single ones as she reports,
+  and unequal where she reports them equal).
+- TWO_WIRES_WORK (runs): balls of 2.7 g on a straight wire and a quarter circle from A to B, in a vacuum and in air; the
+  weight's work and the air's work as line integrals along the run's paths, adding to the kinetic energy at B.
+- GRAVESANDE_CONES (needed, historical apparatus): Experiments 2 and 6 to 9 of the same chapter, the pendulum machine
+  driving cones of 55°, 85° and 102° and a hemisphere into clay (mass 1 at velocity 12 against mass 9 at velocity 4;
+  eight strokes against one of octuple force), with his recorded diameters.
+- POLENI_TALLOW (needed): Poleni's balls into tallow (*De castellis*, 1718), once read.
+- MARIOTTE_MACHINE (needed, historical apparatus): the clay ball struck by two pendulum balls, with a clay whose
+  resistance grows with the speed of the impact, to see whether du Châtelet's equal hollows follow from a rate-dependent
+  clay.
+- WHIRL_FIELD (needed): a bead carried round a closed wire in the turning force c(−y, x), gaining 2π c a² a turn; the
+  language has no row for a position-dependent force without a potential.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-27):
+- A force that depends on the place and has no potential (the turning force c(−y, x), a constant push along a wire)
+  has no row: a `potential` must be a gradient, and a `dissipation` of degree one in the velocity gives such a force
+  only while it does negative work (the check P ≥ 0, A19.8). The non-conservative example of Section 13.4 is worked by
+  hand; no world runs it.
+- A Coulomb-like resistance of fixed size, −F 𝐯/|𝐯|, has no derivative at 𝐯 = 0; the clay is written with
+  √(𝐯·𝐯 + ε²), which lets a resting ball creep at m g ε/(p A) and adds a deficit of order m ε² ln(v/ε) to the work; a
+  `stick` or set-valued friction row would remove both.
+- `A` is refused as a body name (E200: it reads as the unit, the ampere); the bodies are `Pound` and `FourPounds`.
+- The moment a ball comes to rest in the clay, the depth there, and the impulse and work of a push are read from the
+  trajectory in Python; `ask` was not used on these action worlds.
+
 ### 14. Rigid bodies
 
 Opens on: a top that does not fall. From: Ch 10.
@@ -606,6 +651,43 @@ Opens on: a top that does not fall. From: Ch 10.
   matrices; angular velocity as a vector.
 - 14.3 The Moon's locked face. Lagrange's libration. P: lagrange1764libration. M: —
 - 14.4 Poinsot's picture. The inertia ellipsoid rolling on the invariable plane. P: poinsot1834. M: —
+
+Written 2026-12-27 (`src/14-rigid-bodies.md`, dossier `dossiers/ch14.md`; figures `tools/book_figures/part2_rigid.py`
+from runs reduced by `part2_rigid_runs.py`): first draft by the cloud lane, finished and revised the same day against
+the model books. Read in the originals: Euler's *Theoria motus* (preface; chapter 13, §§737, 761, in Bruce's
+edition), Lagrange's libration of 1764 (Œuvres VI, pp. 5–7, arts. XX, XXII), Poinsot's *Théorie nouvelle* (1851
+printing: introduction, first part §25, second part §§20–22). Not read and marked: Segner's *Specimen* (1755),
+Euler's memoir E292, Euler's chapter 5 (quoted in Bruce's translation as the cloud lane read it), Cayley 1868,
+Bracewell and Garriott 1958.
+
+Presets for Chapter 14 (2026-12-27), each a world in `worlds/book/` that writes a body as point masses placed by
+three angles, no equation of a rigid body anywhere; the general solver forms the Lagrangian from the lumps' speeds:
+- SPIN_LEAST_AXIS, SPIN_MIDDLE_AXIS, SPIN_GREATEST_AXIS (runs): four lumps, moments 0.01, 0.02, 0.03 kg m², spun once
+  a second about each axis; wobble periods 1.732 137 and 1.000 000 s, flips every 3.111 935 s, against Euler's
+  equations solved in Jacobi's functions; 𝐋 fixed in space to 4 × 10⁻¹⁰ of its length, Poinsot's 2K/|𝐋| to 6 × 10⁻⁹.
+- LAGRANGE_TOP_STEADY, LAGRANGE_TOP_RELEASED (runs): a top of three lumps on the Earth's ground, each pulled from the
+  planet's centre; steady precession 3.030 468 93 rad/s at 30°, the released top's nod 0.103 464 s between 30° and
+  32.8587°, against Lagrange's solution.
+- MOON_LIBRATION, MOON_LIBRATION_ELLIPSE (runs): the Earth and a Moon of twelve lumps with the measured β and γ, on a
+  circle and on an ellipse of eccentricity 0.0549; the free libration's period against 2π/√(3γGM/R³) and the laser
+  ranging's 1056.13 days.
+- TENNIS_RACKET (needed): a racket's head and handle as lumps, thrown up spinning about the line across its face.
+- EXPLORER_1 (needed): a cylinder with four whip antennas that flex and dissipate, spun about its long axis, going over
+  to an end-over-end turn as Bracewell and Garriott explained; needs flexible lumps with a Rayleigh function.
+- SEGNER_TOP (needed, historical apparatus): Segner's top of 1755, once the *Specimen* is read.
+- MOON_TIDAL_LOCK (needed): a Moon of lumps joined by springs with damping, spinning faster than the month, slowing to
+  the lock by its tides.
+
+Primitives the chapter's worlds needed and the language lacks (found 2026-12-27):
+- The emitter refuses "a mass matrix of more than three coordinates that moves with the state", so a free rigid body
+  (three coordinates of its centre and three angles) or two bodies of three angles each run only on the reference
+  engine, about 0.7 s a step for the Moon's nine coordinates (two hours for each Moon run). The mass matrix of such a
+  body is block-diagonal, a constant block for the centre and a 3 × 3 block that moves; an emitter that inverts the
+  blocks apart would take it.
+- Attitudes are written by Euler's angles, which fail at θ = 0; each world chooses its chart to stay away from it. A
+  row for an attitude by a unit quaternion or a rotation matrix, with its own constraint, would remove the choice.
+- A body's lumps are written one by one, each place a `let` of the angles; a row for a rigid set of points (the places
+  in the body, the coordinates of the attitude) would shorten every world of the chapter.
 
 ### 15. Contact, impact and friction
 
