@@ -254,7 +254,7 @@ and as the time shrinks r + r₀ comes to 2r₀, and the departure to s²/(2r₀
 
 The centrifugal force is not the only one. Let a second puck lie at rest among the stars at r₀, while the table turns beneath it. A rider on the table sees it go round the axis backward, on the circle of radius r₀, at the speed ω r₀. A body moving on a circle at the speed v needs, by the second law, a force toward the centre of m v²/r₀ ({{ref:ch:8}}). In the turning frame the centrifugal force points away from the axis, with the same size m ω² r₀. So a second fictitious force must act toward the axis with twice that size, 2 m ω² r₀ = 2 m ω v, on a body that moves across the table at the speed v. It is the {{define:Coriolis force}}, which acts at right angles to the body's motion on the table and vanishes when the body is at rest there; its rule for any motion is written with the vectors of the equation of motion, in a later chapter.
 
-::: example turntable The fictitious forces on a record player
+::: example turntable-forces The fictitious forces on a record player
 A turntable turns at 33⅓ turns a minute, ω = 2π × 33⅓/60 = 3.4907 rad/s. A puck at rest among the stars 0.1 m from the axis is seen from the table to move backward at v = ω r₀ = 0.3491 m/s on the circle of radius 0.1 m. The force toward the centre that this circle needs, per kilogram, is v²/r₀ = 1.2185 m/s². The centrifugal force per kilogram is ω² r₀ = 1.2185 m/s², away from the axis. The Coriolis force per kilogram is 2 ω v = 2.4369 m/s², toward the axis. Their sum, 2.4369 − 1.2185 = 1.2185 m/s² toward the axis, is what the circle needs. A puck let go at rest on the table instead is, after 1 s, by equation {{num:eq:puck-radius}}, at r = 0.1 m × √(1 + 3.4907²) = 0.3631 m from the axis.
 :::
 

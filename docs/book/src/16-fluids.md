@@ -1,464 +1,444 @@
 # Fluids
 
-Bore a hole in the side of a tall vessel full of water and the water leaves it as a jet that curves down to the floor. Bore a second hole lower down and its jet leaves faster and carries farther. Evangelista Torricelli{{index:Torricelli, Evangelista}} gave the rule in 1644, in a paragraph on the motion of water within his book on the motion of heavy bodies, *De motu gravium*, printed in his *Opera geometrica*: the water at the hole moves as fast as a drop of it would move had it fallen freely from the level of the surface down to the hole.[@torricelli1644opera; @gliozzi1976torricelli] He reached it by watching a jet turned upward. It rose almost, though never quite, to the level of the water in the vessel, and he supposed that without the resistance of the air it would reach that level exactly. A drop thrown up with the speed it gains in falling a height rises that same height ({{ref:ch:5}}), so the jet leaves the hole with the speed of a fall from the surface.
+Pierce the sidewall of a tall tank filled with water and a smooth jet arcs outward toward the floor; pierce a lower hole and the stream issues faster and travels farther before striking ({{ref:fig:jets}}). In his *De motu gravium* (1644), Evangelista Torricelli{{index:Torricelli, Evangelista}} observed that an upturned jet rises almost to the free surface of the reservoir and inferred his efflux law: fluid emerges from an orifice at depth h with the exact speed √(2 g h) acquired by a heavy body falling freely from the surface to the hole.[@torricelli1644opera, 191; @gliozzi1976torricelli]
 
-::: forms Torricelli, De motu gravium (1644), Book II, the supposition on the motion of water
-"Aquas violenter erumpentes in ipso eruptionis puncto eundem impetum habere, quem haberet grave aliquod, sive ipsius aquae gutta una, si ex suprema eiusdem aquae superficie usque ad orificium eruptionis naturaliter cecidisset": that water bursting out with force has, at the very point of its bursting out, the same impetus that a heavy body, or one drop of the same water, would have if it had fallen naturally from the top surface of that water down to the opening.[@torricelli1644opera, 191]
+::: forms Torricelli, De motu gravium (1644), Book II
+"Aquas violenter erumpentes in ipso eruptionis puncto eundem impetum habere, quem haberet grave aliquod, sive ipsius aquae gutta una, si ex suprema eiusdem aquae superficie usque ad orificium eruptionis naturaliter cecidisset."[@torricelli1644opera, 191]
 ::: modern
-v = √(2 g h),
-
-with h the depth of the hole below the surface and g the acceleration of free fall: the speed gained in a fall from rest through h, equation {{num:eq:12/speed-height}}. A jet that leaves the side horizontally at v from a hole at the height y above the floor falls along the parabola of {{ref:ch:6}} and reaches the floor at the distance v √(2y/g) = 2 √(h y).
+v = √(2 g h), independent of tank geometry or fluid density. Exiting horizontally from height y above the floor, the parabolic trajectory reaches horizontal distance v √(2 y/g) = 2 √(h y), maximized at the midpoint h = y.
 :::
-
-By the rule, only the depth of the hole matters; the shape of the vessel and the amount of water above the hole drop out. {{ref:fig:jets}} draws the three jets from a vessel 0.40 m tall standing on a table 0.20 m high, full to the brim. The hole 0.20 m down, halfway between the surface and the floor, throws farthest: the reach 2√(h y) with h + y fixed is greatest when h = y.
 
 ::: figure jets
 {{svg:ch16.fluids_tank_jets}}
-Three jets from holes 0.10, 0.20 and 0.30 m below the surface of a vessel full to its brim, 0.40 m tall on a table 0.20 m high, drawn by Torricelli's rule: each leaves horizontally at √(2 g h) and falls along its parabola. The middle jet, with its hole halfway between the surface and the floor, reaches 0.600 m; the other two reach 0.529 m each.
+Torricelli jets from orifices at depths 0.10, 0.20, and 0.30 m in a 0.40 m tank standing on a 0.20 m table. The middle orifice (h = y = 0.20 m) maximizes the horizontal reach at 0.600 m; the symmetric upper and lower holes both reach 0.529 m.
 :::
 
-A jet is narrower a little below the hole than at the hole itself. Newton measured the narrowing for the second edition of the *Principia*. Water ran out of a round hole 5/8 inch across in the bottom of a vessel, and the stream, "measured with great accuracy at the distance of about half an inch from the hole, was 21/40 of an inch".[@newton1729, Book II, Prop. 36] The diameters stand as 25 to 21, so the narrowest section of the jet is (21/25)² = 0.7056 of the hole's area. Newton concluded that the water passes the narrowest section with the speed of a fall from the whole height of the water in the vessel, and the hole itself with a smaller speed, which in his reckoning was that of a fall from about half the height. The narrowest section, where the stream lines have become parallel and the pressure in the jet is the air's, is where Torricelli's rule holds.
+Even Torricelli's elementary orifice hides genuine two-dimensional fluid mechanics. In Book II, Proposition 36 of the second edition of the *Principia*, Newton measured a jet issuing from a circular aperture 5/8 inch in diameter and found that half an inch downstream the stream had narrowed to 21/40 inch—a *vena contracta* of area ratio (21/25)² = 0.7056.[@newton1729, Book II, Prop. 36] Because fluid converges radially inward toward the hole, streamlines become parallel—and internal pressure drops completely to ambient atmospheric pressure—only at this contracted throat.
 
-A vessel that is not kept full drains. Let A be the area of its horizontal section and a the area of the jet at its narrowest, and let the level stand at the height h above the hole. The jet carries out the volume a v in each second, and the level falls by as much as that volume spread over A:
+When an unreplenished tank of cross-sectional area A drains through a contracted jet of area a = r A (r ≪ 1), volume conservation yields
 
 A dh/dt = −a v.  {#eq:continuity-tank}
 
-Put in Torricelli's speed and the equation separates ({{ref:ch:12}}). With a ratio r = a/A that is small,
+Substituting Torricelli's quasi-steady speed v = √(2 g h) separates variables immediately, giving quadratic drainage in the remaining time to empty:
 
-dh/dt = −r √(2 g h),
+h(t) = h₀ (1 − t/T)²,   T = (1/r) √(2 h₀/g).  {#eq:drain}
 
-dh/√h = −r √(2g) dt,
-
-2(√h₀ − √h) = r √(2g) t.
-
-The level falls as the square of the time that remains,
-
-h = h₀ (1 − t/T)²,  T = (1/r) √(2 h₀/g),  {#eq:drain}
-
-where T is the time to empty. The speed of the jet falls with the root of the level, so the last of the water takes longer to leave than the first. A vessel drained this way is a water clock whose level falls fastest at the start.
-
-Equation {{num:eq:drain}} takes the jet to move at every instant as fast as the level of that instant demands. Two things make that an approximation. The water at the surface also moves, at the speed r v, so the level is not at rest and the jet is a little faster than √(2 g h). And when the hole is first opened the water is at rest; it must be set moving, and the column takes a little time to reach its speed. Both are small for a small hole.
-
-The world `TORRICELLI_TANK` follows them. A cylinder 0.30 m across holds water 0.50 m deep, and Newton's hole, 5/8 inch across, is opened in its bottom; the jet narrows to Newton's 0.7056 of the hole, so that the ratio of the jet's section to the vessel's is r = 1.976 × 10⁻³. The world states two laws: continuity, equation {{num:eq:continuity-tank}}, and the equation of motion of the water along a line that runs from the surface down to the narrowest section of the jet, which Section {{num:sec:euler}} derives. The run gives the drain of {{ref:fig:drain}}. The level reaches 2.559 mm at 150 s, against 2.585 mm by equation {{num:eq:drain}} with the factor 1/(1 − r²) of the moving surface included; over the whole drain the run and the closed form never differ by more than 0.046 mm. At 50 s the jet moves at 2.163 00 m/s and √(2 g h) at that level is 2.162 85 m/s. The start is quick: the jet reaches nine tenths of its full speed, 3.132 m/s, 15.9 ms after the hole opens, and 99 per cent of it after 28.7 ms.
+Two physical effects perturb equation {{num:eq:drain}}: the finite downward velocity r v of the free surface, which multiplies v² by 1/(1 − r²), and the startup inertia of the fluid column during the first few tens of milliseconds after opening the orifice ({{ref:fig:drain}}).
 
 ::: figure drain
 {{svg:ch16.fluids_tank_drain}}
-The vessel 0.30 m across, draining from 0.50 m through a hole 5/8 inch across whose jet narrows to 0.7056 of the hole. Left: the level against the time from the run (blue), and the law h₀(1 − t/T)² (pink rings), with T = 161.6 s. Right: the jet's speed in the first 30 ms after the hole is opened, from a run stepped every 0.1 ms, and the closed form of a column of fixed height set moving from rest (rings); the dashed line is Torricelli's speed at the starting level.
+Drainage of a 0.30 m diameter cylinder from h₀ = 0.50 m through Newton's 5/8-inch orifice (vena contracta ratio 0.7056, r = 1.976 × 10⁻³). Left: depth h(t) from the unsteady streamline ODE (blue) versus quasi-steady quadratic drainage (pink rings, T = 161.6 s). Right: startup acceleration of the jet during the first 30 ms versus fixed-head hyperbolic-tangent startup v_T tanh(v_T (1 − r²) t/(2 L)).
 :::
 
 ::: sim
-`worlds/book/TORRICELLI_TANK.scene` declares two variables, the level and the jet's speed, and two rate equations: `level.t = -jet / tank * speed` and the streamline's equation, `speed.t = (grav * level - (1 - (jet / tank)^2) * speed^2 / 2) / (neck + jet / tank * level)`. The denominator is the length of water that the jet's acceleration must accelerate, counted in the jet's own section: the column in the vessel, which moves r times as fast, and a length of one diameter of the hole for the water converging into it, a number the world chooses. The solver derives the Jacobian of the two rates symbolically and steps them by the Radau IIA rule of order 5 (annex C.7 of the language's specification). The world's `ask` lines print the closed forms beside the run: the time to empty, 161.620 s, and the quasi-steady level at 150 s. `python3 tools/book_figures/part2_fluids_runs.py TORRICELLI_TANK` writes the reductions; the start is a second run with the step set to 0.1 ms, against the closed form v_T tanh(v_T (1 − r²) t/(2L)) of the column held at its starting height, from which it departs by at most 3.4 × 10⁻⁴ m/s as the level begins to fall.
+`worlds/book/TORRICELLI_TANK.scene` evolves `level.t = -jet / tank * speed` and the unsteady Bernoulli streamline ODE `speed.t = (grav * level - (1 - (jet / tank)^2) * speed^2 / 2) / (neck + jet / tank * level)` via symbolic Jacobian + 5th-order Radau IIA (reduced by `tools/book_figures/part2_fluids_runs.py TORRICELLI_TANK`). At t = 150 s the level is 2.559 mm vs 2.585 mm quasi-steady (max discrepancy 0.046 mm across the drain); startup reaches 90% of Torricelli speed (3.132 m/s) in 15.9 ms and 99% in 28.7 ms.
 :::
 
-Torricelli's rule makes a pressure into a speed. Water at rest at the depth h presses on the bottom and the walls, and the same water, let out through a hole at that depth, moves at √(2 g h). Blaise Pascal{{index:Pascal, Blaise}} set out the laws of the water at rest in his *Traités de l'équilibre des liqueurs*, written before 1654 and printed in 1663, after his death.[@pascal1663traitez] Two of them are needed here. The pressure at a point in a liquid at rest is the same in every direction, so it is one number at each point, a force per unit area, p, in pascals. And it grows with the depth by the weight of the column above a unit area,
+At rest, Blaise Pascal's *Traités de l'équilibre des liqueurs* (1663)[@pascal1663traitez] established that fluid pressure p is isotropic (a scalar force per unit area) and increases hydrostatically with depth:
 
-p = p₀ + ρ g h,  {#eq:hydrostatic}
+p = p₀ + ρ g h.  {#eq:hydrostatic}
 
-with p₀ the pressure at the surface, here the air's, and ρ the density of the liquid in kg/m³. Torricelli's speed is the speed at which the excess pressure ρ g h, released, sets the water moving: ½ ρ v² = ρ g h. That equality weighs the kinetic energy of the water against the work of the pressure, and it took a theory of the moving fluid to make it a law.
+Torricelli's efflux identity ½ ρ v² = ρ g h converts hydrostatic pressure head directly into kinetic energy density. Turning that conversion into a general field theory of continuous media requires passing from finite-dimensional particle mechanics to infinite-dimensional partial differential equations on regions of ℝ³—the subject of this chapter.
 
-## Hydrodynamica {#sec:hydrodynamica}
+## Hydrodynamica and Bernoulli's theorem {#sec:hydrodynamica}
 
-Daniel Bernoulli{{index:Bernoulli, Daniel}} gave that theory in his *Hydrodynamica* of 1738.[@bernoulli1738hydrodynamica] His principle was the conservation of vis viva, the quantity m v² whose history is that of {{ref:ch:13}}: in a vessel of water that moves without friction, the vis viva the water gains equals what its weight can give it by its actual descent. He applied the principle to a fluid by treating the water in a vessel or a pipe as a sequence of thin slices, each moving with one speed across the whole section, the speed set by the area of the section, since the same volume must pass every section in the same time.
+In his *Hydrodynamica* (1738), Daniel Bernoulli{{index:Bernoulli, Daniel}} derived the coupling between pressure and velocity in steady frictionless pipe flow by applying Leibniz's conservation of vis viva ({{ref:ch:13}}) to parallel fluid slices.[@bernoulli1738hydrodynamica, sec. XII, §§5–7]
 
-His twelfth section asks what the moving water does to the walls of a pipe. The problem is posed for a wide vessel kept full, with a horizontal tube set into its side near the bottom and closed at its far end by a plate with a smaller hole.
-
-::: forms Hydrodynamica, Section XII, §§5–7 (Ian Bruce's translation)
-"The widest vessel ACEB (Fig. 72) was required to be kept filled constantly with water, with a tube ED inserted horizontally into the cylinder", and "the pressure is sought on the side of the tube ED". The water in the tube is held back by the narrower end, and "Thus it is apparent the pressure of the sides to be proportional to the acceleration or to the increment of the velocity" that the water would take if the end were removed. With a the height of the water's surface above the opening o, and n the ratio of the tube's section to the opening's, the pressure on the sides is that of a column of water of the height (nn − 1)a/nn, and water stands to that height in a small tube gm set in the tube's wall.[@bernoulli1738hydrodynamica, sec. XII, §§5–7]
+::: forms Hydrodynamica (1738), Section XII, §§5–7 (Bruce's translation)
+Fitting a horizontal tube of area A_tube onto a wide reservoir maintained at head a and terminating it with a smaller orifice of area A_open = A_tube/n, Bernoulli showed that the lateral gauge pressure on the tube walls equals a water column of height (n² − 1) a/n², measured directly by the piezometer drop ng = a/n² inside a vertical glass standpipe welded into the tube wall.[@bernoulli1738hydrodynamica, sec. XII, §§5–7]
 ::: modern
-p − p₀ = ρ g a (1 − 1/n²),
-
-with p the pressure in the tube, p₀ the air's, ρ g a the excess pressure at the depth of the tube in water at rest, and n = A_tube/A_opening. Bernoulli measures a speed by the height of fall that produces it, as Euler did ({{ref:ch:12}}): the water leaves the opening with the speed of a fall through a, and moves through the tube n times more slowly, with the speed of a fall through a/nn. The pressure falls short of the pressure at rest by exactly that height: the wall's pressure is the head a less the height that produces the tube's speed. Bernoulli reaches the result by fixing the constant of the proportion with the case of an opening infinitely small, n infinite, where the water does not move and presses with the whole of a.
+Gauge pressure p − p₀ = ρ g a (1 − 1/n²) drops below the hydrostatic value ρ g a by exactly the dynamic velocity head ½ ρ w² = ρ g a/n² of the moving fluid inside the tube.
 :::
 
-The modern statement of what Bernoulli found follows from the work–energy theorem of {{ref:ch:13}}.
+Applying the work–energy theorem of {{ref:ch:13}} to an incompressible, inviscid, steady streamtube yields *Bernoulli's equation*{{index:Bernoulli's equation}}:
 
-In the steady flow of a liquid that cannot be compressed and has no friction, the sum p + ½ ρ v² + ρ g z has the same value at every section of a thin tube of flow, z being the height of the section.
+p + ½ ρ v² + ρ g z = constant along a streamline.  {#eq:bernoulli}
 
-::: proof Bernoulli's equation for a steady flow
-Follow the water between two sections for a short time. Its motion changes only by trading a slice at the entrance for a slice at the exit, and the work of the pressures and of the weight pays for the change of its kinetic energy.
+::: proof Work–energy derivation of Bernoulli's equation
+Consider the fluid occupying a thin streamtube between cross-sections 1 and 2 (areas A₁, A₂; speeds v₁, v₂; pressures p₁, p₂; elevations z₁, z₂).
 
-1. Let the tube have the areas A₁ and A₂ at two sections, with the speeds v₁ and v₂, the pressures p₁ and p₂ and the heights z₁ and z₂. In the time dt the water between the sections moves on; the water at section 1 advances v₁ dt and the water at section 2 advances v₂ dt. The liquid cannot be compressed, so the two slices hold the same volume, dV = A₁ v₁ dt = A₂ v₂ dt.
-2. The flow is steady, so the water between the two new positions of the sections looks the same as before: same speeds at the same places. The kinetic energy of the moving water therefore changes only by the slice that left the inlet region and the slice that arrived at the outlet: ½ ρ dV (v₂² − v₁²).
-3. The pressure behind the water pushes it forward at section 1 through the distance v₁ dt, doing the work p₁ A₁ v₁ dt = p₁ dV; the pressure ahead pushes back at section 2, doing −p₂ dV. The pressure on the side walls acts at right angles to the motion and does no work.
-4. The weight does the work of the slice ρ dV lowered from z₁ to z₂: ρ g dV (z₁ − z₂).
-5. The work–energy theorem sets the change of kinetic energy equal to the work: ½ ρ dV (v₂² − v₁²) = (p₁ − p₂) dV + ρ g dV (z₁ − z₂).
-6. Divide by dV and gather the terms of each section: p₁ + ½ ρ v₁² + ρ g z₁ = p₂ + ½ ρ v₂² + ρ g z₂.
+1. Over infinitesimal duration dt, incompressibility forces equal volumes dV = A₁ v₁ dt = A₂ v₂ dt to enter section 1 and exit section 2.
+2. Because the flow is steady (∂/∂t = 0), the interior fluid between the displaced sections has unchanged kinetic and potential energy; the net kinetic energy change of the material parcel is ΔK = ½ ρ dV (v₂² − v₁²).
+3. Sidewall pressures act perpendicular to velocity and perform zero work. End-cap pressures do net work (p₁ A₁)(v₁ dt) − (p₂ A₂)(v₂ dt) = (p₁ − p₂) dV, while gravity does work ρ g dV (z₁ − z₂).
+4. Equating net work to ΔK and dividing by dV gives p₁ + ½ ρ v₁² + ρ g z₁ = p₂ + ½ ρ v₂² + ρ g z₂.
 :::
 
-{{index:Bernoulli's equation}}The sum
-
-p + ½ ρ v² + ρ g z = constant along a tube of flow  {#eq:bernoulli}
-
-contains Torricelli's rule and Bernoulli's wall pressure as cases. From the surface of the vessel, where the water is nearly at rest at the pressure p₀ and the height a above the tube, to the jet, where the pressure is again p₀ and the height zero: p₀ + ρ g a = p₀ + ½ ρ u², so the jet moves at u = √(2 g a), Torricelli's speed. From the surface to the tube, where the water moves at w = u/n:
-
-p₀ + ρ g a = p + ½ ρ w²,
-
-p − p₀ = ρ g a − ½ ρ (2 g a/n²),
-
-p − p₀ = ρ g a (1 − 1/n²),
-
-Bernoulli's (nn − 1)a/nn. The faster the water moves through the tube, the less it presses on the walls. A small glass tube set upright in the wall shows the pressure as a height: in the flowing state the water in it stands lower than in the vessel by a/n², the height that produces the speed in the tube.
-
-Bernoulli tested this with an apparatus of his own, described in the experiments that close the section.[@bernoulli1738hydrodynamica, sec. XII, experiments 1–3] A wooden box one foot wide, three feet long and 14 inches high was filled with water. An iron tube 4 inches 2 lines long and 7 lines across was set horizontally into its lower part (the line is a twelfth of an inch; the inches are English). In the middle of the tube a small hole was bored and a little iron tube welded over it, joined to an upright glass tube. Three covers fitted the end of the iron tube, each bored with a hole of its own size. The water stood 9 inches 7 lines above the tube, 115 lines. With the end closed the water in the glass tube stood level with the water in the box; with the cover's hole open it fell, by the distance Bernoulli calls ng ({{ref:fig:apparatus}}).
+Bernoulli tested equation {{num:eq:bernoulli}} experimentally in Section XII using a wooden reservoir (head a = 9 in 7 lines = 115 lines), a horizontal iron tube (diameter 7 lines, length 4 in 2 lines), a vertical glass piezometer standpipe, and three brass end-orifices of diameters 2⅕, 3⅖, and 5 lines (area ratios n = 10.12, 4.24, 1.96, {{ref:fig:apparatus}}).[@bernoulli1738hydrodynamica, sec. XII, exper. 1–3] Because piezometer drop scales as a/n² ∝ d_orifice⁴, a ±0.1 line bore uncertainty propagates to an 8–18 per cent uncertainty in ng (2.4 lines at the largest orifice), placing all three of Bernoulli's measurements ("a little more than 1 line," 6⅔ lines, and 28 lines) cleanly within uncertainty of theory (1.12, 6.40, and 29.9 lines, {{ref:fig:bernoulli}}).
 
 ::: figure apparatus
 {{svg:ch16.fluids_bernoulli_apparatus}}
-Bernoulli's apparatus of Section XII redrawn to scale from his dimensions: the end of the box near the tube, the water 9 inches 7 lines above the tube's axis, the iron tube 4 inches 2 lines long and 7 lines across with the third cover, whose hole is 5 lines across, and the glass tube over the tube's middle. The water in the glass tube stands lower than in the box by the descent ng, here the run's 29.9 lines for that cover. The height of the tube's axis above the box's floor is not given in the source and is drawn at 1.2 inches.
+Scale reconstruction of Bernoulli's Section XII apparatus: reservoir head 9 inches 7 lines (115 lines), horizontal iron tube 4 inches 2 lines × 7 lines bore fitted with the 5-line end cover, and vertical piezometer showing the pressure-head drop ng = 29.9 lines during flow.
 :::
-
-The three covers had holes of 2⅕, 3⅖ and 5 lines across (the first two are read from a transcription whose fractions are garbled, by the reading that the 5 lines of the third and Bernoulli's agreement with his theory confirm), so the tube's section was n = 10.12, 4.24 and 1.96 times the hole's. The theory's descent a/n² is then 1.12, 6.40 and 29.9 lines. Bernoulli saw a little more than one line, then "six and two third lines, clearly again as the theory indicates", and with the largest hole 28 lines, where "By the strength of the theory it would be around 29 lin."[@bernoulli1738hydrodynamica, sec. XII, experiments 1–3]
-
-The world `BERNOULLI_TUBE_1738` sets up the three experiments. Each is two variables, the head in the box and the speed in the tube, from the moment the hole is opened; the box drains through the hole as the vessel of the opening did, and the tube's water is accelerated by the difference between the weight of the head and the speed head of the jet. The run gives:
-
-| cover's hole | n | descent ng, Bernoulli | descent a/n² | run, at 0.2 s | time to 99 % of the steady speed |
-|---|---|---|---|---|---|
-| 2⅕ lines | 10.12 | a little more than 1 line | 1.122 lines | 1.122 lines | 26 ms |
-| 3⅖ lines | 4.24 | 6⅔ lines | 6.401 lines | 6.399 lines | 61 ms |
-| 5 lines | 1.96 | 28 lines | 29.94 lines | 29.89 lines | 132 ms |
-
-The run and the law differ only by the head the box has lost in 0.2 s, a twentieth of a line at most. Bernoulli's readings sit within what his holes allow. The descent goes as the fourth power of the hole's diameter, so a hole a tenth of a line larger or smaller changes it by 18 per cent for the smallest hole, 12 per cent for the middle one and 8 per cent for the largest, 2.4 lines there. His "a little greater" for the middle hole and "a little amount less" for the largest move the theory toward what he saw in both cases ({{ref:fig:bernoulli}}).
 
 ::: figure bernoulli
 {{svg:ch16.fluids_bernoulli_runs}}
-Bernoulli's tube from the run. Left: the speed of the water in the iron tube after the hole in the cover is opened, for the three covers; the water reaches its steady speed in a few hundredths of a second. Right: the descent ng in the glass tube for each cover, by the law a/n² (rings), by the run at 0.2 s (filled dots) and as Bernoulli read it (amber; for the smallest hole he gives only "a little more than one line").
+Bernoulli's three orifice experiments. Left: transient spin-up of flow speed inside the iron tube upon opening each orifice. Right: piezometer drop ng comparing steady theory a/n² (rings), unsteady simulation at 0.2 s (dots), and Bernoulli's readings (amber).
 :::
 
 ::: sim
-`worlds/book/BERNOULLI_TUBE_1738.scene` writes each experiment as `level.t = -pi * bore^2 / 4 / box * speed` and `speed.t = (grav * level - ratio^2 * speed^2 / 2) / tube`: the tube's length times its water's acceleration equals g times the head less half the jet's squared speed, the jet moving n times faster than the tube's water. The inertia of the water converging into the hole is left out, as Bernoulli's own reasoning leaves it out, and so are the friction in the tube and the narrowing of the jet past the cover. The world's `ask` lines print a/n² beside the three speeds; `python3 tools/book_figures/part2_fluids_runs.py BERNOULLI_TUBE_1738` reads the descent w²/(2g) from each speed at 0.2 s. Bernoulli's §5 obtains the speed in the tube from a balance of vis viva that contains the tube's length, the same balance the world writes; his own symbols for it are garbled in the transcription read and are not quoted.
+`worlds/book/BERNOULLI_TUBE_1738.scene` integrates the coupled reservoir-drainage and tube-acceleration ODEs (`speed.t = (grav * level - ratio^2 * speed^2 / 2) / tube`, Radau IIA). At t = 0.2 s the simulated drops are 1.122, 6.399, and 29.89 lines (against a/n² = 1.122, 6.401, and 29.94 lines, differing solely by reservoir draw-down over 0.2 s), reaching 99% steady flow in 26, 61, and 132 ms.
 :::
 
-## D'Alembert's paradox {#sec:paradox}
+## Continuum kinematics, Cauchy stress, and Euler's equations {#sec:euler}
 
-Bernoulli's equation gives the pressure where the speed is known. Along a pipe the speed follows from the sections, but round a body in an open stream nothing fixes it in advance: the water divides before the body, speeds along its sides and closes behind it, and the speed at each point depends on the shape of the whole flow. The Berlin academy made the drag that a flow exerts on a body the subject of its prize of 1749, and Jean le Rond d'Alembert{{index:d'Alembert, Jean le Rond}} wrote for it the *Essai d'une nouvelle théorie de la résistance des fluides*, printed in 1752.[@alembert1752essai] To find the flow round a body he had to describe a velocity that varies from point to point in two directions at once, and in doing so he wrote the first partial differential equations for the flow of a fluid, for a steady flow that is the same in every plane through an axis.[@grimberg2008genesis, sec. 4]
+Extending fluid mechanics from one-dimensional pipes to arbitrary three-dimensional unsteady flows requires the mathematical architecture of continuum mechanics: diffeomorphisms of space, material derivatives, and the Cauchy stress tensor.
 
-A quantity that depends on two places, f(x, y), changes in two ways. Its *partial derivative*{{index:partial derivative}} with respect to x is the derivative of {{ref:ch:11}} taken with y held fixed,
+### Flow maps, Reynolds transport, and mass conservation
 
-∂f/∂x = lim_{Δx→0} (f(x + Δx, y) − f(x, y))/Δx,  {#eq:partial}
+Let a fluid occupy a region Ω ⊂ ℝ³. Its motion is described by a smooth one-parameter family of orientation-preserving diffeomorphisms—the *Lagrangian flow map* φ_t : Ω → Ω carrying each fluid parcel initially at 𝐗 ∈ Ω to its position 𝐱 = φ_t(𝐗) at time t. The *Eulerian velocity field* at spatial point 𝐱 and time t is 𝐯(𝐱, t) = (∂φ_t/∂t)(φ_t⁻¹(𝐱)).
 
-and ∂f/∂y is taken with x held fixed. For f = x² y, ∂f/∂x = 2 x y and ∂f/∂y = x²; at the point (1, 2) they are 4 and 1, the slopes of the surface z = f(x, y) along the two directions of the axes. Taken twice, in either order, the partial derivatives of a function with continuous second derivatives agree: ∂²f/∂x∂y = ∂²f/∂y∂x, here 2x either way.
+Following any scalar or vector field f(𝐱, t) along a moving fluid parcel 𝐱(t) = φ_t(𝐗), the multivariable chain rule defines the *material (convective) derivative*{{index:material derivative}}:
 
-Take a steady flow in a plane, with the velocity (u, v) at the point (x, y). Water cannot be compressed, so as much flows out of a small rectangle dx by dy as flows in. The excess of what leaves through the right side over what enters through the left is (∂u/∂x) dx times dy, and the same along y, so
+Df/Dt = ∂f/∂t + (𝐯 · ∇) f = ∂f/∂t + u ∂f/∂x + v ∂f/∂y + w ∂f/∂z,  {#eq:material}
 
-∂u/∂x + ∂v/∂y = 0.  {#eq:incompressible}
+splitting the rate of change seen by a comoving parcel into local unsteadiness ∂f/∂t plus convective transport (𝐯 · ∇) f across spatial gradients (recall {{ref:eq:partial}}).
 
-Any velocity built from one function ψ(x, y) as
+Let J(𝐗, t) = det(Dφ_t(𝐗)) > 0 denote the Jacobian determinant measuring local volume dilation of an infinitesimal fluid element. Differentiating the determinant of a time-dependent matrix yields Jacobi's formula d(det A)/dt = (det A) tr(A⁻¹ dA/dt). Since d(Dφ_t)/dt = (∇𝐯) Dφ_t, we immediately obtain *Euler's expansion formula*:
 
-u = ∂ψ/∂y,  v = −∂ψ/∂x  {#eq:stream-function}
+∂J/∂t = J tr(∇𝐯) = J (∇ · 𝐯).
 
-obeys equation {{num:eq:incompressible}}, since the two terms become ∂²ψ/∂x∂y − ∂²ψ/∂y∂x = 0. The function ψ is the *stream function*{{index:stream function}}. Along a line on which ψ is constant the velocity runs along the line, since moving along the velocity changes ψ by u ∂ψ/∂x + v ∂ψ/∂y = u (−v) + v u = 0. The lines of constant ψ are the streamlines, and a fixed body's outline, across which no water passes, is one of them. A flow that starts from rest in a perfect fluid, without friction, never acquires rotation: the small elements of water move without turning. That condition is ∂v/∂x − ∂u/∂y = 0, and with equation {{num:eq:stream-function}} it becomes Laplace's equation for the stream function:
+This single identity yields the *Reynolds transport theorem* for any comoving material volume V(t) = φ_t(V₀):
 
-∂²ψ/∂x² + ∂²ψ/∂y² = 0.  {#eq:laplace}
+(d/dt) ∫_{V(t)} f(𝐱, t) dV = (d/dt) ∫_{V₀} f(φ_t(𝐗), t) J(𝐗, t) dV₀ = ∫_{V₀} [Df/Dt + f (∇ · 𝐯)] J dV₀ = ∫_{V(t)} [∂f/∂t + ∇ · (f 𝐯)] dV.
 
-A stream of speed U past a circular cylinder of radius a, centred on the origin, has the stream function
+Setting f = ρ (mass density) and invoking conservation of mass (d/dt) ∫_{V(t)} ρ dV = 0 for every arbitrary material subdomain V(t) forces the pointwise *continuity equation*:
 
-ψ = U y (1 − a²/(x² + y²)).  {#eq:cylinder}
+∂ρ/∂t + ∇ · (ρ 𝐯) = ∂ρ/∂t + ∂(ρ u)/∂x + ∂(ρ v)/∂y + ∂(ρ w)/∂z = 0.  {#eq:continuity}
 
-Far from the cylinder ψ approaches U y, the stream undisturbed; on the circle x² + y² = a², ψ = 0, so the circle is a streamline. It remains to check that ψ obeys Laplace's equation.
+A flow is volume-preserving (incompressible) if and only if J ≡ 1, equivalently ∇ · 𝐯 = 0, meaning φ_t belongs at every instant to the infinite-dimensional Lie group SDiff(Ω) of volume-preserving diffeomorphisms!
 
-::: proof The cylinder's stream function obeys Laplace's equation
-The term U y obeys it at once, so it is enough to check the second part, f = y/(x² + y²), with r² = x² + y².
+### Cauchy's stress theorem and symmetry of the stress tensor
 
-1. ∂f/∂x = −2 x y/r⁴, and differentiating again, ∂²f/∂x² = (−2 y r² + 8 x² y)/r⁶ = (6 x² y − 2 y³)/r⁶.
-2. ∂f/∂y = (r² − 2 y²)/r⁴ = (x² − y²)/r⁴, and ∂²f/∂y² = (−2 y r² − 4 y (x² − y²))/r⁶ = (−6 x² y + 2 y³)/r⁶.
-3. The sum is zero at every point but the origin, which lies inside the cylinder.
+Consider an arbitrary material parcel V(t) with smooth boundary ∂V(t) and outward unit normal 𝐧. Internal contact forces exerted by the exterior fluid across ∂V(t) act via a surface traction vector 𝐭(𝐱, t; 𝐧) (force per unit area). Augustin-Louis Cauchy proved in 1822 that linear and angular momentum balance impose two extraordinary structural theorems on 𝐭:
+
+::: proof Cauchy's tetrahedron theorem and symmetry of the stress tensor
+1. Existence of the Cauchy stress tensor 𝐓: Apply Newton's second law (d/dt) ∫_V ρ 𝐯 dV = ∫_V ρ 𝐠 dV + ∫_{∂V} 𝐭(𝐱, 𝐧) dS to an infinitesimal right tetrahedron of linear size ε having three faces orthogonal to the coordinate axes (areas A_i = n_i A, normals −𝐞_i) and one slanted face of area A and outward normal 𝐧. As ε → 0, volume integrals scale as O(ε³) while surface integrals scale as O(ε²). Dividing by A = O(ε²) and taking ε → 0 forces the surface tractions alone to balance:
+   𝐭(𝐱, 𝐧) = Σ_{i=1}^3 n_i 𝐭(𝐱, 𝐞_i) = 𝐓(𝐱) 𝐧,
+   proving that traction depends *linearly* on 𝐧 through a second-rank tensor 𝐓 with columns 𝐭(𝐱, 𝐞_i) (entries T_{ij} = force along i on the face normal to j).
+2. Local momentum balance: By the divergence theorem, ∫_{∂V} 𝐓 𝐧 dS = ∫_V (∇ · 𝐓) dV (with (∇ · 𝐓)_i = ∂_j T_{ij}). Combining with Reynolds transport and continuity gives Cauchy's universal equation of continuum motion:
+   ρ D𝐯/Dt = ∇ · 𝐓 + ρ 𝐠.
+3. Symmetry 𝐓 = 𝐓ᵀ: Apply angular momentum balance (d/dt) ∫_V 𝐱 × ρ 𝐯 dV = ∫_V 𝐱 × ρ 𝐠 dV + ∫_{∂V} 𝐱 × (𝐓 𝐧) dS. Converting the boundary integral via the divergence theorem and subtracting 𝐱 × (Cauchy's momentum equation) leaves ∫_V ε_{ijk} T_{kj} dV = 0 for every arbitrary subdomain V, forcing ε_{ijk} T_{kj} = 0 pointwise, i.e., T_{jk} = T_{kj}.
 :::
 
-On the cylinder, at the angle θ from the downstream direction, x = a cos θ and y = a sin θ. Differentiating equation {{num:eq:cylinder}},
+An *ideal (inviscid) fluid* supports zero shear traction on any surface element, so 𝐓 𝐧 must be strictly parallel to 𝐧 for every direction 𝐧. The sole symmetric tensor with every vector as an eigenvector is an isotropic scalar multiple of the identity: 𝐓 = −p 1 (where p is the thermodynamic/mechanical pressure, {{ref:fig:block}}). Substituting ∇ · (−p 1) = −∇p into Cauchy's equation yields Leonhard Euler's{{index:Euler, Leonhard}} celebrated 1755/1757 equations of motion for a perfect fluid:[@euler1757principes]
 
-u = U − U a² (x² − y²)/r⁴ = U (1 − cos 2θ) = 2 U sin² θ,
-
-v = −2 U a² x y/r⁴ = −2 U sin θ cos θ,
-
-so the speed on the surface is 2 U |sin θ|: zero at the front and the back, twice the stream's speed at the sides. Bernoulli's equation along the streamline that comes from far upstream, where the pressure is p_∞ and the speed U, gives the pressure on the surface,
-
-p = p_∞ + ½ ρ U² (1 − 4 sin² θ).  {#eq:cylinder-pressure}
-
-The pressure is greatest at the front and the back, where the water stops, and least at the sides. The pressure at the angle θ equals the pressure at π − θ, the mirror point across the cylinder's middle, so the push on the front half is matched by an equal push on the back half. The force along the stream is
-
-F_x = −∫₀^{2π} p cos θ a dθ = −½ ρ U² a ∫₀^{2π} (1 − 4 sin² θ) cos θ dθ = −½ ρ U² a [sin θ − (4/3) sin³ θ]₀^{2π} = 0,
-
-the constant p_∞ contributing nothing, since ∫ cos θ dθ over a whole turn is zero. A body in a steady stream of a perfect fluid feels no drag.
-
-D'Alembert saw this and would not accept it. In the *Essai* of 1752 he found that if the points where the fluid meets the body and leaves it were placed alike before and behind, the resistance "would be equal to zero so that the body would not experience any force from the fluid: which is contrary to experiments", and he concluded that the flow could not be symmetric.[@alembert1752essai, §70, as translated in Grimberg, Pauls and Frisch 2008] Sixteen years later he wrote it as he had found it.
-
-::: forms D'Alembert, Opuscules mathématiques, vol. 5 (1768), p. 138, in the translation of Grimberg, Pauls and Frisch
-"Thus I do not see, I admit, how one can satisfactorily explain by theory the resistance of fluids. On the contrary, it seems to me that the theory, developed in all possible rigor, gives, at least in several cases, a strictly vanishing resistance; a singular paradox which I leave to future Geometers to elucidate."[@alembert1768opuscules, 138; @grimberg2008genesis, sec. 7]
-::: modern
-A body moving at a steady speed through a perfect fluid, incompressible, without friction and without rotation, feels no force along its motion. The cases d'Alembert could treat had the same shape before and behind; the general statement, for a body of any shape, was given by Saint-Venant in 1846, who laid the fault on the neglect of the fluid's friction.[@grimberg2008genesis, sec. 8]
-:::
-
-The paradox does not need the symmetry of the cylinder. Momentum gives a proof for any body.
-
-In a steady plane flow of a perfect fluid without rotation and without circulation round the body, approaching the body as a uniform stream U, the force on the body is zero.
-
-::: proof No drag on a body of any shape
-The force on the body is the momentum carried in through any closed line round it, and on a line far enough away that flux is as small as you please.
-
-1. Draw a closed line C round the body, in the fluid. The water between the body and C has a steady motion, so its momentum does not change. The forces on it are the pressure on C, the push of the body, equal and opposite to the force 𝐅 on the body, and the momentum carried across C by the moving water. So 𝐅 = −∮_C (p 𝐧 + ρ 𝐯 (𝐯·𝐧)) dl, with 𝐧 the outward normal. The right side has the same value for every C round the body.
-2. Far from the body the velocity is U plus a disturbance 𝐯′ that, for a flow without circulation, falls off as 1/r², like the second term of equation {{num:eq:cylinder}}. By Bernoulli's equation p = p_∞ − ρ U 𝐞̂_x·𝐯′ − ½ ρ |𝐯′|².
-3. Put these in the integral. The terms in U² and p_∞ alone integrate to zero round a closed line. The terms of the first order in 𝐯′ are of size ρ U |𝐯′| ∝ 1/r², and the line's length is of the order of r, so their integral is of the order of 1/r; the terms of the second order are smaller still.
-4. The integral is the same on every circle, and it shrinks as 1/r on circles of growing radius r. It is zero.
-:::
-
-A circulation round the body, a flow that goes round it as well as past it, adds a term in 1/r to the disturbance and with it a force at right angles to the stream, the lift of a wing; it adds no drag. A real body in water or air feels a drag, as the St Paul's globes of {{ref:ch:12}} did. The perfect fluid lacks what produces it, and the next sections find what that is.
-
-A numerical flow shows the same thing for shapes that have no formula. The worlds `DALEMBERT_CYLINDER` and `DALEMBERT_EGG` place a body 0.2 m long in a stream of 1 m/s in the middle of a square duct 1.2 m on a side, and find the stream function outside the body from Laplace's equation, with ψ held at zero on the body and at U y on the duct's walls ({{ref:fig:streamlines}}). The first body is a circle. The second is narrow at its upstream end and broad downstream, and so has no symmetry fore and aft. The velocity is then read from ψ, the pressure from Bernoulli's equation, and the force on each body from the flux of momentum through a square round it, as in the proof.
-
-::: figure streamlines
-{{svg:ch16.fluids_streamlines}}
-Streamlines of the steady flow from the two runs, the stream coming from the left at 1 m/s; each line is a level of the stream function, at intervals of 0.04 m²/s. Left: the circular cylinder of radius 0.1 m. Right: the egg-shaped body, narrow upstream and broad downstream. The streamlines crowd together where the water passes the body's sides fastest.
-:::
-
-For the cylinder the force along the stream comes out below 10⁻¹⁵ of the scale ½ ρ U² × 2a on each of three squares round the body, of half-sides 0.2, 0.3 and 0.4 m. The grid is symmetric fore and aft like the body, so that zero is exact to rounding and shows only that the reduction keeps the symmetry. The shape of the flow is the stronger check. On a circle 1.5 radii from the centre the stream function stays within 0.0057 m²/s of equation {{num:eq:cylinder}}, and the pressure coefficient (p − p_∞)/(½ ρ U²) within 0.098 of the closed form ({{ref:fig:pressure}}). On a grid of half as many cells the stream function's departure is 0.0061 m²/s, almost the same, and the pressure's is 0.255. The first comes from the duct, whose walls, three diameters from the body, crowd the stream past it; the second shrinks as the cells do.
-
-The egg is the real test. Its pressure on the same circle is not matched point for point fore and aft: at 65 degrees from the downstream direction and at the mirrored point 115 degrees from it, the coefficients differ by 0.29. Yet the force along the stream comes to 2.26, 2.08 and 2.06 × 10⁻⁴ of ½ ρ U² × 2a on the three squares, and to 2.9, 2.2 and 2.2 × 10⁻⁴ on the coarser grid; across the stream it is below 10⁻¹². A remainder that hardly changes with the grid is not the grid's. It belongs to the duct, whose ends hold the stream exactly uniform three body lengths from the body, where the open stream is not yet quite uniform. D'Alembert's argument concerns a body in an unbounded stream; in the duct its remainder is two parts in ten thousand of ½ ρ U² times the body's width, the scale of the drag on a blunt body in real water.
-
-::: figure pressure
-{{svg:ch16.fluids_ring_pressure}}
-The pressure coefficient (p − p_∞)/(½ ρ U²) = 1 − |𝐯|²/U² on a circle 1.5 radii from each body's centre, from the runs. Left: the cylinder, against the angle from the downstream direction, with the closed form of equation {{num:eq:cylinder}} (dashed). Right: the egg-shaped body, its downstream half (solid) and its upstream half at the mirrored angles (dashed); the two halves differ, and the force is still zero.
-:::
-
-::: sim
-`worlds/book/DALEMBERT_CYLINDER.scene` and `DALEMBERT_EGG.scene` are worlds of one field equation, `psi.t = relax * (psi.x.x + psi.y.y) - wall * psi * m`, on a grid of 96 cells a side with fixed boundaries, where m = 1/(1 + f²⁰) is 1 inside the body (f < 1) and 0 outside. The language has no row for an equation without time, so Laplace's equation is reached as the end of a diffusion in a fictitious time, the oldest of the relaxation methods for it; the forward Euler form of that diffusion is Jacobi's iteration. The term `wall * psi * m` holds ψ near zero inside the body; it spreads the body's edge over about half a cell. Each run takes 16 000 steps of 0.01 s, the step that the solver's stability check (A10.38) allows for the diffusion and the penalty together, before ψ changes by less than 3 × 10⁻¹⁰ m²/s in a thousand steps; the slowest error of a relaxation decays at a rate set by the grid's largest wavelength, which is why it needs so many steps. `python3 tools/book_figures/part2_fluids_runs.py DALEMBERT_CYLINDER` reads the velocity by differences of the interpolated ψ and integrates the momentum flux round squares of half-side 0.2, 0.3 and 0.4 m; the entries `DALEMBERT_CYLINDER_48` and `DALEMBERT_EGG_48` repeat both runs with the grid's `cells` line rewritten to 48. The body's egg shape uses tanh, which the language's expressions lack, written through exp as 1 − 0.5/(1 + e^{2x/a}).
-:::
-
-## Euler's equations {#sec:euler}
-
-D'Alembert's equations described one kind of steady flow. Leonhard Euler{{index:Euler, Leonhard}} wrote, in three memoirs of 1755 printed in 1757, the equations of every motion of a perfect fluid, compressible or not, steady or not.[@euler1757principes] He took the fluid as a continuum: at each point x, y, z and each instant t it has a density, a pressure and a velocity (u, v, w), each a function of the four variables. Newton's second law, applied in its components to each small element of the fluid as in Euler's memoir of 1750 ({{ref:ch:12}}), then becomes a set of partial differential equations, equations between a function of several variables and its partial derivatives.
-
-Two steps take the law to the fluid. The first is the force on a small block of fluid, of sides dx, dy and dz ({{ref:fig:block}}). The pressure on its left face pushes it to the right with the force p dy dz; the pressure on its right face, where the pressure is p + (∂p/∂x) dx, pushes it to the left. The net push along x is −(∂p/∂x) dx dy dz, and the block's mass is ρ dx dy dz, so the pressure gives each unit of mass the force −(1/ρ) ∂p/∂x along x, and in the same way along y and z.
+ρ D𝐯/Dt = −∇p + ρ 𝐠.  {#eq:euler}
 
 ::: figure block
 {{svg:ch16.fluids_euler_block}}
-A small block of fluid with its sides dx and dy in the page and dz toward the reader. The pressure on its left face pushes it to the right with p dy dz; the pressure on its right face, greater by (∂p/∂x) dx, pushes it to the left. The difference, −(∂p/∂x) dx dy dz, is the net push of the pressure along x.
+Force balance on an infinitesimal fluid element dx dy dz under isotropic pressure 𝐓 = −p 1. The opposing face pressures p and p + (∂p/∂x) dx leave a net pressure-gradient force −(∂p/∂x) dx dy dz along x.
 :::
 
-The second step is the acceleration. The velocity u(x, y, z, t) is the velocity of whatever element is at the point (x, y, z) at the instant t, and in the time dt that element moves to (x + u dt, y + v dt, z + w dt). Its velocity there is u at the new place and the new time:
-
-u(x + u dt, y + v dt, z + w dt, t + dt) = u + (∂u/∂t + u ∂u/∂x + v ∂u/∂y + w ∂u/∂z) dt.
-
-The element's acceleration along x is the bracket, which is called the *material derivative*{{index:material derivative}} of u and written
-
-Du/Dt = ∂u/∂t + u ∂u/∂x + v ∂u/∂y + w ∂u/∂z.  {#eq:material}
-
-The first term is the change at a fixed point; the other three are the change an element sees because it moves to a place where the velocity is different. Water flowing steadily through a narrowing pipe has ∂u/∂t = 0 at every point and yet each element speeds up as it enters the narrow part. Mass gives the second equation: the mass in a fixed block changes only by what flows through its faces, and the excess of the outflow over the inflow along x is ∂(ρ u)/∂x dx dy dz.
-
-::: forms Principes généraux du mouvement des fluides (1757), §§17, 21 and 34, in Frisch's adaptation of Burton's translation
-The equation of continuity and the three equations of motion, in Euler's letters (transcribed from a text whose printing of the fractions is garbled, so not given in quotation marks):
-
-dq/dt + d.qu/dx + d.qv/dy + d.qw/dz = 0,
-
-P − (1/q)(dp/dx) = (du/dt) + u(du/dx) + v(du/dy) + w(du/dz),
-Q − (1/q)(dp/dy) = (dv/dt) + u(dv/dx) + v(dv/dy) + w(dv/dz),
-R − (1/q)(dp/dz) = (dw/dt) + u(dw/dx) + v(dw/dy) + w(dw/dz),
-
-with P, Q and R the "accelerative forces" acting on the fluid at the point along the three axes, "the letters P, Q and R denoting abstract numbers", p "the present value of the fluid pressure at the point Z, expressed in terms of height", and q "the present density of the fluid particle located at Z".[@euler1757principes, §§7–8, 17, 21, 34; @frisch2008euler]
+::: forms Principes généraux du mouvement des fluides (1757), §§17, 21, 34 (Frisch–Burton translation)
+Euler wrote continuity and the three scalar momentum equations for a general compressible continuum (density q, pressure head p, body force components P, Q, R): dq/dt + d(q u)/dx + d(q v)/dy + d(q w)/dz = 0 and P − (1/q)(dp/dx) = (du/dt) + u(du/dx) + v(du/dy) + w(du/dz) (and cyclic), remarking in §68 that "it is not the laws of Mechanics that we lack in order to pursue this research but only the Analysis."[@euler1757principes, §§17, 21, 34, 68; @frisch2008euler]
 ::: modern
-∂ρ/∂t + ∂(ρu)/∂x + ∂(ρv)/∂y + ∂(ρw)/∂z = 0,  {#eq:continuity}
-
-ρ D𝐯/Dt = −∇p + ρ 𝐠,  {#eq:euler}
-
-with ∇p = (∂p/∂x, ∂p/∂y, ∂p/∂z) and 𝐠 the force on each unit of mass. Euler writes d for every derivative, the variable that changes read from the denominator, where the modern form writes ∂; the parentheses round (du/dx) mark the derivative as one taken with the other variables held fixed. Term by term: P, Q, R are the components of 𝐠 measured in units of the acceleration of gravity; q is ρ measured against the density of a reference fluid; p is the pressure measured by the height of a column of that reference fluid; and u, v, w and t are measured in units that remove the factor g, as Euler's units of 1750 did. In SI units each equation takes back its ρ and its g.
+Restoring dimensional SI density ρ, pressure p, and gravitational field 𝐠 recovers equations {{num:eq:continuity}} and {{num:eq:euler}} identically.
 :::
 
-Bernoulli's equation follows from Euler's for a steady flow. In two dimensions the x component of the acceleration in a steady flow can be rearranged:
+### Vorticity, Kelvin's circulation theorem, and Arnold's geodesic theorem
 
-u ∂u/∂x + v ∂u/∂y = ∂(½ (u² + v²))/∂x − v (∂v/∂x − ∂u/∂y),
+Define the *vorticity field* 𝛚 = ∇ × 𝐯, measuring twice the local rigid-body angular velocity of fluid elements. Using the vector calculus identity (𝐯 · ∇) 𝐯 = ∇(½ |𝐯|²) − 𝐯 × (∇ × 𝐯) rewrites Euler's equation for an incompressible fluid (ρ constant, 𝐠 = −g ∇z) in the *Crocco–Lamb form*:
 
-as the reader can check by expanding the first term on the right; the y component has the same form with the last term +u (∂v/∂x − ∂u/∂y). Take the pull of gravity as −g along z and the density as constant. The two components of Euler's equation are then
+∂𝐯/∂t + ∇(½ |𝐯|² + p/ρ + g z) = 𝐯 × 𝛚.
 
-∂(½ v² + p/ρ + g z)/∂x = v ω,  ∂(½ v² + p/ρ + g z)/∂y = −u ω,
+Three fundamental theorems drop out at once:
 
-with ω = ∂v/∂x − ∂u/∂y the rotation of the elements and v² now the squared speed. Moving along a streamline, in the direction (u, v), the sum ½ v² + p/ρ + g z changes by u (v ω) + v (−u ω) = 0. It is constant along each streamline, and in a flow without rotation, ω = 0, it is constant everywhere. Euler himself integrated his equations for flows without rotation, in which u dx + v dy + w dz is the differential of a function, and found the pressure as a constant less half the square of the speed, less the potential of the forces and less the rate of change of that function, which carries a flow that changes in time.[@euler1757principes, §§26–28] The equation of `TORRICELLI_TANK` is that unsteady form, taken along the streamline from the surface to the jet: the rate term there is the column's length times its acceleration.
+1. *Bernoulli's theorems*: For steady flow (∂𝐯/∂t = 0), dotting with 𝐯 annihilates 𝐯 · (𝐯 × 𝛚) = 0, proving that H = ½ |𝐯|² + p/ρ + g z is constant along every streamline. If the flow is also irrotational (𝛚 = 0 everywhere), ∇H = 0 makes H a global constant throughout the entire fluid domain. More generally, for an *unsteady* irrotational flow 𝐯 = ∇φ, the equation integrates globally to Euler's unsteady Bernoulli equation ∂φ/∂t + ½ |∇φ|² + p/ρ + g z = C(t).
+2. *Helmholtz vorticity transport*: Taking the curl of Euler's equation eliminates all gradients (∇ × ∇(·) ≡ 0) and yields (using ∇ · 𝐯 = ∇ · 𝛚 = 0)
 
-Equations {{num:eq:continuity}} and {{num:eq:euler}} hold for every motion of a perfect fluid. Euler saw where the difficulty now lay: "it is not the laws of Mechanics that we lack in order to pursue this research but only the Analysis".[@euler1757principes, §68; @frisch2008euler] Few flows have a solution in closed form, and the general path is to solve them on a grid.
+   D𝛚/Dt = (𝛚 · ∇) 𝐯.
 
-A stream over a raised part of its bed shows both the equations and Bernoulli's law that follows from them. Water 0.10 m deep flows at 0.30 m/s along a channel, and a smooth sill 0.02 m high rises from the bed. When the water is shallow compared with the length over which the bed changes, the pressure at each depth is that of the water at rest above it, equation {{num:eq:hydrostatic}}, and Euler's equations averaged over the depth become two equations for the depth h(x, t) and the speed u(x, t):
+   In two dimensions (𝛚 perpendicular to the plane of motion), the vortex-stretching term (𝛚 · ∇) 𝐯 vanishes identically, so scalar vorticity ω is materially conserved along every fluid parcel (Dω/Dt = 0). In three dimensions, stretching a vortex tube along its axis intensifies |𝛚| while narrowing its cross-section—the core mechanism driving the turbulent energy cascade and the unresolved global regularity problem for 3D Euler and Navier–Stokes flows.
+3. *Kelvin's circulation theorem*: For any closed material loop C(t) = φ_t(C₀) advected by a barotropic inviscid fluid (where pressure is a function of density alone, p = p(ρ), so (1/ρ) ∇p = ∇h(ρ) is an exact gradient), the circulation Γ(t) = ∮_{C(t)} 𝐯 · d𝐥 is strictly invariant in time:
 
-∂h/∂t + ∂(u h)/∂x = 0,  ∂u/∂t + u ∂u/∂x = −g ∂(h + b)/∂x,  {#eq:shallow}
+   dΓ/dt = (d/dt) ∮_{C(t)} 𝐯 · d𝐥 = ∮_{C(t)} (D𝐯/Dt) · d𝐥 + ∮_{C(t)} 𝐯 · d𝐯 = ∮_{C(t)} ∇(½ |𝐯|² − h(ρ) − g z) · d𝐥 = 0.
 
-with b(x) the height of the bed. The first is continuity for a column of water; the second is equation {{num:eq:euler}}, with the pressure's push −(1/ρ) ∂p/∂x = −g ∂(h + b)/∂x the same at every depth. In a steady state the flux q = u h is the same at every x, and, with ∂u/∂t = 0, the second equation integrates to
+   In particular, an inviscid barotropic flow started from rest (𝛚 = 0) remains irrotational for all time.
 
-½ u² + g (h + b) = E,  {#eq:shallow-bernoulli}
+Finally, Vladimir Arnold revealed in 1966 an astonishing geometric unity linking this chapter directly to {{ref:ch:14}}. Just as free motion of a rigid body is geodesic flow on the finite-dimensional Lie group SO(3) under its left-invariant kinetic-energy metric ½ 𝛚 · 𝐈 𝛚, incompressible inviscid Euler flow in a domain Ω is *literally geodesic flow on the infinite-dimensional Lie group SDiff(Ω)* of volume-preserving diffeomorphisms endowed with the right-invariant L² kinetic-energy metric ½ ∫_Ω ρ |𝐯|² dV! The Euler equations {{num:eq:euler}} are the infinite-dimensional analogue of Euler's rigid-body equations, Kelvin's circulation invariants are the infinite-dimensional analogue of the Casimir |𝐋|², and the negative sectional curvature of SDiff(Ω) explains why long-range weather forecasting exhibits exponential sensitivity to initial conditions.
 
-Bernoulli's equation at the surface, where the pressure is the air's. Given q and E from the stream upstream, the depth over each part of the bed is a root of q²/(2h²) + g (h + b) = E, a cubic for h.
+### Shallow-water flow over a sill
 
-The world `SILL_IN_A_STREAM` states equations {{num:eq:shallow}} on a channel 6 m long of 600 cells, raises the sill out of the bed over about twenty seconds, and runs to 200 s. Nothing in it states equation {{num:eq:shallow-bernoulli}}.
+In a shallow open channel where fluid depth h(x, t) is much smaller than the horizontal wavelength of bed topography b(x), vertical acceleration is negligible, pressure remains hydrostatic p = p₀ + ρ g (h + b − z), and depth-averaging equations {{num:eq:continuity}} and {{num:eq:euler}} produces the hyperbolic *Saint-Venant shallow-water equations*:
 
-At 200 s the stream has settled. Upstream it carries q = 0.030 m²/s with the Bernoulli sum E = 1.026 m²/s² (g taken as 9.81 m/s²). Over the crest of the sill the water runs at 0.391 m/s and is 0.076 73 m deep, so the surface stands 3.3 mm lower there than upstream; the cubic gives 0.076 81 m for the same q and E. Along the whole channel the run's flux stays within 8.6 × 10⁻⁶ m²/s of q and its Bernoulli sum within 6.6 × 10⁻⁴ m²/s² of E, departures of 3 and 6 parts in 10⁴ ({{ref:fig:sill}}). On 1200 cells every departure is a quarter of these, the order 2 of the central differences, so they are the grid's error: the equations of motion, stepped, carry Bernoulli's sum along the stream though no line of the world states it.
+∂h/∂t + ∂(u h)/∂x = 0,   ∂u/∂t + u ∂u/∂x = −g ∂(h + b)/∂x.  {#eq:shallow}
+
+In steady flow, the volume flux q = u h is spatially uniform and the momentum equation integrates to the surface Bernoulli cubic
+
+½ u² + g (h + b) = E   ⇒   q²/(2 h²) + g (h + b) = E.  {#eq:shallow-bernoulli}
+
+Differentiating gives dh/db = −1/(1 − Fr²), where Fr = u/√(g h) is the *Froude number* (flow speed divided by shallow-water gravity-wave speed √(g h)). For subcritical flow (Fr < 1), rising over a bed sill accelerates the stream and *depresses* the free surface (dh/db < 0, {{ref:fig:sill}}); for supercritical flow (Fr > 1), the surface rises over the sill.
 
 ::: figure sill
 {{svg:ch16.fluids_sill}}
-The stream over the sill from the run at 200 s. Above: the bed (black) and the surface (blue), with the depth that the steady flow's cubic gives for the same flux and the same Bernoulli sum (pink rings); the surface dips over the sill, where the water runs fastest. Below: the departures of the flux u h and of Bernoulli's sum ½ u² + g (h + b) from their upstream values along the channel, in parts per thousand.
+Steady subcritical shallow-water flow (Fr = 0.303 upstream, q = 0.030 m²/s) over a smooth 0.02 m sill. Above: channel bed (black), computed free surface (blue), and exact Bernoulli cubic root (pink rings), showing a 3.3 mm surface dip over the crest. Below: relative conservation of flux u h and Bernoulli head E along the channel.
 :::
 
 ::: sim
-`worlds/book/SILL_IN_A_STREAM.scene` writes equations {{num:eq:shallow}} as two `equation` rows, `level.t = -(flow * level.x + level * flow.x) - filter * level.x.x.x.x` and `flow.t = -flow * flow.x - grav * level.x + ... - filter * flow.x.x.x.x`, the bed's slope written out as the derivative of the sill's Gaussian times the factor 1 − exp(−t/20 s) that raises it. The solver replaces each derivative by its central difference of second order and steps the 1202 values by the classical Runge–Kutta rule at 0.004 s (the method of lines, annex C.5). Central differences leave the grid's shortest wave, the values alternating from cell to cell, without any restoring force, and a first run without a filter kept such a wave of 0.8 mm in the depth; the fourth-order term of 10⁻⁹ m⁴/s damps it in a quarter of a second and changes the smooth flow by less than a millionth of each term. The ends of the channel hold the stream's depth and speed. A run on 1200 cells at 0.002 s gives the order of the error. On 300 cells, five to the sill's half-width, the solver's stability check (A10.38) refuses 0.004 s once the flow over the sill has formed, and at 0.002 s the flux at the crest comes out 7 per cent low: that grid does not resolve the sill.
+`worlds/book/SILL_IN_A_STREAM.scene` integrates equations {{num:eq:shallow}} on a 6 m, 600-cell channel via 2nd-order central differences + fourth-order hyperviscosity filter (10⁻⁹ m⁴/s) + RK4 at Δt = 0.004 s, raising the sill smoothly over 20 s to steady state at 200 s. Over the crest, u = 0.391 m/s and h = 0.076 73 m (exact cubic: 0.076 81 m); flux and Bernoulli head hold to 3 × 10⁻⁴ and 6 × 10⁻⁴ across the channel, shrinking by exactly 4× on 1200 cells (confirming second-order spatial convergence).
 :::
 
-## Viscosity {#sec:viscosity}
+## Potential flow and d'Alembert's paradox {#sec:paradox}
 
-Euler's fluid slides past a wall without hindrance and lets a body through without resistance. Real water does neither. In 1822 Claude-Louis Navier{{index:Navier, Claude-Louis}} added to Euler's equations a term for the forces between the molecules of a fluid in which neighbouring layers slide over one another,[@navier1827memoire] and in 1845 George Gabriel Stokes{{index:Stokes, George Gabriel}} reached the same equations without a model of molecules, from the assumption that the stress in a fluid is proportional to the rate at which it is deformed.[@stokes1845theories] The constant of the proportion is the *viscosity*{{index:viscosity}} μ, in Pa s: in a layer of fluid sheared so that its speed changes across it at the rate du/dy, the layers drag on one another with the force μ du/dy on each unit of area. For a fluid of constant density the result is
+Armed with Euler's equations, eighteenth-century mathematicians attempted to compute the aerodynamic drag on a solid moving steadily through an inviscid fluid—and collided with one of the most illuminating paradoxes in mathematical physics.
 
-ρ D𝐯/Dt = −∇p + μ ∇²𝐯 + ρ 𝐠,  {#eq:navier-stokes}
+For a steady, incompressible, irrotational planar flow 𝐯(x, y) = (u, v) with *partial derivatives*{{index:partial derivative}}
 
-with ∇²𝐯 the sum of the second partial derivatives of each component, ∂²/∂x² + ∂²/∂y² + ∂²/∂z². To it belongs a condition Euler's fluid does not have: at a wall the fluid moves with the wall.
+∂f/∂x = lim_{Δx→0} (f(x + Δx, y) − f(x, y))/Δx,  {#eq:partial}
 
-The equation was tested by water in tubes. Gotthilf Hagen pushed water through brass tubes 2.55, 4.01 and 5.91 mm across in 1839, and found the flow growing as the fourth power of the diameter.[@hagen1839bewegung; @sutera1993history, 14] Jean Léonard Marie Poiseuille{{index:Poiseuille, Jean Léonard Marie}}, a physician who wanted to understand the flow of blood in the smallest vessels, measured the flow of water through glass tubes from 0.015 to 0.6 mm across, under pressures from a few centimetres of water to about eight atmospheres, at temperatures he controlled.[@poiseuille1846recherches; @sutera1993history, 4, 9] He summed up his measurements in one empirical law: the mass of water passing in each second is
+incompressibility reads
+
+∂u/∂x + ∂v/∂y = 0,  {#eq:incompressible}
+
+which is satisfied identically by introducing a scalar *stream function*{{index:stream function}} ψ(x, y):
+
+u = ∂ψ/∂y,   v = −∂ψ/∂x.  {#eq:stream-function}
+
+Level curves ψ = const are tangent to 𝐯 everywhere (𝐯 · ∇ψ = 0), so impermeable solid boundaries are streamlines. Imposing zero vorticity ω = ∂v/∂x − ∂u/∂y = 0 turns equation {{num:eq:stream-function}} into *Laplace's equation*:
+
+∂²ψ/∂x² + ∂²ψ/∂y² = 0.  {#eq:laplace}
+
+Equivalently, introducing the complex coordinate z = x + i y, the complex potential w(z) = φ + i ψ is holomorphic outside the body! For a uniform stream U past a circular cylinder of radius a centred at the origin, adding a dipole yields w(z) = U (z + a²/z), whose imaginary part is
+
+ψ(x, y) = U y (1 − a²/(x² + y²)).  {#eq:cylinder}
+
+::: proof Harmonicity of the cylinder stream function
+With r² = x² + y² and f = y/r², direct differentiation gives ∂_x f = −2 x y/r⁴, ∂_{xx} f = (6 x² y − 2 y³)/r⁶, ∂_y f = (x² − y²)/r⁴, and ∂_{yy} f = (−6 x² y + 2 y³)/r⁶, summing identically to zero on ℝ² \ {0}. Since ψ = U y − U a² f is linear in harmonic functions, ∇²ψ = 0 outside the cylinder and ψ = 0 on r = a.
+:::
+
+On the cylinder r = a (x = a cos θ, y = a sin θ), the tangential speed is |𝐯| = 2 U |sin θ|, giving the Bernoulli surface pressure
+
+p(θ) = p_∞ + ½ ρ U² (1 − 4 sin² θ).  {#eq:cylinder-pressure}
+
+Because p(π − θ) = p(θ) is fore–aft symmetric, the stagnation pressure pushing downstream on the nose is cancelled identically by an identical stagnation recovery pushing upstream on the tail:
+
+F_x = −∫_0^{2π} p(θ) cos θ a dθ = 0.
+
+Even without fore–aft symmetry, drag vanishes for *every* body shape! In 1752 and 1768, d'Alembert{{index:d'Alembert, Jean le Rond}} proved the symmetric cases and left the contradiction as a challenge to future geometers.[@alembert1752essai; @alembert1768opuscules; @grimberg2008genesis]
+
+::: forms D'Alembert, Opuscules mathématiques, vol. 5 (1768), p. 138 (Grimberg–Pauls–Frisch translation)
+"Thus I do not see, I admit, how one can satisfactorily explain by theory the resistance of fluids. On the contrary, it seems to me that the theory, developed in all possible rigor, gives, at least in several cases, a strictly vanishing resistance; a singular paradox which I leave to future Geometers to elucidate."[@alembert1768opuscules, 138; @grimberg2008genesis, sec. 7]
+::: modern
+Saint-Venant (1846) extended the proof to arbitrary asymmetric bodies and traced the paradox to the omission of fluid viscosity.[@grimberg2008genesis, sec. 8]
+:::
+
+::: proof Control-volume proof of d'Alembert's paradox and Kutta–Joukowski lift
+Surround an arbitrary fixed two-dimensional obstacle by a large circle C_R of radius R in a steady, inviscid, irrotational uniform stream 𝐔 = U 𝐞̂_x.
+
+1. Steady momentum balance on the fluid between the obstacle and C_R equates the force 𝐅 exerted *on* the obstacle to the net inward pressure and momentum flux across C_R:
+   𝐅 = −∮_{C_R} [p 𝐧 + ρ 𝐯 (𝐯 · 𝐧)] dl.
+2. Outside a bounded closed obstacle of zero net volume source, the harmonic velocity perturbation 𝐯′ = 𝐯 − 𝐔 admits a Laurent multipole expansion:
+   𝐯′(r, θ) = (Γ/(2π r)) 𝐞̂_θ + O(1/r²),
+   where Γ = ∮ 𝐯 · d𝐥 is the net circulation around the body and the O(1/r²) term is the dipole doublet.
+3. Substituting p = p_∞ − ρ 𝐔 · 𝐯′ − ½ ρ |𝐯′|² and integrating on C_R (length 2π R): all constant terms integrate to zero; all O(1/r²) terms contribute O(1/R) → 0 as R → ∞; only the cross terms between 𝐔 and the O(1/r) circulation survive!
+4. Evaluating the surviving O(1/r) integral explicitly gives F_x = 0 (strictly zero drag for *any* shape, symmetric or asymmetric, {{ref:fig:streamlines}}, {{ref:fig:pressure}}) and F_y = −ρ U Γ (the *Kutta–Joukowski lift theorem* for a circulating aerofoil).
+:::
+
+::: figure streamlines
+{{svg:ch16.fluids_streamlines}}
+Potential-flow streamlines ψ = const past a circular cylinder (left) and a fore–aft asymmetric egg-shaped body (right) in a uniform 1 m/s stream.
+:::
+
+::: figure pressure
+{{svg:ch16.fluids_ring_pressure}}
+Pressure coefficient C_p = (p − p_∞)/(½ ρ U²) on a circle of radius 1.5a surrounding each obstacle. Left: circular cylinder versus exact equation {{num:eq:cylinder}}. Right: asymmetric egg (downstream solid, mirrored upstream dashed); despite a 0.29 local fore–aft pressure asymmetry, the integrated net drag vanishes.
+:::
+
+::: sim
+`worlds/book/DALEMBERT_CYLINDER.scene` and `DALEMBERT_EGG.scene` solve ∇²ψ = 0 in a 1.2 m duct via pseudo-time parabolic relaxation (`psi.t = relax * (psi.x.x + psi.y.y) - wall * psi * m` on 96 × 96 cells, 16 000 steps of 0.01 s). Control-square momentum-flux drag is < 10⁻¹⁵ of ½ ρ U² (2a) for the cylinder and 2.1 × 10⁻⁴ for the asymmetric egg (a finite duct-wall confinement residual invariant under 48 → 96 grid refinement).
+:::
+
+## Newtonian viscosity, Navier–Stokes, and Prandtl's boundary layer {#sec:viscosity}
+
+Why did Euler's mathematically impeccable equations predict zero drag on an egg, a cylinder, or an airplane wing? The answer lies in a singular perturbation of the differential operator itself.
+
+### Stokes's constitutive theorem and the Navier–Stokes equations
+
+Decompose the velocity gradient tensor ∇𝐯 at any point into its symmetric and skew-symmetric parts:
+
+∇𝐯 = 𝐃 + 𝐖,   D_{ij} = ½ (∂_j v_i + ∂_i v_j),   W_{ij} = ½ (∂_j v_i − ∂_i v_j).
+
+The skew part 𝐖 represents pure local rigid-body rotation (associated with vorticity 𝛚), which produces zero relative stretching between fluid particles and therefore cannot generate internal friction. The symmetric *rate-of-strain tensor* 𝐃 measures pure stretching and shearing deformation.
+
+In 1845 George Gabriel Stokes{{index:Stokes, George Gabriel}} (generalizing Claude-Louis Navier's 1822 molecular derivation[@navier1827memoire]) postulated an isotropic linear constitutive relation between the viscous excess stress 𝛕 = 𝐓 + p 1 and the rate of strain 𝐃.[@stokes1845theories] By representation theory for isotropic fourth-rank tensors, the most general linear map sending a symmetric 3 × 3 tensor 𝐃 to a symmetric tensor 𝛕 while commuting with every rotation R ∈ SO(3) depends on exactly two scalar viscosity coefficients:
+
+𝐓 = −p 1 + 2 μ 𝐃 + λ (tr 𝐃) 1,
+
+where μ ≥ 0 is the dynamic *viscosity*{{index:viscosity}} (in Pa s) and λ is the second viscosity. For an incompressible fluid (tr 𝐃 = ∇ · 𝐯 = 0), computing the divergence gives [∇ · (2 μ 𝐃)]_i = μ ∂_j (∂_j v_i + ∂_i v_j) = μ ∇² v_i + μ ∂_i (∇ · 𝐯) = μ ∇² v_i. Substituting into Cauchy's momentum equation yields the incompressible *Navier–Stokes equations*:
+
+ρ D𝐯/Dt = −∇p + μ ∇²𝐯 + ρ 𝐠,   ∇ · 𝐯 = 0.  {#eq:navier-stokes}
+
+Crucially, because μ ∇²𝐯 elevates the spatial differential order from first order (hyperbolic Euler) to second order (elliptic/parabolic), Navier–Stokes requires an additional boundary condition at every solid wall—the *no-slip condition* 𝐯 = 𝐯_{wall}—which Euler's inviscid fluid cannot satisfy!
+
+Contracting equation {{num:eq:navier-stokes}} with 𝐯 and integrating by parts over a domain with stationary no-slip walls yields the exact viscous energy-dissipation identity:
+
+(d/dt) ∫_Ω ½ ρ |𝐯|² dV = −2 μ ∫_Ω |𝐃|² dV ≤ 0.
+
+Every velocity gradient drains mechanical energy irreversibly into heat at rate 2 μ |𝐃|² per unit volume.
+
+### Hagen–Poiseuille flow and dynamical similarity
+
+In a long circular capillary of radius R and length L driven by uniform axial pressure drop Δp/L, steady axisymmetric parallel flow 𝐯 = (0, 0, u(r)) annihilates the convective acceleration (𝐯 · ∇) 𝐯 ≡ 0 identically, reducing the nonlinear Navier–Stokes PDE to an exact linear ODE:
+
+0 = Δp/L + μ (d²u/dr² + (1/r) du/dr).  {#eq:pipe}
+
+::: proof Exact parabolic velocity profile and fourth-power law
+1. Rewrite the cylindrical Laplacian as (1/r) d(r du/dr)/dr = −Δp/(μ L).
+2. Integrating once gives r du/dr = −Δp r²/(2 μ L) + C; regularity on the axis r = 0 forces C = 0.
+3. Integrating again with the no-slip boundary condition u(R) = 0 yields the parabolic profile u(r) = (Δp/(4 μ L))(R² − r²).
+4. Integrating 2π r u(r) dr from 0 to R gives the exact volumetric flux {{num:eq:poiseuille}}.
+:::
+
+Q_V = π Δp R⁴/(8 μ L) = π Δp D⁴/(128 μ L).  {#eq:poiseuille}
+
+This exact solution confirmed the remarkable empirical fourth-power law discovered independently by Gotthilf Hagen (1839)[@hagen1839bewegung] and the physician Jean Léonard Marie Poiseuille{{index:Poiseuille, Jean Léonard Marie}} (1840–1846) in precision glass-capillary trials down to D = 15 μm:[@poiseuille1846recherches; @sutera1993history]
 
 Q = K P D⁴/L,  {#eq:poiseuille-law}
 
-with P the pressure driving it in millimetres of mercury, D the tube's diameter and L its length in millimetres, Q in milligrams per second, and K a constant for each liquid and temperature, 2495.224 for distilled water at 10 °C.[@sutera1993history, 10]
-
-The Navier–Stokes equation gives Poiseuille's law. In a long straight tube of radius R the water moves along the tube, with a speed u that depends on the distance r from the axis alone, and the pressure falls steadily by Δp over the length L. The material derivative is zero, since no element changes its speed, and equation {{num:eq:navier-stokes}} along the tube becomes
-
-0 = Δp/L + μ (d²u/dr² + (1/r) du/dr),  {#eq:pipe}
-
-the bracket being ∂²u/∂y² + ∂²u/∂z² for a function of r = √(y² + z²) alone.
-
-::: proof The flow through a tube
-The left side of equation {{num:eq:pipe}} is the derivative of a product, so the equation integrates twice.
-
-1. The bracket is (1/r) d(r du/dr)/dr, so d(r du/dr)/dr = −(Δp/(μL)) r.
-2. Integrating, r du/dr = −(Δp/(2μL)) r² + c. The speed has a finite slope on the axis, so c = 0, and du/dr = −(Δp/(2μL)) r.
-3. Integrating again, with u = 0 at the wall r = R: u = (Δp/(4μL)) (R² − r²).
-4. The volume passing each second is the sum over rings of radius r and width dr: ∫₀^R 2π r u dr = (π Δp/(2μL)) (R⁴/2 − R⁴/4) = π Δp R⁴/(8μL).
-:::
-
-The profile is a parabola, fastest on the axis, and the flow is
-
-Q_V = π Δp R⁴/(8 μ L) = π Δp D⁴/(128 μ L),  {#eq:poiseuille}
-
-with Poiseuille's fourth power of the diameter. His K is then πρ/(128 μ) times the factors that turn his units into the second, the kilogram and the metre: a millimetre of mercury is 133.322 Pa, and a cubic millimetre of water at 10 °C weighs 0.9997 mg. With the viscosity of water at 10 °C, 1.3059 mPa s,
-
-K = (999.70 kg/m³ × π × 133.322 Pa/(128 × 1.3059 × 10⁻³ Pa s)) × 10⁻³ = 2504.96,
-
-in Poiseuille's units, 0.39 per cent above his 2495.224. Read the other way, his constant gives water at 10 °C the viscosity 1.3110 mPa s. Poiseuille gives no uncertainty for his constant; the viscosity of water falls by about 2.6 per cent for each degree near 10 °C, so the difference is what an error of 0.15 °C in his temperatures would make.
-
-The world `POISEUILLE_TUBE_1846` puts water at 10 °C into Poiseuille's tube A, 100.5 mm long and 0.1411 mm across, under his standard pressure of 775 mm of mercury, and lets it start from rest. It states the Navier–Stokes equation for a flow along the tube, ρ ∂u/∂t = μ (∂²u/∂r² + (1/r) ∂u/∂r) + Δp/L, on a diameter, with the speed held at zero at the walls. The run's speed on the axis reaches 0.205 m/s after 0.2 ms and 0.803 m/s after 1.2 ms, against 0.205 and 0.804 m/s from the series of Bessel functions that solves the same equation from rest, and after 20 ms the profile is the parabola of equation {{num:eq:poiseuille}} with 0.9796 m/s on the axis, at every node to 3 × 10⁻¹⁵ m/s ({{ref:fig:poiseuille}}). The flow comes to 7.650 mm³/s against the closed form's 7.659 mm³/s, the difference the error of summing the profile over 41 cells. The time for the flow to settle is of the order of R²ρ/μ = 3.8 ms, the time viscosity takes to carry the wall's hold to the axis.
+with Poiseuille's measured constant K = 2495.224 (in mg/s for P in mm Hg, D and L in mm) for distilled water at 10 °C. Converting μ = 1.3059 mPa s and ρ = 999.70 kg/m³ at 10 °C via equation {{num:eq:poiseuille}} predicts K = 2504.96—matching Poiseuille to 0.39 per cent (equivalent to a mere 0.15 °C temperature offset, since water viscosity drops 2.6 per cent per kelvin near 10 °C, {{ref:fig:poiseuille}}).
 
 ::: figure poiseuille
 {{svg:ch16.fluids_poiseuille}}
-Water at 10 °C in Poiseuille's tube A, 0.1411 mm across, set moving from rest by 775 mm of mercury over 100.5 mm. Left: the speed across a diameter at 0.2, 0.5, 1, 2, 4 and 20 ms, from the run (lines) and from the series in Bessel functions (rings); the last is the parabola, 0.980 m/s on the axis. Right: the speed on the axis against the time.
+Transient startup of water at 10 °C in Poiseuille's capillary A (D = 0.1411 mm, L = 100.5 mm, Δp = 775 mm Hg). Left: axial velocity profile across the diameter at 0.2, 0.5, 1, 2, 4, and 20 ms (lines) against the exact Bessel-function transient series (rings), relaxing to the Poiseuille parabola (peak 0.980 m/s) on the viscous diffusion timescale R² ρ/μ = 3.8 ms. Right: centreline speed versus time.
 :::
-
-The mean speed in the tube is 0.490 m/s, and the number ρ v D/μ that Chapter 12 met as the Reynolds number is 53. Osborne Reynolds found in 1883 that the flow in a tube stays smooth, as here, only while that number is below a critical value; above about two thousand it breaks into eddies, and the parabola and Poiseuille's law fail.[@reynolds1883experimental] The same equation gives the drag that d'Alembert's perfect fluid could not. Stokes found in 1851 that a sphere of radius a moving slowly at the speed U through a fluid of viscosity μ feels the drag 6π μ a U,[@stokes1851effect] proportional to the speed, where the drag of a fast body in air grows as its square; the friction at the wall, absent from Euler's equations, is what makes the force.
 
 ::: sim
-`worlds/book/POISEUILLE_TUBE_1846.scene` writes `speed.t = viscosity / water * (speed.x.x + speed.x / x) + head / (water * long)` on a grid of 41 cells across the diameter, fixed at the walls. The number of cells is odd so that no node falls on the axis, where (1/r) ∂u/∂r is a limit, 0/0, that a node cannot hold. The classical Runge–Kutta rule steps it every 4 μs, inside the stability limit of the diffusion, 0.7 h²ρ/μ. The viscosity 1.3059 mPa s and the density 999.70 kg/m³ of water at 10 °C are standard values, and the millimetre of mercury is taken as 133.322 Pa (mercury at 0 °C under standard gravity; Poiseuille's own reduction is not known to this text). The reduction integrates π|x| u across the diameter by the trapezoid rule and sums the Bessel series to twelve terms. Tube A's diameter is the mean of the four that Poiseuille measured at its two ends, 0.1395 to 0.1430 mm.[@sutera1993history, 9]
+`worlds/book/POISEUILLE_TUBE_1846.scene` solves ρ ∂u/∂t = μ(∂²u/∂r² + r⁻¹ ∂u/∂r) + Δp/L across 41 odd-centred grid cells (avoiding the coordinate singularity at r = 0, RK4 at Δt = 4 μs). Centreline speed matches the 12-term Bessel series at 0.2 ms (0.205 vs 0.205 m/s) and 1.2 ms (0.803 vs 0.804 m/s), reaching the Poiseuille parabola at 20 ms to 3 × 10⁻¹⁵ m/s (flux 7.650 vs 7.659 mm³/s).
 :::
 
-## Advection on a grid {#sec:advection}
+### Reynolds number, Stokes creep, and Prandtl's singular-perturbation resolution
 
-Euler's term u ∂u/∂x carries the velocity along with the flow, and a dye in the water is carried the same way. The simplest of these laws is the *advection*{{index:advection}} of a dye f by a stream of fixed speed U along a line,
+Rescaling equation {{num:eq:navier-stokes}} by characteristic length L, velocity U, time L/U, and dynamic pressure ρ U² exposes a single dimensionless governing parameter—the *Reynolds number* Re = ρ U L/μ (introduced by Osborne Reynolds in his 1883 pipe-turbulence transition experiments, where laminar Poiseuille flow breaks down into eddies near Re ≈ 2000[@reynolds1883experimental]):
+
+D𝐯*/Dt* = −∇*p* + (1/Re) ∇*²𝐯*.
+
+The two asymptotic regimes of Re completely transform the drag problem:
+
+- *Creeping Stokes flow (Re ≪ 1)*: Inertial advection (𝐯 · ∇) 𝐯 is negligible compared to viscous diffusion, reducing the PDE to the linear elliptic Stokes system ∇p = μ ∇²𝐯, ∇ · 𝐯 = 0. In 1851, Stokes solved this exactly around a translating sphere of radius a, obtaining the linear viscous drag law F_D = 6π μ a U.[@stokes1851effect]
+- *Prandtl's boundary layer (Re ≫ 1, resolving d'Alembert's paradox)*: Why does setting 1/Re = 0 (Euler's equations) give zero drag, whereas letting 1/Re → 0⁺ in real water or air leaves an O(1) drag coefficient C_D ≈ 0.47 on a sphere? In 1904, Ludwig Prandtl recognized that 1/Re multiplies the *highest-order spatial derivative* ∇²𝐯—the hallmark of a *singular perturbation*. Away from solid surfaces, viscosity is genuinely negligible and the outer flow obeys Euler's equations. Directly adjacent to a solid wall, however, the no-slip condition forces the velocity to drop from U to 0 across a thin *boundary layer* of thickness δ. Balancing convective inertia U²/L against wall-normal viscous diffusion (μ/ρ) U/δ² fixes the boundary-layer thickness:
+
+  δ / L ∼ Re^{−1/2}.
+
+  Even as μ → 0⁺, vorticity of intensity O(U/δ) = O(Re^{1/2}) is continuously generated at the wall inside this shrinking layer! Behind a blunt body (such as a cylinder or sphere), the rising downstream pressure gradient decelerates the slow-moving fluid inside the boundary layer until it reverses and detaches (*boundary-layer separation*), shedding vorticity into a broad low-pressure turbulent wake. Because the separated wake destroys the rear stagnation pressure recovery of {{ref:fig:pressure}}, the integrated pressure drag remains O(ρ U² A) even in the inviscid limit Re → ∞—finally elucidating d'Alembert's 1768 paradox after 136 years.
+
+## Hyperbolic advection, von Neumann stability, and modified equations {#sec:advection}
+
+Solving Euler's and Navier–Stokes's PDEs numerically introduces a new layer of mathematical analysis: discrete finite-difference operators can amplify infinitesimal grid noise exponentially or inject artificial viscosity that swamps the true physical viscosity μ. Both phenomena appear in their purest form in one-dimensional linear *advection*{{index:advection}} at constant speed U > 0:
 
 ∂f/∂t + U ∂f/∂x = 0,  {#eq:advection}
 
-whose solution is the starting profile moved along unchanged, f(x, t) = f₀(x − U t). Differentiating checks it: ∂f/∂t = −U f₀′ and ∂f/∂x = f₀′. The value of f is carried along the lines x − U t = constant in the plane of place and time, the equation's characteristics.
+whose exact solution translates initial data unchanged along characteristics x − U t = const: f(x, t) = f₀(x − U t).
 
-On a grid of cells of width h, with f_i^n the value at the node i after n steps of length Δt, the obvious step replaces ∂f/∂x by the central difference:
+### Von Neumann spectral analysis and the CFL condition
 
-f_i^{n+1} = f_i^n − (C/2)(f_{i+1}^n − f_{i−1}^n),  C = U Δt/h.  {#eq:centred}
+Discretize space with spacing h and time with step Δt, writing f_j^n ≈ f(j h, n Δt) and defining the dimensionless *Courant number*{{index:Courant number}} C = U Δt/h. The naive forward-time, centred-space (FTCS) scheme
 
-C, the distance the stream moves in one step counted in cells, is the *Courant number*{{index:Courant number}}. The step fails at every C. A wave on the grid, f_i^n = Gⁿ e^{i θ i} with θ its phase per cell (the first i the imaginary unit of {{ref:ch:11}}, the second the node's number), is multiplied at each step by
+f_j^{n+1} = f_j^n − (C/2)(f_{j+1}^n − f_{j−1}^n)  {#eq:centred}
 
-G = 1 − (C/2)(e^{iθ} − e^{−iθ}) = 1 − i C sin θ,
+is *unconditionally unstable* for every C > 0! Testing a single discrete Fourier mode f_j^n = G^n e^{i j θ} (with cell phase θ ∈ [−π, π]) gives the von Neumann amplification factor
 
-whose modulus √(1 + C² sin² θ) is larger than 1 for every wave but the constant. Each wave grows by that factor at every step, and the shortest grow fastest.
+G_{FTCS}(θ) = 1 − i C sin θ   ⇒   |G_{FTCS}(θ)|² = 1 + C² sin² θ > 1
 
-The cure comes from asking where the new value comes from. The exact solution carries to x_i, a step later, the value that stood at x_i − U Δt, the foot of the characteristic through it. For U > 0 the foot lies upstream, and for C ≤ 1 it lies between x_{i−1} and x_i. The central difference reads the downstream neighbour too, from which nothing can come. The *upwind scheme*{{index:upwind scheme}} reads the node and its upstream neighbour only:
+for every non-constant mode, causing short grid waves to explode exponentially at any step size.
 
-f_i^{n+1} = f_i^n − C (f_i^n − f_{i−1}^n),  U > 0.  {#eq:upwind}
+Respecting the hyperbolic direction of information flow (characteristics arrive from upstream x_j − U Δt for U > 0) produces the first-order *upwind scheme*{{index:upwind scheme}}:
 
-Its factor for a wave is G = 1 − C (1 − e^{−iθ}), and
+f_j^{n+1} = f_j^n − C (f_j^n − f_{j−1}^n),   U > 0.  {#eq:upwind}
 
-|G|² = 1 − 2 C (1 − C)(1 − cos θ),  {#eq:upwind-growth}
+Its Fourier amplification factor G(θ) = 1 − C(1 − e^{−i θ}) satisfies
 
-no larger than 1 for every θ exactly when 0 ≤ C ≤ 1. At C = 1 the step is f_i^{n+1} = f_{i−1}^n, an exact shift by one cell. Richard Courant, Kurt Friedrichs and Hans Lewy set out in 1928 the condition behind this: a difference scheme can converge to the solution of the equation only if the values it reads include the place on which the true value depends, its domain of dependence.[@courant1928partiellen, 61] For the upwind scheme that place is the foot of the characteristic, and the condition is C ≤ 1 ({{ref:fig:courant}}).
+|G(θ)|² = 1 − 2 C (1 − C)(1 − cos θ),  {#eq:upwind-growth}
+
+which stays bounded by |G(θ)| ≤ 1 for all θ ∈ [−π, π] if and only if 0 ≤ C ≤ 1. This is the celebrated *Courant–Friedrichs–Lewy (CFL) condition* (1928):[@courant1928partiellen, 61] the numerical domain of dependence of a finite-difference stencil must enclose the true analytical domain of dependence (the foot of the characteristic x_j − U Δt, {{ref:fig:courant}}).
 
 ::: figure courant
 {{svg:ch16.fluids_courant}}
-Left: the upwind stencil on the plane of place and time, the two nodes it reads (blue) and the foot of the characteristic through the new value (dashed pink to the filled dot). At C = 0.6 the foot lies between the nodes the stencil reads; at C = 1.4 it lies beyond them, and no rule on those two values can recover it. Right: the factor by which one step multiplies a wave of phase θ per cell: the upwind scheme at C = 0.5 damps every wave but the constant, at C = 1 keeps every wave, and at C = 1.05 amplifies every wave; central differences stepped by Euler's rule amplify every wave at any C (here 0.5).
+Left: space–time upwind stencil (blue) and characteristic foot (pink). Stability requires the foot to fall inside [x_{j−1}, x_j] (C ≤ 1); at C = 1.4 the foot lies outside the stencil. Right: von Neumann spectral radius |G(θ)| across cell wavenumbers θ for upwind at C = 0.5 (damped), C = 1.0 (exact shift), C = 1.05 (unstable), and FTCS at C = 0.5 (unconditionally unstable).
 :::
 
-The upwind step keeps the dye and moves it at the right speed, and it spreads it. Write it as f_i^{n+1} = (1 − C) f_i^n + C f_{i−1}^n. Each node keeps the share 1 − C of its dye and passes the share C one cell downstream. Read the dye as a distribution of probability over the nodes: one step moves every grain of it by 0 with the probability 1 − C, or by h with the probability C. That is one step of a random walk. Its mean displacement is C h = U Δt, the stream's own, and its variance is C h² − (C h)² = C (1 − C) h². The variances of independent steps add, so after the time t, in t/Δt steps, the variance of the dye's distribution about its centre has grown by
+### Exact random-walk variance and numerical diffusion
 
-(t/Δt) C (1 − C) h² = U h (1 − C) t = 2 D_num t,  D_num = ½ U h (1 − C).  {#eq:numerical-diffusion}
+Stability under the upwind scheme carries a quantitative price. Writing equation {{num:eq:upwind}} as the convex combination
 
-The scheme spreads the dye exactly as a diffusion with the coefficient D_num would, a *numerical diffusion*{{index:numerical diffusion}} that vanishes at C = 1 and as h shrinks. Indeed equation {{num:eq:upwind}} is, term for term, Euler's rule applied to ∂f/∂t = −U ∂f/∂x + ½ U h ∂²f/∂x² with both derivatives replaced by central differences:
+f_j^{n+1} = (1 − C) f_j^n + C f_{j−1}^n
 
-f_i^n − (C/2)(f_{i+1}^n − f_{i−1}^n) + (C/2)(f_{i+1}^n − 2 f_i^n + f_{i−1}^n) = f_i^n − C (f_i^n − f_{i−1}^n).
+exhibits each step as exact convolution with a Bernoulli random walk taking displacement 0 (probability 1 − C) or +h (probability C). The single-step mean is C h = U Δt and the single-step variance is C(1 − C) h². Because variances of independent steps add exactly, after N = t/Δt steps the pulse variance grows by N C(1 − C) h² = U h (1 − C) t = 2 D_num t, defining the *numerical diffusion*{{index:numerical diffusion}} coefficient
 
-The world `UPWIND_PULSE` writes the upwind scheme in exactly that form: the advection with the term ½ U h ∂²f/∂x² added, stepped by Euler's rule. A pulse of dye, exp(−((x − 0.5 m)/0.05 m)²), is carried at 1 m/s round a channel 2 m long of 200 cells for one second. The run gives:
+D_num = ½ U h (1 − C).  {#eq:numerical-diffusion}
 
-| Courant number | peak after 1 s | width (standard deviation) | width by equation {{num:eq:numerical-diffusion}} |
-|---|---|---|---|
-| 0.25 | 0.378 | 0.093 543 m | 0.093 541 m |
-| 0.5 | 0.447 | 0.079 057 m | 0.079 057 m |
-| 0.8 | 0.620 | 0.057 009 m | 0.057 009 m |
-| exact solution | 1.000 | 0.035 355 m | |
+Equivalently, rewriting equation {{num:eq:upwind}} identically as FTCS applied to an advection–diffusion PDE reveals its exact *modified equation*:
 
-Every run keeps the dye, 0.088 623 kg in each square metre of the channel's section, to the last digit, and puts its centre at 1.500 m. The widths agree with equation {{num:eq:numerical-diffusion}} to the eighth figure at C = 0.5 and to rounding at C = 0.8; at C = 0.25 the pulse has spread so far that a part in 10⁵ of its width has wrapped round the periodic channel. At C = 1.05 the solver refuses the step before running it: every wave would grow. Central differences under Euler's rule are refused at every step tried, even at C = 0.05. Stepped instead by the classical Runge–Kutta rule, whose factor stays within 1 on the imaginary axis up to 2√2, central differences run at C = 0.5 and keep the pulse's width, but its short waves travel more slowly than the pulse and trail behind it as ripples ({{ref:fig:pulses}}).
+∂f/∂t + U ∂f/∂x = ½ U h (1 − C) ∂²f/∂x² + O(h²).
+
+The upwind truncation error is *dissipative* (smearing sharp fronts by artificial diffusivity D_num), whereas coupling centred spatial differences to fourth-order Runge–Kutta (whose stability region encloses the imaginary interval [−2√2 i, +2√2 i]) avoids leading numerical diffusion at the cost of *numerical dispersion*—trailing phase-lag ripples behind sharp gradients ({{ref:fig:pulses}}). In realistic Navier–Stokes simulations at high Reynolds number, keeping numerical diffusivity D_num = ½ U h (1 − C) safely smaller than physical kinematic viscosity ν = μ/ρ demands cell Reynolds numbers U h/ν ≲ 1, demonstrating immediately why resolving high-Re turbulent boundary layers requires enormous computational grids.
 
 ::: figure pulses
 {{svg:ch16.fluids_upwind_pulses}}
-The pulse after one second at 1 m/s, from the runs: the exact solution (dashed), the upwind scheme at C = 0.25, 0.5 and 0.8, lower and wider the smaller C, and central differences stepped by the classical Runge–Kutta rule at C = 0.5 (pink), which keep the pulse's height better but leave a train of ripples behind it.
+Gaussian dye pulse advected 1 m at U = 1 m/s on a 200-cell periodic domain: exact profile (dashed), first-order upwind at C = 0.25, 0.50, and 0.80 (progressively broadened by numerical diffusion D_num = ½ U h (1 − C)), and centred-space RK4 at C = 0.50 (pink, preserving peak amplitude while shedding dispersive trailing ripples).
 :::
 
-The upwind scheme pays for its stability with a diffusion that is not in the equation, of the size ½ U h. For water at 0.3 m/s on cells of a centimetre that is 1.5 × 10⁻³ m²/s, more than a thousand times the viscosity of water divided by its density, 1.3 × 10⁻⁶ m²/s. A scheme for Euler's equations must keep its numerical diffusion below the physics it is meant to show, and must keep its step within the Courant condition of the fastest wave the equations carry, which for the stream over the sill is the speed of the water plus that of a surface wave, u + √(g h).
-
 ::: sim
-`worlds/book/UPWIND_PULSE.scene` writes `dye.t = -flow * dye.x + flow * cell / 2 * dye.x.x` with `integrator forward_euler` under its `theory` row, so that the method of lines' central differences and Euler's rule together make the upwind scheme. `python3 tools/book_figures/part2_fluids_runs.py ADVECTION` rewrites the step to 0.0025, 0.005 and 0.008 s. Asked for 0.0105 s, C = 1.05, the build stops with E801: "{{eval:__import__('book_figures.part2_fluids', fromlist=['runs']).runs()['ADVECTION']['refused']['upwind_C1.05'].split(': ', 1)[1]}}" The solver forms the frozen-coefficient symbol of the linearized right side and refuses any step whose factor exceeds the equation's own growth, with a margin of 2 per cent (A10.38). `CENTRED_PULSE.scene` writes the advection alone; with `integrator forward_euler` it is refused at 0.005 and at 0.0005 s, and by RK4 at 0.005 s it runs.
+`worlds/book/UPWIND_PULSE.scene` implements upwind advection directly as `dye.t = -flow * dye.x + flow * cell / 2 * dye.x.x` under `integrator forward_euler` (reduced by `tools/book_figures/part2_fluids_runs.py ADVECTION`):
+
+| Courant C | peak after 1 s | std. dev. (run) | exact √(σ₀² + 2 D_num t) |
+|---|---|---|---|
+| 0.25 | 0.378 | 0.093 543 m | 0.093 541 m |
+| 0.50 | 0.447 | 0.079 057 m | 0.079 057 m |
+| 0.80 | 0.620 | 0.057 009 m | 0.057 009 m |
+| exact | 1.000 | 0.035 355 m | — |
+
+At C = 1.05, the frozen-coefficient von Neumann check (A10.38) refuses the build with E801: "{{eval:__import__('book_figures.part2_fluids', fromlist=['runs']).runs()['ADVECTION']['refused']['upwind_C1.05'].split(': ', 1)[1]}}" Likewise `CENTRED_PULSE.scene` is refused under forward Euler at C = 0.5 and C = 0.05, while running stably under RK4 at C = 0.5.
 :::
 
 ## Problems
 
 ::: problem jet-reach derivation
-(★) A vessel full to the height H stands on the floor. Show that a jet from a side hole at the depth h reaches the floor at 2√(h (H − h)), that the reach is greatest for h = H/2, and that holes at the depths h and H − h throw equally far.
+(★) From a tank filled to height H on a flat floor, show that a horizontal Torricelli jet from depth h strikes the floor at range R(h) = 2 √(h(H − h)), maximized at h = H/2, with symmetric holes at h and H − h giving equal range.
 ::: shows
-The jet leaves at √(2 g h) and falls the height H − h in √(2(H − h)/g); the product is 2√(h(H − h)), largest where h(H − h) is largest, at h = H/2, and unchanged when h and H − h are exchanged.
+Exit speed √(2 g h) times fall time √(2(H − h)/g) equals 2 √(h(H − h)), symmetric under h ↔ H − h and maximized at h = H/2.
 :::
 
 ::: problem drain-time computational
-(★) Find the time to empty the vessel of {{ref:fig:drain}}, 0.30 m across with water 0.50 m deep, through Newton's hole of 5/8 inch, first with the jet's section taken as the whole hole and then with Newton's narrowing to 0.7056 of it.
+(★) Compute the emptying time {{num:eq:drain}} for the 0.30 m tank (h₀ = 0.50 m) draining through Newton's 5/8-inch orifice, first ignoring contraction and then including Newton's vena contracta area factor 0.7056.
 ::: shows
-r = (0.0079375/0.15)² = 2.800 × 10⁻³ for the whole hole, T = (1/r)√(2 × 0.5/9.80665) = 114.0 s; with the narrowing r = 1.976 × 10⁻³ and T = 161.6 s.
+Uncontracted: r = 2.800 × 10⁻³, T = 114.0 s; contracted: r = 1.976 × 10⁻³, T = 161.6 s.
 :::
 
 ::: problem venturi derivation
-(★★) Water flows through a horizontal pipe 40 mm across that narrows smoothly to 20 mm and widens again. Upright tubes at the wide and the narrow sections show a difference of level of 0.10 m. Find the speed in the wide section and the volume flowing each second.
+(★★) Water flows steadily through a horizontal Venturi tube tapering smoothly from 40 mm to 20 mm diameter. Piezometers at the wide and narrow throats differ in height by Δh = 0.10 m. Determine the upstream velocity v₁ and volumetric discharge Q_V.
 ::: shows
-Continuity: v₂ = 4 v₁. Bernoulli: ρ g (0.10 m) = ½ ρ (v₂² − v₁²) = ½ ρ × 15 v₁², so v₁ = √(2 × 9.81 × 0.10/15) = 0.362 m/s, and Q = π (0.020 m)² × 0.362 m/s = 4.5 × 10⁻⁴ m³/s.
+Continuity gives v₂ = 4 v₁; Bernoulli gives g Δh = ½(16 − 1) v₁² ⇒ v₁ = √(2 × 9.81 × 0.10/15) = 0.362 m/s and Q_V = π(0.020)²(0.362) = 4.55 × 10⁻⁴ m³/s.
 :::
 
-::: problem material-derivative derivation
-(★★) In a steady flow along a pipe whose section shrinks so that the speed grows as u = u₀ (1 + x/ℓ), find the acceleration of an element of water from equation {{num:eq:material}}, and the pressure gradient that produces it.
+::: problem kelvin-baroclinic derivation
+(★★) Extend the proof of Kelvin's circulation theorem to a compressible inviscid fluid whose pressure is *not* purely a function of density (for instance, an atmosphere heated non-uniformly so that surfaces of constant p and constant ρ intersect). Show that the rate of circulation generation around a material loop C(t) is given by Bjerknes's baroclinic theorem: dΓ/dt = −∮_{C(t)} (1/ρ) dp = ∬_{S(t)} (∇ρ × ∇p)/ρ² · d𝐒. Explain how this term drives coastal sea breezes.
 ::: shows
-∂u/∂t = 0 and Du/Dt = u ∂u/∂x = u₀² (1 + x/ℓ)/ℓ; from equation {{num:eq:euler}}, ∂p/∂x = −ρ u₀² (1 + x/ℓ)/ℓ, a pressure falling along the pipe, as Bernoulli's p + ½ ρ u² = constant also gives.
+Substituting D𝐯/Dt = −(1/ρ)∇p + 𝐠 into dΓ/dt and applying Stokes's theorem gives −∬ ∇ × (ρ⁻¹ ∇p) · d𝐒 = ∬ (∇ρ × ∇p)/ρ² · d𝐒. Along a warmed coastline, horizontal density gradients across nearly horizontal isobars produce ∇ρ × ∇p ≠ 0, spinning up sea-breeze circulation from rest.
 :::
 
 ::: problem stokes-sphere estimate
-(★★) A glass bead of radius 0.05 mm and density 2500 kg/m³ falls through water at 20 °C (viscosity 1.0 mPa s). Find its terminal speed from Stokes's drag, taking the water's buoyancy into account, and check that the Reynolds number ρ U (2a)/μ is small enough for Stokes's slow flow.
+(★★) A glass microsphere (radius a = 50 μm, density ρ_s = 2500 kg/m³) settles through water at 20 °C (ρ = 1000 kg/m³, μ = 1.0 mPa s). Compute its Stokes terminal speed balancing buoyancy against 6π μ a U, and check the resulting Reynolds number Re = 2 a ρ U/μ.
 ::: shows
-6π μ a U = (4/3) π a³ (ρ_s − ρ) g gives U = 2 a² (ρ_s − ρ) g/(9 μ) = 2 × (5 × 10⁻⁵)² × 1500 × 9.81/(9 × 10⁻³) = 8.2 mm/s; the Reynolds number is 1000 × 0.0082 × 10⁻⁴/10⁻³ = 0.82, small but not very small, so Stokes's law is good to some ten per cent here.
+U = 2 a² (ρ_s − ρ) g/(9 μ) = 8.18 mm/s, giving Re = 0.82—borderline for creeping Stokes flow (Oseen inertial corrections enter at O(Re) ~ 10%).
 :::
 
-::: problem poiseuille-k computational
-(★★) Poiseuille's standard trial pushed water at 10 °C through a tube 25 mm long under 775 mm of mercury for 500 s. With his constant K = 2495.224, what mass passes through a tube 0.1 mm across in that time? What would a tube twice as wide pass?
+::: problem poiseuille-dissipation derivation
+(★★) For steady Hagen–Poiseuille pipe flow u(r) = (Δp/(4 μ L))(R² − r²), compute the local rate-of-strain tensor 𝐃, integrate the total viscous dissipation rate Φ = 2 μ ∫_V |𝐃|² dV over a pipe segment of length L, and verify that it equals the exact mechanical pumping power Q_V Δp identically!
 ::: shows
-Q = 2495.224 × 775 × 0.1⁴/25 = 7.735 mg/s, 3.87 g in 500 s; a tube twice as wide passes 2⁴ = 16 times as much, 61.9 g.
+The sole non-zero components are D_{rz} = D_{zr} = ½ du/dr = −Δp r/(4 μ L), so 2 μ |𝐃|² = μ (du/dr)² = (Δp)² r²/(4 μ L²). Integrating over 2π r dr L from 0 to R gives Φ = 2π L (Δp)²/(4 μ L²) · (R⁴/4) = π R⁴ (Δp)²/(8 μ L) = Q_V Δp.
 :::
 
 ::: problem upwind-variance derivation
-(★★★) Show that the upwind scheme of equation {{num:eq:upwind}} on a periodic grid keeps Σ f_i, moves the mean Σ i f_i/Σ f_i by C at each step, and increases the variance by C(1 − C) at each step, all in units of cells. Hence find the width of a pulse after N steps, and say why the result is exact for the scheme rather than for its modified equation alone.
+(★★★) Prove directly from equation {{num:eq:upwind}} on a periodic lattice that Σ f_j is conserved, the discrete centroid shifts by exactly C cells per step, and the discrete variance increases by exactly C(1 − C) cells² per step. Explain why this reproduces the modified-equation diffusion width D_num = ½ U h (1 − C) *exactly* to all orders in h even though the scheme has higher-order dispersive truncation terms.
 ::: shows
-Summing f_i^{n+1} = (1 − C) f_i^n + C f_{i−1}^n over i on a periodic grid gives the same total. The first and second moments of the new values are those of the old shifted by a step of 0 or 1 cell with the probabilities 1 − C and C, so the mean grows by C and the variance by C − C²; after N steps the variance is s₀² + N C(1 − C). The step is a convolution with a two-point distribution, whose cumulants add exactly; the modified equation's diffusion coefficient reproduces the second cumulant, and so the width, exactly, though not the higher ones.
+Writing f^{n+1} = f^n * p_B as discrete convolution with the two-point Bernoulli kernel p_B(0) = 1 − C, p_B(1) = C, cumulants add identically under convolution: the zeroth cumulant (mass) is invariant, the first cumulant (mean) advances by C, and the second cumulant (variance) advances by C(1 − C). Higher-order spatial derivatives in the modified equation alter only the third and higher cumulants (skewness and kurtosis), leaving the second moment exact!
 :::
 
-## Further reading
+## Notes and references
 
-- Daniel Bernoulli, *Hydrodynamica* (1738), Section XII, in Ian Bruce's English translation (17centurymaths.com): the pressure on the walls of a pipe through which water flows, and the static-hydraulic experiments with the iron tube.
-- Leonhard Euler, "Principes généraux du mouvement des fluides" (1757), in Uriel Frisch's adaptation of Thomas E. Burton's translation (arXiv:0802.2383): the continuum, the equations of motion and continuity, and their integral for flows without rotation.
-- Gérard Grimberg, Walter Pauls and Uriel Frisch, "Genesis of d'Alembert's Paradox and Analytical Elaboration of the Drag Problem" (2008): d'Alembert's *Essai* and *Opuscules*, with translations, and the paradox's later history.
-- Salvatore P. Sutera and Richard Skalak, "The History of Poiseuille's Law" (1993): Hagen's and Poiseuille's apparatus and numbers, and the derivations that followed.
-- Isaac Newton, *The Mathematical Principles of Natural Philosophy*, tr. Andrew Motte (1729), Book II, Proposition 36: the efflux of water from a vessel and the contraction of the jet.
+- Evangelista Torricelli, *Opera geometrica* (1644), *De motu gravium*, Book II [@torricelli1644opera]; Isaac Newton, *Principia*, Book II, Prop. 36 [@newton1729].
+- Blaise Pascal, *Traités de l'équilibre des liqueurs* (1663) [@pascal1663traitez]; Daniel Bernoulli, *Hydrodynamica* (1738), Section XII [@bernoulli1738hydrodynamica].
+- Leonhard Euler, "Principes généraux du mouvement des fluides" (1757) [@euler1757principes; @frisch2008euler]; V. I. Arnold, *Sur la géométrie différentielle des groupes de Lie de dimension infinie et ses applications à l'hydrodynamique des fluides parfaits*, *Ann. Inst. Fourier* 16 (1966).
+- Jean le Rond d'Alembert, *Essai* (1752) [@alembert1752essai] and *Opuscules mathématiques* (1768) [@alembert1768opuscules], reviewed by Grimberg, Pauls, and Frisch [@grimberg2008genesis].
+- C.-L. Navier (1827) [@navier1827memoire], G. G. Stokes (1845, 1851) [@stokes1845theories; @stokes1851effect], G. Hagen (1839) [@hagen1839bewegung], J. L. M. Poiseuille (1846) [@poiseuille1846recherches; @sutera1993history], and O. Reynolds (1883) [@reynolds1883experimental].
+- R. Courant, K. Friedrichs, and H. Lewy, "Über die partiellen Differenzengleichungen der mathematischen Physik," *Math. Ann.* 100 (1928) [@courant1928partiellen].

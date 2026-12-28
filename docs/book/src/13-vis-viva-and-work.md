@@ -1,409 +1,461 @@
 # Vis viva and work
 
-Willem Jacob 's Gravesande{{index:'s Gravesande, Willem}} (1688–1742), professor of mathematics and astronomy at Leiden, let brass balls fall into clay and measured the hollows they left. His machine was a board a foot long, ten inches wide and two inches thick, hollowed out on top, with the hollow filled with clay and scraped level with the wood. Four wooden pillars a little over three feet high stood at its corners, joined in pairs by small rulers at four heights. A longer ruler laid across one pair of them held a ball with its lowest point 9 inches above the clay; across the other pairs, 18, 27 or 36 inches. There were three balls, each an inch and a half across. One was solid, and the other two were hollow, made of two hemispheres screwed together, so that their weights stood as 1, 2 and 3. A ball let go from the ruler sank part of its way into the clay, and 's Gravesande measured the width of the hollow's mouth.[@gravesande1747elements, §§833–835]{{chronology:gravesande1722-clay}}
+In 1722, Willem Jacob 's Gravesande{{index:'s Gravesande, Willem}} (1688–1742), professor of mathematics and astronomy at Leiden, dropped brass spheres into level trays of soft potter's clay and measured the mouths of the cavities they carved.[@gravesande1747elements, §§833–835]{{chronology:gravesande1722-clay}} His drop frame stood a little over three feet high, with cross-rulers holding the lowest point of a ball at 9, 18, 27, or 36 inches above the scraped surface. Three spheres of identical diameter—one inch and a half—carried weights in the exact proportion 1 : 2 : 3, the two lighter ones being hollow hemispheres screwed tight so that air resistance and contact geometry remained identical across all trials.
 
-The lightest ball let fall from 18 inches left the same hollow as the ball of twice its weight let fall from 9 inches, and from 27 inches the same hollow as the ball of three times its weight. By Galileo's law of fall ({{ref:ch:5}}) the speed gained in a fall goes as the square root of the height, so the light ball reached the clay √2 times as fast in the first pair and √3 times as fast in the second. Weight times speed for the first pair is 1 × √2 = 1.41 against 2 × 1 = 2, and for the second pair 1.73 against 3. Weight times the square of the speed is 2 against 2, and 3 against 3, as the hollows were.
+The lightest ball dropped from 18 inches carved the same cavity as the ball of double weight dropped from 9 inches; dropped from 27 inches, it matched the solid ball of triple weight dropped from 9 inches. By Galileo's law of free fall ({{ref:ch:5}}), impact speed scales as the square root of release height, so the lightest sphere reached the clay √2 times faster in the first pair and √3 times faster in the second. The product of mass and speed stood as 1 × √2 ≈ 1.414 against 2 in the first pair, and 1.732 against 3 in the second—unequal despite identical cavities. Only the product of mass and squared speed matched: 1 × 2 = 2 × 1 and 1 × 3 = 3 × 1.
 
-'s Gravesande published the clay in 1722, and with it withdrew an argument of his own of the year before, which had measured the force of a moving body by its weight times its speed.[@jenkins2013, sec. III; see @gravesande1722] That measure was the one Descartes had made the conserved quantity of the world ({{ref:ch:7}}). The other had been proposed by Leibniz in 1686, and had divided the learned of Europe since: the weight times the square of the speed, which Leibniz called *vis viva*, living force. Twenty years after the clay, Jean le Rond d'Alembert{{index:Alembert, Jean le Rond d'}} wrote that the whole quarrel had been a dispute about words. Both sides held a true theorem of mechanics. The theorem on Leibniz's side, carried from a fall to any force along any path, is the theorem of work, and it leads to the potential energy with which the chapter ends.
+With those clay trays 's Gravesande publicly retracted his own paper of the preceding year defending René Descartes's measure of motion, mass times speed.[@jenkins2013, sec. III; see @gravesande1722] The rival measure, mass times squared speed, had been advanced by Gottfried Wilhelm Leibniz in 1686 under the name *vis viva*, living force, igniting a half-century European dispute over what quantity mechanics truly conserves. Jean le Rond d'Alembert{{index:Alembert, Jean le Rond d'}} dissolved the verbal quarrel in 1743 by recognizing two distinct integrals of the same equation of motion—one over time, yielding impulse and momentum, and one over displacement, yielding work and kinetic energy. Carried from one-dimensional drops to curves in an arbitrary configuration space, the displacement integral turns into the pairing of a force field as a differential 1-form with tangent vectors along a path. Asking when that integral vanishes around every closed loop leads directly to exactness, the Poincaré lemma, topological obstructions on non-simply-connected domains, Lagrange's potential function, Clausius's virial theorem, and the Lyapunov stability of mechanical equilibria.
 
 ::: figure clay
 {{svg:ch13.clay_drop}}
-'s Gravesande's machine, to scale (left): the rulers *e*, *f*, *g* and *h* at 9, 18, 27 and 36 inches above the clay, and eight balls an inch and a half across, of weights 1 (blue), 2 (pink) and 3 (green), let go from them. Right, enlarged: the hollow each ball leaves in the computed clay of equation {{num:eq:clay-push}}, with the width of its mouth and its volume; the dashed circle is the ball where it stopped. The weight 1 from 18 inches and the weight 2 from 9 inches leave the same hollow, and so do the weight 1 from 27 inches and the weight 3 from 9.
+'s Gravesande's apparatus to scale (left): rulers *e*, *f*, *g*, and *h* at 9, 18, 27, and 36 inches above the clay, with spheres of diameter 1.5 inches and relative masses 1 (blue), 2 (pink), and 3 (green). Right, enlarged: the spherical-cap hollows formed in constant-yield-pressure clay under equation {{num:eq:clay-push}}, showing mouth diameter and cap volume; the dashed circle marks the resting sphere. Weight 1 from 18 inches matches weight 2 from 9 inches, and weight 1 from 27 inches matches weight 3 from 9 inches.
 :::
 
 ## The vis viva dispute {#sec:vis-viva}
 
-Descartes had written in 1644 that God keeps in the world the same quantity of motion, and that a body twice as large as another, moving half as fast, has as much motion as the other.[@descartes1644, II.36] The quantity of motion of a body is its size times its speed, and in his rules of impact the sum of these quantities over the bodies that meet is the same after the impact as before. Huygens's rules of 1669, which {{ref:ch:7}} derived, keep a different sum for hard bodies: the size of each body times the square of its speed.[@huygens1669, rule 6] Huygens stated the rule and gave no reason for it.
+Descartes had proposed in the *Principia philosophiae* (1644) that the total quantity of motion in the universe—counted as the sum of size times speed—is conserved by divine constancy.[@descartes1644, II.36] Two decades later, Christiaan Huygens derived the laws of elastic impact ({{ref:ch:7}}) and noted without deeper comment that hard colliding bodies preserve not only directional momentum but also the sum of each mass times the square of its speed.[@huygens1669, rule 6]
 
-Gottfried Wilhelm Leibniz{{index:Leibniz, Gottfried Wilhelm}} gave a reason, in a paper of three pages in the *Acta Eruditorum* of March 1686, titled a brief demonstration of a memorable error of Descartes and others.{{chronology:leibniz1686-force}} He argued from two suppositions that the Cartesians themselves granted.
+Leibniz{{index:Leibniz, Gottfried Wilhelm}} converted Huygens's observation into an attack on Cartesian mechanics in a three-page paper in the *Acta Eruditorum* of March 1686, titled a brief demonstration of a memorable error of Descartes and others.{{chronology:leibniz1686-force}} Rather than disputing Cartesian axioms, he deduced a contradiction directly from two premises both sides accepted.
 
 ::: forms Brevis demonstratio, Acta Eruditorum, March 1686, pages 161–162
-He supposes that a body falling from a given height acquires the force to rise again as high, and that "tanta vi opus esse ad elevandum corpus A unius librae usque ad altitudinem CD quatuor ulnarum, quanta opus est ad elevandum corpus B quatuor librarum, usque ad altitudinem EF unius ulnae". "Demonstratum est a Galilaeo, celeritatem acquisitam lapsu CD, esse duplum celeritatis acquisitae lapsu EF". Multiplying the body by its speed gives 1 × 2 for A and 4 × 1 for B: "Ergo quantitas motus quae est corporis (A) existentis in D, est dimidia quantitatis motus quae est corporis (B) existentis in F, & tamen paulo ante vires utrobique inventae sunt aequales. Itaque magnum est discrimen inter vim motricem & quantitatem motus". The force is to be estimated "a quantitate effectus", by the height to which it can raise a body, "non vero a celeritate".[@leibniz1686a, 161–162]
+Leibniz posits that a body falling from a given height acquires precisely the force needed to ascend again to that height, and that "tanta vi opus esse ad elevandum corpus A unius librae usque ad altitudinem CD quatuor ulnarum, quanta opus est ad elevandum corpus B quatuor librarum, usque ad altitudinem EF unius ulnae." Since "demonstratum est a Galilaeo, celeritatem acquisitam lapsu CD, esse duplum celeritatis acquisitae lapsu EF," multiplying mass by speed gives 1 × 2 for A against 4 × 1 for B: "Ergo quantitas motus quae est corporis (A) existentis in D, est dimidia quantitatis motus quae est corporis (B) existentis in F, & tamen paulo ante vires utrobique inventae sunt aequales. Itaque magnum est discrimen inter vim motricem & quantitatem motus." Motive force must therefore be estimated "a quantitate effectus"—by the elevation it can achieve—"non vero a celeritate."[@leibniz1686a, 161–162]
 ::: modern
-1. A body that falls from a height h gains a force that would carry it back up to h.
-2. The force needed to raise 1 lb through 4 ells equals the force needed to raise 4 lb through 1 ell: the weight times the height, m g h, is the same, 4 units for each.
-3. A fall through h gives the speed √(2 g h). Four ells give twice the speed of one ell.
-4. At the bottom A, of mass 1, has the speed 2, and m v = 2; B, of mass 4, has the speed 1, and m v = 4. The quantities of motion stand as 1 : 2.
-5. Their forces are equal, by 1 and 2. So the force is not the quantity of motion.
-6. Their m v² are 1 × 4 = 4 and 4 × 1 = 4: equal, as the forces are.
+1. A body falling freely from height h acquires the dynamical capacity to return to height h.
+2. Raising mass m_A = 1 lb through h_A = 4 ells requires the same motive effort as raising m_B = 4 lb through h_B = 1 ell, since m_A g h_A = m_B g h_B = 4 units.
+3. By Galileo's quadratic fall law v = √(2 g h), the impact speeds satisfy v_A : v_B = √4 : √1 = 2 : 1.
+4. At the bottom, the Cartesian momenta stand in ratio m_A v_A : m_B v_B = 2 : 4 = 1 : 2, whereas the products m v² stand as 1 × 4 : 4 × 1 = 1 : 1.
+5. Equal motive capacities correspond to equal m v², never to equal m v.
 
-The ell (ulna) is Leibniz's unit of length; in the *Discourse on Metaphysics* of the same year he puts the case in feet.[@leibniz1686, §17] Any unit serves, since the argument is a comparison.
+Leibniz used the ell (*ulna*) in the *Acta* and feet in §17 of the *Discourse on Metaphysics* written the same year.[@leibniz1686, §17] Because the proof is homogeneous in mass, length, and g, every unit system yields the same proportion.
 :::
 
-The argument is a proportion, and it never needs the size of g or of the unit. By Galileo's law the speed gained in a fall goes as the square root of the height, so
+The identity behind Leibniz's proportion is elementary yet decisive. For any mass m descending height h under uniform gravity g, integrating v dv = g dy from rest gives
 
-v_A : v_B = √4 : √1 = 2 : 1.
+m v² = 2 m g h.
 
-The quantities of motion are
+Thus the ratio of Cartesian momenta for two bodies carrying equal lifting capacity m₁ h₁ = m₂ h₂ is
 
-m_A v_A : m_B v_B = (1 × 2) : (4 × 1) = 1 : 2,
+m₁ v₁ : m₂ v₂ = √(m₁/m₂) : 1,
 
-and the products of each body by the square of its speed are
-
-m_A v_A² : m_B v_B² = (1 × 4) : (4 × 1) = 1 : 1.
-
-Only the second pair stands as the weights times the heights to which the bodies can climb back, 1 × 4 and 4 × 1. The equality of m v² is no accident of the numbers chosen. A body of mass m that falls through h reaches v² = 2 g h, so $m v² = 2 m g h$: the product of the body and the square of its speed is twice the weight times the height, whatever the mass and the height. The force that "raises the body back", in Leibniz's sense, is measured by m v².
-
-Let the two bodies fall, in today's pounds and feet, onto a floor that springs back, and step their motion from the law. Body A, of one pound, reaches the floor at 4.8934 m/s, and body B, of four pounds, at 2.4467 m/s; the speeds stand as 1.99999 to 1. Their quantities of motion are 2.2196 and 4.4392 kg m/s, and their m v² are 10.861 and 10.861 kg m²/s², equal to the figures shown. Each comes back up the height it fell from: A to within 0.09 mm of its 1.2192 m and B to within 0.04 mm of its 0.3048 m ({{ref:fig:leibniz}}).
+while their living forces m₁ v₁² and m₂ v₂² are identically equal.
 
 ::: figure leibniz
 {{svg:ch13.leibniz_bodies}}
-Leibniz's two bodies, their fall stepped from the law. Left: the height of each against the time, one pound let go from 4 ft (blue) and four pounds from 1 ft (pink); each strikes the springing floor and climbs back to the height it fell from. Right: at the floor, the quantities of motion m v stand as 1 : 2, the products m v² as 1 : 1.
+Leibniz's two bodies released from 4 ft (1 lb, blue) and 1 ft (4 lb, pink) onto a lossless elastic floor. Left: elevation versus time, showing complete recovery of initial height. Right: at impact, the linear momenta m v stand as 1 : 2 while the vis viva products m v² stand as 1 : 1.
 :::
 
 ::: sim
-`worlds/book/LEIBNIZ_POUND_AND_FOOT.scene` holds the two bodies in the Earth's pull, −G M m/r from the planet's centre, and a floor written as the potential ½ k (larger(0, −y))², 10⁵ N/m under the pound and 4 × 10⁵ N/m under the four pounds, so that each presses about 3.3 cm into it. The world has no dissipation, and the solver steps it by its symplectic rule (A10.9) at 5 × 10⁻⁵ s. The speeds at the floor are read from the run by `tools/book_figures/part2_energy_runs.py`; the closed form √(2 G M (1/R − 1/(R + h))) gives 4.8934 and 2.4467 m/s. The heights regained differ from the heights let go by the energy error of the stepping rule through the stiff floor, a few parts in 10⁵.
+`worlds/book/LEIBNIZ_POUND_AND_FOOT.scene` models the 1 lb and 4 lb bodies in the radial gravitational potential −G M m/r above a conservative floor potential ½ k (larger(0, −y))² with k = 10⁵ N/m under the 1 lb mass and 4 × 10⁵ N/m under the 4 lb mass (compressing ~3.3 cm). Integrated symplectically (A10.9) at Δt = 5 × 10⁻⁵ s and reduced by `tools/book_figures/part2_energy_runs.py`, the impact speeds are 4.8934 m/s and 2.4467 m/s (ratio 1.99999 : 1), matching √(2 G M (1/R − 1/(R + h))). Momenta are 2.2196 and 4.4392 kg m/s, vis viva values are 10.861 and 10.861 kg m²/s², and rebound apexes recover 1.2192 m and 0.3048 m within 0.09 mm and 0.04 mm (the finite-step symplectic oscillation across the stiff floor).
 :::
 
-The Cartesian answer turned on time. The body of one pound takes twice as long to rise its four ells as the body of four pounds takes to rise its one ell, since a rise is a fall run backward and the time of a fall goes as the square root of the height. A weight that presses for twice the time, the Cartesians said, may well do more, so the light body's greater effect shows nothing against its quantity of motion. Leibniz answered that the force of a body is judged by the effect it can produce in spending itself, whatever the time it takes. Du Châtelet, setting out the dispute half a century later, still found that "the difficulty with time (if it is one) always remains" in the experiments of rising and falling bodies.[@chatelet2009, §579]
+The Cartesians countered with a subtle objection grounded in time. Because free-fall time scales as √h, the 1 lb body requires twice as long to climb 4 ells as the 4 lb body requires to climb 1 ell. A force acting against gravity over twice the interval naturally traverses a greater distance, they argued, so equal final elevations do not prove equal initial forces. Half a century later, Émilie du Châtelet still noted that "the difficulty with time (if it is one) always remains" in vertical-ascent thought experiments.[@chatelet2009, §579]
 
-The clay was meant to take time out of the question. A ball pushing into clay does not rise against its weight. It digs a hollow, and the hollow stays after the ball has stopped. 's Gravesande wrote that "we must not regard the Time in which the Cavity is made; because the Effect is determin'd".[@gravesande1747elements, §836] Giovanni Poleni at Padua had made similar trials, which 's Gravesande learned of only after his own.[@jenkins2013, sec. III and n. 21]
+### Clay cavities, spherical-cap geometry, and yield mechanics
+
+'s Gravesande's clay drop—alongside parallel trials conducted independently by Giovanni Poleni at Padua[@jenkins2013, sec. III and n. 21]—was engineered to eliminate the time objection by replacing gravitational ascent with plastic indentation. Once the brass sphere comes to rest, the permanent depression records the total plastic work done regardless of how many milliseconds the deceleration took.[@gravesande1747elements, §836]
 
 ::: forms Mathematical Elements of Natural Philosophy, Book II, chapter 3, sections 835 and 855 (Desaguliers's translation, 1747)
-"We call the lightest Ball the first; we call that the second, whose Weight is double; lastly, we call'd the solid Ball the third". From 9 inches the second and third balls "in part sink into the Clay and make Cavities, so much the greater as the Balls are heavier"; the first ball from 18 inches makes the cavity of the second, and from 27 inches that of the third. "And in general the Cavities don't differ when the Heights are inversely as the Masses, in which Case the Forces are equal."[@gravesande1747elements, §835]
+"We call the lightest Ball the first; we call that the second, whose Weight is double; lastly, we call'd the solid Ball the third." Released from 9 inches, the heavier spheres sink proportionally deeper; the first ball from 18 inches duplicates the cavity of the second from 9 inches, and from 27 inches duplicates the third from 9 inches: "in general the Cavities don't differ when the Heights are inversely as the Masses, in which Case the Forces are equal."[@gravesande1747elements, §835]
 
-In section 855 the three balls fall from 9 inches and leave the cavities A, B and C, and the second and third fall from 18 inches and leave D and E, so that "the Forces, by which these three were impressed, are as one, two, and three", and the last two as four and six. "The Diameter of the Ball, which is equal to an Inch and an half, being divided into an hundred equal Parts, the Diameters of the Cavities will be denoted by these Parts, A, 65; B, 76", D, 87, and E, 93 and a fraction. "Therefore the Segments are 80, 162, 243, 320, 489 nearly as 1. 2. 3. 4. 6. that is, as the Forces by which the Cavities were impressed."[@gravesande1747elements, §855]
+In §855, releasing the three balls from 9 inches produces cavities A, B, C (forces 1, 2, 3), and releasing balls 2 and 3 from 18 inches produces cavities D and E (forces 4 and 6). Dividing the 1.5-inch diameter into 100 parts, 's Gravesande reports mouth diameters A = 65, B = 76, D = 87, and E = 93 plus a fraction, and reduces them to spherical-cap volumes (in thousandths of the sphere's hemisphere) of 80, 162, 243, 320, and 489—standing "nearly as 1. 2. 3. 4. 6."[@gravesande1747elements, §855]
 ::: modern
-A ball's force, in 's Gravesande's sense, is measured by its weight times the height it fell, which by Galileo's law is proportional to its weight times the square of its speed at the clay. For the five cavities the products of weight and height are 1 × 9, 2 × 9, 3 × 9, 2 × 18 and 3 × 18, which stand as 1 : 2 : 3 : 4 : 6. A cavity is a segment of a sphere with the ball's radius, and the "magnitude" his table gives for it is its volume in thousandths of the volume of the ball's hemisphere. The copy read prints the widths of C and E unclearly; the segments 243 and 489 correspond to widths of 82.5 and 93.5 parts.
-:::
-
-The table turned the width of a mouth into a volume, and the reduction can be done again. Let R be the ball's radius, a the radius of the mouth and z the depth of the hollow. The ball's centre, the centre of the mouth and a point on its rim make a right triangle with the sides R − z and a and the hypotenuse R, so
+Measuring the mouth radius a of a spherical indentation of ball radius R determines its depth z and cap volume V uniquely. From the right triangle formed by ball centre, mouth centre, and rim,
 
 z = R − √(R² − a²).
 
-The hollow is the part of the ball below the level of the clay. Cut it into thin slices parallel to the surface: the slice at the distance y from the centre is a disc of radius √(R² − y²), and the volume is the integral of the areas of the discs from y = R − z to y = R,
+Integrating horizontal circular discs of area π(R² − y²) from y = R − z to y = R yields the exact spherical-cap volume
 
-V = ∫_{R−z}^{R} π (R² − y²) dy = π (R² z − (R³ − (R − z)³)/3) = π z² (R − z/3).  {#eq:cap}
+V(z) = ∫_{R−z}^{R} π (R² − y²) dy = π z² (R − z/3).  {#eq:cap}
 
-For the cavity A, with the ball's diameter taken as 100 parts, R = 50 and a = 32.5. Then z = 50 − √(2500 − 1056.25) = 12.003 parts, and V = π × 12.003² × (50 − 4.001) = 20 820 cubic parts. The hemisphere holds (2/3)π × 50³ = 261 799, so A is 79.5 thousandths of it, and 's Gravesande's table gives 80. The same steps give 162.4 for B's width of 76 and 320.4 for D's width of 87, where the table has 162 and 320.
+In 's Gravesande's hundredths of the diameter (R = 50), a = 32.5 for cavity A gives z = 12.003 parts and V = 20 820 cubic parts, which is 79.5 thousandths of the hemisphere volume (2/3)π × 50³ = 261 799 (recorded as 80). Repeating the reduction for B (2a = 76) and D (2a = 87) yields 162.4 and 320.4 against the printed 162 and 320; the printed volumes 243 and 489 correspond to mouth diameters 82.5 and 93.5 parts.
+:::
 
-How closely could the widths be read? A part is a hundredth of an inch and a half, 0.38 mm. A width of 64 or 66 parts for A, one part either way, gives 74.3 or 85.1 thousandths; the volume of a shallow segment goes nearly as the fourth power of its width, since z ≈ a²/2R and V ≈ π R z², so an error of one part in 65 becomes an error of six parts in a hundred. The forces 1 : 2 : 3 : 4 : 6 predict 80, 160, 240, 320 and 480 from A's 80. 's Gravesande's 162, 243 and 489 differ from these by less than a third of a part in the width. His experiment could tell weight times the square of the speed from weight times the speed with a wide margin, since the second measure predicts the five cavities as 1 : 2 : 3 : 2.83 : 4.24.
+A rigorous uncertainty propagation reveals why 's Gravesande's measurement was demanding yet decisive. In the shallow-cap regime a ≪ R, expanding z = R(1 − √(1 − a²/R²)) = a²/(2R) + O(a⁴/R³) gives V ≈ π a⁴/(4R), so the logarithmic sensitivity is
 
-The drops of sections 835 and 855 can be made again in a clay written from its law: the three balls from 9 inches, the second and third from 18 inches, and the first from 18, 27 and 36 inches. While a ball is in it, the clay pushes against the ball's motion with a pressure of fixed size, the clay's yield pressure p, spread over the area where the ball's surface crosses the clay's. At the depth z of the ball's lowest point that area is a circle of radius √(2 R z − z²), and the push is
+δV/V ≈ 4 δa/a.
+
+One part in 100 of a 1.5-inch sphere equals 0.38 mm; a ±1 part reading uncertainty at 2a = 65 parts propagates to a ±6.2 per cent uncertainty in cavity volume. Against cavity A = 80, the vis viva ratios 1 : 2 : 3 : 4 : 6 predict 80, 160, 240, 320, and 480; 's Gravesande's measured values deviate by less than one third of a part in diameter, whereas the Cartesian momentum ratios 1 : 2 : 3 : 2√2 : 3√2 predict 80, 160, 240, 226, and 339—excluded by more than twenty times the reading resolution.
+
+Why does cavity volume scale linearly with impact energy? Model the potter's clay as an ideal rigid-plastic medium opposing downward indentation with a constant normal yield pressure p across the instantaneous horizontal projection of the wetted spherical cap. At penetration depth z, that cross-section is a disc of radius √(2 R z − z²), producing the resistive force
 
 F(z) = p π (2 R z − z²).  {#eq:clay-push}
 
-The work the clay takes from a ball that sinks to the depth z is the integral of the push over the depth,
+Integrating F(z) from entry to arrest depth z yields the exact plastic work dissipated in the clay:
 
-W_{clay} = ∫_0^{z} p π (2 R ζ − ζ²) dζ = p π (R z² − z³/3) = p π z² (R − z/3),
+W_{clay} = ∫_0^{z} p π (2 R ζ − ζ²) dζ = p π z² (R − z/3) = p V(z).
 
-which is p times the volume of the hollow, equation {{num:eq:cap}}. The volume of the hollow measures the work for a ball of any size, and it was the volume that 's Gravesande's table gave.
-
-The ball's weight still pulls while it sinks. A ball let go from rest at the height h above the clay has fallen h + z when it stops, and all its weight's work has gone into the clay:
+The plastic work is literally the constant yield pressure times the displaced volume of equation {{num:eq:cap}}, independent of sphere radius. Accounting for the additional gravitational work done as the sphere sinks through distance z inside the tray gives the exact energy balance
 
 m g (h + z) = p π z² (R − z/3).  {#eq:clay-balance}
 
-The run gives the following, the five drops of section 855 first:
+Notice two physical consequences of equation {{num:eq:clay-balance}}. First, the extra sinkage term m g z introduces a small systematic excess above strict m h proportionality, which 's Gravesande eliminated experimentally with a micrometer screw that lowered the release height by the measured depth z on a repeat drop so that arrest occurred at a fixed net fall. Second, in the shallow-cavity limit z ≪ R, equation {{num:eq:clay-push}} linearizes to F(z) ≈ (2π p R) z—a harmonic spring of effective stiffness k_eff = 2π p R. A ball of mass m striking such a restoring resistance stops in one quarter-period
 
-| cavity | weight | height | speed at the clay | ½ m v² | depth | width of the mouth | volume | against A | 's Gravesande, against A |
-|---|---|---|---|---|---|---|---|---|---|
-| A | 1 | 9 in | 2.1189 m/s | 184.20 mJ | 1.790 mm | 42.3 parts | 12.8 | 1 | 1 |
-| B | 2 | 9 in | 2.1189 m/s | 368.39 mJ | 2.553 mm | 50.0 parts | 25.7 | 2.007 | 2.03 |
-| C | 3 | 9 in | 2.1189 m/s | 552.59 mJ | 3.148 mm | 55.1 parts | 38.7 | 3.018 | 3.04 |
-| D | 2 | 18 in | 2.9966 m/s | 736.79 mJ | 3.641 mm | 58.8 parts | 51.3 | 4.000 | 4.00 |
-| E | 3 | 18 in | 2.9966 m/s | 1105.18 mJ | 4.500 mm | 64.5 parts | 77.1 | 6.011 | 6.11 |
-| | 1 | 18 in | 2.9966 m/s | 368.39 mJ | 2.546 mm | 49.9 parts | 25.6 | 1.995 | |
-| | 1 | 27 in | 3.6701 m/s | 552.59 mJ | 3.133 mm | 54.9 parts | 38.3 | 2.989 | |
-| | 1 | 36 in | 4.2379 m/s | 736.78 mJ | 3.633 mm | 58.7 parts | 51.1 | 3.983 | |
+t_{stop} ≈ (π/2) √(m / (2π p R)),
 
-The widths are in hundredths of the ball's diameter and the volumes in thousandths of its hemisphere, 's Gravesande's units.
-
-The volumes stand as the weights times the heights, 1 : 2 : 3 : 4 : 6, to within six parts in a thousand. They are not exactly in that ratio because each ball falls a little farther in the clay, by its depth z, and equation {{num:eq:clay-balance}} says the volumes go as m (h + z), which the run matches to the figures shown. 's Gravesande's screw removed that excess: he measured the depth of a first hollow, advanced the ball by it and dropped again, so that the ball's fall ended at the bottom of its hollow and the volumes went as m h exactly. The light ball from 18 inches and the second ball from 9 inches dig 0.3705 and 0.3727 cm³, and the light ball from 27 inches and the third from 9 inches 0.5552 and 0.5605 cm³, equal but for the same small excess.
-
-The computed clay is stiffer than 's Gravesande's. His cavity A held 80 thousandths of the hemisphere, 1.16 cm³, against 0.186 cm³ here. The light ball brought about 0.188 J to it, so his clay yielded at about 0.188 J/1.16 cm³ = 0.16 MPa, a sixth of the pressure chosen for the run. The ratios of the volumes do not depend on the pressure, since by equation {{num:eq:clay-balance}} the volume is the work divided by p.
-
-The balls do not take the same time to stop. The light balls stop in 1.35 to 1.39 ms whatever their height, the second ball in 1.93 ms and the third in 2.38 to 2.40 ms. For a shallow hollow the push of equation {{num:eq:clay-push}} is nearly 2π p R z, the push of a spring of stiffness 2π p R, and the time a spring takes to stop a body goes as the square root of the body's mass and does not depend on its speed: 1 : √2 : √3, as the run gives. The time of stopping tells the balls apart by their weights alone. The light ball from 18 inches and the second ball from 9 inches leave the same hollow, one in 1.36 ms and the other in 1.93 ms, as section 836 says.
+independent of impact speed and proportional solely to √m. Consequently, two spheres carving identical cavities—weight 1 from 18 inches and weight 2 from 9 inches—do so in different stopping times in ratio 1 : √2, vindicating 's Gravesande's contention that cavity volume isolates the spatial integral from the duration of contact.
 
 ::: figure clay-dents
 {{svg:ch13.clay_dents}}
-The eight balls of 's Gravesande's drops in the computed clay. Left: the depth of each ball's lowest point against the time from its entry; the balls of weight 2 and 3 are dashed. Right: the volume of each hollow against the ball's kinetic energy at the clay; the line is p V = ½ m v², the volume a ball would dig with no weight pulling it in the clay. The rings of the heavier balls sit on the dots of the light ball let fall from two and three times the height.
+Indentation dynamics for the eight drops of 's Gravesande's §§835 and 855 in ideal constant-yield clay. Left: penetration depth versus time from entry, showing that stopping duration depends on mass (solid: weight 1; dashed: weights 2 and 3) rather than drop height. Right: displaced cavity volume versus impact kinetic energy ½ m v²; the reference line p V = ½ m v² omits the small additional gravitational work m g z inside the clay.
 :::
 
 ::: sim
-`worlds/book/GRAVESANDE_CLAY.scene` holds eight brass balls of radius 0.019 05 m, the solid one of 0.246 15 kg (brass of 8500 kg/m³) and the hollow ones of a third and two thirds of that, let go from rest with their lowest points 9, 18, 27 and 36 inches above the clay. It writes the clay as a Rayleigh function R = p π larger(0, z)(2R − z) √(𝐯·𝐯 + ε²), whose gradient with respect to the velocity is the push of equation {{num:eq:clay-push}} along −𝐯/|𝐯| (A10.1), with z the depth of the ball's lowest point, p = 1 MPa and ε = 0.02 m/s. The ε rounds the push off below about 0.02 m/s, so that the function has a derivative where the ball comes to rest. It lets a ball resting in the clay creep down at $m g ε/(p A)$, under 0.1 mm/s, so the run reads each depth at the first instant the ball's speed falls below 2 mm/s. The solver steps the world by the fourth-order Runge–Kutta rule at 10⁻⁵ s for 0.45 s. The depths agree with equation {{num:eq:clay-balance}}, with the planet's potential in place of $m g (h + z)$, to within 0.9 μm, the rounding by ε. The balls' size, their weights and the heights are 's Gravesande's; the brass's density and the clay's yield pressure are chosen, since he gives neither, and a real clay resists more at a faster impact and springs back a little, which this clay does not.
+`worlds/book/GRAVESANDE_CLAY.scene` simulates all eight drops of 1.5-inch brass spheres (R = 0.019 05 m; masses m = 0.082 05, 0.164 10, 0.246 15 kg for brass density 8500 kg/m³) into rigid-plastic clay of yield pressure p = 1 MPa. The clay enters as a smooth Rayleigh dissipation potential R = p π larger(0, z)(2R − z) √(𝐯·𝐯 + ε²) with smoothing scale ε = 0.02 m/s (A10.1), stepped by RK4 at Δt = 10⁻⁵ s for 0.45 s. Readings at v < 2 mm/s agree with equation {{num:eq:clay-balance}} to 0.9 μm:
+
+| cavity | rel. mass | height | v_impact | ½ m v² | depth z | mouth (parts) | V (‰ hemi.) | V/V_A (run) | 's Gravesande |
+|---|---|---|---|---|---|---|---|---|---|
+| A | 1 | 9 in | 2.1189 m/s | 184.20 mJ | 1.790 mm | 42.3 | 12.8 | 1.000 | 1.00 |
+| B | 2 | 9 in | 2.1189 m/s | 368.39 mJ | 2.553 mm | 50.0 | 25.7 | 2.007 | 2.03 |
+| C | 3 | 9 in | 2.1189 m/s | 552.59 mJ | 3.148 mm | 55.1 | 38.7 | 3.018 | 3.04 |
+| D | 2 | 18 in | 2.9966 m/s | 736.79 mJ | 3.641 mm | 58.8 | 51.3 | 4.000 | 4.00 |
+| E | 3 | 18 in | 2.9966 m/s | 1105.18 mJ | 4.500 mm | 64.5 | 77.1 | 6.011 | 6.11 |
+| — | 1 | 18 in | 2.9966 m/s | 368.39 mJ | 2.546 mm | 49.9 | 25.6 | 1.995 | — |
+| — | 1 | 27 in | 3.6701 m/s | 552.59 mJ | 3.133 mm | 54.9 | 38.3 | 2.989 | — |
+| — | 1 | 36 in | 4.2379 m/s | 736.78 mJ | 3.633 mm | 58.7 | 51.1 | 3.983 | — |
+
+Stopping times are 1.35–1.39 ms (weight 1), 1.93 ms (weight 2), and 2.38–2.40 ms (weight 3), matching 1 : √2 : √3. 's Gravesande's softer potter's clay (V_A = 1.16 cm³ at 0.188 J) corresponds to p ≈ 0.16 MPa; since V = W/p, volume ratios are independent of p.
 :::
 
-Émilie du Châtelet{{index:Châtelet, Émilie du}} put the clay at the centre of the last chapter of her *Institutions de physique*, published in Paris in 1740, set out as a course in physics for her son and built on Leibniz's principles.[@detlefsen2022]{{chronology:chatelet1740-institutions}} She gives 's Gravesande's own test of the Cartesian objection, made with the swinging balls of Mariotte's machine, which strike horizontally so that no weight is raised and no time of rising enters.
+Émilie du Châtelet{{index:Châtelet, Émilie du}} placed the clay experiments at the culmination of her *Institutions de physique* (1740), adding 's Gravesande's horizontal impact experiment in Mariotte's double-pendulum frame, where gravity performs no work during impact.[@detlefsen2022]{{chronology:chatelet1740-institutions}}
 
 ::: forms Institutions de physique (1740), chapter XXI, section 584
-"M. de s'Gravesande a imaginé une expérience qui confirme merveilleusement cette théorie; il affermit dans la Machine de M. Mariotte une boule de terre glaise, & la fit choquer successivement par une boule de cuivre, dont la masse étoit trois & la vîtesse un, & par une autre boule de même métal dont la vîtesse étoit 3. & la masse un". The impression made by the ball of speed 3 was "toujours beaucoup plus grand que celui que faisoit la boule 3. avec la vîtesse un". When the two struck together a clay ball hung freely from a thread, "la boule de terre glaise n'étoit point ébranlée, les deux boules de cuivre restoient en repos & également enfoncées dans la terre glaise"; each hollow was larger than the heavy ball's alone and smaller than the light ball's alone, "car la boule 3. avoit employé sa force à enfoncer la terre glaise, & son enfoncement avoit été augmenté par l'effort de la boule 1. qui a pressé la boule de terre glaise contre la boule 3. ce qui a diminué l'enfoncement de cette boule un".[@chatelet1740institutions, §584, 441–442]
+"M. de s'Gravesande a imaginé une expérience qui confirme merveilleusement cette théorie; il affermit dans la Machine de M. Mariotte une boule de terre glaise, & la fit choquer successivement par une boule de cuivre, dont la masse étoit trois & la vîtesse un, & par une autre boule de même métal dont la vîtesse étoit 3. & la masse un." Against a fixed clay target, the light fast sphere carved a far larger cavity. When both struck a freely suspended clay sphere simultaneously from opposite sides, "la boule de terre glaise n'étoit point ébranlée, les deux boules de cuivre restoient en repos & également enfoncées dans la terre glaise," because the light ball drove the clay sphere against the heavy ball, transferring work across it.[@chatelet1740institutions, §584, 441–442]
 ::: modern
-"M. 's Gravesande devised an experiment that confirms this theory wonderfully. He fixed a ball of clay in Mariotte's machine and had it struck in turn by a copper ball of mass three and speed one, and by another of the same metal of speed 3 and mass one." The ball of speed 3 always left the much larger impression. Struck by both at once, the free clay ball "was not moved at all, the two copper balls stayed at rest and equally sunk in the clay", because "ball 3 had used its force to sink into the clay, and its impression had been increased by the push of ball 1, which pressed the clay ball against ball 3, and this diminished the impression of ball one". The translation is ours; Bour and Zinsser's is in the edition of 2009.[@chatelet2009, §584]
+Two copper spheres carrying equal and opposite momenta—(m₁ = 3, v₁ = 1) and (m₂ = 1, v₂ = 3)—carry unequal kinetic energies in the ratio 3 : 9 = 1 : 3. Against an immovable target, their cavities stand in the 1 : 3 ratio of their kinetic energies. When both strike a free clay sphere of mass M simultaneously from opposite directions, conservation of total linear momentum forces the composite system to end at rest (p_total = 0), so the sum of the two cavity works must equal the full initial kinetic energy ½ m₁ v₁² + ½ m₂ v₂².
 
-The two balls carry equal quantities of motion, 3 × 1 = 1 × 3, and unequal m v², 3 × 1² = 3 against 1 × 3² = 9.
+Equality of the two final cavities is not guaranteed by momentum conservation alone; it requires a net transfer of energy across the suspended clay target during the finite indentation interval. Because the light fast sphere initially deepens its indentation faster, the instantaneous force on its side exceeds that on the slow sphere's side, accelerating the clay target transiently toward the heavy sphere and performing positive work on the heavy sphere's cavity. In an ideal constant-yield-pressure clay, that transient recoil shifts work from the fast side to the slow side—making the heavy ball's cavity larger and the light ball's smaller than in their isolated fixed-target impacts—though without reaching exact equality unless the target mass M is small enough for rapid load equalization.
 :::
 
-The test can be made in the same computed clay. A copper ball of 0.6 kg moving at 1 m/s and one of 0.2 kg moving at 3 m/s each carry 0.6 kg m/s. Struck into a clay that does not move, the light fast ball leaves a hollow of 0.9002 cm³ and the heavy slow one 0.3006 cm³, in the ratio 2.9949, the ratio of their m v², 9 to 3. A second pair, alike, strikes a free ball of clay of 0.94 kg from opposite sides at the same instant. The three bodies end at rest together, to within 10⁻¹⁵ m/s; the clay ball moves at most 0.226 m/s while the hollows form and ends 0.30 mm from where it started. The hollows are 0.376 cm³ from the heavy ball and 0.826 cm³ from the light one. Both lie between the hollows that the two balls leave alone, as du Châtelet reports, but they are not equal. The clay ball is pushed harder from the side of the light ball, whose hollow deepens faster, so it moves toward the heavy ball while the hollows form, and the heavy ball's hollow takes part of the light ball's energy: the transfer du Châtelet describes, which in this clay falls well short of making the hollows equal.
+## D'Alembert's resolution and dissipation potentials {#sec:alembert}
 
-The equal and opposite quantities of motion decide that the three bodies end at rest together, since their sum is zero before the impact and stays zero. The balls' ½ m v², 1.2 J between them, decides how much clay is moved, and all of it goes into the two hollows.
-
-## D'Alembert's resolution {#sec:alembert}
-
-D'Alembert's *Traité de dynamique* appeared in Paris in 1743.{{chronology:alembert1743-traite}} Its subject is the motion of systems of bodies joined to one another, which d'Alembert reduced to equilibrium by a principle that bears his name ({{ref:ch:15}}). The preface explains why the book says nothing of living forces.
+Jean le Rond d'Alembert published his *Traité de dynamique* in 1743, opening its preface by dismissing the twenty-year vis viva controversy as a dispute over definitions rather than physical law.{{chronology:alembert1743-traite}}
 
 ::: forms Traité de dynamique (1743), preface, pages xvi–xxi
-"la fameuse question des forces vives. Cette question qui depuis vingt ans partage les Géomètres, consiste à savoir, si la force des Corps en Mouvement est proportionnelle au produit de la masse par la vitesse, ou au produit de la masse par le quarré de la vitesse." "Malgré les disputes que cette question a causées, l'inutilité parfaite dont elle est pour la Méchanique, m'a engagé à n'en faire aucune mention dans l'Ouvrage que je donne aujourd'hui." A body's force may be measured by the obstacles it overcomes, and in a retarded motion "le nombre des obstacles vaincus est comme le quarré de la vitesse"; or by the sum of the resistances, and then it is as the quantity of motion, since "la quantité de Mouvement que le Corps perd à chaque instant, est proportionnelle au produit de la résistance par la durée infiniment petite de l'instant, & que la somme de ces produits, est évidemment la résistance totale". So "toute la question ne peut plus consister, que dans une discussion Métaphysique très-futile, ou dans une dispute de mots plus indigne encore d'occuper des Philosophes".[@alembert1743, xvi–xxi]
+"Malgré les disputes que cette question a causées, l'inutilité parfaite dont elle est pour la Méchanique, m'a engagé à n'en faire aucune mention dans l'Ouvrage que je donne aujourd'hui." Measured by the sum of resistances over the successive instants of time, the stopping capacity of a moving body is proportional to m v; measured by the number of uniform spatial obstacles overcome, it is proportional to m v². Hence "toute la question ne peut plus consister, que dans une discussion Métaphysique très-futile, ou dans une dispute de mots plus indigne encore d'occuper des Philosophes."[@alembert1743, xvi–xxi]
 ::: modern
-"The famous question of living forces. This question, which has divided the geometers for twenty years, is whether the force of bodies in motion is proportional to the product of the mass by the speed, or to the product of the mass by the square of the speed." Its "perfect uselessness for mechanics" kept it out of the book. Counted by the resistance over each instant of time, a body's force is its quantity of motion; counted by the obstacles overcome, it is the square of the speed; the question is "a dispute of words".
-
-In modern form the two counts are two integrals of one force: over the time, $∫ F dt = Δ(m v)$; over the distance, $∫ F dx = Δ(½ m v²)$. In the second edition of 1758 d'Alembert added that the effect counted as the distance travelled until the motion is spent goes as the square of the speed.[@alembert1758, xxii–xxiii]
+Both measures are exact first integrals of Euler's equation of motion m dv/dt = −F(t) along a line: integrating against dt produces impulse, while integrating against dx = v dt produces work. In the second edition (1758), d'Alembert added explicitly that stopping distance against a uniform resistance scales as v².[@alembert1758, xxii–xxiii]
 :::
 
-The two counts follow from the equation of motion for a body moving along a line, in the two forms Euler had given it in the *Mechanica* of 1736 ({{ref:ch:12}}). Let a resistance of size F(t) act against the motion of a body of mass m. The first form,
-
-m dv = −F dt,
-
-says that in each instant the body loses a quantity of motion equal to the resistance times the duration of the instant. Summing over the instants from the start, where the speed is v₀, to the moment the body stops,
+Integrating m dv = −F dt from initial speed v₀ to rest gives the {{define:impulse}}–momentum identity:
 
 m v₀ = ∫ F dt.  {#eq:impulse-measure}
 
-The quantity of motion is the resistance summed over the time. The sum ∫ F dt is the *{{define:impulse}}* of the force over that time, and the statement for any force and any change of speed, ∫ F dt = m v₁ − m v₀, is the theorem of impulse and momentum.
-
-The second form multiplies the first by the speed. Since v dt = dx, the distance covered in the instant,
-
-m v dv = −F dx.
-
-The left side is the differential of ½ m v². Summing over the distances from the start to the stop,
+Multiplying instead by the integrating factor v = dx/dt yields m v dv = −F dx, whose integral from v₀ to rest is the work–vis viva identity:
 
 ½ m v₀² = ∫ F dx.  {#eq:work-measure}
 
-Half the vis viva is the resistance summed over the distance. A clay, a spring or a set of obstacles that each take a fixed amount from the body as it passes counts the distance, and so counts m v².
-
-The equal-momentum run shows both sums on one ball each. The clay's push on the heavy ball and on the light ball, read from the run, have equal areas under them against the time, 0.5988 and 0.5997 N s, each the ball's 0.6 kg m/s. Against the depth their areas are 0.3000 and 0.9000 J, each ½ m v₀² ({{ref:fig:two-measures}}). The light ball is stopped in 2.26 ms and the heavy one in 3.19 ms: the clay's push on the light ball is the larger at each depth because the push grows with the depth, and the light ball goes deeper. Over the time the larger push acts the shorter while, and the sums over the time come out equal.
+The two integrals measure complementary projections of the same force history F(t). When two spheres carry equal momentum m₁ v₁ = m₂ v₂ into identical resistive media, the areas under their force–time curves F(t) are strictly identical, while the areas under their force–displacement curves F(z) stand in the exact ratio v₁ : v₂ = m₂ : m₁ ({{ref:fig:two-measures}}). The lighter, faster body penetrates deeper against a stiffer instantaneous resistance over a shorter stopping interval; multiplying a larger force by a shorter duration yields the same impulse while multiplying it by a greater distance yields a larger work.
 
 ::: figure two-measures
 {{svg:ch13.two_measures}}
-The clay's push on the two balls of equal quantity of motion, 0.6 kg moving at 1 m/s (blue) and 0.2 kg moving at 3 m/s (pink), from the run. Left: the push against the time from entry; the shaded areas are equal, 0.5988 N s each, the ball's quantity of motion. Right: the same push against the depth; the areas are 0.3000 J and 0.9000 J, each half the ball's m v².
+Resistive force history for two copper spheres of equal linear momentum—0.6 kg at 1 m/s (blue) and 0.2 kg at 3 m/s (pink)—entering identical clay targets. Left: force against elapsed time; both shaded impulse areas equal 0.60 N s. Right: force against penetration depth; the shaded work areas are 0.30 J and 0.90 J, matching ½ m v₀².
 :::
 
 ::: sim
-`worlds/book/EQUAL_MOMENTUM_CLAY.scene` holds four copper balls, of 0.6 kg and radius 0.0252 m and of 0.2 kg and radius 0.0175 m (copper at 8960 kg/m³), and a free clay ball of 0.94 kg and radius 0.05 m, with no planet: the balls hang from threads in the apparatus, which hold their weight, and strike horizontally. Each clay is the Rayleigh function of `GRAVESANDE_CLAY` with ε = 0.02 m/s, written in the ball's velocity relative to the clay, so that the push on a ball and on the clay ball are equal and opposite. The dent in the free clay ball is taken as a dent in a flat surface, a fair model while the depth, under 4 mm, is small against the clay ball's 50 mm. RK4 at 10⁻⁵ s for 0.03 s. The push is read as the change of each ball's momentum over two steps; the sums ∫ F dt and ∫ F dx are the run's changes of m v and ½ m v², and the hollows' volumes against ½ m v₀²/p, 0.3000 and 0.9000 cm³, agree to 0.20 per cent.
+`worlds/book/EQUAL_MOMENTUM_CLAY.scene` runs both fixed-target and free-target (M = 0.94 kg) horizontal impacts of 0.6 kg (R = 0.0252 m, v = 1 m/s) and 0.2 kg (R = 0.0175 m, v = 3 m/s) copper spheres in p = 1 MPa Rayleigh clay (ε = 0.02 m/s, RK4, Δt = 10⁻⁵ s). Against fixed clay, the cavities are 0.3006 cm³ and 0.9002 cm³ (ratio 2.9949 against 3), impulse areas are 0.5988 and 0.5997 N s, work areas are 0.3000 and 0.9000 J, and stopping times are 3.19 ms and 2.26 ms. Against the free 0.94 kg clay sphere, all three bodies arrest to 10⁻¹⁵ m/s after a peak target recoil of 0.226 m/s (net shift 0.30 mm), yielding cavities of 0.376 cm³ (heavy) and 0.826 cm³ (light) whose sum 1.202 cm³ matches the full 1.200 J/p to 0.2%.
 :::
 
-The dispute did not end with the preface. The conservation of vis viva went on being used as a principle of mechanics, and Daniel Bernoulli's *Hydrodynamica* of 1738 had already founded the flow of water on it ({{ref:ch:16}}). How long a resistance takes to stop a body is given by equation {{num:eq:impulse-measure}}, and how far the body goes against it by equation {{num:eq:work-measure}}.
+## Work as a differential 1-form and the work–energy theorem {#sec:work}
 
-## Work and the work–energy theorem {#sec:work}
+Extending equation {{num:eq:work-measure}} from a straight line to an arbitrary smooth trajectory in ℝⁿ (or on a smooth configuration manifold M) elevates work from an elementary integral to a coordinate-independent pairing between covectors and tangent vectors.
 
-Equation {{num:eq:work-measure}} holds for a body moving along a straight line, with the force along that line. A force at an angle to the motion, or a body moving along a curve, needs the force resolved at each place along the path, and the sum taken over the curve. The quantity that results is the work.
+Let a smooth force field 𝐅 : Ω → ℝⁿ act on an open domain Ω ⊂ ℝⁿ. At each point 𝐫 ∈ Ω, the force defines a linear functional on infinitesimal displacements d𝐫 ∈ T_𝐫 Ω—a *differential 1-form*
 
-Let a body move along a path C from the place 𝐫_A to the place 𝐫_B, and let the force on it at the place 𝐫 be 𝐅(𝐫). Cut the path into short pieces Δ𝐫. Over one piece the force is nearly constant, and only its part along the piece pushes the body along it; that part times the length of the piece is the scalar product 𝐅·Δ𝐫 = |𝐅| |Δ𝐫| cos θ, θ the angle between them. The {{define:work}} of the force along the path is the limit of the sum of these products as the pieces shrink, the line integral
+ω = 𝐅(𝐫) · d𝐫 = Σ_{i=1}^n F_i(𝐫) dx^i.
 
-W_{AB} = ∫_C 𝐅·d𝐫.  {#eq:work}
+Along any piecewise C¹ oriented curve C ⊂ Ω joining 𝐫_A to 𝐫_B, the {{define:work}} of 𝐅 is the line integral of this 1-form:
 
-{{index:line integral}}A line integral is computed by writing the path as a function of one number. Let the place on C be 𝐫(u) as u runs from u_A to u_B, with 𝐫(u_A) = 𝐫_A and 𝐫(u_B) = 𝐫_B. The piece of path for the step du is d𝐫 = (d𝐫/du) du, and
+W_{AB} = ∫_C 𝐅 · d𝐫.  {#eq:work}
 
-∫_C 𝐅·d𝐫 = ∫_{u_A}^{u_B} 𝐅(𝐫(u))·(d𝐫/du) du.  {#eq:line-integral}
+Choosing any regular parametrization γ : [u_A, u_B] → Ω of C with γ(u_A) = 𝐫_A and γ(u_B) = 𝐫_B pulls ω back to an ordinary one-dimensional integral on [u_A, u_B]:
 
-The right side is an ordinary integral in u. A different choice of the number u along the same path gives the same integral, by the rule for a change of variable, so long as u runs from A to B.
+∫_C 𝐅 · d𝐫 = ∫_{u_A}^{u_B} 𝐅(𝐫(u)) · (d𝐫/du) du.  {#eq:line-integral}
 
-The unit of work is the newton metre, called the *joule*{{index:joule}}: 1 J = 1 N m = 1 kg m²/s². The name *travail* for this quantity, and *force vive* for half the vis viva, ½ m v², were given by Gaspard-Gustave Coriolis{{index:Coriolis, Gaspard-Gustave}} (1792–1843) in his *Du calcul de l'effet des machines* of 1829, a book for engineers on the work machines take in and give out.[@costabel1971]{{chronology:coriolis1829-travail}}
+{{index:line integral}}The integral is intrinsically geometric: if u = φ(s) is any orientation-preserving diffeomorphism mapping [s_A, s_B] onto [u_A, u_B] with φ′(s) > 0, the chain rule d𝐫/ds = (d𝐫/du) φ′(s) and change of variables give
+
+∫_{s_A}^{s_B} 𝐅(𝐫(φ(s))) · (d𝐫/du) φ′(s) ds = ∫_{u_A}^{u_B} 𝐅(𝐫(u)) · (d𝐫/du) du.
+
+Reversing orientation (φ′ < 0) reverses the sign of W_{AB}.
+
+The SI unit of work is the *joule*{{index:joule}}, 1 J = 1 N m = 1 kg m²/s². Gaspard-Gustave Coriolis{{index:Coriolis, Gaspard-Gustave}} (1792–1843) established both the modern name *travail* (work) and the factor ½ in *force vive* in his treatise *Du calcul de l'effet des machines* (1829), removing the perpetual factor of 2 that had burdened eighteenth-century texts.[@costabel1971]{{chronology:coriolis1829-travail}}
 
 ::: forms Du calcul de l'effet des machines (1829), preface and articles 16–17
-"J'ai employé dans cet Ouvrage quelques dénominations nouvelles: je désigne par le nom de travail la quantité qu'on appelle assez communément puissance mécanique, quantité d'action ou effet dynamique". "Je me suis permis encore une légère innovation en appelant force vive le produit du poids par la hauteur due à la vitesse. Cette force vive n'est que la moitié du produit de ce qu'on a désigné jusqu'à présent par ce nom, c'est-à-dire de la masse par le carré de la vitesse." "Il est très gênant d'avoir un nom pour le double d'une quantité qu'on retrouve à chaque instant." In article 16 the quantity ∫P ds is named "travail dynamique, ou simplement travail".[@coriolis1829calcul, preface, arts. 16–17]
+"Je désigne par le nom de travail la quantité qu'on appelle assez communément puissance mécanique, quantité d'action ou effet dynamique… Je me suis permis encore une légère innovation en appelant force vive le produit du poids par la hauteur due à la vitesse. Cette force vive n'est que la moitié du produit de ce qu'on a désigné jusqu'à présent par ce nom, c'est-à-dire de la masse par le carré de la vitesse. Il est très gênant d'avoir un nom pour le double d'une quantité qu'on retrouve à chaque instant." In article 16 he names ∫ P ds "travail dynamique, ou simplement travail."[@coriolis1829calcul, preface, arts. 16–17]
 ::: modern
-"I have used some new names in this work: I call work the quantity commonly called mechanical power, quantity of action or dynamical effect." "I have also allowed myself a slight innovation in calling living force the product of the weight by the height due to the speed. This living force is only half of what has so far been given that name, the mass times the square of the speed." "It is very awkward to have a name for the double of a quantity one meets at every moment." The height due to the speed v is the height h from which a body must fall to gain it, v²/2g, so the weight times that height is m g × v²/2g = ½ m v². Coriolis's P ds is our 𝐅·d𝐫 for a force P along the path element ds.
+Since the free-fall height due to speed v is h = v²/(2g), the product of weight m g and height h is m g (v²/(2g)) = ½ m v². Coriolis's normalization makes the increment of kinetic energy equal to the work done without an extraneous factor of 2.
 :::
 
-::: example quarter-circle The work of the weight along the quarter circle
-A ball slides from A at (0, 2 m) to B at (1 m, 1 m), once along the quarter circle of the brachistochrone race ({{ref:ch:11}}), of radius R = 1 m and centred at (1 m, 2 m), and once along the straight line. Take the pull of the same size and direction everywhere, and find its work along each path with equation {{num:eq:line-integral}}. With θ the angle of the radius below the horizontal through the centre, the place on the circle and its rate are
+::: example quarter-circle Work of a uniform gravitational field along two curves
+Compare the work done by uniform gravity 𝐅 = (0, −m g) on a bead of mass m moving from A = (0, 2 m) to B = (1 m, 1 m) along a quarter-circle arc of radius R = 1 m centred at (1 m, 2 m) versus the straight chord joining A to B.
 
-𝐫(θ) = (R − R cos θ, 2 m − R sin θ),
+Along the quarter-circle arc parametrized by angle θ ∈ [0, π/2],
 
-d𝐫/dθ = (R sin θ, −R cos θ),
+𝐫(θ) = (R − R cos θ, 2 m − R sin θ),   d𝐫/dθ = (R sin θ, −R cos θ),
 
-from θ = 0 at A to θ = π/2 at B. The weight of a body of mass m is 𝐅 = (0, −m g). Its scalar product with d𝐫/dθ is
+𝐅 · (d𝐫/dθ) = m g R cos θ,
 
-𝐅·(d𝐫/dθ) = 0 × R sin θ + (−m g)(−R cos θ) = m g R cos θ.
+W_{arc} = ∫₀^{π/2} m g R cos θ dθ = m g R [sin θ]₀^{π/2} = m g R.
 
-The work is
+Along the straight chord parametrized by arclength u ∈ [0, L] with L = √2 m,
 
-W = ∫_0^{π/2} m g R cos θ dθ = m g R (sin(π/2) − sin 0) = m g R.
+𝐫(u) = (u/√2, 2 m − u/√2),   d𝐫/du = (1/√2, −1/√2),
 
-On the straight line take u the distance from A, 0 to √2 m:
+𝐅 · (d𝐫/du) = m g/√2,
 
-𝐫(u) = (u/√2, 2 m − u/√2),  d𝐫/du = (1/√2, −1/√2),
+W_{chord} = ∫₀^{L} (m g/√2) du = m g (1 m).
 
-𝐅·(d𝐫/du) = m g/√2,
-
-W = ∫_0^{√2 m} (m g/√2) du = m g × 1 m.
-
-For a table-tennis ball, m = 0.0027 kg, with g = 9.8202 m/s², the Earth's pull halfway down:
-
-W = 0.0027 kg × 9.8202 m/s² × 1 m = 0.026 515 J
-
-on either path. A pull of fixed size and direction does the same work along any path between the same points, the pull times the drop, since only the downward part of each step of the path enters the scalar product.
+For m = 0.0027 kg and g = 9.8202 m/s², both curves give W = 0.026 515 J. Because the 1-form ω = −m g dy is already the exact differential d(−m g y), only the vertical drop y_A − y_B enters.
 :::
 
-The work of the force and the change of the body's motion are tied by the second law. Let 𝐅 be the whole force on a body of mass m, and let the body move by the equation of motion m d𝐯/dt = 𝐅 of {{ref:ch:12}} from A at the time t_A, with the velocity 𝐯_A, to B at t_B, with 𝐯_B. Along the path that it takes, d𝐫 = 𝐯 dt, the line integral becomes an integral over the time, and its integrand turns out to be the rate of change of ½ m 𝐯·𝐯.
+Evaluating the line integral along an actual dynamical trajectory 𝐫(t) governed by Euler's equation m d𝐯/dt = 𝐅 yields the fundamental energy-balance theorem of mechanics.
 
 ::: proof The work–energy theorem
-1. Along the motion, 𝐫 = 𝐫(t), so by equation {{num:eq:line-integral}} with u = t, $W_{AB} = ∫_{t_A}^{t_B} 𝐅·𝐯 dt$.
-2. By the equation of motion, $𝐅 = m d𝐯/dt$, so $𝐅·𝐯 = m (d𝐯/dt)·𝐯$.
-3. The derivative of 𝐯·𝐯 is $(d𝐯/dt)·𝐯 + 𝐯·(d𝐯/dt) = 2 𝐯·(d𝐯/dt)$, by the product rule for the scalar product.
-4. So $𝐅·𝐯 = d(½ m 𝐯·𝐯)/dt$.
-5. The integral of a derivative is the difference of the function's values at the ends: $W_{AB} = ½ m 𝐯_B·𝐯_B − ½ m 𝐯_A·𝐯_A$.
+Let 𝐫 : [t_A, t_B] → ℝ³ be a C² solution of m d𝐯/dt = 𝐅(t, 𝐫, 𝐯), where 𝐅 is the total net force (applied plus constraint). Parametrizing the trajectory by time t gives d𝐫 = 𝐯 dt, so
+
+W_{AB} = ∫_{t_A}^{t_B} 𝐅 · 𝐯 dt = ∫_{t_A}^{t_B} m (d𝐯/dt) · 𝐯 dt = ∫_{t_A}^{t_B} (d/dt)(½ m 𝐯 · 𝐯) dt = ½ m |𝐯_B|² − ½ m |𝐯_A|².
+
+The identity holds for arbitrary time-dependent, velocity-dependent, or non-conservative forces, and generalizes immediately to a system of N particles with kinetic energy K = Σ_{i=1}^N ½ m_i |𝐯_i|² by summing the inner products over i.
 :::
 
-The quantity ½ m |𝐯|² is the {{define:kinetic energy}} K of the body, half its vis viva, and the result is the *work–energy theorem*{{index:work–energy theorem}}:
+Defining the {{define:kinetic energy}} K = ½ m |𝐯|² and instantaneous {{define:power}} P = dW/dt = 𝐅 · 𝐯 (measured in watts, 1 W = 1 J/s), the *work–energy theorem*{{index:work–energy theorem}} reads
 
 W_{AB} = K_B − K_A,  K = ½ m |𝐯|².  {#eq:work-energy}
 
-The theorem holds for every force and every path, because it is the equation of motion summed along the path. The factor ½ is the one that makes it hold with no other number in it, and it is Coriolis's: Leibniz's m v² is twice the work that stops the body. A force at right angles to the velocity at every instant, like the pull of a string on a whirled stone or the push of a smooth wire on a bead, does no work and leaves the speed unchanged; the wire bends the bead's path and gives it no energy.
+Forces perpetually orthogonal to the instantaneous velocity—ideal normal reactions on stationary smooth wires, Lorentz magnetic forces q 𝐯 × 𝐁, or pure gyroscopic couplings A(𝐪) 𝐪̇ with Aᵀ = −A—satisfy 𝐅 · 𝐯 ≡ 0 identically. They alter the direction of 𝐯 and bend trajectories without ever changing K.
 
-The rate at which a force does work is its {{define:power}}, the work per unit of time, measured in watts (1 W = 1 J/s). From step 1 of the proof,
+### Rayleigh dissipation potentials and homogeneous damping
 
-P = dW/dt = 𝐅·𝐯.
+Velocity-dependent resistances—quadratic aerodynamic drag, viscous Stokes damping, or regularized dry friction—enter analytical mechanics cleanly through a scalar *Rayleigh dissipation function* R(𝐫, 𝐯) satisfying 𝐅_{diss} = −∇_𝐯 R. By the work–energy theorem, the rate at which dissipative forces remove mechanical energy is
 
-The theorem can be put to a run. Four hollow balls of 40 mm and 2.7 g, the size and mass of a table-tennis ball, slide from rest at A to B on smooth wires, two on the straight line and two on the quarter circle of {{ref:ex:quarter-circle}}, in the Earth's pull computed from its mass at each ball's place. One ball on each wire moves in a vacuum and the other in still air, which pushes back on it with the force −k |𝐯| 𝐯 of {{ref:ch:12}}. The run gives:
+dE/dt = 𝐅_{diss} · 𝐯 = −𝐯 · ∇_𝐯 R(𝐫, 𝐯).
 
-| wire | air | time to B | speed at B | kinetic energy at B | weight's work along the run's path | air's work along the run's path |
-|---|---|---|---|---|---|---|
-| line | none | 0.6382 s | 4.4318 m/s | 26.5146 mJ | 26.5146 mJ | 0 |
-| circle | none | 0.5917 s | 4.4318 m/s | 26.5146 mJ | 26.5146 mJ | 0 |
-| line | still air | 0.6582 s | 4.0494 m/s | 22.1367 mJ | 26.5146 mJ | −4.3779 mJ |
-| circle | still air | 0.6160 s | 3.8946 m/s | 20.4769 mJ | 26.5146 mJ | −6.0377 mJ |
+Suppose R is positively homogeneous of degree α > 0 in the velocity, meaning R(𝐫, λ 𝐯) = λ^α R(𝐫, 𝐯) for all λ > 0. Differentiating with respect to λ at λ = 1 gives Euler's homogeneous function theorem, 𝐯 · ∇_𝐯 R = α R, whence
 
-The weight's work and the air's work are line integrals computed along each ball's recorded path, the first of 𝐅 = −G M m 𝐫/r³ against the steps of the place, the second of the air's push, whose work over each step is −k |𝐯|³ dt. In each row the two add to the kinetic energy at B, to 0.0000 mJ, which is the work–energy theorem read from the run. In a vacuum the two balls arrive with the same speed, though at different times. In air the ball on the circle, whose path is longer by 11.1 per cent and which goes faster on most of it, loses more ({{ref:fig:wires}}).
+dE/dt = −α R(𝐫, 𝐯).
+
+Every standard mechanical dissipation law falls into this hierarchy:
+
+- α = 1: dry Coulomb sliding friction R = μ N |𝐯| dissipates at rate −R = −μ N |𝐯|;
+- α = 2: linear Stokes viscous drag R = ½ γ |𝐯|² dissipates at rate −2R = −γ |𝐯|²;
+- α = 3: high-Reynolds quadratic aerodynamic drag R = (1/3) k |𝐯|³ dissipates at rate −3R = −k |𝐯|³.
+
+Whenever R(𝐫, 𝐯) ≥ 0 is convex in 𝐯 with R(𝐫, 0) = 0, convexity guarantees 𝐯 · ∇_𝐯 R(𝐫, 𝐯) ≥ R(𝐫, 𝐯) − R(𝐫, 0) ≥ 0, ensuring strictly non-positive dissipative power along every motion. On a smooth wire in air, gravitational work depends solely on the endpoints A and B, whereas quadratic aerodynamic drag extracts −k ∫ |𝐯|³ dt along the path; because the quarter-circle brachistochrone curve is longer by 11.1 per cent and carries the bead faster over most of the descent than the straight chord, it reaches B sooner yet arrives with strictly less kinetic energy ({{ref:fig:wires}}).
 
 ::: figure wires
 {{svg:ch13.two_wires}}
-The four balls on the two wires from A to B, from the run. Left: the wires, with each ball's place every 0.05 s (rings in air, dots in a vacuum). Right: the kinetic energy of each ball against the height it has fallen; in a vacuum both wires give the line K = m g × drop (the two curves lie on it), and in air each falls below it by the air's work so far, more on the circle than on the line. Near B the circle runs almost level, so the drop hardly grows while the air goes on taking energy, and the dashed curve of the circle turns down.
+Descent of a hollow sphere (diameter 40 mm, mass 2.7 g) from A = (0, 2 m) to B = (1 m, 1 m) along a straight chord and a quarter-circle wire, in vacuum (filled dots) and in still air with quadratic drag −k |𝐯| 𝐯 (rings, markers every 0.05 s). Right: kinetic energy versus vertical drop. In vacuum both wires collapse onto the conservative line K = m g Δy; in air the quarter circle loses more mechanical energy to drag, and near B its kinetic energy actually decreases because the wire runs nearly horizontal while air drag persists.
 :::
 
 ::: sim
-`worlds/book/TWO_WIRES_WORK.scene` writes each ball's place from one coordinate, the distance along the line or the angle on the circle, as `BRACHISTOCHRONE` does, and the air as the Rayleigh function $k (𝐯·𝐯 + ε²)^{3/2}/3$ with ε = 10⁻³ m/s, smooth at the start from rest; k = ½ ρ C_d A = 3.5555 × 10⁻⁴ kg/m. RK4 at 2 × 10⁻⁴ s. The reduction integrates the weight's work by the trapezoid rule over the recorded places and checks it against the closed form G M m (1/r_B − 1/r_A) = 26.51459 mJ; the line integrals along the line and the circle agree with it to 2.3 × 10⁻⁸ mJ, the trapezoid rule's error over steps of 2 × 10⁻⁴ s. The kinetic energy in a vacuum agrees with it to 2.0 × 10⁻⁶ mJ.
+`worlds/book/TWO_WIRES_WORK.scene` constrains four 2.7 g spheres to the straight chord and quarter-circle arcs using one generalized coordinate per wire, with quadratic air drag entered via the smooth Rayleigh potential R = (k/3)(𝐯·𝐯 + ε²)^{3/2} (k = ½ ρ C_d A = 3.5555 × 10⁻⁴ kg/m, ε = 10⁻³ m/s, RK4 at Δt = 2 × 10⁻⁴ s). Integrating gravitational and aerodynamic work along each trajectory reproduces K_B identically:
+
+| wire | medium | arrival time | speed at B | K_B | gravity work | air work |
+|---|---|---|---|---|---|---|
+| chord | vacuum | 0.6382 s | 4.4318 m/s | 26.5146 mJ | 26.5146 mJ | 0 |
+| arc | vacuum | 0.5917 s | 4.4318 m/s | 26.5146 mJ | 26.5146 mJ | 0 |
+| chord | air | 0.6582 s | 4.0494 m/s | 22.1367 mJ | 26.5146 mJ | −4.3779 mJ |
+| arc | air | 0.6160 s | 3.8946 m/s | 20.4769 mJ | 26.5146 mJ | −6.0377 mJ |
+
+The trapezoid line integral of the radial planetary pull agrees with G M m(1/r_B − 1/r_A) = 26.51459 mJ to 2.3 × 10⁻⁸ mJ.
 :::
 
-## When a force has a potential {#sec:potential}
+## Conservative fields, exact 1-forms, and topological obstructions {#sec:potential}
 
-The weight's work from A to B came out the same along both wires, and the air's did not. A force whose work between two places is the same along every path that joins them is a *{{define:conservative force}}*. Its work round a closed path, out along one path and back along another, is zero, since the way back undoes the way out. The air is not conservative: its push always opposes the motion, so its work along any path is negative, and round a closed path it cannot cancel.
+A smooth positional force field 𝐅 : Ω → ℝⁿ on a connected open domain Ω ⊂ ℝⁿ is a *{{define:conservative force}}* if its work ∫_C 𝐅 · d𝐫 between any two points A, B ∈ Ω depends only on A and B, or equivalently if the circulation vanishes around every piecewise C¹ closed loop Γ ⊂ Ω:
 
-For a conservative force a function of place can be defined whose fall is the work. Fix a place O and let
+∮_Γ 𝐅 · d𝐫 = 0.
 
-U(𝐫) = −∫_O^{𝐫} 𝐅·d𝐫  {#eq:potential}
+When 𝐅 is conservative, fixing an arbitrary reference point O ∈ Ω defines a single-valued scalar function—the {{define:potential energy}}—by
 
-along any path from O to 𝐫; the definition does not depend on the path, because the force is conservative. U is the {{define:potential energy}} of the body at 𝐫. The work from A to B is then the fall of U,
+U(𝐫) = −∫_O^{𝐫} 𝐅 · d𝐫  {#eq:potential}
 
-W_{AB} = U(𝐫_A) − U(𝐫_B),
+along any path in Ω from O to 𝐫. Differentiating along the i-th coordinate axis shows that U ∈ C¹(Ω) satisfies 𝐅 = −∇U, i.e., the 1-form ω = 𝐅 · d𝐫 = −dU is an *exact differential*{{index:exact differential}}. Changing the reference origin O shifts U by an additive constant and leaves both 𝐅 = −∇U and every work difference W_{AB} = U(𝐫_A) − U(𝐫_B) invariant.
 
-since a path from O to B may go through A. The choice of O changes U by a constant and changes no work.
-
-For the weight in a pull of fixed size and direction, with y the height, U = m g y. For the pull of a planet of mass M on a body of mass m at the distance r from its centre, with O taken infinitely far away,
-
-U(r) = −G M m/r.
-
-The pull points to the planet's centre, so only the part of a step along the radius does work, and the work comes out as an integral in r alone.
-
-::: proof The potential energy of the planet's pull
-1. The pull is $𝐅 = −G M m 𝐫/r³$. On a piece d𝐫 of any path, $𝐫·d𝐫 = ½ d(𝐫·𝐫) = ½ d(r²) = r dr$.
-2. So $𝐅·d𝐫 = −G M m r dr/r³ = −G M m dr/r²$.
-3. Along any path from the distance r_A to the distance r_B, $W = ∫_{r_A}^{r_B} −G M m dr/r² = G M m (1/r_B − 1/r_A)$, which depends on the ends alone.
-4. With O at r = ∞, $U(r) = −W_{O→r} = −G M m/r$.
-:::
-
-The work–energy theorem and the potential together give the energy integral. If the only forces that do work on a body are conservative, the work from A to B is both K_B − K_A and U_A − U_B, so
+Combining equation {{num:eq:potential}} with the work–energy theorem {{num:eq:work-energy}} yields conservation of {{define:mechanical energy}} E = K + U whenever all work-performing forces are conservative and time-independent:
 
 K_A + U_A = K_B + U_B.  {#eq:energy-integral}
 
-The sum E = K + U, the {{define:mechanical energy}}, keeps its value along every motion. This is the integral of motion that {{ref:ch:12}} found for a body moving along a line, $½ m v² − ∫ F dx$, now for any path in space. It turns the problem of the bead on any wire into a single relation between its speed and its height, $½ m v² = U_A − U(𝐫)$, with no need to know how long the bead took. The two balls in a vacuum, on the line and on the circle, came to B with one speed for that reason.
+For any central force 𝐅(𝐫) = f(r) 𝐫/r depending solely on radial distance r = |𝐫|, the inner product 𝐫 · d𝐫 = ½ d(r²) = r dr collapses the 1-form to f(r) dr, which is always exact on ℝⁿ \ {0} with potential U(r) = −∫ f(r) dr. In particular, for Newtonian gravitation 𝐅 = −G M m 𝐫/r³ referenced to r → ∞,
 
-How can one tell whether a force given at each place is conservative, without trying every path? In the plane, write 𝐅 = (F_x, F_y). If F is conservative with potential U, then over a short step in x alone the work is F_x dx and the fall of U is −(∂U/∂x) dx, so F_x = −∂U/∂x, and in the same way F_y = −∂U/∂y. The expression F_x dx + F_y dy is then the differential of the function −U, an *exact differential*{{index:exact differential}}. Since the order of two partial derivatives can be exchanged for a function with continuous second derivatives,
+::: proof Potential energy of the inverse-square field
+1. Since r² = 𝐫 · 𝐫, taking differentials gives 2 r dr = 2 𝐫 · d𝐫, so 𝐫 · d𝐫 = r dr.
+2. Along any smooth curve γ from distance r_A to r_B in ℝ³ \ {0},
+   W_{AB} = ∫_γ (−G M m 𝐫/r³) · d𝐫 = −G M m ∫_{r_A}^{r_B} dr/r² = G M m (1/r_B − 1/r_A).
+3. Fixing the reference point at infinity gives U(r) = −W_{∞→r} = −G M m/r.
+:::
 
-∂F_x/∂y = −∂²U/∂y∂x = −∂²U/∂x∂y = ∂F_y/∂x.  {#eq:exactness}
+### Closedness, the Poincaré lemma, and the punctured-plane obstruction
 
-The condition is necessary. On a region with no holes it is also sufficient, by the theorem in the plane that carries George Green's name: the work round a closed curve equals the integral of $∂F_y/∂x − ∂F_x/∂y$ over the area it encloses, and that integral vanishes for every curve when the integrand does.
+Checking path independence directly over all curves is impossible. Instead, one asks for a local differential criterion. If 𝐅 = −∇U for a C² potential U, symmetry of mixed second partial derivatives (Schwarz's theorem) forces every pair of components to satisfy the integrability condition
 
-::: example whirl Two forces tested
-Test the planet's pull, and a force that turns about a point, by equation {{num:eq:exactness}}, and find the work of the second round a circle.
+∂F_j/∂x_i − ∂F_i/∂x_j = 0   (1 ≤ i, j ≤ n),
 
-In a plane through the planet's centre the pull has the components F_x = −G M m x/r³ and F_y = −G M m y/r³, with $r = √(x² + y²)$. Since $∂r/∂y = y/r$,
+which in two dimensions reads
 
-∂F_x/∂y = −G M m x × (−3) r⁻⁴ (y/r) = 3 G M m x y/r⁵,
+∂F_x/∂y = ∂F_y/∂x,  {#eq:exactness}
 
-and by the same steps with x and y exchanged, $∂F_y/∂x = 3 G M m x y/r⁵$. The two are equal, and the pull is conservative, as the proof above showed.
+and in three dimensions reads ∇ × 𝐅 = 0. In the language of exterior calculus, a 1-form ω = Σ F_i dx^i obeying this condition is *closed* (dω = 0).
 
-The turning force is $𝐅 = c (−y, x)$, with the constant c in newtons per metre: at each place it points round the origin, at right angles to the radius, with a size proportional to the distance. Then
+Every exact 1-form is closed (d² = 0). Is every closed 1-form exact? Locally—and globally on any domain that can be continuously contracted to a point along straight segments—the answer is yes. A domain Ω ⊂ ℝⁿ is *star-shaped* with respect to a point 𝐫₀ ∈ Ω if for every 𝐫 ∈ Ω the entire segment (1 − s)𝐫₀ + s 𝐫 (0 ≤ s ≤ 1) lies in Ω.
 
-∂F_x/∂y = −c,  ∂F_y/∂x = c,
+::: proof The Poincaré lemma for 1-forms on star-shaped domains
+Let Ω ⊂ ℝⁿ be open and star-shaped with respect to 𝐫₀ = 0, and let 𝐅 ∈ C¹(Ω, ℝⁿ) satisfy ∂F_j/∂x_i = ∂F_i/∂x_j throughout Ω. Define U : Ω → ℝ by integrating along the radial segment from 0 to 𝐱:
 
-and these differ. Round the circle of radius a, $𝐫(φ) = (a cos φ, a sin φ)$ and $d𝐫/dφ = (−a sin φ, a cos φ)$, so
+U(𝐱) = −∫_0^1 𝐅(s 𝐱) · 𝐱 ds = −∫_0^1 Σ_{j=1}^n F_j(s 𝐱) x_j ds.
 
-𝐅·(d𝐫/dφ) = c (−a sin φ)(−a sin φ) + c (a cos φ)(a cos φ) = c a²,
+Differentiating under the integral sign with respect to x_i (justified because 𝐅 is C¹ on the compact segment s ∈ [0, 1]) yields
 
-W = ∫_0^{2π} c a² dφ = 2π c a².
+−∂U/∂x_i = ∫_0^1 [F_i(s 𝐱) + Σ_{j=1}^n s x_j (∂F_j/∂x_i)(s 𝐱)] ds.
 
-With c = 1 N/m and a = 1 m the force does 6.283 J on a body carried once round, and on a body carried round the other way it does −6.283 J. No function U can give this force, since a body carried round the circle comes back to its starting place with its U unchanged and 6.283 J of work done on it. Twice the area enclosed, 2π a², times c is the integral of $∂F_y/∂x − ∂F_x/∂y = 2c$ over the disc, as Green's theorem says.
+By the closedness hypothesis ∂F_j/∂x_i = ∂F_i/∂x_j, the sum inside the brackets is exactly the radial derivative s (d/ds)[F_i(s 𝐱)]. Thus the integrand collapses to a total derivative:
+
+−∂U/∂x_i = ∫_0^1 [F_i(s 𝐱) + s (d/ds) F_i(s 𝐱)] ds = ∫_0^1 (d/ds)[s F_i(s 𝐱)] ds = [s F_i(s 𝐱)]_0^1 = F_i(𝐱).
+
+Therefore 𝐅 = −∇U globally on Ω, and ω = 𝐅 · d𝐫 is exact.
+:::
+
+When Ω is *not* simply connected, closedness fails to guarantee exactness. Consider the punctured plane Ω = ℝ² \ {(0, 0)} and the vortex force field (with constant circulation parameter Γ > 0)
+
+𝐅_{vortex}(x, y) = (Γ/(2π)) (−y/(x² + y²), x/(x² + y²)).
+
+A direct computation on Ω gives
+
+∂F_x/∂y = (Γ/(2π)) (y² − x²)/(x² + y²)² = ∂F_y/∂x,
+
+so ω = 𝐅_{vortex} · d𝐫 is strictly closed everywhere on Ω (its curl vanishes identically at every point of the domain). Yet integrating around the unit circle r(φ) = (cos φ, sin φ) yields
+
+∮_{S¹} 𝐅_{vortex} · d𝐫 = (Γ/(2π)) ∫_0^{2π} (−sin φ(−sin φ) + cos φ(cos φ)) dφ = Γ ≠ 0.
+
+No single-valued potential U can exist on ℝ² \ {0}: locally U = −(Γ/(2π)) θ, which jumps by −Γ upon each circuit around the missing origin. The obstruction is purely topological—the non-trivial first de Rham cohomology class [dθ] ∈ H¹_{dR}(ℝ² \ {0}) ≅ ℝ—and reappears later in physics as the Aharonov–Bohm vector potential outside a shielded solenoid ({{ref:ch:18}}) and quantized circulation around superfluid vortices.
+
+::: example whirl Testing conservative and non-conservative fields
+Contrast the planar inverse-square pull 𝐅_G = −G M m (x, y)/r³ with the rigid rotational shear field 𝐅_R = c (−y, x).
+
+1. For 𝐅_G on ℝ² \ {0}, differentiating r = √(x² + y²) gives ∂r/∂y = y/r and hence
+   ∂F_x/∂y = 3 G M m x y/r⁵ = ∂F_y/∂x.
+   Although ℝ² \ {0} is not simply connected, the circulation around any circle centred at the origin vanishes identically (𝐅_G ⊥ d𝐫 on circles), and the explicit global potential U(r) = −G M m/r proves exactness on the whole punctured plane.
+
+2. For 𝐅_R = c (−y, x) on ℝ², ∂F_x/∂y = −c while ∂F_y/∂x = +c, so the curl ∂F_y/∂x − ∂F_x/∂y = 2c never vanishes. Around a circle of radius a, 𝐫(φ) = (a cos φ, a sin φ),
+   W = ∫_0^{2π} c a² dφ = 2π c a² = ∬_{D_a} (2c) dA,
+   matching Green's theorem: the circulation equals twice the constant c times the enclosed area. For c = 1 N/m and a = 1 m, one counterclockwise circuit delivers 6.283 J of net work.
 :::
 
 ::: figure fields
 {{svg:ch13.fields}}
-Two forces of the plane, drawn as arrows at a grid of places, with two paths between the same points A and B. Left: the planet's pull near a planet at the centre (drawn not to scale), which is conservative; its work along the two paths is equal. Right: the turning force c(−y, x), which is not; its work along the two paths differs by 2c times the area between them, the shaded region.
+Planar vector fields and two paths connecting A to B. Left: radial inverse-square field, which is exact on ℝ² \ {0}; work is path-independent. Right: rotational field c (−y, x) with constant non-zero curl 2c; the work along the two paths differs by 2c times the shaded area between them.
 :::
 
-The forces of the solar system are conservative in this sense. For any number of bodies that attract one another as the inverse square of their distances, the forces on every body are the partial derivatives of one function of all the places,
+### Lagrange's many-body potential function
 
-U = −Σ_{i<j} G m_i m_j / r_{ij},
+In 1777, Joseph-Louis Lagrange{{index:Lagrange, Joseph-Louis}} extended the potential concept to N mutually gravitating bodies in ℝ^{3N}, replacing 3N separate vector force sums with the gradient of a single scalar function of all 3N coordinates:
 
-with $r_{ij}$ the distance between bodies i and j: the force on body i is −∂U/∂𝐫_i, each component the partial derivative of U with respect to one of that body's coordinates. Joseph-Louis Lagrange{{index:Lagrange, Joseph-Louis}} wrote the attractions of many bodies in this way in a memoir on bodies that attract one another as the inverse squares of their distances, printed by the Berlin academy for 1777.
+U(𝐫₁, …, 𝐫_N) = −Σ_{1 ≤ i < j ≤ N} G m_i m_j / |𝐫_i − 𝐫_j|,   𝐅_i = −∇_{𝐫_i} U.
 
-::: forms Remarques générales sur le mouvement de plusieurs corps qui s'attirent mutuellement en raison inverse des carrés des distances (1777), articles 1, 2, 8 and 9
-For bodies M, M′, M″, … at the coordinates x, y, z; x′, y′, z′; …, "qu'on fasse, pour abréger", Ω = MM′/√((x − x′)² + (y − y′)² + (z − z′)²) + MM″/√((x − x″)² + …) + M′M″/√((x′ − x″)² + …) + …; then (1/M) dΩ/dx, (1/M) dΩ/dy and (1/M) dΩ/dz are "les forces avec lesquelles le corps M est attiré par les autres corps", and with dt constant the motion of M obeys d²x/dt² = (1/M) dΩ/dx and its fellows. "Cette manière de représenter les forces est, comme l'on voit, extrêmement commode par sa simplicité et par sa généralité." From the equations he derives the integral Ω + h = M (dx² + dy² + dz²)/2dt² + M′ (dx′² + dy′² + dz′²)/2dt² + …, which "contient le principe de la conservation des forces vives". The integrals "sont connues depuis longtemps; mais la manière dont nous y sommes parvenus, par la considération de la fonction Ω, est nouvelle et peut être utile dans d'autres occasions".[@lagrange1777remarques, arts. 1–2, 8–9]
+::: forms Remarques générales sur le mouvement de plusieurs corps qui s'attirent mutuellement en raison inverse des carrés des distances (1777), articles 1, 2, 8, and 9
+Introducing Ω = Σ_{i<j} M_i M_j / r_{ij}, Lagrange notes that (1/M_i) ∂Ω/∂x_i gives the acceleration of body M_i along x, adding "Cette manière de représenter les forces est, comme l'on voit, extrêmement commode par sa simplicité et par sa généralité." Contracting the equations of motion with the velocities yields the global integral Ω + h = Σ ½ M_i |𝐯_i|², which "contient le principe de la conservation des forces vives."[@lagrange1777remarques, arts. 1–2, 8–9]
 ::: modern
-Lagrange takes the attraction as the mass divided by the square of the distance, with no constant, so that G Ω = −U. His "forces" (1/M) dΩ/dx are accelerations, the force on a body divided by its mass. With the constant restored, his integral reads Σ ½ m_i |𝐯_i|² = G Ω + h, that is, K + U = h: the energy integral of equation {{num:eq:energy-integral}} for the whole system, Lagrange's constant h being its energy. The conservation of living forces is this integral with the factor ½ put in.
+With gravitational constant G restored, U = −G Ω and Lagrange's constant h is −E, yielding the N-body mechanical energy integral Σ ½ m_i |𝐯_i|² + U(𝐫₁, …, 𝐫_N) = E. Laplace and George Green subsequently turned U into potential theory (Laplace's and Poisson's equations).
 :::
 
-Laplace and Green made the function a theory of its own, the theory of the potential.
+## The virial theorem and Lagrange–Dirichlet stability {#sec:virial-stability}
 
-The air on the wires and the clay are the cases where the energy integral fails. Neither has a potential: each takes work from the bodies that pass through it and does not give it back. The work the clay takes from a ball is not lost, though mechanics alone cannot follow it further: the clay is a little warmer after the ball has stopped. How much work warms a pound of water by a degree, Joule measured with a paddle wheel in the 1840s.
+Energy conservation alone constrains trajectories to codimension-one hypersurfaces E = K + U in phase space. Two classical theorems extract global dynamical information directly from the structure of U without solving the equations of motion.
+
+### Clausius's virial theorem
+
+For an N-body conservative system with positions 𝐫_i and momenta 𝐩_i = m_i 𝐯_i, define the scalar *virial*
+
+G(t) = Σ_{i=1}^N 𝐩_i · 𝐫_i.
+
+Differentiating along a trajectory gives
+
+dG/dt = Σ_{i=1}^N (𝐩̇_i · 𝐫_i + 𝐩_i · 𝐫̇_i) = 2 K − Σ_{i=1}^N 𝐫_i · ∇_{𝐫_i} U.
+
+Define the long-time average of any function f(t) by ⟨f⟩ = lim_{T→∞} (1/T) ∫_0^T f(t) dt. Suppose the motion remains bounded in phase space for all t ≥ 0 (|𝐫_i(t)| ≤ R_max and |𝐩_i(t)| ≤ P_max), so that |G(t)| ≤ M_G < ∞ uniformly. Averaging dG/dt over [0, T] gives
+
+(1/T) ∫_0^T (dG/dt) dt = (G(T) − G(0))/T → 0   as T → ∞.
+
+Consequently,
+
+2 ⟨K⟩ = ⟨Σ_{i=1}^N 𝐫_i · ∇_{𝐫_i} U⟩.
+
+When U is homogeneous of degree k in the coordinates—U(λ 𝐫₁, …, λ 𝐫_N) = λ^k U(𝐫₁, …, 𝐫_N)—Euler's homogeneous function theorem reduces the right-hand side identically to k U:
+
+2 ⟨K⟩ = k ⟨U⟩.
+
+Two consequences dominate physics. For a harmonic crystal or oscillator (k = 2), ⟨K⟩ = ⟨U⟩: kinetic and potential energies share the total energy equally on average. For self-gravitating clusters, stars, and Keplerian systems (k = −1), 2 ⟨K⟩ = −⟨U⟩, so the total energy is
+
+E = ⟨K⟩ + ⟨U⟩ = −⟨K⟩ = ½ ⟨U⟩ < 0.
+
+Bound gravitating systems therefore possess a *negative heat capacity*: removing energy E by radiation or dissipation makes ⟨K⟩ increase, causing a star or tight binary to contract and heat up as it loses energy.
+
+### The Lagrange–Dirichlet stability theorem
+
+An equilibrium point 𝐪_* of a conservative system with kinetic energy K(𝐪, 𝐪̇) = ½ 𝐪̇ᵀ M(𝐪) 𝐪̇ (where the mass matrix M(𝐪) is smooth and symmetric positive definite) is a critical point of the potential, ∇U(𝐪_*) = 0. When is such an equilibrium *Lyapunov stable*—meaning that for every ε > 0 there exists δ > 0 such that any trajectory starting within distance δ of (𝐪_*, 0) in phase space stays within distance ε for all t ≥ 0?
+
+::: proof Lagrange–Dirichlet stability of a strict local minimum
+Suppose 𝐪_* is a strict local minimum of U: there exists r₀ > 0 such that U(𝐪) > U(𝐪_*) for all 0 < |𝐪 − 𝐪_*| ≤ r₀. Shift U by a constant so that U(𝐪_*) = 0, and consider the total mechanical energy E(𝐪, 𝐪̇) = K(𝐪, 𝐪̇) + U(𝐪) as a Lyapunov function.
+
+1. Fix any tolerance ε ∈ (0, r₀) on configuration distance and let S_ε = {𝐪 : |𝐪 − 𝐪_*| = ε} be the compact sphere of radius ε. Since U is continuous and strictly positive on S_ε, it attains a strictly positive minimum m_ε = min_{𝐪 ∈ S_ε} U(𝐪) > 0.
+2. Since M(𝐪) is continuous and positive definite on the compact ball B̄_{r₀}(𝐪_*), its smallest eigenvalue has a strictly positive lower bound λ_min > 0 there, so K(𝐪, 𝐪̇) ≥ ½ λ_min |𝐪̇|².
+3. By continuity of E at (𝐪_*, 0) where E(𝐪_*, 0) = 0, choose δ ∈ (0, ε) so small that whenever |𝐪(0) − 𝐪_*| < δ and |𝐪̇(0)| < δ, the initial energy satisfies E₀ = E(𝐪(0), 𝐪̇(0)) < min(m_ε, ½ λ_min ε²).
+4. Because E(𝐪(t), 𝐪̇(t)) = E₀ is conserved along the motion (or non-increasing if passive dissipation is present) and K ≥ 0, we have U(𝐪(t)) ≤ E₀ < m_ε for all t ≥ 0. Hence 𝐪(t) can never reach the boundary sphere S_ε and stays strictly inside |𝐪(t) − 𝐪_*| < ε for all t ≥ 0.
+5. Since U(𝐪(t)) ≥ 0 inside B_ε(𝐪_*), we simultaneously have ½ λ_min |𝐪̇(t)|² ≤ K(𝐪(t), 𝐪̇(t)) ≤ E₀ < ½ λ_min ε², so |𝐪̇(t)| < ε for all t ≥ 0. Thus (𝐪_*, 0) is Lyapunov stable.
+:::
+
+The converse is famously subtle. If 𝐪_* is a non-degenerate saddle or maximum (where the Hessian D²U(𝐪_*) has a strictly negative eigenvalue), instability follows cleanly by Chetaev's theorem or linearization. For degenerate C^∞ potentials, however, Painlevé and Wintner constructed smooth functions—such as U(x) = −e^{−1/x²} cos(1/x) with U(0) = 0—that have infinitely many concentric potential wells accumulating at x = 0 so that x = 0 is *not* a local minimum yet remains Lyapunov stable because arbitrarily small wells trap nearby motions! Only for real-analytic potentials is the necessity of a local minimum expected (still a celebrated open problem in dimension n ≥ 3).
+
+Where mechanical energy is not conserved—as in the clay trays and viscous air drag—the missing work is not destroyed. Mechanics stops at the boundary of the macroscopic coordinates; the missing joules reappear as thermal agitation of the clay and air, quantified by Joule's paddle-wheel experiments in the 1840s ({{ref:ch:21}}).
 
 ## Problems
 
 ::: problem leibniz-general derivation
-★ Leibniz chose 1 lb and 4 ells against 4 lb and 1 ell. Show that for any two bodies of masses m₁ and m₂ let fall from heights h₁ and h₂ with m₁ h₁ = m₂ h₂, the quantities of motion at the bottom stand as $√(m₁/m₂)$ to 1 and the products m v² are equal.
+★ For arbitrary masses m₁, m₂ released from heights h₁, h₂ satisfying m₁ h₁ = m₂ h₂ under uniform gravity g, show that the impact momenta stand as √(m₁/m₂) : 1 while the vis viva products m v² are equal, and that the fall times stand as √(m₂/m₁) : 1.
 ::: shows
-The speeds are $v_i = √(2 g h_i)$, so $m₁v₁/(m₂v₂) = (m₁/m₂)√(h₁/h₂) = (m₁/m₂)√(m₂/m₁) = √(m₁/m₂)$, and $m_i v_i² = 2 g m_i h_i$, which are equal.
+Since v_i = √(2 g h_i) and t_i = √(2 h_i/g), we have m₁ v₁/(m₂ v₂) = (m₁/m₂)√(h₁/h₂) = √(m₁/m₂), m_i v_i² = 2 m_i g h_i, and t₁/t₂ = √(h₁/h₂) = √(m₂/m₁).
 :::
 
 ::: problem clay-depth computational
-★ 's Gravesande's solid ball, of radius R = 0.019 05 m and mass 0.246 15 kg, falls 9 inches into a clay of yield pressure 1 MPa. Neglecting the weight's work in the clay and taking the cap's volume as π R z², estimate the depth of the hollow, and then correct the estimate for the term −π z³/3 and for the fall m g z.
+★ 's Gravesande's solid brass ball (R = 0.019 05 m, m = 0.246 15 kg) falls h = 9 inches (0.2286 m) into rigid-plastic clay of yield pressure p = 1 MPa. Compute the shallow-cap approximation z₀ = √(m g h/(π p R)), then solve the exact balance {{num:eq:clay-balance}} iteratively for z to four significant digits.
 ::: shows
-The energy at the clay is m g × 0.2286 m = 0.5526 J with g = 9.8202 m/s², and $z ≈ √(0.5526 J/(10⁶ Pa × π × 0.019 05 m))$ = 3.04 mm. Solving $m g (0.2286 m + z) = p π z² (R − z/3)$ gives 3.147 mm, the depth of cavity C in the table.
+With g = 9.8202 m/s², m g h = 0.5526 J gives z₀ = 3.039 mm; solving m g (h + z) = p π z² (R − z/3) yields z = 3.147 mm (a 3.5% correction from cap curvature −z/3 and sinkage work m g z).
 :::
 
-::: problem time-objection conceptual
-★★ The Cartesians said that the one-pound body of Leibniz's case acts for twice the time of the four-pound body as each rises, and so does twice the work with half the quantity of motion. Show from equation {{num:eq:impulse-measure}} that the impulse of the weight over each rise equals the body's quantity of motion at the bottom, and from equation {{num:eq:work-measure}} that the weight's work over each rise equals half its m v². Which statement is the Cartesians', and which Leibniz's?
+::: problem rayleigh-power derivation
+★★ A particle of mass m moves in a conservative potential U(𝐫) together with a general velocity-dependent drag derived from a smooth convex Rayleigh function R(𝐯) = c |𝐯|^α / α (α ≥ 1, c > 0). Compute the force −∇_𝐯 R, prove that d(K + U)/dt = −α R(𝐯) ≤ 0, and determine for which exponents α a free particle (U = 0) launched with speed v₀ > 0 arrests in finite time versus only as t → ∞.
 ::: shows
-The rise times are t = v/g, so the impulses m g t are m v, 2.22 and 4.44 kg m/s, as 1 : 2; the works m g h are equal. Both statements hold: the Cartesians counted $∫ F dt$, Leibniz $∫ F dx$.
+𝐅_{diss} = −c |𝐯|^{α−2} 𝐯, giving dE/dt = −c |𝐯|^α = −α R. For U = 0, dv/dt = −(c/m) v^{α−1} integrates to v^{2−α} = v₀^{2−α} − (2 − α)(c/m) t when α ≠ 2: finite-time arrest occurs if and only if 1 ≤ α < 2 (including dry friction α = 1), whereas α = 2 (exponential decay) and α > 2 (algebraic decay t^{−1/(α−2)}) approach rest only asymptotically.
 :::
 
-::: problem parabola-work computational
-★★ A ball of 0.1 kg is thrown at 10 m/s and 45 degrees in a uniform pull g = 9.8 m/s². Write its path as 𝐫(t) and compute the weight's work from the throw to the top as a line integral, then check it against the change of kinetic energy.
+::: problem vortex-cohomology derivation
+★★ Consider the planar force field 𝐅(x, y) = (Γ/(2π)) (−y/(x² + y²), x/(x² + y²)) on the punctured plane Ω = ℝ² \ {0}. Verify explicitly that ∂F_x/∂y = ∂F_y/∂x throughout Ω. Compute the work along any simple closed curve C encircling the origin once counterclockwise by applying Green's theorem to the annular region bounded by C and a small circle of radius ε inside C. Show that if a slit domain Ω' = ℝ² \ {(x, 0) : x ≤ 0} is formed by removing the negative x-axis, 𝐅 becomes exact on Ω' and construct U(x, y) explicitly via the Poincaré homotopy formula.
 ::: shows
-With $𝐫 = (7.071 t, 7.071 t − 4.9 t²)$ in metres and seconds, the top is at t = 0.7215 s, and $W = ∫ (0, −0.98)·(7.071, 7.071 − 9.8 t) dt$ = −2.5 J; K falls from 5 J to $½ × 0.1 × 7.071²$ = 2.5 J.
+Green's theorem on the annulus between C and S_ε gives ∮_C 𝐅·d𝐫 − ∮_{S_ε} 𝐅·d𝐫 = ∬ (∂F_y/∂x − ∂F_x/∂y) dA = 0, so every curve of winding number +1 yields ∮_C 𝐅·d𝐫 = Γ. On the slit plane (star-shaped about (1, 0)), U(x, y) = −(Γ/(2π)) atan2(y, x) satisfies −∇U = 𝐅 smoothly everywhere on Ω'.
 :::
 
-::: problem exactness derivation
-★★ Test the forces (2xy, x²) and (y, 2x) for exactness, find a potential for the one that has it, and compute the work of the other from (0, 0) to (1, 1) along the line y = x and along the path through (1, 0).
+::: problem virial-log derivation
+★★ Apply Clausius's virial theorem to a particle executing bounded orbits in (a) the central power-law potential U(r) = α r^k (k ≠ 0, α k > 0), and (b) the logarithmic potential U(r) = C ln(r/r₀) (C > 0, modeling flat galactic rotation curves). Show that in case (b) the time-averaged kinetic energy ⟨K⟩ = ½ C is strictly independent of orbital size and total energy!
 ::: shows
-For (2xy, x²), $∂F_x/∂y = 2x = ∂F_y/∂x$, and $U = −x² y$. For (y, 2x) the derivatives are 1 and 2; the work along y = x is $∫ (x + 2x) dx$ = 1.5, and through (1, 0) it is $0 + ∫ 2 dy$ = 2.
+In (a), 𝐫·∇U = k U gives 2⟨K⟩ = k⟨U⟩. In (b), 𝐫·∇U = r (C/r) = C is constant, so 2⟨K⟩ = C ⇒ ⟨K⟩ = ½ C regardless of the orbit's radius or energy—corresponding to a flat circular speed v_c = √(C/m).
 :::
 
 ::: problem pair-of-balls derivation
-★★★ In du Châtelet's test, two soft balls of masses m₁ and m₂ meet head on with speeds v₁ and v₂, m₁v₁ = m₂v₂, and a free soft body of mass M between them. Show that if all three end at rest, the work taken by the clay is ½ m₁v₁² + ½ m₂v₂², whatever M; and that the two hollows can be equal only if the clay ball moves during the impact.
+★★★ In du Châtelet's horizontal Mariotte-machine impact, two copper balls of masses m₁, m₂ and opposite momenta m₁ v₁ = m₂ v₂ = p₀ strike a free clay sphere of mass M simultaneously from opposite sides. Assuming all three bodies come to rest together without rebound, show that the total plastic work dissipated is W_tot = ½ p₀² (1/m₁ + 1/m₂), independent of M. Show further that if the clay sphere remains stationary throughout (M → ∞), the two cavity works stand strictly as m₂ : m₁, and derive the exact impulse transferred across the clay target needed to equalize the two cavities when M is finite.
 ::: shows
-The total momentum is zero, so all three can end at rest, and then all the kinetic energy has gone into the hollows. If the clay ball stayed at rest, each hollow would hold its own ball's ½ m v², unequal unless m₁ = m₂; equal hollows need the clay ball to move and pass work from one side to the other.
+Zero total momentum allows complete arrest, converting all initial kinetic energy ½ p₀²(1/m₁ + 1/m₂) into plastic work. If the target never moves (v_M ≡ 0), each ball's force acts only against a fixed wall, dissipating ½ p₀²/m_i in its own cavity. Equal cavities require ½ p₀² (1/m₁ − 1/m₂)/2 of work to pass through the target via transient displacement x_M(t) driven by F₂(t) − F₁(t) = M ẍ_M.
 :::
 
-::: problem clay-time estimate
-★★★ For a hollow shallow against the ball, z ≪ R, the clay's push of equation {{num:eq:clay-push}} is nearly 2π p R z, the push of a spring. Treat the clay as that spring and neglect the weight, and estimate the time from entry to rest for 's Gravesande's light ball, 0.082 05 kg, and his solid ball, 0.246 15 kg, both of radius 0.019 05 m, in a clay of 1 MPa. The run gives 1.35 to 1.39 ms and 2.38 to 2.40 ms. Name the two terms the estimate left out, and say which way each moves the time.
+::: problem lagrange-dirichlet-failure conceptual
+★★★ Consider a particle of unit mass moving in one dimension in the C^∞ potential U(x) = −e^{−1/x²} cos(1/x) for x ≠ 0, U(0) = 0. Prove that U is infinitely differentiable at x = 0 with U^{(n)}(0) = 0 for every n ≥ 1, show that x = 0 is *not* a local minimum of U, and prove nonetheless that the equilibrium (x, v) = (0, 0) is Lyapunov stable!
 ::: shows
-The stiffness is 2π × 10⁶ Pa × 0.019 05 m = 1.197 × 10⁵ N/m, so ω = √(1.197 × 10⁵/0.082 05) = 1208 rad/s and √(1.197 × 10⁵/0.246 15) = 697 rad/s, and the balls stop after a quarter period, π/(2ω) = 1.30 ms and 2.25 ms, whatever their speed. The push is less than the spring's by π p z², which lengthens the stop, more for the deeper hollows; the weight goes on pushing the ball in, which lengthens it too. The run's times also include the last crawl down to 2 mm/s.
+Because e^{−1/x²} decays faster than any power x^k as x → 0, every derivative vanishes at 0. At x_k = 1/(2π k), U(x_k) = −e^{−4π² k²} < 0, so x = 0 is not a local minimum. However, at x̃_k = 1/((2k + 1)π), U(x̃_k) = +e^{−(2k+1)² π²} > 0 forms an infinite sequence of strictly positive potential barriers accumulating at 0. For any ε > 0, pick k large enough that x̃_k < ε; choosing initial (x₀, v₀) inside (−x̃_k, x̃_k) with total energy E₀ < U(x̃_k) traps x(t) strictly inside (−x̃_k, x̃_k) for all t ≥ 0, proving Lyapunov stability.
 :::
 
-## Further reading
+## Notes and references
 
-- Gottfried Wilhelm Leibniz, "Brevis demonstratio erroris memorabilis Cartesii" (1686), the paper of three pages that began the dispute [@leibniz1686a]; Leroy Loemker's English translation is in his *Philosophical Papers and Letters*.
-- Émilie du Châtelet, Chapter 21 of the *Institutions de physique*, on the force of bodies, in the translation of Bour and Zinsser, for the dispute as one of its parties set it out in 1740, with the clay experiments [@chatelet2009, §§573–584].
-- Jean le Rond d'Alembert, *Traité de dynamique* (1743), the preface, for the two measures in his own words [@alembert1743, xvi–xxiv].
-- Carolyn Iltis, "Leibniz and the Vis Viva Controversy", for the dispute from 1686 to d'Alembert [@iltis1971].
-- Jip van Besouw, "'s Gravesande on the Application of Mathematics in Physics and Philosophy", for the clay experiments and their place in 's Gravesande's mechanics [@vanbesouw2017].
+- Gottfried Wilhelm Leibniz, "Brevis demonstratio erroris memorabilis Cartesii" (1686), the three-page founding paper of the dispute [@leibniz1686a]; English translation in Loemker, *Philosophical Papers and Letters*.
+- Willem Jacob 's Gravesande, *Mathematical Elements of Natural Philosophy* (trans. Desaguliers, 1747), Book II, §§833–855 [@gravesande1747elements], and Jip van Besouw on its experimental methodology [@vanbesouw2017].
+- Émilie du Châtelet, *Institutions de physique* (1740), Chapter XXI [@chatelet1740institutions; @chatelet2009], for the Mariotte-machine impact test and Leibnizian synthesis.
+- Jean le Rond d'Alembert, *Traité de dynamique* (1743; 2nd ed. 1758), preface [@alembert1743; @alembert1758], and Carolyn Iltis's historical reconstruction [@iltis1971].
+- Gaspard-Gustave Coriolis, *Du calcul de l'effet des machines* (1829) [@coriolis1829calcul], and Joseph-Louis Lagrange's 1777 memoir on the N-body potential function [@lagrange1777remarques].
+- V. I. Arnold, *Mathematical Methods of Classical Mechanics*, 2nd ed. (Springer, 1989), Chapters 1–2, for exactness of 1-forms, Lyapunov stability, and variational structure.

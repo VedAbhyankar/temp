@@ -195,7 +195,7 @@ the paper's eq. (2). Since d/dz [z/√(z² + a²)] = a²/(z² + a²)^{3/2}, the 
 
 k = μ₀² q_m² σ w f(h/a)/(8π a²),  f(x) = ∫ [(y² + 1)^{−3/2} − ((y + x)² + 1)^{−3/2}]² dy,  {#eq:levin-f}
 
-the integral over all y; these are the paper's eqs. (5) to (7). For a short magnet the bracket is −x times the slope of (y² + 1)^{−3/2}, that is 3xy(y² + 1)^{−5/2}, so f(x) ≈ 9x² ∫ y²(y² + 1)^{−5} dy = 9x² · 5π/128 = (45π/128)x², the paper's eq. (9), from the same Wallis integral as before. With q_m h = p, k becomes 45 μ₀² p² σ w/(1024 a⁴), which is {{ref:eq:pipe-drag}} for a thin wall: the point dipole is the two-pole model's limit for a magnet short beside the pipe's radius.
+the integral over all y; these are the paper's eqs. (5) to (7). For a short magnet the bracket is −x times the slope of (y² + 1)^{−3/2}, that is 3 x y (y² + 1)^{−5/2}, so f(x) ≈ 9x² ∫ y²(y² + 1)^{−5} dy = 9x² · 5π/128 = (45π/128)x², the paper's eq. (9), from the same Wallis integral as before. With q_m h = p, k becomes 45 μ₀² p² σ w/(1024 a⁴), which is {{ref:eq:pipe-drag}} for a thin wall: the point dipole is the two-pole model's limit for a magnet short beside the pipe's radius.
 
 With q_m = p/h from {{ref:eq:levin-moment}} at the height h, the terminal speed M g/k of a stack of mass M is
 

@@ -263,7 +263,7 @@ The frequency and its rate of change fix the chirp mass alone: a detector that m
 
 The rate rises as f^{11/3}: the signal sweeps upward in frequency, slowly at first and then faster, and its amplitude rises with it as f^{2/3}. That rising whistle is the chirp. The leading-order strain at a distance D, for a binary seen face-on, is h = (4/D)(G𝓜/c²)(πG𝓜f/c³)^{2/3} cos Φ, with dΦ/dt = 2πf; the factor 4 is the standard normalisation of this mode of the wave, quoted here without its derivation.
 
-The leading order is the first term of a series in x = (πGMf/c³)^{2/3}, the square of the orbital speed over c. The next terms come from carrying the energy and the flux to higher post-Newtonian orders. Blanchet's review gives the flux of a circular binary as (32/5)(c⁵/G)η²x⁵[1 − (1247/336 + 35η/12)x + 4πx^{3/2} + ...], with η = μ/M the symmetric mass ratio and the term 4πx^{3/2} the tail, the waves scattered by the curvature of the binary's own field on their way out; and the orbit's energy as −½μc²x[1 − (3/4 + η/12)x + ...].[@blanchet2014gravitational] The ratio of the flux to dE/dx gives the sweep:
+The leading order is the first term of a series in x = (π G M f/c³)^{2/3}, the square of the orbital speed over c. The next terms come from carrying the energy and the flux to higher post-Newtonian orders. Blanchet's review gives the flux of a circular binary as (32/5)(c⁵/G)η²x⁵[1 − (1247/336 + 35η/12)x + 4πx^{3/2} + ...], with η = μ/M the symmetric mass ratio and the term 4πx^{3/2} the tail, the waves scattered by the curvature of the binary's own field on their way out; and the orbit's energy as −½μc²x[1 − (3/4 + η/12)x + ...].[@blanchet2014gravitational] The ratio of the flux to dE/dx gives the sweep:
 
 df/dt = (df/dt)_leading [1 − (743/336 + 11η/4)x + 4πx^{3/2} + ...],  {#eq:chirp-1pn}
 
@@ -334,7 +334,7 @@ dx/dt = −F/(dE/dx); the coefficients −1247/336 + 3/2 and −35/12 + 1/6; ḟ
 ::: problem gw-limits computational
 With GW150914's detector-frame masses, compute x and the size of the 1PN term of τ at 10, 20 and 35 Hz, and find the frequency at which the 1PN term equals the leading one. Say what the comparison with the printed rise over 0.2 s can and cannot establish.
 ::: shows
-x from (πGMf/c³)^{2/3}; the term (743/252 + 11η/3)x; the root near the frequency where x = 1/(743/252 + 11η/3); the absence of an interval on the printed figure and the band 35 to 150 Hz against 35 Hz to coalescence.
+x from (π G M f/c³)^{2/3}; the term (743/252 + 11η/3)x; the root near the frequency where x = 1/(743/252 + 11η/3); the absence of an interval on the printed figure and the band 35 to 150 Hz against 35 Hz to coalescence.
 :::
 
 ::: problem gw-cycles derivation

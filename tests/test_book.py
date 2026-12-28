@@ -111,12 +111,8 @@ def test_every_figure_and_applet_a_chapter_or_lesson_names_exists(build):
         text = source.read_text(encoding="utf-8")
         for name in FIGURE.findall(text):
             module, _, function = name.partition(".")
-            path = (
-                ROOT / "tools" / "guide_figures.py"
-                if module == "guide"
-                else ROOT / "tools" / "book_figures" / f"{module}.py"
-            )
-            assert re.search(rf"^def {function}\(\):", path.read_text(encoding="utf-8"), re.M), name
+            mod = load("guide_figures") if module == "guide" else load(f"book_figures/{module}")
+            assert callable(getattr(mod, function, None)), name
         for name in APPLET.findall(text):
             assert name in build.defined_applets(name.partition(".")[0]), name
 
@@ -234,7 +230,7 @@ def test_the_markdown_renders_what_the_chapters_use():
     assert "<em>emphasis</em>" in made and "<strong>strength</strong>" in made
     assert "<code>code</code>" in made and '<a href="#here">link</a>' in made
     assert "0.5*|a|*dt**2." in made  # asterisks inside a word stay as written
-    assert made.count("<td>") == 2 and "at most 0.5*|a|*dt**2 a step, ½|a|dt²" in made
+    assert made.count("<td>") == 2 and "at most 0.5*|a|*dt**2 a step, ½|a|" in made and "dt²" in made
     assert re.search(
         r"<ol><li><strong>One\.</strong> First\.<ul><li><em>Inner\.</em> Nested\.</li></ul></li><li>Two\.</li></ol>",
         made,

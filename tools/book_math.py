@@ -32,7 +32,7 @@ FUNCTIONS = {
     "sin", "cos", "tan", "cot", "sec", "csc", "exp", "ln", "log", "lim", "max", "min",
     "sup", "inf", "tr", "diag", "atanh", "arcosh",
     "sgn", "sign", "curl", "div", "grad", "arg", "det", "erf", "arcsin", "arccos",
-    "arctan", "sinh", "cosh", "tanh", "fl", "ulp",
+    "arctan", "sinh", "cosh", "tanh", "fl", "ulp", "Re", "Fr",
 }  # fmt: skip
 WORDS = {"if", "or", "in", "to", "as", "at", "on", "by", "of", "is", "so", "an", "and"}
 _POWER = r"(?:⁻?[¹²³⁴⁵⁶⁷⁸⁹])?"
@@ -48,7 +48,7 @@ VULGAR = {"½": ("1", "2"), "⅓": ("1", "3"), "¼": ("1", "4"), "¾": ("3", "4"
 RELATIONS = set("=≤≥<>≈≠∝≡→←⇒⇔∈∉⊂≪≫~↦")
 ADDITIVE = set("+−±∓")
 OPEN, CLOSE = "([{⟨", ")]}⟩"
-LARGE = set("ΣΠ∫∮∑∏")
+LARGE = set("ΣΠ∫∮∬∑∏")
 BAR = "\u0304"  # the combining macron of a mean, q̄
 GREEK = "αβγδεζηθικλμνξοπρστυφχψωϕϑΓΔΘΛΞΠΣΦΨΩ"
 
@@ -198,6 +198,10 @@ def _explicit_script(text, i):
             depth += {"{": 1, "}": -1}.get(text[k], 0)
             k += 1
         inner, end = text[j + 1 : k - 1], k
+    elif which == "sub":
+        match = re.match(r"[−-]?(?:\d+(?:\.\d+)?|[A-Za-z0-9∞" + GREEK + r"]{1,3})", text[j:])
+        inner = match.group(0) if match else ""
+        end = j + len(inner)
     else:
         match = re.match(r"[−-]?(?:\d+(?:\.\d+)?|[A-Za-z0-9∞" + GREEK + r"])", text[j:])
         inner = match.group(0) if match else ""
@@ -397,7 +401,7 @@ def _italic_capital(node, ends=False):
 
 
 def _opens_term(previous):
-    """Whether a + or − after `previous` is a sign rather than an operation between two
+    """Whether a + or − after `previous` is a prefix sign, outside a binary operation between two
     terms: at the start of a row or a bracket, or after a relation, an operation or a comma."""
     return previous is None or previous.kind == "space" or previous.is_operator()
 
@@ -542,20 +546,73 @@ def display_equation(paragraph):
 # a folio (107v); a letter inside a quotation unless it carries an operator or a script.
 
 _SCRIPT_CHARS = "".join(SUBSCRIPTS) + "".join(SUPERSCRIPTS) + "′″" + BAR
-_BOLD_VECTORS = "𝐚-𝐳𝐀-𝐙𝛚𝛏"
+_BOLD_VECTORS = "𝐚-𝐳𝐀-𝐙\U0001d6a8-\U0001d71b"
 _SPECIAL_LETTERS = "ℝℂℤℕℚ𝒫𝒳𝓜∂∇"
-_PROSE_LETTER = "A-Za-z" + "αβγδεζηθικλμνξπρστυφχψωϕϑ" + "ΓΔΘΛΞΠΣΦΨΩ" + _BOLD_VECTORS + _SPECIAL_LETTERS
+_NON_ASCII_LETTER = "αβγδεζηθικλμνξπρστυφχψωϕϑ" + "ΓΔΘΛΞΠΣΦΨΩ" + _BOLD_VECTORS + _SPECIAL_LETTERS
+_PROSE_LETTER = "A-Za-z" + _NON_ASCII_LETTER
 _PROSE_OPERATORS = set("=≠<>≤≥≈∝≡+−×·/÷±√∑Σ∏") | set(VULGAR)
-_PROSE_UNIT = re.compile(r"(?<![\w.])\d[\d.  ]*\s(" + UNITS.pattern + r")(?![\w])")
+_PROSE_UNIT = re.compile(
+    r"(?<![\w.])\d[\d.  ]*\s(" + UNITS.pattern + r")(?![\w]| [b-zB-HJ-Z](?![A-Za-z'’]))"
+)
 _PROSE_FUNCTIONS = sorted(FUNCTIONS, key=len, reverse=True)
 _SUB_ATOM = r"[A-Za-z0-9∞𝐚-𝐳𝐀-𝐙α-ωϕϑ*]"
-_EXPLICIT = r"(?:_\{[^{}]*\}|_" + _SUB_ATOM + r"|\^\{[^{}]*\}|\^[−-]?" + _SUB_ATOM + r"+)*"
+_EXPLICIT = (
+    r"(?:_\{[^{}]*\}|_[A-Za-z0-9α-ωϕϑ]{1,3}(?![A-Za-z])|_"
+    + _SUB_ATOM
+    + r"|\^\{[^{}]*\}|\^[−-]?"
+    + _SUB_ATOM
+    + r"+)*"
+)
+_REQ_SCRIPT = (
+    r"(?:["
+    + re.escape(_SCRIPT_CHARS)
+    + r"]+|_\{[^{}]*\}|_[A-Za-z0-9α-ωϕϑ]{1,3}(?![A-Za-z])|_"
+    + _SUB_ATOM
+    + r"|\^\{[^{}]*\}|\^[−-]?"
+    + _SUB_ATOM
+    + r"+)["
+    + re.escape(_SCRIPT_CHARS)
+    + r"]*"
+    + _EXPLICIT
+)
 _PROSE_TOKEN = re.compile(
-    r"(?P<func>(?:" + "|".join(_PROSE_FUNCTIONS) + r")(?![A-Za-z])" + _EXPLICIT + r")"
-    r"|(?P<var>[A-Z]{2,3}(?![A-Za-z'’])|d[" + _PROSE_LETTER + r"](?![" + _PROSE_LETTER + r"'’])"
-    r"|\d*[" + _PROSE_LETTER + r"][" + re.escape(_SCRIPT_CHARS) + r"]*" + _EXPLICIT + r"(?![" + _PROSE_LETTER + r"'’]))"
-    r"|(?P<num>\d+(?:[.,]\d+)*[" + re.escape(_SCRIPT_CHARS) + r"]*)"
-    r"|(?P<op>[∑Σ∏∫∮]" + _EXPLICIT + r"|[=≠<>≤≥≈∝≡+−×·/÷±√½⅓¼¾⅔…⊥∥∠△∈∉⊂→←⇒⇔↦∼∧∞])"
+    r"(?P<func>(?:"
+    + "|".join(_PROSE_FUNCTIONS)
+    + r")(?![A-Za-z])["
+    + re.escape(_SCRIPT_CHARS)
+    + r"]*"
+    + _EXPLICIT
+    + r")"
+    r"|(?P<var>[A-Z]{2,3}(?![A-Za-z'’])["
+    + re.escape(_SCRIPT_CHARS)
+    + r"]*"
+    + _EXPLICIT
+    + r"|["
+    + _NON_ASCII_LETTER
+    + r"]["
+    + re.escape(_SCRIPT_CHARS)
+    + r"]*"
+    + _EXPLICIT
+    + r"|d["
+    + _PROSE_LETTER
+    + r"](?![A-Za-z'’])["
+    + re.escape(_SCRIPT_CHARS)
+    + r"]*"
+    + _EXPLICIT
+    + r"|\d*[A-Za-z]"
+    + _REQ_SCRIPT
+    + r"|\d*[A-Za-z](?![A-Za-z'’])"
+    + r"|[a-z](?=[A-Z](?![a-z])))"
+    r"|(?P<num>\d+(?:[.,]\d+)*["
+    + re.escape(_SCRIPT_CHARS)
+    + r"]*"
+    + _EXPLICIT
+    + r")"
+    r"|(?P<op>[∑Σ∏∫∮∬]["
+    + re.escape(_SCRIPT_CHARS)
+    + r"]*"
+    + _EXPLICIT
+    + r"|[=≠<>≤≥≈∝≡+−×·/÷±√½⅓¼¾⅔…⊥∥∠△∈∉⊂→←⇒⇔↦∼∧∞])"
     r"|(?P<bar>[|‖](?:[" + re.escape(_SCRIPT_CHARS) + r"]*" + _EXPLICIT + r")?)"
     r"|(?P<open>[(\[])|(?P<close>[)\]]" + r"[" + re.escape(_SCRIPT_CHARS) + r"]*" + _EXPLICIT + r")"
     r"|(?P<colon> : )|(?P<comma>, )|(?P<space> )"
@@ -574,12 +631,16 @@ def prose_math(text):
     for m in _PROSE_UNIT.finditer(text):  # 4 s, 9.8 m/s²: a quantity, its unit upright
         masked.update(range(m.start(1), m.end(1)))
     for m in re.finditer(r"(?<![\w/])(?:" + UNITS.pattern + r")(?![\w])", text):  # m/s², kg m²: a unit named alone
-        if re.search(r"[/·⁻ ]", m.group(0)):
+        if (
+            re.search(r"[/·⁻ ]", m.group(0))
+            and not re.search(r"[+−=×·]\s*$", text[: m.start()])
+            and not text[m.end() :].startswith("/(")
+        ):
             masked.update(range(m.start(), m.end()))
     quoted = _quoted(text)
     spans, i = [], 0
     while i < len(text):
-        boundary = i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "'’_^."
+        boundary = i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "'’_^.*"
                                   or re.search(r"[_^]\{[^{}]*$", text[:i]))  # inside a script's braces
         if not boundary or i in masked or text[i] == " ":
             i += 1
@@ -636,6 +697,8 @@ def prose_math(text):
 
 
 def _is_math(text, tokens, start, end, quoted):
+    if any("^{" in s or "_{" in s for _, s, _ in tokens):
+        return not quoted
     variables = [t for t in tokens if t[0] == "var"]
     if not variables:  # 60ᵏ, 2ⁿ: a number raised to a letter
         return any(k == "num" and re.search("[ᵃ-ᶻⁱⁿᵏ]", s) for k, s, _ in tokens)
@@ -652,6 +715,15 @@ def _is_math(text, tokens, start, end, quoted):
         return not quoted and not UNITS.fullmatch(word)
     if all(t[0] in ("var", "space") for t in tokens) and len(variables) > 1:  # x y, a product
         return not quoted and not any(t[1].isupper() for t in variables)
+    if (
+        all(t[0] in ("num", "var", "space") for t in tokens)
+        and any(t[0] == "num" for t in tokens)
+        and any(
+            any(c in _SCRIPT_CHARS + "_^" or c in _NON_ASCII_LETTER for c in t[1])
+            for t in variables
+        )
+    ):  # 4πx^{3/2}, 2πr: a coefficient times a Greek or scripted variable
+        return not quoted
     if len(variables) != 1 or len(tokens) != 1:
         return False
     word = variables[0][1]

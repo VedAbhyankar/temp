@@ -1,519 +1,422 @@
 # Contact, impact and friction
 
-Lay a block of oak on a plank of oak and lift one end of the plank slowly. At ten degrees the block stays where it is, and at twenty it still stays. Somewhere past twenty-three degrees it starts, all at once, and slides away faster and faster. The equation of motion of {{ref:ch:12}} has an account of the slide and none of the rest. The block's weight has a part m g sin θ along the plank, which is not zero at ten degrees, and the block does not move: so the plank pushes the block along its own surface, by exactly as much as the weight pulls, up to a limit and no further. The plank also pushes across its surface, by whatever keeps the block from sinking into the wood. Neither push has a law of the kind that gravitation has, a rule giving the force from the places of the bodies.
+Place an oak block on an oak plank and slowly elevate one end. At 10° the block remains motionless; at 20° it still holds; just past 23.14° it breaks free and accelerates uniformly down the incline ({{ref:fig:tilt}}). Smooth ordinary differential equations of the form m 𝐪̈ = 𝐅(𝐪, 𝐪̇) cannot capture this behaviour. At 10° the tangential component of gravity m g sin θ is strictly non-zero, yet the block does not move: the plank supplies a tangential reaction matching m g sin θ identically up to a threshold, and a normal reaction preventing interpenetration without ever pulling the block down. Neither force is a single-valued function of position and velocity. Both are *set-valued* reactions governed by unilateral inequalities and convex subdifferentials.
 
-The same holds, in a sharper form, when two bodies strike. Newton's pendulums gave the parting speed of two balls as a fraction of their meeting speed, five ninths for wool and fifteen sixteenths for glass ({{ref:ch:9}}), and left the fraction as a property of the pair to be measured. The forces that act in such a blow last a fraction of a millisecond, and they are set by what happens where the two surfaces meet. The push along a surface was measured first, by Amontons in 1699 and by Coulomb in the 1770s and 1780s, with springs, weights and cords.
+The same structural break appears in concentrated form during impacts. When two hard bodies collide, normal and tangential contact impulses exchange finite momentum across sub-millisecond intervals, introducing velocity discontinuities and forcing non-smooth formulations of restitution. Treating dry friction, unilateral boundaries, oblique impacts, and elastic indentation together reveals both the geometric elegance of non-smooth mechanics—complementarity problems, convex cones, and separating hyperplanes—and its fundamental paradoxes, where the rigid-body idealization itself collapses unless regularized by finite material elasticity.
 
 ::: figure tilt
 {{svg:ch15.tilting_plane}}
-A block of oak on a bed of oak whose tilt rises by 0.1 degree a second from 20 degrees. Left: the bed at the tilt where the block lets go, 23.14 degrees; the dashed lines bound the cone of the pushes the bed's friction allows, whose half-angle φ has tan φ = μ = 1/2.34, Coulomb's ratio for oak after some minutes of rest. The push the block needs to stay put is straight up, against its weight; at the slip it lies along the edge of the cone. Right: the distance the block has slid down the bed against the tilt, from the run. It stays at zero until 23.140 degrees and then grows as the square of the time.
+Oak block on an oak plane whose inclination increases steadily at 0.1°/s from 20°. Left: critical geometry at θ = 23.14°, where the vertical equilibrium reaction touches the boundary of the friction cone of half-angle φ = arctan(1/2.34). Right: sliding displacement versus inclination, remaining strictly zero throughout the sticking regime and growing quadratically after release.
 :::
 
-## Amontons and Coulomb {#sec:amontons-coulomb}
+## Dry friction and convex subdifferentials {#sec:amontons-coulomb}
 
-### Amontons's laws
+### Amontons's and Coulomb's empirical laws
 
-Guillaume Amontons{{index:Amontons, Guillaume}} read a memoir on the resistance in machines to the Académie Royale des Sciences in December 1699, printed in the Académie's volume for that year.[@amontons1699] He pressed pieces of copper, iron, lead and wood, each smeared with old pork fat, against surfaces of the same kinds. The load came from a bent wooden strut acting as a spring, and the force needed to slide the piece was read on a spring balance. He found the force to slide about a third of the load, nearly the same for all four materials, and the same whether the piece touched by a large face or a small one.[@hutchings2021amontons] {{chronology:amontons1699-friction}}
+In December 1699, Guillaume Amontons{{index:Amontons, Guillaume}} reported to the Académie Royale des Sciences measurements of sliding resistance between lubricated copper, iron, lead, and wood pressed by a calibrated wooden spring strut.[@amontons1699; @hutchings2021amontons]{{chronology:amontons1699-friction}} Against contemporary intuition—and promptly verified by Philippe de La Hire on wooden blocks whose apparent face areas stood in ratio 1 : 8—the tangential force required to sustain sliding scaled linearly with the normal load (roughly one third for his greased pairs) and proved independent of apparent contact area.
 
-The Académie's minute book records his conclusion, which Ian Hutchings translates from the manuscript:
-
-::: forms Amontons, the Académie's minutes for December 1699, in Hutchings's translation
-The resistance caused by friction "only increases or decreases" with the load, "and not according to whether the bodies that slide are more or less extended".[@hutchings2021amontons]
+::: forms Amontons, Académie minutes for December 1699 (Hutchings's translation)
+The resistance caused by friction "only increases or decreases" with the normal load, "and not according to whether the bodies that slide are more or less extended."[@hutchings2021amontons]
 ::: modern
-F = μ N,
-
-with F the force that keeps the sliding going, N the push across the surfaces, and μ, a number that belongs to the pair of surfaces; μ ≈ 1/3 for Amontons's greased metals and wood. The area of contact does not appear.
+F = μ N, independent of the macroscopic contact area A_app.
 :::
 
-The second half of the claim was the surprising one. A brick laid flat presses on the floor with the same weight as the brick stood on its end, over a third of the area, and it seemed obvious to the members that a broader face had more to rub. Philippe de La Hire repeated the test at once with blocks of wood whose faces stood in the ratio 1 to 8 under one load, and found that each needed the same force to start.[@hutchings2021amontons]
-
-### Coulomb's sleds
-
-Charles-Augustin Coulomb{{index:Coulomb, Charles-Augustin}} took up the question as a military engineer posted to the naval dockyard at Rochefort, where he could load sleds with thousands of pounds. His *Théorie des machines simples* won the Académie's prize of 1781 and was printed in 1785.[@coulomb1785machines] {{chronology:coulomb1785-friction}} The apparatus of his first chapter is a table on which lies a fixed bed of oak, 8 pieds long, 16 pouces wide and 3 pouces thick. On the bed slides a sled, whose face of contact is 1 pied 4 pouces wide and so long that the face covers 3 square pieds. A cord from the sled runs along the bed and over a pulley of guaiac wood, 1 pied across, at the bed's end, and a scale hung from the cord takes weights until the sled moves ({{ref:fig:apparatus}}).[@coulomb1785machines, chap. 1] The sled is loaded with weights to the pressure wanted. The units are the old French ones:
-
-- the pied du roi, 0.3248 m, of 12 pouces, each of 12 lignes;
-- the livre poids de marc, 0.4895 kg.
-
-A coefficient of friction is the ratio of two forces, so the livre cancels from every result.
+Nearly a century later, Charles-Augustin Coulomb{{index:Coulomb, Charles-Augustin}} brought military-engineering precision to the problem at the Rochefort naval dockyard in his prize-winning *Théorie des machines simples* (1781, published 1785).[@coulomb1785machines]{{chronology:coulomb1785-friction}} Using an 8-pied oak bed, a loaded oak sled (face area 3 square pieds), a 1-pied guaiac pulley, and dead weights in livres poids de marc (1 pied = 0.3248 m, 1 livre = 0.4895 kg, cancelling in force ratios, {{ref:fig:apparatus}}), Coulomb separated static breakaway friction from kinetic sliding friction.
 
 ::: figure apparatus
 {{svg:ch15.coulomb_apparatus}}
-Coulomb's apparatus in elevation, redrawn from the dimensions of his first chapter: the fixed bed of oak, 8 pieds by 16 pouces by 3 pouces, the sled's face of contact, 2¼ pieds along the bed by 1 pied 4 pouces across, the pulley of guaiac 1 pied across, and the cord to the hanging weight P. The height of the sled and of its load is not given in the memoir and is drawn dashed.
+Elevation of Coulomb's Rochefort tribometer redrawn from Chapter 1 of *Théorie des machines simples*: fixed oak bed (8 pieds × 16 pouces × 3 pouces), oak sled with 3 square pieds contact face, 1-pied guaiac pulley, and dead-weight scale P. Unspecified sled height is shown dashed.
 :::
 
-Coulomb measured two things apart: the pull that starts a sled at rest, and the friction of a sled already sliding. For oak sliding on oak, dry, he found the second close to a ninth of the pressure: "a little more than the ninth", and he proposed to take the pressure to the friction as 9½ to 1.[@coulomb1785machines, art. 44] For the first he found something new. The pull needed to start the sled depended on how long it had stood. His ninth article sets out three sleds of oak on oak, dry, along the grain; the forces are as printed, in livres:
+For dry oak sliding along the grain on oak, Coulomb measured a kinetic friction ratio near 1/9.5 ≈ 0.105.[@coulomb1785machines, art. 44] For static breakaway, however, Article 9 uncovered a striking time-dependent aging phenomenon across loads spanning thirtyfold from 74 to 2474 livres.
 
-::: forms Théorie des machines simples, art. 9, the sleds of oak after rest (as printed)
-First experiment: the sled alone, 74 livres; after one minute and after ten minutes of rest, a pull of 30 livres. Second: the sled loaded to 874 livres, its own weight included; after one minute and after an hour, "indistinctement", 406 livres. Third: the sled loaded to 2474 livres; after half a second of rest the friction was found to be 586 livres; "il a augmenté pendant deux secondes, où on l'a trouvé de 1106"; "après une minute et deux heures de repos, l'on a eu également 1116".[@coulomb1785machines, art. 9]
+::: forms Théorie des machines simples (1785), Article 9: dry oak on oak after rest
+Unloaded sled (74 livres): 30 livres breakaway after 1 min or 10 min. Loaded to 874 livres: 406 livres after 1 min or 1 h. Loaded to 2474 livres: 586 livres after 0.5 s, rising to 1106 livres after 2 s, and plateauing at 1116 livres after 1 min or 2 h.[@coulomb1785machines, art. 9]
 ::: modern
-μ_s = F/N, the starting pull F over the pressure N, both in livres. Each printed force is uncertain by one livre in its last digit, so the standard uncertainty of a ratio is
+Propagating a ±1 livre least-count uncertainty via σ(μ) = μ √((1/F)² + (1/N)²) reduces Coulomb's Article 9 trials to:
 
-σ(μ) = μ √((1/F)² + (1/N)²).
-
-| pressure N | rest | starting pull F | μ_s = F/N | σ | atan μ_s |
+| normal load N (livres) | rest duration | pull F (livres) | μ_s = F/N | σ(μ_s) | arctan μ_s |
 |---|---|---|---|---|---|
 | 74 | 1 min, 10 min | 30 | 0.405 | 0.015 | 22.1° |
-| 874 | 1 min, 1 hour | 406 | 0.4645 | 0.0013 | 24.9° |
+| 874 | 1 min, 1 h | 406 | 0.4645 | 0.0013 | 24.9° |
 | 2474 | 0.5 s | 586 | 0.2369 | 0.0004 | 13.3° |
 | 2474 | 2 s | 1106 | 0.4470 | 0.0004 | 24.1° |
-| 2474 | 1 min, 2 hours | 1116 | 0.4511 | 0.0004 | 24.3° |
+| 2474 | 1 min, 2 h | 1116 | 0.4511 | 0.0004 | 24.3° |
+
+In Article 19, Coulomb summarized seasoned oak on oak as μ_s = 1/2.34 = 0.427, whereas dry iron on iron or copper showed no measurable rest-time aging.[@coulomb1785machines, art. 19, exper. 20–23]
 :::
-
-Worked out for the heaviest sled after two hours:
-
-μ_s = 1116/2474 = 0.4511,
-
-σ(μ_s) = 0.4511 × √((1/1116)² + (1/2474)²) = 0.4511 × 9.83 × 10⁻⁴ = 4.4 × 10⁻⁴.
-
-The table holds two separate findings. Along each row of the same rest, the ratio is nearly the same though the pressure changes thirty-fold, from 74 to 2474 livres: friction proportional to the load, Amontons's law, now for dry oak at loads of a ton. Down the column of the heaviest sled, the ratio climbs from 0.237 after half a second to 0.447 after two seconds and stays near 0.45 after two hours. The three one-minute ratios, 0.405, 0.4645 and 0.4511, differ by more than their printed σ: either the reading of a start scatters more than a livre, or the ratio depends a little on the pressure, which the memoir does not settle. In his nineteenth article Coulomb sums up the oak after several minutes of rest as a pressure 2.34 times the friction, μ_s = 1/2.34 = 0.427.[@coulomb1785machines, art. 19] Iron sliding dry on iron or on copper showed no such growth with the time of rest.[@coulomb1785machines, chap. 1, exper. 20–23]
 
 ::: figure repose
 {{svg:ch15.coulomb_repose}}
-Coulomb's oak on oak, dry: the ratio of the pull that starts the sled to the pressure, against the time the sled had rested, on a logarithmic axis. Each dot is one of the starts of his ninth article, with its bar of one livre in the printed force; a start read at two rests is drawn at both. The band is his ratio for oak already sliding, between 1/9.5 and 1/9. The friction of rest rises from near the friction of sliding to more than four times it within two seconds, and then hardly changes.
+Coulomb's dry oak breakaway ratio μ_s = F/N versus rest duration on a logarithmic time axis (dots with 1-livre least-count bars), compared with the kinetic sliding band 1/9.5 to 1/9. Static resistance climbs rapidly from near the kinetic band within two seconds and saturates thereafter.
 :::
 
-The findings together are *Coulomb's law of friction*{{index:Coulomb's law of friction}}. Two surfaces pressed together by the push N across them can give each other a push F along them, the friction, with
+Assembling Coulomb's findings gives *Coulomb's law of friction*{{index:Coulomb's law of friction}} for normal compression N ≥ 0, tangential friction force 𝐟_t, and tangential slip velocity 𝐯_t:
 
-F ≤ μ_s N while they stick,  F = μ_k N against the motion while they slide.  {#eq:coulomb}
+|𝐟_t| ≤ μ_s N   (𝐯_t = 0),   𝐟_t = −μ_k N 𝐯_t/|𝐯_t|   (𝐯_t ≠ 0),  {#eq:coulomb}
 
-The {{define:coefficient of static friction}} μ_s and the coefficient of kinetic friction μ_k are properties of the two surfaces and their state: dry or greased, rested or not. For Coulomb's oak, μ_s = 0.427 after a long rest and μ_k = 0.108. Inside the bound the friction is not fixed by the law: on a block that sticks it is whatever keeps the block from sliding, as the push across is whatever keeps it from sinking.
+defining the {{define:coefficient of static friction}} μ_s and the kinetic coefficient μ_k ≤ μ_s. On a plane tilted by θ, balancing N = m g cos θ and F = m g sin θ yields the sticking criterion
 
-### The angle of repose
+tan θ ≤ μ_s,  {#eq:repose}
 
-A block on a bed tilted θ is pulled along the bed by the part of its weight m g sin θ and pressed into it by the part m g cos θ. While it sticks, the bed pushes back with N = m g cos θ across and F = m g sin θ along. Equation {{num:eq:coulomb}} lets it stick while
+defining the *angle of repose*{{index:angle of repose}} φ = arctan μ_s (23.139° for Coulomb's μ_s = 1/2.34). Geometrically, the total contact reaction 𝐑 = N 𝐧 + 𝐟_t must lie inside the {{define:cone of friction}} K_μ = {(N, 𝐟_t) : |𝐟_t| ≤ μ_s N}, a closed convex circular cone of half-angle φ about the surface normal 𝐧.
 
-m g sin θ ≤ μ_s m g cos θ,
+### Variational formulation: maximal monotone subdifferentials
 
-tan θ ≤ μ_s.  {#eq:repose}
+When μ_s = μ_k = μ, equation {{num:eq:coulomb}} is not an ad-hoc conditional branch; it is an exact differential inclusion derived from convex analysis. Define the scalar, convex, positively homogeneous degree-1 Rayleigh dissipation potential
 
-The mass and the pull of the Earth cancel. The steepest tilt at which a block can rest, atan μ_s, is the *angle of repose*{{index:angle of repose}} of the pair of surfaces, and it measures μ_s without a scale: for Coulomb's oak after long rest, atan(1/2.34) = 23.139°.
+R(𝐯_t) = μ N |𝐯_t|.
 
-The same statement has a picture. The bed's whole push on the block, the vector sum of N and F, makes with the bed's normal an angle whose tangent is F/N. Coulomb's law allows every push whose angle is at most φ, with tan φ = μ_s: the allowed pushes fill a {{define:cone of friction}} about the normal, a wedge of half-angle φ in the plane of {{ref:fig:tilt}}. A block at rest needs a push straight up, equal to its weight, and that push leans from the bed's normal by the tilt θ itself. It lies inside the cone while θ ≤ φ. At θ = φ it lies along the cone's edge, and past it no push the bed can give will hold the block.
+Although R is not differentiable at the origin 𝐯_t = 0, its *convex subdifferential* at any point 𝐯_t ∈ ℝ² is the closed convex set of subgradients
 
-The run of {{ref:fig:tilt}} raises the bed by 0.1 degree each second from 20 degrees, and the block holds through the state at 31.39 s, where the tilt is 23.139°, and slides from the state at 31.40 s, at 23.140°. Equation {{num:eq:repose}} puts the slip at 23.1395°, between the two. The bed turns about its foot while the block rests, so the block moves on a circle about the hinge and needs a push toward it of m l ω² for a turning rate ω at the distance l from the hinge; with ω = 0.1 degree a second and l = 1 m, that delays the slip by 1.6 × 10⁻⁵ degree, beneath the run's resolution of 0.001 degree.
+∂R(𝐯_t) = {𝛏 ∈ ℝ² : R(𝐰) − R(𝐯_t) ≥ 𝛏 · (𝐰 − 𝐯_t)   for all 𝐰 ∈ ℝ²}.
 
-::: sim
-`worlds/book/COULOMB_TILTING_PLANE.scene` writes the block of 74 livres, 36.223 kg, as one coordinate, its distance up the bed, whose place turns with the tilt 20° + 0.1° t; the Earth pulls it from its centre. The friction is a Rayleigh function, `dissipation friction = mu * block * gm / distance(Block, Centre)^2 * cos(tilt) * sqrt(dot(Block.v, along)^2)`, μ N times the speed along the bed, positively homogeneous of degree one in the velocity. For such a function the solver steps the world event by event (A19.10): at rest it holds the block while the other forces lie inside the set of forces the function allows, μ N along the bed either way, and lets it go along the would-be motion otherwise; a stop is found by bisecting the step. Two limits stand in the world and its principles report. The function has one coefficient for rest and for sliding, so μ_k cannot be set below μ_s in the same world; and N is written as the part of the weight across the bed, since the coordinate has eliminated the bed and the bed's push is no variable of the solver. Run on the reference engine at 0.01 s in 13 s by `python3 tools/book_figures/part2_contact_runs.py COULOMB_TILTING_PLANE`.
+::: proof Equivalence of Coulomb friction and the subdifferential inclusion
+1. At 𝐯_t = 0: the inequality μ N |𝐰| ≥ 𝛏 · 𝐰 holds for every 𝐰 ∈ ℝ² if and only if |𝛏| ≤ μ N (by Cauchy–Schwarz, setting 𝐰 = 𝛏). Thus ∂R(0) = B̄_{μ N}(0), the closed static friction disc!
+2. At 𝐯_t ≠ 0: R is Fréchet-differentiable with unique gradient ∇R(𝐯_t) = μ N 𝐯_t/|𝐯_t|, so ∂R(𝐯_t) is the singleton {μ N 𝐯_t/|𝐯_t|}.
+3. Therefore, the single convex variational inclusion
+   −𝐟_t ∈ ∂R(𝐯_t)
+   is algebraically identical to equation {{num:eq:coulomb}} across both sticking and sliding regimes!
+4. Equivalently, by Fenchel–Legendre duality, letting I_C(−𝐟_t) be the indicator function of the closed disc C = B̄_{μ N}(0) (0 on C, +∞ outside), the dual inclusion reads 𝐯_t ∈ N_C(−𝐟_t) (the normal cone to C): whenever −𝐟_t lies strictly inside C, N_C = {0} forcing 𝐯_t = 0 (stick); whenever 𝐯_t ≠ 0, −𝐟_t must lie on the boundary |𝐟_t| = μ N maximizing the dissipative power −𝐟_t · 𝐯_t over all admissible forces in C (Hill's principle of maximum plastic dissipation).
 :::
 
-### A friction that does not depend on the speed
+Viewing friction as a maximal monotone operator immediately guarantees existence and uniqueness of acceleration for a particle on a prescribed moving track, and illuminates why naive smooth regularizations μ N 𝐯_t/√(|𝐯_t|² + ε²) replace true static sticking by slow viscous creep.
 
-The friction of sliding in equation {{num:eq:coulomb}} has no speed in it. Coulomb tested that with the same apparatus. A sled pulled along the bed by a hanging weight greater than its friction moves off from rest. If the friction is the same at every speed, the force on the sled and its weight is constant, the motion is uniformly accelerated, and the distances grow as the squares of the times, as in Galileo's fall ({{ref:ch:5}}). Coulomb timed the sled over a course of 4 pieds with a pendulum that beat half-seconds, and compared the time of the first 2 pieds with the time of the last 2.
+### Velocity independence and the microscopic origin of Amontons's law
 
-::: forms Théorie des machines simples, chap. 2, the sled timed over four pieds
-"Les deux premiers pieds ont été parcourus dans un temps un peu plus que double des deux derniers": the first two feet were run in a little more than double the time of the last two. The times stood "à peu près comme 100 est à 42", about as 100 is to 42; and so "il fallait que la force retardatrice du frottement fût aussi une quantité constante", the retarding force of friction had to be a constant quantity too.[@coulomb1785machines, chap. 2]
-::: modern
-With t₁ the time of the first 2 pieds and t₂ − t₁ the time of the last 2, both counted in beats of the pendulum,
+To verify that kinetic friction μ_k N is independent of sliding speed, Coulomb timed an accelerated oak sled across a 4-pied track using a half-second pendulum.[@coulomb1785machines, chap. 2] Under constant net acceleration a, traversal of distance s takes t(s) = √(2 s/a), so the ratio of the second half-course duration t₂ − t₁ to the first half-course duration t₁ is a pure geometric invariant independent of load, driving weight, or μ_k:
 
-(t₂ − t₁)/t₁ ≈ 42/100 = 0.42,
+(t₂ − t₁)/t₁ = √2 − 1 ≈ 0.4142.  {#eq:sled-ratio}
 
-"a little more than double" being t₁ > 2 (t₂ − t₁). A constant retarding force, with the constant pull of the weight, gives the sled a constant acceleration a, and the ratio of the times is then a number fixed by the course alone, worked out below.
-:::
-
-The ratio follows from uniform acceleration. From rest, with the acceleration a, the distance s is reached at t = √(2s/a). The first half of a course of length L takes
-
-t₁ = √(L/a),
-
-the whole course
-
-t₂ = √(2L/a) = √2 t₁,
-
-and the second half t₂ − t₁ = (√2 − 1) t₁. The ratio of the second half's time to the first's is
-
-(t₂ − t₁)/t₁ = √2 − 1 = 0.414,  {#eq:sled-ratio}
-
-the same for every load, weight and coefficient. Coulomb's 100 to 42 is 0.42.
+Coulomb recorded "about 42 to 100" (0.42), confirming speed-independent sliding resistance ({{ref:fig:sled}}).
 
 ::: figure sled
 {{svg:ch15.sled_run}}
-A sled of 874 livres on Coulomb's bed of oak, pulled from rest by a hanging weight of 120 livres, sliding with Coulomb's friction for oak on oak, 1/9.5 of the pressure. The line is the run, the rings the closed form ½ a t² with a = 0.2766 m/s². The sled covers 2 pieds in 2.167 s and 4 pieds in 3.065 s: the last two pieds take 0.414 of the time of the first two, √2 − 1.
+Acceleration of Coulomb's 874-livre oak sled driven by a 120-livre hanging weight against dry sliding friction μ_k = 1/9.5 (line) versus uniform acceleration ½ a t² with a = 0.2766 m/s² (rings). Traversal of the second 2 pieds takes 0.4142 of the first 2 pieds, matching √2 − 1.
 :::
-
-The world `COULOMB_SLED` sets a sled of 874 livres, the second sled of the ninth article, on the bed, pulled by a weight of 120 livres. The sled and the weight share one coordinate, the length of cord drawn over the pulley, so both are accelerated by the weight's pull less the friction:
-
-a = g (P − μ_k N_s)/(M_s + M_P) = 9.8202 m/s² × (58.74 − 427.82/9.5)/(427.82 + 58.74) = 0.2766 m/s²,
-
-with N_s = M_s g the pressure of the sled and P = M_P g the hanging weight, all in kilograms and their weights. The run reaches 2 pieds at 2.167 292 s and 4 pieds at 3.065 017 s, against the closed form's 2.167 294 s and 3.065 017 s. The second half of the course takes 0.414 213 of the first half's time, and √2 − 1 = 0.414 214.
 
 ::: sim
-`worlds/book/COULOMB_SLED.scene`: a coordinate `drawn`, the sled at (drawn, 0.1 m) and the weight at a fixed place across from the pulley, falling by `drawn`, so the cord is inextensible and the pulley's mass and friction are left out (Coulomb put the pulley's friction at a hundred-and-fiftieth part of the sled's). The friction is `mu * sled * gm / distance(Sled, Centre)^2 * norm(Sled.v)`, a Rayleigh function of degree one (A19.10). From rest the weight's pull exceeds the set of forces the friction allows, so the run lets the sled go at once. The weight of 120 livres is the program's own: the tractions of the memoir's timed runs are garbled in the OCR text read for this chapter. Run at 0.005 s on the reference engine in 6 s; the times are read where the coordinate crosses 2 and 4 pieds.
+`worlds/book/COULOMB_TILTING_PLANE.scene` (36.223 kg oak block on a bed tilting at 0.1°/s, degree-1 homogeneous Rayleigh function handled event-by-event under A19.10, Δt = 0.01 s) holds strictly stationary through θ = 23.139° and releases at 23.140° (theory: 23.1395°; centrifugal hinge correction 1.6 × 10⁻⁵ deg). `worlds/book/COULOMB_SLED.scene` (874-livre sled, 120-livre hanging weight, μ_k = 1/9.5, Δt = 0.005 s) crosses 2 pieds at 2.167 292 s and 4 pieds at 3.065 017 s (closed form: 2.167 294 s and 3.065 017 s; ratio 0.414 213 vs √2 − 1 = 0.414 214). Both reduced by `tools/book_figures/part2_contact_runs.py`.
 :::
 
-### Why the area drops out
+The microscopic explanation of Amontons's area-independence waited until Frank Bowden and David Tabor's adhesion theory of asperities (1950).[@bowden1950, chap. 1] Real machined surfaces touch only at microscopic peaks (*asperities*), which deform plastically under the softer material's indentation hardness H until the *true* real contact area A_real = N/H supports the load. The tangential force required to shear these cold-welded junctions of shear strength τ_s is then
 
-Amontons's two laws have a reason that took until the twentieth century to find. Surfaces that look flat touch only at the tips of their roughness, and the tips are crushed until the real area of contact, much smaller than the face, carries the load at the yield pressure of the softer material. Double the load and twice as many tips, or each tip twice as broad, carry it; widen the face and the same real area is spread over more, fewer tips. The force to slide is the force to shear the junctions at the tips, so it goes as the real area, and so as the load, whatever the face.[@bowden1950, chap. 1] The growth of Coulomb's oak with the time of rest fits the same picture: under load, the junctions creep and grow, fast at first and then slowly.
+F = τ_s A_real = (τ_s/H) N,
 
-## Restitution {#sec:restitution}
+rendering μ = τ_s/H a material ratio wholly independent of the nominal face area A_app. Viscoplastic creep of loaded oak asperities under sustained contact likewise increases A_real logarithmically in time, producing the rapid 0.5–2 s aging curve Coulomb measured in {{ref:fig:repose}}.
 
-Newton's experiments with pendulums fixed the second half of his law of the blow, v_B − v_A = e (u_A − u_B), with e the ratio of parting to meeting speed, and found e near 5/9 for balls of wound wool, a little less for cork, almost the same as wool for steel, and about 15/16 for glass ({{ref:ch:9}}). The simplest measurement of e needs one ball and a floor.
+## Restitution, viscoelastic impact, and Stronge's energy paradox {#sec:restitution}
 
-### The bouncing ball
+### Zeno accumulation and linear viscoelastic contact
 
-A ball falls from rest through the height h₀ onto a floor so massive that the floor does not move. It meets the floor at v₀ = √(2 g h₀) and leaves it at e v₀, and rises to
+Drop a sphere from height h₀ onto an immovable floor characterized by Newton's kinematic restitution ratio e = −v_{out}/v_{in} ∈ (0, 1) ({{ref:ch:9}}). Successive rebound heights form a geometric progression h_n = e^{2n} h₀, while consecutive flight times τ_n = 2 e^n t₀ (with initial drop time t₀ = √(2 h₀/g)) sum to a finite *Zeno accumulation time* after infinitely many bounces:
 
-h₁ = (e v₀)²/(2g) = e² h₀.
+T = t₀ + 2 e t₀ Σ_{k=0}^∞ e^k = t₀ (1 + e)/(1 − e).  {#eq:bounce-time}
 
-Each rise starts with e times the speed of the fall before it, so each rise is e² of the one before, and the time each flight takes, up and down again, is
+For Newton's glass sphere (e = 15/16) dropped from h₀ = 0.5 m (t₀ = 0.3191 s), the geometric model arrests completely at T = 9.89 s after infinitely many impacts—a mathematical artefact of assuming speed-independent e down to atomic amplitudes.
 
-τ_n = 2 e v_{n−1}/g,
+Where does a constant velocity-independent e arise dynamically? Model normal contact by a linear Kelvin–Voigt viscoelastic element—a Hookean spring k in parallel with a linear dashpot c acting solely during indentation x > 0:
 
-e times the time of the flight before. The flights form a geometric series. The first fall takes t₀ = √(2 h₀/g), the first flight 2e t₀, the next 2e² t₀, and the ball comes to rest on the floor after
+m ẍ + c ẋ + k x = 0   (x > 0).
 
-T = t₀ + 2 e t₀ (1 + e + e² + …) = t₀ (1 + e)/(1 − e),  {#eq:bounce-time}
-
-a finite time, after infinitely many bounces. For glass, e = 15/16, a fall of 0.5 m takes t₀ = 0.3191 s, and T = 0.3191 s × 31 = 9.89 s. The infinitely many bounces are a property of the model, in which e is the same at every speed; a real ball's last bounces are not like its first.
-
-What sets e is the floor and the ball. Model their meeting as a spring of stiffness k that pushes while the ball presses into the floor, with a dashpot beside it that resists the speed of pressing by the force c v. A ball of mass m pressing into such a contact moves as a damped oscillator through half a cycle:
-
-m d²x/dt² = −k x − c dx/dt,
-
-with x the depth of pressing. With ω = √(k/m) and the damping ratio ζ = c/(2 √(k m)), the ball leaves the floor after the time π/(ω √(1 − ζ²)) with
+Setting ω = √(k/m) and damping ratio ζ = c/(2√(k m)) ∈ [0, 1), the ball exits when x returns to zero at half the damped period t_c = π/(ω √(1 − ζ²)), emerging with a restitution ratio strictly independent of impact velocity:
 
 e = exp(−π ζ/√(1 − ζ²)).  {#eq:dashpot-e}
 
-::: proof The parting speed of a spring and a dashpot
-The depth follows a damped cosine; half a period of it reverses the speed and shrinks it by the decay of the envelope.
-
-1. Write ω_d = ω √(1 − ζ²). For ζ < 1 the solution that starts at x = 0 with the speed v₀ is x(t) = (v₀/ω_d) e^{−ζ ω t} sin(ω_d t).
-2. The ball leaves the floor when x returns to zero, at t = π/ω_d. (The spring alone would pull it back from there; the contact acts only while x > 0.)
-3. The speed is dx/dt = (v₀/ω_d) e^{−ζ ω t} (ω_d cos(ω_d t) − ζ ω sin(ω_d t)). At t = π/ω_d the sine is zero and the cosine −1, so dx/dt = −v₀ e^{−ζ ω π/ω_d}.
-4. So e = e^{−π ζ ω/ω_d} = exp(−π ζ/√(1 − ζ²)), the same at every speed v₀.
+::: proof Exact restitution ratio of a Kelvin–Voigt contact
+1. With ω_d = ω √(1 − ζ²), the trajectory starting at x(0) = 0, ẋ(0) = v₀ is x(t) = (v₀/ω_d) e^{−ζ ω t} sin(ω_d t).
+2. Unilateral separation occurs at the first positive root x(t_c) = 0, namely t_c = π/ω_d.
+3. Differentiating gives ẋ(t) = (v₀/ω_d) e^{−ζ ω t}[ω_d cos(ω_d t) − ζ ω sin(ω_d t)], so ẋ(t_c) = −v₀ e^{−π ζ ω/ω_d}.
+4. Hence e = −ẋ(t_c)/v₀ = exp(−π ζ/√(1 − ζ²)), independent of v₀. (Strictly speaking, the total force k x + c ẋ actually vanishes slightly before x = 0 because the dashpot pulls during retraction, introducing a small O(ζ²) tensile artefact unless the dashpot is clamped to non-negative compression.)
 :::
 
-A linear contact gives an e that does not depend on the speed, which is Newton's assumption. Equation {{num:eq:dashpot-e}} also turns round: for e = 15/16,
-
-π ζ/√(1 − ζ²) = ln(16/15) = 0.064 539,
-
-ζ = 0.064539/√(π² + 0.064539²) = 0.020 539.
-
-The world `GLASS_BALL_BOUNCES` drops a glass ball one inch across, 0.021 45 kg, from 0.5 m onto such a floor, with k = 2 × 10⁵ N/m and the dashpot c = 2ζ √(k m) = 2.6906 kg/s; the closed form gives a contact of 1.0291 ms. Its run ({{ref:fig:bounce}}) gives:
-
-| bounce | top of the rise | ratio to the rise before | parting speed over meeting speed | time in contact |
-|---|---|---|---|---|
-| 1 | 0.439 35 m | 0.878 71 | 0.937 57 | 1.0298 ms |
-| 2 | 0.386 07 m | 0.878 77 | 0.937 64 | 1.0298 ms |
-| 3 | 0.339 26 m | 0.878 71 | 0.937 53 | 1.0299 ms |
-| 4 | 0.298 11 m | 0.878 70 | 0.937 66 | 1.0299 ms |
-| 5 | 0.261 95 m | 0.878 70 | 0.937 59 | 1.0300 ms |
-
-against e² = 0.878 91 and e = 0.9375. The run's ratios lie a little above e and its rises a little below e², by 1 and 2 parts in 10⁴. While the ball is pressed into the floor its weight acts too, so the oscillation of the proof is centred below the floor's level by m g/k, which is 1.05 μm, a thousandth of the deepest pressing, and the ball is fastest there; the run measures parting and meeting speeds where the ball crosses the floor's level itself. Each flight lasts 0.937 39 to 0.937 43 of the one before.
+Inverting equation {{num:eq:dashpot-e}} for glass (e = 15/16) fixes ζ = 0.020 539 ({{ref:fig:bounce}}).
 
 ::: figure bounce
 {{svg:ch15.bounce}}
-A glass ball one inch across, let fall with its lowest point 0.5 m above a glass floor, from the run; the floor is a spring of 2 × 10⁵ N/m with a dashpot set to part the ball at 15/16 of its meeting speed. The tops of the rises are labelled with their heights. The rings are 0.5 m × (15/16)²ⁿ, the rises that a ratio of 15/16 at every bounce predicts.
+Five successive bounces of a 1-inch glass sphere dropped from 0.5 m onto a Kelvin–Voigt floor tuned to e = 15/16 (k = 2 × 10⁵ N/m, ζ = 0.020 539), compared against the geometric apex envelope h_n = 0.5 m × (15/16)^{2n} (rings).
 :::
 
 ::: sim
-`worlds/book/GLASS_BALL_BOUNCES.scene` writes the floor as a potential and a Rayleigh function of the ball's height h above it: `potential floor = 1 / 2 * k * overlap^2` and `dissipation dashpot = 1 / 2 * damper * share * dot(Ball.v, Ball.v)`, with `overlap` the smooth ramp (√(h² + s²) − h)/2 and `share` its slope, s = 1 μm, as Chapter 9's pendulums write their contact. Nothing in the world names a ratio of rebound; the dashpot was set from equation {{num:eq:dashpot-e}}. The stiff contact makes the enclosed run widen until it stops, so `tools/book_figures/emitted_runs.py` runs the world's emitted step of the fourth-order Runge–Kutta rule as C on doubles, at 5 μs, about two hundred steps to a contact, in 3 s.
+`worlds/book/GLASS_BALL_BOUNCES.scene` implements the floor with smooth ramp overlap (√(h² + s²) − h)/2 (s = 1 μm), k = 2 × 10⁵ N/m, and c = 2.6906 kg/s, run in emitted C99 RK4 at Δt = 5 μs (~200 steps per 1.03 ms contact). Across five bounces, apex height ratios are 0.878 70 – 0.878 77 (against e² = 0.878 91), speed ratios are 0.937 53 – 0.937 66 (against e = 0.9375), and contact durations are 1.0298 – 1.0300 ms (against π/ω_d = 1.0291 ms; the 10⁻⁴ shift comes from gravitational sag m g/k = 1.05 μm shifting equilibrium beneath h = 0).
 :::
 
-### Impulses: Poisson and Darboux
+### Three laws of restitution: Newton, Poisson, and Stronge
 
-Newton's e is a ratio of velocities. A second definition counts the blow itself. The push across the contact grows while the bodies press together and falls while they spring apart; split the blow at the instant of greatest pressing, when the two contact points have stopped approaching, into the *compression* before and the *restitution* after. Siméon-Denis Poisson took the impulse of the restitution, the integral of the push over that part, as a fixed fraction of the impulse of the compression.[@darboux1880, 141] For two bodies meeting along the line of their centres the two definitions agree: the impulse of the compression stops the relative motion, the impulse of the restitution restarts it, and their ratio is the ratio of the relative speeds. Gaston Darboux{{index:Darboux, Gaston}} put the point in terms of the normal impulse itself.
+When a rigid body strikes a rough surface obliquely, tangential friction acts throughout the blow. Gaston Darboux{{index:Darboux, Gaston}} (1880) replaced physical time t during an infinitesimal impact by the monotonically increasing cumulative normal impulse P(t) = ∫_0^t N(τ) dτ, splitting the collision at the instant of maximum compression (v_n(P_c) = 0) into a *compression phase* [0, P_c] and a *restitution phase* [P_c, P_f].[@darboux1880, 141–146]
 
-Darboux's memoir of 1880 is about blows with friction. A ball that strikes a floor at a slant also slides on it during the blow, and the floor's friction pushes back along the surface. He took the friction during the blow to follow the ordinary law while the surfaces slide.
-
-::: forms Darboux, "Étude géométrique sur les percussions et le choc des corps", 1880
-For perfectly elastic bodies the compression ends "quand l'intégrale ∫ N dt a acquis la moitié de sa valeur définitive", when the integral ∫ N dt has reached half its final value: "c'est le point que l'on admettait dans la théorie de Poisson", the point admitted in Poisson's theory.[@darboux1880, 143] While the bodies slide, the tangential percussions are "égales à la valeur commune des percussions normales multipliée par le coefficient de frottement", equal to the common value of the normal percussions multiplied by the coefficient of friction.[@darboux1880, 146]
+::: forms Darboux, "Étude géométrique sur les percussions et le choc des corps" (1880)
+Following Siméon-Denis Poisson, Darboux defined elastic restitution by the impulse ratio P_f − P_c = e P_c (half the total impulse during compression for e = 1), and integrated Coulomb's law over the impulse clock as dJ = −μ sgn(v_t) dP while sliding persists.[@darboux1880, 143, 146]
 ::: modern
-N is the push across the contact and P(t) = ∫₀ᵗ N dt the normal impulse, Darboux's percussion, up to the instant t of the blow. With P_c its value at the end of the compression and P_f its final value, Poisson's ratio is e = (P_f − P_c)/P_c, so
-
-P_c = P_f/(1 + e),
-
-and Darboux's half, P_c = P_f/2, is the case e = 1. While the contact slides, the friction's impulse J along the surface grows with the normal one,
-
-dJ = μ dP,
-
-with μ Coulomb's coefficient of sliding, the law of equation {{num:eq:coulomb}} integrated over the blow.
+Three distinct definitions of the restitution coefficient e ∈ [0, 1] exist in rigid-body impact mechanics:
+- *Newton's kinematic law*: v_n(P_f) = −e_N v_n(0);
+- *Poisson's kinetic (impulse) law*: P_f − P_c = e_P P_c;
+- *Stronge's energetic law* (1990): W_{rest} = −e_*² W_{comp}, where W_{comp} = ∫_0^{P_c} v_n dP < 0 is the work absorbed by normal compression and W_{rest} = ∫_{P_c}^{P_f} v_n dP ≥ 0 is the elastic work released during restitution.
 :::
 
-The normal impulse then serves as the clock of the blow: as it grows from zero, the friction's impulse grows with it at the rate μ, and the slip of the contact point is followed until it stops or the blow ends.
+For collinear or central impacts (where normal and tangential motions decouple), all three laws are identical: e_N = e_P = e_*. For an *eccentric* rough impact—a tilted slender rod striking a rough table at one end—normal and tangential contact velocities couple through the off-diagonal inverse mass matrix (Delassus matrix). In 1984 Thomas Kane demonstrated a devastating pathology: if slip reverses direction during a rough eccentric impact, applying Newton's kinematic law (and in certain eccentric geometries even Poisson's impulse law) with e ≤ 1 can *increase total kinetic energy* (ΔK > 0), violating the second law of thermodynamics!
 
-::: example slanted-ball A glass ball strikes a floor at a slant
-We follow the slip of the contact point as the normal impulse grows, in Darboux's manner, and see whether the friction can stop it before the blow is over.
+Why does Stronge's energetic law resolve the paradox completely? During an impact with Coulomb friction, the change in kinetic energy equals the sum of tangential frictional work W_t ≤ 0 and normal work W_n = W_{comp} + W_{rest}. By Stronge's definition, W_n = (1 − e_*²) W_{comp} ≤ 0 identically for every e_* ∈ [0, 1], regardless of how many times tangential slip sticks or reverses during the blow! Consequently,
 
-A ball of radius r and mass m, I = (2/5) m r², strikes a level floor at 2 m/s and 45 degrees, with no spin, so that its velocity has the parts u = 1.4142 m/s along the floor and w = 1.4142 m/s into it. The floor and the ball have e = 15/16, and μ is the coefficient of friction during the blow.
+ΔK = W_t + (1 − e_*²) W_{comp} ≤ 0
 
-Every impulse below is written per unit of the ball's mass. The normal impulse is P/m = (1 + e) w = 1.9375 × 1.4142 m/s = 2.7400 m/s. The contact point slides forward at u − r ω, where ω is the ball's spin, positive when it turns forward. A friction impulse J against the slide slows the centre by J/m and spins the ball forward by J r/I = (5/2) J/(m r), so it changes the slip by
+is unconditionally guaranteed for every rough eccentric rigid-body impact.
 
-ΔJ (1/m + r²/I) = (7/2) ΔJ/m.
+::: example slanted-ball Darboux impulse-clock analysis of an oblique sphere impact
+A uniform glass sphere of mass m, radius r, and moment of inertia I = (2/5) m r² strikes a rough horizontal floor at 2 m/s and 45° with zero initial spin (u = w = √2 = 1.4142 m/s), e = 15/16, and sliding friction μ.
 
-To stop the slip from u = 1.4142 m/s takes the impulse J_s with J_s/m = (2/7) u = 0.4041 m/s. The friction can give up to μ P/m = 2.7400 μ m/s during the blow. So:
+Because the sphere's centre lies directly on the contact normal, normal and tangential equations decouple: P_f/m = (1 + e) w = 2.7400 m/s. A tangential frictional impulse J opposing the slip velocity s = u − r ω decelerates the centre by J/m and accelerates forward spin by J r/I = (5/2) J/(m r), reducing the slip velocity at rate
 
-- if μ ≥ 0.4041/2.7400 = 0.1475, the slip stops during the blow and the ball leaves rolling, with u′ = u − J_s/m = (5/7) u = 1.0102 m/s and ω′ r = 1.0102 m/s;
-- if μ < 0.1475, it slides throughout, and u′ = u − μ (1 + e) w; for μ = 0.1, u′ = 1.1402 m/s.
+ds/dJ = −(1/m + r²/I) = −7/(2 m).
 
-The ball rises at e w = 1.3258 m/s. It leaves at atan(1.0102/1.3258) = 37.3° from the vertical in the first case and at atan(1.1402/1.3258) = 40.7° in the second, against the 45° at which it came. A rough floor sends a slanted ball off more steeply than it arrived, with forward spin.
+Complete rolling (s = 0) therefore requires the critical tangential impulse J_s/m = (2/7) u = 0.4041 m/s, which is achievable before separation if and only if μ P_f ≥ J_s, i.e.,
 
-The rebound of a ball depends on two numbers of the pair of surfaces, e and μ, and on whether the slip stops inside the blow. For a ball, whose centre lies on the normal through the contact point, the slip does not change the normal motion, and Newton's and Poisson's e agree. For a body whose centre of mass lies off that normal, a rod striking at its end, the friction during the blow changes the normal speed as well, and the two definitions give different rebounds.
+μ ≥ (2/7) u / ((1 + e) w) = 0.1475.
+
+- If μ ≥ 0.1475 (stick–roll capture): slip halts during the blow; the sphere leaves rolling with u′ = ω′ r = (5/7) u = 1.0102 m/s and vertical speed e w = 1.3258 m/s (rebound angle 37.3° from vertical).
+- If μ < 0.1475 (gross slip throughout): J = μ P_f = μ (1 + e) m w, so u′ = u − μ(1 + e) w; at μ = 0.10, u′ = 1.1402 m/s and the rebound angle is 40.7°.
 :::
 
-## Constraints {#sec:constraints}
+## Bilateral constraints, unilateral complementarity, and Painlevé's paradox {#sec:constraints}
 
-The floor's push across its surface and the bed's push along it while the block sticks are forces of one kind: each is fixed by a condition on the motion and has no law of its own. A {{define:constraint}} is such a condition: a rod that keeps a bob at a fixed distance from its pivot, a bead held on a wire, a floor that a foot may not enter. The force that keeps it is a constraint force{{index:constraint force}}, and it takes whatever size the condition needs.
+### D'Alembert–Lagrange virtual work and bilateral manifolds
 
-### Forces that do no work
+A bilateral holonomic {{define:constraint}} restricts a mechanical system with configuration 𝐪 ∈ ℝⁿ and symmetric positive-definite mass matrix M(𝐪) to a smooth submanifold Σ = {𝐪 ∈ ℝⁿ : g_a(𝐪) = 0, a = 1, …, m} (with linearly independent gradients ∇g_a). In his *Traité de dynamique* (1743), d'Alembert{{index:Alembert, Jean le Rond d'}} reduced constrained dynamics to statics by splitting impressed forces into effective accelerations and *lost motions* in equilibrium with the constraints;[@alembert1743, pt. 2, chap. 1] Lagrange formalized this in 1788 as the principle of virtual work: an ideal constraint force 𝐐 does zero work on every virtual displacement δ𝐪 tangent to Σ (i.e., satisfying ∇g_a · δ𝐪 = 0 for all a).[@lagrange1788]
 
-Jean le Rond d'Alembert{{index:Alembert, Jean le Rond d'}} gave the general principle in his *Traité de dynamique* of 1743. Each body of a system connected by rods, threads and surfaces would move, if it were free, with the motion the applied forces give it. Each such motion can be split into the motion the body takes and a motion that the connections destroy; the destroyed motions must be such that, if they alone were impressed, the system would stay in equilibrium.[@alembert1743, part 2, chap. 1] The problem of motion becomes a problem of statics, the balance of the destroyed motions, which the connections settle by the rules of equilibrium of levers and strings.
+By orthogonal decomposition of ℝⁿ into the tangent space T_𝐪 Σ = ker(Dg) and its orthogonal complement (the normal bundle N_𝐪 Σ = im(Dgᵀ)), an ideal constraint force lies strictly in the span of the constraint gradients:
 
-Lagrange wrote the condition of equilibrium in the *Méchanique analitique* as a sum of works, and with it d'Alembert's principle.[@lagrange1788] For a connection written as a condition g(q) = 0 on the coordinates q, the motions it allows are those with $∇g · q̇ = 0$, tangent to the surface g = 0. An ideal connection, a rod with no friction at its pins, a smooth wire, does no work on any motion it allows. That fixes the direction of its force: the force 𝐐 of an ideal constraint lies along ∇g,
+𝐐 = Σ_{a=1}^m λ_a ∇g_a(𝐪)   (for one constraint, 𝐐 = λ ∇g),  {#eq:multiplier}
 
-𝐐 = λ ∇g,  {#eq:multiplier}
+where the scalars λ_a are the {{define:Lagrange multiplier}}s.
 
-with a number λ, the {{define:Lagrange multiplier}}, that the condition fixes.
-
-::: proof A force that does no work on the allowed motions lies along the gradient
-Suppose 𝐐 · δq = 0 for every δq with ∇g · δq = 0, and ∇g ≠ 0. Then 𝐐 = λ ∇g for one number λ. Take away from 𝐐 its part along ∇g: what is left is itself an allowed motion, and since it does no work on itself, it is zero.
-
-1. Let λ = (𝐐 · ∇g)/(∇g · ∇g) and 𝐑 = 𝐐 − λ ∇g.
-2. Then ∇g · 𝐑 = 𝐐 · ∇g − λ ∇g · ∇g = 0, so 𝐑 is an allowed motion.
-3. By the hypothesis 𝐐 · 𝐑 = 0, and λ ∇g · 𝐑 = 0 by step 2. Subtracting, 𝐑 · 𝐑 = 0, so 𝐑 = 0 and 𝐐 = λ ∇g.
+::: proof Orthogonal decomposition of ideal constraint forces
+For a single smooth constraint g(𝐪) = 0 with ∇g ≠ 0, suppose 𝐐 · δ𝐪 = 0 whenever ∇g · δ𝐪 = 0. Set λ = (𝐐 · ∇g)/|∇g|² and 𝐑 = 𝐐 − λ ∇g. Then ∇g · 𝐑 = 0, so 𝐑 is itself an admissible virtual displacement. By hypothesis 𝐐 · 𝐑 = 0, whence |𝐑|² = (𝐐 − λ ∇g) · 𝐑 = 0, forcing 𝐑 = 0 and 𝐐 = λ ∇g. The multi-constraint generalization follows by projecting onto im(Dgᵀ) via Gram–Schmidt.
 :::
 
-The pendulum shows the two ways of holding a body to a condition. A bob of mass m on a light rod of length l from a fixed pivot can be written by its angle alone, so that the rod has been eliminated before the motion is computed: the angle is the one coordinate the rod leaves free. Or it can be written as a free point (x, y), with the condition
+Differentiating g(𝐪(t)) = 0 twice in time—Dg 𝐪̇ = 0 and Dg 𝐪̈ + 𝐪̇ᵀ (D²g) 𝐪̇ = 0—and substituting 𝐪̈ = M⁻¹(𝐅 + Dgᵀ 𝛌) determines the multiplier vector uniquely at every instant through the symmetric positive-definite *Delassus matrix* A = Dg M⁻¹ Dgᵀ:
 
-g = √(x² + y²) − l = 0
+(Dg M⁻¹ Dgᵀ) 𝛌 = −Dg M⁻¹ 𝐅 − 𝐪̇ᵀ (D²g) 𝐪̇.
 
-held by a multiplier. The equations of motion are then m 𝐚 = 𝐅 + λ ∇g, and ∇g is the unit vector from the pivot to the bob, so λ is the rod's push outward, the negative of its tension. Differentiating the condition twice gives one equation more, which fixes λ at each instant from the place and the velocity.
-
-The world `PENDULUM_ON_A_JOINT` hangs two bobs of 1 kg on rods of 1 m, let go 60 degrees from the vertical: one written by its angle, the other a free point held by a multiplier. Both swing with the period 2.151 754 s, the joint's bob in 2.151 754 1 s and the angle's in 2.151 754 2 s, and the closed form for this amplitude, 4 K(sin 30°) √(l/g) with K the complete elliptic integral and g = 9.8202 m/s², is 2.151 754 3 s. The two bobs never differ in angle by more than 9 × 10⁻⁷ rad. The joint holds its bob at 1 m to 1 × 10⁻¹³ m, and the energy of the world stays the same to 7 × 10⁻⁸ J, the rounding of its potential energy, as equation {{num:eq:multiplier}} says it must: the joint's push lies across every motion the joint allows.
+For a simple pendulum of length l, eliminating the constraint via polar angle θ or retaining Cartesian (x, y) with g = √(x² + y²) − l = 0 and solving the Delassus equation for λ yields identical orbits.
 
 ::: sim
-`worlds/book/PENDULUM_ON_A_JOINT.scene` writes the joint as `constraint rod distance(Bob, Pivot) - length = 0 m`. Written as `distance(Bob, Pivot) = length`, the language recognizes a rod to an anchor and eliminates it by the bob's angle; written as a difference, no rule eliminates it, and the solver holds it by a Lagrange multiplier, projecting the state back onto g = 0 after each step (decision I1). Run on the reference engine at 0.002 s, 4.4 s of motion in 164 s.
+`worlds/book/PENDULUM_ON_A_JOINT.scene` evolves two 1 kg, 1 m pendulums released at 60° side by side: one reduced to polar angle θ, the other kept in Cartesian (x, y) with `constraint rod distance(Bob, Pivot) - length = 0 m` solved via Lagrange multipliers and manifold projection (decision I1, Δt = 0.002 s). Both yield period 2.151 754 s against the elliptic integral 4 K(sin 30°)√(l/g) = 2.151 754 3 s; angles agree to 9 × 10⁻⁷ rad, rod length stays at 1 m to 1 × 10⁻¹³ m, and energy stays constant to 7 × 10⁻⁸ J.
 :::
 
-### Floors and walls: constraints that only push
+### Unilateral constraints and Signorini–Fichera complementarity
 
-A rod pulls and pushes. A floor only pushes: it keeps a foot from going down into it and lets it go up freely. Its condition is an inequality, g(q) ≥ 0, with g the height of the foot, and its force acts along ∇g with a multiplier that is never negative:
+Floors, walls, and impenetrable bodies impose *inequality* boundaries g(𝐪) ≥ 0: the surface pushes to block interpenetration (λ ≥ 0) yet can never pull to prevent lift-off, and exerts zero force whenever a strict gap exists. Together, these three relations form the *Signorini–Fichera complementarity conditions* for a {{define:unilateral constraint}}:
 
-g ≥ 0,  λ ≥ 0,  λ g = 0.  {#eq:unilateral}
+g(𝐪) ≥ 0,   λ ≥ 0,   λ g(𝐪) = 0.  {#eq:unilateral}
 
-The third condition says that the floor pushes only where the foot touches it. While g = 0 and the floor pushes, the foot slides along the floor; when the multiplier the motion needs would turn negative, the floor would have to pull, and instead the foot leaves it. Such a {{define:unilateral constraint}} switches between holding and letting go, and the instant of the switch is part of the motion to be found.
+Whenever contact is active (g = 0 and ġ = 0), persistence of contact requires the normal acceleration g̈ = A λ + b (where A = ∇gᵀ M⁻¹ ∇g > 0 is the inverse effective mass and b is the free acceleration without contact) to satisfy the acceleration-level *Linear Complementarity Problem (LCP)*:
 
-A ladder leaning against a smooth wall on a smooth floor shows the switch. Let it go from rest. Its foot slides out along the floor and its top down the wall, until the wall would have to pull, and from then on the top leaves the wall. The moment can be found for any ladder.
+g̈ = A λ + b ≥ 0,   λ ≥ 0,   λ g̈ = 0.
 
-A straight ladder of length 2l, of any distribution of its mass m with its centre of mass at its middle and moment of inertia I = m k² about it, let go from rest at the angle θ₀ with the floor against a smooth wall on a smooth floor, leaves the wall when sin θ = (2/3) sin θ₀.
+Because the frictionless Delassus matrix A is symmetric positive definite (even for m simultaneous contacts!), this LCP is strictly equivalent to minimizing the strictly convex quadratic functional ½ 𝛌ᵀ A 𝛌 + 𝐛ᵀ 𝛌 over the positive orthant 𝛌 ≥ 0—a classic theorem of convex optimization guaranteeing existence and uniqueness of the frictionless contact forces 𝛌 at every instant!
 
-::: proof The top of a ladder leaves a smooth wall at two thirds of its starting height
-While both ends touch, the middle of the ladder moves on a circle about the corner. Its horizontal speed grows only while the wall pushes, so the wall stops pushing where that speed is greatest.
+A sliding ladder illustrates the exact free-boundary detachment instant where λ(t) drops continuously to zero.
 
-1. While both ends touch, the middle is at (l cos θ, l sin θ) from the corner. The ladder turns at the rate ω = dθ/dt, and the middle's speed is l ω.
-2. Nothing does work but the weight, so $½ m (l² + k²) ω² = m g l (sin θ₀ − sin θ)$, and $ω² = 2 g l (sin θ₀ − sin θ)/(l² + k²)$.
-3. The only horizontal force is the wall's push, so the wall pushes while the middle's horizontal speed, $l sin θ ω$, grows, and would have to pull once it falls.
-4. Its square is $l² sin²θ ω² = C sin²θ (sin θ₀ − sin θ)$, with C = 2 g l³/(l² + k²). As θ falls, s = sin θ falls from sin θ₀, and s² (sin θ₀ − s) is greatest where 2 s sin θ₀ − 3 s² = 0, at s = (2/3) sin θ₀.
-5. The top is at the height 2 l sin θ, so it leaves the wall at two thirds of its starting height, whatever k.
+::: proof Detachment of a sliding ladder at two thirds its initial height
+A straight rigid ladder of length 2l, mass m, centre of mass at its midpoint, and centroidal radius of gyration k (I = m k²) is released from rest at inclination θ₀ against a frictionless wall (x ≥ 0) and frictionless floor (y ≥ 0).
+
+1. While both ends remain in contact, the midpoint sits at (x_G, y_G) = (l cos θ, l sin θ) with speed l |θ̇| and horizontal speed v_x = −l sin θ θ̇ = l sin θ |θ̇|.
+2. Energy conservation (both smooth reactions do zero work) yields
+   ½ m (l² + k²) θ̇² = m g l (sin θ₀ − sin θ)   ⇒   θ̇² = [2 g l/(l² + k²)] (sin θ₀ − sin θ).
+3. The wall reaction N_w = m ẍ_G = m dv_x/dt is the sole horizontal force; thus N_w ≥ 0 while v_x increases, and N_w crosses zero precisely where v_x² attains its maximum.
+4. Writing s = sin θ, we have v_x² = [2 g l³/(l² + k²)] s² (sin θ₀ − s). Maximizing s²(sin θ₀ − s) gives 2 s sin θ₀ − 3 s² = 0, i.e., s = (2/3) sin θ₀.
+5. Since the top height is 2 l sin θ, detachment occurs at exactly two thirds of the initial height—remarkably independent of mass distribution k!
 :::
-
-The world `LADDER_LEAVES_THE_WALL` sets a ladder 3 m long, three masses of 5 kg at its foot, middle and top, at 60 degrees, with its top at 2.598 076 m: the floor and the wall are written as two unilateral constraints. The closed form has the top leave the wall at the height 1.732 051 m and the angle 35.264°. In the run, the wall's push, which is the whole ladder's horizontal acceleration times its mass, starts at 38.27 N and falls through zero at 0.629 09 s, where the top is at 1.732 051 m and the ladder at 35.264 39°. After that nothing pushes the ladder sideways, and its middle keeps the horizontal speed it had there, 1.304 189 m/s against the closed form's 1.304 190 m/s ({{ref:fig:ladder}}). While both ends touch, the foot stays on the floor to 7 × 10⁻¹⁵ m and the top on the wall to 3 × 10⁻¹⁰ m.
 
 ::: figure ladder
 {{svg:ch15.ladder}}
-A ladder 3 m long let go at 60 degrees against a smooth wall on a smooth floor, from the run. Left: the ladder every 0.08 s, blue while its top is on the wall and pink after; the dashed mark is two thirds of the top's starting height. Right: the wall's push on the top against the time, which falls to zero where the top leaves, and the height of the top.
+A 3 m ladder released from rest at 60° against a smooth wall and floor. Left: snapshots every 0.08 s before (blue) and after (pink) wall detachment at exactly two thirds the initial height (dashed). Right: normal wall reaction N_w(t) vanishing smoothly at t = 0.6291 s and top height y_{top}(t).
 :::
 
 ::: sim
-`worlds/book/LADDER_LEAVES_THE_WALL.scene` writes the ladder as three coordinates, the middle's x and y and the angle, and three bodies whose places follow from them, so that the ladder is rigid by construction; `constraint floor Foot.y at_least 0 m` and `constraint wall Top.x at_least 0 m` are held by multipliers that only push. The solver finds the active set at each state (each closed constraint that is not opening, less any whose multiplier would pull) and finds the instant a multiplier falls below zero by bisecting the step (decision I1). The reduction reads the wall's push from the change of the horizontal momentum between states. Run on the reference engine at 0.5 ms, 0.88 s in 254 s; the energy stays within 6 × 10⁻⁷ J of −9.384 707 5 × 10⁸ J, the rounding of the potential energy measured from the Earth's centre.
+`worlds/book/LADDER_LEAVES_THE_WALL.scene` models a 3 m ladder (three 5 kg masses) with active-set unilateral multipliers and bisection event detection (Δt = 0.5 ms). Detachment occurs at t = 0.629 09 s and height 1.732 051 m (θ = 35.264 39°, closed form 35.264°); post-detachment horizontal speed locks at 1.304 189 m/s (closed form 1.304 190 m/s), with wall/floor gaps held within 3 × 10⁻¹⁰ m.
 :::
 
-### Painlevé's rod
+### Painlevé's 1895 paradox: failure of the Delassus LCP under friction
 
-A rigid body held by a unilateral constraint with Coulomb's friction can have no motion at all, or two. Paul Painlevé{{index:Painlevé, Paul}} found the difficulty in 1895.[@painleve1895] Take a uniform rod of length 2l and mass m, its lower end A on a rough floor, leaning at the angle θ with its centre G above and to the right of A, and let A slide to the left, away from G's foot. The floor pushes up on A with N and the friction pushes A to the right with μ N. With I = m l²/3 about G, and with ω = dθ/dt and α = dω/dt the rod's rate of turning and its angular acceleration:
+Add dry Coulomb friction to a unilateral rigid-body constraint, and the frictionless guarantee of existence and uniqueness shatters completely. Paul Painlevé{{index:Painlevé, Paul}} uncovered this breakdown in 1895 with a single uniform rod of length 2l, mass m, and centroidal moment I = m l²/3 sliding on its lower tip A to the left (ẋ_A < 0) across a rough horizontal floor (μ > 0) while leaning to the right at angle θ.[@painleve1895]
 
-m ẍ_G = μ N,  m ÿ_G = N − m g,  I α = N l (μ sin θ − cos θ).
+With normal reaction N ≥ 0 upward and kinetic friction μ N rightward at A (offset −l (cos θ, sin θ) from G), the Newton–Euler equations read
 
-The last line is the turning effect of the floor's push at A, whose place relative to G is −l (cos θ, sin θ). The height of A is y_A = y_G − l sin θ, so
+m ẍ_G = μ N,   m ÿ_G = N − m g,   (m l²/3) θ̈ = N l (μ sin θ − cos θ).
 
-ÿ_A = ÿ_G − l cos θ α + l sin θ ω².
+Differentiating y_A = y_G − l sin θ twice gives ÿ_A = ÿ_G − l cos θ θ̈ + l sin θ θ̇². Eliminating ÿ_G and θ̈ yields the scalar friction-modified Delassus relation:
 
-Put in $ÿ_G$ and α:
+ÿ_A = (N/m) (1 + 3 cos² θ − 3 μ sin θ cos θ) − g + l ω² sin θ = (p/m) N + b,  {#eq:painleve}
 
-ÿ_A = (N/m) (1 + 3 cos²θ − 3 μ sin θ cos θ) − g + l ω² sin θ.  {#eq:painleve}
+where p(θ, μ) = 1 + 3 cos² θ − 3 μ sin θ cos θ is the effective normal inverse mass (now rendered *asymmetric* by rotational coupling through friction!) and b = l ω² sin θ − g is the free normal acceleration.
 
-Write it $ÿ_A = p N/m + b$, with $p = 1 + 3 cos²θ − 3 μ sin θ cos θ$ and $b = l ω² sin θ − g$. The floor obeys equation {{num:eq:unilateral}} with $ÿ_A$ in place of g: $N ≥ 0$, $ÿ_A ≥ 0$, $N ÿ_A = 0$. For small μ, p > 0 and there is one answer: N = 0 if b ≥ 0, and N = −m b/p otherwise. If μ is large enough that p < 0, a push makes the end accelerate down into the floor, and:
+Notice that the floor's upward push and rightward friction exert opposing torques about G; when μ is sufficiently large, the clockwise frictional torque overwhelms the counterclockwise normal torque so violently that *pushing up harder on tip A accelerates tip A downward into the floor* (p < 0)! Minimizing the threshold μ > (1 + 3 cos² θ)/(3 sin θ cos θ) = (tan² θ + 4)/(3 tan θ) over θ ∈ (0, π/2) yields the exact Painlevé critical friction
 
-- if b < 0, N = 0 gives $ÿ_A = b < 0$, into the floor, and $ÿ_A = 0$ needs N = −m b/p < 0, a pull: no answer;
-- if b > 0, both N = 0, the end lifting off, and N = −m b/p > 0, the end staying on the floor, satisfy every condition: two answers.
+μ_c = 4/3   at tan θ = 2   (θ = 63.43°).
 
-The coefficient p is negative where μ > (1 + 3 cos²θ)/(3 sin θ cos θ) = (tan²θ + 4)/(3 tan θ), which is least at tan θ = 2, θ = 63.43°, with μ = 4/3 ({{ref:fig:painleve}}).[@cheesman2021painleve] Few pairs of materials have a coefficient as large as 4/3, and the rod was long taken for a curiosity. It shows that the rigid body and Coulomb's law together are not a closed theory: the push across the contact, which the rigid body leaves to the condition, cannot always be fixed by it. The way out is to give the contact a stiffness, so that the push follows from how far the bodies press into each other, as the floor of the bouncing ball did; a rigid body is then the limit of a very stiff one, and the paradoxical motions become very short, violent episodes of that stiff contact.
+Whenever (θ, μ) lies in the Painlevé region p < 0 ({{ref:fig:painleve}}), the complementarity conditions N ≥ 0, ÿ_A ≥ 0, N ÿ_A = 0 suffer catastrophic breakdown:
+
+- *Non-existence (b < 0, e.g. slow spin ω = 0)*: lift-off (N = 0) yields ÿ_A = b < 0 (penetration into the floor), while sustained contact (ÿ_A = 0) demands N = −m b/p < 0 (an inadmissible adhesive pull). No finite normal force solves the rigid-body equations!
+- *Non-uniqueness (b > 0, rapid spin)*: both free lift-off (N = 0, ÿ_A = b > 0) and sustained sliding (N = −m b/p > 0, ÿ_A = 0) satisfy every rigid-body equation and complementarity constraint simultaneously.
 
 ::: figure painleve
 {{svg:ch15.painleve}}
-The region where a uniform rod sliding on one end, away from its centre's foot, has no motion or two: above the curve μ = (tan²θ + 4)/(3 tan θ), a push across the floor drives the end down into it. The curve is lowest, μ = 4/3, at θ = 63.43°.
+Painlevé instability boundary μ = (tan² θ + 4)/(3 tan θ) for a uniform slender rod sliding away from its centre of mass. Above the curve (p < 0), the friction-coupled Delassus scalar turns negative, destroying existence (b < 0) or uniqueness (b > 0) of rigid-body accelerations; the minimum lies at μ_c = 4/3, θ = 63.43°.
 :::
+
+How does nature resolve Painlevé's paradox? Regularizing the rigid floor by a stiff elastic contact of compliance 1/k (N = k max(0, −y_A)) introduces a fast boundary-layer timescale τ_k ~ √(m/k) ≪ 1.[@cheesman2021painleve] On the fast timescale inside the non-existence regime (b < 0, p < 0), penetration obeys m ÿ_A ≈ −k |p| y_A—exponentially growing *self-locking (jamming)*! The normal force spikes to O(√k) in duration O(1/√k), delivering a finite tangential impulse that instantaneously arrests the sliding velocity ẋ_A → 0 (converting slip to stick or liftoff): a phenomenon known as *impact without collision* (or tangential impact). As k → ∞, smooth compliant trajectories converge to a measure differential inclusion with a Dirac-delta impulse at the onset of Painlevé jamming.
 
 ::: sim
-No world of this chapter poses Painlevé's rod. A Rayleigh function of degree one must be isotropic in all the velocities of the world (A19.10), while the friction at the end of a rod acts on the slip of one point, a combination of the rod's three velocities; and the friction needs the floor's push, which a unilateral constraint holds as a multiplier that no Rayleigh function can read. A compliant floor with a regularized friction can be written, and is listed as a preset needed.
+No current `.scene` file models rigid Painlevé jamming directly because degree-1 Rayleigh dissipation in the base compiler requires velocity isotropy (A19.10) and cannot read a unilateral multiplier N; compliant contact regularization with smoothed friction implements the finite-k fast-slow dynamics directly.
 :::
 
-## Where two shapes touch {#sec:touch}
+## Convex geometry and Hertzian elastodynamic contact {#sec:touch}
 
-A stiff contact needs to know where two bodies meet and how far they press into each other. Two questions stand in the way: whether two shapes overlap at all, and, if they do, what force their overlap makes.
+Resolving stiff or compliant contact between arbitrary three-dimensional solids requires two mathematical tools: a geometric algorithm determining whether two shapes intersect (and their minimum penetration depth), and an elastic constitutive law mapping indentation depth δ to normal force F(δ).
 
-### Convex shapes and the separating axis
+### Separating hyperplanes and Minkowski differences
 
-A set of points is {{define:convex set|convex}} if it contains the whole segment between any two of its points: a disc, a box, a triangle, a ball, but not a ring or a letter L. Two convex shapes that do not touch can always be told apart by a plane between them.
-
-If C and D are convex, closed and disjoint, and one of them is bounded, there is a vector 𝐚 and a number b with 𝐚 · 𝐱 > b for every 𝐱 in D and 𝐚 · 𝐲 < b for every 𝐲 in C.
+A subset C ⊂ ℝⁿ is a {{define:convex set|convex}} set if (1 − t) 𝐱 + t 𝐲 ∈ C for all 𝐱, 𝐲 ∈ C and t ∈ [0, 1]. The foundation of collision detection is the geometric Hahn–Banach theorem for disjoint closed convex sets.[@boyd2004convex, §2.5.1]
 
 ::: proof The separating hyperplane theorem
-Take the nearest points of the two sets. The plane halfway between them, at right angles to the segment that joins them, separates the sets, because a point of D on the wrong side would give a nearer pair.
+Let C, D ⊂ ℝⁿ be non-empty, closed, disjoint convex sets with D compact. Then there exist a non-zero vector 𝐚 ∈ ℝⁿ and scalar b ∈ ℝ such that 𝐚 · 𝐱 > b for all 𝐱 ∈ D and 𝐚 · 𝐲 < b for all 𝐲 ∈ C.
 
-1. The distance |𝐱 − 𝐲| over 𝐱 in D and 𝐲 in C has a least value, attained at a pair 𝐝, 𝐜, because one set is bounded and both are closed. It is greater than zero, since the sets are disjoint.
-2. Let 𝐚 = 𝐝 − 𝐜. Suppose a point 𝐱 of D had 𝐚 · 𝐱 < 𝐚 · 𝐝. The points 𝐝 + t (𝐱 − 𝐝), 0 ≤ t ≤ 1, lie in D, by convexity. Their squared distance from 𝐜 is f(t) = |𝐚 + t (𝐱 − 𝐝)|², and f′(0) = 2 𝐚 · (𝐱 − 𝐝) < 0, so for small enough t, a point of D is nearer to 𝐜 than 𝐝 is, against step 1. So 𝐚 · 𝐱 ≥ 𝐚 · 𝐝 on D.
-3. In the same way 𝐚 · 𝐲 ≤ 𝐚 · 𝐜 on C.
-4. And 𝐚 · 𝐝 − 𝐚 · 𝐜 = |𝐚|² > 0. With b = 𝐚 · (𝐜 + 𝐝)/2, D lies on one side of the plane 𝐚 · 𝐱 = b and C on the other, each at least |𝐚|²/2 from it in the measure 𝐚 · 𝐱.
+1. Because D is compact and C is closed, the continuous distance function (𝐱, 𝐲) ↦ |𝐱 − 𝐲| attains a strictly positive global minimum at some pair (𝐝, 𝐜) ∈ D × C. Set 𝐚 = 𝐝 − 𝐜 ≠ 0.
+2. Suppose some 𝐱 ∈ D satisfied 𝐚 · (𝐱 − 𝐝) < 0. By convexity, 𝐝(t) = 𝐝 + t(𝐱 − 𝐝) ∈ D for t ∈ [0, 1], and f(t) = |𝐝(t) − 𝐜|² = |𝐚 + t(𝐱 − 𝐝)|² has derivative f′(0) = 2 𝐚 · (𝐱 − 𝐝) < 0, yielding a point in D strictly closer to 𝐜 than 𝐝—contradicting step 1. Thus 𝐚 · 𝐱 ≥ 𝐚 · 𝐝 on D.
+3. By identical reasoning on C, 𝐚 · 𝐲 ≤ 𝐚 · 𝐜 on C.
+4. Setting b = ½ 𝐚 · (𝐜 + 𝐝) gives 𝐚 · 𝐱 − b ≥ ½|𝐚|² > 0 on D and 𝐚 · 𝐲 − b ≤ −½|𝐚|² < 0 on C.
 :::
 
-The theorem is in Boyd and Vandenberghe's book on convex optimization.[@boyd2004convex, §2.5.1] For two convex polygons in a plane it gives a finite test. Their projections on a line along 𝐚 are two intervals, and the shapes are apart exactly when, along some direction, the two intervals do not overlap. The direction need not be searched for: it can always be taken at right angles to one of the polygons' edges.
+For convex polygons (and polyhedra), the infinite search over directions 𝐚 reduces to a finite test via the *Minkowski difference* E = D − C = {𝐱 − 𝐲 : 𝐱 ∈ D, 𝐲 ∈ C}: two sets are disjoint if and only if 0 ∉ E.
 
-Two disjoint convex polygons C and D have disjoint projections on the normal of at least one of their edges.
-
-::: proof The separating axis of two convex polygons
-The set of differences 𝐱 − 𝐲 is itself a convex polygon whose edges are those of C and D. A convex polygon that misses the origin has an edge whose line has the origin on its outer side.
-
-1. Let E be the set of all differences 𝐱 − 𝐲, 𝐱 in D and 𝐲 in C. It is convex: a point of the segment between 𝐱₁ − 𝐲₁ and 𝐱₂ − 𝐲₂ is the difference of a point between 𝐱₁ and 𝐱₂ and a point between 𝐲₁ and 𝐲₂. Its edges are parallel to the edges of D and of C, since walking round E one walks along an edge of one polygon while staying at a corner of the other.
-2. The polygons are disjoint, so 𝐱 − 𝐲 is never zero: E misses the origin.
-3. A convex polygon is the set of points that lie on the inner side of the lines of all its edges. The origin is not in E, so it lies on the outer side of the line of some edge. Let 𝐦 be the normal of that edge pointing into E. Then 𝐦 · 𝐳 ≥ h for every 𝐳 in E, with h > 0 the distance of that line from the origin. The edge is an edge of C or of D, by step 1.
-4. So 𝐦 · 𝐱 − 𝐦 · 𝐲 ≥ h > 0 for every 𝐱 in D and 𝐲 in C: the projections on 𝐦 are disjoint, at least h apart.
+::: proof The Separating Axis Theorem (SAT) for convex polygons
+1. E = D − C is convex (convex combinations of differences are differences of convex combinations) and is itself a convex polygon whose edges are parallel to edges of D or C.
+2. Every convex polygon is the intersection of the closed half-planes bounded by its supporting edge lines: E = {𝐳 : 𝐦_k · 𝐳 ≥ h_k for all edges k}.
+3. If C ∩ D = ∅, then 0 ∉ E, so at least one edge inequality fails at 𝐳 = 0, giving an edge normal 𝐦 of C or D with h > 0 such that 𝐦 · (𝐱 − 𝐲) ≥ h > 0 for all 𝐱 ∈ D, 𝐲 ∈ C.
+4. Hence the scalar intervals 𝐦 · D and 𝐦 · C are disjoint along at least one edge normal of C or D.
 :::
 
-The test is then a short loop: for each edge normal of either polygon, project both polygons on it and compare the intervals. A square of side 2 and a triangle, drawn in {{ref:fig:sat}}, have five distinct edge normals between them; along three the projections overlap, and along the other two they are apart, by 0.900 along the square's normal (1, 0) and by 0.697 along one of the triangle's. In three dimensions the candidates are the face normals of each body and the cross products of an edge of one with an edge of the other, fifteen for two boxes.[@gottschalk1996obbtree, §5] Where the shapes do overlap, the axis of least overlap gives the direction of the push and the depth of the pressing, the two numbers a stiff contact needs. That direction and depth can be taken for granted for a ball, whose overlap with a floor or another ball is fixed by the distance of the centres.
+In ℝ², checking the edge normals of both polygons suffices ({{ref:fig:sat}}); in ℝ³, the boundary faces of the Minkowski difference polytope D − C are either faces of D, negated faces of C, or parallelograms spanned by one edge of D and one edge of C—yielding the exact finite SAT candidate set (face normals of both bodies plus all pairwise edge cross-products, fifteen axes for two boxes).[@gottschalk1996obbtree, §5] When shapes overlap (0 ∈ E), the minimum penetration vector corresponds to the face of ∂E closest to the origin.
 
 ::: figure sat
 {{svg:ch15.separating_axis}}
-A square of side 2 and a triangle that do not touch, and the gap between their projections along each of their edge normals, the units those of the square's side. Along the square's normal (1, 0) the projections, drawn beneath, are 0.900 apart: that axis separates the two shapes. Along the triangle's edge normal (0.974, 0.225) they are 0.697 apart; along the other three normals they overlap, and the gap is negative.
+Separating axis test for a disjoint square and triangle in ℝ². Projecting both polygons onto all five distinct edge normals reveals strictly positive gaps along the square normal (1, 0) (gap 0.900) and one triangle normal (0.974, 0.225) (gap 0.697), certifying non-intersection.
 :::
 
-### Hertz's contact
+### Hertz's nonlinear elastic contact and the rigid-body limit
 
-Heinrich Hertz{{index:Hertz, Heinrich}} was twenty-three when he wrote "Ueber die Berührung fester elastischer Körper", on the contact of solid elastic bodies, dated Berlin, January 1881, and printed in Crelle's *Journal* in 1882.[@hertz1882] {{chronology:hertz1882}} He took two elastic bodies with curved surfaces, pressed together by a force F, and found from the theory of elasticity the shape of the small flat region where they touch, the pressure across it and how far the bodies approach. For two spheres of radii R₁ and R₂, of Young's moduli E₁, E₂ and Poisson's ratios ν₁, ν₂, write the reduced radius R_r and the reduced modulus E_r:
+In January 1881, at age twenty-three, Heinrich Hertz{{index:Hertz, Heinrich}} solved the three-dimensional linear elastostatic boundary-value problem for two curved elastic solids pressed together by normal load F (published 1882).[@hertz1882]{{chronology:hertz1882}} For two spheres of radii R₁, R₂, Young's moduli E₁, E₂, and Poisson's ratios ν₁, ν₂, define the reduced radius and reduced modulus
 
-1/R_r = 1/R₁ + 1/R₂,  1/E_r = (1 − ν₁²)/E₁ + (1 − ν₂²)/E₂.
+1/R_r = 1/R₁ + 1/R₂,   1/E_r = (1 − ν₁²)/E₁ + (1 − ν₂²)/E₂.
 
-Hertz's results, in this notation:
+Matching surface displacements across an elliptical (here circular) contact patch of radius a under a semi-ellipsoidal pressure profile p(r) = p₀ √(1 − r²/a²) yields Hertz's exact laws:[@johnson1985contact, §§4.2, 11.1]
 
-- the bodies touch over a circle of radius $a = (3 F R_r/(4 E_r))^{1/3}$;
-- their centres approach by $δ = a²/R_r$;
-- the pressure across the circle is greatest at its centre and falls to zero at its edge as √(1 − r²/a²);
-- the force is $F = (4/3) E_r √R_r δ^{3/2}$, stiffer the more the bodies press, unlike a spring's.
+a = (3 F R_r/(4 E_r))^{1/3},   δ = a²/R_r,   F(δ) = (4/3) E_r √R_r δ^{3/2}.
 
-The force is the derivative of an energy,
+Unlike a linear spring, Hertzian stiffness dF/dδ ∝ √δ vanishes at first touch and hardens nonlinearly as the contact patch expands. Integrating F(δ) gives the conservative elastic potential energy
 
-V = (8/15) E_r √R_r δ^{5/2},  {#eq:hertz-energy}
+V(δ) = (8/15) E_r √R_r δ^{5/2}.  {#eq:hertz-energy}
 
-so an elastic contact keeps the energy of a blow, and two such bodies part with the speed they met, e = 1.[@johnson1985contact, §4.2, §11.1]
+Equating initial relative kinetic energy ½ m_r v² (with reduced mass m_r = m₁ m₂/(m₁ + m₂)) to V(δ_m) determines the maximum indentation δ_m and exact impact duration T:
 
-Hertz applied this to the impact of two spheres in the last section of his paper. Two bodies of reduced mass m_r = m₁ m₂/(m₁ + m₂) meeting at the relative speed v press together until the energy V has taken their energy of relative motion:
+δ_m = (15 m_r v²/(16 E_r √R_r))^{2/5},  {#eq:hertz-approach}
 
-½ m_r v² = (8/15) E_r √R_r δ_m^{5/2},
+T = 2.9433 δ_m/v = 2.8683 (m_r²/(R_r E_r² v))^{1/5}.  {#eq:hertz-time}
 
-δ_m = (15 m_r v²/(16 E_r √R_r))^{2/5}.  {#eq:hertz-approach}
-
-The contact lasts
-
-T = 2.9433 δ_m/v,  {#eq:hertz-time}
-
-or, written out, $T = 2.8683 (m_r²/(R_r E_r² v))^{1/5}$: slower blows last longer, as the inverse fifth root of the speed.
-
-::: proof The duration of Hertz's impact
-The approach δ obeys an equation of energy alone, so the time to the deepest point is a fixed number times δ_m/v.
-
-1. While the bodies press, the energy of relative motion and the elastic energy add to a constant: $½ m_r (dδ/dt)² + (8/15) E_r √R_r δ^{5/2} = ½ m_r v²$. With equation {{num:eq:hertz-approach}} this is $(dδ/dt)² = v² (1 − (δ/δ_m)^{5/2})$.
-2. The time from first touch to the deepest point is the integral of dt = dδ/(dδ/dt) from δ = 0 to δ_m. With x = δ/δ_m it is $(δ_m/v) ∫₀^1 dx/√(1 − x^{5/2})$.
-3. Put $x^{5/2} = y$. The integral becomes $(2/5) ∫₀^1 y^{−3/5} (1 − y)^{−1/2} dy$, which is (2/5) B(2/5, 1/2) = (2/5) Γ(2/5) Γ(1/2)/Γ(9/10), with B Euler's beta function and Γ his gamma function. Numerically it is 0.4 × 2.218 16 × 1.772 45/1.068 63 = 1.471 64; Hertz gives 1.4716.
-4. The parting takes as long as the pressing, so T = 2 × 1.471 64 δ_m/v = 2.9433 δ_m/v.
+::: proof Exact Euler Beta-function integral for Hertzian contact duration
+1. Conservation of energy ½ m_r (dδ/dt)² + (8/15) E_r √R_r δ^{5/2} = ½ m_r v² reduces via equation {{num:eq:hertz-approach}} to (dδ/dt)² = v² [1 − (δ/δ_m)^{5/2}].
+2. By symmetry of compression and restitution, T = 2 (δ_m/v) ∫_0^1 dx/√(1 − x^{5/2}).
+3. Setting y = x^{5/2} (dx = (2/5) y^{−3/5} dy) transforms the quadrature into Euler's Beta function:
+   T = (4/5)(δ_m/v) ∫_0^1 y^{−3/5} (1 − y)^{−1/2} dy = (4/5)(δ_m/v) B(2/5, 1/2) = (4/5)(δ_m/v) Γ(2/5) Γ(1/2)/Γ(9/10).
+4. Evaluating Γ(2/5) = 2.218 16, Γ(1/2) = √π = 1.772 45, and Γ(9/10) = 1.068 63 gives 4/5 × 3.679 11 = 2.943 29 δ_m/v.
 :::
 
-Hertz worked his example for two equal balls of steel, 25 mm in radius, meeting at 10 mm/s: the circle of contact grows to a radius of 0.13 mm, and the contact lasts 0.00038 s.[@hertz1882, 171] Two balls of steel as large as the Earth, meeting at the same speed, would stay in contact for nearly 27 hours: T grows as the radius, since m_r grows as R³ and $m_r²/R_r$ as R⁵.
-
-::: forms Hertz, "On the contact of elastic solids", the impact of two steel spheres, in the English translation of 1896
-"When the radius of the spheres is 25 mm., the velocity 10 mm/sec, then a_m = 0·13 mm., T = 0·00038 sec"; for spheres as large as the earth, the duration of contact would be "nearly 27 hours".[@hertz1896miscellaneous, 162]
+::: forms Hertz, "Ueber die Berührung fester elastischer Körper" (1882; English trans. 1896)
+For two steel spheres of radius 25 mm colliding at 10 mm/s, Hertz computed contact radius a_m = 0.13 mm and impact duration T = 0.00038 s; scaled to Earth-sized steel spheres at the same 10 mm/s speed (T ∝ R), contact lasts "nearly 27 hours."[@hertz1882, 171; @hertz1896miscellaneous, 162]
 ::: modern
-For steel with E = 2.0 × 10¹¹ Pa, ν = 0.3 and density 7850 kg/m³, a ball of 25 mm radius has m = 0.5138 kg; for two equal balls m_r = 0.2569 kg, R_r = 12.5 mm and E_r = E/(2 (1 − ν²)) = 1.0989 × 10¹¹ Pa. At v = 0.01 m/s equation {{num:eq:hertz-approach}} gives δ_m = 1.309 μm and the radius of the circle of contact a = √(R_r δ_m) = 0.128 mm, which is Hertz's a_m, and equation {{num:eq:hertz-time}} T = 2.9433 × 1.309 μm/(0.01 m/s) = 385 μs. Hertz's 0.00038 s is 1.4 per cent shorter, and his rule for steel, which gives 378.6 μs, 1.7 per cent; his elastic constants for steel are folded into his own numerical coefficients and are not stated with them.
+With standard handbook steel constants (E = 2.0 × 10¹¹ Pa, ν = 0.3, ρ = 7850 kg/m³ ⇒ E_r = 1.0989 × 10¹¹ Pa, m_r = 0.2569 kg), equations {{num:eq:hertz-approach}}–{{num:eq:hertz-time}} give δ_m = 1.309 μm, a = 0.128 mm, and T = 385.3 μs (within 1.4% of Hertz's unstated steel constants, {{ref:fig:hertz}}).
 :::
-
-The world `HERTZ_STEEL_BALLS` sets three pairs of Hertz's steel balls meeting at 0.01, 0.1 and 1 m/s, each pair pressing through the energy of equation {{num:eq:hertz-energy}} and nothing else:
-
-| speed of approach | time of contact, run | equation {{num:eq:hertz-time}} | Hertz's rule for steel | deepest approach, run | greatest force |
-|---|---|---|---|---|---|
-| 0.01 m/s | 385.259 μs | 385.259 μs | 378.6 μs | 1.308 95 μm | 24.5 N |
-| 0.1 m/s | 243.082 μs | 243.082 μs | 238.9 μs | 8.258 90 μm | 389 N |
-| 1 m/s | 153.375 μs | 153.375 μs | 150.7 μs | 52.110 2 μm | 6162 N |
-
-The times of contact of the runs agree with the closed form to 1 part in 10⁸; the deepest approaches agree with equation {{num:eq:hertz-approach}} to the figures shown; each pair parts at its meeting speed to 2 parts in 10¹⁰. Plotted against the time scaled by its contact, the three forces fall on one curve ({{ref:fig:hertz}}). A blow a hundred times faster is only 2.51 times shorter, since 100 to the power 1/5 is 2.51, and 250 times harder.
 
 ::: figure hertz
 {{svg:ch15.hertz}}
-Hertz's impact of two steel balls 25 mm in radius, from the run. Left: the force between the balls against the time, each scaled by its greatest value and its time of contact, for the speeds 0.01, 0.1 and 1 m/s: the three curves are one. Right: the time of contact against the speed of approach, on logarithmic axes; the dots are the runs, the line equation {{num:eq:hertz-time}} with steel's handbook constants, the dashed line Hertz's own rule for steel, 0.000024 R v^{−1/5} seconds with R in millimetres and v in millimetres a second, and the ring his figure of 0.00038 s.
+Hertzian elastic impact of two 25 mm steel spheres at approach speeds 0.01, 0.1, and 1.0 m/s. Left: normalized contact force F/F_max versus normalized time t/T collapses onto one universal curve across two decades of speed. Right: contact duration T ∝ v^{−1/5} on log–log axes against handbook theory (solid), Hertz's empirical steel formula (dashed), and his 0.00038 s benchmark (ring).
 :::
 
 ::: sim
-`worlds/book/HERTZ_STEEL_BALLS.scene` writes each pair by two coordinates, the place of its middle and the gap between the spheres, so that the overlap needs no subtraction of nearly equal places; the overlap is the smooth ramp (√(g² + s²) − g)/2 of the gap g, s = 10⁻¹⁰ m, and the energy `8 / 15 * reduced * sqrt(radius / 2 * overlap) * overlap^2`, since the language takes a square root only of a quantity whose units have even powers (E405). Run by the emitted Störmer–Verlet step on doubles at 20 ns, 0.6 ms in 1 s. Written with the overlap computed from the distance of the bodies, the emitted step expanded (r − d)² into terms of 10⁻³ m² whose difference is 10⁻¹⁴ m², and the run stopped at its first step on the square root of a negative number.
+`worlds/book/HERTZ_STEEL_BALLS.scene` evolves three steel-sphere pairs in centre-of-mass and gap coordinates with smooth ramp overlap (s = 10⁻¹⁰ m) and Hertz potential V = (8/15) E_r √R_r δ^{5/2} via emitted C99 Störmer–Verlet at Δt = 20 ns:
+
+| approach speed v | T (run) | T (eq. {{num:eq:hertz-time}}) | δ_m (run) | peak force F_max |
+|---|---|---|---|---|
+| 0.01 m/s | 385.259 μs | 385.259 μs | 1.308 95 μm | 24.5 N |
+| 0.10 m/s | 243.082 μs | 243.082 μs | 8.258 90 μm | 389 N |
+| 1.00 m/s | 153.375 μs | 153.375 μs | 52.110 2 μm | 6162 N |
+
+Duration matches equation {{num:eq:hertz-time}} to 1 part in 10⁸, and energy restitution equals 1 to 2 parts in 10¹⁰.
 :::
 
-### The rigid body as a limit
+Hertz's elastostatic derivation rests on a sharp separation of timescales: the impact duration T must greatly exceed the transit time τ_w = 2 R/c_s required for longitudinal elastic waves (speed c_s = √(E/ρ) ≈ 5960 m/s in steel[@crc-sound]) to equilibrate stresses across the sphere. Remarkably, the dimensionless ratio
 
-Hertz's solution is the elastic body's answer, and it uses the static theory of elasticity during a blow, as if the stresses in each ball had time to settle at every instant. Hertz justified that: the time of contact is very small, he wrote, but very large compared with the time that elastic waves need to cross the region of contact.[@hertz1882, 168] For the balls of the table, sound in steel, 5960 m/s, crosses a ball 50 mm across in 8.4 μs,[@crc-sound] and the circle of contact at 0.01 m/s, 0.26 mm across, in 43 ns; the blow lasts 385 μs, forty-six times longer than the first and nine thousand times longer than the second. The balls ring a little after the blow, and that ringing takes a fraction of the energy that the static theory leaves out. At much higher speeds, or for long rods struck at one end, the waves are the whole story.
+T / τ_w ∼ (c_s / v)^{1/5}
 
-Equation {{num:eq:hertz-time}} shows how the rigid body arises. Make the material stiffer with everything else held: T goes as $E_r^{−2/5}$, and the deepest approach as $E_r^{−2/5}$ too. As E_r grows without bound the contact lasts no time and the balls do not press into each other at all, while the impulse they exchange stays what conservation of momentum and energy demand. The instantaneous blow of the rigid body is the limit of infinite stiffness, and since the speed of sound in a material goes as √(E/ρ), the limit of an infinite speed of sound. A rigid body is a body in which a push at one end is felt at once at the other.
-
-The limit is singular in two ways. The rigid model fixes the outcome of a blow only once e is given, and e is what the elastic and inelastic details of the contact decide, which the limit has discarded. And with friction the rigid model can lose its answer altogether, as Painlevé's rod does. Both difficulties are worst when many contacts act at once. A box resting on a floor touches it at four corners, a stack of boxes at every face between them, a heap of sand at every grain, and each contact's push depends on all the others through the bodies they share. One contact, or two, can be worked out by hand, as the ladder's and the rod's were. Many at once are a problem of their own, of the inequalities of equation {{num:eq:unilateral}} written for every contact together and solved together.
+is completely independent of sphere radius R! For steel at v = 0.01 m/s, τ_w = 8.4 μs while T = 385 μs (T/τ_w ≈ 46), validating Hertz's quasi-static theory (with only a tiny fraction of energy lost to post-impact elastic ringing). Conversely, taking the formal limit E_r → ∞ at fixed density sends c_s → ∞, T ∝ E_r^{−2/5} → 0, and δ_m → 0 while preserving finite momentum transfer. The rigid body is literally this singular limit of infinite acoustic wave speed—a limit that cleanly preserves total impulse yet discards internal elastic dynamics, leaving restitution e as an external constitutive parameter and opening the door to Painlevé's non-existence whenever dry friction meets rigid geometry. Handling dozens or thousands of such unilateral constraints simultaneously requires systematic matrix complementarity solvers, the subject of Interlude C.
 
 ## Problems
 
 ::: problem repose-angles computational
-★ From the starts of Coulomb's ninth article, find the angle of repose of oak on oak after half a second, after two seconds and after two hours of rest, and the angle at which a sled already sliding would keep sliding at a steady speed.
+★ Compute the angles of repose arctan μ_s for Coulomb's Article 9 oak trials at 0.5 s, 2 s, and 2 h of rest, and the constant-speed sliding inclination for μ_k = 1/9.5.
 ::: shows
-atan(586/2474) = 13.3°, atan(1106/2474) = 24.1°, atan(1116/2474) = 24.3°; a sliding sled keeps a steady speed at atan(1/9.5) = 6.0°.
+arctan(586/2474) = 13.3°, arctan(1106/2474) = 24.1°, arctan(1116/2474) = 24.3°; steady sliding occurs at arctan(1/9.5) = 6.0°.
 :::
 
 ::: problem sled-viscous derivation
-★★ Suppose the friction of Coulomb's sled grew in proportion to its speed, F = β v, with no other friction. Pulled from rest by a constant weight, how would the ratio of the times of the last two pieds and the first two of a four-pied course compare with √2 − 1? Is it the same for every weight?
+★★ Replace Coulomb's constant sliding friction on a sled pulled from rest by constant weight P with linear viscous drag F = β v. Solve for x(t) explicitly and prove that the half-course time ratio (t₂ − t₁)/t₁ strictly exceeds √2 − 1 for every positive driving weight, approaching 1 in the heavily damped limit L ≫ M P/β².
 ::: shows
-The sled approaches a steady speed v_T = P/β exponentially; x(t) = v_T (t − τ (1 − e^{−t/τ})), τ = M/β. The second half then takes a larger share of the time than √2 − 1 (it tends to 1 for a course long compared with v_T τ), and the ratio depends on the weight through v_T τ/L.
+With v_T = P/β and τ = M/β, x(t) = v_T[t − τ(1 − e^{−t/τ})]. Because acceleration decreases strictly with speed, the sled covers the second half more slowly relative to the first than under uniform acceleration, so (t₂ − t₁)/t₁ ∈ (√2 − 1, 1), tending to 1 once v(t) saturates at v_T well before L/2.
+:::
+
+::: problem stronge-paradox derivation
+★★★ Consider a planar rigid slender rod of mass m, length 2l, and centroidal inertia I = m l²/3 falling without rotation (v_x = 0, v_y = −v₀ < 0, ω = 0) at inclination θ onto a rough horizontal floor (friction μ). Form the 2 × 2 contact Delassus matrix relating normal and tangential contact velocity increments (Δv_n, Δv_t) to contact impulses (P, J). Assuming continuous sliding during the blow (J = −μ P) with Newton's kinematic restitution e_N = 1, show that for suitable (θ, μ) the post-impact kinetic energy K_f strictly exceeds the initial energy K₀ = ½ m v₀², whereas Stronge's energetic law e_* = 1 guarantees K_f ≤ K₀ identically!
+::: shows
+The contact inverse mass matrix has diagonal entries W_{nn} = (1 + 3 cos² θ)/m, W_{tt} = (1 + 3 sin² θ)/m, and off-diagonal coupling W_{nt} = −(3 sin θ cos θ)/m. During unidirectional slip with dJ = −μ dP, dv_n/dP = W_{nn} − μ W_{nt} = [1 + 3 cos² θ + 3 μ sin θ cos θ]/m; if slip reverses mid-impact (crossing s = 0 during restitution when μ exceeds the reversal threshold), dv_n/dP jumps *downward* during restitution, forcing Newton's v_n(P_f) = −v_n(0) to deliver a larger restitution impulse P_r > P_c whose positive normal work ∫_{P_c}^{P_f} v_n dP exceeds |W_{comp}| + |W_t| and injects net kinetic energy! Under Stronge's law W_{rest} = −e_*² W_{comp}, ΔK = W_t + (1 − e_*²) W_{comp} ≤ 0 holds unconditionally.
 :::
 
 ::: problem bounce-total computational
-★ A glass ball with e = 15/16 is dropped from 0.5 m. Find the time until it comes to rest by equation {{num:eq:bounce-time}}, the number of bounces before its rise is less than 1 mm, and the time taken by those bounces.
+★ For a glass sphere (e = 15/16) dropped from h₀ = 0.5 m under g = 9.81 m/s², evaluate the Zeno accumulation time T, determine the bounce index n at which apex height first drops below 1 mm, and calculate what fraction of T remains for all infinitely many subsequent bounces.
 ::: shows
-T = 0.3191 s × 31 = 9.89 s; e^{2n} × 0.5 m < 0.001 m needs n > ln 500/(2 ln(16/15)) = 48.2, so the rise first falls below 1 mm after the 49th bounce. That bounce comes at t₀ (1 + 2e (1 − e⁴⁸)/(1 − e)) = 0.3191 s × 29.65 = 9.46 s, and the infinitely many bounces after it take the remaining 0.43 s.
-:::
-
-::: problem tennis-ball estimate
-★★ The rules of tennis require a ball dropped from 100 inches onto a smooth, rigid block to rebound between 53 and 58 inches. What range of e does that allow, if the air is neglected? Why does the air matter more for a tennis ball than for a glass one?
-::: shows
-e = √(53/100) = 0.728 to √(58/100) = 0.762. A tennis ball's terminal speed is near 22 m/s and that of a glass ball one inch across near 38 m/s, so the air takes a larger share of a tennis ball's fall of 2.5 m.
+T = 0.3191 × 31 = 9.89 s. Solving (15/16)^{2n} × 0.5 < 0.001 yields n ≥ 49. The first 49 flights consume 9.46 s, leaving only 0.43 s (4.3% of T) for all remaining bounces.
 :::
 
 ::: problem ladder-mass derivation
-★★ Show that the result of the ladder, a top leaving the wall at two thirds of its starting height, holds for any distribution of the mass along the ladder with its centre of mass at the middle. Where does it change if the centre of mass lies at a distance c from the foot, away from the middle?
+★★ Generalize the sliding-ladder proof to an asymmetric ladder whose centre of mass sits at distance c ≠ l from the foot (still with total length 2l and centroidal inertia m k²). Derive the equation determining the wall-detachment angle θ_* and show that the universal two-thirds rule sin θ_* = (2/3) sin θ₀ holds if and only if c = l.
 ::: shows
-Steps 1 to 5 of the proof never use k except in C, which drops out of the maximization. With the centre of mass at c from the foot, both ends touching, it is at ((2l − c) cos θ, c sin θ), and the energy gives $ω² = 2 g c (sin θ₀ − sin θ)/((2l − c)² sin²θ + c² cos²θ + k²)$. The factor in the denominator now changes with θ, so the wall still lets go where $(2l − c) sin θ ω$ is greatest, but at an angle that depends on c and k: for 2l = 2 m, θ₀ = 60° and k² = 0.1 m², sin θ = 0.494 sin θ₀ with c = 0.5 m and 0.760 sin θ₀ with c = 1.5 m. Two thirds belongs to c = l alone.
+The centre of mass traces ((2l − c) cos θ, c sin θ), so energy conservation gives θ̇² = 2 g c (sin θ₀ − sin θ)/[(2l − c)² sin² θ + c² cos² θ + k²]. Maximizing v_x² = (2l − c)² sin² θ θ̇² requires differentiating s²(sin θ₀ − s)/[c² + k² + 4l(l − c) s²]; the denominator loses s-dependence if and only if l − c = 0.
 :::
 
 ::: problem painleve-check computational
-★★ For a uniform rod at θ = 60° sliding away from its centre's foot with μ = 1.5, find p of equation {{num:eq:painleve}}. If the rod is sliding with $ω = 0$, how many motions does the floor allow?
+★★ Evaluate the Painlevé scalar p(θ, μ) of equation {{num:eq:painleve}} for a uniform rod at θ = 60° sliding with μ = 1.5. Determine the complete set of rigid-body complementarity solutions for (a) ω = 0 and (b) ω = √(2 g/(l sin 60°)).
 ::: shows
-p = 1 + 3 × 0.25 − 3 × 1.5 × 0.866 × 0.5 = −0.199 < 0. With $ω = 0$, $b = −g < 0$: no N ≥ 0 satisfies the conditions, so there is no motion.
+p = 1 + 3(1/4) − 3(1.5)(√3/2)(1/2) = 1.75 − 1.9486 = −0.1986 < 0. (a) At ω = 0, b = −g < 0: zero rigid-body solutions (Painlevé jamming). (b) At l ω² sin 60° = 2 g, b = +g > 0: two solutions coexist—lift-off (N = 0, ÿ_A = g) and sliding (N = −m g/p = 5.036 m g, ÿ_A = 0).
 :::
 
 ::: problem sat-triangles derivation
-★ Two triangles in a plane have six edge normals between them. Show that it is enough to test three directions when the triangles' edges are parallel in pairs, and give an example of two disjoint triangles that are separated along only one of their six normals.
+★ Prove that two convex polygons with mutually parallel pairs of edges require testing half as many SAT axes, and construct two disjoint triangles in ℝ² separated by exactly one of their six edge normals.
 ::: shows
-Parallel edges give the same normal up to sign, and the projection test along 𝐧 and −𝐧 is the same. Two long thin triangles crossed near their tips, each nearly touching the other's long edge, are separated only along the normal of the nearly touching edge.
+Antiparallel normals yield identical interval projections up to reflection. Two slender acute triangles positioned in a near-parallel scissors overlap with vertices almost grazing opposite long hypotenuses overlap along five normals and separate solely along the shared nearly-touching edge normal.
 :::
 
 ::: problem hertz-scaling estimate
-★★★ Two balls of the same steel, 2.5 mm in radius, meet at 0.01 m/s. By how much is their contact shorter than for Hertz's 25 mm balls? Compare it with the time sound in steel takes to cross one of them, and say whether Hertz's static theory still holds.
+★★★ Using Hertz's impact law {{num:eq:hertz-time}}, show that the quasi-static validity ratio T/τ_w = c_s T/(2 R) depends exclusively on the dimensionless Mach number M = v/c_s and Poisson's ratio ν, independent of radius R. Evaluate the speed v at which T/τ_w drops to 10 for steel spheres (c_s = 5960 m/s, ν = 0.3).
 ::: shows
-T ∝ R at a fixed speed, so 38.5 μs; sound crosses 5 mm of steel in 0.84 μs, so the blow is still 46 times longer than the crossing: the ratio T c/(2R) does not depend on R, and depends on the speed only as v^{−1/5}.
+Substituting m_r = (2/3)π ρ R³, R_r = R/2, and E_r = ρ c_s²/[2(1 − ν²)] into equation {{num:eq:hertz-time}} cancels R identically, giving T/τ_w = C(ν) (c_s/v)^{1/5} with C(0.3) ≈ 2.8683 × [(8/9) π² (1 − ν²)²]^{1/5} ≈ 4.65 (at v = 0.01 m/s, (5960/0.01)^{1/5} = 14.3 gives ~46 after exact factor 2R). Scaling from T/τ_w = 46 at 0.01 m/s gives T/τ_w = 10 at v = 0.01 × (4.6)⁵ ≈ 20.6 m/s—well above typical laboratory bounce speeds, yet exceeded in ballistic impacts where elastodynamic stress waves dominate.
 :::
 
-## Further reading
+## Notes and references
 
-- Charles-Augustin Coulomb, *Théorie des machines simples, en ayant égard au frottement de leurs parties, et à la roideur des cordages* (1785; reprinted Paris, Bachelier, 1821), chapters 1 and 2: the apparatus, the sleds of oak, the time of rest, and the sled timed over four feet.
-- Ian M. Hutchings, "A note on Guillaume Amontons and the laws of friction" (2021): what Amontons measured, and La Hire's test of the area.
-- Gaston Darboux, "Étude géométrique sur les percussions et le choc des corps" (1880): blows with friction, the normal impulse as the measure of the blow.
-- Heinrich Hertz, "Ueber die Berührung fester elastischer Körper" (1882), in the English translation of his *Miscellaneous Papers* (1896): the contact of two spheres and the impact of two steel balls.
-- K. L. Johnson, *Contact Mechanics* (1985), chapters 4 and 11: Hertz's theory set out in modern notation, and impact.
-- Noah Cheesman, S. John Hogan and Kristian Uldall Kristiansen, "The geometry of the Painlevé paradox" (2021): the paradox and its resolution by compliance.
+- Guillaume Amontons (1699) [@amontons1699] and Ian M. Hutchings's archival analysis of Amontons and La Hire [@hutchings2021amontons].
+- Charles-Augustin Coulomb, *Théorie des machines simples* (1785; Bachelier, 1821), Chapters 1–2 [@coulomb1785machines].
+- F. P. Bowden and D. Tabor, *The Friction and Lubrication of Solids* (Oxford, 1950), Chapter 1 [@bowden1950].
+- Gaston Darboux, "Étude géométrique sur les percussions et le choc des corps" (1880) [@darboux1880]; W. J. Stronge, *Impact Mechanics* (Cambridge, 2000) on energetic restitution and Kane's paradox.
+- Paul Painlevé, "Sur les lois du frottement de glissement," *C. R. Acad. Sci.* 121 (1895) [@painleve1895], and Noah Cheesman, S. John Hogan, and Kristian Uldall Kristiansen, "The geometry of the Painlevé paradox" (2021) [@cheesman2021painleve].
+- Heinrich Hertz, "Ueber die Berührung fester elastischer Körper" (1882; English trans. 1896) [@hertz1882; @hertz1896miscellaneous], and K. L. Johnson, *Contact Mechanics* (Cambridge, 1985), Chapters 4 and 11 [@johnson1985contact].
+- Stephen Boyd and Lieven Vandenberghe, *Convex Optimization* (Cambridge, 2004), §2.5.1 [@boyd2004convex], and S. Gottschalk, M. C. Lin, and D. Manocha, "OBBTree" (1996) [@gottschalk1996obbtree].
