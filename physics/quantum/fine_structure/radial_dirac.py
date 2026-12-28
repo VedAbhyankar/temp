@@ -12,7 +12,7 @@ A scaled Pruefer angle psi, G = rho cos psi and F = rho sin psi / s, carries the
 
     psi' = (kappa / r) sin 2 psi + s (V - eps) cos^2 psi - ((2 + eps - V) / s) sin^2 psi,
 
-written in eps rather than E so that a binding of 1e-5 m c^2 keeps its digits. The constant s = sqrt((2 + eps) / -eps)
+written in eps so that a binding of 1e-5 m c^2 keeps its digits. The constant s = sqrt((2 + eps) / -eps)
 makes the angle turn at an even rate where the small component F is of order sqrt(-eps) G (the atom near its
 non-relativistic limit) and puts the growing and decaying solutions far from the origin at psi = +pi / 4 and -pi / 4.
 It is integrated by the classical fourth-order Runge-Kutta method on the grid x = ln r.

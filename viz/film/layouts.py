@@ -33,7 +33,7 @@ def _levels(painter, scene, shot, context):
 LEVELS_NOTES = (
     "The levels layout draws a flat figure (viz/film/levels.py): each level's energy against Z alpha, the ladder at "
     "the frame's alpha on the same axis, and the n = 2 doublet against its leading term. Every level and number is "
-    "simulation/atom_world.py's ladder_at, Dirac's formula for a point nucleus (a closed form, said so on the figure).",
+    "simulation/atom_world.py's ladder_at, Dirac's formula for a point nucleus (labelled as a closed form on the figure).",
 )
 SPACE_NOTES = (
     "The space layout draws the run in 3D (viz/film/space.py, viz/film/bodies_space.py, viz/film/render3d.py): "

@@ -480,42 +480,44 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="110">            <span class="t-k">return</span> Dual.of(self.base / below, slope, self.tag)</span>
 <span class="ln" data-n="111">        <span class="t-k">return</span> Dual.of(self.base / other, self.slope / other, self.tag)</span></code></pre></div></figure>
   <p>A square root's is the chain rule, d√<var>u</var> = d<var>u</var> / (2√<var>u</var>), which a distance √(<var>d</var>·<var>d</var>) needs:</p>
-  <figure class="code"><figcaption><span class="code-name">sqrt</span><span class="code-where">mathematics/calculus.py · lines 132–140</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/calculus.py" data-first="132" data-last="140"><span class="ln" data-n="132"><span class="t-k">def</span> <span class="t-f">sqrt</span>(x):</span>
+  <figure class="code"><figcaption><span class="code-name">sqrt</span><span class="code-where">mathematics/calculus.py · lines 132–142</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/calculus.py" data-first="132" data-last="142"><span class="ln" data-n="132"><span class="t-k">def</span> <span class="t-f">sqrt</span>(x):</span>
 <span class="ln" data-n="133">    <span class="t-d">"""The square root of a quantity or a dual, at every level of a nested dual (A5.18).</span></span>
 <span class="ln" data-n="134"></span>
 <span class="ln" data-n="135"><span class="t-d">    d sqrt(u) = du / (2 sqrt(u))</span></span>
 <span class="ln" data-n="136"><span class="t-d">    """</span></span>
 <span class="ln" data-n="137">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(x, Dual):</span>
 <span class="ln" data-n="138">        root = sqrt(x.base)</span>
-<span class="ln" data-n="139">        <span class="t-k">return</span> Dual.of(root, x.slope / (<span class="t-n">2.0</span> * root), x.tag)</span>
-<span class="ln" data-n="140">    <span class="t-k">return</span> q.sqrt(x)</span></code></pre></div></figure>
+<span class="ln" data-n="139">        <span class="t-k">if</span> _nil(x.base) <span class="t-k">and</span> _nil(x.slope):  <span class="t-c"># rule 6.3.9: a least value of 0, its slopes 0</span></span>
+<span class="ln" data-n="140">            <span class="t-k">return</span> Dual.of(root, x.slope / Quantity(<span class="t-n">1.0</span>, x.base.dimension.root()), x.tag)</span>
+<span class="ln" data-n="141">        <span class="t-k">return</span> Dual.of(root, x.slope / (<span class="t-n">2.0</span> * root), x.tag)</span>
+<span class="ln" data-n="142">    <span class="t-k">return</span> q.sqrt(x)</span></code></pre></div></figure>
   <p>Every product, quotient and root inside these rules is the engine's own interval arithmetic, so the slope's range is proven exactly as the value's is.</p>
 </section>
 
 <section id="partial">
   <h2><span class="sec">§4</span>One axis at a time</h2>
   <p>A field is a function of a place, a vector. To find its slope along one axis, the partial derivative ∂f/∂<var>x</var><sub><var>k</var></sub>, the engine seeds the place along that axis: each component becomes a dual, with slope 1 on axis <var>k</var> and 0 on the others, and the field is worked out once at that seeded place.</p>
-  <figure class="code"><figcaption><span class="code-name">_seeded</span><span class="code-where">mathematics/calculus.py · lines 190–198</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/calculus.py" data-first="190" data-last="198"><span class="ln" data-n="190"><span class="t-k">def</span> <span class="t-f">_seeded</span>(x, axis, tag):</span>
-<span class="ln" data-n="191">    <span class="t-d">"""The place x + e u_axis, each component a dual of the seed `tag` (A5.18).</span></span>
-<span class="ln" data-n="192"></span>
-<span class="ln" data-n="193"><span class="t-d">    Component `axis` has slope 1 and the others slope 0, so the slope of f at this place is</span></span>
-<span class="ln" data-n="194"><span class="t-d">    df/dx_axis.</span></span>
-<span class="ln" data-n="195"><span class="t-d">    """</span></span>
-<span class="ln" data-n="196">    <span class="t-k">return</span> Vector(</span>
-<span class="ln" data-n="197">        *(Dual.of(c, _ONE <span class="t-k">if</span> k == axis <span class="t-k">else</span> _ZERO, tag) <span class="t-k">for</span> k, c <span class="t-k">in</span> <span class="t-b">enumerate</span>(x.components))</span>
-<span class="ln" data-n="198">    )</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">partial</span><span class="code-where">mathematics/calculus.py · lines 212–223</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/calculus.py" data-first="212" data-last="223"><span class="ln" data-n="212"><span class="t-k">def</span> <span class="t-f">partial</span>(f, x, axis):</span>
-<span class="ln" data-n="213">    <span class="t-d">"""df/dx_axis at the place x, from one evaluation of f (A5.18).</span></span>
-<span class="ln" data-n="214"></span>
-<span class="ln" data-n="215"><span class="t-d">    Of a scalar field a quantity; of a vector field a vector of its components' partials.</span></span>
-<span class="ln" data-n="216"><span class="t-d">    """</span></span>
-<span class="ln" data-n="217">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
-<span class="ln" data-n="218">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a field is differentiated at a place, a vector, not {x!r}"</span>)</span>
-<span class="ln" data-n="219">    tag = _new_tag()</span>
-<span class="ln" data-n="220">    value = f(_seeded(x, axis, tag))</span>
-<span class="ln" data-n="221">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(value, Vector):</span>
-<span class="ln" data-n="222">        <span class="t-k">return</span> Vector(*(_slope(c, tag, x) <span class="t-k">for</span> c <span class="t-k">in</span> value.components))</span>
-<span class="ln" data-n="223">    <span class="t-k">return</span> _slope(value, tag, x)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_seeded</span><span class="code-where">mathematics/calculus.py · lines 199–207</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/calculus.py" data-first="199" data-last="207"><span class="ln" data-n="199"><span class="t-k">def</span> <span class="t-f">_seeded</span>(x, axis, tag):</span>
+<span class="ln" data-n="200">    <span class="t-d">"""The place x + e u_axis, each component a dual of the seed `tag` (A5.18).</span></span>
+<span class="ln" data-n="201"></span>
+<span class="ln" data-n="202"><span class="t-d">    Component `axis` has slope 1 and the others slope 0, so the slope of f at this place is</span></span>
+<span class="ln" data-n="203"><span class="t-d">    df/dx_axis.</span></span>
+<span class="ln" data-n="204"><span class="t-d">    """</span></span>
+<span class="ln" data-n="205">    <span class="t-k">return</span> Vector(</span>
+<span class="ln" data-n="206">        *(Dual.of(c, _ONE <span class="t-k">if</span> k == axis <span class="t-k">else</span> _ZERO, tag) <span class="t-k">for</span> k, c <span class="t-k">in</span> <span class="t-b">enumerate</span>(x.components))</span>
+<span class="ln" data-n="207">    )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">partial</span><span class="code-where">mathematics/calculus.py · lines 221–232</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/calculus.py" data-first="221" data-last="232"><span class="ln" data-n="221"><span class="t-k">def</span> <span class="t-f">partial</span>(f, x, axis):</span>
+<span class="ln" data-n="222">    <span class="t-d">"""df/dx_axis at the place x, from one evaluation of f (A5.18).</span></span>
+<span class="ln" data-n="223"></span>
+<span class="ln" data-n="224"><span class="t-d">    Of a scalar field a quantity; of a vector field a vector of its components' partials.</span></span>
+<span class="ln" data-n="225"><span class="t-d">    """</span></span>
+<span class="ln" data-n="226">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
+<span class="ln" data-n="227">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a field is differentiated at a place, a vector, not {x!r}"</span>)</span>
+<span class="ln" data-n="228">    tag = _new_tag()</span>
+<span class="ln" data-n="229">    value = f(_seeded(x, axis, tag))</span>
+<span class="ln" data-n="230">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(value, Vector):</span>
+<span class="ln" data-n="231">        <span class="t-k">return</span> Vector(*(_slope(c, tag, x) <span class="t-k">for</span> c <span class="t-k">in</span> value.components))</span>
+<span class="ln" data-n="232">    <span class="t-k">return</span> _slope(value, tag, x)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; from mathematics.calculus import partial, gradient, divergence, curl</span>
 <span class="in">&gt;&gt;&gt; here = Vector2(decimal("3", METRE), decimal("4", METRE))</span>
@@ -529,14 +531,14 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="gradient">
   <h2><span class="sec">§5</span>The gradient: potential to field</h2>
   <p>The potential φ is a scalar field: one number at each place, in J/kg. The gradient is the vector of its partial derivatives, ∇φ = (∂φ/∂<var>x</var>, ∂φ/∂<var>y</var>), and points the way φ rises fastest. The field g, the force per kilogram, is its negative, g = −∇φ: a body is pulled downhill in potential. A body's potential energy is U = <var>m</var>φ and the force on it F = <var>m</var>g = −∇U.</p>
-  <figure class="code"><figcaption><span class="code-name">gradient</span><span class="code-where">mathematics/calculus.py · lines 226–233</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/calculus.py" data-first="226" data-last="233"><span class="ln" data-n="226"><span class="t-k">def</span> <span class="t-f">gradient</span>(f, x):</span>
-<span class="ln" data-n="227">    <span class="t-d">"""The gradient of a scalar field f at the place x (A5.18).</span></span>
-<span class="ln" data-n="228"></span>
-<span class="ln" data-n="229"><span class="t-d">    grad f = (df/dx_1, ..., df/dx_n)</span></span>
-<span class="ln" data-n="230"><span class="t-d">    """</span></span>
-<span class="ln" data-n="231">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
-<span class="ln" data-n="232">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a gradient is taken at a place, a vector, not {x!r}"</span>)</span>
-<span class="ln" data-n="233">    <span class="t-k">return</span> Vector(*(partial(f, x, axis) <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes)))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">gradient</span><span class="code-where">mathematics/calculus.py · lines 235–242</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/calculus.py" data-first="235" data-last="242"><span class="ln" data-n="235"><span class="t-k">def</span> <span class="t-f">gradient</span>(f, x):</span>
+<span class="ln" data-n="236">    <span class="t-d">"""The gradient of a scalar field f at the place x (A5.18).</span></span>
+<span class="ln" data-n="237"></span>
+<span class="ln" data-n="238"><span class="t-d">    grad f = (df/dx_1, ..., df/dx_n)</span></span>
+<span class="ln" data-n="239"><span class="t-d">    """</span></span>
+<span class="ln" data-n="240">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
+<span class="ln" data-n="241">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a gradient is taken at a place, a vector, not {x!r}"</span>)</span>
+<span class="ln" data-n="242">    <span class="t-k">return</span> Vector(*(partial(f, x, axis) <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes)))</span></code></pre></div></figure>
   <p>Newton's potential of a 10¹² kg mass, φ = −G<var>M</var>/<var>r</var>, at (3, 4) m, 5 m away:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM</span>
 <span class="in">&gt;&gt;&gt; from mathematics import calculus</span>
@@ -557,42 +559,42 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="divcurl">
   <h2><span class="sec">§6</span>Divergence and curl</h2>
   <p>A vector field has two slopes that mean something on their own. The <em>divergence</em>, ∇·F = ∂F<sub><var>x</var></sub>/∂<var>x</var> + ∂F<sub><var>y</var></sub>/∂<var>y</var>, is how much a small box at the place lets out per unit of its volume: positive where the field spreads from a source. The <em>curl</em>, in a plane the number ∂F<sub><var>y</var></sub>/∂<var>x</var> − ∂F<sub><var>x</var></sub>/∂<var>y</var>, is how much the field turns round the place: by Stokes's theorem, a small loop's circulation ∮F·d<var>l</var> is the curl times the loop's area. For a force that circulation is the work it does round the loop.</p>
-  <figure class="code"><figcaption><span class="code-name">divergence</span><span class="code-where">mathematics/calculus.py · lines 236–247</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/calculus.py" data-first="236" data-last="247"><span class="ln" data-n="236"><span class="t-k">def</span> <span class="t-f">divergence</span>(F, x):</span>
-<span class="ln" data-n="237">    <span class="t-d">"""The divergence of a vector field F at the place x (A5.18).</span></span>
-<span class="ln" data-n="238"></span>
-<span class="ln" data-n="239"><span class="t-d">    div F = dF_1/dx_1 + ... + dF_n/dx_n</span></span>
-<span class="ln" data-n="240"><span class="t-d">    """</span></span>
-<span class="ln" data-n="241">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
-<span class="ln" data-n="242">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a divergence is taken at a place, a vector, not {x!r}"</span>)</span>
-<span class="ln" data-n="243">    total = <span class="t-k">None</span></span>
-<span class="ln" data-n="244">    <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes):</span>
-<span class="ln" data-n="245">        term = partial(F, x, axis)[axis]</span>
-<span class="ln" data-n="246">        total = term <span class="t-k">if</span> total <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> total + term</span>
-<span class="ln" data-n="247">    <span class="t-k">return</span> total</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">curl</span><span class="code-where">mathematics/calculus.py · lines 250–273</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/calculus.py" data-first="250" data-last="273"><span class="ln" data-n="250"><span class="t-k">def</span> <span class="t-f">curl</span>(F, x):</span>
-<span class="ln" data-n="251">    <span class="t-d">"""The curl of a vector field F at the place x, in two axes or three (A5.18, A5.19).</span></span>
-<span class="ln" data-n="252"></span>
-<span class="ln" data-n="253"><span class="t-d">    2 axes: dF_y/dx - dF_x/dy</span></span>
-<span class="ln" data-n="254"><span class="t-d">    3 axes: (dF_z/dy - dF_y/dz, dF_x/dz - dF_z/dx, dF_y/dx - dF_x/dy)</span></span>
-<span class="ln" data-n="255"><span class="t-d">    d axes above 3, where a universe bends A1.14: the d(d - 1)/2 parts dF_j/dx_i - dF_i/dx_j,</span></span>
-<span class="ln" data-n="256"><span class="t-d">    i &lt; j, of the exterior derivative of F, of which the curl in three axes is the dual; all</span></span>
-<span class="ln" data-n="257"><span class="t-d">    zero where F is a gradient, since second partial derivatives commute.</span></span>
-<span class="ln" data-n="258"><span class="t-d">    """</span></span>
-<span class="ln" data-n="259">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
-<span class="ln" data-n="260">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a curl is taken at a place, a vector, not {x!r}"</span>)</span>
-<span class="ln" data-n="261">    <span class="t-k">if</span> x.axes &lt; <span class="t-n">2</span>:  <span class="t-c"># A1.14: a curl needs two axes at least</span></span>
-<span class="ln" data-n="262">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a curl is taken in two axes or more, not {x.axes}"</span>)</span>
-<span class="ln" data-n="263">    by_axis = [partial(F, x, axis) <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes)]  <span class="t-c"># by_axis[j][i] = dF_i/dx_j</span></span>
-<span class="ln" data-n="264">    <span class="t-k">if</span> x.axes &gt; <span class="t-n">3</span>:  <span class="t-c"># A1.14 bent: the exterior derivative's parts, one per pair of axes</span></span>
-<span class="ln" data-n="265">        pairs = [(i, j) <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(x.axes) <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(i + <span class="t-n">1</span>, x.axes)]</span>
-<span class="ln" data-n="266">        <span class="t-k">return</span> Vector(*(by_axis[i][j] - by_axis[j][i] <span class="t-k">for</span> i, j <span class="t-k">in</span> pairs))</span>
-<span class="ln" data-n="267">    <span class="t-k">if</span> x.axes == <span class="t-n">2</span>:</span>
-<span class="ln" data-n="268">        <span class="t-k">return</span> by_axis[<span class="t-n">0</span>][<span class="t-n">1</span>] - by_axis[<span class="t-n">1</span>][<span class="t-n">0</span>]</span>
-<span class="ln" data-n="269">    <span class="t-k">return</span> Vector(</span>
-<span class="ln" data-n="270">        by_axis[<span class="t-n">1</span>][<span class="t-n">2</span>] - by_axis[<span class="t-n">2</span>][<span class="t-n">1</span>],</span>
-<span class="ln" data-n="271">        by_axis[<span class="t-n">2</span>][<span class="t-n">0</span>] - by_axis[<span class="t-n">0</span>][<span class="t-n">2</span>],</span>
-<span class="ln" data-n="272">        by_axis[<span class="t-n">0</span>][<span class="t-n">1</span>] - by_axis[<span class="t-n">1</span>][<span class="t-n">0</span>],</span>
-<span class="ln" data-n="273">    )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">divergence</span><span class="code-where">mathematics/calculus.py · lines 245–256</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/calculus.py" data-first="245" data-last="256"><span class="ln" data-n="245"><span class="t-k">def</span> <span class="t-f">divergence</span>(F, x):</span>
+<span class="ln" data-n="246">    <span class="t-d">"""The divergence of a vector field F at the place x (A5.18).</span></span>
+<span class="ln" data-n="247"></span>
+<span class="ln" data-n="248"><span class="t-d">    div F = dF_1/dx_1 + ... + dF_n/dx_n</span></span>
+<span class="ln" data-n="249"><span class="t-d">    """</span></span>
+<span class="ln" data-n="250">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
+<span class="ln" data-n="251">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a divergence is taken at a place, a vector, not {x!r}"</span>)</span>
+<span class="ln" data-n="252">    total = <span class="t-k">None</span></span>
+<span class="ln" data-n="253">    <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes):</span>
+<span class="ln" data-n="254">        term = partial(F, x, axis)[axis]</span>
+<span class="ln" data-n="255">        total = term <span class="t-k">if</span> total <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> total + term</span>
+<span class="ln" data-n="256">    <span class="t-k">return</span> total</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">curl</span><span class="code-where">mathematics/calculus.py · lines 259–282</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/calculus.py" data-first="259" data-last="282"><span class="ln" data-n="259"><span class="t-k">def</span> <span class="t-f">curl</span>(F, x):</span>
+<span class="ln" data-n="260">    <span class="t-d">"""The curl of a vector field F at the place x, in two axes or three (A5.18, A5.19).</span></span>
+<span class="ln" data-n="261"></span>
+<span class="ln" data-n="262"><span class="t-d">    2 axes: dF_y/dx - dF_x/dy</span></span>
+<span class="ln" data-n="263"><span class="t-d">    3 axes: (dF_z/dy - dF_y/dz, dF_x/dz - dF_z/dx, dF_y/dx - dF_x/dy)</span></span>
+<span class="ln" data-n="264"><span class="t-d">    d axes above 3, where a universe bends A1.14: the d(d - 1)/2 parts dF_j/dx_i - dF_i/dx_j,</span></span>
+<span class="ln" data-n="265"><span class="t-d">    i &lt; j, of the exterior derivative of F, of which the curl in three axes is the dual; all</span></span>
+<span class="ln" data-n="266"><span class="t-d">    zero where F is a gradient, since second partial derivatives commute.</span></span>
+<span class="ln" data-n="267"><span class="t-d">    """</span></span>
+<span class="ln" data-n="268">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
+<span class="ln" data-n="269">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a curl is taken at a place, a vector, not {x!r}"</span>)</span>
+<span class="ln" data-n="270">    <span class="t-k">if</span> x.axes &lt; <span class="t-n">2</span>:  <span class="t-c"># A1.14: a curl needs two axes at least</span></span>
+<span class="ln" data-n="271">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a curl is taken in two axes or more, not {x.axes}"</span>)</span>
+<span class="ln" data-n="272">    by_axis = [partial(F, x, axis) <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes)]  <span class="t-c"># by_axis[j][i] = dF_i/dx_j</span></span>
+<span class="ln" data-n="273">    <span class="t-k">if</span> x.axes &gt; <span class="t-n">3</span>:  <span class="t-c"># A1.14 bent: the exterior derivative's parts, one per pair of axes</span></span>
+<span class="ln" data-n="274">        pairs = [(i, j) <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(x.axes) <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(i + <span class="t-n">1</span>, x.axes)]</span>
+<span class="ln" data-n="275">        <span class="t-k">return</span> Vector(*(by_axis[i][j] - by_axis[j][i] <span class="t-k">for</span> i, j <span class="t-k">in</span> pairs))</span>
+<span class="ln" data-n="276">    <span class="t-k">if</span> x.axes == <span class="t-n">2</span>:</span>
+<span class="ln" data-n="277">        <span class="t-k">return</span> by_axis[<span class="t-n">0</span>][<span class="t-n">1</span>] - by_axis[<span class="t-n">1</span>][<span class="t-n">0</span>]</span>
+<span class="ln" data-n="278">    <span class="t-k">return</span> Vector(</span>
+<span class="ln" data-n="279">        by_axis[<span class="t-n">1</span>][<span class="t-n">2</span>] - by_axis[<span class="t-n">2</span>][<span class="t-n">1</span>],</span>
+<span class="ln" data-n="280">        by_axis[<span class="t-n">2</span>][<span class="t-n">0</span>] - by_axis[<span class="t-n">0</span>][<span class="t-n">2</span>],</span>
+<span class="ln" data-n="281">        by_axis[<span class="t-n">0</span>][<span class="t-n">1</span>] - by_axis[<span class="t-n">1</span>][<span class="t-n">0</span>],</span>
+<span class="ln" data-n="282">    )</span></code></pre></div></figure>
   <p>Two fields show the difference: one that spreads straight out, F = (<var>x</var>, <var>y</var>), and one that turns, F = (−<var>y</var>, <var>x</var>), each per second squared.</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; rate = Quantity(1.0, DIMENSIONLESS / (SECOND * SECOND))</span>
 <span class="in">&gt;&gt;&gt; def spreading(place): return place * rate</span>

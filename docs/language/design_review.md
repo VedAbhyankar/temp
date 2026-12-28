@@ -7,7 +7,7 @@ programs that use a construct, in `worlds/` and `tests/language/corpus/` (948 pr
 
 ## 1. Findings
 
-F1. The meaning of the language was in code, not in a definition. The old specification described 18 statements and
+F1. The meaning of the language lived in code alone, with no formal definition. The old specification described 18 statements and
 pointed to a table of 141 kinds for the rest. No rule had a number, and no typing rule was written. An error gave a
 code and no rule.
 
@@ -46,7 +46,7 @@ F4. Names that do not agree:
 | `charged_wire` | beside `wire` (a line current), the word does not say that it is a lattice of point charges |
 | `test_charge`, `point_charge`, `moving_charge`, `wake_charge`, `charge` | five words for a point that carries a charge, in five engines |
 | `contact_spring` / `dashpot` take `body` and `second` | `spring`, `pair` and `friction` take `first` and `second` |
-| `gm` | a symbol, not a word |
+| `gm` | an abbreviated symbol where the language uses English words |
 
 F5. Inconsistent forms: a term was `potential NAME EXPR`; a constraint was `constraint NAME L = R`; a let was
 `let NAME = E`. The reader could not tell a definition from a value.
@@ -74,7 +74,7 @@ checker refuses the others (E451).
 ## 3. Decisions (item 94)
 
 D1. One spelling convention. A word of the language is a lowercase English word or words joined by `_`. A symbol (`x`,
-`v`, `a`, `p`) is a reading of the run (`Ball.x`, `Ball.v.y`), never a line of initial data. Done for `x`, `v`, `a`,
+`v`, `a`, `p`) names a reading of the run (`Ball.x`, `Ball.v.y`) and does not stand as a line of initial data. Done for `x`, `v`, `a`,
 `omega` (annex A of the specification).
 
 D2. `=` means "defined for all t". `WORD value` means "the value at t = 0", or a constant. Thus `place (1 m, 0 m)` is
@@ -209,7 +209,7 @@ A kept program carries a comment that names its prescription and the reason, suc
 (A0.14): one axis holds no planet's pull (A2.17).` The bend A1.5 does not act on a body with a mass, and nothing
 refuses it: an engine defect for the solver lane (a bent assumption must act or be refused on its line).
 
-Other places where a world is given its answer, not its law, and their state:
+Other places where a world states an answer directly without a law, and their state:
 
 | Place | State |
 |---|---|

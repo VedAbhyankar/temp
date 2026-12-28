@@ -17,13 +17,13 @@ Why do velocities add? Why do the horizontal and the vertical motions not distur
 
 And what, if anything, can a passenger on the ship learn about its motion? As at Tier 0, every body is a *body without a
 mass*, its acceleration given. The calculator follows each body in closed form, now axis by axis. The engine checks
-every *step* against it on every axis.
+every step against it on every axis.
 
 ## Terms
 
-The terms of Tier 0 hold unchanged. They are *the simulation*, a step of length *dt* and *the calculator*. Also a range,
-two ranges that *agree*, *the declared error*, a watch and its *event*. A watch notices its *event* at a step, with *its
-window*.
+The terms of Tier 0 hold unchanged. They are the simulation, a step of length *dt*, and the calculator. Also a range,
+two ranges that agree, the declared error, a watch, and its event. A watch notices its event at a step, with its
+window.
 
 The engine *validates* an event when the window holds the calculator's moment. *A vector* is one number per
 axis, every one of one dimension: a position's are all lengths. A watch in a plane asks about one axis. The *Relative
@@ -457,7 +457,7 @@ and the normal part is $v^2/\rho$ with $\rho  = R$:
 
 $$ a = (v^2/R) N = \omega^2R N. $$ {#eq:centripetal}
 
-The engine's split agrees with {{ref:eq:centripetal}} within its ranges. It does so for a 2 m circle at 3 rad/s, a 0.35
+The engine's split agrees with {{ref:eq:centripetal}} within its ranges. That agreement holds for a 2 m circle at 3 rad/s, a 0.35
 m wheel at 40 rad/s and the Moon's circle, at five moments each (`tests/test_tier1_curvilinear.py`). For the stone:
 
 $$

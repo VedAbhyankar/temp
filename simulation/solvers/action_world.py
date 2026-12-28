@@ -6,7 +6,7 @@ world's particles, anchors, constraints and terms, and the Scene steps it by Tie
 
 - a free particle has its place's components as coordinates;
 - a particle held by a rod to an anchor, |P - A| = l in a plane, has one angle from straight down (the constraint is
-  eliminated, not enforced: the place is A + l (sin theta, -cos theta));
+  eliminated into generalized coordinates: the place is A + l (sin theta, -cos theta));
 - a particle whose place the program writes as a function of the coordinates and t has none of its own;
 - the potential is the sum of the world's potential terms and of the planet's pull on every particle (A5.27);
 - a `lagrangian` term adds to L, so T is then L's velocity part by hand, the places still drawn;
@@ -482,7 +482,7 @@ def charged_system(names, axes, params, sources, coulomb, law, pulled, uniform, 
     made.q_does_work = bool(along)  # A11.6 bent: Q has a part along v
     made.q_reason = "; ".join((["no third law (A11.13)"] if between else [])
                                + (["a part along v (A11.6 bent)"] if along else []))
-    made.linear_in_v = True  # its kinetic part holds q A . v: E is h = 1/2 m |v|^2 + q phi, not kinetic + U
+    made.linear_in_v = True  # its kinetic part holds q A . v: E is h = 1/2 m |v|^2 + q phi (the Legendre energy)
     return made
 
 
@@ -2335,7 +2335,7 @@ def relativistic(system, c):
     S = -m c^2 integral d tau, so L = -m c^2 sqrt(1 - |v|^2 / c^2) - U (per unit mass where the body has none). The
     places and the masses stay; T is replaced by the sum of these terms, so the Euler-Lagrange equations are
     d/dt (gamma m v) = -grad U, taken by nested duals as for any L (A10.2). The Lagrangian is invariant under the
-    Lorentz boosts up to a total derivative (d tau is the invariant interval), not under Galileo's."""
+    Lorentz boosts up to a total derivative (d tau is the invariant interval; Galilean boosts break it)."""
     from mathematics.numbers import is_proven
 
     c_value = c.value if hasattr(c, "value") else float(c)

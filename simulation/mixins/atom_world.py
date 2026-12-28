@@ -144,8 +144,8 @@ class AtomMixin:
         where not given) (A16b.4)."""
         charge = int(getattr(z, "value", z))
         count = 3 if levels is None else int(getattr(levels, "value", levels))
-        enforce("A16b.4", charge >= 1 and 1 <= count <= 6, f"an atom has Z >= 1 and 1 to 6 shells read, not Z = "
-                f"{charge}, {count}", ValueError, lift=PRECONDITION)  # A16b.4
+        enforce("A16b.4", charge >= 1 and 1 <= count <= 6, f"an atom has Z >= 1 and 1 to 6 shells read (got Z = "
+                f"{charge}, {count})", ValueError, lift=PRECONDITION)  # A16b.4
         return self.add_system(Atom(self, name, charge, count))
 
     def atom_reading(self, name):

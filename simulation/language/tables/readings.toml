@@ -114,7 +114,7 @@ angle = 0
 tier = "0"
 source = "simulation/readings.py:event_rows (the occurrence's time)"
 
-# ---- a field of the density row (annex C): readings of the run, not of a moment ----------------------------------
+# ---- a field of the density row (annex C): readings of the whole run ---------------------------------------------
 
 [[reading]]
 owner = "field"

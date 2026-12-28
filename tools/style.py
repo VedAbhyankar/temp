@@ -58,6 +58,8 @@ SKIP = (
     "docs/guides/agent-delegation.md",  # the owner's general guide, kept as given (owner note 134)
     "docs/guides/research-guide.md",  # the owner's general guide, kept as given (owner note 134)
     "docs/guides/style-guide.md",  # the owner's general guide, kept as given (owner note 134)
+    "docs/project/plans/archive/",  # archived historical records keep their text as written (project-style.md)
+    "docs/project/plans/owner_notes_",  # owner's historical notes keep their text as written (project-style.md)
 )
 # Bold stays inside its paragraph and its table row, and opens after a space or a mark, not a letter or a
 # digit: "dt**2 a step" is a power.
@@ -116,8 +118,13 @@ ALLOW = [
     ('"this answers this question", "this answers exactly this question", "the range answers exactly one question", "this is exactly why"', "the rule naming what it bans"),
     ('"says so", "does so", "does it so", "noted so" and "now does it"', "the rule naming what it bans"),
     ('"Estimated, not proven" becomes', "the style sheet's example of a rewrite"),
+    ("built  checked, not written ", "verbatim CLI build output quoted in tutorial console blocks"),
+    ("h kept, not E ", "verbatim CLI principles output quoted in tutorial console blocks"),
     ('"A force, not a field" becomes', "the style sheet's example of a rewrite"),
     ('"Rather than accumulate, it computes" becomes', "the style sheet's example of a rewrite"),
+    ("We simply utilize the rule.", "tests/test_style.py fixture testing STE filler detection"),
+    ("simply utilize", "tests/test_style.py fixture testing STE fence/table skipping"),
+    ("$$\nsimply\n$$", "tests/test_style.py fixture testing STE math skipping"),
     ('"The ball lands at 2.02 s, and the explainer says so"', "the style sheet's example of a closing back-reference"),
     (
         '"The step of 0.01 s keeps the error under 1 mm, and the lesson does it so for the drop too"',

@@ -16,8 +16,8 @@ s, the pendulum keeps its energy within $10^{-9}$ of its swing's. Its slow mode 
 amplitude's own correction, $1.04 \times  10^{-4}$ of it (`tests/test_tier10_lagrangian.py`, Tier 9's trigger in Tier
 10's vocabulary). A triple pendulum is three lines of places.
 
-This tier answers one question. Is there one rule from which every motion follows, in whatever coordinates suit it, and
-what does that rule say a body cannot do?
+This tier asks whether one rule yields every motion, in whatever coordinates suit it, and what that rule forbids a body
+from doing.
 
 ## Scope
 
@@ -524,7 +524,7 @@ A nonsingular M gives a second-order field. M = 0 gives a
 first-order field, and its symplectic form J - J^T must be constant and nonsingular (FT4). A component with no rate
 is a constraint, which the row refuses (FT5).
 
-`simulation/field_world.py` discretizes the action, not the equations. The discrete action is the sum over the cells of
+`simulation/field_world.py` discretizes the action directly, and derives the discrete equations from it. The discrete action is the sum over the cells of
 w L(f, D+ f), w the cell's volume. Its derivative at a node is w (dL/df - D-_k dL/d(dk f)). This is the functional
 derivative with the backward difference in place of D_k, because D- is the adjoint of D+ under summation by parts.
 For Maxwell's density in the temporal gauge this scheme is Yee's (1966). The test finds the two grids equal to 1e-13.

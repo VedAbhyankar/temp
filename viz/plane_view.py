@@ -107,7 +107,7 @@ class PlaneView(PlaneAxes, SpaceView):
         if self.AXES != 2 or not self._bodies or self.drawn_in is not None or not self.graph._traces:
             return False
         key = (self._bodies, self._paths, self._calculator_paths, self._strobe, self._extents)  # what _points reads
-        kept = getattr(self, "_straight_kept", None)  # read once a state shown, not at every _drawn_width
+        kept = getattr(self, "_straight_kept", None)  # cached once per displayed state across _drawn_width calls
         if kept is not None and len(kept[0]) == len(key) and all(a is b for a, b in zip(kept[0], key)):
             return kept[1]
         found = bounds_of(self._points())

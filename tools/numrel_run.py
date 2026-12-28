@@ -2,8 +2,8 @@
 
     python tools/numrel_run.py worlds/numrel/head_on.py --out films/numrel/head_on
 
-A world is a Python file defining build() -> simulation.numrel.spacetime.Spacetime (the sources added, not yet
-built) and RUN = {"until": t, "every": dt, "radii": [extraction radii], "slice": {"name", "half_width", "lo", "hi",
+A world is a Python file defining build() -> simulation.numrel.spacetime.Spacetime (with its sources added before
+building) and RUN = {"until": t, "every": dt, "radii": [extraction radii], "slice": {"name", "half_width", "lo", "hi",
 "signed"}, "horizons": True}. The directory gets film.mp4 and frames/, waves.svg, horizons.svg, summary.json and
 README.md, every number read from the run.
 

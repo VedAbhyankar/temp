@@ -36,7 +36,7 @@ CONNECTIVES = ("on", "off", "from", "to", "by", "between", "and", "with", "in", 
 # The tokens that continue an expression after a NAME (G9, section 2.10 place 10): then the NAME begins it.
 CONTINUES_EXPRESSION = (K.LPAREN, K.DOT, K.LBRACKET, K.CARET, K.STAR, K.SLASH, K.PLUS, K.MINUS)
 CONTINUES_KEYWORDS = ("at", "max", "min")
-# The words of a space shot's view lines that stand before a bracketed place and name no function: a word, not a call.
+# The words of a space shot's view lines that stand before a bracketed place as bare keywords (no function call).
 VIEW_PLACE_WORDS = ("around", "offset", "look_at", "toward", "centre")
 _INTEGER = re.compile(r"[0-9]+")
 _OPENERS = {K.LPAREN: K.RPAREN, K.LBRACKET: K.RBRACKET}

@@ -70,8 +70,8 @@ def _key_columns(entries, size, rows):
 
 
 def _along(px):
-    """The pixel polyline with a mark every 3 px along its segments, so that a key is kept clear of the drawn line
-    between sparse samples, not only of the samples."""
+    """The pixel polyline with a mark every 3 px along its segments, so that a key clears both the samples and the
+    drawn segments between them."""
     out = list(px[:1])
     for (x0, y0), (x1, y1) in zip(px, px[1:]):
         n = int(max(abs(x1 - x0), abs(y1 - y0)) // 3)

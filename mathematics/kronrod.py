@@ -4,7 +4,7 @@ The 15-point Kronrod rule K15 extends the 7-point Gauss rule G7 on the same pane
 so one panel's 15 values of the integrand give both sums (Kronrod 1965; the table of QUADPACK's qk15, Piessens et al.
 1983). G7 is exact for polynomials of degree 13 and K15 for degree 22. On a panel of width h, |K15 - G7| is the error
 of G7, of order h^14, and bounds the error of K15, of order h^23, from above where the integrand is smooth on the
-panel: it is the error estimate kept here, a labelled estimate, not a proven bound.
+panel: it is the error estimate kept here, labelled as an estimate (the bound is unproven).
 
 The adaptive rule splits the panel with the largest estimate in two until the sum of the estimates is below
 max(atol, rtol |I|), or refuses after LIMIT panels (A10.45). The nodes are interior, so an integrand with an

@@ -4283,7 +4283,7 @@ class Scene(
         pull goes through the force and the tensor, as before.
         """
         signs, inertia = self.rule("A2.2"), self.rule("A2.21")
-        if self._universe.is_bent("A2.21"):  # A2.7 bent with it: g is divided by M, not m
+        if self._universe.is_bent("A2.21"):  # A2.7 bent with it: divide by inertial mass M
             total = Vector.zero(self._axes, NEWTON)
             for force in self._forces_on(obj, planet, given, held):
                 total = total + force
@@ -5449,7 +5449,7 @@ class Scene(
         The coupling a_x = -k v_y is an acceleration of the space, the same for every body. It acts on the forward
         Euler step of a body of two axes, with a mass or without. A body that another step moves (the World's
         integrator, a spring's or a charge's step, Aristotle's law, a relativistic step) would not feel it, so the
-        bend is refused there, on its line, and never ignored. Its action's step adds it (`_action_step`)."""
+        bend is refused there on its line. Its action's step adds it (`_action_step`)."""
         k = self.rule("A1.5")
         if k.value == 0.0:
             return False

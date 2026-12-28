@@ -43,7 +43,7 @@ def checked_alpha(alpha):
 
 def bohr_level(n, z, alpha):
     """(E_n - m c^2) / m c^2 = -(Z alpha)^2 / (2 n^2): Schrodinger's level, no fine structure (A16b.4)."""
-    enforce("A16b.2", n >= 1 and z >= 1, f"a level has n >= 1 and Z >= 1, not n = {n}, Z = {z}", ValueError,
+    enforce("A16b.2", n >= 1 and z >= 1, f"a level has n >= 1 and Z >= 1 (got n = {n}, Z = {z})", ValueError,
             lift=PRECONDITION)  # A16b.2
     za = z * checked_alpha(alpha)
     return -za * za / (2.0 * n * n)

@@ -86,7 +86,7 @@ def test_the_rod_to_the_moon_moves_its_far_end_before_light_could_reach_it():
 
 def test_springs_dashpots_and_contacts_read_the_bent_distance_of_a_taxicab_world():
     """A1.3 bent to manhattan reaches Tier 9's bonds (re-opening of Tier 9, 2026-12-14): a spring of rest length 0.5 m
-    between ends 0.3 m and 0.4 m apart is stretched by |dx| + |dy| - 0.5 = 0.2 m, not by Euclid's 0, and pulls along
+    between ends 0.3 m and 0.4 m apart is stretched by |dx| + |dy| - 0.5 = 0.2 m (Euclid gives 0) and pulls along
     the length's gradient, the signs (1, 1); a zero-rest-length spring pulls with k |s|_1 along it and stores
     1/2 k |s|_1^2; a contact of reach 0.8 m is pressed 0.1 m (by Euclid's 0.3 m); a dashpot resists the rate of the taxicab length."""
     from mathematics.metric import MANHATTAN

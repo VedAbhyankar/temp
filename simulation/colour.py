@@ -18,7 +18,7 @@ A spectrum here is the spectral radiance L_nu(nu) in W m^-2 sr^-1 Hz^-1, a funct
   clipped there, and clipped() counts the share so a film can say where.
 
 The reflectance of a surface named by a colour is a picture: reflectance_of(rgb) builds a smooth R(lambda) from three
-broad bands (centres 465, 545 and 610 nm), each weighted by one channel of the colour. It is stated, not measured.
+broad bands (centres 465, 545 and 610 nm), each weighted by one channel of the colour; this curve is stated as a model.
 """
 
 import math

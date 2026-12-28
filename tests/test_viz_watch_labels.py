@@ -1,4 +1,4 @@
-"""Watch labels (viz.watch_labels): merged by line and reading, shortened in a crowd, never overlapping."""
+"""Watch labels (viz.watch_labels): merged by line and reading, shortened in a crowd, and kept non-overlapping."""
 
 import pytest
 from PySide6 import QtWidgets

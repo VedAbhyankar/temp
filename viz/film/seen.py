@@ -9,7 +9,7 @@ The surfaces are the shot's scene rows (viz/film/shapes.py): `box`, `wheel` and 
 `shape` lines fixed in the lab. A body's surfaces are drawn in its own frame and placed in the lab shorter by 1/gamma
 along its velocity; a point at offset o in the body's frame keeps the body's own time tau - v.o/c^2 (the relativity
 of simultaneity), which turns its wheels and the hands of its dials. Each corner placed at its retarded time makes
-a moving box look turned rather than shortened (Terrell, Phys. Rev. 116, 1041, 1959; Penrose, Proc. Camb. Phil.
+a moving box appear rotated by Terrell-Penrose aberration (Terrell, Phys. Rev. 116, 1041, 1959; Penrose, Proc. Camb. Phil.
 Soc. 55, 137, 1959).
 
 An observer who rides a body (`seen from BODY`) moves: the direction of each ray is carried into her frame by the
@@ -287,7 +287,7 @@ def _fixed_colour(fixed, i, d=1.0):
 
 
 def _fixed_mesh(film, view, places, colours):
-    """The fixed surfaces' triangles at `places` with `colours`, each drawn as given (glow -1: lit here, not by the
+    """The fixed surfaces' triangles at `places` with `colours`, each drawn as given (glow -1: prelit here outside the
     mesh pass)."""
     fixed, _ = _surfaces(film, view)
     data = array("f")

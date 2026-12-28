@@ -150,7 +150,7 @@ ACTION_TIERS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "11a", "11b", 
 # of A on the grid's nodes, and the Maxwell density -1/4 F^2 + J . A summed over the cells is the discrete Lagrangian.
 # The Yee step is its Stormer-Verlet step (action_world.MaxwellLine). A field source is a term J . A; a probe reads the
 # field; a painted field and its release are initial data. A charge on a given path is a source whose field, by
-# Lienard and Wiechert, solves the field's Euler-Lagrange equations; the path itself is given, not varied.
+# Lienard and Wiechert, solves the field's Euler-Lagrange equations along a prescribed path.
 FIELD_CALLS = {"add_field_grid": "field", "add_field_source": "current", "paint_field": "field data",
                "release_field": "field data", "add_probe": "probe", "add_driven_charge": "driven charge",
                "set_field_formulation": "formulation", "set_speed_of_light": "speed of light"}
@@ -507,7 +507,7 @@ def from_form(form: F.Form) -> ActionWorld:
                 nonvariational.append(Part("tube drag", f"{name}: the eddy rings of a tube, -k v, a Rayleigh function "
                                            "1/2 k v^2 (A11.29)", (), data, index))
             else:
-                terms.append(Part("circuit part", f"{name}: {method} (Tier 11b), not in the action's arithmetic yet",
+                terms.append(Part("circuit part", f"{name}: {method} (Tier 11b), handled outside the action's arithmetic",
                                   (), data, index))
         elif method in OPTICS_CALLS:  # Tier 11d (decision A10.5)
             kind = OPTICS_CALLS[method]
@@ -531,7 +531,7 @@ def from_form(form: F.Form) -> ActionWorld:
             elif kind == "driven charge":
                 terms.append(Part("current", f"{name}: a charge on a given path, the current J = q v delta(x - r(t)) "
                                   "of the term J . A; its field by Lienard and Wiechert solves the field's "
-                                  "Euler-Lagrange equations (the path is given, not varied)", (), data, index))
+                                  "Euler-Lagrange equations along a prescribed path", (), data, index))
             elif kind in ("probe", "field data"):
                 apparatus.append(Part("apparatus", method, data={}, origin=index))
             else:
@@ -783,7 +783,7 @@ def calls(world: ActionWorld) -> tuple:
     planet from its field term, a path from its constraint; apparatus as it stands."""
     form = world.form
     if form is None:
-        raise NotAction("a world of the action's own rows lowers by `lower_rows`, not from a form")
+        raise NotAction("a world of the action's own rows lowers by `lower_rows` directly")
     field_of = {t.bodies[0]: t for t in world.terms if t.kind == "uniform field"}
     by_origin = {p.origin: p for p in world.particles}
     out = []
@@ -873,7 +873,7 @@ def with_its_integrator(form: F.Form) -> F.Form:
     from simulation import lagrangian_systems
     try:
         system = action_world.build(call.args["system"].value.args["text"].text)
-    except ValueError:  # a world with no degree of freedom (a fragment) has nothing to step; the run says so
+    except ValueError:  # a world with no degree of freedom (a fragment) has nothing to step; the run reports this
         return form
     method = getattr(system, "method", None) or lagrangian_systems.default_method(system)
     why = {"stormer-verlet": "H = T(p) + U(q) with M constant", "implicit-midpoint": "M depends on q",
@@ -1618,7 +1618,7 @@ def _construct(statement):
 
 
 def _turning_frame(node) -> bool:
-    """Whether a construct is `frame turning` (decision A9.1): the action's turning axes, not a rider's frame (A2.20)."""
+    """Whether a construct is `frame turning` (decision A9.1): the action's turning axes (distinct from a rider's frame, A2.20)."""
     items = node.phrase.items
     return node.word.text == "frame" and len(items) == 1 and items[0].word is not None \
         and items[0].word.text == "turning"
@@ -2315,7 +2315,7 @@ class _Rows:
             return {"pow": base, "n": n} if d == 1 else {"pow": base, "n": n, "d": d}
         if isinstance(node, S.Postfix):
             if node.sample is not None:
-                self.error("E447", node.span, f"{what} holds no sample of the run", "write the place, not a reading")
+                self.error("E447", node.span, f"{what} holds no sample of the run", "write the place directly")
                 return None
             if node.reading.steps:
                 return self.reading(node, velocities, what)
@@ -2489,8 +2489,8 @@ class _Rows:
             return None
         if steps[0] == "v":
             if not velocities:
-                self.error("E442", node.span, f"{what} is a function of the places and t alone (A10.15), not of "
-                           f"{head.text}.v", "a velocity enters a `lagrangian` term or a `dissipation`")
+                self.error("E442", node.span, f"{what} is a function of the places and t alone (A10.15); "
+                           f"{head.text}.v is a velocity", "a velocity enters a `lagrangian` term or a `dissipation`")
                 return None
             base, rest = {"vel": head.text}, steps[1:]
         else:

@@ -62,7 +62,7 @@ def cradle(name, count, law, stiffness, gap, step, stop, description):
     coordinate."""
     title = {"hertz": "Newton's cradle with Hertz's contact", "linear": "Newton's cradle with linear contact springs"}
     lines, stop_line = header(f"{title[law]}: {name.lower().replace('_', ' ')}", description,
-                              "a cradle of nominal steel balls; the measured cradle is a check, not an input", step, stop)
+                              "a cradle of nominal steel balls; the measured cradle serves as an external check", step, stop)
     lines += [f"let ball = {BALL!r} kg", f"let touch = {2 * RADIUS!r} m", "let soft = 1e-12 m", "let root = 1e-9 m"]
     # Hertz's K in N/m^(3/2) is written as K N/m^2 times the root of a metre: the language takes integer powers alone.
     lines.append(f"let stiff = {stiffness!r} N/m^2" if law == "hertz" else f"let stiff = {stiffness!r} N/m")
@@ -159,7 +159,7 @@ def rigid_cradle():
         'scene "Three touching discs struck at once, solved as rigid contacts"',
         '  description "Three discs of 1 kg and radius 0.1 m touch in a row; the first moves at 1 m/s into the other '
         'two. The contacts are rigid, with restitution 1, solved together by sequential impulses: the velocity-level '
-        'problem of simultaneous impact, whose answer is (-1/3, 2/3, 2/3) m/s, not one ball out."',
+        'problem of simultaneous impact, whose answer is (-1/3, 2/3, 2/3) m/s."',
         '  no_evidence "a method case: simultaneous impact in the rigid limit"', "  view plane", "", "tier 7", "",
         "axes 2", "step 0.0001 s", "collisions contact", "",
         'body "Disc 1"', "  shape disc 0.1 m", "  place (-0.2 m, 0.0 m)", "  velocity (1.0 m/s, 0.0 m/s)",

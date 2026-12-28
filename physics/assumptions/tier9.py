@@ -365,7 +365,7 @@ ASSUMPTIONS = (
         "surely above zero, given together. |F| never exceeds mu N; above v_c it is Coulomb's kinetic "
         "friction against the sliding, below v_c a viscous grip mu N / v_c, so a contact creeps where "
         "Coulomb's would stick. Model error: a resting contact under a sideways pull F_s below mu N slides "
-        "at about v_c F_s / (mu N) instead of zero. The pair's two forces are equal and opposite, so the "
+        "at about v_c F_s / (mu N) where Coulomb's law holds it at rest. The pair's two forces are equal and opposite, so the "
         "momentum is kept; they act across the line between the ends, so the angular momentum is not, "
         "and the sliding's energy is heat (A9.18).",
         [

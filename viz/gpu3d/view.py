@@ -61,7 +61,7 @@ GROUND = "#b7b0a3"  # the ground disc's colour, a pale warm grey (viz.theme's so
 GRID = (0.42, 0.36, 0.28)  # the grid's colour, the theme's ground line
 GROUND_REACH = 1.25  # the ground disc's radius, in extents
 GRID_CELLS = 10  # grid cells across one extent
-TRAIL_HALF = 0.0045  # a path's half-width, in extents (and never under 2 pixels)
+TRAIL_HALF = 0.0045  # a path's half-width, in extents (at least 2 pixels)
 TRAIL_SHADE = 0.66  # a path's colour, as a share of its body's
 TRAIL_ALPHA = 1.0  # a path's opacity at its newest place
 TRAIL_BUDGET = 50_000  # places drawn in all the paths: a scene of many bodies draws each sparser
@@ -69,7 +69,7 @@ TRAIL_LEAST = 40  # but no path fewer places than this
 LABELS_MOST = 40  # names drawn on chips: more bodies than this show the chosen body's only
 FORCES_MOST = 150  # more bodies than this draw the forces of the chosen body only
 CROWD = 300  # more bodies than this: ambient occlusion and shadows are left out, to keep the frame short
-NUDGE = 4  # pixels a press must move to be a drag, not a click
+NUDGE = 4  # minimum pixel movement that turns a press into a drag
 PICK_SLACK = 6  # pixels beyond a body's drawn edge that still pick it
 TANGENT_LEN = 0.07  # a path's unit tangent or normal, as a share of the extent
 FOLLOW = re.compile(r'^[ \t]*follow[ \t]+(?:"([^"\n]+)"|(\S+))', re.MULTILINE)  # the program's follow line
@@ -189,7 +189,7 @@ class Gpu3DView(QQuickWidget):
         self.shows = Shows()
         self.follow_on = False
         self._follow_name = None  # the follow the program asked for, once seen
-        self._chosen = False  # a body was chosen here: follow it, not the program's
+        self._chosen = False  # a body was chosen here: follow it in preference to the program's
         self._followed = None  # (key, place) at the last frame
         self._autoframe = True  # frame the whole scene until a hand moves the camera
         self._floor = -0.5 * EXTENT  # the ground's height, in scene units
@@ -318,7 +318,7 @@ class Gpu3DView(QQuickWidget):
         """Frame the scene anew: every place and path, at a fresh scale; the camera glides to it."""
         self._ids = None
         self._autoframe = True
-        self._ease_fit = True  # the camera glides to the fit instead of jumping
+        self._ease_fit = True  # the camera glides smoothly to the fit
         self.set_follow(False)
 
     # --- fitting ---------------------------------------------------------------------------
@@ -662,7 +662,7 @@ class Gpu3DView(QQuickWidget):
 
     @staticmethod
     def _moves_target(event):
-        """Whether a drag pans (Shift, the right or the middle button) rather than orbits."""
+        """Whether a drag pans (Shift, the right or the middle button); an unmodified left drag orbits."""
         return bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier
                     or event.buttons() & (Qt.MouseButton.RightButton | Qt.MouseButton.MiddleButton))  # fmt: skip
 

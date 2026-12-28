@@ -455,43 +455,43 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§2</span>A meeting between two steps</h2>
   <p>Two bodies meet where the difference of their places, the gap <var>d</var>(<var>t</var>) = <var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>, is zero. The simulation sees the gap only at step boundaries. It notices a meeting at the end of the first step whose nominal gap has crossed zero <a class="aid" href="correctness.html#assumption-A0.27">A0.27</a>, and that is a guess about where the meeting is. The engine turns it into a proof.</p>
   <p>Each boundary carries a range for the gap, because forward Euler's position leaves out ½<var>a</var>·<var>dt</var>² each step and the step declares it. Motion is continuous, so a gap surely above zero at one boundary and surely below zero at a later one has crossed zero in between <a class="aid" href="correctness.html#assumption-A0.21">A0.21</a>. The window starts at the last boundary where the whole range of the gap lies on the side the gap came from, and ends at the first boundary where it lies wholly on the other side <a class="aid" href="correctness.html#assumption-A0.28">A0.28</a>. The end may lie ahead of the step that noticed the meeting; the scene then runs a copy of itself on until it finds it, and the scene itself does not move. A speeder passes a parked police car at 30 m/s, and the car pulls away at 3 m/s²; the pair is stepped every second, a coarse step that makes the windows large enough to see:</p>
-  <figure class="code"><figcaption><span class="code-name">Scene._watch_step</span><span class="code-where">simulation/scene.py · lines 5288–5324</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="5288" data-last="5324"><span class="ln" data-n="5288">    <span class="t-k">def</span> <span class="t-f">_watch_step</span>(self, before):</span>
-<span class="ln" data-n="5289">        <span class="t-d">"""A0.27: the events crossed in the step just taken, noticed at its end;</span></span>
-<span class="ln" data-n="5290"><span class="t-d">        and the calculator's moments in the same interval."""</span></span>
-<span class="ln" data-n="5291">        noticed = []</span>
-<span class="ln" data-n="5292">        <span class="t-k">for</span> watch <span class="t-k">in</span> self._watches:</span>
-<span class="ln" data-n="5293">            tracker = self._trackers[watch]</span>
-<span class="ln" data-n="5294">            <span class="t-k">if</span> tracker.roots <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> self._relativity.on:  <span class="t-c"># A13.7: found step by step</span></span>
-<span class="ln" data-n="5295">                tracker.roots = self._calculator_roots(watch, before)</span>
-<span class="ln" data-n="5296">            <span class="t-k">for</span> root <span class="t-k">in</span> tracker.roots:</span>
-<span class="ln" data-n="5297">                <span class="t-k">if</span> (self._time.value &lt;= root.value &lt; before.value) <span class="t-k">if</span> self._runs_backward() \</span>
-<span class="ln" data-n="5298">                        <span class="t-k">else</span> (before.value &lt; root.value &lt;= self._time.value):</span>
-<span class="ln" data-n="5299">                    states = self._calculator_states(watch, root)</span>
-<span class="ln" data-n="5300">                    vertex = root</span>
-<span class="ln" data-n="5301">                    <span class="t-k">try</span>:</span>
-<span class="ln" data-n="5302">                        root = self._root_widened(watch, root, states)  <span class="t-c"># A5.28</span></span>
-<span class="ln" data-n="5303">                    <span class="t-k">except</span> IndeterminateError <span class="t-k">as</span> reason:  <span class="t-c"># A0.11: no moment where it cannot tell</span></span>
-<span class="ln" data-n="5304">                        logger.warning(<span class="t-s">"the calculator's moment for %s: %s"</span>, watch, reason)</span>
-<span class="ln" data-n="5305">                        <span class="t-k">continue</span></span>
-<span class="ln" data-n="5306">                    self._calculator_moments[watch].append((root, states))</span>
-<span class="ln" data-n="5307">                    <span class="t-k">if</span> _extremum_reading(watch) == <span class="t-s">"position"</span>:  <span class="t-c"># B6: the vertex, in this step</span></span>
-<span class="ln" data-n="5308">                        noticed.append(self._extremum_event(watch, vertex, root))</span>
-<span class="ln" data-n="5309">            difference = self._difference(watch)</span>
-<span class="ln" data-n="5310">            came_from = _sign(tracker.previous.value)</span>
-<span class="ln" data-n="5311">            located = _extremum_reading(watch) == <span class="t-s">"position"</span>  <span class="t-c"># noticed at its vertex above</span></span>
-<span class="ln" data-n="5312">            crossed = came_from <span class="t-k">and</span> _sign(difference.value) != came_from  <span class="t-c"># or reached zero</span></span>
-<span class="ln" data-n="5313">            <span class="t-k">if</span> crossed <span class="t-k">and</span> <span class="t-k">not</span> located <span class="t-k">and</span> _turns_toward(watch, came_from):</span>
-<span class="ln" data-n="5314">                states = {</span>
-<span class="ln" data-n="5315">                    i: (self._objects[i].particle.x, self._objects[i].particle.v)</span>
-<span class="ln" data-n="5316">                    <span class="t-k">for</span> i <span class="t-k">in</span> watch.object_ids</span>
-<span class="ln" data-n="5317">                }</span>
-<span class="ln" data-n="5318">                number = <span class="t-b">len</span>(self._occurrences[watch]) + <span class="t-n">1</span></span>
-<span class="ln" data-n="5319">                occurrence = Occurrence(watch, number, self._time, states, came_from)</span>
-<span class="ln" data-n="5320">                occurrence.window_start = tracker.last_sure.get(came_from, tracker.began)</span>
-<span class="ln" data-n="5321">                self._occurrences[watch].append(occurrence)</span>
-<span class="ln" data-n="5322">                noticed.append(occurrence)</span>
-<span class="ln" data-n="5323">            tracker.observe(difference, self._time)</span>
-<span class="ln" data-n="5324">        <span class="t-k">return</span> noticed</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Scene._watch_step</span><span class="code-where">simulation/scene.py · lines 5584–5620</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="5584" data-last="5620"><span class="ln" data-n="5584">    <span class="t-k">def</span> <span class="t-f">_watch_step</span>(self, before):</span>
+<span class="ln" data-n="5585">        <span class="t-d">"""A0.27: the events crossed in the step just taken, noticed at its end;</span></span>
+<span class="ln" data-n="5586"><span class="t-d">        and the calculator's moments in the same interval."""</span></span>
+<span class="ln" data-n="5587">        noticed = []</span>
+<span class="ln" data-n="5588">        <span class="t-k">for</span> watch <span class="t-k">in</span> self._watches:</span>
+<span class="ln" data-n="5589">            tracker = self._trackers[watch]</span>
+<span class="ln" data-n="5590">            <span class="t-k">if</span> tracker.roots <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> self._relativity.on:  <span class="t-c"># A13.7: found step by step</span></span>
+<span class="ln" data-n="5591">                tracker.roots = self._calculator_roots(watch, before)</span>
+<span class="ln" data-n="5592">            <span class="t-k">for</span> root <span class="t-k">in</span> tracker.roots:</span>
+<span class="ln" data-n="5593">                <span class="t-k">if</span> (self._time.value &lt;= root.value &lt; before.value) <span class="t-k">if</span> self._runs_backward() \</span>
+<span class="ln" data-n="5594">                        <span class="t-k">else</span> (before.value &lt; root.value &lt;= self._time.value):</span>
+<span class="ln" data-n="5595">                    states = self._calculator_states(watch, root)</span>
+<span class="ln" data-n="5596">                    vertex = root</span>
+<span class="ln" data-n="5597">                    <span class="t-k">try</span>:</span>
+<span class="ln" data-n="5598">                        root = self._root_widened(watch, root, states)  <span class="t-c"># A5.28</span></span>
+<span class="ln" data-n="5599">                    <span class="t-k">except</span> IndeterminateError <span class="t-k">as</span> reason:  <span class="t-c"># A0.11: no moment where it cannot tell</span></span>
+<span class="ln" data-n="5600">                        logger.warning(<span class="t-s">"the calculator's moment for %s: %s"</span>, watch, reason)</span>
+<span class="ln" data-n="5601">                        <span class="t-k">continue</span></span>
+<span class="ln" data-n="5602">                    self._calculator_moments[watch].append((root, states))</span>
+<span class="ln" data-n="5603">                    <span class="t-k">if</span> _extremum_reading(watch) == <span class="t-s">"position"</span>:  <span class="t-c"># B6: the vertex, in this step</span></span>
+<span class="ln" data-n="5604">                        noticed.append(self._extremum_event(watch, vertex, root))</span>
+<span class="ln" data-n="5605">            difference = self._difference(watch)</span>
+<span class="ln" data-n="5606">            came_from = _sign(tracker.previous.value)</span>
+<span class="ln" data-n="5607">            located = _extremum_reading(watch) == <span class="t-s">"position"</span>  <span class="t-c"># noticed at its vertex above</span></span>
+<span class="ln" data-n="5608">            crossed = came_from <span class="t-k">and</span> _sign(difference.value) != came_from  <span class="t-c"># or reached zero</span></span>
+<span class="ln" data-n="5609">            <span class="t-k">if</span> crossed <span class="t-k">and</span> <span class="t-k">not</span> located <span class="t-k">and</span> _turns_toward(watch, came_from):</span>
+<span class="ln" data-n="5610">                states = {</span>
+<span class="ln" data-n="5611">                    i: (self._objects[i].particle.x, self._objects[i].particle.v)</span>
+<span class="ln" data-n="5612">                    <span class="t-k">for</span> i <span class="t-k">in</span> watch.object_ids</span>
+<span class="ln" data-n="5613">                }</span>
+<span class="ln" data-n="5614">                number = <span class="t-b">len</span>(self._occurrences[watch]) + <span class="t-n">1</span></span>
+<span class="ln" data-n="5615">                occurrence = Occurrence(watch, number, self._time, states, came_from)</span>
+<span class="ln" data-n="5616">                occurrence.window_start = tracker.last_sure.get(came_from, tracker.began)</span>
+<span class="ln" data-n="5617">                self._occurrences[watch].append(occurrence)</span>
+<span class="ln" data-n="5618">                noticed.append(occurrence)</span>
+<span class="ln" data-n="5619">            tracker.observe(difference, self._time)</span>
+<span class="ln" data-n="5620">        <span class="t-k">return</span> noticed</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from simulation.scene import Scene</span>
 <span class="in">&gt;&gt;&gt; scene = Scene(step_size=decimal("1", SECOND))</span>
 <span class="in">&gt;&gt;&gt; police = scene.add_object("Police car", x=0.0 * METRE, v=0.0 * METRE_PER_SECOND, a=decimal("3", METRE_PER_SECOND_SQUARED))</span>

@@ -13,7 +13,7 @@ And how can a run of finite steps say anything certain about it?
 Tier 0 answers both on a single straight line. Its bodies have a position x along the line, a velocity v and an
 acceleration a. Nothing more: no size, no mass, and no cause for their acceleration; the scene gives that outright.
 
-Each number carries its unit and a *range*. A range is an interval, a value ± radius, proven to hold the exact value.
+Each number carries its unit and a range. A range is an interval, a value ± radius, proven to hold the exact value.
 Beside the run, the scene keeps a *calculator*, the closed-form motion $x = x_0 + v_0t + \frac{1}{2}at^2$, and checks
 every step against it. The lesson opens with the oldest puzzle about motion, Zeno's, and closes on the scene a single
 line cannot hold.
@@ -1165,7 +1165,7 @@ comparison's line cites A0.8. No arithmetic changed; only the text did.
 
 16. A quantity holds its value and both proven ends (2026-10-15, rigour sweep sprint F12b, owner's item 75,
     `docs/notes/rigor/archive/tier0_quantity_audit.md`, section 3, F12). A range kept as value and radius loses its
-    lower end. It does so when the end lies below about u times its upper end. For exp(0 ± 50), the range spans
+    lower end. That loss occurs when the end lies below about u times its upper end. For exp(0 ± 50), the range spans
     $e^{-50}$ to $e^{50}$. As $1 \pm  e^{50}$, its lower end rounds to below zero.
 
 `Quantity` now stores three slots: `value`, `lower` and `upper`. Lower $\le$ exact $\le$ upper, and lower $\le$ value
@@ -1365,16 +1365,16 @@ arithmetic, so the combined $\sigma$ carries its own range. The `Comparison` hol
     key, as Tier 12's `"model error"` radius in `transport_readings.conduction`. Nothing printed it for an explainer to
     read from a run. `Scene.carry_model_error(label, size, basis, source)` declares one as a `data.ModelError`.
 
-The refusals of P15 name A0.40. A second call under one label replaces the first. A reset keeps it, since a theory's
-truncation is the scene's declaration, not a run's state.
+The refusals of P15 name A0.40. A second call under one label replaces the first. A reset keeps it, because a theory's
+truncation belongs to the scene's declaration and persists across runs.
 
 `readings.model_errors(scene)` returns plain rows `{"label", "size", "basis", "source"}`, `size` is a figure.
 `tools/run_preset.py` prints them after the run as "model error: label: size (basis): source". Tier 12's conduction row
 moves onto it.
 
 It carries "conduction in <gas>" as a "sourced estimate" of the relative size A12.91 gives (the first
-approximation's 3 percent plus Enskog's $6 \phi$). It keeps its own key. A12.91 states the size as a relative bound. It
-is a bound, not read as a standard uncertainty.
+approximation's 3 percent plus Enskog's $6 \phi$). It keeps its own key. A12.91 states the size as a relative bound. The
+engine keeps it as a stated bound without converting it to a standard uncertainty.
 
     The audit gives no rule for reading a stated bound as $a \sigma$. So the code carries the figure as the source prints it.
     The row's figure reaches an evidence row through P15's `ModelError` in a preset's entry. Checked by
@@ -1556,8 +1556,8 @@ So the scan read A0.49 for every
 
 34. A film's lattice read in worker processes (2026-10-19, the films' sprint F4, `docs/project/plans/films.md`). The
     light film reads Lienard and Wiechert's two terms at 129 600 points a frame. It takes 5.1 s a frame on one process
-    and 0.66 s on nine. `simulation/film_readings.light_frame` reads the lattice's rows in spawned worker processes. It
-    does so when the scene bends no law (`Scene.bends()` empty) and no `lifting` block is open.
+    and 0.66 s on nine. `simulation/film_readings.light_frame` reads the lattice's rows in spawned worker processes.
+    That parallel read runs when the scene bends no law (`Scene.bends()` empty) and no `lifting` block is open.
 
 The workers are given c and k and compute in our universe, as the scene does. The one thread reads any other scene's
 lattice. A0.49 states the second exception and the architecture test names the module. Checked by

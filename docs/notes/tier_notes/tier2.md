@@ -1591,7 +1591,7 @@ part of the whole, had any such been".
   as *The Science of Mechanics*, Chapter II: mass defined as the negative inverse ratio of the accelerations two bodies
   give each other. <https://archive.org/details/scienceofmechani005860mbp>
 - Ludwig Lange, "Ueber die wissenschaftliche Fassung des Galilei'schen Beharrungsgesetzes", *Philosophische Studien* 2,
-  266–297 (1885): the term *inertial system*. It is a frame in which three bodies left to themselves move in straight
+  266–297 (1885): the term "inertial system". It is a frame in which three bodies left to themselves move in straight
   lines, defined without Newton's absolute space. <https://doi.org/10.1007/978-3-211-49300-7_4>
 - Albert Einstein, "Über das Relativitätsprinzip und die aus demselben gezogenen Folgerungen", *Jahrbuch der
   Radioaktivität und Elektronik* 4, 411–462 (1907), its closing part. It states that a uniform pull and a uniformly

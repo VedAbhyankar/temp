@@ -147,7 +147,7 @@ class Programs:
         while it opens is shown with the program's line (program_failed)."""
         try:
             return self._open_built_program(path, text)
-        except Exception as failure:  # noqa: BLE001 - a program that breaks the compiler is shown, not a crash
+        except Exception as failure:  # noqa: BLE001 - display compiler failures in the UI
             self.program_path, self.program_text_shown = path, text
             self.program_failed(failure, "it was opened")
             return False

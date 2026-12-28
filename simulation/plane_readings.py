@@ -11,7 +11,7 @@ import json
 import math
 from pathlib import Path
 
-SAMPLES = 96  # readings kept a run, evenly spread over it (a picture's frame rate, not the step)
+SAMPLES = 96  # readings kept per run, evenly spread over it (picture sampling rate)
 
 
 def _key(scene, hbar, end):

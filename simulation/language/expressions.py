@@ -329,7 +329,7 @@ class _Parser:
         token = self.peek()
         if token.kind is K.NUMBER:
             return self.number()
-        if token.kind in (K.NAME, K.UNIT):  # a unit stands after a number, never here: a name (rule 3.6)
+        if token.kind in (K.NAME, K.UNIT):  # a unit follows a number alone; here this token is a name (rule 3.6)
             first = self.pos
             self.advance()
             if token.kind is K.UNIT:

@@ -240,7 +240,7 @@ ASSUMPTIONS = (
         "A spectrum from the run's autocorrelation, an estimate",
         "A field's spectrum is the peaks of the windowed Fourier transform of its autocorrelation "
         "over the run; each peak's range is the gap between its places under two windows, an "
-        "estimate of its neighbours' leakage, not a proven bound.",
+        "unproven estimate of its neighbours' leakage.",
         ["simulation.solvers.field_world.spectrum"],
         [f"{_DEN}test_schrodingers_levels_in_a_harmonic_well_are_the_runs_spectrum"],
     ),

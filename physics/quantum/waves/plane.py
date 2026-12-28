@@ -43,7 +43,7 @@ class PlaneGrid:
 
     def __init__(self, x0, y0, h, nx, ny):
         enforce("A14a.17", h > 0.0 and nx >= 3 and ny >= 3,
-                f"a plane grid has a spacing above zero and at least 3 points a side, not h = {h!r}, {nx} x {ny}",
+                f"a plane grid has a spacing above zero and at least 3 points a side (got h = {h!r}, {nx} x {ny})",
                 ValueError, lift=PRECONDITION)  # A14a.17
         self.x0, self.y0, self.h, self.nx, self.ny = float(x0), float(y0), float(h), int(nx), int(ny)
 

@@ -112,8 +112,11 @@ def test_a_step_past_the_stability_limit_is_refused_and_one_below_it_runs():
     with pytest.raises(FieldWorldError, match="A10.38"):
         _heat(cells, 0.0, c=1.0, method="forward-euler").check_step(1e-4)
     _heat(cells, 0.0, c=1.0).check_step(0.95 * 2 * math.sqrt(2) * h / FE.MARGIN)
+    # implicit-midpoint and backward-euler are A-stable Newton-GMRES steppers; unknown names refuse (A10.37)
+    assert _heat(cells, D, method="implicit-midpoint").check_step(10.0 * rk4_limit) > 0
+    assert _heat(cells, D, method="backward-euler").check_step(10.0 * rk4_limit) > 0
     with pytest.raises(FieldWorldError, match="A10.37"):
-        _heat(cells, method="implicit-midpoint")
+        _heat(cells, method="unsupported-stepper")
 
 
 def test_a_program_of_the_equation_row_runs_through_the_language():

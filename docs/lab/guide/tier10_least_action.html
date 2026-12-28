@@ -455,7 +455,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; still, _ = action(pendulum, times, rest)</span>
 <span class="in">&gt;&gt;&gt; moved, estimate = action(pendulum, times, wiggled(rest, 0, 0.01, 0.0, 1.5))</span>
 <span class="in">&gt;&gt;&gt; moved - still, estimate</span>
-<span class="out">(-0.00020376284079759444, 3.552713678800501e-16)</span>
+<span class="out">(-0.00020376284079404172, 1.1842378929335003e-16)</span>
 <span class="in">&gt;&gt;&gt; 1e-4 * 1.5 / 4 * (math.pi ** 2 / 1.5 ** 2 - 3.986004418e14 * 6371008.8 / 6371007.8 ** 3)</span>
 <span class="out">-0.0002037651426657843</span></code></pre></div></div>
   <p class="note">Over 1.5 s, past half the pendulum's period of 2.005 s, the wiggled path has less action than the true one: the true path is a saddle of <var>S</var>. The principle is one of stationary action; "least" holds for short spans only (Jacobi). The formula's ω² holds the pull's slant across the swing, <var>G M R</var>/(ℓ(<var>R</var> − ℓ)³); the quartic term of the cosine, 2.3 × 10⁻⁹ J s, is the rest of the difference.</p>
@@ -553,20 +553,20 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="noether">
   <h2><span class="sec">§5</span>Noether's verdicts, and a bent law</h2>
   <p>A symmetry of <var>L</var> keeps a quantity. The engine decides each symmetry by the slope of <var>L</var> along it, one dual seed, in the proven arithmetic: exactly zero is a promise, a range holding zero is evidence, a range excluding zero breaks it <a class="aid" href="correctness.html#assumption-A10.6">A10.6</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">verdict</span><span class="code-where">physics/analytical/noether.py · lines 119–132</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/analytical/noether.py" data-first="119" data-last="132"><span class="ln" data-n="119"><span class="t-k">def</span> <span class="t-f">verdict</span>(system, symmetry, states):</span>
-<span class="ln" data-n="120">    <span class="t-d">"""PROMISED, EVIDENCE or BROKEN for a symmetry, from its slope at each (q, q_dot, t),</span></span>
-<span class="ln" data-n="121"><span class="t-d">    taken in the proven arithmetic, where rounding is a range (A10.6)."""</span></span>
-<span class="ln" data-n="122">    found = PROMISED</span>
-<span class="ln" data-n="123">    <span class="t-k">for</span> q, q_dot, t <span class="t-k">in</span> (_proven(system, state) <span class="t-k">for</span> state <span class="t-k">in</span> states):</span>
-<span class="ln" data-n="124">        s = symmetry_slope(system, symmetry, q, q_dot, t)</span>
-<span class="ln" data-n="125">        value, radius = (s.value, s.radius) <span class="t-k">if</span> <span class="t-b">isinstance</span>(s, Quantity) <span class="t-k">else</span> (<span class="t-b">float</span>(s), <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="126">        <span class="t-k">if</span> value == <span class="t-n">0.0</span> <span class="t-k">and</span> radius == <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="127">            <span class="t-k">continue</span>  <span class="t-c"># A10.6: exactly zero, by L's form</span></span>
-<span class="ln" data-n="128">        lower, upper = (s.lower, s.upper) <span class="t-k">if</span> <span class="t-b">isinstance</span>(s, Quantity) <span class="t-k">else</span> (value, value)</span>
-<span class="ln" data-n="129">        <span class="t-k">if</span> lower &gt; <span class="t-n">0.0</span> <span class="t-k">or</span> upper &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A10.6: surely nonzero, so nothing is promised</span></span>
-<span class="ln" data-n="130">            <span class="t-k">return</span> BROKEN</span>
-<span class="ln" data-n="131">        found = EVIDENCE  <span class="t-c"># A10.6: zero within its range, at the states checked</span></span>
-<span class="ln" data-n="132">    <span class="t-k">return</span> found</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">verdict</span><span class="code-where">physics/analytical/noether.py · lines 123–136</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/analytical/noether.py" data-first="123" data-last="136"><span class="ln" data-n="123"><span class="t-k">def</span> <span class="t-f">verdict</span>(system, symmetry, states):</span>
+<span class="ln" data-n="124">    <span class="t-d">"""PROMISED, EVIDENCE or BROKEN for a symmetry, from its slope at each (q, q_dot, t),</span></span>
+<span class="ln" data-n="125"><span class="t-d">    taken in the proven arithmetic, where rounding is a range (A10.6)."""</span></span>
+<span class="ln" data-n="126">    found = PROMISED</span>
+<span class="ln" data-n="127">    <span class="t-k">for</span> q, q_dot, t <span class="t-k">in</span> (_proven(system, state) <span class="t-k">for</span> state <span class="t-k">in</span> states):</span>
+<span class="ln" data-n="128">        s = symmetry_slope(system, symmetry, q, q_dot, t)</span>
+<span class="ln" data-n="129">        value, radius = (s.value, s.radius) <span class="t-k">if</span> <span class="t-b">isinstance</span>(s, Quantity) <span class="t-k">else</span> (<span class="t-b">float</span>(s), <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="130">        <span class="t-k">if</span> value == <span class="t-n">0.0</span> <span class="t-k">and</span> radius == <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="131">            <span class="t-k">continue</span>  <span class="t-c"># A10.6: exactly zero, by L's form</span></span>
+<span class="ln" data-n="132">        lower, upper = (s.lower, s.upper) <span class="t-k">if</span> <span class="t-b">isinstance</span>(s, Quantity) <span class="t-k">else</span> (value, value)</span>
+<span class="ln" data-n="133">        <span class="t-k">if</span> lower &gt; <span class="t-n">0.0</span> <span class="t-k">or</span> upper &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A10.6: surely nonzero, so nothing is promised</span></span>
+<span class="ln" data-n="134">            <span class="t-k">return</span> BROKEN</span>
+<span class="ln" data-n="135">        found = EVIDENCE  <span class="t-c"># A10.6: zero within its range, at the states checked</span></span>
+<span class="ln" data-n="136">    <span class="t-k">return</span> found</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from physics.analytical import noether</span>
 <span class="in">&gt;&gt;&gt; start = [([1.0, 0.0], [0.0, 1.01], 0.0)]</span>
 <span class="in">&gt;&gt;&gt; [(type(s).__name__, v) for s, v in noether.promised_quantities(catalog.central_power(exponent=3.0), start)]</span>

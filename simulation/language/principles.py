@@ -367,7 +367,7 @@ def _by_rayleigh(system, states, verdict, kept, indices):
 
 
 def _by_q(verdict, kept, system):
-    """A symmetry of L that a force Q with no potential breaks (decision A10.2): the quantity is shown, not judged."""
+    """A symmetry of L that a force Q with no potential breaks (decision A10.2): the quantity is shown without verdict."""
     if verdict.startswith(noether.BROKEN):
         return verdict, kept
     return f"{verdict} by L alone, broken by Q", f"nothing: Q moves {kept}, {system.q_reason}"
@@ -1022,7 +1022,7 @@ def report(world, scene=None, names=None):
                 where = "an impact takes it" if label in _HIT else "the impact at its watch takes it"
                 rows.append((label, symmetry, said, kept, _shown(a), "", "", f"until {where} (non-variational)"))
                 continue
-            if isinstance(a, Quantity) and kept.startswith("nothing: "):  # the Rayleigh force takes E: shown, not judged
+            if isinstance(a, Quantity) and kept.startswith("nothing: "):  # the Rayleigh force takes E: shown without verdict
                 rows.append((label, symmetry, said, "-", _shown(a), _shown(b), "", kept.split(": ", 1)[1]))
                 continue
             if isinstance(a, Quantity):
@@ -1126,7 +1126,7 @@ def report(world, scene=None, names=None):
         sections.append(("Waves of matter on a plane (Schrodinger, or Newton below the tree's edge)",
                          wave_planes(world, scene)))
     stated = str(getattr(getattr(world.form, "tier", None), "stated", "") or "") if world.form is not None else ""
-    if stated in UNSOLVED_TIERS:  # GOAL.md: the law of the tier is a work item of the solver, not a text
+    if stated in UNSOLVED_TIERS:  # GOAL.md: the law of the tier is an open solver work item
         sections.append(("The general solver", table.keys([
             ("law", "not run by the general solver yet: docs/project/plans/general_solver_rework.md, section 2a"),
             ("figures", "the evidence lines of this world are checks; the solver does not compute them yet")])))
@@ -1850,11 +1850,11 @@ def subsystem_lines(world, scene):
 
 def _constraints(world):
     """The constraints, each variational: an ideal holonomic constraint does no work in a virtual displacement
-    (d'Alembert), so it enters the action by eliminating coordinates; one that moves with t keeps h, not E."""
+    (d'Alembert), so it enters the action by eliminating coordinates; one that moves with t keeps the Jacobi integral h."""
     rows = []
     for p in world.constraints:
         if p.kind == "prescribed path":
-            rows.append(("prescribed path", p.label, "motion given rather than found; zero dof; the driver supplies the "
+            rows.append(("prescribed path", p.label, "prescribed motion; zero dof; the driver supplies the "
                                                     "energy"))
         elif p.kind == "joint":  # decision I1
             rows.append(("holonomic", p.label, "ideal: no work in a virtual displacement; held by a Lagrange multiplier, "

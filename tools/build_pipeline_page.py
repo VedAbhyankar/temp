@@ -3,7 +3,7 @@ for two programs, every column explained, and each line of the program linked to
 
     python tools/build_pipeline_page.py [--check]
 
-The page is made from runs, never written by hand: the outputs are read from tools/world.py at the time of the build.
+The page is generated from runs: the outputs are read from tools/world.py at the time of the build.
 A word of an output that the glossary below does not explain is reported on stderr (the glossary then needs the word).
 `--check` exits 1 when the page is not current.
 """

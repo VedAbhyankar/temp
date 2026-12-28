@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 PHASE = ROOT / "docs" / "assets" / "phase"
 RECORDS = ROOT / "logs" / "phase_gallery"
 RENDERINGS = Path.home() / "Desktop" / "renderings"
-RUN_SECONDS = 40  # processor time of a run; a longer run is drawn up to there, and says so
+RUN_SECONDS = 40  # processor time of a run; a longer run is drawn up to there and labelled as capped
 FREE_RUN_STEPS = 1000  # steps of a preset with no stop of its own
 OUTCOMES = ("drawn", "path", "timeout", "failed")
 LINE = "phase.svg: the directed phase diagram of the run (tools/phase_gallery.py)."

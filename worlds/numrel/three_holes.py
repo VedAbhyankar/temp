@@ -1,6 +1,6 @@
 """Three equal black holes at the corners of a triangle in the plane z = 0, each moving tangentially (Bowen-York),
 the Hamiltonian constraint solved for the whole: a three-body problem in full general relativity, in 3D with the
-z = 0 plane as the one mirror plane. Coarse: a demonstration that any number of sources goes in, not a converged run."""
+z = 0 plane as the one mirror plane. Coarse grid: demonstrates that any number of sources goes in (unconverged)."""
 import math
 
 from simulation.numrel.spacetime import Spacetime

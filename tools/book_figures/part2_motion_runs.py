@@ -281,7 +281,7 @@ def spring_stability():
             n = 40
             try:
                 tr = run("SPRING_STABILITY", step=wh, method=method, stop=n * wh, watches=False)
-            except Exception as error:  # a rule that cannot take the step: recorded, not hidden
+            except Exception as error:  # record a rule that refuses the step
                 rows.append({"omega_h": wh, "refused": str(error)[:200]})
                 continue
             x, y = column(tr, "Bob.x"), column(tr, "Bob.y")

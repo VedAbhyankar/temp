@@ -429,13 +429,13 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="hooke">
   <h2><span class="sec">§1</span>Hooke's law, the bottom of every potential</h2>
   <p>Near a minimum <var>x</var>₀ of any smooth potential, Taylor's theorem gives <var>U</var>(<var>x</var>) = <var>U</var>(<var>x</var>₀) + ½ <var>U</var>″(<var>x</var>₀) δ² with an error at most max|<var>U</var>‴| |δ|³ / 6, so the force is −<var>k</var> δ with <var>k</var> = <var>U</var>″(<var>x</var>₀), its error at most ½ max|<var>U</var>‴| δ². A spring's tension is that law along the line between its ends <a class="aid" href="correctness.html#assumption-A9.1">A9.1</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Spring.tension</span><span class="code-where">physics/oscillation/spring.py · lines 49–55</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/oscillation/spring.py" data-first="49" data-last="55"><span class="ln" data-n="49">    <span class="t-k">def</span> <span class="t-f">tension</span>(self, length):</span>
-<span class="ln" data-n="50">        <span class="t-d">"""The pull along the spring at a length l: k (l - l_0) + c (l - l_0)^3 (A9.1)."""</span></span>
-<span class="ln" data-n="51">        stretch = length - self.rest_length</span>
-<span class="ln" data-n="52">        found = self.stiffness * stretch</span>
-<span class="ln" data-n="53">        <span class="t-k">if</span> self.cubic <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="54">            found = found + self.cubic * stretch * stretch * stretch</span>
-<span class="ln" data-n="55">        <span class="t-k">return</span> found</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Spring.tension</span><span class="code-where">physics/oscillation/spring.py · lines 86–92</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/oscillation/spring.py" data-first="86" data-last="92"><span class="ln" data-n="86">    <span class="t-k">def</span> <span class="t-f">tension</span>(self, length):</span>
+<span class="ln" data-n="87">        <span class="t-d">"""The pull along the spring at a length l: k (l - l_0) + c (l - l_0)^3 (A9.1)."""</span></span>
+<span class="ln" data-n="88">        stretch = length - self.rest_length</span>
+<span class="ln" data-n="89">        found = self.stiffness * stretch</span>
+<span class="ln" data-n="90">        <span class="t-k">if</span> self.cubic <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="91">            found = found + self.cubic * stretch * stretch * stretch</span>
+<span class="ln" data-n="92">        <span class="t-k">return</span> found</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
 <span class="in">&gt;&gt;&gt; from mathematics.units_oscillation import STIFFNESS, CUBIC_STIFFNESS, LIGHT</span>
 <span class="in">&gt;&gt;&gt; from physics.oscillation.spring import Spring</span>

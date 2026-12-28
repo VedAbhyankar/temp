@@ -20,7 +20,7 @@ errors are in their asymptotic range, |e_b| <= |e_a|/2 (the order-r term falls b
 |e_b| <= |R_a - R_b|: from e_a - e_b = R_a - R_b, |e_a| <= |R_a - R_b| + |e_a|/2, so |e_a| <= 2 |R_a - R_b| and
 |e_b| <= |e_a|/2 <= |R_a - R_b|. The event is reported at R_b, its window |R_a - R_b| plus the widest of the three
 interpolation estimates, labelled an estimate. The asymptotic range is checked on the leading term, the measured ratio
-(t2 - t1)/(t4 - t2) at least 2; below it the window is infinite and says so. No factor enters the window.
+(t2 - t1)/(t4 - t2) at least 2; below it the window is reported as infinite. No factor enters the window.
 
 Standard library, mathematics/ and physics/.
 """

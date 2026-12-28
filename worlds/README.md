@@ -1,6 +1,6 @@
 # worlds
 
-Each `.scene` file is one world, written in the scene language (`docs/language/`). A world is data, not code. The
+Each `.scene` file is one world, written in the scene language (`docs/language/`). A world is declarative data. The
 compiler is `simulation/language/`. The command line is `tools/world.py`.
 
 | Folder | Contents |

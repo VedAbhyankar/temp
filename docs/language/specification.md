@@ -6,15 +6,15 @@ audit of the constructs and the decisions behind this standard.
 
 ## 1. Scope
 
-1.1 A program describes one world. The world is a **system** of degrees of freedom, an **action** on that system,
-**initial data**, **observations** and a **presentation**, in a **theory** of physics, with optional **bends** of that
+1.1 A program describes one world. The world is a system of degrees of freedom, an action on that system,
+initial data, observations and a presentation, in a theory of physics, with optional bends of that
 theory.
 
 1.2 The compiler checks the program and translates it to the action IR (`simulation/language/action.py`) and to the
 calls of the Scene (`simulation/scene.py`). The compiler computes no physics. The engine computes the physics.
 
-1.2a Two layers (`docs/project/GOAL.md`). The **laws** of a world (its terms, rule 6.3) with its systems and initial
-data are the default path: the general solver computes the world from them. The **granular layer** (a named kind of
+1.2a Two layers (`docs/project/GOAL.md`). The laws of a world (its terms, rule 6.3) with its systems and initial
+data are the default path: the general solver computes the world from them. The granular layer (a named kind of
 the classes ensemble and apparatus, a `body` moved by `force` rows, `theory newtonian`, `special` or `adaptive`, a
 part of `worlds/parts/ideal/`) is a choice that the program states explicitly. Each such choice states the limit that
 it takes and its model error (rule 7.4). The compiler never chooses a construct or a theory in place of the laws.
@@ -289,8 +289,8 @@ non-variational part of the IR, labelled with the name of its engine model; the 
 `dissipation`, and `constraint NAME left REL right`, where REL is `=`, `at_most` or `at_least`. The `=` of a term
 defines the term for all t.
 
-6.3.2 `potential NAME = V`. Typing: Γ ⊢ V : Q(kg m²/s²), an energy (E441). V is a function of the places, the
-coordinates and t, not of a velocity (E442). Translation: the term −V of L.
+6.3.2 `potential NAME = V`. Typing: Γ ⊢ V : Q(kg m²/s²), an energy (E441). V depends on the places, the
+coordinates and t alone, with no velocity (E442). Translation: the term −V of L.
 
 6.3.3 `kinetic NAME = T` and `interaction NAME = L`. Typing: an energy (E441). The checker computes the degree k of
 the expression in the velocities: a velocity has degree 1; a place, a coordinate, t and a constant have degree 0; a
@@ -399,8 +399,8 @@ start from GALILEO_116V_RAMP at leave        # a watch of that world; or a time,
   the label of each answer of this world is `estimated` where any handed value is. The moment of a watch is its
   window; the state is the hull over the window (rule 6.6.3b). An action world takes the start's nominal value: its
   integrator holds binary64 states, so the handed range is recorded in the program and not carried through the run.
-- The other world is not pinned in `worlds/scene.lock` (decision of 2026-12-27): it is a program, not a part, and is
-  run afresh at each hand-over, so a change to it is a change to this world's start, which the record shows.
+- The other world stays unpinned in `worlds/scene.lock` (decision of 2026-12-27): it is a full scene program and
+  runs afresh at each hand-over, so a change to it changes this world's start, which the record shows.
 - Refusals: two `start from` lines (E606), a file that is not found (E701), a chain that returns to itself (E703), a
   moment past that world's stop, a watch that never fires, a world that does not run, or no body or coordinate to hand
   (E802), a count of axes that differs (E403), and a body named here with no start of its own and none handed (E605).

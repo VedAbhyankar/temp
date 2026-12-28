@@ -77,7 +77,7 @@ axisymmetric), at four coarse spacings h0 = 2.8, 2.4, 2.0 and 1.6 (finest h0/64:
   scheme's 4, so the coarser runs are outside the asymptotic range and the order is taken as 4: Richardson from the
   two finest gives E = 5.28e-4 with a correction of 4.0e-6 (0.8 percent), the run's error estimate (labelled).
   Published for the same data at d/M = 10.24: 5.32e-4, uncertain by 1 to 4 percent (Sperhake et al. 2011, table I);
-  the difference is 0.7 percent, inside their uncertainty (a start at 10 rather than 10.24 radiates slightly less).
+  the difference is 0.7 percent, inside their uncertainty (the closer start at 10 radiates slightly less than one at 10.24).
 - Ringdown at r = 40, fitted 10 to 40 M after the peak: M omega = 0.3728 and M / tau = 0.0858 on the finest run
   (residual 2.5 percent of the signal; 0.3722 and 0.0864 at h0 = 1.6, residual 2.0 percent), against 0.3737 and 0.0890 for Schwarzschild l = 2, n = 0 (Leaver 1985), with
   M_f = M - E within 0.1 percent of M: 0.2 percent in frequency, 3.6 percent in damping.

@@ -258,8 +258,8 @@ dipole (A11.11) and a slowly moving charge (A11.9). In a flat scene a source lie
 across it. The engine refuses a source whose field would leave the plane (A11.7).
 
 [Ørsted's needle under a wire](preset:OERSTEDS_NEEDLE) puts a wire of 1.619 A, 200 m long, 0.01905 m (three quarters of
-an inch) above a needle. A horizontal field of $17 \mu{}T$. Its field is a chosen one, not the field of Copenhagen in
-1820 (D11a.14, unread). The needle lies along the sum of the Earth's field and the wire's, tan δ = B_w/B_h = 0.99985, δ
+an inch) above a needle. A horizontal field of $17 \mu{}T$. Its field is a chosen nominal value; Copenhagen's 1820
+geomagnetic field stays unread (D11a.14). The needle lies along the sum of the Earth's field and the wire's, tan δ = B_w/B_h = 0.99985, δ
 = 44.996°.
 
 The report by Ørsted gives about 45° (D11a.7, no uncertainty printed, so no verdict). At twice and four times the

@@ -551,7 +551,7 @@ agrees to ten digits.
 
 ## A sum over levels
 
-A trap's levels are discrete, so its count is a sum over a whole number n, not an integral. `sum(F, n, A, B)` adds F
+A trap's levels are discrete, so its count is a sum over a whole number n; a continuous spectrum takes an integral. `sum(F, n, A, B)` adds F
 from n = A to B. `sum(F, n, A)` adds from A on until the terms' geometric tail is below the integrals' tolerance.
 
 <!-- include: 10_trap_sum.scene -->

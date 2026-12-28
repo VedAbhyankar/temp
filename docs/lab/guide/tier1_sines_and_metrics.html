@@ -455,24 +455,24 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>No power and no factorial needs computing. The term in <var>x</var><sup><var>n</var>+2</sup> is the term in <var>x</var><sup><var>n</var></sup> times one small factor, with the sign turned over:</p>
   <p class="formula"><var>x</var><sup><var>n</var>+2</sup>/(<var>n</var> + 2)! = <var>x</var><sup><var>n</var></sup>/<var>n</var>! × <var>x</var>² / ((<var>n</var> + 1)(<var>n</var> + 2))</p>
   <p>So each new term costs two products and a division. <code>_series</code> takes the sum and the first term left out from <code>_summed</code>, and widens the sum by them:</p>
-  <figure class="code"><figcaption><span class="code-name">_series</span><span class="code-where">mathematics/angles.py · lines 115–132</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/angles.py" data-first="115" data-last="132"><span class="ln" data-n="115"><span class="t-k">def</span> <span class="t-f">_series</span>(angle, first_power):</span>
-<span class="ln" data-n="116">    <span class="t-d">"""sin (first_power 1) or cos (first_power 0) by its Taylor series about 0 (A1.8).</span></span>
-<span class="ln" data-n="117"></span>
-<span class="ln" data-n="118"><span class="t-d">    The range is widened by the first term left out and by the angle's own radius.</span></span>
-<span class="ln" data-n="119"><span class="t-d">    """</span></span>
-<span class="ln" data-n="120">    require(angle, DIMENSIONLESS, <span class="t-s">"an angle"</span>)</span>
-<span class="ln" data-n="121">    <span class="t-k">if</span> <span class="t-b">abs</span>(angle.value) + angle.radius &gt; LARGEST_ANGLE:  <span class="t-c"># A1.9</span></span>
-<span class="ln" data-n="122">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"angle {angle} is beyond ±{LARGEST_ANGLE} rad: reduce it first"</span>)</span>
-<span class="ln" data-n="123">    key = (angle.value, angle.radius, first_power, _OUTWARD[<span class="t-n">0</span>])</span>
-<span class="ln" data-n="124">    found = _SERIES.get(key)</span>
-<span class="ln" data-n="125">    <span class="t-k">if</span> found <span class="t-k">is</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="126">        total, term = _sum_of(angle.value, first_power)</span>
-<span class="ln" data-n="127">        <span class="t-c"># term is now the first one left out: its size bounds everything left out.</span></span>
-<span class="ln" data-n="128">        found = total.widened_by(<span class="t-b">abs</span>(term) + Quantity(angle.radius))</span>
-<span class="ln" data-n="129">        <span class="t-k">if</span> <span class="t-b">len</span>(_SERIES) &gt;= _SERIES_LIMIT:</span>
-<span class="ln" data-n="130">            _SERIES.clear()</span>
-<span class="ln" data-n="131">        _SERIES[key] = found</span>
-<span class="ln" data-n="132">    <span class="t-k">return</span> found</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_series</span><span class="code-where">mathematics/angles.py · lines 120–137</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/angles.py" data-first="120" data-last="137"><span class="ln" data-n="120"><span class="t-k">def</span> <span class="t-f">_series</span>(angle, first_power):</span>
+<span class="ln" data-n="121">    <span class="t-d">"""sin (first_power 1) or cos (first_power 0) by its Taylor series about 0 (A1.8).</span></span>
+<span class="ln" data-n="122"></span>
+<span class="ln" data-n="123"><span class="t-d">    The range is widened by the first term left out and by the angle's own radius.</span></span>
+<span class="ln" data-n="124"><span class="t-d">    """</span></span>
+<span class="ln" data-n="125">    require(angle, DIMENSIONLESS, <span class="t-s">"an angle"</span>)</span>
+<span class="ln" data-n="126">    <span class="t-k">if</span> <span class="t-b">abs</span>(angle.value) + angle.radius &gt; LARGEST_ANGLE:  <span class="t-c"># A1.9</span></span>
+<span class="ln" data-n="127">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"angle {angle} is beyond ±{LARGEST_ANGLE} rad: reduce it first"</span>)</span>
+<span class="ln" data-n="128">    key = (angle.value, angle.radius, first_power, _OUTWARD[<span class="t-n">0</span>])</span>
+<span class="ln" data-n="129">    found = _SERIES.get(key)</span>
+<span class="ln" data-n="130">    <span class="t-k">if</span> found <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="131">        total, term = _sum_of(angle.value, first_power)</span>
+<span class="ln" data-n="132">        <span class="t-c"># term is now the first one left out: its size bounds everything left out.</span></span>
+<span class="ln" data-n="133">        found = total.widened_by(<span class="t-b">abs</span>(term) + Quantity(angle.radius))</span>
+<span class="ln" data-n="134">        <span class="t-k">if</span> <span class="t-b">len</span>(_SERIES) &gt;= _SERIES_LIMIT:</span>
+<span class="ln" data-n="135">            _SERIES.clear()</span>
+<span class="ln" data-n="136">        _SERIES[key] = found</span>
+<span class="ln" data-n="137">    <span class="t-k">return</span> found</span></code></pre></div></figure>
   <p><code>_summed</code> runs the loop <code>term = -term * X * X / float((power + 1) * (power + 2)); total = total + term</code> over <code>X = Quantity(angle.value)</code>, the angle's nominal value with no range. It writes each <code>Quantity</code> operation out on the two ends of its range, with the same outward rounding, so every end it keeps is the one the <code>Quantity</code> arithmetic gives, bit for bit, and every rounding is counted. The series is summed at one exact number, and the angle's own range is added at the end (§4). The loop ends when the next term is below 10⁻²⁰; that term is left out, and its size widens the sum (§3).</p>
 </section>
 

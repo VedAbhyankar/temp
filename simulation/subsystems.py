@@ -56,7 +56,7 @@ class Ledger:
                 finally:
                     system.slip = None
                 for (into, p0, d0), (_, p1, d1) in zip(ends0, ends1):
-                    # A19.8: a Rayleigh function takes energy from the motion and never gives it, so dS = dU/T >= 0
+                    # A19.8: a Rayleigh function drains energy from the motion (P >= 0), so dS = dU/T >= 0
                     enforce("A19.8", p1 >= 0.0, f"the dissipation into {into or 'the surroundings'} has the power "
                             f"{p1:.3g} W at t = {s1.t:.6g} s: it gives the motion energy, and the entropy produced "
                             "would be negative", SecondLawError)

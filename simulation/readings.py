@@ -1082,7 +1082,7 @@ def calculator_curve_grid(scene, object_id, count, cache):
 
     Where the grid doubles its spacing, the moments of the old grid at even n are moments of the new
     one at n / 2: the spacing is the step times a power of two, so its multiples are the same floats
-    and the same ranges, bit for bit, and each is taken over from the old grid, not computed again.
+    and the same ranges, bit for bit, so each is reused directly from the old grid.
     A repeated call that finds the scene's time moved on (a run playing) computes at most
     CURVE_POINTS_PER_CALL new moments, the newest first, so that the curve reaches the present at
     once and its gaps fill in over the next frames; the first call on an empty cache, and a call

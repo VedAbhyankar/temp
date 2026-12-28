@@ -216,7 +216,7 @@ class Clock:
                 self.pause()
                 self._fail(f"Validation failed: {failure}", failure)
                 return False
-            except Exception as failure:  # noqa: BLE001 - a step that raises stops the run and is shown, not lost
+            except Exception as failure:  # noqa: BLE001 - a step that raises stops the run and displays the error
                 self.last_error_at_step = True
                 self.pause()
                 self.program_failed(failure, f"it ran, at t = {figure_text(readings.figure(self.scene.time))}")

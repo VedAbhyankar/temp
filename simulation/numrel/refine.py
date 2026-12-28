@@ -48,8 +48,7 @@ class Hierarchy:
 
     def initial_grid(self, h_in, r_fine, h_out, extent):
         """Solve the Hamiltonian constraint once on a stretched grid over the domain (with the holes' momenta, spins,
-        charges and the fields' energy); every level reads u from it by interpolation, rather than solving on its own
-        box with an outer condition on the box's faces."""
+        charges and the fields' energy); every level reads u from that global solve by interpolation."""
         g = Spacetime(h_in=h_in, r_fine=r_fine, h_out=h_out, extent=extent, private_library=True, **self.kw)
         for kind, a, k in self.sources:
             getattr(g, {"hole": "add_black_hole", "field": "add_field", "body": "add_body"}[kind])(*a, **k)

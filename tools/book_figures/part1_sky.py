@@ -516,7 +516,7 @@ def transversals():
 
 
 def upright(x, y, words, anchor="start", size=10, ink="ink"):
-    """Words that are names, not variables (a Roman numeral, a run's letter), kept upright: a tspan
+    """Words that are names (a Roman numeral, a run's letter), kept upright: a tspan
     keeps the build's math pass from setting them in italic."""
     return (f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" font-size="{size}" style="fill:{colour(ink)}">'
             f'<tspan>{html.escape(words)}</tspan></text>')
@@ -941,7 +941,7 @@ def venus_phases():
         body.append(text(x + r, 175, f"{size:.0f}″", "middle", "ink-3", 10))
         x += 2 * r + 22
     body.append(text(30, 26, "Sun at the centre: Venus through one synodic period, discs to one scale", "start", "ink-2", 11))
-    body.append(text(30, 215, "Ptolemy's arrangement: Venus always nearer than the Sun, never so much as half lit", "start", "ink-2", 11))
+    body.append(text(30, 215, "Ptolemy's arrangement: Venus always nearer than the Sun, always less than half lit", "start", "ink-2", 11))
     x = 50.0
     nearest = max(row[3] for row in rows)
     ptolemaic = ptolemy_venus()

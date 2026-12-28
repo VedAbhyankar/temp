@@ -286,15 +286,15 @@ def main(argv):
         i = argv.index("--saved")
         motion.SAVED = Path(argv[i + 1])
         argv = argv[:i] + argv[i + 2:]
-    only = set(argv)
+    selected = set(argv)
     data = json.loads(OUT.read_text()) if OUT.exists() else {}
-    if not only or "NEWTON_PENDULUMS_BOOK_III" in only:
+    if not selected or "NEWTON_PENDULUMS_BOOK_III" in selected:
         data["NEWTON_PENDULUMS_BOOK_III"] = pendulums()
-    if not only or only & {"NEWTON_COLLISION_PENDULUMS", "NEWTON_COLLISION_PENDULUMS_MEETING"}:
+    if not selected or selected & {"NEWTON_COLLISION_PENDULUMS", "NEWTON_COLLISION_PENDULUMS_MEETING"}:
         data["NEWTON_COLLISIONS"] = collisions()
-    if not only or "TWO_GLOBES" in only:
+    if not selected or "TWO_GLOBES" in selected:
         data["TWO_GLOBES"] = globes()
-    if not only or "TURNTABLE_FREE_PUCKS" in only:
+    if not selected or "TURNTABLE_FREE_PUCKS" in selected:
         data["TURNTABLE_FREE_PUCKS"] = turntable()
     OUT.write_text(json.dumps(data, indent=1) + "\n")
     print("wrote", OUT.relative_to(ROOT))

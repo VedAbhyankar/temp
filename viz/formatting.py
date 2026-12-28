@@ -43,8 +43,8 @@ def _value_text(part, digits, ranges=True, terse=False):
 
 
 def _to_range(value, radius, digits):
-    """A value written to no more figures than its range supports: none past the decimal place of the
-    range's last written figure, never past `digits` figures ('0.55 ± 0.059', not '0.550001 ± 0.059').
+    """A value written to no more figures than its range supports: capped at the decimal place of the
+    range's last written figure and at `digits` figures (for instance '0.55 ± 0.059').
     Writing only; the value itself is unchanged."""
     if radius <= 0.0 or not math.isfinite(radius) or value == 0.0 or not math.isfinite(value):
         return number(value, digits)

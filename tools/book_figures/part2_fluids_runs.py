@@ -362,7 +362,7 @@ def advection():
         dt = C * 0.01
         try:
             fe, _ = field("UPWIND_PULSE", step=dt)
-        except Exception as error:  # a refusal is recorded, not hidden
+        except Exception as error:  # record the refusal explicitly
             out["upwind"].append({"C": C, "refused": str(error)[:300]})
             continue
         step_to(fe, dt, 1.0)

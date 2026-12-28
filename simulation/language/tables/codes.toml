@@ -636,7 +636,7 @@ help = "the stop, the event or the index to change"
 code = "E451"
 phase = "types"
 rule = "6.3.3"
-message = "the term NAME is of degree D in the velocities, so it is a K term, not a K' term"
+message = "the term NAME is of degree D in the velocities, so it is a K term (written as K')"
 help = "write K NAME = ..."
 
 [[code]]
@@ -686,14 +686,14 @@ help = "name a particle, an anchor, a coordinate, the time t, or one of distance
 code = "E441"
 phase = "types"
 rule = "6.3.2"
-message = "the term NAME has the dimension D, not an energy (a potential, a lagrangian) or a power (a dissipation)"
+message = "the term NAME has the dimension D; a potential or lagrangian needs an energy and a dissipation needs a power"
 help = "a potential and a lagrangian term are energies, J; a Rayleigh function is a power, W"
 
 [[code]]
 code = "E442"
 phase = "types"
 rule = "6.3.2"
-message = "a potential, a constraint or a place is a function of the places and t alone, not of a velocity"
+message = "a potential, a constraint or a place is a function of the places and t alone (a velocity appeared)"
 help = "a velocity enters a `lagrangian` term or a `dissipation`"
 
 [[code]]

@@ -57,7 +57,7 @@ def _um(p):
 
 
 def spheres_of(picture, centre_x, scale=1.0, muon_glow=3.5, glow=True):
-    """The charges as spheres: ions, electrons and the muon, within REACH of centre_x. glow=False: lit, not glowing."""
+    """The charges as spheres: ions, electrons and the muon, within REACH of centre_x. glow=False uses flat lighting."""
     found = []
     if not glow:
         return [(*q[:7], 0.0) for q in spheres_of(picture, centre_x, scale, muon_glow, True)]

@@ -210,7 +210,7 @@ def test_coupled_axes_shorten_the_range_by_the_closed_forms_amount_and_ours_is_u
 
 def test_coupled_axes_act_on_a_body_with_a_mass_and_a_step_that_knows_no_coupling_refuses_the_bend():
     """A1.5 bent: the coupling is an acceleration of the space, so a 2 kg body pushed by (0, -19.64) N lands where
-    a body with no mass given (0, -9.82) m/s^2 lands; under the World's integrator the bend is refused, not ignored."""
+    a body with no mass given (0, -9.82) m/s^2 lands; the World's integrator refuses the bend explicitly."""
     from physics.kinematics.rate_law import PER_SECOND
     from mathematics.vector import Vector2 as V2
     from mathematics.units_dynamics import KILOGRAM, NEWTON

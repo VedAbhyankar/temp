@@ -11,16 +11,16 @@ and says why nature keeps it, what keeping it decides, and what it leaves to ene
 
 ## Terms
 
-The terms of Tiers 0 to 3 hold unchanged: *the simulation*, a step of length *dt*, *the calculator*, a range and two
-ranges that *agree*. They also include *the declared error*, *a watch*, its event and *its window*. *Validated*, *a body
-with a mass*, *a named force*, *a pair*, *work*, kinetic energy and the Laws table also hold.
+The terms of Tiers 0 to 3 hold unchanged: the simulation, a step of length *dt*, the calculator, a range and two
+ranges that agree. They also include the declared error, a watch, its event and its window. Validated, a body
+with a mass, a named force, a pair, work, kinetic energy and the Laws table also hold.
 
 A body's *momentum* is its
 mass times its velocity, $p = m v$, in kilogram metres per second. A *system* is a set of bodies counted together. Its
 momentum is the sum of theirs. An internal force acts between two bodies of the system, an external one from outside it.
 
-The *impulse* of a force is the force summed over the time it acts, in newton seconds. The *centre of mass* of a system
-is the average of its bodies' places, each weighted by its mass. Two bodies *touch* when their centres are no farther
+The *impulse* of a force is the force summed over the time it acts, in newton seconds. The *centre of mass* of a system is
+the average of its bodies' places, each weighted by its mass. Two bodies *touch* when their centres are no farther
 apart than the sum of their radii, and are *closing* when the distance between them shrinks. A *collision* is *elastic*
 when it keeps kinetic energy and *sticking* when the bodies leave together.
 

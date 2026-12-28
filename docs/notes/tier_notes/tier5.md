@@ -1156,7 +1156,7 @@ truncation. The World bounds the distance between the two runs step by step (`ma
 
 #### The inputs
 
-The engine *seeds* an input whose range is wider than $2^{-40}$ of it: G, whose range is $6.7 \times  10^{-5}$ of it at
+The engine seeds an input whose range is wider than $2^{-40}$ of it: G, whose range is $6.7 \times  10^{-5}$ of it at
 three standard uncertainties. The Earth's $G M, 6 \times  10^{-9}$. A speed or a step computed from G. Write seeded
 input i as its middle plus $e_i$ times its radius $r_i$, with $|e_i| \le  1. A$ narrower range, such as the gap of the
 decimal 2.58 m/s, at most $2^{-53}$ of it, each step's rounding carries it (A5.23).
@@ -3058,8 +3058,8 @@ tides* above.
 ## The simulation
 
 The integrator is the scene's choice before a run (A5.7): `set_integrator("explicit euler")`, the default,
-`"symplectic euler"` or `"velocity verlet"`. In the sandbox, the scene toolbar's *Forward Euler*, *Symplectic Euler* or
-*Velocity Verlet*. Every body with a mass is then stepped by the engine's World, all together. Under a uniform field and
+`"symplectic euler"` or `"velocity verlet"`. In the sandbox, the scene toolbar's "Forward Euler", "Symplectic Euler" or
+"Velocity Verlet". Every body with a mass is then stepped by the engine's World, all together. Under a uniform field and
 named forces alone, the calculator still follows each body in closed form. The engine checks every step as before: a
 ball falling 100 s under Verlet passes every check.
 

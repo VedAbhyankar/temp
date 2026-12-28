@@ -76,7 +76,7 @@ def states_of(world, scene, names, most=400):
         gm, radius = (_float(PLANETS[planet][0]), _float(PLANETS[planet][1])) if planet in PLANETS else (None, None)
         for row, height in zip(rows, heights):
             row["extent"] = extent
-            if gm is not None:  # the planet's own pull: its |U|/m from the centre, not from the surface's zero
+            if gm is not None:  # the planet's own pull: its |U|/m referenced to infinity from the centre
                 row.update(potential=gm / (radius + height), source_mass=gm / _float(G), height=height,
                            radius=radius)
         return rows
@@ -96,7 +96,7 @@ def states_of(world, scene, names, most=400):
         for t, x, v, _a in samples:
             row = {"time": t, "speed": math.sqrt(sum(c * c for c in v)), "mass": mass, "extent": extent,
                    "potential": 0.0}
-            if gm is not None:  # the planet's own pull, never a uniform field, so h/R is not read
+            if gm is not None:  # the planet's own 1/r^2 pull, so h/R is left unread
                 height = x[1] if len(x) > 1 else x[0]
                 row.update(potential=_float(gm) / (_float(radius) + height), source_mass=_float(gm) / _float(G))
             if body_id in pulls:  # decision A7.3: the weak-field edge reads the pull of the other bodies, sum G m_j / r_ij

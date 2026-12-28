@@ -9,7 +9,7 @@ structure; `docs/book/STYLE.md` is rewritten to match.
 
 1. Density in the wrong places: prose where a formula is clearer, bare numbers where an explanation is needed.
 2. Terms used before they are defined, and two terms for one concept.
-3. Lists described in sentences instead of shown as lists.
+3. Lists written out as sentences where a list belongs.
 4. Mathematics that leaks raw `$` signs; derivations with missing steps, worst where numbers have many digits.
 5. Chapters read as a set of mini-essays joined by a recurring device; themes inserted like items on a checklist.
 6. Staged framing ("x is defined, y analysed", "this needs defining") and narrated history ("historically, ...").
@@ -20,21 +20,21 @@ A university physics book that shows physics' concepts developing in historical 
 physics. The concepts, frameworks and domains emerge in the order they arose, each from the problem the previous
 stage left, with the mathematics and physics as exact as the engine.
 
-- **History is the order, not a commentary.** A chapter begins where the last one left a problem. No sentence of the
+- History is the order of the chapters. A chapter begins where the last one left a problem. No sentence of the
   form "historically, ..." is needed: the sequence is the history.
-- **Exact mapping to the period.** Each result is derived with the means its discoverer had. Galileo works with
-  ratios and Euclidean proportion, not calculus. Newton works with the Principia's geometric limits. Calculus enters
+- Each result maps to its period and is derived with the means its discoverer had. Galileo works with
+  ratios and Euclidean proportion alone. Newton works with the Principia's geometric limits. Calculus enters
   with Leibniz, the Bernoullis and Euler. Modern notation is allowed as a faithful transcription, with the original
   form shown beside it (a toggle between the original and the modern form).
-- **Repainting.** As frameworks arrive, earlier concepts are restated in the new light where the argument needs it.
+- As frameworks arrive, earlier concepts are repainted in the new light where the argument needs it.
   Momentum, for example: Buridan's impetus, Descartes' quantity of motion, Newton's mv, the vis viva dispute,
   Lagrange's p = ∂L/∂q̇, Hamilton's canonical p, Einstein's γmv, the canonical p = mv + qA, the operator −iħ∇, the
   field momentum T⁰ⁱ. The same holds for energy, action, symmetry, field, probability, measurement and geometry.
   A thread appears where the argument reaches it. It is never a fixed section or a checklist.
-- **Exhaustive and rigorous as each topic demands.** If the argument reaches statistical mechanics, it is done in
+- Each topic gets exhaustive, rigorous treatment as the argument demands. If the argument reaches statistical mechanics, it is done in
   full: ensembles, the H-theorem and its paradoxes, fluctuation, the thermodynamic limit. The same goes for group
   theory, differential geometry, Hilbert space and the rest.
-- **The mathematics arrives historically too**, with full proofs, collapsible where long: Euclidean proportion,
+- The mathematics arrives historically too, with full proofs, collapsible where long: Euclidean proportion,
   Descartes' coordinates, Newton's limits, the calculus, the calculus of variations, Fourier series, probability,
   complex analysis, quaternions and vector analysis, matrices, groups (Galois, Lie, Klein, Wigner, Weyl), tensors and
   Riemannian geometry, Hilbert space and spectral theory, distributions, fibre bundles.
@@ -79,12 +79,12 @@ numbers, and the papers it takes up and passes on (solid arrows for a documented
 connection, as in the map). It drives the book's citations (one click to the source) and an interactive paper map.
 The existing dossiers (`docs/book/dossiers/`) fold into it.
 
-## 5. How it reads (revised 2026-12-12, owner: "be natural", not formulaic)
+## 5. How it reads (revised 2026-12-12, owner: "be natural" without formulaic patterns)
 
-The book is written the way the best physics books are written, not to a checklist. No device recurs because a rule
+The book is written the way the best physics books are written, free of checklists. No device recurs because a rule
 asks for it. Consistency of terms and notation is an editor's job done quietly in review; it never shapes the prose.
 
-**Models to learn from**, read by the writer before each chapter, at the matching topic:
+Models to learn from, read by the writer before each chapter at the matching topic:
 - Feynman's Lectures, for physical insight stated plainly and the sense of discovery.
 - Weinberg (*Gravitation and Cosmology*, and his historical writing), for history and rigour together, every
   derivation complete, the reasons behind each step given.
@@ -98,14 +98,13 @@ Local copies are in `~/Desktop/Windows Desktop/PDFs/` (Physics, Calculus, Topolo
 `~/Downloads/shankar_principles_of_quantum_mechanics.pdf`. Others are read where available. Their clarity is learned
 from; their text is never copied.
 
-**What the reader gets:**
+What the reader gets:
 - Each idea explained once, clearly, at the point it is needed. Nothing repeated in other words, nothing dumped all
   at once.
 - Prose where an idea is qualitative, mathematics where it is quantitative, and lists and tables where the content
   is a list or a table.
 - Every computation's working in full, in proper notation, collapsible when long. The build fails on a leaked `$`.
-- One continuous argument in a veteran professor's voice. History is the order of the argument, never a commentary
-  on it.
+- One continuous argument in a veteran professor's voice. History supplies the order of the argument itself.
 
 ## 5a. The computing thread
 
@@ -142,29 +141,29 @@ A chapter is finished when its presets run.
 
 ## 8. How it is built
 
-- **Phase 0, foundations (first):**
+- Phase 0 builds the foundations first:
   - the new OUTLINE (parts, chapters, sections);
   - a notation table and a list of terms, kept by the editor for consistency (never a writing device);
   - papers.json seeded from the docx and the dossiers;
   - the thread map: where each thread appears and is repainted;
   - STYLE.md rewritten to section 5;
   - a build check for leaked `$` and broken math.
-- **Phase 1:** the Prologue and Part I, chapter by chapter, on the bones of Chapters 1–8. One Opus lane per chapter
+- Phase 1 writes the Prologue and Part I, chapter by chapter, on the bones of Chapters 1–8. One Opus lane per chapter
   (the book stays ours, Opus at high effort). Each chapter goes through four steps:
   1. research (sources, papers.json, our dossiers);
   2. a draft;
   3. figures and applets;
   4. a review against the rules, with the checkers and a screenshot read of every page.
   Each chapter goes to the owner when its part is done.
-- **Phases 2 to 9:** the parts in order. Parts VII to IX are new writing and are the largest.
+- Phases 2 to 9 write the remaining parts in order. Parts VII to IX are new writing and are the largest.
 
-**Cost and pace, honestly:** this is the largest item in the project. At the current usage limits, expect about one
+In cost and pace, this is the largest item in the project. At the current usage limits, expect about one
 chapter a day, so months for the whole book, in parallel with Track A of the product plan. Part I comes first and is
 shown before the rest proceeds.
 
 ## 9. Engine questions raised with this plan
 
-- **Bodies with extent.** The engine has:
+- For bodies with extent, the engine has:
   - point particles;
   - rigid bodies with shapes (disc, ball, ring, box, dumbbell, lumped rod; in 3D, ellipsoids with inertia tensors and
     quaternion orientation);
@@ -180,7 +179,7 @@ shown before the rest proceeds.
   - contact between convex pieces (GJK and EPA, with margins that keep the enclosure proven);
   - deformable bodies as an elastic Lagrangian density on a finite-element mesh, with the rigid body as its limit
     (the idealization edge c_sound → ∞).
-- **Advanced simulation for gauge theories and the Standard Model.** What can be built honestly:
+- For gauge theories and the Standard Model, we can build these advanced simulations from first principles:
   - lattice gauge theory with Wilson's action for U(1), SU(2) and SU(3) on small lattices: Monte Carlo, Wilson loops,
     the string tension and confinement;
   - gauge–Higgs models (the Higgs mechanism on a lattice);
@@ -190,5 +189,5 @@ shown before the rest proceeds.
     electroweak parameters);
   - three-flavour neutrino oscillation.
 
-  Hadron masses from first principles are beyond a from-scratch lattice on one machine; the book says so and shows
-  the method on toy lattices. Gauge fields are drawn as connections, with holonomy round plaquettes.
+  Hadron masses from first principles exceed a from-scratch lattice on one machine. The book states that compute limit
+  and shows the method on toy lattices. Gauge fields are drawn as connections, with holonomy round plaquettes.

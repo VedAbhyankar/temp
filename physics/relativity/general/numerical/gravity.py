@@ -41,7 +41,7 @@
 
 5. Numerics: fourth-order finite differences, sixth-order Kreiss-Oliger dissipation, RK4 in time (method of lines),
    Sommerfeld's outgoing condition at the outer faces, det gt = 1 and tr At = 0 imposed after each stage. The
-   constraints are monitored, never imposed during the run: their size is the run's own error estimate.
+   constraints are monitored during the run without being imposed: their size is the run's own error estimate.
 
 The named functions below are the pointwise laws the kernels use, in floats, for checks and readings.
 """

@@ -18,7 +18,7 @@ system solved by Newton's method, and a least value found by Newton's method on 
    step falls below the rounding of the independent variable; the zero is extrapolated from the last three values of
    the stopping expression, and the length of that extrapolation is the place's error estimate.
 
-Every number here is a float. The rules give an estimate of their error, never an enclosure: the callers label their
+Every number here is a float. The rules give an error estimate without an enclosure; the callers label their
 results estimates.
 """
 

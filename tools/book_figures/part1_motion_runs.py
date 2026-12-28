@@ -30,7 +30,7 @@ PARIS_FOOT = 0.32484  # m; the pied du roi, 1 toise = 6 ft = 1.949036 m
 PARIS_LINE = PARIS_FOOT / 144
 
 
-SAVED = None  # a folder of runs saved earlier, NAME.json each, read instead of running again (--saved DIR)
+SAVED = None  # a folder of runs saved earlier, NAME.json each, reused on --saved DIR
 
 
 def run(name, method=None):
@@ -156,18 +156,18 @@ def velocities_row(tr, row, key):
     return velocities(tr, row)[key]
 
 
-def chapter7(only):
+def chapter7(selected):
     out = {}
-    if not only or "DESCARTES_RULES_BY_CONTACT" in only:
+    if not selected or "DESCARTES_RULES_BY_CONTACT" in selected:
         out["DESCARTES_RULES_BY_CONTACT"] = descartes_rules()
     for name, keys in [
         ("HUYGENS_INVERSE_SPEEDS", ["Heavy.x", "Light.x"]),
         ("HUYGENS_BOAT", ["BoatE.x", "BoatF.x", "ShoreE.x", "ShoreF.x"]),
         ("HUYGENS_INTERPOSED", ["StrikerAlone.x", "LargeAlone.x", "Striker.x", "Middle.x", "Large.x"]),
     ]:
-        if not only or name in only:
+        if not selected or name in selected:
             out[name] = two_body_from(run(name), keys)
-    if not only or "WALLIS_SOFT_BODIES" in only:
+    if not selected or "WALLIS_SOFT_BODIES" in selected:
         out["WALLIS_SOFT_BODIES"] = wallis()
     return out
 
@@ -260,15 +260,15 @@ def somigliana(latitude_deg):
     return 9.7803267715 * (1 + 0.001931851353 * s2) / math.sqrt(1 - 0.0066943800229 * s2)
 
 
-def chapter8(only):
+def chapter8(selected):
     out = {}
-    if not only or "CYCLOID_AND_CIRCLE" in only:
+    if not selected or "CYCLOID_AND_CIRCLE" in selected:
         out["CYCLOID_AND_CIRCLE"] = cycloid_and_circle()
-    if not only or "HUYGENS_THEOREM_V" in only:
+    if not selected or "HUYGENS_THEOREM_V" in selected:
         out["HUYGENS_THEOREM_V"] = theorem_v()
     pendulums = [f"SECONDS_PENDULUM_{p}_{m}" for p in ("PARIS", "CAYENNE") for m in ("OBLATE", "SPHERE")]
     for name in pendulums:
-        if not only or name in only:
+        if not selected or name in selected:
             out[name] = seconds_pendulum(name)
     return out
 
@@ -297,10 +297,10 @@ def main(argv):
         i = argv.index("--saved")
         SAVED = Path(argv[i + 1])
         argv = argv[:i] + argv[i + 2:]
-    only = set(argv)
+    selected = set(argv)
     data = json.loads(OUT.read_text()) if OUT.exists() else {}
-    data.update(chapter7(only))
-    data.update(chapter8(only))
+    data.update(chapter7(selected))
+    data.update(chapter8(selected))
     data["RICHER"] = richer(data)
     OUT.write_text(json.dumps(data, indent=1) + "\n")
     print("wrote", OUT.relative_to(ROOT))

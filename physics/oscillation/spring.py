@@ -183,7 +183,7 @@ class ContactSpring:
         if friction is not None:
             require(friction, DIMENSIONLESS, "a contact's coefficient of friction")
             require(creep, METRE_PER_SECOND, "a contact's creep speed")
-            if friction.lower < 0.0:  # A9.33: friction resists the sliding, never drives it
+            if friction.lower < 0.0:  # A9.33: friction opposes the sliding (mu >= 0)
                 raise ValueError(f"a contact's coefficient of friction is at least zero, not {friction} (A9.33)")
             if creep.lower <= 0.0:  # A9.33: the creep speed rounds Coulomb's corner at zero sliding
                 raise ValueError(f"a contact's creep speed is surely above zero, not {creep} (A9.33)")
@@ -223,7 +223,7 @@ class ContactSpring:
         normal = along * (1.0 / along.magnitude())
         moving = velocity_there - velocity_here
         across = moving - normal * moving.dot(normal)
-        sliding = across.magnitude()  # |w| by squares, never below zero (A1.3)
+        sliding = across.magnitude()  # |w| by squares is at least zero (A1.3)
         size = sqrt(sliding * sliding + self.creep * self.creep)
         return across * (self.friction * self.push(length) / size)
 

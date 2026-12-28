@@ -258,7 +258,7 @@ def _lagrangian(world):
             rows.append(("q", "charge", f"{t.bodies[0]}: q = {value_text(t.data.get('q'))}"))
         elif t.kind in ("uniform B", "wire", "loop", "magnet", "monopole"):  # decision A9.2: q A . v, a part of L
             rows.append(("L", t.kind, t.label))
-        elif t.kind == "turning frame":  # decision A9.1: a part of T, not of U
+        elif t.kind == "turning frame":  # decision A9.1: enters T directly
             rows.append(("T", "turning frame", f"{t.label}; T = 1/2 m |v + Omega x r|^2"))
         elif t.kind == "uniform field":
             rows.append(("U", "uniform field", f"-a . x per unit mass, a = {value_text(t.data.get('a'))}"))

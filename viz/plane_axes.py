@@ -170,7 +170,7 @@ class PlaneAxes:
         if projection.stretch == 1.0:
             painter.drawText(QRectF(3, 3, self._left + 10, 15),
                              Qt.AlignmentFlag.AlignLeft, f"y ({y_prefix}m)")  # fmt: skip
-        else:  # the y axis has its own unit and is drawn taller than the x axis: say so
+        else:  # the y axis has its own unit and is drawn taller than the x axis: label the stretch
             painter.drawText(QRectF(3, 3, 330, 15), Qt.AlignmentFlag.AlignLeft,
                              f"y ({y_prefix}m), drawn {projection.stretch:g} times taller than x")  # fmt: skip
         painter.fillRect(QRectF(width - 58, height - BOTTOM_BAND + 1, 58, BOTTOM_BAND - 1),

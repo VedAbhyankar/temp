@@ -3,7 +3,7 @@ walls from rectangles, a Gaussian packet, and the world's own hbar (A14a.17 to A
 
 The grid steps the wave at every hbar: the general path, whatever the classical limit's parameter hbar t/(m L^2)
 (physics/theories/tree.py, QUANTUM), t the run's horizon and L the extent the row names (the smallest feature the
-packet meets: a gap, a cushion), which every reading reports. A grid past MAX_POINTS is refused, not replaced. Only a
+packet meets: a gap, a cushion), which every reading reports. A grid past MAX_POINTS is refused cleanly. Only a
 program that names a share opts in to the hand-off (A14a.21): below the share the
 packet is handed to Newton at the start by a stated map: the ball's place is the packet's <r> and its
 momentum the packet's <p>, both from the Gaussian's closed form (Ehrenfest's theorem: <r> and <p> follow Newton's

@@ -255,8 +255,8 @@ on off from to at when with as by in over reaches meets max min each between and
 dataset quoted exactly
 ```
 
-`still` is contextual, not reserved: it is a keyword only where a line reads `still at T`, the film's still, and a
-name elsewhere (docs/language/specification.md, rule 3.6).
+`still` is a contextual keyword: it acts as a keyword only in `still at T` (the film's still), and as a name elsewhere
+(docs/language/specification.md, rule 3.6).
 
 The words that begin the Scene's constructs (`body`, `mass`, `planet`, `spring` and the rest of the construct table,
 section 2.8) are names. The construct table grows with the tiers and its words stay free. A program may name a let
@@ -2047,8 +2047,8 @@ refuses for a reason the checker can see. Each E901 found is a missing rule.
 | E430 | types | S62 | the film's N is not above zero | write N above zero |
 | E431 | types | S63 | the C at T lies outside the film, which lasts L s | put it inside the film, from 0 s to L s |
 | E440 | types | action A1 | NAME is no particle, anchor, coordinate or function of an action's expression | name a particle, an anchor, a coordinate, t or a function of the action |
-| E441 | types | action A1 | the term NAME has the dimension D, not an energy or a power | a potential and a lagrangian are energies, J; a dissipation is a power, W |
-| E442 | types | action A1, A10.15 | a potential, a constraint or a place is of the places and t alone, not of a velocity | a velocity enters a lagrangian term or a dissipation |
+| E441 | types | action A1 | the term NAME has the dimension D where an energy or a power is needed | a potential and a lagrangian are energies, J; a dissipation is a power, W |
+| E442 | types | action A1, A10.15 | a potential, a constraint or a place depends on the places and t alone (velocity forbidden) | a velocity enters a lagrangian term or a dissipation |
 | E443 | types | action A1 | the particle NAME needs a place or a place_by, one of them | write place and velocity, or place_by |
 | E444 | types | action A1 | the particle does not start on its constraint | start it at the rod's length, moving across the rod |
 | E445 | types | action A1 | no rule eliminates this constraint yet | distance(P, A) = l in a plane, or a place_by of a coordinate |
@@ -2057,7 +2057,7 @@ refuses for a reason the checker can see. Each E901 found is a missing rule.
 | E448 | types | action A4 | an adaptive world needs its precision, the share of its quantities the run resolves | `theory adaptive` with a block `precision 1e-3` |
 | E449 | types | action A8.7 | a coordinate's rate is not in its start's unit per second | the start in rad or m, the rate in rad/s or m/s |
 | E450 | types | action A9.1 | a turning frame needs its rate, and a latitude on a planet's ground in three axes | `rate` in rad/s or a planet; a latitude in three axes |
-| E451 | types | specification 6.3.3 | the term NAME is of degree D in the velocities, so it is a K term, not a K' term | write K NAME = ... |
+| E451 | types | specification 6.3.3 | the term NAME is of degree D in the velocities, so it belongs to K (written as K') | write K NAME = ... |
 | E452 | types | specification 6.3.8 | NAME has no term in a world of laws, which would leave it out of the run | write it as a term of the action |
 | E453 | types | specification 6.3.10 | a gravitational mass apart from the inertial mass: in our universe they are equal | give one value, or bend A5.48 |
 | E501 | tiers | S30 | T is no tier of the ladder | the nearest labels |

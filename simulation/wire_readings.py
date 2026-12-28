@@ -100,7 +100,7 @@ def table(check, copper=None, title="Two frames, one force"):
         ("contraction 1 - 1/gamma", "-", span(check["contraction"]), "of each moving spacing"),
         (f"F_y, sum of {check['charges']} fields", f"{span(check['lab'][1])} N", f"{span(check['rest'][1])} N",
          "lab: magnetic; charge's frame: electric" if abs(check["lab"][1].value / check["closed_lab"].value - 1.0) < 0.2
-         else "mostly the lattice's unevenness, not the wire's magnetism"),
+         else "dominated by the lattice's granularity"),
         ("F_y, infinite wire", f"{span(check['closed_lab'])} N", f"{span(check['closed_rest'])} N",
          "2 k q lambda V^2/(c^2 r); 2 k q lambda'/r"),
         ("F'_y / (gamma F_y)", "-", span(check["ratio"], 12), "1 within the range: F' = gamma F"),

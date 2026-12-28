@@ -9,7 +9,7 @@ straight interpolation at the frame's clock.
 
 What is drawn and what is read. A particle's place and its trail are the run's. The scale is one scene unit for a
 thirtieth of the widest extent of all the paths; a sphere's radius is a picture (it grows with the cube root of the
-mass, between 0.02 and 0.06 scene units, and never under 0.65 % of its distance from the eye), so bodies are drawn
+mass, between 0.02 and 0.06 scene units, with a floor of 0.65 % of its distance from the eye), so bodies are drawn
 far larger than they are. The badge reads the run at
 the frame's clock: the time, each moving particle's speed, its distance from the heaviest particle, and the theory
 it is stepped in with its margin (simulation/handover.py), so a hand-over shows on the frame where it happens.
@@ -45,7 +45,7 @@ THEORY_NAME = {"newtonian": "Newton's gravity", "post_newtonian": "post-Newtonia
                "special_relativistic": "special relativity"}
 THEORY_COLOUR = {"newtonian": (150, 200, 255), "post_newtonian": (255, 170, 110), "special_relativistic": (255, 120, 200)}
 DAY = 86400.0
-GLOBE_MASS = 1e20  # kg: a particle this heavy, not the centre, is drawn as a shaded globe lit by the centre (a picture)
+GLOBE_MASS = 1e20  # kg: an orbiting body this heavy is drawn as a shaded globe lit by the centre (a picture)
 AU = 1.495978707e11  # m, the astronomical unit (IAU 2012, exact)
 GLOBE_LIGHT = {"sunColour": (0.0, 0.0, 0.0), "skyColour": (0.03, 0.03, 0.045), "groundColour": (0.0, 0.0, 0.0),
                "fogFar": 1e9}  # a globe's light is baked into its colours: the shader adds only a faint sky

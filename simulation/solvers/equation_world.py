@@ -147,7 +147,7 @@ class EquationWorld:
             z = odes.newton(g, jac, z0)
         except odes.SolveError as error:
             raise EquationWorldError("A10.41", f"the algebraic variables {', '.join(self.alg)} at {s:.6g}: {error}")
-        if self._hess:  # A10.43: a least value, not a saddle or a most
+        if self._hess:  # A10.43: positive-definite Hessian ensures a strict local minimum
             e = self.env(s, y, z)
             h = [[self._call(c, e) for c in row] for row in self._hess]
             if not odes.cholesky_ok(h):
@@ -259,7 +259,7 @@ def _to_symbolic(tree, world):
     if "c" in tree:
         v = world.constants[tree["c"]]
         if hasattr(v, "components"):
-            raise EquationWorldError("A10.41", "an equation holds scalars alone, not a vector")
+            raise EquationWorldError("A10.41", "an equation holds scalars alone (got a vector)")
         return S.number(float(v.value))
     if "var" in tree:
         if tree.get("d") is not None:

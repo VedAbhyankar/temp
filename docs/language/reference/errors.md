@@ -96,15 +96,15 @@ Each error prints as `FILE:LINE:FIRST-LAST: error CODE: message.` and a `help:` 
 | E731 | params | 6.1.3 | NAME's value V lies outside its range | a value within the range |
 | E801 | lowering | 8.2 | the Scene refuses this value: its message | the assumption behind the refusal |
 | E802 | run | 6.6.3 | the run cannot answer this question: the reason | the stop, the event or the index to change |
-| E451 | types | 6.3.3 | the term NAME is of degree D in the velocities, so it is a K term, not a K' term | write K NAME = ... |
+| E451 | types | 6.3.3 | the term NAME is of degree D in the velocities, so it is a K term (written as K') | write K NAME = ... |
 | E452 | types | 6.3.8 | NAME has no term in a world of laws, which would leave it out of the run | write it as a term of the action: potential, interaction, dissipation or constraint |
 | E453 | types | 6.3.10 | a gravitational mass apart from the inertial mass: in our universe they are equal | give the gravitational_mass the value of mass, or bend A5.48 to run a universe where they differ |
 | E454 | types | C.7.8 | a sum is sum(F, n, A, B) or sum(F, n, A), n a new name and A, B whole numbers | give the index a name of no other thing, and limits with no unit that hold no variable |
 | E901 | compiler | 8.2 | the compiler failed on this line: the exception | report it; the program may be correct |
 | E427 | types | 5.6 | the ends of R are written backwards: LOW is above HIGH | the lower end first, then the upper: LOW to HIGH UNIT, with LOW at most HIGH |
 | E440 | types | 6.3.7 | NAME is no particle, anchor, coordinate or function of an action's expression | name a particle, an anchor, a coordinate, the time t, or one of distance, dot, norm, sin, cos, sqrt, exp, log |
-| E441 | types | 6.3.2 | the term NAME has the dimension D, not an energy (a potential, a lagrangian) or a power (a dissipation) | a potential and a lagrangian term are energies, J; a Rayleigh function is a power, W |
-| E442 | types | 6.3.2 | a potential, a constraint or a place is a function of the places and t alone, not of a velocity | a velocity enters a `lagrangian` term or a `dissipation` |
+| E441 | types | 6.3.2 | the term NAME has the dimension D; a potential or lagrangian needs an energy and a dissipation needs a power | a potential and a lagrangian term are energies, J; a Rayleigh function is a power, W |
+| E442 | types | 6.3.2 | a potential, a constraint or a place is a function of the places and t alone (a velocity appeared) | a velocity enters a `lagrangian` term or a `dissipation` |
 | E443 | types | 6.4.2 | the particle NAME needs a place or a place_by, one of them | write `place` and `velocity`, or `place_by` of the coordinates and t |
 | E444 | types | 6.3.4 | the particle does not start on its constraint | start the particle at the rod's length from its anchor, moving across the rod |
 | E445 | types | 6.3.4 | no rule eliminates this constraint yet | A1 eliminates distance(P, A) = l in a plane by an angle; or write the particle's place_by of a coordinate |

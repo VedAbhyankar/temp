@@ -102,7 +102,7 @@ def test_a_large_negative_exponent_runs_and_its_range_is_zero_to_the_smallest_nu
     from mathematics.quantity import Quantity
     tiny = functions.exp(Quantity(-5465.0))
     assert (tiny.lower, tiny.value, tiny.upper) == (0.0, 0.0, 5e-324)
-    low = functions.exp(Quantity(-720.0))  # subnormal: still its own value, never below 0
+    low = functions.exp(Quantity(-720.0))  # subnormal: stays positive with its own value
     assert 0.0 < low.lower <= low.value <= low.upper < 3e-312
     source = ACTION_HEAD + ('coordinate height\n  start 0.5 m\n  rate 0 m/s\nbody Ball\n  mass 0.1 kg\n'
                             '  place = (0 m, height)\n'

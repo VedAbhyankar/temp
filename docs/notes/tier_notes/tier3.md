@@ -5,8 +5,8 @@ building. At 200 km/h it suffers as much damage as one dropped from 157.15 m, fo
 either fall step by step and find the speed at the ground. It has no quantity that is the same at the top as at the
 bottom, no reason why the speed counts twice. No way to answer without first working out when the car lands.
 
-Tier 3 supplies that quantity. A force that moves a body does *work* on it. A moving body carries *kinetic energy*. A
-body in a field has *potential energy*, which depends on where it is. The work done on a body is the kinetic energy it
+Tier 3 supplies that quantity. A force that moves a body does work on it. A moving body carries kinetic energy. A
+body in a field has potential energy, which depends on where it is. The work done on a body is the kinetic energy it
 gains: that is Newton's second law, summed along the path.
 
 That kinetic plus potential energy stays the same is a different claim and a deeper one. It holds because the laws of
@@ -18,9 +18,9 @@ A3.9): a diagnostic, and a law to check the simulation against.
 
 ## Terms
 
-The terms of Tiers 0 to 2 hold unchanged: *the simulation*, a step of length *dt*, *the calculator*, a range and two
-ranges that *agree*. They also include *the declared error*, *a watch*, its event and *its window*. *Validated*, *a body
-with a mass*, a named force and a pair also hold.
+The terms of Tiers 0 to 2 hold unchanged: the simulation, a step of length *dt*, the calculator, a range and two
+ranges that agree. They also include the declared error, a watch, its event and its window. Validated, a body
+with a mass, a named force and a pair also hold.
 
 *Work* is a force dotted with the displacement it acts over, in
 joules. *Kinetic energy* is ½ m v · v. *Potential energy* is the work a field would do on a body moving from where it is
@@ -739,7 +739,7 @@ quantities of motion m v stand as 2.21962 to 4.43924 kg m/s, 1 : 2, and the prod
 $10.8616 \mathrm{kg} \mathrm{m}^2/s^2$, twice m g h.
 
 The run reads 4.8944 and 2.4472 m/s at the steps that notice the landings, 0.05 ms late, and
-$10.866 \mathrm{kg} \mathrm{m}^2/s^2$ for both. Descartes's measure differs between the two. Leibniz's *vis viva*
+$10.866 \mathrm{kg} \mathrm{m}^2/s^2$ for both. Descartes's measure differs between the two. Leibniz's vis viva
 agrees, and the work–energy theorem says why.
 
 ### The simulation

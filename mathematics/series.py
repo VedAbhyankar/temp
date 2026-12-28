@@ -4,7 +4,7 @@
 on, taken until it converges (A10.46). The terms are read in blocks of BLOCK; M_k is the sum of |f| over block k. Where
 the terms' size falls geometrically from there on, M_(k+j) <= M_k r^j with r = M_k / M_(k-1) < 1, so the omitted tail
 is at most M_k r / (1 - r), a geometric series. The sum stops when that bound is below rtol |S|, rtol the run's own
-tolerance for its integrals (mathematics.kronrod.RTOL). The fall is assumed from the last two blocks, not proven: the
+tolerance for its integrals (mathematics.kronrod.RTOL). The fall is inferred from the last two blocks and unproven: the
 remainder is a labelled estimate. A series whose terms fall as a power of n does not reach the tolerance within LIMIT
 terms and is refused, as is one whose terms do not fall.
 """

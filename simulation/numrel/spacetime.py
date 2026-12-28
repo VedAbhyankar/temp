@@ -462,7 +462,7 @@ class Spacetime:
             self._fluid_initial()
         L.nr_enforce(self.U)
         L.nr_symmetry(self.U)
-        if not self.holes:   # no puncture: the lapse starts at one, not at psi^-2
+        if not self.holes:   # no puncture: the lapse starts uniformly at one
             for p in range(self.npt):
                 self.U[17 * self.npt + p] = 1.0
 

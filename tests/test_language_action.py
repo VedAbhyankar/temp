@@ -81,7 +81,7 @@ def test_the_principles_of_launch_45_keep_e_and_break_both_momenta_under_the_pla
     sections, _checked = principles.for_program(ROOT / "worlds/tier1/LAUNCH_45.scene")
     lines = dict(sections)["Symmetries and what they keep (Noether)"]
     assert any("shift in time" in line and "promised A10.6" in line for line in lines)
-    # planet earth pulls toward the Earth's centre, not along -y: neither momentum of the scene's axes is kept
+    # planet earth pulls radially toward the Earth's centre: neither momentum of the scene's axes is kept
     assert any("translation along x" in line and "broken" in line for line in lines)
     assert any("translation along y" in line and "broken" in line for line in lines)
 
@@ -262,7 +262,7 @@ def test_two_probes_on_a_spring_cross_alone_and_the_spring_keeps_the_balance():
     jump = record.handovers[0]
     assert abs(jump["energy"][1] - jump["energy"][0]) <= 0.01 * jump["kinetic"]  # within the share: model error
     p = [float(x) for x in record.phase.p]
-    assert abs(p[0] + p[2] - 1e11 * 3.0) < 1e-12 * 3e11  # sum p = F t: the spring moves momentum, never makes it
+    assert abs(p[0] + p[2] - 1e11 * 3.0) < 1e-12 * 3e11  # sum p = F t: the spring transfers momentum and conserves the total
 
 
 def test_a_forced_newtonian_probe_reports_its_stretch_out_of_domain():
