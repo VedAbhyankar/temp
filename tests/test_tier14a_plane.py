@@ -9,7 +9,7 @@ from mathematics.quantity import DIMENSIONLESS, Quantity, SECOND
 from mathematics.units_energy import JOULE
 from physics.quantum.waves import plane
 from simulation.scene import Scene
-from simulation.wave_plane import ACTION
+from simulation.mixins.wave_plane import ACTION
 
 METRE_PAIR = lambda a, b: [Quantity(a, plane_unit()), Quantity(b, plane_unit())]  # noqa: E731
 

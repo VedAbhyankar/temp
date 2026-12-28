@@ -12,17 +12,17 @@ A construct is a line that starts with its word. Its slots are the values on the
 
 ### `axes`
 
-**Syntax**
+#### Syntax
 
 ```
 axes <axes>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_axes(axes=axes)` — when `axes` is given; `axes` is not 1
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 0, assumption A1.14.
 
@@ -30,7 +30,7 @@ Phase 2. At most once. Tier 0, assumption A1.14.
 |---|---|---|---|---|
 | axes | count | - | no | 1 (A1.14) |
 
-**Example**
+#### Example
 
 ```scene
 axes 2
@@ -39,17 +39,17 @@ axes 2
 
 ### `step`
 
-**Syntax**
+#### Syntax
 
 ```
 step <step>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_step_size(dt=step)` — when `step` is given
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 0, assumption A0.15.
 
@@ -57,7 +57,7 @@ Phase 2. At most once. Tier 0, assumption A0.15.
 |---|---|---|---|---|
 | step | quantity s | T | no | 0.01 s (A0.15) |
 
-**Example**
+#### Example
 
 ```scene
 step 0.001 s
@@ -66,17 +66,17 @@ step 0.001 s
 
 ### `integrator`
 
-**Syntax**
+#### Syntax
 
 ```
 integrator <integrator>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_integrator(method=integrator)` — when `integrator` is given
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 0, assumption A5.7.
 
@@ -91,7 +91,7 @@ Phase 2. At most once. Tier 0, assumption A5.7.
 | integrator | velocity_verlet | 5 | A5.7 |
 | integrator | stormer_verlet | 9 | A9.34 |
 
-**Example**
+#### Example
 
 ```scene
 integrator velocity_verlet
@@ -100,18 +100,18 @@ integrator velocity_verlet
 
 ### `planet`
 
-**Syntax**
+#### Syntax
 
 ```
 planet <planet>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_planet(planet=planet, turning=turning, centred=centred)` — when `planet` is given
 - `set_oblateness(degree=oblateness)` — when `oblateness` is given
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 0, assumption A5.27.
 
@@ -122,7 +122,7 @@ Phase 2. At most once. Tier 0, assumption A5.27.
 | turning | switch | - | no | - |
 | oblateness | count | - | no | - |
 
-**Example**
+#### Example
 
 ```scene
 planet earth
@@ -131,18 +131,18 @@ planet earth
 
 ### `accelerate`
 
-**Syntax**
+#### Syntax
 
 ```
 accelerate <body> by <value> from <start> [ to <end> ]
 ```
 
-**Semantics**
+#### Semantics
 
 - `schedule_acceleration(object_id=body, time=start, a=value)` — unless `end` is given
 - `schedule_acceleration(object_id=body, time=start, a=value, until=end)` — when `end` is given
 
-**Constraints**
+#### Constraints
 
 Phase 5. Any number of times. Tier 0, assumption A0.26.
 
@@ -153,7 +153,7 @@ Phase 5. Any number of times. Tier 0, assumption A0.26.
 | start | quantity s | T | yes | - |
 | end | quantity s | T | no | - |
 
-**Example**
+#### Example
 
 ```scene
 body Ball
@@ -165,17 +165,17 @@ accelerate Ball by 6.0 m/s^2 from 3.0 s
 
 ### `clock`
 
-**Syntax**
+#### Syntax
 
 ```
 clock register <tick> places <places>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_clock_register(tick=tick, fraction_bits=places)` — when `tick` is given
 
-**Constraints**
+#### Constraints
 
 Phase 2. Any number of times. Tier 0, assumption A0.46.
 
@@ -184,7 +184,7 @@ Phase 2. Any number of times. Tier 0, assumption A0.46.
 | tick | quantity s | T | yes | - |
 | places | count | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 clock register 0.1 s places 23
@@ -193,13 +193,13 @@ clock register 0.1 s places 23
 
 ### `body`
 
-**Syntax**
+#### Syntax
 
 ```
 body <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_object(name=name, x=x, v=v, a=a)` — unless any of mass, gm, rate is given
 - `add_rate_object(name=name, x=x, rate=rate)` — when `rate` is given
@@ -212,7 +212,7 @@ body <name>
 - `add_rigid_body(name=name, x=x, v=v, mass=mass, orientation=angle, omega=omega)`, object `physics.rotation.shapes.Ball(radius=ball_radius)` — when `shape` is given; `shape` is ball
 - `add_rigid_body(name=name, x=x, v=v, mass=mass, orientation=angle, omega=omega)`, object `physics.rotation.shapes.LumpedRod(length=rod_length, count=rod_count)` — when `shape` is given; `shape` is lumped_rod
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 0, assumption A0.14.
 
@@ -227,7 +227,7 @@ Phase 3. Any number of times. Tier 0, assumption A0.14.
 | radius | quantity m | L | no | - |
 | rate | quantity 1/s | T^-1 | no | - |
 
-**Example**
+#### Example
 
 ```scene
 body Ball
@@ -238,7 +238,7 @@ body Ball
 
 ### `body` / `shape`
 
-**Syntax**
+#### Syntax
 
 ```
 shape disc <disc_radius>
@@ -249,11 +249,11 @@ shape ball <ball_radius>
 shape lumped_rod <rod_length> with <rod_count>
 ```
 
-**Semantics**
+#### Semantics
 
 Sets a slot of `body`.
 
-**Constraints**
+#### Constraints
 
 In the block of `body`. Phase 3. At most once. Tier 6, assumption A6.2.
 
@@ -271,17 +271,17 @@ In the block of `body`. Phase 3. At most once. Tier 6, assumption A6.2.
 
 ### `body` / `angle`
 
-**Syntax**
+#### Syntax
 
 ```
 angle <angle>
 ```
 
-**Semantics**
+#### Semantics
 
 Sets a slot of `body`.
 
-**Constraints**
+#### Constraints
 
 In the block of `body`. Phase 3. At most once. Tier 6, assumption A6.1.
 
@@ -292,17 +292,17 @@ In the block of `body`. Phase 3. At most once. Tier 6, assumption A6.1.
 
 ### `body` / `angular_velocity`
 
-**Syntax**
+#### Syntax
 
 ```
 angular_velocity <omega>
 ```
 
-**Semantics**
+#### Semantics
 
 Sets a slot of `body`.
 
-**Constraints**
+#### Constraints
 
 In the block of `body`. Phase 3. At most once. Tier 6, assumption A6.1.
 
@@ -313,17 +313,17 @@ In the block of `body`. Phase 3. At most once. Tier 6, assumption A6.1.
 
 ### `body` / `charge`
 
-**Syntax**
+#### Syntax
 
 ```
 charge <charge>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_charge(object_id=owner, charge=charge)`
 
-**Constraints**
+#### Constraints
 
 In the block of `body`. Phase 4. At most once. Tier 11a, assumption A11.1.
 
@@ -334,17 +334,17 @@ In the block of `body`. Phase 4. At most once. Tier 11a, assumption A11.1.
 
 ### `body` / `stokes_drag`
 
-**Syntax**
+#### Syntax
 
 ```
 stokes_drag <radius> in <viscosity> [ slip <slip> ]
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_stokes_drag(object_id=owner, radius=radius, viscosity=viscosity, slip=slip)`
 
-**Constraints**
+#### Constraints
 
 In the block of `body`. Phase 4. At most once. Tier 11a, assumption A11.88.
 
@@ -357,17 +357,17 @@ In the block of `body`. Phase 4. At most once. Tier 11a, assumption A11.88.
 
 ### `body` / `lifetime`
 
-**Syntax**
+#### Syntax
 
 ```
 lifetime <lifetime>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_lifetime(object_id=owner, tau=lifetime)`
 
-**Constraints**
+#### Constraints
 
 In the block of `body`. Phase 4. At most once. Tier 13b, assumption A13.20.
 
@@ -378,17 +378,17 @@ In the block of `body`. Phase 4. At most once. Tier 13b, assumption A13.20.
 
 ### `body` / `drag`
 
-**Syntax**
+#### Syntax
 
 ```
 drag <damping>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_drag(object_id=owner, damping=damping)`
 
-**Constraints**
+#### Constraints
 
 In the block of `body`. Phase 4. At most once. Tier 9, assumption A9.3.
 
@@ -399,17 +399,17 @@ In the block of `body`. Phase 4. At most once. Tier 9, assumption A9.3.
 
 ### `body` / `colour`
 
-**Syntax**
+#### Syntax
 
 ```
 colour <hue>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_hue(object_id=owner, hue=hue)`
 
-**Constraints**
+#### Constraints
 
 In the block of `body`. Phase 4. At most once. Tier 0, assumption A0.34.
 
@@ -420,17 +420,17 @@ In the block of `body`. Phase 4. At most once. Tier 0, assumption A0.34.
 
 ### `body` / `surface`
 
-**Syntax**
+#### Syntax
 
 ```
 surface <surface>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_surface(object_id=owner, surface=surface)`
 
-**Constraints**
+#### Constraints
 
 In the block of `body`. Phase 4. At most once. Tier 8, assumption A8.16.
 
@@ -441,17 +441,17 @@ In the block of `body`. Phase 4. At most once. Tier 8, assumption A8.16.
 
 ### `rest`
 
-**Syntax**
+#### Syntax
 
 ```
 rest <body> from <watch>
 ```
 
-**Semantics**
+#### Semantics
 
 - `rest_when(object_id=body, watch=watch)`
 
-**Constraints**
+#### Constraints
 
 Phase 5. Any number of times. Tier 0, assumption A0.50.
 
@@ -460,7 +460,7 @@ Phase 5. Any number of times. Tier 0, assumption A0.50.
 | body | ref body | - | yes | - |
 | watch | ref watch | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 body Ball
@@ -475,18 +475,18 @@ rest Ball from w1
 
 ### `metric`
 
-**Syntax**
+#### Syntax
 
 ```
 metric <metric>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_metric(name=metric)` — `metric` is manhattan
 - `set_metric(name=metric)` — `metric` is chebyshev
 
-**Constraints**
+#### Constraints
 
 Phase 1. At most once. Tier 1, assumption A1.3.
 
@@ -500,7 +500,7 @@ Phase 1. At most once. Tier 1, assumption A1.3.
 | metric | manhattan | 5 | A5.14 |
 | metric | chebyshev | 5 | A5.14 |
 
-**Example**
+#### Example
 
 ```scene
 metric manhattan
@@ -509,13 +509,13 @@ metric manhattan
 
 ### `path`
 
-**Syntax**
+#### Syntax
 
 ```
 path <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_path(name=name, pole=pole)`, object `physics.kinematics.curvilinear.circle(centre=centre, radius=radius, phase=phase, rate=rate, rate_change=rate_change)` — `kind` is circle
 - `add_path(name=name, pole=pole)`, object `physics.kinematics.curvilinear.constant_acceleration(x0=x, v0=v, a0=a)` — `kind` is constant_acceleration
@@ -524,7 +524,7 @@ path <name>
 - `add_path(name=name, pole=pole)`, object `physics.kinematics.helix.helix(radius=radius, rate=rate, climb=climb)` — `kind` is helix
 - `add_path(name=name, pole=pole)`, object `physics.kinematics.polygon.polygon_path(centre=centre, radius=radius, period=period, n=kicks)` — `kind` is polygon
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 1, assumption A1.20.
 
@@ -548,7 +548,7 @@ Phase 3. Any number of times. Tier 1, assumption A1.20.
 | period | quantity s | T | yes | - |
 | pole | vector m | L | no | origin (A1.25) |
 
-**Example**
+#### Example
 
 ```scene
 path Stone
@@ -594,7 +594,7 @@ path "Four kicks"
 
 ### `path` / `kind`
 
-**Syntax**
+#### Syntax
 
 ```
 kind circle
@@ -605,11 +605,11 @@ kind helix
 kind polygon
 ```
 
-**Semantics**
+#### Semantics
 
 Sets a slot of `path`.
 
-**Constraints**
+#### Constraints
 
 In the block of `path`. Phase 3. At most once. Tier 1, assumption A1.20.
 
@@ -629,13 +629,13 @@ In the block of `path`. Phase 3. At most once. Tier 1, assumption A1.20.
 
 ### `curve`
 
-**Syntax**
+#### Syntax
 
 ```
 curve <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_curve(name=name, pole=pole)`, object `physics.kinematics.guides.circle(centre=centre, radius=radius, phase=phase)` — `kind` is circle
 - `add_curve(name=name, pole=pole)`, object `physics.kinematics.curvilinear.constant_acceleration(x0=x, v0=v, a0=a)` — `kind` is constant_acceleration
@@ -644,7 +644,7 @@ curve <name>
 - `add_curve(name=name, pole=pole)`, object `physics.kinematics.guides.helix(radius=radius, climb=climb)` — `kind` is helix
 - `add_curve(name=name, pole=pole)`, object `physics.kinematics.polygon.polygon_path(centre=centre, radius=radius, period=period, n=kicks)` — `kind` is polygon
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 1, assumption A1.20.
 
@@ -666,7 +666,7 @@ Phase 3. Any number of times. Tier 1, assumption A1.20.
 | period | quantity s | T | yes | - |
 | pole | vector m | L | no | origin (A1.25) |
 
-**Example**
+#### Example
 
 ```scene
 curve Stone
@@ -709,7 +709,7 @@ curve "Four kicks"
 
 ### `curve` / `kind`
 
-**Syntax**
+#### Syntax
 
 ```
 kind circle
@@ -720,11 +720,11 @@ kind helix
 kind polygon
 ```
 
-**Semantics**
+#### Semantics
 
 Sets a slot of `curve`.
 
-**Constraints**
+#### Constraints
 
 In the block of `curve`. Phase 3. At most once. Tier 1, assumption A1.20.
 
@@ -744,19 +744,19 @@ In the block of `curve`. Phase 3. At most once. Tier 1, assumption A1.20.
 
 ### `force`
 
-**Syntax**
+#### Syntax
 
 ```
 force <name> on <body> = <value> [ from <start> ] [ to <end> ]
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_force(object_id=body, name=name, force=value)` — unless `start` is given
 - `schedule_force(object_id=body, time=start, name=name, force=value)` — when `start` is given
 - `schedule_force(object_id=body, time=end, name=name, force=none)` — when `end` is given
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 2, assumption A2.12.
 
@@ -768,7 +768,7 @@ Phase 4. Any number of times. Tier 2, assumption A2.12.
 | start | quantity s | T | no | - |
 | end | quantity s | T | no | - |
 
-**Example**
+#### Example
 
 ```scene
 axes 2
@@ -784,19 +784,19 @@ force push on Cart = (200.0, 0.0) N from 0 s to 2.0 s
 
 ### `pair`
 
-**Syntax**
+#### Syntax
 
 ```
 pair <name> between <first> and <second> = <value> [ from <start> ] [ to <end> ]
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_force_pair(first_id=first, second_id=second, name=name, force=value)` — unless `start` is given
 - `schedule_force_pair(first_id=first, second_id=second, time=start, name=name, force=value)` — when `start` is given
 - `schedule_force_pair(first_id=first, second_id=second, time=end, name=name, force=none)` — when `end` is given
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 2, assumption A2.18.
 
@@ -809,7 +809,7 @@ Phase 4. Any number of times. Tier 2, assumption A2.18.
 | start | quantity s | T | no | - |
 | end | quantity s | T | no | - |
 
-**Example**
+#### Example
 
 ```scene
 axes 2
@@ -825,17 +825,17 @@ pair spring between Cart and Car = (6.0, 0.0) N from 0 s to 1.0 s
 
 ### `third_law`
 
-**Syntax**
+#### Syntax
 
 ```
 third_law <switch>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_third_law(on=switch)`
 
-**Constraints**
+#### Constraints
 
 Phase 1. At most once. Tier 2, assumption A2.18.
 
@@ -843,7 +843,7 @@ Phase 1. At most once. Tier 2, assumption A2.18.
 |---|---|---|---|---|
 | switch | switch | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 third_law off
@@ -852,18 +852,18 @@ third_law off
 
 ### `frame`
 
-**Syntax**
+#### Syntax
 
 ```
 frame turning
 frame <body> [ turning <turning> ]
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_frame(rider_id=body, turning=turning)` — when `body` is given
 
-**Constraints**
+#### Constraints
 
 Phase 4. At most once. Tier 2, assumption A2.20.
 
@@ -874,7 +874,7 @@ Phase 4. At most once. Tier 2, assumption A2.20.
 | rate | quantity rad/s | T^-1 angle | no | - |
 | latitude | quantity rad | angle | no | - |
 
-**Example**
+#### Example
 
 ```scene
 axes 2
@@ -890,17 +890,17 @@ frame Cart turning on
 
 ### `gravity`
 
-**Syntax**
+#### Syntax
 
 ```
 gravity <g>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_gravity(field=g)`
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 3, assumption A2.14.
 
@@ -908,7 +908,7 @@ Phase 2. At most once. Tier 3, assumption A2.14.
 |---|---|---|---|---|
 | g | vector m/s^2 | L T^-2 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 gravity (0.0, -9.8) m/s^2
@@ -917,18 +917,18 @@ gravity (0.0, -9.8) m/s^2
 
 ### `switch`
 
-**Syntax**
+#### Syntax
 
 ```
 switch <field> <state> [ from <time> ]
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_field_on(name=field, on=state)` — unless `time` is given
 - `schedule_field(name=field, time=time, on=state)` — when `time` is given
 
-**Constraints**
+#### Constraints
 
 Phase 5. Any number of times. Tier 3, assumption A5.15.
 
@@ -944,7 +944,7 @@ Phase 5. Any number of times. Tier 3, assumption A5.15.
 | field | uniform_field | 3 | A5.15 |
 | field | gravitation | 5 | A5.1 |
 
-**Example**
+#### Example
 
 ```scene
 switch planet off from 3.0 s
@@ -953,17 +953,17 @@ switch planet off from 3.0 s
 
 ### `unregister`
 
-**Syntax**
+#### Syntax
 
 ```
 unregister <body> from <field>
 ```
 
-**Semantics**
+#### Semantics
 
 - `unregister(name=field, object_id=body)`
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 3, assumption A5.15.
 
@@ -978,7 +978,7 @@ Phase 4. Any number of times. Tier 3, assumption A5.15.
 | field | uniform_field | 3 | A5.15 |
 | field | gravitation | 5 | A5.1 |
 
-**Example**
+#### Example
 
 ```scene
 body Ball
@@ -990,17 +990,17 @@ unregister Ball from planet
 
 ### `heat_bath`
 
-**Syntax**
+#### Syntax
 
 ```
 heat_bath <capacity>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_heat_bath(capacity=capacity)`
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 3, assumption A3.13.
 
@@ -1008,7 +1008,7 @@ Phase 2. At most once. Tier 3, assumption A3.13.
 |---|---|---|---|---|
 | capacity | quantity J/K | M L^2 T^-2 Θ^-1 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 heat_bath 26469.7 J/K
@@ -1017,17 +1017,17 @@ heat_bath 26469.7 J/K
 
 ### `collisions`
 
-**Syntax**
+#### Syntax
 
 ```
 collisions <kind>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_collisions(kind=kind)` — when `kind` is given
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 4, assumption A4.6.
 
@@ -1042,7 +1042,7 @@ Phase 2. At most once. Tier 4, assumption A4.6.
 | kind | contact | 7 | A7.1 |
 | kind | none | 4 | A4.4 |
 
-**Example**
+#### Example
 
 ```scene
 collisions elastic
@@ -1051,7 +1051,7 @@ collisions elastic
 
 ### `restitution`
 
-**Syntax**
+#### Syntax
 
 ```
 restitution between <first> and <second> with <e>
@@ -1059,13 +1059,13 @@ restitution law
 restitution <e>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_pair_restitution(first_id=first, second_id=second, e=e)` — when `first` is given
 - `set_restitution(e=e)` — unless any of first, coefficient is given
 - `set_restitution()`, object `physics.collision.restitution.SpeedLaw(coefficient=coefficient, exponent=exponent, unit=unit, lowest=lowest, highest=highest)` — when `coefficient` is given
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 4, assumption A4.6.
 
@@ -1080,7 +1080,7 @@ Phase 4. Any number of times. Tier 4, assumption A4.6.
 | lowest | quantity m/s | L T^-1 | no | - |
 | highest | quantity m/s | L T^-1 | no | - |
 
-**Example**
+#### Example
 
 ```scene
 restitution 0.5
@@ -1089,17 +1089,17 @@ restitution 0.5
 
 ### `rocket`
 
-**Syntax**
+#### Syntax
 
 ```
 rocket <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_rocket(name=name, x=x, v=v, payload=payload, direction=direction, radius=radius)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 4, assumption A4.13.
 
@@ -1112,7 +1112,7 @@ Phase 3. Any number of times. Tier 4, assumption A4.13.
 | direction | vector 1 | 1 | yes | - |
 | radius | quantity m | L | no | - |
 
-**Example**
+#### Example
 
 ```scene
 rocket Probe
@@ -1128,17 +1128,17 @@ rocket Probe
 
 ### `rocket` / `stage`
 
-**Syntax**
+#### Syntax
 
 ```
 stage
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_stage(rocket_id=name, dry_mass=dry_mass, propellant=propellant, flow=flow, exhaust_speed=exhaust_speed)`
 
-**Constraints**
+#### Constraints
 
 In the block of `rocket`. Phase 4. Any number of times. Tier 4, assumption A4.14.
 
@@ -1153,17 +1153,17 @@ In the block of `rocket`. Phase 4. Any number of times. Tier 4, assumption A4.14
 
 ### `rocket` / `thrust_turning`
 
-**Syntax**
+#### Syntax
 
 ```
 thrust_turning <angle> by <rate>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_thrust_turning(rocket_id=name, angle=angle, rate=rate)`
 
-**Constraints**
+#### Constraints
 
 In the block of `rocket`. Phase 4. At most once. Tier 4, assumption A4.13.
 
@@ -1176,17 +1176,17 @@ In the block of `rocket`. Phase 4. At most once. Tier 4, assumption A4.13.
 
 ### `gravitation`
 
-**Syntax**
+#### Syntax
 
 ```
 gravitation <switch>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_gravitation(on=switch, reach=reach)` — when `switch` is given
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 5, assumption A5.1.
 
@@ -1195,7 +1195,7 @@ Phase 2. At most once. Tier 5, assumption A5.1.
 | switch | switch | - | yes | off (A5.1) |
 | reach | quantity m | L | no | - |
 
-**Example**
+#### Example
 
 ```scene
 gravitation on
@@ -1204,19 +1204,19 @@ gravitation on
 
 ### `spring`
 
-**Syntax**
+#### Syntax
 
 ```
 spring <name> between <first> and anchor to <point>
 spring <name> between <first> and <second>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_spring(name=name, first_id=first, second_id=second, stiffness=stiffness, rest_length=rest_length, cubic=cubic)` — when `second` is given
 - `add_spring(name=name, first_id=first, anchor=point, stiffness=stiffness, rest_length=rest_length, cubic=cubic)` — when `point` is given
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 9, assumption A9.1.
 
@@ -1230,7 +1230,7 @@ Phase 3. Any number of times. Tier 9, assumption A9.1.
 | rest_length | quantity m | L | no | - |
 | cubic | quantity N/m^3 | M L^-2 T^-2 | no | - |
 
-**Example**
+#### Example
 
 ```scene
 body Dog
@@ -1250,17 +1250,17 @@ spring Rope between Weight and anchor to (0.0, 5.0) m
 
 ### `spring` / `stiffness`
 
-**Syntax**
+#### Syntax
 
 ```
 stiffness <stiffness>
 ```
 
-**Semantics**
+#### Semantics
 
 Sets a slot of `spring`.
 
-**Constraints**
+#### Constraints
 
 In the block of `spring`. Phase 3. At most once. Tier 9, assumption A9.1.
 
@@ -1271,17 +1271,17 @@ In the block of `spring`. Phase 3. At most once. Tier 9, assumption A9.1.
 
 ### `spring` / `rest_length`
 
-**Syntax**
+#### Syntax
 
 ```
 rest_length <rest_length>
 ```
 
-**Semantics**
+#### Semantics
 
 Sets a slot of `spring`.
 
-**Constraints**
+#### Constraints
 
 In the block of `spring`. Phase 3. At most once. Tier 9, assumption A9.1.
 
@@ -1292,17 +1292,17 @@ In the block of `spring`. Phase 3. At most once. Tier 9, assumption A9.1.
 
 ### `spring` / `cubic`
 
-**Syntax**
+#### Syntax
 
 ```
 cubic <cubic>
 ```
 
-**Semantics**
+#### Semantics
 
 Sets a slot of `spring`.
 
-**Constraints**
+#### Constraints
 
 In the block of `spring`. Phase 3. At most once. Tier 9, assumption A9.1.
 
@@ -1313,17 +1313,17 @@ In the block of `spring`. Phase 3. At most once. Tier 9, assumption A9.1.
 
 ### `remove_spring`
 
-**Syntax**
+#### Syntax
 
 ```
 remove_spring <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `remove_spring(name=name)` — when `name` is given
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 9, assumption A9.17.
 
@@ -1331,7 +1331,7 @@ Phase 4. Any number of times. Tier 9, assumption A9.17.
 |---|---|---|---|---|
 | name | text | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 remove_spring Leash
@@ -1340,17 +1340,17 @@ remove_spring Leash
 
 ### `formulation`
 
-**Syntax**
+#### Syntax
 
 ```
 formulation <field> <formulation>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_formulation(name=field, formulation=formulation)` — when `formulation` is given
 
-**Constraints**
+#### Constraints
 
 Phase 2. Any number of times. Tier 5, assumption A5.12.
 
@@ -1366,7 +1366,7 @@ Phase 2. Any number of times. Tier 5, assumption A5.12.
 | formulation | force | 5 | A5.12 |
 | formulation | potential | 5 | A5.12 |
 
-**Example**
+#### Example
 
 ```scene
 formulation gravitation potential
@@ -1375,17 +1375,17 @@ formulation gravitation potential
 
 ### `phase_patch`
 
-**Syntax**
+#### Syntax
 
 ```
 phase_patch <body>
 ```
 
-**Semantics**
+#### Semantics
 
 - `show_phase_patch(body_id=body, half_place=half_place, half_momentum=half_momentum, method=method, step=step, steps=steps)`
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 5, assumption A5.44.
 
@@ -1405,7 +1405,7 @@ Phase 4. Any number of times. Tier 5, assumption A5.44.
 | method | velocity_verlet | 5 | A5.44 |
 | method | rk4 | 5 | A5.44 |
 
-**Example**
+#### Example
 
 ```scene
 body Glider
@@ -1418,17 +1418,17 @@ phase_patch Glider
 
 ### `torque`
 
-**Syntax**
+#### Syntax
 
 ```
 torque <name> on <body> = <torque>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_torque(object_id=body, name=name, torque=torque)`
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 6, assumption A6.4.
 
@@ -1438,7 +1438,7 @@ Phase 4. Any number of times. Tier 6, assumption A6.4.
 | body | ref body | - | yes | - |
 | torque | quantity N m | M L^2 T^-2 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 body Disc
@@ -1451,18 +1451,18 @@ torque motor on Disc = 0.2 N m
 
 ### `body_in_space`
 
-**Syntax**
+#### Syntax
 
 ```
 body_in_space <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_body_in_space(name=name, mass=mass, omega=omega, sub_step=sub_step, watch=watch)`, object `simulation.language.engine_values.components(vector=moments)` — when `moments` is given
 - `add_body_in_space(name=name, mass=mass, moments=none, omega=omega, sub_step=sub_step, watch=watch)` — unless `moments` is given
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 6, assumption A6.15.
 
@@ -1502,7 +1502,7 @@ Phase 3. Any number of times. Tier 6, assumption A6.15.
 | second_name | moon | 6 | A6.21 |
 | second_name | sun | 6 | A6.21 |
 
-**Example**
+#### Example
 
 ```scene
 body_in_space Racket
@@ -1515,18 +1515,18 @@ body_in_space Racket
 
 ### `static`
 
-**Syntax**
+#### Syntax
 
 ```
 static <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_static_body(name=name, x=x, orientation=angle)`, object `physics.rotation.shapes.Disc(radius=disc_radius)` — when `shape` is given; `shape` is disc
 - `add_static_body(name=name, x=x, orientation=angle)`, object `physics.rotation.shapes.Box(width=box_width, height=box_height)` — when `shape` is given; `shape` is box
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 7, assumption A7.1.
 
@@ -1536,7 +1536,7 @@ Phase 3. Any number of times. Tier 7, assumption A7.1.
 | place | vector m | L | yes | - |
 | angle | quantity angle | angle | no | zero (none) |
 
-**Example**
+#### Example
 
 ```scene
 static Floor
@@ -1547,18 +1547,18 @@ static Floor
 
 ### `static` / `shape`
 
-**Syntax**
+#### Syntax
 
 ```
 shape disc <disc_radius>
 shape box <box_width> by <box_height>
 ```
 
-**Semantics**
+#### Semantics
 
 Sets a slot of `static`.
 
-**Constraints**
+#### Constraints
 
 In the block of `static`. Phase 3. At most once. Tier 7, assumption A7.1.
 
@@ -1571,17 +1571,17 @@ In the block of `static`. Phase 3. At most once. Tier 7, assumption A7.1.
 
 ### `static` / `surface`
 
-**Syntax**
+#### Syntax
 
 ```
 surface <surface>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_surface(object_id=owner, surface=surface)`
 
-**Constraints**
+#### Constraints
 
 In the block of `static`. Phase 4. At most once. Tier 8, assumption A8.16.
 
@@ -1592,18 +1592,18 @@ In the block of `static`. Phase 4. At most once. Tier 8, assumption A8.16.
 
 ### `friction`
 
-**Syntax**
+#### Syntax
 
 ```
 friction between <first> and <second>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_friction(first=first, second=second, static=static, kinetic=kinetic)` — unless `repose_time` is given
 - `set_friction(first=first, second=second, static=static, kinetic=kinetic)`, object `physics.constraints.friction.SaturatingRepose(mu0=repose_from, mu_inf=repose_to, tau=repose_time)` — when `repose_time` is given
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 8, assumption A8.3.
 
@@ -1617,7 +1617,7 @@ Phase 4. Any number of times. Tier 8, assumption A8.3.
 | repose_to | number | - | no | - |
 | repose_time | number | - | no | - |
 
-**Example**
+#### Example
 
 ```scene
 body Floor
@@ -1633,17 +1633,17 @@ friction between steel and steel
 
 ### `solver`
 
-**Syntax**
+#### Syntax
 
 ```
 solver <solver>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_solver(kind=solver)` — when `solver` is given
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 7, assumption A7.5.
 
@@ -1656,7 +1656,7 @@ Phase 2. At most once. Tier 7, assumption A7.5.
 | solver | tier_7 | 7 | A7.5 |
 | solver | tier_8 | 8 | A8.20 |
 
-**Example**
+#### Example
 
 ```scene
 solver tier_8
@@ -1665,7 +1665,7 @@ solver tier_8
 
 ### `joint`
 
-**Syntax**
+#### Syntax
 
 ```
 joint <name> distance between <first> [ on <first_offset> ] and <second> [ on <second_offset> ]
@@ -1673,13 +1673,13 @@ joint <name> hinge between <first> [ on <first_offset> ] and <second>
 joint <name> distance from <first> [ on <first_offset> ]
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_distance_joint(name=name, first_id=first, anchor_first=first at first_offset, second_id=second, anchor_second=second at second_offset, length=length)` — when `second` is given; `form` is distance
 - `add_distance_joint(name=name, first_id=first, anchor_first=first at first_offset, anchor_second=anchor, length=length)` — when `anchor` is given; unless `second` is given; `form` is distance
 - `add_revolute_joint(name=name, first_id=first, pivot=first at first_offset, second_id=second)` — `form` is hinge
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 8, assumption A8.15.
 
@@ -1693,7 +1693,7 @@ Phase 3. Any number of times. Tier 8, assumption A8.15.
 | anchor | vector m | L | no | - |
 | length | quantity m | L | no | - |
 
-**Example**
+#### Example
 
 ```scene
 axes 2
@@ -1719,17 +1719,17 @@ joint Pin distance from "Link 1"
 
 ### `rope`
 
-**Syntax**
+#### Syntax
 
 ```
 rope <name> between <first> [ on <first_offset> ] and <second> [ on <second_offset> ]
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_rope(name=name, first_id=first, anchor_first=first at first_offset, second_id=second, anchor_second=second at second_offset, length=length)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 8, assumption A8.13.
 
@@ -1742,7 +1742,7 @@ Phase 3. Any number of times. Tier 8, assumption A8.13.
 | second_offset | vector m | L | no | zero (A8.13) |
 | length | quantity m | L | no | - |
 
-**Example**
+#### Example
 
 ```scene
 axes 2
@@ -1760,17 +1760,17 @@ rope Cord between "Link 4" and "Link 5"
 
 ### `pulley`
 
-**Syntax**
+#### Syntax
 
 ```
 pulley <name> between <first> [ on <first_offset> ] and <second> [ on <second_offset> ]
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_pulley(name=name, first_id=first, anchor_first=first at first_offset, second_id=second, anchor_second=second at second_offset, axle=axle, radius=radius, wheel_mass=wheel_mass)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 8, assumption A8.26.
 
@@ -1785,7 +1785,7 @@ Phase 3. Any number of times. Tier 8, assumption A8.26.
 | radius | quantity m | L | yes | - |
 | wheel_mass | quantity kg | M | no | - |
 
-**Example**
+#### Example
 
 ```scene
 axes 2
@@ -1805,17 +1805,17 @@ pulley Over between "Mass 1" and "Mass 2"
 
 ### `iterations`
 
-**Syntax**
+#### Syntax
 
 ```
 iterations <count>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_iterations(count=count)`
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 8, assumption A7.7.
 
@@ -1823,7 +1823,7 @@ Phase 2. At most once. Tier 8, assumption A7.7.
 |---|---|---|---|---|
 | count | count | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 iterations 8
@@ -1832,17 +1832,17 @@ iterations 8
 
 ### `warm_starting`
 
-**Syntax**
+#### Syntax
 
 ```
 warm_starting <state>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_warm_starting(on=state)`
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 8, assumption A8.6.
 
@@ -1850,7 +1850,7 @@ Phase 2. At most once. Tier 8, assumption A8.6.
 |---|---|---|---|---|
 | state | switch | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 warm_starting on
@@ -1859,17 +1859,17 @@ warm_starting on
 
 ### `position_correction`
 
-**Syntax**
+#### Syntax
 
 ```
 position_correction <kind>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_position_correction(kind=kind, fraction=fraction, slop=slop)`
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 8, assumption A8.7.
 
@@ -1884,7 +1884,7 @@ Phase 2. At most once. Tier 8, assumption A8.7.
 | kind | projection | 8 | A8.7 |
 | kind | baumgarte | 8 | A8.7 |
 
-**Example**
+#### Example
 
 ```scene
 position_correction projection
@@ -1893,17 +1893,17 @@ position_correction projection
 
 ### `error_frame`
 
-**Syntax**
+#### Syntax
 
 ```
 error_frame <frame>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_error_frame(kind=frame)`
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 8, assumption A8.22.
 
@@ -1916,7 +1916,7 @@ Phase 2. At most once. Tier 8, assumption A8.22.
 | frame | lohner | 8 | A8.22 |
 | frame | axes | 8 | A8.22 |
 
-**Example**
+#### Example
 
 ```scene
 error_frame lohner
@@ -1925,17 +1925,17 @@ error_frame lohner
 
 ### `rest_age`
 
-**Syntax**
+#### Syntax
 
 ```
 rest_age between <first> and <second> for <age>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_rest_age(first_id=first, second_id=second, seconds=age)`
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 8, assumption A8.24.
 
@@ -1945,7 +1945,7 @@ Phase 4. Any number of times. Tier 8, assumption A8.24.
 | second | ref body | - | yes | - |
 | age | quantity s | T | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 axes 2
@@ -1962,17 +1962,17 @@ rest_age between "Block" and Floor for 2.0 s
 
 ### `chain`
 
-**Syntax**
+#### Syntax
 
 ```
 chain <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_chain(name=name, count=count, start=start, end=end, mass=mass, stiffness=stiffness, ends=ends, rest_length=rest_length)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 9, assumption A9.13.
 
@@ -1993,7 +1993,7 @@ Phase 3. Any number of times. Tier 9, assumption A9.13.
 | ends | fixed | 9 | A9.16 |
 | ends | fixed_free | 9 | A9.16 |
 
-**Example**
+#### Example
 
 ```scene
 chain "Ten"
@@ -2008,17 +2008,17 @@ chain "Ten"
 
 ### `strike`
 
-**Syntax**
+#### Syntax
 
 ```
 strike <chain>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_velocity(v=velocity)`, object `simulation.language.engine_values.member(chain=chain, number=number)`
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 9, assumption A0.25.
 
@@ -2028,7 +2028,7 @@ Phase 4. Any number of times. Tier 9, assumption A0.25.
 | number | count | - | no | 1 (A9.13) |
 | velocity | vector m/s | L T^-1 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 chain "Ten"
@@ -2045,17 +2045,17 @@ strike "Ten"
 
 ### `slinky`
 
-**Syntax**
+#### Syntax
 
 ```
 slinky <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_slinky(name=name, mass=mass, stiffness=stiffness, count=count, top=top)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 9, assumption A9.13.
 
@@ -2067,7 +2067,7 @@ Phase 3. Any number of times. Tier 9, assumption A9.13.
 | count | count | - | yes | - |
 | top | vector m | L | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 slinky Slinky
@@ -2080,18 +2080,18 @@ slinky Slinky
 
 ### `contact_spring`
 
-**Syntax**
+#### Syntax
 
 ```
 contact_spring <name> on <body> [ and <second> ]
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_contact_spring(name=name, first_id=body, second_id=second, reach=reach, law=law, stiffness=stiffness, modulus=modulus, radius=radius, friction=friction, creep=creep)` — when `second` is given
 - `add_contact_spring(name=name, first_id=body, anchor=anchor, reach=reach, law=law, stiffness=stiffness, modulus=modulus, radius=radius, friction=friction, creep=creep)` — when `anchor` is given; unless `second` is given
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 9, assumption A9.12.
 
@@ -2114,7 +2114,7 @@ Phase 3. Any number of times. Tier 9, assumption A9.12.
 | law | hooke | 9 | A9.12 |
 | law | hertz | 9 | A9.12 |
 
-**Example**
+#### Example
 
 ```scene
 axes 2
@@ -2131,18 +2131,18 @@ contact_spring Floor on Ball
 
 ### `dashpot`
 
-**Syntax**
+#### Syntax
 
 ```
 dashpot <name> on <body> [ and <second> ]
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_dashpot(name=name, first_id=body, damping=damping, second_id=second, source=source)` — when `second` is given
 - `add_dashpot(name=name, first_id=body, damping=damping, anchor=anchor, source=source)` — when `anchor` is given; unless `second` is given
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 9, assumption A9.3.
 
@@ -2160,7 +2160,7 @@ Phase 3. Any number of times. Tier 9, assumption A9.3.
 | source | wind | 9 | A9.3 |
 | source | walkers | 9 | A9.3 |
 
-**Example**
+#### Example
 
 ```scene
 axes 2
@@ -2176,17 +2176,17 @@ dashpot Damper on Ball
 
 ### `drive`
 
-**Syntax**
+#### Syntax
 
 ```
 drive <name> on <body>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_driving_force(object_id=body, name=name, amplitude=amplitude, angular_frequency=angular_frequency, phase=phase)`
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 9, assumption A9.4.
 
@@ -2198,7 +2198,7 @@ Phase 4. Any number of times. Tier 9, assumption A9.4.
 | angular_frequency | quantity rad/s | T^-1 angle | yes | - |
 | phase | quantity angle | angle | no | zero (A9.4) |
 
-**Example**
+#### Example
 
 ```scene
 axes 2
@@ -2215,17 +2215,17 @@ drive Drive on Ball
 
 ### `string`
 
-**Syntax**
+#### Syntax
 
 ```
 string <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_string(name=name, length=length, cells=cells, wave_speed=wave_speed, ends=ends, courant=courant, mass_per_length=mass_per_length)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 9, assumption A9.8.
 
@@ -2239,7 +2239,7 @@ Phase 3. Any number of times. Tier 9, assumption A9.8.
 | courant | number | - | no | 1 (A9.9) |
 | mass_per_length | quantity kg/m | M L^-1 | no | - |
 
-**Example**
+#### Example
 
 ```scene
 string "String"
@@ -2254,17 +2254,17 @@ string "String"
 
 ### `pluck`
 
-**Syntax**
+#### Syntax
 
 ```
 pluck <string>
 ```
 
-**Semantics**
+#### Semantics
 
 - `pluck(name=string, at=place, width=width, height=height)`
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 9, assumption A9.8.
 
@@ -2275,7 +2275,7 @@ Phase 4. Any number of times. Tier 9, assumption A9.8.
 | width | quantity m | L | yes | - |
 | height | quantity m | L | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 string "String"
@@ -2295,13 +2295,13 @@ pluck "String"
 
 ### `theory`
 
-**Syntax**
+#### Syntax
 
 ```
 theory <theory>
 ```
 
-**Semantics**
+#### Semantics
 
 Names the theory that steps the world of the action's rows. `newtonian` steps each particle with the kinetic term 1/2 m v^2. `special` steps each particle with m c^2 beta^2/(1 + sqrt(1 - beta^2)), beta = v/c. `post_newtonian` steps a world with `gravitation on` by the Einstein-Infeld-Hoffmann Lagrangian: Newton's L plus its terms of order 1/c^2, m v^4/8c^2 for each particle, the velocity terms of each pair and the terms in G^2 of each triple (Landau and Lifshitz, Fields, section 106).
 
@@ -2315,7 +2315,7 @@ A row that joins particles in different theories is a coupling. The coupling liv
 
 `precision` is the share: the largest relative correction that the run accepts. It is a relative precision, because the absolute precision of a run is not known before the run.
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 10, assumption A10.1.
 
@@ -2338,7 +2338,7 @@ Phase 2. At most once. Tier 10, assumption A10.1.
 | integrator | stormer_verlet | 10 | A10.9 |
 | integrator | implicit_midpoint | 10 | A10.8 |
 
-**Example**
+#### Example
 
 ```scene
 body Probe
@@ -2353,17 +2353,17 @@ theory adaptive
 
 ### `particle`
 
-**Syntax**
+#### Syntax
 
 ```
 particle <name>
 ```
 
-**Semantics**
+#### Semantics
 
 No Scene call.
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A10.1.
 
@@ -2376,7 +2376,7 @@ Phase 3. Any number of times. Tier 10, assumption A10.1.
 | velocity | vector m/s | L T^-1 | no | - |
 | place = | expression | - | no | - |
 
-**Example**
+#### Example
 
 ```scene
 body Bob
@@ -2389,17 +2389,17 @@ potential spring = 1/2 * 40 N/m * dot(Bob, Bob)
 
 ### `anchor`
 
-**Syntax**
+#### Syntax
 
 ```
 anchor <name>
 ```
 
-**Semantics**
+#### Semantics
 
 No Scene call.
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A10.1.
 
@@ -2408,7 +2408,7 @@ Phase 3. Any number of times. Tier 10, assumption A10.1.
 | name | text | - | yes | - |
 | place | vector m | L | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 anchor Pivot
@@ -2418,17 +2418,17 @@ anchor Pivot
 
 ### `coordinate`
 
-**Syntax**
+#### Syntax
 
 ```
 coordinate <name>
 ```
 
-**Semantics**
+#### Semantics
 
 No Scene call.
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A10.17.
 
@@ -2438,7 +2438,7 @@ Phase 3. Any number of times. Tier 10, assumption A10.17.
 | start | coordinates | - | yes | - |
 | rate | coordinates | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 coordinate theta
@@ -2449,7 +2449,7 @@ coordinate theta
 
 ### `constraint`
 
-**Syntax**
+#### Syntax
 
 ```
 constraint <name> <left> = <right>
@@ -2457,13 +2457,13 @@ constraint <name> <left> at_most <right>
 constraint <name> <left> at_least <right>
 ```
 
-**Semantics**
+#### Semantics
 
 Adds a constraint between the places. With `=`, the constraint is holonomic: g(q) = 0. The compiler eliminates distance(P, A) = l, for a particle P and an anchor A in a plane, by an angle. A Lagrange multiplier holds every other holonomic constraint.
 
 With `at_most` or `at_least`, the constraint is unilateral: g(q) >= 0. Its multiplier only pushes along grad g. It holds while the multiplier is positive, and it lets go where the multiplier falls to zero. Where the constraint closes, an inelastic impact sets the closing speed to zero. The impact is not variational, and the principles report gives the energy that each impact takes.
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A10.1.
 
@@ -2475,7 +2475,7 @@ The two sides have one dimension (E441). A world with a constraint that a multip
 | left | expression | - | yes | - |
 | right | expression | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 body Bob
@@ -2490,17 +2490,17 @@ constraint rod distance(Bob, Pivot) = 1 m
 
 ### `potential`
 
-**Syntax**
+#### Syntax
 
 ```
 potential <name> = <energy>
 ```
 
-**Semantics**
+#### Semantics
 
 No Scene call.
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A10.15.
 
@@ -2509,7 +2509,7 @@ Phase 3. Any number of times. Tier 10, assumption A10.15.
 | name | text | - | yes | - |
 | energy | expression | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 body Bob
@@ -2524,18 +2524,18 @@ potential spring = 1/2 * 40 N/m * (distance(Bob, Pivot) - 1 m)^2
 
 ### `kinetic` `interaction`
 
-**Syntax**
+#### Syntax
 
 ```
 kinetic <name> = <term>
 interaction <name> = <term>
 ```
 
-**Semantics**
+#### Semantics
 
 No Scene call.
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A10.1.
 
@@ -2544,7 +2544,7 @@ Phase 3. Any number of times. Tier 10, assumption A10.1.
 | name | text | - | yes | - |
 | term | expression | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 body Bob
@@ -2559,13 +2559,13 @@ interaction magnetic = 0.5 kg/s * (Bob.x * Bob.v.y - Bob.y * Bob.v.x)
 
 ### `hamiltonian`
 
-**Syntax**
+#### Syntax
 
 ```
 hamiltonian <name> = <energy>
 ```
 
-**Semantics**
+#### Semantics
 
 Writes the world as H(q, p, t). In the expression, p(q) is the momentum conjugate to the coordinate q, in J s. The compiler derives Hamilton's equations, q_dot = dH/dp and p_dot = -dH/dq, by dual numbers.
 
@@ -2573,7 +2573,7 @@ The rows' H is the kinetic part of the world. The particles' masses do not add 1
 
 The compiler transforms H back to L = p . q_dot - H at q_dot = dH/dp (the Legendre transform, A10.5), so the integrators, the principles report and the watches read the world as any other.
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A10.5.
 
@@ -2584,7 +2584,7 @@ The energy is an energy, J (E441). It is a function of the coordinates, their mo
 | name | text | - | yes | - |
 | energy | expression | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 coordinate theta
@@ -2599,13 +2599,13 @@ hamiltonian kinetic = p(theta)^2 / (2 * 1 kg * 1 m^2)
 
 ### `dissipation`
 
-**Syntax**
+#### Syntax
 
 ```
 dissipation <name> = <rate>
 ```
 
-**Semantics**
+#### Semantics
 
 Adds a Rayleigh function R(q, q_dot, t) to the world. R is a power, in W. The motion follows Lagrange-d'Alembert: the force -dR/dq_dot acts on each coordinate. The power that the motion loses is P = q_dot . dR/dq_dot.
 
@@ -2615,7 +2615,7 @@ Each run (h, h/2, h/4) integrates P by the trapezoid with the end correction of 
 
 Where R is homogeneous of degree one in q_dot (Coulomb's friction), the run steps it event-driven. At each stop, the run sets q_dot to 0. The particle sticks while the force is in the set dR(0) (A19.10).
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A10.1.
 
@@ -2627,7 +2627,7 @@ The rate is a power, W (E441). It is a function of the places, the velocities an
 | rate | expression | - | yes | - |
 | into | text | - | no | - |
 
-**Example**
+#### Example
 
 ```scene
 body Bob
@@ -2646,13 +2646,13 @@ dissipation drag = 1/2 * 0.3 kg/s * dot(Bob.v, Bob.v)
 
 ### `subsystem`
 
-**Syntax**
+#### Syntax
 
 ```
 subsystem <name>
 ```
 
-**Semantics**
+#### Semantics
 
 Declares a subsystem: a body that the world does not step as particles. The only grain now is `lumped`, a body in equilibrium with one temperature. `capacity` is its heat capacity C. `temperature` is its start temperature T0. `relaxation` is its internal relaxation time tau.
 
@@ -2660,7 +2660,7 @@ A `dissipation` with `into NAME` gives the subsystem its energy. The temperature
 
 The subsystem has a place on the grid of theories: the theory of the world on axis one, and its grain on axis two. The coupling between the motion and the subsystem lives at their lowest common ancestor.
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A19.8.
 
@@ -2678,7 +2678,7 @@ The capacity is in J/K and the temperature in K. The lumped grain holds while ta
 |---|---|---|---|
 | grain | lumped | 10 | A19.8 |
 
-**Example**
+#### Example
 
 ```scene
 subsystem Floor
@@ -2689,19 +2689,19 @@ subsystem Floor
 
 ### `idealization`
 
-**Syntax**
+#### Syntax
 
 ```
 idealization <name>
 ```
 
-**Semantics**
+#### Semantics
 
 Records an idealization of the world as an edge of the tree of theories. An ideal part in worlds/parts/ideal/ holds this row. `edge` names the tree's term (physics.theories.tree.IDEAL). `small` is the small parameter, a ratio of the constants, the places and the velocities.
 
 The run reads the small parameter at each sample. `world.py theory` gives its largest value, the leading correction and the error that it causes in metres. `world.py theory --verify` runs the part that `resolved` names in place of the ideal part, with the same bindings, and measures the real model error.
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A19.7.
 
@@ -2714,7 +2714,7 @@ Phase 3. Any number of times. Tier 10, assumption A19.7.
 | small | expression | - | yes | - |
 | resolved | text | - | no | - |
 
-**Example**
+#### Example
 
 ```scene
 body Load
@@ -2729,17 +2729,17 @@ idealization string
 
 ### `grid`
 
-**Syntax**
+#### Syntax
 
 ```
 grid <name>
 ```
 
-**Semantics**
+#### Semantics
 
 Declares the domain of the fields: `domain from LOW to HIGH`, a length on a line and a vector of lengths on a plane or in space, cut into `cells` equal cells along each axis. `boundary periodic` joins the ends; `boundary fixed` holds the end nodes at their start values. `section` is the area (one axis) or the thickness (two axes) that turns the density's integral over the domain into the world's action, J s: the field is uniform across it (A10.30).
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A10.30.
 
@@ -2758,7 +2758,7 @@ A range has its low end below its high end. `section` is in m^2 on a line and in
 | boundary | periodic | 10 | A10.30 |
 | boundary | fixed | 10 | A10.30 |
 
-**Example**
+#### Example
 
 ```scene
 axes 1
@@ -2772,17 +2772,17 @@ grid line
 
 ### `field`
 
-**Syntax**
+#### Syntax
 
 ```
 field <name> on <grid>
 ```
 
-**Semantics**
+#### Semantics
 
 Declares a real field component on a grid. `start` is its value at t = 0 as an expression of the place x, y, z on the domain; its unit is the field's unit. `rate` is its rate at t = 0, in the start's unit per second; zero where it is not given (rule 6.4.5: any start). A complex field is two components (its real and imaginary parts); a vector field is one component per axis. In a `density`, the field's name is its value, `NAME.t` its rate and `NAME.x`, `NAME.y`, `NAME.z` its derivatives along the axes; in a `potential` or an `interaction` row, `NAME(BODY)` is its value at the body's place (A10.33).
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A10.31.
 
@@ -2795,7 +2795,7 @@ The rate is in the start's unit per second (E449). The start holds no velocity a
 | start | expression | - | yes | - |
 | rate | expression | - | no | - |
 
-**Example**
+#### Example
 
 ```scene
 axes 1
@@ -2811,17 +2811,17 @@ field phi on line
 
 ### `density`
 
-**Syntax**
+#### Syntax
 
 ```
 density <name> = <term>
 ```
 
-**Semantics**
+#### Semantics
 
 A Lagrangian density L(f, f.t, f.x, ..., x, t) of the fields of the world, in J/m^3. The solver derives the Euler-Lagrange field equations by the functional derivative (physics/analytical/field_theory.py), discretizes the action on the grid by its variational scheme, and steps the fields with the bodies as one state: Stormer-Verlet where the momenta hold no field and the forces no rate (A10.35), else the implicit midpoint rule; a density of first order in time (Schrodinger's, Dirac's) by the implicit midpoint rule on its symplectic form (annex C of the specification). A `potential` or `interaction` row that reads a field at a body couples the two both ways.
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A10.32.
 
@@ -2832,7 +2832,7 @@ The density is in J/m^3 (E441). It is at most quadratic in the rates, with a kin
 | name | text | - | yes | - |
 | term | expression | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 axes 1
@@ -2850,17 +2850,17 @@ density wave = 1 / 2 * kappa * (phi.t^2 / light^2 - phi.x^2)
 
 ### `variable`
 
-**Syntax**
+#### Syntax
 
 ```
 variable <name>
 ```
 
-**Semantics**
+#### Semantics
 
 Declares an unknown of the `equation` rows that has no place: the atoms of a nucleus in a decay chain, an ionized fraction, the pressure in a star. `start` is its value where the system begins; its unit is the variable's unit. A variable with a rate equation (`X.t = ...` or `X.Y = ...`) starts at that value. A variable with no rate equation is fixed by the algebraic equations or a least value at each moment, and its start is the first guess of Newton's method. A variable that stands only after a dot (`P.r`), or that has an `end` or an `until` and no rate, is the independent variable of an equilibrium system: the system is integrated from its start to its `end`, or to the first zero of its `until` expression, the surface of a star (A10.42).
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A10.41.
 
@@ -2873,7 +2873,7 @@ Phase 3. Any number of times. Tier 10, assumption A10.41.
 | until | expression | - | no | - |
 | end | expression | - | no | - |
 
-**Example**
+#### Example
 
 ```scene
 variable radium
@@ -2884,14 +2884,14 @@ equation decay radium.t = -radium * log(2) / (1600 * 365.25 * 86400 s)
 
 ### `equation`
 
-**Syntax**
+#### Syntax
 
 ```
 equation <name> <left> = <right>
 equation <name> least <term>
 ```
 
-**Semantics**
+#### Semantics
 
 A law with no action, written as its equation. Over the fields of a grid: `F.t = RIGHT` (first order in time: a diffusion, an advection, a reaction-diffusion rate equation) or `F.t.t = RIGHT` (second order: a telegraph or a damped wave equation). RIGHT is an expression of the fields of the grid, their spatial derivatives of any order (`F.x`, `F.x.x`, `F.x.y`, `F.x.x.x.x`), the place x, y, z and t; in an equation of second order, also the fields' rates `F.t`. The solver discretizes each derivative by its central difference of second order (Fornberg's weights, a mixed derivative the product of its axes'), which makes the fields one system of ordinary equations over the nodes (the method of lines), and steps it by the `theory` row's integrator: classical RK4 where the row names none, or forward Euler. The step is checked against the integrator's stability by the frozen-coefficient von Neumann symbol of the linearized right side, at the start and every 64 steps (A10.38).
 
@@ -2899,7 +2899,7 @@ A law with no action, written as its equation. Over the fields of a grid: `F.t =
 
 Over the `variable` rows: `X.t = RIGHT` is a rate equation in time (Bateman's chains, a master equation, Peebles's recombination, Friedmann's expansion); `X.Y = RIGHT`, Y a variable, an equation of equilibrium in Y (hydrostatic balance); any other `LEFT = RIGHT` an algebraic equation, solved at each moment for the variables with no rate (an equation of state, Saha's balance). `equation NAME least F` makes F least over its variables with no rate and no algebraic equation: the free energy F = E - T S of any spectrum. The solver steps the rate equations by the Radau IIA rule with the Jacobian derived symbolically, solves the algebraic ones by Newton's method, and refuses a least value whose Hessian is not positive definite (A10.41 to A10.43).
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A10.37.
 
@@ -2912,7 +2912,7 @@ The two sides are in one unit (E409 over variables, E441 over fields). Over fiel
 | right | expression | - | no | - |
 | term | expression | - | no | - |
 
-**Example**
+#### Example
 
 ```scene
 axes 1
@@ -2929,17 +2929,17 @@ equation heat u.t = D * u.x.x
 
 ### `gauge`
 
-**Syntax**
+#### Syntax
 
 ```
 gauge <name> on <grid>
 ```
 
-**Semantics**
+#### Semantics
 
 Declares a gauge field on the links of a periodic grid: one element of its group for each site and axis (Wilson 1974). The group is u1 (an angle), zN (the angles 2 pi k / N) or su2 (a unit quaternion). The links start at the identity. In a `euclidean` row, `NAME.plaquette` is P = Re tr U_p / n, the normalized trace of the product of the four links around a plaquette; the row's term is evaluated for each plaquette and weighted as a cell. The solver samples the links by Metropolis's chain (A10.44). `ask NAME.plaquette` gives the mean of P with its statistical error.
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A10.44.
 
@@ -2961,7 +2961,7 @@ The grid is periodic and has two axes or more. The term of the `euclidean` row r
 | group | z6 | 10 | A10.44 |
 | group | su2 | 10 | A10.44 |
 
-**Example**
+#### Example
 
 ```scene
 axes 2
@@ -2981,17 +2981,17 @@ euclidean wilson = 2 * (1 - theta.plaquette) / (1 m^3)
 
 ### `euclidean`
 
-**Syntax**
+#### Syntax
 
 ```
 euclidean <name> = <term>
 ```
 
-**Semantics**
+#### Semantics
 
 A Euclidean action of the fields of a grid, written as its density in 1/m^3: S_E = sum over the cells of the cell's volume times the section times the term, in units of hbar for a Euclidean field theory, or a classical field's energy over k T in equilibrium. In the term, a field's name is its value and `NAME.x`, `NAME.y`, `NAME.z` its forward differences along the axes, as in a `density`. The solver samples the configurations with the weight exp(-S_E) by Metropolis's chain: `thermalise` sweeps from the fields' starts, the step tuned toward an acceptance of one half, then `sweeps` measured sweeps with the step fixed; the random numbers come from `seed` (A10.39). Each reading is a mean over the measured sweeps with its statistical error, sqrt(2 tau_int var / n), tau_int the integrated autocorrelation time summed to Sokal's window (A10.40). The ensemble has no clock: it is sampled at the scene's first step.
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 10, assumption A10.39.
 
@@ -3005,7 +3005,7 @@ The term is in 1/m^3 and reads no rate (E441, E447). The world holds no density,
 | thermalise | count | - | yes | - |
 | seed | count | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 axes 1
@@ -3024,17 +3024,17 @@ euclidean free = (1 m^2 * phi.x^2 / 2 + phi^2 / 8) / (1 m^3)
 
 ### `electrostatics`
 
-**Syntax**
+#### Syntax
 
 ```
 electrostatics <electrostatics>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_electrostatics(on=electrostatics)` — when `electrostatics` is given
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 11a, assumption A11.3.
 
@@ -3042,7 +3042,7 @@ Phase 2. At most once. Tier 11a, assumption A11.3.
 |---|---|---|---|---|
 | electrostatics | switch | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 electrostatics off
@@ -3051,17 +3051,17 @@ electrostatics off
 
 ### `charge_magnetism`
 
-**Syntax**
+#### Syntax
 
 ```
 charge_magnetism <charge_magnetism>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_magnetism_between_charges(on=charge_magnetism)` — when `charge_magnetism` is given
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 11a, assumption A11.13.
 
@@ -3069,7 +3069,7 @@ Phase 2. At most once. Tier 11a, assumption A11.13.
 |---|---|---|---|---|
 | charge_magnetism | switch | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 charge_magnetism on
@@ -3078,17 +3078,17 @@ charge_magnetism on
 
 ### `share_charge`
 
-**Syntax**
+#### Syntax
 
 ```
 share_charge between <first> and <second>
 ```
 
-**Semantics**
+#### Semantics
 
 - `share_charge(first_id=first, second_id=second)`
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 11a, assumption A11.1.
 
@@ -3097,7 +3097,7 @@ Phase 4. Any number of times. Tier 11a, assumption A11.1.
 | first | ref body | - | yes | - |
 | second | ref body | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 axes 2
@@ -3114,17 +3114,17 @@ share_charge between Ball and Plate
 
 ### `electric_field`
 
-**Syntax**
+#### Syntax
 
 ```
 electric_field <name> = <field>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_uniform_electric_field(name=name, field=field)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11a, assumption A11.4.
 
@@ -3133,7 +3133,7 @@ Phase 3. Any number of times. Tier 11a, assumption A11.4.
 | name | text | - | yes | - |
 | field | vector V/m | M L T^-3 I^-1 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 electric_field Plates = (0.0, -1000.0) V/m
@@ -3142,17 +3142,17 @@ electric_field Plates = (0.0, -1000.0) V/m
 
 ### `magnetic_field`
 
-**Syntax**
+#### Syntax
 
 ```
 magnetic_field <name> = <field>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_uniform_magnetic_field(name=name, field=field)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11a, assumption A11.4.
 
@@ -3161,7 +3161,7 @@ Phase 3. Any number of times. Tier 11a, assumption A11.4.
 | name | text | - | yes | - |
 | field | vector T | M T^-2 I^-1 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 magnetic_field Coils = 0.01 T
@@ -3170,17 +3170,17 @@ magnetic_field Coils = 0.01 T
 
 ### `point_charge`
 
-**Syntax**
+#### Syntax
 
 ```
 point_charge <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_point_charge(name=name, at=place, charge=charge)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11a, assumption A11.3.
 
@@ -3190,7 +3190,7 @@ Phase 3. Any number of times. Tier 11a, assumption A11.3.
 | place | vector m | L | yes | - |
 | charge | quantity C | T I | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 anchor Corner
@@ -3201,17 +3201,17 @@ anchor Corner
 
 ### `shell`
 
-**Syntax**
+#### Syntax
 
 ```
 shell <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_shell(name=name, centre=centre, radius=radius, charge=charge)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11a, assumption A11.3.
 
@@ -3222,7 +3222,7 @@ Phase 3. Any number of times. Tier 11a, assumption A11.3.
 | radius | quantity m | L | yes | - |
 | charge | quantity C | T I | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 shell Cap
@@ -3234,17 +3234,17 @@ shell Cap
 
 ### `wire`
 
-**Syntax**
+#### Syntax
 
 ```
 wire <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_wire(name=name, start=start, end=end, current=current, radius=radius)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11a, assumption A11.9.
 
@@ -3256,7 +3256,7 @@ Phase 3. Any number of times. Tier 11a, assumption A11.9.
 | current | quantity A | I | yes | - |
 | radius | quantity m | L | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 wire Long
@@ -3269,17 +3269,17 @@ wire Long
 
 ### `loop`
 
-**Syntax**
+#### Syntax
 
 ```
 loop <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_loop(name=name, centre=centre, radius=radius, current=current, axis=axis)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11a, assumption A11.9.
 
@@ -3291,7 +3291,7 @@ Phase 3. Any number of times. Tier 11a, assumption A11.9.
 | current | quantity A | I | yes | - |
 | axis | vector 1 | 1 | no | - |
 
-**Example**
+#### Example
 
 ```scene
 loop Coil
@@ -3303,17 +3303,17 @@ loop Coil
 
 ### `magnet`
 
-**Syntax**
+#### Syntax
 
 ```
 magnet <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_magnet(name=name, at=place, moment=moment)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11a, assumption A11.11.
 
@@ -3323,7 +3323,7 @@ Phase 3. Any number of times. Tier 11a, assumption A11.11.
 | place | vector m | L | yes | - |
 | moment | vector A m^2 | L^2 I | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 magnet Dipole
@@ -3334,17 +3334,17 @@ magnet Dipole
 
 ### `monopole`
 
-**Syntax**
+#### Syntax
 
 ```
 monopole <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_monopole(name=name, at=place, strength=strength)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11a, assumption A11.18.
 
@@ -3354,7 +3354,7 @@ Phase 3. Any number of times. Tier 11a, assumption A11.18.
 | place | vector m | L | yes | - |
 | strength | quantity A m | L I | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 monopole Pole
@@ -3365,17 +3365,17 @@ monopole Pole
 
 ### `bar_on_rails`
 
-**Syntax**
+#### Syntax
 
 ```
 bar_on_rails <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_bar_on_rails(name=name, body_id=body, length=length, field=field, resistance=resistance, axis=axis)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11b, assumption A11.20.
 
@@ -3388,7 +3388,7 @@ Phase 3. Any number of times. Tier 11b, assumption A11.20.
 | resistance | quantity ohm | M L^2 T^-3 I^-2 | yes | - |
 | axis | vector 1 | 1 | no | - |
 
-**Example**
+#### Example
 
 ```scene
 axes 2
@@ -3406,17 +3406,17 @@ bar_on_rails Rails
 
 ### `carry_magnet`
 
-**Syntax**
+#### Syntax
 
 ```
 carry_magnet <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `carry_magnet(name=name, moment=moment, carried_by=carried_by)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11b, assumption A11.11.
 
@@ -3426,7 +3426,7 @@ Phase 3. Any number of times. Tier 11b, assumption A11.11.
 | moment | vector A m^2 | L^2 I | yes | - |
 | carried_by | ref body | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 axes 2
@@ -3442,17 +3442,17 @@ carry_magnet Moment
 
 ### `copper_tube`
 
-**Syntax**
+#### Syntax
 
 ```
 copper_tube <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_copper_tube(name=name, magnet=magnet, inner=inner, outer=outer, conductivity=conductivity, axis=axis, extent=extent)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11b, assumption A11.29.
 
@@ -3466,7 +3466,7 @@ Phase 3. Any number of times. Tier 11b, assumption A11.29.
 | axis | vector 1 | 1 | no | - |
 | extent | pair m | - | no | - |
 
-**Example**
+#### Example
 
 ```scene
 axes 2
@@ -3487,17 +3487,17 @@ copper_tube Pipe
 
 ### `ring`
 
-**Syntax**
+#### Syntax
 
 ```
 ring <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_ring(name=name, centre=centre, radius=radius, wire_radius=wire_radius, resistivity=resistivity, axis=axis)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11b, assumption A11.22.
 
@@ -3510,7 +3510,7 @@ Phase 3. Any number of times. Tier 11b, assumption A11.22.
 | resistivity | quantity ohm m | M L^3 T^-3 I^-2 | no | - |
 | axis | vector 1 | 1 | no | - |
 
-**Example**
+#### Example
 
 ```scene
 ring Coil
@@ -3522,17 +3522,17 @@ ring Coil
 
 ### `lenz_sign`
 
-**Syntax**
+#### Syntax
 
 ```
 lenz_sign <sign>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_lenz_sign(sign=sign)`
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 11b, assumption A11.21.
 
@@ -3540,7 +3540,7 @@ Phase 2. At most once. Tier 11b, assumption A11.21.
 |---|---|---|---|---|
 | sign | number | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 lenz_sign 1
@@ -3549,17 +3549,17 @@ lenz_sign 1
 
 ### `drive_ring`
 
-**Syntax**
+#### Syntax
 
 ```
 drive_ring <ring>
 ```
 
-**Semantics**
+#### Semantics
 
 - `drive_ring(name=ring, emf=emf, switched_on_at=on, switched_off_at=off)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11b, assumption A11.24.
 
@@ -3570,7 +3570,7 @@ Phase 3. Any number of times. Tier 11b, assumption A11.24.
 | on | quantity s | T | no | - |
 | off | quantity s | T | no | - |
 
-**Example**
+#### Example
 
 ```scene
 ring Coil
@@ -3586,17 +3586,17 @@ drive_ring Coil
 
 ### `field_grid`
 
-**Syntax**
+#### Syntax
 
 ```
 field_grid <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_field_grid(name=name, cells=cells, polarization=polarization, cell=cell, courant=courant, boundary=boundary, origin=origin)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11c, assumption A11.35.
 
@@ -3618,7 +3618,7 @@ Phase 3. Any number of times. Tier 11c, assumption A11.35.
 | polarization | in_plane | 11c | A11.42 |
 | polarization | across | 11c | A11.42 |
 
-**Example**
+#### Example
 
 ```scene
 field_grid "Line"
@@ -3631,19 +3631,19 @@ field_grid "Line"
 
 ### `field_source`
 
-**Syntax**
+#### Syntax
 
 ```
 field_source <name> on <grid>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=amplitude, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`, object `simulation.language.engine_values.place_tuple(place=place)` — unless any of current, moment is given
 - `add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=current, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`, object `simulation.language.engine_values.place_tuple(place=place)` — when `current` is given
 - `add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=moment, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`, object `simulation.language.engine_values.place_tuple(place=place)` — when `moment` is given
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11c, assumption A11.37.
 
@@ -3668,7 +3668,7 @@ Phase 3. Any number of times. Tier 11c, assumption A11.37.
 | kind | pulse | 11c | A11.37 |
 | kind | switched | 11c | A11.37 |
 
-**Example**
+#### Example
 
 ```scene
 field_grid "Line"
@@ -3687,17 +3687,17 @@ field_source "Antenna" on "Line"
 
 ### `probe`
 
-**Syntax**
+#### Syntax
 
 ```
 probe <name> on <grid>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_probe(name=name, grid=grid, at=place)`, object `simulation.language.engine_values.place_tuple(place=place)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11c, assumption A11.42.
 
@@ -3707,7 +3707,7 @@ Phase 3. Any number of times. Tier 11c, assumption A11.42.
 | grid | ref field_grid | - | yes | - |
 | place | vector m | L | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 field_grid "Line"
@@ -3722,18 +3722,18 @@ probe "Near" on "Line"
 
 ### `moving_charge`
 
-**Syntax**
+#### Syntax
 
 ```
 moving_charge <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_driven_charge(name=name, charge=charge)`, object `simulation.language.engine_values.charge_path(motion=motion, place=place, velocity=velocity, amplitude=amplitude, angular_frequency=angular_frequency, phase=phase, duration=duration, since=since)` — when `motion` is given
 - `add_driven_charge(name=name, charge=charge, path=path)` — unless `motion` is given
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11c, assumption A11.43.
 
@@ -3759,7 +3759,7 @@ Phase 3. Any number of times. Tier 11c, assumption A11.43.
 | motion | starting | 11c | A11.53 |
 | motion | stopping | 11c | A11.53 |
 
-**Example**
+#### Example
 
 ```scene
 body "Mover"
@@ -3773,17 +3773,17 @@ body "Mover"
 
 ### `field_formulation`
 
-**Syntax**
+#### Syntax
 
 ```
 field_formulation <formulation>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_field_formulation(kind=formulation)`
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 11c, assumption A11.49.
 
@@ -3797,7 +3797,7 @@ Phase 2. At most once. Tier 11c, assumption A11.49.
 | formulation | retarded | 11c | A11.49 |
 | formulation | instantaneous | 11c | A11.49 |
 
-**Example**
+#### Example
 
 ```scene
 field_formulation retarded
@@ -3806,17 +3806,17 @@ field_formulation retarded
 
 ### `speed_of_light`
 
-**Syntax**
+#### Syntax
 
 ```
 speed_of_light <speed>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_speed_of_light(c=speed)`
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 11c, assumption A13.25.
 
@@ -3824,7 +3824,7 @@ Phase 2. At most once. Tier 11c, assumption A13.25.
 |---|---|---|---|---|
 | speed | quantity m/s | L T^-1 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 bend A13.25 10.0 m/s
@@ -3833,17 +3833,17 @@ bend A13.25 10.0 m/s
 
 ### `paint_field`
 
-**Syntax**
+#### Syntax
 
 ```
 paint_field <grid>
 ```
 
-**Semantics**
+#### Semantics
 
 - `paint_field(name=grid, field=field, component=component, width=width, amplitude=amplitude, swirl=swirl)`, object `simulation.language.engine_values.place_tuple(place=centre)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11c, assumption A11.50.
 
@@ -3862,7 +3862,7 @@ Phase 3. Any number of times. Tier 11c, assumption A11.50.
 | field | e | 11c | A11.50 |
 | field | b | 11c | A11.50 |
 
-**Example**
+#### Example
 
 ```scene
 field_grid "Line"
@@ -3881,17 +3881,17 @@ paint_field "Line"
 
 ### `release_field`
 
-**Syntax**
+#### Syntax
 
 ```
 release_field <grid>
 ```
 
-**Semantics**
+#### Semantics
 
 - `release_field(name=grid)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11c, assumption A11.38.
 
@@ -3899,7 +3899,7 @@ Phase 3. Any number of times. Tier 11c, assumption A11.38.
 |---|---|---|---|---|
 | grid | ref field_grid | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 field_grid "Line"
@@ -3913,17 +3913,17 @@ release_field "Line"
 
 ### `lattice_wire`
 
-**Syntax**
+#### Syntax
 
 ```
 lattice_wire <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_charged_wire(name=name, charge=charge, spacing=spacing, rings=rings, around=around, radius=radius, drift=drift, centre=centre, current=current)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11c, assumption A11.54.
 
@@ -3939,7 +3939,7 @@ Phase 3. Any number of times. Tier 11c, assumption A11.54.
 | centre | vector m | L | no | - |
 | current | quantity A | I | no | - |
 
-**Example**
+#### Example
 
 ```scene
 lattice_wire "Wire"
@@ -3952,17 +3952,17 @@ lattice_wire "Wire"
 
 ### `optical_table`
 
-**Syntax**
+#### Syntax
 
 ```
 optical_table <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_optical_table(name=name, axes=axes, ambient=ambient, size=size)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.77.
 
@@ -3981,7 +3981,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.77.
 | ambient | n_bk7 | 11d | A11.77 |
 | ambient | mgf2 | 11d | A11.77 |
 
-**Example**
+#### Example
 
 ```scene
 optical_table "Bench"
@@ -3993,17 +3993,17 @@ optical_table "Bench"
 
 ### `optical_table` / `what_if`
 
-**Syntax**
+#### Syntax
 
 ```
 what_if <what> <state>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_optics_what_if(table=name, what=what, on=state)`
 
-**Constraints**
+#### Constraints
 
 In the block of `optical_table`. Phase 4. Any number of times. Tier 11d, assumption A11.71.
 
@@ -4021,17 +4021,17 @@ In the block of `optical_table`. Phase 4. Any number of times. Tier 11d, assumpt
 
 ### `ray`
 
-**Syntax**
+#### Syntax
 
 ```
 ray <name> on <table>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_ray(table=table, name=name, start=start, direction=direction, wavelengths=wavelengths, split=split)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.59.
 
@@ -4044,7 +4044,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.59.
 | wavelengths | list m | - | no | - |
 | split | switch | - | no | - |
 
-**Example**
+#### Example
 
 ```scene
 optical_table "Bench"
@@ -4058,17 +4058,17 @@ ray "Input" on "Bench"
 
 ### `beam`
 
-**Syntax**
+#### Syntax
 
 ```
 beam <name> on <table>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_beam(table=table, name=name, start=start, direction=direction, width=width, count=count, wavelengths=wavelengths, split=split)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.59.
 
@@ -4083,7 +4083,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.59.
 | wavelengths | list m | - | no | - |
 | split | switch | - | no | - |
 
-**Example**
+#### Example
 
 ```scene
 optical_table "Bench"
@@ -4099,17 +4099,17 @@ beam "Beam" on "Bench"
 
 ### `lens`
 
-**Syntax**
+#### Syntax
 
 ```
 lens <name> on <table>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_lens(table=table, name=name, centre=centre, first_radius=first_radius, second_radius=second_radius, thickness=thickness, aperture=aperture, medium_=medium)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.72.
 
@@ -4132,7 +4132,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.72.
 | medium | n_bk7 | 11d | A11.72 |
 | medium | mgf2 | 11d | A11.72 |
 
-**Example**
+#### Example
 
 ```scene
 optical_table "Bench"
@@ -4150,17 +4150,17 @@ lens "Lens" on "Bench"
 
 ### `mirror`
 
-**Syntax**
+#### Syntax
 
 ```
 mirror <name> on <table>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_mirror(table=table, name=name, centre=centre, normal=normal, reach=reach, radius=radius)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.72.
 
@@ -4173,7 +4173,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.72.
 | reach | quantity m | L | yes | - |
 | radius | quantity m | L | no | - |
 
-**Example**
+#### Example
 
 ```scene
 optical_table "Bench"
@@ -4188,17 +4188,17 @@ mirror "Mirror" on "Bench"
 
 ### `prism`
 
-**Syntax**
+#### Syntax
 
 ```
 prism <name> on <table>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_prism(table=table, name=name, centre=centre, side=side, apex=apex, medium_=medium)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.73.
 
@@ -4219,7 +4219,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.73.
 | medium | n_bk7 | 11d | A11.73 |
 | medium | mgf2 | 11d | A11.73 |
 
-**Example**
+#### Example
 
 ```scene
 optical_table "Bench"
@@ -4235,18 +4235,18 @@ prism "Prism" on "Bench"
 
 ### `slab`
 
-**Syntax**
+#### Syntax
 
 ```
 slab <name> on <table>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_slab(table=table, name=name, centre=centre, width=width, height=height, medium_=medium)` — unless `index` is given
 - `add_slab(table=table, name=name, centre=centre, width=width, height=height, medium_=index)` — when `index` is given
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.73.
 
@@ -4268,7 +4268,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.73.
 | medium | n_bk7 | 11d | A11.73 |
 | medium | mgf2 | 11d | A11.73 |
 
-**Example**
+#### Example
 
 ```scene
 optical_table "Bench"
@@ -4284,17 +4284,17 @@ slab "Slab" on "Bench"
 
 ### `drop`
 
-**Syntax**
+#### Syntax
 
 ```
 drop <name> on <table>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_drop(table=table, name=name, centre=centre, radius=radius, medium_=medium)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.73.
 
@@ -4314,7 +4314,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.73.
 | medium | n_bk7 | 11d | A11.73 |
 | medium | mgf2 | 11d | A11.73 |
 
-**Example**
+#### Example
 
 ```scene
 optical_table "Bench"
@@ -4329,17 +4329,17 @@ drop "Drop" on "Bench"
 
 ### `hot_road`
 
-**Syntax**
+#### Syntax
 
 ```
 hot_road <name> on <table>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_hot_road(table=table, name=name, road_celsius=road_celsius, air_celsius=air_celsius, thickness=thickness, top=top, length=length, layers=layers)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.80.
 
@@ -4354,7 +4354,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.80.
 | length | quantity m | L | yes | - |
 | layers | count | - | no | - |
 
-**Example**
+#### Example
 
 ```scene
 optical_table "Bench"
@@ -4371,17 +4371,17 @@ hot_road "Road" on "Bench"
 
 ### `fermat_path`
 
-**Syntax**
+#### Syntax
 
 ```
 fermat_path <name> on <table>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_fermat_path(table=table, name=name, start=start, end=finish, point=point, along=along, first_speed=first_speed, second_speed=second_speed)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.86.
 
@@ -4396,7 +4396,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.86.
 | first_speed | quantity m/s | L T^-1 | yes | - |
 | second_speed | quantity m/s | L T^-1 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 optical_table "Bench"
@@ -4414,17 +4414,17 @@ fermat_path "Lifeguard" on "Bench"
 
 ### `wave_bench`
 
-**Syntax**
+#### Syntax
 
 ```
 wave_bench <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_wave_bench(name=name)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.82.
 
@@ -4432,7 +4432,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.82.
 |---|---|---|---|---|
 | name | text | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 wave_bench "Bench"
@@ -4441,17 +4441,17 @@ wave_bench "Bench"
 
 ### `slit`
 
-**Syntax**
+#### Syntax
 
 ```
 slit <name> on <bench>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_slit(bench=bench, name=name, width=width, wavelength=wavelength, distance=distance, half_screen=half_screen)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.70.
 
@@ -4464,7 +4464,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.70.
 | distance | quantity m | L | yes | - |
 | half_screen | quantity m | L | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 wave_bench "Bench"
@@ -4479,17 +4479,17 @@ slit "Narrow" on "Bench"
 
 ### `double_slit`
 
-**Syntax**
+#### Syntax
 
 ```
 double_slit <name> on <bench>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_double_slit(wavelengths=wavelengths, bench=bench, name=name, separation=separation, width=width, distance=distance, half_screen=half_screen)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.70.
 
@@ -4503,7 +4503,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.70.
 | distance | quantity m | L | yes | - |
 | half_screen | quantity m | L | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 wave_bench "Bench"
@@ -4519,17 +4519,17 @@ double_slit "Pair" on "Bench"
 
 ### `disc`
 
-**Syntax**
+#### Syntax
 
 ```
 disc <name> on <bench>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_disc(bench=bench, name=name, radius=radius, wavelength=wavelength, distance=distance, half_screen=half_screen)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.70.
 
@@ -4542,7 +4542,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.70.
 | distance | quantity m | L | yes | - |
 | half_screen | quantity m | L | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 wave_bench "Bench"
@@ -4557,17 +4557,17 @@ disc "Disc" on "Bench"
 
 ### `gap`
 
-**Syntax**
+#### Syntax
 
 ```
 gap <name> on <bench>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_gap(gaps=gaps, bench=bench, name=name, block=block_medium, gap=gap_medium, angle=angle, wavelength=wavelength, widest=widest)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.59.
 
@@ -4595,7 +4595,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.59.
 | gap_medium | n_bk7 | 11d | A11.59 |
 | gap_medium | mgf2 | 11d | A11.59 |
 
-**Example**
+#### Example
 
 ```scene
 wave_bench "Bench"
@@ -4612,17 +4612,17 @@ gap "Gap" on "Bench"
 
 ### `plates`
 
-**Syntax**
+#### Syntax
 
 ```
 plates <name> on <bench>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_plates(frequencies=frequencies, bench=bench, name=name, separation=separation, highest=highest)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.76.
 
@@ -4634,7 +4634,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.76.
 | frequencies | list s^-1 | - | yes | - |
 | highest | quantity s^-1 | T^-1 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 wave_bench "Bench"
@@ -4648,17 +4648,17 @@ plates "Plates" on "Bench"
 
 ### `film_wedge`
 
-**Syntax**
+#### Syntax
 
 ```
 film_wedge <name> on <bench>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_film_wedge(wavelengths=wavelengths, bench=bench, name=name, film=film, thickest=thickest, incident=incident, substrate=substrate)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.68.
 
@@ -4690,7 +4690,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.68.
 | substrate | n_bk7 | 11d | A11.68 |
 | substrate | mgf2 | 11d | A11.68 |
 
-**Example**
+#### Example
 
 ```scene
 wave_bench "Bench"
@@ -4706,17 +4706,17 @@ film_wedge "Film" on "Bench"
 
 ### `newtons_rings`
 
-**Syntax**
+#### Syntax
 
 ```
 newtons_rings <name> on <bench>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_newtons_rings(wavelengths=wavelengths, bench=bench, name=name, radius_of_curvature=radius_of_curvature, glass=glass, count=count)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.69.
 
@@ -4737,7 +4737,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.69.
 | glass | n_bk7 | 11d | A11.69 |
 | glass | mgf2 | 11d | A11.69 |
 
-**Example**
+#### Example
 
 ```scene
 wave_bench "Bench"
@@ -4752,18 +4752,18 @@ newtons_rings "Rings" on "Bench"
 
 ### `coating`
 
-**Syntax**
+#### Syntax
 
 ```
 coating <name> on <bench>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_coating(bench=bench, name=name, coating=layer, glass=glass, design_wavelength=design_wavelength, shortest=shortest, longest=longest, incident=incident)` — unless `layer_index` is given
 - `add_coating(bench=bench, name=name, coating=layer_index, glass=glass, design_wavelength=design_wavelength, shortest=shortest, longest=longest, incident=incident)` — when `layer_index` is given
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.68.
 
@@ -4797,7 +4797,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.68.
 | incident | n_bk7 | 11d | A11.68 |
 | incident | mgf2 | 11d | A11.68 |
 
-**Example**
+#### Example
 
 ```scene
 wave_bench "Bench"
@@ -4814,18 +4814,18 @@ coating "Layer" on "Bench"
 
 ### `wake_charge`
 
-**Syntax**
+#### Syntax
 
 ```
 wake_charge <name> on <bench>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_charge(bench=bench, name=name, start=start, velocity=velocity, medium_=medium)` — unless `index` is given
 - `add_charge(bench=bench, name=name, start=start, velocity=velocity, medium_=index)` — when `index` is given
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 11d, assumption A11.87.
 
@@ -4846,7 +4846,7 @@ Phase 3. Any number of times. Tier 11d, assumption A11.87.
 | medium | n_bk7 | 11d | A11.87 |
 | medium | mgf2 | 11d | A11.87 |
 
-**Example**
+#### Example
 
 ```scene
 wave_bench "Bench"
@@ -4860,17 +4860,17 @@ body "Fast" on "Bench"
 
 ### `gas`
 
-**Syntax**
+#### Syntax
 
 ```
 gas <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_gas(name=name, count=count, size=size, temperature=temperature, mass=mass, diameter=diameter, seed=seed, low=low, start=start, settle=settle, walls_kind=walls, wall_temperature=wall_temperature, arithmetic=arithmetic)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 12, assumption A12.23.
 
@@ -4900,7 +4900,7 @@ Phase 3. Any number of times. Tier 12, assumption A12.23.
 | arithmetic | binary64 | 12 | A12.23 |
 | arithmetic | ranges | 12 | A12.23 |
 
-**Example**
+#### Example
 
 ```scene
 gas "Argon"
@@ -4915,17 +4915,17 @@ gas "Argon"
 
 ### `gas` / `wall`
 
-**Syntax**
+#### Syntax
 
 ```
 wall <wall> <kind>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_gas_wall(name=name, wall=wall, kind=kind, temperature=temperature)`
 
-**Constraints**
+#### Constraints
 
 In the block of `gas`. Phase 4. Any number of times. Tier 12, assumption A12.17.
 
@@ -4951,17 +4951,17 @@ In the block of `gas`. Phase 4. Any number of times. Tier 12, assumption A12.17.
 
 ### `gas` / `hole`
 
-**Syntax**
+#### Syntax
 
 ```
 hole
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_gas_hole(name=name, wall=wall, low=low, high=high)`
 
-**Constraints**
+#### Constraints
 
 In the block of `gas`. Phase 4. Any number of times. Tier 12, assumption A12.34.
 
@@ -4984,17 +4984,17 @@ In the block of `gas`. Phase 4. Any number of times. Tier 12, assumption A12.34.
 
 ### `gas` / `piston`
 
-**Syntax**
+#### Syntax
 
 ```
 piston
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_gas_piston(name=name, wall=wall, stretches=stretches)`
 
-**Constraints**
+#### Constraints
 
 In the block of `gas`. Phase 4. Any number of times. Tier 12, assumption A12.94.
 
@@ -5016,17 +5016,17 @@ In the block of `gas`. Phase 4. Any number of times. Tier 12, assumption A12.94.
 
 ### `gas` / `snapshots`
 
-**Syntax**
+#### Syntax
 
 ```
 snapshots <spacing>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_gas_snapshots(name=name, spacing=spacing)`
 
-**Constraints**
+#### Constraints
 
 In the block of `gas`. Phase 4. At most once. Tier 12, assumption A12.8.
 
@@ -5038,17 +5038,17 @@ In the block of `gas`. Phase 4. At most once. Tier 12, assumption A12.8.
 
 ### `brownian_grains`
 
-**Syntax**
+#### Syntax
 
 ```
 brownian_grains <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_brownian_grains(name=name, count=count, radius=radius, temperature=temperature, viscosity=viscosity, interval=interval, density=density, liquid_density=liquid_density, seed=seed, axes=axes, drift=drift)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 12, assumption A12.89.
 
@@ -5066,7 +5066,7 @@ Phase 3. Any number of times. Tier 12, assumption A12.89.
 | axes | count | - | no | 2 (A12.89) |
 | drift | quantity m/s | L T^-1 | no | - |
 
-**Example**
+#### Example
 
 ```scene
 brownian_grains "Gamboge"
@@ -5081,17 +5081,17 @@ brownian_grains "Gamboge"
 
 ### `einstein_pairs`
 
-**Syntax**
+#### Syntax
 
 ```
 einstein_pairs <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_einstein_pairs(name=name, light_count=light_count, size=size, temperature=temperature, light_mass=light_mass, light_diameter=light_diameter, heavy_mass=heavy_mass, heavy_diameter=heavy_diameter, force=force, step=tick, settle=settle, duration=duration, start=start, pairs=pairs, seed=seed, stored=stored)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 12, assumption A12.101.
 
@@ -5114,7 +5114,7 @@ Phase 3. Any number of times. Tier 12, assumption A12.101.
 | seed | count | - | yes | - |
 | stored | text | - | no | - |
 
-**Example**
+#### Example
 
 ```scene
 einstein_pairs "Heavy disc"
@@ -5137,17 +5137,17 @@ einstein_pairs "Heavy disc"
 
 ### `einstein_solids`
 
-**Syntax**
+#### Syntax
 
 ```
 einstein_solids <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_einstein_solids(name=name, first=first, second=second, quanta_first=quanta_first, quanta_second=quanta_second, tick_time=tick_time, seed=seed, hops=hops)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 12, assumption A12.77.
 
@@ -5162,7 +5162,7 @@ Phase 3. Any number of times. Tier 12, assumption A12.77.
 | seed | count | - | yes | - |
 | hops | count | - | no | 1 (A12.77) |
 
-**Example**
+#### Example
 
 ```scene
 einstein_solids "Two solids"
@@ -5176,17 +5176,17 @@ einstein_solids "Two solids"
 
 ### `heat_engine`
 
-**Syntax**
+#### Syntax
 
 ```
 heat_engine <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_heat_engine(name=name, cycle=cycle, hot=hot, cold=cold, size_from=size_from, size_to=size_to, piston_speed=piston_speed, count=count, mass=mass, axes=axes, seed=seed)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 12, assumption A12.75.
 
@@ -5210,7 +5210,7 @@ Phase 3. Any number of times. Tier 12, assumption A12.75.
 | cycle | stirling | 12 | A12.75 |
 | cycle | otto | 12 | A12.75 |
 
-**Example**
+#### Example
 
 ```scene
 heat_engine "Carnot engine"
@@ -5227,17 +5227,17 @@ heat_engine "Carnot engine"
 
 ### `kac_ring`
 
-**Syntax**
+#### Syntax
 
 ```
 kac_ring <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_kac_ring(name=name, sites=sites, marked_share=marked_share, tick_time=tick_time, seed=seed)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 12, assumption A12.78.
 
@@ -5249,7 +5249,7 @@ Phase 3. Any number of times. Tier 12, assumption A12.78.
 | tick_time | quantity s | T | no | - |
 | seed | count | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 kac_ring "Ring of 20"
@@ -5261,17 +5261,17 @@ kac_ring "Ring of 20"
 
 ### `spin_lattice`
 
-**Syntax**
+#### Syntax
 
 ```
 spin_lattice <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_spin_lattice(name=name, side=side, temperature=temperature, axes=axes, field=field, algorithm=algorithm, seed=seed, start=start, sweep_time=sweep_time, settle=settle)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 12, assumption A12.63.
 
@@ -5297,7 +5297,7 @@ Phase 3. Any number of times. Tier 12, assumption A12.63.
 | start | down | 12 | A12.67 |
 | start | stripes | 12 | A12.67 |
 
-**Example**
+#### Example
 
 ```scene
 spin_lattice "Square, 4 x 4"
@@ -5309,17 +5309,17 @@ spin_lattice "Square, 4 x 4"
 
 ### `szilard_engine`
 
-**Syntax**
+#### Syntax
 
 ```
 szilard_engine <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_szilard_engine(name=name, temperature=temperature, length=length, piston_speed=piston_speed, erase=erase, seed=seed, mass=mass)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 12, assumption A12.83.
 
@@ -5333,7 +5333,7 @@ Phase 3. Any number of times. Tier 12, assumption A12.83.
 | seed | count | - | yes | - |
 | mass | quantity kg | M | no | - |
 
-**Example**
+#### Example
 
 ```scene
 szilard_engine "A demon paid nothing"
@@ -5347,17 +5347,17 @@ szilard_engine "A demon paid nothing"
 
 ### `urns`
 
-**Syntax**
+#### Syntax
 
 ```
 urns <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_urns(name=name, count=count, in_first=in_first, tick_time=tick_time, seed=seed, moves=moves)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 12, assumption A12.79.
 
@@ -5370,7 +5370,7 @@ Phase 3. Any number of times. Tier 12, assumption A12.79.
 | seed | count | - | yes | - |
 | moves | count | - | no | 1 (A12.79) |
 
-**Example**
+#### Example
 
 ```scene
 urns "10 balls"
@@ -5382,18 +5382,18 @@ urns "10 balls"
 
 ### `van_der_waals`
 
-**Syntax**
+#### Syntax
 
 ```
 van_der_waals <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_van_der_waals(name=name, temperature=temperature, volume=volume, legs=legs, tick_time=tick_time)` — unless `critical_temperature` is given
 - `add_van_der_waals(name=name, temperature=temperature, volume=volume, legs=legs, tick_time=tick_time)`, object `simulation.language.engine_values.si_pair(first=critical_temperature, second=critical_pressure)` — when `critical_temperature` is given
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 12, assumption A12.80.
 
@@ -5407,7 +5407,7 @@ Phase 3. Any number of times. Tier 12, assumption A12.80.
 | critical_temperature | quantity K | Θ | no | - |
 | critical_pressure | quantity Pa | M L^-1 T^-2 | no | - |
 
-**Example**
+#### Example
 
 ```scene
 van_der_waals "Through boiling"
@@ -5419,17 +5419,17 @@ van_der_waals "Through boiling"
 
 ### `reverse_gas`
 
-**Syntax**
+#### Syntax
 
 ```
 reverse_gas <gas>
 ```
 
-**Semantics**
+#### Semantics
 
 - `reverse_gas(name=gas, at=at)`
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 12, assumption A12.3.
 
@@ -5438,7 +5438,7 @@ Phase 4. Any number of times. Tier 12, assumption A12.3.
 | gas | ref gas | - | yes | - |
 | at | quantity s | T | no | - |
 
-**Example**
+#### Example
 
 ```scene
 gas Argon
@@ -5456,17 +5456,17 @@ reverse_gas Argon
 
 ### `reverse_ring`
 
-**Syntax**
+#### Syntax
 
 ```
 reverse_ring <ring>
 ```
 
-**Semantics**
+#### Semantics
 
 - `reverse_ring(name=ring, at=at)`
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 12, assumption A12.78.
 
@@ -5475,7 +5475,7 @@ Phase 4. Any number of times. Tier 12, assumption A12.78.
 | ring | ref kac_ring | - | yes | - |
 | at | quantity s | T | no | - |
 
-**Example**
+#### Example
 
 ```scene
 kac_ring Ring
@@ -5490,17 +5490,17 @@ reverse_ring Ring
 
 ### `ramp_spin_field`
 
-**Syntax**
+#### Syntax
 
 ```
 ramp_spin_field <lattice>
 ```
 
-**Semantics**
+#### Semantics
 
 - `ramp_spin_field(name=lattice, start=start, end=end, field_from=field_from, field_to=field_to)`
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 12, assumption A12.68.
 
@@ -5512,7 +5512,7 @@ Phase 4. Any number of times. Tier 12, assumption A12.68.
 | field_from | quantity 1 | 1 | yes | - |
 | field_to | quantity 1 | 1 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 spin_lattice Square
@@ -5530,17 +5530,17 @@ ramp_spin_field Square
 
 ### `dye_grid`
 
-**Syntax**
+#### Syntax
 
 ```
 dye_grid <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_field(name=name, dx=cell, dt=tick, diffusivity=diffusivity, speed=speed, scheme=scheme, centre=centre)`, object `simulation.language.engine_values.point_release(cells=cells, cell=cell, centre=centre, diffusivity=release_diffusivity, released=released)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 13a, assumption A13a.0.2.
 
@@ -5562,7 +5562,7 @@ Phase 3. Any number of times. Tier 13a, assumption A13a.0.2.
 | scheme | crank_nicolson | 13a | A13a.0.4 |
 | scheme | explicit | 13a | A13a.0.3 |
 
-**Example**
+#### Example
 
 ```scene
 dye_grid "Fluorescein grid"
@@ -5577,17 +5577,17 @@ dye_grid "Fluorescein grid"
 
 ### `flow`
 
-**Syntax**
+#### Syntax
 
 ```
 flow <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_flow(name=name, kind=kind, n=places, Re=reynolds, lid=lid, dt=tick, nu=viscosity, diameter=diameter, tolerance=tolerance)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 13a, assumption A13a.2.
 
@@ -5610,7 +5610,7 @@ Phase 3. Any number of times. Tier 13a, assumption A13a.2.
 | kind | channel | 13a | A13a.3.1 |
 | kind | cylinder | 13a | A13a.5.1 |
 
-**Example**
+#### Example
 
 ```scene
 flow "Lid-driven cavity"
@@ -5623,17 +5623,17 @@ flow "Lid-driven cavity"
 
 ### `relativity`
 
-**Syntax**
+#### Syntax
 
 ```
 relativity <relativity>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_relativity(on=relativity)` — when `relativity` is given
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 13b, assumption A13.19.
 
@@ -5641,7 +5641,7 @@ Phase 2. At most once. Tier 13b, assumption A13.19.
 |---|---|---|---|---|
 | relativity | switch | - | yes | off (A13.19) |
 
-**Example**
+#### Example
 
 ```scene
 relativity on
@@ -5650,17 +5650,17 @@ relativity on
 
 ### `gravity_at_light_speed`
 
-**Syntax**
+#### Syntax
 
 ```
 gravity_at_light_speed <gravity_at_light_speed>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_gravity_at_light_speed(on=gravity_at_light_speed)` — when `gravity_at_light_speed` is given
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 13b, assumption A13.30.
 
@@ -5668,7 +5668,7 @@ Phase 2. At most once. Tier 13b, assumption A13.30.
 |---|---|---|---|---|
 | gravity_at_light_speed | switch | - | yes | off (A13.30) |
 
-**Example**
+#### Example
 
 ```scene
 gravity_at_light_speed on
@@ -5677,17 +5677,17 @@ gravity_at_light_speed on
 
 ### `event`
 
-**Syntax**
+#### Syntax
 
 ```
 event <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_event(name=name, t=time, place=place)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 13b, assumption A13.21.
 
@@ -5697,7 +5697,7 @@ Phase 3. Any number of times. Tier 13b, assumption A13.21.
 | time | quantity s | T | yes | - |
 | place | vector m | L | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 event "Near door shuts"
@@ -5708,17 +5708,17 @@ event "Near door shuts"
 
 ### `light_clock`
 
-**Syntax**
+#### Syntax
 
 ```
 light_clock <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_light_clock(name=name, at=place, across=across, velocity=velocity)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 13b, assumption A13.28.
 
@@ -5729,7 +5729,7 @@ Phase 3. Any number of times. Tier 13b, assumption A13.28.
 | across | vector m | L | yes | - |
 | velocity | vector m/s | L T^-1 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 light_clock "At rest"
@@ -5741,17 +5741,17 @@ light_clock "At rest"
 
 ### `test_charge`
 
-**Syntax**
+#### Syntax
 
 ```
 test_charge <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_test_charge(name=name, charge=charge, mass=mass, place=place, velocity=velocity)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 13b, assumption A13.31.
 
@@ -5764,7 +5764,7 @@ Phase 3. Any number of times. Tier 13b, assumption A13.31.
 | velocity | vector m/s | L T^-1 | yes | - |
 | sources | switch | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 body "Muon"
@@ -5778,13 +5778,13 @@ body "Muon"
 
 ### `wave_function`
 
-**Syntax**
+#### Syntax
 
 ```
 wave_function <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_wave_function(name=name, mass=mass, origin=origin, spacing=spacing, points=points, step=tick, shape=shape)` — `shape` is free
 - `add_wave_function(name=name, mass=mass, origin=origin, spacing=spacing, points=points, step=tick, shape=shape, centre=centre, omega=omega)` — `shape` is harmonic
@@ -5792,7 +5792,7 @@ wave_function <name>
 - `add_wave_function(name=name, mass=mass, origin=origin, spacing=spacing, points=points, step=tick, shape=shape, low=low, high=high, depth=depth)` — `shape` is box
 - `add_wave_function(name=name, mass=mass, origin=origin, spacing=spacing, points=points, step=tick, shape=shape, low=low, high=high, height=height)` — `shape` is barrier
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 14a, assumption A14a.13.
 
@@ -5821,7 +5821,7 @@ Phase 3. Any number of times. Tier 14a, assumption A14a.13.
 | shape | box | 14a | A14a.15 |
 | shape | barrier | 14a | A14a.15 |
 
-**Example**
+#### Example
 
 ```scene
 wave_function electron
@@ -5835,17 +5835,17 @@ wave_function electron
 
 ### `packet`
 
-**Syntax**
+#### Syntax
 
 ```
 packet <wave>
 ```
 
-**Semantics**
+#### Semantics
 
 - `start_packet(name=wave, centre=centre, width=width, momentum=momentum)`
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 14a, assumption A14a.1.
 
@@ -5856,7 +5856,7 @@ Phase 4. Any number of times. Tier 14a, assumption A14a.1.
 | width | quantity m | L | yes | - |
 | momentum | quantity kg m/s | M L T^-1 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 wave_function electron
@@ -5875,17 +5875,17 @@ packet electron
 
 ### `hbar`
 
-**Syntax**
+#### Syntax
 
 ```
 hbar <value>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_hbar(hbar=value)`
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 14a, assumption A14a.20.
 
@@ -5893,7 +5893,7 @@ Phase 2. At most once. Tier 14a, assumption A14a.20.
 |---|---|---|---|---|
 | value | quantity J s | M L^2 T^-1 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 bend A14a.20 0.00162 J s
@@ -5902,17 +5902,17 @@ bend A14a.20 0.00162 J s
 
 ### `wave_function_2d`
 
-**Syntax**
+#### Syntax
 
 ```
 wave_function_2d <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_wave_plane(name=name, mass=mass, origin=origin, size=size, extent=extent, horizon=horizon, per_wavelength=per_wavelength, tick=tick, share=share)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 14a, assumption A14a.17.
 
@@ -5928,7 +5928,7 @@ Phase 3. Any number of times. Tier 14a, assumption A14a.17.
 | tick | quantity s | T | no | - |
 | share | quantity 1 | 1 | no | - |
 
-**Example**
+#### Example
 
 ```scene
 wave_function_2d Ball
@@ -5942,17 +5942,17 @@ wave_function_2d Ball
 
 ### `barrier_2d`
 
-**Syntax**
+#### Syntax
 
 ```
 barrier_2d <wave>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_plane_wall(name=wave, low=low, high=high, height=height)`
 
-**Constraints**
+#### Constraints
 
 Phase 4. Any number of times. Tier 14a, assumption A14a.15.
 
@@ -5963,7 +5963,7 @@ Phase 4. Any number of times. Tier 14a, assumption A14a.15.
 | high | components m | - | yes | - |
 | height | quantity J | M L^2 T^-2 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 wave_function_2d Ball
@@ -5982,17 +5982,17 @@ barrier_2d Ball
 
 ### `packet_2d`
 
-**Syntax**
+#### Syntax
 
 ```
 packet_2d <wave>
 ```
 
-**Semantics**
+#### Semantics
 
 - `start_plane_packet(name=wave, centre=centre, width=width, momentum=momentum)`
 
-**Constraints**
+#### Constraints
 
 Phase 5. Any number of times. Tier 14a, assumption A14a.1.
 
@@ -6003,7 +6003,7 @@ Phase 5. Any number of times. Tier 14a, assumption A14a.1.
 | width | quantity m | L | yes | - |
 | momentum | components kg m/s | - | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 wave_function_2d Ball
@@ -6022,17 +6022,17 @@ packet_2d Ball
 
 ### `spin_beam`
 
-**Syntax**
+#### Syntax
 
 ```
 spin_beam <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_spin_beam(name=name, n_atoms=atoms, seed=seed, state=state, magnet_axis=magnet_axis, batch=batch)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 14c, assumption A14c.1.
 
@@ -6049,7 +6049,7 @@ Phase 3. Any number of times. Tier 14c, assumption A14c.1.
 |---|---|---|---|
 | state | unpolarised | 14c | A14c.1 |
 
-**Example**
+#### Example
 
 ```scene
 spin_beam silver
@@ -6061,17 +6061,17 @@ spin_beam silver
 
 ### `spin_pairs`
 
-**Syntax**
+#### Syntax
 
 ```
 spin_pairs <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_spin_pairs(name=name, n_pairs=pairs, seed=seed, a=a, a_prime=a_prime, b=b, b_prime=b_prime, model=model, batch=batch)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 14c, assumption A14c.2.
 
@@ -6092,7 +6092,7 @@ Phase 3. Any number of times. Tier 14c, assumption A14c.2.
 | model | singlet | 14c | A14c.2 |
 | model | local | 14c | A14c.2 |
 
-**Example**
+#### Example
 
 ```scene
 spin_pairs singlet
@@ -6107,17 +6107,17 @@ spin_pairs singlet
 
 ### `ghz_triples`
 
-**Syntax**
+#### Syntax
 
 ```
 ghz_triples <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_ghz_triples(name=name, n_triples=triples, seed=seed, model=model, batch=batch)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 14c, assumption A14c.2.
 
@@ -6134,7 +6134,7 @@ Phase 3. Any number of times. Tier 14c, assumption A14c.2.
 | model | ghz | 14c | A14c.2 |
 | model | local | 14c | A14c.2 |
 
-**Example**
+#### Example
 
 ```scene
 ghz_triples ghz
@@ -6145,13 +6145,13 @@ ghz_triples ghz
 
 ### `spacetime`
 
-**Syntax**
+#### Syntax
 
 ```
 spacetime <name>
 ```
 
-**Semantics**
+#### Semantics
 
 Names the theory of gravity of the program and, for `theory tree`, its integration tolerance. The program gives only the sources (`source` rows) and the free bodies and rays.
 
@@ -6161,7 +6161,7 @@ Names the theory of gravity of the program and, for `theory tree`, its integrati
 
 - `set_spacetime(theory=theory, rtol=tolerance)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. At most once. Tier 15b, assumption A15b.5.
 
@@ -6178,7 +6178,7 @@ A program has one `spacetime`. It comes before its sources (E804). Its theory is
 | theory | general_relativity | 15b | A15b.5 |
 | theory | tree | 15b | A15b.6 |
 
-**Example**
+#### Example
 
 ```scene
 spacetime "Solar system"
@@ -6188,13 +6188,13 @@ spacetime "Solar system"
 
 ### `source`
 
-**Syntax**
+#### Syntax
 
 ```
 source <name>
 ```
 
-**Semantics**
+#### Semantics
 
 A mass that makes the geometry, at rest at `place`. `spin` is its angular momentum J along the z axis. `charge` is its electric charge. `radius` is its surface. A geodesic that goes below the surface stops there.
 
@@ -6202,7 +6202,7 @@ The source enters the metric as lengths: m = G M / c^2, a = J / (M c), and q = s
 
 - `add_source(name=name, mass=mass, position=place, spin=spin, charge=charge, radius=radius)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 15b, assumption A15b.5.
 
@@ -6217,7 +6217,7 @@ The mass is positive (E806). A source comes before the first geodesic is read (E
 | charge | quantity C | T I | no | 0 C (A15b.5) |
 | radius | quantity m | L | no | 0 m (A15b.5) |
 
-**Example**
+#### Example
 
 ```scene
 source Sun
@@ -6229,19 +6229,19 @@ source Sun
 
 ### `geodesic`
 
-**Syntax**
+#### Syntax
 
 ```
 geodesic <name>
 ```
 
-**Semantics**
+#### Semantics
 
 A body that falls freely in the geometry of the sources: a timelike geodesic. Its place and velocity are given in the chart of the metric, at t = 0. The run reads its path at the scene's clock t = x^0 / c, and its proper time tau.
 
 - `add_geodesic_body(name=name, position=place, velocity=velocity)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 15b, assumption A15b.6.
 
@@ -6253,7 +6253,7 @@ The velocity is timelike at the place (E808). The body is a test body: it does n
 | place | vector m | L | yes | - |
 | velocity | vector m/s | L T^-1 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 geodesic Mercury
@@ -6264,19 +6264,19 @@ geodesic Mercury
 
 ### `light_ray`
 
-**Syntax**
+#### Syntax
 
 ```
 light_ray <name>
 ```
 
-**Semantics**
+#### Semantics
 
 Light that starts at `place` along `direction`: a null geodesic. The compiler sets its coordinate speed from g(u, u) = 0 at the start.
 
 - `add_light_ray(name=name, position=place, direction=direction)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 15b, assumption A15b.6.
 
@@ -6288,7 +6288,7 @@ The direction is not zero (E808).
 | place | vector m | L | yes | - |
 | direction | vector 1 | 1 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 light_ray Starlight
@@ -6299,17 +6299,17 @@ light_ray Starlight
 
 ### `fine_structure_constant`
 
-**Syntax**
+#### Syntax
 
 ```
 fine_structure_constant <value>
 ```
 
-**Semantics**
+#### Semantics
 
 - `set_fine_structure(alpha=value)`
 
-**Constraints**
+#### Constraints
 
 Phase 2. At most once. Tier 16b, assumption A16b.4.
 
@@ -6317,7 +6317,7 @@ Phase 2. At most once. Tier 16b, assumption A16b.4.
 |---|---|---|---|---|
 | value | quantity 1 | 1 | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 bend A16b.4 0.05
@@ -6326,17 +6326,17 @@ bend A16b.4 0.05
 
 ### `atom`
 
-**Syntax**
+#### Syntax
 
 ```
 atom <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_atom(name=name, z=charge, levels=levels)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 16b, assumption A16b.4.
 
@@ -6346,7 +6346,7 @@ Phase 3. Any number of times. Tier 16b, assumption A16b.4.
 | charge | count | - | yes | - |
 | levels | count | - | no | - |
 
-**Example**
+#### Example
 
 ```scene
 atom Hydrogen
@@ -6357,17 +6357,17 @@ atom Hydrogen
 
 ### `universe`
 
-**Syntax**
+#### Syntax
 
 ```
 universe <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_universe(name=name, H0=hubble, Omega_m=matter, Omega_Lambda=dark_energy, Omega_r=radiation, start_redshift=start_redshift)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. At most once. Tier 18a, assumption A18.1.
 
@@ -6380,7 +6380,7 @@ Phase 3. At most once. Tier 18a, assumption A18.1.
 | radiation | number | - | no | 0.0 (A18.1) |
 | start_redshift | number | - | no | 0.0 (A18.1) |
 
-**Example**
+#### Example
 
 ```scene
 universe Planck
@@ -6392,17 +6392,17 @@ universe Planck
 
 ### `comoving_galaxy`
 
-**Syntax**
+#### Syntax
 
 ```
 comoving_galaxy <name>
 ```
 
-**Semantics**
+#### Semantics
 
 - `add_comoving_galaxy(name=name, position=place)`
 
-**Constraints**
+#### Constraints
 
 Phase 3. Any number of times. Tier 18a, assumption A18.1.
 
@@ -6411,7 +6411,7 @@ Phase 3. Any number of times. Tier 18a, assumption A18.1.
 | name | text | - | yes | - |
 | place | vector m | L | yes | - |
 
-**Example**
+#### Example
 
 ```scene
 comoving_galaxy "Galaxy 1"

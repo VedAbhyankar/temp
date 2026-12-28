@@ -50,7 +50,7 @@ ASSUMPTIONS = (
             f"{_PKG}.checked_signs",
             f"{_PKG}.run",
             "simulation.flow_bends",
-            "simulation.grid_field.GridFieldMixin.add_field",
+            "simulation.mixins.grid_field.GridFieldMixin.add_field",
         ],
         [
             f"{_TESTS}test_the_closed_form_solves_the_diffusion_equation",
@@ -156,7 +156,7 @@ ASSUMPTIONS = (
             f"{_PROJ}.advect_self",
             f"{_PROJ}.VelocityField.at",
             "simulation.flow_bends",
-            "simulation.flow_grid.FlowField._tick",
+            "simulation.mixins.flow_grid.FlowField._tick",
         ],
         [
             f"{_PROJ_TESTS}test_the_self_advected_vortex_gains_a_divergence_without_pressure",

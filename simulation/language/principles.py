@@ -56,7 +56,7 @@ def _groups(world, scene, names):
     if world.form is None:  # a world of the action's rows: its system stepped in the Scene
         record = scene.lagrangian_component().records.get("world") if scene is not None else None
         if record is None:  # no run: the system built from the world, judged at its start
-            from simulation import action_world
+            from simulation.solvers import action_world
             system = action_world.build(action.encode(world))
             q, q_dot = system.start
             found.append(("the world", system, [(list(q), list(q_dot), Quantity(0.0, SECOND))]))
@@ -204,16 +204,8 @@ def section(title, *blocks):
     return (title, [line for block in blocks for line in block])
 
 
-class _Header(str):
-    """The header line of a table: printed as any line, told apart by markdown()."""
-
-
-def _table(header, rows):
-    """table.columns, with an empty cell as - and no lines where there are no rows."""
-    if not rows:
-        return []
-    lines = table.columns(header, [["-" if str(c) == "" else c for c in row] for row in rows])
-    return [_Header(lines[0])] + lines[1:]
+_Header = table.Header
+_table = table.labelled_columns
 
 
 def _energy(system, state):
@@ -421,7 +413,7 @@ def _verdict(verdict):
 
 def rays(world, scene):
     """Tier 11d (decision A10.5): Fermat's principle as the action of a ray, and each traced corner against it."""
-    from simulation import action_world
+    from simulation.solvers import action_world
     pairs = [("action", "S = integral n(x) |dx|, the optical length, stationary with the ends held (Fermat)"),
              ("regular form", "L = 1/2 n(x)^2 |x'|^2 in a parameter sigma with ds = n dsigma: the same rays, the "
                               "geodesics of the metric n^2 |dx|^2 (Jacobi)"),
@@ -868,7 +860,7 @@ def moving_charges(scene):
     """Tier 11c (decision A11.5): the driven charges. Each field is the retarded solution of the field's Euler-Lagrange
     equations, Lienard and Wiechert's potentials; the engine evaluates E by its closed form, and the check takes
     E = -grad phi - dA/dt of the potentials by Jets at each other charge's place, at half the stop and at the stop."""
-    from simulation import action_world
+    from simulation.solvers import action_world
     pairs = [("field action", "S = integral [eps0/2 |E|^2 - 1/(2 mu0) |B|^2 + J . A - rho phi] d^4x; the path of "
                               "each charge is given (A11.53), so J and rho are sources, not coordinates"),
              ("solution", "phi = k q / (R - R . v / c), A = phi v / c^2 at the retarded time c (t - t_r) = |R| "
@@ -903,7 +895,7 @@ def moving_charges(scene):
 def fields(world):
     """Tier 11c (decision A10.4): the field as the coordinates of the action, the Yee step as its Stormer-Verlet step,
     and a check of that on each line grid: the engine's YeeGrid against the discrete action's own step."""
-    from simulation import action_world
+    from simulation.solvers import action_world
     pairs = [("density", "L = -1/4 F_munu F^munu + J . A = eps0/2 |E|^2 - 1/(2 mu0) |B|^2 + J . A - rho phi (SI)"),
              ("gauge", "temporal, phi = 0: the coordinates are A on the grid's nodes, E = -A_dot, B = curl A"),
              ("discrete L", "sum over cells ds^d [eps0/2 |A_dot|^2 - 1/(2 mu0) |curl_h A|^2] + sum ds^d J . A, curl_h "
@@ -1250,8 +1242,8 @@ def rotation(world, groups, scene=None):
 
 
 def _spin_lines(world, particle, scene):
-    from simulation import action_world
-    from simulation.bodies_in_space import sign_changes
+    from simulation.solvers import action_world
+    from simulation.mixins.bodies_in_space import sign_changes
     name = particle.name
     held = scene.system(name) if scene is not None else None
     if held is None:
@@ -2072,7 +2064,7 @@ def _gauge_check(world, charged):
     chi = g x y (g = 1 T): equal within the rounding, or why the check is left out."""
     if not charged:
         return "left out: no system of the charges (a part the action does not evaluate)"
-    from simulation import action_world
+    from simulation.solvers import action_world
     _label, system, states = charged[0]
     q, v, t = (_floats(states[-1][0]), _floats(states[-1][1]), _float(states[-1][2]))
     shifted = action_world.regauged(system)

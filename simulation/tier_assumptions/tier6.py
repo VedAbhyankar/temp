@@ -87,11 +87,11 @@ ASSUMPTIONS = (
         "(A6.19). A free body is checked after every step: its angular momentum in space and its "
         "energy must agree with their start, or the step fails. Each is watched for a flip, a "
         "tumble, a swing or the turning of its pole.",
-        [f"{_SCENE}.add_body_in_space", "simulation.bodies_in_space.BodyInSpace",
-         "simulation.bodies_in_space.BodyInSpace.advance_to",
-         "simulation.bodies_in_space.BodyInSpace.check",
-         "simulation.bodies_in_space.BodyInSpace.reset",
-         "simulation.bodies_in_space.Orbiter"],  # fmt: skip
+        [f"{_SCENE}.add_body_in_space", "simulation.mixins.bodies_in_space.BodyInSpace",
+         "simulation.mixins.bodies_in_space.BodyInSpace.advance_to",
+         "simulation.mixins.bodies_in_space.BodyInSpace.check",
+         "simulation.mixins.bodies_in_space.BodyInSpace.reset",
+         "simulation.mixins.bodies_in_space.Orbiter"],  # fmt: skip
         ["tests/test_tier6_space.py::test_the_racket_preset_flips_at_the_calculators_half_period"
          "_and_keeps_its_angular_momentum"],  # fmt: skip
     ),

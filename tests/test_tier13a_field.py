@@ -41,7 +41,7 @@ def _scene(dt=DT, speed=None, scheme="crank_nicolson", diffusivity=D, every=None
 
 
 def _d(value):
-    from simulation.grid_field import SQUARE_METRE_PER_SECOND
+    from simulation.mixins.grid_field import SQUARE_METRE_PER_SECOND
 
     return decimal(str(value), SQUARE_METRE_PER_SECOND)
 

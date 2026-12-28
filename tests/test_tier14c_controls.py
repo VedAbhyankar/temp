@@ -10,7 +10,7 @@ from mathematics.quantity import SECOND, Quantity, decimal
 from mathematics.vector import Vector3
 from simulation import system_readings
 from simulation.scene import Scene
-from simulation.spin_beam import analyser_direction, in_plane_direction
+from simulation.mixins.spin_beam import analyser_direction, in_plane_direction
 
 STEP = decimal("1e-3", SECOND)
 FOREVER = Quantity(1e9, SECOND)

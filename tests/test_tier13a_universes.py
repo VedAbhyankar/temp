@@ -8,7 +8,7 @@ import pytest
 
 from mathematics.quantity import METRE_PER_SECOND, SECOND, Quantity, decimal
 from physics.continuum import projection
-from simulation.grid_field import SQUARE_METRE_PER_SECOND
+from simulation.mixins.grid_field import SQUARE_METRE_PER_SECOND
 from simulation.presets.tier13a_diffusion import DX, drop
 from simulation.scene import Scene
 

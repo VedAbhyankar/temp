@@ -15,9 +15,10 @@ from physics.thermodynamics import counting, cycles, einstein, ising_exact, kine
 from mathematics import montecarlo, statistics
 from physics.thermodynamics import van_der_waals as vdw
 from physics.thermodynamics.units import AVOGADRO, BOLTZMANN
-from simulation import bodies_in_space, data, demon, fluids, induction, optics_readings, wave_bench_readings
+from simulation.mixins import bodies_in_space, demon, fluids, induction
+from simulation import data, optics_readings, wave_bench_readings
 from simulation.readings import figure
-from simulation.spin_beam import spin_beam_of, spin_pairs_of
+from simulation.mixins.spin_beam import spin_beam_of, spin_pairs_of
 from simulation.spin_readings import (
     LOCAL_BOUND,
     QUANTUM_BOUND,

@@ -10,7 +10,8 @@ from bisect import bisect_left
 
 from PySide6.QtGui import QIcon
 
-from simulation import readings, rockets, system_readings
+from simulation import readings, system_readings
+from simulation.mixins import rockets
 from simulation.readings import AXIS_NAMES
 from simulation import tiers as ladder
 from simulation.scene import ValidationError

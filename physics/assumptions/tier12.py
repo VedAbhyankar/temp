@@ -48,7 +48,7 @@ ASSUMPTIONS = (
         [
             f"{_PKG}.gas.Disc.__init__",
             f"{_GAS}._predict",
-            "simulation.gases.GasesMixin.add_gas",
+            "simulation.mixins.gases.GasesMixin.add_gas",
             "simulation.thermal_bends._meet_changed",
             f"{_GAS}._check_apart",
             f"{_GAS}._proven_meeting",

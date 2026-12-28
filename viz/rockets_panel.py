@@ -3,7 +3,7 @@ and the speed its engine has given, the stepped sum beside the bracket that hold
 Tsiolkovsky's logarithm (A4.13). Its controls add a rocket at the origin, add a stage under
 the chosen rocket's, and turn its thrust, each a Scene call made through the window's one
 place for edits: add_rocket, add_stage and set_thrust_direction (A4.15). Every number is the
-simulation's, from simulation.rockets.rows.
+simulation's, from simulation.mixins.rockets.rows.
 """
 
 from PySide6.QtWidgets import (
@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from simulation import rockets
+from simulation.mixins import rockets
 from viz.formatting import number
 
 HEADINGS = ["rocket", "mass, kg", "stage", "propellant left, kg", "thrust, N",

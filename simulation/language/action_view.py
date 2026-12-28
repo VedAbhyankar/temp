@@ -114,7 +114,7 @@ def systems_of(world):
     """[(label, system, q, q_dot)] at the start: a world of the action's rows is one system; a world read from a form
     has a system for each group of particles whose action does not separate (action.systems)."""
     if world.form is None:
-        from simulation import action_world
+        from simulation.solvers import action_world
         try:
             system = action_world.build(action.encode(world))
         except ValueError:  # no degree of freedom (a fragment)

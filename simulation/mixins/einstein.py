@@ -183,7 +183,7 @@ def _placed(count, size, radius, heavy_place, heavy_radius, draws):
     return places
 
 
-STORED = Path(__file__).resolve().parent / "datasets" / "files"
+STORED = Path(__file__).resolve().parents[1] / "datasets" / "files"
 
 
 class EinsteinMixin:

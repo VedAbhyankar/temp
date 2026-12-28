@@ -12,7 +12,7 @@ from physics.electromagnetism.optics.guides import HERTZ
 from simulation import wave_bench_readings
 from simulation.datasets import find
 from simulation.datasets.optics import INCH
-from simulation.optics import LIGHT_SPEED
+from simulation.mixins.optics import LIGHT_SPEED
 from simulation.presets.preset import Preset
 
 

@@ -1,7 +1,7 @@
 """Optical tables in the Scene: glass, water and mirrors set out in air, and rays traced
 through them by Tier 11d's engine.
 
-A table is a system the Scene holds by name (simulation.systems). Its elements are shapes of
+A table is a system the Scene holds by name (simulation.mixins.systems). Its elements are shapes of
 a medium: a slab, a prism, a drop, a lens, a mirror, a screen, or a layer of air over a hot
 road. Its rays leave their sources at time zero; each is traced through the elements by
 Snell's law and Fresnel's weights (A11.59), and its front stands where its optical length

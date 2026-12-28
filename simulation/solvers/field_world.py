@@ -35,81 +35,25 @@ import array
 import ctypes
 import math
 
-from mathematics import kronrod
-from mathematics import series
 from mathematics import symbolic as S
 from physics.analytical import field_theory as FT
-from simulation.codegen import build_float_library
+from simulation.solvers.codegen import build_float_library
+from simulation.solvers.field_grid import (
+    FieldWorldError,
+    Grid,
+    _f,
+    _py,
+    _to_symbolic,
+    derivative_symbol,
+    place_symbol,
+    sample_symbol,
+    spline,
+    velocity_symbol,
+)
 from simulation.numrel.emit import c_expr
 
 TOLERANCE = 1e-13   # A10.34: the midpoint iteration's relative change
 SWEEPS = 60
-
-
-class FieldWorldError(ArithmeticError):
-    def __init__(self, code, message):
-        super().__init__(f"{code}: {message}")
-        self.code = code
-
-
-class Grid:
-    """The domain: per axis its low and high ends and its cells; boundary "periodic" or "fixed" (the end nodes held
-    at their start values)."""
-
-    def __init__(self, lows, highs, cells, boundary="periodic", section=1.0):
-        if boundary not in ("periodic", "fixed") or min(cells) < 2:  # A10.30: equal cells, two boundaries
-            raise FieldWorldError("A10.30", f"a grid has at least two cells an axis and a boundary periodic or fixed, "
-                                  f"not {cells} and {boundary!r}")
-        self.axes = len(cells)
-        self.lo, self.hi, self.cells = [float(v) for v in lows], [float(v) for v in highs], [int(c) for c in cells]
-        self.boundary = boundary
-        self.h = [(b - a) / n for a, b, n in zip(self.lo, self.hi, self.cells)]
-        self.shape = [n if boundary == "periodic" else n + 1 for n in self.cells]
-        self.count = 1
-        for n in self.shape:
-            self.count *= n
-        self.strides = []
-        s = 1
-        for n in reversed(self.shape):
-            self.strides.insert(0, s)
-            s *= n
-        self.weight = section   # the cell's volume times the section of a domain of fewer than three axes
-        for h in self.h:
-            self.weight *= h
-        self.held = [False] * self.count
-        if boundary == "fixed":
-            for i in range(self.count):
-                idx = self.index(i)
-                self.held[i] = any(j == 0 or j == n - 1 for j, n in zip(idx, self.shape))
-
-    def index(self, i):
-        out = []
-        for s in self.strides:
-            out.append(i // s)
-            i %= s
-        return out
-
-    def place(self, i):
-        return [self.lo[k] + j * self.h[k] for k, j in enumerate(self.index(i))]
-
-    def node(self, idx):
-        i = 0
-        for k, j in enumerate(idx):
-            if self.boundary == "periodic":
-                j %= self.shape[k]
-            elif not 0 <= j < self.shape[k]:
-                return None
-            i += j * self.strides[k]
-        return i
-
-
-def spline(s):
-    """The quadratic B-spline's three weights at the nodes m - 1, m, m + 1 and their derivatives by s, for s in node
-    units, m the nearest node: W(-1) = (1/2 - d)^2 / 2, W(0) = 3/4 - d^2, W(1) = (1/2 + d)^2 / 2, d = s - m. The weights
-    sum to 1 and their first moment is d, so a sample of a linear field is exact."""
-    m = math.floor(s + 0.5)  # A10.33: the nearest node and the two beside it
-    d = s - m
-    return m, ((0.5 - d) ** 2 / 2, 0.75 - d * d, (0.5 + d) ** 2 / 2), (-(0.5 - d), -2 * d, 0.5 + d)
 
 
 _KERNEL = r"""
@@ -243,15 +187,6 @@ def _kernel(density):
     return lib
 
 
-def _py(e):
-    """A symbolic expression as a Python function of a dict of its symbols (c_expr's text is Python too: its
-    functions are math's)."""
-    syms = sorted(S.variables(e))
-    code = c_expr(e, lambda n: f"_e[{n!r}]")
-    return eval("lambda _e: " + code, {"pow": math.pow, "sqrt": math.sqrt, "sin": math.sin, "cos": math.cos,
-                                       "exp": math.exp, "log": math.log, "_integral": kronrod.value, "_series": series.value}), syms
-
-
 def _invert(m):
     """A small dense matrix's inverse by Gauss-Jordan with partial pivoting; None where it is singular."""
     n = len(m)
@@ -276,16 +211,7 @@ class Body:
         self.place, self.velocity = [float(c) for c in place], [float(c) for c in velocity]
 
 
-def place_symbol(body, i):
-    return f"X_{body}_{i}"
-
-
-def velocity_symbol(body, i):
-    return f"V_{body}_{i}"
-
-
-def sample_symbol(component, body):
-    return f"S_{component}_{body}"
+# place_symbol, velocity_symbol, sample_symbol imported from simulation.solvers.field_grid
 
 
 class FieldWorld:
@@ -778,82 +704,12 @@ def spectrum(samples, dt, floor=1e-3):
 # ---- the build of a world of the language (simulation/language/action.py, annex C) -----------------------------------
 
 
-def _to_symbolic(tree, world, axes):
-    """An expression tree of the action's rows as a symbolic expression (a scalar) or a list of them (a vector)."""
-    if "c" in tree:
-        v = world.constants[tree["c"]]
-        if hasattr(v, "components"):
-            return [S.number(float(c.value)) for c in v.components]
-        return S.number(float(v.value))
-    if "at" in tree:
-        return S.variable(FT.COORDS[tree["at"]])
-    if "plaquette" in tree:  # A10.44: a link field's plaquette trace (simulation/gauge_ensemble.py)
-        return S.variable("plaquette_trace")
-    if "field" in tree and "dd" in tree:  # A10.37: an equation's spatial derivative of any order
-        from simulation.field_equation import derivative_symbol
-        return S.variable(derivative_symbol(tree["field"], tree["dd"][:axes]))
-    if "field" in tree:
-        d = tree.get("d")
-        name = tree["field"]
-        return S.variable(name if d is None else FT.velocity(name) if d == "t" else FT.gradient(name, "xyz".index(d)))
-    if "sample" in tree:
-        return S.variable(sample_symbol(tree["sample"], tree["body"]))
-    if "t" in tree:
-        return S.variable(FT.TIME)
-    if "place" in tree:
-        name = tree["place"]
-        anchor = next((a for a in world.anchors if a.name == name), None)
-        if anchor is not None:
-            comps = anchor.place.components if hasattr(anchor.place, "components") else (anchor.place,)
-            return [S.number(float(c.value)) for c in comps]
-        return [S.variable(place_symbol(name, i)) for i in range(axes)]
-    if "vel" in tree:
-        return [S.variable(velocity_symbol(tree["vel"], i)) for i in range(axes)]
-    if "part" in tree:
-        return _to_symbolic(tree["part"], world, axes)[tree["i"]]
-    if "vec" in tree:
-        return [_to_symbolic(x, world, axes) for x in tree["vec"]]
-    if "neg" in tree:
-        x = _to_symbolic(tree["neg"], world, axes)
-        return [S.negate(c) for c in x] if isinstance(x, list) else S.negate(x)
-    if "pow" in tree:
-        return S.power(_to_symbolic(tree["pow"], world, axes), (tree["n"], tree.get("d", 1)))
-    if "op" in tree:
-        a, b = _to_symbolic(tree["a"], world, axes), _to_symbolic(tree["b"], world, axes)
-        op = tree["op"]
-        if op in "+-":
-            f = S.add if op == "+" else S.subtract
-            return [f(x, y) for x, y in zip(a, b)] if isinstance(a, list) else f(a, b)
-        if op == "*":
-            if isinstance(a, list):
-                return [S.multiply(x, b) for x in a]
-            if isinstance(b, list):
-                return [S.multiply(a, y) for y in b]
-            return S.multiply(a, b)
-        if isinstance(a, list):
-            return [S.divide(x, b) for x in a]
-        return S.divide(a, b)
-    if "call" in tree:
-        fn, args = tree["call"], [_to_symbolic(x, world, axes) for x in tree["args"]]
-        if fn == "dot":
-            return S.add(*[S.multiply(x, y) for x, y in zip(*args)])
-        if fn == "norm":
-            return S.sqrt(S.add(*[S.multiply(x, x) for x in args[0]]))
-        if fn == "distance":
-            return S.sqrt(S.add(*[S.multiply(S.subtract(x, y), S.subtract(x, y)) for x, y in zip(*args)]))
-        if fn in S.FUNCTIONS:
-            return S.FUNCTIONS[fn](args[0])
-    raise FieldWorldError("A10.32", f"the term {tree!r} is not built for a world of fields (a generalized coordinate, "
-                          "a momentum or a function the field solver does not hold)")
-
-
-def _f(v):
-    return float(v.value)
+# _to_symbolic and _f imported from simulation.solvers.field_grid
 
 
 def build(text):
     """A FieldWorld from a world of the language's rows (simulation/action_ir.py, encode)."""
-    from simulation import action_ir
+    from simulation.solvers import action_ir
 
     world = action_ir.decode(text)
     axes = world.axes

@@ -91,7 +91,7 @@ ASSUMPTIONS = (
         "A1.25",
         "A path is read at the scene's clock",
         "A body on a prescribed path is placed by the engine's closed form at the scene's time; no integrator steps it, so it carries no declared step error. Long text: docs/notes/tier_notes/tier1.md, A1.25.",
-        ["simulation.prescribed.PrescribedMixin.add_path", "simulation.prescribed.rows"],
+        ["simulation.mixins.prescribed.PrescribedMixin.add_path", "simulation.mixins.prescribed.rows"],
         [
             "tests/test_simulation_paths.py::test_a_path_is_read_at_the_scenes_clock_and_split",
             "tests/test_simulation_paths.py::test_a_path_needs_a_plane_or_a_solid_scene_of_its"

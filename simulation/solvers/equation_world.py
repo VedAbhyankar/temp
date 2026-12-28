@@ -24,7 +24,7 @@ from mathematics import odes
 from mathematics import kronrod
 from mathematics import symbolic as S
 from mathematics.quantity import Dimension, Quantity
-from simulation.field_world import _py
+from simulation.solvers.field_grid import _py
 
 TIME = "time"
 BOUND = "x_"  # the prefix of an integral's bound variable: no variable's symbol (v_...) begins with it
@@ -297,7 +297,7 @@ def _dimension(qv):
 
 def build(text):
     """An EquationWorld from a world of the language's rows (simulation/action_ir.py, encode)."""
-    from simulation import action_ir
+    from simulation.solvers import action_ir
 
     world = action_ir.decode(text)
     if world.particles:

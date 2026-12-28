@@ -81,7 +81,7 @@ def make_calls(form: F.Form, *, scene_factory=Scene) -> Made:
             return Made(scene, names, tuple(returned), failed)
         returned.append(result)
         if call.method == "add_field_system":  # A10.32: its bodies named as bodies, its fields by name
-            from simulation.field_world import FieldBody
+            from simulation.solvers.field_world import FieldBody
             for body in result.bodies:
                 names[("body", body.name)] = FieldBody(result, body.name)
             for comp in result.components:

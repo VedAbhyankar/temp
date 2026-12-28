@@ -7,7 +7,7 @@ from simulation import readings
 from simulation.presets import find_preset
 from simulation.scene import Scene
 from simulation.spin_readings import spin_beam_readings, spin_pair_readings
-from simulation.ghz_runs import ghz_triple_readings
+from simulation.mixins.ghz_runs import ghz_triple_readings
 from physics.quantum.spin.ghz import QUANTUM_VALUES
 
 SILVER = find_preset("STERN_GERLACH_SILVER")

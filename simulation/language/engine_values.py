@@ -154,7 +154,7 @@ def quaternion_about(axis, angle):
 def orbiters(**given):
     """The orbiters of a body in space, each a point mass on a circle about its centre (A6.21): `first_*` and
     `second_*` hold the name, GM, radius and rate of each stated, in that order."""
-    from simulation.bodies_in_space import Orbiter
+    from simulation.mixins.bodies_in_space import Orbiter
 
     made = []
     for prefix in ("first", "second"):

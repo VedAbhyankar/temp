@@ -725,7 +725,7 @@ def fermat_crossing_check(record):
     S(xi) = |P(xi) - A| / v1 + |B - P(xi)| / v2 with P(xi) = X + xi u on the boundary, at the engine's crossing X:
     (dS/dxi, d2S/dxi2), by nested duals in the proven arithmetic. dS/dxi encloses 0 where X is stationary, and
     d2S/dxi2 > 0 where it is the least time."""
-    from simulation.optics import least_time_crossing
+    from simulation.mixins.optics import least_time_crossing
     crossing, _time = least_time_crossing(record)
     along = (1.0 / record["along"].magnitude()) * record["along"]
     slow1, slow2 = (1.0 / v for v in record["speeds"])
@@ -1403,7 +1403,7 @@ def build(text):
         return _build(world, "special_relativistic" if forced in ("special", "special_relativistic")
                       else POST_NEWTONIAN if forced == POST_NEWTONIAN else "newtonian")
     variants = Variants(world)
-    from simulation import handover
+    from simulation.solvers import handover
     start = handover.start_theory(variants["newtonian"], world.get("precision"))
     variants.start, variants.share = start, world.get("precision")
     for system in variants.values():

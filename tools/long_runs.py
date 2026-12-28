@@ -37,7 +37,7 @@ sys.path.insert(0, str(ROOT))
 
 from mathematics.quantity import SECOND, decimal  # noqa: E402
 from simulation import neptune, predictions, presets, tide_readings  # noqa: E402
-from simulation.einstein import STORED  # noqa: E402
+from simulation.mixins.einstein import STORED  # noqa: E402
 from simulation.presets import saved_runs  # noqa: E402
 from simulation.presets import tier12_einstein as preset  # noqa: E402
 from simulation.scene import Scene  # noqa: E402

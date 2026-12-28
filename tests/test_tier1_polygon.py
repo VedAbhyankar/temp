@@ -50,7 +50,7 @@ def test_the_polygon_closes_at_the_period_and_its_turn_repeats_on_the_same_sides
 def test_the_path_readout_reads_the_taxicab_speed_of_the_scene_as_10_m_per_s():
     # Stop 1 review (TAXICAB_CIRCLE): the readout reads the scene's norm (A1.26), so |v_x| + |v_y| = 10 m/s
     from mathematics.quantity import SECOND, decimal
-    from simulation import prescribed
+    from simulation.mixins import prescribed
     from simulation.scene import Scene
 
     scene = Scene()

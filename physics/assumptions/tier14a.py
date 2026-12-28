@@ -189,7 +189,7 @@ ASSUMPTIONS = ASSUMPTIONS + (
         "A wave function in the Scene takes the Crank-Nicolson steps due by the scene's time, each of the step its "
         "wave was given. A step is taken whole: the scene's time between two steps is the lag the reading shows.",
         [
-            "simulation.wave_function.WaveFunction.advance_to",
+            "simulation.mixins.wave_function.WaveFunction.advance_to",
         ],
         [
             f"{_WAVE_SCENE}test_a_scene_takes_only_the_whole_steps_due_on_its_clock",
@@ -203,7 +203,7 @@ ASSUMPTIONS = ASSUMPTIONS + (
         "the momentum 2 pi hbar k' / (n dx), with k' signed and |p| below pi hbar / dx. Its mean and spread are binary64 "
         "numbers, a labelled estimate: the float transform's error bound (fft_error_bound) is not yet carried on the reading.",
         [
-            "simulation.wave_function.momentum_view",
+            "simulation.mixins.wave_function.momentum_view",
         ],
         [
             f"{_WAVE_SCENE}test_the_packet_reads_its_mean_momentum_through_the_fft_and_its_mean_place_at_the_centre",
@@ -216,8 +216,8 @@ ASSUMPTIONS = ASSUMPTIONS + (
         "Each is sampled at the points, so an edge moves by at most half a spacing, carried as the model error of the "
         "potential. A box or barrier whose low edge lies above its high edge is refused.",
         [
-            "simulation.wave_function.potential_values",
-            "simulation.wave_function.sampling_error",
+            "simulation.mixins.wave_function.potential_values",
+            "simulation.mixins.wave_function.sampling_error",
         ],
         [
             f"{_WAVE_SCENE}test_a_named_potential_is_refused_unless_its_parameters_are_its_own_and_in_order",
@@ -253,8 +253,8 @@ ASSUMPTIONS = ASSUMPTIONS + (
         "and psi = 0 one spacing beyond the last points, on the frame.",
         [
             f"{_PKG}.plane.PlaneGrid.__init__",
-            "simulation.wave_plane.WavePlane._grid",
-            "simulation.wave_plane.WavePlaneMixin.add_wave_plane",
+            "simulation.mixins.wave_plane.WavePlane._grid",
+            "simulation.mixins.wave_plane.WavePlaneMixin.add_wave_plane",
         ],
         [
             f"{_PLANE}test_a_plane_grid_is_refused_below_six_points_a_wavelength_and_derives_its_spacing",
@@ -269,8 +269,8 @@ ASSUMPTIONS = ASSUMPTIONS + (
         "step is 0.1 hbar / E.",
         [
             f"{_PKG}.plane.Stepper.__init__",
-            "simulation.wave_plane.WavePlane.reading",
-            "simulation.wave_plane.WavePlaneMixin.add_wave_plane",
+            "simulation.mixins.wave_plane.WavePlane.reading",
+            "simulation.mixins.wave_plane.WavePlaneMixin.add_wave_plane",
         ],
         [
             f"{_PLANE}test_the_split_step_keeps_the_norm_and_spreads_a_free_packet_as_the_closed_form",
@@ -296,7 +296,7 @@ ASSUMPTIONS = ASSUMPTIONS + (
         "before any wave plane has started; the wave planes, the packets' wavelengths and the tree's classical-limit "
         "parameter read it.",
         [
-            "simulation.wave_plane.WavePlaneMixin.set_hbar",
+            "simulation.mixins.wave_plane.WavePlaneMixin.set_hbar",
         ],
         [
             f"{_PLANE}test_hbar_is_bent_before_a_run_and_refused_once_a_plane_has_started",
@@ -311,7 +311,7 @@ ASSUMPTIONS = ASSUMPTIONS + (
         "packet's <r> and <p> (Ehrenfest), the spread is dropped with the parameter as the coupling's model error, and "
         "Newton moves the ball, turned back at each wall taller than its kinetic energy.",
         [
-            "simulation.wave_plane.WavePlane.add_wall",
+            "simulation.mixins.wave_plane.WavePlane.add_wall",
             f"{_PKG}.plane.newton_flight",
         ],
         [

@@ -7,10 +7,10 @@ import math
 
 from mathematics import symbolic as S
 from mathematics.quantity import DIMENSIONLESS, Quantity
-from simulation import cli, sdk
-from simulation.gauge_ensemble import PLAQUETTE, GaugeEnsemble
-from simulation.mcp_server import MCPServer
-from simulation.world_state import ActionTerm, EnsembleTerm, WorldRunner, WorldState
+from simulation.api import cli, sdk
+from simulation.solvers.gauge_ensemble import PLAQUETTE, GaugeEnsemble
+from simulation.api.mcp_server import MCPServer
+from simulation.solvers.state import ActionTerm, EnsembleTerm, WorldRunner, WorldState
 
 HARMONIC_SCENE = """scene "Harmonic Oscillator"
   no_evidence "analytic harmonic oscillator check: x(t) = cos(2 t)"

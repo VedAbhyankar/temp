@@ -17,7 +17,7 @@ Build calls only the Scene's public methods, the calls the sandbox's controls ma
 from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
 from physics.thermodynamics.units import KELVIN, KILOGRAM_PER_CUBIC_METRE, PASCAL_SECOND
 from physics.continuum import diffusion
-from simulation.grid_field import SQUARE_METRE_PER_SECOND
+from simulation.mixins.grid_field import SQUARE_METRE_PER_SECOND
 from simulation.presets.preset import Preset
 
 D = 4.25e-10  # m²/s, fluorescein in water (Culbertson et al. 2002)

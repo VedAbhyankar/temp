@@ -17,7 +17,7 @@ from physics.electromagnetism.optics import diffraction, fresnel, guides, interf
 from mathematics import trigonometric as functions
 from mathematics.complex_numbers import Complex
 from simulation.datasets.optics import INCH, NEWTON_RING_UNIT_INCH
-from simulation.optics import LIGHT_SPEED, medium
+from simulation.mixins.optics import LIGHT_SPEED, medium
 
 SAMPLES = 201
 SEARCH = 1e-6  # a found place is the middle of a bracket this share of its starting width

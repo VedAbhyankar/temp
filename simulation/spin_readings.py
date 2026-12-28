@@ -16,7 +16,7 @@ fractions' binomial spreads, the statistical estimate of docs/guides/data.md, an
 
 import math
 
-from simulation.spin_beam import spin_beam_of, spin_pairs_of
+from simulation.mixins.spin_beam import spin_beam_of, spin_pairs_of
 
 SETTING_LABELS = ("E(a, b)", "E(a, b')", "E(a', b)", "E(a', b')")
 LOCAL_BOUND = 2.0  # every local hidden-variable model's CHSH bound, exact (A14c.2)

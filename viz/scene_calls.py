@@ -8,7 +8,7 @@ fields and choices, watches, the stop and the step.
 
 from simulation import frames as chosen_frames
 from simulation import path_families
-from simulation import spin_beam
+from simulation.mixins import spin_beam
 from simulation import inputs
 from simulation import universe as universes
 from simulation.datasets.ice_restitution import ice_law

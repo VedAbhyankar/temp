@@ -20,7 +20,7 @@ su2); the proposal is symmetric, so the chain keeps detailed balance with exp(-S
 acceptance of one half during the thermalisation and fixed while measuring. For zN it is the heat-bath: the link takes
 each of the N values with probability exp(-S_k) / sum_j exp(-S_j), S_k the action of its plaquettes. A Metropolis flip
 of z2 is deterministic, and a fixed sweep order then keeps the chain in one class. The random numbers are a
-xoshiro256** generator seeded by splitmix64, compiled to C99 via `simulation.codegen.build_float_library` with a
+xoshiro256** generator seeded by splitmix64, compiled to C99 via `simulation.solvers.codegen.build_float_library` with a
 reference Python fallback, so a run is reproducible.
 
 Each sweep measures the mean P over the plaquettes and S_E over the plaquettes' count. The estimates carry the error
@@ -35,8 +35,8 @@ import math
 
 from mathematics import montecarlo
 from mathematics import symbolic as S
-from simulation.codegen import build_float_library
-from simulation.field_world import FieldWorldError, _py
+from simulation.solvers.codegen import build_float_library
+from simulation.solvers.field_grid import FieldWorldError, _f, _py, _to_symbolic
 from simulation.numrel.emit import c_expr
 
 GROUPS = ("u1", "su2")  # and zN for any N >= 2
@@ -648,8 +648,7 @@ class GaugeEnsemble:
 
 def build(text):
     """A GaugeEnsemble from a world of the language's rows: a periodic grid, one `gauge` row and its `euclidean` rows."""
-    from simulation import action_ir
-    from simulation.field_world import _f, _to_symbolic
+    from simulation.solvers import action_ir
 
     world = action_ir.decode(text)
     grids = [p for p in world.terms if p.kind == "grid"]

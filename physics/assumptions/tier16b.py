@@ -68,7 +68,7 @@ ASSUMPTIONS = (
         "read.",
         [
             f"{_PKG}.atom.checked_alpha",
-            "simulation.atom_world.AtomMixin.add_atom",
+            "simulation.mixins.atom_world.AtomMixin.add_atom",
         ],
         [
             f"{_ATOM}test_alpha_is_bent_above_zero_and_the_levels_scale_as_z_alpha_squared",

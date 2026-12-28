@@ -219,7 +219,7 @@ def _value(run, question):
 def _field_reading(run, name, member):
     """A field's reading of the run (annex C): its spectrum, a list of angular frequencies each with the gap between
     two windows as its range (A10.36), or its energy at the stop."""
-    from simulation import field_world
+    from simulation.solvers import field_world
 
     world = run.names.get(("field", name))
     if world is None:

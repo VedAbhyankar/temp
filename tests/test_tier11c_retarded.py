@@ -9,7 +9,7 @@ from mathematics.quantity import SECOND, Quantity, agrees, decimal
 from mathematics.angles import PI
 from mathematics.units_dynamics import KILOGRAM
 from physics.electromagnetism.fields_that_move import radiation, retarded, units
-from simulation.fields_that_move import FieldSpace
+from simulation.mixins.fields_that_move import FieldSpace
 
 C = retarded.LIGHT
 

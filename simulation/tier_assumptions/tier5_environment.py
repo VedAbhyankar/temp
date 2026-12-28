@@ -230,7 +230,7 @@ ASSUMPTIONS = (
         "start, or the body starts moving off the axis, the patch is flagged as outside A5.44 "
         "with what is left out, and drawn still. The patch is a reading: the scene's run is "
         "stepped as before.",
-        ["simulation.phase_patch.spring_force", "simulation.phase_patch.left_out"],
+        ["simulation.mixins.phase_patch.spring_force", "simulation.mixins.phase_patch.left_out"],
         [
             "tests/test_tier5_phase_patch.py::test_a_force_besides_the_springs_flags_the_patch_"
             "and_it_is_drawn_still",

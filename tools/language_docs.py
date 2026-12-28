@@ -146,9 +146,9 @@ def _construct(row, owner, units) -> str:
     words = _words(row, owner)
     title = " ".join(f"`{w}`" for w in words) if owner is None else f"`{spelling.word_of(owner.word)}` / `{words[0]}`"
     out = [f"### {title}\n"]
-    out.append("**Syntax**\n")
+    out.append("#### Syntax\n")
     out.append(_fence("\n".join(w + form[len(row.word):] for w in words for form in row.forms)))
-    out.append("**Semantics**\n")
+    out.append("#### Semantics\n")
     if row.semantics:
         out.append(row.semantics.strip().replace("\n", "\n\n") + "\n")
     if row.calls:
@@ -157,7 +157,7 @@ def _construct(row, owner, units) -> str:
         out.append(f"Sets a slot of `{owner.word}`.\n")
     elif not row.semantics:
         out.append("No Scene call.\n")
-    out.append("**Constraints**\n")
+    out.append("#### Constraints\n")
     rules = [f"Phase {row.phase}.", "At most once." if row.once else "Any number of times.",
              f"Tier {row.tier}, assumption {row.assumption}."]
     if owner is not None:
@@ -181,7 +181,7 @@ def _construct(row, owner, units) -> str:
             tables.load_constructs().top[LATE_CONTEXT[row.word]].example.rstrip("\n") + "\n\n"
             if row.word in LATE_CONTEXT else "")
         codes = _example_errors(context + row.example, f"construct_{row.word}")
-        out.append("**Example**\n")
+        out.append("#### Example\n")
         out.append(_fence((context + row.example).rstrip("\n"), "scene"))
         if codes:
             out.append(f"Errors: {', '.join(codes)}.\n")

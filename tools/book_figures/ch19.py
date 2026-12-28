@@ -8,7 +8,7 @@ beside a rigid rod's.
 
 Each function returns one SVG element as text, for {{svg:ch19.NAME}}. Every field, force,
 rate and verdict is the engine's (physics/electromagnetism/fields_that_move: retarded, radiation,
-propagation, units; simulation.fields_that_move; simulation.data.compare on the dataset
+propagation, units; simulation.mixins.fields_that_move; simulation.data.compare on the dataset
 LIGHT_SPEED), worked as the book is built. Weber and Kohlrausch's five readings are copied
 from their memoir of 1857, p. 260; their mean and the standard uncertainty of the mean are
 worked here from those five figures (docs/guides/data.md, rule 2).

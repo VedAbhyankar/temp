@@ -2,7 +2,7 @@
 
 Exposes declarative `.scene` checking, execution, C99 interval emission, symbolic principles,
 theory-tree inference, assumption lookup, dataset inspection, world listing, and the MCP server
-using the standard library and `simulation.sdk` alone.
+using the standard library and `simulation.api.sdk` alone.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-from simulation import sdk
+from simulation.api import sdk
 
 
 def _read_source(target: str) -> tuple[str, str, Path | None]:
@@ -83,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.cmd == "mcp":
-        from simulation.mcp_server import main as mcp_main
+        from simulation.api.mcp_server import main as mcp_main
 
         return mcp_main([])
 

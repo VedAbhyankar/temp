@@ -5,8 +5,8 @@ Moved from simulation/induction_assumptions.py with its entries unchanged; simul
 
 from physics.assumptions.tier0 import Assumption
 
-_MIXIN = "simulation.induction.InductionMixin"
-_SYSTEM = "simulation.induction.Induction"
+_MIXIN = "simulation.mixins.induction.InductionMixin"
+_SYSTEM = "simulation.mixins.induction.Induction"
 _TESTS = "tests/test_tier11b_scene.py::"
 
 ASSUMPTIONS = (

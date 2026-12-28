@@ -32,8 +32,8 @@ import math
 
 from mathematics import symbolic as S
 from physics.analytical import field_theory as FT
-from simulation.field_world import FieldWorldError, Grid
-from simulation.codegen import build_float_library
+from simulation.solvers.field_grid import FieldWorldError, Grid, _f, _to_symbolic
+from simulation.solvers.codegen import build_float_library
 from simulation.numrel.emit import c_expr
 
 WINDOW = 6.0  # A10.40: Sokal's window, W >= 6 tau_int(W)
@@ -340,8 +340,7 @@ class FieldEnsemble:
 
 def build(text):
     """A FieldEnsemble from a world of the language's rows with a `euclidean` row."""
-    from simulation import action_ir
-    from simulation.field_world import _f, _to_symbolic
+    from simulation.solvers import action_ir
 
     world = action_ir.decode(text)
     axes = world.axes

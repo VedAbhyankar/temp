@@ -5,7 +5,7 @@ Moved from simulation/gas_assumptions.py with its entries unchanged; simulation/
 
 from physics.assumptions.tier0 import Assumption
 
-_GASES = "simulation.gases"
+_GASES = "simulation.mixins.gases"
 _READ = "simulation.gas_readings"
 _PRESETS = "simulation.presets.tier12_gas"
 _P = "tests/test_tier12_gas_presets.py::test_"

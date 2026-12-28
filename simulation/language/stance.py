@@ -49,11 +49,10 @@ class _Need:
 
 @lru_cache(maxsize=1)
 def _bends() -> dict:
-    """The registry of bends. Importing simulation.presets registers each tier's bends (universe.register_bend)."""
-    from simulation import presets  # noqa: F401  (the import is the registration)
-    from simulation import universe
+    """The registry of bends, registered from `simulation.bends.register_all()`."""
+    from simulation import bends
 
-    return universe.BENDS
+    return bends.register_all()
 
 
 def choice_of(bend, text: str):

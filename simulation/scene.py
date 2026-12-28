@@ -128,34 +128,34 @@ from physics.relativity.special import dynamics as dynamics_light
 from physics.relativity.special import light_clock, lorentz
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, relativity, rigidity
-from simulation.brownian import BrownianMixin
-from simulation.einstein import EinsteinMixin
+from simulation.mixins.brownian import BrownianMixin
+from simulation.mixins.einstein import EinsteinMixin
 from simulation import lagrangian_systems as generalized
-from simulation.counted import CountedMixin
-from simulation.demon import DemonMixin
-from simulation.flow_grid import FlowMixin
-from simulation.grid_field import GridFieldMixin
-from simulation.engines import EnginesMixin
-from simulation.fluids import FluidsMixin
-from simulation.induction import InductionMixin
-from simulation.optics import OpticsMixin
-from simulation.phase_patch import PhasePatchMixin
-from simulation.prescribed import PrescribedMixin
-from simulation.rockets import RocketsMixin
-from simulation.wave_bench import WaveBenchMixin
-from simulation.fields_that_move import MovingFieldsMixin
-from simulation.gases import GasesMixin
-from simulation.history import HistoryMixin, RatePhase
-from simulation.spins import SpinsMixin
-from simulation.spin_beam import SpinBeamMixin
-from simulation.ghz_runs import GHZMixin
-from simulation.expansion import ExpansionMixin  # Tier 18a: the expanding universe (A18.1)
-from simulation.spacetime_world import SpacetimeMixin  # Tier 15b: the geometry of the sources (A15b.5)
-from simulation.systems import SystemsMixin
-from simulation.wave_function import WaveFunctionMixin  # Tier 14a: the wave function in the Scene (A14a.13)
-from simulation.wave_plane import WavePlaneMixin  # Tier 14a: the plane wave function and the world's hbar (A14a.17)
-from simulation.atom_world import AtomMixin  # Tier 16b: hydrogen-like atoms and the world's alpha (A16b.4)
-from simulation.bodies_in_space import SpaceMixin
+from simulation.mixins.counted import CountedMixin
+from simulation.mixins.demon import DemonMixin
+from simulation.mixins.flow_grid import FlowMixin
+from simulation.mixins.grid_field import GridFieldMixin
+from simulation.mixins.engines import EnginesMixin
+from simulation.mixins.fluids import FluidsMixin
+from simulation.mixins.induction import InductionMixin
+from simulation.mixins.optics import OpticsMixin
+from simulation.mixins.phase_patch import PhasePatchMixin
+from simulation.mixins.prescribed import PrescribedMixin
+from simulation.mixins.rockets import RocketsMixin
+from simulation.mixins.wave_bench import WaveBenchMixin
+from simulation.mixins.fields_that_move import MovingFieldsMixin
+from simulation.mixins.gases import GasesMixin
+from simulation.mixins.history import HistoryMixin, RatePhase
+from simulation.mixins.spins import SpinsMixin
+from simulation.mixins.spin_beam import SpinBeamMixin
+from simulation.mixins.ghz_runs import GHZMixin
+from simulation.mixins.expansion import ExpansionMixin  # Tier 18a: the expanding universe (A18.1)
+from simulation.mixins.spacetime_world import SpacetimeMixin  # Tier 15b: the geometry of the sources (A15b.5)
+from simulation.mixins.systems import SystemsMixin
+from simulation.mixins.wave_function import WaveFunctionMixin  # Tier 14a: the wave function in the Scene (A14a.13)
+from simulation.mixins.wave_plane import WavePlaneMixin  # Tier 14a: the plane wave function and the world's hbar (A14a.17)
+from simulation.mixins.atom_world import AtomMixin  # Tier 16b: hydrogen-like atoms and the world's alpha (A16b.4)
+from simulation.mixins.bodies_in_space import SpaceMixin
 from simulation import universe as universes
 from simulation import world as world_module
 
@@ -2169,7 +2169,7 @@ class Scene(
         (A5.27); its accelerations are the Euler-Lagrange equations' by nested duals (A10.2), in
         the proven arithmetic. Each step's truncation, h^2/6 |a1 - a0| in place and h/6 |a1 - a0|
         in velocity, is added to its ranges, an estimate (A5.6). Chosen before a run."""
-        from simulation import action_world
+        from simulation.solvers import action_world
         obj = self._objects[object_id]
         if self._steps:
             raise ValueError("a body's step is chosen before a run (A10.9)")
@@ -2209,7 +2209,7 @@ class Scene(
                (obj.mass.value, obj.mass.radius), pulled and self.planet,
                None if field is None else tuple((c.value, c.radius) for c in field))
         if key != held[2]:  # A2.12, A0.26, A5.15: a force set or ended, the mass changed, a field switched: U and T anew
-            from simulation import action_world
+            from simulation.solvers import action_world
             held[3] = dict(held[3], f=total, m=obj.mass)
             held[3].pop("gm", None), held[3].pop("radius", None), held[3].pop("a", None)
             if pulled:
@@ -3024,7 +3024,7 @@ class Scene(
         return record
 
     def add_action_system(self, name, system):
-        """A10.17, A10.1: a world written with the action's rows (simulation.action_world.ActionSystem), its
+        """A10.17, A10.1: a world written with the action's rows (simulation.solvers.action_world.ActionSystem), its
         Lagrangian built from its particles, constraints and terms, stepped on the scene's clock."""
         self._norm_refuses("a system in generalized coordinates")  # A1.26
         record = self._lagrangian.add_built(name, system)
@@ -3032,9 +3032,9 @@ class Scene(
         return record
 
     def add_field_system(self, name, system):
-        """A10.32: a world of fields from its density, with its bodies (simulation.field_world.FieldWorld), stepped on
+        """A10.32: a world of fields from its density, with its bodies (simulation.solvers.field_world.FieldWorld), stepped on
         the scene's clock with the scene's step (A10.35: the leapfrog's stability checked here)."""
-        from simulation import field_world
+        from simulation.solvers import field_world
 
         if name in self._field_worlds:
             raise ValueError(f"a world of fields named {name!r} is already in the scene")
@@ -3046,9 +3046,9 @@ class Scene(
         return dict(self._field_worlds)
 
     def add_equation_system(self, name, system):
-        """A10.41: a world of equations over variables (simulation.equation_world.EquationWorld), its rate equations
+        """A10.41: a world of equations over variables (simulation.solvers.equation_world.EquationWorld), its rate equations
         in t stepped to the scene's time at each step; an equilibrium system is solved when it is built (A10.42)."""
-        from simulation import equation_world
+        from simulation.solvers import equation_world
 
         if name in self._equation_worlds:
             raise ValueError(f"a world of equations named {name!r} is already in the scene")
@@ -3097,7 +3097,7 @@ class Scene(
         return dict(self._lagrangian.records)
 
     def lagrangian_component(self):
-        """The scene's systems, twins and clouds, for the readings (simulation.systems)."""
+        """The scene's systems, twins and clouds, for the readings (simulation.mixins.systems)."""
         return self._lagrangian
 
     def add_string(self, name, length, cells, wave_speed, ends=("fixed", "fixed"), courant=1.0,
@@ -5398,11 +5398,11 @@ class Scene(
                 starts = {name: r.phase for name, r in self._lagrangian.records.items()}
                 self._lagrangian.step(self)  # A10.17: each system on the scene's clock
                 if self._field_worlds:  # A10.32: each world of fields to the scene's time
-                    from simulation import field_world
+                    from simulation.solvers import field_world
                     for fw in self._field_worlds.values():
                         field_world.advance(fw, self._time.value)
                 if self._equation_worlds:  # A10.41: each world of equations to the scene's time
-                    from simulation import equation_world
+                    from simulation.solvers import equation_world
                     for ew in self._equation_worlds.values():
                         equation_world.advance(ew, self._time.value)
                 acted = self._action_watch_step(starts) if self._action_watches else []

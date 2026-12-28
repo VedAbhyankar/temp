@@ -1058,3 +1058,19 @@ universe.register_bend(
     rule=_inside_rule,
     changed=_inside_changed,
 )
+
+
+def register_all():
+    """Import every module that registers a bend on `simulation.universe.BENDS`."""
+    from simulation import (  # noqa: F401
+        charges,
+        constraints,
+        contacts,
+        flow_bends,
+        oscillation,
+        thermal_bends,
+    )
+    from simulation.mixins import fields_that_move  # noqa: F401
+    from simulation.tier_assumptions import tier0  # noqa: F401
+
+    return universe.BENDS

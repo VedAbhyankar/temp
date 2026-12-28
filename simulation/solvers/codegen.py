@@ -37,7 +37,7 @@ _STATS = {"compiles": 0, "hits": 0}
 
 def default_cache_dir() -> Path:
     """Return `.cache/codegen` under the repository root, falling back to the system temp folder."""
-    repo_cache = Path(__file__).resolve().parents[1] / ".cache" / "codegen"
+    repo_cache = Path(__file__).resolve().parents[2] / ".cache" / "codegen"
     try:
         repo_cache.mkdir(parents=True, exist_ok=True)
         probe = repo_cache / f".probe.{os.getpid()}"

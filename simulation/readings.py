@@ -45,8 +45,8 @@ from physics.rotation.shapes import Ball, Box, Disc, Dumbbell, LumpedRod, Ring
 from physics.collision.restitution import SpeedLaw
 from simulation import oscillator
 from simulation import handedness as frame_sense
-from simulation import phase_patch as patches
-from simulation import prescribed
+from simulation.mixins import phase_patch as patches
+from simulation.mixins import prescribed
 from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, named here
     charge_rows,
     cyclotron,
@@ -2628,5 +2628,5 @@ def momentum_account(scene):
 
 def phase_patch(scene):
     """The patch of starting states the scene shows, carried by its map step by step, each
-    stage's area read (A5.44; simulation.phase_patch.reading); None with none."""
+    stage's area read (A5.44; simulation.mixins.phase_patch.reading); None with none."""
     return patches.reading(scene)

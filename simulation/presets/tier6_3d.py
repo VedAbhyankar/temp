@@ -14,8 +14,8 @@ from mathematics.quantity import METRE, SECOND, Quantity, decimal, sqrt
 from mathematics.vector import Vector3
 from physics.rotation.space import Ellipsoid
 from mathematics.units_rotation import RADIAN_PER_SECOND
-from simulation import bodies_in_space
-from simulation.bodies_in_space import Orbiter
+from simulation.mixins import bodies_in_space
+from simulation.mixins.bodies_in_space import Orbiter
 from simulation.datasets import find
 from simulation.presets.programs import from_programs
 

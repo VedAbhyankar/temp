@@ -50,7 +50,7 @@ def run_record(scene, end, hbar=None, cache=None, log=print):
     as plain data; read back from `cache` (a json file) when its key matches, written there after a run."""
     if hbar is not None:
         from mathematics.quantity import Quantity
-        from simulation.wave_plane import ACTION
+        from simulation.mixins.wave_plane import ACTION
         scene.set_hbar(Quantity(hbar, ACTION))
     key = _key(scene, scene.hbar_value, end)
     if cache is not None and Path(cache).exists():

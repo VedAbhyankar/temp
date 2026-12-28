@@ -346,9 +346,9 @@ ASSUMPTIONS = (
         "A clock register counts whole ticks",
         "A scene may keep its time as a count of ticks times the tick, as a register holds it; the scene's clock stays exact, and the register's lag is a reading. Long text: docs/notes/tier_notes/tier0.md, A0.46.",
         [
-            "simulation.history.HistoryMixin.register_ticks",
-            "simulation.history.HistoryMixin.register_time",
-            "simulation.history.HistoryMixin.register_lag",
+            "simulation.mixins.history.HistoryMixin.register_ticks",
+            "simulation.mixins.history.HistoryMixin.register_time",
+            "simulation.mixins.history.HistoryMixin.register_lag",
         ],
         [
             "tests/test_tier0_history.py::test_the_patriot_clock_after_100_hours_lags_0_3433_seconds",
@@ -367,8 +367,8 @@ ASSUMPTIONS = (
         "A rate body moves by its law alone",
         "A body whose velocity is k x takes no given velocity or acceleration, and no watch: its law gives both, and its calculator has no closed-form roots. Long text: docs/notes/tier_notes/tier0.md, A0.47.",
         [
-            "simulation.history.HistoryMixin.add_rate_object",
-            "simulation.history.HistoryMixin._refuse_rate_body",
+            "simulation.mixins.history.HistoryMixin.add_rate_object",
+            "simulation.mixins.history.HistoryMixin._refuse_rate_body",
             f"{_SCENE}._phase",
         ],
         [

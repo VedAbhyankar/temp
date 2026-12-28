@@ -5,9 +5,9 @@ Moved from simulation/optics_assumptions.py with its entries unchanged; simulati
 
 from physics.assumptions.tier0 import Assumption
 
-_OPTICS = "simulation.optics"
+_OPTICS = "simulation.mixins.optics"
 _READ = "simulation.optics_readings"
-_BENCH = "simulation.wave_bench"
+_BENCH = "simulation.mixins.wave_bench"
 _SHEETS = "simulation.wave_bench_sheets"
 _TESTS = "tests/test_tier11d_scene.py::"
 _BENCH_TESTS = "tests/test_tier11d_wave_bench.py::"

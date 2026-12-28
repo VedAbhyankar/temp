@@ -252,7 +252,7 @@ def _michelson_evidence(scene):
 
 
 def _foucault_speed_evidence(scene):
-    from simulation.optics import LIGHT_SPEED
+    from simulation.mixins.optics import LIGHT_SPEED
 
     return [("light's speed in vacuum, the exact c that defines the metre",
              LIGHT_SPEED, find("LIGHT_SPEED")["Foucault's speed of light in vacuum, 1862"])]  # fmt: skip

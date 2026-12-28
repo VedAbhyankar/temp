@@ -2,7 +2,7 @@
 it is stepped in over the run, the run's end at the right; each crossing a tick. Hovering a crossing shows its edge,
 its parameter and the margin across the step; hovering a stretch shows its theory and its margin at its end.
 
-The band only reads the scene (simulation.handover.band) and hides itself where no system hands over.
+The band only reads the scene (simulation.solvers.handover.band) and hides itself where no system hands over.
 """
 
 import math
@@ -11,7 +11,7 @@ from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QToolTip, QWidget
 
-from simulation import handover
+from simulation.solvers import handover
 
 ROW = 12  # px a subsystem
 NAME = 70  # px for the subsystem's name

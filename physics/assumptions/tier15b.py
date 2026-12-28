@@ -59,7 +59,7 @@ ASSUMPTIONS = (
         "One source gives its exact solution (Kerr-Newman, the spin along z); several give the weak field when "
         "|Phi|/c^2 <= 1e-2 at their surfaces, the post-Newtonian g_00 up to 0.1, and a refusal beyond (E807): "
         "3+1 numerical relativity is out of scope. A horizon is required (a^2 + q^2 <= m^2, E808).",
-        [f"{_PKG}.weak_field.infer", f"{_PKG}.solutions.horizon", "simulation.spacetime_world.SpacetimeMixin._build"],
+        [f"{_PKG}.weak_field.infer", f"{_PKG}.solutions.horizon", "simulation.mixins.spacetime_world.SpacetimeMixin._build"],
         [f"{_GEO}test_the_tree_picks_the_exact_weak_and_refused_branches",
          f"{_GEO}test_a_spin_above_the_mass_has_no_horizon_and_is_refused"],
     ),
@@ -68,7 +68,7 @@ ASSUMPTIONS = (
         "A geodesic is a test body: it does not move the sources, and it stops at a source's surface",
         "The body's own field is of order m_body/M of the sources'; inside a source the exterior metric does not "
         "hold, so the run ends there and says why.",
-        ["simulation.spacetime_world.SpacetimeMixin.inside"],
+        ["simulation.mixins.spacetime_world.SpacetimeMixin.inside"],
         [f"{_GEO}test_a_probe_stops_at_a_source_surface"],
     ),
     Assumption(
@@ -77,7 +77,7 @@ ASSUMPTIONS = (
         "g = eta + h with h_00 = h_ii = -2 Phi/c^2 and h_0i from the mass currents; its inverse is eta - h to the "
         "same order. The perihelion needs g_00 to the second order (the PPN beta term), which the exact branch "
         "holds and the weak branch does not.",
-        [f"{_PKG}.weak_field.metric", "simulation.spacetime_world.linear_inverse"],
+        [f"{_PKG}.weak_field.metric", "simulation.mixins.spacetime_world.linear_inverse"],
         [f"{_GEO}test_two_balls_weak_field_is_the_sum_of_point_potentials"],
     ),
 )

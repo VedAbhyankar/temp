@@ -186,7 +186,7 @@ ASSUMPTIONS = (
         "A field lives on a grid of equal cells over its domain, periodic or with its end nodes "
         "held; a domain of fewer than three axes is uniform across its section, which turns the "
         "density's integral into the action.",
-        ["simulation.field_world.Grid.__init__", "simulation.language.action._Rows._grid"],
+        ["simulation.solvers.field_world.Grid.__init__", "simulation.language.action._Rows._grid"],
         [f"{_DEN}test_maxwells_density_steps_as_the_yee_grid"],
     ),
     Assumption(
@@ -194,7 +194,7 @@ ASSUMPTIONS = (
         "Any start of a field",
         "A field starts from any value and rate given as expressions of the place; its unit is its "
         "start's, and its rate is in that unit per second.",
-        ["simulation.language.action._Rows._field", "simulation.field_world.FieldWorld.__init__"],
+        ["simulation.language.action._Rows._field", "simulation.solvers.field_world.FieldWorld.__init__"],
         [f"{_DEN}test_the_klein_gordon_run_follows_the_lattice_dispersion_and_the_continuums_within_its"
          "_model_error"],  # fmt: skip
     ),
@@ -215,7 +215,7 @@ ASSUMPTIONS = (
         "body's place; the same weights deposit the body's source on the grid and gather the force "
         "on the body, so the field and the body share one action. A body stays 1.5 cells inside a "
         "fixed boundary.",
-        ["simulation.field_world.FieldWorld._weights", "simulation.field_world.spline"],
+        ["simulation.solvers.field_world.FieldWorld._weights", "simulation.solvers.field_world.spline"],
         [f"{_DEN}test_a_charged_sheet_is_damped_by_its_own_radiation_at_the_exact_rate"],
     ),
     Assumption(
@@ -224,7 +224,7 @@ ASSUMPTIONS = (
         "The implicit midpoint step of a world of fields is solved by fixed-point sweeps to a "
         "relative change of 1e-13 in every part of the state; a step that needs more than 60 "
         "sweeps is refused.",
-        ["simulation.field_world.FieldWorld._midpoint", "simulation.field_world.FieldWorld._first_order"],
+        ["simulation.solvers.field_world.FieldWorld._midpoint", "simulation.solvers.field_world.FieldWorld._first_order"],
         [f"{_DEN}test_schrodingers_levels_in_a_harmonic_well_are_the_runs_spectrum"],
     ),
     Assumption(
@@ -232,7 +232,7 @@ ASSUMPTIONS = (
         "The leapfrog below its stability limit",
         "A world stepped by the leapfrog has dt omega_max below 2, omega_max the largest frequency "
         "of its linearized forces at the start, found by power iteration and taken 5 per cent high.",
-        ["simulation.field_world.FieldWorld.check_step", "simulation.field_world.FieldWorld.omega_max"],
+        ["simulation.solvers.field_world.FieldWorld.check_step", "simulation.solvers.field_world.FieldWorld.omega_max"],
         [f"{_DEN}test_a_component_with_no_rate_is_refused_and_a_step_past_the_leapfrogs_limit_is_refused"],
     ),
     Assumption(
@@ -241,7 +241,7 @@ ASSUMPTIONS = (
         "A field's spectrum is the peaks of the windowed Fourier transform of its autocorrelation "
         "over the run; each peak's range is the gap between its places under two windows, an "
         "estimate of its neighbours' leakage, not a proven bound.",
-        ["simulation.field_world.spectrum"],
+        ["simulation.solvers.field_world.spectrum"],
         [f"{_DEN}test_schrodingers_levels_in_a_harmonic_well_are_the_runs_spectrum"],
     ),
     Assumption(
@@ -253,7 +253,7 @@ ASSUMPTIONS = (
         "over the nodes by an explicit integrator, RK4 or forward Euler; each field has one equation; "
         "a fixed boundary holds every node its stencil cannot reach past. The discretization's model "
         "error is of order h^2.",
-        ["simulation.field_equation.FieldEquations.__init__", "simulation.field_equation.build",
+        ["simulation.solvers.field_equation.FieldEquations.__init__", "simulation.solvers.field_equation.build",
          "simulation.language.action._Rows._equation"],
         [f"{_EQN}test_a_gaussian_spreads_as_the_exact_solution_and_its_error_falls_as_h_squared"],
     ),
@@ -264,7 +264,7 @@ ASSUMPTIONS = (
         "side has |R(1.02 dt lambda)| <= max(1, exp(Re(1.02 dt lambda))), R the integrator's "
         "amplification: the step damps what the equation damps and amplifies no mode more than the "
         "equation; checked at the start and every 64 steps, and a value that is not finite refused.",
-        ["simulation.field_equation.FieldEquations.check_step", "simulation.field_equation.FieldEquations.run_steps"],
+        ["simulation.solvers.field_equation.FieldEquations.check_step", "simulation.solvers.field_equation.FieldEquations.run_steps"],
         [f"{_EQN}test_a_step_past_the_stability_limit_is_refused_and_one_below_it_runs"],
     ),
     Assumption(
@@ -275,8 +275,8 @@ ASSUMPTIONS = (
         "proposal f + delta (2u - 1); delta is tuned toward an acceptance of one half during the "
         "thermalisation and fixed during the measured sweeps, so the chain keeps detailed balance; the "
         "random numbers are xoshiro256** seeded by splitmix64; the action reads no rate and no time.",
-        ["simulation.field_ensemble.FieldEnsemble.__init__", "simulation.field_ensemble.FieldEnsemble.run",
-         "simulation.field_ensemble.build", "simulation.language.action._Rows._euclidean"],
+        ["simulation.solvers.field_ensemble.FieldEnsemble.__init__", "simulation.solvers.field_ensemble.FieldEnsemble.run",
+         "simulation.solvers.field_ensemble.build", "simulation.language.action._Rows._euclidean"],
         [f"{_EUC}test_a_free_lattice_field_has_the_exact_propagator_and_half_a_unit_of_action_per_mode"],
     ),
     Assumption(
@@ -286,7 +286,7 @@ ASSUMPTIONS = (
         "sqrt(2 tau_int var / n), tau_int the integrated autocorrelation time summed to Sokal's "
         "window, the smallest W with W >= 6 tau_int(W); a window that does not close within half the "
         "run is refused. The error is statistical, one standard error, and an estimate.",
-        ["simulation.field_ensemble.FieldEnsemble.estimate"],
+        ["simulation.solvers.field_ensemble.FieldEnsemble.estimate"],
         [f"{_EUC}test_the_seed_reproduces_a_run_and_a_run_shorter_than_its_autocorrelation_is_refused"],
     ),
     Assumption(
@@ -298,8 +298,8 @@ ASSUMPTIONS = (
         "and the least values, by damped Newton, at every evaluation (an index-1 system); the variables "
         "with no rate are as many as those equations. The error estimate is the steps' estimates plus the "
         "gap to a shadow run at a tolerance 100 times looser.",
-        ["simulation.equation_world.EquationWorld.__init__", "simulation.equation_world.EquationWorld.advance_to",
-         "simulation.equation_world.EquationWorld.algebraic", "simulation.equation_world.build"],
+        ["simulation.solvers.equation_world.EquationWorld.__init__", "simulation.solvers.equation_world.EquationWorld.advance_to",
+         "simulation.solvers.equation_world.EquationWorld.algebraic", "simulation.solvers.equation_world.build"],
         [f"{_VAR}test_a_decay_chain_of_nubase_half_lives_is_batemans_closed_form"],
     ),
     Assumption(
@@ -309,7 +309,7 @@ ASSUMPTIONS = (
         "`until`, is integrated from Y's start to its end or to the first zero of its until, found by "
         "bisection; a zero the rates cannot cross is extrapolated from the last three values of until. "
         "The place's error is the gap between runs at two tolerances plus that extrapolation.",
-        ["simulation.equation_world.EquationWorld.solve_equilibrium", "mathematics.odes.integrate"],
+        ["simulation.solvers.equation_world.EquationWorld.solve_equilibrium", "mathematics.odes.integrate"],
         [f"{_VAR}test_lane_emden_and_a_star_in_si_units_end_at_the_same_surface"],
     ),
     Assumption(
@@ -318,7 +318,7 @@ ASSUMPTIONS = (
         "`equation NAME least F` sets grad F = 0 over its variables with no rate and no algebraic "
         "equation; the Hessian there must be positive definite (Cholesky succeeds), and a stationary "
         "point that is a saddle or a most is refused.",
-        ["simulation.equation_world.EquationWorld.algebraic"],
+        ["simulation.solvers.equation_world.EquationWorld.algebraic"],
         [f"{_VAR}test_the_least_free_energy_gives_sahas_balance_and_a_most_is_refused"],
     ),
     Assumption(
@@ -329,8 +329,8 @@ ASSUMPTIONS = (
         "each plaquette carries the weight of a cell. The links start at the identity; u1 and su2 are sampled by "
         "Metropolis's chain with a symmetric proposal, delta tuned toward an acceptance of one half during the "
         "thermalisation, and zN by the heat-bath over its N values.",
-        ["simulation.gauge_ensemble.GaugeEnsemble.__init__", "simulation.gauge_ensemble.GaugeEnsemble.sweep",
-         "simulation.gauge_ensemble.build", "simulation.language.action._Rows._gauge"],
+        ["simulation.solvers.gauge_ensemble.GaugeEnsemble.__init__", "simulation.solvers.gauge_ensemble.GaugeEnsemble.sweep",
+         "simulation.solvers.gauge_ensemble.build", "simulation.language.action._Rows._gauge"],
         [f"{_GAU}test_the_mean_plaquette_of_two_dimensional_gauge_theories_is_the_exact_one",
          f"{_GAU}test_a_group_the_code_does_not_hold_and_an_action_of_another_reading_are_refused"],
     ),
@@ -343,7 +343,7 @@ ASSUMPTIONS = (
         "tolerance, or refused past 2000 panels. Its derivative by an outer variable is Leibniz's rule. The run at a "
         "tolerance 100 times looser takes its integrals 100 times looser too, so the two runs' gap holds their error.",
         ["mathematics.kronrod.integral", "simulation.language.action._Rows.integral",
-         "simulation.equation_world._to_symbolic", "mathematics.symbolic._derive_base"],
+         "simulation.solvers.equation_world._to_symbolic", "mathematics.symbolic._derive_base"],
         [f"{_VAR}test_an_integral_inside_a_law_nested_or_alone_and_one_with_no_bound_name_is_refused"],
     ),
     Assumption(
@@ -355,7 +355,7 @@ ASSUMPTIONS = (
         "geometric fall is assumed past that point, so the remainder is an estimate. A series that does not reach it "
         "in 10^6 terms is refused. Its derivative is taken term by term.",
         ["mathematics.series.total", "simulation.language.action._Rows.series",
-         "simulation.equation_world._to_symbolic", "mathematics.symbolic._derive_base"],
+         "simulation.solvers.equation_world._to_symbolic", "mathematics.symbolic._derive_base"],
         [f"{_VAR}test_a_sum_over_a_discrete_index_finite_or_to_convergence_and_a_slow_one_is_refused"],
     ),
 )

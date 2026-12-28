@@ -6,18 +6,18 @@ Moved from simulation/statistical_assumptions.py with its entries unchanged; sim
 from physics.assumptions.tier0 import Assumption
 
 _SCENE = "simulation.scene.Scene"
-_SYSTEMS = "simulation.systems.SystemsMixin"
-_SPINS = "simulation.spins"
+_SYSTEMS = "simulation.mixins.systems.SystemsMixin"
+_SPINS = "simulation.mixins.spins"
 _READ = "simulation.system_readings"
 _TESTS = "tests/test_tier12_ising.py::"
-_ENGINES = "simulation.engines"
+_ENGINES = "simulation.mixins.engines"
 _CYCLE_TESTS = "tests/test_tier12_cycles.py::"
-_COUNTED = "simulation.counted"
+_COUNTED = "simulation.mixins.counted"
 _COUNTING_TESTS = "tests/test_tier12_counting.py::"
 _FLUID_TESTS = "tests/test_tier12_fluids.py::"
-_DEMON = "simulation.demon"
+_DEMON = "simulation.mixins.demon"
 _DEMON_TESTS = "tests/test_tier12_demon.py::"
-_GRAINS = "simulation.brownian"
+_GRAINS = "simulation.mixins.brownian"
 _GRAIN_TESTS = "tests/test_tier12_brownian.py::"
 
 ASSUMPTIONS = (
@@ -129,8 +129,8 @@ ASSUMPTIONS = (
         "states, with no time for the fluid to lag. Given its substance's T_c and P_c it is "
         "read in kelvin and pascal.",
         [
-            "simulation.fluids.FluidSystem",
-            "simulation.fluids.FluidsMixin.add_van_der_waals",
+            "simulation.mixins.fluids.FluidSystem",
+            "simulation.mixins.fluids.FluidsMixin.add_van_der_waals",
             f"{_READ}.fluid",
         ],
         [f"{_FLUID_TESTS}test_a_fluid_runs_its_path_and_condenses_where_maxwell_says"],

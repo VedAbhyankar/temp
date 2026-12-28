@@ -16,7 +16,7 @@ is a surface q_i = c of one system's states: every substep that crosses it adds 
 system keeps are read from its Lagrangian's symmetries (A10.18): each promised quantity is
 checked against its start every step.
 
-The statistical systems of Tier 12 are the Scene's other kind of system (simulation.systems).
+The statistical systems of Tier 12 are the Scene's other kind of system (simulation.mixins.systems).
 
 Derivation: docs/notes/tier_notes/tier10.md, "The simulation".
 """
@@ -31,7 +31,8 @@ from physics.analytical.coordinates import Coordinates, PhaseState, State
 from physics.analytical.lagrangian import LagrangianSystem
 from mathematics.linear import SingularMassError
 from physics.analytical.section import PoincareSection
-from simulation import handover, subsystems
+from simulation.solvers import handover
+from simulation import subsystems
 
 READS_METRIC = ("central power",)  # A1.3: the kinds whose pull measures by the universe's metric
 UNIVERSE_KEYS = {"metric": "A1.3", "exponent": "A5.3"}  # a central pull's laws, as bent (A0.43)
@@ -189,7 +190,7 @@ class Systems:
         return self.records[name]
 
     def add_built(self, name, system, kind="action"):
-        """A system built elsewhere (a world of the action's rows, simulation.action_world): its own start and, where
+        """A system built elsewhere (a world of the action's rows, simulation.solvers.action_world): its own start and, where
         it names one, its own integrator (RK4 for a Rayleigh function, which a variational step would drop)."""
         if name in self.records:
             raise ValueError(f"a system named {name!r} is already in the scene")

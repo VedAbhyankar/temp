@@ -22,7 +22,7 @@ from mathematics.vector import agrees as vectors_agree
 from mathematics.units_dynamics import KILOGRAM
 from physics.momentum import momentum, rocket
 from mathematics.functions import log
-from simulation import rockets
+from simulation.mixins import rockets
 from simulation.scene import Scene
 
 MS = METRE_PER_SECOND

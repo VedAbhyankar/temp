@@ -12,7 +12,7 @@ from mathematics.vector import Vector3
 from physics.quantum.spin.two_spin import standard_directions
 from simulation.datasets import find
 from simulation.presets.preset import Preset
-from simulation.spin_beam import UNPOLARISED
+from simulation.mixins.spin_beam import UNPOLARISED
 
 STEP = decimal("1e-3", SECOND)  # a millisecond: one batch per step
 FOREVER = Quantity(1e9, SECOND)  # past the last batch, so a run draws every atom and pair

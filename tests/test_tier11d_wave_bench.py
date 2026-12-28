@@ -10,7 +10,7 @@ from mathematics.vector import Vector2
 from physics.electromagnetism.optics import diffraction, interference, layers
 from physics.electromagnetism.optics.guides import HERTZ
 from simulation import optics_readings, system_readings, wave_bench_readings
-from simulation.optics import LIGHT_SPEED, medium
+from simulation.mixins.optics import LIGHT_SPEED, medium
 from simulation.scene import Scene
 
 

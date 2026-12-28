@@ -37,7 +37,7 @@ def _diffusivity_rule(signs):
 
 def _diffusivity_admits(scene, signs):
     """Our universe's rule refuses a dye grid already holding a diffusivity below zero (A13a.0.2)."""
-    from simulation import grid_field
+    from simulation.mixins import grid_field
 
     held = [g.name for g in _held(scene, grid_field.GridField) if g.diffusivity.upper < 0.0]
     if signs == diffusion.POSITIVE and held:  # A13a.0.2: ours takes a diffusivity above zero alone
@@ -75,7 +75,7 @@ def _projection_rule(on):
 
 def _projection_changed(scene):
     """Each periodic vortex rebuilt from its start with the projection on or off (A13a.2.1)."""
-    from simulation import flow_grid
+    from simulation.mixins import flow_grid
 
     for flow in _held(scene, flow_grid.FlowField):
         flow.projected = scene.rule("A13a.2.1")  # A13a.2.1, as the universe has it
@@ -83,7 +83,7 @@ def _projection_changed(scene):
 
 
 def _projection_admits(scene, on):
-    from simulation import flow_grid
+    from simulation.mixins import flow_grid
 
     held = [f.name for f in _held(scene, flow_grid.FlowField) if f.flow != "taylor_green"]
     if not on and held:  # A13a.2.1: the bend reaches the periodic vortex alone
@@ -120,7 +120,7 @@ def _viscosity_rule(signs):
 
 
 def _viscosity_admits(scene, signs):
-    from simulation import flow_grid
+    from simulation.mixins import flow_grid
 
     held = [f.name for f in _held(scene, flow_grid.FlowField) if f.flow == "cavity" and f.reynolds < 0.0]
     if signs == cavity.POSITIVE and held:  # A13a.2.2: ours takes a Reynolds number above zero alone

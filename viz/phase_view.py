@@ -6,8 +6,8 @@
 - Poincare's section: the points where the run crossed the section, in (q, p) of the next
   coordinate, each shaded by the run's energy then.
 - A program's `show phase_portrait` or `show section` (milestone A2) gives that one panel the whole view: the
-  portrait with the separatrix through each saddle (simulation.action_world.portrait), the section of a driven world
-  sampled at each drive period (simulation.action_world.section_points), one small panel a coordinate.
+  portrait with the separatrix through each saddle (simulation.solvers.action_world.portrait), the section of a driven world
+  sampled at each drive period (simulation.solvers.action_world.section_points), one small panel a coordinate.
 - The phase space in 3D: the path through (q_1, q_2, p_1) (or (q, p, t) for one coordinate)
   with the section's points on their plane, turned by dragging.
 
@@ -22,7 +22,8 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
 
-from simulation import action_world, readings
+from simulation.solvers import action_world
+from simulation import readings
 from viz.formatting import number
 
 MARGIN = 46

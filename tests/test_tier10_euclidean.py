@@ -8,8 +8,8 @@ import pytest
 
 from mathematics import symbolic as S
 from physics.analytical import field_theory as FT
-from simulation.field_ensemble import FieldEnsemble
-from simulation.field_world import FieldWorldError, Grid
+from simulation.solvers.field_ensemble import FieldEnsemble
+from simulation.solvers.field_world import FieldWorldError, Grid
 
 
 def _free(cells, m2, axes=1, sweeps=40000, seed=3, spacing=1.0):

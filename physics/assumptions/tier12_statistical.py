@@ -300,7 +300,7 @@ ASSUMPTIONS = (
         "paths or more from either wall, at least three, enter the gradient, which is fitted "
         "to Theta = 2/3 T^(3/2), linear across the gas for kappa = c sqrt T.",
         [f"{_PKG}.gas.HardDiscGas._at_plane", f"{_PKG}.transport.line_fit",
-         "simulation.transport_readings.conduction", "simulation.gases.SceneGas.build"],  # fmt: skip
+         "simulation.transport_readings.conduction", "simulation.mixins.gases.SceneGas.build"],  # fmt: skip
         ["tests/test_tier12_transport.py::test_heat_crosses_a_gas_from_the_hot_wall_to_the_cold"],
     ),
     Assumption(
@@ -417,8 +417,8 @@ ASSUMPTIONS = (
         "x = F t^2 / (2m) at every whole step exactly; among collisions the train and the "
         "steady force differ by the midpoint rule's error, of order (dt / tau)^2 / 24 of the "
         "drift, tau the disc's memory, and a step is a tenth of tau or less.",
-        [f"{_PKG}.gas.HardDiscGas.push", "simulation.einstein.EinsteinSystem.run",
-         "simulation.einstein.EinsteinMixin.add_einstein_pairs"],  # fmt: skip
+        [f"{_PKG}.gas.HardDiscGas.push", "simulation.mixins.einstein.EinsteinSystem.run",
+         "simulation.mixins.einstein.EinsteinMixin.add_einstein_pairs"],  # fmt: skip
         [f"{_EINSTEIN_TESTS}test_a_train_of_impulses_at_the_steps_middles_is_a_steady_force_"
          "at_every_step",
          f"{_EINSTEIN_TESTS}test_a_pushed_disc_chooses_its_next_meeting_again",
@@ -437,7 +437,7 @@ ASSUMPTIONS = (
         "least. A run whose heavy disc meets a wall while sampled is refused: D and the "
         "mobility are those of a disc in an open gas.",
         [f"{_PKG}.einstein.relation", f"{_PKG}.einstein.diffusion", f"{_PKG}.einstein.mobility",
-         "simulation.einstein.EinsteinSystem.run", "simulation.system_readings.einstein_relation"],
+         "simulation.mixins.einstein.EinsteinSystem.run", "simulation.system_readings.einstein_relation"],
         [f"{_EINSTEIN_TESTS}test_the_relation_reads_d_and_mu_from_walks_made_to_obey_it",
          f"{_EINSTEIN_TESTS}test_einsteins_relation_holds_in_the_saved_pairs_of_runs"],  # fmt: skip
     ),
@@ -449,8 +449,8 @@ ASSUMPTIONS = (
         "is a Gaussian draw at T, unscaled, so the runs together are the canonical ensemble "
         "at T. Each run settles before it is sampled; 3 to 400 pairs of runs, each run from "
         "its own seed.",
-        ["simulation.einstein.EinsteinSystem.build", "simulation.einstein._placed",
-         "simulation.einstein.EinsteinMixin.add_einstein_pairs"],  # fmt: skip
+        ["simulation.mixins.einstein.EinsteinSystem.build", "simulation.mixins.einstein._placed",
+         "simulation.mixins.einstein.EinsteinMixin.add_einstein_pairs"],  # fmt: skip
         [f"{_EINSTEIN_TESTS}test_a_pair_of_runs_repeats_from_its_seed_and_the_settings_are_"
          "checked"],  # fmt: skip
     ),
@@ -464,7 +464,7 @@ ASSUMPTIONS = (
         "a molecule and a thin gas, its model error read from the run. The drag rises by "
         "V^2 / (8 s^2) at a speed V, s^2 = k T / m.",
         [f"{_PKG}.kinetic.epstein_drag", f"{_PKG}.kinetic.drag_rise",
-         "simulation.einstein.EinsteinSystem.kinetic"],  # fmt: skip
+         "simulation.mixins.einstein.EinsteinSystem.kinetic"],  # fmt: skip
         [f"{_EINSTEIN_TESTS}test_epsteins_drag_in_a_plane_is_the_rims_integral_and_rises_as_"
          "v_squared_over_8"],  # fmt: skip
     ),
@@ -478,8 +478,8 @@ ASSUMPTIONS = (
         "the centre out to the inscribed circle: discs per unit area over the box's mean and "
         "the mean kinetic energy over k; the shock's radius is the middle of the densest ring, "
         "smoothed over three, at least 1.2 times the mean, its least count a ring's width.",
-        ["simulation.gases.GasesMixin.set_gas_blast", "simulation.gases.SceneGas._blast",
-         "simulation.gases.SceneGas.rings", "simulation.gas_readings.shock_radius",
+        ["simulation.mixins.gases.GasesMixin.set_gas_blast", "simulation.mixins.gases.SceneGas._blast",
+         "simulation.mixins.gases.SceneGas.rings", "simulation.gas_readings.shock_radius",
          "simulation.gas_readings.blast"],  # fmt: skip
         ["tests/test_tier13a_blast.py::test_a_blast_gives_the_named_share_of_the_energy_and_the_books_close",
          "tests/test_tier13a_blast.py::test_the_rings_hold_every_disc_inside_the_circle_and_the_shock_is_read"],  # fmt: skip

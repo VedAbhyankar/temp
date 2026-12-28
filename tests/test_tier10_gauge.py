@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 from mathematics import symbolic as S
-from simulation.field_world import FieldWorldError
-from simulation.gauge_ensemble import PLAQUETTE, GaugeEnsemble
+from simulation.solvers.field_world import FieldWorldError
+from simulation.solvers.gauge_ensemble import PLAQUETTE, GaugeEnsemble
 
 ROOT = Path(__file__).resolve().parents[1]
 

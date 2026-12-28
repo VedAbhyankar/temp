@@ -223,7 +223,7 @@ class SpacetimeMixin:
         """The general solver's run, built at the first query after every source and body is in."""
         space = self._space()
         if space.get("evolved") is None:
-            from simulation.spacetime_evolved import Evolved, EvolvedError
+            from simulation.solvers.spacetime_evolved import Evolved, EvolvedError
             srcs = [{"name": s["name"], "mass": s["mass"], "place": s["place"], "spin_vector": s["spin_si"],
                      "charge": s["charge"], "radius": s["radius"]} for s in space["sources"]]
             if not srcs:

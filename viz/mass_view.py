@@ -1,5 +1,5 @@
 """The mass graph: each rocket's mass against time, as the simulation recorded it
-(simulation.rockets.rows), one line per rocket in its body's colour, falling
+(simulation.mixins.rockets.rows), one line per rocket in its body's colour, falling
 parcel by parcel while a stage burns and dropping at once where a stage is let go,
 each drop marked. Beside each line its engine's speed gain so far: the stepped
 sum, and the bracket that holds Tsiolkovsky's logarithm.
@@ -26,7 +26,7 @@ class MassGraph(QWidget):
         self._rows, self._colors, self._horizon = [], {}, 1.0
 
     def show_state(self, rows, colors, now, horizon):
-        """rows: simulation.rockets.rows; colors: body id to colour; now, horizon in s."""
+        """rows: simulation.mixins.rockets.rows; colors: body id to colour; now, horizon in s."""
         self._rows, self._colors = list(rows), dict(colors)
         self._horizon = 1.04 * horizon if now <= horizon else nice_ceiling(1.25 * now)
         self.update()

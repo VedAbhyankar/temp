@@ -696,7 +696,7 @@ ASSUMPTIONS = (
         "relativity holds the two as one, so post-Newtonian stepping refuses the bend.",
         [
             "simulation.language.action._Rows._particle",
-            "simulation.action_world.gravitation_u",
+            "simulation.solvers.action_world.gravitation_u",
         ],
         [
             "tests/test_language_gaps.py::test_a_gravitational_mass_apart_from_the_inertial_mass_falls_faster"

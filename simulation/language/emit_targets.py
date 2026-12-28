@@ -25,7 +25,7 @@ import ctypes
 import tempfile
 from pathlib import Path
 
-from simulation import codegen
+from simulation.solvers import codegen
 from simulation.language import emit_runtime
 
 FLAGS = list(codegen.INTERVAL_FLAGS)

@@ -92,7 +92,7 @@ def _trace_points(scene):
         if columns and columns[0]:
             stride = max(1, len(columns[0]) // 400)
             points += [tuple(c[i] for c in columns) for i in range(0, len(columns[0]), stride)]
-    from simulation import prescribed
+    from simulation.mixins import prescribed
 
     for entry in scene.prescribed_paths().values():  # a rider on a prescribed path is no body and keeps no trace
         if not entry.still:

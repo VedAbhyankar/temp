@@ -32,7 +32,8 @@ from mathematics.vector import Vector
 from physics import assumptions as assumption_registry
 from physics.kinematics.records import UpperLimit
 from physics.theories import grid as theory_grid, tree as theory_tree_mod
-from simulation import codegen, data as data_mod, datasets as datasets_mod
+from simulation.solvers import codegen
+from simulation import data as data_mod, datasets as datasets_mod
 from simulation.language import (
     action as language_action,
     answers as language_answers,
@@ -43,7 +44,7 @@ from simulation.language import (
     regime as language_regime,
     run as language_run,
 )
-from simulation.world_state import (
+from simulation.solvers.state import (
     ActionTerm,
     CouplingTerm,
     EnsembleTerm,
@@ -57,7 +58,7 @@ from simulation.world_state import (
     WorldState,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 WORLDS_DIR = ROOT / "worlds"
 
 __all__ = [

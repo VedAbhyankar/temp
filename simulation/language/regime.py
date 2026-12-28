@@ -625,7 +625,7 @@ FORCED = {"newtonian": tree.NEWTONIAN, "special": tree.SPECIAL, "special_relativ
 
 def _sample(record, phase):
     """[(place, speed)] of each particle at a phase of a record, floats."""
-    from simulation import handover
+    from simulation.solvers import handover
     system = record.system
     s = system.to_state(phase)
     places, speeds = handover._places_and_speeds(system, [_float(x) for x in s.q], [_float(x) for x in s.q_dot],
@@ -639,7 +639,7 @@ def out_of_domain(form, world, scene):
     `precision`, else FORCED_SHARE), and the error accepted there, measured against the same program run as
     `theory adaptive` at the same share: the largest distance apart of the particle's places and the largest
     difference of its speeds within each stretch. Lines, or [] where the world is adaptive or not an action world."""
-    from simulation import handover
+    from simulation.solvers import handover
     from simulation.language import run as language_run
     if isinstance(world, str) or world is None or getattr(world, "theory", None) not in FORCED or scene is None:
         return []

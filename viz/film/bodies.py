@@ -93,7 +93,7 @@ def _record(scene):
 
 
 def _mass(row):
-    from simulation.action_world import quantity
+    from simulation.solvers.action_world import quantity
 
     return None if row["mass"] is None else quantity(row["mass"]).value
 

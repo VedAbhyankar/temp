@@ -87,7 +87,7 @@ ASSUMPTIONS = (
             f"{_SCENE}._burn_rockets",
             f"{_SCENE}._reset_rockets",
             f"{_SCENE}.rockets_withheld",
-            "simulation.rockets._unit",
+            "simulation.mixins.rockets._unit",
         ],
         [
             f"{_ROCKETS}test_a_rockets_stepped_gain_closes_on_tsiolkovskys_as_the_step_shrinks",

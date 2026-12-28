@@ -2,7 +2,7 @@
 
 The Rockets page is offered in a plane or in space. Its controls add a rocket at the origin,
 add a stage under it and point its thrust, each the Scene's own call; a stage added during a
-run is refused, naming A4.15. Its table reads simulation.rockets.rows.
+run is refused, naming A4.15. Its table reads simulation.mixins.rockets.rows.
 
 Run offscreen (QT_QPA_PLATFORM=offscreen); skipped where PySide6 is absent.
 """
@@ -14,7 +14,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from simulation import rockets  # noqa: E402
+from simulation.mixins import rockets  # noqa: E402
 
 
 @pytest.fixture(scope="module")

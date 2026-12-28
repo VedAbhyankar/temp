@@ -9,7 +9,7 @@ import pytest
 from mathematics import symbolic as S
 from physics.analytical import field_theory as FT
 from physics.electromagnetism.fields_that_move.yee import LIGHT, MU0, YeeGrid
-from simulation import field_world as FW
+from simulation.solvers import field_world as FW
 
 v, num, M, A = S.variable, S.number, S.multiply, S.add
 

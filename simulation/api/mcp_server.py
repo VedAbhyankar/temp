@@ -15,13 +15,13 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from simulation import sdk
+from simulation.api import sdk
 
 SERVER_NAME = "physics-engine"
 SERVER_VERSION = "0.2.0"
 PROTOCOL_VERSION = "2024-11-05"
 
-GRAMMAR_PATH = Path(__file__).resolve().parent / "language" / "tables" / "grammar.ebnf"
+GRAMMAR_PATH = Path(__file__).resolve().parents[1] / "language" / "tables" / "grammar.ebnf"
 
 TOOLS: list[dict[str, Any]] = [
     {

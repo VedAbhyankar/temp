@@ -18,12 +18,13 @@ from physics.analytical.lagrangian import LagrangianSystem
 from physics.quantum.waves.constants import ELECTRON_MASS, HBAR
 from physics.quantum.waves.grid import Grid as WaveGrid
 from physics.quantum.waves.schrodinger import crank_nicolson_step_with_bound, evolve_bounded
-from simulation import codegen, wave_runs
-from simulation.equation_world import EquationWorld, Variable
-from simulation.field_equation import FieldEquations, derivative_symbol
-from simulation.field_world import FieldWorld, Grid as FieldGrid
+from simulation.solvers import codegen
+from simulation import wave_runs
+from simulation.solvers.equation_world import EquationWorld, Variable
+from simulation.solvers.field_equation import FieldEquations, derivative_symbol
+from simulation.solvers.field_world import FieldWorld, Grid as FieldGrid
 from simulation.language import emit, emit_targets, pipeline
-from simulation.world_state import (
+from simulation.solvers.state import (
     ActionTerm,
     CouplingTerm,
     EquationTerm,

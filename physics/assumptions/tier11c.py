@@ -23,9 +23,9 @@ ASSUMPTIONS = (
         "the instantaneous formulation holds, Faraday's law switched off, or both.",
         [f"{_PKG}.yee.YeeGrid.half_step", f"{_PKG}.yee.YeeGrid.current_kicks",
          f"{_PKG}.grid_rounding.GridRounding.injected",
-         "simulation.fields_that_move.FieldSpace.set_laws",
-         "simulation.fields_that_move.FieldSpace.set_formulation",
-         "simulation.fields_that_move._maxwell_changed"],  # fmt: skip
+         "simulation.mixins.fields_that_move.FieldSpace.set_laws",
+         "simulation.mixins.fields_that_move.FieldSpace.set_formulation",
+         "simulation.mixins.fields_that_move._maxwell_changed"],  # fmt: skip
         [f"{_GRID}test_a_sheet_one_metre_away_feels_nothing_before_light_could_reach_it",
          "tests/test_tier11c_bends.py::test_without_the_displacement_current_the_watcher_feels_"
          "the_start_at_once"],  # fmt: skip
@@ -126,7 +126,7 @@ ASSUMPTIONS = (
         [f"{_PKG}.yee.YeeGrid.live", f"{_PKG}.yee.YeeGrid._absorbing_layer",
          f"{_PKG}.yee.YeeGrid.__init__", f"{_PKG}.layer_reflection.within_target",
          f"{_PKG}.layer_reflection.measure_reflection",
-         "simulation.fields_that_move.FieldSpace.layer_reading"],  # fmt: skip
+         "simulation.mixins.fields_that_move.FieldSpace.layer_reading"],  # fmt: skip
         [f"{_GRID}test_a_pulse_between_conducting_walls_comes_back_inverted",
          f"{_LAYER}test_an_electric_loss_alone_returns_a_third_of_a_short_pulse",
          f"{_LAYER}test_the_matched_layer_returns_almost_nothing_on_a_line",
@@ -155,8 +155,8 @@ ASSUMPTIONS = (
         [f"{_PKG}.retarded.retarded_time", f"{_PKG}.retarded.Path.check",
          f"{_PKG}.retarded.lienard_wiechert", f"{_PKG}.retarded._apart",
          f"{_PKG}.retarded.heaviside_field",
-         "simulation.fields_that_move.FieldSpace._field_from",
-         "simulation.fields_that_move.FieldSpace.forces"],  # fmt: skip
+         "simulation.mixins.fields_that_move.FieldSpace._field_from",
+         "simulation.mixins.fields_that_move.FieldSpace.forces"],  # fmt: skip
         [f"{_RETARDED}test_the_retarded_time_is_proven_and_unique_below_light",
          f"{_RETARDED}test_a_charge_one_metre_away_feels_nothing_before_light_could_reach_it",
          f"{_RETARDED}test_two_charges_at_one_place_give_the_field_of_their_sum",

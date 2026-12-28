@@ -15,8 +15,8 @@ viz = ["PySide6>=6.10"]
 dev = ["pytest>=8.0", "black>=24.0"]
 
 [project.scripts]
-world = "simulation.cli:main"
-physics-mcp = "simulation.mcp_server:main"
+world = "simulation.api.cli:main"
+physics-mcp = "simulation.api.mcp_server:main"
 
 [tool.setuptools.packages.find]
 include = ["mathematics*", "physics*", "simulation*"]

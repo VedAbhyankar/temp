@@ -424,7 +424,7 @@ def hanging_weight_frame(scene):
 def atom_ladders(z, alphas, n_max=3, workers=None):
     """simulation/atom_world.py's ladder_at at each alpha, solved in worker processes before a levels film's first frame
     (offline: no Scene runs in a worker, and alpha enters ladder_at as an argument, A0.49)."""
-    from simulation import atom_world
+    from simulation.mixins import atom_world
 
     alphas = list(alphas)
     with ProcessPoolExecutor(max_workers=workers) as pool:

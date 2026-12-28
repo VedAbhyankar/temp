@@ -14,7 +14,8 @@ What each bends is a statistical law, equipartition or the second law, read in t
 readings. The contract: docs/notes/UNIVERSES.md.
 """
 
-from simulation import brownian, universe
+from simulation.mixins import brownian
+from simulation import universe
 
 
 def _switch(on):

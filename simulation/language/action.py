@@ -39,8 +39,8 @@ from physics.analytical.lagrangian import LagrangianSystem
 from physics.analytical.potentials import planet_pull
 from physics.gravitation.units import PLANETS
 from mathematics.quantity import agrees as quantities_agree
-from simulation import action_world
-from simulation.action_ir import ActionWorld, Anchor, Part, Particle, decode, encode
+from simulation.solvers import action_world
+from simulation.solvers.action_ir import ActionWorld, Anchor, Part, Particle, decode, encode
 from simulation.language import errors, evaluate, form as F, signatures
 from simulation.language import syntax as S
 
@@ -219,7 +219,7 @@ class NotAction(Exception):
     """A program the IR does not hold yet: the reason names the call or the construct (docs/lab/language_cutover.md)."""
 
 
-# ---- the IR (re-exported from simulation.action_ir) ------------------------------------------------------------------
+# ---- the IR (re-exported from simulation.solvers.action_ir) ------------------------------------------------------------------
 
 
 # ---- from today's rows -----------------------------------------------------------------------------------------------
@@ -1585,7 +1585,7 @@ def _scene_components(value):
 # ---- the IR as JSON (the form carries a world of the action's own rows as text) ---------------------------------------
 
 
-# encode and decode are imported from simulation.action_ir above.
+# encode and decode are imported from simulation.solvers.action_ir above.
 
 
 # ---- the action's own rows -------------------------------------------------------------------------------------------
@@ -2705,40 +2705,40 @@ def rows_call(world, span) -> F.Call:
 
 def field_call(world, span) -> F.Call:
     """The one Scene call of a world with a density (annex C): add_field_system, its fields and bodies built from the
-    world's JSON by simulation.field_world.build."""
-    system = F.Build("simulation.field_world.build", {"text": F.Text(encode(world))})
+    world's JSON by simulation.solvers.field_world.build."""
+    system = F.Build("simulation.solvers.field_world.build", {"text": F.Text(encode(world))})
     return F.Call("add_field_system", 3, "particle", span, {"name": F.Argument(F.Text("world")),
                                                              "system": F.Argument(system)})
 
 
 def equation_call(world, span) -> F.Call:
     """The one Scene call of a world of equations over variables (A10.41): add_equation_system, built from the
-    world's JSON by simulation.equation_world.build."""
-    system = F.Build("simulation.equation_world.build", {"text": F.Text(encode(world))})
+    world's JSON by simulation.solvers.equation_world.build."""
+    system = F.Build("simulation.solvers.equation_world.build", {"text": F.Text(encode(world))})
     return F.Call("add_equation_system", 3, "particle", span, {"name": F.Argument(F.Text("world")),
                                                                 "system": F.Argument(system)})
 
 
 def field_equation_call(world, span) -> F.Call:
     """The one Scene call of a world of field equations (A10.37): add_field_system, its fields built from the world's
-    JSON by simulation.field_equation.build."""
-    system = F.Build("simulation.field_equation.build", {"text": F.Text(encode(world))})
+    JSON by simulation.solvers.field_equation.build."""
+    system = F.Build("simulation.solvers.field_equation.build", {"text": F.Text(encode(world))})
     return F.Call("add_field_system", 3, "particle", span, {"name": F.Argument(F.Text("world")),
                                                              "system": F.Argument(system)})
 
 
 def gauge_call(world, span) -> F.Call:
     """The one Scene call of a world of a lattice gauge action (A10.44): add_field_system, its links built from the
-    world's JSON by simulation.gauge_ensemble.build."""
-    system = F.Build("simulation.gauge_ensemble.build", {"text": F.Text(encode(world))})
+    world's JSON by simulation.solvers.gauge_ensemble.build."""
+    system = F.Build("simulation.solvers.gauge_ensemble.build", {"text": F.Text(encode(world))})
     return F.Call("add_field_system", 3, "particle", span, {"name": F.Argument(F.Text("world")),
                                                              "system": F.Argument(system)})
 
 
 def ensemble_call(world, span) -> F.Call:
     """The one Scene call of a world of a Euclidean action (A10.39): add_field_system, its ensemble built from the
-    world's JSON by simulation.field_ensemble.build."""
-    system = F.Build("simulation.field_ensemble.build", {"text": F.Text(encode(world))})
+    world's JSON by simulation.solvers.field_ensemble.build."""
+    system = F.Build("simulation.solvers.field_ensemble.build", {"text": F.Text(encode(world))})
     return F.Call("add_field_system", 3, "particle", span, {"name": F.Argument(F.Text("world")),
                                                              "system": F.Argument(system)})
 
@@ -2756,8 +2756,8 @@ def _reads_rate(tree):
 
 def _rows_call(world, span) -> F.Call:
     """The one Scene call of a world of the action's rows: add_action_system, its system built from the world's JSON
-    by simulation.action_world.build (W1's `build`)."""
-    system = F.Build("simulation.action_world.build", {"text": F.Text(encode(world))})
+    by simulation.solvers.action_world.build (W1's `build`)."""
+    system = F.Build("simulation.solvers.action_world.build", {"text": F.Text(encode(world))})
     return F.Call("add_action_system", 3, "particle", span, {"name": F.Argument(F.Text("world")),
                                                               "system": F.Argument(system)})
 

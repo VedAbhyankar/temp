@@ -32,7 +32,7 @@ from mathematics.vector import Vector2
 from physics.electromagnetism.optics import diffraction, fresnel, interference, layers
 from mathematics import trigonometric as functions
 from simulation.datasets.optics import INCH, N_BK7_INDICES, n_bk7, water
-from simulation.optics import least_time_crossing
+from simulation.mixins.optics import least_time_crossing
 
 
 def _m(x):

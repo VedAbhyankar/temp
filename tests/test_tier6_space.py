@@ -156,7 +156,7 @@ def test_the_binary64_kernel_gives_eulers_rates_as_the_quantities_do():
 
 
 def test_the_racket_preset_flips_at_the_calculators_half_period_and_keeps_its_angular_momentum():
-    from simulation import bodies_in_space
+    from simulation.mixins import bodies_in_space
     from simulation.presets import find_preset
     from simulation.scene import Scene
 
@@ -223,7 +223,7 @@ def test_agm_stops_at_its_narrowest():
 
 def test_the_racket_s_polhode_period_is_narrow():
     # Sprint 5: the period is below 1e-12 of itself wide (on main 3.7e-8)
-    from simulation import bodies_in_space
+    from simulation.mixins import bodies_in_space
     from simulation.presets import find_preset
     from simulation.scene import Scene
 

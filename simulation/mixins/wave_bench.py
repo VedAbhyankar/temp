@@ -16,7 +16,7 @@ import math
 
 from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal, require
 from physics.electromagnetism.optics.guides import HERTZ
-from simulation.optics import LIGHT_SPEED, medium
+from simulation.mixins.optics import LIGHT_SPEED, medium
 
 WHAT_IFS = ("no half-wave flip",)
 FRAUNHOFER_PHASE = 0.1  # rad: the path error a two-slit pattern may carry at the slits' far edge

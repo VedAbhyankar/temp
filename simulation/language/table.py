@@ -74,3 +74,15 @@ def span(low: float, value: float, high: float) -> tuple:
         return _EXPONENT.sub(lambda m: f"e{'' if m.group(1) == '+' else '-'}{m.group(2)}", f"{x:#.{digits}g}").rstrip(".")
 
     return text(value), text(low), text(high)
+
+
+class Header(str):
+    """Header line of a rendered table, recognized by markdown renderers."""
+
+
+def labelled_columns(header, rows) -> list:
+    """`columns` with empty cells rendered as '-' and an empty list when `rows` is empty."""
+    if not rows:
+        return []
+    lines = columns(header, [["-" if str(c) == "" else c for c in row] for row in rows])
+    return [Header(lines[0])] + lines[1:]

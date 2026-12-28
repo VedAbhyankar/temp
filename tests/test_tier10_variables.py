@@ -109,7 +109,7 @@ def test_a_sum_over_a_discrete_index_finite_or_to_convergence_and_a_slow_one_is_
     term's own error. A limit that is no whole number is E454, and a harmonic series is refused."""
     from mathematics import series
     program = ('scene "sums"\n\ntier 10\n\nvariable x\n  start 0.5\nvariable top\n  start 100\n'
-               'equation geometric sum(x^n, n, 0) = 4\nequation finite top = sum(k^2, k, 1, 10)\n\n'
+               'equation geometric sum(exp(n * log(x)), n, 0) = 4\nequation finite top = sum(k^2, k, 1, 10)\n\n'
                'stop at 1 s\n\nask ratio = x.value\nask squares = top.value\n')
     found = _answers(program)
     assert abs(found["ratio"].value.value - 0.75) < 1e-12 and abs(found["squares"].value.value - 385) < 1e-9

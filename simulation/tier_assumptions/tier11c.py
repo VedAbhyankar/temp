@@ -5,7 +5,7 @@ Moved from simulation/assumptions.py with its entries unchanged; simulation/regi
 
 from physics.assumptions.tier0 import Assumption
 
-_MOVING = "simulation.fields_that_move"
+_MOVING = "simulation.mixins.fields_that_move"
 _MOVE = "tests/test_simulation_fields_that_move.py::"
 
 ASSUMPTIONS = (

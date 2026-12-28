@@ -133,7 +133,7 @@ ASSUMPTIONS = (
         "leading correction above it below the program's precision share) and is handed up the binding edge where its "
         "margin falls to 1, down where the theory below holds again with its correction falling; the phase-space point "
         "(q, p) carries over and the new theory derives the velocities (physics/theories/grid.py STATE_MAPS).",
-        ["simulation.handover.check", "simulation.handover.start_theory"],
+        ["simulation.solvers.handover.check", "simulation.solvers.handover.start_theory"],
         ["tests/test_language_action.py::test_the_probe_hands_over_from_newtonian_to_special_relativistic"],
         kind="idealisation",
         limit="Margin: the precision share over the largest leading correction, (v/c)^2/4 for Newtonian -> special.",
@@ -150,8 +150,8 @@ ASSUMPTIONS = (
         "root-finding on the step's length and q_dot set to zero there; it sticks where the other forces f satisfy "
         "f . w <= R(w), w the would-be motion, and slips along w otherwise. The test reads dR(0) along one direction, "
         "so R must be isotropic (c |v| in Cartesian coordinates); an anisotropic R of degree one is refused at build.",
-        ["simulation.action_world._coulomb", "simulation.action_world.ActionSystem.coulomb_substep",
-         "simulation.action_world.ActionSystem.unstick"],
+        ["simulation.solvers.action_world._coulomb", "simulation.solvers.action_world.ActionSystem.coulomb_substep",
+         "simulation.solvers.action_world.ActionSystem.unstick"],
         ["tests/test_language_action.py::test_friction_heats_the_sheet_and_the_balance_closes"],
         kind="idealisation",
         limit="One coefficient for static and kinetic friction, and no creep or stick-slip memory (Popov, Contact "

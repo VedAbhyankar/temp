@@ -8,8 +8,8 @@ import math
 import pytest
 
 from mathematics import symbolic as S
-from simulation import field_equation as FE
-from simulation.field_world import FieldWorldError, Grid
+from simulation.solvers import field_equation as FE
+from simulation.solvers.field_world import FieldWorldError, Grid
 
 D_SYM = FE.derivative_symbol
 

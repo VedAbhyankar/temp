@@ -92,7 +92,7 @@ def guiding_centre(scene):
                      _num(mu0, 4), verdict))  # fmt: skip
     header = ("body", "pitch", "r_L m", "B_0 T", "B_m/B_0", "loss cone", "predicted", "run", "turns", "mu J/T",
               "mu (adiabatic invariant)")
-    from simulation.language.principles import _table
+    _table = table.labelled_columns
 
     return table.keys(pairs) + _table(header, rows)
 
@@ -258,7 +258,7 @@ def monopole(scene, rows_only=False):
         return raw
     header = ("body", "axis", "m r x v start", "stop", "largest change", "field's part start", "stop", "J start",
               "J drift", "verdict")
-    from simulation.language.principles import _table
+    _table = table.labelled_columns
 
     note = ("the field's part is -(q mu0 g / 4 pi) r_hat . n" + (" + q n . (r x A) of the other sources (their flux "
             "through the charge's circle about the axis, over 2 pi)" if others else ""))

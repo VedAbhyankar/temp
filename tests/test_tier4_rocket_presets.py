@@ -15,7 +15,8 @@ import pytest
 from mathematics import quantity
 from mathematics import vector
 from mathematics.units_dynamics import KILOGRAM, NEWTON
-from simulation import presets, readings, rockets
+from simulation import presets, readings
+from simulation.mixins import rockets
 from simulation.presets.tier4_rockets import TIER4_ROCKET_PRESETS
 from simulation.scene import Scene
 

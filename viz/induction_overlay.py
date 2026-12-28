@@ -9,7 +9,7 @@ import math
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QPen, QPolygonF
 
-from simulation import induction
+from simulation.mixins import induction
 from viz.formatting import number
 
 POSITIVE, NEGATIVE, IDLE = QColor(33, 102, 172), QColor(178, 24, 43), QColor(120, 120, 120)

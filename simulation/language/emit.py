@@ -167,7 +167,7 @@ class Program:
 
 def _number(obj):
     """The float the reference runs with, from a form value's JSON."""
-    from simulation.action_world import value_of
+    from simulation.solvers.action_world import value_of
     value = value_of(obj)
     if hasattr(value, "components"):
         return [S.number(float(c.value)) for c in value.components]
@@ -198,7 +198,7 @@ class Names:
         self.values, self.units = {}, {}
 
     def __call__(self, name, obj):
-        from simulation.action_world import value_of
+        from simulation.solvers.action_world import value_of
         value = value_of(obj) if isinstance(obj, dict) else obj
         if hasattr(value, "components"):
             return [self(f"{name}.{AXIS_NAMES[i]}", c) for i, c in enumerate(value.components)]
@@ -321,7 +321,8 @@ def planet_potential(m, x, gm, radius):
 def rows_model(text):
     """The Model of a world of the action's rows (its JSON, simulation/language/action.encode)."""
     from physics.gravitation.units import PLANETS
-    from simulation import action_world, lagrangian_systems
+    from simulation.solvers import action_world
+    from simulation import lagrangian_systems
 
     world = json.loads(text)
     for key, why in (("bends", "an alternate universe"), ("subsystems", "a subsystem")):
