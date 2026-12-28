@@ -35,3 +35,15 @@ answered on its line.
 | P2 fig-ratio-curve | fixed: the 87° label lay across the curve; moved below it and shortened for the phone | P2/fig-ratio-curve.png |
 | P2 fig-kater | fixed: the mean's label sat on the dot of run M; moved to the left. Mean 39.138 285 8, s = 0.000 154 7, s/√12 = 0.000 044 7 recomputed from the twelve runs | P2/fig-kater.png |
 | P2 fig-verdict | correct: halves z = 0.232 (39.138 275 ± 0.000 089 against 39.138 297 ± 0.000 030) and the scales' 0.001 43 inch = 32.0 u recomputed | P2/fig-verdict.png |
+
+## Chapter 3
+
+| Key | Verdict | Screenshot |
+|---|---|---|
+| 3 fig-loop | fixed: the path had no direction of travel (arrowheads added at −80 and +75 days); "10 Aug" sat on the axis; the second station's label lay across the path. Stations at −38 and +36 days (11 Oct, 24 Dec), 17.40° back, 0.545 au at opposition, and the four dates recomputed | 3/fig-loop.png |
+| 3 fig-chord | fixed: MB was drawn over AB, so AB read as only AM; MB now a dimension line below the chord, and the half angle MOB = 40° that the jyā stands on is drawn. 120 sin 40° = 77;8,4 and 3438 sin 40° = 2210′ rechecked | 3/fig-chord.png |
+| 3 fig-ptolemy | redrawn: one 760-unit drawing with two pictures (7 px labels on a phone, a wide empty band); "centre" lay on the green line and the three points 6 parts apart were labelled in a heap. Now two panels that stack on a phone; the equant, the deferent's centre and the Earth named on leader lines; "to the mean Sun" named. Blue radius parallel to the Earth–mean-Sun line rechecked; 7 loops in 15 years (synodic 2.135 y) | 3/fig-ptolemy.png |
+| 3 fig-ptolemy-error | fixed: the label of Tycho's oppositions touched the marks on a phone. Fit rechecked: rms 0.297°, largest −1.258° at 1593.68, on the 1593 opposition mark | 3/fig-ptolemy-error.png |
+| 3 fig-copernican | fixed: 720 units wide with the lower half of both circles empty; drawn 600 wide with the upper arcs only, the scale's legend under it, orbit labels apart. Directions +4.6, +7.9, +6.2, 0, −6.2, −7.9, −4.6° and the 15.8° back run rechecked | 3/fig-copernican.png |
+| 3 fig-transversals | fixed: the title and the alidade's label ran together on a phone; drawn larger, and the caption says the arcs are drawn straight. 194 cm × 1′ = 0.564 mm; the 13′ edge meets the second diagonal at its third dot | 3/fig-transversals.png |
+| 3 fig-oppositions | fixed: the Roman numerals of the oppositions were set in math italic as if variables; now upright. The key moved into the corner, the drawing 530 wide. VII (342°) beside the perihelion (≈ 332° in 1592) rechecked | 3/fig-oppositions.png |

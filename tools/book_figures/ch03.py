@@ -2311,6 +2311,7 @@ from book_figures.part1_sky import (  # noqa: E402,F401
     oppositions_orbit,
     ptolemy_error,
     ptolemy_model,
+    ptolemy_path,
     retrograde_loop,
     transversals,
 )

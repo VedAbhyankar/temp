@@ -16,6 +16,7 @@ import guide_figures as _guide
 Frame = _guide._Frame
 INK = dict(_guide._INK)
 INK["fail"] = "var(--fail, #b3261e)"
+INK["ink-1"] = INK["ink"]  # the name several chapters' figures use for the darkest ink
 SERIES = ("#1d5fc8", "#c2185b", "#17734a", "#b06d00", "#6b33a6", "#0d6577", "#5a6470")
 
 

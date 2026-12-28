@@ -164,16 +164,25 @@ def retrograde_loop():
     names = {-100: "10 Aug", -50: "29 Sep", 50: "7 Jan", 100: "26 Feb"}
     for k, lon, lat in rows:
         if k in names:
-            body.append(text(frame.x(lon), frame.y(lat) + (18 if k in (-100, -50) else -10), names[k], "middle", "ink-2", 10))
-    marks = {d: l for d, l in stations}
+            body.append(text(frame.x(lon), frame.y(lat) + (18 if k == -50 else -10), names[k], "middle", "ink-2", 10))
+    for k0 in (-80, 75):  # the direction of travel, an arrowhead on the path
+        (_, la, ba), (_, lb, bb) = [r for r in rows if r[0] in (k0, k0 + 1)]
+        xa, ya, xb, yb = frame.x(la), frame.y(ba), frame.x(lb), frame.y(bb)
+        d = math.hypot(xb - xa, yb - ya)
+        ux, uy = (xb - xa) / d, (yb - ya) / d
+        tip = (xb + 4 * ux, yb + 4 * uy)
+        body.append(f'<polygon points="{tip[0]:.1f},{tip[1]:.1f} {tip[0] - 9 * ux - 4 * uy:.1f},{tip[1] - 9 * uy + 4 * ux:.1f} '
+                    f'{tip[0] - 9 * ux + 4 * uy:.1f},{tip[1] - 9 * uy - 4 * ux:.1f}" style="fill:var(--ink-2)"/>')
     for d, l in stations:
         lat = next(b for k, _, b in rows if k == d)
         body.append(dots(frame, [(l, lat)], SERIES[1], 4.2))
-        body.append(text(frame.x(l) + (-10 if lat < 1 else 0), frame.y(lat) + (4 if lat < 1 else 18), "station", "end" if lat < 1 else "middle", SERIES[1], 10))
+        if lat < 1:
+            body.append(text(frame.x(l) + 9, frame.y(lat) + 4, "station, 11 Oct", "start", SERIES[1], 10))
+        else:
+            body.append(text(frame.x(l) + 9, frame.y(lat) + 4, "station, 24 Dec", "start", SERIES[1], 10))
     lon0, lat0 = next((l, b) for k, l, b in rows if k == 0)
     body.append(dots(frame, [(lon0, lat0)], SERIES[0], 4.2))
-    body.append(text(frame.x(lon0) + 10, frame.y(lat0) + 4, "opposition, 18 Nov", "start", SERIES[0], 10))
-    del marks
+    body.append(text(frame.x(lon0) + 8, frame.y(lat0) + 18, "opposition, 18 Nov", "start", SERIES[0], 10))
     return svg(570, 300, "Mars's retrograde loop of 1580", "".join(body))
 
 
@@ -187,8 +196,8 @@ def chord(arc_degrees):
 
 def chord_figure():
     """The chord of an arc in Ptolemy's circle of radius 60 parts, and the half-chord of the
-    Indian tables, R sin of the half arc."""
-    cx, cy, R = 200.0, 190.0, 150.0
+    Indian tables, R sin of the half arc, on the half angle MOB."""
+    cx, cy, R = 170.0, 162.0, 128.0
     arc = 80.0
     body = [_circle(cx, cy, R, "ink-3", 1.3)]
     a1, a2 = (90 + arc / 2) * DEG, (90 - arc / 2) * DEG
@@ -201,13 +210,22 @@ def chord_figure():
     body.append(segment(cx, cy, *A, "ink-3", 1.0))
     body.append(segment(cx, cy, *B, "ink-3", 1.0))
     body.append(segment(cx, cy, cx, cy - R, "ink-3", 1.0, "4 3"))
-    body.append(segment(M[0], M[1], B[0], B[1], SERIES[2], 3.4))
-    for p, name, dx, dy in ((A, "A", -14, -4), (B, "B", 8, -4), ((cx, cy), "O", -14, 14), (M, "M", -16, 14)):
+    # MB as a dimension line just below the chord, so that AB is seen whole
+    low = M[1] + 9
+    body.append(segment(M[0], low, B[0], low, SERIES[2], 2.6))
+    body.append(segment(M[0], low - 4, M[0], low + 4, SERIES[2], 1.2))
+    body.append(segment(B[0], low - 4, B[0], low + 4, SERIES[2], 1.2))
+    # the half angle MOB, 40°
+    ar = 34.0
+    body.append(f'<path d="M{cx:.1f},{cy - ar:.1f} A{ar},{ar} 0 0 1 {cx + ar * math.cos(a2):.1f},{cy - ar * math.sin(a2):.1f}" '
+                f'style="fill:none;stroke:{colour("ink")};stroke-width:1"/>')
+    body.append(text(cx + 10, cy - ar - 6, f"{arc / 2:g}°", "start", "ink-2", 10))
+    for p, name, dx, dy in ((A, "A", -14, -4), (B, "B", 8, -4), ((cx, cy), "O", -14, 14), (M, "M", -16, -6)):
         body.append(_dot(*p, "ink", 2.6))
         body.append(text(p[0] + dx, p[1] + dy, name, "start", "ink", 12))
     body.append(text(cx, cy - R - 10, f"arc AB = {arc:g}°", "middle", SERIES[0], 11))
-    body.append(text(cx + 40, cy - 40, "radius 60 parts", "start", "ink-2", 10))
-    x0 = 390
+    body.append(text(cx + 50, cy - 44, "radius 60 parts", "start", "ink-2", 10))
+    x0 = 340
     lines = [
         ("Ptolemy (Almagest I.11):", "ink"),
         (f"crd {arc:g}° = AB = {sexagesimal(chord(arc))}", SERIES[1]),
@@ -221,11 +239,11 @@ def chord_figure():
         ("today: AB = 120 sin(arc/2)", "ink-2"),
         ("MB = R sin(arc/2), half of AB", "ink-2"),
     ]
-    y = 70
+    y = 60
     for words, ink in lines:
         body.append(text(x0, y, words, "start", ink, 11))
         y += 18
-    return svg(640, 360, "Ptolemy's chord and the Indian half-chord", "".join(body))
+    return svg(580, 300, "Ptolemy's chord and the Indian half-chord", "".join(body))
 
 
 # --- Chapter 3: Ptolemy's model of Mars --------------------------------------------------------
@@ -244,11 +262,11 @@ def equant_point(mean, e, R=1.0):
 
 
 def ptolemy_model():
-    """Ptolemy's model of Mars drawn to his numbers, and the path it gives the planet round the
-    Earth over fifteen years."""
+    """Ptolemy's model of Mars drawn to his numbers: the deferent, its centre, the equant, the
+    epicycle, and the lines of one moment."""
     R, e, r = PTOLEMY_MARS["R"], PTOLEMY_MARS["e"], PTOLEMY_MARS["r"]
     s = 2.1  # pixels per part
-    ox, oy = 230.0, 250.0
+    ox, oy = 190.0, 200.0
     apogee = 115.5 * DEG  # Ptolemy's apogee of Mars, Cancer 25;30, drawn as a direction on the page
     ca, sa = math.cos(apogee), math.sin(apogee)
 
@@ -270,18 +288,31 @@ def ptolemy_model():
     body.append(segment(*Q, *page(*K), SERIES[2], 1.4))
     body.append(segment(*page(*K), *page(*P), SERIES[0], 1.4))
     body.append(segment(*E, *page(*P), SERIES[1], 1.6))
-    body.append(segment(*E, *page(r * 1.3 * math.cos(sun_direction), r * 1.3 * math.sin(sun_direction)), "ink-3", 1.0, "2 3"))
-    for p, name, dx, dy in ((E, "Earth", -42, 12), (C, "centre", 8, 8), (Q, "equant", -54, -2),
-                            (page(*K), "epicycle's centre", 8, 14), (page(*P), "Mars", 8, -6)):  # fmt: skip
+    sun_end = page(r * 1.3 * math.cos(sun_direction), r * 1.3 * math.sin(sun_direction))
+    body.append(segment(*E, *sun_end, "ink-3", 1.0, "2 3"))
+    body.append(text(sun_end[0] + 4, sun_end[1] - 4, "to the mean Sun", "start", "ink-3", 10))
+    # the three points 6 parts apart, named at the left on leader lines
+    for p, name, y in ((Q, "equant", Q[1] - 26), (C, "deferent's centre", C[1] + 2), (E, "Earth", E[1] + 30)):
+        body.append(_dot(*p, "ink", 2.6))
+        body.append(segment(p[0] - 4, p[1], 92, y - 4, "ink-3", 0.6))
+        body.append(text(88, y, name, "end", "ink-2", 10))
+    for p, name, dx, dy in ((page(*K), "epicycle's centre", 8, 16), (page(*P), "Mars", 8, -6)):
         body.append(_dot(*p, "ink", 2.8))
         body.append(text(p[0] + dx, p[1] + dy, name, "start", "ink-2", 10))
     tip = page(R + e + 8, 0)
     body.append(text(tip[0] - 4, tip[1] - 6, "apogee", "end", "ink-3", 10))
-    body.append(text(30, 30, "R = 60, e = 6 and 6, r = 39;30 (Almagest X.7)", "start", "ink-2", 10))
-    # right: the path round the Earth over fifteen years, the motions of Almagest IX.3
-    px, py, ps = 590.0, 250.0, 1.2
-    body.append(_dot(px, py, "ink", 3.0))
-    body.append(text(px, py + 18, "Earth", "middle", "ink-2", 10))
+    body.append(text(10, 20, "R = 60, e = 6 and 6, r = 39;30 (Almagest X.7)", "start", "ink-2", 10))
+    return svg(440, 380, "Ptolemy's model of Mars", "".join(body))
+
+
+def ptolemy_path():
+    """The path Ptolemy's model gives Mars round the Earth over fifteen years, with the mean
+    motions of Almagest IX.3: 42 revolutions in longitude and 37 of anomaly in 79 years."""
+    R, e, r = PTOLEMY_MARS["R"], PTOLEMY_MARS["e"], PTOLEMY_MARS["r"]
+    apogee = 115.5 * DEG
+    ca, sa = math.cos(apogee), math.sin(apogee)
+    px, py, ps = 180.0, 204.0, 1.6
+    body = [_dot(px, py, "ink", 3.0), text(px, py + 18, "Earth", "middle", "ink-2", 10)]
     track = []
     years = 79.0
     for k in range(0, 15 * 73 + 1):
@@ -294,8 +325,8 @@ def ptolemy_model():
         Xr, Yr = X * ca - Y * sa, X * sa + Y * ca
         track.append((px + ps * Xr, py - ps * Yr))
     body.append(_path(track, SERIES[1], 0.8))
-    body.append(text(px, 30, "the path it gives Mars, 15 years", "middle", "ink-2", 10))
-    return svg(760, 480, "Ptolemy's model of Mars", "".join(body))
+    body.append(text(10, 20, "the path it gives Mars, 15 years", "start", "ink-2", 10))
+    return svg(360, 384, "The path of Ptolemy's Mars round the Earth", "".join(body))
 
 
 # --- Chapter 3: the best Ptolemaic Mars against the true sky ----------------------------------
@@ -379,7 +410,7 @@ def ptolemy_error():
             years.append(year)
     for y in years:
         body.append(segment(frame.x(y), frame.y(1.5), frame.x(y), frame.y(1.35), SERIES[0], 2.0))
-    body.append(text(frame.x(1580.2), frame.y(1.22), "Tycho's oppositions", "start", SERIES[0], 10))
+    body.append(text(frame.x(1580.2), frame.y(1.08), "Tycho's oppositions", "start", SERIES[0], 10))
     return svg(580, 280, "Ptolemy's best Mars against the sky", "".join(body))
 
 
@@ -390,17 +421,20 @@ def copernicus_loop():
     """The Earth overtaking Mars, both on circles about the Sun: the line of sight every 20 days
     from 60 days before opposition to 60 after, and the direction of each among the stars."""
     a_mars, t_mars = 1.5237, 1.8809
-    cx, cy, s = 300.0, 330.0, 92.0
-    body = [_circle(cx, cy, s, "ink-3", 1.0), _circle(cx, cy, s * a_mars, "ink-3", 1.0)]
+    cx, cy, s = 300.0, 300.0, 92.0
+    body = []
+    for radius in (s, s * a_mars):  # the upper parts of the two orbits, where the overtaking happens
+        arc = [(cx + radius * math.cos(a * DEG), cy - radius * math.sin(a * DEG)) for a in range(-15, 196, 3)]
+        body.append(_path(arc, "ink-3", 1.0))
     body.append(_dot(cx, cy, SERIES[3], 4.5))
-    body.append(text(cx, cy + 18, "Sun", "middle", "ink-2", 10))
+    body.append(text(cx, cy - 10, "Sun", "middle", "ink-2", 10))
     scale_y, per_degree = 46.0, 22.0
     body.append(segment(cx - 10 * per_degree, scale_y, cx + 10 * per_degree, scale_y, "ink-3", 1.0))
     for d in range(-10, 11, 5):
         X = cx - d * per_degree
         body.append(segment(X, scale_y - 4, X, scale_y + 4, "ink-3", 1.0))
         body.append(text(X, scale_y - 9, f"{d:+d}°".replace("+0", "0").replace("-", "−"), "middle", "ink-3", 9))
-    body.append(text(cx + 10 * per_degree + 8, scale_y + 4, "direction among the stars", "start", "ink-3", 10))
+    body.append(text(cx, scale_y + 36, "direction among the stars, from the direction at opposition", "middle", "ink-3", 10))
     body.append(text(cx - 10 * per_degree - 8, scale_y + 4, "east", "end", "ink-3", 10))
     hits = copernicus_hits()
     for k in range(-3, 4):
@@ -410,7 +444,7 @@ def copernicus_loop():
         E = (cx + s * math.cos(ae), cy - s * math.sin(ae))
         M = (cx + s * a_mars * math.cos(am), cy - s * a_mars * math.sin(am))
         length = math.hypot(M[0] - E[0], M[1] - E[1])
-        far = (E[0] + (M[0] - E[0]) * (length + 70) / length, E[1] + (M[1] - E[1]) * (length + 70) / length)
+        far = (E[0] + (M[0] - E[0]) * (length + 54) / length, E[1] + (M[1] - E[1]) * (length + 54) / length)
         ink = SERIES[1] if k == 0 else SERIES[0]
         body.append(segment(*E, *far, ink, 0.9, None if k == 0 else "3 3"))
         body.append(_dot(*E, SERIES[0], 3.0))
@@ -420,9 +454,11 @@ def copernicus_loop():
         X = cx - hits[k + 3] * per_degree
         body.append(_dot(X, scale_y, "ink", 3.2))
         body.append(text(X, scale_y + 17, str(k + 4), "middle", "ink", 10))
-    body.append(text(cx, cy + s - 8, "the Earth's orbit", "middle", SERIES[0], 10))
-    body.append(text(cx, cy + s * a_mars - 8, "Mars's orbit", "middle", SERIES[1], 10))
-    return svg(720, 490, "The Earth overtaking Mars", "".join(body))
+    for radius, name, ink, at, anchor, dx in ((s, "the Earth's orbit", SERIES[0], 195, "start", 4),
+                                              (s * a_mars, "Mars's orbit", SERIES[1], -15, "start", 8)):
+        end = (cx + radius * math.cos(at * DEG), cy - radius * math.sin(at * DEG))
+        body.append(text(end[0] + dx, end[1] + (22 if radius == s else 4), name, anchor, ink, 10))
+    return svg(600, 366, "The Earth overtaking Mars", "".join(body))
 
 
 def copernicus_hits():
@@ -447,8 +483,8 @@ def transversals():
     """A stretch of 30 arcminutes of a quadrant's limb read by transversal dots, at the
     radius of Tycho's mural quadrant."""
     mm_per_arcmin = MURAL_RADIUS_MM * ARCMIN
-    s = 12.0  # pixels per millimetre on the page
-    left, top, height = 60.0, 50.0, 200.0
+    s = 16.0  # pixels per millimetre on the page
+    left, top, height = 40.0, 62.0, 200.0
     body = []
     width_mm = 30 * mm_per_arcmin
     x = lambda minutes: left + minutes * mm_per_arcmin * s
@@ -471,12 +507,19 @@ def transversals():
     body.append(text(rx + 6, top - 12, "the alidade's edge: 13′", "start", SERIES[1], 11))
     body.append(text(right + 14, top + 4, "outer arc", "start", "ink-3", 10))
     body.append(text(right + 14, top + height + 4, "inner arc", "start", "ink-3", 10))
-    body.append(text(left, 24, f"10′ of arc at radius 194 cm = {10 * mm_per_arcmin:.2f} mm along the limb", "start", "ink-2", 11))
+    body.append(text(left, 18, f"10′ of arc at radius 194 cm = {10 * mm_per_arcmin:.2f} mm along the limb", "start", "ink-2", 11))
     del width_mm
-    return svg(560, 300, "Reading a minute by transversal dots", "".join(body))
+    return svg(470, 310, "Reading a minute by transversal dots", "".join(body))
 
 
 # --- Chapter 3: Tycho's twelve oppositions on the orbit -----------------------------------------
+
+
+def upright(x, y, words, anchor="start", size=10, ink="ink"):
+    """Words that are names, not variables (a Roman numeral, a run's letter), kept upright: a tspan
+    keeps the build's math pass from setting them in italic."""
+    return (f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" font-size="{size}" style="fill:{colour(ink)}">'
+            f'<tspan>{html.escape(words)}</tspan></text>')
 
 
 def oppositions_orbit():
@@ -505,13 +548,13 @@ def oppositions_orbit():
         body.append(_dot(*P, SERIES[1], 3.2))
         body.append(_dot(*Q, SERIES[0], 2.4))
         L = page(radius(lon) + 0.22, lon)
-        body.append(text(L[0], L[1] + 4, numeral, "middle", "ink", 10))
+        body.append(upright(L[0], L[1] + 4, numeral, "middle", 10))
     body.append(segment(*page(0, perihelion), *page(radius(perihelion), perihelion), SERIES[1], 1.0, "5 3"))
     pp = page(radius(perihelion) + 0.5, perihelion)
     body.append(text(pp[0], pp[1], "perihelion", "middle", SERIES[1], 10))
-    body.append(text(30, 430, "longitude 0°, the equinox of date, to the right", "start", "ink-3", 10))
-    body.append(key(470, 360, [(SERIES[1], "Mars at opposition", "dot"), (SERIES[0], "the Earth, between", "dot")]))
-    return svg(640, 450, "Tycho's twelve oppositions of Mars", "".join(body))
+    body.append(text(20, 440, "longitude 0°, the equinox of date, to the right", "start", "ink-3", 10))
+    body.append(key(380, 22, [(SERIES[1], "Mars at opposition", "dot"), (SERIES[0], "the Earth, between", "dot")], size=10))
+    return svg(530, 450, "Tycho's twelve oppositions of Mars", "".join(body))
 
 
 # Kepler's vicarious hypothesis less the observed places, chapter 18 (1609, pp. 108-109), the

@@ -1,6 +1,6 @@
 # Solving many contacts at once
 
-Five steel balls 2 cm across hang in a row, each touching the next, and a sixth moment of the toy begins when the first, let fall from 15 degrees on a thread of 15 cm, reaches the others at 0.316 84 m/s. The last ball leaves. The others are not quite at rest, and how far from rest depends on the balls ({{ref:fig:outcomes}}):
+Five steel balls 2 cm across hang in a row from threads 15 cm long, each ball touching the next. The first is drawn aside to 15 degrees and let fall, and it reaches the others at 0.316 84 m/s. The last ball flies off. The others are not quite at rest, and how far from rest depends on the balls ({{ref:fig:outcomes}}):
 
 | balls | v₁ | v₂ | v₃ | v₄ | v₅ |
 |---|---|---|---|---|---|
@@ -74,10 +74,10 @@ The problem has a meaning in terms of energy. The kinetic energy after the impul
 
 f(λ) = ½ λᵀ A λ + bᵀ λ.  {#eq:energy}
 
-::: proof The contacts leave the least kinetic energy they can
-Claim: if A is positive semidefinite, λ solves {{ref:eq:lcp}} if and only if it makes f least among all λ ≥ 0.
+If A is positive semidefinite, λ solves {{ref:eq:lcp}} if and only if it makes f least among all λ ≥ 0.
 
-The idea: the gradient of f is A λ + b = u, the separation speeds, and {{ref:eq:lcp}} says that f cannot be lowered by any change that keeps the impulses non-negative.
+::: proof The contacts leave the least kinetic energy they can
+The gradient of f is A λ + b = u, the separation speeds, and {{ref:eq:lcp}} says that no change that keeps the impulses non-negative can lower f.
 
 1. Suppose λ makes f least over λ ≥ 0. If some uᵢ < 0, a small increase t of λᵢ keeps λ ≥ 0 and changes f by uᵢ t + ½ Aᵢᵢ t², which is negative for t small: a contradiction, so u ≥ 0.
 2. If λᵢ > 0 and uᵢ > 0, a small decrease of λᵢ lowers f in the same way, so λᵢ uᵢ = 0.
@@ -87,34 +87,30 @@ The idea: the gradient of f is A λ + b = u, the separation speeds, and {{ref:eq
 
 Of all the sets of impulses that push and never pull, the contacts take the one that leaves the least kinetic energy.
 
-::: proof A solution exists, and for a positive definite A it is unique
-Claim: if A is positive definite, {{ref:eq:lcp}} has exactly one solution. If A is only positive semidefinite and a solution exists, the velocities after the impulses are the same for every solution.
+If A is positive definite, {{ref:eq:lcp}} has exactly one solution. If A is only positive semidefinite and a solution exists, the velocities after the impulses are the same for every solution.
 
-The idea: a positive definite quadratic grows without bound, so it has a least value on the closed set λ ≥ 0; strict convexity makes that least point unique.
+::: proof A solution exists, and for a positive definite A it is unique
+A positive definite quadratic grows without bound, so it has a least value on the closed set λ ≥ 0, and strict convexity makes that least point unique.
 
 1. Let a > 0 be the smallest eigenvalue of A. Then f(λ) ≥ ½ a |λ|² − |b| |λ|, which exceeds f(0) = 0 for |λ| > 2|b|/a. The least value of f over λ ≥ 0 is therefore its least value over the closed and bounded set of λ ≥ 0 with |λ| ≤ 2|b|/a, which a continuous function attains.
-2. If λ and λ′ both give the least value F, their midpoint is also non-negative, and f((λ + λ′)/2) = (f(λ) + f(λ′))/2 − ⅛ (λ − λ′)ᵀ A (λ − λ′) < F unless λ = λ′. So the solution is unique, and by the previous claim it is the solution of {{ref:eq:lcp}}.
+2. If λ and λ′ both give the least value F, their midpoint is also non-negative, and f((λ + λ′)/2) = (f(λ) + f(λ′))/2 − ⅛ (λ − λ′)ᵀ A (λ − λ′) < F unless λ = λ′. So the solution is unique, and by the first proof it is the solution of {{ref:eq:lcp}}.
 3. For a semidefinite A, write the velocities after as w = w₀ + M⁻¹ Jᵀ λ. T is strictly convex in w, so two solutions with different velocities would give their midpoint, also admissible, a lower energy than the least: the velocities after agree, though the impulses may not.
 :::
 
 The impulses can then differ. A table on four legs standing on a rigid floor has a semidefinite A: any shares of its weight among the legs with the right total and the right moments satisfy the rigid conditions, and only the elasticity of the legs and the floor decides them.
 
 ::: example box Two corners of one box
-The strategy is to write A for a box resting on a floor at two corners, and solve {{ref:eq:lcp}} by trying the assignment in which both corners push.
-
-The solution starts from a box of mass m = 1 kg, width 0.4 m and height 0.2 m, so that its moment of inertia about its centre is I = m (w² + h²)/12 = 0.016 67 kg m². Its corners stand at x = ∓d from the centre, d = 0.2 m. With the normal upward, a corner at x separates at the speed u = v_y + x ω, where v_y is the box's upward velocity and ω its rate of turning. An impulse λ at a corner adds λ/m to v_y and x λ/I to ω, so
+A box of mass m = 1 kg, width 0.4 m and height 0.2 m rests on a floor at two corners. Its moment of inertia about its centre is I = m (w² + h²)/12 = 0.016 67 kg m². Its corners stand at x = ∓d from the centre, d = 0.2 m. With the normal upward, a corner at x separates at the speed u = v_y + x ω, where v_y is the box's upward velocity and ω its rate of turning. An impulse λ at a corner adds λ/m to v_y and x λ/I to ω, so
 
 A₁₁ = A₂₂ = 1/m + d²/I = 1 + 2.4 = 3.4 kg⁻¹,  A₁₂ = A₂₁ = 1/m − d²/I = −1.4 kg⁻¹.
 
 The negative entry says that a push at the left corner, through the turning it gives, opens the right one. Over a step dt the Earth's pull g gives the box the downward velocity g dt, so b = (−g dt, −g dt). If both corners push, A λ = −b, and by symmetry λ₁ = λ₂ = g dt/(A₁₁ + A₁₂) = m g dt/2. Both are positive and both separation speeds are zero, so the assignment is the solution.
 
-It signifies that each corner carries half the weight's impulse, as the statics of a symmetric box says. With g = 9.820 m/s² and dt = 1 ms, each corner gives 4.910 × 10⁻³ N s a step.
+With g = 9.820 m/s² and dt = 1 ms, a corner gives 4.910 × 10⁻³ N s a step, half the weight's impulse, as the statics of a symmetric box requires.
 :::
 
 ::: example discs Three touching discs struck at once
-The strategy is to treat the three discs of the opening as rigid, with restitution 1 at both contacts, and solve the two contacts together.
-
-The solution takes discs of mass m in a row, the first moving at v₀ into the other two, which touch it and each other. Contact 1 lies between discs 1 and 2, contact 2 between discs 2 and 3, each separating at u₁ = v₂ − v₁ and u₂ = v₃ − v₂. An impulse at contact j pushes the disc behind it back and the disc ahead forward, so
+Take the three discs of the opening as rigid, with restitution 1 at both contacts, and solve the two contacts together. The discs have mass m and lie in a row, the first moving at v₀ into the other two, which touch it and each other. Contact 1 lies between discs 1 and 2, contact 2 between discs 2 and 3, each separating at u₁ = v₂ − v₁ and u₂ = v₃ − v₂. An impulse at contact j pushes the disc behind it back and the disc ahead forward, so
 
 A = (1/m) [[2, −1], [−1, 2]].
 
@@ -124,7 +120,7 @@ Before the impulses, u⁻ = (−v₀, 0). With e = 1 at both, contact 1 must sep
 
 so λ₁ = ⁴⁄₃ m v₀ and λ₂ = ⅔ m v₀, both positive. The velocities after are v₁ = v₀ − λ₁/m = −⅓ v₀, v₂ = (λ₁ − λ₂)/m = ⅔ v₀ and v₃ = λ₂/m = ⅔ v₀.
 
-It signifies that Newton's law of restitution applied at every contact at once sends two discs out together and the first one back. Momentum and energy are kept: −⅓ + ⅔ + ⅔ = 1 and ⅑ + ⁴⁄₉ + ⁴⁄₉ = 1. Applied to the contacts one after the other, the first contact first, the same law gives (0, 0, 1). The rigid theory, with restitution at each contact, does not choose between them.
+Newton's law of restitution, applied at every contact at once, sends two discs out together and the first one back. Momentum and energy are kept: −⅓ + ⅔ + ⅔ = 1 and ⅑ + ⁴⁄₉ + ⁴⁄₉ = 1. Applied to the contacts one after the other, the first contact first, the same law gives (0, 0, 1). The rigid theory, with restitution at each contact, does not choose between them.
 :::
 
 ::: sim
@@ -139,7 +135,7 @@ Trying the 2ᵐ assignments is hopeless for a pile of a hundred boxes, and pivot
 
 and go on to the next contact with the new value. A sweep over all the contacts is a pass. Without the clamp at zero, {{ref:eq:pgs}} is the method of Gauss and Seidel for linear equations, each unknown solved from its own equation with the latest values of the others. With the clamp it is {{define:projected Gauss–Seidel}}, the projection being onto λᵢ ≥ 0.
 
-Each update is a minimization of the energy {{ref:eq:energy}} along one impulse. Along the axis of λᵢ,
+The update minimizes the energy {{ref:eq:energy}} along one impulse. Along the axis of λᵢ,
 
 f(λ + t eᵢ) = f(λ) + t uᵢ + ½ Aᵢᵢ t²,
 
@@ -152,10 +148,10 @@ The same iteration is used in games and in engineering under other names. Erin C
 Projected Gauss–Seidel on the box of {{ref:ex:box}}, in the plane of the two corners' impulses in units of m g dt, from no impulse (pink), with the curves on which the energy f of {{ref:eq:energy}} is constant (grey). Each update moves along one axis to the least value of f on it; the iterates step toward the solution (½, ½) and close on it by the factor (A₁₂/A₁₁)² = 0.1696 a pass.
 :::
 
-::: proof The passes converge
-Claim: if A is positive definite, projected Gauss–Seidel converges from any λ ≥ 0 to the solution of {{ref:eq:lcp}}.
+If A is positive definite, projected Gauss–Seidel converges from any λ ≥ 0 to the solution of {{ref:eq:lcp}}.
 
-The idea: every update lowers f by an amount that controls its own size, and f is bounded below, so the updates die away; a point where every update is zero solves the problem.
+::: proof The passes converge
+An update lowers f by an amount that bounds the update's own size. Since f is bounded below, the updates die away, and a point where every update is zero solves the problem.
 
 1. Write S for the map that makes one pass, λᵏ⁺¹ = S(λᵏ). S is continuous, being a composition of affine maps and maxima.
 2. Each update lowers f by at least ½ a t², with a > 0 the smallest diagonal entry of A. The values f(λᵏ) fall, and since f is bounded below on λ ≥ 0, the sum over all updates of ½ a t² is at most f(λ⁰) − min f. So the updates tend to zero, and |S(λᵏ) − λᵏ| → 0.
@@ -177,10 +173,10 @@ After many passes the error shrinks by the spectral radius ρ(G), the largest si
 
 Take n boxes of mass m stacked in a column, each touching the one below at a single point under its centre, so that no box turns. Number the contacts from the floor, contact j under box j, and let box 0 be the floor. Then uⱼ = vⱼ − vⱼ₋₁, and the impulse λⱼ adds λⱼ/m to vⱼ and takes it from vⱼ₋₁. A is 1/m times the tridiagonal matrix with 1 as its first diagonal entry (the floor does not move), 2 as the others, and −1 beside the diagonal.
 
-::: proof The rate of the passes on a column of n boxes
-Claim: ρ(G) = cos²(π/(2n)).
+For the column of n boxes the spectral radius of Gauss–Seidel's map is ρ(G) = cos²(π/(2n)).
 
-The idea: the iteration of Jacobi, which updates every contact from the values of the pass before, has eigenvectors that are cosines; for a tridiagonal matrix, the eigenvalues of Gauss–Seidel's map are the squares of Jacobi's.
+::: proof The rate of the passes on a column of n boxes
+Jacobi's iteration, which updates every contact from the values of the pass before, has cosines for its eigenvectors, and for a tridiagonal matrix the eigenvalues of Gauss–Seidel's map are the squares of Jacobi's.
 
 1. Jacobi's error map is D⁻¹(L + U). Its eigenvalues μ satisfy (L + U) x = μ D x, which row by row reads x₂ = μ x₁, (xⱼ₋₁ + xⱼ₊₁)/2 = μ xⱼ for 1 < j < n, and xₙ₋₁/2 = μ xₙ.
 2. Try xⱼ = cos((j − 1)θ) with μ = cos θ. The first row holds, since x₂ = cos θ. The middle rows hold by cos((j − 2)θ) + cos(jθ) = 2 cos θ cos((j − 1)θ). The last row is the middle rule with xₙ₊₁ = cos(nθ) = 0, so θ = (2k − 1)π/(2n), k = 1, …, n: n distinct eigenvalues, the largest in size cos(π/(2n)).
@@ -188,14 +184,14 @@ The idea: the iteration of Jacobi, which updates every contact from the values o
 4. So det(γ D − γ L − U) = det(γ D − √γ (L + U)) = γ^{n/2} det(√γ D − (L + U)), and γ is an eigenvalue of G when and only when √γ is an eigenvalue of Jacobi's map. The largest is cos²(π/(2n)).
 :::
 
-For large n, cos²(π/(2n)) ≈ 1 − π²/(4n²), and a factor of ten takes about (4 ln 10/π²) n² = 0.933 n² passes. The count grows as the square of the height of the stack. A push at the top reaches the floor one contact per update, and the floor's reply must climb back. For three boxes ρ = 0.75; for ten, 0.9755.
+For large n, cos²(π/(2n)) ≈ 1 − π²/(4n²), and a factor of ten takes about (4 ln 10/π²) n² = 0.933 n² passes. A push at the top reaches the floor one contact per update, and the floor's reply must climb back. For three boxes ρ = 0.75; for ten, 0.9755.
 
 Boxes that touch at two corners and can turn are slower. Their A is the column's matrix with each entry 1/m replaced by the 2 by 2 block of {{ref:ex:box}}, and its rates, found by iterating {{ref:eq:gs-error}} to convergence, are 0.821 for three boxes and 0.9826 for ten: 11.7 and 131 passes for each factor of ten. A corner's push also sets its box turning, which the other corner must undo.
 
-A heavy box on a light one is worse still. For two boxes in a column, the lower of mass m₁ and the upper of mass m₂, Jacobi's eigenvalue satisfies μ² = (1/m₁)²/((1/m₁)(1/m₁ + 1/m₂)) = m₂/(m₁ + m₂), and by the claim ρ(G) = m₂/(m₁ + m₂), the upper box's share of the mass. A box of 1 kg on one of 10 g gives ρ = 0.990, and each factor of ten takes 231 passes; the same boxes the other way up give ρ = 0.0099, and one pass all but solves the problem. Catto drew the same rule from his stacks: "heavy objects can support light objects, but not vice-versa".[@catto2005iterative, §9.2] The light box below must carry the heavy one's weight, and each pass passes on to it only its own share.
+A heavy box on a light one is worse still. For two boxes in a column, the lower of mass m₁ and the upper of mass m₂, Jacobi's eigenvalue satisfies μ² = (1/m₁)²/((1/m₁)(1/m₁ + 1/m₂)) = m₂/(m₁ + m₂), and by the rule just proved ρ(G) = m₂/(m₁ + m₂), the upper box's share of the mass. A box of 1 kg on one of 10 g gives ρ = 0.990, and each factor of ten takes 231 passes; the same boxes the other way up give ρ = 0.0099, and one pass all but solves the problem. Catto drew the same rule from his stacks: "heavy objects can support light objects, but not vice-versa".[@catto2005iterative, §9.2] The light box below must carry the heavy one's weight, and each pass passes on to it only its own share.
 
 ::: sim
-`physics/constraints/constraint.py`, `_passes` and `_update`, make the passes: each row's change is (target − rate)/K, computed on nominal values (A8.8), and its total is clamped, a normal row at zero (A7.6) and a friction row at ±μ times its partner's current normal impulse (A8.1). A row that ends the passes sticking at its ceiling slides instead, and the passes are made again (A8.2). The number of passes is fixed, ten by default as in box2d-lite's sample (A7.7; the language's line `iterations`); no test of convergence stops them early or runs them longer. `_largest_residual` records, after each pass, the largest amount by which a row's speed misses its target, a row left with no push counting only if it still closes and a friction row at its bound not counting, and `Scene.constraint_log` returns the record step by step. The engine has no pivoting solver: the passes are its only method for the problem of {{ref:eq:lcp}}, and their ranges are estimated afterwards, not proven (A8.8).
+`physics/constraints/constraint.py`, `_passes` and `_update`, make the passes: each row's change is (target − rate)/K, computed on nominal values (A8.8), and its total is clamped, a normal row at zero (A7.6) and a friction row at ±μ times its partner's current normal impulse (A8.1). A row that ends the passes sticking at its ceiling slides instead, and the passes are made again (A8.2). The number of passes is fixed, ten by default as in box2d-lite's sample (A7.7; the language's line `iterations`); no test of convergence stops them early or runs them longer. `_largest_residual` records, after each pass, the largest amount by which a row's speed misses its target, a row left with no push counting only if it still closes and a friction row at its bound not counting, and `Scene.constraint_log` returns the record step by step. The engine has no pivoting solver: the passes are its only method for the problem of {{ref:eq:lcp}}, and their ranges are estimates made afterwards (A8.8).
 :::
 
 ## A memory {#sec:warm}
@@ -229,15 +225,13 @@ A run with contacts can be advanced in two ways. An *event-driven* run integrate
 Two things stop it. Contacts that act at the same instant, as in the cradle of touching balls, need a rule for several at once, and {{ref:ex:discs}} showed that the rigid theory with Newton's law offers two. And contacts can come in infinite number in finite time.
 
 ::: example zeno A ball bouncing to rest
-The strategy is to add up the flights of a ball dropped onto a rigid floor with a coefficient of restitution e < 1.
-
-The solution starts from the ball leaving the floor at the speed v. It returns after 2v/g and leaves at e v, returns after 2 e v/g, and so on. The flights take
+A ball leaves a rigid floor at the speed v, and the coefficient of restitution is e < 1. It returns after 2v/g and leaves at e v, returns after 2 e v/g, and so on. The flights take
 
 T = (2v/g)(1 + e + e² + ⋯) = 2v/(g (1 − e)).
 
 With v = 1 m/s, e = 0.8 and g = 9.82 m/s², T = 2/(9.82 × 0.2) s = 1.018 s.
 
-It signifies that the ball makes infinitely many impacts in 1.018 s and is then at rest on the floor. An event-driven run must find every impact, and it never reaches 1.018 s; resting contact, which a stack is made of, is the limit of such impacts.
+The ball makes infinitely many impacts in 1.018 s and is then at rest on the floor. An event-driven run must find every impact, and it never reaches 1.018 s; resting contact, which a stack is made of, is the limit of such impacts.
 :::
 
 ### Inside a contact
@@ -249,9 +243,7 @@ K = (4/3) E* √R*,  E* = E/(2(1 − ν²)),  R* = R/2,
 for two equal balls of radius R, Young's modulus E and Poisson's ratio ν.[@hertz1882, 168–171] For E = 210 GPa, ν = 0.30 and R = 1 cm, nominal values for carbon steel, E* = 1.154 × 10¹¹ Pa, R* = 5 mm and K = 1.088 × 10¹⁰ N/m³ᐟ².
 
 ::: example hertz-time How long two steel balls touch
-The strategy is to follow the overlap x of two equal balls meeting head on, as a body of the reduced mass m* = m/2 on the force K x^{3/2}, and find its greatest value and the time it lasts.
-
-The solution uses the energy of the relative motion: ½ m* v² = ½ m* ẋ² + (2/5) K x^{5/2}, since (2/5) K x^{5/2} is the potential whose slope is K x^{3/2}. The overlap is greatest where ẋ = 0:
+The overlap x of two equal balls meeting head on moves as a body of the reduced mass m* = m/2 under the force K x^{3/2}. The energy of the relative motion is kept: ½ m* v² = ½ m* ẋ² + (2/5) K x^{5/2}, since (2/5) K x^{5/2} is the potential whose slope is K x^{3/2}. The overlap is greatest where ẋ = 0:
 
 x_max = (5 m* v²/(4K))^{2/5}.
 
@@ -263,7 +255,7 @@ with y = x/x_max. The last integral, worked by the substitution y = 1 − z² th
 
 x_max = (5 × 0.016 44 × 0.316 84²/(4 × 1.088 × 10¹⁰))^{2/5} m = 8.150 μm,  t = 2 × 1.4716 × 8.150 μm/0.316 84 m/s = 75.71 μs.
 
-It signifies that a blow between steel balls lasts a few tens of microseconds and presses them together by a few micrometres. A step that resolves the force inside a blow must be a small fraction of 75.7 μs.
+A blow between steel balls lasts a few tens of microseconds and presses them together by a few micrometres. A step that resolves the force inside a blow must be a small fraction of 75.7 μs.
 :::
 
 The cradle of touching balls, run with Hertz's law through the general solver, gives the outcome in the table that opens this interlude, and {{ref:fig:velocities}} shows how it arises. Ball 2 starts moving before ball 1 has stopped, ball 3 before ball 2 has given up its velocity, and the pulse that runs down the row spreads as it goes; when the contacts open, each ball has kept a little of what passed through it. Hutzler and his coauthors report the same pattern from an earlier computation of five balls with Hertz's law: "Herrmann and Seitz found that after the first collision, balls 1, 2, and 3 move backward, while balls 4 and 5 move forward with ball 4 carrying about 12% of the initial momentum of the incident ball."[@hutzler2004rocking, §I] In the run, balls 1 to 3 move backward and ball 4 carries 12.70 per cent.
@@ -275,10 +267,10 @@ The velocities of the five balls of the touching cradle through the blow, from t
 
 How stiff the balls are does not change the outcome, so long as they touch.
 
-::: proof The outcome of touching balls does not depend on the stiffness
-Claim: if every contact presses with F = K xᵖ for one exponent p, balls that touch at the start leave with velocities that do not depend on K.
+If every contact presses with F = K xᵖ for one exponent p, balls that touch at the start leave with velocities that do not depend on K.
 
-The idea: changing K is the same as changing the units of length and time, and the outcome, a set of velocities that started from given velocities, is a number that such a change of units leaves alone.
+::: proof The outcome of touching balls does not depend on the stiffness
+Changing K is the same as changing the units of length and time. The outcome is a set of velocities reached from given velocities, and such a change of units leaves it alone.
 
 1. Let x(t) solve the equations m ẍ = Σ K xᵖ for given starting velocities and overlaps all zero, and let the stiffness become λK.
 2. Try x̃(t) = a x(t/c). Its velocities are (a/c) ẋ(t/c) and its accelerations (a/c²) ẍ(t/c); the forces become λK aᵖ xᵖ. The equations hold if a/c² = λ aᵖ, and the starting velocities are the same if a/c = 1.
@@ -309,7 +301,7 @@ The errors of the touching Hertz cradle against the step, on logarithmic axes, f
 :::
 
 ::: sim
-The engine's rigid contacts are stepped, not driven by events: each step moves the bodies, finds the contacts by their outlines, and solves every island of touching bodies by the passes of {{ref:sec:pgs}} at the level of the velocities, with Newton's law as the target −e u⁻ of each fresh contact (A7.6, A7.7). That is a stepper of the kind of Moreau's and Jean's, with three limits a run shows. Touching bodies take the rigid answer of {{ref:ex:discs}}: `CRADLE_RIGID_TOUCHING` gives (−⅓, ⅔, ⅔). Overlap left by a step stays unless a position correction is chosen (A7.11, A8.7: `projection`, or Baumgarte's `baumgarte` with its fraction 0.2 and slop 0.01 mm). And the ranges of the velocities are estimated and widen with every contact solved without a memory: `DOMINO_ROW_RIGID`, four dominoes as rigid boxes with friction, stops at 0.1005 s, after the first domino strikes the second, when the first domino's angle has a range wider than ±8 rad (A7.19). The general path has no rigid contact: its worlds write each contact as a potential of the overlap, Hertz's (2/5) K x^{5/2} or a linear spring's, and resolve the blow in time. The cradles of this section are `NEWTONS_CRADLE_HERTZ`, `NEWTONS_CRADLE_LINEAR` and `NEWTONS_CRADLE_GAPS`, five balls along a row whose coordinates are the striker's place and the four gaps, so that each contact is a function of one coordinate. Over a blow of 76 μs the threads, whose swing takes 0.78 s, and the planet's pull are left out, a labelled idealization of each world; the striker's speed is the one the pull gives a fall from 15° on 15 cm. The language has no unit with a half power, so Hertz's stiffness is written in N/m² and the potential as (2/5) K x² √(x · 1 m); the compiler forms the Lagrangian and emits its Störmer–Verlet step, which `tools/book_figures/emitted_runs.py` runs as C on doubles (0.1 to 0.3 s a run). Written with the balls' places as coordinates instead, the emitted step expands the square of each overlap into a polynomial whose terms cancel, and the force on balls 0.1 mm apart came out of the size of their weight: a gap of the emitter, listed in the outline.
+The engine advances its rigid contacts by steps: each step moves the bodies, finds the contacts by their outlines, and solves every island of touching bodies by the passes of {{ref:sec:pgs}} at the level of the velocities, with Newton's law as the target −e u⁻ of each fresh contact (A7.6, A7.7). That is a stepper of the kind of Moreau's and Jean's, with three limits a run shows. Touching bodies take the rigid answer of {{ref:ex:discs}}: `CRADLE_RIGID_TOUCHING` gives (−⅓, ⅔, ⅔). Overlap left by a step stays unless a position correction is chosen (A7.11, A8.7: `projection`, or Baumgarte's `baumgarte` with its fraction 0.2 and slop 0.01 mm). And the ranges of the velocities are estimated and widen with every contact solved without a memory: `DOMINO_ROW_RIGID`, four dominoes as rigid boxes with friction, stops at 0.1005 s, after the first domino strikes the second, when the first domino's angle has a range wider than ±8 rad (A7.19). The general path has no rigid contact: its worlds write each contact as a potential of the overlap, Hertz's (2/5) K x^{5/2} or a linear spring's, and resolve the blow in time. The cradles of this section are `NEWTONS_CRADLE_HERTZ`, `NEWTONS_CRADLE_LINEAR` and `NEWTONS_CRADLE_GAPS`, five balls along a row whose coordinates are the striker's place and the four gaps, so that each contact is a function of one coordinate. Over a blow of 76 μs the threads, whose swing takes 0.78 s, and the planet's pull are left out, a labelled idealization of each world; the striker's speed is the one the pull gives a fall from 15° on 15 cm. The language has no unit with a half power, so Hertz's stiffness is written in N/m² and the potential as (2/5) K x² √(x · 1 m); the compiler forms the Lagrangian and emits its Störmer–Verlet step, which `tools/book_figures/emitted_runs.py` runs as C on doubles (0.1 to 0.3 s a run). Written with the balls' places as coordinates instead, the emitted step expands the square of each overlap into a polynomial whose terms cancel, and the force on balls 0.1 mm apart came out of the size of their weight: a gap of the emitter, listed in the outline.
 :::
 
 ## The domino wave {#sec:dominoes}

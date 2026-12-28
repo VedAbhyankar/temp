@@ -2,15 +2,15 @@
 
 Bore a hole in the side of a tall vessel full of water and the water leaves it as a jet that curves down to the floor. Bore a second hole lower down and its jet leaves faster and carries farther. Evangelista Torricelli{{index:Torricelli, Evangelista}} gave the rule in 1644, in a paragraph on the motion of water within his book on the motion of heavy bodies, *De motu gravium*, printed in his *Opera geometrica*: the water at the hole moves as fast as a drop of it would move had it fallen freely from the level of the surface down to the hole.[@torricelli1644opera; @gliozzi1976torricelli] He reached it by watching a jet turned upward. It rose almost, though never quite, to the level of the water in the vessel, and he supposed that without the resistance of the air it would reach that level exactly. A drop thrown up with the speed it gains in falling a height rises that same height ({{ref:ch:5}}), so the jet leaves the hole with the speed of a fall from the surface.
 
-::: forms Torricelli, De motu gravium (1644), on the motion of water
-"The velocity of the jet at the point of efflux is equal to that which a single drop of the liquid would have if it could fall freely in a vacuum from the level of the top of the liquid at the orifice of efflux." And "if the hole is made in a wall of the receptacle, the jet of fluid will be parabolic in form". (Torricelli's proposition in the words of the *Dictionary of Scientific Biography*; his Latin is not quoted here.)[@gliozzi1976torricelli]
+::: forms Torricelli, De motu gravium (1644), Book II, the supposition on the motion of water
+"Aquas violenter erumpentes in ipso eruptionis puncto eundem impetum habere, quem haberet grave aliquod, sive ipsius aquae gutta una, si ex suprema eiusdem aquae superficie usque ad orificium eruptionis naturaliter cecidisset": that water bursting out with force has, at the very point of its bursting out, the same impetus that a heavy body, or one drop of the same water, would have if it had fallen naturally from the top surface of that water down to the opening.[@torricelli1644opera, 191]
 ::: modern
 v = √(2 g h),
 
-with h the depth of the hole below the surface and g the acceleration of free fall. The speed is that of equation (12.5), the speed gained in a fall from rest through h. The parabola is that of {{ref:ch:6}}: a jet that leaves the side horizontally at the speed v from a hole at the height y above the floor reaches the floor at the distance v √(2y/g) = 2 √(h y).
+with h the depth of the hole below the surface and g the acceleration of free fall: the speed gained in a fall from rest through h, equation {{num:eq:12/speed-height}}. A jet that leaves the side horizontally at v from a hole at the height y above the floor falls along the parabola of {{ref:ch:6}} and reaches the floor at the distance v √(2y/g) = 2 √(h y).
 :::
 
-The rule makes the depth of the hole the only thing that matters, and not the shape of the vessel or the amount of water above the hole. {{ref:fig:jets}} draws the three jets from a vessel 0.40 m tall standing on a table 0.20 m high, full to the brim. The hole 0.20 m down, halfway between the surface and the floor, throws farthest: the reach 2√(h y) with h + y fixed is greatest when h = y.
+By the rule, only the depth of the hole matters; the shape of the vessel and the amount of water above the hole drop out. {{ref:fig:jets}} draws the three jets from a vessel 0.40 m tall standing on a table 0.20 m high, full to the brim. The hole 0.20 m down, halfway between the surface and the floor, throws farthest: the reach 2√(h y) with h + y fixed is greatest when h = y.
 
 ::: figure jets
 {{svg:ch16.fluids_tank_jets}}
@@ -37,7 +37,7 @@ h = h₀ (1 − t/T)²,  T = (1/r) √(2 h₀/g),  {#eq:drain}
 
 where T is the time to empty. The speed of the jet falls with the root of the level, so the last of the water takes longer to leave than the first. A vessel drained this way is a water clock whose level falls fastest at the start.
 
-Equation {{num:eq:drain}} takes the jet to move at every instant as fast as the level of that instant demands. Two things make that an approximation. The water at the surface also moves, at the speed r v, so the level is not at rest and the jet is a little faster than √(2 g h). And when the hole is first opened the water is at rest; it must be set moving, and the column takes a little time to reach its speed. Both effects come from the same law, and they are small for a small hole.
+Equation {{num:eq:drain}} takes the jet to move at every instant as fast as the level of that instant demands. Two things make that an approximation. The water at the surface also moves, at the speed r v, so the level is not at rest and the jet is a little faster than √(2 g h). And when the hole is first opened the water is at rest; it must be set moving, and the column takes a little time to reach its speed. Both are small for a small hole.
 
 The world `TORRICELLI_TANK` follows them. A cylinder 0.30 m across holds water 0.50 m deep, and Newton's hole, 5/8 inch across, is opened in its bottom; the jet narrows to Newton's 0.7056 of the hole, so that the ratio of the jet's section to the vessel's is r = 1.976 × 10⁻³. The world states two laws: continuity, equation {{num:eq:continuity-tank}}, and the equation of motion of the water along a line that runs from the surface down to the narrowest section of the jet, which Section {{num:sec:euler}} derives. The run gives the drain of {{ref:fig:drain}}. The level reaches 2.559 mm at 150 s, against 2.585 mm by equation {{num:eq:drain}} with the factor 1/(1 − r²) of the moving surface included; over the whole drain the run and the closed form never differ by more than 0.046 mm. At 50 s the jet moves at 2.163 00 m/s and √(2 g h) at that level is 2.162 85 m/s. The start is quick: the jet reaches nine tenths of its full speed, 3.132 m/s, 15.9 ms after the hole opens, and 99 per cent of it after 28.7 ms.
 
@@ -54,7 +54,7 @@ Torricelli's rule makes a pressure into a speed. Water at rest at the depth h pr
 
 p = p₀ + ρ g h,  {#eq:hydrostatic}
 
-with p₀ the pressure at the surface, here the air's, and ρ the density of the liquid in kg/m³. Torricelli's speed is the speed at which the excess pressure ρ g h, released, sets the water moving: ½ ρ v² = ρ g h. That equality is a statement about energy, and it took a theory of the moving fluid to make it a law.
+with p₀ the pressure at the surface, here the air's, and ρ the density of the liquid in kg/m³. Torricelli's speed is the speed at which the excess pressure ρ g h, released, sets the water moving: ½ ρ v² = ρ g h. That equality weighs the kinetic energy of the water against the work of the pressure, and it took a theory of the moving fluid to make it a law.
 
 ## Hydrodynamica {#sec:hydrodynamica}
 
@@ -70,12 +70,12 @@ p − p₀ = ρ g a (1 − 1/n²),
 with p the pressure in the tube, p₀ the air's, ρ g a the excess pressure at the depth of the tube in water at rest, and n = A_tube/A_opening. Bernoulli measures a speed by the height of fall that produces it, as Euler did ({{ref:ch:12}}): the water leaves the opening with the speed of a fall through a, and moves through the tube n times more slowly, with the speed of a fall through a/nn. The pressure falls short of the pressure at rest by exactly that height: the wall's pressure is the head a less the height that produces the tube's speed. Bernoulli reaches the result by fixing the constant of the proportion with the case of an opening infinitely small, n infinite, where the water does not move and presses with the whole of a.
 :::
 
-The modern statement of what Bernoulli found holds along any thin tube of flow, and it follows from the work–energy theorem of {{ref:ch:13}}.
+The modern statement of what Bernoulli found follows from the work–energy theorem of {{ref:ch:13}}.
+
+In the steady flow of a liquid that cannot be compressed and has no friction, the sum p + ½ ρ v² + ρ g z has the same value at every section of a thin tube of flow, z being the height of the section.
 
 ::: proof Bernoulli's equation for a steady flow
-Claim: in the steady flow of a liquid that cannot be compressed and has no friction, the sum p + ½ ρ v² + ρ g z has the same value at every section of a thin tube of flow, z being the height of the section.
-
-The idea: follow the water between two sections for a short time. Its motion changes only by trading a slice at the entrance for a slice at the exit, and the work of the pressures and of the weight pays for the change of its kinetic energy.
+Follow the water between two sections for a short time. Its motion changes only by trading a slice at the entrance for a slice at the exit, and the work of the pressures and of the weight pays for the change of its kinetic energy.
 
 1. Let the tube have the areas A₁ and A₂ at two sections, with the speeds v₁ and v₂, the pressures p₁ and p₂ and the heights z₁ and z₂. In the time dt the water between the sections moves on; the water at section 1 advances v₁ dt and the water at section 2 advances v₂ dt. The liquid cannot be compressed, so the two slices hold the same volume, dV = A₁ v₁ dt = A₂ v₂ dt.
 2. The flow is steady, so the water between the two new positions of the sections looks the same as before: same speeds at the same places. The kinetic energy of the moving water therefore changes only by the slice that left the inlet region and the slice that arrived at the outlet: ½ ρ dV (v₂² − v₁²).
@@ -156,7 +156,7 @@ A stream of speed U past a circular cylinder of radius a, centred on the origin,
 Far from the cylinder ψ approaches U y, the stream undisturbed; on the circle x² + y² = a², ψ = 0, so the circle is a streamline. It remains to check that ψ obeys Laplace's equation.
 
 ::: proof The cylinder's stream function obeys Laplace's equation
-The idea: U y obeys it at once, so it is enough to check the second part, f = y/(x² + y²); write r² = x² + y².
+The term U y obeys it at once, so it is enough to check the second part, f = y/(x² + y²), with r² = x² + y².
 
 1. ∂f/∂x = −2 x y/r⁴, and differentiating again, ∂²f/∂x² = (−2 y r² + 8 x² y)/r⁶ = (6 x² y − 2 y³)/r⁶.
 2. ∂f/∂y = (r² − 2 y²)/r⁴ = (x² − y²)/r⁴, and ∂²f/∂y² = (−2 y r² − 4 y (x² − y²))/r⁶ = (−6 x² y + 2 y³)/r⁶.
@@ -189,10 +189,10 @@ A body moving at a steady speed through a perfect fluid, incompressible, without
 
 The paradox does not need the symmetry of the cylinder. Momentum gives a proof for any body.
 
-::: proof No drag on a body of any shape
-Claim: in a steady plane flow of a perfect fluid without rotation and without circulation round the body, approaching the body as a uniform stream U, the force on the body is zero.
+In a steady plane flow of a perfect fluid without rotation and without circulation round the body, approaching the body as a uniform stream U, the force on the body is zero.
 
-The idea: the force on the body is the momentum carried in through any closed line round it, and on a line far enough away that flux is as small as you please.
+::: proof No drag on a body of any shape
+The force on the body is the momentum carried in through any closed line round it, and on a line far enough away that flux is as small as you please.
 
 1. Draw a closed line C round the body, in the fluid. The water between the body and C has a steady motion, so its momentum does not change. The forces on it are the pressure on C, the push of the body, equal and opposite to the force 𝐅 on the body, and the momentum carried across C by the moving water. So 𝐅 = −∮_C (p 𝐧 + ρ 𝐯 (𝐯·𝐧)) dl, with 𝐧 the outward normal. The right side has the same value for every C round the body.
 2. Far from the body the velocity is U plus a disturbance 𝐯′ that, for a flow without circulation, falls off as 1/r², like the second term of equation {{num:eq:cylinder}}. By Bernoulli's equation p = p_∞ − ρ U 𝐞̂_x·𝐯′ − ½ ρ |𝐯′|².
@@ -211,7 +211,7 @@ Streamlines of the steady flow from the two runs, the stream coming from the lef
 
 For the cylinder the force along the stream comes out below 10⁻¹⁵ of the scale ½ ρ U² × 2a on each of three squares round the body, of half-sides 0.2, 0.3 and 0.4 m. The grid is symmetric fore and aft like the body, so that zero is exact to rounding and shows only that the reduction keeps the symmetry. The shape of the flow is the stronger check. On a circle 1.5 radii from the centre the stream function stays within 0.0057 m²/s of equation {{num:eq:cylinder}}, and the pressure coefficient (p − p_∞)/(½ ρ U²) within 0.098 of the closed form ({{ref:fig:pressure}}). On a grid of half as many cells the stream function's departure is 0.0061 m²/s, almost the same, and the pressure's is 0.255. The first comes from the duct, whose walls, three diameters from the body, crowd the stream past it; the second shrinks as the cells do.
 
-The egg is the real test. Its pressure on the same circle is not matched point for point fore and aft: at 65 degrees from the downstream direction and at the mirrored point 115 degrees from it, the coefficients differ by 0.29. Yet the force along the stream comes to 2.26, 2.08 and 2.06 × 10⁻⁴ of ½ ρ U² × 2a on the three squares, and to 2.9, 2.2 and 2.2 × 10⁻⁴ on the coarser grid; across the stream it is below 10⁻¹². A remainder that hardly changes with the grid is not the grid's. It belongs to the duct, whose ends hold the stream exactly uniform three body lengths from the body, where the open stream is not yet quite uniform. The paradox is a statement about a body in an unbounded stream, and in the duct its remainder is two parts in ten thousand of ½ ρ U² times the body's width, the scale of the drag on a blunt body in real water.
+The egg is the real test. Its pressure on the same circle is not matched point for point fore and aft: at 65 degrees from the downstream direction and at the mirrored point 115 degrees from it, the coefficients differ by 0.29. Yet the force along the stream comes to 2.26, 2.08 and 2.06 × 10⁻⁴ of ½ ρ U² × 2a on the three squares, and to 2.9, 2.2 and 2.2 × 10⁻⁴ on the coarser grid; across the stream it is below 10⁻¹². A remainder that hardly changes with the grid is not the grid's. It belongs to the duct, whose ends hold the stream exactly uniform three body lengths from the body, where the open stream is not yet quite uniform. D'Alembert's argument concerns a body in an unbounded stream; in the duct its remainder is two parts in ten thousand of ½ ρ U² times the body's width, the scale of the drag on a blunt body in real water.
 
 ::: figure pressure
 {{svg:ch16.fluids_ring_pressure}}
@@ -285,7 +285,7 @@ Bernoulli's equation at the surface, where the pressure is the air's. Given q an
 
 The world `SILL_IN_A_STREAM` states equations {{num:eq:shallow}} on a channel 6 m long of 600 cells, raises the sill out of the bed over about twenty seconds, and runs to 200 s. Nothing in it states equation {{num:eq:shallow-bernoulli}}.
 
-ZZ_SILL_NUMBERS
+At 200 s the stream has settled. Upstream it carries q = 0.030 m²/s with the Bernoulli sum E = 1.026 m²/s² (g taken as 9.81 m/s²). Over the crest of the sill the water runs at 0.391 m/s and is 0.076 73 m deep, so the surface stands 3.3 mm lower there than upstream; the cubic gives 0.076 81 m for the same q and E. Along the whole channel the run's flux stays within 8.6 × 10⁻⁶ m²/s of q and its Bernoulli sum within 6.6 × 10⁻⁴ m²/s² of E, departures of 3 and 6 parts in 10⁴ ({{ref:fig:sill}}). On 1200 cells every departure is a quarter of these, the order 2 of the central differences, so they are the grid's error: the equations of motion, stepped, carry Bernoulli's sum along the stream though no line of the world states it.
 
 ::: figure sill
 {{svg:ch16.fluids_sill}}
@@ -293,7 +293,7 @@ The stream over the sill from the run at 200 s. Above: the bed (black) and the s
 :::
 
 ::: sim
-`worlds/book/SILL_IN_A_STREAM.scene` writes equations {{num:eq:shallow}} as two `equation` rows, `level.t = -(flow * level.x + level * flow.x) - filter * level.x.x.x.x` and `flow.t = -flow * flow.x - grav * level.x + ... - filter * flow.x.x.x.x`, the bed's slope written out as the derivative of the sill's Gaussian times the factor 1 − exp(−t/20 s) that raises it. The solver replaces each derivative by its central difference of second order and steps the 1202 values by the classical Runge–Kutta rule at 0.004 s (the method of lines, annex C.5). Central differences leave the grid's shortest wave, the values alternating from cell to cell, without any restoring force, and a first run without a filter kept such a wave of 0.8 mm in the depth; the fourth-order term of 10⁻⁹ m⁴/s damps it in a quarter of a second and changes the smooth flow by less than a millionth of each term. The ends of the channel hold the stream's depth and speed. A second run on 300 cells gives the order of the error.
+`worlds/book/SILL_IN_A_STREAM.scene` writes equations {{num:eq:shallow}} as two `equation` rows, `level.t = -(flow * level.x + level * flow.x) - filter * level.x.x.x.x` and `flow.t = -flow * flow.x - grav * level.x + ... - filter * flow.x.x.x.x`, the bed's slope written out as the derivative of the sill's Gaussian times the factor 1 − exp(−t/20 s) that raises it. The solver replaces each derivative by its central difference of second order and steps the 1202 values by the classical Runge–Kutta rule at 0.004 s (the method of lines, annex C.5). Central differences leave the grid's shortest wave, the values alternating from cell to cell, without any restoring force, and a first run without a filter kept such a wave of 0.8 mm in the depth; the fourth-order term of 10⁻⁹ m⁴/s damps it in a quarter of a second and changes the smooth flow by less than a millionth of each term. The ends of the channel hold the stream's depth and speed. A run on 1200 cells at 0.002 s gives the order of the error. On 300 cells, five to the sill's half-width, the solver's stability check (A10.38) refuses 0.004 s once the flow over the sill has formed, and at 0.002 s the flux at the crest comes out 7 per cent low: that grid does not resolve the sill.
 :::
 
 ## Viscosity {#sec:viscosity}
@@ -317,7 +317,7 @@ The Navier–Stokes equation gives Poiseuille's law. In a long straight tube of 
 the bracket being ∂²u/∂y² + ∂²u/∂z² for a function of r = √(y² + z²) alone.
 
 ::: proof The flow through a tube
-The idea: equation {{num:eq:pipe}} is the derivative of a product, and integrates twice.
+The left side of equation {{num:eq:pipe}} is the derivative of a product, so the equation integrates twice.
 
 1. The bracket is (1/r) d(r du/dr)/dr, so d(r du/dr)/dr = −(Δp/(μL)) r.
 2. Integrating, r du/dr = −(Δp/(2μL)) r² + c. The speed has a finite slope on the axis, so c = 0, and du/dr = −(Δp/(2μL)) r.
@@ -350,7 +350,7 @@ The mean speed in the tube is 0.490 m/s, and the number ρ v D/μ that Chapter 1
 
 ## Advection on a grid {#sec:advection}
 
-Every equation of this chapter carries something with the flow: Euler's u ∂u/∂x carries the velocity, and a dye in the water is carried the same way. The simplest of these laws is the *advection*{{index:advection}} of a dye f by a stream of fixed speed U along a line,
+Euler's term u ∂u/∂x carries the velocity along with the flow, and a dye in the water is carried the same way. The simplest of these laws is the *advection*{{index:advection}} of a dye f by a stream of fixed speed U along a line,
 
 ∂f/∂t + U ∂f/∂x = 0,  {#eq:advection}
 

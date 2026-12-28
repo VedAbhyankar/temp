@@ -21,7 +21,7 @@ crd α = 120 sin(α/2).  {#eq:chord}
 
 ::: figure chord
 {{svg:ch03.chord_figure}}
-The chord AB of an arc of 80° in Ptolemy's circle of radius 60, and its half MB. Ptolemy tabulates AB, here 77;8,4 parts; the Indian astronomers from Āryabhaṭa on tabulate MB in a circle whose radius is 3438 minutes of arc, here 2210′. Each is computed from the other by equation {{num:eq:chord}}.
+The chord AB of an arc of 80° in Ptolemy's circle of radius 60, and its half MB (in green), which faces the half angle MOB of 40°. Ptolemy tabulates AB, here 77;8,4 parts; the Indian astronomers from Āryabhaṭa on tabulate MB in a circle whose radius is 3438 minutes of arc, here 2210′. Each is computed from the other by equation {{num:eq:chord}}.
 :::
 
 The numbers are written in base sixty, the place-value notation of the Babylonian tables, with whole parts before the semicolon and sixtieths, three-thousand-six-hundredths and so on after it. Thus 77;8,4 means 77 + 8/60 + 4/3600 = 77.1344.
@@ -79,7 +79,8 @@ The equant broke the rule that each motion be uniform about its own centre. Ptol
 
 ::: figure ptolemy
 {{svg:ch03.ptolemy_model}}
-Left: Ptolemy's model of Mars drawn to his numbers, the deferent's radius 60 parts, its centre 6 parts from the Earth toward the apogee, the equant 6 parts further, and the epicycle's radius 39;30. The green line from the equant turns uniformly; the blue radius of the epicycle stays parallel to the dotted line from the Earth to the mean Sun; the pink line from the Earth is the direction in which Mars is seen. Right: the path that Mars traces round the Earth in fifteen years with these numbers and the mean motions of the *Almagest*, seven loops, one at each opposition.
+{{svg:ch03.ptolemy_path}}
+Ptolemy's model of Mars drawn to his numbers, the deferent's radius 60 parts, its centre 6 parts from the Earth toward the apogee, the equant 6 parts further, and the epicycle's radius 39;30. The green line from the equant turns uniformly; the blue radius of the epicycle stays parallel to the dotted line from the Earth to the mean Sun; the pink line from the Earth is the direction in which Mars is seen. The second drawing is the path that Mars traces round the Earth in fifteen years with these numbers and the mean motions of the *Almagest*, seven loops, one at each opposition.
 :::
 
 Ptolemy's Mars has a deferent of radius 60, an eccentricity of 6 parts, and an epicycle of radius 39;30 parts.[@toomer1984almagest, X.7, 484] Its motions come from period relations that Hipparchus had extracted from Babylonian records: Mars returns to the same configuration with the Sun 37 times in 79 years (and a few days, which Ptolemy states).[@toomer1984almagest, IX.3, 423–424] With these numbers the mechanism turns the angles of {{ref:fig:ptolemy}} into a longitude by two triangles, each solved with the chord table: the triangle of the Earth, the equant and the epicycle's centre gives the direction and distance of the epicycle's centre from the Earth, and the triangle of the Earth, the epicycle's centre and the planet gives the planet.
@@ -175,7 +176,7 @@ along the arc. Lines engraved every minute would be 0.56 mm apart, too close to 
 
 ::: figure transversals
 {{svg:ch03.transversals}}
-Thirty minutes of arc of a quadrant's limb at the radius of Tycho's mural quadrant, 194 cm, magnified on the page. The divisions every 10′ are 5.64 mm apart along the arc. Each diagonal from the inner arc at one division to the outer arc at the next carries ten dots. An edge set at 13′ crosses the second diagonal at its third dot.
+Thirty minutes of arc of a quadrant's limb at the radius of Tycho's mural quadrant, 194 cm, magnified on the page; over so short a stretch the two arcs are drawn straight. The divisions every 10′ are 5.64 mm apart along the arc. Each diagonal from the inner arc at one division to the outer arc at the next carries ten dots. An edge set at 13′ crosses the second diagonal at its third dot.
 :::
 
 A dot does not make an observation good to a minute. The sights must point where the eye thinks they point, the instrument must not bend, its zero must be known, the clock must keep time, and the light of a star near the horizon is bent upward by the air, by about half a degree at the horizon itself. Tycho measured his instruments' errors against one another, made tables of the refraction for the Sun and the stars, and observed each object many times. Modern reductions of his star catalogue put the positions of his reference stars within about a minute of arc.[@wesley1978tycho] The least count of his quadrant was a fraction of a minute; the uncertainty of an observation, all causes counted, was about 1′ to 2′, ten times smaller than Ptolemy's.

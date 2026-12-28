@@ -1,6 +1,6 @@
 # Contact, impact and friction
 
-Lay a block of oak on a plank of oak and lift one end of the plank slowly. At ten degrees the block stays where it is, and at twenty it still stays. Somewhere past twenty-three degrees it starts, all at once, and slides away faster and faster. The equation of motion of {{ref:ch:12}} has an account of the slide and none of the rest. The block's weight has a part m g sin θ along the plank, which is not zero at ten degrees, and the block does not move: so the plank pushes the block along its own surface, by exactly as much as the weight pulls, up to a limit and no further. The plank also pushes across its surface, by whatever keeps the block from sinking into the wood. Neither push has a law of the kind that gravitation has, a rule giving the force from the places of the bodies. Each is whatever the motion needs, inside bounds that experiment fixes.
+Lay a block of oak on a plank of oak and lift one end of the plank slowly. At ten degrees the block stays where it is, and at twenty it still stays. Somewhere past twenty-three degrees it starts, all at once, and slides away faster and faster. The equation of motion of {{ref:ch:12}} has an account of the slide and none of the rest. The block's weight has a part m g sin θ along the plank, which is not zero at ten degrees, and the block does not move: so the plank pushes the block along its own surface, by exactly as much as the weight pulls, up to a limit and no further. The plank also pushes across its surface, by whatever keeps the block from sinking into the wood. Neither push has a law of the kind that gravitation has, a rule giving the force from the places of the bodies.
 
 The same holds, in a sharper form, when two bodies strike. Newton's pendulums gave the parting speed of two balls as a fraction of their meeting speed, five ninths for wool and fifteen sixteenths for glass ({{ref:ch:9}}), and left the fraction as a property of the pair to be measured. The forces that act in such a blow last a fraction of a millisecond, and they are set by what happens where the two surfaces meet. The push along a surface was measured first, by Amontons in 1699 and by Coulomb in the 1770s and 1780s, with springs, weights and cords.
 
@@ -76,7 +76,7 @@ The findings together are *Coulomb's law of friction*{{index:Coulomb's law of fr
 
 F ≤ μ_s N while they stick,  F = μ_k N against the motion while they slide.  {#eq:coulomb}
 
-The {{define:coefficient of static friction}} μ_s and the coefficient of kinetic friction μ_k are properties of the two surfaces and their state: dry or greased, rested or not. For Coulomb's oak, μ_s = 0.427 after a long rest and μ_k = 0.108. Inside the bound the friction is not fixed by the law: on a block that sticks it is whatever keeps the block from sliding, as the push across is whatever keeps it from sinking. Only the slide gives friction a value of its own.
+The {{define:coefficient of static friction}} μ_s and the coefficient of kinetic friction μ_k are properties of the two surfaces and their state: dry or greased, rested or not. For Coulomb's oak, μ_s = 0.427 after a long rest and μ_k = 0.108. Inside the bound the friction is not fixed by the law: on a block that sticks it is whatever keeps the block from sliding, as the push across is whatever keeps it from sinking.
 
 ### The angle of repose
 
@@ -172,7 +172,7 @@ with x the depth of pressing. With ω = √(k/m) and the damping ratio ζ = c/(2
 e = exp(−π ζ/√(1 − ζ²)).  {#eq:dashpot-e}
 
 ::: proof The parting speed of a spring and a dashpot
-The idea: the depth follows a damped cosine, and half a period of it reverses the speed and shrinks it by the decay of the envelope.
+The depth follows a damped cosine; half a period of it reverses the speed and shrinks it by the decay of the envelope.
 
 1. Write ω_d = ω √(1 − ζ²). For ζ < 1 the solution that starts at x = 0 with the speed v₀ is x(t) = (v₀/ω_d) e^{−ζ ω t} sin(ω_d t).
 2. The ball leaves the floor when x returns to zero, at t = π/ω_d. (The spring alone would pull it back from there; the contact acts only while x > 0.)
@@ -184,11 +184,11 @@ A linear contact gives an e that does not depend on the speed, which is Newton's
 
 π ζ/√(1 − ζ²) = ln(16/15) = 0.064 539,
 
-ζ = 0.064 539/√(π² + 0.064 539²) = 0.020 539.
+ζ = 0.064539/√(π² + 0.064539²) = 0.020 539.
 
 The world `GLASS_BALL_BOUNCES` drops a glass ball one inch across, 0.021 45 kg, from 0.5 m onto such a floor, with k = 2 × 10⁵ N/m and the dashpot c = 2ζ √(k m) = 2.6906 kg/s; the closed form gives a contact of 1.0291 ms. Its run ({{ref:fig:bounce}}) gives:
 
-| bounce | top of the rise | ratio to the rise before | parting ÷ meeting speed | time in contact |
+| bounce | top of the rise | ratio to the rise before | parting speed over meeting speed | time in contact |
 |---|---|---|---|---|
 | 1 | 0.439 35 m | 0.878 71 | 0.937 57 | 1.0298 ms |
 | 2 | 0.386 07 m | 0.878 77 | 0.937 64 | 1.0298 ms |
@@ -263,9 +263,7 @@ Lagrange wrote the condition of equilibrium in the *Méchanique analitique* as a
 with a number λ, the {{define:Lagrange multiplier}}, that the condition fixes.
 
 ::: proof A force that does no work on the allowed motions lies along the gradient
-Claim: if 𝐐 · δq = 0 for every δq with ∇g · δq = 0, and ∇g ≠ 0, then 𝐐 = λ ∇g for one number λ.
-
-The idea: take away from 𝐐 its part along ∇g; what is left is itself an allowed motion, and doing no work on itself, it is zero.
+Suppose 𝐐 · δq = 0 for every δq with ∇g · δq = 0, and ∇g ≠ 0. Then 𝐐 = λ ∇g for one number λ. Take away from 𝐐 its part along ∇g: what is left is itself an allowed motion, and since it does no work on itself, it is zero.
 
 1. Let λ = (𝐐 · ∇g)/(∇g · ∇g) and 𝐑 = 𝐐 − λ ∇g.
 2. Then ∇g · 𝐑 = 𝐐 · ∇g − λ ∇g · ∇g = 0, so 𝐑 is an allowed motion.
@@ -294,15 +292,15 @@ The third condition says that the floor pushes only where the foot touches it. W
 
 A ladder leaning against a smooth wall on a smooth floor shows the switch. Let it go from rest. Its foot slides out along the floor and its top down the wall, until the wall would have to pull, and from then on the top leaves the wall. The moment can be found for any ladder.
 
+A straight ladder of length 2l, of any distribution of its mass m with its centre of mass at its middle and moment of inertia I = m k² about it, let go from rest at the angle θ₀ with the floor against a smooth wall on a smooth floor, leaves the wall when sin θ = (2/3) sin θ₀.
+
 ::: proof The top of a ladder leaves a smooth wall at two thirds of its starting height
-Claim: a straight ladder of length 2l, of any distribution of its mass m with its centre of mass at its middle and moment of inertia I = m k² about it, let go from rest at the angle θ₀ with the floor against a smooth wall on a smooth floor, leaves the wall when sin θ = (2/3) sin θ₀.
+While both ends touch, the middle of the ladder moves on a circle about the corner. Its horizontal speed grows only while the wall pushes, so the wall stops pushing where that speed is greatest.
 
-The idea: while both ends touch, the middle moves on a circle about the corner, its horizontal speed grows only while the wall pushes, and the wall stops pushing where that speed is greatest.
-
-1. While both ends touch, the middle is at (l cos θ, l sin θ) from the corner. Its speed is $l θ̇$, and the ladder turns at $θ̇$.
-2. Nothing does work but the weight, so $½ m (l² + k²) θ̇² = m g l (sin θ₀ − sin θ)$, and $θ̇² = 2 g l (sin θ₀ − sin θ)/(l² + k²)$.
-3. The only horizontal force is the wall's push, so the wall pushes while the middle's horizontal speed, $l sin θ θ̇$, grows, and would have to pull once it falls.
-4. Its square is $l² sin²θ θ̇² = C sin²θ (sin θ₀ − sin θ)$, with C = 2 g l³/(l² + k²). As θ falls, s = sin θ falls from sin θ₀, and s² (sin θ₀ − s) is greatest where 2 s sin θ₀ − 3 s² = 0, at s = (2/3) sin θ₀.
+1. While both ends touch, the middle is at (l cos θ, l sin θ) from the corner. The ladder turns at the rate ω = dθ/dt, and the middle's speed is l ω.
+2. Nothing does work but the weight, so $½ m (l² + k²) ω² = m g l (sin θ₀ − sin θ)$, and $ω² = 2 g l (sin θ₀ − sin θ)/(l² + k²)$.
+3. The only horizontal force is the wall's push, so the wall pushes while the middle's horizontal speed, $l sin θ ω$, grows, and would have to pull once it falls.
+4. Its square is $l² sin²θ ω² = C sin²θ (sin θ₀ − sin θ)$, with C = 2 g l³/(l² + k²). As θ falls, s = sin θ falls from sin θ₀, and s² (sin θ₀ − s) is greatest where 2 s sin θ₀ − 3 s² = 0, at s = (2/3) sin θ₀.
 5. The top is at the height 2 l sin θ, so it leaves the wall at two thirds of its starting height, whatever k.
 :::
 
@@ -319,19 +317,19 @@ A ladder 3 m long let go at 60 degrees against a smooth wall on a smooth floor, 
 
 ### Painlevé's rod
 
-A rigid body held by a unilateral constraint with Coulomb's friction can have no motion at all, or two. Paul Painlevé{{index:Painlevé, Paul}} found the difficulty in 1895.[@painleve1895] Take a uniform rod of length 2l and mass m, its lower end A on a rough floor, leaning at the angle θ with its centre G above and to the right of A, and let A slide to the left, away from G's foot. The floor pushes up on A with N and the friction pushes A to the right with μ N. With I = m l²/3 about G:
+A rigid body held by a unilateral constraint with Coulomb's friction can have no motion at all, or two. Paul Painlevé{{index:Painlevé, Paul}} found the difficulty in 1895.[@painleve1895] Take a uniform rod of length 2l and mass m, its lower end A on a rough floor, leaning at the angle θ with its centre G above and to the right of A, and let A slide to the left, away from G's foot. The floor pushes up on A with N and the friction pushes A to the right with μ N. With I = m l²/3 about G, and with ω = dθ/dt and α = dω/dt the rod's rate of turning and its angular acceleration:
 
-m ẍ_G = μ N,  m ÿ_G = N − m g,  I θ̈ = N l (μ sin θ − cos θ).
+m ẍ_G = μ N,  m ÿ_G = N − m g,  I α = N l (μ sin θ − cos θ).
 
 The last line is the turning effect of the floor's push at A, whose place relative to G is −l (cos θ, sin θ). The height of A is y_A = y_G − l sin θ, so
 
-ÿ_A = ÿ_G − l cos θ θ̈ + l sin θ θ̇².
+ÿ_A = ÿ_G − l cos θ α + l sin θ ω².
 
-Put in $ÿ_G$ and $θ̈$:
+Put in $ÿ_G$ and α:
 
-ÿ_A = (N/m) (1 + 3 cos²θ − 3 μ sin θ cos θ) − g + l θ̇² sin θ.  {#eq:painleve}
+ÿ_A = (N/m) (1 + 3 cos²θ − 3 μ sin θ cos θ) − g + l ω² sin θ.  {#eq:painleve}
 
-Write it $ÿ_A = p N/m + b$, with $p = 1 + 3 cos²θ − 3 μ sin θ cos θ$ and $b = l θ̇² sin θ − g$. The floor obeys equation {{num:eq:unilateral}} with $ÿ_A$ in place of g: $N ≥ 0$, $ÿ_A ≥ 0$, $N ÿ_A = 0$. For small μ, p > 0 and there is one answer: N = 0 if b ≥ 0, and N = −m b/p otherwise. If μ is large enough that p < 0, a push makes the end accelerate down into the floor, and:
+Write it $ÿ_A = p N/m + b$, with $p = 1 + 3 cos²θ − 3 μ sin θ cos θ$ and $b = l ω² sin θ − g$. The floor obeys equation {{num:eq:unilateral}} with $ÿ_A$ in place of g: $N ≥ 0$, $ÿ_A ≥ 0$, $N ÿ_A = 0$. For small μ, p > 0 and there is one answer: N = 0 if b ≥ 0, and N = −m b/p otherwise. If μ is large enough that p < 0, a push makes the end accelerate down into the floor, and:
 
 - if b < 0, N = 0 gives $ÿ_A = b < 0$, into the floor, and $ÿ_A = 0$ needs N = −m b/p < 0, a pull: no answer;
 - if b > 0, both N = 0, the end lifting off, and N = −m b/p > 0, the end staying on the floor, satisfy every condition: two answers.
@@ -355,10 +353,10 @@ A stiff contact needs to know where two bodies meet and how far they press into 
 
 A set of points is {{define:convex set|convex}} if it contains the whole segment between any two of its points: a disc, a box, a triangle, a ball, but not a ring or a letter L. Two convex shapes that do not touch can always be told apart by a plane between them.
 
-::: proof The separating hyperplane theorem
-Claim: if C and D are convex, closed and disjoint, and one of them is bounded, there is a vector 𝐚 and a number b with 𝐚 · 𝐱 > b for every 𝐱 in D and 𝐚 · 𝐲 < b for every 𝐲 in C.
+If C and D are convex, closed and disjoint, and one of them is bounded, there is a vector 𝐚 and a number b with 𝐚 · 𝐱 > b for every 𝐱 in D and 𝐚 · 𝐲 < b for every 𝐲 in C.
 
-The idea: take the nearest points of the two sets; the plane halfway between them, at right angles to the segment that joins them, separates the sets, because a point of D on the wrong side would give a nearer pair.
+::: proof The separating hyperplane theorem
+Take the nearest points of the two sets. The plane halfway between them, at right angles to the segment that joins them, separates the sets, because a point of D on the wrong side would give a nearer pair.
 
 1. The distance |𝐱 − 𝐲| over 𝐱 in D and 𝐲 in C has a least value, attained at a pair 𝐝, 𝐜, because one set is bounded and both are closed. It is greater than zero, since the sets are disjoint.
 2. Let 𝐚 = 𝐝 − 𝐜. Suppose a point 𝐱 of D had 𝐚 · 𝐱 < 𝐚 · 𝐝. The points 𝐝 + t (𝐱 − 𝐝), 0 ≤ t ≤ 1, lie in D, by convexity. Their squared distance from 𝐜 is f(t) = |𝐚 + t (𝐱 − 𝐝)|², and f′(0) = 2 𝐚 · (𝐱 − 𝐝) < 0, so for small enough t, a point of D is nearer to 𝐜 than 𝐝 is, against step 1. So 𝐚 · 𝐱 ≥ 𝐚 · 𝐝 on D.
@@ -368,10 +366,10 @@ The idea: take the nearest points of the two sets; the plane halfway between the
 
 The theorem is in Boyd and Vandenberghe's book on convex optimization.[@boyd2004convex, §2.5.1] For two convex polygons in a plane it gives a finite test. Their projections on a line along 𝐚 are two intervals, and the shapes are apart exactly when, along some direction, the two intervals do not overlap. The direction need not be searched for: it can always be taken at right angles to one of the polygons' edges.
 
-::: proof The separating axis of two convex polygons
-Claim: two disjoint convex polygons C and D have disjoint projections on the normal of at least one of their edges.
+Two disjoint convex polygons C and D have disjoint projections on the normal of at least one of their edges.
 
-The idea: the set of differences 𝐱 − 𝐲 is itself a convex polygon whose edges are those of C and D, and a convex polygon that misses the origin has an edge whose line has the origin on its outer side.
+::: proof The separating axis of two convex polygons
+The set of differences 𝐱 − 𝐲 is itself a convex polygon whose edges are those of C and D. A convex polygon that misses the origin has an edge whose line has the origin on its outer side.
 
 1. Let E be the set of all differences 𝐱 − 𝐲, 𝐱 in D and 𝐲 in C. It is convex: a point of the segment between 𝐱₁ − 𝐲₁ and 𝐱₂ − 𝐲₂ is the difference of a point between 𝐱₁ and 𝐱₂ and a point between 𝐲₁ and 𝐲₂. Its edges are parallel to the edges of D and of C, since walking round E one walks along an edge of one polygon while staying at a corner of the other.
 2. The polygons are disjoint, so 𝐱 − 𝐲 is never zero: E misses the origin.
@@ -418,7 +416,7 @@ T = 2.9433 δ_m/v,  {#eq:hertz-time}
 or, written out, $T = 2.8683 (m_r²/(R_r E_r² v))^{1/5}$: slower blows last longer, as the inverse fifth root of the speed.
 
 ::: proof The duration of Hertz's impact
-The idea: the approach δ obeys an equation of energy alone, and the time to the deepest point is a fixed number times δ_m/v.
+The approach δ obeys an equation of energy alone, so the time to the deepest point is a fixed number times δ_m/v.
 
 1. While the bodies press, the energy of relative motion and the elastic energy add to a constant: $½ m_r (dδ/dt)² + (8/15) E_r √R_r δ^{5/2} = ½ m_r v²$. With equation {{num:eq:hertz-approach}} this is $(dδ/dt)² = v² (1 − (δ/δ_m)^{5/2})$.
 2. The time from first touch to the deepest point is the integral of dt = dδ/(dδ/dt) from δ = 0 to δ_m. With x = δ/δ_m it is $(δ_m/v) ∫₀^1 dx/√(1 − x^{5/2})$.
@@ -490,13 +488,13 @@ e = √(53/100) = 0.728 to √(58/100) = 0.762. A tennis ball's terminal speed i
 ::: problem ladder-mass derivation
 ★★ Show that the result of the ladder, a top leaving the wall at two thirds of its starting height, holds for any distribution of the mass along the ladder with its centre of mass at the middle. Where does it change if the centre of mass lies at a distance c from the foot, away from the middle?
 ::: shows
-Steps 1 to 5 of the proof never use k except in C, which drops out of the maximization. With the centre of mass at c from the foot, both ends touching, it is at ((2l − c) cos θ, c sin θ), and the energy gives $θ̇² = 2 g c (sin θ₀ − sin θ)/((2l − c)² sin²θ + c² cos²θ + k²)$. The factor in the denominator now changes with θ, so the wall still lets go where $(2l − c) sin θ θ̇$ is greatest, but at an angle that depends on c and k: for 2l = 2 m, θ₀ = 60° and k² = 0.1 m², sin θ = 0.494 sin θ₀ with c = 0.5 m and 0.760 sin θ₀ with c = 1.5 m. Two thirds belongs to c = l alone.
+Steps 1 to 5 of the proof never use k except in C, which drops out of the maximization. With the centre of mass at c from the foot, both ends touching, it is at ((2l − c) cos θ, c sin θ), and the energy gives $ω² = 2 g c (sin θ₀ − sin θ)/((2l − c)² sin²θ + c² cos²θ + k²)$. The factor in the denominator now changes with θ, so the wall still lets go where $(2l − c) sin θ ω$ is greatest, but at an angle that depends on c and k: for 2l = 2 m, θ₀ = 60° and k² = 0.1 m², sin θ = 0.494 sin θ₀ with c = 0.5 m and 0.760 sin θ₀ with c = 1.5 m. Two thirds belongs to c = l alone.
 :::
 
 ::: problem painleve-check computational
-★★ For a uniform rod at θ = 60° sliding away from its centre's foot with μ = 1.5, find p of equation {{num:eq:painleve}}. If the rod is sliding with $θ̇ = 0$, how many motions does the floor allow?
+★★ For a uniform rod at θ = 60° sliding away from its centre's foot with μ = 1.5, find p of equation {{num:eq:painleve}}. If the rod is sliding with $ω = 0$, how many motions does the floor allow?
 ::: shows
-p = 1 + 3 × 0.25 − 3 × 1.5 × 0.866 × 0.5 = −0.199 < 0. With $θ̇ = 0$, $b = −g < 0$: no N ≥ 0 satisfies the conditions, so there is no motion.
+p = 1 + 3 × 0.25 − 3 × 1.5 × 0.866 × 0.5 = −0.199 < 0. With $ω = 0$, $b = −g < 0$: no N ≥ 0 satisfies the conditions, so there is no motion.
 :::
 
 ::: problem sat-triangles derivation
