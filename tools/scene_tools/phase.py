@@ -47,28 +47,19 @@ def run(argv) -> int:
     if checked.form is None:
         print(f"phase: {args.file}: not lowered yet: {checked.lowering}.", file=sys.stderr)
         return 2
-    result = R.run(checked.form)
+    result = R.run(checked.form, scene_factory=phase_diagram.figure_scene)
     if not result.ok:
         print(errors.format_report(result.errors, {args.file: tuple(text.split("\n"))}))
         return 1
-    pairs = args.pairs
+    title = checked.form.header["title"].text if "title" in checked.form.header else path.stem
     try:
-        if not pairs:  # a degree of freedom that never moved is left out, unless --pairs names it
-            bare = phase_diagram.panels(result.scene, result.names, flow=False)
-            moving = [p for p in bare if len({(q, v) for _, q, v in p["path"]}) > 1] or bare
-            for p in bare:
-                if p not in moving:
-                    print(f"{p['name']}: no motion in the run, left out (name it in --pairs to draw it)")
-            pairs = [p["name"] for p in moving]
-        found = phase_diagram.panels(result.scene, result.names, pairs) if pairs else []
+        found, drawing = draw(result.scene, result.names, f"{path.stem}: {title}", path.stem, args.pairs)
     except KeyError as missing:
         print(f"phase: {missing.args[0]}.", file=sys.stderr)
         return 2
     if not found:
         print(f"phase: {args.file}: the run has no moving body and no coordinate to draw.", file=sys.stderr)
         return 2
-    title = checked.form.header["title"].text if "title" in checked.form.header else path.stem
-    drawing = figure(found, f"{path.stem}: {title}")
     out = Path(args.out) if args.out else path.with_name(f"{path.stem}_phase.svg")
     write(drawing, out)
     for p in found:
@@ -77,6 +68,26 @@ def run(argv) -> int:
         print(f"{p['name']}: {flow}; {fixed}; {len(p['separatrix'])} separatrix curves; {len(p['marks'])} watch marks")
     print(f"wrote {out}")
     return 0
+
+
+def draw(scene, names, title, stem, pairs=None):
+    """(the panels, the SVG) of a run's Scene, the SVG None where it has nothing to draw: a program's or a preset's."""
+    omitted = ""
+    if not pairs:  # a degree of freedom that never moved is left out, unless --pairs names it
+        bare = phase_diagram.panels(scene, names, flow=False)
+        moving = [p for p in bare if len({(q, v) for _, q, v in p["path"]}) > 1] or bare
+        for p in bare:
+            if p not in moving:
+                print(f"{p['name']}: no motion in the run, left out (name it in --pairs to draw it)")
+        kept = phase_diagram.most_moving(moving)
+        if len(kept) < len(moving):
+            omitted = f"{len(kept)} of {len(moving)} degrees of freedom drawn (--pairs names others)"
+            print(omitted)
+        pairs = [p["name"] for p in kept]
+    found = phase_diagram.panels(scene, names, pairs) if pairs else []
+    if not found:
+        return found, None
+    return found, figure(found, f"{stem}: {omitted}" if omitted else title)
 
 
 def write(drawing, out):
@@ -186,15 +197,22 @@ def panel_svg(p, index):
     body = []
     if p["field"]:
         cell = min(fw / phase_diagram.GRID[0], fh / phase_diagram.GRID[1])
+        shafts, heads = [], []  # every arrow of the flow in two elements: one a gallery of a thousand pages holds
         sizes = [math.hypot(dq * sx, dp * sy) for _, _, dq, dp in p["field"]]
         top = max(sizes) or 1.0
         for (q, v, dq, dp), size in zip(p["field"], sizes):
             if size == 0.0:
-                body.append(_arrow(X(q), Y(v), 0, 0, FLOW))
+                heads.append(f"M{X(q) - 1:.1f} {Y(v):.1f}h2v1h-2z")
                 continue
             length = 0.72 * cell * (0.35 + 0.65 * math.sqrt(size / top))
             ux, uy = dq * sx / size, -dp * sy / size
-            body.append(_arrow(X(q) - 0.5 * length * ux, Y(v) - 0.5 * length * uy, length * ux, length * uy, FLOW))
+            x, y = X(q) - 0.5 * length * ux, Y(v) - 0.5 * length * uy
+            x2, y2 = x + length * ux, y + length * uy
+            shafts.append(f"M{x:.1f} {y:.1f}L{x2 - ux * 2.4:.1f} {y2 - uy * 2.4:.1f}")
+            heads.append(f"M{x2:.1f} {y2:.1f}L{x2 - ux * 4 - uy * 2:.1f} {y2 - uy * 4 + ux * 2:.1f}"
+                         f"L{x2 - ux * 4 + uy * 2:.1f} {y2 - uy * 4 - ux * 2:.1f}z")
+        body.append(f'<path d="{"".join(shafts)}" style="fill:none;stroke:{FLOW};stroke-width:1"/>'
+                    f'<path d="{"".join(heads)}" style="fill:{FLOW}"/>')
     for line in p["separatrix"]:
         drawn = " ".join(f"{X(q):.1f},{Y(v):.1f}" for q, v in line)
         body.append(f'<polyline points="{drawn}" style="fill:none;stroke:{SEPARATRIX};stroke-width:1.4;'
@@ -231,7 +249,8 @@ def panel_svg(p, index):
     for n, (label, q, v, t) in enumerate(p["marks"][:6]):
         out.append(f'<circle cx="{X(q):.1f}" cy="{Y(v):.1f}" r="3.6" style="fill:{MARK};stroke:#fff;stroke-width:1"/>')
         left = X(q) < LEFT + 0.5 * fw
-        out.append(_text(X(q) + (7 if left else -7), Y(v) - 9 - 12 * n, f"{label}, t = {t:.4g} s",
+        crowded = any(abs(X(a) - X(q)) < 110 and abs(Y(b) - Y(v)) < 8 for a, b, _ in p["fixed"])  # their names
+        out.append(_text(X(q) + (7 if left else -7), Y(v) - (21 if crowded else 9) - 12 * n, f"{label}, t = {t:.4g} s",
                          "start" if left else "end", 10, MARK, halo=True))
     out.append(_text(LEFT + fw / 2, TOP + fh + 34, f"{p['q_label']} ({p['q_unit']})", "middle", 11))
     out.append(_text(LEFT - 4, TOP - 8, f"{p['p_label']} ({p['p_unit']})", "start", 11))

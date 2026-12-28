@@ -61,6 +61,8 @@ class World:
         starts = [c for b in self.bodies for c in b.x] + [c for b in self.bodies for c in b.v]
         self.sensitivity = sensitivity.Sensitivity(starts, self.seed)
 
+    estimates = True  # False: the nominal run alone, no declared error (a figure, A5.6 not stated)
+
     def masses(self):
         """The bodies' masses, in their order."""
         return [b.mass for b in self.bodies]
@@ -105,8 +107,11 @@ class World:
         if self.law.uniform:  # the forces are the same wherever the bodies are
             x1, v1, _ = self._advance(x0, v0, dt)
             x_error, v_error = self._proven_truncation(x0, dt)
-        else:
+        elif self.estimates:
             x1, v1, x_error, v_error = self._estimated_step(dt)
+        else:
+            self._nominal_values_step(dt)
+            return
         self.steps += 1
         if self.turn is not None:
             # A5.32: allowed only strictly under the limit, on an orbit the bound is proven on
@@ -120,6 +125,16 @@ class World:
         for body, x, v, ex, ev in zip(self.bodies, x1, v1, x_error, v_error):
             body.x = x.widened_by(ex)
             body.v = v.widened_by(ev)
+
+    def _nominal_values_step(self, dt):
+        """One step of the nominal run alone: the bodies take its values, with no error declared. For a figure drawn
+        from nominal values (the phase diagram), which states no range; the values are the estimated step's own."""
+        middles = {id(q): Quantity(q.value, q.dimension) for q in self.seeded(dt)}
+        x1, v1, _ = self._advance(*self._main, middles.get(id(dt), dt), middles)
+        self._main = ([p.nominal() for p in x1], [w.nominal() for w in v1])
+        self.steps += 1
+        for body, x, v in zip(self.bodies, *self._main):
+            body.x, body.v = x, v
 
     def seeded(self, dt=None):
         """The inputs this World seeds, each once (A5.23, A5.25).

@@ -55,6 +55,7 @@ checked against a calculator and their events are undetermined (A5.9); the
 whole system's momentum and mechanical energy are read instead (A5.10).
 """
 
+import time
 import bisect
 import copy
 import functools
@@ -773,6 +774,9 @@ class Scene(
     PhasePatchMixin,
 ):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
+
+    figure_only = False  # True: a run drawn from its nominal values alone (the phase diagram), no error declared
+    figure_seconds = None  # processor time a run made to be drawn may take; run() stops there, as at a limit
 
     def __init__(self, step_size=DEFAULT_STEP_SIZE, axes=1):
         self._axes = self._checked_axes(axes)
@@ -2492,6 +2496,7 @@ class Scene(
                 [o.particle for o in bodies], self._law(), self._free_integrator(),
                 seed=not self._joined,  # A4.9: a joined World holds its ranges unseeded
             )  # (contact_in_step.md, item 7): each kick one curvature a law input, not m^2 / 2
+            self._world.estimates = not self.figure_only
         return self._world
 
     def _restart_world(self):
@@ -5165,7 +5170,11 @@ class Scene(
             logger.warning("run: the stop %s cannot be reached: the closed form has no moment after %s "
                            "(A0.33, A0.11)", stop, self._time)
             return False  # A0.33: a stop no moment of the closed form reaches is not waited for
+        deadline = None if self.figure_seconds is None else time.process_time() + self.figure_seconds
         for _ in range(RUN_STEP_LIMIT):
+            if deadline is not None and time.process_time() > deadline:
+                logger.warning("run: drawn up to %s, the figure's %g s spent", self._time, self.figure_seconds)
+                return False
             self.step()
             if self._stopped:
                 return True

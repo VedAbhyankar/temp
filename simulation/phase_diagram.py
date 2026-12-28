@@ -32,6 +32,17 @@ PATH_POINTS = 1500  # samples of a path drawn at most
 CHECKS = 6  # samples where the Scene's acceleration is compared with the recorded one
 AGREE = 1e-6  # the relative share within which the two accelerations agree (plus their ranges)
 SCAN = 160  # points of the scan for the fixed points along q
+MOST_PANELS = 12  # panels of one drawing where none is named
+
+
+def figure_scene(seconds=None):
+    """A Scene for a run made only to be drawn: the nominal values, with no declared error (the diagram states none)."""
+    from simulation.scene import Scene
+
+    scene = Scene()
+    scene.figure_only = True
+    scene.figure_seconds = seconds
+    return scene
 
 
 def _thin(points, most=PATH_POINTS):
@@ -201,7 +212,10 @@ def _state_function(scene, bodies, traces):
         return "the run has fewer than two samples"
     held = _Held(scene, bodies)
     try:
-        for k in sorted({round(j * (n - 1) / (CHECKS - 1)) for j in range(CHECKS)}):
+        # the first sample is skipped: the recorder reads the acceleration before the first step's pulls are
+        # applied, so it holds no recorded acceleration to compare (a world of gravitation, ADAMS_PLANET, is
+        # refused by it alone, with the Scene's value 8e-8 m/s^2 against a recorded 0)
+        for k in sorted({round(j * (n - 1) / CHECKS) for j in range(1, CHECKS + 1)}):
             for b in bodies:
                 tr = traces[b.id]
                 _set(b, [tr.column("x", i)[k] for i in range(tr.axes)], [tr.column("v", i)[k] for i in range(tr.axes)])
@@ -240,7 +254,7 @@ def scene_panels(scene, names=None):
             xs, vs, ts = tr.column("x", i), tr.column("v", i), tr.time
             path = _thin([(ts[k], xs[k], (m * vs[k]) if m else vs[k]) for k in range(len(ts))])
             box = _extent(path)
-            panel = {"name": f"{b.name} {'xyzw'[i]}", "q_label": f"{'xyzw'[i]}", "q_unit": "m",
+            panel = {"name": f"{b.name} {'xyzw'[i]}", "body": b.id, "q_label": f"{'xyzw'[i]}", "q_unit": "m",
                      "p_label": f"p_{'xyzw'[i]}" if m else f"v_{'xyzw'[i]}", "p_unit": "kg m/s" if m else "m/s",
                      "path": path, "box": box, "field": [], "fixed": [], "separatrix": [], "note": refusal,
                      "marks": _marks(None, occurrences, path),
@@ -255,11 +269,21 @@ def scene_panels(scene, names=None):
 def _scene_flow(scene, obj, i, m, x_end, v_end, panel):
     held = _Held(scene, [obj])
 
+    seen, holds = {}, {}  # every acceleration read once; "velocity": whether it holds the velocity at all
+
+    def whole(q, v):
+        if holds.get("velocity") is False:
+            v = 0.0
+        found = seen.get((q, v))
+        if found is None:
+            x, w = list(x_end), list(v_end)
+            x[i], w[i] = q, v
+            _set(obj, x, w)
+            found = seen[(q, v)] = _acceleration(scene, obj)
+        return found
+
     def accel(q, v):
-        x, w = list(x_end), list(v_end)
-        x[i], w[i] = q, v
-        _set(obj, x, w)
-        return _acceleration(scene, obj)[i]
+        return whole(q, v)[i]
 
     def field(q, p):
         v = p / m if m else p
@@ -267,28 +291,30 @@ def _scene_flow(scene, obj, i, m, x_end, v_end, panel):
 
     box = panel["box"]
     try:
-        wide = 3.0 * (box[1] - box[0])
-        near = _fixed(lambda q: accel(q, 0.0), box[0] - wide, box[1] + wide)
+        vmax = max(abs(p) for _, _, p in panel["path"]) / (m or 1.0) or 1.0
+        holds["velocity"] = not all(
+            abs(accel(q, w) - accel(q, 0.0)) <= 1e-9 * (abs(accel(q, 0.0)) + 1e-30)
+            for q in (box[0], x_end[i], box[1]) for w in (vmax, -0.5 * vmax))
         others = [b for b in scene.objects() if b is not obj and b.id in scene._traces and not getattr(b, "static", False)]
         still = all(abs(w) < 1e-12 for k, w in enumerate(v_end) if k != i) and all(
             abs(c.value) < 1e-12 for b in others for c in b.particle.v.components)
 
         def at_rest(q):  # A fixed point of the whole system: every other axis unforced at the held state
-            accel(q, 0.0)
-            whole = _acceleration(scene, obj)
-            scale = max(abs(a) for a in whole) or 1.0
+            found = whole(q, 0.0)
+            scale = max(abs(a) for a in found) or 1.0
             return all(abs(a) <= 1e-6 * max(scale, abs(accel(box[0], 0.0)), abs(accel(box[1], 0.0)))
-                       for k, a in enumerate(whole) if k != i)
+                       for k, a in enumerate(found) if k != i)
 
-        near = [(q, kind) for q, kind in near if still and at_rest(q)]
+        wide = 3.0 * (box[1] - box[0])
+        near = []
+        if still:  # where anything else moves at the stop, no state of the slice is a fixed point of the whole
+            near = [(q, kind) for q, kind in _fixed(lambda q: accel(q, 0.0), box[0] - wide, box[1] + wide)
+                    if at_rest(q)]
         fixed = [(q, 0.0, kind) for q, kind in near]
         box = panel["box"] = _widened(box, fixed, [])
         saddles = [q for q, kind in near if kind == "saddle" and box[0] <= q <= box[1]]
         if saddles:  # the slice's potential, where the acceleration holds no velocity
-            vmax = max(abs(p) for _, _, p in panel["path"]) / (m or 1.0) or 1.0
-            free = all(abs(accel(q, vmax) - accel(q, 0.0)) <= 1e-9 * (abs(accel(q, 0.0)) + 1e-30)
-                       for q in (box[0], 0.5 * (box[0] + box[1]), box[1]))
-            if free:
+            if not holds["velocity"]:
                 lo, hi = min([box[0]] + saddles), max([box[1]] + saddles)
                 xs = [lo + (hi - lo) * k / SCAN for k in range(SCAN + 1)]
                 fs = [accel(x, 0.0) for x in xs]
@@ -437,6 +463,24 @@ def panels(scene, names=None, pairs=None, flow=True):
         if work is not None and flow:
             work()
     return found
+
+
+def most_moving(found, most=MOST_PANELS):
+    """At most `most` of the panels, in their order. An axis whose q moves under a twentieth of its body's widest axis
+    is taken after the others, so a world of many bodies shows its plane of motion; --pairs names any other."""
+    if len(found) <= most:
+        return found
+
+    def span(p):
+        qs = [q for _, q, _ in p["path"]]
+        return max(qs) - min(qs)
+
+    widest = {}
+    for p in found:
+        widest[p.get("body")] = max(widest.get(p.get("body"), 0.0), span(p))
+    minor = lambda p: p.get("body") is not None and span(p) < 0.05 * widest[p["body"]]
+    kept = {id(p) for p in sorted(found, key=minor)[:most]}
+    return [p for p in found if id(p) in kept]
 
 
 def chosen(found, pairs):
