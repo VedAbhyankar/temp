@@ -5,7 +5,7 @@ tier 13b
 let speed = 100 m/s
 let drag = 100 1/s
 let lift = 1e-3 m
-let omega = sqrt(speed^2 * (128 / 1 m)^2 * sin(pi / 64 * 1 rad)^2 - drag^2 / 4)
+let omega = sqrt(speed^2 * (128 / (1 m))^2 * sin(pi / 64 * 1 rad)^2 - drag^2 / 4)
 let later = 0.01 s
 
 axes 1

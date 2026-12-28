@@ -1,18 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "physics-engine"
-version = "0.0.0"
-description = "A physics engine built from scratch, one tier at a time, each tier forced by a scenario the one before could not handle"
+version = "0.2.0"
+description = "First-principles verified physics compiler, interval solver, theory-tree verifier, and MCP server."
+readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []  # engine/ and simulation/ run on the standard library alone
+dependencies = []
 
 [project.optional-dependencies]
-viz = ["pyside6==6.11.2"]  # the sandbox app in viz/, and nothing else
-dev = ["pytest==9.1.1"]
+viz = ["PySide6>=6.10"]
+dev = ["pytest>=8.0", "black>=24.0"]
 
-[tool.pytest.ini_options]
-pythonpath = ["."]
-testpaths = ["tests"]
-markers = ["slow: runs for minutes; CI runs it, and a local run may deselect it with -m \"not slow\""]
+[project.scripts]
+world = "simulation.cli:main"
+physics-mcp = "simulation.mcp_server:main"
+
+[tool.setuptools.packages.find]
+include = ["mathematics*", "physics*", "simulation*"]
+
+[tool.setuptools.package-data]
+"simulation.language" = ["tables/*.toml", "tables/*.ebnf", "tables/constructs/*.toml"]
+"simulation.numrel" = ["*.c", "*.h"]
 
 [tool.black]
 line-length = 100
+target-version = ["py311"]

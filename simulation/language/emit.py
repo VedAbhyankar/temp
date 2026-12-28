@@ -333,7 +333,8 @@ def rows_model(text):
         if part["kind"] != "dissipation":
             raise NotEmitted(f"a non-variational part, {part['kind']}")
     for term in world["terms"]:
-        if term["kind"] not in ("potential", "hamiltonian", "lagrangian", "planet field", "gravity field"):
+        if term["kind"] not in ("potential", "hamiltonian", "lagrangian", "planet field", "gravity field",
+                                "idealization", "gravitation"):
             raise NotEmitted(f"the term {term['kind']}")
     system = action_world.build(text)
     if getattr(system, "coulomb", None):
@@ -405,6 +406,21 @@ def rows_model(text):
             g = named("g", term["data"]["g"])
             for m, x in zip(weights, made):
                 potential = S.add(potential, S.negate(S.multiply(m, _dot(g, x))))
+        elif term["kind"] == "gravitation":  # A5.8: pair potentials -G m_i m_j / |x_i - x_j|
+            from physics.gravitation.units import G
+            power = (term["data"].get("power") or {}).get("count", 2)
+            if power != 2:
+                raise NotEmitted(f"gravitation with power {power} (the emitted step holds inverse-square gravitation)")
+            g_const = named("G", G)
+            for i in range(len(made)):
+                if world["particles"][i]["mass"] is None:
+                    continue
+                for j in range(i + 1, len(made)):
+                    if world["particles"][j]["mass"] is None:
+                        continue
+                    diff = _vec_sub(made[i], made[j])
+                    dist = S.sqrt(_dot(diff, diff))
+                    potential = S.add(potential, S.divide(S.negate(S.multiply(g_const, weights[i], weights[j])), dist))
     n = len(coordinates)
     velocities = [velocity(x, n) for x in made]
     model = Model(coordinates, made, [p["name"] for p in world["particles"]], potential, method=method)
@@ -716,6 +732,20 @@ def _float(value):
 
 def emit_form(form, name="the world"):
     """The Emitted of a lowered form: a world of the action's rows (add_action_system) or charges stepped by Boris."""
+    for call in form.calls:
+        if call.method in ("add_field_system", "add_equation_system"):
+            arg = call.args.get("system")
+            builder = getattr(getattr(arg, "value", None), "builder", "")
+            backend = (
+                builder.rsplit(".", 1)[0].split(".")[-1]
+                if builder
+                else ("field_world or field_equation" if call.method == "add_field_system" else "equation_world")
+            )
+            kind = "field" if call.method == "add_field_system" else "equation"
+            raise NotEmitted(
+                f"the {kind} system ({call.method}) compiles through its own backend ({backend}); "
+                "emit_form compiles straight-line mechanics worlds alone"
+            )
     dt, stop_time, watches, stop_watch = _apparatus(form)
     call = next((c for c in form.calls if c.method == "add_action_system"), None)
     if call is not None:

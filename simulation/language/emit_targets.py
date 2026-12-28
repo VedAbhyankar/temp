@@ -22,15 +22,13 @@ Standard library alone (ctypes, subprocess, hashlib, tempfile), and the sibling 
 from __future__ import annotations
 
 import ctypes
-import hashlib
-import os
-import subprocess
 import tempfile
 from pathlib import Path
 
+from simulation import codegen
 from simulation.language import emit_runtime
 
-FLAGS = ["-O2", "-std=c99", "-frounding-math", "-fno-fast-math", "-ffp-contract=off", "-shared", "-fPIC"]
+FLAGS = list(codegen.INTERVAL_FLAGS)
 
 
 # ---- Python ----------------------------------------------------------------------------------------------------------
@@ -568,25 +566,17 @@ def c_flags(emitted):
 
 def build_c(emitted):
     """The shared library of the world's C, built once a source: cached by the hash of its source and flags."""
-    text = c_source(emitted)
-    flags = c_flags(emitted)
-    digest = hashlib.sha256((text + " ".join(flags)).encode()).hexdigest()[:20]
-    library = cache_dir() / f"world_{digest}.so"
-    if not library.exists():
-        source = cache_dir() / f"world_{digest}.{os.getpid()}.c"   # per process: parallel builds never share a file
-        source.write_text(text, encoding="utf-8")
-        compiler = os.environ.get("CC", "cc")
-        made = subprocess.run([compiler, *flags, str(source), "-o", str(library) + f".{os.getpid()}.tmp", "-lm"],
-                              capture_output=True, text=True)
-        if made.returncode != 0:
-            raise RuntimeError(f"cc failed on the emitted C: {made.stderr.strip()[:400]}")
-        os.replace(str(library) + f".{os.getpid()}.tmp", library)
-    return library
+    return codegen.compile_shared(
+        c_source(emitted),
+        flags=c_flags(emitted),
+        cache_dir=cache_dir(),
+        prefix="world",
+    )
 
 
 class CRunner:
     def __init__(self, emitted, enclosure="lohner"):
-        self.library = ctypes.CDLL(str(build_c(emitted)))
+        self.library = codegen.load_shared(build_c(emitted))
         self.width, self.seen = 2 * len(emitted.state), 2 * len(emitted.observe.outputs)
         self.start_width = 2 * len(emitted.init.inputs)
         self.nc = len(emitted.state) - 1
@@ -747,34 +737,12 @@ def _openmp_flags(flags):
     """-fopenmp as this compiler takes it: Apple's clang has no -fopenmp of its own and takes Homebrew's libomp
     through the preprocessor; with no OpenMP at all the flag is dropped and the kernels run on one core (the
     pragmas are then ignored, the results the same)."""
-    if "-fopenmp" not in flags:
-        return flags
-    rest = tuple(f for f in flags if f != "-fopenmp")
-    probe = Path(tempfile.gettempdir()) / "omp_probe.c"
-    probe.write_text("#include <omp.h>\nint main(void){return omp_get_max_threads() > 0 ? 0 : 1;}\n")
-    cc = os.environ.get("CC", "cc")
-    for extra in (("-fopenmp",), ("-Xpreprocessor", "-fopenmp", "-I/opt/homebrew/opt/libomp/include",
-                                   "-L/opt/homebrew/opt/libomp/lib", "-lomp")):
-        ok = subprocess.run([cc, *extra, str(probe), "-o", str(probe) + ".out"], capture_output=True).returncode == 0
-        if ok:
-            return rest + extra
-    return rest
+    return codegen.resolve_openmp_flags(flags)
 
 
-def build_float_library(text, flags=("-O2", "-std=c99", "-shared", "-fPIC")):
-    """A shared library of float-kernel C (not the enclosed step), cached by the hash of its source."""
-    flags = _openmp_flags(tuple(flags))
-    digest = hashlib.sha256((text + " ".join(flags)).encode()).hexdigest()[:20]
-    library = cache_dir() / f"kernel_{digest}.so"
-    if not library.exists():
-        source = cache_dir() / f"kernel_{digest}.{os.getpid()}.c"   # per process: parallel builds never share a file
-        source.write_text(text, encoding="utf-8")
-        made = subprocess.run([os.environ.get("CC", "cc"), *flags, str(source), "-o", str(library) + f".{os.getpid()}.tmp", "-lm"],
-                              capture_output=True, text=True)
-        if made.returncode != 0:
-            raise RuntimeError(f"cc failed on the float kernel: {made.stderr.strip()[:400]}")
-        os.replace(str(library) + f".{os.getpid()}.tmp", library)
-    return ctypes.CDLL(str(library))
+def build_float_library(text, flags=tuple(codegen.FLOAT_FLAGS)):
+    """A shared library of float-kernel C (plain doubles), cached by the hash of its source."""
+    return codegen.build_float_library(text, flags=flags, cache_dir=cache_dir())
 
 
 RK4_FLOAT = """

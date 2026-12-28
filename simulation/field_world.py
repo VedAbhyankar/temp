@@ -38,7 +38,7 @@ import math
 from mathematics import kronrod
 from mathematics import symbolic as S
 from physics.analytical import field_theory as FT
-from simulation.language.emit_targets import build_float_library
+from simulation.codegen import build_float_library
 from simulation.numrel.emit import c_expr
 
 TOLERANCE = 1e-13   # A10.34: the midpoint iteration's relative change
@@ -851,10 +851,10 @@ def _f(v):
 
 
 def build(text):
-    """A FieldWorld from a world of the language's rows (simulation/language/action.py, encode)."""
-    from simulation.language import action
+    """A FieldWorld from a world of the language's rows (simulation/action_ir.py, encode)."""
+    from simulation import action_ir
 
-    world = action.decode(text)
+    world = action_ir.decode(text)
     axes = world.axes
     grids = [p for p in world.terms if p.kind == "grid"]
     fields = [p for p in world.terms if p.kind == "field"]

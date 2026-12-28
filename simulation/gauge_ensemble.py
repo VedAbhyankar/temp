@@ -20,22 +20,289 @@ su2); the proposal is symmetric, so the chain keeps detailed balance with exp(-S
 acceptance of one half during the thermalisation and fixed while measuring. For zN it is the heat-bath: the link takes
 each of the N values with probability exp(-S_k) / sum_j exp(-S_j), S_k the action of its plaquettes. A Metropolis flip
 of z2 is deterministic, and a fixed sweep order then keeps the chain in one class. The random numbers are a
-xoshiro256** generator seeded by splitmix64 (the generator of field_ensemble.py, in Python), so a run is reproducible.
+xoshiro256** generator seeded by splitmix64, compiled to C99 via `simulation.codegen.build_float_library` with a
+reference Python fallback, so a run is reproducible.
 
 Each sweep measures the mean P over the plaquettes and S_E over the plaquettes' count. The estimates carry the error
 sqrt(2 tau_int var / n), tau_int summed to Sokal's window (mathematics/montecarlo.py); a window that does not close
 within half the run is refused (A10.40).
 """
 
+from __future__ import annotations
+
+import ctypes
 import math
 
 from mathematics import montecarlo
 from mathematics import symbolic as S
+from simulation.codegen import build_float_library
 from simulation.field_world import FieldWorldError, _py
+from simulation.numrel.emit import c_expr
 
 GROUPS = ("u1", "su2")  # and zN for any N >= 2
 PLAQUETTE = "plaquette_trace"  # the symbol of P in the compiled density
 MASK = (1 << 64) - 1
+
+_C_KERNEL = r"""
+#include <math.h>
+#include <stdint.h>
+#include <stdlib.h>
+
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
+static uint64_t S0, S1, S2, S3;
+
+static uint64_t rotl64(uint64_t x, int k) {
+  return (x << k) | (x >> (64 - k));
+}
+
+static uint64_t next64(void) {
+  uint64_t r = rotl64(S1 * 5ULL, 7) * 9ULL;
+  uint64_t t = S1 << 17;
+  S2 ^= S0; S3 ^= S1; S1 ^= S2; S0 ^= S3; S2 ^= t; S3 = rotl64(S3, 45);
+  return r;
+}
+
+static double uniform01(void) {
+  return (double)(next64() >> 11) * (1.0 / 9007199254740992.0);
+}
+
+static uint64_t splitmix64(uint64_t *x) {
+  uint64_t z = (*x += 0x9e3779b97f4a7c15ULL);
+  z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
+  z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
+  return z ^ (z >> 31);
+}
+
+static double action_of(double p) {
+  return %(action_expr)s;
+}
+
+static void qmul(const double *a, const double *b, double *out) {
+  double a0 = a[0], a1 = a[1], a2 = a[2], a3 = a[3];
+  double b0 = b[0], b1 = b[1], b2 = b[2], b3 = b[3];
+  out[0] = a0 * b0 - a1 * b1 - a2 * b2 - a3 * b3;
+  out[1] = a0 * b1 + a1 * b0 + a2 * b3 - a3 * b2;
+  out[2] = a0 * b2 - a1 * b3 + a2 * b0 + a3 * b1;
+  out[3] = a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0;
+}
+
+static void qinv(const double *a, double *out) {
+  out[0] = a[0]; out[1] = -a[1]; out[2] = -a[2]; out[3] = -a[3];
+}
+
+static double trace_u1(const double *u, const long *fwd, long sites, long x, int mu, int nu) {
+  long xm = fwd[(long)mu * sites + x];
+  long xn = fwd[(long)nu * sites + x];
+  return cos(u[(long)mu * sites + x] + u[(long)nu * sites + xm]
+             - u[(long)mu * sites + xn] - u[(long)nu * sites + x]);
+}
+
+static double trace_su2(const double *u, const long *fwd, long sites, long x, int mu, int nu) {
+  long xm = fwd[(long)mu * sites + x];
+  long xn = fwd[(long)nu * sites + x];
+  const double *u1 = u + 4L * ((long)mu * sites + x);
+  const double *u2 = u + 4L * ((long)nu * sites + xm);
+  const double *u3 = u + 4L * ((long)mu * sites + xn);
+  const double *u4 = u + 4L * ((long)nu * sites + x);
+  double t1[4], i3[4], i4[4], t2[4], res[4];
+  qmul(u1, u2, t1);
+  qinv(u3, i3);
+  qinv(u4, i4);
+  qmul(i3, i4, t2);
+  qmul(t1, t2, res);
+  return res[0];
+}
+
+static double local_u1(const double *u, const long *fwd, const long *bwd, int dims, long sites, long x, int mu) {
+  double total = 0.0;
+  for (int nu = 0; nu < dims; nu++) {
+    if (nu == mu) continue;
+    int a = mu < nu ? mu : nu;
+    int b = mu < nu ? nu : mu;
+    total += action_of(trace_u1(u, fwd, sites, x, a, b));
+    total += action_of(trace_u1(u, fwd, sites, bwd[(long)nu * sites + x], a, b));
+  }
+  return total;
+}
+
+static double local_su2(const double *u, const long *fwd, const long *bwd, int dims, long sites, long x, int mu) {
+  double total = 0.0;
+  for (int nu = 0; nu < dims; nu++) {
+    if (nu == mu) continue;
+    int a = mu < nu ? mu : nu;
+    int b = mu < nu ? nu : mu;
+    total += action_of(trace_su2(u, fwd, sites, x, a, b));
+    total += action_of(trace_su2(u, fwd, sites, bwd[(long)nu * sites + x], a, b));
+  }
+  return total;
+}
+
+static long sweep_u1(double *u, const long *fwd, const long *bwd, int dims, long sites, double delta) {
+  long accepted = 0;
+  for (int mu = 0; mu < dims; mu++) {
+    double *row = u + (long)mu * sites;
+    for (long x = 0; x < sites; x++) {
+      double before = local_u1(u, fwd, bwd, dims, sites, x, mu);
+      double old = row[x];
+      row[x] = old + delta * (2.0 * uniform01() - 1.0);
+      double after = local_u1(u, fwd, bwd, dims, sites, x, mu);
+      double diff = after - before;
+      if (diff <= 0.0 || uniform01() < exp(-diff)) {
+        accepted++;
+      } else {
+        row[x] = old;
+      }
+    }
+  }
+  return accepted;
+}
+
+static long sweep_zn(double *u, const long *fwd, const long *bwd, int dims, long sites, int zn,
+                     double *local_buf, double *weights_buf) {
+  long accepted = 0;
+  const double step = 2.0 * M_PI / (double)zn;
+  for (int mu = 0; mu < dims; mu++) {
+    double *row = u + (long)mu * sites;
+    for (long x = 0; x < sites; x++) {
+      double old = row[x];
+      double low = 1e300;
+      for (int k = 0; k < zn; k++) {
+        row[x] = step * (double)k;
+        double val = local_u1(u, fwd, bwd, dims, sites, x, mu);
+        local_buf[k] = val;
+        if (val < low) low = val;
+      }
+      double wsum = 0.0;
+      for (int k = 0; k < zn; k++) {
+        weights_buf[k] = exp(low - local_buf[k]);
+        wsum += weights_buf[k];
+      }
+      double draw = uniform01() * wsum;
+      int chosen = 0;
+      double acc = weights_buf[0];
+      while (acc < draw && chosen < zn - 1) {
+        chosen++;
+        acc += weights_buf[chosen];
+      }
+      row[x] = step * (double)chosen;
+      if (fabs(remainder(row[x] - old, 2.0 * M_PI)) > 1e-9) {
+        accepted++;
+      }
+    }
+  }
+  return accepted;
+}
+
+static long sweep_su2(double *u, const long *fwd, const long *bwd, int dims, long sites, double delta) {
+  long accepted = 0;
+  for (int mu = 0; mu < dims; mu++) {
+    for (long x = 0; x < sites; x++) {
+      double *slot = u + 4L * ((long)mu * sites + x);
+      double before = local_su2(u, fwd, bwd, dims, sites, x, mu);
+      double old[4] = {slot[0], slot[1], slot[2], slot[3]};
+      double ru = uniform01();
+      double rv = uniform01();
+      double rw = uniform01();
+      double z = 2.0 * rv - 1.0;
+      double phi = 2.0 * M_PI * rw;
+      double q = 1.0 - z * z;
+      q = q > 0.0 ? sqrt(q) : 0.0;
+      double angle = delta * (2.0 * ru - 1.0);
+      double c = cos(angle), s = sin(angle);
+      double rot[4] = {c, s * q * cos(phi), s * q * sin(phi), s * z};
+      double prop[4];
+      qmul(rot, old, prop);
+      double norm = sqrt(prop[0] * prop[0] + prop[1] * prop[1] + prop[2] * prop[2] + prop[3] * prop[3]);
+      slot[0] = prop[0] / norm;
+      slot[1] = prop[1] / norm;
+      slot[2] = prop[2] / norm;
+      slot[3] = prop[3] / norm;
+      double after = local_su2(u, fwd, bwd, dims, sites, x, mu);
+      double diff = after - before;
+      if (diff <= 0.0 || uniform01() < exp(-diff)) {
+        accepted++;
+      } else {
+        slot[0] = old[0]; slot[1] = old[1]; slot[2] = old[2]; slot[3] = old[3];
+      }
+    }
+  }
+  return accepted;
+}
+
+long gauge_run(int mode, int zn, int dims, long sites, const long *fwd, const long *bwd,
+               long thermalise, long n_sweeps, uint64_t seed,
+               double *u, double *plaquettes, double *actions, double *delta_out) {
+  uint64_t seed_state = seed;
+  S0 = splitmix64(&seed_state);
+  S1 = splitmix64(&seed_state);
+  S2 = splitmix64(&seed_state);
+  S3 = splitmix64(&seed_state);
+
+  double *local_buf = NULL;
+  double *weights_buf = NULL;
+  if (mode == 1) {
+    local_buf = (double *)malloc(sizeof(double) * (size_t)zn);
+    weights_buf = (double *)malloc(sizeof(double) * (size_t)zn);
+    if (!local_buf || !weights_buf) {
+      free(local_buf);
+      free(weights_buf);
+      return -1;
+    }
+  }
+
+  double delta = 1.0;
+  long links = (long)dims * sites;
+  long done = 0;
+  while (done < thermalise) {
+    long chunk = thermalise - done;
+    if (chunk > 50) chunk = 50;
+    long acc = 0;
+    for (long k = 0; k < chunk; k++) {
+      if (mode == 0) acc += sweep_u1(u, fwd, bwd, dims, sites, delta);
+      else if (mode == 1) acc += sweep_zn(u, fwd, bwd, dims, sites, zn, local_buf, weights_buf);
+      else acc += sweep_su2(u, fwd, bwd, dims, sites, delta);
+    }
+    if (mode != 1) {
+      double ratio = ((double)acc / (double)(chunk * links)) / 0.5;
+      if (ratio < 0.5) ratio = 0.5;
+      if (ratio > 2.0) ratio = 2.0;
+      delta *= ratio;
+      if (delta > M_PI) delta = M_PI;
+    }
+    done += chunk;
+  }
+
+  *delta_out = delta;
+  long nplanes = (long)dims * (dims - 1) / 2;
+  double count = (double)(sites * nplanes);
+  long total_acc = 0;
+  for (long s = 0; s < n_sweeps; s++) {
+    if (mode == 0) total_acc += sweep_u1(u, fwd, bwd, dims, sites, delta);
+    else if (mode == 1) total_acc += sweep_zn(u, fwd, bwd, dims, sites, zn, local_buf, weights_buf);
+    else total_acc += sweep_su2(u, fwd, bwd, dims, sites, delta);
+
+    double psum = 0.0, asum = 0.0;
+    for (long x = 0; x < sites; x++) {
+      for (int m = 0; m < dims; m++) {
+        for (int n = m + 1; n < dims; n++) {
+          double tr = (mode == 2) ? trace_su2(u, fwd, sites, x, m, n) : trace_u1(u, fwd, sites, x, m, n);
+          psum += tr;
+          asum += action_of(tr);
+        }
+      }
+    }
+    plaquettes[s] = psum / count;
+    actions[s] = asum / count;
+  }
+
+  free(local_buf);
+  free(weights_buf);
+  return total_acc;
+}
+"""
 
 
 def _splitmix(x):
@@ -76,12 +343,41 @@ class _Random:
 def _qmul(a, b):
     a0, a1, a2, a3 = a
     b0, b1, b2, b3 = b
-    return (a0 * b0 - a1 * b1 - a2 * b2 - a3 * b3, a0 * b1 + a1 * b0 + a2 * b3 - a3 * b2,
-            a0 * b2 - a1 * b3 + a2 * b0 + a3 * b1, a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0)
+    return (
+        a0 * b0 - a1 * b1 - a2 * b2 - a3 * b3,
+        a0 * b1 + a1 * b0 + a2 * b3 - a3 * b2,
+        a0 * b2 - a1 * b3 + a2 * b0 + a3 * b1,
+        a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0,
+    )
 
 
 def _qinv(a):
     return (a[0], -a[1], -a[2], -a[3])
+
+
+def _compile_kernel(expr):
+    """Compile the plaquette action expression and sweep loops into a cached C99 shared library."""
+    action_expr = c_expr(expr, lambda _: "p")
+    source = _C_KERNEL % {"action_expr": action_expr}
+    lib = build_float_library(source)
+    fn = lib.gauge_run
+    fn.argtypes = [
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_long,
+        ctypes.POINTER(ctypes.c_long),
+        ctypes.POINTER(ctypes.c_long),
+        ctypes.c_long,
+        ctypes.c_long,
+        ctypes.c_uint64,
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    fn.restype = ctypes.c_long
+    return fn
 
 
 class GaugeEnsemble:
@@ -89,8 +385,21 @@ class GaugeEnsemble:
 
     method = "metropolis"
 
-    def __init__(self, side, dims, group, density, weight, sweeps, thermalise, seed=1, name="the lattice gauge field",
-                 link="U"):
+    def __init__(
+        self,
+        side,
+        dims,
+        group,
+        density,
+        weight,
+        sweeps,
+        thermalise,
+        seed=1,
+        name="the lattice gauge field",
+        link="U",
+        *,
+        use_c=True,
+    ):
         if dims < 2:  # A10.44: a plaquette needs two axes
             raise FieldWorldError("A10.44", f"a lattice gauge field needs two axes or more, not {dims}")
         if sweeps < 100 or thermalise < 0:  # A10.39: a run of measured sweeps after its thermalisation
@@ -102,11 +411,17 @@ class GaugeEnsemble:
             raise FieldWorldError("A10.44", f"the gauge groups are u1, zN (N >= 2) and su2, not {group!r}")
         found = S.variables(density)
         if not found <= {PLAQUETTE}:  # A10.44: the action is a function of the plaquette's trace alone
-            raise FieldWorldError("A10.44", f"a gauge action reads NAME.plaquette alone, not {sorted(found - {PLAQUETTE})}")
+            raise FieldWorldError(
+                "A10.44",
+                f"a gauge action reads NAME.plaquette alone, not {sorted(found - {PLAQUETTE})}",
+            )
         self.side, self.dims, self.group, self.name, self.link = side, dims, group, name, link
         self.sites = side ** dims
-        self.term = _py(S.multiply(S.number(weight), density))
+        self._weighted_expr = S.multiply(S.number(weight), density)
+        self.term = _py(self._weighted_expr)
         self.n_sweeps, self.thermalise, self.seed = int(sweeps), int(thermalise), int(seed)
+        self.use_c = bool(use_c)
+        self.backend = "python"
         self.random = _Random(self.seed)
         unit = (1.0, 0.0, 0.0, 0.0) if group == "su2" else 0.0
         self.U = [[unit] * self.sites for _ in range(dims)]  # a cold start: every link the identity
@@ -207,8 +522,73 @@ class GaugeEnsemble:
                     row[x] = old
         return accepted
 
+    def _run_c(self):
+        fn = _compile_kernel(self._weighted_expr)
+        mode = 1 if self.N is not None else (2 if self.group == "su2" else 0)
+        zn = self.N or 0
+        links = self.dims * self.sites
+        fwd = (ctypes.c_long * links)(
+            *(self.shift(x, mu, 1) for mu in range(self.dims) for x in range(self.sites))
+        )
+        bwd = (ctypes.c_long * links)(
+            *(self.shift(x, mu, -1) for mu in range(self.dims) for x in range(self.sites))
+        )
+        if mode == 2:
+            flat = [c for mu in range(self.dims) for q in self.U[mu] for c in q]
+            u_buf = (ctypes.c_double * (4 * links))(*flat)
+        else:
+            flat = [float(v) for mu in range(self.dims) for v in self.U[mu]]
+            u_buf = (ctypes.c_double * links)(*flat)
+        plaq_buf = (ctypes.c_double * self.n_sweeps)()
+        act_buf = (ctypes.c_double * self.n_sweeps)()
+        delta_out = ctypes.c_double(1.0)
+
+        acc = fn(
+            mode,
+            zn,
+            self.dims,
+            self.sites,
+            fwd,
+            bwd,
+            self.thermalise,
+            self.n_sweeps,
+            self.seed & MASK,
+            u_buf,
+            plaq_buf,
+            act_buf,
+            ctypes.byref(delta_out),
+        )
+        if acc < 0:
+            raise MemoryError("gauge_run failed to allocate heat-bath scratch buffers")
+
+        if mode == 2:
+            for mu in range(self.dims):
+                base = 4 * mu * self.sites
+                self.U[mu] = [
+                    (u_buf[base + 4 * x], u_buf[base + 4 * x + 1], u_buf[base + 4 * x + 2], u_buf[base + 4 * x + 3])
+                    for x in range(self.sites)
+                ]
+        else:
+            for mu in range(self.dims):
+                base = mu * self.sites
+                self.U[mu] = [u_buf[base + x] for x in range(self.sites)]
+
+        self.delta = float(delta_out.value)
+        self.plaquettes = list(plaq_buf)
+        self.actions = list(act_buf)
+        self.acceptance = acc / (self.n_sweeps * links)
+        self.backend = "c99"
+        self.done = True
+
     def run(self):
         """Thermalise with delta tuned toward an acceptance of one half, then measure each sweep (A10.39, A10.44)."""
+        if self.use_c:
+            try:
+                self._run_c()
+                return
+            except (OSError, RuntimeError):
+                pass
+
         links = self.dims * self.sites
         delta = 1.0
         done = 0
@@ -228,6 +608,7 @@ class GaugeEnsemble:
             self.plaquettes.append(math.fsum(traces) / count)
             self.actions.append(math.fsum(self._s(p) for p in traces) / count)
         self.acceptance = acc / (self.n_sweeps * links)
+        self.backend = "python"
         self.done = True
 
     def estimate(self, series):
@@ -237,8 +618,11 @@ class GaugeEnsemble:
             self.run()
         found = montecarlo.estimate(series)
         if montecarlo.WINDOW_FACTOR * found.time >= len(series) / 2:  # A10.40: the window closes within half the run
-            raise FieldWorldError("A10.40", f"the autocorrelation window of {self.name} does not close within half of "
-                                  f"its {len(series)} sweeps (tau_int {found.time:.4g}): run more sweeps")
+            raise FieldWorldError(
+                "A10.40",
+                f"the autocorrelation window of {self.name} does not close within half of "
+                f"its {len(series)} sweeps (tau_int {found.time:.4g}): run more sweeps",
+            )
         return found
 
     def reading(self, f, member):
@@ -264,17 +648,19 @@ class GaugeEnsemble:
 
 def build(text):
     """A GaugeEnsemble from a world of the language's rows: a periodic grid, one `gauge` row and its `euclidean` rows."""
+    from simulation import action_ir
     from simulation.field_world import _f, _to_symbolic
-    from simulation.language import action
 
-    world = action.decode(text)
+    world = action_ir.decode(text)
     grids = [p for p in world.terms if p.kind == "grid"]
     links = [p for p in world.terms if p.kind == "gauge"]
     rows = [p for p in world.terms if p.kind == "euclidean"]
     others = [p for p in world.terms if p.kind not in ("grid", "gauge", "euclidean")]
     if len(grids) != 1 or len(links) != 1 or others or world.particles:
-        raise FieldWorldError("A10.44", "a world of a lattice gauge field holds one grid, one `gauge` row and its "
-                              "`euclidean` rows alone")
+        raise FieldWorldError(
+            "A10.44",
+            "a world of a lattice gauge field holds one grid, one `gauge` row and its `euclidean` rows alone",
+        )
     g = grids[0].data
     lows = [_f(c) for c in g["low"].components]
     highs = [_f(c) for c in g["high"].components]
@@ -286,5 +672,14 @@ def build(text):
     density = S.add(*[_to_symbolic(p.data["tree"]["tree"], world, world.axes) for p in rows])
     first = rows[0].data
     link = links[0]
-    return GaugeEnsemble(cells, len(lows), link.data["group"].text, density, weight, first["sweeps"].n,
-                         first["thermalise"].n, first["seed"].n, link=link.label)
+    return GaugeEnsemble(
+        cells,
+        len(lows),
+        link.data["group"].text,
+        density,
+        weight,
+        first["sweeps"].n,
+        first["thermalise"].n,
+        first["seed"].n,
+        link=link.label,
+    )

@@ -284,10 +284,10 @@ def _dimension(qv):
 
 
 def build(text):
-    """An EquationWorld from a world of the language's rows (simulation/language/action.py, encode)."""
-    from simulation.language import action
+    """An EquationWorld from a world of the language's rows (simulation/action_ir.py, encode)."""
+    from simulation import action_ir
 
-    world = action.decode(text)
+    world = action_ir.decode(text)
     if world.particles:
         raise EquationWorldError("A10.41", "a world of equations holds no body yet: the variables and the bodies "
                                  "are not stepped as one state")

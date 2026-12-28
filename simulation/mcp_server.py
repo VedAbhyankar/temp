@@ -1,0 +1,328 @@
+"""Zero-dependency Model Context Protocol (MCP) stdio server for the verified physics engine.
+
+Exposes `.scene` compilation, interval-verified execution, symbolic Euler-Lagrange/Noether
+principles analysis, two-axis theory-tree regime inference, straight-line C99 emission, registered
+assumption queries, and primary-source empirical dataset lookup over standard JSON-RPC 2.0 stdio.
+
+Synchronous single-threaded execution keeps full compliance with `A0.49` and zero external packages.
+Supports both newline-delimited JSON-RPC and `Content-Length` framed stdio transport.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from simulation import sdk
+
+SERVER_NAME = "physics-engine"
+SERVER_VERSION = "0.2.0"
+PROTOCOL_VERSION = "2024-11-05"
+
+GRAMMAR_PATH = Path(__file__).resolve().parent / "language" / "tables" / "grammar.ebnf"
+
+TOOLS: list[dict[str, Any]] = [
+    {
+        "name": "physics_check",
+        "description": (
+            "Compile and validate a .scene physics program (lex, parse, link, unit/dimension check, "
+            "assumption check, and Action IR lowering). Reports exact line/column diagnostics and C99 "
+            "emit readiness."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string", "description": "Full .scene program text."},
+                "file": {"type": "string", "description": "Optional virtual or disk path for diagnostics."},
+            },
+            "required": ["source"],
+        },
+    },
+    {
+        "name": "physics_run",
+        "description": (
+            "Compile and numerically evolve a .scene physics program to its stop. Returns proven "
+            "outward-rounded binary64 interval watches, labelled ('proven'/'estimated') answers, "
+            "experimental evidence verdicts (3-sigma/5-sigma), and Lohner/Lyapunov diagnostics."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string", "description": "Full .scene program text."},
+                "file": {"type": "string", "description": "Optional path for diagnostics."},
+                "backend": {
+                    "type": "string",
+                    "enum": ["reference", "emitted-c", "emitted-py"],
+                    "default": "reference",
+                    "description": "Execution engine: reference Scene, compiled C99 intervals, or Python intervals.",
+                },
+            },
+            "required": ["source"],
+        },
+    },
+    {
+        "name": "physics_principles",
+        "description": (
+            "Derive symbolic Euler-Lagrange/Hamilton equations, Noether symmetries and conserved-quantity "
+            "drifts, Galilean invariance, well-posedness, non-variational dissipation/entropy balance, "
+            "and active registered assumptions for a .scene world."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string", "description": "Full .scene program text."},
+                "file": {"type": "string", "description": "Optional path for diagnostics."},
+            },
+            "required": ["source"],
+        },
+    },
+    {
+        "name": "physics_theory",
+        "description": (
+            "Evaluate a .scene world on the two-axis theory tree (Core Theory down through relativistic, "
+            "post-Newtonian, Newtonian, rigid, continuum, and lumped limits), reporting small parameters, "
+            "leading omitted corrections, and optional adaptive handover maps."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string", "description": "Full .scene program text."},
+                "file": {"type": "string", "description": "Optional path for diagnostics."},
+                "precision": {"type": "number", "description": "Optional target position precision in metres."},
+                "verify": {"type": "boolean", "default": False, "description": "Run candidate theories and measure error."},
+                "adaptive_map": {"type": "boolean", "default": False, "description": "Return adaptive handover map."},
+            },
+            "required": ["source"],
+        },
+    },
+    {
+        "name": "physics_emit",
+        "description": (
+            "Compile a .scene physics program into straight-line outward-rounded binary64 interval source "
+            "code (C99 with FE_UPWARD rounding or Python)."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string", "description": "Full .scene program text."},
+                "target": {"type": "string", "enum": ["c", "python"], "default": "c"},
+                "file": {"type": "string", "description": "Optional path for diagnostics."},
+            },
+            "required": ["source"],
+        },
+    },
+    {
+        "name": "physics_assumptions",
+        "description": (
+            "Query registered physical assumptions, idealizations, and bendable laws (A<tier>.<n>) "
+            "by exact ID, tier, or keyword."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "string", "description": "Exact assumption ID such as 'A0.7' or 'A10.9'."},
+                "tier": {"type": "string", "description": "Optional tier filter such as '0', '10', '11a'."},
+                "query": {"type": "string", "description": "Case-insensitive substring search."},
+            },
+        },
+    },
+    {
+        "name": "physics_datasets",
+        "description": (
+            "List or inspect primary-source empirical physics datasets with cited standard uncertainties."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "key": {"type": "string", "description": "Exact dataset key to retrieve full records."},
+                "query": {"type": "string", "description": "Optional case-insensitive filter when listing."},
+            },
+        },
+    },
+    {
+        "name": "physics_theory_tree",
+        "description": (
+            "Return the full two-axis theory tree (fundamental limits and coarse-graining axis), "
+            "ideal-part edges, and documented open physics gaps."
+        ),
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+]
+
+RESOURCES: list[dict[str, Any]] = [
+    {
+        "uri": "physics://theory-tree",
+        "name": "Theory Tree and Coarse-Graining Grid",
+        "description": "Structured JSON graph of physical theories, small parameters, and open gaps.",
+        "mimeType": "application/json",
+    },
+    {
+        "uri": "physics://language-grammar",
+        "name": "Scene Language EBNF Grammar",
+        "description": "Authoritative EBNF grammar for .scene world programs.",
+        "mimeType": "text/plain",
+    },
+]
+
+
+class MCPServer:
+    """Synchronous JSON-RPC 2.0 dispatcher implementing MCP tools and resources."""
+
+    def handle_message(self, message: dict[str, Any]) -> dict[str, Any] | None:
+        method = message.get("method")
+        msg_id = message.get("id")
+        params = message.get("params") or {}
+
+        # JSON-RPC notifications carry no id and expect no reply.
+        if msg_id is None and isinstance(method, str) and method.startswith("notifications/"):
+            return None
+
+        try:
+            if method == "initialize":
+                result = {
+                    "protocolVersion": PROTOCOL_VERSION,
+                    "capabilities": {"tools": {}, "resources": {}},
+                    "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
+                }
+            elif method == "ping":
+                result = {}
+            elif method == "tools/list":
+                result = {"tools": TOOLS}
+            elif method == "tools/call":
+                result = self._call_tool(params.get("name", ""), params.get("arguments") or {})
+            elif method == "resources/list":
+                result = {"resources": RESOURCES}
+            elif method == "resources/read":
+                result = self._read_resource(params.get("uri", ""))
+            else:
+                return self._error(msg_id, -32601, f"method not found: {method!r}")
+            return {"jsonrpc": "2.0", "id": msg_id, "result": result}
+        except KeyError as err:
+            return self._error(msg_id, -32602, str(err))
+        except ValueError as err:
+            return self._error(msg_id, -32602, str(err))
+        except Exception as err:  # noqa: BLE001
+            return self._error(msg_id, -32603, f"{type(err).__name__}: {err}")
+
+    @staticmethod
+    def _error(msg_id: Any, code: int, message: str) -> dict[str, Any]:
+        return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": code, "message": message}}
+
+    @staticmethod
+    def _tool_payload(data: Any, *, is_error: bool = False) -> dict[str, Any]:
+        text = json.dumps(data, indent=2, ensure_ascii=False)
+        return {"content": [{"type": "text", "text": text}], "isError": is_error}
+
+    def _call_tool(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
+        if name == "physics_check":
+            res = sdk.compile_scene(args["source"], file=args.get("file", "<inline>.scene"))
+            return self._tool_payload(res.to_dict(), is_error=not res.ok)
+        if name == "physics_run":
+            res = sdk.run_scene(
+                args["source"],
+                file=args.get("file", "<inline>.scene"),
+                backend=args.get("backend", "reference"),
+            )
+            return self._tool_payload(res.to_dict(), is_error=not res.ok)
+        if name == "physics_principles":
+            res = sdk.inspect_principles(args["source"], file=args.get("file", "<inline>.scene"))
+            return self._tool_payload(res.to_dict(), is_error=not res.ok)
+        if name == "physics_theory":
+            res = sdk.infer_theory(
+                args["source"],
+                file=args.get("file", "<inline>.scene"),
+                precision=args.get("precision"),
+                verify=bool(args.get("verify", False)),
+                adaptive_map=bool(args.get("adaptive_map", False)),
+            )
+            return self._tool_payload(res.to_dict(), is_error=not res.ok)
+        if name == "physics_emit":
+            res = sdk.emit_scene(
+                args["source"],
+                file=args.get("file", "<inline>.scene"),
+                target=args.get("target", "c"),
+            )
+            return self._tool_payload(res.to_dict(), is_error=not res.ok)
+        if name == "physics_assumptions":
+            if args.get("id"):
+                return self._tool_payload(sdk.get_assumption(args["id"]))
+            rows = sdk.list_assumptions(tier=args.get("tier"), query=args.get("query"))
+            return self._tool_payload({"count": len(rows), "assumptions": rows})
+        if name == "physics_datasets":
+            if args.get("key"):
+                return self._tool_payload(sdk.get_dataset(args["key"]))
+            rows = sdk.list_datasets(query=args.get("query"))
+            return self._tool_payload({"count": len(rows), "datasets": rows})
+        if name == "physics_theory_tree":
+            return self._tool_payload(sdk.theory_tree())
+        raise ValueError(f"unknown tool: {name!r}")
+
+    def _read_resource(self, uri: str) -> dict[str, Any]:
+        if uri == "physics://theory-tree":
+            return {
+                "contents": [
+                    {
+                        "uri": uri,
+                        "mimeType": "application/json",
+                        "text": json.dumps(sdk.theory_tree(), indent=2, ensure_ascii=False),
+                    }
+                ]
+            }
+        if uri == "physics://language-grammar":
+            grammar = GRAMMAR_PATH.read_text(encoding="utf-8") if GRAMMAR_PATH.exists() else ""
+            return {"contents": [{"uri": uri, "mimeType": "text/plain", "text": grammar}]}
+        raise KeyError(f"unknown resource URI: {uri!r}")
+
+
+def _read_stdio_message(stream) -> tuple[dict[str, Any] | None, str]:
+    """Read one JSON-RPC message in either Content-Length framed mode or NDJSON line mode."""
+    while True:
+        raw = stream.readline()
+        if not raw:
+            return None, "ndjson"
+        stripped = raw.strip()
+        if not stripped:
+            continue
+        if stripped.lower().startswith(b"content-length:"):
+            length = int(stripped.split(b":", 1)[1].strip())
+            while True:
+                hdr = stream.readline()
+                if not hdr or hdr in (b"\r\n", b"\n"):
+                    break
+            body = stream.read(length)
+            return json.loads(body.decode("utf-8")), "framed"
+        return json.loads(stripped.decode("utf-8")), "ndjson"
+
+
+def _write_stdio_message(stream, payload: dict[str, Any], mode: str) -> None:
+    encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    if mode == "framed":
+        header = f"Content-Length: {len(encoded)}\r\n\r\n".encode("ascii")
+        stream.write(header + encoded)
+    else:
+        stream.write(encoded + b"\n")
+    stream.flush()
+
+
+def main(argv: list[str] | None = None) -> int:
+    _ = argv
+    server = MCPServer()
+    stdin = sys.stdin.buffer
+    stdout = sys.stdout.buffer
+    while True:
+        try:
+            message, mode = _read_stdio_message(stdin)
+        except json.JSONDecodeError as err:
+            _write_stdio_message(stdout, MCPServer._error(None, -32700, f"parse error: {err}"), "ndjson")
+            continue
+        if message is None:
+            return 0
+        reply = server.handle_message(message)
+        if reply is not None:
+            _write_stdio_message(stdout, reply, mode)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -34,7 +34,7 @@ from fractions import Fraction
 from mathematics import symbolic as S
 from physics.analytical import field_theory as FT
 from simulation.field_world import FieldWorldError, Grid, _py
-from simulation.language.emit_targets import build_float_library
+from simulation.codegen import build_float_library
 from simulation.numrel.emit import c_expr
 
 AXES = "xyz"
@@ -506,10 +506,10 @@ class FieldEquations:
 
 def build(text):
     """A FieldEquations from a world of the language's rows whose fields have `equation` rows."""
+    from simulation import action_ir
     from simulation.field_world import _f, _to_symbolic
-    from simulation.language import action
 
-    world = action.decode(text)
+    world = action_ir.decode(text)
     axes = world.axes
     grids = [p for p in world.terms if p.kind == "grid"]
     fields = [p for p in world.terms if p.kind == "field"]

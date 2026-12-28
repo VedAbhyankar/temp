@@ -98,9 +98,157 @@ def evolve(grid, psi, potential, mass, dt, steps):
         yield k, psi
 
 
+_ZERO_Q = Quantity(0.0)
+
+
 def _disc(value):
     """A complex binary64 number as an exact disc."""
     return ComplexDisc(value.real, value.imag)
+
+
+def _mul_exact_q(a_q, b_q, c_q, e_q):
+    """Product of two exact dimensionless discs `(a_q, b_q)` and `(c_q, e_q)` (A0.8).
+
+    Matches `complex_disc.multiply` bit for bit when both radii are zero, because every
+    radius product against zero evaluates to exact `Quantity(0.0)`.
+    """
+    re = a_q * c_q - b_q * e_q
+    im = a_q * e_q + b_q * c_q
+    reach = Quantity(re.radius) + Quantity(im.radius)
+    return ComplexDisc(re.value, im.value, reach.upper)
+
+
+def _mul_imag_exact_q(b_q, c_q, e_q):
+    """Product of a pure imaginary exact disc `(0, b_q)` and an exact disc `(c_q, e_q)` (A0.8)."""
+    re = _ZERO_Q - b_q * e_q
+    im = _ZERO_Q + b_q * c_q
+    reach = Quantity(re.radius) + Quantity(im.radius)
+    return ComplexDisc(re.value, im.value, reach.upper)
+
+
+def _factor_tridiagonal(lower, diag, upper):
+    """Precompute Thomas pivots and scaled upper band for a fixed tridiagonal matrix (A14a.2)."""
+    n = len(diag)
+    pivots = [0j] * n
+    scaled_upper = [0j] * n
+    pivot = diag[0]
+    pivots[0] = pivot
+    scaled_upper[0] = upper[0] / pivot if n > 1 else 0j
+    for i in range(1, n):
+        pivot = diag[i] - lower[i] * scaled_upper[i - 1]
+        pivots[i] = pivot
+        scaled_upper[i] = upper[i] / pivot if i < n - 1 else 0j
+    return pivots, scaled_upper
+
+
+def _thomas_solve_factored(lower, pivots, scaled_upper, rhs_centres):
+    """Solve `A x = rhs_centres` using hoisted Thomas factors in the exact same order as `thomas_solve`."""
+    n = len(pivots)
+    scaled_rhs = [0j] * n
+    scaled_rhs[0] = rhs_centres[0] / pivots[0]
+    for i in range(1, n):
+        scaled_rhs[i] = (rhs_centres[i] - lower[i] * scaled_rhs[i - 1]) / pivots[i]
+    x = [0j] * n
+    x[n - 1] = scaled_rhs[n - 1]
+    for i in range(n - 2, -1, -1):
+        x[i] = scaled_rhs[i] - scaled_upper[i] * x[i + 1]
+    return x
+
+
+def _prepare_bounded_step(grid, potential, mass, dt):
+    """Hoist Crank-Nicolson bands, discs, Thomas factors, and the A14a.2 symmetry check once."""
+    diag, off = hamiltonian_bands(grid, potential, mass)
+    tau = dt / (2.0 * HBAR.value)
+    n = grid.n
+    lower = [1j * tau * off] * n
+    upper = [1j * tau * off] * n
+    left = [1.0 + 1j * tau * d for d in diag]
+    right_diag = [1.0 - 1j * tau * d for d in diag]
+    right_off = -1j * tau * off
+    symmetric = (
+        all(d.real == 1.0 for d in left)
+        and all(z.real == 0.0 for z in lower[1:])
+        and all(z.real == 0.0 for z in upper[:-1])
+        and all(lower[i].imag == upper[i - 1].imag for i in range(1, n))
+    )
+    enforce(
+        "A14a.2",
+        symmetric,
+        "the matrix is I + i H with H real and symmetric",
+        ValueError,
+        lift=PRECONDITION,
+    )
+    left_d = [_disc(z) for z in left]
+    lower_d = _disc(lower[0])
+    upper_d = _disc(upper[0])
+    right_diag_d = [_disc(z) for z in right_diag]
+    right_off_d = _disc(right_off)
+    left_q = [(Quantity(z.re), Quantity(z.im)) for z in left_d]
+    right_diag_q = [(Quantity(z.re), Quantity(z.im)) for z in right_diag_d]
+    lower_im_q = Quantity(lower_d.im)
+    upper_im_q = Quantity(upper_d.im)
+    right_off_im_q = Quantity(right_off_d.im)
+    pivots, scaled_upper = _factor_tridiagonal(lower, left, upper)
+    return (
+        n,
+        lower,
+        pivots,
+        scaled_upper,
+        left_q,
+        lower_im_q,
+        upper_im_q,
+        right_diag_q,
+        right_off_im_q,
+    )
+
+
+def _step_with_bound_precomputed(precomputed, psi, psi_q=None):
+    """One Crank-Nicolson step with its proven l2 residual bound using hoisted operators (A14a.2)."""
+    (
+        n,
+        lower,
+        pivots,
+        scaled_upper,
+        left_q,
+        lower_im_q,
+        upper_im_q,
+        right_diag_q,
+        right_off_im_q,
+    ) = precomputed
+    if psi_q is None:
+        psi_q = [(Quantity(z.real), Quantity(z.imag)) for z in psi]
+    rhs = [None] * n
+    rhs_centres = [0j] * n
+    for j in range(n):
+        c_q, e_q = psi_q[j]
+        a_q, b_q = right_diag_q[j]
+        total = _mul_exact_q(a_q, b_q, c_q, e_q)
+        if j > 0:
+            pc, pe = psi_q[j - 1]
+            total = add(total, _mul_imag_exact_q(right_off_im_q, pc, pe))
+        if j < n - 1:
+            nc, ne = psi_q[j + 1]
+            total = add(total, _mul_imag_exact_q(right_off_im_q, nc, ne))
+        rhs[j] = total
+        rhs_centres[j] = complex(total.re, total.im)
+    x = _thomas_solve_factored(lower, pivots, scaled_upper, rhs_centres)
+    x_q = [(Quantity(z.real), Quantity(z.imag)) for z in x]
+    squares = None
+    for i in range(n):
+        c_q, e_q = x_q[i]
+        a_q, b_q = left_q[i]
+        total = _mul_exact_q(a_q, b_q, c_q, e_q)
+        if i > 0:
+            pc, pe = x_q[i - 1]
+            total = add(total, _mul_imag_exact_q(lower_im_q, pc, pe))
+        if i < n - 1:
+            nc, ne = x_q[i + 1]
+            total = add(total, _mul_imag_exact_q(upper_im_q, nc, ne))
+        residual = subtract(rhs[i], total)
+        m = modulus(residual)
+        square = m * m
+        squares = square if squares is None else squares + square
+    return x, nonnegative_root(squares).upper, x_q
 
 
 def solve_shifted(lower, diag, upper, rhs):
@@ -194,7 +342,11 @@ def evolve_bounded(grid, psi, potential, mass, dt, steps):
     """
     radius = 0.0
     yield 0, psi, radius
+    if steps <= 0:
+        return
+    precomputed = _prepare_bounded_step(grid, potential, mass, dt)
+    psi_q = None
     for k in range(1, steps + 1):
-        psi, bound = crank_nicolson_step_with_bound(grid, psi, potential, mass, dt)
+        psi, bound, psi_q = _step_with_bound_precomputed(precomputed, psi, psi_q)
         radius = (Quantity(radius) + Quantity(bound)).upper
         yield k, psi, radius

@@ -1445,10 +1445,6 @@ def orbits(world, groups):
     return lines
 
 
-def _vec(xs):
-    return xs and (table.num(xs[0], 6) if len(xs) == 1 else "(" + ", ".join(table.num(x, 6) for x in xs) + ")")
-
-
 # ---- work and energy (Tier 3, decision A6.3) ----------------------------------------------------------------------
 
 

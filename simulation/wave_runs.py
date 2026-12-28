@@ -9,6 +9,7 @@ Derivation: docs/notes/tier_notes/tier14a.md, "The two presets".
 """
 
 import cmath
+import functools
 import math
 import random
 
@@ -81,15 +82,8 @@ def _spreading_run(dx, dt, steps, sigma0, checkpoints):
 FINE_POINTS = 601  # the fine spreading grid's points: 30 nm at dx = 0.05 nm, and one
 
 
-def free_packet(sigma0=NANOMETRE, quarters=4):
-    """A free Gaussian electron packet, sigma0 = 1 nm, spreading for two spreading times.
-
-    The coarse run has dx = 0.1 nm and dt = t_s / 500; the fine run has both halved. The
-    spreading time t_s = 2 m sigma0^2 / hbar. Each width is a range over the carried radius (spread
-    of the box around the stored state), and each row's declared error adds the two ranges'
-    half-widths to Richardson's error and the rounding estimate. Returns a list of checkpoints,
-    each with the closed form, the extrapolated reading, and whether the two agree.
-    """
+@functools.lru_cache(maxsize=16)
+def _free_packet_cached(sigma0, quarters):
     spreading_time = 2.0 * MASS * sigma0 * sigma0 / HBAR_VALUE
     coarse_steps, fine_steps = 1000, 2000
     coarse_checks = {i * coarse_steps // quarters for i in range(quarters + 1)}
@@ -136,15 +130,29 @@ def free_packet(sigma0=NANOMETRE, quarters=4):
     }
 
 
+def free_packet(sigma0=NANOMETRE, quarters=4):
+    """A free Gaussian electron packet, sigma0 = 1 nm, spreading for two spreading times.
+
+    The coarse run has dx = 0.1 nm and dt = t_s / 500; the fine run has both halved. The
+    spreading time t_s = 2 m sigma0^2 / hbar. Each width is a range over the carried radius (spread
+    of the box around the stored state), and each row's declared error adds the two ranges'
+    half-widths to Richardson's error and the rounding estimate. Returns a list of checkpoints,
+    each with the closed form, the extrapolated reading, and whether the two agree.
+    """
+    return _free_packet_cached(float(sigma0), int(quarters))
+
+
+free_packet.cache_info = _free_packet_cached.cache_info
+free_packet.cache_clear = _free_packet_cached.cache_clear
+
+
 def _drift(band):
     """The largest distance of the norm squared's range from 1: a bound on the norm's drift."""
     return max(abs(band.lower - 1.0), abs(band.upper - 1.0))
 
 
-def box_levels(length=NANOMETRE, levels=(1, 2, 3)):
-    """The levels of an electron in a box of width L: the run's energy from its phase rotation
-    (a range from the overlap's disc), against E_n = n^2 pi^2 hbar^2 / (2 m L^2), at a coarse and a
-    fine grid. The declared error is Richardson's plus the two energies' half-widths."""
+@functools.lru_cache(maxsize=16)
+def _box_levels_cached(length, levels):
     rows = []
     for n in levels:
         energy_closed = n * n * math.pi**2 * HBAR_VALUE**2 / (2.0 * MASS * length * length)
@@ -168,6 +176,18 @@ def box_levels(length=NANOMETRE, levels=(1, 2, 3)):
     return rows
 
 
+def box_levels(length=NANOMETRE, levels=(1, 2, 3)):
+    """The levels of an electron in a box of width L: the run's energy from its phase rotation
+    (a range from the overlap's disc), against E_n = n^2 pi^2 hbar^2 / (2 m L^2), at a coarse and a
+    fine grid. The declared error is Richardson's plus the two energies' half-widths."""
+    return _box_levels_cached(float(length), tuple(levels))
+
+
+box_levels.cache_info = _box_levels_cached.cache_info
+box_levels.cache_clear = _box_levels_cached.cache_clear
+
+
+@functools.lru_cache(maxsize=32)
 def _box_energy(n, length, points, steps):
     """The energy of the grid's n-th stationary state from the overlap's phase after `steps`
     steps of half the first level's period: E = -hbar Phi / t, Phi the unwrapped phase.

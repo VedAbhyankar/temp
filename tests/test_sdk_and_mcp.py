@@ -1,0 +1,239 @@
+"""Tests for Project A: public SDK, CLI, MCP stdio server, C99 GaugeEnsemble, emit upgrades, and WorldState terms."""
+
+from __future__ import annotations
+
+import json
+import math
+
+from mathematics import symbolic as S
+from mathematics.quantity import DIMENSIONLESS, Quantity
+from simulation import cli, sdk
+from simulation.gauge_ensemble import PLAQUETTE, GaugeEnsemble
+from simulation.mcp_server import MCPServer
+from simulation.world_state import ActionTerm, EnsembleTerm, WorldRunner, WorldState
+
+HARMONIC_SCENE = """scene "Harmonic Oscillator"
+  no_evidence "analytic harmonic oscillator check: x(t) = cos(2 t)"
+
+tier 10
+
+axes 2
+step 0.01 s
+theory newtonian
+
+body Bob
+  mass 1 kg
+  place (1 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+potential spring = 1 / 2 * 4 N/m * dot(Bob, Bob)
+
+stop at 1 s
+ask Bob.x at 1 s as "x_end"
+"""
+
+BAD_UNIT_SCENE = """scene "Bad Dimensions"
+  no_evidence "intentional dimension mismatch test"
+
+tier 10
+
+axes 2
+step 0.01 s
+theory newtonian
+
+body Bob
+  mass 1 kg
+  place (1 s, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+stop at 1 s
+"""
+
+
+def _wilson(beta: float):
+    return S.multiply(S.number(beta), S.add(S.number(1), S.multiply(S.number(-1), S.variable(PLAQUETTE))))
+
+
+def test_sdk_compile_and_reject_dimension_mismatch():
+    ok = sdk.compile_scene(HARMONIC_SCENE)
+    assert ok.ok
+    assert ok.emittable
+    assert ok.emit_method == "stormer-verlet"
+    assert ok.action_summary is not None
+    assert ok.action_summary["kind"] == "action_world"
+    assert "Bob" in ok.action_summary["particles"]
+
+    bad = sdk.compile_scene(BAD_UNIT_SCENE)
+    assert not bad.ok
+    assert bad.diagnostics
+    assert bad.diagnostics[0].code.startswith("E")
+
+
+def test_sdk_run_reference_and_emitted_c_agree_with_cosine():
+    ref = sdk.run_scene(HARMONIC_SCENE, backend="reference")
+    assert ref.ok
+    assert ref.answers
+    x_ref = ref.answers[0]["value"]
+    exact = math.cos(2.0)  # omega = sqrt(4/1) = 2 rad/s at t = 1 s
+    assert abs(x_ref["value"] - exact) < 1e-3
+
+    emitted = sdk.emit_scene(HARMONIC_SCENE, target="c")
+    assert emitted.ok
+    assert "fesetround" in emitted.source_code
+    assert emitted.instruction_count > 0
+
+    c_run = sdk.run_scene(HARMONIC_SCENE, backend="emitted-c")
+    assert c_run.ok
+    assert c_run.steps == 100
+
+
+def test_sdk_principles_and_theory_tree_epistemology():
+    pr = sdk.inspect_principles(HARMONIC_SCENE)
+    assert pr.ok
+    assert pr.sections
+    assert "symmetries" in " ".join(pr.sections).lower() or "energy" in pr.text.lower()
+
+    th = sdk.infer_theory(HARMONIC_SCENE)
+    assert th.ok
+    assert th.chosen == "newtonian"
+    assert th.edges
+
+    tree = sdk.theory_tree()
+    assert tree["root"] == "core"
+    assert "newtonian" in tree["nodes"]
+    assert tree["open_gaps"]
+
+
+def test_sdk_assumptions_and_datasets_catalogue():
+    a07 = sdk.get_assumption("A0.7")
+    assert a07["id"] == "A0.7"
+    tier0 = sdk.list_assumptions(tier="0")
+    assert len(tier0) >= 20
+
+    all_ds = sdk.list_datasets()
+    assert len(all_ds) >= 50
+    first_key = all_ds[0]["key"]
+    full = sdk.get_dataset(first_key)
+    assert full["key"] == first_key
+    assert full["measurements"]
+
+    # Check comparison helper against a known record
+    first_label, rec = next(
+        (lbl, item) for lbl, item in full["measurements"].items() if item["kind"] == "measurement"
+    )
+    val = rec["value"]["value"]
+    dim_str = rec["value"]["dimension"]
+    if dim_str == "1":
+        comp = sdk.compare_with_dataset(Quantity(val, DIMENSIONLESS), first_key, first_label)
+        assert comp["verdict"] in ("agrees", "undecided")
+
+
+def test_emit_unlocks_idealization_and_gravitation_worlds():
+    for rel in ("worlds/ideal/ROD_PENDULUM_IDEAL.scene", "worlds/book/MOON_MONTH.scene"):
+        res = sdk.compile_file(sdk.ROOT / rel)
+        assert res.ok
+        assert res.emittable, f"{rel} should emit, got: {res.emit_reason}"
+
+
+def test_c99_gauge_ensemble_matches_python_and_world_state_ensemble_term():
+    c_ens = GaugeEnsemble(6, 2, "u1", _wilson(1.5), 1.0, 200, 50, seed=7, use_c=True)
+    p_ens = GaugeEnsemble(6, 2, "u1", _wilson(1.5), 1.0, 200, 50, seed=7, use_c=False)
+    c_ens.run()
+    p_ens.run()
+    assert c_ens.backend == "c99"
+    assert p_ens.backend == "python"
+    assert abs(c_ens.estimate(c_ens.plaquettes).mean - p_ens.estimate(p_ens.plaquettes).mean) < 0.02
+
+    # EnsembleTerm integrated into unified WorldState + WorldRunner + regime_check
+    ens2 = GaugeEnsemble(6, 2, "z2", _wilson(0.8), 1.0, 250, 50, seed=3, use_c=True)
+    state = WorldState()
+    runner = WorldRunner(state, [EnsembleTerm("ising_gauge", ens2)])
+    runner.run(steps=1, dt=1.0)
+    assert "ising_gauge.plaquette" in state.scalars
+    assert abs(state.scalars["ising_gauge.plaquette"] - math.tanh(0.8)) < 4.0 * state.scalars["ising_gauge.plaquette_err"]
+
+
+def test_world_runner_regime_check_detects_relativistic_margin():
+    def fast_stepper(q, v, t, dt):
+        return [q[0] + v[0] * dt], [v[0]]
+
+    state = WorldState()
+    term = ActionTerm("beam", stepper=fast_stepper, initial_q=[0.0], initial_v=[3.0e7], mass=1.0)
+    runner = WorldRunner(state, [term])
+    runner.run(steps=5, dt=1e-3)
+    report = runner.regime_check("newtonian", precision=1e-4)
+    assert report["binding_parameter"] == "v/c"
+    assert not report["holds"]  # (0.1)^2 / 4 = 2.5e-3 > 1e-4
+
+
+def test_mcp_server_full_jsonrpc_roundtrip():
+    server = MCPServer()
+    init = server.handle_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
+    assert init["result"]["serverInfo"]["name"] == "physics-engine"
+
+    listed = server.handle_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
+    tool_names = {t["name"] for t in listed["result"]["tools"]}
+    assert {
+        "physics_check",
+        "physics_run",
+        "physics_principles",
+        "physics_theory",
+        "physics_emit",
+        "physics_assumptions",
+        "physics_datasets",
+        "physics_theory_tree",
+    } <= tool_names
+
+    check_reply = server.handle_message(
+        {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {"name": "physics_check", "arguments": {"source": HARMONIC_SCENE}},
+        }
+    )
+    payload = json.loads(check_reply["result"]["content"][0]["text"])
+    assert payload["ok"] is True
+    assert payload["emittable"] is True
+
+    run_reply = server.handle_message(
+        {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {"name": "physics_run", "arguments": {"source": HARMONIC_SCENE, "backend": "emitted-c"}},
+        }
+    )
+    run_payload = json.loads(run_reply["result"]["content"][0]["text"])
+    assert run_payload["ok"] is True
+    assert run_payload["steps"] == 100
+
+    res_reply = server.handle_message(
+        {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "resources/read",
+            "params": {"uri": "physics://language-grammar"},
+        }
+    )
+    assert "scene_file" in res_reply["result"]["contents"][0]["text"]
+
+    # Notifications return None
+    assert server.handle_message({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None
+
+
+def test_cli_json_commands(capsys):
+    rc = cli.main(["tree", "--json"])
+    assert rc == 0
+    tree = json.loads(capsys.readouterr().out)
+    assert tree["root"] == "core"
+
+    rc = cli.main(["assumptions", "--id", "A0.7", "--json"])
+    assert rc == 0
+    row = json.loads(capsys.readouterr().out)
+    assert row["id"] == "A0.7"
+    assert row["bend"]["bendable"] is False
+
+    # Every registered assumption and dataset must serialize cleanly to JSON.
+    assert json.dumps(sdk.list_assumptions())
+    assert json.dumps(sdk.list_datasets())

@@ -25,7 +25,7 @@ import math
 import os
 from pathlib import Path
 
-from simulation.language.emit_targets import build_float_library
+from simulation.codegen import build_float_library
 from simulation.numrel.grid import Axis
 
 HERE = Path(__file__).resolve().parent

@@ -40,6 +40,7 @@ from physics.analytical.potentials import planet_pull
 from physics.gravitation.units import PLANETS
 from mathematics.quantity import agrees as quantities_agree
 from simulation import action_world
+from simulation.action_ir import ActionWorld, Anchor, Part, Particle, decode, encode
 from simulation.language import errors, evaluate, form as F, signatures
 from simulation.language import syntax as S
 
@@ -126,7 +127,6 @@ FORCE_CALLS = ("set_force", "schedule_force", "set_force_pair", "schedule_force_
 # a directional inertia (A2.21), T = 1/2 v . M v with a tensor M the body's step does not hold. Their bodies keep the
 # engine's step, labelled.
 UNSTEPPED_BENDS = ("A2.3", "A2.21")
-FIELD_CALLS = ("set_planet", "schedule_acceleration", "set_gravity", "set_field_on", "schedule_field")
 # Tier 3: a field switched on or off at a moment (A5.15) is its term within a window of t; L holds t there, and the
 # switch does the work dH/dt = -dL/dt (A3.10). The fields a switch may name, and the key of each window's params.
 SWITCHED_FIELDS = {"planet": "pull", "uniform field": "a", "gravitation": "grav"}
@@ -219,67 +219,7 @@ class NotAction(Exception):
     """A program the IR does not hold yet: the reason names the call or the construct (docs/lab/language_cutover.md)."""
 
 
-# ---- the IR ----------------------------------------------------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class Particle:
-    """A point with a mass (or per unit mass, mass None): its place and velocity at the start (form values, a vector or
-    one quantity on a line); `held` says what fixes it: "" free, "path" a prescribed path (no degree of freedom),
-    "rate" a rate law (a first-order law, no Lagrangian), "rule" a constraint eliminated by coordinates."""
-
-    name: str
-    place: object
-    velocity: object
-    mass: object = None
-    held: str = ""
-    origin: int = -1  # the index of the form's call it came from; -1 for a row of the action's own
-    data: dict = field(default_factory=dict)  # held "by": {"tree": {"tree": its place's expression tree}}
-
-
-@dataclass(frozen=True)
-class Anchor:
-    name: str
-    place: object  # F.Vector
-
-
-@dataclass(frozen=True)
-class Part:
-    """A term of L, a constraint, a non-variational part or an apparatus call: its kind, its label, the bodies it names,
-    its data by name (form values, or expression trees of the action's rows) and the call it came from."""
-
-    kind: str
-    label: str = ""
-    bodies: tuple = ()
-    data: dict = field(default_factory=dict)
-    origin: int = -1
-
-
-@dataclass(frozen=True)
-class ActionWorld:
-    theory: str
-    axes: int
-    particles: tuple = ()
-    anchors: tuple = ()
-    terms: tuple = ()
-    constraints: tuple = ()
-    nonvariational: tuple = ()
-    apparatus: tuple = ()
-    bends: tuple = ()  # the assumptions the program bends (an alternate universe), by id
-    form: object = None  # the form the world was read from (Tiers 0 and 1), or None
-    coordinates: tuple = ()  # the generalized coordinates the program names: (name, start, rate) each
-    constants: tuple = ()  # the constants of the expression trees, form values, {"c": k} the k-th
-    precision: object = None  # an adaptive world's precision share (A4), a float
-    subsystems: tuple = ()  # Parts of kind "subsystem": a body coarse-grained to a lumped one, with its C and T
-    integrator: object = None  # decision A9.1: the integrator the `theory` row names ("rk4", ...), or None (A10.9)
-
-    def particle(self, name):
-        return next(p for p in self.particles if p.name == name)
-
-    @property
-    def free(self):
-        """The particles with degrees of freedom of their own."""
-        return tuple(p for p in self.particles if p.held in ("", "rule"))
+# ---- the IR (re-exported from simulation.action_ir) ------------------------------------------------------------------
 
 
 # ---- from today's rows -----------------------------------------------------------------------------------------------
@@ -1645,53 +1585,7 @@ def _scene_components(value):
 # ---- the IR as JSON (the form carries a world of the action's own rows as text) ---------------------------------------
 
 
-def encode(world: ActionWorld) -> str:
-    """The world as JSON text, every number by its three binary64 numbers (I4)."""
-
-    def value(v):
-        if isinstance(v, dict) and "tree" in v:
-            return v
-        return None if v is None else F.encode_value(v)
-
-    def part(p):
-        return {"kind": p.kind, "label": p.label, "bodies": list(p.bodies),
-                "data": {k: value(v) for k, v in p.data.items()}}
-
-    return json.dumps({
-        "theory": world.theory, "axes": world.axes, "bends": list(world.bends),
-        "particles": [{"name": p.name, "place": value(p.place), "velocity": value(p.velocity), "mass": value(p.mass),
-                       "held": p.held, "data": dict(p.data)} for p in world.particles],
-        "coordinates": [{"name": n, "start": value(a), "rate": value(b)} for n, a, b in world.coordinates],
-        "constants": [value(c) for c in world.constants],
-        "anchors": [{"name": a.name, "place": value(a.place)} for a in world.anchors],
-        "terms": [part(p) for p in world.terms], "constraints": [part(p) for p in world.constraints],
-        "nonvariational": [part(p) for p in world.nonvariational],
-        "subsystems": [part(p) for p in world.subsystems], "precision": world.precision,
-        "integrator": world.integrator,
-    })
-
-
-def decode(text: str) -> ActionWorld:
-    obj = json.loads(text)
-
-    def value(v):
-        if v is None or (isinstance(v, dict) and "tree" in v):
-            return v
-        return F.decode_value(v)
-
-    def part(p):
-        return Part(p["kind"], p["label"], tuple(p["bodies"]), {k: value(v) for k, v in p["data"].items()})
-
-    return ActionWorld(
-        obj["theory"], obj["axes"],
-        tuple(Particle(p["name"], value(p["place"]), value(p["velocity"]), value(p["mass"]), p["held"],
-                       data=p.get("data", {})) for p in obj["particles"]),
-        tuple(Anchor(a["name"], value(a["place"])) for a in obj["anchors"]),
-        tuple(part(p) for p in obj["terms"]), tuple(part(p) for p in obj["constraints"]),
-        tuple(part(p) for p in obj["nonvariational"]), (), tuple(obj["bends"]), None,
-        tuple((c["name"], value(c["start"]), value(c["rate"])) for c in obj.get("coordinates", [])),
-        tuple(value(c) for c in obj.get("constants", [])),
-        obj.get("precision"), tuple(part(p) for p in obj.get("subsystems", [])), obj.get("integrator"))
+# encode and decode are imported from simulation.action_ir above.
 
 
 # ---- the action's own rows -------------------------------------------------------------------------------------------
