@@ -72,7 +72,7 @@ def _py_ops(program, prefix):
                 lines.append(f"if l{y} <= 0.0 <= h{y}: raise ZeroDivisionError('a divisor whose range holds 0')")
                 lines.append(f"a_ = l{x} / l{y}; b_ = l{x} / h{y}; c_ = h{x} / l{y}; d_ = h{x} / h{y}")
                 lines.append(f"{lo} = nx(min(a_, b_, c_, d_), NI); {hi} = nx(max(a_, b_, c_, d_), PI_)")
-        elif op in ("sqr", "sqrt", "sin", "cos"):
+        elif op in ("sqr", "sqrt", "sin", "cos", "exp", "log"):
             lines.append(f"{lo}, {hi} = i{op}(l{a[0]}, h{a[0]})")
         elif op == "guard":  # the step holds only where the value is surely at least 0
             lines.append(f"if l{a[0]} < 0.0: raise ArithmeticError({a[1]!r})")
@@ -94,14 +94,14 @@ def _point_side(program, x, y):
 
 def _py_function(name, program):
     body, ret = _py_ops(program, name)
-    head = f"def {name}(s, nx=nx, NI=NI, PI_=PI_, isqr=isqr, isqrt=isqrt, isin=isin, icos=icos):"
+    head = f"def {name}(s, nx=nx, NI=NI, PI_=PI_, isqr=isqr, isqrt=isqrt, isin=isin, icos=icos, iexp=iexp, ilog=ilog):"
     return "\n".join([head] + ["    " + line for line in body] + ["    " + ret])
 
 
 def python_source(emitted):
     parts = [f"# the emitted step of {emitted.name}: {emitted.method}, h = {emitted.h!r} s",
              f"# state: {', '.join(emitted.state)} (each a pair lo, hi)",
-             "from simulation.language.emit_runtime import nx, NI, PI_, isqr, isqrt, isin, icos", ""]
+             "from simulation.language.emit_runtime import nx, NI, PI_, isqr, isqrt, isin, icos, iexp, ilog", ""]
     for name, program in _programs(emitted):
         parts.append(_py_function(name, program))
         parts.append("")
@@ -228,6 +228,14 @@ static void isqrt_(double al, double ah, double *l, double *h) {
   if (ah < 0.0) bad = 1;
   if (al < 0.0) al = 0.0;
   *l = nextafter(sqrt(al), -INFINITY); if (*l < 0.0) *l = 0.0; *h = nextafter(sqrt(ah), INFINITY); }
+static void iexp_(double al, double ah, double *l, double *h) {
+  double lo = nextafter(nextafter(exp(al), -INFINITY), -INFINITY);
+  *l = lo < 0.0 ? 0.0 : lo;
+  *h = nextafter(nextafter(exp(ah), INFINITY), INFINITY); }
+static void ilog_(double al, double ah, double *l, double *h) {
+  if (al <= 0.0) { bad = 1; *l = -INFINITY; *h = INFINITY; return; }
+  *l = nextafter(nextafter(log(al), -INFINITY), -INFINITY);
+  *h = nextafter(nextafter(log(ah), INFINITY), INFINITY); }
 static const double PI2_LO = 0x1.921fb54442d18p+0, PI2_HI = 0x1.921fb54442d19p+0;
 static void series(double rl, double rh, int sine, double *l, double *h) {
   double sl, sh, al = 1.0, ah = 1.0, pl, ph; int n, terms = sine ? 8 : 9, degree, k; double m, tail = 1.0;
@@ -464,6 +472,10 @@ def _c_function(name, program):
             lines.append(f"  isqr(l[{a[0]}], h[{a[0]}], &l[{i}], &h[{i}]);")
         elif op == "sqrt":
             lines.append(f"  isqrt_(l[{a[0]}], h[{a[0]}], &l[{i}], &h[{i}]);")
+        elif op == "exp":
+            lines.append(f"  iexp_(l[{a[0]}], h[{a[0]}], &l[{i}], &h[{i}]);")
+        elif op == "log":
+            lines.append(f"  ilog_(l[{a[0]}], h[{a[0]}], &l[{i}], &h[{i}]);")
         elif op in ("sin", "cos"):
             lines.append(f"  trig(l[{a[0]}], h[{a[0]}], {1 if op == 'sin' else 0}, &l[{i}], &h[{i}]);")
         elif op == "guard":
@@ -789,3 +801,110 @@ long dopri(double *y, double h, double lam_end, double rtol, double atol, long c
     h *= fac; }
   return rows; }
 """
+
+WASM_PRELUDE = r"""
+#include <math.h>
+/* Portable IEEE 754 binary64 outward-rounded interval prelude for wasm32 (no <fenv.h> required). */
+#if defined(__wasm__)
+#define WASM_EXPORT(name) __attribute__((export_name(#name)))
+#else
+#define WASM_EXPORT(name)
+#endif
+static int bad;
+static double mn4(double a, double b, double c, double d) {
+  double m = a; if (b < m) m = b; if (c < m) m = c; if (d < m) m = d; return m; }
+static double mx4(double a, double b, double c, double d) {
+  double m = a; if (b > m) m = b; if (c > m) m = c; if (d > m) m = d; return m; }
+#define ADD(l, h, al, ah, bl, bh) { l = nextafter((al) + (bl), -INFINITY); h = nextafter((ah) + (bh), INFINITY); }
+#define SUB(l, h, al, ah, bl, bh) { l = nextafter((al) - (bh), -INFINITY); h = nextafter((ah) - (bl), INFINITY); }
+#define MUL(l, h, al, ah, bl, bh) { \
+  double p1 = (al) * (bl), p2 = (al) * (bh), p3 = (ah) * (bl), p4 = (ah) * (bh); \
+  l = nextafter(mn4(p1, p2, p3, p4), -INFINITY); h = nextafter(mx4(p1, p2, p3, p4), INFINITY); }
+#define DIV(l, h, al, ah, bl, bh) { if ((bl) <= 0.0 && (bh) >= 0.0) bad = 1; \
+  double p1 = (al) / (bl), p2 = (al) / (bh), p3 = (ah) / (bl), p4 = (ah) / (bh); \
+  l = nextafter(mn4(p1, p2, p3, p4), -INFINITY); h = nextafter(mx4(p1, p2, p3, p4), INFINITY); }
+static void isqr(double al, double ah, double *l, double *h) {
+  if (al >= 0.0) { *l = nextafter(al * al, -INFINITY); if (*l < 0.0) *l = 0.0; *h = nextafter(ah * ah, INFINITY); }
+  else if (ah <= 0.0) { *l = nextafter(ah * ah, -INFINITY); if (*l < 0.0) *l = 0.0; *h = nextafter(al * al, INFINITY); }
+  else { double m = al * al > ah * ah ? al * al : ah * ah; *l = 0.0; *h = nextafter(m, INFINITY); } }
+static void isqrt_(double al, double ah, double *l, double *h) {
+  if (ah < 0.0) bad = 1;
+  if (al < 0.0) al = 0.0;
+  *l = nextafter(sqrt(al), -INFINITY); if (*l < 0.0) *l = 0.0; *h = nextafter(sqrt(ah), INFINITY); }
+static void iexp_(double al, double ah, double *l, double *h) {
+  double lo = nextafter(nextafter(exp(al), -INFINITY), -INFINITY);
+  *l = lo < 0.0 ? 0.0 : lo; *h = nextafter(nextafter(exp(ah), INFINITY), INFINITY); }
+static void ilog_(double al, double ah, double *l, double *h) {
+  if (al <= 0.0) { bad = 1; *l = -INFINITY; *h = INFINITY; return; }
+  *l = nextafter(nextafter(log(al), -INFINITY), -INFINITY); *h = nextafter(nextafter(log(ah), INFINITY), INFINITY); }
+static const double PI2_LO = 0x1.921fb54442d18p+0, PI2_HI = 0x1.921fb54442d19p+0;
+static void series(double rl, double rh, int sine, double *l, double *h) {
+  double sl, sh, al = 1.0, ah = 1.0, pl, ph; int n, terms = sine ? 8 : 9, degree, k; double m, tail = 1.0;
+  isqr(rl, rh, &sl, &sh);
+  for (n = terms; n >= 1; n--) {
+    double d = sine ? (double)((2 * n) * (2 * n + 1)) : (double)((2 * n - 1) * (2 * n));
+    MUL(pl, ph, sl, sh, al, ah);
+    pl = nextafter(pl / d, -INFINITY); ph = nextafter(ph / d, INFINITY);
+    al = nextafter(1.0 - ph, -INFINITY); ah = nextafter(1.0 - pl, INFINITY); }
+  if (sine) { double xl, xh; MUL(xl, xh, rl, rh, al, ah); al = xl; ah = xh; }
+  m = fabs(rl) > fabs(rh) ? fabs(rl) : fabs(rh);
+  degree = sine ? 2 * terms + 3 : 2 * terms + 2;
+  for (k = 1; k <= degree; k++) tail = nextafter(nextafter(tail * m, INFINITY) / (double)k, INFINITY);
+  *l = nextafter(al - tail, -INFINITY); *h = nextafter(ah + tail, INFINITY); }
+static void at(double x, int sine, double *l, double *h) {
+  double k = round(x / PI2_LO), kl, kh, rl, rh; long q;
+  if (k >= 0) { kl = nextafter(k * PI2_LO, -INFINITY); kh = nextafter(k * PI2_HI, INFINITY); }
+  else { kl = nextafter(k * PI2_HI, -INFINITY); kh = nextafter(k * PI2_LO, INFINITY); }
+  rl = nextafter(x - kh, -INFINITY); rh = nextafter(x - kl, INFINITY);
+  if (fabs(rl) > 1.0 || fabs(rh) > 1.0 || fabs(k) > 1e15) { *l = -1.0; *h = 1.0; return; }
+  q = ((long)k + (sine ? 0 : 1)) % 4; if (q < 0) q += 4;
+  if (q == 0) series(rl, rh, 1, l, h);
+  else if (q == 1) series(rl, rh, 0, l, h);
+  else { double a, b; series(rl, rh, q == 2, &a, &b); *l = -b; *h = -a; } }
+static void trig(double lo, double hi, int sine, double *l, double *h) {
+  double al, ah, bl, bh, ol, oh; long m, first, last; int top = sine ? 1 : 0, bottom = sine ? 3 : 2;
+  if (hi - lo >= 6.0) { *l = -1.0; *h = 1.0; return; }
+  at(lo, sine, &al, &ah);
+  if (lo == hi) { *l = al < -1.0 ? -1.0 : al; *h = ah > 1.0 ? 1.0 : ah; return; }
+  at(hi, sine, &bl, &bh);
+  ol = al < bl ? al : bl; oh = ah > bh ? ah : bh;
+  first = (long)floor(fmin(lo / PI2_LO, lo / PI2_HI)) - 1; last = (long)ceil(fmax(hi / PI2_LO, hi / PI2_HI)) + 1;
+  for (m = first; m <= last; m++) {
+    long r = ((m % 4) + 4) % 4; double a, b, el, eh;
+    if (r != top && r != bottom) continue;
+    a = (double)m * PI2_LO; b = (double)m * PI2_HI;
+    el = nextafter(fmin(a, b), -INFINITY); eh = nextafter(fmax(a, b), INFINITY);
+    if (el <= hi && eh >= lo) { if (r == top) oh = 1.0; else ol = -1.0; } }
+  *l = ol < -1.0 ? -1.0 : ol; *h = oh > 1.0 ? 1.0 : oh; }
+"""
+
+
+def wasm_source(emitted):
+    """Portable C99/WebAssembly source with nextafter outward-rounded interval arithmetic."""
+    width, seen = 2 * len(emitted.state), 2 * len(emitted.observe.outputs)
+    parts = [f"/* wasm32 interval kernel for {emitted.name}: {emitted.method}, h = {emitted.h!r} s */", WASM_PRELUDE]
+    for name, program in _programs(emitted):
+        parts.append(_c_function(name, program))
+    if emitted.field is not None:
+        parts.append(C_IMPLICIT)
+        parts.append(f"static void step_(const double *s, double *o) {{ implicit_step({len(emitted.state) - 1}, "
+                     f"{emitted.h.hex()}, s, o); }}")
+    for k, (_, program) in enumerate(emitted.phases[1:], start=1):
+        parts.append(_c_function(f"step{k}", program))
+    choose = "".join(f"    if (first + i >= {first}L) step{k}_(state, next); else\n"
+                     for k, (first, _) in reversed(list(enumerate(emitted.phases[1:], start=1))))
+    parts.append(f"""
+WASM_EXPORT(state_width) int state_width(void) {{ return {width}; }}
+WASM_EXPORT(seen_width) int seen_width(void) {{ return {seen}; }}
+WASM_EXPORT(init) int init(const double *start, double *state) {{
+  bad = 0; init_(start, state); return bad; }}
+WASM_EXPORT(steps) int steps(double *state, int n, long first, double *states, double *seen) {{
+  int i, j; double next[{width}]; bad = 0;
+  for (i = 0; i < n; i++) {{
+{choose}    step_(state, next);
+    for (j = 0; j < {width}; j++) {{ state[j] = next[j]; states[i * {width} + j] = next[j]; }}
+    observe_(state, seen + i * {seen});
+    if (bad) break; }}
+  return bad ? i + 1 : 0; }}
+""")
+    return "\n".join(parts)

@@ -157,6 +157,20 @@ def icos(lo, hi):
     return _trig(lo, hi, False)
 
 
+def iexp(lo, hi):
+    """Outward-rounded interval enclosure of exp([lo, hi]) with a 2-ulp libm safety margin."""
+    a = max(0.0, nx(nx(math.exp(lo), NI), NI))
+    b = nx(nx(math.exp(hi), PI_), PI_)
+    return a, b
+
+
+def ilog(lo, hi):
+    """Outward-rounded interval enclosure of ln([lo, hi]) with a 2-ulp libm safety margin."""
+    if lo <= 0.0:
+        raise ArithmeticError(f"the logarithm of [{lo!r}, {hi!r}], at or below zero")
+    return nx(nx(math.log(lo), NI), NI), nx(nx(math.log(hi), PI_), PI_)
+
+
 # ---- Lohner's method: the state as a box in turning axes (decision E9) -----------------------------------------------
 
 

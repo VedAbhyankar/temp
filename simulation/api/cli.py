@@ -44,9 +44,9 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--backend", choices=("reference", "emitted-c", "emitted-py"), default="reference")
     p_run.add_argument("--json", action="store_true", help="Emit JSON output.")
 
-    p_emit = sub.add_parser("emit", help="Emit straight-line interval code (C99 or Python).")
+    p_emit = sub.add_parser("emit", help="Emit straight-line interval code (C99, Python, or WebAssembly).")
     p_emit.add_argument("file", help="Path to a .scene file or '-' for stdin.")
-    p_emit.add_argument("--target", choices=("c", "python"), default="c")
+    p_emit.add_argument("--target", choices=("c", "python", "wasm"), default="c")
     p_emit.add_argument("--json", action="store_true", help="Emit JSON metadata and source.")
 
     p_princ = sub.add_parser("principles", help="Derive Euler-Lagrange/Noether principles and assumptions.")

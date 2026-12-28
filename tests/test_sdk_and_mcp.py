@@ -237,3 +237,46 @@ def test_cli_json_commands(capsys):
     # Every registered assumption and dataset must serialize cleanly to JSON.
     assert json.dumps(sdk.list_assumptions())
     assert json.dumps(sdk.list_datasets())
+
+
+def test_stiff_implicit_pde_wasm_emit_and_binary_world_state():
+    from simulation.solvers.field_equation import FieldEquations
+    from simulation.solvers.field_grid import Grid, derivative_symbol
+    from simulation.solvers.state import FieldSlot
+
+    # Stiff heat equation u_t = u_xx at ~41x explicit CFL limit
+    grid = Grid([0.0], [1.0], [64], boundary="periodic")
+    h = grid.h[0]
+    dt = 0.005
+    rhs = S.variable(derivative_symbol("u", (2,)))
+    fe = FieldEquations(grid, {"u": (1, rhs)}, {"u": lambda x: math.sin(2 * math.pi * x[0])}, method="implicit-midpoint")
+    fe.run_steps(dt, 10)
+    lam = -(4.0 / (h * h)) * (math.sin(math.pi * h) ** 2)
+    z = dt * lam
+    exact_cn = ((1.0 + 0.5 * z) / (1.0 - 0.5 * z)) ** 10
+    assert abs(max(fe.values("u")) - exact_cn) < 1e-10
+
+    # Turning frame and log emission + WASM source target
+    for rel in ("worlds/book/CENTRAL_FORCES.scene", "worlds/action/catalog/FOUCAULT_PENDULUM.scene"):
+        res = sdk.compile_file(sdk.ROOT / rel)
+        assert res.ok and res.emittable, (rel, res.emit_reason)
+    wasm_out = sdk.emit_scene(HARMONIC_SCENE, target="wasm")
+    assert wasm_out.ok and "WASM_EXPORT(steps)" in wasm_out.source_code
+
+    # PES1 binary round-trip
+    st = WorldState(
+        t=2.5,
+        coords={"a": [1.0, -3.0]},
+        velocities={"a": [0.5, 0.25]},
+        masses={"a": 2.0},
+        fields={"f": FieldSlot(grid=grid, components={"u": [0.1, 0.2]}, rates={"u": [0.3, 0.4]})},
+        scalars={"k": 9.0},
+        reservoirs={"heat": 0.5},
+    )
+    decoded = WorldState.from_binary(st.to_binary())
+    assert decoded.t == st.t
+    assert decoded.coords == st.coords
+    assert decoded.velocities == st.velocities
+    assert decoded.fields["f"].components == st.fields["f"].components
+    assert decoded.scalars == st.scalars
+    assert decoded.reservoirs == st.reservoirs

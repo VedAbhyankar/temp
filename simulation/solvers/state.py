@@ -13,7 +13,9 @@ Standard library, mathematics/, physics/ and simulation/.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import json
 import math
+import struct
 from typing import Callable, Protocol, Sequence, runtime_checkable
 
 from physics.analytical import integrators
@@ -113,6 +115,108 @@ class WorldState:
             "energies": dict(energies) if energies is not None else {},
         }
         return payload
+
+    def to_binary(self) -> bytes:
+        """Encode state into a compact little-endian `PES1` binary frame for WASM/WebGPU streaming.
+
+        Layout: 4-byte magic `b'PES1'`, uint32 JSON manifest length, UTF-8 manifest naming array
+        keys and shapes, followed by tightly packed little-endian IEEE 754 float64 values.
+        """
+        floats: list[float] = [float(self.t)]
+        manifest: dict = {
+            "coords": {},
+            "velocities": {},
+            "masses": sorted(self.masses),
+            "dimensions": dict(self.dimensions),
+            "fields": {},
+            "scalars": sorted(self.scalars),
+            "reservoirs": sorted(self.reservoirs),
+        }
+        for k in sorted(self.coords):
+            vals = self.coords[k]
+            manifest["coords"][k] = len(vals)
+            floats.extend(float(x) for x in vals)
+        for k in sorted(self.velocities):
+            vals = self.velocities[k]
+            manifest["velocities"][k] = len(vals)
+            floats.extend(float(x) for x in vals)
+        for k in manifest["masses"]:
+            floats.append(float(self.masses[k]))
+        for fname in sorted(self.fields):
+            slot = self.fields[fname]
+            fmeta = {"grid": _grid_summary(slot.grid), "components": {}, "rates": {}}
+            for cname in sorted(slot.components):
+                vals = slot.components[cname]
+                fmeta["components"][cname] = len(vals)
+                floats.extend(float(x) for x in vals)
+            for rname in sorted(slot.rates):
+                vals = slot.rates[rname]
+                fmeta["rates"][rname] = len(vals)
+                floats.extend(float(x) for x in vals)
+            manifest["fields"][fname] = fmeta
+        for k in manifest["scalars"]:
+            floats.append(float(self.scalars[k]))
+        for k in manifest["reservoirs"]:
+            floats.append(float(self.reservoirs[k]))
+
+        header_bytes = json.dumps(manifest, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        return b"PES1" + struct.pack("<I", len(header_bytes)) + header_bytes + struct.pack(f"<{len(floats)}d", *floats)
+
+    @classmethod
+    def from_binary(cls, data: bytes) -> WorldState:
+        """Decode a `PES1` binary frame written by `to_binary()` back into a `WorldState`."""
+        if len(data) < 8 or data[:4] != b"PES1":
+            raise ValueError("invalid PES1 binary frame header")
+        header_len = struct.unpack("<I", data[4:8])[0]
+        manifest = json.loads(data[8 : 8 + header_len].decode("utf-8"))
+        payload = data[8 + header_len :]
+        if len(payload) % 8 != 0:
+            raise ValueError("corrupted float64 payload length in PES1 frame")
+        floats = struct.unpack(f"<{len(payload) // 8}d", payload)
+        pos = 0
+        t = floats[pos]
+        pos += 1
+        coords = {}
+        for k, n in manifest["coords"].items():
+            coords[k] = list(floats[pos : pos + n])
+            pos += n
+        velocities = {}
+        for k, n in manifest["velocities"].items():
+            velocities[k] = list(floats[pos : pos + n])
+            pos += n
+        masses = {}
+        for k in manifest["masses"]:
+            masses[k] = floats[pos]
+            pos += 1
+        fields = {}
+        for fname, fmeta in manifest["fields"].items():
+            comps = {}
+            for cname, n in fmeta["components"].items():
+                comps[cname] = list(floats[pos : pos + n])
+                pos += n
+            rates = {}
+            for rname, n in fmeta["rates"].items():
+                rates[rname] = list(floats[pos : pos + n])
+                pos += n
+            fields[fname] = FieldSlot(grid=fmeta["grid"], components=comps, rates=rates)
+        scalars = {}
+        for k in manifest["scalars"]:
+            scalars[k] = floats[pos]
+            pos += 1
+        reservoirs = {}
+        for k in manifest["reservoirs"]:
+            reservoirs[k] = floats[pos]
+            pos += 1
+        return cls(
+            t=t,
+            coords=coords,
+            velocities=velocities,
+            masses=masses,
+            dimensions=dict(manifest.get("dimensions", {})),
+            fields=fields,
+            scalars=scalars,
+            reservoirs=reservoirs,
+        )
 
 
 @runtime_checkable

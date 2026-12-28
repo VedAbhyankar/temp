@@ -220,3 +220,56 @@ def cache_stats() -> dict[str, int]:
         "compiles": _STATS["compiles"],
         "hits": _STATS["hits"],
     }
+
+
+def compile_wasm(
+    source: str,
+    *,
+    cache_dir: str | Path | None = None,
+    prefix: str = "world",
+) -> Path:
+    """Compile portable C99 interval source to a WebAssembly `.wasm` module using `emcc` or `clang`."""
+    target_dir = Path(cache_dir) if cache_dir is not None else default_cache_dir()
+    target_dir.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256(source.encode("utf-8")).hexdigest()[:24]
+    out_wasm = target_dir / f"{prefix}_{digest}.wasm"
+    if out_wasm.exists():
+        _STATS["hits"] += 1
+        return out_wasm
+
+    pid = os.getpid()
+    src_file = target_dir / f"{prefix}_{digest}.{pid}.c"
+    tmp_wasm = target_dir / f"{prefix}_{digest}.{pid}.tmp.wasm"
+    src_file.write_text(source, encoding="utf-8")
+    commands = (
+        ["emcc", "-O2", "-std=c99", "-sSTANDALONE_WASM=1", "--no-entry", str(src_file), "-o", str(tmp_wasm)],
+        [
+            "clang",
+            "--target=wasm32",
+            "-O2",
+            "-std=c99",
+            "-nostdlib",
+            "-Wl,--no-entry",
+            "-Wl,--export-dynamic",
+            str(src_file),
+            "-o",
+            str(tmp_wasm),
+        ],
+    )
+    last_err = ""
+    try:
+        for cmd in commands:
+            try:
+                res = subprocess.run(cmd, capture_output=True, text=True)
+            except FileNotFoundError as exc:
+                last_err = str(exc)
+                continue
+            if res.returncode == 0 and tmp_wasm.exists():
+                os.replace(tmp_wasm, out_wasm)
+                _STATS["compiles"] += 1
+                return out_wasm
+            last_err = res.stderr.strip()[:300]
+        raise RuntimeError(f"no working wasm32 compiler (emcc or clang+wasm-ld) succeeded: {last_err}")
+    finally:
+        src_file.unlink(missing_ok=True)
+        tmp_wasm.unlink(missing_ok=True)

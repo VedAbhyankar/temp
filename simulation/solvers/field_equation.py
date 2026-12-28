@@ -47,7 +47,7 @@ from simulation.numrel.emit import c_expr
 AXES = "xyz"
 CHECK_EVERY = 64  # A10.38: the stability check's interval, in steps
 MARGIN = 1.02  # A10.38: the step is refused within 2 per cent of the stability limit
-INTEGRATORS = ("rk4", "forward-euler")  # A10.37: the explicit integrators of the method of lines
+INTEGRATORS = ("rk4", "forward-euler", "implicit-midpoint", "backward-euler")  # A10.37: explicit and stiff implicit integrators
 
 
 def value_symbol(f):
@@ -102,6 +102,12 @@ def amplification(method, z):
     """R(z) of one step of y' = lambda y, z = dt lambda."""
     if method == "forward-euler":
         return 1 + z
+    if method == "implicit-midpoint":
+        den = 1 - 0.5 * z
+        return (1 + 0.5 * z) / den if den != 0 else complex("inf")
+    if method == "backward-euler":
+        den = 1 - z
+        return 1 / den if den != 0 else complex("inf")
     return 1 + z * (1 + z / 2 * (1 + z / 3 * (1 + z / 4)))
 
 
@@ -144,6 +150,7 @@ def eigenvalues(m):
 
 _KERNEL = r"""
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 static long N, K; static const long *NB; static const char *HELD; static const double *X;
 void setup(long n, long k, const long *nb, const char *held, const double *x) { N = n; K = k; NB = nb; HELD = held; X = x; }
@@ -160,24 +167,157 @@ static void rhs(double t, const double *y, double *dy) {
 %(outputs)s
   }
 }
-/* n steps of dt: classical RK4 (method 0) or forward Euler (method 1); returns the step at which a value is not
-   finite, or 0 */
+
+static double vec_dot(long n, const double *a, const double *b) {
+  double s = 0.0;
+  for (long i = 0; i < n; i++) s += a[i] * b[i];
+  return s;
+}
+
+static double vec_norm(long n, const double *a) {
+  return sqrt(vec_dot(n, a, a));
+}
+
+/* Residual G(y1) = y1 - y0 - dt * rhs(t_mid, (1 - theta) * y0 + theta * y1) */
+static void implicit_res(double t_eval, double dt, double theta, long size,
+                         const double *y0, const double *y1, double *ym, double *fval, double *out) {
+  for (long j = 0; j < size; j++) ym[j] = (1.0 - theta) * y0[j] + theta * y1[j];
+  rhs(t_eval, ym, fval);
+  for (long j = 0; j < size; j++) out[j] = y1[j] - y0[j] - dt * fval[j];
+}
+
+/* Matrix-free Jacobian-vector product J * v = (G(y1 + eps * v) - G(y1)) / eps */
+static void jv_prod(double t_eval, double dt, double theta, long size,
+                    const double *y0, const double *y1, const double *g0,
+                    const double *v, double *ytmp, double *ym, double *fval, double *out) {
+  double vn = vec_norm(size, v);
+  if (vn == 0.0) { memset(out, 0, sizeof(double) * (size_t)size); return; }
+  double yn = vec_norm(size, y1);
+  double eps = 1e-7 * (1.0 + yn) / vn;
+  for (long j = 0; j < size; j++) ytmp[j] = y1[j] + eps * v[j];
+  implicit_res(t_eval, dt, theta, size, y0, ytmp, ym, fval, out);
+  for (long j = 0; j < size; j++) out[j] = (out[j] - g0[j]) / eps;
+}
+
+/* Restarted matrix-free GMRES(m) solving J * dx = -g0 */
+static int gmres_solve(double t_eval, double dt, double theta, long size,
+                       const double *y0, const double *y1, const double *g0,
+                       double *dx, double *ytmp, double *ym, double *fval, double *w) {
+  const int m = 24;
+  double *V = (double *)malloc(sizeof(double) * (size_t)(m + 1) * (size_t)size);
+  double *H = (double *)calloc((size_t)(m + 1) * (size_t)m, sizeof(double));
+  double *cs = (double *)calloc((size_t)m, sizeof(double));
+  double *sn = (double *)calloc((size_t)m, sizeof(double));
+  double *e1 = (double *)calloc((size_t)(m + 1), sizeof(double));
+  double *sol = (double *)calloc((size_t)m, sizeof(double));
+  if (!V || !H || !cs || !sn || !e1 || !sol) {
+    free(V); free(H); free(cs); free(sn); free(e1); free(sol);
+    return 1;
+  }
+  memset(dx, 0, sizeof(double) * (size_t)size);
+  double gnorm = vec_norm(size, g0);
+  double tol = 1e-11 * (gnorm + 1.0);
+  int converged = 0;
+  for (int restart = 0; restart < 6 && !converged; restart++) {
+    if (restart == 0) {
+      for (long i = 0; i < size; i++) w[i] = -g0[i];
+    } else {
+      jv_prod(t_eval, dt, theta, size, y0, y1, g0, dx, ytmp, ym, fval, w);
+      for (long i = 0; i < size; i++) w[i] = -g0[i] - w[i];
+    }
+    double beta = vec_norm(size, w);
+    if (beta <= tol) { converged = 1; break; }
+    for (long i = 0; i < size; i++) V[i] = w[i] / beta;
+    memset(e1, 0, sizeof(double) * (size_t)(m + 1));
+    e1[0] = beta;
+    int k_done = 0;
+    for (int k = 0; k < m; k++) {
+      jv_prod(t_eval, dt, theta, size, y0, y1, g0, V + (size_t)k * (size_t)size, ytmp, ym, fval, w);
+      for (int j = 0; j <= k; j++) {
+        double hij = vec_dot(size, w, V + (size_t)j * (size_t)size);
+        H[j * m + k] = hij;
+        const double *vj = V + (size_t)j * (size_t)size;
+        for (long i = 0; i < size; i++) w[i] -= hij * vj[i];
+      }
+      double hnext = vec_norm(size, w);
+      H[(k + 1) * m + k] = hnext;
+      if (hnext > 1e-30) {
+        double *vk1 = V + (size_t)(k + 1) * (size_t)size;
+        for (long i = 0; i < size; i++) vk1[i] = w[i] / hnext;
+      }
+      for (int j = 0; j < k; j++) {
+        double tmp = cs[j] * H[j * m + k] + sn[j] * H[(j + 1) * m + k];
+        H[(j + 1) * m + k] = -sn[j] * H[j * m + k] + cs[j] * H[(j + 1) * m + k];
+        H[j * m + k] = tmp;
+      }
+      double a = H[k * m + k], b = H[(k + 1) * m + k];
+      double r = hypot(a, b);
+      if (r == 0.0) { cs[k] = 1.0; sn[k] = 0.0; } else { cs[k] = a / r; sn[k] = b / r; }
+      H[k * m + k] = cs[k] * a + sn[k] * b;
+      H[(k + 1) * m + k] = 0.0;
+      double e_next = -sn[k] * e1[k];
+      e1[k] = cs[k] * e1[k];
+      e1[k + 1] = e_next;
+      k_done = k + 1;
+      if (fabs(e_next) <= tol) { converged = 1; break; }
+    }
+    for (int i = k_done - 1; i >= 0; i--) {
+      double ssum = e1[i];
+      for (int j = i + 1; j < k_done; j++) ssum -= H[i * m + j] * sol[j];
+      sol[i] = (fabs(H[i * m + i]) > 1e-30) ? (ssum / H[i * m + i]) : 0.0;
+    }
+    for (int j = 0; j < k_done; j++) {
+      const double *vj = V + (size_t)j * (size_t)size;
+      for (long i = 0; i < size; i++) dx[i] += sol[j] * vj[i];
+    }
+  }
+  free(V); free(H); free(cs); free(sn); free(e1); free(sol);
+  return 0;
+}
+
+/* n steps of dt: 0=RK4, 1=forward Euler, 2=implicit midpoint (Crank-Nicolson), 3=backward Euler */
 long step(int method, long n, double dt, double t, long size, double *y, double *k1, double *k2, double *k3,
           double *k4, double *w) {
   long s, j;
   for (s = 0; s < n; s++) {
     double t0 = t + s * dt;
-    rhs(t0, y, k1);
-    if (method == 1) {
-      for (j = 0; j < size; j++) y[j] += dt * k1[j];
+    if (method == 2 || method == 3) {
+      double theta = (method == 2) ? 0.5 : 1.0;
+      double t_eval = t0 + theta * dt;
+      double *y0 = k1, *y1 = k2, *g0 = k3, *dx = k4;
+      double *ytmp = (double *)malloc(sizeof(double) * (size_t)size);
+      double *ym = (double *)malloc(sizeof(double) * (size_t)size);
+      double *wbuf = (double *)malloc(sizeof(double) * (size_t)size);
+      if (!ytmp || !ym || !wbuf) { free(ytmp); free(ym); free(wbuf); return s + 1; }
+      memcpy(y0, y, sizeof(double) * (size_t)size);
+      rhs(t0, y0, g0);
+      for (j = 0; j < size; j++) y1[j] = y0[j] + dt * g0[j];
+      int ok = 0;
+      for (int it = 0; it < 20; it++) {
+        implicit_res(t_eval, dt, theta, size, y0, y1, ym, w, g0);
+        double res_norm = vec_norm(size, g0);
+        double scale = 1.0 + vec_norm(size, y1);
+        if (res_norm <= 1e-11 * scale) { ok = 1; break; }
+        if (gmres_solve(t_eval, dt, theta, size, y0, y1, g0, dx, ytmp, ym, w, wbuf)) break;
+        for (j = 0; j < size; j++) y1[j] += dx[j];
+        if (vec_norm(size, dx) <= 1e-12 * scale) { ok = 1; break; }
+      }
+      if (!ok) { free(ytmp); free(ym); free(wbuf); return s + 1; }
+      memcpy(y, y1, sizeof(double) * (size_t)size);
+      free(ytmp); free(ym); free(wbuf);
     } else {
-      for (j = 0; j < size; j++) w[j] = y[j] + 0.5 * dt * k1[j];
-      rhs(t0 + 0.5 * dt, w, k2);
-      for (j = 0; j < size; j++) w[j] = y[j] + 0.5 * dt * k2[j];
-      rhs(t0 + 0.5 * dt, w, k3);
-      for (j = 0; j < size; j++) w[j] = y[j] + dt * k3[j];
-      rhs(t0 + dt, w, k4);
-      for (j = 0; j < size; j++) y[j] += dt / 6.0 * (k1[j] + 2.0 * k2[j] + 2.0 * k3[j] + k4[j]);
+      rhs(t0, y, k1);
+      if (method == 1) {
+        for (j = 0; j < size; j++) y[j] += dt * k1[j];
+      } else {
+        for (j = 0; j < size; j++) w[j] = y[j] + 0.5 * dt * k1[j];
+        rhs(t0 + 0.5 * dt, w, k2);
+        for (j = 0; j < size; j++) w[j] = y[j] + 0.5 * dt * k2[j];
+        rhs(t0 + 0.5 * dt, w, k3);
+        for (j = 0; j < size; j++) w[j] = y[j] + dt * k3[j];
+        rhs(t0 + dt, w, k4);
+        for (j = 0; j < size; j++) y[j] += dt / 6.0 * (k1[j] + 2.0 * k2[j] + 2.0 * k3[j] + k4[j]);
+      }
     }
     for (j = 0; j < size; j++) if (!isfinite(y[j])) return s + 1;
   }
@@ -341,7 +481,8 @@ class FieldEquations:
             chunk = min(n - done, CHECK_EVERY - self.steps % CHECK_EVERY)
             self._setup()
             k1, k2, k3, k4, w = (self._buf(a) for a in self._work)
-            bad = self.lib.step(0 if self.method == "rk4" else 1, chunk, dt, self.t, self.size, self._buf(self.y),
+            method_code = {"rk4": 0, "forward-euler": 1, "implicit-midpoint": 2, "backward-euler": 3}[self.method]
+            bad = self.lib.step(method_code, chunk, dt, self.t, self.size, self._buf(self.y),
                                 k1, k2, k3, k4, w)
             if bad:
                 raise FieldWorldError("A10.38", f"a value of {self.name} is not finite after the step at t = "

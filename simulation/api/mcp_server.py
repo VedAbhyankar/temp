@@ -107,7 +107,7 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "source": {"type": "string", "description": "Full .scene program text."},
-                "target": {"type": "string", "enum": ["c", "python"], "default": "c"},
+                "target": {"type": "string", "enum": ["c", "python", "wasm"], "default": "c"},
                 "file": {"type": "string", "description": "Optional path for diagnostics."},
             },
             "required": ["source"],

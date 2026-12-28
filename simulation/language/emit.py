@@ -304,9 +304,9 @@ class _Trees:
                 return S.sqrt(_dot(args[0], args[0]))
             if name == "dot":
                 return _dot(args[0], args[1])
-            if name in ("sin", "cos", "sqrt"):
+            if name in ("sin", "cos", "sqrt", "exp", "log"):
                 return S.FUNCTIONS[name](args[0])
-            raise NotEmitted(f"the function {name}: the emitted runtime holds sin, cos and sqrt")
+            raise NotEmitted(f"the function {name}: the emitted runtime holds sin, cos, sqrt, exp and log")
         raise NotEmitted(f"an expression tree {tree!r}")
 
 
@@ -335,7 +335,7 @@ def rows_model(text):
             raise NotEmitted(f"a non-variational part, {part['kind']}")
     for term in world["terms"]:
         if term["kind"] not in ("potential", "hamiltonian", "lagrangian", "planet field", "gravity field",
-                                "idealization", "gravitation"):
+                                "idealization", "gravitation", "turning frame"):
             raise NotEmitted(f"the term {term['kind']}")
     system = action_world.build(text)
     if getattr(system, "coulomb", None):
@@ -424,6 +424,44 @@ def rows_model(text):
                     potential = S.add(potential, S.divide(S.negate(S.multiply(g_const, weights[i], weights[j])), dist))
     n = len(coordinates)
     velocities = [velocity(x, n) for x in made]
+    frame = next((t for t in world["terms"] if t["kind"] == "turning frame"), None)
+    if frame is not None:  # A10.12: inertial velocity in the rotating frame v_in = y_dot + Omega x (y + R0)
+        from physics.gravitation.units import SIDEREAL_RATES
+        rate_val = frame["data"].get("rate")
+        spin_q = action_world.quantity(rate_val) if rate_val is not None else SIDEREAL_RATES[planet]
+        omega = named("Omega", spin_q)
+        if frame["data"].get("latitude") is not None:
+            lat_q = action_world.quantity(frame["data"]["latitude"])
+            gm_f = float(PLANETS[planet][0].value)
+            r_f = float(PLANETS[planet][1].value)
+            spin_f = float(spin_q.value)
+            level = 1.0 - spin_f * spin_f * r_f * r_f * r_f / gm_f
+            cpl, spl = math.cos(float(lat_q.value)), level * math.sin(float(lat_q.value))
+            across = math.hypot(cpl, spl)
+            from mathematics.quantity import DIMENSIONLESS, Quantity
+            cos_phi = named("cos_phi", Quantity(cpl / across, DIMENSIONLESS))
+            sin_phi = named("sin_phi", Quantity(spl / across, DIMENSIONLESS))
+            # Ground axes: x=east, y=up, z=north; Omega = (0, Omega sin phi, Omega cos phi), R0 = (0, R, 0)
+            oz = S.multiply(omega, cos_phi)
+            oy = S.multiply(omega, sin_phi)
+            r_sym = named("R", PLANETS[planet][1])
+            inertial_v = []
+            for x, v in zip(made, velocities):
+                rx, ry, rz = x[0], S.add(x[1], r_sym), x[2]
+                inertial_v.append([
+                    S.add(v[0], S.subtract(S.multiply(oy, rz), S.multiply(oz, ry))),
+                    S.add(v[1], S.multiply(oz, rx)),
+                    S.add(v[2], S.negate(S.multiply(oy, rx))),
+                ])
+            velocities = inertial_v
+        else:
+            inertial_v = []
+            for x, v in zip(made, velocities):
+                v_rot = [S.subtract(v[0], S.multiply(omega, x[1])), S.add(v[1], S.multiply(omega, x[0]))]
+                if len(v) > 2:
+                    v_rot.extend(v[2:])
+                inertial_v.append(v_rot)
+            velocities = inertial_v
     model = Model(coordinates, made, [p["name"] for p in world["particles"]], potential, method=method)
     hamiltonians = [t for t in world["terms"] if t["kind"] == "hamiltonian"]
     extras = [t for t in world["terms"] if t["kind"] == "lagrangian"]
