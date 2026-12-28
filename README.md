@@ -8,7 +8,7 @@ rounding. Each assumption has an id, and the code that enforces it cites that id
 
 Read these documents first:
 
-- `CLAUDE.md`: the rules of the project.
+- `AGENTS.md`: the rules of the project.
 - `Physics Engine From Scratch — Tiered Build Specification.md`: the scope of each tier.
 - `HANDOVER.md`: the ideas to know, the open work, and how the owner works.
 - `docs/project/plans/status.md`: the status of each tier and the work that is open.

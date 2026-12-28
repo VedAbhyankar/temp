@@ -49,7 +49,7 @@ RULE = re.compile(
 BACKREF = re.compile(r"\b(say|says|said|note|notes|noted|do|does|did) (it )?so\b|\bnow does it\b", re.IGNORECASE)
 TEXT = (".py", ".md", ".txt", ".toml")
 SKIP = (
-    "CLAUDE.md",  # the user's own instructions
+    "docs/book/",  # graduate physics book prose uses natural scholarly voice (docs/book/STYLE.md)
     "Physics Engine From Scratch — Tiered Build Specification.md",  # the spec, quoted as written
     "docs/lab/guide/",  # built from the code and the registries, which are scanned at their source
     "tools/style.py",  # the rule itself, which names every phrase it bans
@@ -272,7 +272,14 @@ def _prose(text, blank_headings=True):
     Each blanked character becomes a space (an "x" in a code span), so a match keeps its place in `text`.
     """
     out, fence = [], None
-    for line in text.split("\n"):
+    lines = text.split("\n")
+    in_front = bool(lines and lines[0].strip() == "---")
+    for idx, line in enumerate(lines):
+        if in_front:
+            out.append(" " * len(line))
+            if idx > 0 and line.strip() == "---":
+                in_front = False
+            continue
         opened = FENCE.match(line)
         if fence or opened:
             if fence and line.strip().startswith(fence):

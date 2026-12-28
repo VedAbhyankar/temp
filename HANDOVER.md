@@ -5,7 +5,7 @@
 > phenomena. It binds this file and every plan: `docs/project/GOAL.md`. The engine is mapped onto it in
 > `docs/project/plans/general_solver_rework.md`. Where this file differs, the goal wins.
 
-This file is for a session that takes over the project, and for the owner. Read `CLAUDE.md` first. Then read this
+This file is for a session that takes over the project, and for the owner. Read `AGENTS.md` first. Then read this
 file and the specification, `Physics Engine From Scratch — Tiered Build Specification.md`. The specification gives
 the scope of each tier.
 
@@ -72,7 +72,7 @@ that takes more than a minute goes in a detached script with a log in `logs/` (`
 
 ## 6. How the owner works
 
-`CLAUDE.md` gives the owner's standing directives. The owner's notes (`docs/project/plans/owner_notes_*.md`) give
+`AGENTS.md` gives the owner's standing directives. The owner's notes (`docs/project/plans/owner_notes_*.md`) give
 each decision with its date. Read the latest items first.
 
 ## 7. Conventions
@@ -83,7 +83,7 @@ each decision with its date. Read the latest items first.
   `python tools/build_guide.py` and `python tools/style.py scan`.
 - When a preset changes, write its explainer, its lesson and its walkthrough again from the run.
   `python tools/run_preset.py KEY --at …` prints what the sandbox shows.
-- A commit has the form that `CLAUDE.md` gives. A change to a closed tier is a re-opening, with a log in the notes
+- A commit has the form that `AGENTS.md` gives. A change to a closed tier is a re-opening, with a log in the notes
   of that tier.
 
 ## 8. Open work
