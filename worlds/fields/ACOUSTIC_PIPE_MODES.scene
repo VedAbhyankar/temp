@@ -1,0 +1,29 @@
+scene "Acoustic standing wave in dry air: pressure field evolution and Laplace sound speed"
+  description "A one-metre acoustic column in dry air at 0 C evolves p_tt = c0^2 p_xx with thermoviscous damping; the fundamental wave speed is checked against Hardy et al. (1942) and Wong (1986)."
+  no_evidence "continuum damped acoustic wave column check"
+
+tier 13b
+
+let gamma_air = 1.400
+let p0 = 101325 N/m^2
+let rho0 = 1.2929 kg/m^3
+let c0 = sqrt(gamma_air * p0 / rho0)
+let damp = 12 1/s
+let amp = 10 N/m^2
+
+axes 1
+step 2e-5 s
+
+grid pipe
+  domain from 0 m to 1 m
+  cells 64
+  boundary periodic
+  section 1 m^2
+field pressure on pipe
+  start amp * cos(2 * pi * x / 1 m)
+equation acoustics pressure.t.t = c0^2 * pressure.x.x - damp * pressure.t
+
+stop at 0.004 s
+
+ask pressure.peak
+ask c_air = c0

@@ -29,6 +29,8 @@ from simulation.api.sdk import (
 from simulation.api.server import decode_pes1_stream, encode_pes1_stream
 from simulation.api.sweep import SweepPoint, SweepReport, sweep_scene
 from simulation.api.verifier import CandidateScore, score_scene_candidate
+from simulation.observables.audio import resample_signal, sonify_probe, sonify_scene, write_wav
+from simulation.solvers.acoustics_c99 import AcousticTerm, AcousticWave1D, AcousticWave2D
 from simulation.solvers.field_equation import FieldEquations
 from simulation.solvers.fluid_projection import FluidProjection2D
 from simulation.solvers.gauge_ensemble import GaugeEnsemble, GaugeHiggsEnsemble
@@ -76,6 +78,13 @@ __all__ = [
     "load_npy",
     "export_vtk",
     "export_vtk_structured_points",
+    "AcousticTerm",
+    "AcousticWave1D",
+    "AcousticWave2D",
+    "resample_signal",
+    "sonify_probe",
+    "sonify_scene",
+    "write_wav",
     "FluidProjection2D",
     "ActionTerm",
     "CouplingTerm",

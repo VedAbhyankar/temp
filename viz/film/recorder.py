@@ -168,18 +168,25 @@ def _card_alpha(k, count, fps, fade_in=True, fade_out=True):
     return min(up, down)
 
 
-def _pipe(path, fps, size):
+def _pipe(path, fps, size, audio_path=None):
     """ffmpeg reading raw frames on its standard input, writing an H.264 film at `path`: BT.709 matrix, tagged so,
-    4:2:0, constant rate factor CRF at the slow preset, tuned for animation (flat colour, thin lines)."""
+    4:2:0, constant rate factor CRF at the slow preset, tuned for animation (flat colour, thin lines). Muxes an
+    optional PCM `.wav` track when `audio_path` is provided."""
     width, height = size
     if INTERMEDIATE:  # a half of a split film (viz/film/split.py): lossless RGB, read back and composed
         command = [FFMPEG, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", FRAME_FORMAT,
                    "-s", f"{width}x{height}", "-r", str(fps), "-i", "-", "-an",
                    "-c:v", "libx264rgb", "-preset", "veryfast", "-crf", "0", str(path)]  # fmt: skip
         return subprocess.Popen(command, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    audio_args = (
+        ["-i", str(audio_path), "-af", "apad", "-c:a", "aac", "-b:a", "192k", "-shortest"]
+        if audio_path is not None and Path(audio_path).exists()
+        else ["-an"]
+    )
     command = [
         FFMPEG, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", FRAME_FORMAT,
-        "-s", f"{width}x{height}", "-r", str(fps), "-i", "-", "-an",
+        "-s", f"{width}x{height}", "-r", str(fps), "-i", "-",
+        *audio_args,
         "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
         "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", str(CRF), "-profile:v", "high",
         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
@@ -207,7 +214,8 @@ def record(make_scene, film, out, log=print):
                "title": title}  # fmt: skip
     marks = {round(t * fps): t for t in film.get("stills", [])}
     scene = make_scene()
-    pipe = _pipe(out / "film.mp4", fps, size)
+    audio_path = film.get("audio")
+    pipe = _pipe(out / "film.mp4", fps, size, audio_path=audio_path)
     frame, written, steps, stills, previous = 0, 0, 0, [], 0.0
     fade = max(1, round(FADE_SECONDS * fps))
     total = sum(round(shot["seconds"] * fps) for shot in film["shots"])

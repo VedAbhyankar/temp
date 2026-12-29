@@ -30,7 +30,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 PHASE = ROOT / "docs" / "assets" / "phase"
 RECORDS = ROOT / "logs" / "phase_gallery"
-RENDERINGS = Path.home() / "Desktop" / "renderings"
+RENDERINGS = ROOT / "artifacts" / "films"
 RUN_SECONDS = 40  # processor time of a run; a longer run is drawn up to there and labelled as capped
 FREE_RUN_STEPS = 1000  # steps of a preset with no stop of its own
 OUTCOMES = ("drawn", "path", "timeout", "failed")
@@ -237,7 +237,9 @@ def main(argv):
     todo = []
     for job in jobs:
         kept = _record_of(job)
-        if args.only in job[2] and (not kept.exists() or json.loads(kept.read_text())["outcome"] in again):
+        if (args.only in job[2] or args.only in job[1]) and (
+            not kept.exists() or json.loads(kept.read_text())["outcome"] in again
+        ):
             todo.append(job)
     print(f"{len(todo)} of {len(jobs)} diagrams to make; {len(shared)} presets take their program's", flush=True)
     start = time.time()
