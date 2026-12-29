@@ -57,7 +57,7 @@ def test_the_language_samples_u1_on_a_torus():
 
 def test_a_group_the_code_does_not_hold_and_an_action_of_another_reading_are_refused():
     with pytest.raises(FieldWorldError, match="A10.44"):
-        GaugeEnsemble(4, 2, "su3", _wilson(1.0), 1.0, 100, 0)
+        GaugeEnsemble(4, 2, "su4", _wilson(1.0), 1.0, 100, 0)
     with pytest.raises(FieldWorldError, match="A10.44"):
         GaugeEnsemble(4, 1, "u1", _wilson(1.0), 1.0, 100, 0)
     with pytest.raises(FieldWorldError, match="A10.44"):

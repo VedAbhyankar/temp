@@ -655,6 +655,46 @@ class EnsembleTerm:
         return None
 
 
+class FluidProjectionTerm:
+    """Adapter wrapping a 2D incompressible Navier-Stokes `FluidProjection2D` solver on `WorldState`."""
+
+    def __init__(self, name: str, fluid, *, field_key: str | None = None, kind: str = "fluid"):
+        self.name = name
+        self.kind = kind
+        self.fluid = fluid
+        self.field_key = field_key or name
+
+    def _sync_out(self, state: WorldState) -> None:
+        fl = self.fluid
+        meta = {
+            "axes": 2,
+            "lo": [0.0, 0.0],
+            "hi": [float(fl.Lx), float(fl.Ly)],
+            "cells": [int(fl.nx), int(fl.ny)],
+            "h": [float(fl.dx), float(fl.dy)],
+            "boundary": str(fl.boundary),
+        }
+        state.fields[self.field_key] = FieldSlot(
+            grid=meta,
+            components={"u": list(fl.u), "v": list(fl.v), "p": list(fl.p)},
+        )
+        state.scalars[f"{self.name}.kinetic_energy"] = float(fl.kinetic_energy())
+        state.scalars[f"{self.name}.enstrophy"] = float(fl.enstrophy())
+        state.scalars[f"{self.name}.max_divergence"] = float(fl.max_divergence())
+
+    def initialize(self, state: WorldState) -> None:
+        self._sync_out(state)
+
+    def step(self, state: WorldState, dt: float) -> None:
+        if dt == 0.0:
+            return
+        self.fluid.step(float(dt))
+        self._sync_out(state)
+
+    def energy(self, state: WorldState) -> float | None:
+        return float(self.fluid.kinetic_energy())
+
+
 class SpacetimeTerm:
     """Adapter wrapping a 3+1 BSSN `Spacetime` (`simulation/numrel/spacetime.py`) on `WorldState`."""
 
