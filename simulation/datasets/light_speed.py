@@ -21,7 +21,7 @@ held unconverted with the apparatus. Rømer's 22 minutes, Maxwell's quotation an
 Kohlrausch's ratio are as Tier 11c recorded them. Conventions: docs/guides/data.md.
 """
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -30,7 +30,7 @@ from mathematics.quantity import (
     between,
     decimal,
 )
-from simulation.data import Dataset, Source, measured, stated
+from simulation.epistemic.data import Dataset, Source, measured, stated
 from simulation.datasets.induction import WEBER_KOHLRAUSCH
 
 HERTZ = Dimension(time=-1)

@@ -64,10 +64,10 @@ TIER = (17, "c")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity
-from mathematics.exponential import exp as _exp
-from mathematics.montecarlo import estimate
-from mathematics import bessel_i as bessel
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
+from mathematics.special.exponential import exp as _exp
+from mathematics.spectral.montecarlo import estimate
+from mathematics.special import bessel_i as bessel
 
 TWO_PI = 2.0 * math.pi
 CHARGE_TOLERANCE = 1e-9  # A17c.2: a topological charge is read as an integer to this tolerance

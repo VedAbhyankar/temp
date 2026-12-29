@@ -456,10 +456,10 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="47"><span class="t-d">    term of that frame is counted.</span></span>
 <span class="ln" data-n="48"><span class="t-d">    """</span></span>
 <span class="ln" data-n="49">    <span class="t-k">return</span> _vector(seen_acceleration) - closed_form.acceleration(counted_force, mass)  <span class="t-c"># A2.10</span></span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import METRE, SECOND, decimal</span>
-<span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.core.quantity import METRE, SECOND, decimal</span>
+<span class="in">&gt;&gt;&gt; from mathematics.geometry.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; from physics.dynamics import frames</span>
-<span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM, NEWTON</span>
+<span class="in">&gt;&gt;&gt; from mathematics.core.units_dynamics import KILOGRAM, NEWTON</span>
 <span class="in">&gt;&gt;&gt; MS2 = METRE / (SECOND * SECOND)</span>
 <span class="in">&gt;&gt;&gt; A = Vector2(0.0 * MS2, decimal("-9.81993", MS2))</span>
 <span class="in">&gt;&gt;&gt; apple = decimal("0.2", KILOGRAM)</span>
@@ -522,7 +522,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="check">
   <h2><span class="sec">§3</span>The verdict, checked every step</h2>
   <p>After every step the scene sets the two computations side by side for every body with a mass: the acceleration the frame reads, and the forces counted there over the mass. Their difference must hold zero within its ranges, or the step fails naming A2.20 or A6.13. A mistake in one term, a Coriolis force with the wrong factor, fails it, as <code>tests/test_simulation_rotation.py</code> shows by taking the Coriolis force out.</p>
-  <figure class="code"><figcaption><span class="code-name">check</span><span class="code-where">simulation/frames.py · lines 218–233</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/frames.py" data-first="218" data-last="233"><span class="ln" data-n="218"><span class="t-k">def</span> <span class="t-f">check</span>(scene):</span>
+  <figure class="code"><figcaption><span class="code-name">check</span><span class="code-where">simulation/mechanics/frames.py · lines 218–233</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/mechanics/frames.py" data-first="218" data-last="233"><span class="ln" data-n="218"><span class="t-k">def</span> <span class="t-f">check</span>(scene):</span>
 <span class="ln" data-n="219">    <span class="t-d">"""After every step, with the frame's forces counted, every body's motion in the frame</span></span>
 <span class="ln" data-n="220"><span class="t-d">    is explained by them, or FrameError names the body (A2.20, A6.13)."""</span></span>
 <span class="ln" data-n="221">    <span class="t-k">if</span> scene.frame <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> <span class="t-k">not</span> scene.fictitious_forces:</span>

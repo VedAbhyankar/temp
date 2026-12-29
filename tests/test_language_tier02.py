@@ -15,8 +15,10 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language import parser, pipeline, signatures, tables
-from simulation.language import syntax as S
+from simulation.language.frontend import parser, tables
+from simulation.language import pipeline
+from simulation.language.checker import signatures
+from simulation.language.frontend import syntax as S
 from simulation.scene import Scene
 from tests.test_language_tier00 import _construct, _lines, _program
 

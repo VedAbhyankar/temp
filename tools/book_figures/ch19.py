@@ -34,12 +34,12 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import METRE_PER_SECOND, SECOND, decimal
-from mathematics.quantity import sqrt as root
-from mathematics.angles import PI
+from mathematics.core.quantity import METRE_PER_SECOND, SECOND, decimal
+from mathematics.core.quantity import sqrt as root
+from mathematics.special.angles import PI
 from physics.electromagnetism.fields_that_move import propagation, radiation, retarded, units
 from simulation import presets
-from simulation.data import Measurement, Source, compare
+from simulation.epistemic.data import Measurement, Source, compare
 from simulation.datasets import find
 
 # --- Weber and Kohlrausch's ratio, and light ---------------------------------------------------

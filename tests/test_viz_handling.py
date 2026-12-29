@@ -28,11 +28,17 @@ from PySide6.QtCore import QPoint, QPointF, Qt  # noqa: E402
 from PySide6.QtGui import QColor, QPalette  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
-from mathematics.vector import Vector2, Vector3  # noqa: E402
-from mathematics.units_dynamics import KILOGRAM, NEWTON  # noqa: E402
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
+from mathematics.geometry.vector import Vector2, Vector3  # noqa: E402
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
-from viz.space_view import ARROW  # noqa: E402
+from viz.views.space_view import ARROW  # noqa: E402
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
 

@@ -4,7 +4,7 @@ A11.45, A11.53)."""
 
 from physics.electromagnetism.fields_that_move.field_momentum import interaction_momentum_rate
 from physics.electromagnetism.fields_that_move.retarded import LIGHT
-from simulation import readings
+from simulation.observables import readings
 from simulation.presets import find_preset
 from simulation.scene import Scene
 

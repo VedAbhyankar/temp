@@ -9,8 +9,8 @@ text (searched for "0.00864" and "0.0086"), so it is not a record here: it stays
 Tier 14d uses the figure the text prints.
 """
 
-from mathematics.quantity import DIMENSIONLESS
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import DIMENSIONLESS
+from simulation.epistemic.data import Dataset, Source, measured
 
 BOND = Source(
     "H. E. Bond, G. H. Schaefer, R. L. Gilliland, J. B. Holberg, B. D. Mason, I. W. Lindenblad, M. Seitz-McLeese, "

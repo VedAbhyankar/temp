@@ -14,7 +14,7 @@ work, given the same time (A12.69).
 import math
 import random
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity, require
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity, require
 from physics.thermodynamics import ising
 
 STARTS = ("random", "up", "down", "stripes")  # random: infinite temperature; up, down: zero

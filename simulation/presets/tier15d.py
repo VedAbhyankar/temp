@@ -10,8 +10,15 @@ public methods and nothing else.
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from mathematics.vector import Vector2
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    decimal,
+)
+from mathematics.geometry.vector import Vector2
 from physics.gravitation.units import SUN_GM
 from simulation.datasets.hulse_taylor import (
     ADVANCE,

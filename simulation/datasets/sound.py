@@ -7,8 +7,8 @@ nonzero digit, read as a bound (kind "maximum", decision 2 of docs/project/plans
 the rounding alone, which says nothing of how far one steel differs from another.
 """
 
-from mathematics.quantity import Dimension
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import Dimension
+from simulation.epistemic.data import Dataset, Source, measured
 
 SPEED = Dimension(length=1, time=-1)
 DENSITY = Dimension(length=-3, mass=1)

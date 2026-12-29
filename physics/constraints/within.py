@@ -10,10 +10,10 @@ docs/notes/tier_notes/tier8.md, "The impulse's turn within the step".
 
 TIER = (8, "")  # the tier that introduced this module
 
-from mathematics.quantity import IndeterminateError, Quantity
-from mathematics.vector import Vector
+from mathematics.core.quantity import IndeterminateError, Quantity
+from mathematics.geometry.vector import Vector
 from physics.collision import declared as tier7
-from mathematics.rounding import bound, up
+from mathematics.core.rounding import bound, up
 from physics.constraints.rows import FRICTION, JOINT, ROPE
 
 GROWTH = 1.0 + 2.0**-44  # the floats' own rounding, a few dozen operations each

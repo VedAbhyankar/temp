@@ -18,10 +18,10 @@ Derivation: docs/notes/tier_notes/tier10.md, "The Euler-Lagrange equations by du
 
 TIER = (10, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity
-from mathematics import linear
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity
+from mathematics.linalg import linear
 from physics.analytical.coordinates import PhaseState, State
-from mathematics.numbers import Parameters, is_proven, new_tag, seeded, slope
+from mathematics.core.numbers import Parameters, is_proven, new_tag, seeded, slope
 
 _ONE = Quantity(1.0, DIMENSIONLESS)
 

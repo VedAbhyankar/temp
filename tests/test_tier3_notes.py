@@ -12,8 +12,9 @@ the notes fails the build."""
 import re
 
 from registry_checks import ROOT
-from simulation import presets, readings
-from viz.latex_text import convert
+from simulation import presets
+from simulation.observables import readings
+from viz.chrome.latex_text import convert
 
 NOTES = ROOT / "docs" / "notes" / "tier_notes" / "tier3.md"
 FIGURES = ROOT / "tools" / "book_figures" / "tier3.py"

@@ -7,7 +7,7 @@ so its explainer can show the very same code.
 
 import math
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -16,10 +16,10 @@ from mathematics.quantity import (
     Quantity,
     decimal,
 )
-from mathematics.angles import PI
-from mathematics.vector import Vector2, Vector3
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics.calculus import sqrt
+from mathematics.special.angles import PI
+from mathematics.geometry.vector import Vector2, Vector3
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.analysis.calculus import sqrt
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from physics.electromagnetism.charge import closed_form
 from physics.electromagnetism.charge.units import (
@@ -30,7 +30,7 @@ from physics.electromagnetism.charge.units import (
     TESLA,
     VOLT_PER_METRE,
 )
-from simulation.data import measured, scatter_estimated
+from simulation.epistemic.data import measured, scatter_estimated
 from simulation.datasets import find
 from simulation.presets.preset import Preset
 

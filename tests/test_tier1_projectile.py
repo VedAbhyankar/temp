@@ -14,7 +14,7 @@ import pytest
 
 from physics.kinematics.line_particle import Particle1D
 from physics.kinematics import line_closed_form as calculator_1d
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -28,10 +28,10 @@ from mathematics.quantity import (
     quoted,
 )
 from physics.kinematics import vector_closed_form as closed_form
-from mathematics.angles import degrees, polar, sin, spherical
+from mathematics.special.angles import degrees, polar, sin, spherical
 from physics.kinematics.vector_particle import Particle
 from physics.kinematics.telemetry import TELEMETRY
-from mathematics.vector import AxisCountError, Vector, Vector2, Vector3, agrees
+from mathematics.geometry.vector import AxisCountError, Vector, Vector2, Vector3, agrees
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
 G = decimal("-9.8", MS2)

@@ -13,7 +13,7 @@ from fractions import Fraction
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     SECOND,
@@ -21,7 +21,7 @@ from mathematics.quantity import (
     IndeterminateError,
     Quantity,
 )
-from mathematics.complex_disc import (
+from mathematics.geometry.complex_disc import (
     ComplexDisc,
     add,
     conjugate,
@@ -35,7 +35,7 @@ from mathematics.complex_disc import (
     reciprocal,
     subtract,
 )
-from mathematics.grid_errors import norm_budget
+from mathematics.analysis.grid_errors import norm_budget
 from physics.quantum.waves.grid import Grid
 from physics.quantum.waves.schrodinger import evolve
 

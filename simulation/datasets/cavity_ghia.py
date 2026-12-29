@@ -9,8 +9,8 @@ figures are UNVERIFIED until the page is read (docs/notes/rigor/archive/tier13a_
 16 places). The least count of the table is 1e-5 in u and 1e-4 in y, as the figures are printed.
 """
 
-from mathematics.quantity import DIMENSIONLESS
-from simulation.data import Dataset, Source, stated
+from mathematics.core.quantity import DIMENSIONLESS
+from simulation.epistemic.data import Dataset, Source, stated
 
 GHIA_TABLE_I = Source(
     "U. Ghia, K. N. Ghia and C. T. Shin, High-Re solutions for incompressible flow using the Navier-Stokes "

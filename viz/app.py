@@ -28,55 +28,56 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 from simulation.scene import Scene, ValidationError
 from viz import additions
 from viz.additions import Additions
-from viz.assumptions_panel import AssumptionsPanel
-from viz.bodies_panel import BodiesPanel
+from viz.controls.assumptions_panel import AssumptionsPanel
+from viz.controls.bodies_panel import BodiesPanel
 from viz.clock import FRAME_MS, Clock
-from viz.component_graphs import ComponentGraphs
-from viz.patch_view import PatchView
-from viz.comparisons import REFUSED, Comparisons
-from viz.drawer import PAGE_TIPS, Drawer, SwitchedPage
-from viz.panel_dock import PanelDock, user_settings
-from viz.energy_panel import EnergyPanel
-from viz.energy_view import EnergyGraph
-from viz.mass_view import MassGraph
-from viz.frame_stack import FrameStackView
-from viz.spacetime_view import SpacetimeView
-from viz.environment_panel import EnvironmentPanel
-from viz.universe_panel import UniversePanel
-from viz.error_view import ErrorGraph
-from viz.events_panel import EventsPanel, WatchesPanel, events_page
-from viz.evidence_panel import EvidencePanel
-from viz.formatting import figure_text, number
-from viz.gallery import PresetGallery
+from viz.views.component_graphs import ComponentGraphs
+from viz.views.patch_view import PatchView
+from viz.chrome.comparisons import REFUSED, Comparisons
+from viz.chrome.drawer import PAGE_TIPS, Drawer, SwitchedPage
+from viz.controls.panel_dock import PanelDock, user_settings
+from viz.controls.energy_panel import EnergyPanel
+from viz.views.energy_view import EnergyGraph
+from viz.views.mass_view import MassGraph
+from viz.chrome.frame_stack import FrameStackView
+from viz.views.spacetime_view import SpacetimeView
+from viz.controls.environment_panel import EnvironmentPanel
+from viz.controls.universe_panel import UniversePanel
+from viz.views.error_view import ErrorGraph
+from viz.controls.events_panel import EventsPanel, WatchesPanel, events_page
+from viz.controls.evidence_panel import EvidencePanel
+from viz.chrome.formatting import figure_text, number
+from viz.views.gallery import PresetGallery
 from simulation.presets.evidence_kept import ground_marks
-from viz.graph_view import GraphView
-from viz.guide_panels import ComparePanel, ExplainerPanel
-from viz.icons import icon
-from viz.inspector import InspectorPanel
-from viz.law_warnings import LawWarnings
-from viz.menus import Menus
+from viz.views.graph_view import GraphView
+from viz.controls.guide_panels import ComparePanel, ExplainerPanel
+from viz.chrome.icons import icon
+from viz.controls.inspector import InspectorPanel
+from viz.chrome.law_warnings import LawWarnings
+from viz.chrome.menus import Menus
 from viz.programs import Programs
-from viz.paper import BAD, use_paper
-from viz.plane_view import PlaneView
-from viz.plot_strip import PlotStrip
-from viz.readings_panels import CollisionsPanel, ReadingsPanel, RelativePanel
+from viz.chrome.paper import BAD, use_paper
+from viz.views.plane_view import PlaneView
+from viz.views.plot_strip import PlotStrip
+from viz.controls.readings_panels import CollisionsPanel, ReadingsPanel, RelativePanel
 from viz.refresh import Refresh
-from viz.run_bar import RunBar
-from viz.theory_band import TheoryBand
+from viz.chrome.run_bar import RunBar
+from viz.chrome.theory_band import TheoryBand
 from viz.scene_calls import SceneCalls
-from viz.vector_bar import VectorBar
-from viz.solid_view import TURNED, SolidView
-from viz.phase_diagram_view import PhaseDiagramView
-from viz.phase_view import PhaseView
-from viz.systems_view import SystemsView
+from viz.chrome.vector_bar import VectorBar
+from viz.views.solid_view import TURNED, SolidView
+from viz.views.phase_diagram_view import PhaseDiagramView
+from viz.views.phase_view import PhaseView
+from viz.views.systems_view import SystemsView
 from viz.tiers import tier_title
-from viz.top_bar import TopBar, menu_button
-from viz.track_view import TrackView
-from viz.widgets import caption
+from viz.chrome.top_bar import TopBar, menu_button
+from viz.views.track_view import TrackView
+from viz.chrome.widgets import caption
 
 logger = logging.getLogger(__name__)
 

@@ -1,4 +1,4 @@
-"""The equation row over variables (simulation/equation_world.py, mathematics/odes.py): rate equations, equations of
+"""The equation row over variables (simulation/equation_world.py, mathematics/analysis/odes.py): rate equations, equations of
 equilibrium, algebraic equations and least values, each checked against a closed form of the law it states."""
 
 import math
@@ -11,8 +11,9 @@ WORLDS = ROOT / "worlds" / "equations"
 
 
 def _answers(source, file="variables.scene"):
-    from simulation.language import answers, pipeline
-    from simulation.language import run as language_run
+    from simulation.language.analysis import answers
+    from simulation.language import pipeline
+    from simulation.language.analysis import run as language_run
     checked = pipeline.check(source, file=file, folder=WORLDS)
     assert not checked.errors, checked.errors
     result = language_run.run(checked.form)
@@ -82,7 +83,7 @@ def test_an_integral_inside_a_law_nested_or_alone_and_one_with_no_bound_name_is_
     the integral of x r over x from 0 to r and a nested integral, the integral over x of the integral of w from 0 to x,
     integrates to 2^4 / 8 + 2 / 6 = 7 / 3; Bose's count of a box, zeta(3/2) Gamma(3/2), fixes T_c by Newton's method
     through an algebraic equation that holds the integral. An integral whose second argument is no new name is E441."""
-    from mathematics import kronrod
+    from mathematics.analysis import kronrod
     for degree in (13, 22):
         value, _, _ = kronrod.panel(lambda x: (x + 1) ** degree, -1.0, 1.0)
         assert abs(value / (2 ** (degree + 1) / (degree + 1)) - 1) < 1e-14
@@ -107,7 +108,7 @@ def test_a_sum_over_a_discrete_index_finite_or_to_convergence_and_a_slow_one_is_
     is 1 / (1 - x), so sum = 4 gives x = 3/4 by Newton's method through the derivative term by term. The trap of 1e5
     atoms: the exact count over its levels gives a T_c 1.5 per cent below the continuum's, within the first omitted
     term's own error. A limit that is no whole number is E454, and a harmonic series is refused."""
-    from mathematics import series
+    from mathematics.analysis import series
     program = ('scene "sums"\n\ntier 10\n\nvariable x\n  start 0.5\nvariable top\n  start 100\n'
                'equation geometric sum(exp(n * log(x)), n, 0) = 4\nequation finite top = sum(k^2, k, 1, 10)\n\n'
                'stop at 1 s\n\nask ratio = x.value\nask squares = top.value\n')

@@ -1,11 +1,12 @@
-"""The film reading of a heat engine (simulation/film_readings.py): the molecules' energies sum
+"""The film reading of a heat engine (simulation/observables/film_readings.py): the molecules' energies sum
 to the gas's, the books close within their bound, the history keeps its last record, and the
 reading changes nothing in the scene."""
 
 import math
 
 from physics.thermodynamics.units import BOLTZMANN
-from simulation import film_readings, gas_readings, presets
+from simulation.observables import film_readings, gas_readings
+from simulation import presets
 
 
 def _stirling_to(limit):

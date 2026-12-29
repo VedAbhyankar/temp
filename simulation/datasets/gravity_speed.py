@@ -9,8 +9,8 @@ speed is an upper limit on a ratio: Laplace's, on c / c_g; the gravitational-wav
 |c_g - c| / c. Conventions: docs/guides/data.md.
 """
 
-from mathematics.quantity import DIMENSIONLESS, decimal
-from simulation.data import Dataset, Source, upper_limit
+from mathematics.core.quantity import DIMENSIONLESS, decimal
+from simulation.epistemic.data import Dataset, Source, upper_limit
 
 ONE = decimal("1", DIMENSIONLESS)
 

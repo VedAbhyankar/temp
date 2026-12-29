@@ -8,8 +8,15 @@ Henry printed patterns with no figure; the lesson tells them as history. Convent
 docs/guides/data.md.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Dimension, decimal
-from simulation.data import Dataset, Measurement, Source, stated
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Dimension,
+    decimal,
+)
+from simulation.epistemic.data import Dataset, Measurement, Source, stated
 
 KILOGRAM = Dimension(mass=1)
 OHM_METRE = Dimension(length=3, time=-3, mass=1, current=-2)  # resistivity, kg m^3/(s^3 A^2)

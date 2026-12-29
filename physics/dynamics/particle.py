@@ -5,13 +5,13 @@ Derivation: docs/notes/tier_notes/tier2.md, "Accumulate, then integrate".
 
 TIER = (2, "")  # the tier that introduced this module
 
-from mathematics.enforcement import enforce
-from mathematics.quantity import METRE, METRE_PER_SECOND_SQUARED
+from mathematics.core.enforcement import enforce
+from mathematics.core.quantity import METRE, METRE_PER_SECOND_SQUARED
 from physics.kinematics.vector_particle import Particle as KinematicParticle
 from physics.kinematics.telemetry import TELEMETRY
-from mathematics.vector import AxisCountError, Vector
+from mathematics.geometry.vector import AxisCountError, Vector
 from physics.dynamics import closed_form
-from mathematics.units_dynamics import NEWTON
+from mathematics.core.units_dynamics import NEWTON
 
 
 class Particle(KinematicParticle):

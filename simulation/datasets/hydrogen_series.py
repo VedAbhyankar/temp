@@ -17,7 +17,7 @@ lines; it is no direct observation of the line, and each one held here carries "
 """
 
 from simulation.datasets.hydrogen_lines import WAVELENGTH
-from simulation.data import Dataset, Source, measured
+from simulation.epistemic.data import Dataset, Source, measured
 
 LYMAN_ASD = Source(
     "A. Kramida, Yu. Ralchenko, J. Reader and NIST ASD Team, 'NIST Atomic Spectra Database', version 5.12, "

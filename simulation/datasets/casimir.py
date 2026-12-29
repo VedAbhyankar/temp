@@ -8,8 +8,8 @@ deviation, so each figure is held as a statement, its sigma None, and a comparis
 the convention is read; the printed digits are its least count.
 """
 
-from mathematics.quantity import Dimension
-from simulation.data import Dataset, Source, stated
+from mathematics.core.quantity import Dimension
+from simulation.epistemic.data import Dataset, Source, stated
 
 DIMENSIONLESS = Dimension()
 METRE = Dimension(length=1)

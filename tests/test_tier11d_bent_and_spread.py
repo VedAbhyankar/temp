@@ -3,10 +3,10 @@ light scattered by the air: the mirage, the rainbow's 42°, Newton's spectrum, t
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE, Quantity, agrees, decimal
-from mathematics.vector import Vector2
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Quantity, agrees, decimal
+from mathematics.geometry.vector import Vector2
 from physics.electromagnetism.optics import deviation, graded, indices, scattering
-from mathematics import trigonometric as functions
+from mathematics.special import trigonometric as functions
 
 DEG = functions.PI / 180.0
 UM2 = 1e-12  # square micrometres in square metres

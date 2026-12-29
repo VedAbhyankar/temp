@@ -41,8 +41,9 @@ from PySide6.QtGui import QTextCursor  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 
 from registry_checks import ROOT  # noqa: E402
-from simulation import presets, readings  # noqa: E402
-from viz import markdown_page  # noqa: E402
+from simulation import presets  # noqa: E402
+from simulation.observables import readings
+from viz.chrome import markdown_page  # noqa: E402
 from viz.tiers import tier_order  # noqa: E402
 
 PRESET_LINK = re.compile(r"\]\(preset:([^)\s]*)\)")
@@ -580,10 +581,10 @@ def test_a_lesson_is_read_in_its_notes_and_a_book_not_built_is_said_so(window):
 def test_the_book_is_read_beside_the_lesson_and_its_preset_links_load_the_scene(
     app, book, monkeypatch
 ):
-    import viz.book_view
+    import viz.views.book_view
     from viz.lessons import LessonsWindow
 
-    if not viz.book_view.available():
+    if not viz.views.book_view.available():
         pytest.skip("QtWebEngine cannot run here")
     opened = []
     monkeypatch.setattr(viz.book_view, "open_in_browser", opened.append)

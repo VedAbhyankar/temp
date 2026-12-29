@@ -32,13 +32,13 @@
   <p>A constant force <var>F</var> does work on a body that moves through a displacement <var>d</var>:</p>
   <p class="formula"><var>W</var> = <var>F</var> · <var>d</var> = <var>F</var><sub><var>x</var></sub><var>d</var><sub><var>x</var></sub> + <var>F</var><sub><var>y</var></sub><var>d</var><sub><var>y</var></sub> (+ <var>F</var><sub><var>z</var></sub><var>d</var><sub><var>z</var></sub>)</p>
   <p>Only the part of the force along the motion does work <a class="aid" href="correctness.html#assumption-A3.2">A3.2</a>. The dot product entered Tier 1's vectors when work needed it: each product and each sum is the engine's arithmetic, its rounding counted, and the dimensions multiply, newtons by metres into joules <a class="aid" href="correctness.html#assumption-A3.1">A3.1</a>.</p>
-  {{code:mathematics/vector.py:Vector.dot}}
+  {{code:mathematics/geometry/vector.py:Vector.dot}}
   {{code:physics/energy/energy.py:work}}
   <p>A probe gliding at 10 m/s along <var>x</var> is pushed across its motion by 2 N for 5 s. It travels 50 m along and 25 m across, 55.9 m in all, and the push does work only through the 25 m along itself:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.quantity import *
->>> from mathematics.vector import Vector2, agrees
->>> from mathematics.units_dynamics import KILOGRAM, NEWTON
+>>> from mathematics.core.quantity import *
+>>> from mathematics.geometry.vector import Vector2, agrees
+>>> from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 >>> from physics.energy import energy
 >>> across = Vector2(0.0 * NEWTON, decimal("2", NEWTON))
 >>> energy.work(across, Vector2(decimal("50", METRE), decimal("25", METRE)))
@@ -85,10 +85,10 @@
   <p>In a scene a force may start, change or stop. The work is then a sum over the stretches of the calculator's motion, in each of which every force is constant <a class="aid" href="correctness.html#assumption-A3.10">A3.10</a>:</p>
   <p class="formula"><var>W</var> = Σ<sub><var>k</var></sub> <var>F</var><sub><var>k</var></sub> · <var>d</var><sub><var>k</var></sub></p>
   <p>Here <var>d</var><sub><var>k</var></sub> is the body's simulated displacement over the steps stretch <var>k</var> drove. Each stretch keeps the forces in force through it, by name, and its weight, so the account can be kept force by force. A body moved by hand jumps at one moment, with no displacement and no work; a velocity set by hand, or by a collision, changes the kinetic energy with no force, and the account starts over from that moment <a class="aid" href="correctness.html#assumption-A3.11">A3.11</a>. The readings keep the account after the run; nothing in a step uses it <a class="aid" href="correctness.html#assumption-A3.9">A3.9</a>:</p>
-  {{code:simulation/readings.py:work_done}}
+  {{code:simulation/observables/readings.py:work_done}}
   <p>The preset <code>ROCKET_WORK</code> is a 2 kg rocket under a 50 N thrust for 2 s, in Earth's field, which then coasts up and falls back to its launch height. Two stretches, two forces:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from simulation import readings
+>>> from simulation.observables import readings
 >>> from simulation.presets import find_preset, load
 >>> flight = load(find_preset("ROCKET_WORK"))
 >>> rocket = flight.objects()[0]

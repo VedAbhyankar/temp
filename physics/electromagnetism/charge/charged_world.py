@@ -11,10 +11,10 @@ Derivation: docs/notes/tier_notes/tier11a.md, "The step that turns a velocity".
 
 TIER = (11, "a")  # the tier that introduced this module
 
-from mathematics.quantity import Quantity, require
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.calculus import sqrt
+from mathematics.core.quantity import Quantity, require
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.analysis.calculus import sqrt
 from physics.electromagnetism.charge import electrostatics, lorentz
 from physics.electromagnetism.charge.coulomb import OURS
 from physics.electromagnetism.charge.units import COULOMB, SPEED_OF_LIGHT, TESLA, VOLT

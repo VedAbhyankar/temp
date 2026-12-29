@@ -14,7 +14,7 @@ TIER = (6, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     SECOND,
@@ -24,11 +24,11 @@ from mathematics.quantity import (
     require,
     sqrt,
 )
-from mathematics import angles
-from mathematics.vector import Vector, Vector3
+from mathematics.special import angles
+from mathematics.geometry.vector import Vector, Vector3
 from physics.dynamics.closed_form import POSITIVE, checked_mass
 from physics.rotation.closed_form import checked_inertia
-from mathematics.units_rotation import RADIAN_PER_SECOND
+from mathematics.core.units_rotation import RADIAN_PER_SECOND
 
 UNIT_DRIFT = 1e-9  # A6.17: a guard of the estimate path in _rk4; its derivation is Sprint 11's
 RICHARDSON = 16.0 / 15.0  # 2^p / (2^p - 1) for the Runge-Kutta method of order p = 4 (A6.18)

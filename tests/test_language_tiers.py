@@ -1,5 +1,5 @@
 """Sprint B19 of docs/project/plans/language_spec.md (section 12.2): the tiers, the bends and the axes, checked by
-simulation/language/stance.py.
+simulation/language/checker/stance.py.
 
 S30: the tier a program needs is the latest tier among its constructs, its words and its functions, read against
 physics/tiers.py's LABELS; a stated tier that is no label is E501, and each construct above a stated tier is E502 at its
@@ -16,7 +16,8 @@ import pytest
 
 from types import SimpleNamespace
 
-from simulation.language import check, errors, names, parser, tables
+from simulation.language.checker import check
+from simulation.language.frontend import errors, names, parser, tables
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = ROOT / "tests" / "language" / "accepted"

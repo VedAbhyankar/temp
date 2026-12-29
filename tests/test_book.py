@@ -111,7 +111,7 @@ def test_every_figure_and_applet_a_chapter_or_lesson_names_exists(build):
         text = source.read_text(encoding="utf-8")
         for name in FIGURE.findall(text):
             module, _, function = name.partition(".")
-            mod = load("guide_figures") if module == "guide" else load(f"book_figures/{module}")
+            mod = load("figures_cli/guide_figures") if module == "guide" else load(f"book_figures/{module}")
             assert callable(getattr(mod, function, None)), name
         for name in APPLET.findall(text):
             assert name in build.defined_applets(name.partition(".")[0]), name
@@ -218,7 +218,7 @@ class Plain:
 
 
 def test_the_markdown_renders_what_the_chapters_use():
-    markdown = load("book_markdown")
+    markdown = load("book/book_markdown")
     text = (
         "Some *emphasis*, **strength** and `code`, a [link](#here) and 0.5*|a|*dt**2.\n\n"
         "| Id | Statement |\n|---|---|\n| **A0.16** | at most 0.5*|a|*dt**2 a step, ½\\|a\\|dt² |\n\n"
@@ -240,14 +240,14 @@ def test_the_markdown_renders_what_the_chapters_use():
 
 
 def test_mathematics_in_a_line_is_set_between_dollar_signs():
-    markdown = load("book_markdown")
+    markdown = load("book/book_markdown")
     made = markdown.render("Where $|v_b| > r_b$ holds, it costs \\$5 and US$ 3.\n", Plain())
     assert '<math aria-label="|v_b| &gt; r_b">' in made and "<msub><mi>v</mi>" in made
     assert "costs $5 and US$ 3." in made and made.count("<math") == 1
 
 
 def test_margin_notes_examples_and_problems_are_fenced_blocks():
-    markdown = load("book_markdown")
+    markdown = load("book/book_markdown")
     text = (
         "::: margin\nA note.\n:::\n\n"
         "::: example drop When does it land?\n**Strategy.** First.\n\nSecond.\n:::\n\n"
@@ -260,7 +260,7 @@ def test_margin_notes_examples_and_problems_are_fenced_blocks():
 
 
 def test_an_in_the_simulation_block_is_a_closed_details_with_its_summary(build):
-    markdown = load("book_markdown")
+    markdown = load("book/book_markdown")
     assert "<sim>2</sim>" in markdown.render("::: sim\nA `code` line.\n\n- a list\n:::\n", Plain())
     document = build.Document("4", {}, apparatus=build.Apparatus())
     made = markdown.render(
@@ -287,7 +287,7 @@ def test_an_in_the_simulation_block_is_a_closed_details_with_its_summary(build):
 
 
 def test_fences_do_not_nest_and_a_sim_block_inside_one_stops_the_build(build):
-    markdown = load("book_markdown")
+    markdown = load("book/book_markdown")
     for text in (
         "::: margin\nA note.\n::: sim\nHow.\n:::\n:::\n",
         "::: example a Title\nWork.\n::: sim\nHow.\n:::\n:::\n",
@@ -364,7 +364,7 @@ def main_text(parsed):
 
 def project_named(text):
     """The words of the main text that name the project, one string per offending paragraph."""
-    markdown = load("book_markdown")
+    markdown = load("book/book_markdown")
     found = []
     for words in main_text(markdown.blocks(text.splitlines())):
         match = PROJECT_NAMED.search(QUOTED.sub("", CODE_SPAN.sub("", words)))
@@ -401,7 +401,7 @@ def test_a_reworked_document_names_the_project_only_in_simulation_blocks(name):
 
 
 def test_a_chapter_numbers_its_sections_examples_and_problems(build):
-    markdown = load("book_markdown")
+    markdown = load("book/book_markdown")
     document = build.Document("4", {}, drawn=False)
     text = (
         "# Force and mass\n\n## The first law {#sec:first}\n\n### A detail\n\n## Mass\n\n"
@@ -422,7 +422,7 @@ def test_a_chapter_numbers_its_sections_examples_and_problems(build):
 
 
 def test_the_mathematics_lays_out_fractions_roots_scripts_and_units():
-    math = load("book_math")
+    math = load("book/book_math")
     assert (
         "<mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac>"
         in math.mathml("v = dx/dt")
@@ -683,8 +683,8 @@ def spec_ends(q, dimension):
 def charge_inputs(case):
     """The engine's charge, mass, E and B of a Boris case, and its k = (q/m)(dt/2) and t = k B,
     as the port receives them: k as a time, E as an acceleration (docs/book/port/tier11a.js)."""
-    from mathematics.quantity import Quantity
-    from mathematics.vector import Vector
+    from mathematics.core.quantity import Quantity
+    from mathematics.geometry.vector import Vector
     from physics.electromagnetism.charge.units import COULOMB, TESLA, VOLT_PER_METRE
 
     charge, mass = Quantity(case["q"], COULOMB), port_quantity(spec(case["m"], (0, 0, 1)))
@@ -724,14 +724,14 @@ def mean_cases(rng):
 
 
 def port_quantity(s):
-    from mathematics.quantity import Dimension, Quantity
+    from mathematics.core.quantity import Dimension, Quantity
 
     length, time, mass = s["d"]
     return Quantity(s["v"], Dimension(length, time, mass=mass), s["r"])
 
 
 def port_vector(specs):
-    from mathematics.vector import Vector
+    from mathematics.geometry.vector import Vector
 
     return Vector(*(port_quantity(s) for s in specs))
 
@@ -745,7 +745,7 @@ def port_arrow(v):
 
 
 def engine_vector_answer(case):
-    from mathematics.vector import agrees
+    from mathematics.geometry.vector import agrees
 
     a = port_vector(case["a"])
     b = port_vector(case["b"]) if case.get("b") else None
@@ -792,7 +792,7 @@ def engine_motion_answer(case):
 
 
 def engine_angle_answer(case):
-    from mathematics import angles
+    from mathematics.special import angles
     from physics.rotation import body as rigid
 
     q = {name: port_quantity(case[name]) for name in ("a", "l", "e", "az") if name in case}
@@ -808,7 +808,7 @@ def engine_angle_answer(case):
 
 
 def engine_contact_answer(case):
-    from mathematics.vector import Vector
+    from mathematics.geometry.vector import Vector
     from physics.energy import energy
     from physics.rotation import shapes
     from physics.collision import impulse, solver
@@ -859,7 +859,7 @@ def engine_contact_answer(case):
 
 
 def engine_charge_answer(case):
-    from mathematics import elementary as functions
+    from mathematics.special import elementary as functions
     from physics.electromagnetism.charge import lorentz
 
     if case["kind"] == "atan":
@@ -1010,7 +1010,7 @@ def engine_port_answer(case):
 
 def engine_mean_answer(case):
     from physics.oscillation import closed_form
-    from mathematics import elliptic_period as elliptic
+    from mathematics.special import elliptic_period as elliptic
 
     if case["kind"] == "agm":
         a, b = port_quantity(case["a"]), port_quantity(case["b"])
@@ -1061,7 +1061,7 @@ def test_the_ports_of_later_tiers_give_the_engines_answers_bit_for_bit():
 
 
 def test_a_citation_is_a_shortened_note_set_after_its_punctuation():
-    apparatus = load("book_apparatus")
+    apparatus = load("book/book_apparatus")
     works = apparatus.References()
     knuth = works.entry("knuth1997")
     assert (
@@ -1082,7 +1082,7 @@ def test_a_citation_is_a_shortened_note_set_after_its_punctuation():
         ("see", "knuth1997", "§4.2.2"),
         ("", "dekker1971", ""),
     ]
-    markdown = load("book_markdown")
+    markdown = load("book/book_markdown")
     made = markdown.render("Added exactly [@knuth1997, 236], then rounded.\n", Plain())
     assert made == "<p>Added exactly,<cite @knuth1997, 236> then rounded.</p>"
 
@@ -1122,7 +1122,7 @@ def test_the_glossary_chronology_and_indexes_point_to_the_places_marked(built, b
 def test_an_eval_that_renders_an_error_stops_the_build_and_a_marked_refusal_shows_it(build):
     """{{eval}} and {{repr}} that raise stop the build; {{refusal}} sets the error it means to
     show, and stops the build when its expression raises nothing."""
-    markdown = load("book_markdown")
+    markdown = load("book/book_markdown")
     for text in ("{{eval:1 / 0}}", "{{repr:int('x')}}"):
         with pytest.raises(ValueError, match="renders an error"):
             markdown.render(text + "\n", build.Document("A", {}))
@@ -1135,12 +1135,12 @@ def test_an_eval_that_renders_an_error_stops_the_build_and_a_marked_refusal_show
 
 def test_a_mark_naming_nothing_in_the_apparatus_stops_the_build(build):
     apparatus = build.Apparatus()
-    markdown = load("book_markdown")
+    markdown = load("book/book_markdown")
     for text in ("A {{define:no such term}} here.", "{{experiment:nobody1900}}", "{{index:a!b!c}}"):
         document = build.Document("A", {}, apparatus=apparatus)
         with pytest.raises(ValueError):
             markdown.render(text + "\n", document)
-    schemas = load("book_apparatus")
+    schemas = load("book/book_apparatus")
     root = json.loads((build.BOOK / "schemas" / "chronology.schema.json").read_text("utf-8"))
     day = {"$ref": "#/$defs/day"}
     assert schemas.check({"year": 1985, "month": 13}, day, root=root) == [

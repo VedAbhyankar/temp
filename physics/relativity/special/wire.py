@@ -32,8 +32,8 @@ frames".
 
 TIER = (13, "b")  # the tier that introduced this module
 
-from mathematics.quantity import Quantity
-from mathematics import numbers
+from mathematics.core.quantity import Quantity
+from mathematics.core import numbers
 from physics.electromagnetism.fields_that_move import retarded
 from physics.relativity.special.lorentz import FasterThanLightError
 

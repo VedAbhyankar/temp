@@ -6,7 +6,7 @@ fallen, and Leibniz's two bodies of 1686 and the Mars Climate Orbiter (Tiers 3 a
 Derivation and sources: docs/notes/tier_notes/tier0.md, "Methods and proofs", `tier0_history.py`.
 """
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -14,8 +14,8 @@ from mathematics.quantity import (
     SECOND,
     decimal,
 )
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from simulation.datasets.timed_falls import TIMED_FALLS
 from simulation.datasets.patriot import GAO_TABLE, MILE, PATRIOT, SCUD_MILES_PER_HOUR
 from simulation.presets.preset import Preset

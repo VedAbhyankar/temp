@@ -107,7 +107,7 @@ def test_the_overlay_changes_the_drawing_of_the_solid_view(window):
 
 
 def test_a_line_has_no_frame_to_read(app):
-    from simulation import readings
+    from simulation.observables import readings
     from simulation.scene import Scene
 
     scene = Scene()  # one axis: Tier 0's line, no cross product

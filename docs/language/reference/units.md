@@ -37,7 +37,7 @@ Each unit has a dimension, an angle exponent and a factor to the coherent SI uni
 | `T` | the tesla | M T^-2 I^-1 | exact | 1 | the tesla, kg s^-2 A^-1, the SI's definition of its derived unit |
 | `K` | the kelvin | Θ | exact | 1 | the kelvin, the SI's unit of thermodynamic temperature |
 | `rad` | the radian | angle | exact | 1 | the radian, the SI's unit of plane angle, counted as a kind of its own (D6) |
-| `deg` | the degree | angle | enclosure | enclosed by `mathematics.angles.degrees` | pi/180 rad, an irrational factor: its proven enclosure is mathematics.angles.degrees |
-| `degrees` | the degree | angle | enclosure | enclosed by `mathematics.angles.degrees` | the second spelling of deg (D16): pi/180 rad, enclosed by mathematics.angles.degrees |
+| `deg` | the degree | angle | enclosure | enclosed by `mathematics.special.angles.degrees` | pi/180 rad, an irrational factor: its proven enclosure is mathematics.special.angles.degrees |
+| `degrees` | the degree | angle | enclosure | enclosed by `mathematics.special.angles.degrees` | the second spelling of deg (D16): pi/180 rad, enclosed by mathematics.special.angles.degrees |
 | `mph` | the mile per hour | L T^-1 | exact | 1397/3125 | the international mile of 1959, 1609.344 m, over the hour of 3600 s: 0.44704 m/s, exact |
 | `c` | the speed of light | L T^-1 | exact | 299792458 | the speed of light in vacuum, 299 792 458 m/s, exact by the SI's definition of the metre |

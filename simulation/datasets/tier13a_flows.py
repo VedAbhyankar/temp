@@ -8,8 +8,8 @@ uncertainty enter the record only once the page is read from the printed source 
 states the comparison in its explainer, and its comparison stays undecided until the figures are entered.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE
-from simulation.data import Dataset, Source, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE
+from simulation.epistemic.data import Dataset, Source, stated
 
 GHIA_TABLE_I_RE_400 = Source(
     "U. Ghia, K. N. Ghia and C. T. Shin, High-Re solutions for incompressible flow using the Navier-Stokes equations "

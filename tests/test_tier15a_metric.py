@@ -3,11 +3,11 @@ flat limit, which is Tier 13b's Minkowski metric."""
 
 import pytest
 
-from mathematics.quantity import METRE, SECOND, Quantity, decimal
+from mathematics.core.quantity import METRE, SECOND, Quantity, decimal
 from physics.gravitation import gravity
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, G
-from mathematics import spacetime
-from mathematics.spacetime import C
+from mathematics.geometry import spacetime
+from mathematics.geometry.spacetime import C
 from physics.relativity.general.metric import POTENTIAL, metric_components, newtonian_potential
 
 

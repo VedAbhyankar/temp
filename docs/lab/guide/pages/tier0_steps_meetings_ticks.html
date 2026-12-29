@@ -30,7 +30,7 @@
   <p class="formula"><var>S<sub>n</sub></var> = <var>T</var><sub>0</sub>(1 − <var>r<sup>n</sup></var>)/(1 − <var>r</var>)</p>
   <p>For 0 ≤ <var>r</var> &lt; 1 the power <var>r<sup>n</sup></var> falls to zero, so <var>S<sub>n</sub></var> rises toward <var>T</var><sub>0</sub>/(1 − <var>r</var>) = 10 s/(1 − 1/10) = 100/9 s. Infinitely many steps fill 100/9 s, and the time they leave after <var>n</var> steps is 100/9 s × 10<sup>−<var>n</var></sup>. The engine's calculator finds the same moment in one line from the two motions, x<sub>1</sub> = 10<var>t</var> and x<sub>2</sub> = 100 + <var>t</var>, which meet where 9<var>t</var> = 100. Summing the steps by the engine's own arithmetic, each addition and each division rounds, and every result carries the range that holds its exact value <a class="aid" href="correctness.html#assumption-A0.8">A0.8</a>:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.quantity import *
+>>> from mathematics.core.quantity import *
 >>> from physics.kinematics import line_closed_form as closed_form
 >>> fast, slow, lead = decimal("10", METRE_PER_SECOND), decimal("1", METRE_PER_SECOND), decimal("100", METRE)
 >>> still = 0.0 * METRE_PER_SECOND_SQUARED

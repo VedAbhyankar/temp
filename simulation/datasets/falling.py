@@ -10,9 +10,9 @@ the Eotvos ratio eta = 2 |a1 - a2| / |a1 + a2| of two bodies falling at one plac
 Figures are copied as printed and converted in code.
 """
 
-from mathematics.quantity import DIMENSIONLESS, decimal, sqrt
-from mathematics.units_dynamics import KILOGRAM
-from simulation.data import Dataset, Measurement, Source, stated, upper_limit
+from mathematics.core.quantity import DIMENSIONLESS, decimal, sqrt
+from mathematics.core.units_dynamics import KILOGRAM
+from simulation.epistemic.data import Dataset, Measurement, Source, stated, upper_limit
 from simulation.datasets.moon_test import PARIS_LINE
 
 NEWTON_1729 = Source(

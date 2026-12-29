@@ -33,10 +33,10 @@ TIER = (10, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE
+from mathematics.core.quantity import DIMENSIONLESS, METRE
 from physics.analytical.coordinates import Coordinates
 from physics.analytical.lagrangian import LagrangianSystem
-from mathematics.numbers import absolute, cos, is_proven, larger, power, sin, vector
+from mathematics.core.numbers import absolute, cos, is_proven, larger, power, sin, vector
 
 METRICS = ("euclidean", "manhattan", "chebyshev")  # A1.3: the metrics a universe may bend to
 

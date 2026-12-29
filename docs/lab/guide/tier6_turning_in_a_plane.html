@@ -434,7 +434,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>In a plane the cross product of <var>a</var> = (<var>a</var><sub><var>x</var></sub>, <var>a</var><sub><var>y</var></sub>) and <var>b</var> = (<var>b</var><sub><var>x</var></sub>, <var>b</var><sub><var>y</var></sub>) is one number:</p>
   <p class="formula"><var>a</var> × <var>b</var> = <var>a</var><sub><var>x</var></sub><var>b</var><sub><var>y</var></sub> − <var>a</var><sub><var>y</var></sub><var>b</var><sub><var>x</var></sub> = |<var>a</var>| |<var>b</var>| sin θ</p>
   <p>with θ the angle turned counterclockwise from <var>a</var> to <var>b</var>. Its size is the area of the parallelogram the two span, base |<var>a</var>| times height |<var>b</var>| sin θ; its sign says which way <var>b</var> lies from <var>a</var>, positive counterclockwise. It entered Tier 1's vectors when torque needed it, its two products and difference rounded and counted, its dimension the product of the two <a class="aid" href="correctness.html#assumption-A1.6">A1.6</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Vector.cross</span><span class="code-where">mathematics/vector.py · lines 188–217</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/vector.py" data-first="188" data-last="217"><span class="ln" data-n="188">    <span class="t-k">def</span> <span class="t-f">cross</span>(self, other):</span>
+  <figure class="code"><figcaption><span class="code-name">Vector.cross</span><span class="code-where">mathematics/geometry/vector.py · lines 188–217</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/geometry/vector.py" data-first="188" data-last="217"><span class="ln" data-n="188">    <span class="t-k">def</span> <span class="t-f">cross</span>(self, other):</span>
 <span class="ln" data-n="189">        <span class="t-d">"""The cross product: in a plane the signed area of the parallelogram two vectors</span></span>
 <span class="ln" data-n="190"><span class="t-d">        span, a number; in space the vector at right angles to both, of that area.</span></span>
 <span class="ln" data-n="191"></span>
@@ -465,8 +465,8 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="216">        (ax, ay, az), (bx, by, bz) = self.components, other.components</span>
 <span class="ln" data-n="217">        <span class="t-k">return</span> <span class="t-b">type</span>(self)(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx)</span></code></pre></div></figure>
   <div class="chart" style="max-width: 36rem"><svg class="guide-figure" viewBox="0 0 500 280" role="img" aria-label="The parallelogram two flat vectors span, and its signed area" style="font-family:var(--font-mono)"><line class="grid" x1="50.0" y1="209.0" x2="470.0" y2="209.0"/><text x="44.0" y="213.0" text-anchor="end" font-size="11">0</text><line class="grid" x1="50.0" y1="125.0" x2="470.0" y2="125.0"/><text x="44.0" y="129.0" text-anchor="end" font-size="11">1</text><line class="grid" x1="50.0" y1="41.0" x2="470.0" y2="41.0"/><text x="44.0" y="45.0" text-anchor="end" font-size="11">2</text><line class="grid" x1="92.0" y1="20.0" x2="92.0" y2="230.0"/><text x="92.0" y="246.0" text-anchor="middle" font-size="11">0</text><line class="grid" x1="176.0" y1="20.0" x2="176.0" y2="230.0"/><text x="176.0" y="246.0" text-anchor="middle" font-size="11">1</text><line class="grid" x1="260.0" y1="20.0" x2="260.0" y2="230.0"/><text x="260.0" y="246.0" text-anchor="middle" font-size="11">2</text><line class="grid" x1="344.0" y1="20.0" x2="344.0" y2="230.0"/><text x="344.0" y="246.0" text-anchor="middle" font-size="11">3</text><line class="grid" x1="428.0" y1="20.0" x2="428.0" y2="230.0"/><text x="428.0" y="246.0" text-anchor="middle" font-size="11">4</text><line class="axis" x1="50.0" y1="230.0" x2="470.0" y2="230.0"/><line class="axis" x1="50.0" y1="20.0" x2="50.0" y2="230.0"/><text x="260.0" y="264.0" text-anchor="middle" font-size="11">x, m</text><text x="44.0" y="10.0" text-anchor="start" font-size="11">y, m</text><polygon class="band" points="92.0,209.0 344.0,209.0 428.0,41.0 176.0,41.0" style="stroke-dasharray:4 3"/><line x1="92.0" y1="209.0" x2="338.6" y2="209.0" style="stroke:var(--range);stroke-width:2.4"/><polygon points="344.0,209.0 335.0,213.5 335.0,204.5" style="fill:var(--range)"/><text x="352.0" y="225.0" text-anchor="start" font-size="11" class="label-strong" style="fill:var(--range)">a = (3, 0) m</text><line x1="92.0" y1="209.0" x2="173.6" y2="45.8" style="stroke:var(--truth);stroke-width:2.4"/><polygon points="176.0,41.0 176.0,51.1 168.0,47.0" style="fill:var(--truth)"/><text x="184.0" y="35.0" text-anchor="start" font-size="11" class="label-strong" style="fill:var(--truth)">b = (1, 2) m</text><text x="260.0" y="121.0" text-anchor="middle" font-size="11" class="label-strong">a × b = 6 m²</text><text x="260.0" y="139.0" text-anchor="middle" font-size="11">b × a = -6 m²</text><path d="M126.0,209.0 A34.0,34.0 0 0 0 107.2,178.6" style="fill:none;stroke:var(--ink-2);stroke-width:1.2"/></svg></div>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
-<span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2, Vector3, agrees</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.core.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from mathematics.geometry.vector import Vector2, Vector3, agrees</span>
 <span class="in">&gt;&gt;&gt; a, b = Vector2(decimal("3", METRE), 0.0 * METRE), Vector2(decimal("1", METRE), decimal("2", METRE))</span>
 <span class="in">&gt;&gt;&gt; a.cross(b), b.cross(a), a.cross(a)</span>
 <span class="out">(Quantity(6.0, m^2, radius=0.0), Quantity(-6.0, m^2, radius=0.0), Quantity(0.0, m^2, radius=0.0))</span>
@@ -488,8 +488,8 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="27">    checked_vector(offset, METRE, <span class="t-s">"an offset"</span>)</span>
 <span class="ln" data-n="28">    checked_vector(force, NEWTON, <span class="t-s">"a force"</span>)</span>
 <span class="ln" data-n="29">    <span class="t-k">return</span> offset.cross(force)</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.angles import degrees, polar</span>
-<span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM, NEWTON</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.special.angles import degrees, polar</span>
+<span class="in">&gt;&gt;&gt; from mathematics.core.units_dynamics import KILOGRAM, NEWTON</span>
 <span class="in">&gt;&gt;&gt; from physics.rotation import closed_form, shapes</span>
 <span class="in">&gt;&gt;&gt; arm = Vector2(decimal("0.5", METRE), 0.0 * METRE)</span>
 <span class="in">&gt;&gt;&gt; closed_form.torque(arm, Vector2(0.0 * NEWTON, decimal("10", NEWTON)))</span>
@@ -587,7 +587,7 @@ Dumbbell(length=1 m) | I = 1.5 kg m^2 | alpha = 0.666667 ± 3.4e-07 1/s^2</span>
 <span class="ln" data-n="46">    angle = reduced(theta)</span>
 <span class="ln" data-n="47">    <span class="t-k">return</span> local * angles.cos(angle) + perpendicular(local) * angles.sin(angle)</span></code></pre></div></figure>
   <p>Tier 1's sines refuse an angle beyond 8 rad, and a spinning body passes that in a few turns. So the angle is first brought back into (−π, π] by whole turns, θ − 2π<var>k</var>, with π's own range counted 2<var>k</var> times, by Tier 1's <code>reduced</code>, which Tier 6 wrote for an orientation and Tier 1 took over when a spring's phase passed 8 rad:</p>
-  <figure class="code"><figcaption><span class="code-name">reduced</span><span class="code-where">mathematics/angles.py · lines 44–53</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/angles.py" data-first="44" data-last="53"><span class="ln" data-n="44"><span class="t-k">def</span> <span class="t-f">reduced</span>(angle):</span>
+  <figure class="code"><figcaption><span class="code-name">reduced</span><span class="code-where">mathematics/special/angles.py · lines 44–53</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/special/angles.py" data-first="44" data-last="53"><span class="ln" data-n="44"><span class="t-k">def</span> <span class="t-f">reduced</span>(angle):</span>
 <span class="ln" data-n="45">    <span class="t-d">"""The angle brought into (-π, π] by whole turns, so that its sine and cosine can be summed.</span></span>
 <span class="ln" data-n="46"></span>
 <span class="ln" data-n="47"><span class="t-d">        θ - 2π k, with k the nearest whole number of turns</span></span>
@@ -641,36 +641,36 @@ Dumbbell(length=1 m) | I = 1.5 kg m^2 | alpha = 0.666667 ± 3.4e-07 1/s^2</span>
 <section id="calculator">
   <h2><span class="sec">§7</span>The turning calculator, every step</h2>
   <p>As a body's motion has its calculator, so does its turning: <code>Spin</code>, a stretch of constant torque in closed form, θ(<var>t</var>) = θ<sub>0</sub> + ω<sub>0</sub>(<var>t</var> − <var>t</var><sub>0</sub>) + ½ α (<var>t</var> − <var>t</var><sub>0</sub>)², begun again at every change of torque, from its own angle and spin, and at every edit by hand. After every step the simulated angle and spin must agree with it, or the step fails <a class="aid" href="correctness.html#assumption-A6.11">A6.11</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Spin</span><span class="code-where">simulation/scene.py · lines 252–271</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="252" data-last="271"><span class="ln" data-n="252"><span class="t-k">class</span> <span class="t-f">Spin</span>:</span>
-<span class="ln" data-n="253">    <span class="t-d">"""A stretch of the calculator's turning for one rigid body (Tier 6): from</span></span>
-<span class="ln" data-n="254"><span class="t-d">    moment t0 at angle theta0, turning at omega0, with constant angular</span></span>
-<span class="ln" data-n="255"><span class="t-d">    acceleration alpha, the torques in force through it kept, and what began it:</span></span>
-<span class="ln" data-n="256"><span class="t-d">    "start", an edit of "orientation" or "omega", or None for a change of torque</span></span>
-<span class="ln" data-n="257"><span class="t-d">    (A6.11)."""</span></span>
-<span class="ln" data-n="258"></span>
-<span class="ln" data-n="259">    __slots__ = (<span class="t-s">"t0"</span>, <span class="t-s">"theta0"</span>, <span class="t-s">"omega0"</span>, <span class="t-s">"alpha"</span>, <span class="t-s">"cause"</span>, <span class="t-s">"torques"</span>)</span>
-<span class="ln" data-n="260"></span>
-<span class="ln" data-n="261">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, t0, theta0, omega0, alpha, cause=<span class="t-s">"start"</span>, torques=<span class="t-k">None</span>):</span>
-<span class="ln" data-n="262">        self.t0, self.theta0, self.omega0, self.alpha = t0, theta0, omega0, alpha</span>
-<span class="ln" data-n="263">        self.cause, self.torques = cause, torques <span class="t-k">or</span> {}</span>
-<span class="ln" data-n="264"></span>
-<span class="ln" data-n="265">    <span class="t-k">def</span> <span class="t-f">state</span>(self, t):</span>
-<span class="ln" data-n="266">        <span class="t-d">"""(theta, omega) at moment t, in closed form (A6.4)."""</span></span>
-<span class="ln" data-n="267">        elapsed = t - self.t0</span>
-<span class="ln" data-n="268">        <span class="t-k">return</span> (</span>
-<span class="ln" data-n="269">            turning.orientation_at(self.theta0, self.omega0, self.alpha, elapsed),</span>
-<span class="ln" data-n="270">            turning.angular_velocity_at(self.omega0, self.alpha, elapsed),</span>
-<span class="ln" data-n="271">        )</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Scene._spin</span><span class="code-where">simulation/scene.py · lines 1164–1173</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="1164" data-last="1173"><span class="ln" data-n="1164">    <span class="t-k">def</span> <span class="t-f">_spin</span>(self, obj, theta0, omega0, cause):</span>
-<span class="ln" data-n="1165">        <span class="t-d">"""A new stretch of turning from now, under the torques in force (A6.11)."""</span></span>
-<span class="ln" data-n="1166">        total = <span class="t-n">0.0</span> * NEWTON_METRE</span>
-<span class="ln" data-n="1167">        <span class="t-k">for</span> tau <span class="t-k">in</span> obj.torques.values():</span>
-<span class="ln" data-n="1168">            total = total + tau</span>
-<span class="ln" data-n="1169">        held = self._constraints.torque_on(obj.<span class="t-b">id</span>)</span>
-<span class="ln" data-n="1170">        <span class="t-k">if</span> held <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:  <span class="t-c"># A8.10: the constraints' torque acts through the next step</span></span>
-<span class="ln" data-n="1171">            total = total + held</span>
-<span class="ln" data-n="1172">        alpha = turning.angular_acceleration(total, obj.particle.inertia)</span>
-<span class="ln" data-n="1173">        <span class="t-k">return</span> Spin(self._time, theta0, omega0, alpha, cause, <span class="t-b">dict</span>(obj.torques))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Spin</span><span class="code-where">simulation/scene.py · lines 253–272</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="253" data-last="272"><span class="ln" data-n="253"><span class="t-k">class</span> <span class="t-f">Spin</span>:</span>
+<span class="ln" data-n="254">    <span class="t-d">"""A stretch of the calculator's turning for one rigid body (Tier 6): from</span></span>
+<span class="ln" data-n="255"><span class="t-d">    moment t0 at angle theta0, turning at omega0, with constant angular</span></span>
+<span class="ln" data-n="256"><span class="t-d">    acceleration alpha, the torques in force through it kept, and what began it:</span></span>
+<span class="ln" data-n="257"><span class="t-d">    "start", an edit of "orientation" or "omega", or None for a change of torque</span></span>
+<span class="ln" data-n="258"><span class="t-d">    (A6.11)."""</span></span>
+<span class="ln" data-n="259"></span>
+<span class="ln" data-n="260">    __slots__ = (<span class="t-s">"t0"</span>, <span class="t-s">"theta0"</span>, <span class="t-s">"omega0"</span>, <span class="t-s">"alpha"</span>, <span class="t-s">"cause"</span>, <span class="t-s">"torques"</span>)</span>
+<span class="ln" data-n="261"></span>
+<span class="ln" data-n="262">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, t0, theta0, omega0, alpha, cause=<span class="t-s">"start"</span>, torques=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="263">        self.t0, self.theta0, self.omega0, self.alpha = t0, theta0, omega0, alpha</span>
+<span class="ln" data-n="264">        self.cause, self.torques = cause, torques <span class="t-k">or</span> {}</span>
+<span class="ln" data-n="265"></span>
+<span class="ln" data-n="266">    <span class="t-k">def</span> <span class="t-f">state</span>(self, t):</span>
+<span class="ln" data-n="267">        <span class="t-d">"""(theta, omega) at moment t, in closed form (A6.4)."""</span></span>
+<span class="ln" data-n="268">        elapsed = t - self.t0</span>
+<span class="ln" data-n="269">        <span class="t-k">return</span> (</span>
+<span class="ln" data-n="270">            turning.orientation_at(self.theta0, self.omega0, self.alpha, elapsed),</span>
+<span class="ln" data-n="271">            turning.angular_velocity_at(self.omega0, self.alpha, elapsed),</span>
+<span class="ln" data-n="272">        )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Scene._spin</span><span class="code-where">simulation/scene.py · lines 1165–1174</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="1165" data-last="1174"><span class="ln" data-n="1165">    <span class="t-k">def</span> <span class="t-f">_spin</span>(self, obj, theta0, omega0, cause):</span>
+<span class="ln" data-n="1166">        <span class="t-d">"""A new stretch of turning from now, under the torques in force (A6.11)."""</span></span>
+<span class="ln" data-n="1167">        total = <span class="t-n">0.0</span> * NEWTON_METRE</span>
+<span class="ln" data-n="1168">        <span class="t-k">for</span> tau <span class="t-k">in</span> obj.torques.values():</span>
+<span class="ln" data-n="1169">            total = total + tau</span>
+<span class="ln" data-n="1170">        held = self._constraints.torque_on(obj.<span class="t-b">id</span>)</span>
+<span class="ln" data-n="1171">        <span class="t-k">if</span> held <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:  <span class="t-c"># A8.10: the constraints' torque acts through the next step</span></span>
+<span class="ln" data-n="1172">            total = total + held</span>
+<span class="ln" data-n="1173">        alpha = turning.angular_acceleration(total, obj.particle.inertia)</span>
+<span class="ln" data-n="1174">        <span class="t-k">return</span> Spin(self._time, theta0, omega0, alpha, cause, <span class="t-b">dict</span>(obj.torques))</span></code></pre></div></figure>
   <p>The preset <code>MOTOR_SPINS_A_WHEEL</code>: a 4 kg disc of radius 0.5 m, <var>I</var> = 0.5 kg m², driven by 5 N m for 2 s, stepped every millisecond. Then the same wheel under velocity Verlet:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from simulation.presets import find_preset, load</span>
 <span class="in">&gt;&gt;&gt; motor = load(find_preset("MOTOR_SPINS_A_WHEEL"))</span>

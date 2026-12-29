@@ -15,7 +15,7 @@ TIER = (12, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     IndeterminateError,
     METRE_PER_SECOND,
@@ -23,14 +23,14 @@ from mathematics.quantity import (
     Quantity,
     require,
 )
-from mathematics.vector import Vector
+from mathematics.geometry.vector import Vector
 from physics.dynamics.closed_form import POSITIVE, checked_mass, checked_vector
 from physics.momentum import collisions
-from mathematics.units_momentum import NEWTON_SECOND
+from mathematics.core.units_momentum import NEWTON_SECOND
 from physics.thermodynamics import diagnostics, walls
-from mathematics.arithmetic import BINARY64, RANGES, Floats
+from mathematics.core.arithmetic import BINARY64, RANGES, Floats
 from physics.thermodynamics.cells import CellGrid
-from mathematics.heap import EventHeap
+from mathematics.linalg.heap import EventHeap
 from physics.thermodynamics.meeting import (
     MEETS,
     MISSES,

@@ -10,9 +10,9 @@ Derivation: docs/notes/tier_notes/tier2.md, "A frame that accelerates".
 
 TIER = (2, "")  # the tier that introduced this module
 
-from mathematics.enforcement import enforce
-from mathematics.quantity import METRE_PER_SECOND_SQUARED, DimensionError
-from mathematics.vector import Vector
+from mathematics.core.enforcement import enforce
+from mathematics.core.quantity import METRE_PER_SECOND_SQUARED, DimensionError
+from mathematics.geometry.vector import Vector
 from physics.dynamics import closed_form
 
 

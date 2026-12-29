@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from mathematics import symbolic as S
+from mathematics.analysis import symbolic as S
 from simulation.solvers.field_world import FieldWorldError
 from simulation.solvers.gauge_ensemble import PLAQUETTE, GaugeEnsemble
 
@@ -43,8 +43,9 @@ def test_the_mean_plaquette_of_two_dimensional_gauge_theories_is_the_exact_one(g
 
 
 def test_the_language_samples_u1_on_a_torus():
-    from simulation.language import answers, pipeline
-    from simulation.language import run as language_run
+    from simulation.language.analysis import answers
+    from simulation.language import pipeline
+    from simulation.language.analysis import run as language_run
     source = (ROOT / "worlds" / "fields" / "U1_PLAQUETTE.scene").read_text()
     checked = pipeline.check(source, file="U1_PLAQUETTE.scene", folder=ROOT / "worlds" / "fields")
     assert not checked.errors, checked.errors

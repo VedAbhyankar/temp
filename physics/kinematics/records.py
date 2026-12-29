@@ -4,7 +4,7 @@ Enforces A0.40. Proof: tier0.md, "Methods and proofs", `records.py`, the module.
 
 TIER = (0, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, Dimension, Quantity, decimal, quoted
+from mathematics.core.quantity import DIMENSIONLESS, Dimension, Quantity, decimal, quoted
 
 SIGMAS = 3  # a measured range spans three standard uncertainties either side (A0.40)
 # The normal distribution's upper quartile, 0.674489750196081743...: a probable error is this

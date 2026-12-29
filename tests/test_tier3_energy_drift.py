@@ -11,11 +11,17 @@ bounded over any length of run.
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
-from mathematics.vector import Vector2
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
+from mathematics.geometry.vector import Vector2
 from physics.dynamics import closed_form
 from physics.dynamics.particle import Particle
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.energy import energy
 
 EARTH = Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))

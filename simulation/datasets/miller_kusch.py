@@ -19,8 +19,8 @@ points can be tested against Maxwell and Boltzmann's distribution without circul
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, decimal
-from simulation.data import Dataset, Measurement, Source
+from mathematics.core.quantity import DIMENSIONLESS, decimal
+from simulation.epistemic.data import Dataset, Measurement, Source
 
 ROOT_THREE = math.sqrt(3.0)
 DEGREE = 6  # the smooth curve's degree in V - 1, chosen: s is 0.217, 0.198, 0.176 at 5, 6, 7

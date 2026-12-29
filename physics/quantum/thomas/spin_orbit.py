@@ -39,7 +39,7 @@ refused where its first omitted term is not below the term before it (check_expa
 
 TIER = (16, "c")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, Dimension, Quantity, sqrt
+from mathematics.core.quantity import DIMENSIONLESS, Dimension, Quantity, sqrt
 from physics.kinematics.records import CODATA_2022
 from physics.quantum.fine_structure.dirac import splitting_3_2_minus_1_2
 from physics.quantum.fine_structure.fine_structure import anomaly_splitting_cm

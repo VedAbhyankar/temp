@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 import math
 
-from mathematics import symbolic as S
-from mathematics.quantity import DIMENSIONLESS, Quantity
+from mathematics.analysis import symbolic as S
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
 from simulation.api import cli, sdk
 from simulation.solvers.gauge_ensemble import PLAQUETTE, GaugeEnsemble
 from simulation.api.mcp_server import MCPServer

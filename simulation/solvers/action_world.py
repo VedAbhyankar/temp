@@ -1,6 +1,6 @@
 """A world written with the action's rows, as the Scene steps it (docs/project/plans/action_language.md, milestone A1).
 
-The scene language lowers such a world to its ActionWorld, written as JSON text (simulation/language/action.py); `build`
+The scene language lowers such a world to its ActionWorld, written as JSON text (simulation/language/lowering/action.py); `build`
 reads it into an ActionSystem, a LagrangianSystem (A10.1) whose coordinates, places and potential are made from the
 world's particles, anchors, constraints and terms, and the Scene steps it by Tier 10's integrators (A10.17):
 
@@ -36,12 +36,12 @@ from __future__ import annotations
 import json
 import math
 
-from mathematics import linear
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, Quantity
-from mathematics.vector import Vector
-from mathematics import numbers
-from mathematics import elliptic_integrals as elliptic
-from mathematics.enforcement import enforce
+from mathematics.linalg import linear
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, Quantity
+from mathematics.geometry.vector import Vector
+from mathematics.core import numbers
+from mathematics.special import elliptic_integrals as elliptic
+from mathematics.core.enforcement import enforce
 from physics.analytical.coordinates import Coordinates, State
 from physics.analytical.frames import on_turning_planet, turning
 from physics.analytical.lagrangian import LagrangianSystem
@@ -556,7 +556,7 @@ def circuit_system(bodies, rings, axes, params, magnets, paths, bars):
 
 
 def _zero_energy(p):
-    from mathematics.units_energy import JOULE
+    from mathematics.core.units_energy import JOULE
     return Quantity(0.0, JOULE) if isinstance(p.sign, Quantity) else 0.0
 
 
@@ -692,8 +692,8 @@ def fermat_strata(table):
     equation), and at each boundary it is Snell's law. At each corner (x, y, theta) of the engine's trace the check takes
     n(y) cos(theta) - beta, beta its value at the start, in the proven arithmetic. Returns
     [(ray, corners, the largest |n cos(theta) - beta| / beta, the corners whose range holds 0)]."""
-    from mathematics import trigonometric
-    from mathematics.quantity import sqrt
+    from mathematics.special import trigonometric
+    from mathematics.core.quantity import sqrt
     from physics.electromagnetism.optics import graded
     road = getattr(table, "road", None)
     if road is None:
@@ -1488,7 +1488,7 @@ def _build(world, theory):
     gravitation = None
     found = next((t for t in world["terms"] if t["kind"] == "gravitation"), None)
     if found is not None:  # decision S1: Tier 5's pair potentials over the particles with a mass (A5.8, A5.3, A1.14)
-        from mathematics.metric import METRICS
+        from mathematics.geometry.metric import METRICS
         from physics.gravitation.units import G
         power = (found["data"].get("power") or {}).get("count", 2)
         params["G"], params["reach"] = G, Quantity(1.0, METRE)
@@ -2336,7 +2336,7 @@ def relativistic(system, c):
     places and the masses stay; T is replaced by the sum of these terms, so the Euler-Lagrange equations are
     d/dt (gamma m v) = -grad U, taken by nested duals as for any L (A10.2). The Lagrangian is invariant under the
     Lorentz boosts up to a total derivative (d tau is the invariant interval; Galilean boosts break it)."""
-    from mathematics.numbers import is_proven
+    from mathematics.core.numbers import is_proven
 
     c_value = c.value if hasattr(c, "value") else float(c)
 

@@ -5,7 +5,7 @@ the scene's clocks and the weak-field clock of physics/relativity/general, and s
 figures beside the measurements (simulation/datasets/gravity_clocks.py, simulation/datasets/relativity.py).
 """
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -16,9 +16,9 @@ from mathematics.quantity import (
     decimal,
     sqrt,
 )
-from mathematics.vector import Vector2
-from mathematics.spacetime import C
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.geometry.vector import Vector2
+from mathematics.geometry.spacetime import C
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, SIDEREAL_RATES
 from physics.relativity.general import clocks, metric
 from simulation.datasets.gravity_clocks import GRAVITY_CLOCKS

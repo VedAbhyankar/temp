@@ -12,7 +12,7 @@ Derivation: docs/notes/tier_notes/tier10.md, "The planet's pull in a Lagrangian"
 
 TIER = (10, "")  # the tier that introduced this module
 
-from mathematics.numbers import power, sqrt
+from mathematics.core.numbers import power, sqrt
 
 
 def planet_pull(mass, place, gm, radius):

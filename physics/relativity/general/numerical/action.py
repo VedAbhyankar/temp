@@ -45,7 +45,7 @@ The C of these expressions is written by simulation/numrel/emit.py; the gravity 
 
 TIER = (15, "d")  # the tier that introduced this module
 
-from mathematics import symbolic as S
+from mathematics.analysis import symbolic as S
 from physics.analytical import field_theory
 
 AXES = "xyz"

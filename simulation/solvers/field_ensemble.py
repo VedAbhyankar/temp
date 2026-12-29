@@ -1,6 +1,6 @@
 """A Euclidean action on a lattice, implemented as what it is: a sampler of the weight exp(-S_E).
 
-The `euclidean` row (simulation/language/action.py, annex C of the specification) writes S_E as a density over the
+The `euclidean` row (simulation/language/lowering/action.py, annex C of the specification) writes S_E as a density over the
 `grid` and `field` rows' domain, in 1/m^3: S_E = sum_cells w L_E(f, D+ f, x), w the cell's volume times the section,
 the same discretization as a Lagrangian density's (simulation/field_world.py, forward differences). S_E is the action
 in units of hbar of a Euclidean field theory, or the energy over k T of a classical field in equilibrium (a string, a
@@ -30,7 +30,7 @@ import array
 import ctypes
 import math
 
-from mathematics import symbolic as S
+from mathematics.analysis import symbolic as S
 from physics.analytical import field_theory as FT
 from simulation.solvers.field_grid import FieldWorldError, Grid, _f, _to_symbolic
 from simulation.solvers.codegen import build_float_library
@@ -300,7 +300,7 @@ class FieldEnsemble:
         """A field's reading of the ensemble, each a Quantity whose radius is its statistical error (one standard
         error): action (S_E, of no unit), mean (the field's unit), square (its square), correlation (a list over
         r = 0 .. cells / 2, the unit squared). None for a member an ensemble does not give."""
-        from mathematics.quantity import Dimension, Quantity
+        from mathematics.core.quantity import Dimension, Quantity
 
         if member not in ("action", "mean", "square", "correlation"):
             return None
@@ -335,7 +335,7 @@ class FieldEnsemble:
             self.run()
 
 
-# ---- the build of a world of the language (simulation/language/action.py, annex C) -----------------------------------
+# ---- the build of a world of the language (simulation/language/lowering/action.py, annex C) -----------------------------------
 
 
 def build(text):

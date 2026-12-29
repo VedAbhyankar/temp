@@ -11,7 +11,7 @@ How to add one, and the rules every figure follows: docs/guides/data.md.
 import importlib
 import pkgutil
 
-from simulation.data import Dataset
+from simulation.epistemic.data import Dataset
 
 
 def _discover():

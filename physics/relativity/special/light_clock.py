@@ -32,10 +32,17 @@ TIER = (13, "b")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, IndeterminateError, require, sqrt
-from mathematics.vector import Vector
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    IndeterminateError,
+    require,
+    sqrt,
+)
+from mathematics.geometry.vector import Vector
 from physics.relativity.special import lorentz
-from mathematics.spacetime import C, event
+from mathematics.geometry.spacetime import C, event
 
 
 def _vector(value, dimension, role):

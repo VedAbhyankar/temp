@@ -14,11 +14,11 @@ Derivation: docs/notes/tier_notes/tier12.md, "A gas stepped from collision to co
 import math
 import random
 
-from mathematics.quantity import METRE, SECOND, Quantity, require
-from mathematics.vector import Vector
+from mathematics.core.quantity import METRE, SECOND, Quantity, require
+from mathematics.geometry.vector import Vector
 from physics.dynamics.closed_form import checked_mass, checked_vector
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_momentum import NEWTON_SECOND
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.core.units_momentum import NEWTON_SECOND
 from physics.thermodynamics import diagnostics, walls
 from physics.thermodynamics.gas import NO_GAS, Disc, HardDiscGas
 from physics.thermodynamics.moving_wall import MovingWall

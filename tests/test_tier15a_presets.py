@@ -7,7 +7,7 @@ import inspect
 import pytest
 
 from simulation import presets
-from simulation.data import compare
+from simulation.epistemic.data import compare
 from simulation.presets.tier15a import TIER15A_PRESETS
 
 SECTIONS = ("### The question", "### The calculator's answer", "### In the scene", "### Look",

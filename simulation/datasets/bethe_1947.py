@@ -10,8 +10,8 @@ Lamb and Retherford's shift is the one Bethe quotes (his introduction: "about 10
 paper, Phys. Rev. 72, 241 (1947), is not read here; its DOI is the one docs/notes/tier_notes/tier16b.md checked against Crossref.
 """
 
-from mathematics.quantity import Dimension
-from simulation.data import Dataset, Source, stated
+from mathematics.core.quantity import Dimension
+from simulation.epistemic.data import Dataset, Source, stated
 
 DIMENSIONLESS = Dimension()
 FREQUENCY = Dimension(time=-1)

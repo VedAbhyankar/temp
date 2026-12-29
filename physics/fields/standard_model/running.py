@@ -26,7 +26,7 @@ TIER = (17, "d")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
 from physics.kinematics.records import Source
 from physics.fields.standard_model.constants import ALPHA_S_Z, ALPHA_S_Z_SIGMA
 

@@ -10,8 +10,8 @@ With no net force a body keeps its velocity exactly (the first law). Each step i
 
 import pytest
 
-from mathematics.enforcement import IndeterminateError
-from mathematics.quantity import (
+from mathematics.core.enforcement import IndeterminateError
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -22,13 +22,13 @@ from mathematics.quantity import (
     decimal,
 )
 from physics.kinematics import vector_closed_form as kinematics
-from mathematics.angles import degrees, polar
+from mathematics.special.angles import degrees, polar
 from physics.kinematics.vector_particle import Particle as KinematicParticle
-from mathematics.vector import AxisCountError, Vector2, Vector3
-from mathematics.vector import agrees as vectors_agree
+from mathematics.geometry.vector import AxisCountError, Vector2, Vector3
+from mathematics.geometry.vector import agrees as vectors_agree
 from physics.dynamics import closed_form, frames, pairs
 from physics.dynamics.particle import Particle
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
 DT = decimal("0.01", SECOND)
@@ -175,7 +175,7 @@ def test_a_mass_is_a_surely_positive_number_of_kilograms():
     for not_positive in (0.0 * KILOGRAM, decimal("-1", KILOGRAM)):
         with pytest.raises(ValueError):
             Particle(x=origin(), v=at_rest(), mass=not_positive)
-    from mathematics.quantity import Quantity
+    from mathematics.core.quantity import Quantity
 
     with pytest.raises(IndeterminateError, match="A2.2"):  # may be zero within its range (A0.11)
         Particle(x=origin(), v=at_rest(), mass=Quantity(0.1, KILOGRAM, radius=0.2))
@@ -271,7 +271,7 @@ def test_a_body_at_rest_read_in_turning_coordinates_breaks_the_first_law_until_i
 
 def test_aristotles_law_checks_its_medium():
     """Sprint 2 (D2): R's dimension, the bend's bounds and our universe's zero, each A2.3."""
-    from mathematics.quantity import Quantity
+    from mathematics.core.quantity import Quantity
 
     force = Vector2(decimal("1", NEWTON), decimal("0", NEWTON))
     with pytest.raises(DimensionError):
@@ -287,7 +287,7 @@ def test_aristotles_law_checks_its_medium():
 
 def test_the_anisotropy_is_checked_where_it_is_used():
     """Sprint 3 (D3): δ = -0.9 is refused naming A2.21; δ = 0.5 gives a_y = F_y / (1.5 m)."""
-    from mathematics.quantity import Quantity
+    from mathematics.core.quantity import Quantity
 
     force = Vector2(decimal("0", NEWTON), decimal("1", NEWTON))
     mass = decimal("1", KILOGRAM)
@@ -319,7 +319,7 @@ def test_the_anisotropic_acceleration_holds_each_input_once_within_one_point_oh_
     from fractions import Fraction
     from itertools import product
 
-    from mathematics.quantity import Quantity
+    from mathematics.core.quantity import Quantity
 
     force = Vector2(Quantity(3.0, NEWTON, radius=0.1), Quantity(2.0, NEWTON, radius=0.1))
     mass = Quantity(2.0, KILOGRAM, radius=0.01)

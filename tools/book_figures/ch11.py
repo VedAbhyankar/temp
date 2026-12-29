@@ -23,7 +23,7 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -32,12 +32,12 @@ from mathematics.quantity import (
     Quantity,
     decimal,
 )
-from mathematics.angles import degrees
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.special.angles import degrees
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.rotation import shapes
 from physics.rotation.body import RigidBody
-from mathematics.units_rotation import RADIAN_PER_SECOND, RADIAN_PER_SECOND_SQUARED
+from mathematics.core.units_rotation import RADIAN_PER_SECOND, RADIAN_PER_SECOND_SQUARED
 from physics.collision import impulse, narrow, outline, solver
 from physics.collision.static import StaticBody
 

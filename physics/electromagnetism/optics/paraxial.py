@@ -12,7 +12,7 @@ Derivation: docs/notes/tier_notes/tier11d.md, "Lenses, mirrors and instruments".
 
 TIER = (11, "d")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, IndeterminateError, Quantity, require
+from mathematics.core.quantity import DIMENSIONLESS, METRE, IndeterminateError, Quantity, require
 
 PER_METRE = DIMENSIONLESS / METRE
 NEAR_POINT = Quantity(0.25, METRE)  # the conventional least distance of distinct vision

@@ -10,7 +10,7 @@ DOI 10.3847/1538-4357/ac8e04 (both Crossref checked 2026-10-12).
 
 from pathlib import Path
 
-from simulation.data import Source
+from simulation.epistemic.data import Source
 
 FILE = Path(__file__).resolve().parent / "files" / "Pantheon+SH0ES_2026-10-12.dat"
 LOW_REDSHIFT = 0.01  # the cut below which peculiar velocities dominate a supernova's redshift

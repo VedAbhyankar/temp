@@ -4,12 +4,12 @@ import math
 
 import pytest
 
-from mathematics.quantity import METRE, SECOND, Quantity
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, SECOND, Quantity
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.thermodynamics.units import KELVIN
 from physics.continuum import blast
-from simulation import film_readings, gas_readings
+from simulation.observables import film_readings, gas_readings
 from simulation.scene import Scene
 
 

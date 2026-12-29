@@ -8,10 +8,10 @@ show the very same code.
 Derivation: docs/notes/tier_notes/tier3.md, "Joule's paddle-wheel".
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics.vector import Vector2
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.geometry.vector import Vector2
 from physics.energy import heat
-from mathematics.units_energy import KELVIN
+from mathematics.core.units_energy import KELVIN
 from simulation.datasets.joule import (
     BTU_59F,
     FAHRENHEIT_DEGREE,

@@ -18,7 +18,7 @@ its acceleration.
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -28,15 +28,15 @@ from mathematics.quantity import (
     decimal,
     quoted,
 )
-from mathematics.vector import AxisCountError, Vector2, Vector3
-from mathematics.vector import agrees as vectors_agree
+from mathematics.geometry.vector import AxisCountError, Vector2, Vector3
+from mathematics.geometry.vector import agrees as vectors_agree
 from physics.dynamics import pairs
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.rotation import shapes
 from registry_checks import missing_tests, numbered, uncited_enforcers
-from simulation import frames as chosen_frames
-from simulation import readings
-from simulation.assumptions import TIER2_ASSUMPTIONS
+from simulation.mechanics import frames as chosen_frames
+from simulation.observables import readings
+from simulation.epistemic.assumptions import TIER2_ASSUMPTIONS
 from simulation.scene import Scene, ValidationError
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED

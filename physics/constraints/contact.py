@@ -9,13 +9,13 @@ that point's impulses and declares no lag. Derivation: docs/notes/tier_notes/tie
 
 TIER = (8, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS
+from mathematics.core.quantity import DIMENSIONLESS
 from physics.rotation.body import perpendicular
 from physics.rotation.shapes import Disc
 from physics.collision.impulse import OURS, checked_restitution
 from physics.collision.impulse import inverse_effective_mass as point_inverse_mass
 from physics.collision.impulse import lever_arm
-from mathematics.rounding import nominal
+from mathematics.core.rounding import nominal
 from physics.constraints.constraint import Constraint
 from physics.constraints.friction import STICKS, sliding_state
 from physics.constraints.rows import FRICTION, NORMAL, Row, arm, rate

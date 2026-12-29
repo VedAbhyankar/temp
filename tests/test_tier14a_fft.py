@@ -1,5 +1,5 @@
 """Tier 14a, M3: the radix-2 transform of discs against the direct sum, known answers with their
-ranges, and the floating-point FFT against its first-order bound (mathematics/fft.py).
+ranges, and the floating-point FFT against its first-order bound (mathematics/spectral/fft.py).
 """
 
 import math
@@ -7,8 +7,8 @@ import random
 
 import pytest
 
-from mathematics.complex_disc import ComplexDisc
-from mathematics.fft import dft_direct, dft_norm, fft, fft_error_bound, fft_float
+from mathematics.geometry.complex_disc import ComplexDisc
+from mathematics.spectral.fft import dft_direct, dft_norm, fft, fft_error_bound, fft_float
 
 
 def _disc(v):

@@ -20,8 +20,8 @@ mass); OPACITY_FORM_SHARE = 1e-2 bounds it and is carried into L_Edd's range.
 
 TIER = (19, "")  # the tier that introduced this module
 
-from mathematics.quantity import SECOND, Quantity
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import SECOND, Quantity
+from mathematics.core.units_energy import JOULE
 from physics.gravitation.units import G
 from physics.electromagnetism.charge.units import SPEED_OF_LIGHT
 

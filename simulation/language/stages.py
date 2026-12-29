@@ -11,8 +11,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-from simulation.language import check as check_module, errors, expand, form as F, lexer, names, parser
-from simulation.language import syntax as S, tables
+from simulation.language.checker import check as check_module
+from simulation.language.frontend import errors, expand, lexer, names, parser
+from simulation.language.lowering import form as F
+from simulation.language.frontend import syntax as S, tables
 
 ROOT = Path(__file__).resolve().parents[2]
 

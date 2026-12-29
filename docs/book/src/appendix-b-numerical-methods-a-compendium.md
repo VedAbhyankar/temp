@@ -438,7 +438,7 @@ Ratios near 2, 4, 4, 16 and 4 for forward Euler, symplectic Euler, Verlet, Runge
 :::
 
 ::: problem sine-reduction computational
-With `mathematics.angles`, compute `sin(Quantity(7.5))` and `sin(reduced(Quantity(7.5)))`. Compare the radii, and explain from {{ref:fig:sine}} why the reduction narrows the range although it subtracts 2π with its own range.
+With `mathematics.special.angles`, compute `sin(Quantity(7.5))` and `sin(reduced(Quantity(7.5)))`. Compare the radii, and explain from {{ref:fig:sine}} why the reduction narrows the range although it subtracts 2π with its own range.
 ::: shows
 A radius of 1.4 × 10⁻¹³ unreduced against 7.8 × 10⁻¹⁶ reduced; the reduced angle 1.217 rad sums terms of size sinh 1.2 ≈ 1.5 in place of sinh 7.5 ≈ 900, and the radius of 2π, half a unit in the last place of π doubled, adds less than 10⁻¹⁵.
 :::

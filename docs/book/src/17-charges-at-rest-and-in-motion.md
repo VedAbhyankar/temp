@@ -299,7 +299,7 @@ A balance of the electric force against the weight weighs a charge. [Millikan's{
 
 ::: figure millikan
 {{svg:ch17.millikan_verdict}}
-Millikan's e of 1913 lies 5.621 standard uncertainties below the SI's exact value: a disagreement, past 5σ. His 1.592435 × 10⁻¹⁹ C, its limit of ± 0.003002 × 10⁻¹⁹ C read as σ = 0.001733 × 10⁻¹⁹ C, with its one-σ bar, the 3σ band in blue and the 5σ band in amber, beside e = 1.602176634 × 10⁻¹⁹ C (pink), by simulation.data.compare on the dataset ELECTRON.
+Millikan's e of 1913 lies 5.621 standard uncertainties below the SI's exact value: a disagreement, past 5σ. His 1.592435 × 10⁻¹⁹ C, its limit of ± 0.003002 × 10⁻¹⁹ C read as σ = 0.001733 × 10⁻¹⁹ C, with its one-σ bar, the 3σ band in blue and the 5σ band in amber, beside e = 1.602176634 × 10⁻¹⁹ C (pink), by simulation.epistemic.data.compare on the dataset ELECTRON.
 :::
 
 ## What charges establish {#sec:charges-conclusion}

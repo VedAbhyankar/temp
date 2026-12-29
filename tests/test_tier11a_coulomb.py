@@ -4,12 +4,12 @@ import math
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND_SQUARED, Quantity, agrees, decimal
-from mathematics import angles
-from mathematics.metric import EUCLIDEAN
-from mathematics.vector import Vector2, Vector3
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics import calculus
+from mathematics.core.quantity import METRE, METRE_PER_SECOND_SQUARED, Quantity, agrees, decimal
+from mathematics.special import angles
+from mathematics.geometry.metric import EUCLIDEAN
+from mathematics.geometry.vector import Vector2, Vector3
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.analysis import calculus
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, G
 from physics.electromagnetism.charge import closed_form, coulomb, electrostatics
 from physics.electromagnetism.charge.units import (
@@ -119,7 +119,7 @@ def test_in_a_universe_where_like_charges_attract_the_pith_balls_hang_together()
 
 
 def test_the_constants_are_written_once_so_that_epsilon0_mu0_c_squared_is_one():
-    from mathematics.angles import PI
+    from mathematics.special.angles import PI
     from physics.electromagnetism.charge.units import EPSILON0, MU0, SPEED_OF_LIGHT
 
     assert agrees(EPSILON0 * MU0 * SPEED_OF_LIGHT * SPEED_OF_LIGHT, Quantity(1.0))

@@ -8,14 +8,15 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity
-from mathematics import vector
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core import quantity
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, Quantity
+from mathematics.geometry import vector
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation import units
-from simulation import presets, readings
-from simulation.orbit_readings import e_from_identity, kepler_state
+from simulation import presets
+from simulation.observables import readings
+from simulation.observables.orbit_readings import e_from_identity, kepler_state
 from simulation.presets.tier5_capture import TIER5_CAPTURE_PRESETS
 from simulation.scene import Scene
 

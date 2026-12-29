@@ -7,8 +7,8 @@ import math
 from fractions import Fraction
 from pathlib import Path
 
-from mathematics.quantity import Dimension
-from simulation.language import parser, printer, tables
+from mathematics.core.quantity import Dimension
+from simulation.language.frontend import parser, printer, tables
 from tests.test_language_evaluate import contains, ev, quantity_of
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
@@ -34,7 +34,7 @@ def test_a_fraction_numeral_prints_as_it_was_written():
 def _run(source: str):
     """The errors of the check, else the errors of the run, and the run (None where the check refused)."""
     from simulation.language import pipeline
-    from simulation.language import run as language_run
+    from simulation.language.analysis import run as language_run
     checked = pipeline.check(source, file="gap.scene")
     if checked.errors or checked.form is None:
         return list(checked.errors), None
@@ -70,8 +70,9 @@ PENDULUM = ACTION_HEAD + ('anchor Pivot\n  place (0 m, 0 m)\ncoordinate theta\n 
 
 
 def _answers(source: str):
-    from simulation.language import answers, pipeline
-    from simulation.language import run as language_run
+    from simulation.language.analysis import answers
+    from simulation.language import pipeline
+    from simulation.language.analysis import run as language_run
     checked = pipeline.check(source, file="gap.scene")
     assert not checked.errors, checked.errors
     result = language_run.run(checked.form)
@@ -98,8 +99,8 @@ def test_an_action_world_is_read_at_a_moment_and_at_a_moment_read_from_the_run_r
 
 def test_a_large_negative_exponent_runs_and_its_range_is_zero_to_the_smallest_number_rule_5_7():
     """A softened floor, soft log(1 + exp(depth / soft)), half a metre above its surface: e^-4500 is no error."""
-    from mathematics import functions
-    from mathematics.quantity import Quantity
+    from mathematics.special import functions
+    from mathematics.core.quantity import Quantity
     tiny = functions.exp(Quantity(-5465.0))
     assert (tiny.lower, tiny.value, tiny.upper) == (0.0, 0.0, 5e-324)
     low = functions.exp(Quantity(-720.0))  # subnormal: stays positive with its own value
@@ -113,8 +114,8 @@ def test_a_large_negative_exponent_runs_and_its_range_is_zero_to_the_smallest_nu
 
 
 def test_a_power_of_a_positive_quantity_keeps_whole_units_rule_5_3():
-    from mathematics import functions
-    from mathematics.quantity import Dimension, DimensionError, Quantity
+    from mathematics.special import functions
+    from mathematics.core.quantity import Dimension, DimensionError, Quantity
     cube = functions.rational_power(Quantity(4.0, Dimension(length=2)), 3, 2)
     assert cube.dimension == Dimension(length=3) and cube.lower <= 8.0 <= cube.upper
     third = quantity_of(ev("8 m^3 ^ (1/3)"))
@@ -137,8 +138,8 @@ def test_a_body_at_rest_under_a_cubic_drag_falls_as_the_closed_form_says_rule_6_
 
 
 def test_the_norm_of_a_vector_at_rest_has_slope_zero_and_a_range_holding_zero_has_every_unit_slope_rule_6_3_9():
-    from mathematics import numbers
-    from mathematics.quantity import Quantity
+    from mathematics.core import numbers
+    from mathematics.core.quantity import Quantity
     tag = numbers.new_tag(False)
     still = numbers.Arrow(numbers.Jet(0.0, 1.0, tag), numbers.Jet(0.0, 0.0, tag))
     assert numbers.length(still) == 0.0
@@ -178,8 +179,9 @@ stop at 3 s
 
 
 def _chained(tmp_path, second: str):
-    from simulation.language import answers, pipeline
-    from simulation.language import run as language_run
+    from simulation.language.analysis import answers
+    from simulation.language import pipeline
+    from simulation.language.analysis import run as language_run
     (tmp_path / "FIRST.scene").write_text(_FIRST, encoding="utf-8")
     path = tmp_path / "SECOND.scene"
     path.write_text(second, encoding="utf-8")

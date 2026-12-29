@@ -10,16 +10,16 @@ Derivation: docs/notes/tier_notes/tier6.md, "Torque and angular acceleration" to
 
 TIER = (6, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, require
-from mathematics import angles
-from mathematics.angles import reduced  # Tier 1's; Tier 7 imports it from here
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, require
+from mathematics.special import angles
+from mathematics.special.angles import reduced  # Tier 1's; Tier 7 imports it from here
 from physics.kinematics.telemetry import TELEMETRY
-from mathematics.vector import Vector
+from mathematics.geometry.vector import Vector
 from physics.dynamics.closed_form import POSITIVE, checked_mass
 from physics.dynamics.particle import Particle
 from physics.rotation import closed_form
 from physics.rotation.shapes import SHAPES
-from mathematics.units_rotation import NEWTON_METRE, RADIAN_PER_SECOND
+from mathematics.core.units_rotation import NEWTON_METRE, RADIAN_PER_SECOND
 
 
 def perpendicular(vector):

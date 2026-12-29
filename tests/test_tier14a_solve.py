@@ -8,8 +8,8 @@ from fractions import Fraction
 
 import pytest
 
-from mathematics.complex_disc import ComplexDisc
-from mathematics.complex_vector import ComplexVector
+from mathematics.geometry.complex_disc import ComplexDisc
+from mathematics.geometry.complex_vector import ComplexVector
 from physics.quantum.waves.constants import HBAR
 from physics.quantum.waves.grid import Grid, hamiltonian_bands
 from physics.quantum.waves.schrodinger import crank_nicolson_step_with_bound, solve_shifted

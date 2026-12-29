@@ -15,13 +15,14 @@ The explainer's code builds the very same scene.
 
 import re
 
-from mathematics import quantity
-from mathematics.quantity import METRE, METRE_PER_SECOND_SQUARED, SECOND, agrees, decimal
-from mathematics import vector
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core import quantity
+from mathematics.core.quantity import METRE, METRE_PER_SECOND_SQUARED, SECOND, agrees, decimal
+from mathematics.geometry import vector
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation import gravity
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 from simulation.scene import Scene
 
 PRESET = presets.find_preset("UNIFORM_FIELD_FROM_NEWTON")

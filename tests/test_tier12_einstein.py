@@ -5,10 +5,10 @@ import random
 
 import pytest
 
-from mathematics.quantity import METRE, SECOND, Quantity
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_momentum import NEWTON_SECOND
+from mathematics.core.quantity import METRE, SECOND, Quantity
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.core.units_momentum import NEWTON_SECOND
 from physics.thermodynamics import einstein, kinetic
 from physics.thermodynamics.gas import Disc, HardDiscGas
 
@@ -135,8 +135,8 @@ def test_the_relation_reads_d_and_mu_from_walks_made_to_obey_it():
 
 def _small(scene, pairs=3, seed=4, stored=None, start="3e-9"):
     """A small gas for quick runs: 60 light discs in 8 nm by 8 nm, 10 ps sampled."""
-    from mathematics.quantity import decimal
-    from mathematics.units_dynamics import NEWTON
+    from mathematics.core.quantity import decimal
+    from mathematics.core.units_dynamics import NEWTON
     from physics.thermodynamics.units import KELVIN
 
     scene.set_axes(2)
@@ -155,7 +155,7 @@ def _small(scene, pairs=3, seed=4, stored=None, start="3e-9"):
 def test_a_pair_of_runs_repeats_from_its_seed_and_the_settings_are_checked():
     """A12.103: a pair repeats bit for bit from its seed; the scene refuses what is not a heavy
     disc in a plane; a reading needs three pairs and refuses a disc that met a wall."""
-    from simulation import system_readings
+    from simulation.observables import system_readings
     from simulation.scene import Scene
 
     scene = Scene()
@@ -187,7 +187,7 @@ def _saved():
 def test_einsteins_relation_holds_in_the_saved_pairs_of_runs():
     """A12.102: the 120 saved pairs give D / (μ k T) within three standard errors of 1, the
     heavy disc never at a wall, and the drag within a factor 2 of Epstein's estimate."""
-    from simulation import system_readings
+    from simulation.observables import system_readings
     from simulation.presets.tier12_einstein import PAIRS
 
     scene = _saved()
@@ -219,8 +219,8 @@ def test_the_saved_pairs_are_the_runs_of_their_seed():
 def test_the_explainer_has_its_sections_and_its_code_builds_the_presets_scene():
     import re
 
-    from mathematics import quantity
-    from mathematics.units_dynamics import NEWTON
+    from mathematics.core import quantity
+    from mathematics.core.units_dynamics import NEWTON
     from physics.thermodynamics.units import KELVIN
     from simulation.presets import find_preset
     from simulation.scene import Scene

@@ -3,10 +3,11 @@ Savart's 1/d, Ampère's parallel currents and the third law, each explainer's nu
 
 import math
 
-from mathematics.quantity import METRE, Quantity, agrees
-from mathematics.vector import Vector3
+from mathematics.core.quantity import METRE, Quantity, agrees
+from mathematics.geometry.vector import Vector3
 from physics.electromagnetism.charge.units import AMPERE, MU0, PROTON_MASS
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 
 from range_checks import assert_zero_within
 

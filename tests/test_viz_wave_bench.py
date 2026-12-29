@@ -12,8 +12,8 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from mathematics.quantity import DIMENSIONLESS, METRE, decimal  # noqa: E402
-from simulation import system_readings  # noqa: E402
+from mathematics.core.quantity import DIMENSIONLESS, METRE, decimal  # noqa: E402
+from simulation.observables import system_readings  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
 
 
@@ -34,8 +34,8 @@ def bench_scene():
 def test_the_panel_draws_a_bench_and_a_click_on_a_plot_places_its_probe(app):
     from PySide6.QtCore import QPointF, QRectF
 
-    from viz import wave_bench_view
-    from viz.systems_view import SystemsView
+    from viz.views import wave_bench_view
+    from viz.views.systems_view import SystemsView
 
     scene = bench_scene()
     view = SystemsView()

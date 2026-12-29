@@ -10,7 +10,7 @@ docs/notes/tier_notes/tier5.md, "What each step leaves out".
 
 TIER = (6, "")  # the tier that introduced this module
 
-from mathematics.quantity import SECOND, Quantity, require
+from mathematics.core.quantity import SECOND, Quantity, require
 from physics.gravitation import gravity
 from physics.rotation import closed_form
 from physics.rotation.body import RigidBody, turned

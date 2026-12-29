@@ -24,7 +24,7 @@ body: at Tier 0, x = 0 is a place that stops no body.
 import pytest
 
 from physics.kinematics import line_particle as particle_module
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -35,11 +35,11 @@ from mathematics.quantity import (
     nominally_below,
     quoted,
 )
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from registry_checks import missing_tests, numbered, uncited_enforcers
-from simulation import readings
-from simulation.assumptions import ASSUMPTIONS
+from simulation.observables import readings
+from simulation.epistemic.assumptions import ASSUMPTIONS
 from simulation.scene import DEFAULT_COLOR_PALETTE, Scene, ValidationError
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
@@ -354,13 +354,13 @@ def test_moving_a_body_by_hand_across_a_watched_place_is_no_crossing():
 
 
 def _refuses_two_lines_deep():
-    from mathematics.enforcement import enforce
+    from mathematics.core.enforcement import enforce
 
     enforce("A0.17", False, "a step must go forward")
 
 
 def _undecided_two_lines_deep():
-    from mathematics.enforcement import UNDECIDED, enforce
+    from mathematics.core.enforcement import UNDECIDED, enforce
 
     enforce("A5.30", UNDECIDED, "the ground may turn")
 

@@ -18,8 +18,8 @@ is Tier 9's oscillator".
 
 TIER = (11, "b")  # the tier that introduced this module
 
-from mathematics.quantity import SECOND, Quantity, require, sqrt
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import SECOND, Quantity, require, sqrt
+from mathematics.core.units_energy import JOULE
 from physics.electromagnetism.charge.units import AMPERE, COULOMB, FARAD, HENRY, OHM, VOLT
 from physics.electromagnetism.induction.flux import mutual_inductance_of_rings
 

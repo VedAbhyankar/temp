@@ -15,7 +15,7 @@ def test_every_assumption_table_is_current_with_the_registries():
 
 
 def test_every_registered_assumption_has_a_row_in_its_tier_file():
-    from simulation.readings import assumptions_held
+    from simulation.observables.readings import assumptions_held
 
     rows = set()
     for path in sorted((ROOT / "docs" / "notes" / "assumptions").glob("tier*.md")):
@@ -29,7 +29,7 @@ def test_no_two_assumptions_share_an_id():
     # the universe, became A0.43. An id names one assumption across every registry.
     from collections import Counter
 
-    from simulation.readings import assumptions_held
+    from simulation.observables.readings import assumptions_held
 
     counts = Counter(entry["id"] for entry in assumptions_held())
     assert [aid for aid, n in counts.items() if n > 1] == []

@@ -1,4 +1,4 @@
-"""Play and fit on the presets of Tiers 0 and 1 (tools/sandbox_sweep.py): every preset of a sample of six
+"""Play and fit on the presets of Tiers 0 and 1 (tools/bench/sandbox_sweep.py): every preset of a sample of six
 plays with the Play button, its bodies stay inside the view, and a view the person zoomed follows them."""
 
 import importlib.util

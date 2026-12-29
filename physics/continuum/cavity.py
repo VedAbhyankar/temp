@@ -19,7 +19,7 @@ TIER = (13, "a")  # the tier that introduced this module
 
 import math
 
-from mathematics.enforcement import PRECONDITION, enforce
+from mathematics.core.enforcement import PRECONDITION, enforce
 
 PRESSURE_TOLERANCE = 1e-6  # 1/s: the largest divergence left after the correction (A13a.2.2)
 STEADY_TOLERANCE = 1e-3  # 1/s: the largest rate of change of a face velocity at steady state (A13a.2.2)

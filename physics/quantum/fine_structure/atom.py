@@ -26,7 +26,7 @@ TIER = (16, "b")  # the tier that introduced this module
 
 import math
 
-from mathematics.enforcement import PRECONDITION, enforce
+from mathematics.core.enforcement import PRECONDITION, enforce
 from physics.quantum.fine_structure.constants import ALPHA
 from physics.quantum.fine_structure.dirac import check_levels
 

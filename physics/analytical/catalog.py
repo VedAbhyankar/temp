@@ -24,14 +24,14 @@ Derivation: docs/notes/tier_notes/tier10.md, "The catalogue".
 
 TIER = (10, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, SIDEREAL_RATES
 from physics.analytical.central import CentralPower, orbit
 from physics.analytical.coordinates import Coordinates
 from physics.analytical.frames import on_turning_planet, turning
 from physics.analytical.lagrangian import LagrangianSystem
-from mathematics.numbers import cos, sin, sqrt, vector
+from mathematics.core.numbers import cos, sin, sqrt, vector
 from physics.analytical.potentials import planet_pull
 
 PER_SECOND = DIMENSIONLESS / SECOND

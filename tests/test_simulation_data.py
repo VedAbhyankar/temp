@@ -14,9 +14,10 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, Quantity, decimal
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, Quantity, decimal
 from physics.gravitation.units import EARTH_GM, G
-from simulation import data, readings
+from simulation.epistemic import data
+from simulation.observables import readings
 from simulation.datasets import DATASETS, find
 
 

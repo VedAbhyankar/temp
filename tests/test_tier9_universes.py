@@ -6,11 +6,12 @@ import math
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_oscillation import LIGHT, STIFFNESS
-from simulation import presets, readings
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.core.units_oscillation import LIGHT, STIFFNESS
+from simulation import presets
+from simulation.observables import readings
 from simulation.scene import Scene
 
 STILL = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
@@ -89,7 +90,7 @@ def test_springs_dashpots_and_contacts_read_the_bent_distance_of_a_taxicab_world
     between ends 0.3 m and 0.4 m apart is stretched by |dx| + |dy| - 0.5 = 0.2 m (Euclid gives 0) and pulls along
     the length's gradient, the signs (1, 1); a zero-rest-length spring pulls with k |s|_1 along it and stores
     1/2 k |s|_1^2; a contact of reach 0.8 m is pressed 0.1 m (by Euclid's 0.3 m); a dashpot resists the rate of the taxicab length."""
-    from mathematics.metric import MANHATTAN
+    from mathematics.geometry.metric import MANHATTAN
     from physics.oscillation.spring import ContactSpring, Dashpot, Spring, measured
     from physics.oscillation.system import SpringSystem
 

@@ -429,15 +429,15 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="hooke">
   <h2><span class="sec">§1</span>Hooke's law, the bottom of every potential</h2>
   <p>Near a minimum <var>x</var>₀ of any smooth potential, Taylor's theorem gives <var>U</var>(<var>x</var>) = <var>U</var>(<var>x</var>₀) + ½ <var>U</var>″(<var>x</var>₀) δ² with an error at most max|<var>U</var>‴| |δ|³ / 6, so the force is −<var>k</var> δ with <var>k</var> = <var>U</var>″(<var>x</var>₀), its error at most ½ max|<var>U</var>‴| δ². A spring's tension is that law along the line between its ends <a class="aid" href="correctness.html#assumption-A9.1">A9.1</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Spring.tension</span><span class="code-where">physics/oscillation/spring.py · lines 86–92</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/oscillation/spring.py" data-first="86" data-last="92"><span class="ln" data-n="86">    <span class="t-k">def</span> <span class="t-f">tension</span>(self, length):</span>
-<span class="ln" data-n="87">        <span class="t-d">"""The pull along the spring at a length l: k (l - l_0) + c (l - l_0)^3 (A9.1)."""</span></span>
-<span class="ln" data-n="88">        stretch = length - self.rest_length</span>
-<span class="ln" data-n="89">        found = self.stiffness * stretch</span>
-<span class="ln" data-n="90">        <span class="t-k">if</span> self.cubic <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="91">            found = found + self.cubic * stretch * stretch * stretch</span>
-<span class="ln" data-n="92">        <span class="t-k">return</span> found</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
-<span class="in">&gt;&gt;&gt; from mathematics.units_oscillation import STIFFNESS, CUBIC_STIFFNESS, LIGHT</span>
+  <figure class="code"><figcaption><span class="code-name">Spring.tension</span><span class="code-where">physics/oscillation/spring.py · lines 94–100</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/oscillation/spring.py" data-first="94" data-last="100"><span class="ln" data-n="94">    <span class="t-k">def</span> <span class="t-f">tension</span>(self, length):</span>
+<span class="ln" data-n="95">        <span class="t-d">"""The pull along the spring at a length l: k (l - l_0) + c (l - l_0)^3 (A9.1)."""</span></span>
+<span class="ln" data-n="96">        stretch = length - self.rest_length</span>
+<span class="ln" data-n="97">        found = self.stiffness * stretch</span>
+<span class="ln" data-n="98">        <span class="t-k">if</span> self.cubic <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="99">            found = found + self.cubic * stretch * stretch * stretch</span>
+<span class="ln" data-n="100">        <span class="t-k">return</span> found</span></code></pre></div></figure>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.core.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from mathematics.core.units_oscillation import STIFFNESS, CUBIC_STIFFNESS, LIGHT</span>
 <span class="in">&gt;&gt;&gt; from physics.oscillation.spring import Spring</span>
 <span class="in">&gt;&gt;&gt; soft = Spring(decimal("100", STIFFNESS), decimal("1", METRE), decimal("10000", CUBIC_STIFFNESS))</span>
 <span class="in">&gt;&gt;&gt; soft.tension(decimal("1.001", METRE))</span>
@@ -453,7 +453,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§2</span>The exact period, by the arithmetic-geometric mean</h2>
   <p>A pendulum swinging to θ₀ has the period <var>T</var> = (2<var>T</var>₀/π) <var>K</var>(sin(θ₀/2)), <var>K</var> the complete elliptic integral of the first kind. Gauss found <var>K</var>(<var>k</var>) = π / (2 <var>M</var>(1, √(1 − <var>k</var>²))), with <var>M</var> the arithmetic-geometric mean: halve the sum and take the root of the product, again and again. Every geometric mean is below <var>M</var> and every arithmetic mean above it, and their gap squares each step, so the last bracket is the range <a class="aid" href="correctness.html#assumption-A9.23">A9.23</a>:</p>
   <p class="formula"><var>T</var> / <var>T</var>₀ = 1 / <var>M</var>(1, cos(θ₀/2))</p>
-  <figure class="code"><figcaption><span class="code-name">arithmetic_geometric_mean</span><span class="code-where">mathematics/elliptic_period.py · lines 20–33</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/elliptic_period.py" data-first="20" data-last="33"><span class="ln" data-n="20"><span class="t-k">def</span> <span class="t-f">arithmetic_geometric_mean</span>(a, b):</span>
+  <figure class="code"><figcaption><span class="code-name">arithmetic_geometric_mean</span><span class="code-where">mathematics/special/elliptic_period.py · lines 20–33</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/special/elliptic_period.py" data-first="20" data-last="33"><span class="ln" data-n="20"><span class="t-k">def</span> <span class="t-f">arithmetic_geometric_mean</span>(a, b):</span>
 <span class="ln" data-n="21">    <span class="t-d">"""M(a, b) of two surely positive quantities of one dimension, its range the bracket</span></span>
 <span class="ln" data-n="22"><span class="t-d">    [b_n, a_n] at the last step (A9.23)."""</span></span>
 <span class="ln" data-n="23">    <span class="t-k">if</span> a.lower &lt;= <span class="t-n">0.0</span> <span class="t-k">or</span> b.lower &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A9.23: the mean of two positive numbers</span></span>
@@ -467,8 +467,8 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="31">    top, bottom = <span class="t-b">max</span>(high.upper, low.upper), <span class="t-b">min</span>(high.lower, low.lower)</span>
 <span class="ln" data-n="32">    middle = <span class="t-n">0.5</span> * top + <span class="t-n">0.5</span> * bottom</span>
 <span class="ln" data-n="33">    <span class="t-k">return</span> Quantity(middle, a.dimension, <span class="t-b">max</span>(top - middle, middle - bottom) * (<span class="t-n">1.0</span> + <span class="t-n">2.0</span>**-<span class="t-n">50</span>))</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.angles import cos, degrees</span>
-<span class="in">&gt;&gt;&gt; from mathematics.elliptic_period import period_ratio</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.special.angles import cos, degrees</span>
+<span class="in">&gt;&gt;&gt; from mathematics.special.elliptic_period import period_ratio</span>
 <span class="in">&gt;&gt;&gt; def ratio(swing): return period_ratio(cos(degrees(decimal(swing, DIMENSIONLESS)) * 0.5))</span>
 <span class="in">&gt;&gt;&gt; ratio("2"), ratio("30"), ratio("80")</span>
 <span class="out">(Quantity(1.0000761596715664, 1, radius=1.7763568394002505e-15), Quantity(1.017408797595956, 1, radius=1.9984014443252818e-15), Quantity(1.137492559923922, 1, radius=2.6645352591003757e-15))</span></code></pre></div></div>
@@ -504,7 +504,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="70">        <span class="t-k">if</span> <span class="t-b">len</span>(_MODES) &gt; <span class="t-n">64</span>:</span>
 <span class="ln" data-n="71">            _MODES.pop(<span class="t-b">next</span>(<span class="t-b">iter</span>(_MODES)))</span>
 <span class="ln" data-n="72">    <span class="t-k">return</span> [(omega, <span class="t-b">list</span>(shape)) <span class="t-k">for</span> omega, shape <span class="t-k">in</span> stored]</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.core.units_dynamics import KILOGRAM</span>
 <span class="in">&gt;&gt;&gt; from physics.oscillation import chain</span>
 <span class="in">&gt;&gt;&gt; c, bar = decimal("5200", METRE_PER_SECOND), decimal("1", METRE)</span>
 <span class="in">&gt;&gt;&gt; def lowest(n): bead = decimal("1", KILOGRAM) * (1.0 / n); a = bar * (1.0 / n); return chain.normal_modes(n, bead, bead * (c / a) * (c / a), "free")[1][0] * (1.0 / (2.0 * 3.141592653589793))</span>

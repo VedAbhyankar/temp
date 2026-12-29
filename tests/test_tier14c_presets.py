@@ -3,10 +3,10 @@ with the figures its explainer prints checked against the run (A14c.2, A14c.3)."
 
 import math
 
-from simulation import readings
+from simulation.observables import readings
 from simulation.presets import find_preset
 from simulation.scene import Scene
-from simulation.spin_readings import spin_beam_readings, spin_pair_readings
+from simulation.observables.spin_readings import spin_beam_readings, spin_pair_readings
 from simulation.mixins.ghz_runs import ghz_triple_readings
 from physics.quantum.spin.ghz import QUANTUM_VALUES
 

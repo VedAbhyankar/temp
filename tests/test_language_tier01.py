@@ -22,8 +22,9 @@ from pathlib import Path
 import pytest
 
 from physics.analytical.central import METRICS
-from simulation.language import signatures, tables
-from simulation.language.syntax import TokenKind
+from simulation.language.checker import signatures
+from simulation.language.frontend import tables
+from simulation.language.frontend.syntax import TokenKind
 from simulation.scene import Scene
 from tests.test_language_tier00 import _checkable, _construct, _lines
 

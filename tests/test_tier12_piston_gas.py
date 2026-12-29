@@ -14,16 +14,17 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core import quantity
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.thermodynamics import equations_of_state as states
 from physics.thermodynamics.gas import Disc, HardDiscGas
 from physics.thermodynamics.moving_wall import MovingWall
 from physics.thermodynamics.units import BOLTZMANN, KELVIN
-from simulation import piston_readings, presets, readings
-from simulation.data import compare
+from simulation.observables import piston_readings, readings
+from simulation import presets
+from simulation.epistemic.data import compare
 from simulation.presets import tier12_piston
 from simulation.scene import Scene
 

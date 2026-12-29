@@ -6,7 +6,7 @@ import re
 import pytest
 from registry_checks import missing_tests, uncited_enforcers
 
-from mathematics.quantity import DIMENSIONLESS, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
 from physics.assumptions.tier16c import ASSUMPTIONS
 from physics.quantum.thomas.groups import Lorentz, SO3, boost
 from physics.quantum.thomas.spin_orbit import (

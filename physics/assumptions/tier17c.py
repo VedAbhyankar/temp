@@ -77,7 +77,7 @@ ASSUMPTIONS = (
         "tail is then at most the last term, and the range is widened by Quantity's rounding. "
         "The orders beyond N are bounded by I_n <= h^n e^(h^2)/n!, and the sum over every order is "
         "e^x (the generating function at t = 1).",
-        ["mathematics.bessel_i.bessel_i"],
+        ["mathematics.special.bessel_i.bessel_i"],
         [
             f"{_GAUGE_TESTS}test_bessel_series_takes_the_reference_values_inside_their_ranges",
             f"{_GAUGE_TESTS}test_the_bessel_sum_over_every_order_is_the_exponential",
@@ -227,5 +227,5 @@ ASSUMPTIONS = (
     ),
 )
 
-TIER = "17c"  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = "17c"  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

@@ -16,9 +16,9 @@ figures are statements, undecided (A0.40), except the Moon's fall, whose sigma i
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
-from mathematics.angles import PI
-from simulation.data import Dataset, Measurement, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.special.angles import PI
+from simulation.epistemic.data import Dataset, Measurement, Source, measured, stated
 
 PRINCIPIA_1729 = Source(
     "I. Newton, The Mathematical Principles of Natural Philosophy, translated by A. Motte, "

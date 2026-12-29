@@ -6,7 +6,7 @@ Derivations: docs/notes/tier_notes/tier4.md.
 
 import functools
 
-from mathematics.quantity import METRE, Quantity
+from mathematics.core.quantity import METRE, Quantity
 
 from book_figures._draw import (
     SERIES,
@@ -86,7 +86,7 @@ def newton_and_descartes():
     """NEWTONS_PENDULUM_COLLISIONS's evidence: each case's imbalance of the two changes of
     motion by Newton's rule and by Descartes's, beside the measurement 0 ± 0.018 with its
     3σ and 5σ bands."""
-    from simulation import readings
+    from simulation.observables import readings
     from simulation.presets import find_preset, load
 
     preset = find_preset("NEWTONS_PENDULUM_COLLISIONS")

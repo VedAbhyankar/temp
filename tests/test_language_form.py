@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from mathematics.quantity import Quantity
-from simulation.language import form as F
+from mathematics.core.quantity import Quantity
+from simulation.language.lowering import form as F
 
 ROOT = Path(__file__).resolve().parents[1]
 SHA = "a" * 64
@@ -304,7 +304,7 @@ def test_form_imports_no_scene_and_no_physics():
             names.update(a.name for a in node.names)
         elif isinstance(node, ast.ImportFrom):
             names.add(node.module)
-    assert names <= {"json", "math", "re", "dataclasses", "mathematics.quantity"}
+    assert names <= {"json", "math", "re", "dataclasses", "mathematics.core.quantity"}
 
 
 def test_the_package_docstring_names_form_py():

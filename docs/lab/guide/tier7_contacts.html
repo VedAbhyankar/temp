@@ -448,10 +448,10 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="73">    right, top = shape.width * <span class="t-n">0.5</span> * along, shape.height * <span class="t-n">0.5</span> * up</span>
 <span class="ln" data-n="74">    corners = [x + right - top, x + right + top, x - right + top, x - right - top]</span>
 <span class="ln" data-n="75">    <span class="t-k">return</span> Polygon(x, corners, [along, up, -along, -up])</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
-<span class="in">&gt;&gt;&gt; from mathematics import angles</span>
-<span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
-<span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.core.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from mathematics.special import angles</span>
+<span class="in">&gt;&gt;&gt; from mathematics.geometry.vector import Vector2</span>
+<span class="in">&gt;&gt;&gt; from mathematics.core.units_dynamics import KILOGRAM</span>
 <span class="in">&gt;&gt;&gt; from physics.rotation import shapes</span>
 <span class="in">&gt;&gt;&gt; from physics.rotation.body import RigidBody</span>
 <span class="in">&gt;&gt;&gt; from physics.collision import narrow, outline, solver</span>

@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity
 from physics.gravitation.units import SIGMAS
 from simulation.datasets.hulse_taylor import (
     ADVANCE,

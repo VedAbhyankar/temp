@@ -10,10 +10,10 @@ failure, the lasting record of what Tier 4 cannot do. Rotation is Tier 6's.
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, agrees, decimal
-from mathematics.vector import Vector2
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, agrees, decimal
+from mathematics.geometry.vector import Vector2
 from physics.dynamics.particle import Particle
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.momentum import collisions
 
 

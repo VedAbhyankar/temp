@@ -13,8 +13,8 @@ TIER = (15, "a")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import SECOND, UNIT_ROUNDOFF, Dimension, between, require, sqrt
-from mathematics.spacetime import C
+from mathematics.core.quantity import SECOND, UNIT_ROUNDOFF, Dimension, between, require, sqrt
+from mathematics.geometry.spacetime import C
 from physics.relativity.general.metric import (
     POTENTIAL,
     metric_components,

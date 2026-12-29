@@ -8,8 +8,8 @@ as a statement, its least count the printed unit, 1 K (A0.40).
 
 from pathlib import Path
 
-from mathematics.quantity import Dimension
-from simulation.data import Dataset, Source, stated
+from mathematics.core.quantity import Dimension
+from simulation.epistemic.data import Dataset, Source, stated
 
 KELVIN = Dimension(temperature=1)
 FILE = Path(__file__).resolve().parent / "files" / "EEM_dwarf_UBVIJHK_colors_Teff_2026-10-17.txt"

@@ -67,5 +67,5 @@ ASSUMPTIONS = (
     ),
 )
 
-TIER = "17b"  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = "17b"  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

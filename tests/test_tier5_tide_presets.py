@@ -9,9 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from mathematics import quantity
-from mathematics import vector
-from simulation import presets, readings, tide_readings
+from mathematics.core import quantity
+from mathematics.geometry import vector
+from simulation import presets
+from simulation.observables import readings, tide_readings
 from simulation.presets.tier5_tides import TIER5_TIDE_PRESETS
 from simulation.scene import Scene
 
@@ -111,7 +112,7 @@ RUN = Path(__file__).resolve().parents[1] / "simulation/presets/runs/SPRING_AND_
 
 def _precompute():
     spec = importlib.util.spec_from_file_location(
-        "long_runs", Path(__file__).resolve().parents[1] / "tools/long_runs.py"
+        "long_runs", Path(__file__).resolve().parents[1] / "tools/bench/long_runs.py"
     )
     tool = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tool)

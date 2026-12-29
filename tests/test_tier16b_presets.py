@@ -8,7 +8,8 @@ from physics.quantum.fine_structure import constants as nist
 from simulation.datasets import hydrogen_lines as asd
 from physics.quantum.fine_structure import dirac
 from physics.quantum.fine_structure import fine_structure as fs
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 from simulation.presets import tier16b_fine_structure as tier16b
 
 KEYS = ("HYDROGEN_FINE_STRUCTURE", "HYDROGEN_RESIDUAL_BUDGET", "LAMB_SHIFT_RESIDUAL")

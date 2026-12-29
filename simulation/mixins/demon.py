@@ -12,7 +12,7 @@ PistonGas, so work and heat are booked rebound by rebound (A12.73, A12.83, A12.8
 import math
 import random
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, require
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, require
 from physics.thermodynamics import piston
 from physics.thermodynamics.units import BOLTZMANN, DALTON, KELVIN
 

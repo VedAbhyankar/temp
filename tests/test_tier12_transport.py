@@ -7,12 +7,13 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.thermodynamics import fluctuations, transport
 from physics.thermodynamics.units import BOLTZMANN, KELVIN
-from simulation import data, gas_readings, transport_readings
+from simulation.epistemic import data
+from simulation.observables import gas_readings, transport_readings
 from simulation.datasets.transport import TRANSPORT, pressure_ratio
 from simulation.presets.tier12_transport import _maxwell_evidence
 from simulation.scene import Scene

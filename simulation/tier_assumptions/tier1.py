@@ -1,12 +1,12 @@
 """The simulation layer's assumptions of Tier 1, as a registry of its own (consolidation item 111).
 
-Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption, NoBend
 
 _SCENE = "simulation.scene.Scene"
-_READINGS = "simulation.readings"
+_READINGS = "simulation.observables.readings"
 _PLANE = "tests/test_simulation_plane.py::"
 
 ASSUMPTIONS = (

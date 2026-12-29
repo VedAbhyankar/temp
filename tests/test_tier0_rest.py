@@ -5,10 +5,16 @@ its watch's event and leaves the others running; the program says it as `rest BO
 two plain flights, one in the plane and one on a line, and the program that says the same.
 """
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
-from mathematics.vector import Vector2
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
+from mathematics.geometry.vector import Vector2
 from simulation.language import pipeline
-from simulation.language import run as language_run
+from simulation.language.analysis import run as language_run
 from simulation.scene import Scene
 
 G = decimal("9.8", METRE_PER_SECOND_SQUARED)

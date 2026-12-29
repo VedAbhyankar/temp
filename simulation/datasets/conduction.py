@@ -6,8 +6,8 @@ of the electrons in a copper wire, V = I / (n e A), which the film "Magnetism is
 Conventions: docs/guides/data.md.
 """
 
-from mathematics.quantity import Dimension
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import Dimension
+from simulation.epistemic.data import Dataset, Source, measured
 
 PER_CUBIC_METRE = Dimension(length=-3)
 

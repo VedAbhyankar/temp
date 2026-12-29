@@ -1,12 +1,12 @@
 """The simulation layer's assumptions of Tier 12, as a registry of its own (consolidation item 111).
 
-Moved from simulation/gas_assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/gas_assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption
 
 _GASES = "simulation.mixins.gases"
-_READ = "simulation.gas_readings"
+_READ = "simulation.observables.gas_readings"
 _PRESETS = "simulation.presets.tier12_gas"
 _P = "tests/test_tier12_gas_presets.py::test_"
 _T = "tests/test_tier12_scene_gas.py::test_"

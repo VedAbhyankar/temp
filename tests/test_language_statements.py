@@ -13,8 +13,8 @@ import pytest
 
 from types import SimpleNamespace
 
-from simulation.language import check as check_stage
-from simulation.language import errors, names, parser, tables
+from simulation.language.checker import check as check_stage
+from simulation.language.frontend import errors, names, parser, tables
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
@@ -47,15 +47,15 @@ def codes(found):
 
 
 def test_each_reading_row_names_a_reading_the_engine_gives():
-    """The source of each row is a function of simulation/readings.py, or a method of Scene, or for a field's reading
+    """The source of each row is a function of simulation/observables/readings.py, or a method of Scene, or for a field's reading
     a function of the module of its world; the module imports."""
     readings = tables.load_readings()
     scene_module = importlib.import_module("simulation.scene")
-    readings_module = importlib.import_module("simulation.readings")
+    readings_module = importlib.import_module("simulation.observables.readings")
     for row in readings.rows:
         path, _, symbol = row.source.partition(":")
         name = symbol.split(" ")[0]
-        if path == "simulation/readings.py":
+        if path == "simulation/observables/readings.py":
             assert hasattr(readings_module, name), row.source
         elif row.owner in ("field", "variable"):  # a field's or a variable's reading: a function or method of the module of its world (annex C)
             found = importlib.import_module(path[:-3].replace("/", "."))

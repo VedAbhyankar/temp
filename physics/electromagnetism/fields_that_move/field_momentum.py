@@ -32,7 +32,7 @@ TIER = (11, "c")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import Quantity
+from mathematics.core.quantity import Quantity
 from physics.electromagnetism.fields_that_move import units
 from physics.electromagnetism.fields_that_move.grid_rounding import gamma
 from physics.electromagnetism.fields_that_move.yee import LIGHT, MU0, MU0_SHARE

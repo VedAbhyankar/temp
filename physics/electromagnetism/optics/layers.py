@@ -18,9 +18,9 @@ TIER = (11, "d")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, Quantity, require
-from mathematics import trigonometric as functions
-from mathematics.complex_numbers import ONE, Complex, I, cos, expi, sin
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Quantity, require
+from mathematics.special import trigonometric as functions
+from mathematics.geometry.complex_numbers import ONE, Complex, I, cos, expi, sin
 from physics.electromagnetism.optics.fresnel import cosine_refracted
 
 

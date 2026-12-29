@@ -3,7 +3,7 @@ exactly up to a proven bound from its rounding (A11.44)."""
 
 import math
 
-from mathematics.quantity import Quantity
+from mathematics.core.quantity import Quantity
 from physics.electromagnetism.fields_that_move import units
 from physics.electromagnetism.fields_that_move.field_momentum import (
     EnergyAccount,
@@ -12,7 +12,7 @@ from physics.electromagnetism.fields_that_move.field_momentum import (
     poynting_vector,
 )
 from physics.electromagnetism.fields_that_move.yee import YeeGrid
-from simulation import readings
+from simulation.observables import readings
 from simulation.presets import find_preset
 from simulation.scene import Scene
 

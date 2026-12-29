@@ -13,9 +13,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from scene_tools import phase  # noqa: E402
 
-from simulation import phase_diagram  # noqa: E402
+from simulation.epistemic import phase_diagram  # noqa: E402
 from simulation.language import pipeline  # noqa: E402
-from simulation.language import run as R  # noqa: E402
+from simulation.language.analysis import run as R  # noqa: E402
 
 BALL_DROP = ROOT / "worlds" / "tier0" / "BALL_DROP.scene"
 ROD = ROOT / "worlds" / "action" / "ROD_PENDULUM.scene"

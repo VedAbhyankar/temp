@@ -7,7 +7,7 @@ from fractions import Fraction
 
 import pytest
 
-from mathematics.quantity import Quantity, agrees
+from mathematics.core.quantity import Quantity, agrees
 from physics.electromagnetism.fields_that_move import units
 from physics.electromagnetism.fields_that_move.yee import CourantError, YeeGrid, courant_limit
 

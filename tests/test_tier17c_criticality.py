@@ -16,7 +16,7 @@ import pytest
 from registry_checks import missing_tests, uncited_enforcers
 
 from physics.thermodynamics import ising, ising_exact
-from mathematics.montecarlo import separation
+from mathematics.spectral.montecarlo import separation
 from physics.fields.monte_carlo import criticality as crit
 from physics.assumptions.tier17c import ASSUMPTIONS
 

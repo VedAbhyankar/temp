@@ -9,8 +9,8 @@ TIER = (14, "c")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import Quantity
-from mathematics.vector import Vector3
+from mathematics.core.quantity import Quantity
+from mathematics.geometry.vector import Vector3
 
 UNIT_TOLERANCE = 1e-12
 

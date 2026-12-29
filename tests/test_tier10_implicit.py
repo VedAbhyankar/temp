@@ -20,7 +20,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import SECOND, Quantity
+from mathematics.core.quantity import SECOND, Quantity
 from physics.analytical import integrators, krawczyk
 from physics.analytical.coordinates import State
 

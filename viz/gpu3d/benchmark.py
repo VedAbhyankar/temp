@@ -30,7 +30,8 @@ def stress_frames(count, frames, warmup=None, grow=False):
     template of every body, each moved on its own inclined circle. Each path is the last PATH_POINTS
     places (a window that slides, every place new each frame), or, with `grow`, every place since
     the start (as a recording grows: one new place a frame)."""
-    from simulation import presets, readings
+    from simulation import presets
+    from simulation.observables import readings
 
     template = readings.snapshot(presets.load(presets.find_preset("ADAMS_PLANET")))
     body = template["objects"][1]
@@ -68,7 +69,7 @@ def median_ms(samples):
 
 
 def measure_solid(app, count, frames, side_views, warmup):
-    from viz.solid_view import SolidView
+    from viz.views.solid_view import SolidView
 
     view = SolidView()
     view.resize(*SIZE)

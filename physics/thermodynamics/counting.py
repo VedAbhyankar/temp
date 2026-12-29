@@ -22,7 +22,7 @@ TIER = (12, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.exponential import log_of_whole
+from mathematics.special.exponential import log_of_whole
 
 
 def einstein_multiplicity(oscillators, quanta):

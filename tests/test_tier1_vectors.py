@@ -15,7 +15,7 @@ from fractions import Fraction
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -25,9 +25,9 @@ from mathematics.quantity import (
     decimal,
     quoted,
 )
-from mathematics.angles import PI, cos, degrees, polar, reduced, sin, spherical
-from mathematics.metric import CHEBYSHEV, MANHATTAN
-from mathematics.vector import AxisCountError, Vector, Vector2, Vector3, agrees
+from mathematics.special.angles import PI, cos, degrees, polar, reduced, sin, spherical
+from mathematics.geometry.metric import CHEBYSHEV, MANHATTAN
+from mathematics.geometry.vector import AxisCountError, Vector, Vector2, Vector3, agrees
 
 PI_50 = Fraction("3.14159265358979323846264338327950288419716939937510")
 
@@ -327,8 +327,8 @@ def test_the_dot_product_of_two_vectors_sums_their_products_axis_by_axis():
 def test_the_metric_of_space_is_a_choice_and_the_same_walk_has_three_lengths():
     # Re-opened for the user's environment: the metric is chosen per scene. The walk is
     # 5 m by Pythagoras, 7 m by the taxicab and 4 m by the chessboard king.
-    from mathematics.quantity import IndeterminateError
-    from mathematics import metric
+    from mathematics.core.quantity import IndeterminateError
+    from mathematics.geometry import metric
 
     walk = m(3, 4)
     assert agrees(metric.EUCLIDEAN.length(walk), 5.0 * METRE)
@@ -439,7 +439,7 @@ def test_a_unit_vectors_components_lie_within_minus_one_and_one_by_every_metric(
     """Rigour sweep, audit G2: |u_i| <= |u| for each norm, so a component of a unit vector is in
     [-1, 1]. On main the direction of (1 +- 0.1, 0) m had its x-part reach 1.392 by Euclid's
     norm and 1.222 by the Manhattan and Chebyshev norms (section 4.4)."""
-    from mathematics.metric import EUCLIDEAN
+    from mathematics.geometry.metric import EUCLIDEAN
 
     v = Vector2(Quantity(1.0, METRE, 0.1), Quantity(0.0, METRE))
     for metric in (EUCLIDEAN, MANHATTAN, CHEBYSHEV):
@@ -449,7 +449,7 @@ def test_a_unit_vectors_components_lie_within_minus_one_and_one_by_every_metric(
 
 def test_a_unit_vectors_part_that_misses_minus_one_to_one_is_refused():
     """A range which misses [-1, 1] altogether is a bug in the enclosure, and is refused (A1.3)."""
-    from mathematics.metric import _within_unit
+    from mathematics.geometry.metric import _within_unit
 
     with pytest.raises(ValueError, match="A1.3"):
         _within_unit(Quantity(2.0, DIMENSIONLESS, 0.5))
@@ -461,7 +461,7 @@ def test_the_square_of_a_lopsided_range_is_the_squares_of_its_ends():
     Read from the radius (2 m, the larger side) the square reached 0, and the direction of
     (0 +- 0.1, [0.5, 3]) m, surely away from zero, was refused under A1.28.
     """
-    from mathematics.metric import EUCLIDEAN
+    from mathematics.geometry.metric import EUCLIDEAN
 
     lopsided = Quantity.from_ends(1.0, 0.5, 3.0, METRE)
     length = Vector2(Quantity(0.0, METRE), lopsided).magnitude()
@@ -474,8 +474,8 @@ def test_the_euclidean_direction_is_its_exact_hull_and_a_vector_near_zero_has_no
     """Rigour sweep, audit G2: u_i = v_i / sqrt(v_i^2 + s) over the box of the ranges (section
     4.4). (1 +- 0.1, 0) m points along x to within 1e-15; (3 +- 0.01, 4 +- 0.01) m holds
     (0.6, 0.8), each part narrower than 0.005 (the exact hull: 0.0045 in x, 0.0034 in y)."""
-    from mathematics.quantity import IndeterminateError
-    from mathematics.metric import EUCLIDEAN
+    from mathematics.core.quantity import IndeterminateError
+    from mathematics.geometry.metric import EUCLIDEAN
 
     along = EUCLIDEAN.direction(Vector2(Quantity(1.0, METRE, 0.1), Quantity(0.0, METRE)))
     assert abs(along[0].lower - 1.0) < 1e-15 and along[0].upper == 1.0

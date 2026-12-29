@@ -14,8 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language import lower, signatures, tables
-from simulation.language.syntax import TokenKind
+from simulation.language.lowering import lower
+from simulation.language.checker import signatures
+from simulation.language.frontend import tables
+from simulation.language.frontend.syntax import TokenKind
 from simulation.scene import Scene
 from tests.test_language_tier00 import _construct, _lines
 from tests.test_language_tier01 import _program
@@ -131,7 +133,7 @@ def test_every_gravitation_line_of_the_tier5_corpus_checks_against_its_row(table
 
 
 def test_gravitation_on_and_off_lower_to_set_gravitation_with_the_switch(table):
-    from simulation.language import form as F
+    from simulation.language.lowering import form as F
 
     for word, value in (("on", True), ("off", False)):
         text = f'scene "pull"\naxes 2\ntier 5\ngravitation {word}\nstop at 1.0 s\n'
@@ -142,7 +144,7 @@ def test_gravitation_on_and_off_lower_to_set_gravitation_with_the_switch(table):
 
 
 def test_formulation_lowers_to_set_formulation_with_its_field_and_word(table):
-    from simulation.language import form as F
+    from simulation.language.lowering import form as F
 
     text = 'scene "law"\naxes 2\ntier 5\nformulation gravitation potential\nstop at 1.0 s\n'
     calls = [call for call in lower.lower(text, file="law.scene", table=table).calls

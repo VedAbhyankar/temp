@@ -18,9 +18,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from simulation import phase_diagram
-from simulation.language import errors, pipeline
-from simulation.language import run as R
+from simulation.epistemic import phase_diagram
+from simulation.language.frontend import errors
+from simulation.language import pipeline
+from simulation.language.analysis import run as R
 
 W, H = 440, 330  # one panel
 LEFT, TOP, RIGHT, BOTTOM = 66, 34, 16, 50

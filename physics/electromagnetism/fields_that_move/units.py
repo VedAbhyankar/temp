@@ -8,8 +8,8 @@ eps0 = 1 / (mu0 c^2) and k = (mu0 / 4 pi) c^2 are derived from it (A11.33).
 
 TIER = (11, "c")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, METRE_PER_SECOND  # noqa: F401
-from mathematics.units_energy import JOULE, WATT
+from mathematics.core.quantity import METRE, METRE_PER_SECOND  # noqa: F401
+from mathematics.core.units_energy import JOULE, WATT
 from physics.electromagnetism.charge.units import (
     AMPERE,
     COULOMB,

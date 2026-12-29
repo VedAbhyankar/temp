@@ -13,7 +13,8 @@ import pytest
 
 from physics.electromagnetism.charge.units import ELECTRON_MASS, SPEED_OF_LIGHT
 from physics.thermodynamics.units import BOLTZMANN
-from simulation import gas_readings, presets
+from simulation.observables import gas_readings
+from simulation import presets
 
 
 def hot_gas():

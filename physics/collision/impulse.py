@@ -13,10 +13,10 @@ of approach, and K is the inverse effective mass at the point (inverse_effective
 
 TIER = (7, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, Quantity, require
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Quantity, require
 from physics.rotation.shapes import Disc
 from physics.collision.restitution import SpeedLaw
-from mathematics.rounding import up
+from mathematics.core.rounding import up
 from physics.collision.static import StaticBody
 
 

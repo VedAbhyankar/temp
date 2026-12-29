@@ -15,8 +15,8 @@ held: the Bahcall predictions were not read from their sources in this build. Th
 fluxes than the pp flux and carry no verdict against it.
 """
 
-from mathematics.quantity import Dimension
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import Dimension
+from simulation.epistemic.data import Dataset, Source, measured
 
 RATE = Dimension(time=-1)  # SNU: captures per target atom per second
 FLUX = Dimension(length=-2, time=-1)  # per square metre per second: 1 cm⁻² s⁻¹ is 10⁴ m⁻² s⁻¹

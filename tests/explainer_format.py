@@ -34,10 +34,10 @@ def has_moment(text):
 
 def shows_its_program(preset):
     """Whether the Guide's text for a cut-over preset holds its program, in the place the build recipe had, and no
-    Python recipe (viz/program_section.py)."""
+    Python recipe (viz/controls/program_section.py)."""
     from pathlib import Path
 
-    from viz.program_section import explainer_with_program
+    from viz.controls.program_section import explainer_with_program
 
     shown = explainer_with_program(preset)
     program = Path(preset.program).read_text(encoding="utf-8")

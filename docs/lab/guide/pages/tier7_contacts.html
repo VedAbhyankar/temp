@@ -30,10 +30,10 @@
   <p>Tier 6 gave a body a shape for its moment of inertia. Tier 7 needs where the shape lies. A box's outline is its four corners, counterclockwise, and the outward normal of each face, each turned by the body's angle θ: with <var>u</var> = (cos θ, sin θ) along the box's own x axis and <var>u</var>⊥ = (−sin θ, cos θ) along its y axis, a corner of a box <var>w</var> by <var>h</var> lies at <var>x</var> ± ½<var>w</var> <var>u</var> ± ½<var>h</var> <var>u</var>⊥ <a class="aid" href="correctness.html#assumption-A7.1">A7.1</a>:</p>
   {{code:physics/collision/outline.py:outline}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.quantity import *
->>> from mathematics import angles
->>> from mathematics.vector import Vector2
->>> from mathematics.units_dynamics import KILOGRAM
+>>> from mathematics.core.quantity import *
+>>> from mathematics.special import angles
+>>> from mathematics.geometry.vector import Vector2
+>>> from mathematics.core.units_dynamics import KILOGRAM
 >>> from physics.rotation import shapes
 >>> from physics.rotation.body import RigidBody
 >>> from physics.collision import narrow, outline, solver

@@ -7,8 +7,8 @@ spread through the module's own exp, removing the call to math.expm1.
 
 from decimal import Decimal, localcontext
 
-from mathematics.quantity import Quantity
-from mathematics import functions
+from mathematics.core.quantity import Quantity
+from mathematics.special import functions
 from tests.rigor_helpers import holds
 
 
@@ -18,7 +18,7 @@ def test_exp_spread_uses_no_libm(monkeypatch):
     The test patches math.expm1 to raise, confirming that the spread computation
     calls exp(Quantity(r.radius)).upper and does not use libm.
     """
-    monkeypatch.setattr("mathematics.functions.math.expm1", _refused)
+    monkeypatch.setattr("mathematics.special.functions.math.expm1", _refused)
     result = functions.exp(Quantity(0.3, radius=0.2))
     with localcontext() as context:
         context.prec = 60

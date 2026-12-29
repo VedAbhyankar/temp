@@ -7,10 +7,10 @@ Every pull is gravity.acceleration's, scaled for a universe that bends the power
 
 TIER = (5, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, Quantity, require
-from mathematics import angles
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Quantity, require
+from mathematics.special import angles
 from physics.dynamics.closed_form import checked_vector
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation import gravity, potential
 from physics.gravitation.fields import INVERSE_SQUARE, REACH, checked_power
 from physics.gravitation.units import GM

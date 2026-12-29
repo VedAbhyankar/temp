@@ -7,7 +7,7 @@ import math
 
 import pytest
 
-from mathematics import symbolic as S
+from mathematics.analysis import symbolic as S
 from simulation.solvers import field_equation as FE
 from simulation.solvers.field_world import FieldWorldError, Grid
 
@@ -120,7 +120,8 @@ def test_a_step_past_the_stability_limit_is_refused_and_one_below_it_runs():
 
 
 def test_a_program_of_the_equation_row_runs_through_the_language():
-    from simulation.language import answers, pipeline, run
+    from simulation.language.analysis import answers, run
+    from simulation.language import pipeline
 
     text = "\n".join([
         'scene "heat"', "", "let D = 1e-3 m^2/s", "let s0 = 0.05 m", "", "axes 1", "step 1e-2 s", "",

@@ -21,7 +21,7 @@ so its explainer can show the very same code. Derivations: docs/notes/tier_notes
 
 import math
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -30,8 +30,8 @@ from mathematics.quantity import (
     Quantity,
     decimal,
 )
-from mathematics.angles import PI
-from mathematics.vector import Vector2
+from mathematics.special.angles import PI
+from mathematics.geometry.vector import Vector2
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, MOON_GM, SUN_GM
 from simulation.datasets.schiehallion import (
     COMMON_STONE,

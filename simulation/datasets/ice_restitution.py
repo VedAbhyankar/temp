@@ -31,9 +31,9 @@ Figures are copied as printed; the conversion from cm/s to m/s is done in code, 
 
 from decimal import Decimal
 
-from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, decimal, quoted
+from mathematics.core.quantity import DIMENSIONLESS, METRE_PER_SECOND, decimal, quoted
 from physics.collision.restitution import SpeedLaw
-from simulation.data import Dataset, Source, stated
+from simulation.epistemic.data import Dataset, Source, stated
 
 BRIDGES_1984 = Source(
     "F. G. Bridges, A. Hatzes and D. N. C. Lin, 'Structure, stability and evolution of Saturn's "

@@ -1,10 +1,10 @@
 """The space layout's back end for a scene of charged bodies in fixed sources (loops, magnets, poles): it executes
-the `space` shots of a program's film (simulation/language/film.py, read_view) in 3D with render3d.py.
+the `space` shots of a program's film (simulation/language/lowering/film.py, read_view) in 3D with render3d.py.
 
 The run is made once, to the program's stop, before the first frame; each shot replays the charges' paths
-(simulation/charges.py, Charges.paths) at its clock, in the lab frame. Drawn: each loop as a thin copper ring where the run's source lies, each pole
+(simulation/mechanics/charges.py, Charges.paths) at its clock, in the lab frame. Drawn: each loop as a thin copper ring where the run's source lies, each pole
 and magnet as a sphere, the lines of B traced through the scene's own field, each charge as a sphere with its path
-behind it, coloured by its fate in the mirror on its line of force (simulation/gyration_readings.py): held (blue),
+behind it, coloured by its fate in the mirror on its line of force (simulation/observables/gyration_readings.py): held (blue),
 lost past a mirror (orange), outside the guiding centre's regime (violet, r_L / L_B above 0.3).
 
 A scene unit is SCALE / L metres, where L is the span of the sources. The scene's axis along which the sources are
@@ -20,7 +20,7 @@ import math
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen
 
-from simulation import gyration_readings as gyration
+from simulation.observables import gyration_readings as gyration
 from viz.film import recorder, render3d
 from viz.film.wire_film import (B_LINE, _font, badge, caption, ease, label, orbit, sci, smooth,
                                 title_card)  # fmt: skip
@@ -41,10 +41,10 @@ def _middles(vector):
 
 
 COMPUTED = [  # what each element of the frame is computed from, and what is a picture (the film's README)
-    ("Paths of the charges", "the run: simulation/charges.py, the Lorentz force of the sources' field, integrated"),
+    ("Paths of the charges", "the run: simulation/mechanics/charges.py, the Lorentz force of the sources' field, integrated"),
     ("Lines of B", "traced through the scene's own field (the sources' Biot-Savart sum) from fixed seeds"),
     ("Coils, poles", "the run's sources at their places and radii"),
-    ("Colour of a charge", "picture keyed to a reading: its fate in the mirror (simulation/gyration_readings.py)"),
+    ("Colour of a charge", "picture keyed to a reading: its fate in the mirror (simulation/observables/gyration_readings.py)"),
     ("Inset plots", "the run's readings (film.PLOT_READINGS) up to the clock"),
     ("Widths, colours, camera", "picture"),
     ("Tone", "one exposure and Reinhard's curve; no bloom, depth of field, grid, stars or grain"),
@@ -221,7 +221,7 @@ class BodiesFilm:
         if word == "fate":
             return ("lost" if self.past[name][k] else "held"), ""
         if word in ("L_swing", "J_drift"):
-            from simulation.language import principles_magnetic
+            from simulation.language.analysis import principles_magnetic
 
             if not hasattr(self, "_poincare"):
                 self._poincare = principles_magnetic.poincare(self.scene)
@@ -410,7 +410,7 @@ class BodiesFilm:
         return found
 
     def quoted(self, text, clock):
-        from simulation.language import film as film_module
+        from simulation.language.lowering import film as film_module
 
         def value_of(name, word):  # a number and its unit kept on one line of the caption
             return _number(*self.reading(name, word, clock)).replace(" ", "\u00a0") if name in self.read else None

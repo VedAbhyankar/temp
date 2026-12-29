@@ -22,7 +22,7 @@ Derivation: docs/notes/tier_notes/tier10.md, "A Lagrangian typed in the sandbox"
 
 TIER = (10, "")  # the tier that introduced this module
 
-from mathematics import numbers
+from mathematics.core import numbers
 from physics.analytical.lagrangian import LagrangianSystem
 
 FUNCTIONS = {"sin": numbers.sin, "cos": numbers.cos, "sqrt": numbers.sqrt,

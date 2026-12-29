@@ -31,8 +31,8 @@
   <p class="formula">r = c + <var>R</var> ê<sub>r</sub>,&emsp; v = <var>R</var>θ̇ ê<sub>θ</sub>,&emsp; a = <var>R</var>θ̈ ê<sub>θ</sub> − <var>R</var>θ̇² ê<sub>r</sub></p>
   {{code:physics/kinematics/curvilinear.py:circle}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.quantity import *
->>> from mathematics.vector import Vector2
+>>> from mathematics.core.quantity import *
+>>> from mathematics.geometry.vector import Vector2
 >>> from physics.kinematics import curvilinear
 >>> centre = Vector2(0.0 * METRE, 0.0 * METRE)
 >>> stone = curvilinear.circle(centre, decimal("2", METRE), Quantity(0.0), decimal("3", SECOND**-1))
@@ -81,7 +81,7 @@
   <h2><span class="sec">§4</span>Where the frame does not exist</h2>
   <p>T needs a direction of motion. A point on the rim of a rolling wheel stops each time it touches the ground, and there its speed's range holds zero: T, N and ρ are refused <a class="aid" href="correctness.html#assumption-A1.21">A1.21</a>. N needs a turn: on the S-bend's crossing the normal part's range holds zero: N has no direction and ρ is unbounded, infinite at the exact crossing where the osculating circle becomes the tangent line, so the curvature is reported with no N and no ρ <a class="aid" href="correctness.html#assumption-A1.22">A1.22</a>.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.angles import PI
+>>> from mathematics.special.angles import PI
 >>> rim = curvilinear.cycloid(centre, decimal("0.336", METRE), decimal("20", SECOND**-1))
 >>> curvilinear.intrinsic(rim.state(decimal("0.314", SECOND))).radius
 >>> curvilinear.intrinsic(rim.state(2.0 * PI / decimal("20", SECOND**-1)))

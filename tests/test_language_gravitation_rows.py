@@ -7,7 +7,8 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from simulation.language import pipeline, run as language_run
+from simulation.language import pipeline
+from simulation.language.analysis import run as language_run
 
 ROOT = Path(__file__).resolve().parents[1]
 G = 6.6743e-11

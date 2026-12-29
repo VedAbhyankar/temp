@@ -12,7 +12,7 @@ of freedom is one (arXiv:0911.1955v2, read 2026-10-12).
 """
 
 from physics.thermodynamics.units import KELVIN
-from simulation.data import Dataset, Source, measured
+from simulation.epistemic.data import Dataset, Source, measured
 
 FIXSEN = Source(
     "D. J. Fixsen, 'The Temperature of the Cosmic Microwave Background', The Astrophysical "

@@ -2,7 +2,7 @@
 by render3d.py and finished with captions and readouts in the film theme.
 
 Everything drawn is read from plain data space.py hands over: the charges' places at a time of either frame
-(simulation/wire_readings.py, lab_picture and rest_picture), the test charge's path, the field lines traced through
+(simulation/observables/wire_readings.py, lab_picture and rest_picture), the test charge's path, the field lines traced through
 the run's summed field, and the frame check's numbers with their ranges. This module computes no physics. A scene
 unit is the wire's spacing (UM scene units per metre, set by space.py).
 

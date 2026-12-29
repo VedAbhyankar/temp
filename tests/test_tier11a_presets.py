@@ -5,9 +5,10 @@ import re
 import pytest
 
 import simulation.presets.tier11a as module
-from mathematics import quantity
-from mathematics.quantity import METRE, Quantity, agrees
-from simulation import presets, readings
+from mathematics.core import quantity
+from mathematics.core.quantity import METRE, Quantity, agrees
+from simulation import presets
+from simulation.observables import readings
 from simulation.presets.tier11a import TIER11A_PRESETS
 from simulation.scene import Scene
 from tests.test_simulation_presets import SECTIONS

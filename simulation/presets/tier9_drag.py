@@ -12,7 +12,7 @@ with every range its inputs carry.
 
 import math
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -22,13 +22,13 @@ from mathematics.quantity import (
     decimal,
     sqrt,
 )
-from mathematics.angles import PI
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.special.angles import PI
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from physics.oscillation.air_drag import AirDrag
-from mathematics.units_oscillation import DENSITY, VISCOSITY
-from simulation.data import Measurement
+from mathematics.core.units_oscillation import DENSITY, VISCOSITY
+from simulation.epistemic.data import Measurement
 from simulation.datasets import find
 from simulation.datasets.sound import SOUND
 from simulation.datasets.st_pauls import AIR_GLOBES, BLADDERS, MERCURY_GLOBES

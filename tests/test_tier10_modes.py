@@ -14,8 +14,8 @@ proven too, and both its roots are below zero: it falls whichever way it is nudg
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, decimal
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import DIMENSIONLESS, METRE, decimal
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from physics.analytical import modes
 from physics.analytical.coordinates import Coordinates

@@ -23,7 +23,7 @@ The calls a preset and the sandbox make are FlowMixin's; the Scene inherits them
 
 import math
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -32,7 +32,7 @@ from mathematics.quantity import (
     Quantity,
     require,
 )
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 from physics.continuum import cavity, channel, cylinder, projection
 from physics.continuum.advection import CFL_TOLERANCE, courant_number
 

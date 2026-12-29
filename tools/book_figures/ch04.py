@@ -22,8 +22,8 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import METRE_PER_SECOND_SQUARED, SECOND, decimal
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE_PER_SECOND_SQUARED, SECOND, decimal
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from simulation import presets
 
@@ -152,7 +152,7 @@ def fall_together():
     """MASSES_FALL_TOGETHER run to its end: each body's landing event, as readings.event_rows gives
     them (name, noticed, window, calculator, validated), cached for the build."""
     if "rows" not in _FALL:
-        from simulation import readings
+        from simulation.observables import readings
 
         scene = _run("MASSES_FALL_TOGETHER")
         _FALL["rows"] = readings.event_rows(scene)

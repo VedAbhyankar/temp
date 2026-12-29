@@ -342,7 +342,7 @@ tier = "12"
 assumption = "A12.80"
 calls = [
   { method = "add_van_der_waals", unless = "critical_temperature", args = { name = "name", temperature = "temperature", volume = "volume", legs = "legs", tick_time = "tick_time" } },
-  { method = "add_van_der_waals", when = "critical_temperature", build = "simulation.language.engine_values.si_pair", build_args = { first = "critical_temperature", second = "critical_pressure" }, build_param = "critical", args = { name = "name", temperature = "temperature", volume = "volume", legs = "legs", tick_time = "tick_time" } },
+  { method = "add_van_der_waals", when = "critical_temperature", build = "simulation.language.lowering.engine_values.si_pair", build_args = { first = "critical_temperature", second = "critical_pressure" }, build_param = "critical", args = { name = "name", temperature = "temperature", volume = "volume", legs = "legs", tick_time = "tick_time" } },
 ]
 example = "van_der_waals \"Through boiling\"\n  temperature 0.9\n  volume 0.5\n  legs (10.0 s, 0.9, 0.5)"
 

@@ -1,12 +1,12 @@
 """The simulation layer's assumptions of Tier 7, as a registry of its own (consolidation item 111).
 
-Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption
 
 _SCENE = "simulation.scene.Scene"
-_CONTACT = "simulation.contacts"
+_CONTACT = "simulation.mechanics.contacts"
 _TOUCH = "tests/test_simulation_contacts.py::"
 
 ASSUMPTIONS = (
@@ -95,7 +95,7 @@ ASSUMPTIONS = (
         "static body's push changes the first two legitimately. Where a scene's universe bends "
         "A4.3 (A0.43) and two moving bodies touch, no law is promised, and the island's "
         "momentum must change by (1 - λ) Σ j n, the impulses' imbalance, or the step fails.",
-        [f"{_CONTACT}.Contact", f"{_CONTACT}._checked", "simulation.readings.contact_rows"],
+        [f"{_CONTACT}.Contact", f"{_CONTACT}._checked", "simulation.observables.readings.contact_rows"],
         [
             f"{_TOUCH}test_two_discs_meeting_off_centre_keep_the_islands_momentum_angular"
             "_momentum_and_energy",

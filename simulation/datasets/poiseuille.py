@@ -8,7 +8,7 @@ The gap is in docs/project/sources/TO_READ.md, to be read from the printed page;
 forms as they are cited in the secondary literature, and their page numbers are to be checked against the originals.
 """
 
-from simulation.data import Dataset, Source
+from simulation.epistemic.data import Dataset, Source
 
 HAGEN_1839 = Source(
     "G. H. L. Hagen, Über die Bewegung des Wassers in engen cylindrischen Röhren, Poggendorffs Annalen der Physik "

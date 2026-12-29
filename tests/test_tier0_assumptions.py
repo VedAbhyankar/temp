@@ -21,7 +21,13 @@ from registry_checks import ROOT, missing_tests, uncited_enforcers
 
 from physics.kinematics.line_particle import Particle1D
 from physics.assumptions.tier0 import ASSUMPTIONS
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
 
 ENGINE_TIER0 = ROOT / "physics" / "kinematics"
 

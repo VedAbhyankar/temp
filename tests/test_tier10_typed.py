@@ -9,10 +9,10 @@ overlapping ranges in the proven arithmetic.
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity
 from physics.analytical import catalog
 from physics.analytical.typed import TypedError, parse, typed_system
-from simulation import readings
+from simulation.observables import readings
 from simulation.scene import Scene
 
 KINETIC = "0.5 * mass * (r_dot^2 + r^2 * theta_dot^2)"

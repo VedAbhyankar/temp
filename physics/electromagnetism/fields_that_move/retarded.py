@@ -25,8 +25,8 @@ TIER = (11, "c")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import Quantity
-from mathematics import numbers
+from mathematics.core.quantity import Quantity
+from mathematics.core import numbers
 from physics.electromagnetism.fields_that_move import units
 
 LIGHT = units.C.value

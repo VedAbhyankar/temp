@@ -1,6 +1,6 @@
 """The simulation layer's assumptions of Tier 4, as a registry of its own (consolidation item 111).
 
-Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption
@@ -43,7 +43,7 @@ ASSUMPTIONS = (
             f"{_SCENE}._collide",
             "simulation.scene.Collision",
             "simulation.scene._reverses",
-            "simulation.readings.collision_rows",
+            "simulation.observables.readings.collision_rows",
         ],
         [
             f"{_COLLIDE}test_2kg_at_3m_per_s_sticking_to_1kg_at_rest_go_on_together_at_2_losing"
@@ -56,7 +56,7 @@ ASSUMPTIONS = (
         "A collision's velocity is no motion for a watch",
         "The velocity a collision sets is set in an instant: a watch starts over from it, as "
         "from an edit by hand, and the work account starts over too.",
-        [f"{_SCENE}._collide", "simulation.readings.work_done"],
+        [f"{_SCENE}._collide", "simulation.observables.readings.work_done"],
         [
             f"{_COLLIDE}test_a_collision_starts_the_work_account_over_and_a_snapshot_reads"
             "_contacts_and_momentum"
@@ -108,10 +108,10 @@ ASSUMPTIONS = (
         [
             f"{_SCENE}._collide",
             "simulation.scene._descartes_after",
-            "simulation.bends._law_admits",
-            "simulation.bends._law_withholds",
-            "simulation.interactions._collisions",
-            "simulation.interactions.check",
+            "simulation.epistemic.bends._law_admits",
+            "simulation.epistemic.bends._law_withholds",
+            "simulation.mechanics.interactions._collisions",
+            "simulation.mechanics.interactions.check",
             "physics.momentum.descartes.collide",
         ],
         [

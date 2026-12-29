@@ -8,9 +8,9 @@ beside them. The Millennium Bridge's figures are Dallard et al.'s own, by page. 
 crowd of about 165 walkers is untraced and is left out (docs/project/sources/TO_READ.md).
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Dimension
-from mathematics.units_dynamics import KILOGRAM
-from simulation.data import Dataset, Source, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Dimension
+from mathematics.core.units_dynamics import KILOGRAM
+from simulation.epistemic.data import Dataset, Source, stated
 
 FREQUENCY = Dimension(time=-1)
 PER_WALKER = Dimension(mass=1, time=-1)  # N s/m: a force per unit of velocity

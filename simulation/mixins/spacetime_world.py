@@ -30,14 +30,20 @@ from __future__ import annotations
 import ctypes
 import math
 
-from mathematics import symbolic as S
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, Quantity
-from mathematics.vector import Vector2, Vector3
+from mathematics.analysis import symbolic as S
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    Quantity,
+)
+from mathematics.geometry.vector import Vector2, Vector3
 from physics.kinematics import curvilinear
 from physics.relativity.general import solutions, weak_field
 from physics.relativity.general.spacetime import Metric
-from simulation.language import emit_targets
-from simulation.language.emit_program import hamilton_program
+from simulation.language.codegen import emit_targets
+from simulation.language.codegen.emit_program import hamilton_program
 
 C = 299792458.0
 G = weak_field.G_NEWTON

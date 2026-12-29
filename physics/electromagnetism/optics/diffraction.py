@@ -14,9 +14,9 @@ TIER = (11, "d")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, Quantity, require, sqrt
-from mathematics import trigonometric as functions
-from mathematics.complex_numbers import ONE, Complex, expi
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Quantity, require, sqrt
+from mathematics.special import trigonometric as functions
+from mathematics.geometry.complex_numbers import ONE, Complex, expi
 from physics.electromagnetism.optics.interference import sinc, wavenumber
 
 SERIES_REACH = 3.0  # Fresnel's integrals by their series up to |u| = 3, by DLMF 7.12 beyond

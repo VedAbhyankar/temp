@@ -19,7 +19,13 @@ import pytest
 
 from physics.kinematics import line_closed_form as closed_form, rate_law
 from physics.kinematics.line_particle import Particle1D
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, Quantity
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    Quantity,
+)
 
 PER_SECOND = SECOND**-1
 SEED = 20261019

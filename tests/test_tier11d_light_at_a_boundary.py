@@ -9,7 +9,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     IndeterminateError,
@@ -19,8 +19,8 @@ from mathematics.quantity import (
     sqrt,
 )
 from physics.electromagnetism.optics import fresnel, layers
-from mathematics import trigonometric as functions
-from mathematics.complex_numbers import Complex, expi, sqrt as complex_sqrt
+from mathematics.special import trigonometric as functions
+from mathematics.geometry.complex_numbers import Complex, expi, sqrt as complex_sqrt
 
 DEG = functions.PI / 180.0
 N_BK7 = decimal("1.51680", DIMENSIONLESS)

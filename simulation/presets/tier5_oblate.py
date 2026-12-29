@@ -16,11 +16,18 @@ the planet".
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from mathematics import angles
-from mathematics.vector import Vector3
-from mathematics.units_dynamics import KILOGRAM
-from mathematics import calculus
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    decimal,
+)
+from mathematics.special import angles
+from mathematics.geometry.vector import Vector3
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.analysis import calculus
 from physics.gravitation import oblate
 from physics.rotation import nodes
 from physics.gravitation.fields import PlanetField
@@ -30,7 +37,7 @@ from physics.gravitation.units import (
     EARTH_J2,
     MOON_RADIUS,
 )
-from simulation.data import Measurement
+from simulation.epistemic.data import Measurement
 from simulation.datasets.mission_orbits import MISSION_ORBITS
 from simulation.presets.evidence import named
 from simulation.presets.programs import from_programs

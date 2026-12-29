@@ -19,7 +19,7 @@ from physics.quantum.atom.angular import (
     sphere_gram,
     spherical_harmonic,
 )
-from simulation.orbital_readings import probability_density
+from simulation.observables.orbital_readings import probability_density
 
 SAMPLE_ANGLES = [(0.3, 0.2), (1.1, 2.5), (2.0, -1.3), (2.9, 4.4)]
 

@@ -8,7 +8,7 @@ its tables are not read (simulation/datasets/poiseuille.py). The breakdown is re
 above h^2 / (4 nu) is refused (A13a.3.4). Build calls only the Scene's public methods.
 """
 
-from mathematics.quantity import SECOND, decimal
+from mathematics.core.quantity import SECOND, decimal
 from simulation.presets.preset import Preset
 
 CHANNEL_VISCOSITY = (

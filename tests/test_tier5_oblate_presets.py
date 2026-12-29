@@ -5,9 +5,10 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from mathematics import vector
-from simulation import presets, readings
+from mathematics.core import quantity
+from mathematics.geometry import vector
+from simulation import presets
+from simulation.observables import readings
 from simulation.presets import tier5_oblate
 from simulation.presets.tier5_oblate import TIER5_OBLATE_PRESETS
 from simulation.scene import Scene

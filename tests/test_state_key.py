@@ -15,7 +15,8 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from simulation import presets, readings  # noqa: E402
+from simulation import presets  # noqa: E402
+from simulation.observables import readings
 from simulation.scene import READERS, Scene, counted_calls  # noqa: E402
 
 SAMPLE = ("BALL_DROP", "DOUBLE_PENDULUM_TWINS", "STEEL_CRADLE", "MAGNETIC_BOTTLE", "ADAMS_PLANET")

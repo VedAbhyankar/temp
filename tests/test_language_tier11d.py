@@ -20,8 +20,10 @@ from pathlib import Path
 import pytest
 
 from physics import tiers
-from simulation.language import engine_values, lower, signatures, tables
-from simulation.language.syntax import Block, TokenKind
+from simulation.language.lowering import engine_values, lower
+from simulation.language.checker import signatures
+from simulation.language.frontend import tables
+from simulation.language.frontend.syntax import Block, TokenKind
 from simulation.scene import Scene
 from tests.test_language_tier00 import _checkable, _construct, _lines
 
@@ -167,7 +169,7 @@ def test_each_tier11d_program_lowers_once_its_header_names_the_ladder_label(tabl
 
 
 def test_the_corpus_states_tier11d_constructs_that_check(table):
-    """Decision A10.5: tools/migrate.py writes the rows of Tier 11d; each line of them checks against its row."""
+    """Decision A10.5: tools/bench/migrate.py writes the rows of Tier 11d; each line of them checks against its row."""
     found = []
     for path in _corpus():
         for depth, tokens in _lines(path.read_text(encoding="utf-8")):

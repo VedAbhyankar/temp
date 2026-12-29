@@ -7,8 +7,8 @@ Derivation: docs/notes/tier_notes/tier11a.md, "A current turns a needle".
 
 TIER = (11, "a")  # the tier that introduced this module
 
-from mathematics.vector import Vector
-from mathematics import calculus
+from mathematics.geometry.vector import Vector
+from mathematics.analysis import calculus
 
 
 def _dot(moment, field):

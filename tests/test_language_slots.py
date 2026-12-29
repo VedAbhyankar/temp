@@ -1,4 +1,4 @@
-"""Sprint B18a of docs/project/plans/language_spec.md (section 12.2): the slots' types, checked by simulation/language/check.py.
+"""Sprint B18a of docs/project/plans/language_spec.md (section 12.2): the slots' types, checked by simulation/language/checker/check.py.
 
 S18: a slot's value has its slot's type, refused at the value's span with both types written as units (E401). S14: a
 count is a whole number with no unit (E412). S15: a switch takes on or off (E418), a word slot one of its words (E413).
@@ -18,8 +18,9 @@ import pytest
 
 from types import SimpleNamespace
 
-from simulation.language import check, errors, evaluate, names, parser, tables
-from simulation.language import syntax as S
+from simulation.language.checker import check, evaluate
+from simulation.language.frontend import errors, names, parser, tables
+from simulation.language.frontend import syntax as S
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = ROOT / "tests" / "language" / "accepted"

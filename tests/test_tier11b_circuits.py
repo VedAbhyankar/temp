@@ -4,8 +4,8 @@ voltage law and checked against its closed form."""
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, agrees
-from mathematics.angles import PI
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, agrees
+from mathematics.special.angles import PI
 from physics.oscillation import closed_form
 from physics.electromagnetism.charge.units import AMPERE, FARAD, HENRY, OHM, VOLT
 from physics.electromagnetism.induction import circuit

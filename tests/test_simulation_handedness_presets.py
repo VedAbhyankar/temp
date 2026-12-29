@@ -4,9 +4,10 @@ left-handed world, and the flat cross product at its start and at its landing.""
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from physics.kinematics import helix
-from simulation import handedness, presets
+from simulation.observables import handedness
+from simulation import presets
 from simulation.scene import Scene
 
 

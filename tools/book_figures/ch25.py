@@ -27,7 +27,7 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -37,13 +37,13 @@ from mathematics.quantity import (
     decimal,
     sqrt,
 )
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, SIDEREAL_RATES, SUN_GM
 from physics.relativity.general import clocks, metric, schwarzschild
 from physics.relativity.general.metric import C
 from physics.thermodynamics.units import DALTON, GAS_CONSTANT
 from physics.stars.units import SOLAR_RADIUS
-from simulation.data import compare
+from simulation.epistemic.data import compare
 from simulation.datasets.gravity_clocks import GRAVITY_CLOCKS, TABLE_I_BOTTOM, TABLE_I_TOP
 from simulation.datasets.relativity import RELATIVITY
 

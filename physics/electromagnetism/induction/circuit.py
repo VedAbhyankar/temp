@@ -11,9 +11,9 @@ Derivation: docs/notes/tier_notes/tier11b.md, "The circuit is Tier 9's oscillato
 
 TIER = (11, "b")  # the tier that introduced this module
 
-from mathematics.quantity import require, sqrt
+from mathematics.core.quantity import require, sqrt
 from physics.oscillation import closed_form
-from mathematics.elementary import atan, exp
+from mathematics.special.elementary import atan, exp
 from physics.electromagnetism.charge.units import FARAD, HENRY, OHM, VOLT
 
 

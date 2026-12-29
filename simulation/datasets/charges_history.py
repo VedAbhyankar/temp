@@ -9,8 +9,8 @@ of air, the plates' distance, the voltmeter, the cross-hairs) carry his stated m
 rectangular distributions (A0.40).
 """
 
-from mathematics.quantity import DIMENSIONLESS
-from simulation.data import Dataset, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS
+from simulation.epistemic.data import Dataset, Source, measured, stated
 
 GEIGER_MARSDEN_1913 = Source(
     "H. Geiger and E. Marsden, 'The laws of deflexion of alpha particles through large angles', "

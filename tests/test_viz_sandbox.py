@@ -28,8 +28,9 @@ from PySide6.QtCore import Qt  # noqa: E402
 
 from physics.kinematics import line_particle as particle_module  # noqa: E402
 from registry_checks import ROOT  # noqa: E402
-from simulation import presets, readings  # noqa: E402
-from viz.formatting import figure_text  # noqa: E402
+from simulation import presets  # noqa: E402
+from simulation.observables import readings
+from viz.chrome.formatting import figure_text  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -275,7 +276,7 @@ def test_the_explainer_marks_the_paragraph_for_the_moment_on_the_clock(window):
 
 
 def test_a_moment_in_days_or_grouped_digits_is_read_in_seconds(window):
-    from viz.guide_panels import moment_opening
+    from viz.controls.guide_panels import moment_opening
 
     assert moment_opening("t = 87.9 days. Back at perihelion") == pytest.approx(87.9 * 86400)
     assert moment_opening("t = 343 200 s. The probe passes halfway") == 343200
@@ -395,7 +396,7 @@ def test_the_drawer_folds_away_and_opens_again(window):
 
 
 def test_the_evidence_page_sets_each_theory_beside_its_measurement(window, monkeypatch):
-    from simulation.data import Measurement, UpperLimit
+    from simulation.epistemic.data import Measurement, UpperLimit
     from simulation.datasets import find
 
     measured = find("GRAVITATION")["G"]

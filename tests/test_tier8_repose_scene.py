@@ -28,7 +28,7 @@ def test_a_block_held_on_a_slope_counts_its_rest_time_and_reads_mu_s_at_it():
 def test_the_saturating_law_reaches_the_pair_and_reads_mu_s_at_the_rest_time():
     """A8.24: a scene takes the saturating form as a SaturatingRepose; the pair holds it, and its
     sticking coefficient at a rest time is the law's at that time."""
-    from mathematics.quantity import DIMENSIONLESS, decimal
+    from mathematics.core.quantity import DIMENSIONLESS, decimal
     from physics.constraints.friction import SaturatingRepose, STICKS
 
     scene = Scene()
@@ -49,9 +49,9 @@ def test_the_saturating_law_reaches_the_pair_and_reads_mu_s_at_the_rest_time():
 def test_the_readings_show_the_rest_law_and_the_rest_time_of_a_resting_pair():
     """A8.24, the sandbox's readout: a pair's law as its three numbers, and each touching pair's
     seconds at rest (the block of the scene above, held for 0.2 s)."""
-    from mathematics.quantity import DIMENSIONLESS, decimal
+    from mathematics.core.quantity import DIMENSIONLESS, decimal
     from physics.constraints.friction import SaturatingRepose
-    from simulation import readings
+    from simulation.observables import readings
 
     scene = Scene()
     tier8_presets._block_on_a_slope(scene, "5", "mild steel", STATIC, SLIDING, stop="0.2")
@@ -71,7 +71,7 @@ def test_the_readings_show_the_rest_law_and_the_rest_time_of_a_resting_pair():
 def test_a_pair_starts_with_its_rest_age_already_counted():
     """A8.24: set_rest_age starts a touching pair's counter at the rest age; the counter runs on
     from it while the block sticks."""
-    from mathematics.quantity import SECOND, decimal
+    from mathematics.core.quantity import SECOND, decimal
 
     scene = Scene()
     tier8_presets._block_on_a_slope(scene, "5", "mild steel", STATIC, SLIDING, stop="0.05")

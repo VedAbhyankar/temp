@@ -15,13 +15,13 @@ own correction, about 1.04 x 10^-4 of it at 2 degrees.
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, agrees, decimal
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, agrees, decimal
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from physics.analytical import integrators
 from physics.analytical.coordinates import Coordinates, State
 from physics.analytical.lagrangian import LagrangianSystem
-from mathematics.numbers import cos, sin, vector
+from mathematics.core.numbers import cos, sin, vector
 from physics.analytical.potentials import planet_pull
 
 G_GROUND = 3.986004418e14 / 6371008.8**2  # 9.82022 m/s^2

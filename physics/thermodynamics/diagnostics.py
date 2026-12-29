@@ -13,7 +13,7 @@ TIER = (12, "")  # the tier that introduced this module
 import math
 
 from physics.energy import energy
-from mathematics import statistics
+from mathematics.spectral import statistics
 from physics.thermodynamics.units import BOLTZMANN, KELVIN, pressure_unit
 
 

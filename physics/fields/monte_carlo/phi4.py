@@ -42,7 +42,7 @@ TIER = (17, "c")  # the tier that introduced this module
 import math
 
 from physics.thermodynamics import ising_exact
-from mathematics.montecarlo import Estimate, jackknife
+from mathematics.spectral.montecarlo import Estimate, jackknife
 
 ISING_KAPPA_CRITICAL = 1.0 / ising_exact.critical_temperature().value  # K_c = (1/2) ln(1 + sqrt 2), A17c.6
 CONTINUUM_RATIO_MINIMUM = 10.0  # A17c.7: (a/xi)^2 <= 1e-2 bounds O(a^2) at 1 per cent, so xi/a >= 10

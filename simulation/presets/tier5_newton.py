@@ -8,7 +8,7 @@ out in full so its explainer can show the very same code. Each evidence function
 scene's universe and sets each law's prediction beside the measured figures (A0.40).
 """
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     between,
     Quantity,
@@ -18,8 +18,8 @@ from mathematics.quantity import (
     decimal,
     sqrt,
 )
-from mathematics.angles import PI
-from mathematics.vector import Vector2
+from mathematics.special.angles import PI
+from mathematics.geometry.vector import Vector2
 from physics.gravitation.fields import INVERSE_SQUARE
 from physics.gravitation.units import EARTH_GM, SIDEREAL_RATES
 from simulation.datasets.third_law import (

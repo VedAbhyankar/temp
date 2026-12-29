@@ -6,7 +6,7 @@ Each build function calls the Scene's public methods and nothing else, so its ex
 show the very same code.
 """
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from physics.thermodynamics import cycles
 from physics.thermodynamics.units import KELVIN
 from simulation.datasets.engines import ENGINES, PLANTS, temperatures

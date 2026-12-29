@@ -6,8 +6,8 @@ The build function calls the Scene's public methods and nothing else, so its exp
 show the very same code.
 """
 
-from mathematics.quantity import METRE, SECOND, decimal
-from mathematics.vector import Vector
+from mathematics.core.quantity import METRE, SECOND, decimal
+from mathematics.geometry.vector import Vector
 from physics.electromagnetism.charge.units import ELECTRON_MASS
 from physics.thermodynamics.units import KELVIN
 from simulation.presets.preset import Preset

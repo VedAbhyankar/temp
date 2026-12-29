@@ -9,11 +9,11 @@ import math
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.oscillation import closed_form, falling_slinky
-from mathematics.units_oscillation import STIFFNESS
+from mathematics.core.units_oscillation import STIFFNESS
 from simulation.scene import Scene
 
 

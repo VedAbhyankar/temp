@@ -32,7 +32,7 @@ Derivation and checks: docs/notes/tier_notes/tier11c.md, "The density row".
 
 TIER = (10, "")  # the tier that introduced this module: the action of a continuous system (Goldstein, ch. 13)
 
-from mathematics import symbolic as S
+from mathematics.analysis import symbolic as S
 
 AXES = "xyz"
 COORDS = ("coord_x", "coord_y", "coord_z")

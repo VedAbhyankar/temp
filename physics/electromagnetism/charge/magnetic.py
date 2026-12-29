@@ -11,12 +11,12 @@ Derivation: docs/notes/tier_notes/tier11a.md, "A current turns a needle" and "Li
 
 TIER = (11, "a")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, IndeterminateError, Quantity, require
-from mathematics.angles import PI
-from mathematics.vector import Vector
-from mathematics.calculus import sqrt
+from mathematics.core.quantity import METRE, IndeterminateError, Quantity, require
+from mathematics.special.angles import PI
+from mathematics.geometry.vector import Vector
+from mathematics.analysis.calculus import sqrt
 from physics.rotation.body import perpendicular
-from mathematics import elliptic_integrals as elliptic, elementary as functions
+from mathematics.special import elliptic_integrals as elliptic, elementary as functions
 from physics.electromagnetism.charge.units import (
     AMPERE,
     AMPERE_METRE_SQUARED,

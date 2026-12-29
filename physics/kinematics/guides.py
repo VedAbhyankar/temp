@@ -9,7 +9,7 @@ TIER = (1, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import Quantity
+from mathematics.core.quantity import Quantity
 from physics.kinematics import curvilinear, helix as helix_module
 
 UNIT_RATE = Quantity(1.0, curvilinear.PER_SECOND)  # the parameter advances one radian per unit of it

@@ -8,8 +8,8 @@ moons' particles of the run before: the moons stood still, and the laws read BRO
 
 from pathlib import Path
 
-from mathematics.quantity import agrees
-from simulation.language import run as language_run
+from mathematics.core.quantity import agrees
+from simulation.language.analysis import run as language_run
 
 PROGRAM = Path(__file__).resolve().parents[1] / "worlds" / "tier5" / "GALILEAN_MOONS.scene"
 

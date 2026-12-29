@@ -15,7 +15,7 @@ whose tangent of 45° is 10 000 (p. 282), and their errors are those of that tab
 printing.
 """
 
-from simulation.data import Source
+from simulation.epistemic.data import Source
 
 TWO_NEW_SCIENCES_TABLES = Source(
     "Galileo Galilei, Dialogues Concerning Two New Sciences (Leiden, 1638), trans. H. Crew and A. de Salvio "

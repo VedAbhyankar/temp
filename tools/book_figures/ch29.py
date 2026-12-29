@@ -31,7 +31,7 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import METRE, SECOND, decimal
+from mathematics.core.quantity import METRE, SECOND, decimal
 from physics.thermodynamics import brownian
 from physics.thermodynamics.units import BOLTZMANN, KELVIN, PASCAL_SECOND
 from physics.continuum import diffusion

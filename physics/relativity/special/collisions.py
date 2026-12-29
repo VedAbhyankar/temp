@@ -11,9 +11,9 @@ Derivation: docs/notes/tier_notes/tier13b.md, "Heavier when stuck".
 
 TIER = (13, "b")  # the tier that introduced this module
 
-from mathematics.quantity import sqrt
+from mathematics.core.quantity import sqrt
 from physics.relativity.special import lorentz
-from mathematics.spacetime import C, FourVector
+from mathematics.geometry.spacetime import C, FourVector
 
 
 def total(four_vectors):

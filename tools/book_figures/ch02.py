@@ -28,7 +28,7 @@ from book_figures.ch0_marks import (
 )
 from physics.kinematics import line_closed_form as closed_form
 from physics.kinematics.line_particle import Particle1D
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -36,14 +36,14 @@ from mathematics.quantity import (
     SECOND,
     decimal,
 )
-from simulation import readings
-from simulation.data import Source, compare, scatter_estimated
+from simulation.observables import readings
+from simulation.epistemic.data import Source, compare, scatter_estimated
 from simulation.presets import find_preset, load
-from simulation.uniform_field import surface_pull, uniform_field_model_error
+from simulation.mechanics.uniform_field import surface_pull, uniform_field_model_error
 
 # The pull of the Earth at its mean radius, G M / R², from the planet record (A5.27): the
 # acceleration of every fall in the chapter, constant over a drop to within the model error
-# 2 g_R h / R of a uniform field (simulation/uniform_field.py).
+# 2 g_R h / R of a uniform field (simulation/mechanics/uniform_field.py).
 G_R = surface_pull("earth")
 
 # --- folio 107v -----------------------------------------------------------------------------
@@ -310,7 +310,7 @@ def g_model_error(height="20"):
 def kater_pull():
     """g at London from Kater's seconds pendulum of 1818, g = π² L for a period of 2 s, with
     the standard uncertainty of the mean of his twelve runs: (g, σ), in m/s²."""
-    from mathematics.angles import PI
+    from mathematics.special.angles import PI
     from simulation.datasets.seconds_pendulum import KATER
 
     length = KATER["Kater's seconds pendulum, London, Shuckburgh's scale"]
@@ -427,7 +427,7 @@ def plane_apparatus():
 #
 # Exact arithmetic is done in Fraction where the text quotes a number that rests on no measured
 # figure (the folio's ranges from its least count, Zeno's sums, the bisection); the fall's numbers
-# carry the range of g_R through the Quantity arithmetic of mathematics/quantity.py.
+# carry the range of g_R through the Quantity arithmetic of mathematics/core/quantity.py.
 
 from fractions import Fraction  # noqa: E402
 
@@ -662,7 +662,7 @@ def chord_bisection():
 def dual_speed(t="1"):
     """The derivative of x = 1/2 g_R t^2 at t seconds, by mathematics.exponential.derivative,
     which evaluates the function once on a dual number (A5.18): g_R t with g_R's range."""
-    from mathematics.exponential import derivative
+    from mathematics.special.exponential import derivative
 
     return derivative(lambda s: 0.5 * G_R * s * s, decimal(t, SECOND))
 

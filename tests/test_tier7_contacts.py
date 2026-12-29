@@ -35,7 +35,7 @@ The scenarios, at the engine:
 
 import math
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -44,13 +44,13 @@ from mathematics.quantity import (
     agrees,
     decimal,
 )
-from mathematics import angles
-from mathematics.vector import Vector2
-from mathematics.vector import agrees as vectors_agree
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.special import angles
+from mathematics.geometry.vector import Vector2
+from mathematics.geometry.vector import agrees as vectors_agree
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.rotation import shapes
 from physics.rotation.body import RigidBody
-from mathematics.units_rotation import RADIAN_PER_SECOND, RADIAN_PER_SECOND_SQUARED
+from mathematics.core.units_rotation import RADIAN_PER_SECOND, RADIAN_PER_SECOND_SQUARED
 from physics.collision import broad, narrow, outline, solver
 from physics.assumptions.tier7 import ASSUMPTIONS
 from physics.collision.static import StaticBody

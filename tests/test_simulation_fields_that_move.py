@@ -3,10 +3,11 @@ charges in either formulation, and the what ifs flagged."""
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from physics.electromagnetism.fields_that_move import retarded
 from physics.electromagnetism.fields_that_move.units import AMPERE, COULOMB, VOLT_PER_METRE
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 from simulation.scene import Scene
 
 

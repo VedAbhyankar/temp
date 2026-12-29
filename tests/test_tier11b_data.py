@@ -1,8 +1,8 @@
 """Tier 11b's measured data: every figure keeps its source and where in it; a figure printed
 with no uncertainty gives no verdict (docs/guides/data.md, A0.40)."""
 
-from mathematics.quantity import METRE_PER_SECOND, decimal
-from simulation import data
+from mathematics.core.quantity import METRE_PER_SECOND, decimal
+from simulation.epistemic import data
 from simulation.datasets import find
 
 

@@ -4,13 +4,19 @@ import math
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, IndeterminateError, Quantity, agrees
-from mathematics import angles
-from mathematics.angles import PI
-from mathematics.vector import Vector2, Vector3
-from mathematics.units_dynamics import NEWTON
-from mathematics import calculus
-from mathematics.calculus import sqrt
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    IndeterminateError,
+    Quantity,
+    agrees,
+)
+from mathematics.special import angles
+from mathematics.special.angles import PI
+from mathematics.geometry.vector import Vector2, Vector3
+from mathematics.core.units_dynamics import NEWTON
+from mathematics.analysis import calculus
+from mathematics.analysis.calculus import sqrt
 from physics.electromagnetism.charge import closed_form, dipole, lorentz, magnetic
 from physics.electromagnetism.charge.units import AMPERE, AMPERE_METRE_SQUARED, COULOMB, MU0, TESLA
 
@@ -136,7 +142,7 @@ def test_a_flat_scene_refuses_a_magnet_in_its_plane_and_a_field_along_it():
 def test_k_and_e_and_the_series_functions_hold_their_exact_values():
     import math
 
-    from mathematics import elliptic_integrals as elliptic, elementary as functions
+    from mathematics.special import elliptic_integrals as elliptic, elementary as functions
 
     assert agrees(elliptic.k_integral(Quantity(0.25)), Quantity(1.6857503548, radius=1e-10))
     assert agrees(elliptic.e_integral(Quantity(0.25)), Quantity(1.4674622093, radius=1e-10))

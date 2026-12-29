@@ -8,8 +8,15 @@ simulation/datasets/electroweak.py.
 
 import math
 
-from mathematics.units_energy import JOULE
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.core.units_energy import JOULE
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    decimal,
+)
 from physics.fields.standard_model.constants import (
     ALPHA_MZ,
     ALPHA_S_Z,
@@ -25,7 +32,7 @@ from physics.fields.standard_model.widths import (
     total_width_for_kinds,
 )
 from physics.fields.standard_model.wmass import loop_residual, tree_w_mass
-from simulation.data import Measurement
+from simulation.epistemic.data import Measurement
 from simulation.datasets.electroweak import ELECTROWEAK, LEP, MEV
 from simulation.presets.preset import Preset
 

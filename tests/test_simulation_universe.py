@@ -10,12 +10,13 @@ law a bend withdraws is no longer promised, and the Laws table names the bend.
 
 import pytest
 
-from mathematics.enforcement import IndeterminateError
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.enforcement import IndeterminateError
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.rotation import shapes
-from simulation import readings, universe
+from simulation.observables import readings
+from simulation.epistemic import universe
 from simulation.scene import Scene
 from simulation import world as world_module
 
@@ -237,7 +238,7 @@ def _discs_with_reaction(reaction):
 
 def test_an_uncertain_reaction_widens_both_discs_velocities_to_the_ends_of_its_range():
     # j' = 4 m/s m / (1 + λ'): the object leaves at 4 / (1 + λ'), the cue at 2 - 4 λ' / (1 + λ')
-    from mathematics.quantity import Quantity
+    from mathematics.core.quantity import Quantity
 
     v = _discs_with_reaction(Quantity(0.5, DIMENSIONLESS, 0.1))
     for name, at in (("Object", lambda r: 4 / (1 + r)), ("Cue", lambda r: 2 - 4 * r / (1 + r))):
@@ -279,7 +280,7 @@ def _pair(signs="either", radius=None):
 
 
 def test_a_negative_mass_is_refused_in_our_universe_and_zero_in_every_universe():
-    from mathematics.quantity import Quantity
+    from mathematics.core.quantity import Quantity
     from physics.dynamics.closed_form import checked_mass
 
     scene = Scene(step_size=decimal("0.01", SECOND), axes=2)

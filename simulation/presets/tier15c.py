@@ -6,8 +6,8 @@ and sets its deflection beside 1919 and VLBI (simulation/datasets/light_deflecti
 uncertainties (A0.40).
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity
-from mathematics.vector import Vector2
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity
+from mathematics.geometry.vector import Vector2
 from physics.gravitation.units import GM as GM_DIMENSION
 from physics.gravitation.units import SUN_GM
 from physics.relativity.general import deflection, shapiro

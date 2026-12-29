@@ -5,7 +5,7 @@ twice across the engine's and the simulation's registries."""
 from registry_checks import missing_tests, numbered, uncited_enforcers
 
 from physics.assumptions.tier8 import ASSUMPTIONS
-from simulation.constraint_assumptions import TIER8_ASSUMPTIONS as SIMULATION
+from simulation.epistemic.constraint_assumptions import TIER8_ASSUMPTIONS as SIMULATION
 
 
 def test_every_tier_8_assumption_names_code_that_cites_it_and_tests_that_exist():
@@ -24,7 +24,7 @@ def test_the_engine_and_the_simulation_share_the_tiers_numbers_once():
 
 
 def test_a8_3_is_bendable_and_names_a0_43():
-    from simulation import universe
+    from simulation.epistemic import universe
 
     [bend] = [a for a in ASSUMPTIONS if a.id == "A8.3"]
     assert "A0.43" in bend.statement

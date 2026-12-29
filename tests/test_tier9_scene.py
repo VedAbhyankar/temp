@@ -12,13 +12,13 @@ import math
 import pytest
 from registry_checks import missing_tests, numbered, uncited_enforcers
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics.units_oscillation import CUBIC_STIFFNESS, DAMPING, PER_SECOND, STIFFNESS
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_oscillation import CUBIC_STIFFNESS, DAMPING, PER_SECOND, STIFFNESS
 from physics.rotation import shapes
-from simulation import readings
-from simulation.assumptions import TIER9_ASSUMPTIONS
+from simulation.observables import readings
+from simulation.epistemic.assumptions import TIER9_ASSUMPTIONS
 from simulation.scene import Scene
 
 

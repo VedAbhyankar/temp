@@ -450,12 +450,12 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="239">    turn = -omega.cross(tensor.apply(omega))</span>
 <span class="ln" data-n="240">    <span class="t-k">return</span> tensor.solve(turn <span class="t-k">if</span> torque <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> torque + turn)</span></code></pre></div></figure>
   <p>The racket of the preset is a solid ellipsoid of 0.3 kg with semi-axes 0.34 m along the handle, 0.14 m across the strings and 0.012 m through the face. Its moments follow from the function above:</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
-<span class="in">&gt;&gt;&gt; from mathematics.vector import Vector3</span>
-<span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.core.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from mathematics.geometry.vector import Vector3</span>
+<span class="in">&gt;&gt;&gt; from mathematics.core.units_dynamics import KILOGRAM</span>
 <span class="in">&gt;&gt;&gt; from physics.rotation import closed_form_space</span>
 <span class="in">&gt;&gt;&gt; from physics.rotation.space import Ellipsoid, InertiaTensor</span>
-<span class="in">&gt;&gt;&gt; from mathematics.units_rotation import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND</span>
+<span class="in">&gt;&gt;&gt; from mathematics.core.units_rotation import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND</span>
 <span class="in">&gt;&gt;&gt; racket = Ellipsoid(decimal("0.34", METRE), decimal("0.14", METRE), decimal("0.012", METRE))</span>
 <span class="in">&gt;&gt;&gt; racket.moments(decimal("0.3", KILOGRAM))</span>
 <span class="out">(Quantity(0.00118464, kg m^2, radius=1.3010426069826053e-18), Quantity(0.006944640000000002, kg m^2, radius=6.938893903907228e-18), Quantity(0.008112000000000001, kg m^2, radius=6.938893903907228e-18))</span>

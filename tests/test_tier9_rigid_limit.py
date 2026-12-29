@@ -7,14 +7,20 @@ and stays inside the band. A body given a material carries its crossing time and
 blow's band in its contacts' records; one with none is rigid by assumption (A7.21).
 """
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.rotation import shapes
 from physics.oscillation import rigid_limit
-from mathematics.units_oscillation import STIFFNESS
-from simulation import readings
-from simulation.rigidity import RIGID, bar_speed
+from mathematics.core.units_oscillation import STIFFNESS
+from simulation.observables import readings
+from simulation.mechanics.rigidity import RIGID, bar_speed
 from simulation.scene import Scene
 
 

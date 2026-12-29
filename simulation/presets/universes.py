@@ -6,7 +6,7 @@ one it is. Each build function calls the Scene's public methods and nothing else
 out in full so its explainer can show the very same code.
 """
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -14,10 +14,10 @@ from mathematics.quantity import (
     SECOND,
     decimal,
 )
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM  # NEWTON: names the explainers' code takes
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM  # NEWTON: names the explainers' code takes
 from physics.rotation import shapes
-from mathematics.units_oscillation import LIGHT, STIFFNESS
+from mathematics.core.units_oscillation import LIGHT, STIFFNESS
 from simulation.presets.preset import Preset
 from simulation.presets.programs import from_programs
 

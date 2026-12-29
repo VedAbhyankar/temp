@@ -1,11 +1,11 @@
-"""The Lessons window sets the notes' LaTeX as Unicode text (viz/latex_text.py)."""
+"""The Lessons window sets the notes' LaTeX as Unicode text (viz/chrome/latex_text.py)."""
 
 import re
 
 import pytest
 
 from registry_checks import ROOT
-from viz.latex_text import DISPLAY, convert, text_of
+from viz.chrome.latex_text import DISPLAY, convert, text_of
 
 CASES = [
     (r"a_{n+1} = \frac{a_n + b_n}{2}", "aₙ₊₁ = (aₙ + bₙ)/2"),

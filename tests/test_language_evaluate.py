@@ -16,9 +16,10 @@ from fractions import Fraction
 
 import pytest
 
-from mathematics.quantity import Dimension, Quantity
-from mathematics.vector import Vector
-from simulation.language import errors, evaluate, expressions, lexer, syntax, tables, types
+from mathematics.core.quantity import Dimension, Quantity
+from mathematics.geometry.vector import Vector
+from simulation.language.frontend import errors, lexer, syntax, tables
+from simulation.language.checker import evaluate, expressions, types
 
 FILE = "scene.scene"
 TABLE = tables.load().units

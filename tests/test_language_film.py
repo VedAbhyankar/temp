@@ -16,8 +16,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from simulation.language import film as film_module  # noqa: E402
-from simulation.language import form as F  # noqa: E402
+from simulation.language.lowering import film as film_module  # noqa: E402
+from simulation.language.lowering import form as F  # noqa: E402
 from simulation.language import pipeline  # noqa: E402
 
 BODY = """scene "A launch, filmed"

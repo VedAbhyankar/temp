@@ -12,7 +12,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     SECOND,
@@ -21,14 +21,14 @@ from mathematics.quantity import (
     agrees,
     decimal,
 )
-from mathematics.vector import Vector2
-from mathematics.vector import agrees as vectors_agree
+from mathematics.geometry.vector import Vector2
+from mathematics.geometry.vector import agrees as vectors_agree
 from physics.dynamics.particle import Particle
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.energy import energy
-from mathematics.units_energy import JOULE
+from mathematics.core.units_energy import JOULE
 from physics.momentum import collisions, momentum
-from mathematics.units_momentum import NEWTON_SECOND
+from mathematics.core.units_momentum import NEWTON_SECOND
 
 MS = METRE_PER_SECOND
 
@@ -198,7 +198,7 @@ def test_the_collision_mass_factors_hold_each_mass_once_within_one_point_oh_one_
     from fractions import Fraction
     from itertools import product
 
-    from mathematics.quantity import Quantity
+    from mathematics.core.quantity import Quantity
 
     m1 = Quantity(1.0, KILOGRAM, radius=0.01)
     m2 = Quantity(3.0, KILOGRAM, radius=0.01)
@@ -230,7 +230,7 @@ def test_touching_and_closing_are_decided_on_ranges_and_an_open_case_says_undeci
     distance from 0.85 to 1.25 m against a reach of 1 m, so the contact is undecided, where
     main returned False. The closing of (0 ± 1, 0) m/s against those places straddles zero
     too. Decided cases stay surely. Proof: docs/notes/rigor/archive/tier2_4_audit.md section 2, D7."""
-    from mathematics.quantity import Quantity
+    from mathematics.core.quantity import Quantity
 
     radius = decimal("0.5", METRE)
     uncertain = Vector2(Quantity(0.0, METRE, radius=0.2), decimal("0", METRE))
@@ -252,7 +252,7 @@ def test_a_contact_under_different_pulls_gives_the_exact_step_end_velocities():
     Fraction from the binary64 inputs; each body's step-end range must hold its value."""
     from fractions import Fraction
 
-    from mathematics.quantity import Quantity  # noqa: F401
+    from mathematics.core.quantity import Quantity  # noqa: F401
     from simulation.scene import Scene
 
     scene = Scene(step_size=decimal("0.0078125", SECOND), axes=2)
@@ -318,7 +318,7 @@ def test_a_covered_contact_goes_on_from_its_collided_branch():
     """Owner notes 89 and 108 (A4.4): the grazing pair of test_simulation_collisions (B at
     1.001 ± 0.0005 m) reads [0, 1] m/s at the first step's end; the contact lies within the next
     step, so one step on A reads 0 m/s and B 1 m/s, each to within the rounding."""
-    from mathematics.quantity import Quantity
+    from mathematics.core.quantity import Quantity
     from simulation.scene import Scene
 
     scene = Scene(step_size=decimal("0.001", SECOND), axes=2)

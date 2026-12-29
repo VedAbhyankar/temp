@@ -13,9 +13,17 @@ Derivation: docs/notes/tier_notes/tier11d.md, "Where rays come from".
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal, require, sqrt
-from mathematics.vector import Vector2
-from mathematics import trigonometric as functions
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    SECOND,
+    Quantity,
+    decimal,
+    require,
+    sqrt,
+)
+from mathematics.geometry.vector import Vector2
+from mathematics.special import trigonometric as functions
 from physics.electromagnetism.optics import graded, rays
 from physics.electromagnetism.optics.indices import Dispersion
 from simulation.datasets import optics as data

@@ -6,10 +6,10 @@ chain of Tier 9, its springs scaled so that sqrt(k/m) = 10 per second: the field
 3 x 10^17 per second, a step of 10^-18 s, and the mode shapes are the same at any scale.
 """
 
-from mathematics.quantity import METRE, SECOND, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_oscillation import STIFFNESS
+from mathematics.core.quantity import METRE, SECOND, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.core.units_oscillation import STIFFNESS
 from simulation.presets.preset import Preset
 
 

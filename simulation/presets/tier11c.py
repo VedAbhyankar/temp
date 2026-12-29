@@ -11,8 +11,14 @@ would push, held still.
 
 import math
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
-from mathematics.vector import Vector
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
+from mathematics.geometry.vector import Vector
 from physics.electromagnetism.fields_that_move.retarded import (
     LIGHT,
     Oscillating,

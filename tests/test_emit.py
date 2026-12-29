@@ -7,8 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from mathematics import symbolic as S
-from simulation.language import emit, emit_runtime, emit_targets, pipeline
+from mathematics.analysis import symbolic as S
+from simulation.language.codegen import emit, emit_runtime, emit_targets
+from simulation.language import pipeline
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -54,7 +55,7 @@ def _emitted(name):
 def test_the_emitted_rod_encloses_the_reference_and_its_turn():
     import sys
     sys.path.insert(0, str(ROOT / "tools"))
-    import emit_check
+    from tools.language import emit_check
     form, made = _emitted("worlds/action/ROD_PENDULUM.scene")
     done = emit_targets.run(made, "emitted-py")
     steps = len(done.states) - 1
@@ -102,7 +103,7 @@ def test_the_chaotic_pendulum_loses_its_frame_and_the_regular_ones_keep_theirs()
 def test_the_implicit_hoop_encloses_the_reference_by_krawczyk():
     import sys
     sys.path.insert(0, str(ROOT / "tools"))
-    import emit_check
+    from tools.language import emit_check
     form, made = _emitted("worlds/action/catalog/BEAD_ON_A_HOOP.scene")
     assert made.method == "implicit-midpoint" and made.step is None
     made.stop_steps = 40
@@ -117,7 +118,7 @@ def _holds(name, backend="emitted-py"):
     """The reference's state after every step lies inside the back end's enclosure."""
     import sys
     sys.path.insert(0, str(ROOT / "tools"))
-    import emit_check
+    from tools.language import emit_check
     form, made = _emitted(name)
     done = emit_targets.run(made, backend)
     steps = len(done.states) - 1
@@ -144,7 +145,7 @@ def test_a_body_with_a_mass_steps_by_its_action_inside_the_emitted_step():
 def test_bodies_in_gravitation_step_by_the_world_inside_the_emitted_step():
     import sys
     sys.path.insert(0, str(ROOT / "tools"))
-    import emit_check
+    from tools.language import emit_check
     form, made = _emitted("tests/language/corpus/tier11c/GRAVITY_AT_LIGHT_SPEED.scene")
     assert any("stepped by the World (velocity verlet)" in line for line in made.listing)
     runner = emit_targets.PythonRunner(made)
@@ -158,7 +159,7 @@ def test_bodies_in_gravitation_step_by_the_world_inside_the_emitted_step():
 def _first_steps_hold(name, n=20):
     import sys
     sys.path.insert(0, str(ROOT / "tools"))
-    import emit_check
+    from tools.language import emit_check
     form, made = _emitted(name)
     for backend in ("emitted-py", "emitted-c") if shutil.which("cc") else ("emitted-py",):
         runner = emit_targets.BACKENDS[backend][1](made)

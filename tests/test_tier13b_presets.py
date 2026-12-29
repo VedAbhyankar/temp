@@ -6,11 +6,12 @@ import inspect
 
 import pytest
 
-from mathematics.quantity import SECOND, decimal
+from mathematics.core.quantity import SECOND, decimal
 from physics.gravitation.units import EARTH_GM
-from mathematics.spacetime import C
-from simulation import presets, readings
-from simulation import relativity as relativistic
+from mathematics.geometry.spacetime import C
+from simulation import presets
+from simulation.observables import readings
+from simulation.spacetime import relativity as relativistic
 from simulation.datasets.relativity import RELATIVITY
 from simulation.presets.tier13b import TIER13B_PRESETS
 

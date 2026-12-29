@@ -7,11 +7,13 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from mathematics import vector
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core import quantity
+from mathematics.geometry import vector
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation.units import G
-from simulation import predictions, presets, readings
+from simulation.epistemic import predictions
+from simulation import presets
+from simulation.observables import readings
 from simulation.datasets import cavendish, horizons
 from simulation.presets.tier5_predictions import PREDICTION_PRESETS
 from simulation.scene import Scene

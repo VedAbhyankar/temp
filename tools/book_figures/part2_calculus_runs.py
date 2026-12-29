@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 from book_figures.part1_motion_runs import crossings, elliptic_k, energy_drift, g_at, thin  # noqa: E402
-from simulation.language import run as language_run  # noqa: E402
+from simulation.language.analysis import run as language_run  # noqa: E402
 
 OUT = Path(__file__).with_name("part2_calculus_runs.json")
 WORLDS = ROOT / "worlds" / "book"

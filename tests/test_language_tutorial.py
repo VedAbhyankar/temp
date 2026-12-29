@@ -1,6 +1,6 @@
 """The scene language's tutorial (docs/language/tutorial/): every program runs, and every quotation equals its run.
 
-tools/language_tutorial.py quotes a program from tests/language/tutorial/ or the output of a command in each chapter.
+tools/language/language_tutorial.py quotes a program from tests/language/tutorial/ or the output of a command in each chapter.
 The checks here:
 
 - each program of the folder runs with the exit status its name states (`_error_` in the name: 1, else 0), through
@@ -11,7 +11,7 @@ The checks here:
   `<!-- waits: BRANCH -->` is skipped with that reason.
 
 Run it with `python -m pytest tests/test_language_tutorial.py`. The runs go in parallel and take a few minutes;
-`python tools/language_tutorial.py refresh` rewrites the quotations after a change.
+`python tools/language/language_tutorial.py refresh` rewrites the quotations after a change.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-import language_tutorial as tutorial  # noqa: E402
+from tools.language import language_tutorial as tutorial  # noqa: E402
 from simulation.language import pipeline  # noqa: E402
 
 NAMES = tutorial.programs()

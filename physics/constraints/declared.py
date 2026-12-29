@@ -14,15 +14,15 @@ TIER = (8, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import Quantity
-from mathematics.vector import Vector
+from mathematics.core.quantity import Quantity
+from mathematics.geometry.vector import Vector
 from physics.rotation.body import perpendicular
 from physics.rotation.shapes import Disc
-from mathematics.units_rotation import RADIAN_PER_SECOND
+from mathematics.core.units_rotation import RADIAN_PER_SECOND
 from physics.collision import declared as tier7
 from physics.collision.impulse import inverse_effective_mass as point_inverse_mass
 from physics.collision.impulse import lever_arm
-from mathematics.rounding import bound, mul_up, spread, sum_up, up
+from mathematics.core.rounding import bound, mul_up, spread, sum_up, up
 from physics.constraints import within as within_step
 from physics.constraints.friction import STICKS
 from physics.constraints.rows import FRICTION, JOINT, NORMAL, ROPE, arm, coefficients

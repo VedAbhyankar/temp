@@ -25,7 +25,7 @@ Nothing in a page is copied by hand:
 - {{script}} is docs/lab/guide/quantity.js, the port of the arithmetic, and
   docs/lab/guide/applets.js, the instruments, inlined.
 - {{style}} is docs/lab/guide/style.css, the one look every page shares.
-- {{svg:NAME}} is the drawing tools/guide_figures.py's NAME() makes from the
+- {{svg:NAME}} is the drawing tools/figures_cli/guide_figures.py's NAME() makes from the
   engine's own numbers as the page is built.
 - {{pages}} is the list of every page, each with its title and its lede.
 
@@ -61,11 +61,11 @@ STYLE = GUIDE / "style.css"
 SCRIPTS = (GUIDE / "quantity.js", GUIDE / "applets.js")
 
 SOURCES = {
-    "quantity": "mathematics/quantity.py",
+    "quantity": "mathematics/core/quantity.py",
     "particle": "physics/kinematics/line_particle.py",
     "closed_form": "physics/kinematics/line_closed_form.py",
-    "vector": "mathematics/vector.py",
-    "angles": "mathematics/angles.py",
+    "vector": "mathematics/geometry/vector.py",
+    "angles": "mathematics/special/angles.py",
     "scene": "simulation/scene.py",
     "test_arithmetic": "tests/test_tier0_units_and_margins.py",
     "test_drop": "tests/test_tier0_ball_drop.py",
@@ -328,7 +328,7 @@ class Session:
 def registries():
     """(label, assumptions) for each registry simulation.readings.assumptions_held()
     gathers, in its order: each layer's assumptions, tier by tier, as plain records."""
-    from simulation import readings
+    from simulation.observables import readings
 
     groups = {}
     for assumption in readings.assumptions_held():
@@ -386,8 +386,8 @@ def script():
 
 
 def figure_svg(name):
-    """The drawing tools/guide_figures.py's `name`() makes, from the engine's numbers."""
-    spec = importlib.util.spec_from_file_location("guide_figures", ROOT / "tools" / "guide_figures.py")
+    """The drawing tools/figures_cli/guide_figures.py's `name`() makes, from the engine's numbers."""
+    spec = importlib.util.spec_from_file_location("guide_figures", ROOT / "tools" / "figures_cli" / "guide_figures.py")
     figures = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(figures)
     return getattr(figures, name)()

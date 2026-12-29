@@ -4,7 +4,8 @@ Nothing here computes physics. A figure asks for snapshots of a run at chosen st
 saved run, and draws what they hold.
 """
 
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 
 
 def start(key):

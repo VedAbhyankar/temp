@@ -19,8 +19,8 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from simulation import readings  # noqa: E402
-from viz import contact_overlay  # noqa: E402
+from simulation.observables import readings  # noqa: E402
+from viz.overlays import contact_overlay  # noqa: E402
 
 
 @pytest.fixture(scope="module")

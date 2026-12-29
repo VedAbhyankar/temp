@@ -3,7 +3,7 @@ the orders of a crystal row by Tier 11d's grating (A14a.5)."""
 
 import math
 
-from mathematics.quantity import METRE, Quantity, agrees
+from mathematics.core.quantity import METRE, Quantity, agrees
 from physics.quantum.waves import diffraction
 from physics.quantum.waves.constants import ELECTRON_MASS, PLANCK
 

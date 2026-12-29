@@ -19,9 +19,12 @@ from pathlib import Path
 
 import pytest
 
-from simulation import constraints
-from simulation.language import lower, pipeline, signatures, tables
-from simulation.language.syntax import Block, TokenKind
+from simulation.mechanics import constraints
+from simulation.language.lowering import lower
+from simulation.language import pipeline
+from simulation.language.checker import signatures
+from simulation.language.frontend import tables
+from simulation.language.frontend.syntax import Block, TokenKind
 from simulation.scene import COLLISIONS, Scene
 from tests.test_language_tier00 import _construct, _lines, _program
 
@@ -249,7 +252,7 @@ def test_a_static_body_lowers_to_add_static_body_with_its_shape_built():
 
 def test_a_static_body_is_registered_as_a_body_for_references():
     """run.py registers a call's name as ("body", name) for MAKERS (lower.py and run.py share the tuple)."""
-    from simulation.language import run as run_module
+    from simulation.language.analysis import run as run_module
     assert "add_static_body" in lower.MAKERS
     assert "add_static_body" in run_module.MAKERS
 

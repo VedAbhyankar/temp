@@ -6,7 +6,8 @@ here (DATA.md, item 72; simulation/datasets/galileo.py).
 
 import pytest
 
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 from simulation.presets.tier1_folio import rolling_factor
 
 

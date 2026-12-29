@@ -16,14 +16,22 @@ import random
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees, decimal, sqrt
-from mathematics.vector import Vector
-from mathematics.vector import agrees as vectors_agree
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    agrees,
+    decimal,
+    sqrt,
+)
+from mathematics.geometry.vector import Vector
+from mathematics.geometry.vector import agrees as vectors_agree
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.energy import energy
 from physics.momentum import collisions, momentum
 from physics.thermodynamics import diagnostics, distributions, equations_of_state, walls
-from mathematics import statistics
+from mathematics.spectral import statistics
 from physics.thermodynamics.gas import Disc, HardDiscGas
 
 ARGON = decimal("6.6335e-26", KILOGRAM)
@@ -211,7 +219,7 @@ def test_a_moment_two_discs_meet_is_found_without_cancelling_digits():
     # Two discs a hair's breadth from touching: the textbook root subtracts two numbers
     # alike to 13 digits; the stable one adds two positive numbers. Both carry the decimal
     # inputs' own range, 1e-28 s here, and the stable root's range is the narrower.
-    from mathematics.arithmetic import RANGES
+    from mathematics.core.arithmetic import RANGES
     from physics.thermodynamics.meeting import MEETS, MISSES, UNDECIDED, discs_meet
 
     sigma = decimal("0.34e-9", METRE)

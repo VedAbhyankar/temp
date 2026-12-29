@@ -21,30 +21,31 @@ are in the Environment's Contacts section (viz.environment_panel). The Frame pag
 
 from PySide6.QtGui import QAction
 
-from simulation import inputs, readings
-from viz.constraint_views import ConstraintOverlay, ConstraintsPanel
-from viz.charge_overlay import ChargeOverlay
-from viz.charge_panel import ChargePanel
-from viz.constraints_panel import ConstraintsSection
-from viz.contact_overlay import ContactOverlay
-from viz.dye_grid_panel import DyeGridPanel
-from viz.frame_panel import FramePanel
-from viz.spin_overlay import SpinOverlay
-from viz.gas_overlay import GasOverlay
-from viz.handedness_overlay import TIP as HANDEDNESS_TIP
-from viz.handedness_overlay import HandednessOverlay
-from viz.gas_panel import GasPanel
-from viz.grid_layers import GridLayersOverlay, GridLayersPage
-from viz import path_overlay
-from viz.readings_panels import ContactsPanel
-from viz.spin_panel import SPIN_KINDS, SpinPanel
-from viz.rockets_panel import RocketsPanel
-from viz.saved_run_panel import SavedRunOverlay, SavedRunPanel
+from simulation.epistemic import inputs
+from simulation.observables import readings
+from viz.views.constraint_views import ConstraintOverlay, ConstraintsPanel
+from viz.overlays.charge_overlay import ChargeOverlay
+from viz.controls.charge_panel import ChargePanel
+from viz.controls.constraints_panel import ConstraintsSection
+from viz.overlays.contact_overlay import ContactOverlay
+from viz.controls.dye_grid_panel import DyeGridPanel
+from viz.controls.frame_panel import FramePanel
+from viz.overlays.spin_overlay import SpinOverlay
+from viz.overlays.gas_overlay import GasOverlay
+from viz.overlays.handedness_overlay import TIP as HANDEDNESS_TIP
+from viz.overlays.handedness_overlay import HandednessOverlay
+from viz.controls.gas_panel import GasPanel
+from viz.overlays.grid_layers import GridLayersOverlay, GridLayersPage
+from viz.overlays import path_overlay
+from viz.controls.readings_panels import ContactsPanel
+from viz.controls.spin_panel import SPIN_KINDS, SpinPanel
+from viz.controls.rockets_panel import RocketsPanel
+from viz.controls.saved_run_panel import SavedRunOverlay, SavedRunPanel
 
 
-from viz.spring_overlay import SpringOverlay
-from viz.induction_overlay import InductionOverlay
-from viz.springs_panel import SpringsPanel
+from viz.overlays.spring_overlay import SpringOverlay
+from viz.overlays.induction_overlay import InductionOverlay
+from viz.controls.springs_panel import SpringsPanel
 
 CONTACTS_TIP = (
     "Each contact's points, its normal from the first body toward the second, and the impulse "

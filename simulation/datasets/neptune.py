@@ -20,8 +20,8 @@ observations' precision, labelled (docs/guides/data.md, rule 3).
 Conventions: docs/guides/data.md.
 """
 
-from mathematics.quantity import DIMENSIONLESS
-from simulation.data import Dataset, Source, stated
+from mathematics.core.quantity import DIMENSIONLESS
+from simulation.epistemic.data import Dataset, Source, stated
 
 LE_VERRIER_AUGUST = Source(
     "U. J. Le Verrier, 'Sur la planete qui produit les anomalies observees dans le mouvement "

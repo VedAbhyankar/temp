@@ -9,12 +9,12 @@ import math
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity, decimal
-from mathematics.vector import Vector2, Vector3
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, Quantity, decimal
+from mathematics.geometry.vector import Vector2, Vector3
 from physics.gravitation import gravity
 from physics.gravitation.long_run import GM, LongRun, closest_approaches, richardson, whole_steps
 from physics.gravitation.units import G
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.units_dynamics import KILOGRAM
 
 SUN_GM = decimal("1.32712440041279419e20", GM)  # Park et al. (2021), Table 2, in m^3/s^2
 AU = 1.495978707e11  # m, exact (IAU 2012 B2)

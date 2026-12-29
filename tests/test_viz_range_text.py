@@ -1,7 +1,7 @@
 """The sandbox's text for a range that holds zero: a range wider than its midpoint is written as
 the bound it proves, |x| ≤ r (owner note 42), in the figures the readouts and panels write."""
 
-from viz.formatting import figure_text
+from viz.chrome.formatting import figure_text
 
 
 def figure(value, radius, unit="m"):
@@ -42,7 +42,7 @@ def test_a_vector_writes_each_component_with_its_own_range():
 
 def test_a_written_bound_is_rounded_up_never_down():
     # 1.2345e-05 to two digits is 1.3e-05: the written bound holds the true one.
-    from mathematics.quantity import rounded_up, written_range
+    from mathematics.core.quantity import rounded_up, written_range
 
     assert rounded_up(1.2345e-05) >= 1.2345e-05
     assert written_range(1e-17, 1.2345e-05) == "|x| ≤ 1.3e-05"
@@ -50,7 +50,7 @@ def test_a_written_bound_is_rounded_up_never_down():
 
 
 def test_tables_keep_every_range_and_view_labels_are_terse():
-    from viz.formatting import figure_text, value_with_range
+    from viz.chrome.formatting import figure_text, value_with_range
 
     noisy = {"value": 20.0, "radius": 1e-12, "unit": "m"}
     assert figure_text(noisy) == "20 ± 1e-12 m"

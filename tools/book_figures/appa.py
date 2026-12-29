@@ -5,7 +5,7 @@ Derivations: docs/book/src/appendix-a-the-engines-arithmetic.md.
 
 from fractions import Fraction
 
-from mathematics.quantity import SECOND, decimal
+from mathematics.core.quantity import SECOND, decimal
 
 from book_figures._draw import Frame, dots, label, legend, line, number, superscript, svg
 

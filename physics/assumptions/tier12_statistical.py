@@ -35,12 +35,12 @@ ASSUMPTIONS = (
         "a range is the span of the two ends' ranges. The arithmetic-geometric mean lies "
         "between every step's pair.",
         [
-            "mathematics.exponential.exp",
-            "mathematics.exponential.log",
-            "mathematics.exponential._exp_at",
-            "mathematics.exponential._log_at",
-            "mathematics.exponential.log_of_whole",
-            "mathematics.exponential.mean_of_means",
+            "mathematics.special.exponential.exp",
+            "mathematics.special.exponential.log",
+            "mathematics.special.exponential._exp_at",
+            "mathematics.special.exponential._log_at",
+            "mathematics.special.exponential.log_of_whole",
+            "mathematics.special.exponential.mean_of_means",
         ],
         [
             f"{_TESTS}test_exponentials_and_logarithms_hold_the_exact_values",
@@ -56,7 +56,7 @@ ASSUMPTIONS = (
         "susceptibility or Binder's cumulant, takes its error from the jackknife over blocks. "
         "Each is an estimate of a spread, and a verdict reads it in standard deviations "
         "(A0.40). Every sum is correctly rounded.",
-        ["mathematics.montecarlo.integrated_time", "mathematics.montecarlo.estimate", "mathematics.montecarlo.jackknife"],
+        ["mathematics.spectral.montecarlo.integrated_time", "mathematics.spectral.montecarlo.estimate", "mathematics.spectral.montecarlo.jackknife"],
         [f"{_TESTS}test_a_correlated_series_gives_back_its_own_standard_error"],
     ),
     Assumption(
@@ -300,7 +300,7 @@ ASSUMPTIONS = (
         "paths or more from either wall, at least three, enter the gradient, which is fitted "
         "to Theta = 2/3 T^(3/2), linear across the gas for kappa = c sqrt T.",
         [f"{_PKG}.gas.HardDiscGas._at_plane", f"{_PKG}.transport.line_fit",
-         "simulation.transport_readings.conduction", "simulation.mixins.gases.SceneGas.build"],  # fmt: skip
+         "simulation.observables.transport_readings.conduction", "simulation.mixins.gases.SceneGas.build"],  # fmt: skip
         ["tests/test_tier12_transport.py::test_heat_crosses_a_gas_from_the_hot_wall_to_the_cold"],
     ),
     Assumption(
@@ -314,7 +314,7 @@ ASSUMPTIONS = (
         "variance is read from snapshots after the settling time, 40 at least, its error by the jackknife over 20 blocks, in "
         "a gas with no hole and no wall set apart.",
         [f"{_PKG}.fluctuations.structure_factor", f"{_PKG}.fluctuations.part_variance",
-         "simulation.gas_readings.half_count"],  # fmt: skip
+         "simulation.observables.gas_readings.half_count"],  # fmt: skip
         ["tests/test_tier12_transport.py::test_the_count_in_half_a_box_wanders_by_the_"
          "compressibility"],  # fmt: skip
     ),
@@ -384,8 +384,8 @@ ASSUMPTIONS = (
         "seeds, three at least. The step's shape is read as its share in eight equal stretches "
         "of the run, coarse enough to average the windows' noise. A prediction's range is a bound, and the verdict counts the "
         "sigmas beyond it.",
-        ["simulation.piston_readings.piston", "simulation.piston_readings.sound",
-         "simulation.piston_readings._profile", "simulation.piston_readings.report_lines"],  # fmt: skip
+        ["simulation.observables.piston_readings.piston", "simulation.observables.piston_readings.sound",
+         "simulation.observables.piston_readings._profile", "simulation.observables.piston_readings.report_lines"],  # fmt: skip
         [f"{_P}the_books_take_in_the_heat_and_the_adiabat_reads_a_gas_at_rest",
          f"{_P}a_step_arrives_by_the_impulse_balance_and_its_profile_reads_its_shape"],  # fmt: skip
     ),
@@ -437,7 +437,7 @@ ASSUMPTIONS = (
         "least. A run whose heavy disc meets a wall while sampled is refused: D and the "
         "mobility are those of a disc in an open gas.",
         [f"{_PKG}.einstein.relation", f"{_PKG}.einstein.diffusion", f"{_PKG}.einstein.mobility",
-         "simulation.mixins.einstein.EinsteinSystem.run", "simulation.system_readings.einstein_relation"],
+         "simulation.mixins.einstein.EinsteinSystem.run", "simulation.observables.system_readings.einstein_relation"],
         [f"{_EINSTEIN_TESTS}test_the_relation_reads_d_and_mu_from_walks_made_to_obey_it",
          f"{_EINSTEIN_TESTS}test_einsteins_relation_holds_in_the_saved_pairs_of_runs"],  # fmt: skip
     ),
@@ -479,12 +479,12 @@ ASSUMPTIONS = (
         "the mean kinetic energy over k; the shock's radius is the middle of the densest ring, "
         "smoothed over three, at least 1.2 times the mean, its least count a ring's width.",
         ["simulation.mixins.gases.GasesMixin.set_gas_blast", "simulation.mixins.gases.SceneGas._blast",
-         "simulation.mixins.gases.SceneGas.rings", "simulation.gas_readings.shock_radius",
-         "simulation.gas_readings.blast"],  # fmt: skip
+         "simulation.mixins.gases.SceneGas.rings", "simulation.observables.gas_readings.shock_radius",
+         "simulation.observables.gas_readings.blast"],  # fmt: skip
         ["tests/test_tier13a_blast.py::test_a_blast_gives_the_named_share_of_the_energy_and_the_books_close",
          "tests/test_tier13a_blast.py::test_the_rings_hold_every_disc_inside_the_circle_and_the_shock_is_read"],  # fmt: skip
     ),
 )
 
-TIER = 12  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 12  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

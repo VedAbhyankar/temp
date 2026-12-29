@@ -16,8 +16,8 @@ Derivation: docs/notes/tier_notes/tier11b.md, "Where the energy goes".
 
 TIER = (11, "b")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, Quantity, require, sqrt
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import METRE, Quantity, require, sqrt
+from mathematics.core.units_energy import JOULE
 from physics.electromagnetism.charge.units import AMPERE, MU0, TESLA
 from physics.electromagnetism.induction.flux import dipole_flux_on_axis, slope
 

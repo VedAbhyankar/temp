@@ -34,10 +34,10 @@ Derivation: docs/notes/tier_notes/tier9.md, "Drag that grows as the square of th
 
 TIER = (9, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, Quantity, between, require, sqrt
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics import functions
-from mathematics.units_oscillation import AREA, DENSITY, VISCOSITY
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Quantity, between, require, sqrt
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.special import functions
+from mathematics.core.units_oscillation import AREA, DENSITY, VISCOSITY
 
 # A9.27: a smooth sphere's C_d is near constant between these Reynolds numbers. Below 10^3
 # Stokes's 24/Re is above a tenth of C_d; at 2 x 10^5 the drag crisis is near (it begins

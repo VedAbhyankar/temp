@@ -4,7 +4,7 @@ import pytest
 
 from physics.quantum.atom import zeeman
 from simulation import presets
-from simulation.data import compare
+from simulation.epistemic.data import compare
 from simulation.presets.tier14b_zeeman import TIER14B_ZEEMAN_PRESETS, base_evidence
 
 KEYS = ["ZEEMAN_BASE_CASE", "ZEEMAN_HALPHA_TRIPLET", "ZEEMAN_FIELD_SWEEP"]

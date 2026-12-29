@@ -6,7 +6,7 @@ precession takes away (A16c.2).
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, METRE_PER_SECOND, Quantity
 from physics.quantum.fine_structure.fine_structure import dirac_splitting_cm
 from physics.quantum.thomas.spin_orbit import doublet_cm, residual, sigma_units, wavenumber_cm
 from physics.quantum.thomas.thomas import thomas_factor

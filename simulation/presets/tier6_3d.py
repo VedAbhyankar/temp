@@ -10,10 +10,10 @@ constants.py; a chosen figure is labelled chosen where it is set.
 import functools
 import math
 
-from mathematics.quantity import METRE, SECOND, Quantity, decimal, sqrt
-from mathematics.vector import Vector3
+from mathematics.core.quantity import METRE, SECOND, Quantity, decimal, sqrt
+from mathematics.geometry.vector import Vector3
 from physics.rotation.space import Ellipsoid
-from mathematics.units_rotation import RADIAN_PER_SECOND
+from mathematics.core.units_rotation import RADIAN_PER_SECOND
 from simulation.mixins import bodies_in_space
 from simulation.mixins.bodies_in_space import Orbiter
 from simulation.datasets import find

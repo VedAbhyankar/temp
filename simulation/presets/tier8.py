@@ -8,10 +8,10 @@ function calls the Scene's public methods and nothing else, so its explainer can
 the very same code.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics import angles
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.special import angles
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.rotation import shapes
 from simulation.datasets.friction import FRICTION
 from simulation.presets.preset import Preset

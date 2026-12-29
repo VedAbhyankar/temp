@@ -297,8 +297,8 @@ name_text = "the degree"
 dimension = {}
 angle = 1
 kind = "enclosure"
-by = "mathematics.angles.degrees"
-source = "pi/180 rad, an irrational factor: its proven enclosure is mathematics.angles.degrees"
+by = "mathematics.special.angles.degrees"
+source = "pi/180 rad, an irrational factor: its proven enclosure is mathematics.special.angles.degrees"
 
 [[unit]]
 name = "degrees"
@@ -306,8 +306,8 @@ name_text = "the degree"
 dimension = {}
 angle = 1
 kind = "enclosure"
-by = "mathematics.angles.degrees"
-source = "the second spelling of deg (D16): pi/180 rad, enclosed by mathematics.angles.degrees"
+by = "mathematics.special.angles.degrees"
+source = "the second spelling of deg (D16): pi/180 rad, enclosed by mathematics.special.angles.degrees"
 
 # Speeds: exact.
 [[unit]]

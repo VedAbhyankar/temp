@@ -21,7 +21,7 @@ import math
 from physics.electromagnetism.charge.units import SPEED_OF_LIGHT
 from physics.thermodynamics.units import BOLTZMANN
 from physics.quantum.statistics.units import PI, PLANCK
-from mathematics.quantity import DIMENSIONLESS, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
 
 _H = PLANCK.value
 _K = BOLTZMANN.value

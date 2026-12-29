@@ -5,8 +5,8 @@ Derivation: docs/notes/tier_notes/tier5.md, "The potential, the field and the fo
 
 TIER = (5, "")  # the tier that introduced this module
 
-from mathematics import calculus
-from mathematics.calculus import Dual, sqrt
+from mathematics.analysis import calculus
+from mathematics.analysis.calculus import Dual, sqrt
 
 __all__ = ["Dual", "force_from", "sqrt"]
 

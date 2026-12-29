@@ -15,7 +15,8 @@ import argparse
 import sys
 from pathlib import Path
 
-from simulation.language import pipeline, regime
+from simulation.language import pipeline
+from simulation.language.analysis import regime
 
 
 def run(argv) -> int:

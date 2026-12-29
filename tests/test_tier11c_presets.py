@@ -2,7 +2,7 @@
 
 import pytest
 
-from simulation import readings
+from simulation.observables import readings
 from simulation.presets.tier11c import TIER11C_PRESETS
 from simulation.presets.tier11c_look_back import TIER11C_LOOK_BACK_PRESETS
 from simulation.scene import Scene

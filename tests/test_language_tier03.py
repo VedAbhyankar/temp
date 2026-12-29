@@ -15,7 +15,9 @@ from collections import Counter
 
 import pytest
 
-from simulation.language import lower, signatures, tables
+from simulation.language.lowering import lower
+from simulation.language.checker import signatures
+from simulation.language.frontend import tables
 from simulation.scene import Scene
 from tests.test_language_tier00 import _construct, _lines
 

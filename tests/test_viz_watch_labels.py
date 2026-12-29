@@ -5,7 +5,7 @@ from PySide6 import QtWidgets
 from PySide6.QtCore import QRectF
 from PySide6.QtGui import QFont, QImage, QPainter
 
-from viz import watch_labels
+from viz.overlays import watch_labels
 
 
 @pytest.fixture(scope="module")

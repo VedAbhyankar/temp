@@ -30,7 +30,7 @@ reference Python fallback, so a run is reproducible.
 the Wilson-Higgs action S_E = beta sum_p (1 - P) - kappa sum_{x,mu} Re tr(phi(x)^dagger U_mu(x) phi(x + mu)) / n.
 
 Each sweep measures the mean P over the plaquettes and S_E over the plaquettes' count (or per site for GaugeHiggsEnsemble).
-The estimates carry the error sqrt(2 tau_int var / n), tau_int summed to Sokal's window (mathematics/montecarlo.py);
+The estimates carry the error sqrt(2 tau_int var / n), tau_int summed to Sokal's window (mathematics/spectral/montecarlo.py);
 a window that does not close within half the run is refused (A10.40).
 """
 
@@ -39,8 +39,8 @@ from __future__ import annotations
 import ctypes
 import math
 
-from mathematics import montecarlo
-from mathematics import symbolic as S
+from mathematics.spectral import montecarlo
+from mathematics.analysis import symbolic as S
 from simulation.numrel.emit import c_expr
 from simulation.solvers.codegen import build_float_library
 from simulation.solvers.field_grid import FieldWorldError, _f, _py, _to_symbolic
@@ -1316,7 +1316,7 @@ class GaugeEnsemble:
 
     def reading(self, f, member):
         """`plaquette`: the mean of P with its error; `action`: S_E per plaquette with its error (A10.40)."""
-        from mathematics.quantity import Dimension, Quantity
+        from mathematics.core.quantity import Dimension, Quantity
 
         if member == "plaquette":
             e = self.estimate(self.plaquettes if self.done else (self.run() or self.plaquettes))
@@ -1584,7 +1584,7 @@ class GaugeHiggsEnsemble:
 
     def reading(self, f, member):
         """Return Quantity with Sokal uncertainty for `plaquette`, `link_higgs`, or `action` (A10.40)."""
-        from mathematics.quantity import Dimension, Quantity
+        from mathematics.core.quantity import Dimension, Quantity
 
         if not self.done:
             self.run()

@@ -15,10 +15,10 @@ Derivation: docs/notes/tier_notes/tier11b.md, "A ring's current, exactly over a 
 
 TIER = (11, "b")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, SECOND, Quantity, require
-from mathematics.angles import PI
-from mathematics.units_energy import JOULE
-from mathematics.elementary import exp
+from mathematics.core.quantity import METRE, SECOND, Quantity, require
+from mathematics.special.angles import PI
+from mathematics.core.units_energy import JOULE
+from mathematics.special.elementary import exp
 from physics.electromagnetism.charge.units import AMPERE, OHM, VOLT, WEBER
 from physics.electromagnetism.induction.flux import self_inductance_of_ring
 

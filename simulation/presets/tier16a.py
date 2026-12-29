@@ -10,7 +10,7 @@ by the tests of tests/test_tier16a_klein.py; the preset itself computes no run.
 
 import math
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from physics.electromagnetism.charge.units import SPEED_OF_LIGHT
 from physics.quantum.waves.constants import ELECTRON_MASS, HBAR
 from physics.quantum.relativistic import dirac, klein, klein_gordon

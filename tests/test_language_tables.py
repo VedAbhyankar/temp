@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language import tables
-from simulation.language.tables import TableError
+from simulation.language.frontend import tables
+from simulation.language.frontend.tables import TableError
 
 TABLES = Path(tables.TABLES)
 
@@ -160,7 +160,7 @@ def test_each_unit_of_L12_has_its_dimension_angle_kind_and_scale(real, name):
         assert unit.scale == scale
         assert type(unit.scale) is Fraction
     elif kind == "enclosure":
-        assert unit.scale is None and unit.by == "mathematics.angles.degrees"
+        assert unit.scale is None and unit.by == "mathematics.special.angles.degrees"
     else:
         assert unit.scale is None and (unit.dataset, unit.label) == ("CODATA_2022", "dalton")
 
@@ -249,7 +249,7 @@ def test_a_keyword_that_is_also_a_unit_is_refused(tmp_path):
 def test_a_missing_function_field_is_refused_at_its_header(tmp_path):
     _copy_tables(tmp_path)
     functions = tmp_path / "functions.toml"
-    _edit(functions, 'by = "mathematics.exponential.exp"\n', "")
+    _edit(functions, 'by = "mathematics.special.exponential.exp"\n', "")
     lines = functions.read_text(encoding="utf-8").split("\n")
     header = next(i for i, line in enumerate(lines) if line == "[[function]]" and i > 0
                   and lines[i + 1] == 'name = "exp"') + 1

@@ -9,7 +9,7 @@ import re
 
 import pytest
 
-from mathematics import quantity
+from mathematics.core import quantity
 from physics.continuum import projection
 from simulation import presets
 from simulation.datasets import cavity_ghia

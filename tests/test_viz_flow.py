@@ -11,7 +11,8 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from simulation import presets, system_readings  # noqa: E402
+from simulation import presets  # noqa: E402
+from simulation.observables import system_readings
 
 
 @pytest.fixture(scope="module")
@@ -20,7 +21,7 @@ def app():
 
 
 def test_the_view_draws_the_vortexs_arrows_when_the_scene_holds_a_flow(app):
-    from viz.systems_view import SystemsView
+    from viz.views.systems_view import SystemsView
 
     scene = presets.load(presets.find_preset("TAYLOR_GREEN_PROJECTED"))
     rows = system_readings.view_rows(scene)
@@ -34,7 +35,7 @@ def test_the_view_draws_the_vortexs_arrows_when_the_scene_holds_a_flow(app):
 
 
 def test_the_view_draws_the_cavitys_arrows_and_its_lid_when_the_scene_holds_a_cavity(app):
-    from viz.systems_view import SystemsView
+    from viz.views.systems_view import SystemsView
 
     scene = presets.load(presets.find_preset("LID_DRIVEN_CAVITY"))
     rows = system_readings.view_rows(scene)

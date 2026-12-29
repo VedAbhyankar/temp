@@ -13,14 +13,14 @@ Derivation: docs/notes/tier_notes/tier11b.md, "Flux" and "Two rings and a symmet
 
 TIER = (11, "b")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, Quantity, require
-from mathematics import angles
-from mathematics.angles import PI
-from mathematics.vector import Vector
-from mathematics import calculus
-from mathematics.calculus import sqrt
-from mathematics.elliptic_integrals import e_integral, k_integral
-from mathematics.elementary import log
+from mathematics.core.quantity import METRE, Quantity, require
+from mathematics.special import angles
+from mathematics.special.angles import PI
+from mathematics.geometry.vector import Vector
+from mathematics.analysis import calculus
+from mathematics.analysis.calculus import sqrt
+from mathematics.special.elliptic_integrals import e_integral, k_integral
+from mathematics.special.elementary import log
 from physics.electromagnetism.charge.units import AMPERE_METRE_SQUARED, MU0, TESLA_METRE
 
 THIN_RING = 0.1  # the thin-ring formula is used for b/a at most this (A11.22)

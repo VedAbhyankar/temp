@@ -20,8 +20,8 @@ figure is unverified and is not used. The Stern-Gerlach experiment is not here e
 for it was opened for this record.
 """
 
-from mathematics.quantity import DIMENSIONLESS
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import DIMENSIONLESS
+from simulation.epistemic.data import Dataset, Source, measured
 
 HENSEN = Source(
     "B. Hensen, H. Bernien, A. E. Dreau, A. Reiserer, N. Kalb, M. S. Blok, J. Ruitenberg, R. F. L. "

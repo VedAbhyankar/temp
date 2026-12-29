@@ -4,9 +4,9 @@ of the moving charge's frame, F' = gamma F, worked from the charges' own fields 
 import pytest
 
 from physics.relativity.special import wire as relativity_wire
-from simulation import wire_readings
-from simulation.charged_wire import Wire
-from simulation.language import run as language
+from simulation.observables import wire_readings
+from simulation.mechanics.charged_wire import Wire
+from simulation.language.analysis import run as language
 
 PROGRAM = """scene "A short wire"
 tier 13b

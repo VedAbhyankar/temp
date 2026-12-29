@@ -4,7 +4,7 @@ the shore and the deck, and the length of one displacement under three metrics.
 
 Each function returns one SVG element as text, for {{svg:ch03.NAME}}. Every motion is the
 engine's Tier 1 calculator (physics/kinematics/vector_closed_form.py) and every length its
-metric (mathematics/metric.py); folio 116v's figures are copied from the sources
+metric (mathematics/geometry/metric.py); folio 116v's figures are copied from the sources
 named beside them.
 """
 
@@ -26,7 +26,7 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -35,10 +35,10 @@ from mathematics.quantity import (
     decimal,
 )
 from physics.kinematics import vector_closed_form as closed_form
-from mathematics.angles import degrees, polar
-from mathematics.metric import CHEBYSHEV, EUCLIDEAN, MANHATTAN
-from mathematics.vector import Vector2
-from simulation.data import Source, compare, scatter_estimated
+from mathematics.special.angles import degrees, polar
+from mathematics.geometry.metric import CHEBYSHEV, EUCLIDEAN, MANHATTAN
+from mathematics.geometry.vector import Vector2
+from simulation.epistemic.data import Source, compare, scatter_estimated
 
 
 def svg(width, height, label, body):
@@ -546,7 +546,7 @@ def surface_pull():
 
 def sine_of_degrees(text):
     """The sine of an angle given in degrees, as a quantity with its range (A1.8)."""
-    from mathematics.angles import sin
+    from mathematics.special.angles import sin
 
     return sin(degrees(decimal(text, DIMENSIONLESS)))
 
@@ -614,7 +614,7 @@ def _pull_vector():
 
 def gun_fall_time():
     """The time of a fall from rest through MUZZLE metres under the Earth's pull g_R, t = √(2H/g_R)."""
-    from mathematics.quantity import sqrt
+    from mathematics.core.quantity import sqrt
 
     return sqrt(decimal("2", DIMENSIONLESS) * decimal(repr(MUZZLE), METRE) / surface_pull())
 
@@ -754,7 +754,7 @@ def galileo_fig114():
 def scaled_velocity():
     """A walker's velocity (1.2, 0.5) m/s read to its last digit, a time of 4.0 s read the same way, and
     their product t v, each component by the corner rule (A0.10 for the readings)."""
-    from mathematics.quantity import quoted
+    from mathematics.core.quantity import quoted
 
     v = Vector2(quoted("1.2", METRE_PER_SECOND), quoted("0.5", METRE_PER_SECOND))
     t = quoted("4.0", SECOND)
@@ -867,7 +867,7 @@ def walk_length():
     """The walk's two legs, 3.00 m and 4.00 m, each read to the centimetre (A0.10), and its length by Pythagoras
     with its range (A1.3); and two marks read as coincident to the centimetre, whose distance's range is cut at
     zero."""
-    from mathematics.quantity import quoted
+    from mathematics.core.quantity import quoted
 
     walk = Vector2(quoted("3.00", METRE), quoted("4.00", METRE))
     marks = Vector2(quoted("0.00", METRE), quoted("0.00", METRE))
@@ -1075,7 +1075,7 @@ def turning_numbers():
     ends, the exact miss 2 g_R sin(φ/2) of the uniform field and its bound g_R φ, for Galileo's ratio of four miles
     to four thousand; the mile that ratio implies with the record's R; and the range at which the bound is a tenth
     of g_R. Each a quantity."""
-    from mathematics.angles import sin
+    from mathematics.special.angles import sin
 
     g = surface_pull()
     phi = decimal(str(GALILEO_MILES[0]), DIMENSIONLESS) * (1.0 / decimal(str(GALILEO_MILES[1]), DIMENSIONLESS))
@@ -1113,8 +1113,8 @@ def air_test_numbers():
     """Galileo's lead and oak balls (pp. 253-254) and his two pendulums (p. 254) reduced: the 200 braccia in metres,
     the vacuum fall's time and speed under g_R, the hundredth part of the fall, each (low, high) from the braccio's
     ends; and a pendulum's period at 80°, 60° and 4° over its small-swing period, each a quantity (A9.23)."""
-    from mathematics.angles import cos
-    from mathematics.elliptic_period import period_ratio
+    from mathematics.special.angles import cos
+    from mathematics.special.elliptic_period import period_ratio
 
     g = surface_pull().value
     h = (200 * BRACCIO_LOW, 200 * BRACCIO_HIGH)
@@ -1202,7 +1202,7 @@ def galileo_50():
     sine and cosine (A1.8), the sum of sublimity and altitude taken as 10 000: the tangent 10 000 tan 50°, its half,
     the third proportional 5000²/half, bo = half + third, the semi-amplitude 10 000 × 10 000 / bo, and the modern
     10 000 sin 100°. Each a quantity, to set beside GALILEO_50's printed figures (least count 1)."""
-    from mathematics.angles import cos, sin
+    from mathematics.special.angles import cos, sin
 
     ten = decimal("10000", DIMENSIONLESS)
     theta = degrees(decimal("50", DIMENSIONLESS))
@@ -1252,7 +1252,7 @@ def range_table():
     the sines proven (A1.8). Returns {"amplitudes": {θ: row}, "altitudes": {θ: row}}."""
     if _TABLE_CACHE:
         return _TABLE_CACHE
-    from mathematics.angles import sin
+    from mathematics.special.angles import sin
     from simulation.datasets.galileo_ranges import ALTITUDES, AMPLITUDES, SCALE
 
     ten = decimal(str(SCALE), DIMENSIONLESS)
@@ -1574,7 +1574,7 @@ def ybc_numbers():
 def ybc_verdicts():
     """The two records of simulation/datasets/ybc_7289.py against Euclid's s√2, as the preset reads them:
     (separation in σ, verdict) for the ratio and for the diagonal of side 30."""
-    from mathematics.quantity import sqrt as qsqrt
+    from mathematics.core.quantity import sqrt as qsqrt
     from simulation.datasets.ybc_7289 import YBC_7289
 
     root = qsqrt(decimal("2", DIMENSIONLESS))
@@ -1733,7 +1733,7 @@ def orientation(a, b, c):
 def sine_quotients(steps=("0.5", "0.1", "0.01", "0.001")):
     """sin x / x with its bounds 1 − x²/2 < cos x < sin x / x < 1 at shrinking x, from the proven sines of
     mathematics.angles: rows (x, 1 − x²/2, cos x, sin x / x) as quantities."""
-    from mathematics.angles import cos, sin
+    from mathematics.special.angles import cos, sin
 
     rows = []
     for x_text in steps:
@@ -1795,7 +1795,7 @@ HELIX = ("0.5", "2", "0.6")  # m, rad/s, m/s: MIRROR_HELIX's radius, rate and cl
 def helix_triad(climb=HELIX[2]):
     """The helix (R cos ωt, R sin ωt, c t) at t = 0: its velocity, acceleration and rate of change of acceleration as
     vectors, and the orientation number of the three, c R² ω⁵."""
-    from mathematics.vector import Vector3
+    from mathematics.geometry.vector import Vector3
 
     r, w, c = (float(x) for x in (HELIX[0], HELIX[1], climb))
     mps, mps2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
@@ -1809,7 +1809,7 @@ def helix_triad(climb=HELIX[2]):
 def axes_orientation():
     """D of the right-handed axes, of their mirror image across the x-y plane (z reversed), and of the axes turned by
     30° about z and then 40° about x: quantities."""
-    from mathematics.vector import Vector3
+    from mathematics.geometry.vector import Vector3
 
     def vec(p):
         return Vector3(*(decimal(repr(q), DIMENSIONLESS) for q in p))
@@ -2012,7 +2012,7 @@ def apex_radius_check(g="9.8"):
 def theorem_v(radius="1"):
     """Huygens's Theorem V on numbers under g_R: the speed gained in a fall through a quarter of the diameter,
     √(2 g_R R/2), and the ratio of v²/R to g_R, each a quantity."""
-    from mathematics.quantity import sqrt as qsqrt
+    from mathematics.core.quantity import sqrt as qsqrt
 
     g = surface_pull()
     r = decimal(radius, METRE)

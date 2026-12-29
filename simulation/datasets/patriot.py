@@ -8,9 +8,9 @@ which the report does not state for the column: it stays undecided. The report g
 Scud's speed as Mach 5, about 3750 miles an hour.
 """
 
-from mathematics.quantity import METRE, SECOND
+from mathematics.core.quantity import METRE, SECOND
 from physics.kinematics.records import last_place
-from simulation.data import Dataset, Source, measured, stated
+from simulation.epistemic.data import Dataset, Source, measured, stated
 
 GAO = Source(
     "U.S. General Accounting Office, 'Patriot Missile Defense: Software Problem Led to "

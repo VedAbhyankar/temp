@@ -65,13 +65,13 @@ import math
 from array import array
 
 from physics.kinematics.line_particle import Particle1D
-from mathematics import quantity as _quantity
-from mathematics.quantity import outward_rounding
+from mathematics.core import quantity as _quantity
+from mathematics.core.quantity import outward_rounding
 from physics.kinematics.rate_law import RateParticle1D
 from physics.kinematics.vector_rate_law import RateParticle
 from physics.kinematics import line_closed_form as closed_form
-from mathematics.enforcement import decide, enforce
-from mathematics.quantity import (
+from mathematics.core.enforcement import decide, enforce
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -84,14 +84,14 @@ from mathematics.quantity import (
     decimal,
     require,
 )
-from mathematics.quantity import agrees as quantities_agree
+from mathematics.core.quantity import agrees as quantities_agree
 from physics.kinematics import vector_closed_form as vector_calculator
 from physics.kinematics.vector_particle import Particle
-from mathematics.vector import AxisCountError, Vector, agrees
+from mathematics.geometry.vector import AxisCountError, Vector, agrees
 from physics.dynamics import closed_form as dynamics
 from physics.dynamics import pairs
 from physics.dynamics.particle import Particle as MassiveParticle
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.energy import energy as energies
 from physics.momentum import collisions as two_bodies
 from physics.momentum import descartes
@@ -103,34 +103,35 @@ from physics.gravitation import fields as environment
 from physics.gravitation import laws as stepping
 from physics.rotation import planet_frame
 from physics.gravitation.units import GM, PLANETS, SIDEREAL_RATES, G
-from mathematics import handedness as chirality
-from mathematics.metric import EUCLIDEAN, METRICS
+from mathematics.geometry import handedness as chirality
+from mathematics.geometry.metric import EUCLIDEAN, METRICS
 from physics.rotation import closed_form as turning
 from physics.rotation.body import RigidBody
-from mathematics.units_rotation import NEWTON_METRE, RADIAN_PER_SECOND
+from mathematics.core.units_rotation import NEWTON_METRE, RADIAN_PER_SECOND
 from physics.collision.static import StaticBody
 from physics.constraints.friction import ReposeLaw, SaturatingRepose
-from simulation import action_watches
-from simulation import constraints as holding
-from simulation.data import ModelError
+from simulation.mechanics import action_watches
+from simulation.mechanics import constraints as holding
+from simulation.epistemic.data import ModelError
 from physics.oscillation import air_drag, driving
 from physics.oscillation import spring as elements
 from physics.oscillation import stepping as spring_stepping
 from physics.electromagnetism.charge import coulomb, electrostatics, magnetic
 from physics.electromagnetism.charge import lorentz as lorentz_force
 from physics.electromagnetism.charge.units import TESLA, VOLT_PER_METRE
-from simulation import charges as charging
-from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.43)
-from simulation import handedness as frame_sense  # A1.27: the frames' handedness, read
-from simulation import thermal_bends  # noqa: F401  registers Tier 12's bends (A0.43)
-from simulation import flow_bends  # noqa: F401  registers Tier 13a's bends (A0.43)
+from simulation.mechanics import charges as charging
+from simulation.epistemic import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.43)
+from simulation.observables import handedness as frame_sense  # A1.27: the frames' handedness, read
+from simulation.epistemic import thermal_bends  # noqa: F401  registers Tier 12's bends (A0.43)
+from simulation.epistemic import flow_bends  # noqa: F401  registers Tier 13a's bends (A0.43)
 from physics.relativity.special import dynamics as dynamics_light
 from physics.relativity.special import light_clock, lorentz
-from simulation import contacts as touching
-from simulation import frames, interactions, oscillation, relativity, rigidity
+from simulation.mechanics import contacts as touching
+from simulation.mechanics import frames, interactions, oscillation, rigidity
+from simulation.spacetime import relativity
 from simulation.mixins.brownian import BrownianMixin
 from simulation.mixins.einstein import EinsteinMixin
-from simulation import lagrangian_systems as generalized
+from simulation.mechanics import lagrangian_systems as generalized
 from simulation.mixins.counted import CountedMixin
 from simulation.mixins.demon import DemonMixin
 from simulation.mixins.flow_grid import FlowMixin
@@ -156,7 +157,7 @@ from simulation.mixins.wave_function import WaveFunctionMixin  # Tier 14a: the w
 from simulation.mixins.wave_plane import WavePlaneMixin  # Tier 14a: the plane wave function and the world's hbar (A14a.17)
 from simulation.mixins.atom_world import AtomMixin  # Tier 16b: hydrogen-like atoms and the world's alpha (A16b.4)
 from simulation.mixins.bodies_in_space import SpaceMixin
-from simulation import universe as universes
+from simulation.epistemic import universe as universes
 from simulation import world as world_module
 
 logger = logging.getLogger(__name__)
@@ -769,7 +770,7 @@ class Scene(
         self._trackers = {}
         self._refusals = []  # (watch, IndeterminateError) the calculator met, for the window to show (A0.11)
         self._occurrences = {}
-        self._action_watches = []  # A10.14: watches on the parts of an action world (simulation/action_watches.py)
+        self._action_watches = []  # A10.14: watches on the parts of an action world (simulation/mechanics/action_watches.py)
         self._calculator_moments = {}
         self._stop = None
         self._rests = []  # (object id, watch): the body comes to rest where the watch fires (rest_when)
@@ -4851,7 +4852,7 @@ class Scene(
 
     def _add_action_watch(self, kind, part, target, axis):
         """A10.14: a watch on a particle's place or velocity, or a coordinate, of an action world; its events found
-        on the step's interpolant, each window an estimate (simulation/action_watches.py)."""
+        on the step's interpolant, each window an estimate (simulation/mechanics/action_watches.py)."""
         self._lagrangian.get(part.system)  # a system that is there
         if part.coordinate is None:
             require(target, METRE if kind == "position" else METRE_PER_SECOND, f"a {kind}")

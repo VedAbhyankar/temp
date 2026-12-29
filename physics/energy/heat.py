@@ -17,9 +17,9 @@ Derivation: docs/notes/tier_notes/tier3.md, "Joule's paddle-wheel".
 
 TIER = (3, "")  # the tier that introduced this module
 
-from mathematics.quantity import require
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_energy import JOULE, JOULE_PER_KELVIN, JOULE_PER_KILOGRAM_KELVIN
+from mathematics.core.quantity import require
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.core.units_energy import JOULE, JOULE_PER_KELVIN, JOULE_PER_KILOGRAM_KELVIN
 
 
 def heat_capacity(mass, specific_heat):

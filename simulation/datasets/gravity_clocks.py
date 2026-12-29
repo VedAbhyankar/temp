@@ -12,8 +12,8 @@ general relativity" (luth.obspm.fr/IHP06/lectures/mester-vinet/IHP-2GravRedshift
 1965 paper as a search of the APS page returned it. Each is to be checked against the printed page.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE
-from simulation.data import Dataset, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE
+from simulation.epistemic.data import Dataset, Source, measured, stated
 
 POUND_REBKA = Source(
     "R. V. Pound and G. A. Rebka, 'Apparent weight of photons', Physical Review Letters 4, "

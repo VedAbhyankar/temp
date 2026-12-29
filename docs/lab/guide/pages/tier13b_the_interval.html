@@ -28,14 +28,14 @@
 <section id="interval">
   <h2><span class="sec">§1</span>The interval, a Minkowski product</h2>
   <p>An event is a time and a place, written as the 4-vector (<var>c t</var>, <var>x</var>), every component in metres. Two frames disagree on the time between two events and on the distance between them. They agree on one combination, the interval <var>s</var>² = −(<var>c</var> Δ<var>t</var>)² + |Δ<var>x</var>|², the Minkowski product of the separation with itself <a class="aid" href="correctness.html#assumption-A13.2">A13.2</a>:</p>
-  {{code:mathematics/spacetime.py:minkowski}}
+  {{code:mathematics/geometry/spacetime.py:minkowski}}
   <p>A flash leaves the origin and arrives 1 μs later, 299.792458 m along x. In the lab the interval is zero. A frame moving at 0.6 c sees the arrival at a different time and place; the interval is again zero, while the Euclidean length of the separation, which the engine refuses, changes from frame to frame.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.quantity import *
->>> from mathematics.vector import Vector2
->>> from mathematics.units_dynamics import KILOGRAM
+>>> from mathematics.core.quantity import *
+>>> from mathematics.geometry.vector import Vector2
+>>> from mathematics.core.units_dynamics import KILOGRAM
 >>> from physics.relativity.special import closed_form, collisions, dynamics, limits, lorentz
->>> from mathematics import spacetime
+>>> from mathematics.geometry import spacetime
 >>> C = spacetime.C
 >>> MS = METRE_PER_SECOND
 >>> def along(f): return Vector2(decimal(f, DIMENSIONLESS) * C, 0.0 * MS)

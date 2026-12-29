@@ -10,7 +10,7 @@ TIER = (18, "a")  # the tier that introduced this module
 
 import math
 
-from mathematics.quadrature import integrate
+from mathematics.analysis.quadrature import integrate
 from physics.cosmology.expansion.units import GYR_PER_INVERSE_HUBBLE
 
 C_KM_S = 299792.458  # the metre and the second are exact (SI), so c is exact in km/s

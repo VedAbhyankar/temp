@@ -24,8 +24,14 @@ import csv
 import io
 import json
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
-from simulation import readings
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
+from simulation.observables import readings
 from simulation.scene import Scene
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
@@ -222,14 +228,14 @@ def test_the_error_history_shows_eulers_error_growing_as_half_a_t_dt_inside_its_
 
 
 def _plane(*values, unit=METRE):
-    from mathematics.vector import Vector
+    from mathematics.geometry.vector import Vector
 
     return Vector(*(value * unit for value in values))
 
 
 def _two_masses(metric="euclidean", formulation="force"):
     """A 6e24 kg body at the origin and a 1e3 kg body 10 000 km along x, pulling each other."""
-    from mathematics.units_dynamics import KILOGRAM
+    from mathematics.core.units_dynamics import KILOGRAM
 
     scene = Scene(axes=2)
     earth = scene.add_body("Earth", x=_plane(0, 0), v=_plane(0, 0, unit=MS), mass=6e24 * KILOGRAM)
@@ -293,7 +299,7 @@ def test_on_a_kink_of_the_taxicab_metric_the_field_has_no_value_and_the_potentia
 def test_the_field_key_changes_with_what_the_field_depends_on_alone():
     # A uniform field is the same at every moment, wherever its bodies go; gravitation's
     # field moves with its members.
-    from mathematics.units_dynamics import KILOGRAM
+    from mathematics.core.units_dynamics import KILOGRAM
 
     falling = Scene(axes=2)
     falling.set_gravity(_plane(0, -9.8, unit=MS2))
@@ -336,7 +342,7 @@ def test_a_run_compared_with_snapshots_reaches_the_stop_of_a_scene_whose_bodies_
     steps, at 0.064 s)."""
     from pathlib import Path
 
-    from simulation.language import run as language_run
+    from simulation.language.analysis import run as language_run
 
     path = Path(__file__).resolve().parents[1] / "worlds" / "action" / "catalog" / "PENDULUM.scene"
     built = language_run.build(path.read_text(encoding="utf-8"), file=str(path), folder=path.parent)

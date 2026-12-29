@@ -30,7 +30,7 @@ TIER = (15, "b")  # the tier that introduced this module
 
 import math
 
-from mathematics import symbolic as S
+from mathematics.analysis import symbolic as S
 from physics.relativity.general import solutions
 from physics.relativity.general.spacetime import Metric
 

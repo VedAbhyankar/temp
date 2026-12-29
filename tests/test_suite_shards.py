@@ -1,13 +1,13 @@
 """The suite's shards: every test file runs in exactly one job of CI, and in one process of
 `tools/test.sh --parallel`.
 
-CI runs `tools/test_parallel.py --shard I/K` for I = 1..K; the shards are the files of
+CI runs `tools/bench/test_parallel.py --shard I/K` for I = 1..K; the shards are the files of
 `tests/` dealt out by the measured seconds in `tools/test_durations.json`. A new file needs
 no listing: an unmeasured one is dealt out at a default cost. These tests keep that true:
 the shards cover every file once, the workflow runs every shard of the count it names, and
 the table names no file that is gone. A test marked slow (by its decorator, or outside the sample
 tests/conftest.py keeps of a function parametrized over every preset) is left out of the default
-suite, `tools/test.sh --parallel 8 -m "not slow"`, and run by night, `tools/night_suite.py -m slow`.
+suite, `tools/test.sh --parallel 8 -m "not slow"`, and run by night, `tools/bench/night_suite.py -m slow`.
 """
 
 import importlib.util
@@ -19,9 +19,9 @@ WORKFLOW = ROOT / ".github" / "workflows" / "tests.yml"
 
 
 def sharding():
-    """tools/test_parallel.py, loaded by its path: tools/ is not a package."""
+    """tools/bench/test_parallel.py, loaded by its path: tools/ is not a package."""
     spec = importlib.util.spec_from_file_location(
-        "test_parallel", ROOT / "tools" / "test_parallel.py"
+        "test_parallel", ROOT / "tools" / "bench" / "test_parallel.py"
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -33,7 +33,7 @@ def workflow_shards():
     text = WORKFLOW.read_text(encoding="utf-8")
     listed = re.search(r"^\s*shard:\s*\[([^\]]*)\]", text, re.MULTILINE)
     count = re.search(r"test_parallel\.py\s+--shard\s+\$\{\{\s*matrix\.shard\s*\}\}/(\d+)", text)
-    assert listed and count, "the workflow runs no shards of tools/test_parallel.py"
+    assert listed and count, "the workflow runs no shards of tools/bench/test_parallel.py"
     return [int(n) for n in listed.group(1).split(",")], int(count.group(1))
 
 
@@ -94,9 +94,9 @@ def slow_files():
 
 
 def test_the_nightly_run_takes_every_file_with_slow_tests_under_the_marker_slow():
-    # the default suite is `-m "not slow"`; the night runs `tools/night_suite.py -m slow`, which
+    # the default suite is `-m "not slow"`; the night runs `tools/bench/night_suite.py -m slow`, which
     # takes every file of tests/ (its default glob) and passes the marker to pytest
-    text = (ROOT / "tools" / "night_suite.py").read_text(encoding="utf-8")
+    text = (ROOT / "tools" / "bench" / "night_suite.py").read_text(encoding="utf-8")
     assert '"test_*.py"' in text and 'dest="marker"' in text and '"-m", args.marker' in text
     readme = (ROOT / "tools" / "README.md").read_text(encoding="utf-8")
     assert "night_suite.py -m slow" in readme

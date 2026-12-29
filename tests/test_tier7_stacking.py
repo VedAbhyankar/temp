@@ -31,9 +31,9 @@ The earlier caps, 3e-5, 4e-5 and 4.2e-5 m, each set on a measured value, are ret
 (docs/notes/tier_notes/tier7.md, "Re-openings").
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.rotation import shapes
 from physics.constraints.budget import StepTerms, place_range
 from simulation.scene import Scene

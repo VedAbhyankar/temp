@@ -3,7 +3,7 @@ collisions and flashes that keep the 4-momentum. Each test is a scenario of the 
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -12,11 +12,11 @@ from mathematics.quantity import (
     agrees,
     decimal,
 )
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics.units_energy import JOULE
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_energy import JOULE
 from physics.relativity.special import closed_form, collisions, dynamics, limits, lorentz
-from mathematics.spacetime import C, minkowski
+from mathematics.geometry.spacetime import C, minkowski
 
 ZERO = 0.0 * METRE
 STILL = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)

@@ -11,8 +11,15 @@ distances themselves enter at the least count of one punto, the ruler's finest d
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
-from simulation.data import Dataset, Measurement, Source, measured, scatter_estimated, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from simulation.epistemic.data import (
+    Dataset,
+    Measurement,
+    Source,
+    measured,
+    scatter_estimated,
+    stated,
+)
 
 FOLIO_107V = Source(
     "Galileo Galilei, Ms. Gal. 72, Biblioteca Nazionale Centrale, Florence, folio 107v, in "

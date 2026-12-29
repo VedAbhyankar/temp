@@ -2,24 +2,17 @@
 Mercury's perihelion, and Cavendish weighing the Earth.
 
 Each scene is a window a World steps in the sandbox, built from JPL's Horizons; the decades
-behind each prediction are the long runs of simulation/predictions.py, precomputed with their
+behind each prediction are the long runs of simulation/epistemic/predictions.py, precomputed with their
 seeds (decision 6), and the preset's evidence sets them beside what the sky did.
 """
 
 import math
 
-from mathematics.quantity import (
-    DIMENSIONLESS,
-    SECOND,
-    Dimension,
-    Quantity,
-    decimal,
-    sqrt,
-)
-from mathematics.angles import PI
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Dimension, Quantity, decimal, sqrt
+from mathematics.special.angles import PI
 from physics.gravitation.units import EARTH_GM, G
-from simulation import predictions
-from simulation.data import ROOT_THREE, Measurement
+from simulation.epistemic import predictions
+from simulation.epistemic.data import ROOT_THREE, Measurement
 from simulation.datasets import cavendish, horizons
 from simulation.datasets.predictions import MARCH_1759, MERCURY, PREDICTIONS
 from simulation.presets.programs import from_programs

@@ -7,7 +7,8 @@ and compares bit for bit with the stored record.
 
 import pytest
 
-from simulation import presets, readings, run_cache
+from simulation import presets, run_cache
+from simulation.observables import readings
 from simulation.scene import Scene
 
 

@@ -17,7 +17,7 @@ rocket's thrust and weight together do the work its kinetic energy shows.
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -25,12 +25,12 @@ from mathematics.quantity import (
     agrees,
     decimal,
 )
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics.units_energy import JOULE
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_energy import JOULE
 from registry_checks import missing_tests, numbered, uncited_enforcers
-from simulation import readings
-from simulation.assumptions import TIER3_ASSUMPTIONS
+from simulation.observables import readings
+from simulation.epistemic.assumptions import TIER3_ASSUMPTIONS
 from simulation.scene import Scene
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
@@ -54,7 +54,7 @@ def newtons(x, y):
 
 
 def quantity(fig, dimension):
-    from mathematics.quantity import Quantity
+    from mathematics.core.quantity import Quantity
 
     return Quantity(fig["value"], dimension, fig["radius"])
 

@@ -192,7 +192,7 @@ class BodiesFilm:
 
     def quoted(self, text, clock):
         """A caption with each quote `{Name.reading}` replaced by the run's value at the frame's clock."""
-        from simulation.language import film as film_module
+        from simulation.language.lowering import film as film_module
 
         k, _ = self.index(clock)
         now = self.at(clock)

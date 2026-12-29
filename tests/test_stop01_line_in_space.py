@@ -7,8 +7,8 @@ the line along x to the last bit, ranges included; a part off x refuses the way 
 import pytest
 
 from simulation import presets
-from mathematics.quantity import METRE, METRE_PER_SECOND
-from mathematics.vector import Vector2
+from mathematics.core.quantity import METRE, METRE_PER_SECOND
+from mathematics.geometry.vector import Vector2
 
 LINE_KEYS = ("CHASE", "SPEED_PROPORTIONAL_TO_DISTANCE", "ROCKET", "ACHILLES_AND_THE_TORTOISE")
 

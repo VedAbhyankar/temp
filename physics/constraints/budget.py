@@ -21,7 +21,7 @@ TIER = (8, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.rounding import mul_up, sum_up, up
+from mathematics.core.rounding import mul_up, sum_up, up
 
 ROUNDINGS = 16  # roundings of a step's place, each at most one ulp: see the derivation
 

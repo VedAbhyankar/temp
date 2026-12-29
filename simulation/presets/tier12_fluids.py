@@ -8,7 +8,7 @@ show the very same code.
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, SECOND, decimal
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, SECOND, decimal
 from physics.thermodynamics import van_der_waals as vdw
 from physics.thermodynamics.units import AVOGADRO, BOLTZMANN
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE, MOLAR_MASS, ZERO_CELSIUS

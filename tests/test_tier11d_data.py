@@ -4,7 +4,7 @@ his own index; Brewster's table sums as he says; water and air by their formulat
 
 import pytest
 
-from mathematics.quantity import METRE, Quantity
+from mathematics.core.quantity import METRE, Quantity
 from physics.electromagnetism.optics import deviation, indices
 from simulation.datasets import find
 from simulation.datasets.optics import (
@@ -93,7 +93,7 @@ def test_water_against_air_is_the_tabulated_1_3330_and_each_formula_keeps_its_ra
 
 
 def test_foucaults_bound_is_a_maximum_and_fizeaus_figure_decides_nothing():
-    from simulation.data import compare
+    from simulation.epistemic.data import compare
 
     table = find("LIGHT_SPEED")
     foucault = table["Foucault's speed of light in vacuum, 1862"]
@@ -108,7 +108,7 @@ def test_foucaults_bound_is_a_maximum_and_fizeaus_figure_decides_nothing():
 
 
 def test_the_speeds_are_apart_from_the_apparatus_so_every_row_of_light_speed_is_a_speed():
-    from mathematics.quantity import METRE_PER_SECOND, SECOND
+    from mathematics.core.quantity import METRE_PER_SECOND, SECOND
 
     for measurement in find("LIGHT_SPEED").measurements.values():
         assert measurement.value.dimension in (METRE_PER_SECOND, SECOND), measurement.label

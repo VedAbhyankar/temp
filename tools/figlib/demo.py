@@ -12,13 +12,13 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
 from figlib import fields, mechanics as M, page, plots as P  # noqa: E402
-from mathematics.quantity import METRE, decimal  # noqa: E402
+from mathematics.core.quantity import METRE, decimal  # noqa: E402
 from physics.quantum.atom import balmer  # noqa: E402
 from physics.quantum.waves.constants import HBAR, PLANCK  # noqa: E402
 from physics.electromagnetism.charge.units import ELECTRON_MASS  # noqa: E402
 from physics.thermodynamics import cycles  # noqa: E402
 from physics.thermodynamics.units import AVOGADRO, BOLTZMANN, KELVIN  # noqa: E402
-from simulation.uniform_field import surface_pull  # noqa: E402
+from simulation.mechanics.uniform_field import surface_pull  # noqa: E402
 
 G = float(surface_pull("earth").value)
 EV = 1.602176634e-19  # J, exact in the SI of 2019

@@ -40,8 +40,8 @@ Derivation: docs/notes/tier_notes/tier15b.md, "The metric as a type".
 
 TIER = (15, "b")  # the tier that introduced this module (Tier 15b re-opened: geodesics of any metric)
 
-from mathematics import symbolic as S
-from mathematics.interval import Interval, expression_range
+from mathematics.analysis import symbolic as S
+from mathematics.core.interval import Interval, expression_range
 
 
 class MetricError(ValueError):

@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from mathematics.quantity import Quantity
+from mathematics.core.quantity import Quantity
 from physics.kinematics.records import UpperLimit
 from simulation import datasets
-from simulation.language import errors, records
-from simulation.language.records import DatasetRecord, RecordType
+from simulation.language.frontend import errors, records
+from simulation.language.frontend.records import DatasetRecord, RecordType
 
 GOLDEN = Path(__file__).parent / "language" / "golden"
 SPAN = errors.Span("moon.scene", 4, 8, 59)

@@ -13,11 +13,17 @@ anything changes.
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND_SQUARED, DimensionError, decimal
-from mathematics.angles import degrees, polar, spherical
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from simulation import inputs, readings
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE_PER_SECOND_SQUARED,
+    DimensionError,
+    decimal,
+)
+from mathematics.special.angles import degrees, polar, spherical
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from simulation.epistemic import inputs
+from simulation.observables import readings
 from simulation.scene import Scene
 
 

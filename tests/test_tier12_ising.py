@@ -15,14 +15,14 @@ from decimal import Decimal, getcontext
 import pytest
 from registry_checks import missing_tests, numbered, uncited_enforcers
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
-from mathematics import exponential as ex
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
+from mathematics.special import exponential as ex
 from physics.thermodynamics import ising, ising_exact
-from mathematics import montecarlo
+from mathematics.spectral import montecarlo
 from physics.assumptions.tier12_statistical import ASSUMPTIONS
-from simulation import system_readings
+from simulation.observables import system_readings
 from simulation.scene import Scene
-from simulation.statistical_assumptions import TIER12_STATISTICAL_ASSUMPTIONS
+from simulation.epistemic.statistical_assumptions import TIER12_STATISTICAL_ASSUMPTIONS
 
 getcontext().prec = 60
 

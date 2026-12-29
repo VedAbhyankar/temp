@@ -22,9 +22,9 @@ Derivation: docs/notes/tier_notes/tier9.md, "What the integrator leaves out, pro
 
 TIER = (9, "")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, sqrt
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, sqrt
 from physics.oscillation import closed_form
-from mathematics import functions
+from mathematics.special import functions
 
 SCHEMES = ("explicit euler", "symplectic euler", "velocity verlet")  # the steps `scheme` writes (A9.6)
 STABLE = 2.0  # Verlet and symplectic Euler are stable while omega dt < 2 (A9.7)

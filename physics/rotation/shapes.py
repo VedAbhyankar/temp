@@ -16,8 +16,8 @@ Derivation: docs/notes/tier_notes/tier6.md, "The moment of inertia".
 
 TIER = (6, "")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, require
-from mathematics.vector import Vector, Vector2
+from mathematics.core.quantity import METRE, require
+from mathematics.geometry.vector import Vector, Vector2
 from physics.dynamics.closed_form import POSITIVE, checked_mass
 
 

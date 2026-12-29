@@ -19,14 +19,21 @@ TIER = (5, "")  # the tier that introduced this module
 
 import math
 
-from mathematics import quantity as _quantity
-from mathematics.quantity import METRE, SECOND, Dimension, IndeterminateError, Quantity, require
-from mathematics.metric import EUCLIDEAN, Metric
-from mathematics.vector import Vector, Vector2, Vector3
-from mathematics.enforcement import PRECONDITION, enforce
-from mathematics.units_dynamics import NEWTON
+from mathematics.core import quantity as _quantity
+from mathematics.core.quantity import (
+    METRE,
+    SECOND,
+    Dimension,
+    IndeterminateError,
+    Quantity,
+    require,
+)
+from mathematics.geometry.metric import EUCLIDEAN, Metric
+from mathematics.geometry.vector import Vector, Vector2, Vector3
+from mathematics.core.enforcement import PRECONDITION, enforce
+from mathematics.core.units_dynamics import NEWTON
 from physics.energy import energy
-from mathematics import calculus
+from mathematics.analysis import calculus
 from physics.gravitation import potential
 from physics.gravitation.units import GM, OBLATENESS, PLANETS, G
 

@@ -20,12 +20,18 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
-from mathematics.vector import Vector2  # noqa: E402
-from mathematics.units_dynamics import KILOGRAM, NEWTON  # noqa: E402
-from simulation import readings  # noqa: E402
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
+from mathematics.geometry.vector import Vector2  # noqa: E402
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON  # noqa: E402
+from simulation.observables import readings  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
-from viz.formatting import figure_text, unit_symbol  # noqa: E402
+from viz.chrome.formatting import figure_text, unit_symbol  # noqa: E402
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
 EARTH = Vector2(0.0 * MS2, decimal("-9.8", MS2))

@@ -9,13 +9,13 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from mathematics.quantity import decimal
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core import quantity
+from mathematics.core.quantity import decimal
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.thermodynamics.units import KELVIN
 from simulation import presets
-from simulation.data import compare
+from simulation.epistemic.data import compare
 from simulation.presets.tier12_gas import TIER12_GAS_PRESETS
 from simulation.scene import Scene
 

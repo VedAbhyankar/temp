@@ -20,14 +20,21 @@ Derivation: docs/notes/tier_notes/tier11b.md, "A field with no source".
 
 TIER = (11, "b")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, SECOND, IndeterminateError, Quantity, between, require
-from mathematics import angles
-from mathematics.angles import PI
-from mathematics.vector import Vector
-from mathematics import calculus
-from mathematics.calculus import sqrt
+from mathematics.core.quantity import (
+    METRE,
+    SECOND,
+    IndeterminateError,
+    Quantity,
+    between,
+    require,
+)
+from mathematics.special import angles
+from mathematics.special.angles import PI
+from mathematics.geometry.vector import Vector
+from mathematics.analysis import calculus
+from mathematics.analysis.calculus import sqrt
 from physics.rotation.body import perpendicular
-from mathematics import elliptic_integrals as elliptic
+from mathematics.special import elliptic_integrals as elliptic
 from physics.electromagnetism.charge.units import (
     AMPERE,
     COULOMB,

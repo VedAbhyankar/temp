@@ -7,7 +7,7 @@ import re
 import pytest
 
 from simulation import presets
-from simulation.data import compare
+from simulation.epistemic.data import compare
 from simulation.presets import tier14b_series as T
 from simulation.presets.tier14b_series import TIER14B_SERIES_PRESETS
 

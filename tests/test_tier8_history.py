@@ -10,8 +10,9 @@ from PySide6.QtCore import QPointF
 from PySide6.QtGui import QImage, QPainter
 from PySide6.QtWidgets import QApplication
 
-from simulation import presets, readings
-from viz.constraint_views import draw_forces
+from simulation import presets
+from simulation.observables import readings
+from viz.views.constraint_views import draw_forces
 
 G_HERE = 9.82022  # m/s^2: the planet's pull at the table, from the runs
 

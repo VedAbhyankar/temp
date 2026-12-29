@@ -9,8 +9,8 @@ its note there).
 
 from pathlib import Path
 
-from mathematics.quantity import Dimension
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import Dimension
+from simulation.epistemic.data import Dataset, Source, measured
 
 NUBASE_TABLE = Path(__file__).resolve().parent / "files" / "nubase2020_nubase_4.mas20_2026-10-12.txt"
 

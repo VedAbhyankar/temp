@@ -20,10 +20,10 @@ the grip act through each step, so that the step's pull never moves the block
 first (A8.6): it passes.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics import angles
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.special import angles
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.rotation import shapes
 from simulation.scene import Scene
 

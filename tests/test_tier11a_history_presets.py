@@ -6,9 +6,10 @@ import re
 import pytest
 
 import simulation.presets.tier11a_history as history
-from mathematics import quantity
-from mathematics.quantity import SECOND, decimal
-from simulation import presets, readings
+from mathematics.core import quantity
+from mathematics.core.quantity import SECOND, decimal
+from simulation import presets
+from simulation.observables import readings
 from simulation.scene import Scene
 from tests.test_simulation_presets import SECTIONS
 

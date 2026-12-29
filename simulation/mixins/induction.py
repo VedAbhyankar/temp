@@ -14,13 +14,13 @@ The calls a preset and the sandbox make are InductionMixin's; the Scene inherits
 Derivation: docs/notes/tier_notes/tier11b.md, "The simulation".
 """
 
-from mathematics.quantity import METRE, SECOND, Quantity, require
-from mathematics.angles import PI
-from mathematics.vector import Vector
-from mathematics.units_dynamics import NEWTON
-from mathematics.units_energy import JOULE
-from mathematics import calculus
-from mathematics.elementary import sin
+from mathematics.core.quantity import METRE, SECOND, Quantity, require
+from mathematics.special.angles import PI
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import NEWTON
+from mathematics.core.units_energy import JOULE
+from mathematics.analysis import calculus
+from mathematics.special.elementary import sin
 from physics.electromagnetism.charge.magnetic import PointDipole
 from physics.electromagnetism.charge.units import (
     AMPERE,

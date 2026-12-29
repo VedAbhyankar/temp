@@ -16,9 +16,9 @@ Derivation: docs/notes/tier_notes/tier10.md, "The implicit step, proven".
 
 TIER = (10, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity, require
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity, require
 from physics.analytical import integrators
-from mathematics import linear
+from mathematics.linalg import linear
 from physics.analytical.coordinates import PhaseState
 
 GROWTH = 1e-11  # the first box's half-width about the float solution, as a share of each size

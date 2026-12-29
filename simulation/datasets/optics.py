@@ -12,10 +12,10 @@ Conventions: docs/guides/data.md. Untraced figures: docs/project/sources/TO_READ
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, Quantity, decimal, sqrt
-from mathematics import trigonometric as functions
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Quantity, decimal, sqrt
+from mathematics.special import trigonometric as functions
 from physics.electromagnetism.optics.indices import Dispersion, sellmeier
-from simulation.data import Dataset, Source, measured, scatter_estimated, stated
+from simulation.epistemic.data import Dataset, Source, measured, scatter_estimated, stated
 
 PTOLEMY = Source(
     "Ptolemy, Optics, Book V (2nd century), in A. M. Smith, 'Ptolemy's theory of visual "

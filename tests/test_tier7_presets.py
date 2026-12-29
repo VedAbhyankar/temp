@@ -23,12 +23,13 @@ import sys
 
 import pytest
 
-from mathematics import angles
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, agrees, decimal
-from mathematics.vector import agrees as vectors_agree
+from mathematics.special import angles
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, agrees, decimal
+from mathematics.geometry.vector import agrees as vectors_agree
 from physics.gravitation.units import EARTH_RADIUS
-from mathematics.units_rotation import RADIAN_PER_SECOND
-from simulation import presets, readings
+from mathematics.core.units_rotation import RADIAN_PER_SECOND
+from simulation import presets
+from simulation.observables import readings
 from simulation.presets import tier7
 from simulation.presets.universes import UNIVERSE_PRESETS
 from simulation.scene import Scene, ValidationError

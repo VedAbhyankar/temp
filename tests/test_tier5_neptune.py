@@ -8,10 +8,13 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from mathematics import vector
+from mathematics.core import quantity
+from mathematics.geometry import vector
 from physics.gravitation.units import G
-from simulation import neptune, predictions, presets, readings
+from simulation.spacetime import neptune
+from simulation.epistemic import predictions
+from simulation import presets
+from simulation.observables import readings
 from simulation.datasets import horizons
 from simulation.presets.tier5_neptune import NEPTUNE_PRESETS
 from simulation.scene import Scene

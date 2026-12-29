@@ -10,7 +10,7 @@ TIER = (8, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, between, require
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, between, require
 
 STICKS, SLIDES = "sticks", "slides"
 OURS = "coulomb"  # A8.3, ours: both at least zero, kinetic at most static

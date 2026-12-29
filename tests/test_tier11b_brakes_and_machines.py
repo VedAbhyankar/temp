@@ -3,9 +3,9 @@ field's energy and the perfect ring (docs/project/plans/archive/tier11b.md, comm
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics.units_rotation import RADIAN_PER_SECOND
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_rotation import RADIAN_PER_SECOND
 from physics.electromagnetism.charge.units import AMPERE, AMPERE_METRE_SQUARED, OHM, TESLA
 from physics.electromagnetism.induction import eddy, field_energy, quasi_static, transformer
 from physics.electromagnetism.induction.ring import OHM_METRE, Ring

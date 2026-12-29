@@ -10,8 +10,8 @@ three axes, a critical value of Binder's cumulant) are numerical results with th
 uncertainties: measurements of the model by computation, labelled so.
 """
 
-from mathematics.quantity import DIMENSIONLESS
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import DIMENSIONLESS
+from simulation.epistemic.data import Dataset, Source, measured
 
 TARONI = Source(
     "A. Taroni, S. T. Bramwell and P. C. W. Holdsworth, 'Universal window for two-dimensional "

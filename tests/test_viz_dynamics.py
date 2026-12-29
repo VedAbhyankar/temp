@@ -28,14 +28,21 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
-from mathematics.vector import Vector2, Vector3  # noqa: E402
-from mathematics.units_dynamics import KILOGRAM, NEWTON  # noqa: E402
-from simulation import inputs, readings  # noqa: E402
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
+from mathematics.geometry.vector import Vector2, Vector3  # noqa: E402
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON  # noqa: E402
+from simulation.epistemic import inputs  # noqa: E402
+from simulation.observables import readings
 from simulation.scene import Scene  # noqa: E402
-from viz.formatting import body_label, figure_text  # noqa: E402
-from viz.readings_panels import ReadingsPanel  # noqa: E402
-from viz.space_view import OVERSHOOT  # noqa: E402
+from viz.chrome.formatting import body_label, figure_text  # noqa: E402
+from viz.controls.readings_panels import ReadingsPanel  # noqa: E402
+from viz.views.space_view import OVERSHOOT  # noqa: E402
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
 EARTH = Vector2(0.0 * MS2, decimal("-9.8", MS2))
@@ -624,12 +631,12 @@ def test_the_rider_of_a_frame_is_selected_by_a_click_and_moved_by_no_drag(window
 
 
 def test_the_velocity_ring_in_a_turning_frame_sets_the_velocity_the_frame_reads(window):
-    from simulation import frames as chosen_frames
+    from simulation.mechanics import frames as chosen_frames
 
     plane, ball, ride = turned_ride(window)
     window.select(ball)
     QtWidgets.QApplication.processEvents()
-    from viz.vector_arrows import ARROW
+    from viz.overlays.vector_arrows import ARROW
 
     [ring] = [r for r in plane._rings if r.object_id == ball and r.role == "velocity"]
     per_unit = ARROW / plane.speed_reference
@@ -642,7 +649,7 @@ def test_the_velocity_ring_in_a_turning_frame_sets_the_velocity_the_frame_reads(
 
 
 def test_set_at_rest_and_add_a_body_follow_the_frame_the_plane_is_drawn_from(window):
-    from simulation import frames as chosen_frames
+    from simulation.mechanics import frames as chosen_frames
 
     plane, ball, ride = turned_ride(window)
     window.set_at_rest(ball)

@@ -17,8 +17,8 @@ either side, 0.1524 m/s. Robins's own error on the experiment is not stated in t
 the range is the least count alone, and no comparison holds it as a measured uncertainty.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from simulation.data import Measurement, Source
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from simulation.epistemic.data import Measurement, Source
 
 ROBINS_1742 = Source(
     "B. Robins, New Principles of Gunnery (London, J. Nourse, 1742), reprinted in Mathematical "

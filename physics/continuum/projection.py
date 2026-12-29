@@ -22,9 +22,9 @@ TIER = (13, "a")  # the tier that introduced this module
 
 import math
 
-from mathematics.enforcement import enforce
-from mathematics.quantity import DIMENSIONLESS, UNIT_ROUNDOFF, Quantity
-from mathematics.vector import Vector2
+from mathematics.core.enforcement import enforce
+from mathematics.core.quantity import DIMENSIONLESS, UNIT_ROUNDOFF, Quantity
+from mathematics.geometry.vector import Vector2
 from physics.continuum.advection import CFL_TOLERANCE, courant_number
 
 PROJECTION_TOLERANCE = 1e-12  # 1/s: the largest divergence the solver may leave (A13a.2.1)

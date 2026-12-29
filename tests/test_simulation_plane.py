@@ -27,7 +27,7 @@ import json
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -39,13 +39,13 @@ from mathematics.quantity import (
     quoted,
 )
 from physics.kinematics import vector_particle as particle_module
-from mathematics.angles import degrees, polar, spherical
-from mathematics.vector import AxisCountError, Vector, Vector2, Vector3
-from mathematics.vector import agrees as vectors_agree
+from mathematics.special.angles import degrees, polar, spherical
+from mathematics.geometry.vector import AxisCountError, Vector, Vector2, Vector3
+from mathematics.geometry.vector import agrees as vectors_agree
 from registry_checks import missing_tests, numbered, uncited_enforcers
-from simulation import readings
-from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
-from simulation.assumptions import TIER1_ASSUMPTIONS
+from simulation.observables import readings
+from simulation.epistemic.assumptions import ASSUMPTIONS as TIER0_SIMULATION
+from simulation.epistemic.assumptions import TIER1_ASSUMPTIONS
 from simulation.scene import Scene, ValidationError
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
@@ -297,7 +297,7 @@ def test_an_empty_scene_takes_its_number_of_axes_and_a_line_embeds_in_a_plane_an
 
 
 def test_a_plane_becomes_space_with_every_body_in_z_0_and_back_only_when_all_stay_there():
-    from mathematics.units_dynamics import KILOGRAM, NEWTON
+    from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 
     scene, ball = launched("45")
     cart = scene.add_body("Cart", x=flat(3, 0), v=flat(1, 0, unit=MS), mass=2.0 * KILOGRAM)

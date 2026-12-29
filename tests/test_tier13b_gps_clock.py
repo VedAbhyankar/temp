@@ -6,7 +6,7 @@ docs/project/plans/archive/beyond_tier_13.md, clocks in gravity). Kept as a stri
 
 import pytest
 
-from mathematics.quantity import SECOND, decimal
+from mathematics.core.quantity import SECOND, decimal
 from simulation import presets
 from simulation.datasets.relativity import RELATIVITY
 

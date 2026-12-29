@@ -8,11 +8,11 @@ Derivation: docs/notes/tier_notes/tier9.md, "Resonance".
 
 TIER = (9, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, require
-from mathematics.angles import cos, reduced
-from mathematics.vector import Vector
-from mathematics.units_dynamics import NEWTON
-from mathematics.units_oscillation import PER_SECOND
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, require
+from mathematics.special.angles import cos, reduced
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import NEWTON
+from mathematics.core.units_oscillation import PER_SECOND
 
 
 class DrivingForce:

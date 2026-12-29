@@ -10,12 +10,12 @@ Derivation: docs/notes/tier_notes/tier8.md, "The solve, with a memory".
 
 TIER = (8, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, decimal
-from mathematics.units_momentum import NEWTON_SECOND
-from mathematics.units_rotation import ANGULAR_MOMENTUM
+from mathematics.core.quantity import DIMENSIONLESS, METRE, decimal
+from mathematics.core.units_momentum import NEWTON_SECOND
+from mathematics.core.units_rotation import ANGULAR_MOMENTUM
 from physics.collision import declared as tier7_declared
 from physics.collision.impulse import inverse_inertia, inverse_mass
-from mathematics.rounding import nominal
+from mathematics.core.rounding import nominal
 from physics.collision.solver import BEGUN_BEFORE, CLOSING, ITERATIONS, SEVERAL
 from physics.collision.solver import Resolution, _closing_undecided, _record_velocities
 from physics.collision.solver import _totals

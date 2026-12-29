@@ -5,9 +5,9 @@ import math
 
 import pytest
 
-from mathematics.quantity import SECOND, Quantity, agrees, decimal
-from mathematics.angles import PI
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import SECOND, Quantity, agrees, decimal
+from mathematics.special.angles import PI
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.electromagnetism.fields_that_move import radiation, retarded, units
 from simulation.mixins.fields_that_move import FieldSpace
 

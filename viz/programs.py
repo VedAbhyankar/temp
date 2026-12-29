@@ -11,13 +11,14 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QFileDialog
 
-from simulation.language import errors
-from simulation.language import run as language_run
-from simulation.language import toolchain
-from simulation import presets, readings
-from simulation.language.scene_program import scene_program
+from simulation.language.frontend import errors
+from simulation.language.analysis import run as language_run
+from simulation.language.lowering import toolchain
+from simulation import presets
+from simulation.observables import readings
+from simulation.language.frontend.scene_program import scene_program
 from simulation.presets.preset import Preset
-from viz.program_section import explainer_with_program, with_principles
+from viz.controls.program_section import explainer_with_program, with_principles
 
 FILTER = "Scene programs (*.scene);;All files (*)"
 

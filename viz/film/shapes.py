@@ -1,6 +1,6 @@
 """The surfaces of a film's scene: boxes, spoked wheels and clock dials, built as lists of corners and triangles in
 metres, in the frame of the body that carries them (or of the lab, for a `shape` line). The language rows that name
-them are read by simulation/language/film.py (read_view); viz/film/seen.py places each corner in the lab, or where
+them are read by simulation/language/lowering/film.py (read_view); viz/film/seen.py places each corner in the lab, or where
 its light left it, and the renderer (render3d.py, its mesh pass) lights the triangles.
 
 A corner is (offset, colour, glow, motion, centre): offset in metres from the body's place; motion 0 for a rigid

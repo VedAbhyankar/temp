@@ -16,8 +16,8 @@ cent; polonium-218 is 99.98 per cent alpha and its 0.02 per cent beta branch is 
 2 x 10^-4 of its activity).
 """
 
-from mathematics.quantity import Dimension
-from simulation.data import Dataset, measured
+from mathematics.core.quantity import Dimension
+from simulation.epistemic.data import Dataset, measured
 from simulation.datasets.alpha_decay import NUBASE_2020, SECONDS, ground_states
 
 TIME = Dimension(time=1)

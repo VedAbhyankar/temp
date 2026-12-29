@@ -1,4 +1,4 @@
-"""Sprint B24 of docs/project/plans/language_spec.md (section 12.2): the run of W5 (simulation/language/run.py).
+"""Sprint B24 of docs/project/plans/language_spec.md (section 12.2): the run of W5 (simulation/language/analysis/run.py).
 
 The form's calls are made on a fresh Scene in the form's order, each reference turned into the id its declaring call
 returned; a refusal of the Scene that an assumption enforces is E801 at the argument's span, naming the assumption
@@ -12,10 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from simulation import presets, readings
-from simulation.language import errors, lower
-from simulation.language import form as F
-from simulation.language import run as R
+from simulation import presets
+from simulation.observables import readings
+from simulation.language.frontend import errors
+from simulation.language.lowering import lower
+from simulation.language.lowering import form as F
+from simulation.language.analysis import run as R
 from simulation.scene import Scene
 
 ROOT = Path(__file__).resolve().parents[1]

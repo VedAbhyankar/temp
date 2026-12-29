@@ -9,7 +9,7 @@ d at a point, with each body's lever arm r x d. Derivation: docs/notes/tier_note
 
 TIER = (8, "")  # the tier that introduced this module
 
-from mathematics.units_momentum import NEWTON_SECOND
+from mathematics.core.units_momentum import NEWTON_SECOND
 from physics.collision.impulse import ONE_LINE, OURS, inverse_inertia, inverse_mass, square
 from physics.collision.solver import Point
 

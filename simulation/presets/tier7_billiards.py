@@ -9,11 +9,11 @@ Derivation: docs/notes/tier_notes/tier8.md, "A cue ball slides, then rolls"; doc
 "The break".
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.rotation import shapes
-from mathematics.units_rotation import RADIAN_PER_SECOND
+from mathematics.core.units_rotation import RADIAN_PER_SECOND
 from simulation.presets.preset import Preset
 from simulation.presets.programs import from_programs
 

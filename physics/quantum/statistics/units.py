@@ -8,8 +8,8 @@ TIER = (14, "d")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
+from mathematics.core.units_energy import JOULE
 from physics.gravitation.units import G, SUN_GM
 
 PLANCK = decimal("6.62607015e-34", JOULE * SECOND)  # J s, exact (SI 2019, A11.2)

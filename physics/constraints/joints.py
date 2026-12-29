@@ -12,14 +12,14 @@ TIER = (8, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, IndeterminateError
-from mathematics.quantity import Quantity, require
-from mathematics.vector import Vector, Vector2
-from mathematics.units_momentum import NEWTON_SECOND
+from mathematics.core.quantity import DIMENSIONLESS, METRE, IndeterminateError
+from mathematics.core.quantity import Quantity, require
+from mathematics.geometry.vector import Vector, Vector2
+from mathematics.core.units_momentum import NEWTON_SECOND
 from physics.rotation.body import turned
 from physics.collision.impulse import inverse_inertia, inverse_mass, square
 from physics.collision.narrow import length
-from mathematics.rounding import mul_up, nominal, sum_up, up
+from mathematics.core.rounding import mul_up, nominal, sum_up, up
 from physics.constraints.constraint import Constraint
 from physics.constraints.rows import JOINT, ROPE, Row, apply, arm, coupling, rate
 from physics.constraints.rows import inverse_effective_mass

@@ -5,7 +5,7 @@ the normal pattern breaks down, at 0.78371 T. Each explainer reads its numbers f
 the model errors carried.
 """
 
-from mathematics.quantity import SECOND, decimal
+from mathematics.core.quantity import SECOND, decimal
 from physics.quantum.atom import zeeman
 from simulation.datasets.bohr_magneton import BOHR_MAGNETON_CODATA, JOULE_PER_TESLA
 from simulation.presets.preset import Preset

@@ -27,8 +27,8 @@ QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 from PySide6.QtCore import QPointF, Qt  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 
-from simulation import readings  # noqa: E402
-from viz.projection import SolidProjection  # noqa: E402
+from simulation.observables import readings  # noqa: E402
+from viz.overlays.projection import SolidProjection  # noqa: E402
 
 
 @pytest.fixture(scope="module")

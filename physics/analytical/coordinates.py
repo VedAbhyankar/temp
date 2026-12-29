@@ -11,8 +11,8 @@ Derivation: docs/notes/tier_notes/tier10.md, "Coordinates of your choosing".
 
 TIER = (10, "")  # the tier that introduced this module
 
-from mathematics.quantity import SECOND, Dimension, Quantity, require
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import SECOND, Dimension, Quantity, require
+from mathematics.core.units_energy import JOULE
 
 
 class Coordinates:

@@ -8,8 +8,8 @@ it back and tests that exist.
 import pytest
 from registry_checks import missing_tests, uncited_enforcers
 
-from mathematics.quantity import Quantity
-from mathematics.vector import Vector2, Vector3
+from mathematics.core.quantity import Quantity
+from mathematics.geometry.vector import Vector2, Vector3
 from physics.assumptions.tier14c import ASSUMPTIONS
 from physics.quantum.spin.pauli import AXIS_Z, along
 from physics.quantum.spin.spinor import Spinor

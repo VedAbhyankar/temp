@@ -6,8 +6,8 @@ Derivations: docs/notes/tier_notes/tier3.md.
 
 import functools
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity
-from mathematics.vector import Vector
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, Quantity
+from mathematics.geometry.vector import Vector
 
 from book_figures._draw import (
     SERIES,
@@ -118,7 +118,7 @@ def work_in_two_frames():
     """WORK_SEEN_FROM_A_TRAIN run to 1 s. Left: each ball's kinetic energy against time.
     Right: each body's work account at 1 s, the hand's work with its range beside the
     kinetic energy gained."""
-    from simulation import readings
+    from simulation.observables import readings
 
     scene = _run("WORK_SEEN_FROM_A_TRAIN")
     named = _named(scene)
@@ -173,7 +173,7 @@ def pull_switched_on():
     """PULL_SWITCHED_ON_MID_FLIGHT run to its landing. Left: the ball's speed against its
     height every 0.05 s, the climb before the switch dashed. Right: the mechanical energy
     counted by the law in force at the end (readings.energy_history), with its range."""
-    from simulation import readings
+    from simulation.observables import readings
 
     scene = _run("PULL_SWITCHED_ON_MID_FLIGHT")
     [ball] = scene.objects()
@@ -235,7 +235,7 @@ def pull_switched_on():
 def energy_drift():
     """EULER_ENERGY_DRIFT run to 10 s at dt = 0.1 s: the ball's mechanical energy less its
     start, with its range, beside ½ m g² t dt, g the field the scene's ball feels."""
-    from simulation import readings
+    from simulation.observables import readings
 
     scene = _run("EULER_ENERGY_DRIFT")
     [ball] = scene.objects()
@@ -274,7 +274,7 @@ def joule_paddle():
     """JOULES_PADDLE run to the floor: the weights' potential and kinetic energy, the heat the
     paddles' drag has made, the start less the mechanical energy (A9.18), and on the right the
     water's rise, that heat over the bath's capacity (A3.13), at 60 moments of the 26 s fall."""
-    from simulation import readings
+    from simulation.observables import readings
 
     scene = _run("JOULES_PADDLE")
     history = readings.system_history(scene, nominal=True, most=60)

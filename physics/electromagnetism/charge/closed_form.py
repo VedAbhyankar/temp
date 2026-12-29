@@ -11,11 +11,11 @@ Derivation: docs/notes/tier_notes/tier11a.md, "Two pith balls" and "Four motions
 
 TIER = (11, "a")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, Quantity, between, require
-from mathematics import angles
-from mathematics.angles import PI
-from mathematics.calculus import sqrt
-from mathematics import elementary as functions
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Quantity, between, require
+from mathematics.special import angles
+from mathematics.special.angles import PI
+from mathematics.analysis.calculus import sqrt
+from mathematics.special import elementary as functions
 from physics.electromagnetism.charge.coulomb import OURS
 from physics.electromagnetism.charge.units import COULOMB, MU0
 

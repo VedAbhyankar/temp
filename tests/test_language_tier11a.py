@@ -18,8 +18,10 @@ import dataclasses
 
 import pytest
 
-from simulation.language import lower, signatures, tables
-from simulation.language.syntax import TokenKind
+from simulation.language.lowering import lower
+from simulation.language.checker import signatures
+from simulation.language.frontend import tables
+from simulation.language.frontend.syntax import TokenKind
 from simulation.scene import Scene
 from tests.test_language_tier00 import _checkable, _construct, _lines
 
@@ -37,7 +39,7 @@ PREREQUISITES = {"share_charge": "body Ball\n  mass 1.0 kg\nbody Plate\n  mass 1
 # The Scene calls of each row, by the method each row's template names (W1), with the parameters the Scene takes.
 PROGRAM_HEADER = 'scene "Example"\naxes 2\ntier 11a\n'
 CORPUS_PROGRAMS = 24  # the Tier 11a programs of tests/language/corpus/tier11a
-CORPUS_WORD_LINES = 38  # the lines of the Tier 11a words in those programs (decision A9.2: tools/migrate.py writes
+CORPUS_WORD_LINES = 38  # the lines of the Tier 11a words in those programs (decision A9.2: tools/bench/migrate.py writes
 # every source and switch since the corpus was made again), counted by the last test of this file
 # Programs the corpus refuses on its own account: none since the corpus was made again (decision A9.2).
 REFUSED_BY_CORPUS: dict = {}

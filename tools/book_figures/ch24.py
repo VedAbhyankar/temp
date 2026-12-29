@@ -27,10 +27,10 @@ from book_figures.ch0_marks import (
     text,
     ticks,
 )
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal, sqrt
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, decimal, sqrt
 from physics.kinematics.records import CODATA_2022
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.relativity.special import limits
 from physics.relativity.special.lorentz import (
     Boost,
@@ -38,7 +38,7 @@ from physics.relativity.special.lorentz import (
     gamma_of_speed,
     gamma_minus_one,
 )
-from mathematics.spacetime import C, FourVector
+from mathematics.geometry.spacetime import C, FourVector
 
 MEV = decimal("1.602176634e-13", DIMENSIONLESS)  # joules in one MeV, exact since 2019
 E_CHARGE = 1.602176634e-19  # C, exact since 2019
@@ -67,7 +67,8 @@ def _run(key_):
 @functools.lru_cache(maxsize=None)
 def evidence(key_):
     """The rows a preset sets beside its measurements, as the sandbox shows them."""
-    from simulation import presets, readings
+    from simulation import presets
+    from simulation.observables import readings
 
     return readings.evidence(_run(key_), presets.find_preset(key_))
 
@@ -595,7 +596,7 @@ def gps_loss():
 
 def gps_run():
     """The run of GPS_CLOCK: the satellite clock's lag behind the scene's after a day, s."""
-    from simulation import readings
+    from simulation.observables import readings
 
     return readings.relativity(_run("GPS_CLOCK"))["bodies"][0]["lag"]
 

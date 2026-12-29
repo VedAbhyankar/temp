@@ -14,7 +14,7 @@ axis about the line to an orbiter, and the turning of the spin axis round the or
 
 import math
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     SECOND,
@@ -24,12 +24,12 @@ from mathematics.quantity import (
     require,
     sqrt,
 )
-from mathematics import angles
-from mathematics.vector import Vector3
-from mathematics.vector import agrees as vectors_agree
+from mathematics.special import angles
+from mathematics.geometry.vector import Vector3
+from mathematics.geometry.vector import agrees as vectors_agree
 from physics.rotation import closed_form_space as calc
 from physics.rotation.space import InertiaTensor, Quaternion, SpinningBody, gravity_gradient_floats
-from mathematics.units_rotation import RADIAN_PER_SECOND
+from mathematics.core.units_rotation import RADIAN_PER_SECOND
 
 X = Vector3(Quantity(1.0), Quantity(0.0), Quantity(0.0))
 Y = Vector3(Quantity(0.0), Quantity(1.0), Quantity(0.0))

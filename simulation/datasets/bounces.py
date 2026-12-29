@@ -15,8 +15,8 @@ reading it so here (A0.40). The paper names no mass or size for either ball: the
 bound them are in BALL_LIMITS. Figures are copied as printed.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, decimal
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import DIMENSIONLESS, METRE, decimal
+from simulation.epistemic.data import Dataset, Source, measured
 
 ALLEN_2024 = Source(
     "M. Allen and B. Allen, 'Modeling the bounce of a gas-filled ball', arXiv:2202.03034v2 "

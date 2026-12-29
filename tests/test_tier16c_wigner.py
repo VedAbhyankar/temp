@@ -6,10 +6,10 @@ import math
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity
-from mathematics.vector import Vector
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, Quantity
+from mathematics.geometry.vector import Vector
 from physics.relativity.special.lorentz import Boost
-from mathematics.spacetime import C, FourVector
+from mathematics.geometry.spacetime import C, FourVector
 from physics.quantum.thomas.groups import SO3, Lorentz, boost, boost_generator, generator
 from physics.quantum.thomas.wigner import (
     polar_decomposition,

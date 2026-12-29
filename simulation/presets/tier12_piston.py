@@ -8,9 +8,9 @@ so its explainer can show the very same code.
 
 import math
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.thermodynamics.units import BOLTZMANN, KELVIN
 from simulation.datasets.sound import ARGON_SOUND, SOUND, SPEED
 from simulation.datasets.sound_history import SOUND_HISTORY

@@ -19,8 +19,8 @@ Euler's surely do not.
 
 import math
 
-from mathematics.quantity import SECOND, Quantity, decimal
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import SECOND, Quantity, decimal
+from mathematics.core.units_energy import JOULE
 from physics.analytical import integrators
 from physics.analytical.coordinates import PhaseState, State
 from physics.analytical.hamiltonian import HamiltonianSystem

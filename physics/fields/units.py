@@ -10,8 +10,8 @@ TIER = (17, "a")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import SECOND, Quantity
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import SECOND, Quantity
+from mathematics.core.units_energy import JOULE
 
 _PLANCK = 6.62607015e-34  # h, exact
 _HBAR_VALUE = _PLANCK / (2.0 * math.pi)

@@ -165,7 +165,8 @@ def tautochrone(radius=CYCLOID_R):
 
 @functools.lru_cache(maxsize=None)
 def _race():
-    from simulation import presets, readings, run_cache
+    from simulation import presets, run_cache
+    from simulation.observables import readings
 
     scene = run_cache.run_preset(presets.find_preset("BRACHISTOCHRONE_RACE"))
     return {name: readings.trajectory(scene, name) for name in ("Cycloid", "Wire", "Low on the cycloid")}
@@ -244,7 +245,7 @@ def hoop_figure():
 
 @functools.lru_cache(maxsize=None)
 def _hoop(spin):
-    from mathematics.quantity import Quantity
+    from mathematics.core.quantity import Quantity
     from physics.analytical import catalog, modes
 
     system = catalog.bead_on_hoop(spin=Quantity(spin, catalog.bead_on_hoop().parameters["spin"].dimension))
@@ -267,7 +268,8 @@ def hoop_swing(spin):
 
 @functools.lru_cache(maxsize=None)
 def _foucault():
-    from simulation import presets, readings, run_cache
+    from simulation import presets, run_cache
+    from simulation.observables import readings
 
     scene = run_cache.run_preset(presets.find_preset("FOUCAULT_PANTHEON"))
     return readings.trajectory(scene, "Pantheon pendulum")
@@ -342,7 +344,8 @@ def ground_speed():
 
 @functools.lru_cache(maxsize=None)
 def _lagrange():
-    from simulation import presets, readings, run_cache
+    from simulation import presets, run_cache
+    from simulation.observables import readings
     from simulation.presets import tier10
 
     scene = run_cache.run_preset(presets.find_preset("LAGRANGE_POINTS"))
@@ -366,7 +369,7 @@ def run_years(name="At L4"):
 @functools.lru_cache(maxsize=None)
 def trojan_verdicts():
     """[(theory, prediction, separation in σ, verdict)] of the run beside the Trojans' data."""
-    from simulation.data import compare
+    from simulation.epistemic.data import compare
 
     rows = []
     for theory, prediction, measurement in _lagrange()[2]:

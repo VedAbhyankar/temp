@@ -3,9 +3,9 @@ switched on at once (docs/project/plans/archive/tier11b.md, "The trigger to leav
 
 import pytest
 
-from mathematics.quantity import METRE, SECOND, Quantity
-from mathematics.vector import Vector
-from mathematics.elementary import exp
+from mathematics.core.quantity import METRE, SECOND, Quantity
+from mathematics.geometry.vector import Vector
+from mathematics.special.elementary import exp
 from physics.electromagnetism.charge.units import COULOMB, VOLT
 from physics.electromagnetism.induction import induced_field as induced
 from physics.electromagnetism.induction.ring import Ring

@@ -1,6 +1,6 @@
 """The simulation layer's assumptions of Tier 5, as a registry of its own (consolidation item 111).
 
-Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption
@@ -59,7 +59,7 @@ ASSUMPTIONS = (
         "allows; or BROKEN, where a promised law fails, the flag that the run and the "
         "environment disagree.",
         [
-            "simulation.readings.laws",
+            "simulation.observables.readings.laws",
             f"{_SCENE}.laws",
             f"{_SCENE}._check_laws",
             f"{_SCENE}._laws_restart",
@@ -90,7 +90,7 @@ ASSUMPTIONS = (
         "and so is the first step of a stretch at which the run does not keep it, with the "
         "moment. The sandbox pops each warning up once, pauses a run that breaks a watched law, "
         "and keeps the laws watched from scene to scene.",
-        [f"{_SCENE}.set_law_check", f"{_SCENE}.law_checks", "simulation.readings.law_warnings"],
+        [f"{_SCENE}.set_law_check", f"{_SCENE}.law_checks", "simulation.observables.readings.law_warnings"],
         [
             f"{_ENV}test_a_watched_law_warns_of_a_setting_that_does_not_promise_it_and_of_the"
             "_step_that_breaks_it",
@@ -208,9 +208,9 @@ ASSUMPTIONS = (
         "error of 1607 (against SAO/1607), shoots again, and takes the 1607 moves in "
         "quadrature as the prediction's sigma, an estimate.",
         [
-            "simulation.predictions.previous_perihelion",
-            "simulation.predictions.clairaut_shoot",
-            "simulation.predictions.compute_halley_trace",
+            "simulation.epistemic.predictions.previous_perihelion",
+            "simulation.epistemic.predictions.clairaut_shoot",
+            "simulation.epistemic.predictions.compute_halley_trace",
         ],
         [
             "tests/test_tier5_predictions.py::test_clairauts_orbit_meets_1607_and_its_return_"
@@ -250,7 +250,7 @@ ASSUMPTIONS = (
         "not prove. Where a third body pulls or a drag or a tide acts, these are the osculating "
         "readings, the conic the two bodies alone would follow from that instant, and they "
         "change; with the two bodies alone they are constant, which the run's readings test.",
-        ["simulation.orbit_readings.kepler_state"],
+        ["simulation.observables.orbit_readings.kepler_state"],
         [
             "tests/test_tier5_capture.py::test_a_flyby_keeps_its_energy_and_its_conic_and_leaves",
             "tests/test_tier5_capture.py::test_the_verdict_is_given_only_where_the_range_proves_it",

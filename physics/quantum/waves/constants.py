@@ -6,9 +6,9 @@ Derivation: docs/notes/tier_notes/tier14a.md, "The equation".
 
 TIER = (14, "a")  # the tier that introduced this module
 
-from mathematics.quantity import SECOND, decimal
-from mathematics.angles import PI
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import SECOND, decimal
+from mathematics.special.angles import PI
+from mathematics.core.units_energy import JOULE
 from physics.electromagnetism.charge.units import ELECTRON_MASS  # noqa: F401  CODATA 2022, three sigmas
 
 # Planck's constant is exact in the SI of 2019; it fixes the kilogram, so hbar is exact too

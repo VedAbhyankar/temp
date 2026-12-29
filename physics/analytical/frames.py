@@ -51,7 +51,7 @@ Derivation: docs/notes/tier_notes/tier10.md, "The plumb line's latitude".
 
 TIER = (10, "")  # the tier that introduced this module
 
-from mathematics.numbers import cos, sin, sqrt, vector
+from mathematics.core.numbers import cos, sin, sqrt, vector
 
 
 def turning(places, rate):

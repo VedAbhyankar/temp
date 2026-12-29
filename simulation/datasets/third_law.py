@@ -26,9 +26,9 @@ it measures what the planets' pulls on one another do to the mean elements, and 
 Newton's two-body law, only the laws beside it. Conventions: docs/guides/data.md.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, decimal, sqrt
-from mathematics.angles import PI
-from simulation.data import Dataset, Source, scatter_estimated
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, decimal, sqrt
+from mathematics.special.angles import PI
+from simulation.epistemic.data import Dataset, Source, scatter_estimated
 
 DAY = decimal("86400", SECOND)
 SCRUPLES_IN_A_DAY = decimal("60", DIMENSIONLESS)  # Kepler's 'Diei scrupula': sixtieths of a day

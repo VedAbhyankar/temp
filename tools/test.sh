@@ -4,7 +4,7 @@
 #   tools/test.sh                      every test (about 20 minutes)
 #   tools/test.sh tests/test_x.py -k y any pytest arguments
 #   tools/test.sh --parallel [N]       every test in N processes (default: the cores), the files
-#                                      dealt out by measured duration (tools/test_parallel.py)
+#                                      dealt out by measured duration (tools/bench/test_parallel.py)
 #   tools/test.sh --pypy [pytest args] the headless groups under PyPy (engine/ and simulation/ are
 #                                      standard-library Python; no Qt there). PYPY=path names the
 #                                      interpreter (default: /home/user/pypy/bin/pypy3, else pypy3 on
@@ -32,6 +32,6 @@ if [ "$1" = "--parallel" ]; then
     ''|*[!0-9]*) ;;
     *) jobs=$1; shift; set -- -j "$jobs" "$@" ;;
   esac
-  exec "$PYTHON" tools/test_parallel.py "$@"
+  exec "$PYTHON" tools/bench/test_parallel.py "$@"
 fi
 exec "$PYTHON" -m pytest -p no:cacheprovider -q "$@"

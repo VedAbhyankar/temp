@@ -16,8 +16,8 @@ precision (A0.40, docs/guides/data.md, rule 1).
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity
-from simulation.data import Dataset, Measurement, Source, stated
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
+from simulation.epistemic.data import Dataset, Measurement, Source, stated
 
 RICCIOLI_1651 = Source(
     "G. B. Riccioli, Almagestum Novum, tomus I, pars posterior, Bologna: Benatius (1651), liber IX, "
@@ -147,7 +147,7 @@ def riccioli_drag_shift():
 def riccioli_drag_shift_quantity():
     """riccioli_drag_shift() as a dimensionless Quantity, the size of the air's model error on Riccioli's power of the
     time (the function the scene language calls, `riccioli_drag_shift()`)."""
-    from mathematics.quantity import DIMENSIONLESS, Quantity
+    from mathematics.core.quantity import DIMENSIONLESS, Quantity
 
     return Quantity(riccioli_drag_shift(), DIMENSIONLESS)
 

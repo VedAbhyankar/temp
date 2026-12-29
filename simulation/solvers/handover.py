@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import math
 
-from mathematics import numbers
+from mathematics.core import numbers
 from physics.theories import grid, tree
 
 

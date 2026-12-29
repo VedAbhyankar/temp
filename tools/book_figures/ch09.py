@@ -21,10 +21,10 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import METRE, Quantity, decimal
-from mathematics.vector import Vector2, Vector3
-from mathematics.units_dynamics import KILOGRAM
-from mathematics import calculus
+from mathematics.core.quantity import METRE, Quantity, decimal
+from mathematics.geometry.vector import Vector2, Vector3
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.analysis import calculus
 from physics.gravitation import gravity
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, G
 

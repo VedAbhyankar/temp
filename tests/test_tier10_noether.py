@@ -16,13 +16,13 @@ promised, and it is not kept.
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from physics.analytical import integrators, noether
 from physics.analytical.coordinates import Coordinates, State
 from physics.analytical.lagrangian import LagrangianSystem
-from mathematics.numbers import cos, sin, vector
+from mathematics.core.numbers import cos, sin, vector
 from physics.analytical.potentials import central_power, planet_pull
 
 PER_SECOND = DIMENSIONLESS / SECOND

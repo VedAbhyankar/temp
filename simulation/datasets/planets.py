@@ -9,8 +9,8 @@ period, measured against the stars, is the one Kepler's law speaks of, and is us
 Figures are copied as printed, in the printed units, and converted in code.
 """
 
-from mathematics.quantity import DIMENSIONLESS
-from simulation.data import Dataset, Source, stated
+from mathematics.core.quantity import DIMENSIONLESS
+from simulation.epistemic.data import Dataset, Source, stated
 from simulation.datasets.galileo import power_law
 
 PLANETS = (

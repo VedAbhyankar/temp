@@ -13,9 +13,17 @@ Derivation: docs/notes/tier_notes/tier9.md, "Why Hooke's law is everywhere", "Da
 
 TIER = (9, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity, between, require, sqrt
-from mathematics.units_dynamics import NEWTON
-from mathematics.units_oscillation import CUBIC_STIFFNESS, DAMPING, STIFFNESS
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    Quantity,
+    between,
+    require,
+    sqrt,
+)
+from mathematics.core.units_dynamics import NEWTON
+from mathematics.core.units_oscillation import CUBIC_STIFFNESS, DAMPING, STIFFNESS
 
 OURS = "positive"  # A9.1 in our universe: a spring pulls back toward its rest length
 SIGNS = (OURS, "either sign")  # A9.1 bent (A0.43): a stiffness below zero pushes away from it

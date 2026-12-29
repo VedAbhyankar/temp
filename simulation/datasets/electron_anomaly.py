@@ -6,8 +6,8 @@ from the arXiv text of 2209.13084 as printed; a_e = g/2 - 1, so its figure is th
 """
 
 from physics.kinematics import records
-from mathematics.quantity import Dimension
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import Dimension
+from simulation.epistemic.data import Dataset, Source, measured
 
 DIMENSIONLESS = Dimension()
 

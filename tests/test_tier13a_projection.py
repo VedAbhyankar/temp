@@ -38,8 +38,8 @@ def test_the_projected_vortex_keeps_its_divergence_below_1e10_after_a_step():
 
 
 def test_a_place_reads_as_a_vector_of_quantities_in_the_field_dimension():
-    from mathematics.quantity import METRE_PER_SECOND
-    from mathematics.vector import Vector
+    from mathematics.core.quantity import METRE_PER_SECOND
+    from mathematics.geometry.vector import Vector
     from physics.continuum import projection
 
     # The vortex at place (N/4, 0) has u = sin(pi/2) cos 0 = 1 and v = 0: the reading is a Vector

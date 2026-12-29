@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import METRE, decimal
+from mathematics.core.quantity import METRE, decimal
 from physics.electromagnetism.fields_that_move.layer_reflection import (
     TARGET,
     measure_reflection,
@@ -14,7 +14,7 @@ from physics.electromagnetism.fields_that_move.layer_reflection import (
 )
 from physics.electromagnetism.fields_that_move.units import VOLT_PER_METRE
 from physics.electromagnetism.fields_that_move.yee import YeeGrid
-from simulation import readings
+from simulation.observables import readings
 from simulation.scene import Scene
 
 

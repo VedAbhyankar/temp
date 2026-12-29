@@ -9,12 +9,12 @@ uncertainty: statements (A0.40), entered at their printed values.
 
 Tonomura's record is confirmed through Crossref (doi:10.1119/1.16104); its text was not read. The accelerating voltage
 of 50 kV is held as a statement, UNVERIFIED. The run's slit separation and screen distance are not the paper's: they
-are an illustrative geometry, labelled so in `simulation/wave_runs.py`, and no figure here stands for them.
+are an illustrative geometry, labelled so in `simulation/mechanics/wave_runs.py`, and no figure here stands for them.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE
+from mathematics.core.quantity import DIMENSIONLESS, METRE
 from physics.electromagnetism.charge.units import VOLT
-from simulation.data import Dataset, Source, measured, stated
+from simulation.epistemic.data import Dataset, Source, measured, stated
 
 
 DAVISSON_GERMER_SOURCE = Source(

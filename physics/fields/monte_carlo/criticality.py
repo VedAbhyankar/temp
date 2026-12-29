@@ -22,7 +22,7 @@ TIER = (17, "c")  # the tier that introduced this module
 import math
 
 from physics.thermodynamics import ising
-from mathematics.montecarlo import jackknife
+from mathematics.spectral.montecarlo import jackknife
 
 
 def binder(m2, m4):

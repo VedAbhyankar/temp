@@ -9,8 +9,8 @@ Derivation: docs/notes/tier_notes/tier2.md, "The third law, registered".
 
 TIER = (2, "")  # the tier that introduced this module
 
-from mathematics.enforcement import enforce
-from mathematics.vector import Vector
+from mathematics.core.enforcement import enforce
+from mathematics.geometry.vector import Vector
 
 
 def reaction(action):

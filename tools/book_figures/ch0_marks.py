@@ -5,13 +5,13 @@ A figure places numbers the engine worked out; nothing here computes physics. Co
 are named as the book names them: "range" (blue) for a range the engine computed,
 "truth" (pink) for an exact value, the calculator or a measured figure's model, "pass"
 (green), "refuse" (amber), and "ink", "ink-2", "ink-3" for text and rules. Built on the
-guide's own frame and text (tools/guide_figures.py), so the book and the guides look alike.
+guide's own frame and text (tools/figures_cli/guide_figures.py), so the book and the guides look alike.
 """
 
 import html
 import math
 
-import guide_figures as _guide
+from tools.figures_cli import guide_figures as _guide
 
 Frame = _guide._Frame
 INK = dict(_guide._INK)

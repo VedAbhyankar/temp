@@ -12,9 +12,10 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from simulation import presets, readings  # noqa: E402
+from simulation import presets  # noqa: E402
+from simulation.observables import readings
 from simulation.scene import Scene  # noqa: E402
-from tools.compare_runs import plain  # noqa: E402
+from tools.bench.compare_runs import plain  # noqa: E402
 
 KEY = "STONE_FROM_THE_MAST"
 

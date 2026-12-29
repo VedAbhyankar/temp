@@ -17,8 +17,8 @@ docs/notes/tier_notes/tier11c.md, "A kink that runs away".
 
 TIER = (11, "c")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, require
-from mathematics.angles import PI
+from mathematics.core.quantity import DIMENSIONLESS, require
+from mathematics.special.angles import PI
 from physics.electromagnetism.fields_that_move import units
 from physics.electromagnetism.fields_that_move.units import C, EPSILON0, MU0
 

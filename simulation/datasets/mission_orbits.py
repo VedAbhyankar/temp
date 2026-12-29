@@ -9,9 +9,9 @@ its last digit is taken as a stated maximum, a = half a unit, sigma = a / sqrt(3
 spread of three estimates. 1 ft = 0.3048 m and 1 nmi = 1852 m, exact.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND
-from mathematics.quantity import SECOND, decimal
-from simulation.data import Dataset, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND
+from mathematics.core.quantity import SECOND, decimal
+from simulation.epistemic.data import Dataset, Source, measured, stated
 
 ORLOFF = Source(
     "R. W. Orloff, Apollo by the Numbers: A Statistical Reference, NASA SP-2000-4029 (2000)",

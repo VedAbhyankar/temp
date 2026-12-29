@@ -35,7 +35,7 @@ import array
 import ctypes
 import math
 
-from mathematics import symbolic as S
+from mathematics.analysis import symbolic as S
 from physics.analytical import field_theory as FT
 from simulation.solvers.codegen import build_float_library
 from simulation.solvers.field_grid import (
@@ -663,7 +663,7 @@ def spectrum(samples, dt, floor=1e-3):
     and refined by golden-section search on the transform itself. Each peak is given with the gap between its places
     under the Blackman-Harris and the Hann windows, an estimate of its error from the leakage of its neighbours
     (A10.36). Returns [(omega, gap)], omega >= 0, sorted."""
-    from mathematics.fft import fft_float
+    from mathematics.spectral.fft import fft_float
 
     n = len(samples)
     if n < 16:
@@ -701,7 +701,7 @@ def spectrum(samples, dt, floor=1e-3):
     return sorted(found)
 
 
-# ---- the build of a world of the language (simulation/language/action.py, annex C) -----------------------------------
+# ---- the build of a world of the language (simulation/language/lowering/action.py, annex C) -----------------------------------
 
 
 # _to_symbolic and _f imported from simulation.solvers.field_grid
@@ -753,7 +753,7 @@ def build(text):
 
 class FieldTrace:
     """A body's samples in a world of fields, in the Scene's Trace interface (time, its radius, the columns x, v, a by
-    axis and their radii): what simulation/language/answers.py reads. The radii are zero: the run's error is not
+    axis and their radii): what simulation/language/analysis/answers.py reads. The radii are zero: the run's error is not
     enclosed, and the answers label every reading of a world of fields an estimate."""
 
     def __init__(self, world, index):

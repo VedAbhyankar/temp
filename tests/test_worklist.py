@@ -1,4 +1,4 @@
-"""tools/worklist.py prints every section of a stop's worklist for a tier."""
+"""tools/bench/worklist.py prints every section of a stop's worklist for a tier."""
 
 import os
 import subprocess

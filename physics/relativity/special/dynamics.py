@@ -11,7 +11,7 @@ Derivation: docs/notes/tier_notes/tier13b.md, "Momentum and energy" and "A const
 
 TIER = (13, "b")  # the tier that introduced this module
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -22,11 +22,11 @@ from mathematics.quantity import (
     require,
     sqrt,
 )
-from mathematics.vector import AxisCountError, Vector
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics.units_energy import JOULE
+from mathematics.geometry.vector import AxisCountError, Vector
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_energy import JOULE
 from physics.relativity.special import closed_form, lorentz
-from mathematics.spacetime import C, FourVector
+from mathematics.geometry.spacetime import C, FourVector
 
 ONE = decimal("1", DIMENSIONLESS)  # the length of a direction
 

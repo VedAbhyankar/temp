@@ -12,7 +12,7 @@ Derivation: docs/notes/tier_notes/tier11d.md, "Where rays come from" and "Crests
 
 TIER = (11, "d")  # the tier that introduced this module
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     IndeterminateError,
@@ -22,7 +22,7 @@ from mathematics.quantity import (
     require,
     sqrt,
 )
-from mathematics.vector import Vector
+from mathematics.geometry.vector import Vector
 
 KINDS = ("refract", "mirror", "absorb")
 SKIN = 1e-9  # a hit nearer than this share of the surface's size is the surface just left

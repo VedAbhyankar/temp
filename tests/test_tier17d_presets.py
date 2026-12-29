@@ -21,8 +21,9 @@ from physics.fields.standard_model.widths import (
     total_width_for_kinds,
 )
 from physics.fields.standard_model.wmass import loop_residual, tree_w_mass
-from simulation import presets, readings
-from simulation.data import compare
+from simulation import presets
+from simulation.observables import readings
+from simulation.epistemic.data import compare
 from simulation.datasets.electroweak import ELECTROWEAK
 from simulation.presets import tier17d_standard_model as tier17d
 
@@ -178,7 +179,7 @@ def test_the_explainers_have_their_sections_in_order_and_no_look():
 
 
 def test_the_explainers_code_builds_the_preset_it_explains():
-    from mathematics import quantity
+    from mathematics.core import quantity
     from simulation.scene import Scene
 
     for key in KEYS:

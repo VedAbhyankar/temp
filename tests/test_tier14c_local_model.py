@@ -11,8 +11,8 @@ import random
 
 import pytest
 
-from mathematics.quantity import Quantity
-from mathematics.vector import Vector3
+from mathematics.core.quantity import Quantity
+from mathematics.geometry.vector import Vector3
 from physics.quantum.spin.local import alice, bob, local_chsh
 from physics.quantum.spin.pauli import in_plane, on_sphere
 from physics.quantum.spin.two_spin import standard_directions

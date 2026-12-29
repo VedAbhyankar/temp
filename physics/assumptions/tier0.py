@@ -47,9 +47,9 @@ class Assumption:
     section 2).
 
     The plan's fields (docs/project/plans/assumptions.md, section 1) default to None, which the lint
-    (tools/assumptions.py lint) reports as missing until a record is rewritten:
+    (tools/figures_cli/assumptions.py lint) reports as missing until a record is rewritten:
     kind: one of KINDS; limit: where it stops holding, as a quantity and its error past it (not
-    needed for CONVENTION or INVARIANT); bend: the id of its bend in simulation/universe.py, or
+    needed for CONVENTION or INVARIANT); bend: the id of its bend in simulation/epistemic/universe.py, or
     NoBend(reason); lift: LIFT_HELD or LIFT_LIFTABLE; shown_by: the presets that show it, a tuple of
     names; book: the book section that introduces it."""
 
@@ -80,7 +80,7 @@ class Assumption:
 
 
 _ENGINE = "physics.kinematics"
-_QUANTITY = "mathematics.quantity"
+_QUANTITY = "mathematics.core.quantity"
 _PARTICLE = "physics.kinematics.line_particle.Particle1D"
 _CALCULATOR = "physics.kinematics.line_closed_form"
 _MOTION = "tests/test_tier0_ball_drop.py::"
@@ -110,7 +110,7 @@ ASSUMPTIONS = (
         "Positions, velocities and times are finite reals; the one discreteness is the step dt, whose error is declared at each step. Long text: docs/notes/tier_notes/tier0.md, A0.2.",
         [f"{_QUANTITY}.Quantity.__init__", f"{_QUANTITY}._make",
          f"{_PARTICLE}.step", f"{_ENGINE}.rate_law.RateParticle1D.step",
-         "mathematics.lattice.whole_cells"],
+         "mathematics.linalg.lattice.whole_cells"],
         [f"{_ARITHMETIC}test_space_and_time_hold_no_infinite_or_undefined_values",
          "tests/test_tier0_assumptions.py::test_a0_2_names_both_steps_and_the_passages_table",
          "tests/test_stop01_bends.py::test_on_a_lattice_a_half_cell_a_tick_is_refused_at_the_call_and_whole_cells_run"],
@@ -481,7 +481,7 @@ ASSUMPTIONS = (
         "A0.44",
         "A register keeps a set count of places",
         "A number held in a fixed-point register is cut after a set count of binary places, toward zero; a range spanning a tick of the register is refused. Long text: docs/notes/tier_notes/tier0.md, A0.44.",
-        ["mathematics.register.chopped", "mathematics.register.held"],
+        ["mathematics.core.register.chopped", "mathematics.core.register.held"],
         [
             f"{_HISTORY}test_a_tenth_chopped_to_23_binary_places_is_a_tenth_less_one_part_in_2_to_the_20",
             f"{_HISTORY}test_a_chop_the_range_cannot_decide_is_refused",
@@ -527,7 +527,7 @@ ASSUMPTIONS = (
         "A0.49",
         "One named check for every refusal",
         "Every refusal goes through enforce(id, holds, message, error, lift=kind), whose id travels in the message; the engine runs on one thread, so one regime governs every check. Long text: docs/notes/tier_notes/tier0.md, A0.49.",
-        ["mathematics.enforcement.enforce", "mathematics.enforcement.lifting"],
+        ["mathematics.core.enforcement.enforce", "mathematics.core.enforcement.lifting"],
         [
             "tests/test_tier0_enforcement.py::test_a_failed_check_raises_with_its_id_in_the"
             "_message_and_on_the_exception",
@@ -559,5 +559,5 @@ ASSUMPTIONS = (
     ),
 )
 
-TIER = 0  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 0  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

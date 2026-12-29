@@ -11,7 +11,7 @@ next order for the doublet with it), is the entry's ModelError, combined with NI
 (A0.40).
 """
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -24,7 +24,7 @@ from physics.quantum.thomas import spin_orbit as so
 from physics.quantum.thomas.thomas import C_SI
 from physics.quantum.thomas.wigner import wigner_angle_perpendicular, wigner_cosine
 from simulation.presets import tier16b_fine_structure as tier16b
-from simulation.data import ModelError
+from simulation.epistemic.data import ModelError
 from simulation.presets.preset import Preset
 
 FREQUENCY = Dimension(time=-1)  # hertz

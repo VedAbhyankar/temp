@@ -6,7 +6,8 @@ import re
 
 import pytest
 
-from simulation import presets, readings, system_readings
+from simulation import presets
+from simulation.observables import readings, system_readings
 
 GAP = re.compile(
     r"largest gap between a wavelet's radius and its distance to the cone: (\S+) m ± (\S+)"

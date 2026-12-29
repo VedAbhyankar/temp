@@ -18,7 +18,7 @@ Derivation: docs/notes/tier_notes/tier15b.md, "The disk".
 
 TIER = (15, "b")  # the tier that introduced this module
 
-from mathematics import symbolic as S
+from mathematics.analysis import symbolic as S
 from physics.relativity.general import circular
 
 

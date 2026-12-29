@@ -20,7 +20,7 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -29,10 +29,11 @@ from mathematics.quantity import (
     decimal,
     sqrt,
 )
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 from simulation.scene import Scene
 
 # --- Leibniz's two bodies (Discourse on Metaphysics, XVII) -----------------------------------------

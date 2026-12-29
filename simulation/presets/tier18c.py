@@ -8,9 +8,9 @@ z_*). Each build function calls the Scene's public methods and nothing else.
 
 from functools import lru_cache
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.cosmology.expansion.units import MEGAPARSEC_M
 from physics.cosmology.recombination.optical_depth import cosmic_time, last_scattering_range
 from physics.cosmology.recombination.recombination import half_ionised_range, redshift_half_ionised

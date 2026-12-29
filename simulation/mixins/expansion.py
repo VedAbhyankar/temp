@@ -9,9 +9,15 @@ reading. The readings are computed by the engine's functions (physics/cosmology/
 
 import math
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, Quantity
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    Quantity,
+)
 from physics.kinematics import curvilinear
-from mathematics.vector import Vector2, Vector3
+from mathematics.geometry.vector import Vector2, Vector3
 from physics.cosmology.expansion import expansion
 from physics.cosmology.expansion.friedmann import age
 from physics.cosmology.expansion.units import JULIAN_YEAR_S, MEGAPARSEC_M

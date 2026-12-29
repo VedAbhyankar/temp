@@ -5,7 +5,7 @@ are closed forms with no motion in them, so each scene holds one body at rest an
 explainer are the engine's, read from structure.py and eddington.py, and the records in physics/stars/units.py.
 """
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from physics.stars.eddington import eddington_luminosity
 from physics.stars.saha import balmer_peak
 from physics.stars.structure import ball, mean_molecular_weight, uniform_ball

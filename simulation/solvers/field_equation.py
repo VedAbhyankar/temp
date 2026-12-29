@@ -1,6 +1,6 @@
 """A world of fields from their equations, where no action is written: the method of lines.
 
-The `equation` row (simulation/language/action.py, annex C of the specification) writes a law as what it is, a field
+The `equation` row (simulation/language/lowering/action.py, annex C of the specification) writes a law as what it is, a field
 equation of first or second order in time,
     f_t = E(f, D f, x, t)        or        f_tt = E(f, f_t, D f, x, t),
 D f any spatial derivative of any component, f.x, f.x.x, f.x.y, f.x.x.x.x, on the `grid` and `field` rows' domain. A
@@ -31,7 +31,7 @@ import ctypes
 import math
 from fractions import Fraction
 
-from mathematics import symbolic as S
+from mathematics.analysis import symbolic as S
 from physics.analytical import field_theory as FT
 from simulation.solvers.field_grid import (
     FieldWorldError,
@@ -618,7 +618,7 @@ class FieldEquations:
     def reading(self, f, member):
         """A field's reading at the stop as a Quantity (or a list of them), its unit the field's: total (the unit
         times m^3), centre and width (m), peak (the unit). None for a member this world does not give."""
-        from mathematics.quantity import Dimension, METRE, Quantity
+        from mathematics.core.quantity import Dimension, METRE, Quantity
 
         d = self.units.get(f, (0, 0, 0, 0, 0))
         unit = Dimension(d[0], d[1], mass=d[2], temperature=d[3], current=d[4])
@@ -649,7 +649,7 @@ class FieldEquations:
             self.run_steps(self.dt, n)
 
 
-# ---- the build of a world of the language (simulation/language/action.py, annex C) -----------------------------------
+# ---- the build of a world of the language (simulation/language/lowering/action.py, annex C) -----------------------------------
 
 
 def build(text):

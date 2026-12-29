@@ -1,7 +1,7 @@
 """Tier 17c.2: the saved phi^4 runs are the runs of the code now in the repository, and rerun bit for bit.
 
 The record simulation/presets/runs/PHI4_CRITICAL_COUPLING.json holds 24 chains as block means, a check chain as exact
-hexadecimal floats, and the SHA-256 of the code that made it (tools/phi4_crossing.py). The fast tests read the record
+hexadecimal floats, and the SHA-256 of the code that made it (tools/bench/phi4_crossing.py). The fast tests read the record
 and its readings; the slow tests rerun the check chain and one full chain, and compare every value bit for bit.
 """
 
@@ -41,7 +41,7 @@ def test_the_record_holds_every_chain_of_the_three_sizes(record):
 
 
 def test_the_record_was_made_by_the_code_now_in_the_repository(record):
-    # A change to any file the record depends on makes it stale: rerun tools/phi4_crossing.py, then this passes again.
+    # A change to any file the record depends on makes it stale: rerun tools/bench/phi4_crossing.py, then this passes again.
     assert record["code"] == _script().code_hash()
 
 

@@ -18,7 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from simulation.language import errors, pipeline, spelling, tables  # noqa: E402
+from simulation.language.frontend import errors, spelling, tables  # noqa: E402
+from simulation.language import pipeline
 
 LANGUAGE = ROOT / "docs" / "language"
 REFERENCE = LANGUAGE / "reference"

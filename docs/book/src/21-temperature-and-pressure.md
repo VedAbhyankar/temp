@@ -54,7 +54,7 @@ The result signifies that the first row carries its own error into every predict
 :::
 
 ::: sim
-The table is the dataset THERMAL, `simulation/datasets/thermal.py`: column D as Boyle printed it in sixteenths, each row's σ estimated from the scatter about D A constant by `simulation.data.scatter_estimated` (A0.40, rule 3 of `docs/guides/data.md`). [Boyle's air halved and quartered](preset:BOYLES_J_TUBE) runs 200 hard discs at 288.15 K in tubes of 48, 36, 24, 16 and 12 spaces and sets Boyle's rows beside the discs' own law with its one constant fitted: 0.77, 2.28, 0.79, 1.44 and 1.63σ, every row agreeing. The discs there cover 0.0020 to 0.0081 of their tubes, so their law rises 1.2 per cent faster than 1/A across the table; the comparison is of a model other than {{ref:eq:boyle}}, which the σ allows.
+The table is the dataset THERMAL, `simulation/datasets/thermal.py`: column D as Boyle printed it in sixteenths, each row's σ estimated from the scatter about D A constant by `simulation.epistemic.data.scatter_estimated` (A0.40, rule 3 of `docs/guides/data.md`). [Boyle's air halved and quartered](preset:BOYLES_J_TUBE) runs 200 hard discs at 288.15 K in tubes of 48, 36, 24, 16 and 12 spaces and sets Boyle's rows beside the discs' own law with its one constant fitted: 0.77, 2.28, 0.79, 1.44 and 1.63σ, every row agreeing. The discs there cover 0.0020 to 0.0081 of their tubes, so their law rises 1.2 per cent faster than 1/A across the table; the comparison is of a model other than {{ref:eq:boyle}}, which the σ allows.
 :::
 
 Clausius in 1857 called {{ref:eq:boyle}} Mariotte's law{{index:Mariotte}}.[@clausius1857, 123] Mariotte's own statement is untraced here.

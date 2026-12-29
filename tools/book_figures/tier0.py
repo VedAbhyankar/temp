@@ -7,7 +7,13 @@ Derivations: docs/notes/tier_notes/tier0.md.
 
 from physics.kinematics import line_closed_form as closed_form
 from physics.kinematics.line_particle import Particle1D
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
 
 from book_figures._draw import (
     SERIES,

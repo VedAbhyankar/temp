@@ -1,12 +1,12 @@
 """The simulation layer's assumptions of Tier 10, as a registry of its own (consolidation item 111).
 
-Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption
 
 _SCENE = "simulation.scene.Scene"
-_SYSTEMS = "simulation.lagrangian_systems.Systems"
+_SYSTEMS = "simulation.mechanics.lagrangian_systems.Systems"
 _GENERAL = "tests/test_simulation_systems.py::"
 
 ASSUMPTIONS = (
@@ -26,7 +26,7 @@ ASSUMPTIONS = (
         "Each symmetry of a system's L is judged promised, evidence or broken at its start "
         "(A10.6); each Noether quantity is read against its start, and a promise not kept is "
         "flagged in the Noether table.",
-        [f"{_SYSTEMS}.symmetries", "simulation.readings.symmetries"],
+        [f"{_SYSTEMS}.symmetries", "simulation.observables.readings.symmetries"],
         [f"{_GENERAL}test_a_pendulum_keeps_its_energy_in_a_band_and_the_noether_table_says_why"],
     ),
     Assumption(

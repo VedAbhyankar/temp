@@ -9,7 +9,7 @@ simulation/datasets/brownian.py.
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
 from physics.thermodynamics.units import AVOGADRO, BOLTZMANN, KELVIN, PASCAL_SECOND
 from simulation.datasets.brownian import BROWNIAN
 from simulation.presets.preset import Preset

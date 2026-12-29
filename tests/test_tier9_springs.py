@@ -16,7 +16,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -25,16 +25,16 @@ from mathematics.quantity import (
     agrees,
     decimal,
 )
-from mathematics.vector import Vector2
-from mathematics.vector import agrees as vectors_agree
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics.units_energy import JOULE
+from mathematics.geometry.vector import Vector2
+from mathematics.geometry.vector import agrees as vectors_agree
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_energy import JOULE
 from physics.momentum import momentum
 from physics.oscillation.driving import DrivingForce
 from physics.oscillation.spring import Dashpot, Spring, checked_damping
 from physics.oscillation.stepping import SpringWorld
 from physics.oscillation.system import SpringSystem
-from mathematics.units_oscillation import DAMPING, PER_SECOND, STIFFNESS
+from mathematics.core.units_oscillation import DAMPING, PER_SECOND, STIFFNESS
 
 
 def at(x, y):

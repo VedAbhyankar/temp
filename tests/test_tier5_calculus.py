@@ -14,7 +14,7 @@ either order, and a derivative taken inside another never mixes with it.
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND_SQUARED,
@@ -23,12 +23,12 @@ from mathematics.quantity import (
     agrees,
     decimal,
 )
-from mathematics.metric import EUCLIDEAN
-from mathematics.vector import Vector, Vector2, Vector3
-from mathematics.vector import agrees as vectors_agree
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_energy import JOULE
-from mathematics import calculus
+from mathematics.geometry.metric import EUCLIDEAN
+from mathematics.geometry.vector import Vector, Vector2, Vector3
+from mathematics.geometry.vector import agrees as vectors_agree
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.core.units_energy import JOULE
+from mathematics.analysis import calculus
 from physics.gravitation import fields, potential
 from physics.gravitation.units import G
 from registry_checks import missing_tests, uncited_enforcers
@@ -112,7 +112,7 @@ def test_cached_sine_still_checks_dimension():
 
     sin(Quantity(0.5)) caches the result, but sin(Quantity(0.5, METRE)) must refuse
     before returning the cached result, since angles must be dimensionless."""
-    from mathematics.quantity import DimensionError
+    from mathematics.core.quantity import DimensionError
 
     # Cache the dimensionless call
     result_dimensionless = calculus.sin(Quantity(0.5, DIMENSIONLESS))

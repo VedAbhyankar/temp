@@ -15,7 +15,7 @@ refused whatever was typed before it.
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -23,9 +23,10 @@ from mathematics.quantity import (
     DimensionError,
     decimal,
 )
-from mathematics.angles import degrees, polar, spherical
-from mathematics.vector import Vector
-from simulation import inputs, readings
+from mathematics.special.angles import degrees, polar, spherical
+from mathematics.geometry.vector import Vector
+from simulation.epistemic import inputs
+from simulation.observables import readings
 from simulation.presets import tier1
 from simulation.scene import Scene
 

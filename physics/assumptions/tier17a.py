@@ -43,7 +43,7 @@ ASSUMPTIONS = (
         "is L-independent and does not enter the force.",
         [
             f"{_PKG}.massive._check_mass",
-            "mathematics.bessel.k1",
+            "mathematics.special.bessel.k1",
             f"{_PKG}.massive.casimir_energy",
         ],
         [
@@ -111,5 +111,5 @@ ASSUMPTIONS = (
     ),
 )
 
-TIER = 17  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 17  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

@@ -4,9 +4,9 @@ each refused in our universe where it is enforced and allowed where the scene be
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics.vector import Vector2, Vector3
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.geometry.vector import Vector2, Vector3
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.electromagnetism.charge.units import (
     AMPERE_METRE,
     COULOMB,
@@ -14,7 +14,7 @@ from physics.electromagnetism.charge.units import (
     PROTON_MASS,
 )
 from physics.electromagnetism.charge.units import TESLA
-from simulation import readings
+from simulation.observables import readings
 from simulation.scene import Scene
 
 

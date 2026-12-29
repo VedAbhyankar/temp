@@ -7,8 +7,8 @@ Units: dimensionless. Conventions: docs/guides/data.md.
   is not open to us, so the geometry of the conjunction is unverified (docs/notes/tier_notes/tier15c.md).
 """
 
-from mathematics.quantity import DIMENSIONLESS
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import DIMENSIONLESS
+from simulation.epistemic.data import Dataset, Source, measured
 
 BERTOTTI_2003 = Source(
     "B. Bertotti, L. Iess and P. Tortora, 'A test of general relativity using radio links with the Cassini "

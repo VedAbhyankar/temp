@@ -5,7 +5,7 @@ import re
 import tomllib
 from pathlib import Path
 
-from simulation.registry import registries
+from simulation.epistemic.registry import registries
 
 TABLES = Path(__file__).resolve().parent.parent / "simulation" / "language" / "tables"
 ID = re.compile(r"\bA\d+[a-z]?\.\d+\b")

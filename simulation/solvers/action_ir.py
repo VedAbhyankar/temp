@@ -2,7 +2,7 @@
 
 This leaf module holds the immutable IR dataclasses (`Particle`, `Anchor`, `Part`, `ActionWorld`)
 and their lossless binary64 JSON codecs (`encode`, `decode`). Placing them outside
-`simulation/language/action.py` lets every general solver (`action_world`, `field_world`,
+`simulation/language/lowering/action.py` lets every general solver (`action_world`, `field_world`,
 `field_equation`, `equation_world`, `field_ensemble`, `gauge_ensemble`) decode compiled worlds
 without importing the language front end or `Scene`.
 
@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
-from simulation.language import form as F
+from simulation.language.lowering import form as F
 
 
 @dataclass(frozen=True)

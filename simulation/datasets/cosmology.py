@@ -11,9 +11,9 @@ physics/cosmology/expansion/units.py; the age is printed in gigayears and conver
 Each uncertainty is a standard uncertainty, one standard deviation (A0.40).
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, decimal
 from physics.cosmology.expansion.units import MEGAPARSEC_M
-from simulation.data import Dataset, Measurement, Source, measured
+from simulation.epistemic.data import Dataset, Measurement, Source, measured
 
 PLANCK_2018 = Source(
     "Planck Collaboration (N. Aghanim et al.), 'Planck 2018 results. VI. Cosmological parameters', "

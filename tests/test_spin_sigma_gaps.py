@@ -8,11 +8,12 @@ import ast
 import math
 from pathlib import Path
 
-from simulation import presets, system_readings
-from simulation.spin_readings import ESTIMATE, LOCAL_BOUND, QUANTUM_BOUND, sigma_gaps
+from simulation import presets
+from simulation.observables import system_readings
+from simulation.observables.spin_readings import ESTIMATE, LOCAL_BOUND, QUANTUM_BOUND, sigma_gaps
 
 ROOT = Path(__file__).resolve().parents[1]
-VIEWS = ("viz/spin_view.py", "viz/spin_panel.py", "viz/systems_view.py")
+VIEWS = ("viz/views/spin_view.py", "viz/controls/spin_panel.py", "viz/views/systems_view.py")
 
 
 def test_the_gaps_in_sigma_come_from_the_readings_function():
@@ -36,7 +37,7 @@ def test_a_pair_run_row_carries_the_gaps_of_its_own_S():
 
 def test_the_views_divide_by_no_sigma():
     # a gap is a quotient whose divisor is a sigma; the views may draw sigmas as bar lengths but
-    # must not divide by them (the gap's rule lives in simulation/spin_readings.py)
+    # must not divide by them (the gap's rule lives in simulation/observables/spin_readings.py)
     for name in VIEWS:
         tree = ast.parse((ROOT / name).read_text(encoding="utf-8"))
         for node in ast.walk(tree):

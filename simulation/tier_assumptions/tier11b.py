@@ -1,6 +1,6 @@
 """The simulation layer's assumptions of Tier 11, as a registry of its own (consolidation item 111).
 
-Moved from simulation/induction_assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/induction_assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption

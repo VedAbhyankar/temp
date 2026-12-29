@@ -30,9 +30,9 @@ from book_figures.ch0_marks import (
     text,
     ticks,
 )
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation import gravity
 from physics.gravitation import laws as world_steps
 from physics.analytical import bands, catalog, integrators

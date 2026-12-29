@@ -9,8 +9,8 @@ same pages he reports Maskelyne's figure from the hill Schehallien. Figures are 
 printed (Cavendish's comma is a decimal point).
 """
 
-from mathematics.quantity import DIMENSIONLESS, Dimension, Quantity
-from simulation.data import Dataset, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS, Dimension, Quantity
+from simulation.epistemic.data import Dataset, Source, measured, stated
 
 CAVENDISH_1798 = Source(
     "H. Cavendish, 'Experiments to determine the Density of the Earth', Philosophical "

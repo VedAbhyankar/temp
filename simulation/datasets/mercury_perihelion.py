@@ -6,9 +6,9 @@ The residual is Clemence's remaining difference of 1947, as Berche and Medina pr
 Table 2); the APS page of Clemence's paper is behind a challenge and was not read.
 """
 
-from mathematics.quantity import DIMENSIONLESS
+from mathematics.core.quantity import DIMENSIONLESS
 from physics.gravitation.units import GM as GM_DIMENSION
-from simulation.data import Dataset, Source, measured, stated
+from simulation.epistemic.data import Dataset, Source, measured, stated
 
 JPL = Source(
     "E. M. Standish and J. G. Williams, 'Approximate Positions of the Planets', JPL Solar System "

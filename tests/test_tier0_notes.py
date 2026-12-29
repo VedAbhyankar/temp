@@ -5,7 +5,8 @@ or an assumption or a preset has no place in them.
 """
 
 from registry_checks import ROOT
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 
 NOTES = ROOT / "docs" / "notes" / "tier_notes" / "tier0.md"
 SECTIONS = (

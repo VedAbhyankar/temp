@@ -6,10 +6,10 @@ Each build function calls the Scene's public methods and nothing else, so its ex
 show the very same code.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
-from mathematics.vector import Vector2
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.geometry.vector import Vector2
 from physics.electromagnetism.optics import fresnel, interference
-from mathematics import trigonometric as functions
+from mathematics.special import trigonometric as functions
 from simulation.datasets import find
 from simulation.datasets.optics import PTOLEMY_INCIDENCE, descartes_index
 from simulation.presets.preset import Preset

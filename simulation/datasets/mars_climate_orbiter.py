@@ -7,8 +7,8 @@ impulses were low. It gives no uncertainty for any of them, and neither the numb
 size of the angular momentum desaturation (AMD) events: those stay out of every comparison.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE
-from simulation.data import Dataset, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE
+from simulation.epistemic.data import Dataset, Source, measured, stated
 
 MIB = Source(
     "Mars Climate Orbiter Mishap Investigation Board, Phase I Report, NASA, 10 November 1999",

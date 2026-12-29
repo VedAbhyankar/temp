@@ -18,7 +18,7 @@ The calls a preset and the sandbox make are GridFieldMixin's; the Scene inherits
 
 import math
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, require
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, require
 from physics.thermodynamics.units import KILOGRAM_PER_CUBIC_METRE
 from physics.continuum import advection, diffusion
 from physics.continuum.advection import CFL_TOLERANCE

@@ -7,7 +7,7 @@ states them as chosen (historical_presets.md:64). The fall is under the Earth's 
 from its program, worlds/tier1/STONE_FROM_THE_MAST.scene (Tier 1 is cut over: language_spec.md 11.4).
 """
 
-from mathematics.quantity import METRE_PER_SECOND, decimal
+from mathematics.core.quantity import METRE_PER_SECOND, decimal
 from simulation.presets.programs import from_programs
 
 SHIP_SPEED = decimal("5", METRE_PER_SECOND)  # chosen: the ship's steady speed, the program's `5 m/s` (tests/test_tier1_mast.py reads it)

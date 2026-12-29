@@ -20,9 +20,9 @@ TIER = (11, "c")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import Quantity, between
-from mathematics.angles import PI
-from mathematics import calculus
+from mathematics.core.quantity import Quantity, between
+from mathematics.special.angles import PI
+from mathematics.analysis import calculus
 
 _UP = 1.0 + 2.0**-50
 _DOWN = 1.0 - 2.0**-50

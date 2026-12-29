@@ -17,8 +17,8 @@ explainer reads the sign from the table (BALMER_AIR). Sources: Britannica's biog
 search summaries of sizes.com and Uppsala University's units page (the lengths; those pages were not read in full).
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import DIMENSIONLESS, METRE
+from simulation.epistemic.data import Dataset, Source, measured
 
 BALMER_1885_SOURCE = Source(
     "J. J. Balmer, 'Notiz uber die Spectrallinien des Wasserstoffs', Annalen der Physik und Chemie, new series 25, "

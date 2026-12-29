@@ -8,10 +8,10 @@ carbon dioxide (R744) print them, with no uncertainty: statements. Andrews's 30.
 Celsius is printed with none either.
 """
 
-from mathematics.quantity import METRE, decimal
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, decimal
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.thermodynamics.units import KELVIN, PASCAL
-from simulation.data import Dataset, Source, measured, stated
+from simulation.epistemic.data import Dataset, Source, measured, stated
 
 SPAN_WAGNER = Source(
     "R. Span and W. Wagner, 'A new equation of state for carbon dioxide covering the fluid "

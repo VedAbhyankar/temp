@@ -82,7 +82,7 @@ ASSUMPTIONS = (
         "exp and log with proven ranges",
         "e^x and ln x are computed from their series after a reduction, each with a range "
         "that holds the true value, rounding and the series' tail included.",
-        ["mathematics.functions.exp", "mathematics.functions.log"],
+        ["mathematics.special.functions.exp", "mathematics.special.functions.log"],
         [f"{_MATHS}test_e_to_the_x_and_ln_x_hold_their_exact_values_at_two_thousand_points"],
     ),
     Assumption(
@@ -243,7 +243,7 @@ ASSUMPTIONS = (
             f"{_PKG}.closed_form.pendulum_period_ratio",
             f"{_PKG}.closed_form.twist_period_ratio",
             f"{_PKG}.closed_form.cubic_period",
-            "mathematics.elliptic_period.arithmetic_geometric_mean",
+            "mathematics.special.elliptic_period.arithmetic_geometric_mean",
         ],
         [
             f"{_MATHS}test_a_pendulums_period_grows_with_its_swing_as_the_arithmetic_geometric"
@@ -405,5 +405,5 @@ ASSUMPTIONS = (
     ),
 )
 
-TIER = 9  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 9  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

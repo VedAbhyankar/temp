@@ -20,11 +20,11 @@ value it stands for.
 
 TIER = (7, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, Quantity
-from mathematics.vector import Vector
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Quantity
+from mathematics.geometry.vector import Vector
 from physics.collision.impulse import impulse, inverse_effective_mass, lever_arm, push
 from physics.collision.impulse import inverse_inertia, inverse_mass
-from mathematics.rounding import bound, mul_up, nominal, spread, sum_up, up
+from mathematics.core.rounding import bound, mul_up, nominal, spread, sum_up, up
 
 ROUNDING = 2.0**-53  # a float's relative rounding
 

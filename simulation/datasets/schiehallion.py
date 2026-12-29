@@ -31,8 +31,8 @@ Figures are copied as printed (a comma is a decimal point) and converted in code
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, decimal
-from simulation.data import Dataset, Measurement, Source, stated, upper_limit
+from mathematics.core.quantity import DIMENSIONLESS, decimal
+from simulation.epistemic.data import Dataset, Measurement, Source, stated, upper_limit
 
 MASKELYNE_1775 = Source(
     "N. Maskelyne, 'An Account of Observations Made on the Mountain Schehallien for Finding Its "

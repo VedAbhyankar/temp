@@ -6,7 +6,7 @@ so each scene holds one body at rest and stops after one second, and the numbers
 closed forms (photons.py, fermions.py, lane_emden.py) and the records in simulation/datasets.
 """
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     Dimension,
     METRE,

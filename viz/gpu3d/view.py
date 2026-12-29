@@ -42,15 +42,15 @@ from PySide6.QtGui import QColor, QVector3D
 from PySide6.QtQuickWidgets import QQuickWidget
 from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
-from viz import theme
-from viz.formatting import number, typed
+from viz.chrome import theme
+from viz.chrome.formatting import number, typed
 from viz.gpu3d import items  # noqa: F401  (registers Gpu3D for QML)
 from viz.gpu3d.arrows import ARROW_LEN, UNITS, ArrowBuilder, nice_reference
 from viz.gpu3d.camera import CameraRig, distance_to_frame
 from viz.gpu3d.items import ArrowInstances, BodyInstances, GroundGeometry, LineGeometry, TrailGeometry
 from viz.gpu3d.trails import TrailBuilder
-from viz.space_view import force_arrows_of
-from viz.vector_arrows import FORCE_ORDER, KINDS
+from viz.views.space_view import force_arrows_of
+from viz.overlays.vector_arrows import FORCE_ORDER, KINDS
 
 QML = Path(__file__).with_name("scene.qml")
 EXTENT = 200.0  # the scene's largest extent, in scene units, once fitted

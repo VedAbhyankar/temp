@@ -1,11 +1,13 @@
-"""The showcase's magnetic bottle: a charge's path and its guiding centre's readings (simulation/gyration_readings.py),
+"""The showcase's magnetic bottle: a charge's path and its guiding centre's readings (simulation/observables/gyration_readings.py),
 the principles sections of the guiding centre and of magnetic charge, and the film's `plot` line and quoted names."""
 
 import math
 
-from simulation import gyration_readings as gyration
-from simulation.language import film, pipeline, principles_magnetic
-from simulation.language import run as language_run
+from simulation.observables import gyration_readings as gyration
+from simulation.language.lowering import film
+from simulation.language import pipeline
+from simulation.language.analysis import principles_magnetic
+from simulation.language.analysis import run as language_run
 
 ELECTRON = """
   charge -1.602176634e-19 C

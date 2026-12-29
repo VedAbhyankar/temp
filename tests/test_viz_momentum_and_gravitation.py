@@ -25,10 +25,10 @@ QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from simulation import readings  # noqa: E402
+from simulation.observables import readings  # noqa: E402
 from test_simulation_collisions import ball, table  # noqa: E402
 from test_simulation_gravitation import orbit  # noqa: E402
-from viz.formatting import figure_text  # noqa: E402
+from viz.chrome.formatting import figure_text  # noqa: E402
 
 
 @pytest.fixture(scope="module")

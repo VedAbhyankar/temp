@@ -33,9 +33,9 @@
   {{code:physics/dynamics/closed_form.py:checked_mass}}
   <p>A mass must be surely positive, its whole range above zero <a class="aid" href="correctness.html#assumption-A2.2">A2.2</a>, so 1/<var>m</var> never divides by a range that holds zero. A shopping cart of 20 kg and a car of 1000 kg take the same push of 200 N:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.quantity import *
->>> from mathematics.vector import Vector2, agrees
->>> from mathematics.units_dynamics import KILOGRAM, NEWTON
+>>> from mathematics.core.quantity import *
+>>> from mathematics.geometry.vector import Vector2, agrees
+>>> from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 >>> from physics.dynamics import closed_form as dynamics
 >>> push = Vector2(decimal("200", NEWTON), 0.0 * NEWTON)
 >>> 1 / decimal("20", KILOGRAM)

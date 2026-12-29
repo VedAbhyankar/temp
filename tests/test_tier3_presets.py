@@ -46,8 +46,8 @@ import re
 import pytest
 
 from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
-from mathematics import quantity
-from mathematics.quantity import (
+from mathematics.core import quantity
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -57,14 +57,16 @@ from mathematics.quantity import (
     decimal,
     quoted,
 )
-from mathematics import angles, vector
-from mathematics.angles import degrees, polar, spherical
-from mathematics.vector import Vector, Vector2, Vector3
-from mathematics.vector import agrees as vectors_agree
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.special import angles
+from mathematics.geometry import vector
+from mathematics.special.angles import degrees, polar, spherical
+from mathematics.geometry.vector import Vector, Vector2, Vector3
+from mathematics.geometry.vector import agrees as vectors_agree
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.energy import energy as energies
-from mathematics.units_energy import JOULE, WATT
-from simulation import presets, readings
+from mathematics.core.units_energy import JOULE, WATT
+from simulation import presets
+from simulation.observables import readings
 from simulation.presets.tier3 import TIER3_PRESETS
 from simulation.presets.tier3_history import TIER3_HISTORY_PRESETS
 from simulation.presets.tier3_thought import TIER3_THOUGHT_PRESETS

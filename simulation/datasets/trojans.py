@@ -20,8 +20,8 @@ import csv
 import math
 from pathlib import Path
 
-from mathematics.quantity import DIMENSIONLESS, decimal
-from simulation.data import Dataset, Measurement, Source
+from mathematics.core.quantity import DIMENSIONLESS, decimal
+from simulation.epistemic.data import Dataset, Measurement, Source
 
 FILE = Path(__file__).resolve().parent / "files" / "jupiter_trojans_2026-10-07.csv"
 JUPITER_LAMBDA = (100.5154861704070 + 273.6746433399965 + 102.4675747387010) % 360.0

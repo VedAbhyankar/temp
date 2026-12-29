@@ -10,7 +10,7 @@ Derivation: docs/notes/tier_notes/tier13b.md, "Newton as the slow limit".
 TIER = (13, "b")  # the tier that introduced this module
 
 from physics.relativity.special import lorentz
-from mathematics.spacetime import C
+from mathematics.geometry.spacetime import C
 
 
 def speed_error(u, c=C):

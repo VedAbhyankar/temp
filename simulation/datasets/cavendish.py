@@ -32,9 +32,9 @@ Tier 5 holds them.
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, Quantity, decimal
-from mathematics.units_dynamics import KILOGRAM
-from simulation.data import Dataset, Measurement, Source, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Quantity, decimal
+from mathematics.core.units_dynamics import KILOGRAM
+from simulation.epistemic.data import Dataset, Measurement, Source, stated
 
 CAVENDISH_1798 = Source(
     "H. Cavendish, 'Experiments to determine the density of the earth', Philosophical "

@@ -15,7 +15,7 @@ TIER = (14, "a")  # the tier that introduced this module
 
 import math
 
-from mathematics.enforcement import PRECONDITION, enforce
+from mathematics.core.enforcement import PRECONDITION, enforce
 from physics.quantum.waves.constants import HBAR
 
 

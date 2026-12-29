@@ -18,8 +18,12 @@ from pathlib import Path
 import pytest
 
 from simulation import scene as scene_module
-from simulation.language import form as F
-from simulation.language import lower, pipeline, run, signatures, tables
+from simulation.language.lowering import form as F
+from simulation.language.lowering import lower
+from simulation.language import pipeline
+from simulation.language.analysis import run
+from simulation.language.checker import signatures
+from simulation.language.frontend import tables
 from simulation.scene import Scene
 from tests.test_language_tier00 import _checkable, _lines
 from tests.test_language_tier01 import _program

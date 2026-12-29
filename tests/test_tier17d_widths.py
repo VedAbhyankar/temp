@@ -9,7 +9,7 @@ tree level leaves out, stated as such in A17d.1.
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, decimal
+from mathematics.core.quantity import DIMENSIONLESS, decimal
 from physics.fields.standard_model.constants import (
     ALPHA_S_Z,
     FERMI_CONSTANT,
@@ -24,7 +24,7 @@ from physics.fields.standard_model.widths import (
     partial_widths,
     total_width,
 )
-from simulation.data import Measurement, Source, compare
+from simulation.epistemic.data import Measurement, Source, compare
 
 LEP_SLD = Source(
     "ALEPH, DELPHI, L3, OPAL, SLD Collaborations et al., Phys. Rept. 427, 257 (2006), "

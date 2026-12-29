@@ -7,7 +7,8 @@ import math
 
 import pytest
 
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 
 
 def launched(steps):

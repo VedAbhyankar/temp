@@ -5,7 +5,7 @@ Derivation: docs/notes/tier_notes/tier1.md, "Motion in vectors, axis by axis".
 
 TIER = (1, "")  # the tier that introduced this module
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -14,7 +14,7 @@ from mathematics.quantity import (
     require,
 )
 from physics.kinematics.telemetry import TELEMETRY
-from mathematics.vector import AxisCountError, Vector, Vector2
+from mathematics.geometry.vector import AxisCountError, Vector, Vector2
 
 
 def _vector(value, dimension, role):

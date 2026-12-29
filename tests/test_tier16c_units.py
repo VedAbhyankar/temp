@@ -5,7 +5,7 @@ This test fails if the factor is lost again."""
 
 import pytest
 
-from mathematics.quantity import Dimension
+from mathematics.core.quantity import Dimension
 from physics.quantum.thomas import spin_orbit as so
 
 

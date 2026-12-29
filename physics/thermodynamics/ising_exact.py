@@ -18,10 +18,10 @@ TIER = (12, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, between, require
-from mathematics import angles
-from mathematics.calculus import sqrt
-from mathematics import exponential as ex
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, between, require
+from mathematics.special import angles
+from mathematics.analysis.calculus import sqrt
+from mathematics.special import exponential as ex
 from physics.thermodynamics.ising import SpinLattice
 
 _ONE = Quantity(1.0)

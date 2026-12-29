@@ -14,12 +14,19 @@ Derivation: docs/notes/tier_notes/tier14a.md, "Crank-Nicolson, and why it keeps 
 
 TIER = (14, "a")  # the tier that introduced this module
 
-from mathematics.enforcement import PRECONDITION, enforce
-from mathematics.quantity import Quantity, sqrt
-from mathematics.complex_disc import ComplexDisc, add, modulus, multiply, nonnegative_root, subtract
-from mathematics.complex_vector import ComplexVector
+from mathematics.core.enforcement import PRECONDITION, enforce
+from mathematics.core.quantity import Quantity, sqrt
+from mathematics.geometry.complex_disc import (
+    ComplexDisc,
+    add,
+    modulus,
+    multiply,
+    nonnegative_root,
+    subtract,
+)
+from mathematics.geometry.complex_vector import ComplexVector
 from physics.quantum.waves.constants import HBAR
-from mathematics.grid_errors import norm_budget
+from mathematics.analysis.grid_errors import norm_budget
 from physics.quantum.waves.grid import hamiltonian, hamiltonian_bands
 
 

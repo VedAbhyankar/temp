@@ -452,8 +452,8 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p class="formula"><var>v</var><sup>+</sup> = <var>v</var><sub>∥</sub> + ((1 − <var>t</var>²)/(1 + <var>t</var>²)) <var>v</var><sub>⊥</sub> + (2/(1 + <var>t</var>²)) <var>v</var><sub>⊥</sub> × <var>t</var></p>
   <p>With <var>t</var> = tan(<var>θ</var>/2) the two fractions are cos <var>θ</var> and sin <var>θ</var>, and the line is Rodrigues's rotation of <var>v</var><sup>−</sup> by <var>θ</var> about <var>t</var>. The speed is kept because cos² + sin² = 1, in exact arithmetic and to rounding in the engine's. A proton at 10⁶ m/s, turned at Ω d<var>t</var> = 0.5:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from functools import reduce</span>
-<span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
-<span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
+<span class="in">&gt;&gt;&gt; from mathematics.core.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from mathematics.geometry.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; from physics.electromagnetism.charge import lorentz</span>
 <span class="in">&gt;&gt;&gt; from physics.electromagnetism.charge.units import ELEMENTARY_CHARGE, PROTON_MASS, TESLA, VOLT_PER_METRE</span>
 <span class="in">&gt;&gt;&gt; q, m, B = ELEMENTARY_CHARGE, PROTON_MASS, decimal("1", TESLA)</span>
@@ -562,7 +562,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="size">
   <h2><span class="sec">§6</span>How small a step</h2>
   <p>The rule of the engine is a step small enough that the integrator's error does not touch the result. The result asked of a charge in a magnetic field is its radius and its phase, so the step is chosen from the two errors, and their ratio to what the physics leaves out. A proton at 10⁶ m/s is slow: β = 0.00334, and Newton's mechanics leaves out a phase of 2π (1 − 1/γ) = 3.50 × 10⁻⁵ rad a turn, which relativity gives and Tier 13b will carry. The step of Ω d<var>t</var> = 0.01 falls 5.24 × 10⁻⁵ rad a turn behind, 1.5 times that, and Ω d<var>t</var> = 0.005 would fall 1.3 × 10⁻⁵ behind, below it. Where the lag is the answer the page asks, halve the step and read it again: it falls fourfold.</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.calculus import sqrt</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.analysis.calculus import sqrt</span>
 <span class="in">&gt;&gt;&gt; beta = decimal("1e6", METRE_PER_SECOND) / decimal("299792458", METRE_PER_SECOND)</span>
 <span class="in">&gt;&gt;&gt; beta</span>
 <span class="out">Quantity(0.0033356409519815205, 1, radius=4.336808689942018e-19)</span>

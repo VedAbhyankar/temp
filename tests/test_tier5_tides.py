@@ -7,9 +7,9 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE, agrees, decimal
-from mathematics.angles import degrees
-from mathematics.vector import Vector2
+from mathematics.core.quantity import DIMENSIONLESS, METRE, agrees, decimal
+from mathematics.special.angles import degrees
+from mathematics.geometry.vector import Vector2
 from physics.gravitation import tides
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, MOON_GM, SUN_GM
 

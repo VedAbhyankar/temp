@@ -24,8 +24,8 @@ Derivation: docs/notes/tier_notes/tier9.md, "Waves, from Newton's second law".
 
 TIER = (9, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, sqrt
-from mathematics.angles import PI, cos, reduced, sin
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, sqrt
+from mathematics.special.angles import PI, cos, reduced, sin
 from physics.oscillation.closed_form import harmonic
 
 ENDS = ("fixed", "free", "fixed-free")

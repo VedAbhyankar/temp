@@ -16,14 +16,21 @@ Each build function calls the Scene's public methods and nothing else, written o
 so its explainer can show the very same code. Derivation: docs/notes/tier_notes/tier5.md, "The tides".
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from mathematics.angles import degrees
-from mathematics.vector import Vector2
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    decimal,
+)
+from mathematics.special.angles import degrees
+from mathematics.geometry.vector import Vector2
 from physics.gravitation import tides
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, MOON_GM, SUN_GM
 from simulation.datasets.tides import LATITUDES, TIDES
 from simulation.presets.programs import from_programs
-from simulation.tide_readings import tides_now
+from simulation.observables.tide_readings import tides_now
 
 MOON_DISTANCE = decimal("384400000", METRE)  # the Moon's mean distance (DATA: TO_READ)
 SUN_DISTANCE = decimal("149597870700", METRE)  # one astronomical unit, exact (IAU 2012 B2)

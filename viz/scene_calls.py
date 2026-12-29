@@ -6,11 +6,11 @@ makes and code can make directly: bodies and their motion, forces and torques, t
 fields and choices, watches, the stop and the step.
 """
 
-from simulation import frames as chosen_frames
-from simulation import path_families
+from simulation.mechanics import frames as chosen_frames
+from simulation.mechanics import path_families
 from simulation.mixins import spin_beam
-from simulation import inputs
-from simulation import universe as universes
+from simulation.epistemic import inputs
+from simulation.epistemic import universe as universes
 from simulation.datasets.ice_restitution import ice_law
 
 SETTERS = {

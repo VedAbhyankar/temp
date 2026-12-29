@@ -32,12 +32,12 @@
   {{code:physics/rotation/space.py:euler_rates}}
   <p>The racket of the preset is a solid ellipsoid of 0.3 kg with semi-axes 0.34 m along the handle, 0.14 m across the strings and 0.012 m through the face. Its moments follow from the function above:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.quantity import *
->>> from mathematics.vector import Vector3
->>> from mathematics.units_dynamics import KILOGRAM
+>>> from mathematics.core.quantity import *
+>>> from mathematics.geometry.vector import Vector3
+>>> from mathematics.core.units_dynamics import KILOGRAM
 >>> from physics.rotation import closed_form_space
 >>> from physics.rotation.space import Ellipsoid, InertiaTensor
->>> from mathematics.units_rotation import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND
+>>> from mathematics.core.units_rotation import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND
 >>> racket = Ellipsoid(decimal("0.34", METRE), decimal("0.14", METRE), decimal("0.012", METRE))
 >>> racket.moments(decimal("0.3", KILOGRAM))
 >>> tensor = InertiaTensor(racket.moments(decimal("0.3", KILOGRAM)))

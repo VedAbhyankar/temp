@@ -32,11 +32,11 @@
   <p>In a plane the cross product of <var>a</var> = (<var>a</var><sub><var>x</var></sub>, <var>a</var><sub><var>y</var></sub>) and <var>b</var> = (<var>b</var><sub><var>x</var></sub>, <var>b</var><sub><var>y</var></sub>) is one number:</p>
   <p class="formula"><var>a</var> × <var>b</var> = <var>a</var><sub><var>x</var></sub><var>b</var><sub><var>y</var></sub> − <var>a</var><sub><var>y</var></sub><var>b</var><sub><var>x</var></sub> = |<var>a</var>| |<var>b</var>| sin θ</p>
   <p>with θ the angle turned counterclockwise from <var>a</var> to <var>b</var>. Its size is the area of the parallelogram the two span, base |<var>a</var>| times height |<var>b</var>| sin θ; its sign says which way <var>b</var> lies from <var>a</var>, positive counterclockwise. It entered Tier 1's vectors when torque needed it, its two products and difference rounded and counted, its dimension the product of the two <a class="aid" href="correctness.html#assumption-A1.6">A1.6</a>:</p>
-  {{code:mathematics/vector.py:Vector.cross}}
+  {{code:mathematics/geometry/vector.py:Vector.cross}}
   <div class="chart" style="max-width: 36rem">{{svg:cross_area}}</div>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.quantity import *
->>> from mathematics.vector import Vector2, Vector3, agrees
+>>> from mathematics.core.quantity import *
+>>> from mathematics.geometry.vector import Vector2, Vector3, agrees
 >>> a, b = Vector2(decimal("3", METRE), 0.0 * METRE), Vector2(decimal("1", METRE), decimal("2", METRE))
 >>> a.cross(b), b.cross(a), a.cross(a)
 >>> Vector3(1.0 * METRE, 0.0 * METRE, 0.0 * METRE).cross(Vector3(0.0 * METRE, 1.0 * METRE, 0.0 * METRE))
@@ -51,8 +51,8 @@
   <p>The part of the force across the lever arm turns; the part along it pulls on the centre and turns nothing. The same force also moves the centre as any force does <a class="aid" href="correctness.html#assumption-A6.3">A6.3</a>. A torque is a newton metre, kg m²/s², the dimension of a joule; the units algebra cannot tell the two apart, though a torque is a force crossed with a lever arm and a work a force dotted with a displacement <a class="aid" href="correctness.html#assumption-A6.1">A6.1</a>.</p>
   {{code:physics/rotation/closed_form.py:torque}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.angles import degrees, polar
->>> from mathematics.units_dynamics import KILOGRAM, NEWTON
+>>> from mathematics.special.angles import degrees, polar
+>>> from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 >>> from physics.rotation import closed_form, shapes
 >>> arm = Vector2(decimal("0.5", METRE), 0.0 * METRE)
 >>> closed_form.torque(arm, Vector2(0.0 * NEWTON, decimal("10", NEWTON)))
@@ -103,7 +103,7 @@
   {{code:physics/rotation/body.py:perpendicular}}
   {{code:physics/rotation/body.py:turned}}
   <p>Tier 1's sines refuse an angle beyond 8 rad, and a spinning body passes that in a few turns. So the angle is first brought back into (−π, π] by whole turns, θ − 2π<var>k</var>, with π's own range counted 2<var>k</var> times, by Tier 1's <code>reduced</code>, which Tier 6 wrote for an orientation and Tier 1 took over when a spring's phase passed 8 rad:</p>
-  {{code:mathematics/angles.py:reduced}}
+  {{code:mathematics/special/angles.py:reduced}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> from physics.rotation.body import perpendicular, turned, reduced
 >>> perpendicular(Vector2(decimal("3", METRE), decimal("4", METRE)))

@@ -13,9 +13,9 @@ import math
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation.fields import G
 from simulation.scene import Scene
 
@@ -135,7 +135,7 @@ def test_the_7_9_km_s_shot_completes_an_orbit_with_no_contact():
 def _curvatures_a_step(scene, steps, monkeypatch):
     """The second-order curvatures (`slopes.curvature`) the World's error takes a step, counted
     over `steps` steps: the step's work that grows with its seeded inputs, a pair of them each."""
-    import mathematics.sensitivity as sensitivity
+    import mathematics.analysis.sensitivity as sensitivity
 
     count, inner = [0], sensitivity.curvature
 

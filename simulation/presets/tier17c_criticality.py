@@ -8,7 +8,7 @@ temperature, read through the run cache (simulation/run_cache.py), its crossing 
 The statistical sigma is the jackknife's; Onsager's value is an exact closed form with its proven range.
 """
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
 from physics.thermodynamics import ising_exact
 from physics.kinematics.records import Measurement, Source
 from physics.fields.monte_carlo import criticality as crit

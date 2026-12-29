@@ -11,9 +11,9 @@ import math
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainterPath, QPen
 
-from simulation import film_readings
+from simulation.observables import film_readings
 from viz.film import theme
-from viz.formatting import number
+from viz.chrome.formatting import number
 
 REGIONS = {  # fractions of the frame: x0, y0, x1, y1
     "box": (0.03, 0.14, 0.51, 0.99),

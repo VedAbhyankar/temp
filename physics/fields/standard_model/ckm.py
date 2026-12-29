@@ -7,7 +7,7 @@ eq. 12.2; Chau and Keung 1984), with angles θ12, θ23, θ13 and one phase δ, a
          [ −s12 c23 − c12 s23 s13 e^(iδ),    c12 c23 − s12 s23 s13 e^(iδ),     s23 c13      ],
          [  s12 s23 − c12 c23 s13 e^(iδ),   −c12 s23 − s12 c23 s13 e^(iδ),     c23 c13      ]]
 
-Each entry is a complex disc of M2 (mathematics/complex_disc.py): its centre is the binary64
+Each entry is a complex disc of M2 (mathematics/geometry/complex_disc.py): its centre is the binary64
 value of the entry, and its radius is the rounding bound of that value. The matrix is an Operator, so V†V is the
 operator product of M2 (operators.product, adjoint), and its entries are discs holding the exact V†V for every V in
 the set. Unitarity is the identity V†V = 1: it holds when every diagonal disc holds 1 and every off-diagonal disc
@@ -25,11 +25,11 @@ TIER = (17, "d")  # the tier that introduced this module
 
 import math
 
-from mathematics.enforcement import HELD, enforce
-from mathematics.quantity import DIMENSIONLESS, Quantity
+from mathematics.core.enforcement import HELD, enforce
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
 from physics.kinematics.records import Source
-from mathematics.complex_disc import ComplexDisc
-from mathematics.operators import Operator, adjoint, product
+from mathematics.geometry.complex_disc import ComplexDisc
+from mathematics.linalg.operators import Operator, adjoint, product
 
 # The binary64 rounding of one entry: a product of at most sixteen binary64 operations (γ_16 ≈ 16u, u = 2⁻⁵³)
 # plus the trigonometric functions' one-ulp errors, a labelled estimate of the radius (A17d.11, A0.7).

@@ -21,35 +21,31 @@ every file into circled module clusters in `docs/project/dependency_graph.svg` (
 | `figures/` | 15 | 1,146 | stdlib, `simulation`, `figures` | Standalone SVG figure builders. |
 | `tools/` | 160 | 54,591 | stdlib, `mathematics`, `physics`, `simulation`, `viz`, `tools` | Maintenance scripts, book/guide/LaTeX builders, dependency graph generator, style checker, and test harnesses. |
 
-### Kernel Subdirectories Inside `simulation/`
+### Kernel Subdirectories Across All Core Modules
 
-Core simulation modules are separated by responsibility into explicit subdirectories with zero
-import cycles inside `simulation/solvers/`, `simulation/api/`, `simulation/numrel/`, and
-`simulation/mixins/`:
+Every core package is grouped into explicit domain subpackages with zero import cycles outside the
+two isolated legacy islands (`simulation/presets/` and `viz/film/`):
 
-- `simulation/solvers/` (15 files, 0 cycles):
-  - `action_ir.py`: pure-data `Particle`, `Anchor`, `Part`, `ActionWorld` dataclasses and lossless binary64 JSON codecs (`encode`, `decode`).
-  - `codegen.py`: centralized C99 and WebAssembly (`wasm32`) builder and `.cache/codegen/` content-hash cache supporting strict IEEE 754 `INTERVAL_FLAGS` (`-frounding-math -fno-fast-math -ffp-contract=off`), `FLOAT_FLAGS`, and automatic OpenMP detection.
-  - `field_grid.py`: shared leaf `Grid`, `FieldWorldError`, B-spline weights, and symbolic derivative helpers.
-  - `state.py`: unified `WorldState`, `WorldRunner` (Lie-Trotter and Strang operator splitting), `PES1` binary frame codec (`to_binary`, `from_binary`), `regime_check()`, and all 8 `Term` adapters (`ActionTerm`, `FieldTerm`, `FieldEquationTerm`, `EquationTerm`, `EnsembleTerm`, `FluidProjectionTerm`, `SpacetimeTerm`, `CouplingTerm`).
-  - `action_world.py`: Lagrangian, Hamiltonian, Rayleigh, and holonomic/unilateral constraint solver.
-  - `field_world.py`: variational PDE densities and two-way B-spline PIC bodies (C99).
-  - `field_equation.py`: method-of-lines PDEs with von Neumann stability check, explicit RK4/Euler, and compiled C99 matrix-free restarted Newton-GMRES implicit midpoint (Crank-Nicolson) and backward Euler steppers.
-  - `fluid_projection.py`: compiled C99 2D incompressible Navier-Stokes Chorin fractional-step / Jacobi-CG Poisson projection solver on periodic and lid-driven cavity domains.
-  - `quantum_c99.py`: compiled C99 unitary 1D (Thomas / Sherman-Morrison) and 2D (symmetric ADI) Crank-Nicolson Schrodinger wavepacket solvers with outward-rounded `Quantity` expectation bounds.
-  - `equation_world.py`: stiff index-1 ODE/DAE, free-energy minimization, and discrete level sums (Radau IIA).
-  - `field_ensemble.py` and `gauge_ensemble.py`: C99 scalar Euclidean Metropolis, lattice gauge (`u1`, `zN` heat-bath, `su2`, `su3` Cabibbo-Marinari), and coupled `GaugeHiggsEnsemble` samplers.
-  - `spacetime_evolved.py` and `handover.py`: 3+1 BSSN spacetime, AMR (`EvolvedAMR`), GRHD/scalar matter (`EvolvedMatter`) bridges, and `theory adaptive` canonical handover driver.
-- `simulation/api/` (5 files, 0 cycles): public Python SDK (`sdk.py`), standalone `world` CLI (`cli.py`), zero-dependency JSON-RPC 2.0 MCP stdio server (`mcp_server.py`), and single-threaded local HTTP workbench + `PES1` binary trajectory server (`server.py`, paired with `web/workbench/index.html`).
-- `simulation/numrel/` (14 files, 0 cycles): OpenMP C99 BSSN, AMR (`Forest.save`/`load`), punctures, horizons, GRHD, and symbolic matter fields.
-- `simulation/language/` (46 files, 0 cycles): `.scene` compiler, straight-line C99/Python/WASM interval emitter (including `tan`/`atan`/`atan2`/`sinh`/`cosh`/`tanh`/`exp`/`log`, rotating frames, and arbitrary $N$-DOF moving mass matrices via verified Rump interval linear solves), symbolic principles, and regime inference.
-- `simulation/mixins/` (28 files, 7,554 LOC, 0 cycles): legacy `Scene` domain mixins isolated from the general solver core.
-- `simulation/presets/` (113 files, 16,418 LOC): pedagogical presets decoupled from `simulation/language/` and `simulation/solvers/` via `simulation/bends.py`.
-- `simulation/datasets/` (104 files, 10,971 LOC): primary-source empirical measurements with citations and standard uncertainties.
+- `mathematics/` (6 subpackages, 0 loose root files, 0 cycles): `core/` (outward-rounded arithmetic, intervals, units, enforcement), `geometry/` (vectors, complex numbers, metrics, Minkowski spacetime, handedness), `linalg/` (linear systems, matrices, operators, spectra, lattices, heaps), `special/` (angles, trig, exp, hyperbolic, Bessel, elliptic, zeta), `analysis/` (duals, symbolic calculus, quadrature, Kronrod, stiff ODEs, Lohner, discrete series), and `spectral/` (FFT, statistics, Monte Carlo).
+- `simulation/` (12 subpackages + 5 core root files `scene.py`, `scene_types.py`, `world.py`, `state_cache.py`, `run_cache.py`):
+  - `solvers/` (15 files, 0 cycles): `action_ir`, `codegen`, `field_grid`, `state` (`WorldState`, 8 `Term` adapters, `PES1`), `action_world`, `field_world`, `field_equation`, `fluid_projection`, `quantum_c99`, `equation_world`, `field_ensemble`, `gauge_ensemble`, `spacetime_evolved`, `handover`.
+  - `api/` (5 files, 0 cycles): `sdk`, `cli`, `mcp_server`, `server` (local `PES1` web workbench paired with `web/workbench/index.html`).
+  - `language/` (5 stage subpackages + `pipeline.py`, `stages.py`, `tables/`, 0 cycles): `frontend/` (lex, parse, AST, diagnostics, fmt, tables), `checker/` (types, units, stance, expressions, evaluate), `lowering/` (form, lower, action, handover, toolchain), `codegen/` (C99/Python/WASM interval emit + `ilsolve`), `analysis/` (run, answers, principles, regime).
+  - `numrel/` (14 files, 0 cycles): OpenMP C99 BSSN, AMR (`Forest`), punctures, horizons, GRHD, symbolic matter fields.
+  - `observables/` (23 files, 0 cycles): `reading_core`, `readings`, `system_readings`, `handedness`, and domain reading extractors.
+  - `mechanics/` (19 files, 0 cycles): `Scene` runtime engines for charges, constraints, contacts, frames, lagrangian systems, oscillations, and waves.
+  - `spacetime/` (6 files, 0 cycles): geodesic integrators, black hole ray tracing, GR checks, and Neptune precomputation.
+  - `epistemic/` (18 files, 0 cycles): assumptions, bends, universe stance, empirical `data`, predictions, phase diagrams, registry, colour, inputs.
+  - `mixins/` (28 files, 0 cycles): legacy `Scene` domain mixins isolated from general solvers.
+  - `datasets/` (104 files, 0 cycles): primary-source empirical measurements with standard uncertainties.
+  - `presets/` (113 files): pedagogical catalog severed from `language/` and `solvers/` via `simulation/epistemic/bends.py`.
+  - `tier_assumptions/` (20 files, 0 cycles): simulation-layer tier assumption registries.
+- `viz/` (6 subpackages + 12 core root files): `controls/`, `views/`, `overlays/`, `chrome/`, `gpu3d/`, `film/`.
+- `tools/` (8 subpackages + 14 primary CLI scripts): `book/`, `language/`, `numrel/`, `bench/`, `figures_cli/`, `book_figures/`, `figlib/`, `scene_tools/`.
 
 ## Core State Machines
 
-### 1. Tri-State Interval Decision and Enforcement (`mathematics/enforcement.py`)
+### 1. Tri-State Interval Decision and Enforcement (`mathematics/core/enforcement.py`)
 
 `decide(a, relation, b)` verifies dimension agreement (`DimensionError`, `A0.5`) and returns `True`,
 `False`, or `UNDECIDED`. Calling `bool(UNDECIDED)` raises `TypeError` (`A0.11`). `enforce(id, holds,

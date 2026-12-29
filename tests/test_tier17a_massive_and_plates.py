@@ -14,9 +14,9 @@ has the proximity-force force, with the model error of order d / R.
 The modules are imported inside each test, so each test fails on its own until its code exists.
 """
 
-from mathematics.quantity import METRE, Quantity
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_oscillation import LIGHT
+from mathematics.core.quantity import METRE, Quantity
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.core.units_oscillation import LIGHT
 from physics.fields.units import HBAR
 from physics.fields import casimir
 

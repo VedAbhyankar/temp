@@ -24,7 +24,7 @@ Snapshot date: 2026-12-29 (full revamp complete). Governing plan: `docs/project/
 
 | Measure | Value | Notes |
 | --- | ---: | --- |
-| Tracked source graph (`tools/dep_graph.py`) | 1,134 files, 4,732 `A -> B` edges, 41 circled modules | Only 2 isolated legacy SCCs (`simulation/presets/`, `viz/film/`); 0 cycles across `mathematics/`, `physics/`, `simulation/solvers/`, `simulation/api/`, `simulation/numrel/`, `simulation/language/`, `simulation/mixins/`, `simulation/scene.py`, `simulation/readings.py`, `figures/`, and `tools/` |
+| Tracked source graph (`tools/dep_graph.py`) | 1,159 files, 4,887 `A -> B` edges, 54 circled modules | Only 2 isolated legacy SCCs (`simulation/presets/`, `viz/film/`); 0 cycles across `mathematics/` (6 subpackages), `physics/`, `simulation/` (12 subpackages incl. `solvers/`, `api/`, `language/` 5 stage subpackages, `numrel/`, `observables/`, `mechanics/`, `spacetime/`, `epistemic/`, `mixins/`), `figures/`, and `tools/` (8 subpackages) |
 | Word style gate (`tools/style.py scan`) | 0 hits | Down from 898 hits; all tracked code, docstrings, comments, tests, and guides comply with `docs/guides/project-style.md` |
 | Worlds under `worlds/` | 469 non-part `.scene` + 20 pinned parts | `worlds/scene.lock` 20/20 valid |
 | Epistemic and empirical registries | 500 `A`-IDs, 112 datasets, 592 presets | 279 presets built from `.scene` (`CUT_OVER` Tiers 0 to 7 plus 10 Tier 9) |

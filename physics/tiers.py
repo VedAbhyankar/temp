@@ -78,7 +78,7 @@ def ordered(tiers):
 
 
 # The tier labels as one ordered tuple, by their position (the scene language compares tiers by it: 11a after 10,
-# before 11b; moved here unchanged from the language branch's simulation/tiers.py).
+# before 11b; moved here unchanged from the language branch's simulation/epistemic/tiers.py).
 LABELS = (
     "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10",
     "11a", "11b", "11c", "11d", "12", "13a", "13b",

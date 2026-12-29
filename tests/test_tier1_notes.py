@@ -9,7 +9,8 @@ An assumption or preset added without its place in the notes fails the build."""
 import re
 
 from registry_checks import ROOT
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 
 NOTES = ROOT / "docs" / "notes" / "tier_notes" / "tier1.md"
 SECTIONS = (

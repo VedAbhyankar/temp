@@ -11,7 +11,7 @@ so the classical model is the failing one. Derivation: docs/notes/tier_notes/tie
 
 import pytest
 
-from mathematics.quantity import METRE_PER_SECOND_SQUARED, Quantity
+from mathematics.core.quantity import METRE_PER_SECOND_SQUARED, Quantity
 from physics.electromagnetism.charge.units import (
     COULOMB_CONSTANT,
     ELECTRON_MASS,

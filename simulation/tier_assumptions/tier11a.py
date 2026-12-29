@@ -1,12 +1,12 @@
 """The simulation layer's assumptions of Tier 11, as a registry of its own (consolidation item 111).
 
-Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption
 
 _SCENE = "simulation.scene.Scene"
-_CHARGES = "simulation.charges.Charges"
+_CHARGES = "simulation.mechanics.charges.Charges"
 _CHARGED = "tests/test_simulation_charges.py::"
 
 ASSUMPTIONS = (
@@ -46,10 +46,10 @@ ASSUMPTIONS = (
         "view as simulation.charge_drawing returns them, a layer's lines cut short at a time "
         "budget and said to be, and the viz package paints and computes nothing.",
         [
-            "simulation.charge_readings.field_layers",
-            "simulation.charge_readings.field_line",
-            "simulation.charge_readings.equipotentials",
-            "simulation.charge_drawing.drawing",
+            "simulation.observables.charge_readings.field_layers",
+            "simulation.observables.charge_readings.field_line",
+            "simulation.observables.charge_readings.equipotentials",
+            "simulation.mechanics.charge_drawing.drawing",
         ],
         [
             f"{_CHARGED}test_the_layers_keep_ranges_on_a_coarse_grid_and_lines_leave_plus_for_minus",
@@ -92,8 +92,8 @@ ASSUMPTIONS = (
             f"{_SCENE}.set_leak",
             f"{_SCENE}.add_monopole",
             f"{_CHARGES}.what_ifs",
-            "simulation.charges.Monopole",
-            "simulation.charges._law_changed",
+            "simulation.mechanics.charges.Monopole",
+            "simulation.mechanics.charges._law_changed",
         ],
         [
             f"{_CHARGED}test_a_magnetic_force_along_v_does_work_and_is_flagged",

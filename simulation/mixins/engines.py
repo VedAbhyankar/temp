@@ -11,7 +11,7 @@ turn records its work, the heat from each bath and its efficiency (A12.75, A12.7
 import math
 import random
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, require
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, require
 from physics.thermodynamics import cycles, piston
 from physics.thermodynamics.units import BOLTZMANN, DALTON, KELVIN
 

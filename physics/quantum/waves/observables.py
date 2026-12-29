@@ -19,13 +19,18 @@ Derivation: docs/notes/tier_notes/tier14a.md, "Readings of a wave".
 
 TIER = (14, "a")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, sqrt
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, sqrt
 import math
 
-from mathematics.complex_disc import ComplexDisc, modulus, nonnegative_root, squared_modulus
-from mathematics.complex_vector import ComplexVector, inner
-from mathematics.complex_vector import norm_range as disc_norm
-from mathematics.grid_errors import norm_budget
+from mathematics.geometry.complex_disc import (
+    ComplexDisc,
+    modulus,
+    nonnegative_root,
+    squared_modulus,
+)
+from mathematics.geometry.complex_vector import ComplexVector, inner
+from mathematics.geometry.complex_vector import norm_range as disc_norm
+from mathematics.analysis.grid_errors import norm_budget
 
 
 def _discs(psi, radius):

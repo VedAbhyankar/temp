@@ -37,11 +37,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from mathematics.quantity import SECOND, decimal  # noqa: E402
-from simulation import gas_readings, presets, readings, system_readings, tide_readings  # noqa: E402
+from mathematics.core.quantity import SECOND, decimal  # noqa: E402
+from simulation.observables import gas_readings, readings, system_readings, tide_readings  # noqa: E402
+from simulation import presets
 from simulation import run_cache  # noqa: E402
 from simulation.presets import saved_runs  # noqa: E402
-from viz.formatting import figure_text  # noqa: E402
+from viz.chrome.formatting import figure_text  # noqa: E402
 
 
 def report(scene, label):

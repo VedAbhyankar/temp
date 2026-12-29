@@ -36,7 +36,7 @@ TIER = (15, "c")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, Quantity, sqrt
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Quantity, sqrt
 from physics.relativity.general import deflection
 from physics.relativity.general.shapiro import AU
 from physics.gravitation.units import SUN_GM

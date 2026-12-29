@@ -23,7 +23,7 @@
 <p>The bound <span class="nowrap"><math aria-label="u"><mrow><mi>u</mi></mrow></math>,</span> the <dfn id="ix-5" title="The most one rounding to nearest can change a number, relative to its size: u = 2⁻⁵³ in binary64.">unit roundoff</dfn>, is half the spacing of doubles relative to their size.<sup class="fn" id="fnref-1"><a href="#fn-1" title="Some authors call 2⁻⁵² the machine epsilon, the spacing of doubles at 1, and others give that name to 2⁻⁵³; the book&#x27;s u is the second, the unit roundoff of Higham&#x27;s account (Higham, Accuracy and Stability, §2.1).">1</a></sup> A common misreading of <a class="ref" href="#eq-rounding">equation A.1</a> is that every result is wrong by about <span class="nowrap"><math aria-label="u"><mrow><mi>u</mi></mrow></math>.</span> It is the most a single rounding can be wrong; many results are exact, and a long computation can be wrong by far more, as each rounding feeds the next.</p>
 <p>The engine begins by admitting the first error. A decimal meant exactly enters through <code>decimal</code>, which holds the nearest double with a radius that covers the gap:</p>
 <div class="session"><pre><code><span class="in">&gt;&gt;&gt; from fractions import Fraction</span>
-<span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from mathematics.core.quantity import *</span>
 <span class="in">&gt;&gt;&gt; tenth = decimal("0.1", SECOND)</span>
 <span class="in">&gt;&gt;&gt; tenth</span>
 <span class="out">Quantity(0.1, s, radius=1.3877787807814457e-17)</span>
@@ -35,8 +35,8 @@
 <p>Here is the fact that makes the proof possible. When two doubles <math aria-label="a"><mrow><mi>a</mi></mrow></math> and <math aria-label="b"><mrow><mi>b</mi></mrow></math> are added, the rounding error of their sum is itself a double, and five more floating-point operations find it:</p>
 <div class="equation" id="eq-two-sum"><math display="block" aria-label="s = fl(a + b),  s + e = a + b exactly."><mrow><mi>s</mi><mo>=</mo><mi>fl</mi><mspace width="0.17em"></mspace><mrow><mo>(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>)</mo></mrow><mo>,</mo><mspace width="2em"></mspace><mi>s</mi><mo>+</mo><mi>e</mi><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi><mtext> exactly </mtext><mo>.</mo></mrow></math><span class="eq-no">(A.2)</span></div>
 <p>This is Knuth's<span class="ixm" id="ix-11"></span> TwoSum<span class="ixm" id="ix-12"></span><span class="ixm" id="ix-13"></span>.<sup class="fn" id="fnref-4"><a href="#fn-4" title="Knuth, Art of Computer Programming, §4.2.2.">4</a></sup></p>
-<details class="sim"><summary>In the simulation</summary><p>The engine's version is <code>_two_sum</code> in <code>mathematics/quantity.py</code>, three lines:</p>
-<figure class="code"><figcaption><span class="code-name">_two_sum</span><span class="code-where">mathematics/quantity.py · lines 239–243</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/quantity.py" data-first="239" data-last="243"><span class="ln" data-n="239"><span class="t-k">def</span> <span class="t-f">_two_sum</span>(a, b):</span>
+<details class="sim"><summary>In the simulation</summary><p>The engine's version is <code>_two_sum</code> in <code>mathematics/core/quantity.py</code>, three lines:</p>
+<figure class="code"><figcaption><span class="code-name">_two_sum</span><span class="code-where">mathematics/core/quantity.py · lines 239–243</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="239" data-last="243"><span class="ln" data-n="239"><span class="t-k">def</span> <span class="t-f">_two_sum</span>(a, b):</span>
 <span class="ln" data-n="240">    <span class="t-d">"""s = fl(a + b) and the exact error e, with s + e == a + b (Knuth)."""</span></span>
 <span class="ln" data-n="241">    s = a + b</span>
 <span class="ln" data-n="242">    t = s - a</span>

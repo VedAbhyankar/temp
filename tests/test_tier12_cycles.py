@@ -14,11 +14,12 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.core import quantity
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
 from physics.thermodynamics import cycles, piston
 from physics.thermodynamics.units import BOLTZMANN, DALTON, KELVIN
-from simulation import presets, readings, system_readings
+from simulation import presets
+from simulation.observables import readings, system_readings
 from simulation.presets.tier12_engines import TIER12_ENGINE_PRESETS
 from simulation.scene import Scene
 

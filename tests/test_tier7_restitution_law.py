@@ -7,7 +7,7 @@ tests run on the engine's own law with those constants and on its ranges.
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, Quantity, between, decimal
+from mathematics.core.quantity import DIMENSIONLESS, METRE_PER_SECOND, Quantity, between, decimal
 from physics.collision.impulse import checked_restitution
 from physics.collision.restitution import SpeedLaw, envelope, restitution_at
 from simulation.datasets import ice_restitution as ice

@@ -10,9 +10,9 @@ Derivation: docs/notes/tier_notes/tier1.md, "Curvilinear motion".
 
 import math
 
-from mathematics.quantity import IndeterminateError, Quantity, SECOND
+from mathematics.core.quantity import IndeterminateError, Quantity, SECOND
 from physics.kinematics import curvilinear, guides
-from mathematics.vector import AxisCountError, Vector
+from mathematics.geometry.vector import AxisCountError, Vector
 
 PALETTE = ("#c0392b", "#7d3c98", "#1f618d", "#117a65", "#b9770e")
 TRACE_SAMPLES = 160  # places sampled along a path, for drawing it

@@ -15,7 +15,7 @@ the same scene as calls of the Scene.
 Derivations: docs/notes/tier_notes/tier4.md.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, Quantity, decimal
+from mathematics.core.quantity import DIMENSIONLESS, METRE_PER_SECOND, Quantity, decimal
 from physics.collision.impulse import impulse
 from simulation.datasets import find
 from simulation.presets.programs import from_programs

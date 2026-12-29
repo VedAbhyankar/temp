@@ -27,8 +27,8 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, decimal
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, decimal
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 
 # --- the ground's pull ---------------------------------------------------------------------
@@ -199,7 +199,7 @@ def end_time(key_):
 
 def friction_pairs(key_):
     """The friction readings of each touching pair at the run's end (readings.friction)."""
-    from simulation import readings
+    from simulation.observables import readings
 
     return readings.friction(run(key_))["pairs"]
 
@@ -233,7 +233,7 @@ PITENIS_SHORT = (
 def quarter_verdicts():
     """Leonardo's quarter beside each measured coefficient: ((short label, value, sigma,
     separation in sigma, verdict), ...), from simulation.data.compare (A0.40)."""
-    from simulation.data import compare
+    from simulation.epistemic.data import compare
 
     quarter = coefficient("Leonardo c. 1497-1515, sliding friction over weight").value
     rows = []
@@ -502,8 +502,8 @@ def atwood(heavy=0.51, light=0.50, radius=0.05, thickness=0.01, density=8500.0):
 def pendulum_period(length=1.0, amplitude=90.0):
     """(T, T₀): T = 2π √(L/g)/M(1, cos(θ₀/2)) by the arithmetic-geometric mean, and the
     small-swing T₀ = 2π √(L/g), in s."""
-    from mathematics import angles
-    from mathematics.elliptic import arithmetic_geometric_mean
+    from mathematics.special import angles
+    from mathematics.special.elliptic import arithmetic_geometric_mean
 
     g = ground_g().value
     t0 = 2.0 * math.pi * math.sqrt(length / g)

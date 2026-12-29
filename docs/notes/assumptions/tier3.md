@@ -1,6 +1,6 @@
 # Assumptions of Tier 3
 
-The assumptions the registries hold for this tier, engine and simulation, written by `tools/assumptions_table.py` from the registries (`simulation/registry.py`). Do not edit by hand.
+The assumptions the registries hold for this tier, engine and simulation, written by `tools/assumptions_table.py` from the registries (`simulation/epistemic/registry.py`). Do not edit by hand.
 
 | Id | Tier | Layer | Title | Former id |
 |---|---|---|---|---|

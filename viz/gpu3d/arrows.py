@@ -10,7 +10,7 @@ the colour and a row of custom data, 20 floats, as items.ArrowInstances takes it
 import math
 from array import array
 
-from viz.formatting import number
+from viz.chrome.formatting import number
 
 ARROW_LEN = 24.0  # scene units: the length of an arrow for its quantity's reference
 SHAFT_RADIUS = 0.55  # scene units

@@ -126,7 +126,7 @@ ASSUMPTIONS = (
         "A pendulum's period is 4 sqrt(L / g) K(sin(theta0 / 2)), K by Gauss's arithmetic-geometric "
         "mean, its range the mean's bracket; the small-angle period is its limit within k^2 / 4 "
         "to k^2 / (4 (1 - k^2)).",
-        ["mathematics.elliptic.arithmetic_geometric_mean", f"{_PKG}.pendulum.small_angle_error"],
+        ["mathematics.special.elliptic.arithmetic_geometric_mean", f"{_PKG}.pendulum.small_angle_error"],
         [f"{_T}a_pendulum_swung_to_90_degrees_takes_2_36661_s",
          f"{_T}the_small_angle_error_at_5_degrees_lies_within_its_proven_bounds",
          f"{_T}the_bob_from_level_reaches_the_bottom_at_the_agm_quarter_period"],  # fmt: skip
@@ -159,8 +159,8 @@ ASSUMPTIONS = (
         "are first-order estimates: the Jacobian D is taken at the nominal state, where Lohner "
         "(1987) and Nedialkov and Jackson enclose it over the set, and the turn takes the pull "
         "at its mean over the step.",
-        ["mathematics.lohner.advance", "mathematics.lohner._turning", "mathematics.lohner._beyond_first",
-         "mathematics.lohner._kick"],  # fmt: skip
+        ["mathematics.analysis.lohner.advance", "mathematics.analysis.lohner._turning", "mathematics.analysis.lohner._beyond_first",
+         "mathematics.analysis.lohner._kick"],  # fmt: skip
         ["tests/test_tier8_lohner.py::test_the_bob_from_level_keeps_the_true_swing_in_its_range",
          "tests/test_tier8_lohner.py::test_a_5_degree_swing_keeps_the_true_swing_past_one_period"],
     ),
@@ -219,8 +219,8 @@ ASSUMPTIONS = (
         "its contact's force ends and its calculator starts free flight at that step boundary, "
         "whether or not other bodies still touch. Undecided cases keep the "
         "corner contact as before.",
-        ["simulation.contacts._leaving", "physics.collision.narrow._polygon_disc",
-         "simulation.constraints._released"],  # fmt: skip
+        ["simulation.mechanics.contacts._leaving", "physics.collision.narrow._polygon_disc",
+         "simulation.mechanics.constraints._released"],  # fmt: skip
         ["tests/test_tier8_folio_shelf.py::"
          "test_a_ball_rolling_off_a_table_edge_flies_on_the_parabola_of_a_free_fall",
          "tests/test_tier8_folio_shelf.py::"
@@ -273,5 +273,5 @@ ASSUMPTIONS = (
     ),
 )
 
-TIER = 8  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 8  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

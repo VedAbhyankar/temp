@@ -20,7 +20,7 @@ import random
 import pytest
 from registry_checks import missing_tests, uncited_enforcers, unexplained
 
-from mathematics.montecarlo import separation
+from mathematics.spectral.montecarlo import separation
 from physics.fields.lattice import higgs
 from physics.fields.lattice import u1_lattice as u1
 from physics.assumptions.tier17c import ASSUMPTIONS

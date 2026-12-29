@@ -27,8 +27,8 @@ TIER = (12, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity
-from mathematics.vector import Vector
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
+from mathematics.geometry.vector import Vector
 from physics.thermodynamics import distributions
 
 MOST_REYNOLDS = 0.01  # A12.85: the grain's Reynolds number at most this, the drag linear in v

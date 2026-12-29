@@ -44,9 +44,9 @@ TIER = (18, "b")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
 from physics.kinematics.records import CODATA_2022, Source, measured
-from mathematics.units_energy import JOULE
+from mathematics.core.units_energy import JOULE
 from physics.gravitation.units import G
 
 # --- sources, read where stated ---

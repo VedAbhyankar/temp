@@ -6,10 +6,10 @@ show the very same code. The patterns are steady (A11.82): the clock below only 
 scene a stop.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
-from mathematics.vector import Vector2
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.geometry.vector import Vector2
 from physics.electromagnetism.optics.guides import HERTZ
-from simulation import wave_bench_readings
+from simulation.observables import wave_bench_readings
 from simulation.datasets import find
 from simulation.datasets.optics import INCH
 from simulation.mixins.optics import LIGHT_SPEED

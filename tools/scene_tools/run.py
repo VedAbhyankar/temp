@@ -13,9 +13,11 @@ import sys
 from pathlib import Path
 
 from scene_tools import show
-from simulation.language import answers as A
-from simulation.language import errors, pipeline, toolchain
-from simulation.language import run as R
+from simulation.language.analysis import answers as A
+from simulation.language.frontend import errors
+from simulation.language import pipeline
+from simulation.language.lowering import toolchain
+from simulation.language.analysis import run as R
 
 
 class Outcome:
@@ -65,7 +67,7 @@ def run(argv) -> int:
 def run_emitted(path: Path, backend: str) -> int:
     """`run --backend emitted-py|emitted-c`: the world's emitted step run to its stop; each number an enclosure."""
     import time
-    from simulation.language import emit, emit_targets
+    from simulation.language.codegen import emit, emit_targets
     text = path.read_text(encoding="utf-8")
     checked = pipeline.check(text, file=str(path), folder=path.parent)
     if checked.errors or checked.form is None:
@@ -122,7 +124,7 @@ def kept_lines(outcome, path):
         return []
     from types import SimpleNamespace
 
-    from simulation import data
+    from simulation.epistemic import data
     from simulation.presets import evidence_kept
 
     try:
@@ -143,7 +145,7 @@ def kept_lines(outcome, path):
 
 def forced_lines(outcome, path):
     """A4, god mode: a forced theory's stretches outside its domain and the error accepted there (regime)."""
-    from simulation.language import principles, regime
+    from simulation.language.analysis import principles, regime
     if outcome.form is None or outcome.result is None or path.suffix == ".world":
         return []
     world = principles.world_of(path.read_text(encoding="utf-8"), path)

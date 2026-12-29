@@ -1,7 +1,7 @@
 """The film recorder: a scene run on its own clock, each frame drawn by a layout from the scene's
 readings, the frames piped to ffmpeg, and the stills saved at their marks.
 
-A film is a dict (tools/film.py builds it from a script's SHOTS):
+A film is a dict (tools/figures_cli/film.py builds it from a script's SHOTS):
     fps, size: the frame rate and the frame's (width, height) in pixels;
     shots: a list of {"layout": NAME, "clock": (from, to) in seconds of the scene's clock,
         "seconds": the film time the shot lasts};

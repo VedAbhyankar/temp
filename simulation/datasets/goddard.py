@@ -8,8 +8,8 @@ them names no source for them, and they enter the preset as assumptions, labelle
 explainer.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from simulation.data import Dataset, Measurement, Source, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from simulation.epistemic.data import Dataset, Measurement, Source, stated
 
 FOOT = decimal("0.3048", METRE)  # the international foot, exact since 1959
 

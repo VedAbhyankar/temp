@@ -6,12 +6,12 @@ The lumps sit at the midpoints of N equal cells of the rod, so the sum of m_i x_
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, agrees, decimal
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, agrees, decimal
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.rotation import shapes
 from physics.rotation.body import RigidBody
-from mathematics.units_rotation import KILOGRAM_METRE_SQUARED
-from mathematics.vector import Vector2
+from mathematics.core.units_rotation import KILOGRAM_METRE_SQUARED
+from mathematics.geometry.vector import Vector2
 
 LENGTH = decimal("1", METRE)
 MASS = decimal("1", KILOGRAM)
@@ -58,7 +58,8 @@ def test_a_body_of_lumps_turns_as_a_rigid_body_with_the_lumped_moment():
 
 
 def test_the_rod_from_lumps_preset_reads_each_gap_as_m_l_squared_over_12_n_squared():
-    from simulation import presets, readings
+    from simulation import presets
+    from simulation.observables import readings
 
     scene = presets.load(presets.find_preset("ROD_FROM_LUMPS"))
     scene.run()

@@ -9,7 +9,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, decimal
+from mathematics.core.quantity import DIMENSIONLESS, decimal
 from physics.constraints.friction import SLIDES, STICKS, Friction, ReposeLaw
 
 MU0, B, C = 0.40, 0.05, 1.0  # a law of the scale of the repose data: plain numbers, one set

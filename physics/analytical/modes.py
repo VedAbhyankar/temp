@@ -27,11 +27,11 @@ TIER = (10, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity
-from mathematics.quantity import sqrt as root
-from mathematics import linear
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity
+from mathematics.core.quantity import sqrt as root
+from mathematics.linalg import linear
 from physics.analytical.krawczyk import inflated_krawczyk
-from mathematics.numbers import is_proven, new_tag, seeded, slope
+from mathematics.core.numbers import is_proven, new_tag, seeded, slope
 
 SCAN = 4000  # points the float determinant is sampled at to find its sign changes
 BRACKETS = tuple(1e-12 * 3.0**k for k in range(16))  # a root's bracket, as a share of it, widened

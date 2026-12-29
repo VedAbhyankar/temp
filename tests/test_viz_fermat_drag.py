@@ -11,7 +11,8 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from simulation import presets, system_readings  # noqa: E402
+from simulation import presets  # noqa: E402
+from simulation.observables import system_readings
 
 
 @pytest.fixture(scope="module")
@@ -22,9 +23,9 @@ def app():
 def test_the_table_draws_a_path_of_least_time_and_a_drag_moves_its_end(app):
     from PySide6.QtCore import QRectF
 
-    from viz import optics_view
+    from viz.views import optics_view
     from viz.app import SandboxWindow
-    from viz.systems_view import SystemsView
+    from viz.views.systems_view import SystemsView
 
     scene = presets.load(presets.find_preset("LIFEGUARD_FERMAT"))
     view = SystemsView()

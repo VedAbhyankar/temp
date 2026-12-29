@@ -12,9 +12,16 @@ Derivation: docs/notes/tier_notes/tier11d.md, "A road that looks wet".
 
 TIER = (11, "d")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, IndeterminateError, Quantity, require, sqrt
-from mathematics.vector import Vector2
-from mathematics import trigonometric as functions
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    IndeterminateError,
+    Quantity,
+    require,
+    sqrt,
+)
+from mathematics.geometry.vector import Vector2
+from mathematics.special import trigonometric as functions
 
 PER_METRE = DIMENSIONLESS / METRE
 

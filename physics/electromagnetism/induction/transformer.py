@@ -16,7 +16,7 @@ Derivation: docs/notes/tier_notes/tier11b.md, "Machines".
 
 TIER = (11, "b")  # the tier that introduced this module
 
-from mathematics.quantity import require, sqrt
+from mathematics.core.quantity import require, sqrt
 from physics.electromagnetism.charge.units import HENRY, OHM
 from physics.electromagnetism.induction.flux import mutual_inductance_of_rings
 from physics.electromagnetism.induction.network import check_positive_definite

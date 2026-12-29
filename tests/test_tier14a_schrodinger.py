@@ -7,7 +7,7 @@ import random
 import pytest
 
 from physics.quantum.waves.constants import HBAR
-from mathematics.grid_errors import norm_budget
+from mathematics.analysis.grid_errors import norm_budget
 from physics.quantum.waves.grid import Grid, hamiltonian
 from physics.quantum.waves.observables import norm_squared, require_unit_norm
 from physics.quantum.waves.schrodinger import crank_nicolson_step, evolve, thomas_solve

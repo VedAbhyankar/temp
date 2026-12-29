@@ -18,14 +18,14 @@ logarithm itself as a range from Tier 9's log, so the step's error is read from 
 Derivation: docs/notes/tier_notes/tier4.md, "A body that sheds mass".
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, SECOND, Quantity, require
-from mathematics import angles
-from mathematics.vector import Vector
+from mathematics.core.quantity import DIMENSIONLESS, METRE_PER_SECOND, SECOND, Quantity, require
+from mathematics.special import angles
+from mathematics.geometry.vector import Vector
 from physics.dynamics.particle import Particle
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.momentum import momentum as momenta
 from physics.momentum import rocket as shedding
-from mathematics.functions import log
+from mathematics.special.functions import log
 
 _LAST = 1e-9  # a parcel within this fraction of a full one is the stage's last
 

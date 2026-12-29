@@ -32,9 +32,9 @@
   <p class="formula">|<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>|² ≤ (<var>r</var><sub>1</sub> + <var>r</var><sub>2</sub>)²,&emsp;&emsp;that is&emsp;&emsp;(<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>) · (<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>) ≤ (<var>r</var><sub>1</sub> + <var>r</var><sub>2</sub>)²</p>
   {{code:physics/momentum/collisions.py:touching}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.quantity import *
->>> from mathematics.vector import Vector2, agrees
->>> from mathematics.units_dynamics import KILOGRAM
+>>> from mathematics.core.quantity import *
+>>> from mathematics.geometry.vector import Vector2, agrees
+>>> from mathematics.core.units_dynamics import KILOGRAM
 >>> from physics.energy import energy
 >>> from physics.momentum import collisions, momentum
 >>> MS = METRE_PER_SECOND
@@ -139,7 +139,7 @@
   <h2><span class="sec">§7</span>The moment of contact, bracketed</h2>
   <p>A scene looks for contacts after each step: every pair of bodies with a radius that touch while closing collides there and then, by the closed form, pair after pair. Each body's calculator starts a new stretch from its new velocity <a class="aid" href="correctness.html#assumption-A4.9">A4.9</a>. The true moment of first contact lies somewhere within the step that found them touching, and the engine does not search inside the step for it; that is Tier 7's.</p>
   <p>It can be bracketed all the same. Motion is continuous, and by the intermediate value theorem a body surely short of a place at one moment and surely past it at a later one reached it in between. The moment lies in the span of the two, their own ranges included <a class="aid" href="correctness.html#assumption-A0.21">A0.21</a>:</p>
-  {{code:mathematics/quantity.py:between}}
+  {{code:mathematics/core/quantity.py:between}}
   <p>The stop shot: the object ball sits 0.5 m away, so the balls first touch when the cue ball's centre is 57 mm short of it, at 0.443 m, which at 2 m/s is 0.2215 s. The cue ball stops there, so a watch on it reaching 0.44 m, 1.5 ms before the touch, asks the scene when it passes a place on the way, and the scene proves a window for it <a class="aid" href="correctness.html#assumption-A0.28">A0.28</a>:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> from simulation.presets import find_preset, load

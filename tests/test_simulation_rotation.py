@@ -10,16 +10,16 @@ import math
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.rotation import shapes
-from mathematics.units_dynamics import NEWTON
-from mathematics.units_rotation import NEWTON_METRE
+from mathematics.core.units_dynamics import NEWTON
+from mathematics.core.units_rotation import NEWTON_METRE
 from registry_checks import missing_tests, uncited_enforcers
-from simulation import frames as chosen_frames
-from simulation import readings
-from simulation.assumptions import TIER6_ASSUMPTIONS
+from simulation.mechanics import frames as chosen_frames
+from simulation.observables import readings
+from simulation.epistemic.assumptions import TIER6_ASSUMPTIONS
 from simulation.scene import Scene, ValidationError
 
 
@@ -337,8 +337,8 @@ def test_the_other_frames_axes_through_time_turn_by_the_rides_angle_either_way_r
 def test_foucaults_plane_on_a_turntable_turns_at_minus_the_spin_and_its_explainer_builds_the_scene():
     import re
 
-    from mathematics import quantity
-    from mathematics import units_rotation as units
+    from mathematics.core import quantity
+    from mathematics.core import units_rotation as units
     from simulation import presets
     from simulation.presets.tier6 import plane_turning
 

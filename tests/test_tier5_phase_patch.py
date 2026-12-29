@@ -6,13 +6,14 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics.units_oscillation import STIFFNESS
+from mathematics.core import quantity
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_oscillation import STIFFNESS
 from simulation.mixins import phase_patch
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 from simulation.scene import Scene
 
 MOMENTUM = KILOGRAM * METRE_PER_SECOND

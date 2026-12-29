@@ -6,9 +6,9 @@ explainer can show the very same code.
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.thermodynamics import distributions, kinetic
 from physics.thermodynamics import equations_of_state as states
 from physics.thermodynamics.units import BOLTZMANN, KELVIN

@@ -10,10 +10,10 @@ The presets the language states are built from their programs, worlds/tier7/KEY.
 still have a build function, each waiting on a mechanism of the compiler (docs/lab/language_cutover.md).
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal  # noqa: F401 (the names the explainers' code takes)
-from mathematics.vector import Vector2  # noqa: F401 (the names the explainers' code takes)
-from mathematics.quantity import sqrt  # noqa: F401 (the names the explainers' code takes)
-from mathematics.units_dynamics import KILOGRAM  # noqa: F401 (the names the explainers' code takes)
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal  # noqa: F401 (the names the explainers' code takes)
+from mathematics.geometry.vector import Vector2  # noqa: F401 (the names the explainers' code takes)
+from mathematics.core.quantity import sqrt  # noqa: F401 (the names the explainers' code takes)
+from mathematics.core.units_dynamics import KILOGRAM  # noqa: F401 (the names the explainers' code takes)
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS  # noqa: F401 (the names the explainers' code takes)
 from physics.rotation import shapes  # noqa: F401 (the names the explainers' code takes)
 from simulation.datasets.collisions import COLLISIONS

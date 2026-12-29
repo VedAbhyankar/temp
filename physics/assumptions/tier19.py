@@ -117,7 +117,7 @@ ASSUMPTIONS = (
         "and puts it into the internal energy U of the subsystem its row names, a lumped body of constant heat capacity "
         "C whose temperature is T0 + U/C; P >= 0 is checked at every substep, so the entropy produced, dU/T, is never "
         "negative; the balance E0 - E - sum U = 0 is checked by Richardson's rule over runs at h, h/2 and h/4.",
-        ["simulation.subsystems.Ledger.add", "simulation.subsystems.report"],
+        ["simulation.mechanics.subsystems.Ledger.add", "simulation.mechanics.subsystems.report"],
         ["tests/test_language_action.py::test_friction_heats_the_sheet_and_the_balance_closes"],
         kind="idealisation",
         limit="Margin: the sheet's internal relaxation time over the run's (lumped capacitance; Incropera and DeWitt "
@@ -163,5 +163,5 @@ ASSUMPTIONS = (
     ),
 )
 
-TIER = 19  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 19  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

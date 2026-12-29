@@ -14,7 +14,7 @@ import math
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFontMetrics, QPen
 
-from simulation import film_readings
+from simulation.observables import film_readings
 from viz.film import theme
 
 GRID = [(0.035 + 0.32 * column, 0.14 + 0.40 * row) for row in range(2) for column in range(3)]

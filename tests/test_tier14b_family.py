@@ -58,7 +58,7 @@ def test_balmers_constant_is_four_over_the_rydberg_within_two_hundredths_of_a_pe
 
 
 def test_the_balmer_prediction_agrees_once_angstrom_s_scale_is_allowed_for():
-    from simulation.data import compare
+    from simulation.epistemic.data import compare
     rows = tier14b.balmer_1885_evidence(None)
     for row in rows:
         model = row[3] if len(row) > 3 else None

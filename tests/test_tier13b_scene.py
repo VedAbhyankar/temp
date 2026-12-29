@@ -3,11 +3,19 @@ collisions that keep the 4-momentum, events in any frame, and Newton's model err
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, agrees, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics.spacetime import C
-from simulation import readings, relativity
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    agrees,
+    decimal,
+)
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.geometry.spacetime import C
+from simulation.observables import readings
+from simulation.spacetime import relativity
 from simulation.scene import Scene
 
 ZERO = 0.0 * METRE
@@ -137,7 +145,7 @@ def test_a_slower_light_makes_a_cyclist_shorter_and_her_watch_slow():
 def test_the_simulations_tier_13b_assumptions_cite_their_code_and_name_their_tests():
     from registry_checks import missing_tests, numbered, uncited_enforcers
 
-    from simulation.assumptions import TIER13B_ASSUMPTIONS
+    from simulation.epistemic.assumptions import TIER13B_ASSUMPTIONS
 
     assert uncited_enforcers(TIER13B_ASSUMPTIONS) == []
     assert missing_tests(TIER13B_ASSUMPTIONS) == []

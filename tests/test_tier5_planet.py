@@ -7,10 +7,10 @@ form with the pull at one place leaves out (A5.28)."""
 
 import pytest
 
-from mathematics.quantity import METRE, SECOND, agrees, between, decimal
-from mathematics.metric import EUCLIDEAN
-from mathematics.vector import Vector2, Vector3
-from mathematics.vector import agrees as vectors_agree
+from mathematics.core.quantity import METRE, SECOND, agrees, between, decimal
+from mathematics.geometry.metric import EUCLIDEAN
+from mathematics.geometry.vector import Vector2, Vector3
+from mathematics.geometry.vector import agrees as vectors_agree
 from physics.gravitation.fields import PlanetField
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 

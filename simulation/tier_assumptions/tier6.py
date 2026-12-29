@@ -1,6 +1,6 @@
 """The simulation layer's assumptions of Tier 6, as a registry of its own (consolidation item 111).
 
-Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption
@@ -50,7 +50,7 @@ ASSUMPTIONS = (
         "The turning is read",
         "A rigid body's angle, spin, angular acceleration, moment of inertia, torques, angular "
         "momentum and rotational energy are read beside the calculator's angle and spin.",
-        [f"{_SCENE}.turning_of", "simulation.readings.turning"],
+        [f"{_SCENE}.turning_of", "simulation.observables.readings.turning"],
         [f"{_TURN}test_a_snapshot_reads_a_rigid_bodys_turning"],
     ),
     Assumption(
@@ -65,9 +65,9 @@ ASSUMPTIONS = (
         "fails. Only in a plane (A6.5).",
         [
             f"{_SCENE}.set_frame",
-            "simulation.frames.observe",
-            "simulation.frames.check",
-            "simulation.frames._spin",
+            "simulation.mechanics.frames.observe",
+            "simulation.mechanics.frames.check",
+            "simulation.mechanics.frames._spin",
             "physics.rotation.frames.seen",
             "physics.rotation.frames.motion",
             "physics.rotation.frames.forces",

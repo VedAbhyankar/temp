@@ -1,8 +1,8 @@
 """The particles Tier 13b's presets push near the speed of light: their masses and the
 muon's mean life at rest, each with its source (docs/guides/data.md)."""
 
-from mathematics.quantity import SECOND, Dimension
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import SECOND, Dimension
+from simulation.epistemic.data import Dataset, Source, measured
 
 KILOGRAM = Dimension(mass=1)
 JOULE = Dimension(length=2, time=-2, mass=1)

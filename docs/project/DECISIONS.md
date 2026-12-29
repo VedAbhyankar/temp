@@ -15,12 +15,14 @@ This log records every autonomous decision taken during the full repository reva
 
 ## 2. Package Architecture and Cycle Demolition
 
-### D3. Explicit Kernel Subpackages Under `simulation/`
-- Decision: Group core simulation modules into three acyclic subpackages:
-  - `simulation/solvers/` (15 files: `action_ir`, `action_world`, `codegen`, `equation_world`, `field_ensemble`, `field_equation`, `field_grid`, `field_world`, `fluid_projection`, `gauge_ensemble`, `handover`, `quantum_c99`, `spacetime_evolved`, `state`)
-  - `simulation/api/` (5 files: `sdk`, `cli`, `mcp_server`, `server`, `__init__`)
-  - `simulation/mixins/` (28 files: focused domain mixins for `Scene`)
-- Rationale: Replaced a flat 90-file `simulation/` root with inspectable subsystem kernels enforced by `tests/test_architecture.py` and visualized in `docs/project/dependency_graph.{svg,html}`.
+### D3. Full Repository Subdirectory Reorganization (`mathematics/`, `simulation/`, `simulation/language/`, `viz/`, `tools/`)
+- Decision: Eliminate large flat-file roots across all five major modules (286 loose files moved into 24 domain subpackages, matching `physics/`):
+  - `mathematics/` (0 loose files at root): `core/`, `geometry/`, `linalg/`, `special/`, `analysis/`, `spectral/`.
+  - `simulation/` (5 core files at root: `scene.py`, `scene_types.py`, `world.py`, `state_cache.py`, `run_cache.py`): `solvers/`, `api/`, `language/`, `numrel/`, `observables/`, `mechanics/`, `spacetime/`, `epistemic/`, `mixins/`, `presets/`, `datasets/`, `tier_assumptions/`.
+  - `simulation/language/` (2 root files: `pipeline.py`, `stages.py` + `tables/`): `frontend/`, `checker/`, `lowering/`, `codegen/`, `analysis/`.
+  - `viz/` (12 core app files at root): `controls/`, `views/`, `overlays/`, `chrome/`, `gpu3d/`, `film/`.
+  - `tools/` (14 primary CLI entry scripts at root): `book/`, `language/`, `numrel/`, `bench/`, `figures_cli/`, `book_figures/`, `figlib/`, `scene_tools/`.
+- Rationale: Makes every package readable at a glance in IDE/Finder trees, enforces clear layer boundaries via `tests/test_architecture.py`, and produces 54 clean circled module clusters in `docs/project/dependency_graph.{svg,html}` with 0 dangling imports and 0 new import cycles.
 
 ### D4. Full-Repository `A -> B` File Dependency Graph
 - Decision: Build `tools/dep_graph.py` extracting exact AST module imports across all tracked Python files, emitting directed edges `A -> B` (tail at imported provider `A`, head at dependent `B`) with circled module subgraphs and Tarjan strongly connected component (SCC) diagnostics in `docs/project/dependency_graph.{svg,html}` (with `--check` freshness gate).

@@ -7,14 +7,14 @@ Derivation: docs/notes/tier_notes/tier4.md, "Momentum and the newton second" and
 
 TIER = (4, "")  # the tier that introduced this module
 
-from mathematics.enforcement import INPUT, decide, enforce
-from mathematics.quantity import METRE_PER_SECOND, SECOND, Quantity, require
+from mathematics.core.enforcement import INPUT, decide, enforce
+from mathematics.core.quantity import METRE_PER_SECOND, SECOND, Quantity, require
 from physics.kinematics.telemetry import TELEMETRY
-from mathematics.vector import Vector
+from mathematics.geometry.vector import Vector
 from physics.dynamics.closed_form import POSITIVE, checked_mass, checked_vector
 from physics.dynamics.particle import Particle
-from mathematics.units_dynamics import NEWTON
-from mathematics.units_momentum import NEWTON_SECOND
+from mathematics.core.units_dynamics import NEWTON
+from mathematics.core.units_momentum import NEWTON_SECOND
 
 
 def of(mass, velocity, signs=POSITIVE):

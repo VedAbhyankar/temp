@@ -5,9 +5,9 @@ line of sight, a beam, a thread). Presentation only: it reads recorded places an
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QPen
 
-from simulation import readings
-from viz.formatting import values_of
-from viz import theme
+from simulation.observables import readings
+from viz.chrome.formatting import values_of
+from viz.chrome import theme
 
 MOST_FOCUS = 600  # samples of each zoomed body's run that the fit holds
 

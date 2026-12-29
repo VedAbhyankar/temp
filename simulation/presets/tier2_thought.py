@@ -15,10 +15,10 @@ cab. Each is built from its program, worlds/tier2/KEY.scene (language_spec.md 11
 WEIGHED_WITHOUT_WEIGHT are all named spring, one for each pair of bodies (a pair's name is per body, S4).
 """
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics.vector import Vector2
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.geometry.vector import Vector2
 from physics.dynamics import closed_form as dynamics
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from simulation.datasets import find
 from simulation.presets.preset import Preset
 from simulation.presets.programs import from_programs

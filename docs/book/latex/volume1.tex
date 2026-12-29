@@ -344,7 +344,7 @@ From the last row Archimedes rounds outward once more, to fractions easy to stat
 The enclosure narrows by about a factor of 4 at each doubling (Figure~\ref{fig:prologue:narrowing}). Twice the sides, a quarter of the width: the error of a polygon falls as the square of the number of its sides. The rounding of each root costs almost nothing beside that, because Archimedes kept each root to within a small fraction of a unit while the numbers themselves ran to thousands.
 
 \begin{simnote}
-The engine holds every computed number as an enclosure in the same way, an interval with ends that are machine numbers, each end rounded away from the value it bounds (\texttt{mathematics/quantity.py}). \texttt{pro1.archimedes\_rows()} works Archimedes' five stages in exact fractions and \texttt{pro1.roots\_hold()} checks his seven roots; it returns . How a machine rounds an end outward is the subject of the interlude on numbers in a machine.
+The engine holds every computed number as an enclosure in the same way, an interval with ends that are machine numbers, each end rounded away from the value it bounds (\texttt{mathematics/core/quantity.py}). \texttt{pro1.archimedes\_rows()} works Archimedes' five stages in exact fractions and \texttt{pro1.roots\_hold()} checks his seven roots; it returns . How a machine rounds an end outward is the subject of the interlude on numbers in a machine.
 
 \end{simnote}
 
@@ -504,7 +504,7 @@ Eratosthenes' rule passes the test. With $\theta$ the angle at the centre as a f
 a length divided by a number of dimension 1, which is a length.
 
 \begin{simnote}
-The engine holds every quantity as a number in the SI unit of its dimension, with the dimension's exponents beside it (\texttt{Dimension} in \texttt{mathematics/quantity.py}). Adding or comparing two quantities of different dimensions raises \texttt{DimensionError} on the line of the check, and the argument of a sine, a logarithm or an exponential must have dimension 1. A world written in the language states every number with its unit (\texttt{mass 3 kg}, \texttt{place (2 m, 0 m)}), and the compiler refuses a program whose terms do not agree: a place written \texttt{(1 m, 2 s)} stops it with error E403, "the components of this vector differ in type".
+The engine holds every quantity as a number in the SI unit of its dimension, with the dimension's exponents beside it (\texttt{Dimension} in \texttt{mathematics/core/quantity.py}). Adding or comparing two quantities of different dimensions raises \texttt{DimensionError} on the line of the check, and the argument of a sine, a logarithm or an exponential must have dimension 1. A world written in the language states every number with its unit (\texttt{mass 3 kg}, \texttt{place (2 m, 0 m)}), and the compiler refuses a program whose terms do not agree: a place written \texttt{(1 m, 2 s)} stops it with error E403, "the components of this vector differ in type".
 
 \end{simnote}
 
@@ -655,7 +655,7 @@ f(x), f falling & [f(b), f(a)] \\
 \end{proof}
 
 \begin{simnote}
-Every number the engine computes is an enclosure carried by these rules (\texttt{Quantity} in \texttt{mathematics/quantity.py}), with one change the next interlude explains: each computed end is a machine number, rounded away from the value it bounds, so that the rounding of the arithmetic is inside the enclosure too. A run's figure is printed as its enclosure, as the lever's 2.261 514 7 s was in Section~\ref{sec:P1/lever}.
+Every number the engine computes is an enclosure carried by these rules (\texttt{Quantity} in \texttt{mathematics/core/quantity.py}), with one change the next interlude explains: each computed end is a machine number, rounded away from the value it bounds, so that the rounding of the arithmetic is inside the enclosure too. A run's figure is printed as its enclosure, as the lever's 2.261 514 7 s was in Section~\ref{sec:P1/lever}.
 
 \end{simnote}
 
@@ -765,7 +765,7 @@ Kater's twelve runs can be tested against themselves. Split them into the first 
 Kater also measured his pendulum against three different standard scales. Reduced to the level of the sea, the same experiment gave 39.13860 inches by Shuckburgh's scale, 39.13842 by Bird's and 39.13717 by Roy's.\cite{kater1818pendulum} Shuckburgh's and Roy's figures differ by 0.001 43 inch, which is 32 times the standard uncertainty of the mean. Equation (\ref{eq:prologue:verdict}) cannot be applied to them: the two figures come from the same twelve runs, so their scatter is shared, and it cancels in the difference. What remains is the difference between two standard scales, an error present in every run and invisible in their scatter. A difference of 32 standard uncertainties between two readings of one length does not show that the length has two values. It shows that the standard uncertainty left something out.
 
 \begin{simnote}
-\texttt{compare(theory, prediction, measurement)} in \texttt{simulation/data.py} reads a prediction against a measurement by equation (\ref{eq:prologue:verdict}), with the thresholds 3 and 5 as \texttt{SIGMAS} and \texttt{DISCOVERY}; a truncated theory's model error enters the combined uncertainty beside the measured one. Kater's figures are the record \texttt{KATER} in \texttt{simulation/datasets/seconds\_pendulum.py}: the twelve runs as printed, their mean with the standard uncertainty of \ref{ex:prologue:kater-mean}, and the three scales' figures as statements without one.
+\texttt{compare(theory, prediction, measurement)} in \texttt{simulation/epistemic/data.py} reads a prediction against a measurement by equation (\ref{eq:prologue:verdict}), with the thresholds 3 and 5 as \texttt{SIGMAS} and \texttt{DISCOVERY}; a truncated theory's model error enters the combined uncertainty beside the measured one. Kater's figures are the record \texttt{KATER} in \texttt{simulation/datasets/seconds\_pendulum.py}: the twelve runs as printed, their mean with the standard uncertainty of \ref{ex:prologue:kater-mean}, and the three scales' figures as statements without one.
 
 \end{simnote}
 
@@ -2153,7 +2153,7 @@ The machine prints each number with as many digits as it takes to tell that numb
 None of this is an error of the recipe, which is exact here. It is an error of the arithmetic: a machine holds only certain numbers, and every result that falls between two of them is moved to one of them. What a computed number is worth depends on which numbers those are and how the machine chooses among them.
 
 \begin{simnote}
-The interlude's numbers are computed as the book is built, from \texttt{tools/book\_figures/inta.py}, with Python's floats, which are binary64 numbers, \texttt{fractions.Fraction} for exact checks, and the arithmetic of \texttt{mathematics/quantity.py}. \texttt{inta.recipe\_rows("0.1")} runs the recipe of the table in binary64, in exact fractions of the decimals 9.80665 and 0.1, and as enclosures; \texttt{inta.recipe\_ratios("0.1")} gives the four quotients.
+The interlude's numbers are computed as the book is built, from \texttt{tools/book\_figures/inta.py}, with Python's floats, which are binary64 numbers, \texttt{fractions.Fraction} for exact checks, and the arithmetic of \texttt{mathematics/core/quantity.py}. \texttt{inta.recipe\_rows("0.1")} runs the recipe of the table in binary64, in exact fractions of the decimals 9.80665 and 0.1, and as enclosures; \texttt{inta.recipe\_ratios("0.1")} gives the four quotients.
 
 \{\{session\}\}
 >>> import math
@@ -2428,10 +2428,10 @@ A product loses more. Two significands of 53 digits have a product of up to 106 
 exact because a b $-$ p is a binary64 number and fl leaves such a number where it is. The two methods are called TwoProduct. For the first beat of the recipe, TwoProduct on the stored g and dt gives e = $-$1.2175538355307939 $\times$ 10$^{-17}$: the computed gain 0.980665 is too large by that much.
 
 \begin{simnote}
-\texttt{\_two\_sum} in \texttt{mathematics/quantity.py} is equation (\ref{eq:interlude:two-sum}) as the engine computes it, and \texttt{\_two\_product} is Dekker's split, refused (its error returned as \texttt{None}) for an operand outside 2$^{-450}$ to 2$^{450}$, where the split could overflow or the error underflow. The module checks as it loads that the machine rounds to nearest with ties to even (A0.7): 1 + 2$^{-53}$ must give 1, (1 + 2$^{-52}$) + 2$^{-53}$ must give 1 + 2$^{-51}$, and 2$^{53}$ + 1 must give 2$^{53}$, and results below the normal range must be kept; a machine that fails any of them raises \texttt{ArithmeticError} before any enclosure is computed.
+\texttt{\_two\_sum} in \texttt{mathematics/core/quantity.py} is equation (\ref{eq:interlude:two-sum}) as the engine computes it, and \texttt{\_two\_product} is Dekker's split, refused (its error returned as \texttt{None}) for an operand outside 2$^{-450}$ to 2$^{450}$, where the split could overflow or the error underflow. The module checks as it loads that the machine rounds to nearest with ties to even (A0.7): 1 + 2$^{-53}$ must give 1, (1 + 2$^{-52}$) + 2$^{-53}$ must give 1 + 2$^{-51}$, and 2$^{53}$ + 1 must give 2$^{53}$, and results below the normal range must be kept; a machine that fails any of them raises \texttt{ArithmeticError} before any enclosure is computed.
 
 \{\{session\}\}
->>> from mathematics.quantity import \_two\_sum, \_two\_product
+>>> from mathematics.core.quantity import \_two\_sum, \_two\_product
 >>> \_two\_sum(149597870700.0, 1e-05)
 >>> \_two\_sum(0.2, 0.1)
 >>> \_two\_product(9.80665, 0.1)
@@ -2506,10 +2506,10 @@ What this signifies is that one end needed no widening. Moving each end one step
 A decimal that the machine cannot hold enters as an enclosure of its own. The tenth lies between the stored 0.1, which is above it by \ref{ex:interlude:tenth}, and the binary64 number below that, 0.09999999999999999. From there the rules carry the enclosure through every operation, each product's four corners rounded outward by the sign of TwoProduct's error. The machine can also carry one number inside the interval: the plain binary64 result of the same operations, so that a computation with enclosures follows, step for step, the arithmetic of the same computation without them.
 
 \begin{simnote}
-A \texttt{Quantity} in \texttt{mathematics/quantity.py} holds \texttt{value}, \texttt{lower} and \texttt{upper}: the plain binary64 result and the two ends of its enclosure. \texttt{\_sum\_up} is equation (\ref{eq:interlude:directed}) for an upper end, and \texttt{\_corner\_low} and \texttt{\_corner\_high} apply it to a product's corners with TwoProduct's error (A0.8). \texttt{decimal("0.1", DIMENSIONLESS)} enters a decimal as the stored number with one step outward on each side, since the reading of a decimal does not report which way it rounded; it is wider than the narrowest enclosure by a step.
+A \texttt{Quantity} in \texttt{mathematics/core/quantity.py} holds \texttt{value}, \texttt{lower} and \texttt{upper}: the plain binary64 result and the two ends of its enclosure. \texttt{\_sum\_up} is equation (\ref{eq:interlude:directed}) for an upper end, and \texttt{\_corner\_low} and \texttt{\_corner\_high} apply it to a product's corners with TwoProduct's error (A0.8). \texttt{decimal("0.1", DIMENSIONLESS)} enters a decimal as the stored number with one step outward on each side, since the reading of a decimal does not report which way it rounded; it is wider than the narrowest enclosure by a step.
 
 \{\{session\}\}
->>> from mathematics.quantity import Quantity, decimal, DIMENSIONLESS, METRE
+>>> from mathematics.core.quantity import Quantity, decimal, DIMENSIONLESS, METRE
 >>> x = Quantity(149597870700.0, METRE) + Quantity(1e-05, METRE)
 >>> x.value, x.lower, x.upper
 >>> q = decimal("0.1", DIMENSIONLESS) + decimal("0.2", DIMENSIONLESS)
@@ -5626,7 +5626,7 @@ What lasted was the notation. dy/dx reads as a quotient and behaves like one: if
 the chain rule, which in Newton's notation has no such look. Leibniz chose his symbols with care, and his symbols, not Newton's dots, became the language of analysis on the Continent.
 
 \begin{simnote}
-The rules of Leibniz's paper are the rules of \texttt{derivative} in \texttt{mathematics/symbolic.py}, which differentiates an expression held as an exact tree by the sum rule, the product rule, the rule for a power and the chain rule, rounding no number; its module text proves each rule from the difference quotient. The compiler of a world written in coordinates, \texttt{velocity} in \texttt{simulation/language/emit.py}, forms each body's velocity from its place by the chain rule (\ref{eq:11:chain}), the sum over the coordinates $q_j$ of $\partial \mathbf{r}/\partial q_j$ times the rate of $q_j$, and differentiates the Lagrangian the same way for the equations of motion. For the beads of Figure~\ref{fig:11:race} it differentiated $(a (\varphi  - sin \varphi ), 2 m - a (1 - cos \varphi ))$ to $(a (1 - cos \varphi ) d\varphi /dt, -a sin \varphi  d\varphi /dt)$. Integrals that have no closed form are taken by \texttt{integrate} in \texttt{mathematics/quadrature.py}, the five-point Gauss--Legendre rule on panels, which returns the value with the difference between 8 and 16 panels as its error.
+The rules of Leibniz's paper are the rules of \texttt{derivative} in \texttt{mathematics/analysis/symbolic.py}, which differentiates an expression held as an exact tree by the sum rule, the product rule, the rule for a power and the chain rule, rounding no number; its module text proves each rule from the difference quotient. The compiler of a world written in coordinates, \texttt{velocity} in \texttt{simulation/language/codegen/emit.py}, forms each body's velocity from its place by the chain rule (\ref{eq:11:chain}), the sum over the coordinates $q_j$ of $\partial \mathbf{r}/\partial q_j$ times the rate of $q_j$, and differentiates the Lagrangian the same way for the equations of motion. For the beads of Figure~\ref{fig:11:race} it differentiated $(a (\varphi  - sin \varphi ), 2 m - a (1 - cos \varphi ))$ to $(a (1 - cos \varphi ) d\varphi /dt, -a sin \varphi  d\varphi /dt)$. Integrals that have no closed form are taken by \texttt{integrate} in \texttt{mathematics/analysis/quadrature.py}, the five-point Gauss--Legendre rule on panels, which returns the value with the difference between 8 and 16 panels as its error.
 
 \end{simnote}
 
@@ -7296,7 +7296,7 @@ Where the order does not show, the estimate fails. Euler's method at 100 and 200
 Euler's runs at 100 and 200 steps fell off as $h^{0.51}$; with q = 0.51 and p = 1, equation (\ref{eq:interlude:wrong-order}) gives $(2^{0.51} - 1)/(2 - 1)$ = 0.42, close to the 0.55 found. An estimate whose order is taken too high falls short, and one whose order is taken too low overstates. The remedy is to check the order before trusting the estimate: three runs at h, h/2 and h/4 give two differences, whose ratio is $2^q$ by Equation~(\ref{eq:12/observed-order}), and the estimate is trusted only when q is near p.
 
 \begin{simnote}
-The solver declares the truncation of a world it steps in this way. A watch on an action world is computed from runs at h, h/2 and h/4 and printed with the window of Richardson around its time, labelled "estimated" (A10.13); \texttt{python tools/world.py run worlds/book/PROJECTILE\_WITH\_DRAG.scene} printed, in a run made this session, the ball's landing at 11.033 141 770 929 s within $\pm$4 $\times$ 10$^{-12}$ s, so labelled. A world with a dissipation keeps a ledger of the energy it loses, integrated by the trapezoid rule with the end correction of Euler--Maclaurin over the same three runs, and judges the balance of its energy by the window of Richardson (\texttt{simulation/subsystems.py}).
+The solver declares the truncation of a world it steps in this way. A watch on an action world is computed from runs at h, h/2 and h/4 and printed with the window of Richardson around its time, labelled "estimated" (A10.13); \texttt{python tools/world.py run worlds/book/PROJECTILE\_WITH\_DRAG.scene} printed, in a run made this session, the ball's landing at 11.033 141 770 929 s within $\pm$4 $\times$ 10$^{-12}$ s, so labelled. A world with a dissipation keeps a ledger of the energy it loses, integrated by the trapezoid rule with the end correction of Euler--Maclaurin over the same three runs, and judges the balance of its energy by the window of Richardson (\texttt{simulation/mechanics/subsystems.py}).
 
 \end{simnote}
 

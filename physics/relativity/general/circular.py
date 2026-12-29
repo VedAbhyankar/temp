@@ -23,8 +23,8 @@ TIER = (15, "b")  # the tier that introduced this module
 
 import math
 
-from mathematics import symbolic as S
-from mathematics.interval import Interval, expression_range
+from mathematics.analysis import symbolic as S
+from mathematics.core.interval import Interval, expression_range
 
 
 def equatorial(metric):

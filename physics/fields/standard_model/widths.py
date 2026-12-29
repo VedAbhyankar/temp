@@ -14,8 +14,8 @@ TIER = (17, "d")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import Quantity, sqrt
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import Quantity, sqrt
+from mathematics.core.units_energy import JOULE
 from physics.fields.standard_model.fermions import FERMIONS, NEUTRINO
 
 

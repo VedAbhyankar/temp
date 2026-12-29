@@ -5,7 +5,7 @@ and the divergence after the step.
 
 import pytest
 
-from mathematics.quantity import METRE_PER_SECOND, SECOND, decimal
+from mathematics.core.quantity import METRE_PER_SECOND, SECOND, decimal
 from physics.continuum import cavity, projection
 from simulation.scene import Scene
 

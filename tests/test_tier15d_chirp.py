@@ -19,7 +19,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
 from physics.gravitation.units import SIGMAS
 from physics.relativity.general.chirp import (
     BREAKDOWN_V_OVER_C,

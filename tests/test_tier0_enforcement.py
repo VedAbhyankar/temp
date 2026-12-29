@@ -9,8 +9,8 @@ of kind HELD. Plan: docs/project/plans/creative_mode.md, sections 1 to 3.
 
 import pytest
 
-from mathematics import enforcement, quantity
-from mathematics.enforcement import (
+from mathematics.core import enforcement, quantity
+from mathematics.core.enforcement import (
     EVENT,
     HELD,
     INPUT,
@@ -113,8 +113,8 @@ def test_the_error_classes_live_in_enforcement_and_quantity_re_exports_them():
 
 
 def test_decide_reads_the_proven_ends_and_answers_true_false_or_undecided():
-    from mathematics.enforcement import DimensionError, decide
-    from mathematics.quantity import METRE, SECOND, Quantity
+    from mathematics.core.enforcement import DimensionError, decide
+    from mathematics.core.quantity import METRE, SECOND, Quantity
 
     assert decide(Quantity(1.0, radius=1.0), "<", Quantity(1.5)) is UNDECIDED
     assert decide(Quantity(1.0, radius=0.1), "<", Quantity(1.5)) is True
@@ -137,8 +137,8 @@ def test_decide_agrees_with_the_exact_members_of_boxes_on_a_small_grid():
     import random
     from fractions import Fraction
 
-    from mathematics.enforcement import decide
-    from mathematics.quantity import METRE, Quantity
+    from mathematics.core.enforcement import decide
+    from mathematics.core.quantity import METRE, Quantity
 
     holds = {
         "<": lambda x, y: x < y,
@@ -180,7 +180,7 @@ def test_the_refusals_of_the_calculator_and_the_steps_name_their_ids():
     a step that is not surely forward, and a step whose dt the ranges leave open."""
     from physics.kinematics import line_closed_form as closed_form, rate_law
     from physics.kinematics.line_particle import Particle1D
-    from mathematics.quantity import (
+    from mathematics.core.quantity import (
         METRE,
         METRE_PER_SECOND,
         METRE_PER_SECOND_SQUARED,
@@ -224,7 +224,7 @@ def test_a_lifted_a0_17_runs_both_steps_backward_with_the_bound_holding():
 
     from physics.kinematics import rate_law
     from physics.kinematics.line_particle import Particle1D
-    from mathematics.quantity import (
+    from mathematics.core.quantity import (
         METRE,
         METRE_PER_SECOND,
         METRE_PER_SECOND_SQUARED,

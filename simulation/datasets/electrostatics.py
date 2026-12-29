@@ -10,8 +10,15 @@ how well three trials share one scale; it cannot test the law.
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity
-from simulation.data import Dataset, Source, measured, scatter_estimated, stated, upper_limit
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
+from simulation.epistemic.data import (
+    Dataset,
+    Source,
+    measured,
+    scatter_estimated,
+    stated,
+    upper_limit,
+)
 
 COULOMB_MEMOIR = Source(
     "C.-A. Coulomb, 'Premier mémoire sur l'électricité et le magnétisme', Mémoires de "

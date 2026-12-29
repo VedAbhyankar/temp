@@ -25,9 +25,9 @@ TIER = (15, "d")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity
 from physics.gravitation.units import SIGMAS, SUN_GM
-from mathematics.spacetime import C
+from mathematics.geometry.spacetime import C
 
 PREFACTOR = 192.0 * math.pi / 5.0  # 192π/5, Peters and Mathews (1963)
 MAX_COMPACTNESS = 0.1  # A15d.1: the pair's G M / (a c²) must stay below this (weak field)

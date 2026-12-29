@@ -41,16 +41,16 @@ from PySide6.QtWidgets import (
 
 from simulation import presets
 from simulation.scene import Scene
-from viz import book_view
+from viz.views import book_view
 from viz.__main__ import configure_logging
 from viz.app import SandboxWindow
-from viz.drawer import Drawer
-from viz.latex_text import convert as unicode_math
-from viz.markdown_page import Reader, to_html
-from viz.reading_bar import ReadingBar
+from viz.chrome.drawer import Drawer
+from viz.chrome.latex_text import convert as unicode_math
+from viz.chrome.markdown_page import Reader, to_html
+from viz.chrome.reading_bar import ReadingBar
 from viz.tiers import tier_key, tier_order, tier_title
-from viz.top_bar import TopBar, menu_button
-from viz.widgets import sized
+from viz.chrome.top_bar import TopBar, menu_button
+from viz.chrome.widgets import sized
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = ROOT / "docs" / "notes" / "tier_notes"
@@ -113,7 +113,7 @@ def readable(text, tier):
     caption and names the module that draws it (tools/book_figures/tierN.py), an
     equation keeps its number, and a reference gives the number it names, from
     docs/notes/tier_notes/numbers.json, which tools/build_book.py writes. LaTeX in $...$ and $$...$$
-    is set as Unicode (viz/latex_text.py)."""
+    is set as Unicode (viz/chrome/latex_text.py)."""
     numbers = {}
     found = NUMBERS if NUMBERS.exists() else None
     if found:

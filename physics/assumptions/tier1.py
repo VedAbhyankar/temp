@@ -6,15 +6,15 @@ Registry, and A1.4 onward are Tier 1's own.
 
 from physics.assumptions.tier0 import Assumption, NoBend
 
-_VECTOR = "mathematics.vector"
-_ANGLES = "mathematics.angles"
+_VECTOR = "mathematics.geometry.vector"
+_ANGLES = "mathematics.special.angles"
 _PARTICLE = "physics.kinematics.vector_particle.Particle"
 _CALCULATOR = "physics.kinematics.vector_closed_form"
 _MATH = "tests/test_tier1_vectors.py::"
 _MOTION = "tests/test_tier1_projectile.py::"
 _PATH = "physics.kinematics.curvilinear"
 _CURVE = "tests/test_tier1_curvilinear.py::"
-_MATRIX = "mathematics.matrix.Matrix"
+_MATRIX = "mathematics.linalg.matrix.Matrix"
 _MATRIX_TESTS = "tests/test_tier1_matrix.py::"
 
 # Tier 1's assumptions that the scene enforces as well as the engine: their scene-side
@@ -62,8 +62,8 @@ ASSUMPTIONS = (
         "Distance is a property of space, chosen per scene: Euclidean, manhattan or chebyshev, measuring space within one frame at one moment; the interval between events is Tier 13b's (A13.2). Long text: docs/notes/tier_notes/tier1.md, A1.3.",
         [
             f"{_VECTOR}.Vector.magnitude",
-            "mathematics.metric.Metric.length",
-            "mathematics.metric.largest",
+            "mathematics.geometry.metric.Metric.length",
+            "mathematics.geometry.metric.largest",
         ],  # fmt: skip
         [
             "tests/test_tier1_assumptions.py::"
@@ -330,7 +330,7 @@ ASSUMPTIONS = (
         "A scene has one, two or three axes, chosen while it holds no body; a plane becomes space only when every z is exactly zero, and A0.43 bends the most axes to four. Long text: docs/notes/tier_notes/tier1.md, A1.14.",
         [
             f"{_SCENE}._checked_axes",
-            "mathematics.calculus.curl",
+            "mathematics.analysis.calculus.curl",
             f"{_SCENE}.set_axes",
             f"{_SCENE}._change_dimension",
             "simulation.scene._with_axes",
@@ -360,10 +360,10 @@ ASSUMPTIONS = (
         [
             f"{_SCENE}.set_norm",
             f"{_SCENE}._norm_refuses",
-            "simulation.bends._norm_admits",
-            "simulation.bends._norm_withholds",
-            "simulation.readings.figure",
-            "simulation.readings._snapshot",
+            "simulation.epistemic.bends._norm_admits",
+            "simulation.epistemic.bends._norm_withholds",
+            "simulation.observables.readings.figure",
+            "simulation.observables.readings._snapshot",
             "physics.energy.energy.kinetic",
         ],
         [
@@ -385,15 +385,15 @@ ASSUMPTIONS = (
         "Coordinate frames are right-handed",
         "The frames the scene reads are right-handed, x × y = z; a bend may make them left-handed, reversing every cross product the scene reads, at the start only (A0.43). Long text: docs/notes/tier_notes/tier1.md, A1.27.",
         [
-            "mathematics.handedness.product",
-            "mathematics.handedness.handedness",
-            "mathematics.handedness.reflect",
+            "mathematics.geometry.handedness.product",
+            "mathematics.geometry.handedness.handedness",
+            "mathematics.geometry.handedness.reflect",
             f"{_SCENE}.cross",
             f"{_SCENE}.handedness",
-            "simulation.handedness.turning",
-            "simulation.handedness.triad",
-            "simulation.orbit_readings.kepler_state",
-            "simulation.bends._hand_admits",
+            "simulation.observables.handedness.turning",
+            "simulation.observables.handedness.triad",
+            "simulation.observables.orbit_readings.kepler_state",
+            "simulation.epistemic.bends._hand_admits",
             f"{_SCENE}._hand_refuses",
         ],
         [
@@ -426,8 +426,8 @@ ASSUMPTIONS = (
         "A direction needs a vector away from zero",
         "The unit vector is the vector divided by its length, and a direction is taken only where every range keeps the vector away from zero; elsewhere it is refused as indeterminate. Long text: docs/notes/tier_notes/tier1.md, A1.28.",
         [
-            "mathematics.metric._euclidean_direction",
-            "mathematics.metric.Metric.direction",
+            "mathematics.geometry.metric._euclidean_direction",
+            "mathematics.geometry.metric.Metric.direction",
         ],
         [
             f"{_MATH}test_the_euclidean_direction_is_its_exact_hull_and_a_vector_near_zero_has_none",
@@ -489,7 +489,7 @@ ASSUMPTIONS = (
             f"{_MATRIX}.cholesky_shifted",
             f"{_MATRIX}.least_eigenvalue_bound",
             f"{_MATRIX}.ldl_shifted",
-            "mathematics.matrix._agreed",
+            "mathematics.linalg.matrix._agreed",
         ],
         [
             f"{_MATRIX_TESTS}test_a_shift_below_the_least_eigenvalue_is_a_proven_bound_and_one_above_it_is_refused",
@@ -526,5 +526,5 @@ ASSUMPTIONS = (
     ),
 )
 
-TIER = 1  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 1  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

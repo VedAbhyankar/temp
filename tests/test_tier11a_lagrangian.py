@@ -1,7 +1,7 @@
 """Tier 11a: the Lorentz force from Tier 10's Euler-Lagrange equations of the charged L."""
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees, decimal
-from mathematics.vector import Vector2
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees, decimal
+from mathematics.geometry.vector import Vector2
 from physics.electromagnetism.charge import lorentz
 from physics.electromagnetism.charge.lagrangian import canonical_momentum, charged_lagrangian
 from physics.electromagnetism.charge.units import (

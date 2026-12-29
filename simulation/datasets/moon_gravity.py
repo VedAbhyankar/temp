@@ -15,8 +15,8 @@ another. Both stand beside the pull so that a prediction made on the Moon's mean
 carried to the site by the report's own gradient.
 """
 
-from mathematics.quantity import DIMENSIONLESS, Dimension, Quantity, decimal, sqrt
-from simulation.data import Dataset, Measurement, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS, Dimension, Quantity, decimal, sqrt
+from simulation.epistemic.data import Dataset, Measurement, Source, measured, stated
 
 TALWANI_1973 = Source(
     "M. Talwani, G. Thompson, B. Dent, H.-G. Kahle and S. Buck, 'Traverse Gravimeter "

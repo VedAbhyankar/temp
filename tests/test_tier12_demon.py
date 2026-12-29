@@ -9,10 +9,11 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.core import quantity
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from physics.thermodynamics.units import KELVIN
-from simulation import presets, readings, system_readings
+from simulation import presets
+from simulation.observables import readings, system_readings
 from simulation.presets.tier12_demon import TIER12_DEMON_PRESETS
 from simulation.scene import Scene
 

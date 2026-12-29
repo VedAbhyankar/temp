@@ -83,7 +83,7 @@ The result signifies that Foucault's bound was too small, and by a factor of abo
 :::
 
 ::: sim
-[Foucault's turning mirror](preset:FOUCAULT_SPEED_OF_LIGHT_1862) runs a ray of 589.3 nm out over 20 m of air to a mirror and back: its front stands at 11.988 m at 40 ns, has turned by 80 ns, and the round trip takes 40 m × 1.000272/c = 133.46 ns. Its evidence row sets the dataset LIGHT_SPEED's figure, 2.98 × 10⁸ ± 2.89 × 10⁵ m/s (`kind="maximum"`), beside c by `simulation.data.compare`: 6.21σ, disagrees. [Foucault's water](preset:LIGHT_SLOWER_IN_WATER) sends two rays 3 m, one through water and one through air: the water's front arrives (1.333349 − 1.000272) × 3 m/c = 3.333 ns later, where the corpuscles would put it about 2.50 ns ahead (A11.77).
+[Foucault's turning mirror](preset:FOUCAULT_SPEED_OF_LIGHT_1862) runs a ray of 589.3 nm out over 20 m of air to a mirror and back: its front stands at 11.988 m at 40 ns, has turned by 80 ns, and the round trip takes 40 m × 1.000272/c = 133.46 ns. Its evidence row sets the dataset LIGHT_SPEED's figure, 2.98 × 10⁸ ± 2.89 × 10⁵ m/s (`kind="maximum"`), beside c by `simulation.epistemic.data.compare`: 6.21σ, disagrees. [Foucault's water](preset:LIGHT_SLOWER_IN_WATER) sends two rays 3 m, one through water and one through air: the water's front arrives (1.333349 − 1.000272) × 3 m/c = 3.333 ns later, where the corpuscles would put it about 2.50 ns ahead (A11.77).
 :::
 
 ## Reflection and refraction from least time {#sec:fermat}

@@ -7,7 +7,7 @@ r_e = alpha hbar c / (m_e c^2) is derived here from them.
 
 TIER = (17, "b")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS
+from mathematics.core.quantity import DIMENSIONLESS
 from physics.kinematics.records import Source, measured
 
 ALPHA_INVERSE = 137.035999177

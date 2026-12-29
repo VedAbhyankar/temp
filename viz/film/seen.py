@@ -17,7 +17,7 @@ aberration of light, k'_par = (k_par - beta) / (1 - beta k_par), k'_perp = k_per
 scene ahead crowds forward. The Doppler factor is D = gamma_o (1 - beta_o . k) / (gamma_s (1 - beta_s . k)), k the
 ray's direction from the source to the observer.
 
-The colour is computed from spectra (simulation/colour.py). A lit window and a lamp are 2700 K black bodies of stated
+The colour is computed from spectra (simulation/epistemic/colour.py). A lit window and a lamp are 2700 K black bodies of stated
 luminance, a clock face lit from behind a 6500 K black body of 40 cd/m^2; the sky is a 9000 K black body of 20 cd/m^2.
 Every other surface reflects by a reflectance built from its colour (a picture): the sky dome by its cosine factor on
 the face's outward normal and the ground's albedo 0.15. An emitter's light on other surfaces is not drawn (no scene of
@@ -35,7 +35,7 @@ run's and these formulas.
 import math
 from array import array
 
-from simulation import colour as colour_model
+from simulation.epistemic import colour as colour_model
 from viz.film import render3d, shapes
 from viz.film.wire_film import _font, smooth
 
@@ -53,7 +53,7 @@ COMPUTED = [  # what each element of a `seen` frame is computed from, and what i
     ("Aberration (riding)", "k'_par = (k_par - beta) / (1 - beta k_par), k'_perp = k_perp / (gamma (1 - beta k_par)), beta the "
      "ridden body's from the run"),
     ("Colour of each corner", "its spectrum shifted lambda -> lambda / D and scaled by D^3 (D from the run's velocities), "
-     "through the CIE 1931 functions (dataset CIE_xyz_1931_2deg) and the sRGB matrix (simulation/colour.py)"),
+     "through the CIE 1931 functions (dataset CIE_xyz_1931_2deg) and the sRGB matrix (simulation/epistemic/colour.py)"),
     ("Emitters", "black bodies of stated temperature and luminance: windows and lamps 2700 K, a clock face 6500 K at 40 cd/m^2"),
     ("Sky", "a 9000 K black body of 20 cd/m^2; seen riding, its zenith at D = gamma"),
     ("Surface reflectance", "picture: a smooth three-band reflectance built from the material's colour"),
@@ -326,7 +326,7 @@ def _triangles(data, surfaces, places, colours, glows, unit):
 
 def _spectrum(colour, glow):
     """(spectrum, emitter) of a corner: a lit window or a lamp is a 2700 K black body; any other corner reflects
-    the sky by the reflectance of its colour (simulation/colour.py)."""
+    the sky by the reflectance of its colour (simulation/epistemic/colour.py)."""
     if glow > 0.0:
         temperature = WINDOW_T
         if glow >= 6.0:

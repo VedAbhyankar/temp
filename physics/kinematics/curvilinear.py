@@ -5,7 +5,7 @@ Enforces A1.20, A1.24. Proof: tier1.md, "Methods and proofs", `curvilinear.py`, 
 
 TIER = (1, "")  # the tier that introduced this module
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     IndeterminateError,
     METRE,
@@ -15,8 +15,8 @@ from mathematics.quantity import (
     Quantity,
     require,
 )
-from mathematics.angles import PI, cos, polar as directed, reduced, sin
-from mathematics.vector import X_HAT2, Y_HAT2, AxisCountError, Vector, Vector2
+from mathematics.special.angles import PI, cos, polar as directed, reduced, sin
+from mathematics.geometry.vector import X_HAT2, Y_HAT2, AxisCountError, Vector, Vector2
 
 PER_SECOND = SECOND**-1  # a rate of turning, rad/s, a radian being a plain number (A1.9)
 PER_SECOND_SQUARED = SECOND**-2

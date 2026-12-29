@@ -9,8 +9,8 @@ figure's least count is one unit in its last sexagesimal place, 60^-3 for 1;24,5
 42;25,35: half of it is the bound of the written digits, sigma = (u/2)/sqrt 3 (A0.40, data.md).
 """
 
-from mathematics.quantity import DIMENSIONLESS, decimal, sqrt
-from simulation.data import Dataset, Measurement, Source
+from mathematics.core.quantity import DIMENSIONLESS, decimal, sqrt
+from simulation.epistemic.data import Dataset, Measurement, Source
 
 CDLI_P255048 = Source(
     "Cuneiform Digital Library Initiative, artifact P255048, 'MCT 042 YBC 07289', Old Babylonian "

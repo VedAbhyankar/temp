@@ -1,5 +1,5 @@
 """The view lines of a space shot (camera, frame, split, table) and the quotes of a caption: checked and lowered into
-the form's film (simulation/language/film.py, read_view)."""
+the form's film (simulation/language/lowering/film.py, read_view)."""
 
 from simulation.language import pipeline
 
@@ -62,7 +62,7 @@ def test_a_split_of_two_worlds_names_two_programs_and_holds_for_the_film():
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
     from scene_tools import render
-    from simulation.language import film as film_module
+    from simulation.language.lowering import film as film_module
 
     checked = _check("""shot layout space from 0 s to 1e-11 s seconds 3
   split world "LEFT.scene" | world "RIGHT.scene"

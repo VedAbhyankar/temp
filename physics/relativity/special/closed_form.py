@@ -10,7 +10,7 @@ Derivation: docs/notes/tier_notes/tier13b.md, "A constant force".
 
 TIER = (13, "b")  # the tier that introduced this module
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -19,9 +19,9 @@ from mathematics.quantity import (
     require,
     sqrt,
 )
-from mathematics.vector import Vector
-from mathematics import hyperbolic as functions
-from mathematics.spacetime import C
+from mathematics.geometry.vector import Vector
+from mathematics.special import hyperbolic as functions
+from mathematics.geometry.spacetime import C
 
 
 def _checked(vector, dimension, role):

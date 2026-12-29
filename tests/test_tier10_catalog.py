@@ -15,7 +15,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, decimal
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, decimal
 from physics.analytical import catalog, integrators, modes
 from physics.analytical.coordinates import State
 

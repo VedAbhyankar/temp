@@ -35,9 +35,9 @@ TIER = (17, "d")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, decimal, sqrt
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, decimal, sqrt
 from physics.kinematics.records import Source
-from mathematics import angles
+from mathematics.special import angles
 
 # The exact SI values (2019): Planck's constant, the speed of light and the elementary charge.
 PLANCK_H = 6.62607015e-34  # J s, exact

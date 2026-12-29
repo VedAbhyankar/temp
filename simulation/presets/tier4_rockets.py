@@ -5,7 +5,7 @@ beside one climbing against the Earth's pull, and Goddard's first liquid-fuelled
 16 March 1926. Each is built from its program, worlds/tier4/KEY.scene (language_spec.md 11.4).
 """
 
-from mathematics.quantity import METRE, Quantity
+from mathematics.core.quantity import METRE, Quantity
 from simulation.datasets.goddard import GODDARD_1926 as GODDARD
 from simulation.presets.programs import from_programs
 

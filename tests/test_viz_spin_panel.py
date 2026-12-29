@@ -12,12 +12,12 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from mathematics.quantity import SECOND, Quantity  # noqa: E402
-from simulation import system_readings  # noqa: E402
+from mathematics.core.quantity import SECOND, Quantity  # noqa: E402
+from simulation.observables import system_readings  # noqa: E402
 from simulation.presets import find_preset  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
 from viz.scene_calls import SceneCalls  # noqa: E402
-from viz.spin_panel import SpinPanel  # noqa: E402
+from viz.controls.spin_panel import SpinPanel  # noqa: E402
 
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
 

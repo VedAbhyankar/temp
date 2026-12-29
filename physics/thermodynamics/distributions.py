@@ -16,7 +16,7 @@ TIER = (12, "")  # the tier that introduced this module
 
 import math
 
-from mathematics import statistics
+from mathematics.spectral import statistics
 
 
 def lower_gamma(s, x):

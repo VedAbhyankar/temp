@@ -14,11 +14,13 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from mathematics.quantity import DIMENSIONLESS, decimal  # noqa: E402
-from simulation import data, presets, readings  # noqa: E402
-from simulation.data import measured  # noqa: E402
+from mathematics.core.quantity import DIMENSIONLESS, decimal  # noqa: E402
+from simulation.epistemic import data  # noqa: E402
+from simulation import presets
+from simulation.observables import readings
+from simulation.epistemic.data import measured  # noqa: E402
 from simulation.datasets import find  # noqa: E402
-from viz.evidence_panel import EvidencePanel, separation_text  # noqa: E402
+from viz.controls.evidence_panel import EvidencePanel, separation_text  # noqa: E402
 
 
 @pytest.fixture(scope="module")

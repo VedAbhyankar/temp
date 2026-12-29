@@ -12,14 +12,14 @@ Derivation: docs/notes/tier_notes/tier14a.md, "The wave in the Scene".
 
 import math
 
-from mathematics.enforcement import PRECONDITION, enforce
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, require
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_energy import JOULE
-from mathematics.units_momentum import NEWTON_SECOND
+from mathematics.core.enforcement import PRECONDITION, enforce
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, require
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.core.units_energy import JOULE
+from mathematics.core.units_momentum import NEWTON_SECOND
 from physics.quantum.waves.constants import HBAR
-from mathematics.grid_errors import norm_budget
-from mathematics.fft import fft_float
+from mathematics.analysis.grid_errors import norm_budget
+from mathematics.spectral.fft import fft_float
 from physics.quantum.waves.grid import Grid
 from physics.quantum.waves.observables import mean_position, norm_range, norm_squared, spread
 from physics.quantum.waves.schrodinger import StepBudgetError, crank_nicolson_step_with_bound

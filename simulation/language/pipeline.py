@@ -14,8 +14,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from simulation.language import action, check as check_module, errors, expand, form as F, lexer, lower, names, parser
-from simulation.language import printer, run_core, tables
+from simulation.language.lowering import action, form as F, lower
+from simulation.language.checker import check as check_module
+from simulation.language.frontend import errors, expand, lexer, names, parser
+from simulation.language.frontend import printer, tables
+from simulation.language.analysis import run_core
 from simulation.language.stages import (  # noqa: F401
     ROOT,
     Linked,
@@ -33,7 +36,7 @@ SUPPRESSED_BY_FRAGMENT = ("E604",)
 
 
 def action_stage(linked: Linked, *, table=None, checked=None):
-    """A checked program to its ActionWorld (simulation/language/action.py): the world a form of today's rows reads
+    """A checked program to its ActionWorld (simulation/language/lowering/action.py): the world a form of today's rows reads
     as, or the world of the action's own rows; the IR's reason (a str) where it does not hold the program yet."""
     table = table if table is not None else tables.load_constructs()
     checked = checked if checked is not None else check_stage(linked, table=table)
@@ -47,10 +50,10 @@ def action_stage(linked: Linked, *, table=None, checked=None):
 
 
 def emit_stage(linked: Linked, *, table=None, checked=None):
-    """A checked program to its emitted step (simulation/language/emit.py): the world's equations by symbolic
+    """A checked program to its emitted step (simulation/language/codegen/emit.py): the world's equations by symbolic
     differentiation and one step of its integrator as straight-line interval code. Raises emit.NotEmitted with the
     reason where the stage does not hold the world yet."""
-    from simulation.language import emit
+    from simulation.language.codegen import emit
     table = table if table is not None else tables.load_constructs()
     checked = checked if checked is not None else check_stage(linked, table=table)
     form = lower._Lowering(linked, checked, table).form()
@@ -92,7 +95,7 @@ def check(text: str, *, file: str, folder: Optional[Path] = None, root: Optional
     folder = Path(file).parent if folder is None else Path(folder)
     sources = {file: tuple(text.split("\n"))}
     if not fragment and not declare:
-        from simulation.language import handover  # rule 6.4.6: a world that starts from another world's state
+        from simulation.language.lowering import handover  # rule 6.4.6: a world that starts from another world's state
         try:
             prepared = handover.prepare(
                 text, file=file, folder=folder, root=root, check_fn=check, run_fn=run_core.run, default_root=ROOT
@@ -183,7 +186,7 @@ def summary_text(checked: Checked) -> str:
 
 def record_lines(checked: Checked) -> list:
     """A program with no error as key-value lines: tier, axes, calls by phase, watches, film, defaults."""
-    from simulation.language.table import columns, keys
+    from simulation.language.frontend.table import columns, keys
     form = checked.form
     if form is None:
         return keys([("lowered", f"no: {checked.lowering}")]) if checked.lowering else []
@@ -269,7 +272,7 @@ def _unused(text: str, file: str) -> list:
     parsed = parser.parse_program(text, path=file)
     if parsed.tree is None:
         return []
-    from simulation.language import syntax as S
+    from simulation.language.frontend import syntax as S
     lines = text.split("\n")
     out = []
     for statement in parsed.tree.body.statements:

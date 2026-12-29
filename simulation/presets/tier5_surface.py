@@ -13,11 +13,7 @@ Each build function calls the Scene's public methods and nothing else, written
 out in full so its explainer can show the very same code.
 """
 
-from mathematics.quantity import (
-    METRE,
-    Quantity,
-    decimal,
-)
+from mathematics.core.quantity import METRE, Quantity, decimal
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, SIDEREAL_RATES
 from simulation.datasets.seconds_pendulum import KATER
 from simulation.presets.evidence import seconds_pendulum_length

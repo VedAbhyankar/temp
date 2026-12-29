@@ -2,8 +2,8 @@
 from, and its kind of uncertainty; a figure no source could give stays out
 (docs/project/sources/TO_READ.md)."""
 
-from mathematics.quantity import DIMENSIONLESS, decimal
-from simulation import data
+from mathematics.core.quantity import DIMENSIONLESS, decimal
+from simulation.epistemic import data
 from simulation.datasets import find
 from simulation.datasets.relativity import (
     BERTOZZI_ENERGIES_MEV,

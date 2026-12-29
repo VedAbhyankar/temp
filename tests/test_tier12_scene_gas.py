@@ -4,12 +4,12 @@ and run again bit for bit after a reset."""
 
 from registry_checks import missing_tests, uncited_enforcers
 
-from mathematics.quantity import METRE, SECOND, decimal
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, SECOND, decimal
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.thermodynamics.units import KELVIN
-from simulation import gas_readings
-from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS
+from simulation.observables import gas_readings
+from simulation.epistemic.gas_assumptions import TIER12_GAS_ASSUMPTIONS
 from simulation.scene import Scene
 
 ARGON = decimal("6.6335e-26", KILOGRAM)

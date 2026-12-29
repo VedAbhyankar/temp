@@ -1,4 +1,4 @@
-"""Lightweight Scene data records shared by `simulation/scene.py` and `simulation/readings.py`.
+"""Lightweight Scene data records shared by `simulation/scene.py` and `simulation/observables/readings.py`.
 
 Zero imports from `simulation/` keep reading helpers free of cycles back to `Scene`.
 """

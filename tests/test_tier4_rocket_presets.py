@@ -12,10 +12,11 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from mathematics import vector
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from simulation import presets, readings
+from mathematics.core import quantity
+from mathematics.geometry import vector
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from simulation import presets
+from simulation.observables import readings
 from simulation.mixins import rockets
 from simulation.presets.tier4_rockets import TIER4_ROCKET_PRESETS
 from simulation.scene import Scene

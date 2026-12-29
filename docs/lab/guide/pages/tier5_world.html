@@ -31,13 +31,13 @@
   <h2><span class="sec">§1</span>Two runs</h2>
   <p>A 1 kg body circles 10¹² kg at 10 m. Its speed, √(G<var>M</var>/<var>r</var>), and its period, 2π √(<var>r</var>³/G<var>M</var>), are worked from G, and carry G's range: three standard uncertainties, 67 parts per million <a class="aid" href="correctness.html#assumption-A5.2">A5.2</a>. The step is a two-hundredth of the period, and carries it too.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.quantity import *
->>> from mathematics.vector import Vector2
+>>> from mathematics.core.quantity import *
+>>> from mathematics.geometry.vector import Vector2
 >>> from physics.dynamics.particle import Particle
->>> from mathematics.units_dynamics import KILOGRAM
+>>> from mathematics.core.units_dynamics import KILOGRAM
 >>> from physics.gravitation import gravity, laws as integrators
 >>> from simulation import world as world_module
->>> from mathematics import sensitivity
+>>> from mathematics.analysis import sensitivity
 >>> from physics.gravitation.units import G
 >>> mass, r, origin = decimal("1e12", KILOGRAM), decimal("10", METRE), Vector2(0.0 * METRE, 0.0 * METRE)
 >>> speed, period = gravity.circular_speed(mass, r), gravity.period(mass, r)
@@ -59,7 +59,7 @@
 <section id="shears">
   <h2><span class="sec">§2</span>An integrator as shears</h2>
   <p>Each integrator is a sequence of two moves on the state (<var>x</var>, <var>v</var>). A <em>kick</em> is <var>v</var> ← <var>v</var> + <var>c</var> <var>h</var> a(<var>x</var>); a <em>drift</em> is <var>x</var> ← <var>x</var> + <var>c</var> <var>h</var> <var>v</var>. Velocity Verlet is a half kick with the places at the step's start, a whole drift, and a half kick with the new places:</p>
-  {{code:mathematics/sensitivity.py:PROGRAMS}}
+  {{code:mathematics/analysis/sensitivity.py:PROGRAMS}}
   <p>A drift is linear in the state, so it moves every deviation exactly: a deviation's place gains <var>c</var> <var>h</var> times its velocity. Every error the World must bound is made at a kick, where the pull a(<var>x</var>) is taken at a place the true run does not share.</p>
 </section>
 
@@ -68,7 +68,7 @@
   <p>Write each seeded input as its middle plus <var>e</var>ᵢ times its radius <var>r</var>ᵢ, with |<var>e</var>ᵢ| ≤ 1. The true run's deviation from the nominal run, after any number of steps, is then</p>
   <p class="formula"><var>d</var> = Σᵢ <var>u</var>ᵢ <var>e</var>ᵢ + ½ Σᵢⱼ <var>w</var>ᵢⱼ <var>e</var>ᵢ <var>e</var>ⱼ + <var>r</var></p>
   <p>a first-order column <var>u</var>ᵢ for each input, a second-order column <var>w</var>ᵢⱼ for each pair, and a rest <var>r</var>. At a kick, <var>u</var>ᵢ's velocity gains <var>c</var> <var>h</var> (A <var>u</var>ᵢ + B <var>r</var>ᵢ), with A = ∂a/∂<var>x</var> and B = ∂a/∂<var>p</var> the pull's slopes, each by one dual number <a class="aid" href="correctness.html#assumption-A5.18">A5.18</a>. The columns are the variational equation of the integrator's own map. An input with a narrower range, a decimal's gap, is left to each step's rounding <a class="aid" href="correctness.html#assumption-A5.23">A5.23</a>:</p>
-  {{code:mathematics/sensitivity.py:significant}}
+  {{code:mathematics/analysis/sensitivity.py:significant}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> sensitivity.significant(G), sensitivity.significant(decimal("2.58", METRE_PER_SECOND))
 >>> carried = world.sensitivity
@@ -81,7 +81,7 @@
 <section id="second">
   <h2><span class="sec">§4</span>The second order, and the corners</h2>
   <p>The second-order column along a pair of inputs gains <var>c</var> <var>h</var> (A <var>w</var>ᵢⱼ + Kᵢⱼ) at a kick, with Kᵢⱼ the pull's second derivative along the two inputs' directions, taken by two nested dual numbers, each seed tagged so that the two never mix <a class="aid" href="correctness.html#assumption-A5.24">A5.24</a>:</p>
-  {{code:mathematics/slopes.py:curvature}}
+  {{code:mathematics/analysis/slopes.py:curvature}}
   <p>The check is a run from each corner of the inputs' ranges, G, the speed and the step each at one end, worked in 50-digit decimal arithmetic, which stands in for exact arithmetic. Each corner run, less the nominal run, must lie inside the declared F + Q + R at every step. The farthest one rides the edge:</p>
   {{svg:world_corners}}
   <p class="note">Shaded: the declared first order, second order and rest across the track. Pink: the eight corner runs. Along G alone, half the sum of the runs at G's two ends is the second-order column's half to 1 part in 10⁸ (<code>tests/test_tier5_world_error.py</code>).</p>
@@ -95,7 +95,7 @@
     <li>X, the slopes' spread: the second order and the rest move with the slope A(ξ) at some place ξ of the box, where the columns used A. By the mean value theorem, |A(ξ) − A| ≤ Σₖ Hₖ |ξₖ − <var>x̂</var>ₖ|, Hₖ the size of the Hessian over the box. X is that spread times Q + R.</li>
     <li>P, the slopes' own rounding: their radii times F.</li>
   </ul>
-  {{code:mathematics/sensitivity.py:_Pull.spread}}
+  {{code:mathematics/analysis/sensitivity.py:_Pull.spread}}
   <p>The spread can also be taken by working the slopes over the whole box in interval arithmetic. That costs less, 6 evaluations of the pull for three bodies in a plane where the Hessian takes 21, and overstates the spread: the same place enters the formula several times, and each entry widens the result. Two and a half orbits in, at (−10, 0) m, one entry is overstated eightfold. The rest, fed by X, widens the box, which widens the spread: the World's first version of this bound let the rest feed itself until it reached 10.9 m in three orbits. Now the World takes the Hessian's bound where X leads the remainder and keeps the smaller of the two:</p>
   {{svg:world_rest_growth}}
   <p class="note">Log scale. For two orbits the rest is fed by the third order, E; in the third it feeds itself through X, about twentyfold an orbit. The bound stays proven, and over more orbits at ranges as wide as G's it grows loose. Where the box reaches a place with no slope, a body's centre or a kink of the taxicab metric, the remainder is estimated from the slopes at the nominal places, and the World counts the step in <code>Sensitivity.estimated</code>.</p>
@@ -104,7 +104,7 @@
 <section id="rounding">
   <h2><span class="sec">§6</span>Every rounding counted</h2>
   <p>Two arithmetics round <a class="aid" href="correctness.html#assumption-A5.25">A5.25</a>. The nominal step is worked in interval arithmetic from its point state, so the radius of its result, ρ, holds every rounding of the step. Its places are stored rounded, within ρ of the exact ones, so Verlet's second kick takes its slopes over the places widened by ρ. The World's own float arithmetic on the columns rounds too: a float sum of <var>N</var> terms lies within γ<sub><var>N</var></sub> of the sum of its terms' sizes.</p>
-  {{code:mathematics/enclosure.py:gamma}}
+  {{code:mathematics/core/enclosure.py:gamma}}
   <p>With G taken as its middle and exact, a start of 2.5 m/s and a step of 0.125 s, nothing is seeded: the first and second order are zero, and the rest holds the rounding alone. Against a 50-digit run of the same steps:</p>
   {{svg:world_rounding}}
   <p class="note">The rounding is 1.2 × 10⁻¹³ after 200 steps, and the bound 3.3 × 10⁻¹², about thirty times as wide.</p>
@@ -114,7 +114,7 @@
   <h2><span class="sec">§7</span>A box that turns with the orbit</h2>
   <p>Each step adds fresh deviations to the rest, and the step's Jacobian J carries the rest on. A box square to the axes cannot follow a turn: a square turned by an angle <var>t</var> needs a box cos <var>t</var> + sin <var>t</var> times as wide to hold it. A turn in <var>N</var> steps then grows the box by (cos 2π/<var>N</var> + sin 2π/<var>N</var>)<sup><var>N</var></sup>, which tends to e<sup>2π</sup> = 535 as the steps grow fine: the <em>wrapping effect</em>. The World holds the rest in a parallelepiped whose columns turn with the motion, made orthonormal again each step, Lohner's QR method:</p>
   {{svg:world_wrapping}}
-  {{code:mathematics/enclosure.py:Enclosure.advance}}
+  {{code:mathematics/core/enclosure.py:Enclosure.advance}}
   <p class="note">The new widths are |Q⁻¹ D J C| <var>w</var> + |Q⁻¹ D| <var>f</var>, Q the new basis, D a power of two for each number so that metres and metres per second weigh alike, <var>f</var> the fresh deviations. Q is orthonormal to rounding; while ‖QᵀQ − I‖ ≤ ε &lt; ½ the World adds ε/(1 − ε) for Q⁻¹'s distance from Qᵀ. After each block of eight steps the columns, each times its width, are frozen and moved by J exactly from then on.</p>
 </section>
 

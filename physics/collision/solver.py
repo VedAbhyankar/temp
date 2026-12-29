@@ -13,13 +13,13 @@ then `islands`, `_solve_island` and the helpers it calls: `_points`, `_passes`, 
 
 TIER = (7, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, require
-from mathematics.vector import Vector
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, require
+from mathematics.geometry.vector import Vector
 from physics.energy import energy
 from physics.momentum import momentum
 from physics.momentum.collisions import PAIR, checked_reaction
-from mathematics.units_momentum import NEWTON_SECOND
-from mathematics.units_rotation import RADIAN_PER_SECOND
+from mathematics.core.units_momentum import NEWTON_SECOND
+from mathematics.core.units_rotation import RADIAN_PER_SECOND
 from physics.collision import declared
 from physics.collision.impulse import (
     ONE_LINE,
@@ -34,7 +34,7 @@ from physics.collision.impulse import (
 )
 from physics.collision.narrow import TOUCHING
 from physics.collision.restitution import restitution_at
-from mathematics.rounding import mul_up, nominal, sum_up
+from mathematics.core.rounding import mul_up, nominal, sum_up
 from physics.collision.static import StaticBody
 
 ITERATIONS = 10  # passes over the points a step, as in box2d-lite's sample (A7.7)

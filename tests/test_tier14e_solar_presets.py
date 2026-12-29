@@ -11,7 +11,8 @@ import re
 import pytest
 
 from physics.quantum.nuclei import solar
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 from simulation.datasets.solar_neutrinos import SOLAR_NEUTRINOS
 from simulation.presets import tier14e_solar as p
 

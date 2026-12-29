@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -26,12 +26,12 @@ from mathematics.quantity import (
     Quantity,
     decimal,
 )
-from mathematics.vector import Vector2
-from mathematics.vector import agrees as vectors_agree
+from mathematics.geometry.vector import Vector2
+from mathematics.geometry.vector import agrees as vectors_agree
 from physics.dynamics.particle import Particle
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation import gravity, laws as integrators
-from mathematics import sensitivity
+from mathematics.analysis import sensitivity
 from physics.gravitation.units import G
 from simulation import world as world_module
 
@@ -518,7 +518,7 @@ def test_the_flag_rises_at_or_before_every_miss_on_the_ellipses(method, eccentri
     # declared place or velocity misses the closed form before the flag rises. The World
     # lowers its flag only on a restart, so a flag at or before the first miss is up at
     # every later one: every miss is flagged. The 147 runs: docs/notes/tier_notes/tier5.md, "The
-    # step's turn" (tools/trust_sweep.py prints them).
+    # step's turn" (tools/bench/trust_sweep.py prints them).
     for steps in (25, 50, 100, 200, 400, 1000, 2000):
         missed, left = miss_and_flag(method, eccentricity, steps, to_flag=True)
         if missed is not None:
@@ -526,7 +526,7 @@ def test_the_flag_rises_at_or_before_every_miss_on_the_ellipses(method, eccentri
 
 
 def turn_radius_tool():
-    """tools/turn_radius.py, loaded by its path: tools/ is not a package."""
+    """tools/figures_cli/turn_radius.py, loaded by its path: tools/ is not a package."""
     path = Path(__file__).resolve().parent.parent / "tools" / "turn_radius.py"
     spec = importlib.util.spec_from_file_location("turn_radius", path)
     module = importlib.util.module_from_spec(spec)
@@ -535,7 +535,7 @@ def turn_radius_tool():
 
 
 def test_the_turn_bound_is_proven_on_every_served_ellipse_and_the_limit_sits_under_half_of_it():
-    # A5.32: tools/turn_radius.py covers e in [0, 1] and E in [0, pi], less the corner
+    # A5.32: tools/figures_cli/turn_radius.py covers e in [0, 1] and E in [0, pi], less the corner
     # e > 1 - 1e-8, E < 0.001, with boxes worked in outward-rounded interval arithmetic: every
     # box clears kappa rho >= 0.7591, 70 795 of them. TURN_LIMIT = 0.379 sits 0.00055 under half
     # of it, 0.37955; the corner the World flags holds the one the proof leaves out. 0.7592
@@ -574,7 +574,7 @@ def kappa_rho(e, anomaly):
 
 
 def test_the_turn_bound_is_proven_on_every_hyperbola():
-    # A5.32: tools/turn_radius.py, prove_hyperbolas: e in [1, 12], F in [0, 4] by 479 boxes in
+    # A5.32: tools/figures_cli/turn_radius.py, prove_hyperbolas: e in [1, 12], F in [0, 4] by 479 boxes in
     # outward-rounded interval arithmetic, less the corner e < 1.1, F < 0.5; the corner lemma
     # gives 0.7830, the tail lemma (F >= 4, every e >= 1) 1.7048, the large-e lemma (e >= 12,
     # every F) 0.7858. Every hyperbola, radial escapes (e = 1) included, clears 0.7591.

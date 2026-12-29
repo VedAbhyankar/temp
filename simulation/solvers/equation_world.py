@@ -8,7 +8,7 @@ The world's variables split in three by the equations that fix them (A10.41):
   `equation NAME least F` fix it at each value of the independent variable;
 - the independent variable is t, or the one variable that stands only after a dot.
 
-The differential variables are stepped by the Radau IIA rule (mathematics/odes.py), whose Jacobian is derived
+The differential variables are stepped by the Radau IIA rule (mathematics/analysis/odes.py), whose Jacobian is derived
 symbolically. Where algebraic variables enter the rates, the step reads them through the implicit function:
 dz/dy = -R_z^-1 R_y, R the algebraic residuals (an index-1 differential-algebraic system). A least value is solved as its
 stationarity, grad F = 0, and its Hessian must be positive definite there (A10.43).
@@ -20,10 +20,10 @@ from the start of its independent variable to its `end` or the first zero of its
 
 import math
 
-from mathematics import odes
-from mathematics import kronrod
-from mathematics import symbolic as S
-from mathematics.quantity import Dimension, Quantity
+from mathematics.analysis import odes
+from mathematics.analysis import kronrod
+from mathematics.analysis import symbolic as S
+from mathematics.core.quantity import Dimension, Quantity
 from simulation.solvers.field_grid import _py
 
 TIME = "time"

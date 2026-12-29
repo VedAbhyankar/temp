@@ -11,11 +11,11 @@ Derivation: docs/notes/tier_notes/tier9.md, "Waves, from Newton's second law".
 
 TIER = (9, "")  # the tier that introduced this module
 
-from mathematics.quantity import Quantity
-from mathematics.vector import Vector
+from mathematics.core.quantity import Quantity
+from mathematics.geometry.vector import Vector
 from physics.dynamics.closed_form import POSITIVE, checked_signs, checked_total
-from mathematics.units_dynamics import NEWTON
-from mathematics.units_energy import JOULE
+from mathematics.core.units_dynamics import NEWTON
+from mathematics.core.units_energy import JOULE
 from physics.oscillation import spring as elements
 
 

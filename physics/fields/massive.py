@@ -42,10 +42,10 @@ TIER = (17, "a")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity
-from mathematics.units_energy import JOULE
-from mathematics.units_oscillation import LIGHT
-from mathematics.bessel import k1
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity
+from mathematics.core.units_energy import JOULE
+from mathematics.core.units_oscillation import LIGHT
+from mathematics.special.bessel import k1
 from physics.fields.units import HBAR
 
 ENDS = ("dirichlet", "periodic")

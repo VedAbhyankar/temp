@@ -62,7 +62,7 @@ def test_the_cusp_draws_the_body_with_no_frame(window):
 
 
 def test_a_circle_of_radius_two_metres_added_from_the_sandbox_reads_its_radius_back(window):
-    from simulation import readings
+    from simulation.observables import readings
 
     name = window.add_path("circle", "2", "1")
     assert name, "the sandbox refused the path"

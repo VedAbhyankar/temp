@@ -1,5 +1,5 @@
 """Chapter 1's figures, "Numbers that know their own error": each drawn from the engine's
-own arithmetic (mathematics/quantity.py) or from a source's printed
+own arithmetic (mathematics/core/quantity.py) or from a source's printed
 figures, cited where they are held.
 
 Each function returns one SVG element as text, for {{svg:ch01.NAME}}.
@@ -27,8 +27,8 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
-from simulation.data import Source, compare, measured
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
+from simulation.epistemic.data import Source, compare, measured
 
 # --- the Patriot's clock (GAO/IMTEC-92-26) -------------------------------------------------
 
@@ -529,7 +529,7 @@ def four_ways():
     """9.80665 m/s² as four objects on one magnified line, in units of 10⁻¹⁶ m/s² from the
     exact value: the real number, the binary64 numbers either side of it, and the range of
     decimal("9.80665"), the engine's numbers worked in exact fractions."""
-    from mathematics.quantity import METRE_PER_SECOND_SQUARED
+    from mathematics.core.quantity import METRE_PER_SECOND_SQUARED
 
     q = decimal(G_TEXT, METRE_PER_SECOND_SQUARED)
     stored = float(G_EXACT)
@@ -619,8 +619,8 @@ def nested_root_two():
 def _fall_chains():
     """The fall time t = √(2h/g) computed one operation at a time with g = decimal("9.80665"):
     for h = 20 m exact and h = 20 m ± 5 mm, the quantities h, g, 2h, 2h/g and t."""
-    from mathematics.quantity import METRE, METRE_PER_SECOND_SQUARED
-    from mathematics.quantity import sqrt as root
+    from mathematics.core.quantity import METRE, METRE_PER_SECOND_SQUARED
+    from mathematics.core.quantity import sqrt as root
 
     g = decimal(G_TEXT, METRE_PER_SECOND_SQUARED)
     chains = []
@@ -732,7 +732,7 @@ def sum_bound(n):
 
 def g_quantity():
     """decimal("9.80665") in m/s², the standard acceleration of gravity as a quantity."""
-    from mathematics.quantity import METRE_PER_SECOND_SQUARED
+    from mathematics.core.quantity import METRE_PER_SECOND_SQUARED
 
     return decimal(G_TEXT, METRE_PER_SECOND_SQUARED)
 
@@ -789,8 +789,8 @@ def tenths_summed():
 def scaled_velocity():
     """A velocity (3, 4) m/s scaled by the time 0.1 s, and the length of each, by the engine:
     (t, v, t v, |v|, |t v|)."""
-    from mathematics.quantity import METRE_PER_SECOND
-    from mathematics.vector import Vector2
+    from mathematics.core.quantity import METRE_PER_SECOND
+    from mathematics.geometry.vector import Vector2
 
     t = decimal("0.1", SECOND)
     v = Vector2(decimal("3", METRE_PER_SECOND), decimal("4", METRE_PER_SECOND))
@@ -807,7 +807,7 @@ def pound_force():
 
 def dependency():
     """x − x, x·1 − x and (x + x) − 2x for x = 2 ± 0.1 m, by the engine."""
-    from mathematics.quantity import METRE
+    from mathematics.core.quantity import METRE
 
     x = Quantity(2.0, METRE, 0.1)
     return x - x, x * 1.0 - x, (x + x) - 2 * x
@@ -849,14 +849,14 @@ def corner_example():
 
 def quoted_height():
     """A height of 20 m read to the millimetre, quoted("20.000")."""
-    from mathematics.quantity import METRE, quoted
+    from mathematics.core.quantity import METRE, quoted
 
     return quoted("20.000", METRE)
 
 
 def fall_time_quoted():
     """√(2h/g) with h = quoted("20.000") m and g the decimal 9.80665 m/s²."""
-    from mathematics.quantity import sqrt as root
+    from mathematics.core.quantity import sqrt as root
 
     return root(2 * quoted_height() / g_quantity())
 
@@ -919,7 +919,7 @@ _READINGS = {"4": (3.875, 4.125), "4 −": (3.875, 4.0), "4 +": (4.0, 4.125)}
 
 def height_metres(feet="220"):
     """A height printed in English feet, as metres: the feet times 0.3048 m, a quantity."""
-    from mathematics.quantity import METRE
+    from mathematics.core.quantity import METRE
 
     return decimal(feet, DIMENSIONLESS) * decimal(_FOOT, METRE)
 
@@ -933,7 +933,7 @@ def reading(printed):
 def predicted_time(feet):
     """The time to fall `feet` by t = 1 s x sqrt(h / 193 1/3 in), the scaling law with
     Newton's figure for the first second, as a quantity (s)."""
-    from mathematics.quantity import sqrt
+    from mathematics.core.quantity import sqrt
 
     inches = decimal(str(feet), DIMENSIONLESS) * decimal("12", DIMENSIONLESS)
     first = decimal("580", DIMENSIONLESS) / decimal("3", DIMENSIONLESS)

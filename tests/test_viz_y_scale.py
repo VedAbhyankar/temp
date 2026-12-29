@@ -7,7 +7,7 @@ the ground. The annotation is a picture's only: the numbers stay in metres and t
 import pytest
 
 from simulation import presets
-from viz.projection import PlaneProjection, fitted_plane
+from viz.overlays.projection import PlaneProjection, fitted_plane
 
 
 def test_a_stretched_projection_draws_y_taller_and_reads_it_back():

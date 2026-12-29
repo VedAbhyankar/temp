@@ -13,11 +13,11 @@ a velocity".
 
 TIER = (11, "a")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, require
-from mathematics.vector import Vector
-from mathematics.calculus import sqrt
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, require
+from mathematics.geometry.vector import Vector
+from mathematics.analysis.calculus import sqrt
 from physics.rotation.body import perpendicular
-from mathematics import elementary as functions
+from mathematics.special import elementary as functions
 from physics.electromagnetism.charge.units import COULOMB
 
 

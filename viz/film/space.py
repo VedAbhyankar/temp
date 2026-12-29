@@ -1,9 +1,9 @@
-"""The space layout's back end: it executes the `space` shots of a program's film (simulation/language/film.py,
+"""The space layout's back end: it executes the `space` shots of a program's film (simulation/language/lowering/film.py,
 read_view) in 3D with render3d.py, for a scene of wires and test charges (Tier 11c's moving fields).
 
 The run is made once, to the program's stop, before the first frame: a space shot replays it, in the frame its
 `frame` line names. A shot in the rest frame of a test charge has the clock of that frame, and every charge is drawn
-at that frame's time (simulation/wire_readings.py, rest_picture): the boost re-times the events. A `frame A to B`
+at that frame's time (simulation/observables/wire_readings.py, rest_picture): the boost re-times the events. A `frame A to B`
 shot slides each charge from its place in A to its place in B. A `split` shot draws two frames side by side at one
 clock, each with its own side camera; its `table` line adds the frame check's numbers.
 
@@ -24,7 +24,7 @@ import math
 from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor, QPainter
 
-from simulation import wire_readings
+from simulation.observables import wire_readings
 from viz.film import recorder, render3d, wire_film
 from viz.film.wire_film import (B_LINE, E_LINE, arrow, badge, bracket, caption, divider, ease, label, line_ribbons,
                                 morph_picture, orbit, panel, sci, smooth, spheres_of, title_card,
@@ -361,7 +361,7 @@ class SpaceFilm:
 
     def quoted(self, text, frame, at):
         """A caption with each quote `{name.reading}` replaced by the run's value in the shot's frame."""
-        from simulation.language import film as film_module
+        from simulation.language.lowering import film as film_module
 
         for name, reading in film_module.caption_quotes(text):
             value, unit = wire_readings.quote(self.scene, name, reading, frame, at, self.checks)

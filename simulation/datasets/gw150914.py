@@ -8,10 +8,10 @@ Conventions: docs/guides/data.md.
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity
 from physics.gravitation.units import SIGMAS
 from physics.relativity.general.inspiral import chirp_mass
-from simulation.data import Dataset, Source, measured, stated
+from simulation.epistemic.data import Dataset, Source, measured, stated
 
 ABBOTT = Source(
     "B. P. Abbott et al. (LIGO Scientific and Virgo Collaborations), 'Observation of Gravitational Waves from a "

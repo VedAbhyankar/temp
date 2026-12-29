@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import math
 
-from mathematics import kronrod, series
-from mathematics import symbolic as S
+from mathematics.analysis import kronrod, series
+from mathematics.analysis import symbolic as S
 from physics.analytical import field_theory as FT
 from simulation.numrel.emit import c_expr
 

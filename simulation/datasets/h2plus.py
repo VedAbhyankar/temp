@@ -11,7 +11,7 @@ a gap of 4.2e-4 hartree, four times the calculated value's printed digit. Both a
 the calculated one, the Born-Oppenheimer value of the same calculation as the bond length, and reports the other beside it.
 """
 
-from simulation.data import Source
+from simulation.epistemic.data import Source
 
 WIND_1965 = Source(
     "H. Wind, 'Electronic energy levels of H2+', J. Chem. Phys. 42, 2371 (1965), secondary: as quoted in the course notes of "

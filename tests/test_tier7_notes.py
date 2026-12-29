@@ -8,7 +8,8 @@ import ast
 import re
 
 from registry_checks import ROOT
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 
 NOTES = ROOT / "docs" / "notes" / "tier_notes" / "tier7.md"
 SECTIONS = (

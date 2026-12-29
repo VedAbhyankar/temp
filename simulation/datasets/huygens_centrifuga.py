@@ -13,8 +13,8 @@ standard was read); its least count is taken as 10⁻⁴ m, half of it either si
 clock, unverified here. The fall in one second is h = ½ g t² at t = 1 s, so g = 2h.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
-from simulation.data import Measurement, Source
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from simulation.epistemic.data import Measurement, Source
 
 DE_VI_CENTRIFUGA = Source(
     "C. Huygens, De vi centrifuga (1659; in Opuscula postuma, Leiden, 1703), Proposition V; "

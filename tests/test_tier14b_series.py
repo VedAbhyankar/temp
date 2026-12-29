@@ -9,9 +9,9 @@ which is 0.0018 nm and larger than the separation; with it carried as the model 
 
 import pytest
 
-from mathematics.quantity import METRE, Quantity
+from mathematics.core.quantity import METRE, Quantity
 from physics.quantum.atom import series
-from simulation.data import ModelError, compare
+from simulation.epistemic.data import ModelError, compare
 from simulation.datasets.hydrogen_series import HALPHA_COMPONENTS, HYDROGEN_SERIES, LYMAN_ALPHA_OBS
 
 HALPHA_CENTRES_NM = sorted(

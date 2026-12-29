@@ -13,7 +13,8 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from simulation import presets, readings  # noqa: E402
+from simulation import presets  # noqa: E402
+from simulation.observables import readings
 
 
 @pytest.fixture(scope="module")

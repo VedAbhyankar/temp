@@ -1459,7 +1459,7 @@ body_in_space <name>
 
 #### Semantics
 
-- `add_body_in_space(name=name, mass=mass, omega=omega, sub_step=sub_step, watch=watch)`, object `simulation.language.engine_values.components(vector=moments)` — when `moments` is given
+- `add_body_in_space(name=name, mass=mass, omega=omega, sub_step=sub_step, watch=watch)`, object `simulation.language.lowering.engine_values.components(vector=moments)` — when `moments` is given
 - `add_body_in_space(name=name, mass=mass, moments=none, omega=omega, sub_step=sub_step, watch=watch)` — unless `moments` is given
 
 #### Constraints
@@ -2016,7 +2016,7 @@ strike <chain>
 
 #### Semantics
 
-- `set_velocity(v=velocity)`, object `simulation.language.engine_values.member(chain=chain, number=number)`
+- `set_velocity(v=velocity)`, object `simulation.language.lowering.engine_values.member(chain=chain, number=number)`
 
 #### Constraints
 
@@ -3639,9 +3639,9 @@ field_source <name> on <grid>
 
 #### Semantics
 
-- `add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=amplitude, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`, object `simulation.language.engine_values.place_tuple(place=place)` — unless any of current, moment is given
-- `add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=current, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`, object `simulation.language.engine_values.place_tuple(place=place)` — when `current` is given
-- `add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=moment, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`, object `simulation.language.engine_values.place_tuple(place=place)` — when `moment` is given
+- `add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=amplitude, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`, object `simulation.language.lowering.engine_values.place_tuple(place=place)` — unless any of current, moment is given
+- `add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=current, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`, object `simulation.language.lowering.engine_values.place_tuple(place=place)` — when `current` is given
+- `add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=moment, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`, object `simulation.language.lowering.engine_values.place_tuple(place=place)` — when `moment` is given
 
 #### Constraints
 
@@ -3695,7 +3695,7 @@ probe <name> on <grid>
 
 #### Semantics
 
-- `add_probe(name=name, grid=grid, at=place)`, object `simulation.language.engine_values.place_tuple(place=place)`
+- `add_probe(name=name, grid=grid, at=place)`, object `simulation.language.lowering.engine_values.place_tuple(place=place)`
 
 #### Constraints
 
@@ -3730,7 +3730,7 @@ moving_charge <name>
 
 #### Semantics
 
-- `add_driven_charge(name=name, charge=charge)`, object `simulation.language.engine_values.charge_path(motion=motion, place=place, velocity=velocity, amplitude=amplitude, angular_frequency=angular_frequency, phase=phase, duration=duration, since=since)` — when `motion` is given
+- `add_driven_charge(name=name, charge=charge)`, object `simulation.language.lowering.engine_values.charge_path(motion=motion, place=place, velocity=velocity, amplitude=amplitude, angular_frequency=angular_frequency, phase=phase, duration=duration, since=since)` — when `motion` is given
 - `add_driven_charge(name=name, charge=charge, path=path)` — unless `motion` is given
 
 #### Constraints
@@ -3841,7 +3841,7 @@ paint_field <grid>
 
 #### Semantics
 
-- `paint_field(name=grid, field=field, component=component, width=width, amplitude=amplitude, swirl=swirl)`, object `simulation.language.engine_values.place_tuple(place=centre)`
+- `paint_field(name=grid, field=field, component=component, width=width, amplitude=amplitude, swirl=swirl)`, object `simulation.language.lowering.engine_values.place_tuple(place=centre)`
 
 #### Constraints
 
@@ -5391,7 +5391,7 @@ van_der_waals <name>
 #### Semantics
 
 - `add_van_der_waals(name=name, temperature=temperature, volume=volume, legs=legs, tick_time=tick_time)` — unless `critical_temperature` is given
-- `add_van_der_waals(name=name, temperature=temperature, volume=volume, legs=legs, tick_time=tick_time)`, object `simulation.language.engine_values.si_pair(first=critical_temperature, second=critical_pressure)` — when `critical_temperature` is given
+- `add_van_der_waals(name=name, temperature=temperature, volume=volume, legs=legs, tick_time=tick_time)`, object `simulation.language.lowering.engine_values.si_pair(first=critical_temperature, second=critical_pressure)` — when `critical_temperature` is given
 
 #### Constraints
 
@@ -5538,7 +5538,7 @@ dye_grid <name>
 
 #### Semantics
 
-- `add_field(name=name, dx=cell, dt=tick, diffusivity=diffusivity, speed=speed, scheme=scheme, centre=centre)`, object `simulation.language.engine_values.point_release(cells=cells, cell=cell, centre=centre, diffusivity=release_diffusivity, released=released)`
+- `add_field(name=name, dx=cell, dt=tick, diffusivity=diffusivity, speed=speed, scheme=scheme, centre=centre)`, object `simulation.language.lowering.engine_values.point_release(cells=cells, cell=cell, centre=centre, diffusivity=release_diffusivity, released=released)`
 
 #### Constraints
 

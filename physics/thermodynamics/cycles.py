@@ -11,8 +11,8 @@ or 3 axes. Derivation: docs/notes/tier_notes/tier12.md, "Engines".
 
 TIER = (12, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, require
-from mathematics.exponential import log, power
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, require
+from mathematics.special.exponential import log, power
 from physics.thermodynamics.units import JOULE_PER_KELVIN, KELVIN
 
 KINDS = ("isothermal", "adiabatic", "isochoric", "isobaric")

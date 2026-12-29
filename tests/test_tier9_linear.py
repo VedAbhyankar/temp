@@ -15,9 +15,16 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    decimal,
+)
 from physics.oscillation import closed_form, linear
-from mathematics.units_oscillation import PER_SECOND
+from mathematics.core.units_oscillation import PER_SECOND
 
 OMEGA = decimal("10", PER_SECOND)
 

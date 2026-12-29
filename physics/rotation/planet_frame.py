@@ -23,9 +23,9 @@ Earth: a frame centred on the planet".
 
 TIER = (6, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, Quantity
-from mathematics import angles
-from mathematics.vector import Vector3
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
+from mathematics.special import angles
+from mathematics.geometry.vector import Vector3
 
 _ONE, _ZERO = Quantity(1.0, DIMENSIONLESS), Quantity(0.0, DIMENSIONLESS)
 POLE = Vector3(_ZERO, _ZERO, _ONE)  # k, the planet's axis, the scene's last (A5.45)

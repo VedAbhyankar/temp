@@ -11,9 +11,9 @@ are the engine's books.
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainterPath, QPen, QPolygonF
 
-from simulation import film_readings
+from simulation.observables import film_readings
 from viz.film import theme
-from viz.formatting import number
+from viz.chrome.formatting import number
 
 REGIONS = {  # fractions of the frame: x0, y0, x1, y1
     "cylinder": (0.04, 0.17, 0.62, 0.50),

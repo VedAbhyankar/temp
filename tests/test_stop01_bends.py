@@ -2,10 +2,16 @@
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
-from mathematics.vector import Vector, Vector2
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
+from mathematics.geometry.vector import Vector, Vector2
 from physics.relativity.special.lorentz import FasterThanLightError
-from simulation import readings
+from simulation.observables import readings
 from simulation.scene import Scene
 
 
@@ -121,7 +127,7 @@ def test_a_backward_euler_run_misses_its_start_by_twice_the_forward_truncation()
 
 
 def test_a_register_chops_ours_rounds_to_the_nearest_or_keeps_the_tenth():
-    from mathematics import register
+    from mathematics.core import register
 
     tenth = decimal("0.1", SECOND)
     cut = tenth - register.held(tenth, 23, "chop")
@@ -182,7 +188,7 @@ def test_a_bent_world_that_misses_the_truth_refuses_a_correct_motion_and_ours_do
 
 def test_coupled_axes_shorten_the_range_by_the_closed_forms_amount_and_ours_is_unchanged():
     from physics.kinematics.rate_law import PER_SECOND
-    from mathematics.vector import Vector2 as V2
+    from mathematics.geometry.vector import Vector2 as V2
 
     def landing_range(k):
         scene = _Scene()
@@ -212,8 +218,8 @@ def test_coupled_axes_act_on_a_body_with_a_mass_and_a_step_that_knows_no_couplin
     """A1.5 bent: the coupling is an acceleration of the space, so a 2 kg body pushed by (0, -19.64) N lands where
     a body with no mass given (0, -9.82) m/s^2 lands; the World's integrator refuses the bend explicitly."""
     from physics.kinematics.rate_law import PER_SECOND
-    from mathematics.vector import Vector2 as V2
-    from mathematics.units_dynamics import KILOGRAM, NEWTON
+    from mathematics.geometry.vector import Vector2 as V2
+    from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 
     def landing(massive, integrator=None):
         scene = _Scene()

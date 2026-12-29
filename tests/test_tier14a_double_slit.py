@@ -6,7 +6,7 @@ fall in the bins of the two-slit probability within four standard deviations of 
 count. The geometry is illustrative and unverified (docs/notes/tier_notes/tier14a.md).
 """
 
-from simulation.wave_runs import double_slit_buildup
+from simulation.mechanics.wave_runs import double_slit_buildup
 
 
 def test_the_seeded_buildup_follows_the_two_slit_pattern_within_four_sigma():

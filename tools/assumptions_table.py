@@ -4,7 +4,7 @@
     python tools/assumptions_table.py --check  say whether every file and the index are current; the exit code
 
 The rows are read from simulation.readings.assumptions_held(), which discovers every registry by package
-(simulation/registry.py, owner item 111): a new tier adds its own registry module and this writes its own file.
+(simulation/epistemic/registry.py, owner item 111): a new tier adds its own registry module and this writes its own file.
 Each row gives an assumption's id, tier, layer and title, in the order of the id: a tier's sub-tiers (13a, 13b) follow
 one another. The former id, from before the renaming of 2026-10-06, is kept from the file as it stands; an assumption
 made since has none ("-").
@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from simulation.readings import assumptions_held  # noqa: E402
+from simulation.observables.readings import assumptions_held  # noqa: E402
 
 DOC = ROOT / "docs" / "notes" / "ASSUMPTIONS.md"
 DIR = ROOT / "docs" / "notes" / "assumptions"
@@ -61,7 +61,7 @@ def tier_file(number, entries, former):
     return (
         f"# Assumptions of Tier {number}\n\n"
         "The assumptions the registries hold for this tier, engine and simulation, written by "
-        "`tools/assumptions_table.py` from the registries (`simulation/registry.py`). Do not edit by hand.\n\n"
+        "`tools/assumptions_table.py` from the registries (`simulation/epistemic/registry.py`). Do not edit by hand.\n\n"
         + HEADER
         + rows
     )

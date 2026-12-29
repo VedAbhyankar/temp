@@ -9,7 +9,7 @@ the two stretches. A change with an end adds only until that end: from 4 s the b
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,

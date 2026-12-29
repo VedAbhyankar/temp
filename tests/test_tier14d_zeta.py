@@ -7,7 +7,7 @@ import math
 
 import pytest
 
-from mathematics.zeta import zeta_enclosure, zeta_three, zeta_three_halves
+from mathematics.special.zeta import zeta_enclosure, zeta_three, zeta_three_halves
 
 ZETA_THREE_HALVES = 2.612375348685488
 ZETA_THREE = 1.2020569031595942

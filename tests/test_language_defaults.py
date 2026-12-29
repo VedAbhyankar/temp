@@ -11,8 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from simulation import registry
-from simulation.language import check, defaults, errors, parser, tables
+from simulation.epistemic import registry
+from simulation.language.checker import check, defaults
+from simulation.language.frontend import errors, parser, tables
 from simulation.scene import Scene
 
 ROOT = Path(__file__).resolve().parents[1]

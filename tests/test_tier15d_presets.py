@@ -3,13 +3,13 @@ explainer prints, checked against the engine."""
 
 import math
 
-from mathematics.quantity import SECOND, Quantity
+from mathematics.core.quantity import SECOND, Quantity
 from simulation.datasets.hulse_taylor import ADVANCE, ECCENTRICITY, EINSTEIN_DELAY, PERIOD
 from physics.relativity.general.inspiral import (
     cumulative_periastron_shift,
     timing_period_derivative,
 )
-from simulation import readings
+from simulation.observables import readings
 from simulation.datasets import find
 from simulation.presets import find_preset
 from simulation.presets.tier15d import hulse_taylor_decay

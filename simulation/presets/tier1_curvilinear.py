@@ -5,13 +5,9 @@ cut over: language_spec.md 11.4). The evidence of three of them stays a Python f
 
 Proof: tier1.md, "Methods and proofs", `tier1_curvilinear.py`, the module."""
 
-from mathematics.quantity import (
-    DIMENSIONLESS,
-    SECOND,
-    decimal,
-)
-from mathematics.angles import PI
-from simulation.data import ModelError
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, decimal
+from mathematics.special.angles import PI
+from simulation.epistemic.data import ModelError
 from simulation.datasets.huygens_centrifuga import HUYGENS_FALL
 from simulation.datasets.lunar_orbit import (
     LUNAR_ORBIT,
@@ -28,7 +24,7 @@ from simulation.datasets.moon_test import (
     newton_period,
 )
 from simulation.presets.programs import from_programs
-from simulation.uniform_field import surface_pull
+from simulation.mechanics.uniform_field import surface_pull
 
 
 def _huygens_fall_evidence(scene):

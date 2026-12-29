@@ -1,14 +1,14 @@
 """The simulation layer's assumptions of Tier 11, as a registry of its own (consolidation item 111).
 
-Moved from simulation/optics_assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/optics_assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption
 
 _OPTICS = "simulation.mixins.optics"
-_READ = "simulation.optics_readings"
+_READ = "simulation.observables.optics_readings"
 _BENCH = "simulation.mixins.wave_bench"
-_SHEETS = "simulation.wave_bench_sheets"
+_SHEETS = "simulation.observables.wave_bench_sheets"
 _TESTS = "tests/test_tier11d_scene.py::"
 _BENCH_TESTS = "tests/test_tier11d_wave_bench.py::"
 _TESTS7 = _BENCH_TESTS

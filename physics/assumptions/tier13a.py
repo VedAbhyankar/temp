@@ -49,7 +49,7 @@ ASSUMPTIONS = (
             f"{_PKG}.checked_diffusivity",
             f"{_PKG}.checked_signs",
             f"{_PKG}.run",
-            "simulation.flow_bends",
+            "simulation.epistemic.flow_bends",
             "simulation.mixins.grid_field.GridFieldMixin.add_field",
         ],
         [
@@ -155,7 +155,7 @@ ASSUMPTIONS = (
             f"{_PROJ}.project",
             f"{_PROJ}.advect_self",
             f"{_PROJ}.VelocityField.at",
-            "simulation.flow_bends",
+            "simulation.epistemic.flow_bends",
             "simulation.mixins.flow_grid.FlowField._tick",
         ],
         [
@@ -197,7 +197,7 @@ ASSUMPTIONS = (
             f"{_CAV}.richardson",
             f"{_CAV}.checked_reynolds",
             f"{_CAV}.checked_signs",
-            "simulation.flow_bends",
+            "simulation.epistemic.flow_bends",
         ],
         [
             f"{_CAV_TESTS}test_the_cavity_minimum_extrapolated_from_three_grids_agrees_with_ghia",
@@ -392,5 +392,5 @@ ASSUMPTIONS = (
     ),
 )
 
-TIER = 13  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 13  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

@@ -16,10 +16,10 @@ from functools import lru_cache
 
 from book_figures.ch0_marks import Frame, dots, key, line, number, segment, svg, text, ticks
 from book_figures.floats import neumaier_sum
-from mathematics.quantity import DIMENSIONLESS, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
 from physics.gravitation.units import G, SUN_GM
 from physics.relativity.general import inspiral
-from simulation.data import compare
+from simulation.epistemic.data import compare
 from simulation.datasets.hulse_taylor import (
     ADVANCE,
     ECCENTRICITY,

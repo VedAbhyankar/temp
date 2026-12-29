@@ -19,7 +19,7 @@ ASSUMPTIONS = (
         "after a step, and nothing in a step uses it. Checked by checked_mass and "
         "checked_vector in momentum.of for the mass and the velocity; the "
         "law m v is the function.",
-        [f"{_MOMENTUM}.of", "mathematics.units_momentum"],
+        [f"{_MOMENTUM}.of", "mathematics.core.units_momentum"],
         [f"{_TESTS}test_momentum_is_mass_times_velocity_and_an_impulse_is_the_change_it_makes"],
     ),
     Assumption(
@@ -50,7 +50,7 @@ ASSUMPTIONS = (
             "physics.collision.impulse.inverse_effective_mass",
             "physics.collision.declared.row",
             "physics.collision.declared.reaction_spread",
-            "simulation.contacts._checked",
+            "simulation.mechanics.contacts._checked",
             "simulation.scene.Scene._refuse_bent_reaction",
         ],
         [
@@ -154,5 +154,5 @@ ASSUMPTIONS = (
     ),
 )
 
-TIER = 4  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 4  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

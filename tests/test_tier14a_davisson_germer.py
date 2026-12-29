@@ -14,10 +14,10 @@ for 65 V (Table I, p. 722). The figures are traced in docs/notes/tier_notes/tier
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity
-from mathematics.angles import PI, polar
-from mathematics.handedness import reflect
-from mathematics.vector import Vector2
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity
+from mathematics.special.angles import PI, polar
+from mathematics.geometry.handedness import reflect
+from mathematics.geometry.vector import Vector2
 from physics.quantum.waves import diffraction
 
 ANGSTROM = 1e-10

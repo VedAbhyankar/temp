@@ -26,7 +26,7 @@ def test_the_huygens_preset_holds_the_records_g_and_no_other():
 
 
 def test_huygens_printed_fall_in_one_second_gives_g_within_its_range_of_the_modern_value():
-    from mathematics.quantity import METRE
+    from mathematics.core.quantity import METRE
     from simulation.datasets.huygens_centrifuga import HUYGENS_FALL, HUYGENS_G
 
     assert HUYGENS_FALL.value.dimension == METRE
@@ -39,8 +39,14 @@ def test_huygens_printed_fall_in_one_second_gives_g_within_its_range_of_the_mode
 def test_the_faller_reaches_6_m_per_s_at_one_third_of_a_second_and_the_stop_is_the_step_that_notices_it():
     # Stop 1 review (HUYGENS_THEOREMS_ON_CIRCLES): the event is located by its window and calculator, and the stop
     # reads the speed at the step's end (A0.28), one step past the event, as every watch's stop does.
-    from mathematics.quantity import decimal, METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND
-    from mathematics.vector import Vector2
+    from mathematics.core.quantity import (
+        decimal,
+        METRE,
+        METRE_PER_SECOND,
+        METRE_PER_SECOND_SQUARED,
+        SECOND,
+    )
+    from mathematics.geometry.vector import Vector2
     from simulation import presets
     from simulation.scene import Scene
 

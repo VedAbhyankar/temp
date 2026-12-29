@@ -56,7 +56,7 @@ TIER = (17, "c")  # the tier that introduced this module
 
 import math
 
-from mathematics.montecarlo import estimate
+from mathematics.spectral.montecarlo import estimate
 from physics.fields.lattice import u1_lattice as u1
 
 TWO_PI = 2.0 * math.pi

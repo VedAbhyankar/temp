@@ -473,8 +473,8 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="119"></span>
 <span class="ln" data-n="120">    parts = {<span class="t-s">"centre"</span>: centre, <span class="t-s">"radius"</span>: radius, <span class="t-s">"phase"</span>: phase, <span class="t-s">"rate"</span>: rate, <span class="t-s">"rate_change"</span>: alpha}</span>
 <span class="ln" data-n="121">    <span class="t-k">return</span> Path(<span class="t-s">"circle"</span>, parts, r, v, a, bound)</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
-<span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.core.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from mathematics.geometry.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; from physics.kinematics import curvilinear</span>
 <span class="in">&gt;&gt;&gt; centre = Vector2(0.0 * METRE, 0.0 * METRE)</span>
 <span class="in">&gt;&gt;&gt; stone = curvilinear.circle(centre, decimal("2", METRE), Quantity(0.0), decimal("3", SECOND**-1))</span>
@@ -558,7 +558,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="refused">
   <h2><span class="sec">§4</span>Where the frame does not exist</h2>
   <p>T needs a direction of motion. A point on the rim of a rolling wheel stops each time it touches the ground, and there its speed's range holds zero: T, N and ρ are refused <a class="aid" href="correctness.html#assumption-A1.21">A1.21</a>. N needs a turn: on the S-bend's crossing the normal part's range holds zero: N has no direction and ρ is unbounded, infinite at the exact crossing where the osculating circle becomes the tangent line, so the curvature is reported with no N and no ρ <a class="aid" href="correctness.html#assumption-A1.22">A1.22</a>.</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.angles import PI</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.special.angles import PI</span>
 <span class="in">&gt;&gt;&gt; rim = curvilinear.cycloid(centre, decimal("0.336", METRE), decimal("20", SECOND**-1))</span>
 <span class="in">&gt;&gt;&gt; curvilinear.intrinsic(rim.state(decimal("0.314", SECOND))).radius</span>
 <span class="out">Quantity(0.0021405255196763743, m, radius=4.7719163689952104e-12)</span>

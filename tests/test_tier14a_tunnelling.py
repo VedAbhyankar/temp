@@ -7,7 +7,7 @@ The plane-wave closed form at the mean energy is not the packet's value: the pac
 energies averages it, and the test uses the average over the packet's momentum distribution.
 """
 
-from simulation.wave_runs import tunnelling_barrier
+from simulation.mechanics.wave_runs import tunnelling_barrier
 
 
 def test_a_packet_tunnels_through_a_barrier_at_the_packet_averaged_transmission():

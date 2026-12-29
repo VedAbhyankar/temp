@@ -12,7 +12,7 @@ Each number is read from the scene and checked against the closed form.
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -22,7 +22,7 @@ from mathematics.quantity import (
 )
 from physics.kinematics import line_closed_form as closed_form
 from simulation.scene import Scene
-from simulation.uniform_field import surface_pull
+from simulation.mechanics.uniform_field import surface_pull
 
 THROW_SPEED = decimal("20", METRE_PER_SECOND)
 AT_REST = 0.0 * METRE_PER_SECOND

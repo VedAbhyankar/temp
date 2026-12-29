@@ -21,7 +21,7 @@ import ctypes
 import math
 from typing import Callable, Sequence
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -29,8 +29,8 @@ from mathematics.quantity import (
     Quantity,
     sqrt as q_sqrt,
 )
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_energy import JOULE
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.core.units_energy import JOULE
 from physics.quantum.waves.constants import ELECTRON_MASS, HBAR
 from simulation.solvers.codegen import build_float_library
 

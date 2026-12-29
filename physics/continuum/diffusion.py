@@ -30,7 +30,7 @@ TIER = (13, "a")  # the tier that introduced this module
 
 import math
 
-from mathematics.enforcement import PRECONDITION, enforce
+from mathematics.core.enforcement import PRECONDITION, enforce
 
 POSITIVE = "positive"  # our universe's diffusivity: D above zero, heat runs forward (A13a.0.2)
 SIGNS = (POSITIVE, "either")  # the rules a universe may bend A13a.0.2 to: "either" admits D below zero too

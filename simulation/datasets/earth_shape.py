@@ -19,8 +19,8 @@ flattening, each with its standard uncertainty; the Earth's rate of turning is G
 value, Table 1.2. Conventions: docs/guides/data.md.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, decimal
-from simulation.data import Dataset, Measurement, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE, decimal
+from simulation.epistemic.data import Dataset, Measurement, Source, measured, stated
 
 HUYGENS_1690 = Source(
     "C. Huygens, Discours de la cause de la pesanteur, printed with the Traite de la lumiere "

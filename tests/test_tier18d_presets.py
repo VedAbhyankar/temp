@@ -5,10 +5,11 @@ import re
 
 import pytest
 
-from mathematics import quantity
+from mathematics.core import quantity
 from physics.cosmology.recombination.optical_depth import OMEGA_M, OMEGA_M_SIGMA, OMEGA_R
 from physics.cosmology.growth import growth, jeans
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 from simulation.datasets.cosmology import PLANCK_Z_STAR
 from simulation.presets.tier18d import TIER18D_PRESETS
 from simulation.scene import Scene

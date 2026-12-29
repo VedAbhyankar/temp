@@ -12,7 +12,7 @@ The GUM states the aim and its limit in two sentences: the objective of a measur
 
 The definition speaks of the values that could reasonably be attributed to the measurand, a spread of values. The VIM explains the choice. In the older "Error Approach" the aim was an estimate as close as possible to a single true value, with random and systematic errors treated apart and "only an upper limit of the absolute value of the total error" estimated; in the "Uncertainty Approach" of the GUM, the information from a measurement "only permits assignment of an interval of reasonable values to the measurand".[@jcgm2012vim, Introduction] The error of a result, its measured value less the true value, is unknowable, since the true value is.[@jcgm2012vim, 2.11, 2.16] An uncertainty is computed from what is known: the scatter of readings, a calibration, a bound a source states.
 
-When the parameter is a standard deviation, it is the result's {{define:standard uncertainty}}, written u or, in this book, σ.[@jcgm2008gum, 2.3.1] The engine's `simulation.data.Measurement` holds a measured value with its σ and its source, and every measured figure in the book enters through it (A0.40).
+When the parameter is a standard deviation, it is the result's {{define:standard uncertainty}}, written u or, in this book, σ.[@jcgm2008gum, 2.3.1] The engine's `simulation.epistemic.data.Measurement` holds a measured value with its σ and its source, and every measured figure in the book enters through it (A0.40).
 
 ## Type A: the scatter of repeated readings {#sec:type-a}
 
@@ -67,8 +67,8 @@ u² = (1/(2a)) ∫_{−a}^{a} x² dx = a²/3,  so  u = a/√3.  {#eq:rectangular
 The engine's `kind="maximum"` divides by √3. The GUM's example is a handbook's coefficient of thermal expansion of copper, 16.52 × 10⁻⁶ °C⁻¹, whose error "should not exceed 0.40 × 10⁻⁶ °C⁻¹"; equation {{num:eq:rectangular}} gives u = 0.23 × 10⁻⁶ °C⁻¹.[@jcgm2008gum, 4.3.7] Both conversions, worked by the engine on the GUM's examples (the machinist's length of 10.11 mm with a probable error of 0.04 mm, from 4.3.5; the dimension of the coefficient is left out, as `measured` takes the figures as they are printed):
 
 {{session}}
->>> from mathematics.quantity import DIMENSIONLESS, METRE
->>> from simulation.data import Source, measured
+>>> from mathematics.core.quantity import DIMENSIONLESS, METRE
+>>> from simulation.epistemic.data import Source, measured
 >>> gum = Source("JCGM 100:2008", where="4.3.5 and 4.3.7, the examples")
 >>> measured("a machined length", "0.01011", "0.00004", METRE, gum, kind="probable").sigma
 >>> measured("copper's expansion, per degree", "16.52e-6", "0.40e-6", DIMENSIONLESS, gum, kind="maximum").sigma
@@ -151,13 +151,13 @@ To compare a theory with a measurement is to ask whether the measured value and 
 
 z = |P − m| / σ,  {#eq:separation}
 
-and, since a prediction is itself a range, takes the least z that the prediction's range allows. The verdict of `simulation.data.compare` is that the two *agree* when the least z is at most 3, *disagree* when it exceeds 5, and stand *in tension* between (A0.40). The thresholds are those of {{ref:ch:P2}}: under a normal distribution a deviation beyond 3σ either way has a probability of 0.27 %, and one beyond 5σ in a given direction 2.9 × 10⁻⁷, the significance particle physics has long asked before it announces a discovery.[@lyons2013discovering] Each verdict is labelled statistical.
+and, since a prediction is itself a range, takes the least z that the prediction's range allows. The verdict of `simulation.epistemic.data.compare` is that the two *agree* when the least z is at most 3, *disagree* when it exceeds 5, and stand *in tension* between (A0.40). The thresholds are those of {{ref:ch:P2}}: under a normal distribution a deviation beyond 3σ either way has a probability of 0.27 %, and one beyond 5σ in a given direction 2.9 × 10⁻⁷, the significance particle physics has long asked before it announces a discovery.[@lyons2013discovering] Each verdict is labelled statistical.
 
 {{ref:fig:verdicts}} sets the book's measured data with a σ beside their predictions. Cavendish's density agrees with Newton's law at 1.6σ. The power of the time on folio 107v agrees with the law of squares at 0.7σ with its first distance read as 33, and stands in tension with it at 3.9σ read as 32; a uniform speed misses it by 278σ. The power of the height on folio 116v agrees with the semi-parabola, b = ½, at 1.0σ, and disagrees with a distance in proportion to the height at 33σ.
 
 ::: figure verdicts
 {{svg:appc.verdicts_on_data}}
-The verdicts of `simulation.data.compare` on the measured data of Parts I to III that carry a standard uncertainty, each dot the least separation the prediction's range allows, on a logarithmic scale: green within 3σ (agrees), amber between 3σ and 5σ (in tension), pink beyond 5σ (disagrees). Cavendish's σ is Type A from his 29 readings; the folios' σ come from their scatter about a power law with a free power, which tests any one power.
+The verdicts of `simulation.epistemic.data.compare` on the measured data of Parts I to III that carry a standard uncertainty, each dot the least separation the prediction's range allows, on a logarithmic scale: green within 3σ (agrees), amber between 3σ and 5σ (in tension), pink beyond 5σ (disagrees). Cavendish's σ is Type A from his 29 readings; the folios' σ come from their scatter about a power law with a free power, which tests any one power.
 :::
 
 Two kinds of measured figure take no verdict in σ. A bound is an *upper limit*: Newton{{index:Newton, Isaac!collision experiments}} found the changes of motion in his pendulum collisions equal "without an error of 3 inches" in descents of at least 8 feet, which the engine reads as unequal by at most 1/32 of the motion; a prediction beside it is allowed when some value it allows lies at or below the bound, and excluded otherwise (A0.40).[@newton1729, Axioms, Scholium] The third law predicts zero inequality, and is allowed. A figure with its σ unknown, Newton's 5 to 9, gives the verdict "undecided", which the engine prints as such.
@@ -166,7 +166,7 @@ The rule is a convention, and its weak points are those of its inputs. A σ esti
 
 ::: figure verdict-applet
 {{applet:appc.verdict}}
-The verdict of `simulation.data.compare`, worked in your browser on the port of the engine's arithmetic. Choose a measurement from the book's data and a prediction, then move the prediction by whole and half standard uncertainties: the readout gives the separation at the values and the least separation the prediction's range allows, and the verdict changes at 3σ and at 5σ. Look at Cavendish's own 5.48 beside the mean of his readings as printed: 0.8σ apart.
+The verdict of `simulation.epistemic.data.compare`, worked in your browser on the port of the engine's arithmetic. Choose a measurement from the book's data and a prediction, then move the prediction by whole and half standard uncertainties: the readout gives the separation at the values and the least separation the prediction's range allows, and the verdict changes at 3σ and at 5σ. Look at Cavendish's own 5.48 beside the mean of his readings as printed: 0.8σ apart.
 :::
 
 ## A measured range and a proven range {#sec:two-kinds}
@@ -229,7 +229,7 @@ The two means with their uncertainties from equation {{num:eq:mean-uncertainty}}
 :::
 
 ::: problem folio-116v-fit computational
-Fit d = c hᵇ to folio 116v's five distances, 800, 1172, 1328, 1340 and 1500 punti at heights 300, 600, 800, 828 and 1000 punti, by equations {{num:eq:slope}} and {{num:eq:slope-uncertainty}}, and give the verdicts on b = ½ and b = 1 with `simulation.data.compare`.
+Fit d = c hᵇ to folio 116v's five distances, 800, 1172, 1328, 1340 and 1500 punti at heights 300, 600, 800, 828 and 1000 punti, by equations {{num:eq:slope}} and {{num:eq:slope-uncertainty}}, and give the verdicts on b = ½ and b = 1 with `simulation.epistemic.data.compare`.
 ::: shows
 b = 0.515 ± 0.015 on 3 degrees of freedom; 1.0σ from ½, agreement; 33σ from 1, disagreement; the same numbers as `GALILEO["Folio 116v, the power of the height"]`.
 :::
@@ -242,4 +242,4 @@ b = 0.515 ± 0.015 on 3 degrees of freedom; 1.0σ from ½, agreement; 33σ from 
 - [@gauss1857theory, arts. 172–186]: the normal law of errors, and least squares derived from it.
 - [@stigler1977robust]: Cavendish's readings and others, used to test estimators on real data.
 - [@mohr2012codata]: a modern least-squares adjustment of the constants, with the Birge ratio at work.
-- The engine's conventions for measured data are `docs/guides/data.md`; the assumption they rest on, A0.40, is in `simulation/assumptions.py`, and the code is `simulation/data.py`.
+- The engine's conventions for measured data are `docs/guides/data.md`; the assumption they rest on, A0.40, is in `simulation/epistemic/assumptions.py`, and the code is `simulation/epistemic/data.py`.

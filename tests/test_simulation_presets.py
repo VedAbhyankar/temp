@@ -27,8 +27,8 @@ import pytest
 
 from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
 
-from mathematics import quantity
-from mathematics.quantity import (
+from mathematics.core import quantity
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -37,7 +37,8 @@ from mathematics.quantity import (
     decimal,
     quoted,
 )
-from simulation import presets, readings, run_cache
+from simulation import presets, run_cache
+from simulation.observables import readings
 
 TIER0 = [
     preset for preset in presets.ALL if preset.tier == 0 and preset not in TIER0_HISTORY_PRESETS

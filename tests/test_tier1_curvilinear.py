@@ -9,7 +9,7 @@ from fractions import Fraction
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -20,9 +20,9 @@ from mathematics.quantity import (
     decimal,
 )
 from physics.kinematics import curvilinear as path
-from mathematics.angles import PI, degrees, polar, sin
-from mathematics.vector import AxisCountError, Vector, Vector2, Vector3
-from mathematics.vector import agrees as vectors_agree
+from mathematics.special.angles import PI, degrees, polar, sin
+from mathematics.geometry.vector import AxisCountError, Vector, Vector2, Vector3
+from mathematics.geometry.vector import agrees as vectors_agree
 
 PS, PS2 = SECOND**-1, SECOND**-2
 ORIGIN = Vector2(0.0 * METRE, 0.0 * METRE)

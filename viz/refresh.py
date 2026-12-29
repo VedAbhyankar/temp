@@ -10,17 +10,17 @@ from bisect import bisect_left
 
 from PySide6.QtGui import QIcon
 
-from simulation import readings, system_readings
+from simulation.observables import readings, system_readings
 from simulation.mixins import rockets
-from simulation.readings import AXIS_NAMES
-from simulation import tiers as ladder
+from simulation.observables.readings import AXIS_NAMES
+from simulation.epistemic import tiers as ladder
 from simulation.scene import ValidationError
 from viz.focus import link_pairs, names_to_ids, run_points
-from viz.formatting import body_label, figure_text
-from viz.graph_view import MOST_POINTS, thinned
-from viz.icons import dot
-from viz.space_view import force_arrows_of
-from viz import phase_diagram_view, phase_view
+from viz.chrome.formatting import body_label, figure_text
+from viz.views.graph_view import MOST_POINTS, thinned
+from viz.chrome.icons import dot
+from viz.views.space_view import force_arrows_of
+from viz.views import phase_diagram_view, phase_view
 
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
 FIRST_COMPONENT = 1  # a flat or solid scene's graphs first show y: heights, as the upright track

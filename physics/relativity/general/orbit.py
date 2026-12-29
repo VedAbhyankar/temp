@@ -17,7 +17,7 @@ Floats in SI units throughout; the preset carries the Quantities and their range
 
 TIER = (15, "b")  # the tier that introduced this module
 
-from mathematics.spacetime import C
+from mathematics.geometry.spacetime import C
 
 C_SPEED = float(C.value) if hasattr(C, "value") else float(C)
 

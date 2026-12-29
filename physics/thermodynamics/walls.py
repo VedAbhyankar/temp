@@ -18,7 +18,7 @@ TIER = (12, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import METRE, Quantity
+from mathematics.core.quantity import METRE, Quantity
 
 KINDS = ("specular", "thermal", "speed-keeping")
 

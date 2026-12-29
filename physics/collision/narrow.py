@@ -16,7 +16,7 @@ TIER = (7, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import IndeterminateError, Quantity
+from mathematics.core.quantity import IndeterminateError, Quantity
 from physics.rotation.body import perpendicular
 from physics.collision.outline import Polygon, Round, least
 

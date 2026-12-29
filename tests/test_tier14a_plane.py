@@ -5,8 +5,8 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, SECOND
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, SECOND
+from mathematics.core.units_energy import JOULE
 from physics.quantum.waves import plane
 from simulation.scene import Scene
 from simulation.mixins.wave_plane import ACTION
@@ -15,18 +15,18 @@ METRE_PAIR = lambda a, b: [Quantity(a, plane_unit()), Quantity(b, plane_unit())]
 
 
 def plane_unit():
-    from mathematics.quantity import METRE
+    from mathematics.core.quantity import METRE
     return METRE
 
 
 def momentum_pair(a, b):
-    from mathematics.units_momentum import NEWTON_SECOND
+    from mathematics.core.units_momentum import NEWTON_SECOND
     return [Quantity(a, NEWTON_SECOND), Quantity(b, NEWTON_SECOND)]
 
 
 def _scene(hbar, extent=0.06, walls=(), per_wavelength=None, share=None):
-    from mathematics.quantity import METRE
-    from mathematics.units_dynamics import KILOGRAM
+    from mathematics.core.quantity import METRE
+    from mathematics.core.units_dynamics import KILOGRAM
     scene = Scene()
     scene.set_hbar(Quantity(hbar, ACTION))
     scene.add_wave_plane("Ball", Quantity(0.17, KILOGRAM), METRE_PAIR(0.0, 0.0), METRE_PAIR(0.6, 0.4),

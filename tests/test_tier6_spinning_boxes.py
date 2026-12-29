@@ -17,12 +17,12 @@ Tier 6 cannot do. Contact points and impulses at them are Tier 7's.
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.rotation import shapes
 from physics.rotation.body import RigidBody
-from mathematics.units_rotation import RADIAN_PER_SECOND
+from mathematics.core.units_rotation import RADIAN_PER_SECOND
 
 
 @pytest.mark.xfail(

@@ -1,7 +1,7 @@
 """Run a heavy command (a gate: compare_runs, a test suite, language_coverage, a film) in one of a few
 machine-wide slots, waiting for a free one, so parallel agents do not run their gates all at once.
 
-    python tools/queue_run.py [--slots 2] -- python tools/compare_runs.py ...
+    python tools/queue_run.py [--slots 2] -- python tools/bench/compare_runs.py ...
 
 Every worktree shares the slots: lock files in ~/.cache/physics-engine-gates/, held with fcntl for
 the command's life and freed when it exits, killed or not. The wait and the run are logged to stderr.

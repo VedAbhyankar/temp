@@ -23,7 +23,7 @@ def run(argv) -> int:
         print(f"open: {args.file}: no such file.", file=sys.stderr)
         return 2
     if path.suffix == ".world":
-        from simulation.language import toolchain
+        from simulation.language.lowering import toolchain
 
         try:
             toolchain.read_artifact(path.read_text(encoding="utf-8"))

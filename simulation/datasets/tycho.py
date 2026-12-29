@@ -21,8 +21,8 @@ anomaly, is Tycho's solar theory carried into the places; `solar_error` estimate
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, decimal
-from simulation.data import Dataset, Measurement, Source
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, decimal
+from simulation.epistemic.data import Dataset, Measurement, Source
 
 ASTRONOMIA_NOVA = Source(
     "J. Kepler, Astronomia nova aitiologetos, seu physica coelestis, tradita commentariis de "

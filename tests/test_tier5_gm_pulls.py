@@ -6,10 +6,10 @@ pull; given as a mass G M / G, G's range entered twice."""
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, DimensionError, agrees, decimal
-from mathematics.metric import EUCLIDEAN
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, DimensionError, agrees, decimal
+from mathematics.geometry.metric import EUCLIDEAN
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation import fields
 from physics.gravitation.units import EARTH_GM, G, MOON_GM, SUN_GM
 from simulation.presets import find_preset, load

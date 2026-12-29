@@ -40,8 +40,8 @@
   <p class="formula">(3 + ε)² = 9 + 6ε + ε² = 9 + 6ε</p>
   <p>The value is 3² = 9, and the slope is 6, the derivative of <var>x</var>² at 3. Nothing was stepped: the ε² that a step would leave as an error is zero by the rule. Any function built from additions, multiplications, divisions and square roots does the same: give it <var>x</var> + 1ε, and out comes f(<var>x</var>) + f′(<var>x</var>)ε. In the engine a dual is a <code>Quantity</code> with a <code>slope</code> beside its value, both with ranges:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.quantity import *
->>> from mathematics.calculus import Dual
+>>> from mathematics.core.quantity import *
+>>> from mathematics.analysis.calculus import Dual
 >>> x = Dual.of(decimal("3", METRE), Quantity(1.0, DIMENSIONLESS), 1)
 >>> x * x
 >>> (x * x).slope
@@ -52,22 +52,22 @@
 <section id="rules">
   <h2><span class="sec">§3</span>The rules, in code</h2>
   <p>Each operation on a dual applies one rule of calculus to the slope. A sum's slope is the sum of the slopes. A product's is the product rule, (<var>a</var> + <var>a</var>′ε)(<var>b</var> + <var>b</var>′ε) = <var>ab</var> + (<var>a</var>′<var>b</var> + <var>ab</var>′)ε:</p>
-  {{code:mathematics/calculus.py:Dual.__mul__}}
+  {{code:mathematics/analysis/calculus.py:Dual.__mul__}}
   <p>A quotient's is the quotient rule, (<var>a</var>/<var>b</var>)′ = (<var>a</var>′<var>b</var> − <var>ab</var>′)/<var>b</var>²:</p>
-  {{code:mathematics/calculus.py:Dual.__truediv__}}
+  {{code:mathematics/analysis/calculus.py:Dual.__truediv__}}
   <p>A square root's is the chain rule, d√<var>u</var> = d<var>u</var> / (2√<var>u</var>), which a distance √(<var>d</var>·<var>d</var>) needs:</p>
-  {{code:mathematics/calculus.py:sqrt}}
+  {{code:mathematics/analysis/calculus.py:sqrt}}
   <p>Every product, quotient and root inside these rules is the engine's own interval arithmetic, so the slope's range is proven exactly as the value's is.</p>
 </section>
 
 <section id="partial">
   <h2><span class="sec">§4</span>One axis at a time</h2>
   <p>A field is a function of a place, a vector. To find its slope along one axis, the partial derivative ∂f/∂<var>x</var><sub><var>k</var></sub>, the engine seeds the place along that axis: each component becomes a dual, with slope 1 on axis <var>k</var> and 0 on the others, and the field is worked out once at that seeded place.</p>
-  {{code:mathematics/calculus.py:_seeded}}
-  {{code:mathematics/calculus.py:partial}}
+  {{code:mathematics/analysis/calculus.py:_seeded}}
+  {{code:mathematics/analysis/calculus.py:partial}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.vector import Vector2
->>> from mathematics.calculus import partial, gradient, divergence, curl
+>>> from mathematics.geometry.vector import Vector2
+>>> from mathematics.analysis.calculus import partial, gradient, divergence, curl
 >>> here = Vector2(decimal("3", METRE), decimal("4", METRE))
 >>> partial(lambda place: place[0] * place[0], here, 0)
 >>> partial(lambda place: place[0] * place[0], here, 1)
@@ -78,11 +78,11 @@
 <section id="gradient">
   <h2><span class="sec">§5</span>The gradient: potential to field</h2>
   <p>The potential φ is a scalar field: one number at each place, in J/kg. The gradient is the vector of its partial derivatives, ∇φ = (∂φ/∂<var>x</var>, ∂φ/∂<var>y</var>), and points the way φ rises fastest. The field g, the force per kilogram, is its negative, g = −∇φ: a body is pulled downhill in potential. A body's potential energy is U = <var>m</var>φ and the force on it F = <var>m</var>g = −∇U.</p>
-  {{code:mathematics/calculus.py:gradient}}
+  {{code:mathematics/analysis/calculus.py:gradient}}
   <p>Newton's potential of a 10¹² kg mass, φ = −G<var>M</var>/<var>r</var>, at (3, 4) m, 5 m away:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.units_dynamics import KILOGRAM
->>> from mathematics import calculus
+>>> from mathematics.core.units_dynamics import KILOGRAM
+>>> from mathematics.analysis import calculus
 >>> from physics.gravitation.units import G
 >>> M = decimal("1e12", KILOGRAM)
 >>> def phi(place): return -(G * M) / calculus.sqrt(place.dot(place))
@@ -98,8 +98,8 @@
 <section id="divcurl">
   <h2><span class="sec">§6</span>Divergence and curl</h2>
   <p>A vector field has two slopes that mean something on their own. The <em>divergence</em>, ∇·F = ∂F<sub><var>x</var></sub>/∂<var>x</var> + ∂F<sub><var>y</var></sub>/∂<var>y</var>, is how much a small box at the place lets out per unit of its volume: positive where the field spreads from a source. The <em>curl</em>, in a plane the number ∂F<sub><var>y</var></sub>/∂<var>x</var> − ∂F<sub><var>x</var></sub>/∂<var>y</var>, is how much the field turns round the place: by Stokes's theorem, a small loop's circulation ∮F·d<var>l</var> is the curl times the loop's area. For a force that circulation is the work it does round the loop.</p>
-  {{code:mathematics/calculus.py:divergence}}
-  {{code:mathematics/calculus.py:curl}}
+  {{code:mathematics/analysis/calculus.py:divergence}}
+  {{code:mathematics/analysis/calculus.py:curl}}
   <p>Two fields show the difference: one that spreads straight out, F = (<var>x</var>, <var>y</var>), and one that turns, F = (−<var>y</var>, <var>x</var>), each per second squared.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> rate = Quantity(1.0, DIMENSIONLESS / (SECOND * SECOND))
@@ -114,7 +114,7 @@
 <section id="nested">
   <h2><span class="sec">§7</span>Slopes of slopes</h2>
   <p>The field g = −∇φ is itself found by differentiating. Its curl needs the slopes of those slopes: second derivatives of φ. The engine nests duals: a dual's value and slope may themselves be duals of an earlier seed. Each seed has a tag, a later seed's larger, and where a dual of one seed meets a dual of another, the later treats the earlier as a constant.</p>
-  {{code:mathematics/calculus.py:Dual._meets}}
+  {{code:mathematics/analysis/calculus.py:Dual._meets}}
   <p>Without the tags, two slopes taken along different axes could be added together by mistake, the error Siskind and Pearlmutter named "perturbation confusion". With them, ∂²φ/∂<var>x</var>∂<var>y</var> comes out the same in either order, as it must for a smooth φ, and the curl of −∇φ is zero within its range:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> print(partial(lambda p: partial(phi, p, 0), here, 1))
@@ -129,7 +129,7 @@
   {{svg:taxicab_fields}}
   <p>The law's curl at (6, 8) m, worked out by the engine, has a range clear of zero. So it turns, does work round a loop, and is the negative gradient of no energy. In Euclidean space the same law's curl is zero within its range <a class="aid" href="correctness.html#assumption-A5.19">A5.19</a>:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.metric import EUCLIDEAN, MANHATTAN
+>>> from mathematics.geometry.metric import EUCLIDEAN, MANHATTAN
 >>> from physics.gravitation import fields
 >>> law = fields.Gravitation("force")
 >>> moon, planet = Vector2(decimal("6", METRE), decimal("8", METRE)), Vector2(0.0 * METRE, 0.0 * METRE)
@@ -142,7 +142,7 @@
 <section id="corner">
   <h2><span class="sec">§9</span>Where there is no slope</h2>
   <p>|<var>x</var>| has a corner at zero: its slope is −1 on one side and +1 on the other, and at zero it has none. A dual whose value may be zero, within its range, refuses to take a size: it will not pick a side:</p>
-  {{code:mathematics/calculus.py:Dual.__abs__}}
+  {{code:mathematics/analysis/calculus.py:Dual.__abs__}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> abs(Dual.of(0.0 * METRE, Quantity(1.0, DIMENSIONLESS), 2))
 {{/session}}</code></pre></div></div>

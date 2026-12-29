@@ -14,7 +14,7 @@ Derivation: docs/notes/tier_notes/tier11a.md, "The force from a Lagrangian".
 
 TIER = (11, "a")  # the tier that introduced this module
 
-from mathematics.quantity import METRE
+from mathematics.core.quantity import METRE
 from physics.analytical.coordinates import Coordinates
 from physics.analytical.lagrangian import LagrangianSystem
 

@@ -16,7 +16,7 @@ The machine prints each number with as many digits as it takes to tell that numb
 None of this is an error of the recipe, which is exact here. It is an error of the arithmetic: a machine holds only certain numbers, and every result that falls between two of them is moved to one of them. What a computed number is worth depends on which numbers those are and how the machine chooses among them.
 
 ::: sim
-The interlude's numbers are computed as the book is built, from `tools/book_figures/inta.py`, with Python's floats, which are binary64 numbers, `fractions.Fraction` for exact checks, and the arithmetic of `mathematics/quantity.py`. `inta.recipe_rows("0.1")` runs the recipe of the table in binary64, in exact fractions of the decimals 9.80665 and 0.1, and as enclosures; `inta.recipe_ratios("0.1")` gives the four quotients.
+The interlude's numbers are computed as the book is built, from `tools/book_figures/inta.py`, with Python's floats, which are binary64 numbers, `fractions.Fraction` for exact checks, and the arithmetic of `mathematics/core/quantity.py`. `inta.recipe_rows("0.1")` runs the recipe of the table in binary64, in exact fractions of the decimals 9.80665 and 0.1, and as enclosures; `inta.recipe_ratios("0.1")` gives the four quotients.
 
 {{session}}
 >>> import math
@@ -231,10 +231,10 @@ e = fl(a b − p),  {#eq:two-product}
 exact because a b − p is a binary64 number and fl leaves such a number where it is. The two methods are called TwoProduct{{index:TwoProduct}}. For the first beat of the recipe, TwoProduct on the stored g and dt gives e = −1.2175538355307939 × 10⁻¹⁷: the computed gain 0.980665 is too large by that much.
 
 ::: sim
-`_two_sum` in `mathematics/quantity.py` is equation {{num:eq:two-sum}} as the engine computes it, and `_two_product` is Dekker's split, refused (its error returned as `None`) for an operand outside 2⁻⁴⁵⁰ to 2⁴⁵⁰, where the split could overflow or the error underflow. The module checks as it loads that the machine rounds to nearest with ties to even (A0.7): 1 + 2⁻⁵³ must give 1, (1 + 2⁻⁵²) + 2⁻⁵³ must give 1 + 2⁻⁵¹, and 2⁵³ + 1 must give 2⁵³, and results below the normal range must be kept; a machine that fails any of them raises `ArithmeticError` before any enclosure is computed.
+`_two_sum` in `mathematics/core/quantity.py` is equation {{num:eq:two-sum}} as the engine computes it, and `_two_product` is Dekker's split, refused (its error returned as `None`) for an operand outside 2⁻⁴⁵⁰ to 2⁴⁵⁰, where the split could overflow or the error underflow. The module checks as it loads that the machine rounds to nearest with ties to even (A0.7): 1 + 2⁻⁵³ must give 1, (1 + 2⁻⁵²) + 2⁻⁵³ must give 1 + 2⁻⁵¹, and 2⁵³ + 1 must give 2⁵³, and results below the normal range must be kept; a machine that fails any of them raises `ArithmeticError` before any enclosure is computed.
 
 {{session}}
->>> from mathematics.quantity import _two_sum, _two_product
+>>> from mathematics.core.quantity import _two_sum, _two_product
 >>> _two_sum(149597870700.0, 1e-05)
 >>> _two_sum(0.2, 0.1)
 >>> _two_product(9.80665, 0.1)
@@ -289,10 +289,10 @@ The sum of the stored 0.1 and 0.2, enclosed two ways. The upright marks are thre
 A decimal that the machine cannot hold enters as an enclosure of its own. The tenth lies between the stored 0.1, which is above it by {{ref:ex:tenth}}, and the binary64 number below that, 0.09999999999999999. From there the rules carry the enclosure through every operation, each product's four corners rounded outward by the sign of TwoProduct's error. The machine can also carry one number inside the interval: the plain binary64 result of the same operations, so that a computation with enclosures follows, step for step, the arithmetic of the same computation without them.
 
 ::: sim
-A `Quantity` in `mathematics/quantity.py` holds `value`, `lower` and `upper`: the plain binary64 result and the two ends of its enclosure. `_sum_up` is equation {{num:eq:directed}} for an upper end, and `_corner_low` and `_corner_high` apply it to a product's corners with TwoProduct's error (A0.8). `decimal("0.1", DIMENSIONLESS)` enters a decimal as the stored number with one step outward on each side, since the reading of a decimal does not report which way it rounded; it is wider than the narrowest enclosure by a step.
+A `Quantity` in `mathematics/core/quantity.py` holds `value`, `lower` and `upper`: the plain binary64 result and the two ends of its enclosure. `_sum_up` is equation {{num:eq:directed}} for an upper end, and `_corner_low` and `_corner_high` apply it to a product's corners with TwoProduct's error (A0.8). `decimal("0.1", DIMENSIONLESS)` enters a decimal as the stored number with one step outward on each side, since the reading of a decimal does not report which way it rounded; it is wider than the narrowest enclosure by a step.
 
 {{session}}
->>> from mathematics.quantity import Quantity, decimal, DIMENSIONLESS, METRE
+>>> from mathematics.core.quantity import Quantity, decimal, DIMENSIONLESS, METRE
 >>> x = Quantity(149597870700.0, METRE) + Quantity(1e-05, METRE)
 >>> x.value, x.lower, x.upper
 >>> q = decimal("0.1", DIMENSIONLESS) + decimal("0.2", DIMENSIONLESS)

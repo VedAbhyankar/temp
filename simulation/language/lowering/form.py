@@ -1,0 +1,549 @@
+"""The intermediate form (I1 to I5): plain data with no Scene in it, and its JSON.
+
+A program lowers to one Form: Scene calls with their arguments by parameter name (I2), in six phases (I3). A quantity
+holds its three binary64 numbers, written in the JSON as repr writes them, so the JSON reads back to the same bits (I4).
+An argument's "cause" key is written where it has a cause or a default. A question is its kind, span, label and
+operands. Two forms are equal when their parsed JSON is equal. This module imports no Scene and no physics.
+"""
+
+import json
+import re
+from dataclasses import dataclass, field, fields
+
+from mathematics.core.quantity import Dimension, Quantity
+
+PHASES = (1, 2, 3, 4, 5, 6)  # I3
+_SPAN = re.compile(r"^(.+):(\d+):(\d+)-(\d+)$")  # E1 as text: FILE:LINE:FIRST-LAST (I5)
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _is_int(n):
+    return isinstance(n, int) and not isinstance(n, bool)
+
+
+def _check_span(span):
+    m = _SPAN.match(span)
+    if m is None or int(m.group(2)) < 1 or int(m.group(3)) < 1 or int(m.group(4)) < int(m.group(3)):
+        raise ValueError(f"a span is FILE:LINE:FIRST-LAST with the columns in order, not {span!r} (E1)")
+    return span
+
+
+def _check_sha(sha):
+    if not _SHA256.match(sha):
+        raise ValueError(f"a SHA-256 hash is 64 lower-case hex digits, not {sha!r} (D20)")
+    return sha
+
+
+# --- values (I4) -------------------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class QuantityValue:
+    """A quantity: its value and its two ends (binary64), its dimension's five exponents, and its angle exponent (S11).
+
+    The ends are checked by Quantity.from_ends, the engine's own check (A0.8, A0.2)."""
+
+    value: float
+    lower: float
+    upper: float
+    dimension: tuple = (0, 0, 0, 0, 0)  # length, time, mass, temperature, current
+    angle: int = 0
+
+    def __post_init__(self):
+        object.__setattr__(self, "dimension", tuple(self.dimension))
+        if len(self.dimension) != 5 or not all(_is_int(e) for e in self.dimension):
+            raise ValueError(f"a dimension is five whole exponents, not {self.dimension!r} (I4)")
+        if not _is_int(self.angle):
+            raise ValueError(f"an angle exponent is a whole number, not {self.angle!r} (S11)")
+        self.to_quantity()  # the engine's check of the ends
+
+    def to_quantity(self):
+        """The engine quantity this value is: Quantity.from_ends, the same three numbers (I4)."""
+        length, time, mass, temperature, current = self.dimension
+        dimension = Dimension(length, time, mass=mass, temperature=temperature, current=current)
+        return Quantity.from_ends(self.value, self.lower, self.upper, dimension)
+
+
+@dataclass(frozen=True)
+class Text:
+    text: str
+
+
+@dataclass(frozen=True)
+class Count:
+    n: int
+
+
+@dataclass(frozen=True)
+class Switch:
+    on: bool
+
+
+@dataclass(frozen=True)
+class Word:
+    word: str  # the Scene's string, through the table's engine column, e.g. "velocity verlet" (note 161)
+
+
+@dataclass(frozen=True)
+class Reference:
+    kind: str  # the kind of the named thing, e.g. "body"
+    name: str  # the program's name; the lowering turns it into the Scene's id when it makes the call
+
+
+@dataclass(frozen=True)
+class Vector:
+    components: tuple  # QuantityValue each
+
+
+@dataclass(frozen=True)
+class Pair:
+    """A range of two quantities (W3): a bend's `0 to 2`, its lower and upper ends in the bend's own unit."""
+
+    low: QuantityValue
+    high: QuantityValue
+
+
+@dataclass(frozen=True)
+class Build:
+    """A builder and its arguments (K3, W1's `build` and `build_args`): the engine object a Scene call takes (a path) is
+    made by the builder, named by its dotted path, from the arguments by parameter name, each an I4 value. The run
+    calls the builder; the form holds the call's data only."""
+
+    builder: str
+    args: dict  # parameter name -> value (I4)
+
+
+@dataclass(frozen=True)
+class Anchor:
+    """A joint's anchor (K11, section 2.8's `<anchor>`): a body and an offset from its centre. The run takes the body's
+    place as it was made (its x) plus the offset, a place now (A8.15); offset None where the program states none."""
+
+    reference: Reference
+    offset: object = None  # a Vector, or None
+
+
+@dataclass(frozen=True)
+class Record:
+    """A dataset's record as it enters a scene (D13): its key, its label, and the quantity it enters as."""
+
+    key: str
+    label: str
+    quantity: QuantityValue
+
+
+def _encode_quantity(q):
+    return {"quantity": [repr(q.value), repr(q.lower), repr(q.upper)], "dimension": list(q.dimension), "angle": q.angle}
+
+
+def _decode_quantity(obj):
+    _keys(obj, ("quantity", "dimension", "angle"), "a quantity")
+    ends = obj["quantity"]
+    if not isinstance(ends, list) or len(ends) != 3:
+        raise ValueError(f"a quantity holds its value, lower and upper ends, not {ends!r} (I4)")
+    if not all(isinstance(e, str) for e in ends):
+        raise ValueError(f"a binary64 number is written as a string (I5), not {ends!r}")
+    return QuantityValue(*(float(e) for e in ends), tuple(obj["dimension"]), obj["angle"])
+
+
+def _reference(obj, what="a reference"):
+    kind, name = _keys(obj, ("kind", "name"), what)
+    return Reference(kind, name)
+
+
+def _checked(value, ok, rule):
+    if not ok:
+        raise ValueError(f"{rule}, not {value!r}")
+    return value
+
+
+# Each kind of value (I4): its class, its JSON key, its JSON, and the value read back from the JSON under its key.
+_KINDS = (
+    (Text, "text", lambda v: v.text, Text),
+    (Count, "count", lambda v: v.n, lambda o: Count(_checked(o, _is_int(o), "a count is an integer"))),
+    (Switch, "switch", lambda v: "on" if v.on else "off",
+     lambda o: Switch(_checked(o, o in ("on", "off"), "a switch is on or off") == "on")),
+    (Word, "word", lambda v: v.word, Word),
+    (Reference, "reference", lambda v: {"kind": v.kind, "name": v.name}, _reference),
+    (Vector, "vector", lambda v: [_encode_quantity(c) for c in v.components],
+     lambda o: Vector(tuple(_decode_quantity(c) for c in o))),
+    (Pair, "pair", lambda v: {"low": _encode_quantity(v.low), "high": _encode_quantity(v.high)},
+     lambda o: Pair(*(_decode_quantity(x) for x in _keys(o, ("low", "high"), "a pair")))),
+    (Record, "record", lambda v: {"key": v.key, "label": v.label, "quantity": _encode_quantity(v.quantity)},
+     lambda o: Record(*_keys(o, ("key", "label"), "a record", ("quantity",)), _decode_quantity(o["quantity"]))),
+    (Build, "build", lambda v: {"builder": v.builder, "args": {n: encode_value(x) for n, x in v.args.items()}},
+     lambda o: Build(*_keys(o, ("builder",), "a build", ("args",)), {n: decode_value(x) for n, x in o["args"].items()})),
+    (Anchor, "anchor",
+     lambda v: {"reference": {"kind": v.reference.kind, "name": v.reference.name},
+                "offset": None if v.offset is None else encode_value(v.offset)},
+     lambda o: Anchor(_reference(_keys(o, ("reference", "offset"), "an anchor")[0], "an anchor's reference"),
+                      None if o["offset"] is None else decode_value(o["offset"]))),
+)
+
+
+def encode_value(v):
+    """The JSON object of a value (I4): one key naming its kind."""
+    if isinstance(v, QuantityValue):
+        return _encode_quantity(v)
+    for cls, key, encode, _ in _KINDS:
+        if isinstance(v, cls):
+            return {key: encode(v)}
+    raise TypeError(f"not a value of I4: {v!r}")
+
+
+def decode_value(obj):
+    """A value read back from its JSON object (I4), refused with ValueError where the object is not one."""
+    if not isinstance(obj, dict) or len(obj) == 0:
+        raise ValueError(f"a value is a JSON object with its kind as a key, not {obj!r}")
+    kind = next(iter(obj))
+    if kind == "quantity":
+        return _decode_quantity(obj)
+    for _, key, _, decode in _KINDS:
+        if kind == key:
+            _keys(obj, (key,), f"a {key}")
+            return decode(obj[key])
+    raise ValueError(f"a value's kind is one of the I4 kinds, not {kind!r}")
+
+
+def _keys(obj, expected, what, extra=()):
+    """The object's keys are exactly `expected` and `extra` (any other key is refused); the values of `expected`."""
+    every = tuple(expected) + tuple(extra)
+    if not isinstance(obj, dict) or set(obj) != set(every):
+        found = sorted(obj) if isinstance(obj, dict) else obj
+        raise ValueError(f"{what} has the keys {sorted(every)}, not {found!r}")
+    return [obj[k] for k in expected]
+
+
+def _encode_fields(obj, values=()):
+    """A dataclass as a JSON object: its fields in order, those named in `values` encoded as I4 values."""
+    return {f.name: encode_value(getattr(obj, f.name)) if f.name in values else getattr(obj, f.name)
+            for f in fields(obj)}
+
+
+def _decode_fields(cls, obj, what, values=()):
+    """A dataclass read back from its JSON object, its keys checked; the fields named in `values` are I4 values."""
+    names = [f.name for f in fields(cls)]
+    _keys(obj, names, what)
+    return cls(*(decode_value(obj[n]) if n in values else obj[n] for n in names))
+
+
+# --- calls (I2) and the form (I1) --------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Argument:
+    """One argument of a call (I2): its value, its written cause, its span, and the index of its default record."""
+
+    value: object
+    cause: str = None
+    span: str = None
+    default: int = None
+
+    def __post_init__(self):
+        if self.span is not None:
+            _check_span(self.span)
+
+
+@dataclass(frozen=True)
+class Call:
+    """A Scene method call (I2). Its keys in the JSON are method, phase, word, span, args (I5)."""
+
+    method: str
+    phase: int
+    word: str
+    span: str
+    args: dict = field(default_factory=dict)  # parameter name -> Argument
+
+    def __post_init__(self):
+        if self.phase not in PHASES:
+            raise ValueError(f"a call stands in phase 1 to 6 (I3), not {self.phase!r}")
+        _check_span(self.span)
+
+
+def _encode_arg(a):
+    obj = {"value": encode_value(a.value)}
+    if a.cause is not None or a.default is not None:
+        obj["cause"] = a.cause
+    if a.span is not None:
+        obj["span"] = a.span
+    if a.default is not None:
+        obj["default"] = a.default
+    return obj
+
+
+def _decode_arg(a):
+    if not isinstance(a, dict) or "value" not in a or not set(a) <= {"value", "cause", "span", "default"}:
+        raise ValueError(f"an argument holds value, and cause, span or default, not {a!r} (I2)")
+    return Argument(decode_value(a["value"]), a.get("cause"), a.get("span"), a.get("default"))
+
+
+def encode_call(c):
+    return {"method": c.method, "phase": c.phase, "word": c.word, "span": c.span,
+            "args": {name: _encode_arg(a) for name, a in c.args.items()}}
+
+
+def decode_call(obj):
+    method, phase, word, span, args = _keys(obj, ("method", "phase", "word", "span", "args"), "a call")
+    return Call(method, phase, word, span, {name: _decode_arg(a) for name, a in args.items()})
+
+
+@dataclass(frozen=True)
+class Source:
+    """The program's path and the hash of its text, and each part's path and hash (D20, I1)."""
+
+    path: str
+    sha256: str
+    parts: tuple = ()  # Source each, with the part's own path and hash
+
+    def __post_init__(self):
+        _check_sha(self.sha256)
+        for p in self.parts:
+            _check_sha(p.sha256)
+
+
+@dataclass(frozen=True)
+class TierUse:
+    """A construct that needs a tier above 0 (I1): its word, its span, its tier and its assumption. The tier is a label
+    of the ladder (S30), `"5"` or `"11a"`."""
+
+    word: str
+    span: str
+    tier: str
+    assumption: str
+
+    def __post_init__(self):
+        _check_span(self.span)
+
+
+@dataclass(frozen=True)
+class Tier:
+    """The tiers of a program (I1), each a label of the ladder (S30): the one stated, or None, and the one needed."""
+
+    stated: str = None  # the tier the program states, or None
+    needed: str = "0"  # the tier the program needs
+    uses: tuple = ()  # TierUse each
+
+
+@dataclass(frozen=True)
+class Param:
+    """A param (I1): its name, its value with its range (the quantity's ends), and its text after `as`."""
+
+    name: str
+    value: object
+    text: str = None
+
+
+@dataclass(frozen=True)
+class Watch:
+    label: str
+    call: int  # the index of the call that made it (I1)
+
+
+@dataclass(frozen=True)
+class Default:
+    """A default record (S35): the construct and slot it fills, its value, its assumption and its sentence."""
+
+    construct: str
+    slot: str
+    value: object
+    assumption: str
+    sentence: str
+
+
+@dataclass(frozen=True)
+class Question:
+    """One question's checked tree (W6 to W10, B25b): its kind ("window", "at", "at_each", "extreme", "compare"), its
+    span (FILE:LINE:FIRST-LAST), its label (the `name =` of the ask, or None), and its operands by name, each an I4
+    value, a Question, or a tuple of Questions (section 6.1's `questions`)."""
+
+    kind: str
+    span: str
+    label: object = None
+    args: dict = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Shot:
+    """A shot of the film (S60, S61): its layout word, the scene's clock it runs from and to (quantities in seconds),
+    and the seconds of film it lasts, as a float's `repr`."""
+
+    layout: str
+    start: QuantityValue
+    end: QuantityValue
+    seconds: str
+    span: str
+    view: object = None  # a space shot's view lines as plain data (film.read_view), or None
+
+
+@dataclass(frozen=True)
+class Caption:
+    """A caption (S63): the film time it begins at (a quantity in seconds) and its text."""
+
+    at: QuantityValue
+    text: str
+    span: str
+
+
+@dataclass(frozen=True)
+class Still:
+    """A still (S63): the film time it is saved at (a quantity in seconds)."""
+
+    at: QuantityValue
+    span: str
+
+
+@dataclass(frozen=True)
+class Film:
+    """The film section of a form (I1): presentation, no Scene call. `fps` and `size` are None where the program states
+    none (the renderer's defaults stand); the shots, captions and stills are in the program's order."""
+
+    fps: int = None
+    size: tuple = None  # (width, height) in pixels
+    shots: tuple = ()
+    captions: tuple = ()
+    stills: tuple = ()
+
+
+def _encode_film(f):
+    if f is None:
+        return None
+    return {
+        "fps": f.fps,
+        "size": list(f.size) if f.size is not None else None,
+        "shots": [{"layout": s.layout, "from": encode_value(s.start), "to": encode_value(s.end),
+                   "seconds": s.seconds, "span": _check_span(s.span), "view": s.view} for s in f.shots],
+        "captions": [{"at": encode_value(c.at), "text": c.text, "span": _check_span(c.span)} for c in f.captions],
+        "stills": [{"at": encode_value(s.at), "span": _check_span(s.span)} for s in f.stills],
+    }
+
+
+def _decode_film(obj):
+    if obj is None:
+        return None
+    fps, size, shots, captions, stills = _keys(obj, ("fps", "size", "shots", "captions", "stills"), "a film")
+    return Film(
+        fps, tuple(size) if size is not None else None,
+        tuple(Shot(s["layout"], decode_value(s["from"]), decode_value(s["to"]), s["seconds"], _check_span(s["span"]),
+                   s.get("view")) for s in _each(shots, "shots")),
+        tuple(Caption(decode_value(c["at"]), c["text"], _check_span(c["span"])) for c in _each(captions, "captions")),
+        tuple(Still(decode_value(s["at"]), _check_span(s["span"])) for s in _each(stills, "stills")),
+    )
+
+
+@dataclass(frozen=True)
+class Form:
+    """The intermediate form of one program (I1), its questions included (B25b)."""
+
+    source: Source
+    header: dict = field(default_factory=dict)  # annotation name -> value, or a tuple of values
+    tier: Tier = field(default_factory=Tier)
+    axes: int = 1  # S34
+    params: tuple = ()  # Param each
+    calls: tuple = ()  # Call each, in the order made (I3)
+    watches: tuple = ()  # Watch each
+    questions: tuple = ()  # Question each, in the program's order (W6 to W10)
+    defaults: tuple = ()  # Default each
+    film: Film = None  # the film statements, presentation only; None where the program has none (S60 to S64)
+
+    def __post_init__(self):
+        if any(not isinstance(q, Question) for q in self.questions):
+            raise ValueError("a form's questions are Question values (B25b), each checked by its lowering")
+        if not _is_int(self.axes) or self.axes < 1:
+            raise ValueError(f"a scene has one or more axes (S34), not {self.axes!r}")
+
+
+def encode_form(f):
+    """The form as one JSON-ready object, its keys in the order of I1."""
+    return {
+        "source": _encode_source(f.source),
+        "header": {name: [encode_value(x) for x in v] if isinstance(v, tuple) else encode_value(v)
+                   for name, v in f.header.items()},
+        "tier": {"stated": f.tier.stated, "needed": f.tier.needed, "uses": [_encode_fields(u) for u in f.tier.uses]},
+        "axes": f.axes,
+        "params": [_encode_fields(p, ("value",)) for p in f.params],
+        "calls": [encode_call(c) for c in f.calls],
+        "watches": [_encode_fields(w) for w in f.watches],
+        "questions": [encode_question(q) for q in f.questions],
+        "defaults": [_encode_fields(d, ("value",)) for d in f.defaults],
+        "film": _encode_film(f.film),
+    }
+
+
+def _encode_operand(v):
+    """A question's operand (B25b): a Question, a tuple of them, or an I4 value."""
+    if isinstance(v, Question):
+        return {"question": encode_question(v)}
+    if isinstance(v, tuple):
+        return {"questions": [encode_question(q) for q in v]}
+    return encode_value(v)
+
+
+def _decode_operand(obj):
+    if isinstance(obj, dict) and "question" in obj:
+        return decode_question(obj["question"])
+    if isinstance(obj, dict) and "questions" in obj:
+        return tuple(decode_question(q) for q in _each(obj["questions"], "questions"))
+    return decode_value(obj)
+
+
+def encode_question(q):
+    """One question's JSON object: its kind, span, label and operands, in that order (I5, B25b)."""
+    return {"kind": q.kind, "span": _check_span(q.span), "label": q.label,
+            "args": {name: _encode_operand(v) for name, v in q.args.items()}}
+
+
+def decode_question(obj):
+    """One question read back from its JSON object, every key checked (ValueError where it is not a question)."""
+    kind, span, label, args = _keys(obj, ("kind", "span", "label", "args"), "a question")
+    if not isinstance(kind, str):
+        raise ValueError(f"a question's kind is a word, not {kind!r}")
+    return Question(kind, _check_span(span), label, {name: _decode_operand(v) for name, v in args.items()})
+
+
+def _encode_source(s):
+    return {"path": s.path, "sha256": s.sha256, "parts": [_encode_source(p) for p in s.parts]}
+
+
+def _decode_source(obj):
+    path, sha, parts = _keys(obj, ("path", "sha256", "parts"), "a source")
+    return Source(path, sha, tuple(_decode_source(p) for p in parts))
+
+
+def decode_form(obj):
+    """The form read back from its JSON object, every key checked (ValueError where it is not a form)."""
+    _keys(obj, ("source", "header", "tier", "axes", "params", "calls", "watches", "questions", "defaults", "film"),
+          "a form")
+    stated, needed, uses = _keys(obj["tier"], ("stated", "needed", "uses"), "a tier")
+    return Form(
+        source=_decode_source(obj["source"]),
+        header={name: tuple(decode_value(x) for x in v) if isinstance(v, list) else decode_value(v)
+                for name, v in obj["header"].items()},
+        tier=Tier(stated, needed, tuple(_decode_fields(TierUse, u, "a tier use") for u in _each(uses, "uses"))),
+        axes=obj["axes"],
+        params=tuple(_decode_fields(Param, p, "a param", ("value",)) for p in _each(obj["params"], "params")),
+        calls=tuple(decode_call(c) for c in _each(obj["calls"], "calls")),
+        watches=tuple(_decode_fields(Watch, w, "a watch") for w in _each(obj["watches"], "watches")),
+        questions=tuple(decode_question(q) for q in _each(obj["questions"], "questions")),
+        defaults=tuple(_decode_fields(Default, d, "a default", ("value",)) for d in _each(obj["defaults"], "defaults")),
+        film=_decode_film(obj["film"]),
+    )
+
+
+def _each(items, what):
+    if not isinstance(items, list):
+        raise ValueError(f"{what} is a list, not {items!r}")
+    return items
+
+
+def form_to_json(form, indent=None):
+    """The form's JSON text (I5). `world.py stage lower --json` prints it with indent 2."""
+    return json.dumps(encode_form(form), indent=indent, ensure_ascii=False)
+
+
+def form_from_json(text):
+    """The form read back from its JSON text."""
+    return decode_form(json.loads(text))
+
+
+def call_to_json(call, indent=None):
+    """One call's JSON text, as I5 shows it in its example."""
+    return json.dumps(encode_call(call), indent=indent, ensure_ascii=False)

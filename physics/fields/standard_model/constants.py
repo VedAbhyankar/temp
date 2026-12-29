@@ -22,9 +22,9 @@ widths' sensitivity to them is tested (tests/test_tier17d_widths.py).
 
 TIER = (17, "d")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, decimal
+from mathematics.core.quantity import DIMENSIONLESS, decimal
 from physics.kinematics.records import CODATA_2022
-from mathematics.units_energy import JOULE
+from mathematics.core.units_energy import JOULE
 
 GEV = decimal("1.602176634e-10", JOULE)  # one giga-electronvolt in joules, exact
 FERMI_CONSTANT = decimal("1.1663785e-5", DIMENSIONLESS) / (GEV * GEV)  # G_F, in J⁻²

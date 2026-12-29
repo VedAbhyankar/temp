@@ -13,7 +13,10 @@ from pathlib import Path
 import pytest
 
 from physics.rotation import shapes
-from simulation.language import lower, pipeline, signatures, tables
+from simulation.language.lowering import lower
+from simulation.language import pipeline
+from simulation.language.checker import signatures
+from simulation.language.frontend import tables
 from simulation.scene import Scene
 from tests.test_language_tier00 import _checkable, _construct, _lines
 

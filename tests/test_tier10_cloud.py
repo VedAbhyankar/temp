@@ -11,13 +11,13 @@ loop's own estimate; forward Euler grows it far beyond that estimate.
 
 import math
 
-from mathematics.quantity import METRE, Quantity, decimal
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.quantity import METRE, Quantity, decimal
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.analytical import integrators
 from physics.analytical.cloud import PhaseCloud
 from physics.analytical.coordinates import Coordinates, PhaseState, State
 from physics.analytical.lagrangian import LagrangianSystem
-from mathematics.numbers import vector
+from mathematics.core.numbers import vector
 
 from test_tier10_pendulum import pendulum
 

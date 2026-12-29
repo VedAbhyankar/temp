@@ -8,8 +8,9 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from simulation import casimir_readings, presets, readings, system_readings
+from mathematics.core import quantity
+from simulation.observables import casimir_readings, readings, system_readings
+from simulation import presets
 from simulation.presets.tier17a import TIER17A_PRESETS
 from simulation.scene import Scene
 

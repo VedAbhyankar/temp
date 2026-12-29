@@ -10,12 +10,12 @@ are computed by physics/quantum/nuclei/solar.py; each range is first order, as t
 
 import math
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.quantum.nuclei import solar
-from mathematics.quantity import Quantity
-from simulation.data import Measurement, ModelError
+from mathematics.core.quantity import Quantity
+from simulation.epistemic.data import Measurement, ModelError
 from simulation.datasets.solar_neutrinos import FLUX, SOLAR_NEUTRINOS
 from simulation.presets.preset import Preset
 

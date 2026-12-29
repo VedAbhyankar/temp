@@ -38,8 +38,8 @@
   <p>With <var>t</var> = tan(<var>θ</var>/2) the two fractions are cos <var>θ</var> and sin <var>θ</var>, and the line is Rodrigues's rotation of <var>v</var><sup>−</sup> by <var>θ</var> about <var>t</var>. The speed is kept because cos² + sin² = 1, in exact arithmetic and to rounding in the engine's. A proton at 10⁶ m/s, turned at Ω d<var>t</var> = 0.5:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> from functools import reduce
->>> from mathematics.quantity import *
->>> from mathematics.vector import Vector2
+>>> from mathematics.core.quantity import *
+>>> from mathematics.geometry.vector import Vector2
 >>> from physics.electromagnetism.charge import lorentz
 >>> from physics.electromagnetism.charge.units import ELEMENTARY_CHARGE, PROTON_MASS, TESLA, VOLT_PER_METRE
 >>> q, m, B = ELEMENTARY_CHARGE, PROTON_MASS, decimal("1", TESLA)
@@ -109,7 +109,7 @@
   <h2><span class="sec">§6</span>How small a step</h2>
   <p>The rule of the engine is a step small enough that the integrator's error does not touch the result. The result asked of a charge in a magnetic field is its radius and its phase, so the step is chosen from the two errors, and their ratio to what the physics leaves out. A proton at 10⁶ m/s is slow: β = 0.00334, and Newton's mechanics leaves out a phase of 2π (1 − 1/γ) = 3.50 × 10⁻⁵ rad a turn, which relativity gives and Tier 13b will carry. The step of Ω d<var>t</var> = 0.01 falls 5.24 × 10⁻⁵ rad a turn behind, 1.5 times that, and Ω d<var>t</var> = 0.005 would fall 1.3 × 10⁻⁵ behind, below it. Where the lag is the answer the page asks, halve the step and read it again: it falls fourfold.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.calculus import sqrt
+>>> from mathematics.analysis.calculus import sqrt
 >>> beta = decimal("1e6", METRE_PER_SECOND) / decimal("299792458", METRE_PER_SECOND)
 >>> beta
 >>> beta * beta / (1.0 + sqrt(1.0 - beta * beta))

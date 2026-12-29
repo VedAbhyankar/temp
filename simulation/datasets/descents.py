@@ -6,8 +6,8 @@ The source prints no uncertainty, so each time is a statement and decides nothin
 (A0.40); the pattern across the paths is the evidence.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from simulation.data import Dataset, Measurement, Source, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from simulation.epistemic.data import Dataset, Measurement, Source, stated
 
 AKOGLU_2017 = Source(
     "R. Akoglu, S. H. Mazharimousavi and M. Halilsoy, 'Cycloid experiment for freshmen "

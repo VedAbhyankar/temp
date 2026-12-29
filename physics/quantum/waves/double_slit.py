@@ -4,7 +4,7 @@ non-relativistic and relativistic, and Tier 11d's two-slit intensity at that wav
 The probability of an arrival at place x on a screen a distance L from two slits a distance d
 apart is the two-slit intensity (A11.69) normalised to its mean, with sin(theta) = x / sqrt(x^2 + L^2).
 The sampling of arrivals, one electron at a time from a recorded seed, is the simulation's
-(simulation/wave_runs.py), since the engine draws nothing (A8).
+(simulation/mechanics/wave_runs.py), since the engine draws nothing (A8).
 
 Derivation: docs/notes/tier_notes/tier14a.md, "The electron double slit".
 """

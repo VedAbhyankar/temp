@@ -5,11 +5,11 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from mathematics.vector import Vector2
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from mathematics.geometry.vector import Vector2
 from registry_checks import missing_tests, numbered, uncited_enforcers
-from simulation import optics_readings, system_readings
-from simulation.optics_assumptions import TIER11D_SCENE_ASSUMPTIONS
+from simulation.observables import optics_readings, system_readings
+from simulation.epistemic.optics_assumptions import TIER11D_SCENE_ASSUMPTIONS
 from simulation.scene import Scene
 
 

@@ -15,7 +15,9 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from simulation import inputs, presets, readings  # noqa: E402
+from simulation.epistemic import inputs  # noqa: E402
+from simulation import presets
+from simulation.observables import readings
 from simulation.scene import Scene  # noqa: E402
 
 KEY = "FOUR_AXES_ORBITS"

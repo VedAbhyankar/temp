@@ -16,7 +16,8 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from simulation import presets, system_readings  # noqa: E402
+from simulation import presets  # noqa: E402
+from simulation.observables import system_readings
 
 RACKET = "TENNIS_RACKET_FLIP"
 TIER6 = ("TENNIS_RACKET_FLIP", "POINSOT_CONSTRUCTION", "TOUTATIS_TUMBLES", "MOON_LIBRATION",

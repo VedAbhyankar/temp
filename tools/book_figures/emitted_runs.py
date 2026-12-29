@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from simulation.language import emit, emit_targets, pipeline  # noqa: E402
+from simulation.language.codegen import emit, emit_targets  # noqa: E402
+from simulation.language import pipeline
 
 LOOP = """
 int steps(double *y, long n, long every, double *rows, double *seen) {

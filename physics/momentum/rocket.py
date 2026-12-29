@@ -20,10 +20,10 @@ Derivation: docs/notes/tier_notes/tier4.md, "A body that sheds mass".
 
 TIER = (4, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, SECOND, Quantity, require
+from mathematics.core.quantity import DIMENSIONLESS, METRE_PER_SECOND, SECOND, Quantity, require
 from physics.dynamics.closed_form import POSITIVE, checked_mass, checked_vector
 from physics.dynamics.particle import Particle
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.units_dynamics import KILOGRAM
 
 KILOGRAM_PER_SECOND = KILOGRAM / SECOND  # a mass flow
 

@@ -1,5 +1,5 @@
 """Tier 14a, M2 sprint five: the spectrum of a Hermitian operator with proven enclosures, and
-exp(-i t a / scale) with its error bound (mathematics/spectrum.py).
+exp(-i t a / scale) with its error bound (mathematics/linalg/spectrum.py).
 
 Each known answer is an exact value or a closed form; each enclosure is read from its Quantity
 range, whose ends are binary64 numbers rounded outward (A0.8).
@@ -9,11 +9,11 @@ import math
 
 import pytest
 
-from mathematics.quantity import SECOND, DimensionError, Quantity
-from mathematics.units_energy import JOULE
-from mathematics.complex_disc import ComplexDisc
-from mathematics.operators import Operator
-from mathematics.spectrum import eigenvalue_enclosures, evolution
+from mathematics.core.quantity import SECOND, DimensionError, Quantity
+from mathematics.core.units_energy import JOULE
+from mathematics.geometry.complex_disc import ComplexDisc
+from mathematics.linalg.operators import Operator
+from mathematics.linalg.spectrum import eigenvalue_enclosures, evolution
 
 
 def _d(re, im=0.0, radius=0.0):

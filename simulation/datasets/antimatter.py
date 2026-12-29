@@ -8,8 +8,8 @@ down at 1 g; a positive inertia with a negative gravitational mass, antigravity,
 up at -1 g. Figures are copied as printed and converted in code.
 """
 
-from mathematics.quantity import DIMENSIONLESS, decimal, sqrt
-from simulation.data import Dataset, Measurement, Source
+from mathematics.core.quantity import DIMENSIONLESS, decimal, sqrt
+from simulation.epistemic.data import Dataset, Measurement, Source
 
 ANDERSON_2023 = Source(
     "E. K. Anderson et al. (ALPHA Collaboration), 'Observation of the effect of gravity on "

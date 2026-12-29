@@ -1,4 +1,4 @@
-"""The film pipeline (viz/film, tools/film.py): captions held between their times, the energy
+"""The film pipeline (viz/film, tools/figures_cli/film.py): captions held between their times, the energy
 ramp on a log scale, and a short film of a preset written with its stills, log and README."""
 
 import importlib.util

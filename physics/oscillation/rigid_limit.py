@@ -22,8 +22,8 @@ Derivation: docs/notes/tier_notes/tier9.md, "A push takes time".
 
 TIER = (9, "")  # the tier that introduced this module
 
-from mathematics.quantity import SECOND, require, sqrt
-from mathematics.quantity import METRE, METRE_PER_SECOND
+from mathematics.core.quantity import SECOND, require, sqrt
+from mathematics.core.quantity import METRE, METRE_PER_SECOND
 
 SPEED = METRE_PER_SECOND
 

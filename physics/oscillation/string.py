@@ -19,7 +19,7 @@ TIER = (9, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, _two_product, require
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, _two_product, require
 
 ENDS = ("fixed", "free", "periodic")
 GRID = 2.0**-40  # m: a pluck's displacements are whole multiples of it (A9.8)

@@ -26,8 +26,8 @@ QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 from PySide6.QtCore import QPointF  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 
-from simulation import readings  # noqa: E402
-from viz import field_overlay as overlay  # noqa: E402
+from simulation.observables import readings  # noqa: E402
+from viz.overlays import field_overlay as overlay  # noqa: E402
 from viz.app import REGION_MS  # noqa: E402
 
 

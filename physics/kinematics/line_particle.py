@@ -5,9 +5,9 @@ Derivation: docs/notes/tier_notes/tier0.md, "Forward Euler and its declared erro
 
 TIER = (0, "")  # the tier that introduced this module
 
-from mathematics.enforcement import INPUT, decide, enforce
-from mathematics.lattice import cells_of, whole_cells
-from mathematics.quantity import (
+from mathematics.core.enforcement import INPUT, decide, enforce
+from mathematics.linalg.lattice import cells_of, whole_cells
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,

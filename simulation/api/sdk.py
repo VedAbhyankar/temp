@@ -27,23 +27,26 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from mathematics.quantity import Dimension, Quantity
-from mathematics.vector import Vector
+from mathematics.core.quantity import Dimension, Quantity
+from mathematics.geometry.vector import Vector
 from physics import assumptions as assumption_registry
 from physics.kinematics.records import UpperLimit
 from physics.theories import grid as theory_grid, tree as theory_tree_mod
 from simulation.solvers import codegen
-from simulation import data as data_mod, datasets as datasets_mod
-from simulation.language import (
-    action as language_action,
+from simulation.epistemic import data as data_mod
+from simulation import datasets as datasets_mod
+from simulation.language.lowering import action as language_action
+from simulation.language.analysis import (
     answers as language_answers,
-    emit as language_emit,
-    emit_targets as language_emit_targets,
-    pipeline as language_pipeline,
     principles as language_principles,
     regime as language_regime,
     run as language_run,
 )
+from simulation.language.codegen import (
+    emit as language_emit,
+    emit_targets as language_emit_targets,
+)
+from simulation.language import pipeline as language_pipeline
 from simulation.solvers.state import (
     ActionTerm,
     CouplingTerm,

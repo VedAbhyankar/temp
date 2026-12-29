@@ -23,11 +23,11 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from mathematics import hyperbolic as functions
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from mathematics.special import hyperbolic as functions
 from physics.relativity.special.lorentz import add_velocities, gamma_of_speed, rapidity
-from mathematics.spacetime import C
-from mathematics.vector import Vector2
+from mathematics.geometry.spacetime import C
+from mathematics.geometry.vector import Vector2
 
 # --- the speeds and the factor γ -----------------------------------------------------------------
 
@@ -239,7 +239,7 @@ def train_flash():
     in the train's frame (both at once) and in the ground's, each in seconds, by the Lorentz
     transformation of the train-frame events."""
     from physics.relativity.special.lorentz import Boost
-    from mathematics.spacetime import event, time_of
+    from mathematics.geometry.spacetime import event, time_of
 
     half = decimal("150", METRE)
     t_train = half / C
@@ -282,7 +282,7 @@ def simultaneity():
 def barn_gap():
     """The pole at γ = 2 and the barn 10 m long: (the pole's speed over c, √3/2; the time between the
     two door-shuttings in the pole's frame, γ v (10 m)/c², by equation (lorentz-t), in seconds)."""
-    from mathematics.quantity import sqrt
+    from mathematics.core.quantity import sqrt
 
     beta = sqrt(decimal("0.75", DIMENSIONLESS))
     g = decimal("2", DIMENSIONLESS)

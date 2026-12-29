@@ -42,8 +42,8 @@ docs/guides/data.md.
 import math
 from pathlib import Path
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, Quantity, decimal
-from simulation.data import Dataset, Measurement, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, Quantity, decimal
+from simulation.epistemic.data import Dataset, Measurement, Source, measured, stated
 from simulation.datasets.moons import FACT_SHEET, FACT_SHEET_PERIODS, MOONS
 
 DAY = decimal("86400", SECOND)

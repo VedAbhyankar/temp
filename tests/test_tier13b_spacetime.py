@@ -11,7 +11,7 @@ the arms alike, and the fringes stay put, as they did in 1887 (under 0.02).
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -20,9 +20,9 @@ from mathematics.quantity import (
     decimal,
     sqrt,
 )
-from mathematics.vector import Vector2, Vector3
+from mathematics.geometry.vector import Vector2, Vector3
 from physics.relativity.special import lorentz
-from mathematics.spacetime import (
+from mathematics.geometry.spacetime import (
     C,
     FourVector,
     event,
@@ -31,7 +31,7 @@ from mathematics.spacetime import (
     separation_kind,
     time_of,
 )
-from simulation import data
+from simulation.epistemic import data
 from simulation.datasets import find
 
 ZERO = 0.0 * METRE

@@ -24,7 +24,7 @@ def _run(key_):
 
 
 def _rows(key_, reading):
-    from simulation import readings
+    from simulation.observables import readings
 
     return getattr(readings, reading)(_run(key_))
 
@@ -40,7 +40,7 @@ def _symmetry(key_, system, symmetry):
 
 
 def _trajectory(key_, name):
-    from simulation import readings
+    from simulation.observables import readings
 
     return readings.trajectory(_run(key_), name)
 
@@ -276,7 +276,7 @@ def sections():
 
 
 def _rows_section(name):
-    from simulation import readings
+    from simulation.observables import readings
 
     return readings.section(_run("DOUBLE_PENDULUM_SECTIONS"), name)["points"]
 
@@ -307,8 +307,8 @@ def shinbrot():
     """Shinbrot's measured exponent and its σ, his model's, and the model's separation in the
     measured σ and the model's printed ± combined in quadrature (item 72, A0.40); last, the
     model's ± and the combined σ."""
-    from mathematics.quantity import decimal
-    from simulation.data import ModelError, compare
+    from mathematics.core.quantity import decimal
+    from simulation.epistemic.data import ModelError, compare
     from simulation.datasets.chaos import CHAOS, PER_SECOND, SHINBROT_MODEL_SPREAD
 
     m = CHAOS["Shinbrot's double pendulum, lambda"]

@@ -9,7 +9,7 @@ appendix-x-name.md (Appendix X), epilogue-name.md or preface-name.md, and built 
 docs/book/<the same name>.html. A planned document not yet written is listed in the
 contents as in preparation.
 
-The Markdown is tools/book_markdown.py's, the equations tools/book_math.py's. The
+The Markdown is tools/book/book_markdown.py's, the equations tools/book/book_math.py's. The
 directives are tools/build_guide.py's, imported from it, and the book's own:
 
 - {{code:FILE:NAME}}, {{session}} … {{/session}}, {{eval:EXPR}}, {{repr:EXPR}}, {{refusal:EXPR}},
@@ -33,7 +33,7 @@ directives are tools/build_guide.py's, imported from it, and the book's own:
   chronology point to.
 
 The apparatus, docs/book/*.json checked against docs/book/schemas/ by
-tools/book_apparatus.py, becomes the pages after the documents: the chronology, the
+tools/book/book_apparatus.py, becomes the pages after the documents: the chronology, the
 glossary, the bibliography and the two indexes.
 
 The per-tier lessons, docs/notes/tier_notes/tierN.md, are no part of the book. The build
@@ -68,11 +68,11 @@ for place in (ROOT, TOOLS):
     if str(place) not in sys.path:
         sys.path.insert(0, str(place))
 
-import book_apparatus  # noqa: E402
-import book_markdown  # noqa: E402
-import book_math  # noqa: E402
+from tools.book import book_apparatus  # noqa: E402
+from tools.book import book_markdown  # noqa: E402
+from tools.book import book_math  # noqa: E402
 import build_guide  # noqa: E402
-import book_checks  # noqa: E402
+from tools.book import book_checks  # noqa: E402
 
 book_checks.install()  # the language's check of each preset's program, read from .cache/book/checks/
 
@@ -263,7 +263,7 @@ def defined_applets(module):
 
 def figure_svg(name):
     """The drawing a figure function makes: "ch02.NAME" from tools/book_figures/ch02.py,
-    "tier0.NAME" from a lesson's, "guide.NAME" from the guide's tools/guide_figures.py."""
+    "tier0.NAME" from a lesson's, "guide.NAME" from the guide's tools/figures_cli/guide_figures.py."""
     module, _, function = name.partition(".")
     if module == "guide":
         return build_guide.figure_svg(function)
@@ -317,7 +317,7 @@ class Apparatus:
 class Document:
     """One document as it is rendered: the numbers given out so far, the headings for its
     contents, its notes, the presets carded, the applet files it needs. Its methods are
-    what tools/book_markdown.py calls for each block. With `drawn` False it only numbers:
+    what tools/book/book_markdown.py calls for each block. With `drawn` False it only numbers:
     no figure is drawn, no session run and no note made (the lessons' numbers).
 
     A document of the book (`apparatus` given) keeps the book's style sheet as it is
@@ -1433,7 +1433,7 @@ def _rendered(plan, rows, apparatus, jobs, cache=False, budget=None, only=None):
         import multiprocessing
         from concurrent.futures import ProcessPoolExecutor, as_completed
 
-        import book_worker  # by its name, so that the worker processes find it however this module was loaded
+        from tools.book import book_worker  # by its name, so that the worker processes find it however this module was loaded
 
         context = multiprocessing.get_context("spawn")
         pool = ProcessPoolExecutor(jobs, mp_context=context, initializer=book_worker.start)

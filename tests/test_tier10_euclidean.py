@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from mathematics import symbolic as S
+from mathematics.analysis import symbolic as S
 from physics.analytical import field_theory as FT
 from simulation.solvers.field_ensemble import FieldEnsemble
 from simulation.solvers.field_world import FieldWorldError, Grid

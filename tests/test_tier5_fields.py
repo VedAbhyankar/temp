@@ -17,7 +17,7 @@ G M / r^3.
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -27,12 +27,12 @@ from mathematics.quantity import (
     agrees,
     decimal,
 )
-from mathematics.metric import CHEBYSHEV, EUCLIDEAN, MANHATTAN
-from mathematics.vector import Vector2, Vector3
-from mathematics.vector import agrees as vectors_agree
+from mathematics.geometry.metric import CHEBYSHEV, EUCLIDEAN, MANHATTAN
+from mathematics.geometry.vector import Vector2, Vector3
+from mathematics.geometry.vector import agrees as vectors_agree
 from physics.dynamics.particle import Particle
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics import calculus
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.analysis import calculus
 from physics.gravitation import fields, gravity, laws as integrators
 from physics.gravitation.units import G
 from registry_checks import missing_tests, uncited_enforcers

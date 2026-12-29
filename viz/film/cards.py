@@ -79,7 +79,7 @@ def draw_title(painter, size, title, subtitle, alpha=1.0):
 
 def draw_end(painter, size, scene, title, shot, alpha=1.0):
     """The end card: the title, the scene's clock, what stopped it, and a table of each body's last place and speed."""
-    from simulation import readings
+    from simulation.observables import readings
 
     palette = theme.PAPER
     width, height = size

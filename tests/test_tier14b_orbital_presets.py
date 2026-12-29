@@ -10,7 +10,7 @@ import pytest
 from physics.quantum.atom import h2plus, orbital
 from physics.quantum.atom.constants import HARTREE_EV
 from simulation import presets
-from simulation.orbital_readings import circle_sign_changes
+from simulation.observables.orbital_readings import circle_sign_changes
 from simulation.presets import tier14b_orbitals
 
 KEYS = ("ORBITAL_1S", "ORBITAL_2PZ", "ORBITAL_2PX", "ORBITAL_2PY", "ORBITAL_3DZ2", "H2PLUS_LCAO")

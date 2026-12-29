@@ -80,8 +80,8 @@ ASSUMPTIONS = (
        "and atan(y/x) - pi where y is surely below 0; a range of y that holds 0 and reaches below "
        "it is refused, since its angles lie near +pi and near -pi and no range in (-pi, pi] "
        "narrower than 2 pi holds them (re-opened by the rigour sweep, 2026-10-13).",
-       ["mathematics.elliptic_integrals.k_integral", "mathematics.elliptic_integrals.e_integral", "mathematics.elliptic_integrals._by_its_ends", "mathematics.elementary.exp",
-        "mathematics.elementary.log", "mathematics.elementary.atan", "mathematics.elementary.atan2"],
+       ["mathematics.special.elliptic_integrals.k_integral", "mathematics.special.elliptic_integrals.e_integral", "mathematics.special.elliptic_integrals._by_its_ends", "mathematics.special.elementary.exp",
+        "mathematics.special.elementary.log", "mathematics.special.elementary.atan", "mathematics.special.elementary.atan2"],
        [f"{_M}test_k_and_e_and_the_series_functions_hold_their_exact_values",
         f"{_M}test_a_loops_field_at_a_ranged_place_holds_the_field_at_every_place_in_the_range",
         "tests/test_tier11a_functions.py::test_atan2_refuses_across_the_cut"]),
@@ -118,5 +118,5 @@ ASSUMPTIONS = (
         f"{_B}test_like_charges_attract_only_in_a_universe_that_bends_a11_81"]),
 )  # fmt: skip
 
-TIER = 11  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 11  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

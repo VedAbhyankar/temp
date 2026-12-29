@@ -11,7 +11,7 @@
   <p class="muted" style="max-width: 62ch">The code on this page is cut from the engine's files each time the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. The instruments run a JavaScript port of the arithmetic in your browser, tested to give the engine's answers bit for bit.</p>
   <div class="hero-figure">
     <div class="session"><div class="session-label">Python, the engine</div><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.quantity import *
+>>> from mathematics.core.quantity import *
 >>> total = 0.1 * SECOND + 0.2 * SECOND
 >>> total
 >>> print(total)
@@ -186,7 +186,7 @@
   <p>Knuth's TwoSum computes <var>s</var> = fl(<var>a</var> + <var>b</var>) and then the exact error <var>e</var> with five more operations: <var>t</var> = <var>s</var> − <var>a</var>, then <var>e</var> = (<var>a</var> − (<var>s</var> − <var>t</var>)) + (<var>b</var> − <var>t</var>). Under rounding to nearest each of those five is exact, so <var>s</var> + <var>e</var> = <var>a</var> + <var>b</var> with nothing rounded (Knuth, <cite>The Art of Computer Programming</cite>, vol. 2, §4.2.2). It needs no ordering of <var>a</var> and <var>b</var> by size, and holds whenever nothing overflows.</p>
   {{code:quantity:_two_sum}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.quantity import _two_sum, _two_product, _SPLITTER
+>>> from mathematics.core.quantity import _two_sum, _two_product, _SPLITTER
 >>> s, e = _two_sum(0.1, 0.2)
 >>> s, e
 >>> Fraction(s) + Fraction(e) == Fraction(0.1) + Fraction(0.2)
@@ -546,7 +546,7 @@
   {{code:vector:Vector.magnitude}}
   {{code:vector:agrees}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.vector import Vector, Vector2, Vector3
+>>> from mathematics.geometry.vector import Vector, Vector2, Vector3
 >>> walk = Vector2(3.0 * METRE, 4.0 * METRE)
 >>> walk.magnitude()
 >>> still = Vector2(Quantity(0.0, METRE, radius=1e-3), Quantity(0.0, METRE, radius=1e-3))
@@ -565,7 +565,7 @@
   <p>Sine and cosine are summed from their Taylor series in quantity arithmetic, every rounding counted <a class="aid" href="#assumption-A1.8">A1.8</a>. Every derivative of sin and cos is at most 1 in size, so by Taylor's theorem with Lagrange's form of the remainder, what is left after the terms up to <var>x</var><sup><var>n</var></sup> is at most |<var>x</var>|<sup><var>n</var>+1</sup>/(<var>n</var> + 1)!, the size of the first term left out. The loop stops when that term is below 10<sup>−20</sup> and adds its size to the radius. An uncertain angle adds its own radius too: the derivatives are at most 1, so sin and cos change no faster than their argument. Beyond ±8 rad the series' largest term, about e<sup>|<var>x</var>|</sup>, makes the rounding too large, and the angle is refused.</p>
   {{code:angles:_series}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.angles import PI, sin, cos, degrees, polar
+>>> from mathematics.special.angles import PI, sin, cos, degrees, polar
 >>> PI, PI.lower, PI.upper
 >>> PI.lower <= Fraction("3.14159265358979323846264338327950288419716939937510") <= PI.upper
 >>> sin(degrees(decimal("30", DIMENSIONLESS)))
@@ -578,7 +578,7 @@
 
 <section id="assumptions">
   <h2><span class="sec">§12</span>Assumptions</h2>
-  <p>Every assumption is stated in code, with the code that enforces it, which cites it back by its id, and the tests that check it. The table is built from every registry that <code>simulation.readings.assumptions_held()</code> gathers, when the page is built: the engine's, one in each tier's package (<code>physics/assumptions/tier0.py</code>, <code>physics/assumptions/tier1.py</code> and on), and the simulation's for every tier, in <code>simulation/assumptions.py</code>. The table grows as the tiers do.</p>
+  <p>Every assumption is stated in code, with the code that enforces it, which cites it back by its id, and the tests that check it. The table is built from every registry that <code>simulation.observables.readings.assumptions_held()</code> gathers, when the page is built: the engine's, one in each tier's package (<code>physics/assumptions/tier0.py</code>, <code>physics/assumptions/tier1.py</code> and on), and the simulation's for every tier, in <code>simulation/epistemic/assumptions.py</code>. The table grows as the tiers do.</p>
   <div class="controls"><label class="grow" for="assumption-filter"><span>Filter by id or word</span><input id="assumption-filter" type="text" placeholder="e.g. range, A0.8, Euler" spellcheck="false" autocomplete="off"></label></div>
   <p class="note" id="assumption-count" aria-live="polite"></p>
   <div class="table-scroll">{{assumptions}}</div>
@@ -591,7 +591,7 @@
   <h3>Results below the normal range</h3>
   <p>Half an ulp of a subnormal result is 2<sup>−1075</sup>, which lies exactly halfway between 0 and 2<sup>−1074</sup>. Ties go to even, so <code>0.5 * math.ulp(x)</code> rounded to zero, and a quotient, a product outside Dekker's range, or a decimal that binary64 holds only as a subnormal number could end with radius 0 although it had been rounded; <code>_up</code> then kept zero at zero, and the range missed the exact value. Every half-ulp bound now goes through <code>_half_ulp</code> (§4), never less than 2<sup>−1074</sup>, and <a class="aid" href="#assumption-A0.8">A0.8</a> says so. Sums needed no change: a sum or a difference that lands below 2<sup>−1022</sup> is exact.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.quantity import _half_ulp
+>>> from mathematics.core.quantity import _half_ulp
 >>> def holds(q, exact): return abs(Fraction(q.value) - exact) <= Fraction(q.radius)
 >>> 0.5 * math.ulp(5e-324), _half_ulp(5e-324)
 >>> tiny = Quantity(1e-310, METRE) / 3.0

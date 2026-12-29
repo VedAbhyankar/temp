@@ -11,7 +11,8 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from simulation import presets, system_readings  # noqa: E402
+from simulation import presets  # noqa: E402
+from simulation.observables import system_readings
 
 
 @pytest.fixture(scope="module")
@@ -20,7 +21,7 @@ def app():
 
 
 def test_the_view_draws_the_grid_beside_the_walkers_when_the_scene_holds_a_grid(app):
-    from viz.systems_view import SystemsView
+    from viz.views.systems_view import SystemsView
 
     scene = presets.load(presets.find_preset("DYE_IN_A_STREAM"))
     assert scene.grid_fields() == ["Fluorescein grid in a stream"]

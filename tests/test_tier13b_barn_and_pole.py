@@ -4,7 +4,8 @@ and the spacetime diagram carries the two events into any frame (A13.21, A13.22)
 
 import pytest
 
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 
 
 def test_the_doors_shut_together_in_the_barn_and_fifty_eight_ns_apart_on_the_pole():
@@ -24,11 +25,11 @@ def test_the_doors_shut_together_in_the_barn_and_fifty_eight_ns_apart_on_the_pol
 
 
 def test_a_rigid_pole_is_refused_and_its_rear_cannot_learn_of_the_stop_before_light_could_tell_it():
-    from mathematics.quantity import METRE, decimal
-    from mathematics.vector import Vector2
-    from mathematics.units_dynamics import KILOGRAM
+    from mathematics.core.quantity import METRE, decimal
+    from mathematics.geometry.vector import Vector2
+    from mathematics.core.units_dynamics import KILOGRAM
     from physics.rotation.shapes import Box
-    from simulation.relativity import RelativityError
+    from simulation.spacetime.relativity import RelativityError
 
     scene = presets.load(presets.find_preset("BARN_AND_POLE"))
     still = scene.objects()[0].start[1]

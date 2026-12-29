@@ -21,8 +21,8 @@ the presets read whole are kept as tuples beside the measurements.
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE
-from simulation.data import Dataset, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE
+from simulation.epistemic.data import Dataset, Source, measured, stated
 
 PERRIN_1909 = Source(
     "J. Perrin, 'Mouvement brownien et réalité moléculaire', Annales de chimie et de physique "

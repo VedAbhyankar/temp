@@ -10,8 +10,8 @@ import re
 import sys
 from pathlib import Path
 
-from simulation.language import expand, parser
-from simulation.language import syntax as S
+from simulation.language.frontend import expand, parser
+from simulation.language.frontend import syntax as S
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCK = Path("worlds") / "scene.lock"

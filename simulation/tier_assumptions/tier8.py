@@ -1,12 +1,12 @@
 """The simulation layer's assumptions of Tier 8, as a registry of its own (consolidation item 111).
 
-Moved from simulation/constraint_assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/constraint_assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption
 
 _SCENE = "simulation.scene.Scene"
-_HOLD = "simulation.constraints"
+_HOLD = "simulation.mechanics.constraints"
 _T = "tests/test_tier8_constraints.py::test_"
 _SLOPE = "tests/test_tier7_block_on_a_slope.py::test_a_steel_block_on_a_steel_slope_at_30_degrees_stays_put"
 
@@ -17,7 +17,7 @@ ASSUMPTIONS = (
         "Where the rigid model leaves contact forces open, two points of one box on a face, the "
         "solver's split is one solution of many; the readings mark the split so and report the "
         "pair's sums as determined.",
-        ["simulation.readings.friction"],
+        ["simulation.observables.readings.friction"],
         [f"{_T}the_readings_give_each_joint_and_each_friction_point"],
     ),
     Assumption(
@@ -35,7 +35,7 @@ ASSUMPTIONS = (
         "Each body may have a surface; each pair of surfaces has a static and a kinetic "
         "coefficient from the scene's table, measured (a dataset's figure) or chosen; a pair "
         "with no row is frictionless.",
-        [f"{_SCENE}.set_surface", f"{_SCENE}.set_friction", "simulation.surfaces.Surfaces.pair"],
+        [f"{_SCENE}.set_surface", f"{_SCENE}.set_friction", "simulation.mechanics.surfaces.Surfaces.pair"],
         [_SLOPE],
     ),
     Assumption(

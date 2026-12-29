@@ -7,8 +7,8 @@ proofs", `rate_law.py`, step.
 
 TIER = (1, "")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, require
-from mathematics.vector import Vector
+from mathematics.core.quantity import METRE, require
+from mathematics.geometry.vector import Vector
 from physics.kinematics.rate_law import PER_SECOND, RateParticle1D
 
 

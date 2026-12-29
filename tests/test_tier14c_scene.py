@@ -6,15 +6,15 @@ import random
 
 import pytest
 
-from mathematics.quantity import SECOND, Quantity
-from mathematics.vector import Vector3
+from mathematics.core.quantity import SECOND, Quantity
+from mathematics.geometry.vector import Vector3
 from physics.quantum.spin import local
 from physics.quantum.spin.beam import measure_beam
 from physics.quantum.spin.pauli import on_sphere
 from physics.quantum.spin.spinor import Spinor, from_uniform
 from physics.quantum.spin.two_spin import measure_pair, singlet, standard_directions
 from simulation.scene import Scene
-from simulation.spin_readings import spin_beam_readings, spin_pair_readings
+from simulation.observables.spin_readings import spin_beam_readings, spin_pair_readings
 
 Z = Vector3(Quantity(0.0), Quantity(0.0), Quantity(1.0))
 FOREVER = Quantity(1e9, SECOND)  # far past the last batch: the run draws every atom and pair

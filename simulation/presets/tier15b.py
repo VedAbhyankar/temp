@@ -8,8 +8,8 @@ century from the Schwarzschild orbit (physics/relativity/general) and sets it be
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity
-from mathematics.vector import Vector2
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity
+from mathematics.geometry.vector import Vector2
 from physics.gravitation.units import GM as GM_DIMENSION
 from physics.gravitation.units import SUN_GM
 from physics.relativity.general import orbit, perihelion

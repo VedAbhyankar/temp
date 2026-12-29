@@ -6,9 +6,9 @@ import math
 
 import pytest
 
-from mathematics.quantity import SECOND, Quantity, decimal
-from mathematics.vector import Vector3
-from simulation import system_readings
+from mathematics.core.quantity import SECOND, Quantity, decimal
+from mathematics.geometry.vector import Vector3
+from simulation.observables import system_readings
 from simulation.scene import Scene
 from simulation.mixins.spin_beam import analyser_direction, in_plane_direction
 

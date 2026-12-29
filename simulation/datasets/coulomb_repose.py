@@ -12,8 +12,8 @@ show. Derivation: docs/notes/tier_notes/tier8.md, "Coulomb's repose".
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import DIMENSIONLESS
+from simulation.epistemic.data import Dataset, Source, measured
 
 COULOMB_1785 = Source(
     "C.-A. Coulomb, 'Theorie des machines simples, en ayant egard au frottement de leurs "

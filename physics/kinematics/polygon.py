@@ -5,10 +5,10 @@ Proof: tier1.md, "Methods and proofs", `polygon.py`, the module."""
 
 TIER = (1, "")  # the tier that introduced this module
 
-from mathematics.quantity import METRE_PER_SECOND_SQUARED, decimal
-from mathematics.angles import PI, cos, polar
+from mathematics.core.quantity import METRE_PER_SECOND_SQUARED, decimal
+from mathematics.special.angles import PI, cos, polar
 from physics.kinematics.curvilinear import Path
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 
 _ZERO_ACCELERATION = decimal("0", METRE_PER_SECOND_SQUARED)
 

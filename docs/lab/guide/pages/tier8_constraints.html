@@ -30,7 +30,7 @@
   {{code:physics/constraints/friction.py:checked_friction}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> import math
->>> from mathematics.quantity import *
+>>> from mathematics.core.quantity import *
 >>> from physics.constraints.friction import angle_of_slip, checked_friction, PUSHING
 >>> steel = decimal("0.74", DIMENSIONLESS)
 >>> math.degrees(angle_of_slip(steel).value)
@@ -45,7 +45,7 @@
   <p>A distance joint pulls along the line between its anchors, <var>d</var> = <var>g</var> / |<var>g</var>|. Each anchor's place has a range, so <var>d</var> has one too, and the solve needs it. The interval quotient divides each component of <var>g</var> by the range of |<var>g</var>|, and a reach along the line, which leaves its direction alone, widens <var>d</var> as much as a reach across it. The line's turn depends on the reach across it alone. With <var>g</var>₀ the nominal gap, <var>d</var>₀ its direction and <var>t</var>₀ at a right angle to it, <var>g</var> · <var>d</var>₀ ≥ |<var>g</var>₀| − <var>R</var> and |<var>g</var> · <var>t</var>₀| ≤ <var>T</var>, <var>R</var> and <var>T</var> the reaches along and across. The line turns by an angle α with sin α ≤ tan α ≤ <var>s</var> = <var>T</var> / (|<var>g</var>₀| − <var>R</var>), and each component moves by at most <var>s</var>² |<var>d</var>₀ᵢ| + <var>s</var> |<var>t</var>₀ᵢ| <a class="aid" href="correctness.html#assumption-A8.8">A8.8</a>.</p>
   {{code:physics/constraints/joints.py:direction_range}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.vector import Vector2
+>>> from mathematics.geometry.vector import Vector2
 >>> from physics.constraints.joints import direction_range
 >>> along = Vector2(Quantity(1.0, METRE, 0.01), Quantity(0.0, METRE))
 >>> across = Vector2(Quantity(1.0, METRE), Quantity(0.0, METRE, 0.01))
@@ -62,7 +62,7 @@
   {{code:physics/constraints/declared.py:_within}}
   <p class="note">With both fixes the bob swung past the bottom, its place known per axis to ±0.0018 m at 0.3 s and ±0.021 m at 0.5 s, and a 5° swing refused at 2.114 s, one period. The cause was the box per axis itself: it forgot that the place's error and the velocity's are one error. The push across the rod and the last step's part along it, carried onto the turned tangent, cancel in their <var>v</var>² parts and leave the swing's own restoring term, −(<var>g</var> cos θ / <var>L</var>) <var>a</var>; declared each by its size they add, and the ranges grew as e<sup>λ<var>t</var></sup>, λ = √(2 <var>g</var> / <var>L</var>) = 4.43 a second at 5°, against the run's 4.48.</p>
   <p>The coordinator chose Lohner's QR method <a class="aid" href="correctness.html#assumption-A8.21">A8.21</a>. The error is carried as one set, a box in a frame <var>Q</var> that the step's Jacobian turns and a Householder factorisation keeps square, its part across the joints set by the joints themselves; each step adds its own error, the pull's turn within the step among it, |<var>z</var>| (|<var>v</var>| + |Δ<var>v</var>|) d<var>t</var> / (2 <var>L</var> − δ) by Dunkl and Williams's inequality. A test integrates the true swing beside the run and finds it within the ranges at every step: from level, ±0.0094 m at 0.6 s against a true error of 3.7 mm; at 5°, every step of ten periods. These ranges are first-order estimates. The Jacobian <var>D</var> is taken at the nominal state, where Lohner (1987) and Nedialkov and Jackson enclose it over the whole set by interval evaluation, and the pull's turn takes the pull at its mean over the step, |<var>z</var>| / d<var>t</var>.</p>
-  {{code:mathematics/lohner.py:_householder}}
+  {{code:mathematics/analysis/lohner.py:_householder}}
   <p>The ranges per axis now carry the same turn for every kind of row <a class="aid" href="correctness.html#assumption-A8.8">A8.8</a>. Each body moves within the step by at most (|<var>v</var>₀| + |Δ<var>v</var>|) d<var>t</var> / 2 on the mean; a rod's or a rope's line turns by 2 |Δ<var>g</var>| / (2 <var>L</var> − δ), a lever arm by |<var>r</var>| |Δθ|, a contact's normal with its face or its line. The impulse acts over the mean turn, and the rate is kept at the step's true end, the place's own error Δ<var>v</var> d<var>t</var> / 2 away. A bar pinned at its end and released level moves inward at 5.4e-8 m/s after one step, where its range per axis was 0; with the turn, a test holds every range of a pin, a rope, a rim anchor, a rod and a sliding block against the true motion at every step. The term is a first-order estimate as well, at the mean pull.</p>
   {{code:physics/constraints/within.py:turned_coefficients}}
   <p class="note">What remains is each step's own error, Euler's and the pull's turn, added by its size: along a swing the true ones partly cancel, and the 5° swing's range grows by under a millimetre a second while its true error stays near 1e-4 m. A smaller step shrinks the bound in proportion; a shadow run at half the step, as Tier 9's springs use, would estimate it from the run.</p>
@@ -71,16 +71,16 @@
 <section id="force">
   <h2><span class="sec">§4</span>The force a step carries</h2>
   <p>A constraint's force acts on the body through the next step, <var>F</var>ₙ = <var>P</var>ₙ / d<var>t</var> <a class="aid" href="correctness.html#assumption-A8.10">A8.10</a>. At rest the exact force holds the weight. The solve at step <var>n</var> starts from the velocity the last solve left, off the exact one by <var>e</var>ₙ₋₁, and its impulse takes that back as it holds the weight: <var>P</var>ₙ = −<var>m g</var> d<var>t</var> + <var>m</var> (<var>e</var>ₙ − <var>e</var>ₙ₋₁). So <var>F</var>ₙ is known to <var>m</var> (|<var>e</var>ₙ| + |<var>e</var>ₙ₋₁|) / d<var>t</var>, the passes' remainder of two steps. On a 60° slope with μ<sub>s</sub> = 2 the remainder swings between +1.78e-11 and −1.78e-11 m/s from step to step; declared to one step, the force left the middle of the next step at −5.35e-11 ± 3.57e-11 m/s, and the block's rest, held in one stretch of its calculator <a class="aid" href="correctness.html#assumption-A8.19">A8.19</a>, lay outside.</p>
-  {{code:simulation/constraints.py:_carry}}
+  {{code:simulation/mechanics/constraints.py:_carry}}
   <p class="note">The solve takes the carried force's value out of the velocity before it starts, exactly, so the force's range has no part in what the solve starts from; that part of the range is taken out of the solve's input. The three-box stack then declared ±4.12e-5 m after a second, where ±3.8e-5 m was declared with the force known to one step. With the widening fixed to subtract what Euler declared, at the upper end of |a|, it declares ±2.876e-5 m, within the 2.875989e-5 m derived from its terms step by step.</p>
 </section>
 
 <section id="period">
   <h2><span class="sec">§5</span>The period of a wide swing</h2>
   <p>Energy gives a pendulum's swing, θ′² = (2 <var>g</var> / <var>L</var>)(cos θ − cos θ₀), and the period <var>T</var> = 4 √(<var>L</var> / <var>g</var>) <var>K</var>(<var>k</var>), <var>k</var> = sin(θ₀ / 2). Gauss found <var>K</var>(<var>k</var>) = π / (2 <var>M</var>(1, √(1 − <var>k</var>²))), <var>M</var> the arithmetic-geometric mean, whose two sequences bracket it from both sides and close quadratically: so <var>T</var> = 2π √(<var>L</var> / <var>g</var>) / <var>M</var>(1, cos(θ₀ / 2)) <a class="aid" href="correctness.html#assumption-A8.11">A8.11</a>.</p>
-  {{code:mathematics/elliptic.py:arithmetic_geometric_mean}}
+  {{code:mathematics/special/elliptic.py:arithmetic_geometric_mean}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics import angles
+>>> from mathematics.special import angles
 >>> from physics.constraints.pendulum import simple_period, small_angle_error, small_angle_period
 >>> L, g = decimal("1", METRE), decimal("9.82022", METRE_PER_SECOND_SQUARED)
 >>> simple_period(L, g, angles.degrees(decimal("90", DIMENSIONLESS)))

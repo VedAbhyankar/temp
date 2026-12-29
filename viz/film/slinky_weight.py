@@ -6,15 +6,15 @@ The coils, their rings and helices, the news of the release and the heights' plo
 slinky layout's own drawing. Added here: the ceiling and the floor as lines, the weight as a
 block at the bottom coil, the twin as a block at its place, and the readouts of the formulas
 (physics/oscillation/falling_slinky.py) beside the run's own watches. Drawing only: every
-number is read from simulation/film_readings.py, which reads the scene.
+number is read from simulation/observables/film_readings.py, which reads the scene.
 """
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QPen
 
-from simulation import film_readings
+from simulation.observables import film_readings
 from viz.film import slinky, theme
-from viz.formatting import number
+from viz.chrome.formatting import number
 
 BLOCK = 0.09  # a block's width, as a share of the view's width
 WEIGHT = theme.HOT  # the weight: amber, as the bottom is in the slinky's plot

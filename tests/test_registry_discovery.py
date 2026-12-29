@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from simulation.readings import assumptions_held
+from simulation.observables.readings import assumptions_held
 
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "assumptions_held_on_main.json"
 

@@ -13,14 +13,14 @@ kept, whatever the stiffness or the mass.
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_energy import JOULE
 from physics.oscillation.spring import ContactSpring
 from physics.oscillation.stepping import SpringWorld
 from physics.oscillation.system import SpringSystem
-from mathematics.units_oscillation import STIFFNESS
+from mathematics.core.units_oscillation import STIFFNESS
 
 PASCAL = NEWTON / (METRE * METRE)
 REACH = decimal("0.02", METRE)
@@ -98,7 +98,8 @@ def test_three_balls_part_at_minus_0_130_0_150_0_980_keeping_momentum_and_energy
 
 
 def test_a_ball_on_a_soft_floor_stays_in_contact_0_105593_s_in_the_scene():
-    from simulation import presets, readings
+    from simulation import presets
+    from simulation.observables import readings
 
     scene = presets.load(presets.find_preset("SOFT_FLOOR"))
     scene.stop_at_time(decimal("0.45", SECOND))
@@ -114,7 +115,7 @@ def test_friction_at_a_contact_is_at_most_mu_n_against_the_sliding_and_creeps_be
     """A contact of 10^4 N/m pressed 1 cm pushes with N = 100 N; with mu = 0.5 and v_c = 1 mm/s, ends sliding past
     each other at 1 m/s across the normal rub with mu N w / sqrt(w^2 + v_c^2) = 49.99998 N against the sliding, and at
     0.1 mm/s with 4.975 N, a creep; a sliding along the normal gives none, and apart nothing (A9.33)."""
-    from mathematics.quantity import DIMENSIONLESS
+    from mathematics.core.quantity import DIMENSIONLESS
 
     mu, creep = Quantity(0.5, DIMENSIONLESS), decimal("0.001", METRE_PER_SECOND)
     contact = ContactSpring("hooke", REACH, stiffness=decimal("10000", STIFFNESS), friction=mu, creep=creep)
@@ -146,10 +147,10 @@ def _ledger(world, system, masses):
 
 def _pair_rubbing(metric=None):
     """Two bodies on a spring and dashpot, the second pressed sideways onto a third by a contact with friction."""
-    from mathematics.quantity import DIMENSIONLESS
-    from mathematics.metric import METRICS
+    from mathematics.core.quantity import DIMENSIONLESS
+    from mathematics.geometry.metric import METRICS
     from physics.oscillation.spring import Dashpot, Spring
-    from mathematics.units_oscillation import DAMPING
+    from mathematics.core.units_oscillation import DAMPING
 
     masses = [0.5, 0.2, 0.3]
     system = SpringSystem([Quantity(m, KILOGRAM) for m in masses])

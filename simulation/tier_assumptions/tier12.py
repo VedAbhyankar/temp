@@ -1,6 +1,6 @@
 """The simulation layer's assumptions of Tier 12, as a registry of its own (consolidation item 111).
 
-Moved from simulation/statistical_assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/statistical_assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption
@@ -8,7 +8,7 @@ from physics.assumptions.tier0 import Assumption
 _SCENE = "simulation.scene.Scene"
 _SYSTEMS = "simulation.mixins.systems.SystemsMixin"
 _SPINS = "simulation.mixins.spins"
-_READ = "simulation.system_readings"
+_READ = "simulation.observables.system_readings"
 _TESTS = "tests/test_tier12_ising.py::"
 _ENGINES = "simulation.mixins.engines"
 _CYCLE_TESTS = "tests/test_tier12_cycles.py::"
@@ -146,7 +146,7 @@ ASSUMPTIONS = (
         "(A12.73), at the partition's steady speed. A scene may bend Landauer's price off "
         "(Scene.bend): the memory is then wiped with no stroke, no work and no heat.",
         [f"{_DEMON}.SzilardSystem._turn", f"{_DEMON}.SzilardSystem.set_price",
-         f"{_DEMON}.DemonMixin.add_szilard_engine", "simulation.thermal_bends._price_changed"],  # fmt: skip
+         f"{_DEMON}.DemonMixin.add_szilard_engine", "simulation.epistemic.thermal_bends._price_changed"],  # fmt: skip
         [f"{_DEMON_TESTS}test_szilards_work_and_landauers_cost_are_each_kt_ln_2_when_slow",
          f"{_DEMON_TESTS}test_a_demon_paid_nothing_draws_work_from_one_bath"],  # fmt: skip
     ),

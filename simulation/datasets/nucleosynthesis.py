@@ -7,8 +7,8 @@ Planck determination of the baryon density: a prediction, a different quantity f
 The least count of both is the printed digit, 0.0001. The paper's text, and its journal reference, are not read here.
 """
 
-from mathematics.quantity import DIMENSIONLESS
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import DIMENSIONLESS
+from simulation.epistemic.data import Dataset, Source, measured
 
 AVER_2015 = Source(
     "K. A. Aver, K. A. Olive and E. D. Skillman, 'The effects of He I λ10830 on helium abundance determinations', "

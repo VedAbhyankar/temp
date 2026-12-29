@@ -2,9 +2,9 @@
 A1.1, A1.10). The component form and the basis form agree axis by axis.
 """
 
-from mathematics.quantity import METRE_PER_SECOND_SQUARED, decimal
+from mathematics.core.quantity import METRE_PER_SECOND_SQUARED, decimal
 from physics.kinematics import curvilinear
-from mathematics.vector import (
+from mathematics.geometry.vector import (
     X_HAT3,
     X_HAT2,
     Y_HAT3,

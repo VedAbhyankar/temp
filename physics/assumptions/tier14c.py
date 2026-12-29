@@ -67,7 +67,7 @@ ASSUMPTIONS = (
         "A count of n outcomes with probability p of one value has standard uncertainty "
         "sqrt(n p (1 - p)), with p the observed fraction.",
         [
-            "simulation.spin_readings.spin_beam_readings",
+            "simulation.observables.spin_readings.spin_beam_readings",
         ],
         [
             f"{_SCENE}test_the_beam_sigma_is_binomial_in_its_count",
@@ -108,5 +108,5 @@ ASSUMPTIONS = (
     ),
 )
 
-TIER = "14c"  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = "14c"  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

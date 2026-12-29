@@ -13,7 +13,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import Dimension, Quantity
+from mathematics.core.quantity import Dimension, Quantity
 from physics.electromagnetism.charge.units import (
     ATOMIC_MASS_UNIT,
     ELEMENTARY_CHARGE,

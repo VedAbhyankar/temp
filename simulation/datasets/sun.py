@@ -11,11 +11,11 @@ and the values are read as 10^6 K and g cm^-3.
 Bahcall and Serenelli (2005, astro-ph/0412440) print Y_c and Z_c, not T_c or rho_c, so they are not a source here.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND
+from mathematics.core.units_energy import JOULE
 from physics.gravitation.units import GM
 from physics.thermodynamics.units import KELVIN, KILOGRAM_PER_CUBIC_METRE, PASCAL
-from simulation.data import Dataset, Source, stated
+from simulation.epistemic.data import Dataset, Source, stated
 
 PRSA = Source(
     "A. Prsa, P. Harmanec, G. Torres, E. Mamajek, M. Asplund, N. Capitaine, J. Christensen-Dalsgaard, E. Depagne, "

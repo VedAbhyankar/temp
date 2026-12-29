@@ -16,7 +16,7 @@ TIER = (16, "c")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, sqrt
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, sqrt
 from physics.assumptions.tier16c import LORENTZ_TOLERANCE
 
 ETA_DIAGONAL = (1.0, -1.0, -1.0, -1.0)

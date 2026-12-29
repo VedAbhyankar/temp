@@ -26,14 +26,14 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
-from mathematics.angles import degrees
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.special.angles import degrees
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.gravitation import gravity
 from physics.rotation import closed_form, shapes, turning
 from physics.rotation.body import RigidBody
-from mathematics.units_rotation import NEWTON_METRE, RADIAN_PER_SECOND
+from mathematics.core.units_rotation import NEWTON_METRE, RADIAN_PER_SECOND
 
 
 def _vector(x, y, unit):

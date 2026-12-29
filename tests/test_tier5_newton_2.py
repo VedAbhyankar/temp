@@ -5,7 +5,8 @@ import math
 
 import pytest
 
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 from simulation.datasets import find
 from simulation.datasets.moon_test import astronomers_distances, picard_radius, sun_augmentation
 from simulation.presets.tier5_newton_2 import (

@@ -1,5 +1,5 @@
 """The marks every figure shares (the book, the lessons, the lab pages, the explainers): the guide's frame, text, segments, arrows and
-key (tools/guide_figures.py), and a few of the book's own that take any colour.
+key (tools/figures_cli/guide_figures.py), and a few of the book's own that take any colour.
 
 A figure places numbers the engine worked out; nothing here computes physics.
 Colours: blue for a range the engine computed, pink for an exact value or the
@@ -9,7 +9,7 @@ calculator, then the series colours in SERIES for several bodies at once.
 import html
 import math
 
-import guide_figures as _guide
+from tools.figures_cli import guide_figures as _guide
 
 Frame = _guide._Frame
 text = _guide._text

@@ -13,10 +13,10 @@ import functools
 import logging
 import math
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity, require
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, Quantity, require
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.electromagnetism.charge.units import AMPERE
-from mathematics import numbers
+from mathematics.core import numbers
 from physics.electromagnetism.fields_that_move import dispersion, layer_reflection, retarded
 from physics.electromagnetism.fields_that_move.field_momentum import (
     EnergyAccount,
@@ -24,7 +24,7 @@ from physics.electromagnetism.fields_that_move.field_momentum import (
 )
 from physics.electromagnetism.fields_that_move.units import COULOMB, VOLT_PER_METRE
 from physics.electromagnetism.fields_that_move.yee import LIGHT, YeeGrid
-from simulation import universe as universes
+from simulation.epistemic import universe as universes
 
 logger = logging.getLogger("simulation.scene")
 
@@ -641,7 +641,7 @@ class MovingFieldsMixin:
         """A wire along x (A11.54): `rings` rings of `around` ions of `charge` (C) each, one ring every `spacing` (m) at
         `radius` (m) from the axis, and as many electrons per metre on the axis drifting at `drift` (m/s); centred on
         `centre`. Given `current` (A), the lattice stands for a wire of charge I / V per metre in each species."""
-        from simulation.charged_wire import Wire
+        from simulation.mechanics.charged_wire import Wire
 
         self._hand_refuses("a wire, its field")  # A1.27
         wire = Wire(name, require(charge, COULOMB, "an ion's charge").value, _metres(spacing), int(rings), int(around),
@@ -655,7 +655,7 @@ class MovingFieldsMixin:
     def add_test_charge(self, name, charge, mass, place, velocity):
         """A test charge (C) of `mass` (kg) at `place` moving at `velocity`, pushed by the driven charges' and the
         wires' fields by dp/dt = q (E + v x B), p = gamma m v, and pushing nothing back (A13.31)."""
-        from simulation.charged_wire import TestCharge
+        from simulation.mechanics.charged_wire import TestCharge
 
         self._hand_refuses("a test charge, its push")  # A1.27
         made = TestCharge(name, require(charge, COULOMB, "a charge").value, require(mass, KILOGRAM, "a mass").value,

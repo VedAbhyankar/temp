@@ -8,9 +8,9 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity
-from mathematics.trigonometric import angle
-from mathematics.vector import Vector2, Vector3
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity
+from mathematics.special.trigonometric import angle
+from mathematics.geometry.vector import Vector2, Vector3
 
 
 def flat(x, y):

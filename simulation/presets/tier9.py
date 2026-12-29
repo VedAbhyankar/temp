@@ -10,13 +10,13 @@ very same code.
 
 import math
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from mathematics.angles import PI, degrees, polar
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics.units_oscillation import DAMPING, PER_SECOND, STIFFNESS
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.special.angles import PI, degrees, polar
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_oscillation import DAMPING, PER_SECOND, STIFFNESS
 from physics.oscillation import falling_slinky as slinky_law
-from mathematics.quantity import DIMENSIONLESS, sqrt
+from mathematics.core.quantity import DIMENSIONLESS, sqrt
 from simulation.datasets import find
 from simulation.presets.preset import Preset
 from simulation.presets.saved_runs import SavedRun

@@ -21,8 +21,8 @@ undecided (A0.40). Conventions: docs/guides/data.md.
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from simulation.data import Dataset, Measurement, Source
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from simulation.epistemic.data import Dataset, Measurement, Source
 
 DAY = decimal("86400", SECOND)
 HOUR = decimal("3600", SECOND)

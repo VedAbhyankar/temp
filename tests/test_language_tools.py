@@ -24,9 +24,10 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 import world  # noqa: E402
-from simulation.language import form as F  # noqa: E402
-from simulation.language import lower as L  # noqa: E402
-from simulation.language import parser, pipeline, printer, tables  # noqa: E402
+from simulation.language.lowering import form as F  # noqa: E402
+from simulation.language.lowering import lower as L  # noqa: E402
+from simulation.language.frontend import parser, printer, tables  # noqa: E402
+from simulation.language import pipeline
 from test_language_names import FRAGMENT_ELIDED  # noqa: E402
 
 LANGUAGE = ROOT / "tests" / "language"
@@ -360,7 +361,7 @@ def test_stage_lower_json_prints_the_form(capsys):
     scene = next(p for p in CORPUS if p.parent.name == "tier0" and p.stem == "BALL_DROP")
     code, out = _run(capsys, "stage", "lower", "--json", scene)
     assert code == 0
-    from simulation.language import action
+    from simulation.language.lowering import action
     lowered = L.lower(scene.read_text(encoding="utf-8"), file=str(scene), folder=scene.parent, root=ROOT)
     expected = F.form_to_json(action.through(lowered)[0], indent=2)  # Tiers 0 and 1 go through the action (A1)
     assert json.loads(out) == json.loads(expected)

@@ -2,7 +2,7 @@
 the autocorrelation inflation, the finite-size drift, and the second-moment correlation length xi_2 against the
 continuum criterion (A17c.7).
 
-The record (written by tools/phi4_crossing.py) keeps each chain as its block means: 20 blocks of the sampled series of
+The record (written by tools/bench/phi4_crossing.py) keeps each chain as its block means: 20 blocks of the sampled series of
 m, m^2, m^4, c1, c2, F and |m|. The jackknife over blocks (A12.62) reads only block means, so the crossings and the
 correlation lengths computed here from the record are those of the full series, to the rounding of a mean.
 

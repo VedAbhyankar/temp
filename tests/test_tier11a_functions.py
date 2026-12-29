@@ -7,8 +7,8 @@ import random
 
 import pytest
 
-from mathematics.quantity import IndeterminateError, Quantity
-from mathematics import elementary as functions
+from mathematics.core.quantity import IndeterminateError, Quantity
+from mathematics.special import elementary as functions
 from physics.electromagnetism.charge import lorentz
 from tests.rigor_helpers import holds
 

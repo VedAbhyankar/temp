@@ -6,9 +6,9 @@ filmed at 300 frames a second, their bottoms still until the collapse front arri
 Figures are copied as printed, in the printed units, and converted in code.
 """
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Dimension, Quantity, decimal
-from mathematics.angles import PI
-from simulation.data import Dataset, Measurement, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Dimension, Quantity, decimal
+from mathematics.special.angles import PI
+from simulation.epistemic.data import Dataset, Measurement, Source, measured, stated
 
 RADIAN_PER_SECOND = Dimension(time=-1)
 DEGREE_PER_HOUR = PI / 648000.0 * Quantity(1.0, RADIAN_PER_SECOND)  # pi / 180 / 3600 rad/s

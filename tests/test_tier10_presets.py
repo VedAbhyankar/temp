@@ -9,8 +9,9 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from simulation import presets, readings
+from mathematics.core import quantity
+from simulation import presets
+from simulation.observables import readings
 from simulation.scene import Scene
 
 TIER10 = [preset for preset in presets.ALL if preset.tier == 10]
@@ -67,7 +68,7 @@ def test_the_trojans_lie_in_two_clouds_beyond_60_degrees_and_the_point_l4_disagr
     """The TROJANS dataset, read from JPL's catalogue: 6697 ahead of Jupiter and 3936 behind,
     each cloud's mean lead beyond 60 degrees by about 3 degrees, so the point itself, 60, sits
     22 standard errors from the L4 cloud's mean (LAGRANGE_POINTS' first evidence row)."""
-    from simulation.data import compare
+    from simulation.epistemic.data import compare
     from simulation.datasets import find
 
     trojans = find("TROJANS")
@@ -80,10 +81,10 @@ def test_the_trojans_lie_in_two_clouds_beyond_60_degrees_and_the_point_l4_disagr
 
 
 def test_the_phase_view_reads_a_system_its_laws_and_its_section_from_the_readings():
-    """The sandbox's phase view (viz/phase_view.py) reads simulation.readings alone: a run of
+    """The sandbox's phase view (viz/views/phase_view.py) reads simulation.readings alone: a run of
     NOETHER_WITH_A_BENT_LAW gives its row, its phase plane, its path in 3D and its laws, the
     eccentricity vector's row naming A5.3."""
-    from viz import phase_view
+    from viz.views import phase_view
 
     scene = presets.load(presets.find_preset("NOETHER_WITH_A_BENT_LAW"))
     for _ in range(50):

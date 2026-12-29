@@ -10,7 +10,7 @@ whose spectrum peaks at nu_peak = 2.821439 k T / h, about 160.2 GHz.
 
 import math
 
-from mathematics.quantity import Quantity
+from mathematics.core.quantity import Quantity
 from physics.thermodynamics.units import BOLTZMANN, KELVIN
 from simulation.datasets import find
 from physics.quantum.statistics.photons import (

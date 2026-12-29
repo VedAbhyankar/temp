@@ -2,15 +2,23 @@
 Adams's run as printed, and the inverse problem's family of solutions.
 
 Each scene is a window a World steps in the sandbox, built from JPL's Horizons and the printed
-elements; the 157 years behind each prediction are the long runs of simulation/neptune.py and
-simulation/predictions.py, precomputed with their seeds (decision 6). Every longitude is
+elements; the 157 years behind each prediction are the long runs of simulation/spacetime/neptune.py and
+simulation/epistemic/predictions.py, precomputed with their seeds (decision 6). Every longitude is
 counted from the mean equinox of the date, as Le Verrier and Adams counted them.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from mathematics.vector import Vector3
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    decimal,
+)
+from mathematics.geometry.vector import Vector3
 from physics.gravitation.units import G
-from simulation import neptune, predictions
+from simulation.spacetime import neptune
+from simulation.epistemic import predictions
 from simulation.datasets import horizons
 from simulation.datasets.predictions import PREDICTIONS
 from simulation.presets.programs import from_programs

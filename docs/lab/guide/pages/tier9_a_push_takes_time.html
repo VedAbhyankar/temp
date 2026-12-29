@@ -29,8 +29,8 @@
   <p>Near a minimum <var>x</var>₀ of any smooth potential, Taylor's theorem gives <var>U</var>(<var>x</var>) = <var>U</var>(<var>x</var>₀) + ½ <var>U</var>″(<var>x</var>₀) δ² with an error at most max|<var>U</var>‴| |δ|³ / 6, so the force is −<var>k</var> δ with <var>k</var> = <var>U</var>″(<var>x</var>₀), its error at most ½ max|<var>U</var>‴| δ². A spring's tension is that law along the line between its ends <a class="aid" href="correctness.html#assumption-A9.1">A9.1</a>:</p>
   {{code:physics/oscillation/spring.py:Spring.tension}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.quantity import *
->>> from mathematics.units_oscillation import STIFFNESS, CUBIC_STIFFNESS, LIGHT
+>>> from mathematics.core.quantity import *
+>>> from mathematics.core.units_oscillation import STIFFNESS, CUBIC_STIFFNESS, LIGHT
 >>> from physics.oscillation.spring import Spring
 >>> soft = Spring(decimal("100", STIFFNESS), decimal("1", METRE), decimal("10000", CUBIC_STIFFNESS))
 >>> soft.tension(decimal("1.001", METRE))
@@ -44,10 +44,10 @@
   <h2><span class="sec">§2</span>The exact period, by the arithmetic-geometric mean</h2>
   <p>A pendulum swinging to θ₀ has the period <var>T</var> = (2<var>T</var>₀/π) <var>K</var>(sin(θ₀/2)), <var>K</var> the complete elliptic integral of the first kind. Gauss found <var>K</var>(<var>k</var>) = π / (2 <var>M</var>(1, √(1 − <var>k</var>²))), with <var>M</var> the arithmetic-geometric mean: halve the sum and take the root of the product, again and again. Every geometric mean is below <var>M</var> and every arithmetic mean above it, and their gap squares each step, so the last bracket is the range <a class="aid" href="correctness.html#assumption-A9.23">A9.23</a>:</p>
   <p class="formula"><var>T</var> / <var>T</var>₀ = 1 / <var>M</var>(1, cos(θ₀/2))</p>
-  {{code:mathematics/elliptic_period.py:arithmetic_geometric_mean}}
+  {{code:mathematics/special/elliptic_period.py:arithmetic_geometric_mean}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.angles import cos, degrees
->>> from mathematics.elliptic_period import period_ratio
+>>> from mathematics.special.angles import cos, degrees
+>>> from mathematics.special.elliptic_period import period_ratio
 >>> def ratio(swing): return period_ratio(cos(degrees(decimal(swing, DIMENSIONLESS)) * 0.5))
 >>> ratio("2"), ratio("30"), ratio("80")
 {{/session}}</code></pre></div></div>
@@ -59,7 +59,7 @@
   <p>Masses <var>m</var>, <var>a</var> apart, on springs <var>k</var>: Newton's second law on mass <var>j</var> is <var>m</var> ü<sub><var>j</var></sub> = <var>k</var> (<var>u</var><sub><var>j</var>+1</sub> − 2<var>u</var><sub><var>j</var></sub> + <var>u</var><sub><var>j</var>−1</sub>). A wave cos(<var>q</var> <var>j</var> <var>a</var> − ω<var>t</var>) solves it when ω = 2 √(<var>k</var>/<var>m</var>) |sin(<var>q</var><var>a</var>/2)|; long waves travel at <var>v</var> = <var>a</var> √(<var>k</var>/<var>m</var>), and a pulse's group speed falls short of it by at most (<var>q</var><var>a</var>)²/8. With ends, standing waves are the normal modes, each a closed form in Tier 1's sines <a class="aid" href="correctness.html#assumption-A9.16">A9.16</a>:</p>
   {{code:physics/oscillation/chain.py:normal_modes}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.units_dynamics import KILOGRAM
+>>> from mathematics.core.units_dynamics import KILOGRAM
 >>> from physics.oscillation import chain
 >>> c, bar = decimal("5200", METRE_PER_SECOND), decimal("1", METRE)
 >>> def lowest(n): bead = decimal("1", KILOGRAM) * (1.0 / n); a = bar * (1.0 / n); return chain.normal_modes(n, bead, bead * (c / a) * (c / a), "free")[1][0] * (1.0 / (2.0 * 3.141592653589793))

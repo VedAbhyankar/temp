@@ -5,10 +5,17 @@ decision 7); the law it steps under, Law and its makers, stay in physics/gravita
 Derivation: docs/notes/tier_notes/tier5.md, "Three integrators" and "The World's error, derived".
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, require
-from mathematics.vector import Vector
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    require,
+)
+from mathematics.geometry.vector import Vector
 from physics.energy import energy
-from mathematics import sensitivity
+from mathematics.analysis import sensitivity
 from physics.gravitation.laws import (
     _signs,
     _slopes_and_pulls,

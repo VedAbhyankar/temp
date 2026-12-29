@@ -10,8 +10,8 @@ Derivation: docs/notes/tier_notes/tier14a.md, "Diffraction of matter".
 
 TIER = (14, "a")  # the tier that introduced this module
 
-from mathematics.quantity import Quantity, decimal, require, sqrt
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import Quantity, decimal, require, sqrt
+from mathematics.core.units_energy import JOULE
 from physics.electromagnetism.charge.units import SPEED_OF_LIGHT
 from physics.electromagnetism.optics.interference import orders
 from physics.quantum.waves.constants import ELECTRON_MASS, PLANCK

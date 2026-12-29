@@ -1,4 +1,4 @@
-"""Sprint B25 of docs/project/plans/language_spec.md (section 12.2): the answers of W6 to W9 (simulation/language/answers.py).
+"""Sprint B25 of docs/project/plans/language_spec.md (section 12.2): the answers of W6 to W9 (simulation/language/analysis/answers.py).
 
 A reading inside a step is the step's quadratic in time (A0.15); a reading at an event is its hull over the window; `at
 each`, `max` and `min` run over the steps; the variants of W7; `compare` (proven overlap) and `evidence` through
@@ -12,14 +12,17 @@ from pathlib import Path
 
 import pytest
 
-from mathematics.quantity import METRE, SECOND, Quantity, decimal
+from mathematics.core.quantity import METRE, SECOND, Quantity, decimal
 from physics.kinematics.records import Measurement
-from simulation import data, presets, readings
-from simulation.language import answers as A
-from simulation.language import errors, lower
-from simulation.language import run as R
-from simulation.language import form as F
-from simulation.language.form import form_from_json, form_to_json
+from simulation.epistemic import data
+from simulation import presets
+from simulation.observables import readings
+from simulation.language.analysis import answers as A
+from simulation.language.frontend import errors
+from simulation.language.lowering import lower
+from simulation.language.analysis import run as R
+from simulation.language.lowering import form as F
+from simulation.language.lowering.form import form_from_json, form_to_json
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "worlds" / "tier0"

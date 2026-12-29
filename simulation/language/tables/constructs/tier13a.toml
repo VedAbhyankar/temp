@@ -27,7 +27,7 @@ once = false
 tier = "13a"
 assumption = "A13a.0.2"
 calls = [
-  { method = "add_field", build = "simulation.language.engine_values.point_release", build_args = { cells = "cells", cell = "cell", centre = "centre", diffusivity = "release_diffusivity", released = "released" }, build_param = "profile", args = { name = "name", dx = "cell", dt = "tick", diffusivity = "diffusivity", speed = "speed", scheme = "scheme", centre = "centre" } },
+  { method = "add_field", build = "simulation.language.lowering.engine_values.point_release", build_args = { cells = "cells", cell = "cell", centre = "centre", diffusivity = "release_diffusivity", released = "released" }, build_param = "profile", args = { name = "name", dx = "cell", dt = "tick", diffusivity = "diffusivity", speed = "speed", scheme = "scheme", centre = "centre" } },
 ]
 example = '''
 dye_grid "Fluorescein grid"

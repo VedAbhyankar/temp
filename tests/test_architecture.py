@@ -48,26 +48,26 @@ LATER_TIER_WORDS = {
 # re-opening of that tier (its notes' "Re-openings"), made when the later tier opened.
 REOPENED = {
     # The units algebra gained its third base dimension, mass, when Tier 2 opened.
-    ("mathematics/quantity.py", "mass"),
+    ("mathematics/core/quantity.py", "mass"),
     # And its fifth, temperature, in kelvins, when Tier 12 opened (A0.42).
-    ("mathematics/quantity.py", "temperature"),
+    ("mathematics/core/quantity.py", "temperature"),
     # Tier 3's re-opening 1 names the kelvin for a bath's rise, Q/C (A3.12): the dimension
     # only; temperature as the motion of molecules stays Tier 12's.
-    ("mathematics/units_energy.py", "temperature"),
+    ("mathematics/core/units_energy.py", "temperature"),
     # Vectors gained the dot product when Tier 3's work needed it.
-    ("mathematics/vector.py", "dot"),
+    ("mathematics/geometry/vector.py", "dot"),
     # Flat vectors gained the cross product when Tier 6's torque needed it.
-    ("mathematics/vector.py", "cross"),
+    ("mathematics/geometry/vector.py", "cross"),
     # The metric of space became a choice; a Euclidean length is the root of a dot product.
-    ("mathematics/metric.py", "dot"),
+    ("mathematics/geometry/metric.py", "dot"),
     # Curvilinear motion splits a along T and N: the tangential part a dot product, the
     # normal part and the curvature a cross product (Tier 1's re-opening 9).
     ("physics/kinematics/curvilinear.py", "dot"),
     ("physics/kinematics/curvilinear.py", "cross"),
     # A frame's handedness is the sign of a triple product, e1 · (e2 × e3), and its mirror
     # image a reflection: Tier 1's re-opening 12, which names the dot and cross products.
-    ("mathematics/handedness.py", "dot"),
-    ("mathematics/handedness.py", "cross"),
+    ("mathematics/geometry/handedness.py", "dot"),
+    ("mathematics/geometry/handedness.py", "cross"),
     # The records of measured figures hold kilograms and their CODATA masses: the mass exponent
     # of Tier 0's units algebra (re-opening 2) is named as a keyword of Dimension (re-opening 20).
     ("physics/kinematics/records.py", "mass"),
@@ -324,7 +324,7 @@ def test_no_module_imports_a_thread_or_process_library():
     # offline precomputation: no Scene runs there, so no regime is set, and each worker process
     # computes in our universe; a film's lattice, read in workers only for a scene that bends
     # nothing outside a lifting block (A0.49)
-    offline = {"simulation/neptune.py", "simulation/film_readings.py"}
+    offline = {"simulation/spacetime/neptune.py", "simulation/observables/film_readings.py"}
     for package in (*ENGINES, "simulation"):
         for path in python_files(package):
             if str(path.relative_to(ROOT)) in offline:

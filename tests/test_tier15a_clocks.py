@@ -5,10 +5,10 @@ import math
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from mathematics.vector import Vector2
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.geometry.vector import Vector2
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
-from mathematics.spacetime import C
+from mathematics.geometry.spacetime import C
 from physics.relativity.general import clocks, metric
 from physics.relativity.general.schwarzschild import schwarzschild_rate
 

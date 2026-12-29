@@ -15,8 +15,8 @@ import math
 
 from registry_checks import ROOT
 
-from mathematics.quantity import DIMENSIONLESS, Dimension, Quantity
-from simulation import data
+from mathematics.core.quantity import DIMENSIONLESS, Dimension, Quantity
+from simulation.epistemic import data
 from simulation.datasets import find
 
 SIDEREAL_RATE = 2.0 * math.pi / 86164.0905  # rad/s, the Earth's turning

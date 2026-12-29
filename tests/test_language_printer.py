@@ -12,11 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from mathematics.quantity import Dimension
-from simulation.language import evaluate, expressions, lexer, numbers, printer
-from simulation.language import syntax as S
-from simulation.language import tables
-from simulation.language.syntax import Span, Token, TokenKind
+from mathematics.core.quantity import Dimension
+from simulation.language.checker import evaluate, expressions
+from simulation.language.frontend import lexer, numbers, printer
+from simulation.language.frontend import syntax as S
+from simulation.language.frontend import tables
+from simulation.language.frontend.syntax import Span, Token, TokenKind
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = sorted((ROOT / "tests" / "language" / "accepted").glob("*.scene"))
@@ -599,7 +600,7 @@ def test_a_quoted_name_keeps_its_escapes_and_a_text_stays_as_written(table):
 
 # ---- The round trip, now that the parser (B11) is in ------------------------------------------------------------
 
-from simulation.language import parser  # noqa: E402
+from simulation.language.frontend import parser  # noqa: E402
 
 FIXTURE_GAP = (
     "the round trip runs on this module's fixture table, which holds no row for a construct or property the program "

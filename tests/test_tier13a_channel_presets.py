@@ -6,7 +6,7 @@ import re
 
 import pytest
 
-from mathematics import quantity
+from mathematics.core import quantity
 from physics.continuum import channel
 from simulation import presets
 from simulation.presets.tier13a_channel import TIER13A_CHANNEL_PRESETS

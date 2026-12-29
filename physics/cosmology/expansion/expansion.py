@@ -15,7 +15,7 @@ TIER = (18, "a")  # the tier that introduced this module
 import math
 
 from physics.cosmology.expansion.friedmann import C_KM_S, _comoving_integral, densities
-from mathematics.quadrature import integrate
+from mathematics.analysis.quadrature import integrate
 from physics.cosmology.expansion.units import GYR_PER_INVERSE_HUBBLE, MEGAPARSEC_M
 
 BISECTIONS = 200  # each bisection stops at its tolerance well before this

@@ -13,7 +13,7 @@ Derivation: docs/notes/tier_notes/tier11d.md, "Metal, cages and guides".
 
 TIER = (11, "d")  # the tier that introduced this module
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     Dimension,
@@ -22,7 +22,7 @@ from mathematics.quantity import (
     require,
     sqrt,
 )
-from mathematics import trigonometric as functions
+from mathematics.special import trigonometric as functions
 
 HERTZ = Dimension(time=-1)
 METRE_PER_SECOND = Dimension(length=1, time=-1)

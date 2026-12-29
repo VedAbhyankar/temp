@@ -1,5 +1,5 @@
 """The saved record of the abelian Higgs slice (slice 27): simulation/presets/runs/HIGGS_LINE_AND_PLAQUETTE.json, made by
-tools/higgs_runs.py. The check chain in the record is rerun here and must reproduce every value bit for bit, and the
+tools/bench/higgs_runs.py. The check chain in the record is rerun here and must reproduce every value bit for bit, and the
 record's code hash must be the hash of the code as it stands (a change to the code makes the record stale)."""
 
 import json

@@ -18,13 +18,14 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from mathematics.quantity import DIMENSIONLESS, decimal
-from mathematics import vector
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core import quantity
+from mathematics.core.quantity import DIMENSIONLESS, decimal
+from mathematics.geometry import vector
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.rotation import shapes
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 from simulation.presets.tier4_thought import TIER4_THOUGHT_PRESETS
 from simulation.scene import Scene
 

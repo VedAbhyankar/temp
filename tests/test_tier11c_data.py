@@ -1,9 +1,9 @@
 """Tier 11c's measured data: light's speed from Rømer to Evenson, and the bench's ratio of
 units, each beside Maxwell's 1/sqrt(mu0 eps0) in its standard uncertainties (docs/guides/data.md)."""
 
-from mathematics.quantity import METRE_PER_SECOND, decimal
-from simulation import readings
-from simulation.data import compare
+from mathematics.core.quantity import METRE_PER_SECOND, decimal
+from simulation.observables import readings
+from simulation.epistemic.data import compare
 from simulation.datasets import find
 from simulation.datasets.light_speed import C, LIGHT_SPEED, across_the_orbit, in_air
 from simulation.presets import find_preset

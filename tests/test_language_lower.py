@@ -14,9 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language import form as F
-from simulation.language import lower, tables
-from simulation.language import expand
+from simulation.language.lowering import form as F
+from simulation.language.lowering import lower
+from simulation.language.frontend import tables
+from simulation.language.frontend import expand
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLDS = ROOT / "worlds"

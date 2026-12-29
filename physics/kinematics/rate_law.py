@@ -7,8 +7,8 @@ TIER = (0, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.enforcement import INPUT, decide, enforce
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, require
+from mathematics.core.enforcement import INPUT, decide, enforce
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, require
 
 PER_SECOND = DIMENSIONLESS / SECOND
 _TERMS = 10  # Taylor terms of e^r for |r| <= 2^-6: the tail is below 2 (2^-6)^10 / 10!

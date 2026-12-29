@@ -10,7 +10,7 @@ public methods, the calls the sandbox's controls make.
 
 import math
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -20,8 +20,8 @@ from mathematics.quantity import (
     decimal,
     sqrt,
 )
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.electromagnetism.charge.units import AMPERE_METRE_SQUARED, MU0, OHM, TESLA, VOLT
 from simulation.datasets.induction import INDUCTION
 from simulation.presets.evidence import named

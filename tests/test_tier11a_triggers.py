@@ -2,10 +2,10 @@
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity, agrees
-from mathematics.vector import Vector3
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.calculus import sqrt
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, Quantity, agrees
+from mathematics.geometry.vector import Vector3
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.analysis.calculus import sqrt
 from physics.electromagnetism.charge import magnetic
 from physics.electromagnetism.charge.charged_world import Charge, ChargedWorld
 from physics.electromagnetism.charge.units import AMPERE, AMPERE_METRE_SQUARED, COULOMB, MU0, WEBER

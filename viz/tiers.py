@@ -1,11 +1,11 @@
-"""The tiers by name, in order: the order is simulation/tiers.py's (LABELS), and each label is given its name here.
+"""The tiers by name, in order: the order is simulation/epistemic/tiers.py's (LABELS), and each label is given its name here.
 
 A tier is named by its number, or by its number and a letter for a sub-tier: 11a, 13b. A
 preset's or a lesson's tier may be written either way, 7 or "7", "11a"; tier_key reads both.
 """
 
-from simulation import tiers as ladder
-from simulation.tiers import LABELS
+from simulation.epistemic import tiers as ladder
+from simulation.epistemic.tiers import LABELS
 
 # The names of the tiers: presentation only; the order and the labels are simulation's.
 NAMES = {
@@ -53,12 +53,12 @@ TIERS = tuple((label, NAMES[label]) for label in LABELS)
 
 
 def tier_key(tier):
-    """A tier as the text that names it: 7 and "7" give "7", "11a" gives "11a" (simulation/tiers.py's key)."""
+    """A tier as the text that names it: 7 and "7" give "7", "11a" gives "11a" (simulation/epistemic/tiers.py's key)."""
     return ladder.key(tier)
 
 
 def tier_order(tier):
-    """A tier's place in the order, simulation/tiers.py's position; a label off the ladder sorts after it, by its text."""
+    """A tier's place in the order, simulation/epistemic/tiers.py's position; a label off the ladder sorts after it, by its text."""
     label = tier_key(tier)
     return (ladder.position(label), "") if label in LABELS else (len(LABELS), label)
 

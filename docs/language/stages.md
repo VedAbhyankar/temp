@@ -4,13 +4,13 @@ A program passes through seven stages. Each stage takes the output of the stage 
 
 | Stage | Input | Output | Code |
 |---|---|---|---|
-| lex | the program text (UTF-8) | tokens with their spans, comments as trivia, lexical errors E102 to E108 | simulation/language/lexer.py |
-| parse | the program text | the syntax tree (simulation/language/syntax.py), syntax errors E200 to E218 | simulation/language/parser.py, expressions.py |
-| link | the syntax tree | the program with each part in place, the declared names, errors E301 to E310 and E701 to E705 | simulation/language/expand.py, names.py |
-| check | the linked program | errors of types and units (E4xx), tiers and assumptions (E5xx), counts (E6xx), records (E71x), action rows (E44x) | simulation/language/check.py, statements.py, stance.py, defaults.py, records.py, evaluate.py |
-| action | the checked program | the ActionWorld: the coordinates, the terms of L, the constraints, the non-variational parts, the Euler-Lagrange equations, the integrator | simulation/language/action.py, action_view.py, simulation/action_world.py |
-| lower | the checked program | the form: the Scene calls in phase order, the watches, the questions, the defaults (`--json` gives the whole form) | simulation/language/lower.py, form.py, action.py |
-| run | the form | the run to the stop: each watch's time with its range, each answer, each evidence | simulation/language/run.py, answers.py |
+| lex | the program text (UTF-8) | tokens with their spans, comments as trivia, lexical errors E102 to E108 | simulation/language/frontend/lexer.py |
+| parse | the program text | the syntax tree (simulation/language/frontend/syntax.py), syntax errors E200 to E218 | simulation/language/frontend/parser.py, expressions.py |
+| link | the syntax tree | the program with each part in place, the declared names, errors E301 to E310 and E701 to E705 | simulation/language/frontend/expand.py, names.py |
+| check | the linked program | errors of types and units (E4xx), tiers and assumptions (E5xx), counts (E6xx), records (E71x), action rows (E44x) | simulation/language/checker/check.py, statements.py, stance.py, defaults.py, records.py, evaluate.py |
+| action | the checked program | the ActionWorld: the coordinates, the terms of L, the constraints, the non-variational parts, the Euler-Lagrange equations, the integrator | simulation/language/lowering/action.py, action_view.py, simulation/action_world.py |
+| lower | the checked program | the form: the Scene calls in phase order, the watches, the questions, the defaults (`--json` gives the whole form) | simulation/language/lowering/lower.py, form.py, action.py |
+| run | the form | the run to the stop: each watch's time with its range, each answer, each evidence | simulation/language/analysis/run.py, answers.py |
 
 Lint is not part of the chain. It reads a program that has no error and reports what is legal but looks wrong.
 

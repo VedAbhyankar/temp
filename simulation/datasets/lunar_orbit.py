@@ -16,8 +16,8 @@ the eccentricity are the inverse-square law's omitted terms here, each worked in
 `inverse_square_terms` with its size (A0.40, item 72).
 """
 
-from mathematics.angles import PI
-from mathematics.quantity import (
+from mathematics.special.angles import PI
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND_SQUARED,
@@ -26,7 +26,7 @@ from mathematics.quantity import (
     decimal,
     sqrt,
 )
-from simulation.data import Dataset, Measurement, Source, measured
+from simulation.epistemic.data import Dataset, Measurement, Source, measured
 
 IERS_2010_CHAPTER_1 = Source(
     "G. Petit and B. Luzum (eds.), IERS Conventions (2010), IERS Technical Note No. 36, Frankfurt "

@@ -1,20 +1,20 @@
 """Tier 17c.2's presets: phi^4 theory in 1+1 dimensions on the lattice, a field taking every real value, at lam = 1.
 
 The figures come from the saved record simulation/presets/runs/PHI4_CRITICAL_COUPLING.json, made by
-tools/phi4_crossing.py from physics.fields.monte_carlo.phi4 and read by physics.fields.monte_carlo.phi4_analysis. The Scene
+tools/bench/phi4_crossing.py from physics.fields.monte_carlo.phi4 and read by physics.fields.monte_carlo.phi4_analysis. The Scene
 has no view of a real field yet, so each build only sets the stop; the explainers carry the runs' figures.
 """
 
 import json
 from pathlib import Path
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
 from physics.kinematics.records import Measurement, Source
 from physics.fields.monte_carlo import phi4, phi4_analysis
 from simulation.presets.preset import Preset
 
 RECORD = Path(__file__).resolve().parent / "runs" / "PHI4_CRITICAL_COUPLING.json"
-CITATION = "this run: tools/phi4_crossing.py, 200000 sweeps per chain (physics.fields.monte_carlo.phi4)"
+CITATION = "this run: tools/bench/phi4_crossing.py, 200000 sweeps per chain (physics.fields.monte_carlo.phi4)"
 CRITERION = 10.0  # A17c.7: xi_2/a >= 10, read where xi_2 is below side/4
 
 

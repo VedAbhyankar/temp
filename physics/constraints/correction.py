@@ -10,10 +10,10 @@ docs/notes/tier_notes/tier8.md, "Position correction".
 
 TIER = (8, "")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, Quantity
-from mathematics.vector import Vector
+from mathematics.core.quantity import METRE, Quantity
+from mathematics.geometry.vector import Vector
 from physics.collision.impulse import inverse_inertia, inverse_mass
-from mathematics.rounding import nominal
+from mathematics.core.rounding import nominal
 from physics.constraints.constraint import static
 from physics.constraints.contact import ContactConstraint
 from physics.constraints.joints import ALONG_X, ALONG_Y, DistanceJoint, RevoluteJoint

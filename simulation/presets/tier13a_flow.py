@@ -7,7 +7,7 @@ limit from the record of tests/test_tier13a_cavity.py. Build calls only the Scen
 sandbox's controls make.
 """
 
-from mathematics.quantity import METRE_PER_SECOND, SECOND, decimal
+from mathematics.core.quantity import METRE_PER_SECOND, SECOND, decimal
 from simulation.presets.preset import Preset
 
 VORTEX_CELLS = 32  # places per side of the periodic box, h = 2 pi / 32 m

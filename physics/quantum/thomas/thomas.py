@@ -41,8 +41,8 @@ so it is at least 1/2 at every speed; gamma - 1 is never formed.
 
 TIER = (16, "c")  # the tier that introduced this module
 
-from mathematics.quantity import METRE_PER_SECOND, Quantity, sqrt
-from mathematics.vector import Vector
+from mathematics.core.quantity import METRE_PER_SECOND, Quantity, sqrt
+from mathematics.geometry.vector import Vector
 
 C_SI = Quantity(299792458.0, METRE_PER_SECOND)  # m/s, exact (SI 2019): radius 0
 

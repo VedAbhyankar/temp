@@ -33,8 +33,8 @@ TIER = (5, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, require
-from mathematics import angles
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, require
+from mathematics.special import angles
 from physics.gravitation import potential
 from physics.gravitation.units import GM
 

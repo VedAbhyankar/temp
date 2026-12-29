@@ -26,7 +26,7 @@ Derivation: docs/notes/tier_notes/tier13b.md, "Gravity at the speed of light".
 
 TIER = (13, "b")  # the tier that introduced this module
 
-from mathematics.quantity import SECOND, Quantity, between
+from mathematics.core.quantity import SECOND, Quantity, between
 
 HALVINGS = 60  # bisections of the retarded moment's bracket
 REACH = 64  # doublings of the look back before the bracket is refused

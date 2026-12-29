@@ -11,15 +11,16 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from mathematics.quantity import METRE, SECOND, decimal
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core import quantity
+from mathematics.core.quantity import METRE, SECOND, decimal
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.electromagnetism.charge.units import ELECTRON_MASS
 from physics.thermodynamics import brownian
 from physics.thermodynamics.units import AVOGADRO, BOLTZMANN, GAS_CONSTANT, KELVIN
 from physics.thermodynamics.units import PASCAL_SECOND
-from simulation import presets, readings, system_readings
+from simulation import presets
+from simulation.observables import readings, system_readings
 from simulation.datasets.brownian import RINGS_1916
 from simulation.presets.tier12_bent import TIER12_BENT_PRESETS
 from simulation.presets.tier12_brownian import TIER12_BROWNIAN_PRESETS

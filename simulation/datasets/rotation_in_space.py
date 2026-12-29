@@ -6,9 +6,9 @@ Figures are copied as the sources print them and converted in code: a day is 86 
 arcsecond pi / 648 000 rad, a Julian century 36 525 days.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, Quantity, decimal
-from mathematics.angles import PI
-from simulation.data import Dataset, Measurement, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, Quantity, decimal
+from mathematics.special.angles import PI
+from simulation.epistemic.data import Dataset, Measurement, Source, measured, stated
 
 DAY = Quantity(86400.0, SECOND)
 ARCSECOND = PI / 648000.0  # rad

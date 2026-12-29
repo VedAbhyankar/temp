@@ -15,7 +15,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from simulation import readings  # noqa: E402
+from simulation.observables import readings  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -69,7 +69,7 @@ def test_the_named_presets_open_stacked_with_the_scenes_own_frame_beside_the_rid
 
 
 def test_beside_the_ride_the_scenes_own_frame_stands_at_the_left_on_one_scale(window):
-    from viz.frame_stack import GAP
+    from viz.chrome.frame_stack import GAP
 
     window.load_preset("BALL_ACROSS_A_MERRY_GO_ROUND")
     assert window.run_to_stop()

@@ -13,7 +13,8 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from simulation import presets, system_readings  # noqa: E402
+from simulation import presets  # noqa: E402
+from simulation.observables import system_readings
 
 GRID = "Fluorescein grid in a stream"
 # The stream's window: dx = 2e-5 m, dt = 0.02 s: the Courant bound is dx / dt = 1e-3 m/s (A13a.1.1).

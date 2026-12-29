@@ -7,9 +7,9 @@ docs/notes/tier_notes/tier7.md, "Which pairs to test".
 
 TIER = (7, "")  # the tier that introduced this module
 
-from mathematics.quantity import Quantity, between
-from mathematics import angles
-from mathematics.vector import Vector, Vector2
+from mathematics.core.quantity import Quantity, between
+from mathematics.special import angles
+from mathematics.geometry.vector import Vector, Vector2
 from physics.rotation.body import perpendicular, reduced
 from physics.rotation.shapes import Box, Disc
 

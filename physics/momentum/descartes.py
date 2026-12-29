@@ -22,8 +22,8 @@ Derivation and the Latin: docs/notes/tier_notes/tier4.md, "Descartes's rules of 
 
 TIER = (4, "")  # the tier that introduced this module
 
-from mathematics.enforcement import enforce
-from mathematics.quantity import Quantity
+from mathematics.core.enforcement import enforce
+from mathematics.core.quantity import Quantity
 
 RULE_6_REBOUND = 0.75  # rule 6: B rebounds with three quarters of its speed (art. 51)
 

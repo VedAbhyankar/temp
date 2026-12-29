@@ -2,7 +2,7 @@
 
 import pytest
 
-from simulation import readings
+from simulation.observables import readings
 from simulation.presets import find_preset
 from simulation.scene import Scene
 

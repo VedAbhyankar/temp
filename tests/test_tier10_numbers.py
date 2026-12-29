@@ -2,8 +2,8 @@
 
 import pytest
 
-from mathematics.quantity import Quantity, METRE, DimensionError
-from mathematics import numbers
+from mathematics.core.quantity import Quantity, METRE, DimensionError
+from mathematics.core import numbers
 from tests.rigor_helpers import holds
 
 

@@ -11,12 +11,19 @@ import math
 
 from registry_checks import missing_tests, numbered, uncited_enforcers
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, agrees, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    agrees,
+    decimal,
+)
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.oscillation import air_drag
 from physics.assumptions.tier9 import ASSUMPTIONS
-from mathematics.units_oscillation import DENSITY, VISCOSITY
+from mathematics.core.units_oscillation import DENSITY, VISCOSITY
 from simulation.scene import Scene
 
 AIR = decimal("1.2", DENSITY)
@@ -119,7 +126,7 @@ def test_newtons_reduction_gives_his_printed_spaces_for_the_globes_of_1710():
 
 
 def test_the_st_pauls_verdicts_no_drag_disagrees_and_newtons_half_mostly_agrees():
-    from simulation.data import compare
+    from simulation.epistemic.data import compare
     from simulation.presets import tier9_drag as drops
 
     rows = [compare(*row) for row in drops.st_pauls_evidence(Scene())]
@@ -148,7 +155,8 @@ def test_the_skydiver_nears_55_metres_a_second_and_is_flagged_above_the_spheres_
 
 
 def test_the_sandbox_sets_and_takes_away_a_spheres_air_drag():
-    from simulation import inputs, readings
+    from simulation.epistemic import inputs
+    from simulation.observables import readings
 
     scene = Scene()
     scene.set_axes(2)

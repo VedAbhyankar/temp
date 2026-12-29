@@ -14,7 +14,7 @@ The engine begins by admitting the first error. A decimal meant exactly enters t
 
 {{session}}
 >>> from fractions import Fraction
->>> from mathematics.quantity import *
+>>> from mathematics.core.quantity import *
 >>> tenth = decimal("0.1", SECOND)
 >>> tenth
 >>> float(abs(Fraction(tenth.value) - Fraction(1, 10)))
@@ -35,7 +35,7 @@ s = fl(a + b),  s + e = a + b exactly.  {#eq:two-sum}
 This is Knuth's{{index:Knuth, Donald E.}} TwoSum{{index:TwoSum}}{{chronology:knuth1969}} [@knuth1997, §4.2.2].
 
 ::: sim
-The engine's version is `_two_sum` in `mathematics/quantity.py`, three lines:
+The engine's version is `_two_sum` in `mathematics/core/quantity.py`, three lines:
 
 {{code:quantity:_two_sum}}
 :::

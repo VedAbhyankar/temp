@@ -6,7 +6,7 @@ Scene's public methods; the explainer's "Build it yourself" code makes the same 
 are the evidence of three presets that the programs' `evidence` lines cannot state (simulation.presets.evidence_kept).
 """
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, decimal
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, decimal
 from physics.gravitation.units import MOON_RADIUS
 from simulation.datasets.falling import FALLING
 from simulation.datasets.moon_gravity import FREE_AIR_GRADIENT, LUNAR_GRAVITY

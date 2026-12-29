@@ -10,8 +10,8 @@ import tempfile
 import time
 from pathlib import Path
 
-from mathematics import symbolic as S
-from mathematics.quantity import DIMENSIONLESS, METRE, Quantity
+from mathematics.analysis import symbolic as S
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Quantity
 from physics.analytical import field_theory as FT
 from physics.analytical.coordinates import Coordinates
 from physics.analytical.lagrangian import LagrangianSystem
@@ -19,11 +19,12 @@ from physics.quantum.waves.constants import ELECTRON_MASS, HBAR
 from physics.quantum.waves.grid import Grid as WaveGrid
 from physics.quantum.waves.schrodinger import crank_nicolson_step_with_bound, evolve_bounded
 from simulation.solvers import codegen
-from simulation import wave_runs
+from simulation.mechanics import wave_runs
 from simulation.solvers.equation_world import EquationWorld, Variable
 from simulation.solvers.field_equation import FieldEquations, derivative_symbol
 from simulation.solvers.field_world import FieldWorld, Grid as FieldGrid
-from simulation.language import emit, emit_targets, pipeline
+from simulation.language.codegen import emit, emit_targets
+from simulation.language import pipeline
 from simulation.solvers.state import (
     ActionTerm,
     CouplingTerm,

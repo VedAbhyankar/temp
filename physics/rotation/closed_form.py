@@ -8,10 +8,10 @@ Derivation: docs/notes/tier_notes/tier6.md, "The moment of inertia" and the sect
 
 TIER = (6, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, require
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, require
 from physics.dynamics.closed_form import POSITIVE, checked_mass, checked_vector
-from mathematics.units_dynamics import NEWTON
-from mathematics.units_rotation import (
+from mathematics.core.units_dynamics import NEWTON
+from mathematics.core.units_rotation import (
     KILOGRAM_METRE_SQUARED,
     NEWTON_METRE,
     RADIAN_PER_SECOND,

@@ -1,7 +1,7 @@
 """Tier 11b in the Scene: rings, coils, magnets on bodies, brakes, the ledger and the what ifs
 (docs/project/plans/archive/tier11b.md, commit 13)."""
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -9,8 +9,8 @@ from mathematics.quantity import (
     agrees,
     decimal,
 )
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.electromagnetism.charge.units import (
     AMPERE_METRE_SQUARED,
     COULOMB,

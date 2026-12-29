@@ -6,8 +6,8 @@ A figure no search or fetch could trace stays out, listed in docs/project/source
 Conventions: docs/guides/data.md.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Dimension
-from simulation.data import Dataset, Source, measured, stated, upper_limit
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Dimension
+from simulation.epistemic.data import Dataset, Source, measured, stated, upper_limit
 
 HERTZ = Dimension(time=-1)
 

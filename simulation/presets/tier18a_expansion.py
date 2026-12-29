@@ -6,11 +6,11 @@ time t(z = 3)) and stops at today's age. Where q = 0 is reached, the run marks t
 acceleration as an event; a universe that never accelerates has no such event. Engine: physics/cosmology/expansion/expansion.py.
 """
 
-from mathematics.quantity import METRE, SECOND, Quantity
+from mathematics.core.quantity import METRE, SECOND, Quantity
 from physics.cosmology.expansion.expansion import acceleration_onset_redshift, cosmic_time
 from physics.cosmology.expansion.friedmann import age
 from physics.cosmology.expansion.units import JULIAN_YEAR_S, MEGAPARSEC_M
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 from simulation.presets.preset import Preset
 
 H0 = 67.36  # km/s/Mpc, Planck 2018 (Aghanim et al. 2020, Table 2); the same H0 in every universe here

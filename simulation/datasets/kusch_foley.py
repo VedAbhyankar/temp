@@ -6,8 +6,8 @@ the publisher's page, on 2026-10-19; the paper's body was not read, and the unce
 note records this (A0.40).
 """
 
-from mathematics.quantity import DIMENSIONLESS
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import DIMENSIONLESS
+from simulation.epistemic.data import Dataset, Source, measured
 
 KUSCH_FOLEY_SOURCE = Source(
     "P. Kusch and H. M. Foley, 'The Magnetic Moment of the Electron', Phys. Rev. 74, 250 (1948)",

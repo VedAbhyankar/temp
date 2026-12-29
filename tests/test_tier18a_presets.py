@@ -5,7 +5,7 @@ import math
 
 from physics.cosmology.expansion.fit import chi2_at
 from physics.cosmology.expansion.units import GYR_PER_INVERSE_HUBBLE
-from simulation import readings
+from simulation.observables import readings
 from simulation.datasets.pantheon_plus import table
 from simulation.presets import find_preset
 from simulation.presets import tier18a as t

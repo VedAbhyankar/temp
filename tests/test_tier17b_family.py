@@ -34,7 +34,7 @@ def test_the_series_residuals_are_minus_the_omitted_terms():
 
 
 def test_every_order_agrees_with_fan_s_measurement_within_its_model_error():
-    from simulation.data import compare
+    from simulation.epistemic.data import compare
     for theory, prediction, measurement, model in tier17b.anomaly_evidence(None):
         assert compare(theory, prediction, measurement, model).verdict == "agrees", theory
 

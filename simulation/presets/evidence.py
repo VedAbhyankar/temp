@@ -6,10 +6,10 @@ after the steps, and nothing in the scene uses it (A3.9).
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, SECOND, Quantity, decimal
-from mathematics.quantity import sqrt
-from mathematics.angles import PI
-from mathematics.vector import Vector
+from mathematics.core.quantity import DIMENSIONLESS, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.core.quantity import sqrt
+from mathematics.special.angles import PI
+from mathematics.geometry.vector import Vector
 from physics.gravitation.units import G
 from simulation.datasets.alternate_laws import ALTERNATE_LAWS
 from simulation.datasets.antimatter import ANTIMATTER

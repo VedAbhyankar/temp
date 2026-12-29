@@ -25,8 +25,17 @@ import pytest
 
 from physics.gravitation import laws as stepping
 from physics.gravitation.units import PLANETS
-from simulation.language import lexer, signatures, spelling, tables
-from simulation.language.syntax import Block, Construct, Expr, Item, Phrase, Span, TokenKind
+from simulation.language.frontend import lexer, spelling, tables
+from simulation.language.checker import signatures
+from simulation.language.frontend.syntax import (
+    Block,
+    Construct,
+    Expr,
+    Item,
+    Phrase,
+    Span,
+    TokenKind,
+)
 from simulation.scene import Scene
 
 CONSTRUCTS = tables.CONSTRUCTS
@@ -352,8 +361,9 @@ stop when w2
 
 
 def test_a_watch_extreme_lowers_to_watch_extremum_and_the_top_holds_v0_squared_over_2_g():
-    from simulation import uniform_field
-    from simulation.language import answers, pipeline, run as runner
+    from simulation.mechanics import uniform_field
+    from simulation.language.analysis import answers, run as runner
+    from simulation.language import pipeline
 
     checked = pipeline.check(THROWN_TOP, file="thrown_top.scene")
     assert checked.errors == () and checked.form is not None

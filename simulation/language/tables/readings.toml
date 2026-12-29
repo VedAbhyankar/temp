@@ -5,7 +5,7 @@
 # name x, y or z of the scene (S6), so that `Ball.v.y` is the scalar component of `Ball.v`; dimension, the exponents
 # of mass, length, time, current and temperature (an omitted exponent is 0, as unit rows write them); angle, the
 # angle exponent (D6); tier, the tier that introduces the reading (physics/tiers.py); source, the reading in the
-# engine, the function of simulation/readings.py that gives it or, where that module gives none yet, the Scene method;
+# engine, the function of simulation/observables/readings.py that gives it or, where that module gives none yet, the Scene method;
 #
 #
 # The system kind has no member : S6 names no member of a system, and the rows wait for the owner's word.
@@ -20,7 +20,7 @@ axes = true
 dimension = { length = 1 }
 angle = 0
 tier = "0"
-source = "simulation/readings.py:reading_of (the body's position, Scene.reading)"
+source = "simulation/observables/readings.py:reading_of (the body's position, Scene.reading)"
 
 [[reading]]
 owner = "body"
@@ -30,7 +30,7 @@ axes = true
 dimension = { length = 1, time = -1 }
 angle = 0
 tier = "0"
-source = "simulation/readings.py:reading_of (the body's velocity, Scene.reading)"
+source = "simulation/observables/readings.py:reading_of (the body's velocity, Scene.reading)"
 
 [[reading]]
 owner = "body"
@@ -40,7 +40,7 @@ axes = true
 dimension = { length = 1, time = -2 }
 angle = 0
 tier = "0"
-source = "simulation/readings.py:reading_of (the body's acceleration, Scene.reading)"
+source = "simulation/observables/readings.py:reading_of (the body's acceleration, Scene.reading)"
 
 [[reading]]
 owner = "body"
@@ -62,7 +62,7 @@ axes = false
 dimension = { mass = 1 }
 angle = 0
 tier = "0"
-source = "simulation/readings.py:snapshot (the body's mass, figure(obj.mass))"
+source = "simulation/observables/readings.py:snapshot (the body's mass, figure(obj.mass))"
 
 [[reading]]
 owner = "body"
@@ -72,7 +72,7 @@ axes = false
 dimension = { current = 1, time = 1 }
 angle = 0
 tier = "11a"
-source = "simulation/readings.py:charge_page (each charged body's charge, row[\"charge\"])"
+source = "simulation/observables/readings.py:charge_page (each charged body's charge, row[\"charge\"])"
 
 [[reading]]
 owner = "body"
@@ -102,7 +102,7 @@ member = "[k]"
 shape = "index"
 axes = false
 tier = "0"
-source = "simulation/readings.py:event_rows (the occurrences in watch order, Scene.occurrences)"
+source = "simulation/observables/readings.py:event_rows (the occurrences in watch order, Scene.occurrences)"
 
 [[reading]]
 owner = "event"
@@ -112,7 +112,7 @@ axes = false
 dimension = { time = 1 }
 angle = 0
 tier = "0"
-source = "simulation/readings.py:event_rows (the occurrence's time)"
+source = "simulation/observables/readings.py:event_rows (the occurrence's time)"
 
 # ---- a field of the density row (annex C): readings of the whole run ---------------------------------------------
 

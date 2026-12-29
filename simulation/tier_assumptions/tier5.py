@@ -1,6 +1,6 @@
 """The simulation layer's assumptions of Tier 5, as a registry of its own (consolidation item 111).
 
-Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption
@@ -67,9 +67,9 @@ ASSUMPTIONS = (
         "energy, kinetic plus the field's and every pair's potential, are read after each step: "
         "diagnostics, and no step uses them.",
         [
-            "simulation.readings.system_energy",
-            "simulation.readings.system",
-            "simulation.readings.system_history",
+            "simulation.observables.readings.system_energy",
+            "simulation.observables.readings.system",
+            "simulation.observables.readings.system_history",
             f"{_SCENE}.total_momentum",
         ],
         [

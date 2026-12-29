@@ -17,7 +17,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, decimal
+from mathematics.core.quantity import DIMENSIONLESS, decimal
 from physics.fields.standard_model import oscillation
 
 DAYA_BAY_R = oscillation.DAYA_BAY_FAR_HALL_RATIO.value  # the abstract's record

@@ -3,7 +3,7 @@ aligned bit by bit, TwoSum's error beside the sum it belongs to, a range through
 operations, the spacing of the binary64 numbers, and three ways to sum.
 
 Every bit and number drawn is computed here from Python's binary64 floats, checked in exact
-fractions, or from the engine's Quantity (mathematics/quantity.py).
+fractions, or from the engine's Quantity (mathematics/core/quantity.py).
 Each function returns one SVG element as text, for {{svg:inta.NAME}}.
 """
 
@@ -27,7 +27,7 @@ from book_figures.ch0_marks import (
     text,
     title,
 )
-from mathematics.quantity import DIMENSIONLESS, decimal
+from mathematics.core.quantity import DIMENSIONLESS, decimal
 
 CELL = 9.0  # the width of one bit's column, in pixels
 
@@ -425,7 +425,7 @@ def summation():
 
 def three_sevenths():
     """3 ÷ 7 as quantities of exact operands: the quotient's range, its ends moved one step out."""
-    from mathematics.quantity import Quantity
+    from mathematics.core.quantity import Quantity
 
     return Quantity(3.0) / Quantity(7.0)
 
@@ -496,7 +496,7 @@ def crawler_rows(every=10**4):
     steps: (n, the exact distance moved, the distance from an origin on the table, from 1 au in
     plain binary64, from 1 au by the compensated sum, the range's lower and upper ends less 1 au),
     each worked in exact fractions and given in metres."""
-    from mathematics.quantity import METRE, Quantity
+    from mathematics.core.quantity import METRE, Quantity
 
     far = comp = AU
     near = carry = 0.0
@@ -585,8 +585,8 @@ def turned_rows():
     """(degrees, the binary64 length less 5 m, the range's lower and upper ends less 5 m), in units
     of ulp(5) = 2⁻⁵⁰ m, for (5, 0) m turned through each whole degree from 0° to 90°. The range is
     the magnitude of the vector of the stored components; it holds their exact length and 5 m."""
-    from mathematics.quantity import METRE, Quantity
-    from mathematics.vector import Vector2
+    from mathematics.core.quantity import METRE, Quantity
+    from mathematics.geometry.vector import Vector2
 
     q = math.ulp(5.0)
     rows = []
@@ -688,8 +688,8 @@ SQUARED = ((1.0 + 2.0**-52, 1.0), (1.0 + 2.0**-52, -1.0 - 2.0**-51))  # the pair
 
 def approach(pair=APPROACH):
     """r · v for a pair (r, v): (plain binary64, Dot2, the exact value, the engine's ranged dot)."""
-    from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity
-    from mathematics.vector import Vector2
+    from mathematics.core.quantity import METRE, METRE_PER_SECOND, Quantity
+    from mathematics.geometry.vector import Vector2
 
     r, v = pair
     plain = r[0] * v[0] + r[1] * v[1]
@@ -754,7 +754,7 @@ def answers():
 # Chapter 5's recipe for a uniformly accelerated fall, followed beat by beat: add the gain g dt to the speed, add
 # the mean of the old and new speeds times dt to the distance. Run three ways: in binary64; in exact fractions of
 # the decimals g = 9.80665 m/s² and dt (the true recipe); and as engine Quantities whose two ends are rounded
-# outward (mathematics/quantity.py). The world STEPPED_FALL runs the same fall in the planet's real pull on the
+# outward (mathematics/core/quantity.py). The world STEPPED_FALL runs the same fall in the planet's real pull on the
 # general solver; its answers are read from inta_runs.json, which inta_runs.py writes.
 
 G_TEXT = "9.80665"  # standard gravity, m/s², exact by definition (CGPM 1901)
@@ -764,7 +764,13 @@ def recipe_rows(dt_text="0.1", seconds=4):
     """The recipe at the end of each whole second: (second, binary64 distance, exact distance as a Fraction,
     the Quantity's lower and upper ends, the Quantity's value), distances in metres. Asserts that every
     Quantity holds the exact distance and that its value is the binary64 distance."""
-    from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, Quantity
+    from mathematics.core.quantity import (
+        METRE,
+        METRE_PER_SECOND,
+        METRE_PER_SECOND_SQUARED,
+        SECOND,
+        Quantity,
+    )
 
     g, dt = float(G_TEXT), float(dt_text)
     g_exact, dt_exact = Fraction(G_TEXT), Fraction(dt_text)
@@ -793,7 +799,13 @@ def recipe_rows(dt_text="0.1", seconds=4):
 def recipe_errors(dt_text="0.001", seconds=4, every=40):
     """Every `every` beats: (beat, |binary64 − exact| in metres, the Quantity's half-width, half the spacing at the
     binary64 distance)."""
-    from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, Quantity
+    from mathematics.core.quantity import (
+        METRE,
+        METRE_PER_SECOND,
+        METRE_PER_SECOND_SQUARED,
+        SECOND,
+        Quantity,
+    )
 
     g, dt = float(G_TEXT), float(dt_text)
     g_exact, dt_exact = Fraction(G_TEXT), Fraction(dt_text)

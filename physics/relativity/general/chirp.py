@@ -32,9 +32,9 @@ TIER = (15, "d")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity
 from physics.gravitation.units import SIGMAS, SUN_GM
-from mathematics.spacetime import C
+from mathematics.geometry.spacetime import C
 
 HERTZ = DIMENSIONLESS / SECOND  # a frequency, 1/s
 HERTZ_PER_SECOND = HERTZ / SECOND  # ḟ, 1/s²

@@ -1,6 +1,6 @@
 # The test suite on every push and pull request, in jobs run side by side.
 # Pytest is the only test dependency (the spec's Engineering Conventions), so the suite is split
-# by file into jobs: tools/test_parallel.py deals the files of tests/ out by their measured seconds
+# by file into jobs: tools/bench/test_parallel.py deals the files of tests/ out by their measured seconds
 # (tools/test_durations.json) into eight shards, so a file is in exactly one shard whether or not it
 # is listed; tests/test_suite_shards.py fails if this matrix and the count below disagree. The
 # tests marked slow (the lessons previews of the presets that run long, tests/test_lessons.py, and
@@ -34,7 +34,7 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python tools/test_parallel.py --shard ${{ matrix.shard }}/8 -m "not slow"
+        run: python tools/bench/test_parallel.py --shard ${{ matrix.shard }}/8 -m "not slow"
 
   # The slow lessons previews (tests/test_lessons.py, PREVIEW_SHARD): the presets whose run for the
   # graphs' time axis takes long, in four shards of every fourth slow preset. The other presets'

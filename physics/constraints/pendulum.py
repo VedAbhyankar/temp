@@ -8,10 +8,10 @@ k^2 / (4 (1 - k^2)), proven. Derivation: docs/notes/tier_notes/tier8.md, "The pe
 
 TIER = (8, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND_SQUARED
-from mathematics.quantity import Quantity, require, sqrt
-from mathematics import angles
-from mathematics.elliptic import arithmetic_geometric_mean
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND_SQUARED
+from mathematics.core.quantity import Quantity, require, sqrt
+from mathematics.special import angles
+from mathematics.special.elliptic import arithmetic_geometric_mean
 
 
 def simple_period(length, g, amplitude):

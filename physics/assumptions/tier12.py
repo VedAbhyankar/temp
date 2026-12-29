@@ -49,7 +49,7 @@ ASSUMPTIONS = (
             f"{_PKG}.gas.Disc.__init__",
             f"{_GAS}._predict",
             "simulation.mixins.gases.GasesMixin.add_gas",
-            "simulation.thermal_bends._meet_changed",
+            "simulation.epistemic.thermal_bends._meet_changed",
             f"{_GAS}._check_apart",
             f"{_GAS}._proven_meeting",
             f"{_PKG}.meeting.discs_meet",
@@ -95,7 +95,7 @@ ASSUMPTIONS = (
         "A reading averaged over a run is a mean with a standard error from block averages, "
         "the blocks doubled until the estimate stops growing (Flyvbjerg and Petersen), so that "
         "a block outlasts the correlation time.",
-        ["mathematics.statistics.block_average", f"{_DIAG}.pressure", f"{_DIAG}.mean_temperature"],
+        ["mathematics.spectral.statistics.block_average", f"{_DIAG}.pressure", f"{_DIAG}.mean_temperature"],
         [_STATISTICS],
     ),
     Assumption(
@@ -103,7 +103,7 @@ ASSUMPTIONS = (
         "A statistical verdict at 3 and 5 sigma",
         "A comparison agrees when its tail probability is at least 2.70e-3, disagrees below "
         "5.73e-7 and is in tension between: A0.40's 3 and 5 standard deviations.",
-        ["mathematics.statistics.verdict", "mathematics.statistics.verdict_of_separation"],
+        ["mathematics.spectral.statistics.verdict", "mathematics.spectral.statistics.verdict_of_separation"],
         [_STATISTICS],
     ),
     Assumption(
@@ -112,7 +112,7 @@ ASSUMPTIONS = (
         "The speeds of snapshots spaced past the correlation time are counted as independent; "
         "each bin expects at least five; the degrees of freedom are the bins less one, an even "
         "number, and the tail is its closed form.",
-        ["mathematics.statistics.chi_squared", "mathematics.statistics.chi_squared_tail", f"{_DIST}.speed_test"],
+        ["mathematics.spectral.statistics.chi_squared", "mathematics.spectral.statistics.chi_squared_tail", f"{_DIST}.speed_test"],
         [_SHELL],
     ),
     Assumption(
@@ -240,5 +240,5 @@ ASSUMPTIONS = (
     ),
 )
 
-TIER = 12  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 12  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

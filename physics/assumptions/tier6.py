@@ -19,7 +19,7 @@ ASSUMPTIONS = (
         "An angle is a plain number in radians; an angular velocity is radians per second; a "
         "torque is a newton metre, the dimension of a joule; a moment of inertia is a kilogram "
         "square metre; an angular momentum a kilogram square metre per second.",
-        ["mathematics.units_rotation"],
+        ["mathematics.core.units_rotation"],
         [f"{_TESTS}test_a_torque_for_a_time_changes_the_spin_by_tau_dt_over_i"],
     ),
     Assumption(
@@ -234,5 +234,5 @@ ASSUMPTIONS = (
     ),
 )
 
-TIER = 6  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 6  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

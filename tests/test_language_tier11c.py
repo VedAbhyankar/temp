@@ -19,11 +19,14 @@ from pathlib import Path
 
 import pytest
 
-from mathematics.quantity import METRE
-from mathematics.vector import Vector
+from mathematics.core.quantity import METRE
+from mathematics.geometry.vector import Vector
 
-from simulation.language import check, defaults, engine_values, lower, run, signatures, tables
-from simulation.language.syntax import TokenKind
+from simulation.language.checker import check, defaults, signatures
+from simulation.language.lowering import engine_values, lower
+from simulation.language.analysis import run
+from simulation.language.frontend import tables
+from simulation.language.frontend.syntax import TokenKind
 from simulation.scene import Scene
 from tests.test_language_defaults import parse
 from tests.test_language_tier00 import _checkable, _construct, _lines

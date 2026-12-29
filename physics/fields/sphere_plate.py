@@ -21,9 +21,9 @@ TIER = (17, "a")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import METRE, Quantity
-from mathematics.units_energy import JOULE
-from mathematics.units_oscillation import LIGHT
+from mathematics.core.quantity import METRE, Quantity
+from mathematics.core.units_energy import JOULE
+from mathematics.core.units_oscillation import LIGHT
 from physics.fields.units import HBAR
 
 _PLATE = -math.pi * math.pi / 720.0  # E(d) = _PLATE hbar c / d^3 per area, the electromagnetic field

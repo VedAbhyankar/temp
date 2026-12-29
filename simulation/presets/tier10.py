@@ -14,10 +14,17 @@ show the very same code.
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    decimal,
+)
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.analytical.catalog import JUPITER_DISTANCE, JUPITER_GM, SUN_GM
-from simulation import readings
+from simulation.observables import readings
 from simulation.datasets import find
 from simulation.presets.preset import Preset
 

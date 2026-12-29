@@ -5,8 +5,8 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity
-from mathematics.spacetime import C
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity
+from mathematics.geometry.spacetime import C
 from physics.relativity.general.chirp import (
     BREAKDOWN_V_OVER_C,
     HERTZ,
@@ -18,7 +18,7 @@ from physics.relativity.general.chirp import (
 )
 from physics.relativity.general.inspiral import chirp_mass
 from physics.gravitation.units import SUN_GM
-from simulation import readings
+from simulation.observables import readings
 from simulation.datasets import find
 from simulation.datasets.gw150914 import detector_chirp_mass, detector_masses
 from simulation.presets import find_preset

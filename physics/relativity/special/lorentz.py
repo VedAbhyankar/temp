@@ -14,10 +14,16 @@ Derivation: docs/notes/tier_notes/tier13b.md, "The Lorentz transformation".
 
 TIER = (13, "b")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, IndeterminateError, require, sqrt
-from mathematics.vector import Vector
-from mathematics import hyperbolic as functions
-from mathematics.spacetime import C, FourVector
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE_PER_SECOND,
+    IndeterminateError,
+    require,
+    sqrt,
+)
+from mathematics.geometry.vector import Vector
+from mathematics.special import hyperbolic as functions
+from mathematics.geometry.spacetime import C, FourVector
 
 
 class FasterThanLightError(IndeterminateError):

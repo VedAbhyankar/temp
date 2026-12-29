@@ -8,8 +8,8 @@ printed and converted in code. The files: simulation/datasets/files/noaa_tides/ 
 2026-10-07 from the CO-OPS Metadata API) and files/principia_book3_props36_37_motte1846.txt.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, decimal
-from simulation.data import Dataset, Measurement, Source, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE, decimal
+from simulation.epistemic.data import Dataset, Measurement, Source, stated
 
 _API = "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/"
 

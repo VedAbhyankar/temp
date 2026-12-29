@@ -30,8 +30,8 @@ TIER = (14, "a")  # the tier that introduced this module
 
 import math
 
-from mathematics.enforcement import PRECONDITION, enforce
-from mathematics.grid_errors import norm_budget
+from mathematics.core.enforcement import PRECONDITION, enforce
+from mathematics.analysis.grid_errors import norm_budget
 
 ENERGY_TOLERANCE = 0.02  # A14a.18: |<H>(t) - <H>(0)| / <T>(0) above this refuses the run: the splitting error shows
 

@@ -6,10 +6,12 @@ from fractions import Fraction
 
 import pytest
 
-from mathematics import quantity, units_dynamics, vector
+from mathematics.core import quantity, units_dynamics
+from mathematics.geometry import vector
 from physics.kinematics import rate_law
 from simulation.datasets import galileo, patriot
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 from simulation.presets import evidence_kept, tier0_history
 from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
 from simulation.scene import Scene

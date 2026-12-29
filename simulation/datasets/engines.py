@@ -9,10 +9,10 @@ that formula, and the table is judged against it by the pattern of its residuals
 bound is a different model, and is tested.
 """
 
-from mathematics.quantity import DIMENSIONLESS, decimal
+from mathematics.core.quantity import DIMENSIONLESS, decimal
 from physics.thermodynamics import cycles
 from physics.thermodynamics.units import KELVIN
-from simulation.data import Dataset, Source, scatter_estimated, stated
+from simulation.epistemic.data import Dataset, Source, scatter_estimated, stated
 
 CURZON_AHLBORN = Source(
     "F. L. Curzon and B. Ahlborn, 'Efficiency of a Carnot engine at maximum power output', "

@@ -9,8 +9,8 @@ Coulomb's woods after long repose, Morin's oak) stay out until traced to a page 
 printed source (DATA.md). Derivation and history: docs/notes/tier_notes/tier8.md, "The data".
 """
 
-from mathematics.quantity import DIMENSIONLESS, decimal
-from simulation.data import Dataset, Measurement, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS, decimal
+from simulation.epistemic.data import Dataset, Measurement, Source, measured, stated
 
 AMONTONS_1699 = Source(
     "G. Amontons, 'De la resistance causee dans les machines', read to the Academie Royale "

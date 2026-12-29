@@ -1,7 +1,7 @@
-"""The colour a spectrum makes (simulation/colour.py): the CIE 1931 table, a black body's chromaticity, and the
+"""The colour a spectrum makes (simulation/epistemic/colour.py): the CIE 1931 table, a black body's chromaticity, and the
 Doppler shift's D^3 and lambda / D."""
 
-from simulation import colour
+from simulation.epistemic import colour
 
 
 def test_the_table_is_the_cie_table_from_360_to_830_nm():

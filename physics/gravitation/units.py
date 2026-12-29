@@ -9,7 +9,7 @@ Sources: docs/notes/tier_notes/tier5.md, "G, measured", "A planet, given by G M"
 
 TIER = (5, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, Dimension, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, Dimension, Quantity
 from physics.kinematics.records import CODATA_2022, IERS_2010_TABLE_1_1, tt_compatible
 
 SIGMAS = 3  # a measured constant's range: three standard uncertainties either side (A5.2)

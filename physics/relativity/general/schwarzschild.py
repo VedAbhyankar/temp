@@ -9,8 +9,8 @@ Derivation: docs/notes/tier_notes/tier15a.md, "The exact form beside the weak fi
 
 TIER = (15, "a")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, require, sqrt
-from mathematics.spacetime import C
+from mathematics.core.quantity import METRE, require, sqrt
+from mathematics.geometry.spacetime import C
 from physics.gravitation.units import GM as GM_DIMENSION
 
 

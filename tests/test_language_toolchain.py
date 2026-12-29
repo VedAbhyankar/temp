@@ -22,7 +22,8 @@ sys.path.insert(0, str(ROOT))
 
 import world  # noqa: E402
 from simulation import datasets  # noqa: E402
-from simulation.language import errors, toolchain  # noqa: E402
+from simulation.language.frontend import errors  # noqa: E402
+from simulation.language.lowering import toolchain
 
 GOLDEN = ROOT / "tests" / "language" / "golden_link"
 FIXTURE = ROOT / "tests" / "language" / "fixtures" / "E706"

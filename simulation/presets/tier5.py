@@ -12,14 +12,8 @@ Each build function calls the Scene's public methods and nothing else, written
 out in full so its explainer can show the very same code.
 """
 
-from mathematics.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from mathematics.angles import PI
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.special.angles import PI
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, G
 from simulation.datasets.density import DENSITY, WATER
 from simulation.datasets.moon_test import NEWTON_MOON, newton_distance

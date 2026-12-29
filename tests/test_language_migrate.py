@@ -1,4 +1,4 @@
-"""The migration tool tools/migrate.py (language_spec.md M2 to M5, sprint B38).
+"""The migration tool tools/bench/migrate.py (language_spec.md M2 to M5, sprint B38).
 
 The tool turns each recorded call of a preset into its construct by the construct table (the rows of
 simulation/language/tables/constructs/), prints the program with the new printer, and writes a `# not yet:` line for

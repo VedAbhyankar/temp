@@ -17,7 +17,7 @@ A step is the scene's step size; the system stands at the last whole step at or 
 scene's time (A12.66), as the dye grid does (simulation/grid_field.py). reset returns the
 generator to its seed, so a run is reproduced from its seed alone.
 
-The readings are simulation/spin_readings.py's; their sigmas are binomial: a count of N
+The readings are simulation/observables/spin_readings.py's; their sigmas are binomial: a count of N
 outcomes with probability p has sigma sqrt(N p (1 - p)), and a correlation E over N_k pairs has
 sigma sqrt((1 - E^2) / N_k), the four sigmas adding in quadrature for S.
 """
@@ -25,8 +25,8 @@ sigma sqrt((1 - E^2) / N_k), the four sigmas adding in quadrature for S.
 import math
 import random
 
-from mathematics.quantity import Quantity
-from mathematics.vector import Vector3
+from mathematics.core.quantity import Quantity
+from mathematics.geometry.vector import Vector3
 from physics.quantum.spin import local
 from physics.quantum.spin.beam import measure_beam
 from physics.quantum.spin.pauli import UNIT_TOLERANCE, on_sphere

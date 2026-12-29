@@ -233,7 +233,7 @@ The width of the enclosure at each stage, on logarithmic axes: from Archimedes' 
 The enclosure narrows by about a factor of 4 at each doubling ({{ref:fig:narrowing}}). Twice the sides, a quarter of the width: the error of a polygon falls as the square of the number of its sides. The rounding of each root costs almost nothing beside that, because Archimedes kept each root to within a small fraction of a unit while the numbers themselves ran to thousands.
 
 ::: sim
-The engine holds every computed number as an enclosure in the same way, an interval with ends that are machine numbers, each end rounded away from the value it bounds (`mathematics/quantity.py`). `pro1.archimedes_rows()` works Archimedes' five stages in exact fractions and `pro1.roots_hold()` checks his seven roots; it returns {{eval:pro1.roots_hold()}}. How a machine rounds an end outward is the subject of the interlude on numbers in a machine.
+The engine holds every computed number as an enclosure in the same way, an interval with ends that are machine numbers, each end rounded away from the value it bounds (`mathematics/core/quantity.py`). `pro1.archimedes_rows()` works Archimedes' five stages in exact fractions and `pro1.roots_hold()` checks his seven roots; it returns {{eval:pro1.roots_hold()}}. How a machine rounds an end outward is the subject of the interlude on numbers in a machine.
 :::
 
 ## The lever {#sec:lever}

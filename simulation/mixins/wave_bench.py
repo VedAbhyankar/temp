@@ -14,7 +14,7 @@ Derivation: docs/notes/tier_notes/tier11d.md, "Where rays come from".
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal, require
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, decimal, require
 from physics.electromagnetism.optics.guides import HERTZ
 from simulation.mixins.optics import LIGHT_SPEED, medium
 

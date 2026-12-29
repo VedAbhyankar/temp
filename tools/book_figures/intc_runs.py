@@ -188,7 +188,7 @@ def dominoes():
 
 
 def build(name):
-    from simulation.language import run as language_run
+    from simulation.language.analysis import run as language_run
 
     path = WORLDS / f"{name}.scene"
     built = language_run.build(path.read_text(), file=str(path), folder=path.parent)

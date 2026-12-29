@@ -1,16 +1,22 @@
 """Readings for the spacetime views (docs/project/plans/spacetime_views.md): the boost, the separation kinds, the past cone,
-the projections and the distances, each checked by a run against a closed form (simulation/spacetime_readings.py)."""
+the projections and the distances, each checked by a run against a closed form (simulation/observables/spacetime_readings.py)."""
 
 import math
 from decimal import Decimal, getcontext
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
-from mathematics.vector import Vector2, Vector3
-from mathematics import spacetime
-from simulation import readings
-from simulation import spacetime_readings as sr
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
+from mathematics.geometry.vector import Vector2, Vector3
+from mathematics.geometry import spacetime
+from simulation.observables import readings
+from simulation.observables import spacetime_readings as sr
 from simulation.scene import Scene
 
 C = 299792458.0

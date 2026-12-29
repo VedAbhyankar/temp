@@ -31,8 +31,8 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity, decimal
-from mathematics.vector import Vector2, Vector3
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity, decimal
+from mathematics.geometry.vector import Vector2, Vector3
 from physics.electromagnetism.charge import electrostatics, lorentz, magnetic
 from physics.electromagnetism.charge.coulomb import Law
 from physics.electromagnetism.charge.units import (
@@ -46,8 +46,9 @@ from physics.electromagnetism.charge.units import (
     TESLA,
     VOLT_PER_METRE,
 )
-from simulation import charge_readings, presets
-from simulation.data import compare
+from simulation.observables import charge_readings
+from simulation import presets
+from simulation.epistemic.data import compare
 from simulation.datasets import electrostatics as coulomb_data
 from simulation.datasets import find
 

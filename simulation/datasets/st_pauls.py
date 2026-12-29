@@ -31,8 +31,8 @@ in its type (docs/project/sources/TO_READ.md: the page image to check). The thir
 the table is 18", where the text gives 18 7/8" for the same drop; both are kept.
 """
 
-from mathematics.quantity import DIMENSIONLESS, SECOND
-from simulation.data import Dataset, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS, SECOND
+from simulation.epistemic.data import Dataset, Source, measured, stated
 
 MOTTE = Source(
     "I. Newton, The Mathematical Principles of Natural Philosophy, tr. A. Motte (London, "

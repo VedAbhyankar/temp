@@ -7,8 +7,8 @@ figures carry no uncertainty their sources state, so they are statements (A0.40)
 van Beek's speed has a sigma from the scatter of their two nights, one degree of freedom.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from simulation.data import Dataset, Measurement, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from simulation.epistemic.data import Dataset, Measurement, Source, measured, stated
 
 SPEED = METRE / SECOND
 INCH = decimal("0.0254", METRE)  # exact, by the international yard and pound agreement of 1959

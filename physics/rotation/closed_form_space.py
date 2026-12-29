@@ -11,9 +11,9 @@ Derivation: docs/notes/tier_notes/tier6.md, "Re-opening 2: a body turning in thr
 
 TIER = (6, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, between, require, sqrt
-from mathematics import angles
-from mathematics.units_rotation import RADIAN_PER_SECOND
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, between, require, sqrt
+from mathematics.special import angles
+from mathematics.core.units_rotation import RADIAN_PER_SECOND
 
 AGM_STEPS = 40  # a cap; any step is sound (docs/notes/rigor/archive/tier6_audit.md, section 4.4)
 

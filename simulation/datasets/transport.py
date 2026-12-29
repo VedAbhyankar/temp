@@ -26,9 +26,9 @@ scaled by the air's share of the decrement, 0.877 (Table III: 297.788 m + 12 K_2
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND
-from mathematics.units_dynamics import KILOGRAM
-from simulation.data import Dataset, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND
+from mathematics.core.units_dynamics import KILOGRAM
+from simulation.epistemic.data import Dataset, Source, measured, stated
 
 MAXWELL_1866 = Source(
     "J. C. Maxwell, 'On the Viscosity or Internal Friction of Air and other Gases', Phil. "

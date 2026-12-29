@@ -6,24 +6,24 @@ A call is checked against the signature (rule S17). The engine function `by` com
 
 | Function | Arguments | Result | Engine function | Tier | Assumption |
 |---|---|---|---|---|---|
-| `polar(r, theta)` | r: Q(D, k), theta: Q(1, 1) | V(2, D, k) | `mathematics.angles.polar` | 1 | A1.14 |
-| `sqrt(a)` | a: Q(D, k), every exponent of D and k even | Q(D^(1/2), k/2) | `mathematics.quantity.sqrt` | 0 | none |
-| `sin(theta)` | theta: Q(1, 1) | Q(1, 0) | `mathematics.angles.sin` | 0 | none |
-| `cos(theta)` | theta: Q(1, 1) | Q(1, 0) | `mathematics.angles.cos` | 0 | none |
-| `tan(theta)` | theta: Q(1, 1) | Q(1, 0) | `mathematics.trigonometric.tan` | 0 | none |
-| `exp(a)` | a: Q(1, 0) | Q(1, 0) | `mathematics.exponential.exp` | 0 | none |
-| `log(a)` | a: Q(1, 0) | Q(1, 0) | `mathematics.exponential.log` | 0 | none |
-| `norm(u)` | u: V(n, D, k) | Q(D, k) | `mathematics.vector.Vector.magnitude` | 1 | none |
-| `dot(u, w)` | u: V(n, D1, k1), w: V(n, D2, k2) | Q(D1 D2, k1 + k2) | `mathematics.vector.Vector.dot` | 1 | none |
-| `cross(u, w)` | u: V(3, D1, k1), w: V(3, D2, k2) | V(3, D1 D2, k1 + k2) | `mathematics.vector.Vector.cross` | 6 | none |
-| `angle(u, w)` | u: V(n, D1, k1), w: V(n, D2, k2) | Q(1, 1) | `mathematics.trigonometric.angle` | 11d | none |
-| `atan2(y, x)` | y: Q(D, k), x: Q(D, k) | Q(1, 1) | `mathematics.trigonometric.atan2` | 1 | none |
-| `value_at_min(key, value)` | key: Q(D1, k1), value: Q(D2, k2) | Q(D2, k2) | `simulation.language.answers.value_at_turning` | 1 | none |
-| `value_at_max(key, value)` | key: Q(D1, k1), value: Q(D2, k2) | Q(D2, k2) | `simulation.language.answers.value_at_turning` | 1 | none |
-| `surface_pull(p)` | p: word of the planets of uniform_field.PLANETS | Q(m s^-2, 0) | `simulation.uniform_field.surface_pull` | 0 | A5.27 |
-| `uniform_field_model_error(h, p)` | h: Q(m, 0), p: word of the planets of uniform_field.PLANETS | Q(m s^-2, 0) | `simulation.uniform_field.uniform_field_model_error` | 0 | A0.14 |
-| `turning_model_error(d, p)` | d: Q(m, 0), p: word of the planets of uniform_field.PLANETS | Q(m s^-2, 0) | `simulation.uniform_field.turning_model_error` | 0 | A0.14 |
-| `hull(a, b)` | a: Q(D, k), b: Q(D, k) | Q(D, k) | `mathematics.quantity.between` | 0 | A0.21 |
+| `polar(r, theta)` | r: Q(D, k), theta: Q(1, 1) | V(2, D, k) | `mathematics.special.angles.polar` | 1 | A1.14 |
+| `sqrt(a)` | a: Q(D, k), every exponent of D and k even | Q(D^(1/2), k/2) | `mathematics.core.quantity.sqrt` | 0 | none |
+| `sin(theta)` | theta: Q(1, 1) | Q(1, 0) | `mathematics.special.angles.sin` | 0 | none |
+| `cos(theta)` | theta: Q(1, 1) | Q(1, 0) | `mathematics.special.angles.cos` | 0 | none |
+| `tan(theta)` | theta: Q(1, 1) | Q(1, 0) | `mathematics.special.trigonometric.tan` | 0 | none |
+| `exp(a)` | a: Q(1, 0) | Q(1, 0) | `mathematics.special.exponential.exp` | 0 | none |
+| `log(a)` | a: Q(1, 0) | Q(1, 0) | `mathematics.special.exponential.log` | 0 | none |
+| `norm(u)` | u: V(n, D, k) | Q(D, k) | `mathematics.geometry.vector.Vector.magnitude` | 1 | none |
+| `dot(u, w)` | u: V(n, D1, k1), w: V(n, D2, k2) | Q(D1 D2, k1 + k2) | `mathematics.geometry.vector.Vector.dot` | 1 | none |
+| `cross(u, w)` | u: V(3, D1, k1), w: V(3, D2, k2) | V(3, D1 D2, k1 + k2) | `mathematics.geometry.vector.Vector.cross` | 6 | none |
+| `angle(u, w)` | u: V(n, D1, k1), w: V(n, D2, k2) | Q(1, 1) | `mathematics.special.trigonometric.angle` | 11d | none |
+| `atan2(y, x)` | y: Q(D, k), x: Q(D, k) | Q(1, 1) | `mathematics.special.trigonometric.atan2` | 1 | none |
+| `value_at_min(key, value)` | key: Q(D1, k1), value: Q(D2, k2) | Q(D2, k2) | `simulation.language.analysis.answers.value_at_turning` | 1 | none |
+| `value_at_max(key, value)` | key: Q(D1, k1), value: Q(D2, k2) | Q(D2, k2) | `simulation.language.analysis.answers.value_at_turning` | 1 | none |
+| `surface_pull(p)` | p: word of the planets of uniform_field.PLANETS | Q(m s^-2, 0) | `simulation.mechanics.uniform_field.surface_pull` | 0 | A5.27 |
+| `uniform_field_model_error(h, p)` | h: Q(m, 0), p: word of the planets of uniform_field.PLANETS | Q(m s^-2, 0) | `simulation.mechanics.uniform_field.uniform_field_model_error` | 0 | A0.14 |
+| `turning_model_error(d, p)` | d: Q(m, 0), p: word of the planets of uniform_field.PLANETS | Q(m s^-2, 0) | `simulation.mechanics.uniform_field.turning_model_error` | 0 | A0.14 |
+| `hull(a, b)` | a: Q(D, k), b: Q(D, k) | Q(D, k) | `mathematics.core.quantity.between` | 0 | A0.21 |
 | `riccioli_drag_shift()` |  | Q(1, 0) | `simulation.datasets.timed_falls.riccioli_drag_shift_quantity` | 0 | A0.40 |
 
 
@@ -33,4 +33,4 @@ A constant is a row of the function table with no arguments and `constant = true
 
 | Constant | Type | Engine value | Source |
 |---|---|---|---|
-| `pi` | Q(1, 0) | `mathematics.angles.pi` | the ratio of a circle's circumference to its diameter; binary64 math.pi = 3.141592653589793 with half an ulp (2.2e-16) each side, a range that holds pi (IEEE 754-2019, round to nearest; mathematics.angles.PI) |
+| `pi` | Q(1, 0) | `mathematics.special.angles.pi` | the ratio of a circle's circumference to its diameter; binary64 math.pi = 3.141592653589793 with half an ulp (2.2e-16) each side, a range that holds pi (IEEE 754-2019, round to nearest; mathematics.special.angles.PI) |

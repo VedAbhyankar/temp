@@ -3,7 +3,7 @@ to acceleration at the redshift q = 0 predicts, the light's travel time, and the
 
 import pytest
 
-from mathematics.quantity import SECOND, Quantity
+from mathematics.core.quantity import SECOND, Quantity
 from physics.cosmology.expansion import expansion as e
 from physics.cosmology.expansion.friedmann import age, deceleration_parameter
 from physics.cosmology.expansion.units import JULIAN_YEAR_S, MEGAPARSEC_M

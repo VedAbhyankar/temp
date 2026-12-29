@@ -19,8 +19,10 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language import lower, signatures, tables
-from simulation.language.syntax import Block, TokenKind
+from simulation.language.lowering import lower
+from simulation.language.checker import signatures
+from simulation.language.frontend import tables
+from simulation.language.frontend.syntax import Block, TokenKind
 from simulation.scene import Scene
 from tests.test_language_tier00 import _checkable, _construct, _lines
 
@@ -173,7 +175,7 @@ def test_each_tier12_program_checks_and_lowers(table, path):
 
 
 def test_the_corpus_states_tier12_constructs():
-    """Decision A11.12: tools/migrate.py writes the rows of Tier 12; the lowering test above checks each program."""
+    """Decision A11.12: tools/bench/migrate.py writes the rows of Tier 12; the lowering test above checks each program."""
     found = []
     for path in _corpus():
         for depth, tokens in _lines(path.read_text(encoding="utf-8")):
@@ -190,7 +192,7 @@ def _gas_with(table, *lines):
 
 
 def _made(table, text):
-    from simulation.language import run
+    from simulation.language.analysis import run
 
     form = lower.lower(PROGRAM_HEADER + text + "stop at 1e-3 s\n", file="example.scene", table=table)
     made = run.make_calls(form)

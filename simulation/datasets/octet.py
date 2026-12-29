@@ -4,10 +4,10 @@ The values are the engine's records (physics/fields/standard_model/octet.py hold
 baryon and quark summary tables); this module gives each its source and standard uncertainty in MeV.
 """
 
-from mathematics.quantity import DIMENSIONLESS, decimal
+from mathematics.core.quantity import DIMENSIONLESS, decimal
 from physics.fields.standard_model import octet
 from physics.fields.standard_model.constants import GEV
-from simulation.data import Dataset, Measurement, Source
+from simulation.epistemic.data import Dataset, Measurement, Source
 
 MEV = GEV * 0.001  # one mega-electronvolt, in joules
 

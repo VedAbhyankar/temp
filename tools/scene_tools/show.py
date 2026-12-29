@@ -9,12 +9,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from mathematics.vector import Vector
-from simulation import data
-from simulation.language import answers as A
-from simulation.language import errors, form as F, numbers, pipeline
-from simulation.language import run as R
-from simulation.language.table import columns, keys, num, span
+from mathematics.geometry.vector import Vector
+from simulation.epistemic import data
+from simulation.language.analysis import answers as A
+from simulation.language.frontend import errors, numbers
+from simulation.language.lowering import form as F
+from simulation.language import pipeline
+from simulation.language.analysis import run as R
+from simulation.language.frontend.table import columns, keys, num, span
 
 
 # ---- lex, parse, link -------------------------------------------------------------------------------------------

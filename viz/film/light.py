@@ -13,9 +13,9 @@ import math
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QPainterPath, QPen, QRadialGradient
 
-from simulation import film_readings
+from simulation.observables import film_readings
 from viz.film import theme
-from viz.formatting import number
+from viz.chrome.formatting import number
 
 VIEW = ((-4.8e-6, -2.7e-6), (9.6e-6, 5.4e-6))  # the plane's rectangle shown: low corner, size, m
 CELLS = (480, 270)  # the lattice the field is read on

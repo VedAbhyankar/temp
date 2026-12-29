@@ -27,8 +27,8 @@ import json
 import random
 from pathlib import Path
 
-from mathematics.quantity import SECOND, decimal
-from simulation import readings
+from mathematics.core.quantity import SECOND, decimal
+from simulation.observables import readings
 
 PRESETS = Path(__file__).resolve().parent
 SAVED = PRESETS / "saved"

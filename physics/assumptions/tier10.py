@@ -44,7 +44,7 @@ ASSUMPTIONS = (
         "The mass matrix is surely positive definite",
         "The mass matrix is factored as L D L^T with each pivot a range; a pivot whose range "
         "reaches zero refuses the state, as at a cycloid's cusp.",
-        ["mathematics.linear.cholesky"],
+        ["mathematics.linalg.linear.cholesky"],
         [f"{_OWN}test_a_bead_at_the_cycloids_cusp_has_no_mass_to_move_and_is_refused"],
     ),
     Assumption(
@@ -186,7 +186,7 @@ ASSUMPTIONS = (
         "A field lives on a grid of equal cells over its domain, periodic or with its end nodes "
         "held; a domain of fewer than three axes is uniform across its section, which turns the "
         "density's integral into the action.",
-        ["simulation.solvers.field_world.Grid.__init__", "simulation.language.action._Rows._grid"],
+        ["simulation.solvers.field_world.Grid.__init__", "simulation.language.lowering.action._Rows._grid"],
         [f"{_DEN}test_maxwells_density_steps_as_the_yee_grid"],
     ),
     Assumption(
@@ -194,7 +194,7 @@ ASSUMPTIONS = (
         "Any start of a field",
         "A field starts from any value and rate given as expressions of the place; its unit is its "
         "start's, and its rate is in that unit per second.",
-        ["simulation.language.action._Rows._field", "simulation.solvers.field_world.FieldWorld.__init__"],
+        ["simulation.language.lowering.action._Rows._field", "simulation.solvers.field_world.FieldWorld.__init__"],
         [f"{_DEN}test_the_klein_gordon_run_follows_the_lattice_dispersion_and_the_continuums_within_its"
          "_model_error"],  # fmt: skip
     ),
@@ -254,7 +254,7 @@ ASSUMPTIONS = (
         "a fixed boundary holds every node its stencil cannot reach past. The discretization's model "
         "error is of order h^2.",
         ["simulation.solvers.field_equation.FieldEquations.__init__", "simulation.solvers.field_equation.build",
-         "simulation.language.action._Rows._equation"],
+         "simulation.language.lowering.action._Rows._equation"],
         [f"{_EQN}test_a_gaussian_spreads_as_the_exact_solution_and_its_error_falls_as_h_squared"],
     ),
     Assumption(
@@ -276,7 +276,7 @@ ASSUMPTIONS = (
         "thermalisation and fixed during the measured sweeps, so the chain keeps detailed balance; the "
         "random numbers are xoshiro256** seeded by splitmix64; the action reads no rate and no time.",
         ["simulation.solvers.field_ensemble.FieldEnsemble.__init__", "simulation.solvers.field_ensemble.FieldEnsemble.run",
-         "simulation.solvers.field_ensemble.build", "simulation.language.action._Rows._euclidean"],
+         "simulation.solvers.field_ensemble.build", "simulation.language.lowering.action._Rows._euclidean"],
         [f"{_EUC}test_a_free_lattice_field_has_the_exact_propagator_and_half_a_unit_of_action_per_mode"],
     ),
     Assumption(
@@ -309,7 +309,7 @@ ASSUMPTIONS = (
         "`until`, is integrated from Y's start to its end or to the first zero of its until, found by "
         "bisection; a zero the rates cannot cross is extrapolated from the last three values of until. "
         "The place's error is the gap between runs at two tolerances plus that extrapolation.",
-        ["simulation.solvers.equation_world.EquationWorld.solve_equilibrium", "mathematics.odes.integrate"],
+        ["simulation.solvers.equation_world.EquationWorld.solve_equilibrium", "mathematics.analysis.odes.integrate"],
         [f"{_VAR}test_lane_emden_and_a_star_in_si_units_end_at_the_same_surface"],
     ),
     Assumption(
@@ -330,7 +330,7 @@ ASSUMPTIONS = (
         "Metropolis's chain with a symmetric proposal, delta tuned toward an acceptance of one half during the "
         "thermalisation, and zN by the heat-bath over its N values.",
         ["simulation.solvers.gauge_ensemble.GaugeEnsemble.__init__", "simulation.solvers.gauge_ensemble.GaugeEnsemble.sweep",
-         "simulation.solvers.gauge_ensemble.build", "simulation.language.action._Rows._gauge"],
+         "simulation.solvers.gauge_ensemble.build", "simulation.language.lowering.action._Rows._gauge"],
         [f"{_GAU}test_the_mean_plaquette_of_two_dimensional_gauge_theories_is_the_exact_one",
          f"{_GAU}test_a_group_the_code_does_not_hold_and_an_action_of_another_reading_are_refused"],
     ),
@@ -342,8 +342,8 @@ ASSUMPTIONS = (
         "rule, the panel with the largest |K15 - G7| split until the sum is below a thousandth of the run's relative "
         "tolerance, or refused past 2000 panels. Its derivative by an outer variable is Leibniz's rule. The run at a "
         "tolerance 100 times looser takes its integrals 100 times looser too, so the two runs' gap holds their error.",
-        ["mathematics.kronrod.integral", "simulation.language.action._Rows.integral",
-         "simulation.solvers.equation_world._to_symbolic", "mathematics.symbolic._derive_base"],
+        ["mathematics.analysis.kronrod.integral", "simulation.language.lowering.action._Rows.integral",
+         "simulation.solvers.equation_world._to_symbolic", "mathematics.analysis.symbolic._derive_base"],
         [f"{_VAR}test_an_integral_inside_a_law_nested_or_alone_and_one_with_no_bound_name_is_refused"],
     ),
     Assumption(
@@ -354,11 +354,11 @@ ASSUMPTIONS = (
         "and its ratio r to the block before give a tail M r / (1 - r) below the integrals' tolerance times the sum: a "
         "geometric fall is assumed past that point, so the remainder is an estimate. A series that does not reach it "
         "in 10^6 terms is refused. Its derivative is taken term by term.",
-        ["mathematics.series.total", "simulation.language.action._Rows.series",
-         "simulation.solvers.equation_world._to_symbolic", "mathematics.symbolic._derive_base"],
+        ["mathematics.analysis.series.total", "simulation.language.lowering.action._Rows.series",
+         "simulation.solvers.equation_world._to_symbolic", "mathematics.analysis.symbolic._derive_base"],
         [f"{_VAR}test_a_sum_over_a_discrete_index_finite_or_to_convergence_and_a_slow_one_is_refused"],
     ),
 )
 
-TIER = 10  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 10  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

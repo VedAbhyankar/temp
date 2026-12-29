@@ -4,7 +4,12 @@ particle in a box's levels, each read at two resolutions with Richardson's decla
 
 import pytest
 
-from simulation.wave_runs import box_levels, davisson_germer_1927, free_packet, packet_width_closed
+from simulation.mechanics.wave_runs import (
+    box_levels,
+    davisson_germer_1927,
+    free_packet,
+    packet_width_closed,
+)
 
 
 def test_davisson_germer_1927_both_beams_agree_under_the_papers_four_degree_bound():

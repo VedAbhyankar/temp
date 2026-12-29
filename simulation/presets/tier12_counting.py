@@ -5,7 +5,7 @@ Each build function calls the Scene's public methods and nothing else, so its ex
 show the very same code.
 """
 
-from mathematics.quantity import SECOND, decimal
+from mathematics.core.quantity import SECOND, decimal
 from simulation.presets.preset import Preset
 
 TICK = decimal("1", SECOND)

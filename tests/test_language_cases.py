@@ -6,7 +6,7 @@ scene saved as a program (K3) checks, carries its settings and reads back bit fo
 The scenarios that stated the old writer (`program_of`), the old dialect's value reader (`value_of`) or a construct
 of a tier not built yet (a gm, a static body, electrostatics, a path kind) went with the old compiler: the writer
 is retired (K1), the literals are tests/test_language_literals.py's, and the presets of Tiers 0 and 1 are
-compared by tools/language_parity.py.
+compared by tools/language/language_parity.py.
 """
 
 from __future__ import annotations
@@ -14,8 +14,10 @@ from __future__ import annotations
 import pytest
 
 from simulation import presets
-from simulation.language import numbers, pipeline, printer, run as language_run
-from simulation.language.scene_program import scene_program
+from simulation.language.frontend import numbers, printer
+from simulation.language import pipeline
+from simulation.language.analysis import run as language_run
+from simulation.language.frontend.scene_program import scene_program
 
 from pathlib import Path
 
@@ -138,6 +140,6 @@ def _value_of(quantity):
 
 
 def test_the_coherent_unit_of_a_rate_is_one_over_a_second():
-    from mathematics.quantity import SECOND
+    from mathematics.core.quantity import SECOND
 
     assert numbers.coherent_unit(SECOND**-1) == "1/s"

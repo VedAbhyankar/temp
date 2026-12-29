@@ -8,7 +8,7 @@ from fractions import Fraction
 
 import pytest
 
-from mathematics.quantity import METRE_PER_SECOND, decimal
+from mathematics.core.quantity import METRE_PER_SECOND, decimal
 from physics.kinematics.galilean import galilean_model_error
 
 C = decimal("299792458", METRE_PER_SECOND)  # exact by definition (1983)

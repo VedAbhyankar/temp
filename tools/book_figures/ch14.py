@@ -25,11 +25,17 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.oscillation import chain, closed_form, rigid_limit
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
-from simulation.data import compare
+from simulation.epistemic.data import compare
 from simulation.datasets import find
 
 EVENTS = (

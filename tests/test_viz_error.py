@@ -17,7 +17,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from simulation import readings  # noqa: E402
+from simulation.observables import readings  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -82,9 +82,9 @@ def test_compare_gives_each_runs_error_at_its_end_in_proportion_to_the_step(wind
 
 def _pushed_bob(push_y):
     """Blumenau's bob run to 0.25 s, a 1 N push set on it (along x, or along y off its line)."""
-    from mathematics.quantity import SECOND, decimal
-    from mathematics.vector import Vector2
-    from mathematics.units_dynamics import NEWTON
+    from mathematics.core.quantity import SECOND, decimal
+    from mathematics.geometry.vector import Vector2
+    from mathematics.core.units_dynamics import NEWTON
     from simulation import presets
 
     scene = presets.load(presets.find_preset("FOUCAULT_PENDULUM_AT_BLUMENAU"))
@@ -130,10 +130,10 @@ def test_a_held_body_that_stays_on_its_line_has_no_reason_given(window, app):
 def _spring_scene(**options):
     """A 1 kg body at (1.1, 0) m on a 100 N/m spring from the origin, rest length 1 m;
     -1 kg with A2.2 bent where `runaway` is set."""
-    from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-    from mathematics.vector import Vector2
-    from mathematics.units_dynamics import KILOGRAM
-    from mathematics.units_oscillation import STIFFNESS
+    from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+    from mathematics.geometry.vector import Vector2
+    from mathematics.core.units_dynamics import KILOGRAM
+    from mathematics.core.units_oscillation import STIFFNESS
     from simulation.scene import Scene
 
     scene = Scene()
@@ -175,9 +175,9 @@ def test_a_held_body_not_yet_stepped_waits_for_its_first_stretch(window):
 
 
 def test_between_stretches_the_next_step_begins_a_new_one(window):
-    from mathematics.quantity import decimal
-    from mathematics.vector import Vector2
-    from mathematics.units_dynamics import NEWTON
+    from mathematics.core.quantity import decimal
+    from mathematics.geometry.vector import Vector2
+    from mathematics.core.units_dynamics import NEWTON
 
     scene, bob = _pushed_bob(push_y=False)
     scene.set_force(bob.id, "push", Vector2(decimal("2", NEWTON), 0.0 * NEWTON))  # paused
@@ -200,10 +200,10 @@ def test_the_words_for_an_anchor_reached_name_it():
 def test_a_body_whose_place_spans_its_springs_anchor_shows_the_anchor_reached(window):
     """A body at 0.5 +/- 1 mm from its spring's anchor, a second body keeping its own form:
     the first step reaches the anchor, the body's form ends there (A9.25) and the tab shows the form ending there."""
-    from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity, decimal
-    from mathematics.vector import Vector2
-    from mathematics.units_dynamics import KILOGRAM
-    from mathematics.units_oscillation import STIFFNESS
+    from mathematics.core.quantity import METRE, METRE_PER_SECOND, Quantity, decimal
+    from mathematics.geometry.vector import Vector2
+    from mathematics.core.units_dynamics import KILOGRAM
+    from mathematics.core.units_oscillation import STIFFNESS
 
     scene, body = _spring_scene()
     body.particle.x = Vector2(Quantity(0.0005, METRE, 0.001), 0.0 * METRE)
@@ -233,8 +233,8 @@ def test_a_body_whose_place_spans_its_springs_anchor_shows_the_anchor_reached(wi
     ],
 )
 def test_each_cause_of_never_having_a_form_is_read_from_the_state(window, options, identifier, words):
-    from mathematics.quantity import METRE_PER_SECOND, decimal
-    from mathematics.units_oscillation import CUBIC_STIFFNESS
+    from mathematics.core.quantity import METRE_PER_SECOND, decimal
+    from mathematics.core.units_oscillation import CUBIC_STIFFNESS
 
     if "cubic" in options:
         options = {"cubic": decimal(options["cubic"], CUBIC_STIFFNESS)}
@@ -251,10 +251,10 @@ def test_each_cause_of_never_having_a_form_is_read_from_the_state(window, option
 
 
 def test_a_contact_two_drives_and_a_second_body_are_named():
-    from mathematics.quantity import METRE, METRE_PER_SECOND, decimal
-    from mathematics.vector import Vector2
-    from mathematics.units_dynamics import KILOGRAM, NEWTON
-    from mathematics.units_oscillation import PER_SECOND, STIFFNESS
+    from mathematics.core.quantity import METRE, METRE_PER_SECOND, decimal
+    from mathematics.geometry.vector import Vector2
+    from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+    from mathematics.core.units_oscillation import PER_SECOND, STIFFNESS
 
     amplitude = Vector2(decimal("1", NEWTON), 0.0 * NEWTON)
 

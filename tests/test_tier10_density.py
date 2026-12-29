@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from mathematics import symbolic as S
+from mathematics.analysis import symbolic as S
 from physics.analytical import field_theory as FT
 from physics.electromagnetism.fields_that_move.yee import LIGHT, MU0, YeeGrid
 from simulation.solvers import field_world as FW

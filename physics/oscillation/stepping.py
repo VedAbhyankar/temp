@@ -25,9 +25,9 @@ TIER = (9, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.functions import exp
-from mathematics.quantity import SECOND, Quantity, require, sqrt
-from mathematics.vector import Vector
+from mathematics.special.functions import exp
+from mathematics.core.quantity import SECOND, Quantity, require, sqrt
+from mathematics.geometry.vector import Vector
 from physics.energy import energy
 from physics.oscillation import spring as elements
 from physics.oscillation import system as systems

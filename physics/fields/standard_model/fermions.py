@@ -9,8 +9,8 @@ massless in the standard model.
 
 TIER = (17, "d")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, decimal
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, decimal
+from mathematics.core.units_energy import JOULE
 from physics.fields.standard_model.constants import GEV
 
 

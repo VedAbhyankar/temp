@@ -13,8 +13,8 @@ Derivation: docs/notes/tier_notes/tier4.md, "When two bodies collide" and the tw
 
 TIER = (4, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity, require
-from mathematics.vector import AxisCountError, Vector
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity, require
+from mathematics.geometry.vector import AxisCountError, Vector
 from physics.dynamics.closed_form import POSITIVE, checked_mass, checked_total, checked_vector
 
 PAIR = Quantity(1.0, DIMENSIONLESS)  # our universe's reaction: the impulses a pair (A4.3)

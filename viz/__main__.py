@@ -45,7 +45,7 @@ def main(argv=None):
 
     from viz.app import SandboxWindow
 
-    from viz.paper import use_paper
+    from viz.chrome.paper import use_paper
 
     app = QApplication([sys.argv[0], *qt_args])
     use_paper(app)

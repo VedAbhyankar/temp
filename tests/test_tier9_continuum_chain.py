@@ -11,7 +11,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Quantity
 from physics.oscillation import chain
 from physics.assumptions.tier9 import ASSUMPTIONS
 

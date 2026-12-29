@@ -9,11 +9,11 @@ Derivation: docs/notes/tier_notes/tier11a.md, "The field and its potential" and 
 
 TIER = (11, "a")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, IndeterminateError, Quantity, require
-from mathematics.vector import Vector
+from mathematics.core.quantity import METRE, IndeterminateError, Quantity, require
+from mathematics.geometry.vector import Vector
 from physics.gravitation import potential
-from mathematics.calculus import sqrt
-from mathematics import elementary as functions
+from mathematics.analysis.calculus import sqrt
+from mathematics.special import elementary as functions
 from physics.electromagnetism.charge.coulomb import OURS, _nonzero
 from physics.electromagnetism.charge.units import COULOMB, COULOMB_METRE, VOLT, VOLT_PER_METRE
 

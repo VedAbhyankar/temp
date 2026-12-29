@@ -65,7 +65,7 @@ once = false
 tier = "9"
 assumption = "A0.25"
 calls = [
-  { method = "set_velocity", build = "simulation.language.engine_values.member", build_args = { chain = "chain", number = "number" }, build_param = "object_id", args = { v = "velocity" } },
+  { method = "set_velocity", build = "simulation.language.lowering.engine_values.member", build_args = { chain = "chain", number = "number" }, build_param = "object_id", args = { v = "velocity" } },
 ]
 example = '''
 chain "Ten"

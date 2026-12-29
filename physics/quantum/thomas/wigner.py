@@ -24,7 +24,7 @@ TIER = (16, "c")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, sqrt
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, sqrt
 from physics.assumptions.tier16c import LORENTZ_TOLERANCE
 from physics.quantum.thomas.groups import SO3, _scale, boost, matmul, q, total, transpose, within
 

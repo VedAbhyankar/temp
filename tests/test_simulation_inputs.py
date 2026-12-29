@@ -9,7 +9,8 @@ pasted from a document counts as a minus.
 
 import pytest
 
-from simulation import inputs, readings
+from simulation.epistemic import inputs
+from simulation.observables import readings
 from simulation.scene import Scene
 
 

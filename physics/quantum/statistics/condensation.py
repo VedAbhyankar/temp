@@ -38,10 +38,10 @@ TIER = (14, "d")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
 from physics.thermodynamics.units import BOLTZMANN, KELVIN
 from physics.quantum.statistics.units import HBAR
-from mathematics.zeta import zeta_enclosure, zeta_three, zeta_three_halves
+from mathematics.special.zeta import zeta_enclosure, zeta_three, zeta_three_halves
 
 # A14d.3: the phase-space density above zeta(3/2) has no chemical potential at or below zero. The series for
 # g_{3/2}(z) is summed to z = Z_MAX; its truncation after G32_TERMS terms is below Z_MAX^(G32_TERMS + 1) / (1 - Z_MAX)

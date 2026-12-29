@@ -7,8 +7,8 @@ give no shift, 10.1σ from the measurement.
 Tier 15a passes the trigger: its clocks at the two heights differ by the measured shift. The
 Tier 13b clocks stay in the test as the flat limit, the case Φ = 0."""
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, decimal
-from mathematics.vector import Vector2
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, decimal
+from mathematics.geometry.vector import Vector2
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from physics.relativity.special.light_clock import LightClock
 from physics.relativity.general import clocks, metric

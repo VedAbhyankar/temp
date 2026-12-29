@@ -19,7 +19,7 @@ Derivation: docs/notes/tier_notes/tier6.md, "A frame that turns".
 
 TIER = (6, "")  # the tier that introduced this module
 
-from mathematics import angles
+from mathematics.special import angles
 from physics.dynamics import closed_form
 from physics.dynamics import frames as moving
 from physics.rotation.body import perpendicular

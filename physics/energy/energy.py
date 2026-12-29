@@ -10,10 +10,10 @@ Derivation: docs/notes/tier_notes/tier3.md, "The formulas".
 
 TIER = (3, "")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
-from mathematics.vector import _square
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
+from mathematics.geometry.vector import _square
 from physics.dynamics.closed_form import POSITIVE, checked_mass, checked_vector
-from mathematics.units_dynamics import NEWTON
+from mathematics.core.units_dynamics import NEWTON
 
 
 def work(force, displacement):

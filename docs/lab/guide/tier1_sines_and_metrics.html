@@ -433,8 +433,8 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§1</span>Why the engine sums its own sines</h2>
   <p>Python's <code>math.sin</code> calls the platform's C library, and the C standard leaves the accuracy of its mathematical functions to the implementation, which "may state that the accuracy is unknown". A sine that is off by an unknown amount cannot sit in a range that promises to hold the exact value <a class="aid" href="correctness.html#assumption-A0.8">A0.8</a>. So Tier 1 works out sin and cos itself, in the engine's own interval arithmetic, every rounding counted <a class="aid" href="correctness.html#assumption-A1.8">A1.8</a>.</p>
   <p>An angle is a plain number, in radians; degrees are converted by π/180 <a class="aid" href="correctness.html#assumption-A1.9">A1.9</a>. π itself is <code>math.pi</code>, the binary64 number nearest π, given half an ulp of range, which holds π. The range's ends are floats rounded outward, so they lie at the floats either side of <code>math.pi</code>, and the radius prints as one ulp, 4.4 × 10⁻¹⁶:</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
-<span class="in">&gt;&gt;&gt; from mathematics.angles import sin, cos, degrees, PI</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.core.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from mathematics.special.angles import sin, cos, degrees, PI</span>
 <span class="in">&gt;&gt;&gt; PI</span>
 <span class="out">Quantity(3.141592653589793, 1, radius=4.440892098500626e-16)</span>
 <span class="in">&gt;&gt;&gt; thirty = degrees(decimal("30", DIMENSIONLESS))</span>
@@ -455,7 +455,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>No power and no factorial needs computing. The term in <var>x</var><sup><var>n</var>+2</sup> is the term in <var>x</var><sup><var>n</var></sup> times one small factor, with the sign turned over:</p>
   <p class="formula"><var>x</var><sup><var>n</var>+2</sup>/(<var>n</var> + 2)! = <var>x</var><sup><var>n</var></sup>/<var>n</var>! × <var>x</var>² / ((<var>n</var> + 1)(<var>n</var> + 2))</p>
   <p>So each new term costs two products and a division. <code>_series</code> takes the sum and the first term left out from <code>_summed</code>, and widens the sum by them:</p>
-  <figure class="code"><figcaption><span class="code-name">_series</span><span class="code-where">mathematics/angles.py · lines 120–137</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/angles.py" data-first="120" data-last="137"><span class="ln" data-n="120"><span class="t-k">def</span> <span class="t-f">_series</span>(angle, first_power):</span>
+  <figure class="code"><figcaption><span class="code-name">_series</span><span class="code-where">mathematics/special/angles.py · lines 120–137</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/special/angles.py" data-first="120" data-last="137"><span class="ln" data-n="120"><span class="t-k">def</span> <span class="t-f">_series</span>(angle, first_power):</span>
 <span class="ln" data-n="121">    <span class="t-d">"""sin (first_power 1) or cos (first_power 0) by its Taylor series about 0 (A1.8).</span></span>
 <span class="ln" data-n="122"></span>
 <span class="ln" data-n="123"><span class="t-d">    The range is widened by the first term left out and by the angle's own radius.</span></span>
@@ -521,7 +521,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§6</span>A length that never goes below zero</h2>
   <p>A vector's Euclidean length is Pythagoras's, |<var>v</var>| = √(<var>v</var><sub>1</sub>² + … + <var>v</var><sub><var>N</var></sub>²). A walk 3 m east and 4 m north ends 5 m away, exactly: 9 + 16 = 25, and √25 = 5 with no rounding at all.</p>
   <p>The sum of squares cannot be negative, yet its range can reach below zero. A component of 0 ± <var>r</var>, a body at rest within rounding, has a square of 0 ± <var>r</var>² by the engine's product rule, and the range [−<var>r</var>², <var>r</var>²] holds negative values. The square root of such a range is refused <a class="aid" href="correctness.html#assumption-A0.11">A0.11</a>. The length knows better, and cuts the range at zero <a class="aid" href="correctness.html#assumption-A1.3">A1.3</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Vector.magnitude</span><span class="code-where">mathematics/vector.py · lines 219–234</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/vector.py" data-first="219" data-last="234"><span class="ln" data-n="219">    <span class="t-k">def</span> <span class="t-f">magnitude</span>(self):</span>
+  <figure class="code"><figcaption><span class="code-name">Vector.magnitude</span><span class="code-where">mathematics/geometry/vector.py · lines 219–234</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/geometry/vector.py" data-first="219" data-last="234"><span class="ln" data-n="219">    <span class="t-k">def</span> <span class="t-f">magnitude</span>(self):</span>
 <span class="ln" data-n="220">        <span class="t-d">"""The vector's Euclidean length, by Pythagoras (A1.3).</span></span>
 <span class="ln" data-n="221"></span>
 <span class="ln" data-n="222"><span class="t-d">            |v| = √(Σ v_i²)</span></span>
@@ -538,7 +538,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="233">        <span class="t-b">object</span>.__setattr__(self, <span class="t-s">"_length"</span>, length)</span>
 <span class="ln" data-n="234">        <span class="t-k">return</span> length</span></code></pre></div></figure>
   <p>The range [0, <var>U</var>] is written as the midpoint <var>U</var>/2 with radius <var>U</var>/2. Both halvings are exact in binary, so the lower end is exactly zero and the upper end exactly <var>U</var>.</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.geometry.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; Vector2(decimal("3", METRE), decimal("4", METRE)).magnitude()</span>
 <span class="out">Quantity(5.0, m, radius=0.0)</span>
 <span class="in">&gt;&gt;&gt; resting = Vector2(Quantity(0.0, METRE_PER_SECOND, 1e-9), Quantity(0.0, METRE_PER_SECOND, 1e-9))</span>
@@ -558,7 +558,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
     <dt>manhattan</dt><dd>|<var>d</var>|<sub>1</sub> = Σ |<var>d</var><sub><var>i</var></sub>|: the distance a taxi drives along a grid.</dd>
     <dt>chebyshev</dt><dd>|<var>d</var>|<sub>∞</sub> = max |<var>d</var><sub><var>i</var></sub>|: a king's moves on a chessboard.</dd>
   </dl>
-  <figure class="code"><figcaption><span class="code-name">Metric.length</span><span class="code-where">mathematics/metric.py · lines 117–134</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/metric.py" data-first="117" data-last="134"><span class="ln" data-n="117">    <span class="t-k">def</span> <span class="t-f">length</span>(self, v, root=<span class="t-k">None</span>):</span>
+  <figure class="code"><figcaption><span class="code-name">Metric.length</span><span class="code-where">mathematics/geometry/metric.py · lines 117–134</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/geometry/metric.py" data-first="117" data-last="134"><span class="ln" data-n="117">    <span class="t-k">def</span> <span class="t-f">length</span>(self, v, root=<span class="t-k">None</span>):</span>
 <span class="ln" data-n="118">        <span class="t-d">"""The vector's length by this metric (A1.3).</span></span>
 <span class="ln" data-n="119"></span>
 <span class="ln" data-n="120"><span class="t-d">        root: the square root to use for a Euclidean length whose slope Tier 5 carries</span></span>
@@ -577,7 +577,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="133">            <span class="t-k">return</span> _cut(largest(<span class="t-b">abs</span>(component) <span class="t-k">for</span> component <span class="t-k">in</span> v))</span>
 <span class="ln" data-n="134">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"no metric {self.name!r}"</span>)</span></code></pre></div></figure>
   <p>A metric also gives a direction: the vector scaled to length one by that metric, the unit a force given as a cause points along at Tier 5. The same walk has three lengths and three unit directions:</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.metric import EUCLIDEAN, MANHATTAN, CHEBYSHEV, largest</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.geometry.metric import EUCLIDEAN, MANHATTAN, CHEBYSHEV, largest</span>
 <span class="in">&gt;&gt;&gt; walk = Vector2(decimal("3", METRE), decimal("4", METRE))</span>
 <span class="in">&gt;&gt;&gt; [str(metric.length(walk)) for metric in (EUCLIDEAN, MANHATTAN, CHEBYSHEV)]</span>
 <span class="out">['5 m', '7 m', '4 m']</span>
@@ -592,7 +592,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§8</span>The largest component, undecided</h2>
   <p>The chebyshev length needs the largest of several ranges. When one range lies wholly above every other, that component is the largest, and it is returned as it is. When the ranges overlap, the largest is undecided. It is still bounded. For <var>a</var> in [<var>a</var><sub>−</sub>, <var>a</var><sub>+</sub>] and <var>b</var> in [<var>b</var><sub>−</sub>, <var>b</var><sub>+</sub>],</p>
   <p class="formula">max(<var>a</var>, <var>b</var>) lies in [max(<var>a</var><sub>−</sub>, <var>b</var><sub>−</sub>), max(<var>a</var><sub>+</sub>, <var>b</var><sub>+</sub>)]</p>
-  <figure class="code"><figcaption><span class="code-name">largest</span><span class="code-where">mathematics/metric.py · lines 23–40</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/metric.py" data-first="23" data-last="40"><span class="ln" data-n="23"><span class="t-k">def</span> <span class="t-f">largest</span>(values):</span>
+  <figure class="code"><figcaption><span class="code-name">largest</span><span class="code-where">mathematics/geometry/metric.py · lines 23–40</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/geometry/metric.py" data-first="23" data-last="40"><span class="ln" data-n="23"><span class="t-k">def</span> <span class="t-f">largest</span>(values):</span>
 <span class="ln" data-n="24">    <span class="t-d">"""The largest of several quantities.</span></span>
 <span class="ln" data-n="25"></span>
 <span class="ln" data-n="26"><span class="t-d">    One surely the largest, its range wholly above every other's, is returned as it is,</span></span>
@@ -616,7 +616,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="out">Quantity(3.07, m, radius=0.030000000000000693)</span></code></pre></div></div>
   <p class="note" style="margin-bottom: 1.2rem">In the first, 3 ± 0.1 m lies wholly above 2 ± 0.1 m and is returned. In the second, 3 ± 0.1 m and 3.05 ± 0.01 m overlap. The largest is at least 3.04 m, since the second is, and at most 3.1 m, since neither exceeds it: 3.07 ± 0.03 m, a range neither component has.</p>
   <p>A slope is another matter. Tier 5 differentiates a field by carrying dual numbers through the metric. The function max(|<var>x</var>|, |<var>y</var>|) has a crease where |<var>x</var>| = |<var>y</var>|: on one side its slope along <var>x</var> is 1, on the other 0. Where the ranges cannot say which side a place is on, there is no slope to give, and the engine refuses it <a class="aid" href="correctness.html#assumption-A1.3">A1.3</a>:</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.calculus import partial</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.analysis.calculus import partial</span>
 <span class="in">&gt;&gt;&gt; partial(CHEBYSHEV.length, Vector2(decimal("3", METRE), decimal("2", METRE)), 0)</span>
 <span class="out">Quantity(1.0, 1, radius=0.0)</span>
 <span class="in">&gt;&gt;&gt; partial(CHEBYSHEV.length, Vector2(decimal("3", METRE), decimal("2", METRE)), 1)</span>

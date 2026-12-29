@@ -10,9 +10,9 @@ Derivation: docs/notes/tier_notes/tier15a.md, "The weak-field metric".
 
 TIER = (15, "a")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, Dimension, decimal, require
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Dimension, decimal, require
 from physics.gravitation.units import GM as GM_DIMENSION
-from mathematics.spacetime import C
+from mathematics.geometry.spacetime import C
 
 POTENTIAL = Dimension(length=2, time=-2)  # m^2/s^2: a potential energy per kilogram (A15a.2)
 HALF = decimal("0.5", DIMENSIONLESS)  # the edge of the weak field: |Φ|/c^2 below one half (A15a.1)

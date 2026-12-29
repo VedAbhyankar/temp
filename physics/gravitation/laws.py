@@ -23,12 +23,19 @@ TIER = (5, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, require
-from mathematics.vector import Vector
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    require,
+)
+from mathematics.geometry.vector import Vector
 from physics.dynamics.closed_form import POSITIVE, checked_signs, checked_vector
 from physics.energy import energy
 from physics.gravitation import gravity
-from mathematics import sensitivity, slopes
+from mathematics.analysis import sensitivity, slopes
 from physics.gravitation.units import G
 
 # name: order p, the power of dt in which the error at a fixed time shrinks (halving dt cuts
@@ -51,7 +58,7 @@ THIRD = {"explicit euler": 3, "symplectic euler": 3, "velocity verlet": 6}
 REMAINDER_SHARE = 0.5
 
 # A5.32: the largest turn h kappa a step may take, the step allowed only while h kappa is
-# strictly under it. tools/turn_radius.py proves kappa rho >= 0.7591 by interval arithmetic,
+# strictly under it. tools/figures_cli/turn_radius.py proves kappa rho >= 0.7591 by interval arithmetic,
 # outward rounded, over every ellipse and place it serves (rho the time to the nearest
 # collision in complex time); half of it is 0.37955, and 0.379 sits 0.00055 under it, so a step
 # with h kappa < 0.379 has h < rho / 2 strictly, a margin of 1.4e-3 of the step, far above the
@@ -61,7 +68,7 @@ TURN_LIMIT = 0.379
 # A5.32: the corner of near-radial orbits near their collision that the proof leaves out
 # (e > 1 - 1e-8, E < 0.001) lies inside the corner the World flags, with margins of 1e-8 in e
 # and 0.001 in E, far above the rounding of either; a parabola (1/a = 0) is flagged too. Every
-# hyperbola, e >= 1 at every place, is proven (tools/turn_radius.py, prove_hyperbolas).
+# hyperbola, e >= 1 at every place, is proven (tools/figures_cli/turn_radius.py, prove_hyperbolas).
 # A flagged orbit runs on, its ranges declared untrusted from that step (World.left_by).
 UNPROVEN_ECCENTRICITY = 1.0 - 2e-8
 UNPROVEN_ANOMALY = 0.002
@@ -293,7 +300,7 @@ def unproven_orbit(law, masses, places, velocities, given=None, known=None):
     (vis-viva), e^2 = 1 - (|x|^2 |v|^2 - (x . v)^2) / (G M a) and cos E = (1 - r / a) / e, a
     near-radial ellipse near its collision (e > UNPROVEN_ECCENTRICITY, E < UNPROVEN_ANOMALY) and
     a parabola (1 / a = 0) are named, and the World flags them; the run goes on. A hyperbola
-    (1 / a < 0), radial ones included, is proven at every place (tools/turn_radius.py,
+    (1 / a < 0), radial ones included, is proven at every place (tools/figures_cli/turn_radius.py,
     prove_hyperbolas). A body pulled by other bodies of the World is read by the
     assumption alone: the nearest mass sets the radius.
     Derivation: docs/notes/tier_notes/tier5.md, "The step's turn".

@@ -30,10 +30,10 @@ TIER = (14, "c")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, sqrt
-from mathematics.complex_disc import ComplexDisc, multiply
-from mathematics.complex_vector import ComplexVector, add_vectors, inner, scale_vector
-from mathematics.operators import Operator, expectation, subtract_operators, tensor
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, sqrt
+from mathematics.geometry.complex_disc import ComplexDisc, multiply
+from mathematics.geometry.complex_vector import ComplexVector, add_vectors, inner, scale_vector
+from mathematics.linalg.operators import Operator, expectation, subtract_operators, tensor
 
 PAULI_X = Operator([[0, 1], [1, 0]])
 PAULI_Y = Operator([[0, -1j], [1j, 0]])

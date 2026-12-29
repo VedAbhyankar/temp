@@ -41,8 +41,8 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from mathematics.quantity import (
+from mathematics.core import quantity
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -52,14 +52,20 @@ from mathematics.quantity import (
     decimal,
     quoted,
 )
-from mathematics import angles, vector
+from mathematics.special import angles
+from mathematics.geometry import vector
 from physics.kinematics import curvilinear, helix, rate_law
-from mathematics.angles import cos, degrees, polar
-from mathematics.vector import Vector, Vector2, Vector3
-from mathematics.vector import agrees as vectors_agree
-from simulation import presets, readings
+from mathematics.special.angles import cos, degrees, polar
+from mathematics.geometry.vector import Vector, Vector2, Vector3
+from mathematics.geometry.vector import agrees as vectors_agree
+from simulation import presets
+from simulation.observables import readings
 from simulation.scene import Scene
-from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
+from simulation.mechanics.uniform_field import (
+    surface_pull,
+    turning_model_error,
+    uniform_field_model_error,
+)
 
 TIER1 = [preset for preset in presets.ALL if preset.tier == 1]
 MS = METRE_PER_SECOND

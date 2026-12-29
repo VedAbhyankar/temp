@@ -29,7 +29,7 @@ TIER = (15, "d")  # the tier that introduced this module
 
 import math
 
-from mathematics.spacetime import C
+from mathematics.geometry.spacetime import C
 from physics.relativity.general.chirp import (
     MAX_FIRST_CORRECTION,
     ONE_PN_COEFFICIENT_EQUAL_MASS,

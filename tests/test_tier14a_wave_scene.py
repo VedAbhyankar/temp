@@ -10,9 +10,9 @@ import math
 
 import pytest
 
-from mathematics.quantity import METRE, SECOND, decimal
-from mathematics.units_energy import JOULE
-from mathematics.units_momentum import NEWTON_SECOND
+from mathematics.core.quantity import METRE, SECOND, decimal
+from mathematics.core.units_energy import JOULE
+from mathematics.core.units_momentum import NEWTON_SECOND
 from physics.quantum.waves.constants import ELECTRON_MASS, HBAR
 from simulation.scene import Scene
 

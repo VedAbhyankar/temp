@@ -7,7 +7,7 @@ Derivations: docs/notes/tier_notes/tier1.md.
 
 import functools
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -16,10 +16,10 @@ from mathematics.quantity import (
     Quantity,
     decimal,
 )
-from mathematics import angles
+from mathematics.special import angles
 from physics.kinematics import vector_closed_form as closed_form
 from physics.kinematics.vector_particle import Particle
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 
 from book_figures._draw import (
     SERIES,
@@ -59,7 +59,7 @@ def pull(g):
 
 def earth_pull():
     """The Earth's surface pull, G M / R² downward, (0, −g_R): the pull the presets stand on."""
-    from simulation.uniform_field import surface_pull
+    from simulation.mechanics.uniform_field import surface_pull
 
     return Vector2(0.0 * METRE_PER_SECOND_SQUARED, -surface_pull("earth"))
 

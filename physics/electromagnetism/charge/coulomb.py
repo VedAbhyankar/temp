@@ -19,12 +19,12 @@ Derivation: docs/notes/tier_notes/tier11a.md, "Gravitation's twin".
 
 TIER = (11, "a")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, Quantity, require
-from mathematics.metric import EUCLIDEAN
-from mathematics.vector import Vector
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Quantity, require
+from mathematics.geometry.metric import EUCLIDEAN
+from mathematics.geometry.vector import Vector
 from physics.gravitation import potential
 from physics.gravitation.fields import Field
-from mathematics import elementary as functions
+from mathematics.special import elementary as functions
 from physics.electromagnetism.charge.units import COULOMB, COULOMB_CONSTANT, VOLT, VOLT_PER_METRE
 
 ONE_METRE = Quantity(1.0, METRE)  # the length at which a bent law agrees with Coulomb's

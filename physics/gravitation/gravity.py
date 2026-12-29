@@ -7,8 +7,8 @@ force" and "Where the uniform field comes from".
 
 TIER = (5, "")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, between, require
-from mathematics.angles import PI
+from mathematics.core.quantity import METRE, between, require
+from mathematics.special.angles import PI
 from physics.dynamics.closed_form import POSITIVE, checked_mass, checked_vector
 from physics.gravitation import potential
 from physics.gravitation.units import G

@@ -16,10 +16,10 @@ Derivation: docs/notes/tier_notes/tier11b.md, "Brakes made of copper".
 
 TIER = (11, "b")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity, require
-from mathematics.angles import PI
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics.elementary import exp
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity, require
+from mathematics.special.angles import PI
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.special.elementary import exp
 from physics.electromagnetism.charge.units import AMPERE_METRE_SQUARED, MU0, OHM
 from physics.electromagnetism.induction.flux import dipole_flux_on_axis, slope
 

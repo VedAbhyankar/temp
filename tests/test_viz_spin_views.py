@@ -15,12 +15,12 @@ QtGui = pytest.importorskip("PySide6.QtGui")
 from PySide6.QtCore import QRectF  # noqa: E402
 from PySide6.QtGui import QColor, QImage, QPainter  # noqa: E402
 
-from mathematics.quantity import SECOND, Quantity, decimal  # noqa: E402
-from simulation import system_readings  # noqa: E402
+from mathematics.core.quantity import SECOND, Quantity, decimal  # noqa: E402
+from simulation.observables import system_readings  # noqa: E402
 from simulation.presets import find_preset  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
-from viz import spin_view  # noqa: E402
-from viz.systems_view import SystemsView  # noqa: E402
+from viz.views import spin_view  # noqa: E402
+from viz.views.systems_view import SystemsView  # noqa: E402
 
 INK = QColor(20, 20, 20)
 BLUE = (31, 95, 168)

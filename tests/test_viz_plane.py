@@ -35,20 +35,22 @@ from PySide6.QtGui import QWheelEvent  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 
 from registry_checks import ROOT  # noqa: E402
-from simulation import inputs, presets, readings  # noqa: E402
+from simulation.epistemic import inputs  # noqa: E402
+from simulation import presets
+from simulation.observables import readings
 from simulation.presets import preset as preset_module  # noqa: E402
 from simulation.presets.programs import WORLDS  # noqa: E402
 from simulation.presets.preset import Preset  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
-from viz.formatting import (  # noqa: E402
+from viz.chrome.formatting import (
     component_figure,
     components_range_text,
     figure_text,
     number,
     range_text,
 )
-from viz.readings_panels import ReadingsPanel  # noqa: E402
-from viz.projection import (  # noqa: E402
+from viz.controls.readings_panels import ReadingsPanel  # noqa: E402
+from viz.overlays.projection import (
     PlaneProjection,
     SolidProjection,
     clipped_segment,
@@ -411,7 +413,7 @@ def test_the_45_degree_launch_built_by_hand_lands_exactly_as_the_presets_ball_do
     window.inspector.speed.setText("20")
     window.inspector.angles[0].setText("45")
     window.inspector.set_direction.click()
-    from simulation.uniform_field import surface_pull  # the preset's pull since the planet's own replaced 9.8 (2.888 s -> 2.882 s)
+    from simulation.mechanics.uniform_field import surface_pull  # the preset's pull since the planet's own replaced 9.8 (2.888 s -> 2.882 s)
 
     type_into(window.inspector.components["a", 1], repr(-surface_pull("earth").value))
     panel = window.watches_panel

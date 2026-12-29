@@ -3,8 +3,8 @@ bound it proves, |x| ≤ r, so that a loose range cannot pass as a zero (owner n
 
 import pytest
 
-from mathematics.quantity import METRE, Quantity
-from mathematics.vector import Vector2
+from mathematics.core.quantity import METRE, Quantity
+from mathematics.geometry.vector import Vector2
 from range_checks import assert_zero_within
 
 

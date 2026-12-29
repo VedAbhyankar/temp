@@ -10,8 +10,9 @@ import re
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, decimal
-from simulation import presets, readings
+from mathematics.core.quantity import DIMENSIONLESS, decimal
+from simulation import presets
+from simulation.observables import readings
 from simulation.presets.universes import UNIVERSE_PRESETS
 
 SECTIONS = (

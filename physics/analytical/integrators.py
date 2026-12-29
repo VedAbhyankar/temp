@@ -17,10 +17,10 @@ Derivation: docs/notes/tier_notes/tier10.md, "Steps that keep phase-space area".
 
 TIER = (10, "")  # the tier that introduced this module
 
-from mathematics.quantity import Quantity
-from mathematics import linear
+from mathematics.core.quantity import Quantity
+from mathematics.linalg import linear
 from physics.analytical.coordinates import PhaseState, State
-from mathematics.numbers import is_proven, new_tag, seeded, slope
+from mathematics.core.numbers import is_proven, new_tag, seeded, slope
 
 LAGRANGE = ("forward-euler", "rk4")  # steps of (q, q_dot)
 HAMILTON = ("stormer-verlet", "implicit-midpoint")  # steps of (q, p)

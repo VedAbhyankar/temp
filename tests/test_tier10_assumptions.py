@@ -6,7 +6,7 @@ import math
 import pytest
 from registry_checks import missing_tests, numbered, uncited_enforcers
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity
 from physics.assumptions.tier0 import ASSUMPTIONS as TIER0
 from physics.assumptions.tier1 import ASSUMPTIONS as TIER1
 from physics.assumptions.tier2 import ASSUMPTIONS as TIER2
@@ -16,7 +16,7 @@ from physics.assumptions.tier5 import ASSUMPTIONS as TIER5
 from physics.analytical import catalog
 from physics.assumptions.tier10 import ASSUMPTIONS
 from physics.analytical.lagrangian import LagrangianSystem
-from mathematics.linear import SingularMassError
+from mathematics.linalg.linear import SingularMassError
 
 
 def test_every_tier_10_assumption_names_code_that_cites_it_and_tests_that_exist():

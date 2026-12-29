@@ -18,11 +18,11 @@ Derivation: docs/notes/tier_notes/tier11b.md, "Machines".
 
 TIER = (11, "b")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity, require, sqrt
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, Quantity, require, sqrt
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.rotation.body import perpendicular
-from mathematics.units_rotation import RADIAN_PER_SECOND
-from mathematics.elementary import atan, exp
+from mathematics.core.units_rotation import RADIAN_PER_SECOND
+from mathematics.special.elementary import atan, exp
 from physics.electromagnetism.charge.units import AMPERE, COULOMB, HENRY, OHM, TESLA, VOLT
 
 KILOGRAM_METRE_SQUARED = KILOGRAM * METRE * METRE

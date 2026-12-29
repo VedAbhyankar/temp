@@ -94,6 +94,6 @@ calls = [
 ]
 # Decision A9.1: `frame turning` (form 1, Tier 10) names the axes of a world of the action's rows as axes that turn at
 # Omega: the block's `rate` (rad/s; the planet's sidereal rate where the world names a planet, A5.30) and, on a planet's
-# ground in three axes, `latitude` (the plumb line's, rad). It makes no Scene call: simulation/language/action.py reads
+# ground in three axes, `latitude` (the plumb line's, rad). It makes no Scene call: simulation/language/lowering/action.py reads
 # it, and the places of the rows are places in the turning axes, so T = 1/2 m |v + Omega x r|^2 (A10.12).
 example = "frame Cart turning on"

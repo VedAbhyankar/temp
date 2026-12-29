@@ -1,12 +1,12 @@
 """The simulation layer's assumptions of Tier 3, as a registry of its own (consolidation item 111).
 
-Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption
 
 _SCENE = "simulation.scene.Scene"
-_READ = "simulation.readings"
+_READ = "simulation.observables.readings"
 _ENERGY = "tests/test_simulation_energy.py::"
 
 ASSUMPTIONS = (

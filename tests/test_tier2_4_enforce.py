@@ -11,15 +11,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from mathematics.enforcement import HELD, INPUT, IndeterminateError, lifting
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, DimensionError, Quantity
-from mathematics.vector import AxisCountError, Vector2, Vector3
+from mathematics.core.enforcement import HELD, INPUT, IndeterminateError, lifting
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, DimensionError, Quantity
+from mathematics.geometry.vector import AxisCountError, Vector2, Vector3
 from physics.dynamics import closed_form, frames, pairs
 from physics.dynamics.particle import Particle
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.momentum import descartes, momentum
 from simulation import scene as scene_module
-from simulation.readings import assumptions_behind
+from simulation.observables.readings import assumptions_behind
 
 
 class LiftsEverything:

@@ -6,7 +6,7 @@ compares the run with the formula derived in docs/notes/tier_notes/tier8.md.
 
 import math
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -14,9 +14,9 @@ from mathematics.quantity import (
     SECOND,
     decimal,
 )
-from mathematics import angles
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.special import angles
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.rotation import shapes
 from physics.constraints.friction import checked_friction
 from physics.constraints.pendulum import simple_period, small_angle_error
@@ -165,7 +165,7 @@ def test_a_joints_line_turns_within_its_proven_range():
     gap's ranges, and a reach along the line widens it far less than one across it."""
     import random
 
-    from mathematics.quantity import Quantity
+    from mathematics.core.quantity import Quantity
     from physics.constraints.joints import direction_range
 
     rng = random.Random(8)
@@ -206,7 +206,7 @@ def test_the_readings_give_each_joint_and_each_friction_point():
     """A8.2, A8.5, A8.12: readings.constraints gives the joint's force and its power within
     its bound; readings.friction each point's state, its ceiling and cone, and the pair's
     totals, its split between two points one solution of many."""
-    from simulation import readings
+    from simulation.observables import readings
 
     scene, block, _ = _block_on_a_slope("30", "0.74", "0.57")
     for _ in range(5):

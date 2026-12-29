@@ -5,8 +5,8 @@ CODATA 2022 record as e h / 4 pi m_e (zeeman.py), and the comparison is made by 
 uncertainty (29) is one standard deviation in the last two printed digits.
 """
 
-from mathematics.quantity import Dimension
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import Dimension
+from simulation.epistemic.data import Dataset, Source, measured
 
 JOULE_PER_TESLA = Dimension(current=1, length=2)  # J/T = A m^2
 

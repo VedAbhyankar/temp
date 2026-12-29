@@ -28,11 +28,12 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import SECOND, decimal
+from mathematics.core.quantity import SECOND, decimal
 from physics.thermodynamics import distributions
 from physics.thermodynamics import equations_of_state as states
 from physics.thermodynamics.units import BOLTZMANN
-from simulation import gas_readings, presets
+from simulation.observables import gas_readings
+from simulation import presets
 from simulation.datasets.miller_kusch import POINTS, point
 from simulation.datasets.thermal import BOYLE_ROWS, boyle_hypothesis_constant, boyle_row
 

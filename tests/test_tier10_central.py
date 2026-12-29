@@ -14,8 +14,8 @@ import math
 
 import pytest
 
-from mathematics.quantity import METRE, SECOND, Quantity, decimal
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.quantity import METRE, SECOND, Quantity, decimal
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.analytical import brackets, integrators
 from physics.analytical.central import CentralPower, eccentricity_vector, orbit
 from physics.analytical.coordinates import State

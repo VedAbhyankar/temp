@@ -11,8 +11,8 @@ Derivation: docs/notes/tier_notes/tier10.md, "Poisson brackets".
 
 TIER = (10, "")  # the tier that introduced this module
 
-from mathematics.quantity import Quantity
-from mathematics.numbers import is_proven, new_tag, seeded, slope
+from mathematics.core.quantity import Quantity
+from mathematics.core.numbers import is_proven, new_tag, seeded, slope
 
 
 def poisson_bracket(f, g, q, p, t):

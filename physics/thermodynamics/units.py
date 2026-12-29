@@ -7,9 +7,9 @@ N_A entities, held here as a pure number, so R = N_A k is in J/K for each mole.
 TIER = (12, "")  # the tier that introduced this module
 
 from physics.kinematics.records import CODATA_2022
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, Quantity, decimal
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, Quantity, decimal
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_energy import JOULE
 
 KELVIN = Dimension(temperature=1)  # the SI unit of temperature (A0.42)
 JOULE_PER_KELVIN = JOULE / KELVIN  # heat capacity and entropy

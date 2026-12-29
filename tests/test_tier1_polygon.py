@@ -5,9 +5,9 @@ first-order model error R(ωΔt)²/8, and the triangles from the centre to the s
 
 import pytest
 
-from mathematics.quantity import METRE, SECOND, decimal
+from mathematics.core.quantity import METRE, SECOND, decimal
 from physics.kinematics.polygon import polygon_gap, polygon_model_error, polygon_path, polygon_vertices
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 
 RADIUS = decimal("384400000", METRE)  # the Moon's circle of P1, as the record prints it
 ORIGIN = Vector2(0.0 * METRE, 0.0 * METRE)
@@ -49,7 +49,7 @@ def test_the_polygon_closes_at_the_period_and_its_turn_repeats_on_the_same_sides
 
 def test_the_path_readout_reads_the_taxicab_speed_of_the_scene_as_10_m_per_s():
     # Stop 1 review (TAXICAB_CIRCLE): the readout reads the scene's norm (A1.26), so |v_x| + |v_y| = 10 m/s
-    from mathematics.quantity import SECOND, decimal
+    from mathematics.core.quantity import SECOND, decimal
     from simulation.mixins import prescribed
     from simulation.scene import Scene
 

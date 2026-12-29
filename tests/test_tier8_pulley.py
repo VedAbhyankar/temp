@@ -7,8 +7,8 @@ rates are computed here over the ranged positions and velocities, apart from the
 
 import math
 
-from mathematics.quantity import METRE, decimal
-from mathematics.vector import Vector
+from mathematics.core.quantity import METRE, decimal
+from mathematics.geometry.vector import Vector
 from physics.collision.narrow import length
 from simulation.presets import tier8_history
 from simulation.scene import Scene
@@ -68,9 +68,9 @@ def test_atwood_with_ideal_wheel_falls_at_g_times_the_mass_difference():
     light_mass = tier8_history.ATWOOD_LIGHT
     rim = tier8_history.ATWOOD_RIM
     from physics.rotation import shapes
-    from mathematics.vector import Vector as V
+    from mathematics.geometry.vector import Vector as V
     from simulation.presets.tier8 import STILL
-    from mathematics.quantity import SECOND
+    from mathematics.core.quantity import SECOND
 
     scene.set_step_size(decimal("0.001", SECOND))
     heavy = scene.add_rigid_body("Heavy", x=V(decimal("-0.05", METRE), decimal("-1.0", METRE)),

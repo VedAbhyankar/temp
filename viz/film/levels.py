@@ -29,7 +29,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen
 
 from simulation.mixins import atom_world
-from simulation import film_readings
+from simulation.observables import film_readings
 from viz.film import math_text, recorder
 from viz.film.wire_film import smooth
 

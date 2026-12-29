@@ -6,7 +6,7 @@ models of the folio's errors that can test the law of squares. Sources and deriv
 tier0.md, "Methods and proofs", `tier0_worlds.py`; dossier docs/lab/experiments/GALILEO_PLANE.md.
 """
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     SECOND,
@@ -15,7 +15,7 @@ from mathematics.quantity import (
     decimal,
     sqrt,
 )
-from simulation.data import Measurement, Source
+from simulation.epistemic.data import Measurement, Source
 from simulation.datasets.galileo import DISTANCES_107V, FOLIO_107V, PUNTO, PUNTO_166R
 from simulation.presets.programs import from_programs
 

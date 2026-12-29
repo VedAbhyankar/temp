@@ -16,8 +16,8 @@ Units: arcseconds, at an impact parameter of the Sun's radius. Conventions: docs
   the comparison.
 """
 
-from mathematics.quantity import DIMENSIONLESS
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import DIMENSIONLESS
+from simulation.epistemic.data import Dataset, Source, measured
 
 DYSON_1920 = Source(
     "F. W. Dyson, A. S. Eddington and C. Davidson, 'A determination of the deflection of light by the "

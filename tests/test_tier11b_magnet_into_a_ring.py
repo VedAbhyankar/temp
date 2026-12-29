@@ -4,9 +4,9 @@ and the current pushes the magnet back (docs/project/plans/archive/tier11b.md, "
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.electromagnetism.charge.units import AMPERE, AMPERE_METRE_SQUARED, MU0_OVER_4PI, WEBER
 from physics.electromagnetism.induction import flux
 from physics.electromagnetism.induction.magnet_and_ring import AxialRun

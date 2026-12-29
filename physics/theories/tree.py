@@ -26,7 +26,7 @@ Standard library and mathematics/ only.
 
 import math
 
-from mathematics.enforcement import enforce
+from mathematics.core.enforcement import enforce
 
 TIER = (19, "")  # the tree spans the ladder
 
@@ -189,7 +189,7 @@ NODES = {
         (Term(MASS_RATIO, 1, 1.0, True, "the source's recoil: the reduced mass m/(1 + m/M) in place of m", None,
               "Goldstein, Poole and Safko, Classical Mechanics (3rd ed., 2002), section 3.1"),
          Term(HEIGHT, 1, 2.0, True, "the field's fall with height, 2 h/R of g (G M/(R + h)² expanded)", "A5.21",
-              "Lewin, MIT 8.01 (Fall 1999), lecture 14 (orbits, the pull of a planet); simulation/uniform_field.py")),
+              "Lewin, MIT 8.01 (Fall 1999), lecture 14 (orbits, the pull of a planet); simulation/mechanics/uniform_field.py")),
         rank=1, tiers="0-5, 9, 10"),
     RIGID: Node(
         RIGID, "rigid bodies and contact",

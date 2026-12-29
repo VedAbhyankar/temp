@@ -20,10 +20,10 @@ each comparison with them names the figure as a statement (A0.40, DATA.md).
 
 from pathlib import Path
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, decimal
-from mathematics.vector import Vector
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, decimal
+from mathematics.geometry.vector import Vector
 from physics.gravitation.long_run import GM
-from simulation.data import Source
+from simulation.epistemic.data import Source
 
 FILES = Path(__file__).resolve().parent / "files" / "horizons"
 THOUSAND = decimal("1000", DIMENSIONLESS)  # metres in a kilometre, exact

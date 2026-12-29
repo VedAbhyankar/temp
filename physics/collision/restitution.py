@@ -22,7 +22,7 @@ TIER = (7, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, Quantity, between, require
+from mathematics.core.quantity import DIMENSIONLESS, METRE_PER_SECOND, Quantity, between, require
 
 REL = 2.0**-40  # the relative widening of each float bound: a power is rounded in binary64 (A7.23)
 

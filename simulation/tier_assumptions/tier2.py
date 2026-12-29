@@ -1,6 +1,6 @@
 """The simulation layer's assumptions of Tier 2, as a registry of its own (consolidation item 111).
 
-Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption
@@ -125,10 +125,10 @@ ASSUMPTIONS = (
             f"{_SCENE}.schedule_force_pair",
             f"{_SCENE}.interactions",
             f"{_SCENE}.laws",
-            "simulation.interactions.Pairs.register",
-            "simulation.interactions.refuse_one_end",
-            "simulation.interactions.interactions",
-            "simulation.interactions.promises",
+            "simulation.mechanics.interactions.Pairs.register",
+            "simulation.mechanics.interactions.refuse_one_end",
+            "simulation.mechanics.interactions.interactions",
+            "simulation.mechanics.interactions.promises",
             "simulation.scene.Collision",
             "physics.dynamics.pairs.reaction",
             "physics.dynamics.pairs.balanced",
@@ -137,7 +137,7 @@ ASSUMPTIONS = (
             "physics.gravitation.fields.Gravitation.pair_force",
             "physics.gravitation.fields.Gravitation.forces",
             "physics.collision.solver.apply_impulse",
-            "simulation.charges.Charges.withheld",
+            "simulation.mechanics.charges.Charges.withheld",
         ],
         [
             f"{_DYNAMICS}test_two_skaters_pushing_apart_feel_one_push_equal_and_opposite",
@@ -167,13 +167,13 @@ ASSUMPTIONS = (
             f"{_SCENE}.set_third_law",
             f"{_SCENE}.third_law",
             f"{_SCENE}.remake_reactions",
-            "simulation.bends._third_law_withholds",
+            "simulation.epistemic.bends._third_law_withholds",
             f"{_SCENE}.set_force_pair",
             f"{_SCENE}.laws",
             f"{_SCENE}._apply_due_changes",
-            "simulation.interactions.reaction_of",
-            "simulation.interactions.check",
-            "simulation.interactions.promises",
+            "simulation.mechanics.interactions.reaction_of",
+            "simulation.mechanics.interactions.check",
+            "simulation.mechanics.interactions.promises",
         ],
         [
             f"{_DYNAMICS}test_with_the_third_law_off_a_push_acts_on_the_first_alone_and"
@@ -198,9 +198,9 @@ ASSUMPTIONS = (
             f"{_SCENE}.set_fictitious_forces",
             f"{_SCENE}.frame_view",
             f"{_SCENE}._step_once",
-            "simulation.frames.observe",
-            "simulation.frames.check",
-            "simulation.readings.frame",
+            "simulation.mechanics.frames.observe",
+            "simulation.mechanics.frames.check",
+            "simulation.observables.readings.frame",
             "physics.dynamics.frames.seen",
             "physics.dynamics.frames.frame_force",
             "physics.dynamics.frames.unexplained",

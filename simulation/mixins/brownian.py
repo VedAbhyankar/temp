@@ -11,9 +11,9 @@ grain, which then keeps the velocity it was drawn with at T and flies straight.
 import math
 import random
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity, decimal, require, sqrt
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, Quantity, decimal, require, sqrt
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.thermodynamics import brownian
 from physics.thermodynamics.units import (
     BOLTZMANN,

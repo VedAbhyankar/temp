@@ -9,9 +9,9 @@ import math
 
 import pytest
 
-from mathematics.quantity import METRE, Quantity
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_oscillation import LIGHT
+from mathematics.core.quantity import METRE, Quantity
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.core.units_oscillation import LIGHT
 from physics.fields import casimir, massive, sphere_plate
 from physics.fields.units import HBAR
 

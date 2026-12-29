@@ -31,7 +31,7 @@ import pytest
 
 from physics.kinematics.line_particle import Particle1D
 from physics.kinematics import line_closed_form as closed_form
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -44,7 +44,7 @@ from mathematics.quantity import (
     quoted,
     sqrt,
 )
-from simulation import readings
+from simulation.observables import readings
 from simulation.scene import Scene
 
 ROOT = Path(__file__).resolve().parents[1]

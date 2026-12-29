@@ -37,7 +37,7 @@ TIER = (5, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, Dimension, require
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, Dimension, require
 from physics.dynamics.closed_form import checked_vector
 
 GM = Dimension(length=3, time=-2)

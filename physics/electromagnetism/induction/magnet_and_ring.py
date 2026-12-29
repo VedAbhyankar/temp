@@ -11,9 +11,9 @@ Derivation: docs/notes/tier_notes/tier11b.md, "Lenz, or why the magnet is pushed
 
 TIER = (11, "b")  # the tier that introduced this module
 
-from mathematics.quantity import METRE_PER_SECOND, Quantity, between, require
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import METRE_PER_SECOND, Quantity, between, require
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_energy import JOULE
 from physics.electromagnetism.charge.units import AMPERE_METRE_SQUARED
 from physics.electromagnetism.induction.flux import dipole_flux_on_axis, slope
 from physics.electromagnetism.induction.ring import faraday_emf

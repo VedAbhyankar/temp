@@ -31,7 +31,7 @@ ASSUMPTIONS = (
     _a(58, "Complex numbers carry a range on each part",
        "A complex number is two quantities of one dimension, each with its own range; a square "
        "root whose range reaches across the negative real axis is undecided and refused.",
-       ["mathematics.complex_numbers.Complex", "mathematics.complex_numbers.sqrt"],
+       ["mathematics.geometry.complex_numbers.Complex", "mathematics.geometry.complex_numbers.sqrt"],
        [f"{_BOUNDARY}test_e_to_the_i_pi_agrees_with_minus_one",
         f"{_BOUNDARY}test_the_square_root_of_minus_one_is_i_and_its_wave_dies_away"]),
     _a(59, "Rays run straight, refract by Snell's law and split by Fresnel's weights",
@@ -62,7 +62,7 @@ ASSUMPTIONS = (
     _a(67, "Inverse functions are enclosed through the forward ones",
        "exp, asin, acos, atan, atan2 and Bessel's J0 and J1 carry proven ranges: an inverse is "
        "bracketed by two angles whose proven sines lie either side of the value.",
-       ["mathematics.trigonometric.exp", "mathematics.trigonometric.asin", "mathematics.trigonometric.atan2", "mathematics.trigonometric.bessel_zero"],
+       ["mathematics.special.trigonometric.exp", "mathematics.special.trigonometric.asin", "mathematics.special.trigonometric.atan2", "mathematics.special.trigonometric.bessel_zero"],
        [f"{_BOUNDARY}test_the_inverse_sines_hold_the_angle_they_came_from",
         f"{_BOUNDARY}test_exp_holds_the_float_exponential_and_refuses_a_number_too_large"]),
     _a(68, "A stack of layers is exact for one plane wave",
@@ -124,5 +124,5 @@ ASSUMPTIONS = (
         f"{_GUIDED}test_plates_ten_centimetres_apart_cut_off_below_1_49896_gigahertz"]),
 )  # fmt: skip
 
-TIER = 11  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 11  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

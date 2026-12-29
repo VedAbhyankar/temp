@@ -10,13 +10,13 @@ step agrees with H~ before it within the step's own rounding.
 
 import math
 
-from mathematics.quantity import METRE, SECOND, Quantity, agrees, decimal
-from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import METRE, SECOND, Quantity, agrees, decimal
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_energy import JOULE
 from physics.analytical import bands, integrators
 from physics.analytical.coordinates import Coordinates, PhaseState
 from physics.analytical.lagrangian import LagrangianSystem
-from mathematics.numbers import vector
+from mathematics.core.numbers import vector
 
 STIFFNESS = math.pi**2  # N/m, omega = pi rad/s for 1 kg
 

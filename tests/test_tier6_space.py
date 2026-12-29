@@ -13,10 +13,18 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, agrees, between, decimal
-from mathematics.vector import Vector3
-from mathematics.vector import agrees as vectors_agree
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    SECOND,
+    Quantity,
+    agrees,
+    between,
+    decimal,
+)
+from mathematics.geometry.vector import Vector3
+from mathematics.geometry.vector import agrees as vectors_agree
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.rotation import closed_form_space as calc
 from physics.rotation.space import (
     Ellipsoid,
@@ -25,7 +33,7 @@ from physics.rotation.space import (
     SpinningBody,
     gravity_gradient_torque,
 )
-from mathematics.units_rotation import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND
+from mathematics.core.units_rotation import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND
 
 RPS = RADIAN_PER_SECOND
 

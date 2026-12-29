@@ -1,9 +1,9 @@
 """Tier 11a: the Lorentz force and the Boris step, its orbit in closed form."""
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity, agrees
-from mathematics import angles
-from mathematics.vector import Vector2, Vector3
-from mathematics.calculus import sqrt
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, Quantity, agrees
+from mathematics.special import angles
+from mathematics.geometry.vector import Vector2, Vector3
+from mathematics.analysis.calculus import sqrt
 from physics.electromagnetism.charge import closed_form, lorentz, magnetic
 from physics.electromagnetism.charge.charged_world import Charge, ChargedWorld
 from physics.electromagnetism.charge.units import (

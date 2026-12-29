@@ -5,7 +5,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
 from physics.quantum.fine_structure import atom
 from simulation.scene import Scene
 

@@ -29,7 +29,7 @@ from book_figures.ch0_marks import (
 )
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from physics.relativity.general import orbit, perihelion, plunge, radii
-from simulation.data import compare
+from simulation.epistemic.data import compare
 from simulation.datasets.mercury_perihelion import MERCURY_PERIHELION
 from simulation.presets import tier15b as preset
 
@@ -105,13 +105,13 @@ def century_run():
 
 def verdict_run():
     run, width, _ = century_run()
-    from mathematics.quantity import DIMENSIONLESS, Quantity
+    from mathematics.core.quantity import DIMENSIONLESS, Quantity
 
     return compare("Schwarzschild", Quantity(run, DIMENSIONLESS, radius=width), residual())
 
 
 def verdict_newton():
-    from mathematics.quantity import DIMENSIONLESS, Quantity
+    from mathematics.core.quantity import DIMENSIONLESS, Quantity
 
     return compare("Newton", Quantity(0.0, DIMENSIONLESS), residual())
 

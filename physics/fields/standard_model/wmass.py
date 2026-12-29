@@ -16,7 +16,7 @@ TIER = (17, "d")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import sqrt
+from mathematics.core.quantity import sqrt
 
 
 def tree_w_mass(z_energy, fermi_constant, alpha):

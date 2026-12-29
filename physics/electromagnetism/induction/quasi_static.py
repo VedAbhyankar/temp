@@ -12,7 +12,7 @@ Derivation: docs/notes/tier_notes/tier11b.md, "What the model leaves out".
 
 TIER = (11, "b")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal, require
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, decimal, require
 from physics.electromagnetism.charge.units import SPEED_OF_LIGHT
 
 TOLERANCE = decimal("1e-3", DIMENSIONLESS)  # the scene's default: a part in a thousand

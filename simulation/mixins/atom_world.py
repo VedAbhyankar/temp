@@ -12,8 +12,8 @@ alpha, for a film that sweeps it.
 Derivation: docs/notes/tier_notes/tier16b.md.
 """
 
-from mathematics.enforcement import PRECONDITION, enforce
-from mathematics.quantity import DIMENSIONLESS, require
+from mathematics.core.enforcement import PRECONDITION, enforce
+from mathematics.core.quantity import DIMENSIONLESS, require
 import functools
 import math
 

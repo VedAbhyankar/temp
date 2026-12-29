@@ -18,14 +18,21 @@ total momentum of an isolated scene never changes.
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, DimensionError, agrees, decimal
-from mathematics.vector import Vector2
-from mathematics.vector import agrees as vectors_agree
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_momentum import NEWTON_SECOND
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    DimensionError,
+    agrees,
+    decimal,
+)
+from mathematics.geometry.vector import Vector2
+from mathematics.geometry.vector import agrees as vectors_agree
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.core.units_momentum import NEWTON_SECOND
 from registry_checks import missing_tests, numbered, uncited_enforcers
-from simulation import readings
-from simulation.assumptions import TIER4_ASSUMPTIONS
+from simulation.observables import readings
+from simulation.epistemic.assumptions import TIER4_ASSUMPTIONS
 from simulation.scene import Scene
 
 MS = METRE_PER_SECOND
@@ -169,7 +176,7 @@ def test_a_grazing_pair_whose_ranges_straddle_contact_carries_both_outcomes_as_a
     velocity range must hold both exact results: [0, 1] m/s."""
     from fractions import Fraction
 
-    from mathematics.quantity import Quantity
+    from mathematics.core.quantity import Quantity
 
     scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
     scene.set_collisions("elastic")

@@ -30,13 +30,13 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE, decimal
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import DIMENSIONLESS, METRE, decimal
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from physics.analytical import modes
 from physics.analytical.coordinates import Coordinates
 from physics.analytical.lagrangian import LagrangianSystem
-from mathematics.numbers import cos, sin, vector
+from mathematics.core.numbers import cos, sin, vector
 from physics.analytical.potentials import planet_pull
 
 COULOMB_APART = 0.13139  # m, each thread at 7.5499 degrees, pushed by 1.3016 mN

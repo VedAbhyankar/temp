@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language import errors, expand
+from simulation.language.frontend import errors, expand
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = ROOT / "tests" / "language" / "golden"

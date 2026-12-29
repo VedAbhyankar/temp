@@ -23,7 +23,7 @@ TIER = (17, "d")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
 from physics.kinematics.records import Source
 
 BARYON_SOURCE = Source(

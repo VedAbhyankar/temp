@@ -1,4 +1,4 @@
-"""A program of the new language opens in the sandbox (viz/programs.py, simulation/language/run.py's build).
+"""A program of the new language opens in the sandbox (viz/programs.py, simulation/language/analysis/run.py's build).
 
 BALL_DROP and HUYGENS_SECOND open offscreen: each Scene is installed with its bodies and its stop, the preset carries the
 program's name, tier and stop, and a program with an error leaves the scene shown and says the error in the message
@@ -13,7 +13,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
 from registry_checks import ROOT  # noqa: E402
-from simulation.language import run as R  # noqa: E402
+from simulation.language.analysis import run as R  # noqa: E402
 
 EXAMPLES = ROOT / "worlds" / "examples"
 BROKEN = """scene "Broken"

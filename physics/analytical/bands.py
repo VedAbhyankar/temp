@@ -19,7 +19,7 @@ remainder, of order h^4, is estimated (A10.10).
 TIER = (10, "")  # the tier that introduced this module
 
 from physics.analytical import integrators
-from mathematics import linear
+from mathematics.linalg import linear
 
 
 def shadow_energy(q, p, mass, stiffness, dt):

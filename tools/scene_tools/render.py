@@ -17,9 +17,9 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from simulation.language import film as film_module  # noqa: E402
+from simulation.language.lowering import film as film_module  # noqa: E402
 from simulation.language import pipeline  # noqa: E402
-from simulation.language import run as R  # noqa: E402
+from simulation.language.analysis import run as R  # noqa: E402
 
 
 FPS = 60  # the frame rate of a film that states none: the motion is placed between the scene's steps at each frame

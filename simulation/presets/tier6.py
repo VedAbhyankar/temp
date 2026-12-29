@@ -8,8 +8,8 @@ state Tier 9 (their string's spring, A9.1) and so list under Tier 9. What stays 
 functions of the two pendulums that carry a dataset's runs (evidence_kept.KEPT_TIER6).
 """
 
-from mathematics.quantity import DIMENSIONLESS, decimal
-from mathematics.units_rotation import RADIAN_PER_SECOND
+from mathematics.core.quantity import DIMENSIONLESS, decimal
+from mathematics.core.units_rotation import RADIAN_PER_SECOND
 from simulation.datasets import find
 from simulation.presets.programs import from_programs
 

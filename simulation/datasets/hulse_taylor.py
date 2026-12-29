@@ -12,8 +12,8 @@ the paper's.
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity
+from simulation.epistemic.data import Dataset, Source, measured
 
 WEISBERG_HUANG = Source(
     "J. M. Weisberg and Y. Huang, 'Relativistic Measurements from Timing the Binary Pulsar "

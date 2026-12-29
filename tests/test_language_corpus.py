@@ -3,7 +3,7 @@ and 1 parses, checks and lowers, with no run. Each program is its own test case,
 
 A program the compiler does not lower yet is listed in KNOWN_FAILURES with the code of its first error, or "waiting" for
 the compiler's own wait, and its reason; it is a strict xfail, and a test checks that its code is the one listed. The
-detached run of tools/language_corpus.py covers every tier, with the run to the stop; it is not run here.
+detached run of tools/language/language_corpus.py covers every tier, with the run to the stop; it is not run here.
 """
 
 import importlib.util
@@ -20,7 +20,7 @@ FAST_TIERS = ("tier0", "tier1")
 # name -> (first error's code, or "waiting"; the reason). Empty: Tiers 0 and 1 check and lower (B36's measure).
 KNOWN_FAILURES: dict = {}
 
-_spec = importlib.util.spec_from_file_location("language_corpus", ROOT / "tools" / "language_corpus.py")
+_spec = importlib.util.spec_from_file_location("language_corpus", ROOT / "tools" / "language" / "language_corpus.py")
 LC = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(LC)
 

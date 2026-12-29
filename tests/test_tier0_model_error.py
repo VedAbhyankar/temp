@@ -7,9 +7,9 @@ record's G M and R), against the 9.82022 m/s^2 surface pull it expands about.
 
 import pytest
 
-from mathematics.quantity import METRE, Quantity, agrees
+from mathematics.core.quantity import METRE, Quantity, agrees
 from physics.gravitation.units import EARTH_RADIUS
-from simulation.uniform_field import surface_pull, uniform_field_model_error
+from simulation.mechanics.uniform_field import surface_pull, uniform_field_model_error
 
 
 def test_the_earths_surface_pull_is_read_from_the_planet_record():

@@ -26,8 +26,8 @@ Derivation: docs/notes/tier_notes/tier10.md, "Noether's theorem, whole".
 
 TIER = (10, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity
-from mathematics.numbers import is_proven, new_tag, seeded, slope
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity
+from mathematics.core.numbers import is_proven, new_tag, seeded, slope
 
 PROMISED, EVIDENCE, BROKEN = "promised", "evidence", "broken"
 

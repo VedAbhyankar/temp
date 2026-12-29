@@ -6,8 +6,8 @@ a measurement and has no row here; the preset gives it as the theory beside thes
 are copied as printed, in the printed units, and converted in code.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, Dimension, Quantity, decimal
-from simulation.data import Dataset, Measurement, Source, stated, upper_limit
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Dimension, Quantity, decimal
+from simulation.epistemic.data import Dataset, Measurement, Source, stated, upper_limit
 from simulation.datasets.pendulums import DEGREE_PER_HOUR
 
 KILOGRAM = Quantity(1.0, Dimension(mass=1))

@@ -8,8 +8,9 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from simulation import presets, readings
+from mathematics.core import quantity
+from simulation import presets
+from simulation.observables import readings
 from simulation.presets.tier18c import TIER18C_PRESETS, saha_half, saha_tau_one
 from simulation.scene import Scene
 

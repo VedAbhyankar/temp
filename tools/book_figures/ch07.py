@@ -26,12 +26,19 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Dimension, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Dimension,
+    decimal,
+)
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation import gravity, laws as integrators
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, G
-from simulation.data import Source, compare, measured, stated
+from simulation.epistemic.data import Source, compare, measured, stated
 from simulation import world as world_module
 
 # --- Newton's Moon test (Principia, 3rd ed., Book III, Prop. IV) -----------------------------

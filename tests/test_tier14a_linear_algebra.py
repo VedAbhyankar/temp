@@ -9,9 +9,15 @@ from fractions import Fraction
 
 import pytest
 
-from mathematics.quantity import METRE, SECOND, DimensionError
-from mathematics.complex_disc import ComplexDisc
-from mathematics.complex_vector import ComplexVector, add_vectors, inner, norm_range, scale_vector
+from mathematics.core.quantity import METRE, SECOND, DimensionError
+from mathematics.geometry.complex_disc import ComplexDisc
+from mathematics.geometry.complex_vector import (
+    ComplexVector,
+    add_vectors,
+    inner,
+    norm_range,
+    scale_vector,
+)
 
 
 def _exact_point(rng, disc):

@@ -23,10 +23,10 @@ import time
 
 from PySide6.QtWidgets import QApplication
 
-from simulation import readings
+from simulation.observables import readings
 from simulation.scene import ValidationError
 from viz.follow import follow
-from viz.formatting import figure_text, number
+from viz.chrome.formatting import figure_text, number
 
 FRAME_MS = 16  # the play timer's interval
 FRAME_BUDGET = 0.010  # s: the most stepping one frame of play does before it refreshes (performance.md)

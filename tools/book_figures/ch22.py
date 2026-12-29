@@ -27,12 +27,13 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from mathematics.quantity import METRE, decimal
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, decimal
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.thermodynamics import counting
 from physics.thermodynamics.units import AVOGADRO, KELVIN
-from simulation import presets, system_readings
+from simulation import presets
+from simulation.observables import system_readings
 from simulation.datasets.brownian import SERIES_1916
 
 GREEN, AMBER, VIOLET = SERIES[2], SERIES[3], SERIES[4]

@@ -42,11 +42,11 @@ cited there; the sources were not re-read for this tier).
 
 TIER = (9, "")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, SECOND, Quantity, require, sqrt
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, SECOND, Quantity, require, sqrt
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation.tides import surface_pull
 from physics.gravitation.units import PLANETS
-from mathematics.units_oscillation import STIFFNESS
+from mathematics.core.units_oscillation import STIFFNESS
 
 # The model slinky of the preset HANGING_SLINKY_WITH_WEIGHT: labelled a model, and not a measured
 # slinky. Its spring mass m, its end mass M and its stiffness k in SI units; its floor h below.

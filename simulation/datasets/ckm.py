@@ -5,9 +5,9 @@ its source and standard uncertainty as the review prints it. Sources: S. Navas e
 110, 030001 (2024), Quark-Mixing (CKM) Matrix review, revised April 2024: eqs. 12.7, 12.8, 12.12 and section 12.4.
 """
 
-from mathematics.quantity import DIMENSIONLESS, decimal
+from mathematics.core.quantity import DIMENSIONLESS, decimal
 from physics.fields.standard_model import ckm
-from simulation.data import Dataset, Measurement, Source
+from simulation.epistemic.data import Dataset, Measurement, Source
 
 PDG_CKM = Source(
     "S. Navas et al. (Particle Data Group), Phys. Rev. D 110, 030001 (2024), Quark-Mixing (CKM) Matrix review, "

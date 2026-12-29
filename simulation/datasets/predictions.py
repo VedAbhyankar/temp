@@ -25,8 +25,8 @@ Conventions: docs/guides/data.md.
 
 from decimal import Decimal
 
-from mathematics.quantity import DIMENSIONLESS, SECOND
-from simulation.data import Dataset, Source, measured, stated
+from mathematics.core.quantity import DIMENSIONLESS, SECOND
+from simulation.epistemic.data import Dataset, Source, measured, stated
 from simulation.datasets.horizons import HORIZONS
 
 HALLEY_1705 = Source(

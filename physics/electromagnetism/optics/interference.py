@@ -11,7 +11,7 @@ Derivation: docs/notes/tier_notes/tier11d.md, "Two slits" and "Newton's rings".
 
 TIER = (11, "d")  # the tier that introduced this module
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     SECOND,
@@ -20,8 +20,8 @@ from mathematics.quantity import (
     require,
     sqrt,
 )
-from mathematics import trigonometric as functions
-from mathematics.complex_numbers import ZERO, expi
+from mathematics.special import trigonometric as functions
+from mathematics.geometry.complex_numbers import ZERO, expi
 
 SPREADING = {"plane": 0, "cylindrical": 1, "spherical": 2}  # a wave's amplitude ~ r^(-k/2)
 

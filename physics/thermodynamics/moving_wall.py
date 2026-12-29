@@ -20,7 +20,7 @@ TIER = (12, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.arithmetic import BINARY64, Floats
+from mathematics.core.arithmetic import BINARY64, Floats
 
 EPSILON = 2.0**-52
 # Below the packing where the fluid ends (A12.94): hard discs turn hexatic from 0.700 (E. P.

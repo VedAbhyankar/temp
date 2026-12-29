@@ -11,7 +11,7 @@
 #    polarization is a word (in_plane, across); a source on a plane states its `current` in A, in space its `moment`
 #    in A m; paint_field and release_field are the field's initial data (A11.50, A11.38).
 #  - field_grid's cells: the Scene takes a tuple of cell counts, one for each axis (tuple(cells)); the row's slot is one
-#    count (the spec's `cells <count>`), which the builder simulation.language.engine_values.grid_cells gives as the
+#    count (the spec's `cells <count>`), which the builder simulation.language.lowering.engine_values.grid_cells gives as the
 #    one-axis tuple (n,). That builder is not in engine_values.py yet: the row's example lowers, and its run waits on the
 #    builder (the test module's strict xfail names it). Grids of two or three axes need the builder to take a pair.
 #  - field_source's amplitude is in A/m on a line, A on a plane and A m in space (add_field_source's docstring); the row
@@ -82,9 +82,9 @@ once = false
 tier = "11c"
 assumption = "A11.37"
 calls = [
-  { method = "add_field_source", build = "simulation.language.engine_values.place_tuple", build_args = { place = "place" }, unless_any = ["current", "moment"], build_param = "at", args = { name = "name", grid = "grid", kind = "kind", at = "place", component = "component", amplitude = "amplitude", angular_frequency = "angular_frequency", phase = "phase", width = "width", delay = "delay" } },
-  { method = "add_field_source", build = "simulation.language.engine_values.place_tuple", build_args = { place = "place" }, when = "current", build_param = "at", args = { name = "name", grid = "grid", kind = "kind", at = "place", component = "component", amplitude = "current", angular_frequency = "angular_frequency", phase = "phase", width = "width", delay = "delay" } },
-  { method = "add_field_source", build = "simulation.language.engine_values.place_tuple", build_args = { place = "place" }, when = "moment", build_param = "at", args = { name = "name", grid = "grid", kind = "kind", at = "place", component = "component", amplitude = "moment", angular_frequency = "angular_frequency", phase = "phase", width = "width", delay = "delay" } },
+  { method = "add_field_source", build = "simulation.language.lowering.engine_values.place_tuple", build_args = { place = "place" }, unless_any = ["current", "moment"], build_param = "at", args = { name = "name", grid = "grid", kind = "kind", at = "place", component = "component", amplitude = "amplitude", angular_frequency = "angular_frequency", phase = "phase", width = "width", delay = "delay" } },
+  { method = "add_field_source", build = "simulation.language.lowering.engine_values.place_tuple", build_args = { place = "place" }, when = "current", build_param = "at", args = { name = "name", grid = "grid", kind = "kind", at = "place", component = "component", amplitude = "current", angular_frequency = "angular_frequency", phase = "phase", width = "width", delay = "delay" } },
+  { method = "add_field_source", build = "simulation.language.lowering.engine_values.place_tuple", build_args = { place = "place" }, when = "moment", build_param = "at", args = { name = "name", grid = "grid", kind = "kind", at = "place", component = "component", amplitude = "moment", angular_frequency = "angular_frequency", phase = "phase", width = "width", delay = "delay" } },
 ]
 example = '''
 field_grid "Line"
@@ -111,7 +111,7 @@ once = false
 tier = "11c"
 assumption = "A11.42"
 calls = [
-  { method = "add_probe", build = "simulation.language.engine_values.place_tuple", build_args = { place = "place" }, build_param = "at", args = { name = "name", grid = "grid", at = "place" } },
+  { method = "add_probe", build = "simulation.language.lowering.engine_values.place_tuple", build_args = { place = "place" }, build_param = "at", args = { name = "name", grid = "grid", at = "place" } },
 ]
 example = '''
 field_grid "Line"
@@ -142,7 +142,7 @@ once = false
 tier = "11c"
 assumption = "A11.43"
 calls = [
-  { method = "add_driven_charge", args = { name = "name", charge = "charge" }, when = "motion", build = "simulation.language.engine_values.charge_path", build_args = { motion = "motion", place = "place", velocity = "velocity", amplitude = "amplitude", angular_frequency = "angular_frequency", phase = "phase", duration = "duration", since = "since" }, build_param = "path" },
+  { method = "add_driven_charge", args = { name = "name", charge = "charge" }, when = "motion", build = "simulation.language.lowering.engine_values.charge_path", build_args = { motion = "motion", place = "place", velocity = "velocity", amplitude = "amplitude", angular_frequency = "angular_frequency", phase = "phase", duration = "duration", since = "since" }, build_param = "path" },
   { method = "add_driven_charge", args = { name = "name", charge = "charge", path = "path" }, unless = "motion" },
 ]
 example = '''
@@ -195,7 +195,7 @@ once = false
 tier = "11c"
 assumption = "A11.50"
 calls = [
-  { method = "paint_field", build = "simulation.language.engine_values.place_tuple", build_args = { place = "centre" }, build_param = "centre", args = { name = "grid", field = "field", component = "component", width = "width", amplitude = "amplitude", swirl = "swirl" } },
+  { method = "paint_field", build = "simulation.language.lowering.engine_values.place_tuple", build_args = { place = "centre" }, build_param = "centre", args = { name = "grid", field = "field", component = "component", width = "width", amplitude = "amplitude", swirl = "swirl" } },
 ]
 example = '''
 field_grid "Line"

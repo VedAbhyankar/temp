@@ -12,8 +12,8 @@ inclination of 50 degrees (the text); B's and C's use the first of the paper's t
 Conventions: docs/guides/data.md.
 """
 
-from mathematics.quantity import DIMENSIONLESS, SECOND
-from simulation.data import Dataset, Source, measured
+from mathematics.core.quantity import DIMENSIONLESS, SECOND
+from simulation.epistemic.data import Dataset, Source, measured
 
 KONACKI_WOLSZCZAN = Source(
     "M. Konacki and A. Wolszczan, 'Masses and Orbital Inclinations of Planets in the PSR B1257+12 System', The "

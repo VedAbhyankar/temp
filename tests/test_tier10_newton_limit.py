@@ -9,15 +9,15 @@ Lagrangian gives agree, within their ranges, with Tier 5's gravity.acceleration,
 was written force by force: the older model is the Lagrangian's in these coordinates.
 """
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity, agrees, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, Quantity, agrees, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation import gravity
 from physics.gravitation.units import G
 from physics.analytical import integrators
 from physics.analytical.coordinates import Coordinates, State
 from physics.analytical.lagrangian import LagrangianSystem
-from mathematics.numbers import length, vector
+from mathematics.core.numbers import length, vector
 
 
 def places(q, t, p):

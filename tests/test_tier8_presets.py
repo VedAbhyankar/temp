@@ -14,7 +14,8 @@ import sys
 
 import pytest
 
-from simulation import presets, readings
+from simulation import presets
+from simulation.observables import readings
 from simulation.scene import Scene
 
 TIER8 = [preset for preset in presets.ALL if preset.tier == 8]

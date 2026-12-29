@@ -7,12 +7,17 @@ docs/notes/tier_notes/tier7.md, "A body that never moves".
 
 TIER = (7, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, require
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    require,
+)
 from physics.kinematics.vector_particle import Particle
 from physics.kinematics.telemetry import TELEMETRY
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_rotation import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.core.units_rotation import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND
 from physics.collision.outline import has_outline
 
 ZERO_INVERSE_MASS = 0.0 / KILOGRAM

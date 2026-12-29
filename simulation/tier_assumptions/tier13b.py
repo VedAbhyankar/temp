@@ -1,12 +1,12 @@
 """The simulation layer's assumptions of Tier 13, as a registry of its own (consolidation item 111).
 
-Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption
 
 _SCENE = "simulation.scene.Scene"
-_REL = "simulation.relativity"
+_REL = "simulation.spacetime.relativity"
 _RSCENE = "tests/test_tier13b_scene.py::"
 _FINITE = "tests/test_tier13b_finite_propagation.py::"
 
@@ -131,7 +131,7 @@ ASSUMPTIONS = (
         "A test charge moves by dp/dt = q (E + v x B), p = gamma m v, under the fields of the scene's driven charges "
         "and wires; its own field acts on nothing and not on itself. Its path is stepped by the classical Runge-Kutta "
         "rule in binary64 on the scene's clock, a labelled estimate.",
-        ["simulation.charged_wire.TestCharge", "simulation.charged_wire.TestCharge.step_to"],
+        ["simulation.mechanics.charged_wire.TestCharge", "simulation.mechanics.charged_wire.TestCharge.step_to"],
         ["tests/test_tier13b_wire.py::test_the_pull_is_magnetic_in_the_lab_and_electric_in_the_charges_frame"],
     ),  # fmt: skip
 )

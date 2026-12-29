@@ -11,14 +11,14 @@ Derivation: docs/notes/tier_notes/tier0.md, "A clock that chops" and "A speed in
 distance".
 """
 
-from mathematics.quantity import SECOND, require
-from mathematics.vector import Vector
+from mathematics.core.quantity import SECOND, require
+from mathematics.geometry.vector import Vector
 from physics.kinematics.rate_law import PER_SECOND, RateParticle1D
 from physics.kinematics.vector_rate_law import RateParticle
 from physics.kinematics.rate_law import position_at as rate_position_at
-from mathematics.register import held
+from mathematics.core.register import held
 from physics.energy import heat
-from mathematics.units_energy import JOULE_PER_KELVIN
+from mathematics.core.units_energy import JOULE_PER_KELVIN
 
 
 class RatePhase:

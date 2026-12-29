@@ -7,8 +7,10 @@ through the lowering, so each test reads a path's slot of a program.
 
 from types import SimpleNamespace
 
-from mathematics.quantity import Dimension
-from simulation.language import check, lower, parser, printer
+from mathematics.core.quantity import Dimension
+from simulation.language.checker import check
+from simulation.language.lowering import lower
+from simulation.language.frontend import parser, printer
 
 PROGRAM = """scene "ends"
 axes 2

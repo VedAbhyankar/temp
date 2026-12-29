@@ -4,8 +4,8 @@ cites it, and checked, and no id is used twice."""
 from registry_checks import missing_tests, uncited_enforcers
 
 from physics.assumptions.tier11c import ASSUMPTIONS
-from simulation import readings
-from simulation.assumptions import TIER11C_ASSUMPTIONS
+from simulation.observables import readings
+from simulation.epistemic.assumptions import TIER11C_ASSUMPTIONS
 
 
 def test_every_tier_11c_assumption_names_code_that_cites_it_and_tests_that_exist():

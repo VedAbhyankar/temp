@@ -48,7 +48,7 @@ ASSUMPTIONS = (
         [
             f"{_PKG}.schrodinger",
             f"{_PKG}.schrodinger.solve_shifted",
-            "mathematics.grid_errors.norm_budget",
+            "mathematics.analysis.grid_errors.norm_budget",
         ],
         [
             f"{_SOLVE}test_the_float_solve_with_its_residual_bound_encloses_the_exact_rational_step",
@@ -104,7 +104,7 @@ ASSUMPTIONS = (
         "nonzero and its reciprocal disc has the centre conj(c)/R and the radius r/R, R = |c|^2 - r^2. "
         "A range of R that holds 0 is refused as undecided (A0.11).",
         [
-            "mathematics.complex_disc.reciprocal",
+            "mathematics.geometry.complex_disc.reciprocal",
         ],
         [
             f"{_DISC}test_a_divisor_disc_that_holds_zero_or_touches_it_is_refused_naming_a_14a_7",
@@ -118,7 +118,7 @@ ASSUMPTIONS = (
         "its inner product, norm and sums hold the exact values of every state the discs enclose. "
         "Two states add only when they have the same number of components.",
         [
-            "mathematics.complex_vector._same_length",
+            "mathematics.geometry.complex_vector._same_length",
         ],
         [
             f"{_LINEAR}test_states_of_different_lengths_or_dimensions_are_not_added",
@@ -131,8 +131,8 @@ ASSUMPTIONS = (
         "An operator is a square matrix of discs; it acts on a state of the same number of "
         "components, and two operators multiply only when their sizes agree.",
         [
-            "mathematics.operators.apply",
-            "mathematics.operators._same_size",
+            "mathematics.linalg.operators.apply",
+            "mathematics.linalg.operators._same_size",
         ],
         [
             f"{_OPERATORS}test_an_operator_applied_to_a_state_of_another_size_is_refused_naming_a_14a_9",
@@ -147,8 +147,8 @@ ASSUMPTIONS = (
         "pivots of the exact LDL^dagger factorisation, and a pivot that is exactly zero moves the "
         "shift, while a range that holds the sign of no pivot is refused (A0.11).",
         [
-            "mathematics.spectrum._check_hermitian_centre",
-            "mathematics.spectrum._negative_pivots",
+            "mathematics.linalg.spectrum._check_hermitian_centre",
+            "mathematics.linalg.spectrum._negative_pivots",
         ],
         [
             f"{_SPECTRUM}test_a_non_hermitian_centre_is_refused_naming_a_14a_10",
@@ -162,7 +162,7 @@ ASSUMPTIONS = (
         "times time's over scale's is dimensionless: a unit of energy with a time over hbar is "
         "dimensionless, a time alone is not.",
         [
-            "mathematics.spectrum._time_factor",
+            "mathematics.linalg.spectrum._time_factor",
         ],
         [
             f"{_SPECTRUM}test_a_time_whose_exponent_is_not_dimensionless_is_refused_naming_a_14a_11",
@@ -174,7 +174,7 @@ ASSUMPTIONS = (
         "A transform's length is a power of two",
         "The radix-2 transform of fft and dft_direct takes n values with n a power of two, the butterflies pairing halves of each block; any other length is refused.",
         [
-            "mathematics.fft._check_length",
+            "mathematics.spectral.fft._check_length",
         ],
         [
             f"{_FFT}test_a_transform_of_a_length_that_is_not_a_power_of_two_is_refused_naming_a_14a_12",
@@ -320,5 +320,5 @@ ASSUMPTIONS = ASSUMPTIONS + (
     ),
 )
 
-TIER = "14a"  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = "14a"  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

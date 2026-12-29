@@ -7,8 +7,8 @@ the four standard settings. Each build function calls the Scene's public methods
 """
 
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity, decimal, sqrt
-from mathematics.vector import Vector3
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity, decimal, sqrt
+from mathematics.geometry.vector import Vector3
 from physics.quantum.spin.two_spin import standard_directions
 from simulation.datasets import find
 from simulation.presets.preset import Preset

@@ -22,7 +22,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -31,13 +31,13 @@ from mathematics.quantity import (
     agrees,
     decimal,
 )
-from mathematics.vector import Vector, Vector2
-from mathematics.vector import agrees as vectors_agree
+from mathematics.geometry.vector import Vector, Vector2
+from mathematics.geometry.vector import agrees as vectors_agree
 from physics.dynamics import closed_form
 from physics.dynamics.particle import Particle
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.energy import energy
-from mathematics.units_energy import JOULE
+from mathematics.core.units_energy import JOULE
 from physics.momentum import momentum
 from physics.gravitation import gravity, laws as integrators, potential
 from physics.gravitation.units import G
@@ -189,7 +189,7 @@ def test_explicit_eulers_declared_error_grows_until_it_cannot_say_where_the_body
     # to give an energy it cannot decide (A0.11). Verlet's place stays within about a
     # centimetre across the track, G's three standard uncertainties carried through the
     # run (A5.23 to A5.25).
-    from mathematics.quantity import IndeterminateError
+    from mathematics.core.quantity import IndeterminateError
 
     moon, _, _, _, world = circle("explicit euler")
     assert moon.x[0].radius > 1.0

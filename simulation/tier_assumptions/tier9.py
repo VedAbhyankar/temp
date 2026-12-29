@@ -1,12 +1,12 @@
 """The simulation layer's assumptions of Tier 9, as a registry of its own (consolidation item 111).
 
-Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption
 
 _SCENE = "simulation.scene.Scene"
-_OSC = "simulation.oscillation"
+_OSC = "simulation.mechanics.oscillation"
 _SPRUNG = "tests/test_tier9_scene.py::"
 
 ASSUMPTIONS = (
@@ -29,7 +29,7 @@ ASSUMPTIONS = (
         "the potential energy; the heat the dashpots, drag and meetings make is summed by the "
         "trapezoid over each step, the drives' work beside it, and the mechanical energy now, "
         "with that heat added and that work taken away, is checked against the start.",
-        [f"{_SCENE}.potential_energy", f"{_OSC}.Oscillation.step", "simulation.readings._ledger"],
+        [f"{_SCENE}.potential_energy", f"{_OSC}.Oscillation.step", "simulation.observables.readings._ledger"],
         [f"{_SPRUNG}test_the_dashpots_heat_balances_the_energy_the_block_lost"],
     ),
     Assumption(
@@ -38,7 +38,7 @@ ASSUMPTIONS = (
         "A string's energy, the kinetic sum of mu ds u'^2 / 2 and the stretch sum of "
         "T (Delta u)^2 / (2 ds), is read each step beside its rounding radius, its largest "
         "slope and, where the step is exact, its gap from d'Alembert's solution.",
-        ["simulation.readings.strings"],
+        ["simulation.observables.readings.strings"],
         [f"{_SPRUNG}test_a_strings_reading_gives_its_energy_and_its_gap_from_dalembert"],
     ),
     Assumption(
@@ -49,7 +49,7 @@ ASSUMPTIONS = (
         "the band Delta v tau of the rigid limit (A9.14) in its contacts' records. A point has "
         "no length to cross and is refused; a body with no material is rigid by assumption, "
         "and flagged.",
-        [f"{_SCENE}.set_material", "simulation.rigidity.blow", "simulation.readings.rigidity"],
+        [f"{_SCENE}.set_material", "simulation.mechanics.rigidity.blow", "simulation.observables.readings.rigidity"],
         [
             "tests/test_tier9_rigid_limit.py::test_a_ball_of_steel_records_its_crossing_and_one"
             "_with_no_material_is_flagged"
@@ -61,7 +61,7 @@ ASSUMPTIONS = (
         "A material is a row of the sound dataset, with its source and its uncertainty, or "
         "it is refused; every spring's reading names where its parameters come from, "
         '"chosen" or the dataset row.',
-        [f"{_SCENE}.set_material", "simulation.readings.springs"],
+        [f"{_SCENE}.set_material", "simulation.observables.readings.springs"],
         [f"{_SPRUNG}test_the_springs_reading_gives_stretch_tension_and_energy"],
     ),
     Assumption(
@@ -83,7 +83,7 @@ ASSUMPTIONS = (
         "finite swing beside a linear formula, it gives the amplitude's correction, exact by "
         "the arithmetic-geometric mean (A9.23). The planned widening of a harmonic stretch by "
         "its amplitude correction is not built, since no stretch needs it.",
-        ["simulation.oscillator._find_line"],
+        ["simulation.mechanics.oscillator._find_line"],
         [f"{_SPRUNG}test_a_block_on_a_cubic_spring_has_no_harmonic_closed_form"],
     ),
     Assumption(

@@ -10,9 +10,9 @@ depend on it (A7.23). Derivations: docs/notes/tier_notes/tier7.md, "A restitutio
 speed"; the data: simulation/datasets/ice_restitution.py.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.rotation import shapes
 from simulation.datasets.ice_restitution import ice_law
 from simulation.presets.programs import from_programs

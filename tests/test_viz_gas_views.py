@@ -10,11 +10,11 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from mathematics.quantity import METRE, SECOND, decimal  # noqa: E402
-from mathematics.vector import Vector  # noqa: E402
-from mathematics.units_dynamics import KILOGRAM  # noqa: E402
+from mathematics.core.quantity import METRE, SECOND, decimal  # noqa: E402
+from mathematics.geometry.vector import Vector  # noqa: E402
+from mathematics.core.units_dynamics import KILOGRAM  # noqa: E402
 from physics.thermodynamics.units import KELVIN  # noqa: E402
-from simulation import gas_readings  # noqa: E402
+from simulation.observables import gas_readings  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
 
 
@@ -51,7 +51,7 @@ def colours(widget):
 
 
 def test_the_histogram_draws_the_bars_the_curve_and_its_words_from_the_reading(app, scene):
-    from viz.gas_views import SpeedHistogram
+    from viz.views.gas_views import SpeedHistogram
 
     widget = SpeedHistogram()
     widget.resize(520, 340)
@@ -68,7 +68,7 @@ def test_the_histogram_draws_the_bars_the_curve_and_its_words_from_the_reading(a
 
 
 def test_the_gauge_board_gives_each_wall_the_temperature_and_z(app, scene):
-    from viz.gas_views import GaugeBoard
+    from viz.views.gas_views import GaugeBoard
 
     board = GaugeBoard()
     board.resize(420, 340)
@@ -87,7 +87,7 @@ def test_the_gauge_board_gives_each_wall_the_temperature_and_z(app, scene):
 
 
 def test_the_gas_panel_shows_the_chosen_gases_views(app, scene):
-    from viz.gas_panel import GasPanel
+    from viz.controls.gas_panel import GasPanel
 
     panel = GasPanel(lambda *a: None, lambda *a: None)
     panel.refresh(scene)

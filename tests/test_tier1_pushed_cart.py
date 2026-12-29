@@ -10,7 +10,7 @@ answers it with F = ma (tests/test_tier2_dynamics.py).
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -20,7 +20,7 @@ from mathematics.quantity import (
     decimal,
 )
 from physics.kinematics.vector_particle import Particle
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 
 
 @pytest.mark.xfail(

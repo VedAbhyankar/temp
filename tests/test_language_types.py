@@ -13,9 +13,10 @@ from fractions import Fraction
 
 import pytest
 
-from mathematics.quantity import Dimension
-from simulation.language import errors, syntax, tables, types, units
-from simulation.language.types import ERROR, QuantityType, VectorType, Undecided
+from mathematics.core.quantity import Dimension
+from simulation.language.frontend import errors, syntax, tables
+from simulation.language.checker import types, units
+from simulation.language.checker.types import ERROR, QuantityType, VectorType, Undecided
 
 TABLE = tables.load().units
 SPAN = syntax.Span(1, 1, 1, 1)

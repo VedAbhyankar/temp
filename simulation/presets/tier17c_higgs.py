@@ -3,19 +3,19 @@ beta = 1 (the line's decay length, the plaquette channel's cosh rate, against th
 ensemble.
 
 The figures come from the saved record simulation/presets/runs/HIGGS_LINE_AND_PLAQUETTE.json, made by
-tools/higgs_runs.py from physics.fields.lattice.higgs. The Scene has no view of the scalar yet, so each build only sets
+tools/bench/higgs_runs.py from physics.fields.lattice.higgs. The Scene has no view of the scalar yet, so each build only sets
 the stop; the explainers carry the runs' figures.
 """
 
 import json
 from pathlib import Path
 
-from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
+from mathematics.core.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
 from physics.kinematics.records import Measurement, Source
 from simulation.presets.preset import Preset
 
 RECORD = Path(__file__).resolve().parent / "runs" / "HIGGS_LINE_AND_PLAQUETTE.json"
-CITATION = "this run: tools/higgs_runs.py, 6000 sweeps after 1000 settling on 8 by 8 (physics.fields.lattice.higgs)"
+CITATION = "this run: tools/bench/higgs_runs.py, 6000 sweeps after 1000 settling on 8 by 8 (physics.fields.lattice.higgs)"
 
 
 def _record():

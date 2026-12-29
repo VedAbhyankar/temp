@@ -10,7 +10,14 @@ simulation/datasets (electron_anomaly.py, kusch_foley.py) and physics/kinematics
 import math
 
 from physics.kinematics import records
-from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, METRE, SECOND, Quantity, decimal
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE_PER_SECOND,
+    METRE,
+    SECOND,
+    Quantity,
+    decimal,
+)
 from physics.fields.qed import anomaly, klein_nishina
 from physics.fields.qed.constants import (
     ALPHA,
@@ -18,7 +25,7 @@ from physics.fields.qed.constants import (
     ELECTRON_REST_ENERGY_MEV,
     QED_TERMS,
 )
-from simulation.data import ModelError
+from simulation.epistemic.data import ModelError
 from simulation.datasets.kusch_foley import KUSCH_FOLEY_1948, KUSCH_FOLEY_ANOMALY
 from simulation.presets.preset import Preset
 

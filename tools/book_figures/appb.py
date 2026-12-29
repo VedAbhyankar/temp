@@ -27,10 +27,10 @@ from book_figures.ch0_marks import (
     text,
     ticks,
 )
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity
-from mathematics import angles
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity
+from mathematics.special import angles
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.oscillation import linear
 from physics.analytical import integrators
 from physics.analytical.coordinates import Coordinates, PhaseState

@@ -18,7 +18,7 @@ in order, then their momenta Pi in the same order (a vector's three components s
 rotation).
 """
 
-from mathematics import symbolic as S
+from mathematics.analysis import symbolic as S
 from physics.relativity.general.numerical.action import AXES, PAIRS, pair
 
 NGRAV = 24

@@ -17,7 +17,7 @@ TIER = (11, "c")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, require
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, require
 from physics.electromagnetism.fields_that_move import units
 from physics.electromagnetism.fields_that_move.grid_rounding import UNIT_ROUNDOFF as UNIT
 from physics.electromagnetism.fields_that_move.grid_rounding import (

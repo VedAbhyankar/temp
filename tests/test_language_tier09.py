@@ -23,8 +23,12 @@ import pytest
 
 from physics.assumptions import tier9 as physics_tier9
 from simulation.tier_assumptions import tier9 as simulation_tier9
-from simulation.language import check, engine_values, lower, pipeline, run, signatures, tables
-from simulation.language import form as F
+from simulation.language.checker import check, signatures
+from simulation.language.lowering import engine_values, lower
+from simulation.language import pipeline
+from simulation.language.analysis import run
+from simulation.language.frontend import tables
+from simulation.language.lowering import form as F
 from simulation.scene import Scene
 from tests.test_language_tier00 import _checkable, _construct, _lines
 
@@ -191,7 +195,7 @@ def test_the_string_ends_lower_to_the_pair_the_scene_takes(table):
     form = lower.lower(_example_program(table.top["string"]), file=FILE, table=table)
     (call,) = _calls(form, "string")
     ends = call.args["ends"].value
-    assert isinstance(ends, F.Build) and ends.builder == "simulation.language.engine_values.word_pair"
+    assert isinstance(ends, F.Build) and ends.builder == "simulation.language.lowering.engine_values.word_pair"
     assert ends.args == {"first": F.Word("fixed"), "second": F.Word("fixed")}
     assert engine_values.word_pair("fixed", "fixed") == ("fixed", "fixed")
 
@@ -200,7 +204,7 @@ def test_the_courant_lowers_to_a_plain_float_builder(table):
     form = lower.lower(_example_program(table.top["string"]), file=FILE, table=table)
     (call,) = _calls(form, "string")
     courant = call.args["courant"].value
-    assert isinstance(courant, F.Build) and courant.builder == "simulation.language.engine_values.plain"
+    assert isinstance(courant, F.Build) and courant.builder == "simulation.language.lowering.engine_values.plain"
 
 
 def test_a_courant_with_a_range_is_refused_by_the_builder():
@@ -248,7 +252,7 @@ def test_an_unknown_end_of_a_string_is_refused_by_the_checker():
 # construct that makes the call has no row yet (a later sprint). Every program checks with no error, the waiting lines
 # being comments. When a row lands, the program's lines are replaced by its construct and its entry here shrinks, so a
 # program that gains a waiting call no one named, or loses one with no entry changed, fails the test.
-# Refreshed by tools/migrate.py --tier 9 on 2026-12-06 (decision A8.4): the rows of K12 and K13 have landed, so the
+# Refreshed by tools/bench/migrate.py --tier 9 on 2026-12-06 (decision A8.4): the rows of K12 and K13 have landed, so the
 # programs hold their springs, dashpots, drives and contact springs, and ten more presets have programs.
 WAITING = {
     "A_MILLION_BEADS": ["set_velocity"],

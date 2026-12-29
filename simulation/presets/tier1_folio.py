@@ -9,15 +9,10 @@ run from the difference of two landings, and the rolling factor is the ball's, T
 
 Proof: tier1.md, "Methods and proofs", `tier1_folio.py`, the module."""
 
-from mathematics.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    decimal,
-    sqrt,
-)
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import DIMENSIONLESS, METRE, decimal, sqrt
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.rotation.shapes import Ball
-from simulation.data import ModelError
+from simulation.epistemic.data import ModelError
 from simulation.datasets.galileo import DISTANCES_116V, FOLIO_116V_LANDINGS, HEIGHTS_116V, PUNTO, TABLE_116V
 from simulation.presets.programs import from_programs
 

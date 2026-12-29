@@ -17,7 +17,7 @@ def test_the_moon_preset_writes_no_literal_figure_of_the_moon_or_of_the_day():
 
 
 def test_the_moon_record_holds_the_fact_sheets_figures_with_their_least_counts():
-    from mathematics.quantity import METRE, SECOND
+    from mathematics.core.quantity import METRE, SECOND
     from simulation.datasets.moon_test import MOON_MEAN_DISTANCE, MOON_SIDEREAL_PERIOD
 
     # the fact sheet prints 0.3844 x 10^6 km and 27.3217 d: least counts 10^5 m and 10^-4 d, so
@@ -34,10 +34,10 @@ def test_newtons_moon_has_its_normal_acceleration_within_one_percent_of_the_mode
     # Pass 1, P2: the circle at Newton's distance, the 60 Earth semidiameters Prop. IV computes with,
     # and Newton's period 27 d 7 h 43 min. Both normal
     # accelerations are Tier 1's intrinsic split of the same circle, read from the record alone.
-    from mathematics.quantity import METRE, SECOND, Quantity
+    from mathematics.core.quantity import METRE, SECOND, Quantity
     from physics.kinematics import curvilinear
-    from mathematics.angles import PI
-    from mathematics.vector import Vector2
+    from mathematics.special.angles import PI
+    from mathematics.geometry.vector import Vector2
     from simulation.datasets.moon_test import (
         MOON_MEAN_DISTANCE,
         MOON_SIDEREAL_PERIOD,

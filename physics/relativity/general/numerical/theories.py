@@ -13,7 +13,7 @@
 
 TIER = (15, "d")  # the tier that introduced this module
 
-from mathematics import symbolic as S
+from mathematics.analysis import symbolic as S
 from physics.relativity.general.numerical.action import FieldTheory
 
 

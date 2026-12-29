@@ -3,11 +3,11 @@ A3.13), written before the code, and Joule's paddle-wheel of 1849 run on it."""
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Dimension, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Dimension, decimal
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.energy import heat
-from mathematics.units_energy import JOULE, JOULE_PER_KILOGRAM_KELVIN, KELVIN
+from mathematics.core.units_energy import JOULE, JOULE_PER_KILOGRAM_KELVIN, KELVIN
 from simulation.scene import Scene
 
 KG_PER_SECOND = Dimension(0, -1, mass=1)
@@ -53,7 +53,7 @@ def test_a_weight_falling_through_drag_warms_the_bath_by_the_heat_the_drag_made(
 @pytest.mark.slow  # about 90 s: 52079 steps of the fall
 def test_joules_paddle_stands_in_tension_with_the_rise_he_measured_and_caloric_fails():
     from simulation import presets
-    from simulation.data import compare
+    from simulation.epistemic.data import compare
     from simulation.presets import tier3_history
 
     scene = presets.load(presets.find_preset("JOULES_PADDLE"))
@@ -72,8 +72,9 @@ SECTIONS = ("### The question", "### The calculator's answer", "### In the scene
 def test_each_history_explainer_has_its_sections_and_the_guide_shows_its_program():
     import re
 
-    from mathematics import quantity
-    from simulation import presets, readings
+    from mathematics.core import quantity
+    from simulation import presets
+    from simulation.observables import readings
     from simulation.presets import tier3_history
 
     for preset in tier3_history.TIER3_HISTORY_PRESETS:
@@ -88,7 +89,7 @@ def test_each_history_explainer_has_its_sections_and_the_guide_shows_its_program
 def test_a_heat_capacity_is_surely_positive():
     """Rigour sweep, docs/notes/rigor/archive/tier2_4_audit.md sprint 6 (D6): a mass or a specific heat
     whose range reaches zero or below is refused, naming A3.12."""
-    from mathematics.quantity import Quantity
+    from mathematics.core.quantity import Quantity
 
     water = decimal("4186", JOULE_PER_KILOGRAM_KELVIN)
     for mass in (decimal("-1", KILOGRAM), Quantity(0.5, KILOGRAM, 1.0)):

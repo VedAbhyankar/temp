@@ -8,9 +8,15 @@ Enforces A1.5, A1.13. Proof: tier1.md, "Methods and proofs", `vector_closed_form
 TIER = (1, "")  # the tier that introduced this module
 
 from physics.kinematics import line_closed_form as calculator_1d
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, require
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    require,
+)
 from physics.kinematics.vector_particle import _vector
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 
 
 def position_at(x0, v0, a, t):

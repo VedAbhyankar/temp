@@ -34,8 +34,8 @@
   {{code:physics/gravitation/fields.py:PlanetField.potential_at}}
   {{code:physics/gravitation/fields.py:PlanetField.field_at}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.quantity import *
->>> from mathematics.vector import Vector2
+>>> from mathematics.core.quantity import *
+>>> from mathematics.geometry.vector import Vector2
 >>> from physics.gravitation.fields import PlanetField
 >>> from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 >>> earth = PlanetField("earth", 2)
@@ -103,7 +103,7 @@
   <p>Each step grows the stretch's model error: in velocity by the variation times <var>dt</var>, in position by that error times <var>dt</var> and half the variation times <var>dt</var>². Every position, velocity and moment the calculator gives is widened by it, and a body stepped by forward Euler has its own ranges widened by the variation within the step:</p>
   {{code:simulation/scene.py:Scene._bound_planet_model}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from mathematics.units_dynamics import KILOGRAM
+>>> from mathematics.core.units_dynamics import KILOGRAM
 >>> from simulation.scene import Scene
 >>> scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
 >>> scene.set_planet("earth")

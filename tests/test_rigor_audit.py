@@ -1,4 +1,4 @@
-"""tools/rigor_audit.py's rules, each held on small synthetic sources: what each flags, and what it leaves alone.
+"""tools/bench/rigor_audit.py's rules, each held on small synthetic sources: what each flags, and what it leaves alone.
 
 The snippets are parsed by the tool and are not run. The paths name the package a rule reads: engine/ for the
 engine's rules, simulation/presets/ for the data rule, simulation/datasets/ for the rule that leaves figures alone.
@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _load():
-    """tools/rigor_audit.py, loaded by its path: tools/ is not a package."""
+    """tools/bench/rigor_audit.py, loaded by its path: tools/ is not a package."""
     spec = importlib.util.spec_from_file_location("rigor_audit", ROOT / "tools" / "rigor_audit.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -50,7 +50,7 @@ def test_r1_flags_a_math_function_imported_under_another_name():
 
 
 def test_r1_flags_a_math_call_in_simulation_and_an_unwidened_one_in_an_enclosure_module():
-    quantity = "mathematics/quantity.py"
+    quantity = "mathematics/core/quantity.py"
     files = {
         quantity: (
             "import math\n\ndef f(x):\n    return math.sqrt(x)\n\n"
@@ -463,8 +463,8 @@ def test_the_report_of_several_refs_counts_each_and_lists_a_branch_s_own_finding
 
 def test_a_ref_is_read_through_git_without_a_checkout():
     texts = audit.collect("HEAD")
-    assert "mathematics/quantity.py" in texts
-    assert texts["mathematics/quantity.py"].startswith('"""')
+    assert "mathematics/core/quantity.py" in texts
+    assert texts["mathematics/core/quantity.py"].startswith('"""')
 
 
 def test_assumption_ids_of_lettered_tiers_are_found():

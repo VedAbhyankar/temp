@@ -3,5 +3,5 @@
 recorder.py runs the scene and pipes the frames to ffmpeg; layouts.py names the layouts a
 shot may use; theme.py holds the colours, faces and glow every film is drawn with; heat_engine.py
 draws the heat engine's views. Drawing only: nothing here computes physics, and nothing here is
-imported by engine/ or simulation/. tools/film.py is the command that runs a film script.
+imported by engine/ or simulation/. tools/figures_cli/film.py is the command that runs a film script.
 """

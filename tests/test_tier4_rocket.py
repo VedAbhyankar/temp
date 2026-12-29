@@ -8,7 +8,7 @@ and the centre of mass; a scene's rocket keeps the system's momentum with its ex
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -17,11 +17,11 @@ from mathematics.quantity import (
     agrees,
     decimal,
 )
-from mathematics.vector import Vector2
-from mathematics.vector import agrees as vectors_agree
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.geometry.vector import Vector2
+from mathematics.geometry.vector import agrees as vectors_agree
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.momentum import momentum, rocket
-from mathematics.functions import log
+from mathematics.special.functions import log
 from simulation.mixins import rockets
 from simulation.scene import Scene
 

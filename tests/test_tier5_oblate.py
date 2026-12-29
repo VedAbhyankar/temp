@@ -6,11 +6,18 @@ import math
 
 import pytest
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from mathematics import angles
-from mathematics.vector import Vector3, agrees
-from mathematics.units_dynamics import KILOGRAM
-from mathematics import calculus
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    decimal,
+)
+from mathematics.special import angles
+from mathematics.geometry.vector import Vector3, agrees
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.analysis import calculus
 from physics.gravitation import oblate
 from physics.rotation import nodes
 from physics.gravitation.fields import PlanetField
@@ -41,7 +48,7 @@ def test_the_oblate_pull_is_minus_the_gradient_of_the_degree_2_potential_in_both
 
 
 def test_the_engines_j2_and_equatorial_radius_are_the_figures_iers_prints():
-    from simulation.data import SIGMAS
+    from simulation.epistemic.data import SIGMAS
     from simulation.datasets import find
 
     shape = find("EARTH_SHAPE")

@@ -3,7 +3,8 @@ PROTON_MASS_ELECTRON. All five are calculator presets: the scene holds one body 
 are the runs' and the closed forms', checked here by recomputing them.
 """
 
-from simulation import presets, wave_runs
+from simulation import presets
+from simulation.mechanics import wave_runs
 from simulation.presets import tier14a
 
 KEYS = ("FREE_PACKET_SPREADS", "DAVISSON_GERMER_1927", "ELECTRON_IN_A_BOX", "BASEBALL_WAVELENGTH",

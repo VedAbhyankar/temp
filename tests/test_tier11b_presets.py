@@ -37,7 +37,7 @@ def test_each_preset_is_built_by_public_calls_and_explained_in_its_sections(pres
 
 
 def test_the_ring_s_current_is_largest_at_half_a_radius_and_turns_over_as_the_magnet_passes():
-    from mathematics.quantity import SECOND, decimal
+    from mathematics.core.quantity import SECOND, decimal
 
     scene = presets.load(presets.find_preset("MAGNET_THROUGH_A_RING"))
     scene.run(limit=decimal("0.125", SECOND))
@@ -50,7 +50,7 @@ def test_the_ring_s_current_is_largest_at_half_a_radius_and_turns_over_as_the_ma
 
 
 def test_faradays_galvanometer_pulses_one_way_at_make_and_the_other_at_break():
-    from mathematics.quantity import SECOND, decimal
+    from mathematics.core.quantity import SECOND, decimal
 
     scene = presets.load(presets.find_preset("FARADAYS_RING_1831"))
     seen = []

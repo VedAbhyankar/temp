@@ -10,8 +10,10 @@ import sys
 from pathlib import Path
 
 from scene_tools import show
-from simulation.language import errors, pipeline, toolchain
-from simulation.language.table import keys
+from simulation.language.frontend import errors
+from simulation.language import pipeline
+from simulation.language.lowering import toolchain
+from simulation.language.frontend.table import keys
 
 
 def run(argv) -> int:

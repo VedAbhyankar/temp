@@ -5,7 +5,9 @@ of the Tier 10 corpus checks. The rows `system`, `twin`, `phase_cloud` and `sect
 
 from pathlib import Path
 
-from simulation.language import lower, pipeline, run
+from simulation.language.lowering import lower
+from simulation.language import pipeline
+from simulation.language.analysis import run
 
 CORPUS = Path(__file__).resolve().parent / "language" / "corpus" / "tier10"
 HEADER = 'scene "Tier 10 check"\naxes 1\ntier 10\nstep 0.01 s\n'

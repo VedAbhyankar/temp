@@ -13,7 +13,7 @@ planet's pull holds the pull at every place the step passes.
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -22,14 +22,15 @@ from mathematics.quantity import (
     agrees,
     decimal,
 )
-from mathematics.vector import Vector2
-from mathematics.vector import agrees as vectors_agree
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.geometry.vector import Vector2
+from mathematics.geometry.vector import agrees as vectors_agree
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.rotation import shapes
-from mathematics.units_rotation import RADIAN_PER_SECOND
+from mathematics.core.units_rotation import RADIAN_PER_SECOND
 from registry_checks import missing_tests, numbered, uncited_enforcers
-from simulation import contacts, readings
-from simulation.assumptions import TIER7_ASSUMPTIONS
+from simulation.mechanics import contacts
+from simulation.observables import readings
+from simulation.epistemic.assumptions import TIER7_ASSUMPTIONS
 from simulation.scene import Scene, ValidationError
 
 MS = METRE_PER_SECOND

@@ -37,8 +37,8 @@ smooth sphere's correlation does not hold, the ball's spin, and any wind.
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity
-from mathematics.angles import PI
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
+from mathematics.special.angles import PI
 from simulation.datasets import ball_limits
 from simulation.datasets.ball_limits import BALL_LIMITS
 from simulation.datasets.bounces import DROP_HEIGHT

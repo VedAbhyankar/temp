@@ -1,4 +1,4 @@
-"""tools/strip_emphasis.py: the rule that removes emphasis from prose, held on small samples.
+"""tools/book/strip_emphasis.py: the rule that removes emphasis from prose, held on small samples.
 
 The script is imported by its path (tools/ is not a package). Each sample is a few lines; the
 expected text is what the rule in the script's docstring produces from it.
@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def strip(name="docs/x.md"):
-    """The script's `strip`, loaded by the path of tools/strip_emphasis.py."""
+    """The script's `strip`, loaded by the path of tools/book/strip_emphasis.py."""
     spec = importlib.util.spec_from_file_location("strip_emphasis", ROOT / "tools" / "strip_emphasis.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

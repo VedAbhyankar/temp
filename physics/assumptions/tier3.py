@@ -17,7 +17,7 @@ ASSUMPTIONS = (
         "entered Tier 1's vectors when Tier 3's work needed it. Checked by Tier 1's refusals "
         "in Vector._match: another kind, another number of axes and "
         "another dimension are refused before the products are taken.",
-        ["mathematics.vector.Vector.dot"],
+        ["mathematics.geometry.vector.Vector.dot"],
         [
             "tests/test_tier1_vectors.py::test_the_dot_product_of_two_vectors_sums_their_products"
             "_axis_by_axis"
@@ -103,7 +103,7 @@ ASSUMPTIONS = (
         "power carry these dimensions and add only to their own kind. Checked by Tier 0's "
         "dimension algebra: a sum of quantities of two dimensions is refused "
         "by Quantity's _same_dimension (A0.5).",
-        ["mathematics.units_energy"],
+        ["mathematics.core.units_energy"],
         [f"{_TESTS}test_a_joule_is_a_newton_metre_and_a_watt_a_joule_per_second"],
     ),
     Assumption(
@@ -122,5 +122,5 @@ ASSUMPTIONS = (
     ),
 )
 
-TIER = 3  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 3  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

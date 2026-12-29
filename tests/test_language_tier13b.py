@@ -19,8 +19,11 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language import defaults, lower, run, signatures, tables
-from simulation.language.syntax import TokenKind
+from simulation.language.checker import defaults, signatures
+from simulation.language.lowering import lower
+from simulation.language.analysis import run
+from simulation.language.frontend import tables
+from simulation.language.frontend.syntax import TokenKind
 from simulation.scene import Scene
 from tests.test_language_defaults import parse
 from tests.test_language_tier00 import _checkable, _construct, _lines

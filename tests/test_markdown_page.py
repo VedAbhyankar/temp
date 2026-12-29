@@ -11,7 +11,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6.QtWidgets")
 
-from viz import markdown_page  # noqa: E402
+from viz.chrome import markdown_page  # noqa: E402
 
 PAGE = "# Title\n\n|a| = 5.\n\nThen a table:\n\n|x|y|\n|-|-|\n|1|2|\n"
 

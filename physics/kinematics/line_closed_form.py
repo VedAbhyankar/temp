@@ -7,7 +7,7 @@ Enforces A0.18. Proof: tier0.md, "Methods and proofs", `line_closed_form.py`, th
 
 TIER = (0, "")  # the tier that introduced this module
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -17,7 +17,7 @@ from mathematics.quantity import (
     require,
     sqrt,
 )
-from mathematics.enforcement import decide, enforce
+from mathematics.core.enforcement import decide, enforce
 
 
 def position_at(x0, v0, a, t):

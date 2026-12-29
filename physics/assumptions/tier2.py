@@ -44,7 +44,7 @@ ASSUMPTIONS = (
             f"{_CALCULATOR}.acceleration",
             f"{_CALCULATOR}.weight",
             f"{_PARTICLE}.signs",
-            "mathematics.units_dynamics",
+            "mathematics.core.units_dynamics",
             "physics.energy.energy.kinetic",
             "physics.momentum.momentum.of",
             "physics.momentum.collisions.elastic",
@@ -56,9 +56,9 @@ ASSUMPTIONS = (
             "physics.rotation.space.InertiaTensor.oblate",
             "physics.oscillation.system.SpringSystem.accelerations",
             "physics.thermodynamics.gas.Disc",
-            "simulation.bends.negative_mass_reach",
-            "simulation.oscillator._calculator",
-            "simulation.propagation.rows",
+            "simulation.epistemic.bends.negative_mass_reach",
+            "simulation.mechanics.oscillator._calculator",
+            "simulation.mechanics.propagation.rows",
         ],
         [
             f"{_TESTS}test_a_mass_is_a_surely_positive_number_of_kilograms",
@@ -197,5 +197,5 @@ ASSUMPTIONS = (
     ),
 )
 
-TIER = 2  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 2  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

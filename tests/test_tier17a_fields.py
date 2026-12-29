@@ -12,11 +12,11 @@ approaches -pi hbar c / (24 L) as N grows, the 1+1 massless scalar result. Toler
 relative deviation at N = 200, 400, 800 is below 1e-5, and it falls as N grows.
 """
 
-from mathematics.quantity import METRE, Quantity, decimal
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import METRE, Quantity, decimal
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.core.units_energy import JOULE
 from physics.oscillation import chain
-from mathematics.units_oscillation import LIGHT
+from mathematics.core.units_oscillation import LIGHT
 from physics.fields import casimir
 
 SPACING = decimal(

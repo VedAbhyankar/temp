@@ -1,4 +1,4 @@
-"""The film of two programs side by side (`split world FILE | world FILE`, simulation/language/film.py, read_view).
+"""The film of two programs side by side (`split world FILE | world FILE`, simulation/language/lowering/film.py, read_view).
 
 Each half is its own program's film at half the width, drawn by that program's own back end, on the split program's
 shots: the same clocks, the same film seconds and the same frame rate, so frame k of the left half and frame k of the

@@ -13,8 +13,8 @@ _GRAVITY = "physics.gravitation.gravity"
 _WORLD = "simulation.world.World"
 _TESTS = "tests/test_tier5_gravitation.py::"
 _ERROR = "tests/test_tier5_world_error.py::"
-_SENSITIVITY = "mathematics.sensitivity"
-_ENCLOSURE = "mathematics.enclosure"
+_SENSITIVITY = "mathematics.analysis.sensitivity"
+_ENCLOSURE = "mathematics.core.enclosure"
 _TIDES = "physics.gravitation.tides"
 _TIDE_TESTS = "tests/test_tier5_tides.py::"
 
@@ -140,7 +140,7 @@ ASSUMPTIONS = (
             f"{_WORLD}.applied_accelerations",
             "simulation.scene.Scene.estimate_trust",
             "simulation.scene.Scene._step_once",
-            "simulation.readings.world_estimate",
+            "simulation.observables.readings.world_estimate",
         ],
         [
             f"{_ERROR}test_the_flag_rises_on_forward_eulers_escapes_before_the_range_misses",
@@ -252,15 +252,15 @@ ASSUMPTIONS = (
         "a later seed takes an earlier one's dual as a constant, so derivatives along different "
         "seeds never mix.",
         [
-            "mathematics.calculus.Dual",
-            "mathematics.calculus.Dual._meets",
-            "mathematics.calculus.partial",
-            "mathematics.calculus.gradient",
-            "mathematics.calculus.divergence",
-            "mathematics.calculus.curl",
-            "mathematics.calculus.sqrt",
-            "mathematics.calculus.sin",
-            "mathematics.calculus.cos",
+            "mathematics.analysis.calculus.Dual",
+            "mathematics.analysis.calculus.Dual._meets",
+            "mathematics.analysis.calculus.partial",
+            "mathematics.analysis.calculus.gradient",
+            "mathematics.analysis.calculus.divergence",
+            "mathematics.analysis.calculus.curl",
+            "mathematics.analysis.calculus.sqrt",
+            "mathematics.analysis.calculus.sin",
+            "mathematics.analysis.calculus.cos",
             "physics.gravitation.potential.force_from",
         ],
         [
@@ -288,7 +288,7 @@ ASSUMPTIONS = (
             "physics.gravitation.fields.Field.curl_at",
             "physics.gravitation.fields.Environment.curl_found",
             "physics.gravitation.fields.Environment.laws",
-            "mathematics.calculus.curl",
+            "mathematics.analysis.calculus.curl",
         ],
         [
             "tests/test_tier5_fields.py::test_the_taxicab_force_law_has_a_curl_so_it_is_the_negative"
@@ -383,8 +383,8 @@ ASSUMPTIONS = (
             f"{_SENSITIVITY}._Step._kick_remainder",
             f"{_SENSITIVITY}._Step.finish",
             f"{_SENSITIVITY}._Pull.spread",
-            "mathematics.slopes._along",
-            "mathematics.slopes.hessian",
+            "mathematics.analysis.slopes._along",
+            "mathematics.analysis.slopes.hessian",
         ],
         [
             f"{_ERROR}test_the_first_and_second_order_hold_the_runs_from_every_corner_of_the"
@@ -460,7 +460,7 @@ ASSUMPTIONS = (
         "meets the mass that pulls it. Proven: on every ellipse of eccentricity 0 to 1 and at "
         "every place, less near-radial orbits (e > 1 - 1e-8) within E = 0.001 of their "
         "collision, kappa rho >= 0.7591, kappa the pull rate, the larger of sqrt(|J|_F / 2) and "
-        "|J v| / |a|, J the slopes of the accelerations: tools/turn_radius.py covers the domain "
+        "|J v| / |a|, J the slopes of the accelerations: tools/figures_cli/turn_radius.py covers the domain "
         "with 70 795 boxes in outward-rounded interval arithmetic, each clearing 0.7591 (the "
         "infimum is 0.75913). Within half of rho each power's term is bounded by half the "
         "bound of the one before. The World reads the step's turn h kappa at the start of every "
@@ -486,8 +486,8 @@ ASSUMPTIONS = (
             f"{_WORLD}.step",
             f"{_WORLD}.restart",
             "simulation.scene.Scene.estimate_trust",
-            "simulation.readings.world_estimate",
-            "simulation.readings._untrusted_ranges",
+            "simulation.observables.readings.world_estimate",
+            "simulation.observables.readings._untrusted_ranges",
         ],
         [
             f"{_ERROR}test_the_pull_rate_reads_the_frequency_and_the_crossing_rate_of_one"
@@ -672,7 +672,7 @@ ASSUMPTIONS = (
             "physics.gravitation.fields.Gravitation._outside",
             "physics.gravitation.fields.Gravitation.by_radius",
             "simulation.scene.Scene._by_gm",
-            "simulation.bends._inside_changed",
+            "simulation.epistemic.bends._inside_changed",
         ],
         [
             "tests/test_tier5_inside_a_planet.py::test_a_shot_fired_at_3_km_s_from_100_km_up_is"
@@ -695,7 +695,7 @@ ASSUMPTIONS = (
         "this (A0.43). Newton's pull and reaction share one gravitational mass, active and passive. General "
         "relativity holds the two as one, so post-Newtonian stepping refuses the bend.",
         [
-            "simulation.language.action._Rows._particle",
+            "simulation.language.lowering.action._Rows._particle",
             "simulation.solvers.action_world.gravitation_u",
         ],
         [
@@ -705,5 +705,5 @@ ASSUMPTIONS = (
     ),
 )
 
-TIER = 5  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+TIER = 5  # the tier that first makes these assumptions (item 111: discovered by simulation/epistemic/registry.py)
 LAYER = "engine"

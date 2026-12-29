@@ -27,7 +27,7 @@ TIER = (19, "")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
 from physics.gravitation.units import G
 from physics.thermodynamics.units import BOLTZMANN, DALTON, KELVIN, KILOGRAM_PER_CUBIC_METRE, PASCAL
 from physics.quantum.statistics.lane_emden import solve_lane_emden

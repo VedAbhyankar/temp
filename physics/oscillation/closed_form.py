@@ -10,10 +10,10 @@ Derivation: docs/notes/tier_notes/tier9.md, "Damping in three regimes" and "Reso
 
 TIER = (9, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, require, sqrt
-from mathematics.angles import PI, cos, reduced, sin
-from mathematics import functions
-from mathematics.elliptic_period import arithmetic_geometric_mean, complete_elliptic_k
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, require, sqrt
+from mathematics.special.angles import PI, cos, reduced, sin
+from mathematics.special import functions
+from mathematics.special.elliptic_period import arithmetic_geometric_mean, complete_elliptic_k
 
 SERIES_REACH = 4.0  # the near-critical series is summed for |mu^2 t^2| up to this
 NEGLIGIBLE_TERM = 1e-20

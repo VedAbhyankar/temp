@@ -7,8 +7,8 @@ relative speed "about 5 to 9" of the one they met with, glass "about 15 to 16". 
 copied as printed and converted in code.
 """
 
-from mathematics.quantity import DIMENSIONLESS, decimal, sqrt
-from simulation.data import Dataset, Measurement, Source, upper_limit
+from mathematics.core.quantity import DIMENSIONLESS, decimal, sqrt
+from simulation.epistemic.data import Dataset, Measurement, Source, upper_limit
 
 SCHOLIUM_1729 = Source(
     "I. Newton, The Mathematical Principles of Natural Philosophy, translated by A. Motte, "

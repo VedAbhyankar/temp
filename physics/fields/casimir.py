@@ -46,10 +46,10 @@ force is F = -dE/dL = -pi hbar c / (24 L^2): negative, the walls drawn together.
 
 TIER = (17, "a")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, Quantity
-from mathematics.angles import PI, reduced, sin
-from mathematics.units_energy import JOULE
-from mathematics.units_oscillation import LIGHT
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
+from mathematics.special.angles import PI, reduced, sin
+from mathematics.core.units_energy import JOULE
+from mathematics.core.units_oscillation import LIGHT
 from physics.fields.units import HBAR
 
 

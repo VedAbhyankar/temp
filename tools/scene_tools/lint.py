@@ -10,7 +10,7 @@ from pathlib import Path
 
 from scene_tools import show
 from simulation.language import pipeline
-from simulation.language.table import columns
+from simulation.language.frontend.table import columns
 
 
 def run(argv) -> int:

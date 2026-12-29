@@ -7,10 +7,10 @@ Enforces A1.20, A1.8. Proof: tier1.md, "Methods and proofs", `helix.py`, the mod
 
 TIER = (1, "")  # the tier that introduced this module
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, require
-from mathematics.angles import cos, reduced, sin
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, require
+from mathematics.special.angles import cos, reduced, sin
 from physics.kinematics.curvilinear import PER_SECOND, Path
-from mathematics.vector import Vector3
+from mathematics.geometry.vector import Vector3
 
 # Unit vectors: x̂, ŷ, ẑ (dimensionless)
 X = Vector3(Quantity(1.0), Quantity(0.0), Quantity(0.0))

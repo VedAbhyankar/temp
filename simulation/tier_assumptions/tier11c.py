@@ -1,6 +1,6 @@
 """The simulation layer's assumptions of Tier 11c, as a registry of its own (consolidation item 111).
 
-Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption
@@ -62,7 +62,7 @@ ASSUMPTIONS = (
         "source held still reads zero. Past the scene's model tolerance the row is flagged "
         "with the assumption it rests on. Beside it, the bound on Coulomb's field (A11.48) or "
         "gravitation's post-Newtonian sizes, labelled estimates.",
-        ["simulation.propagation._row"],
+        ["simulation.mechanics.propagation._row"],
         [
             "tests/test_tier11c_propagation.py::"
             "test_a_charge_at_a_tenth_of_light_flags_coulombs_instantaneous_push",
@@ -105,7 +105,7 @@ ASSUMPTIONS = (
         "axis, drifting at one speed, so it is neutral in its own frame. Each charge moves uniformly for all time and "
         "its field is Heaviside's from its present place, Lienard and Wiechert's exactly; the wire is finite, its "
         "ends as far from the test charges as its rings reach.",
-        ["simulation.charged_wire.Wire", "simulation.charged_wire.Wire.field"],
+        ["simulation.mechanics.charged_wire.Wire", "simulation.mechanics.charged_wire.Wire.field"],
         ["tests/test_tier13b_wire.py::test_a_wire_holds_as_many_electrons_as_ions"],
     ),
 )

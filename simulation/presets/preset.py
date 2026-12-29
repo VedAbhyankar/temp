@@ -203,7 +203,8 @@ class Preset:
         the lines cannot state, the Python function found by the key (simulation.presets.evidence_kept). `build`
         makes the program's calls on the scene it is given, in the form's order, as the sandbox's controls would.
         The explainer is found by the key, as for any preset."""
-        from simulation.language import answers, pipeline, run as language_run
+        from simulation.language.analysis import answers, run as language_run
+        from simulation.language import pipeline
 
         path = Path(path)
         key, text = path.stem, path.read_text(encoding="utf-8")

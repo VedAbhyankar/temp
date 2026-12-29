@@ -13,9 +13,16 @@ worked as the book is built. Gauss's figures are his table as printed (Werke III
 import math
 
 from book_figures.ch0_marks import Frame, SERIES, dots, key, line, segment, svg, text, ticks, title
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.core.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    decimal,
+)
 from physics.oscillation import closed_form, linear
-from mathematics.units_oscillation import PER_SECOND
+from mathematics.core.units_oscillation import PER_SECOND
 
 OMEGA = decimal("10", PER_SECOND)  # 1 kg on 100 N/m
 START = decimal("-0.1", METRE)  # pulled 0.1 m below the balance

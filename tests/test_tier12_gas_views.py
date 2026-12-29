@@ -4,11 +4,11 @@ Z beside the equation of state). Plain numbers from simulation.gas_readings; viz
 
 import math
 
-from mathematics.quantity import METRE, SECOND, decimal
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, SECOND, decimal
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.thermodynamics.units import KELVIN
-from simulation import gas_readings
+from simulation.observables import gas_readings
 from simulation.scene import Scene
 
 ARGON = decimal("6.6335e-26", KILOGRAM)

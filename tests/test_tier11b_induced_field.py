@@ -1,9 +1,9 @@
 """Tier 11b's induced electric field: a changing B makes an E with a curl and no source
 (docs/project/plans/archive/tier11b.md, commit 7)."""
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees
-from mathematics.angles import PI
-from mathematics.vector import Vector
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees
+from mathematics.special.angles import PI
+from mathematics.geometry.vector import Vector
 from physics.electromagnetism.charge.magnetic import PointDipole
 from physics.electromagnetism.charge.units import AMPERE_METRE_SQUARED, TESLA, VOLT, WEBER
 from physics.electromagnetism.induction import induced_field as induced

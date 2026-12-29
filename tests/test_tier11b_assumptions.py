@@ -4,7 +4,7 @@ checked."""
 from registry_checks import missing_tests, numbered, uncited_enforcers
 
 from physics.assumptions.tier11b import ASSUMPTIONS
-from simulation.induction_assumptions import TIER11B_SIMULATION
+from simulation.epistemic.induction_assumptions import TIER11B_SIMULATION
 
 
 def test_every_tier_11b_assumption_names_code_that_cites_it_and_tests_that_exist():

@@ -19,11 +19,11 @@ which the common factor cancels. The ratio at tree level, (1/2)/(g_V² + g_A²) 
 angle 0.23153 ± 0.00016 (eq. 7.11), is 1.98915, against the Standard Model's 1.99125 ± 0.00083.
 """
 
-from mathematics.quantity import DIMENSIONLESS, decimal
+from mathematics.core.quantity import DIMENSIONLESS, decimal
 from physics.fields.standard_model.constants import FERMI_CONSTANT, Z_REST_ENERGY, GEV
 from physics.fields.standard_model.constants import SIN2_THETA_W
 from physics.fields.standard_model.widths import neutrino_lepton_ratio, neutrino_width
-from simulation.data import Measurement, Source, compare
+from simulation.epistemic.data import Measurement, Source, compare
 
 LEP_SLD = Source(
     "ALEPH, DELPHI, L3, OPAL, SLD Collaborations, LEP Electroweak Working Group, SLD Electroweak "

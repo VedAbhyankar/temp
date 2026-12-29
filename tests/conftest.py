@@ -13,7 +13,7 @@ import pytest
 # preview, every preset's run in the sandbox) are too many to run on each change: of each test
 # function named here, the default suite (`tools/test.sh --parallel 8 -m "not slow"`) keeps the tests whose node id's CRC-32
 # is a multiple of N, one in N, and the rest are marked slow and run by night
-# (`tools/night_suite.py -m slow`). The rule is a function of the node id alone, so the sample
+# (`tools/bench/night_suite.py -m slow`). The rule is a function of the node id alone, so the sample
 # does not change from run to run or with the order of collection, and a preset added later
 # is in the sample or in the night by its own id without moving the others.
 NIGHTLY_SAMPLE = {
@@ -190,7 +190,7 @@ def in_the_sample(nodeid, one_in):
 def pytest_collection_modifyitems(config, items):
     """Mark the tests outside the sample of each function named above slow; then, when PREVIEW_SHARD is
     "i/n", keep of the slow tests only every n-th from the i-th (in collection order), so that n
-    processes run a file's slow tests once between them (tools/night_suite.py, lessons_shards.sh)."""
+    processes run a file's slow tests once between them (tools/bench/night_suite.py, lessons_shards.sh)."""
     for item in items:
         name = getattr(item, "originalname", None)
         sampled = NIGHTLY_SAMPLE.get(item.path.name, {})

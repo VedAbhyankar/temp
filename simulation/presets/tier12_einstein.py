@@ -3,14 +3,14 @@ one run of each pair and driven by a steady force in the other; D from its wande
 its drift, and D / μ against k T.
 
 The 120 pairs take about half an hour, so the preset replays them from a run saved with its
-seed (decision 6), made by tools/long_runs.py einstein; tests/test_tier12_einstein.py re-runs pairs
+seed (decision 6), made by tools/bench/long_runs.py einstein; tests/test_tier12_einstein.py re-runs pairs
 of it. The build function calls the Scene's public methods and nothing else, so its
 explainer can show the very same code.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.thermodynamics.units import KELVIN
 from simulation.presets.preset import Preset
 
@@ -37,7 +37,7 @@ def einsteins_relation(scene, stored=STORED, pairs=PAIRS):
 
 def _relation_evidence(scene):
     """Einstein's D / (μ k T) = 1 beside the run's ratio, when the run has its pairs."""
-    from simulation import system_readings
+    from simulation.observables import system_readings
 
     row = system_readings.einstein_relation(scene, "Heavy disc")
     if row["ratio"] is None:

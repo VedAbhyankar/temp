@@ -10,7 +10,8 @@ from pathlib import Path
 
 from scene_tools import run as run_command
 from scene_tools import show
-from simulation.language import action_view, lower, pipeline
+from simulation.language.lowering import action_view, lower
+from simulation.language import pipeline
 
 
 def run(argv) -> int:
@@ -58,7 +59,7 @@ def run(argv) -> int:
         print("\n".join(action_view.lines(world)))
         return 0
     if args.name == "emit":
-        from simulation.language import emit, emit_targets
+        from simulation.language.codegen import emit, emit_targets
         try:
             made = pipeline.emit_stage(linked, checked=checked)
         except emit.NotEmitted as waiting:
@@ -74,7 +75,7 @@ def run(argv) -> int:
 
 def emit_lines(made, target) -> list:
     """The emit stage's output: the equations, the step's shape, then the program in the target's language."""
-    from simulation.language import emit_targets
+    from simulation.language.codegen import emit_targets
     out = [f"emitted  {made.method}, h = {made.h!r} s, state {' '.join(made.state)}",
            f"program  init {len(made.init.code)}, step {len(made.step.code)}, observe {len(made.observe.code)}, "
            f"jacobian {len(made.jacobian.code) if made.jacobian else 0} interval operations",

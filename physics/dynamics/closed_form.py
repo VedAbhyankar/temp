@@ -8,16 +8,16 @@ Derivation: docs/notes/tier_notes/tier2.md, "a = F·(1/m), with its range".
 
 TIER = (2, "")  # the tier that introduced this module
 
-from mathematics.enforcement import HELD, INPUT, decide, enforce
-from mathematics.quantity import (
+from mathematics.core.enforcement import HELD, INPUT, decide, enforce
+from mathematics.core.quantity import (
     METRE_PER_SECOND_SQUARED,
     Dimension,
     DimensionError,
     Quantity,
     require,
 )
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 
 POSITIVE = "positive"  # our universe's masses: every one surely positive (A2.2)
 SIGNS = (POSITIVE, "either")  # the rules a universe may bend A2.2 to

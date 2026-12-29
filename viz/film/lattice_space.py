@@ -3,7 +3,7 @@ executes the `space` shots of a program's film in 3D with render3d.py, one world
 
 The run is made once, to the end of the film's last shot, before the first frame, and kept in run.json beside the
 film (a later render of the same program reads it back). Each step's places are kept; every SAMPLE steps the
-readings of simulation/lattice_readings.py (run_record): each block's momentum and spin, the energy ledger with its range, each
+readings of simulation/observables/lattice_readings.py (run_record): each block's momentum and spin, the energy ledger with its range, each
 bond's strain and each touching contact's push and friction power.
 
 The plane of the scene is drawn as the ground of a 3D picture: x across, y away from the eye. Each particle is a lit
@@ -26,7 +26,7 @@ from pathlib import Path
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPen
 
-from simulation import lattice_readings as readings
+from simulation.observables import lattice_readings as readings
 from viz.film import recorder, render3d
 from viz.film.wire_film import _font, caption, orbit, smooth, title_card
 

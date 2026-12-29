@@ -35,9 +35,9 @@ TIER = (14, "b")  # the tier that introduced this module
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, Quantity, sqrt
-from mathematics.angles import PI, cos, sin
-from mathematics.complex_disc import (
+from mathematics.core.quantity import DIMENSIONLESS, Quantity, sqrt
+from mathematics.special.angles import PI, cos, sin
+from mathematics.geometry.complex_disc import (
     ComplexDisc,
     add,
     conjugate,
@@ -47,7 +47,7 @@ from mathematics.complex_disc import (
     negate,
     subtract,
 )
-from mathematics.operators import Operator, add_operators, commutator, product
+from mathematics.linalg.operators import Operator, add_operators, commutator, product
 
 POLAR_LOW = 0.0  # rad: the polar angle's range, where sin theta >= 0 (A14b.8)
 POLAR_HIGH = math.pi  # rad: the same range's upper end, the float pi (A14b.8)

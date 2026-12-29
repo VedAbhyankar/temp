@@ -7,7 +7,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
 from physics.continuum import advection, diffusion
 from physics.thermodynamics.units import KILOGRAM_PER_CUBIC_METRE
 from simulation.scene import Scene

@@ -17,7 +17,7 @@ import math
 
 import pytest
 
-from mathematics.quantity import (
+from mathematics.core.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -26,14 +26,14 @@ from mathematics.quantity import (
     agrees,
     decimal,
 )
-from mathematics.vector import Vector2
-from mathematics.vector import agrees as vectors_agree
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.geometry.vector import Vector2
+from mathematics.geometry.vector import agrees as vectors_agree
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.gravitation import gravity
 from physics.gravitation.units import G
 from registry_checks import missing_tests, numbered, uncited_enforcers
-from simulation import readings
-from simulation.assumptions import TIER5_ASSUMPTIONS
+from simulation.observables import readings
+from simulation.epistemic.assumptions import TIER5_ASSUMPTIONS
 from simulation.scene import Scene
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED

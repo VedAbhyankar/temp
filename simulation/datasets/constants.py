@@ -2,8 +2,8 @@
 and the Earth's flattening, which Tier 10's sphere leaves out."""
 
 from physics.kinematics import records
-from mathematics.quantity import Dimension
-from simulation.data import Dataset, Measurement, Source, measured
+from mathematics.core.quantity import Dimension
+from simulation.epistemic.data import Dataset, Measurement, Source, measured
 
 
 def _as(label, record, note=""):

@@ -10,7 +10,7 @@ its model error. They fail until ckm.py, octet.py and running.py exist.
 
 import math
 
-from mathematics.operators import adjoint, product
+from mathematics.linalg.operators import adjoint, product
 from physics.fields.standard_model import ckm, octet, running
 
 

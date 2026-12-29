@@ -8,11 +8,11 @@ of the release travels down it (A9.13).
 
 import math
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from mathematics.vector import Vector2, agrees
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.geometry.vector import Vector2, agrees
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.oscillation import chain, closed_form
-from mathematics.units_oscillation import STIFFNESS
+from mathematics.core.units_oscillation import STIFFNESS
 from simulation.scene import Scene
 
 from range_checks import assert_zero_within

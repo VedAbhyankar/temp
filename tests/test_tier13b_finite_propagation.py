@@ -6,15 +6,21 @@ later."""
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.rotation.shapes import Box
 from physics.relativity.special import gravity
-from mathematics.spacetime import C
+from mathematics.geometry.spacetime import C
 from simulation import presets
-from simulation import relativity as relativistic
-from simulation.relativity import RelativityError
+from simulation.spacetime import relativity as relativistic
+from simulation.spacetime.relativity import RelativityError
 from simulation.scene import Scene
 
 ZERO = 0.0 * METRE

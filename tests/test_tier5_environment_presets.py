@@ -7,10 +7,11 @@ import re
 
 import pytest
 
-from mathematics import quantity
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
-from simulation import presets, readings
+from mathematics.core import quantity
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
+from simulation import presets
+from simulation.observables import readings
 from simulation.presets.tier5 import TIER5_PRESETS
 from simulation.scene import Scene
 

@@ -7,8 +7,8 @@ run needs the cross product and the angular momentum, which are Tier 6's.
 
 TIER = (6, "")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, Quantity
-from mathematics import angles
+from mathematics.core.quantity import DIMENSIONLESS, Quantity
+from mathematics.special import angles
 from physics.gravitation.oblate import asin
 from physics.rotation.planet_frame import POLE
 

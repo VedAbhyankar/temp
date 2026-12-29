@@ -20,10 +20,10 @@ Derivation: docs/notes/tier_notes/tier11a.md, "Units and constants".
 
 TIER = (11, "a")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Dimension
+from mathematics.core.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Dimension
 from physics.kinematics.records import CODATA_2022, CODATA_2022_DEFINED
-from mathematics.angles import PI
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.special.angles import PI
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 
 AMPERE = Dimension(current=1)
 COULOMB = AMPERE * SECOND

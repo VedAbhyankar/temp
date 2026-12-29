@@ -10,11 +10,11 @@ import sys
 
 import pytest
 
-from mathematics.interval import Interval, expression_range
-from mathematics import symbolic as S
+from mathematics.core.interval import Interval, expression_range
+from mathematics.analysis import symbolic as S
 from physics.relativity.general import circular, collapse, solutions, weak_field
-from simulation import geodesics as G
-from simulation import gr_checks
+from simulation.spacetime import geodesics as G
+from simulation.spacetime import gr_checks
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

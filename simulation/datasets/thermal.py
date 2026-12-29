@@ -10,8 +10,8 @@ table, and the residuals' pattern can be read for a trend.
 
 import math
 
-from mathematics.quantity import DIMENSIONLESS, decimal
-from simulation.data import Dataset, Source, scatter_estimated
+from mathematics.core.quantity import DIMENSIONLESS, decimal
+from simulation.epistemic.data import Dataset, Source, scatter_estimated
 
 BOYLE = Source(
     "R. Boyle, 'A Defence of the Doctrine Touching the Spring and Weight of the Air', in New "

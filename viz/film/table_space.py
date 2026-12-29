@@ -1,7 +1,7 @@
 """The space layout's back end for a scene of wave planes on a table (Tier 14a, A14a.17 to A14a.21): each shot is one
 run of the program in a world of the shot's own hbar (its `hbar` view line, A14a.20), drawn in 3D with render3d.py.
 
-Each run is made once, before the film, and kept in run_<k>.json beside it (simulation/plane_readings.py). The grid
+Each run is made once, before the film, and kept in run_<k>.json beside it (simulation/observables/plane_readings.py). The grid
 steps the wave at every shot's hbar (the general path; a program opts in to Newton's limit only by naming a share,
 A14a.21): its |psi|^2 is drawn as a height field over the table, a mesh of lines across and along the table whose
 height and colour follow the density (the peak of the start's packet one height), and its <r> as a small bright mark
@@ -22,7 +22,7 @@ from pathlib import Path
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter
 
-from simulation import plane_readings as readings
+from simulation.observables import plane_readings as readings
 from viz.film import recorder, render3d
 from viz.film.wire_film import _font, caption, orbit, smooth, title_card
 
@@ -37,7 +37,7 @@ HARD, THIN = (1.0, 0.55, 0.18), (0.30, 0.95, 1.0)
 
 
 COMPUTED = [  # what each element of the frame is computed from, and what is a picture (the film's README)
-    ("|psi|^2 mesh", "the run: Schrodinger's equation on the grid at the shot's hbar (simulation/plane_readings.py); height "
+    ("|psi|^2 mesh", "the run: Schrodinger's equation on the grid at the shot's hbar (simulation/observables/plane_readings.py); height "
      "and colour by the density, scaled to the start's peak (a fifth of it at least)"),
     ("<r> marks and paths", "the run's expectation values; a Newtonian ball's place from its run"),
     ("Walls", "the run's potential blocks; amber or cyan by height against the ball's energy (a picture keyed to the run)"),

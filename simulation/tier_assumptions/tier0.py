@@ -1,6 +1,6 @@
 """The simulation layer's assumptions of Tier 0, as a registry of its own (consolidation item 111).
 
-Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
+Moved from simulation/epistemic/assumptions.py with its entries unchanged; simulation/epistemic/registry.py discovers this module.
 """
 
 from physics.assumptions.tier0 import Assumption, NoBend
@@ -93,7 +93,7 @@ ASSUMPTIONS = (
         "A0.27",
         "Events are noticed at a step's end",
         "The simulation notices an event at the end of the step whose nominal values cross it; starting exactly at the watched value is no event. Long text: docs/notes/tier_notes/tier0.md, A0.27.",
-        [f"{_SCENE}._watch_step", "mathematics.quantity.nominally_below"],
+        [f"{_SCENE}._watch_step", "mathematics.core.quantity.nominally_below"],
         [
             f"{_TESTS}test_a_ball_dropped_in_a_scene_lands_where_the_calculator_says",
             f"{_TESTS}test_a_ball_thrown_up_at_14_7m_per_s_turns_at_1_5s_and_is_back_at_3s",
@@ -260,7 +260,7 @@ ASSUMPTIONS = (
         "A0.39",
         "A refusal names the assumptions it enforces",
         "When the scene refuses a call or a step fails its check, the ids behind it are read from the code that raised it and shown beside the reason. Long text: docs/notes/tier_notes/tier0.md, A0.39.",
-        ["simulation.readings.assumptions_behind"],
+        ["simulation.observables.readings.assumptions_behind"],
         [
             f"{_TESTS}test_a_refusal_names_the_assumption_whose_enforcer_refused_it",
             f"{_TESTS}test_a_refusal_raised_by_enforce_is_read_as_the_id_it_carries",
@@ -276,15 +276,15 @@ ASSUMPTIONS = (
         "Measured figures keep their uncertainty",
         "A measured figure enters with the standard uncertainty its source states; a theory agrees within 3 sigma, disagrees beyond 5 sigma, and is in tension between. Long text: docs/notes/tier_notes/tier0.md, A0.40.",
         [
-            "simulation.data.measured",
-            "simulation.data.compare",
-            "simulation.data.Measurement.range",
-            "simulation.readings.evidence",
-            "simulation.data.scatter_estimated",
-            "simulation.data.upper_limit",
-            "simulation.data.ModelError",
+            "simulation.epistemic.data.measured",
+            "simulation.epistemic.data.compare",
+            "simulation.epistemic.data.Measurement.range",
+            "simulation.observables.readings.evidence",
+            "simulation.epistemic.data.scatter_estimated",
+            "simulation.epistemic.data.upper_limit",
+            "simulation.epistemic.data.ModelError",
             "simulation.scene.Scene.carry_model_error",
-            "simulation.readings.model_errors",
+            "simulation.observables.readings.model_errors",
         ],
         [
             "tests/test_simulation_data.py::test_a_measured_constant_keeps_its_source_and_its"
@@ -318,9 +318,9 @@ ASSUMPTIONS = (
         "A bend is read where it is enforced",
         "A scene may bend an assumption its tier registers as bendable; the check that enforces it reads the scene's rule on its own line, and our universe's value unbends it. Long text: docs/notes/tier_notes/tier0.md, A0.43.",
         [
-            "simulation.universe.register_bend",
-            "simulation.universe.bend_of",
-            "simulation.universe.Universe.checked",
+            "simulation.epistemic.universe.register_bend",
+            "simulation.epistemic.universe.bend_of",
+            "simulation.epistemic.universe.Universe.checked",
             f"{_SCENE}.bend",
             f"{_SCENE}.laws",
             f"{_SCENE}.law_bends",

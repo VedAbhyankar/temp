@@ -18,11 +18,18 @@ import math
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND_SQUARED, SECOND, agrees, decimal, sqrt
-from mathematics.metric import EUCLIDEAN
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_energy import JOULE
+from mathematics.core.quantity import (
+    METRE,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    agrees,
+    decimal,
+    sqrt,
+)
+from mathematics.geometry.metric import EUCLIDEAN
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.core.units_energy import JOULE
 from physics.gravitation import fields, gravity
 from physics.gravitation.units import EARTH_GM, G
 from registry_checks import missing_tests, uncited_enforcers

@@ -11,7 +11,7 @@ Derivation: docs/notes/tier_notes/tier11d.md, "Why light slows in glass" and "Ne
 
 TIER = (11, "d")  # the tier that introduced this module
 
-from mathematics.quantity import DIMENSIONLESS, METRE, Quantity, require, sqrt
+from mathematics.core.quantity import DIMENSIONLESS, METRE, Quantity, require, sqrt
 
 SQUARE_METRE = METRE * METRE
 

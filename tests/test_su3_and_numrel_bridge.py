@@ -4,8 +4,8 @@ import math
 
 import pytest
 
-from mathematics import symbolic as S
-from mathematics.quantity import Quantity
+from mathematics.analysis import symbolic as S
+from mathematics.core.quantity import Quantity
 from physics.relativity.general.numerical.theories import scalar_field
 from simulation.solvers.gauge_ensemble import (
     GROUPS,
