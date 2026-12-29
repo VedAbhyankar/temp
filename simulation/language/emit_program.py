@@ -73,6 +73,19 @@ class Program:
     def div(self, a, b):
         return self.emit("div", a, b)
 
+    def unary(self, op, a):
+        return self.emit(op, a)
+
+    def binary(self, op, a, b):
+        return self.emit(op, a, b)
+
+    def solve_linear(self, n, matrix_indices, rhs_indices):
+        """Emit a verified n x n interval linear solve M x = r and return the n output indices."""
+        if len(matrix_indices) != n * n or len(rhs_indices) != n:
+            raise ValueError(f"solve_linear({n}) expects {n * n} matrix and {n} rhs indices")
+        handle = self.emit("lsolve", int(n), *matrix_indices, *rhs_indices)
+        return [self.emit("lget", handle, k) for k in range(n)]
+
     def total(self, values):
         out = values[0]
         for v in values[1:]:

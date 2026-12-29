@@ -182,7 +182,20 @@ class _Trees:
                 return _dot(args[0], args[1])
             if name in ("sin", "cos", "sqrt", "exp", "log"):
                 return S.FUNCTIONS[name](args[0])
-            raise NotEmitted(f"the function {name}: the emitted runtime holds sin, cos, sqrt, exp and log")
+            if name == "tan":
+                return S.divide(S.sin(args[0]), S.cos(args[0]))
+            if name == "sinh":
+                ep, em = S.exp(args[0]), S.exp(S.negate(args[0]))
+                return S.multiply(S.number((1, 2)), S.subtract(ep, em))
+            if name == "cosh":
+                ep, em = S.exp(args[0]), S.exp(S.negate(args[0]))
+                return S.multiply(S.number((1, 2)), S.add(ep, em))
+            if name == "tanh":
+                ep, em = S.exp(args[0]), S.exp(S.negate(args[0]))
+                return S.divide(S.subtract(ep, em), S.add(ep, em))
+            raise NotEmitted(
+                f"the function {name}: the emitted runtime holds sin, cos, tan, sinh, cosh, tanh, sqrt, exp and log"
+            )
         raise NotEmitted(f"an expression tree {tree!r}")
 
 
@@ -407,6 +420,7 @@ class Equations:
     notes: list = field(default_factory=list)
     flow: list = field(default_factory=list)  # (q', p') in q*, p*, t: Hamilton's equations (implicit midpoint)
     velocity: list = field(default_factory=list)  # q' in q*, p*, t (implicit midpoint)
+    linear_blocks: list = field(default_factory=list)  # [(block_idx, mass_sub, rhs_sub)] for moving N >= 4 blocks
 
 
 def equations(model):
@@ -457,7 +471,9 @@ def equations(model):
         if model.rayleigh is not None:  # Lagrange-d'Alembert: the generalized force -dR/dv_i
             right = [S.subtract(r, S.derivative(model.rayleigh, f"v{i}")) for i, r in enumerate(right)]
             eq.notes.append("a Rayleigh function R: -dR/dv joins the right side")
-        eq.accelerations = solve_symbolic(mass, right)
+        eq.accelerations, eq.linear_blocks = solve_or_defer(mass, right)
+        if eq.linear_blocks:
+            eq.notes.append("moving mass blocks of size >= 4 solved by verified interval linear solve")
         eq.mass, eq.momenta = mass, first
     elif model.method == "implicit-midpoint":
         _hamilton(model, eq, n)
@@ -532,6 +548,23 @@ def solve_symbolic(mass, right):
         det = S.add(*(S.multiply(m[0][j], cof[0][j]) for j in range(3)))
         return [S.divide(S.add(*(S.multiply(cof[j][i], right[j]) for j in range(3))), det) for i in range(3)]
     raise NotEmitted("a block of the mass matrix of more than three coordinates that moves with the state")
+
+
+def solve_or_defer(mass, right):
+    """Solve constant or <= 3-DOF moving blocks symbolically; defer larger moving blocks to runtime `lsolve`."""
+    n = len(mass)
+    blocks = _blocks(mass)
+    out = [None] * n
+    deferred = []
+    for block in blocks:
+        sub = [[mass[i][j] for j in block] for i in block]
+        sub_rhs = [right[i] for i in block]
+        if len(block) <= 3 or all(S.is_number(e) for row in sub for e in row):
+            for i, value in zip(block, solve_symbolic(sub, sub_rhs)):
+                out[i] = value
+        else:
+            deferred.append((block, sub, sub_rhs))
+    return out, deferred
 
 
 def _blocks(mass):
@@ -696,7 +729,7 @@ def emit_rows(model, h, name):
         p1 = [step.add(p_half[i], step.mul(half, force1[i])) for i in range(n)]
         step.outputs = q1 + p1 + [t1]
     else:
-        step.outputs = rk4_outputs(step, env, n, hr, eq.accelerations)
+        step.outputs = rk4_outputs(step, env, n, hr, eq.accelerations, eq.linear_blocks)
     # observe: each particle's place and velocity, from the state
     observe = Program()
     env = {s: observe.input(s) for s in state}
@@ -727,9 +760,10 @@ def emit_rows(model, h, name):
                    jacobian=_rows_jacobian(eq, state, n, hr, model.method))
 
 
-def rk4_outputs(step, env, n, hr, accelerations):
+def rk4_outputs(step, env, n, hr, accelerations, linear_blocks=()):
     """The outputs (q1, v1, t1) of one classical Runge-Kutta step of q'' = a(q, v, t), written into `step`: env names
-    q{i}, v{i} and t, accelerations are expressions in those names, hr the step as an exact rational."""
+    q{i}, v{i} and t, accelerations are expressions in those names (None where solved by `linear_blocks`), hr the step
+    as an exact rational."""
     half, full = step.const(S.r_mul(hr, (1, 2))), step.const(hr)
     t0 = env["t"]
     t1 = step.add(t0, full)
@@ -741,7 +775,15 @@ def rk4_outputs(step, env, n, hr, accelerations):
         e = {f"q{i}": q[i] for i in range(n)}
         e.update({f"v{i}": v[i] for i in range(n)})
         e["t"] = t
-        return [step.value(a, e) for a in accelerations]
+        out = [None if a is None else step.value(a, e) for a in accelerations]
+        for block, mass_sub, rhs_sub in linear_blocks:
+            m = len(block)
+            mat_ids = [step.value(mass_sub[r][c], e) for r in range(m) for c in range(m)]
+            rhs_ids = [step.value(rhs_sub[r], e) for r in range(m)]
+            sol_ids = step.solve_linear(m, mat_ids, rhs_ids)
+            for idx, sol_id in zip(block, sol_ids):
+                out[idx] = sol_id
+        return out
 
     q0 = [env[f"q{i}"] for i in range(n)]
     v0 = [env[f"v{i}"] for i in range(n)]
@@ -809,7 +851,7 @@ def _rows_listing(model, eq):
         rows += [(f"q{i}' = dH/dp{i}", S.derivative(named.hamiltonian, f"p{i}")) for i in range(n)]
     if named.rayleigh is not None:
         rows.append(("R", named.rayleigh))
-    rows += [(f"q{i}''", a) for i, a in enumerate(eq.accelerations)]
+    rows += [(f"q{i}''", a) for i, a in enumerate(eq.accelerations) if a is not None]
     if model.method == "implicit-midpoint":
         rows += [(f"q{i}' = dH/dp{i}", e) for i, e in enumerate(eq.flow[:n])]
         rows += [(f"p{i}' = -dH/dq{i}", e) for i, e in enumerate(eq.flow[n:])]
@@ -992,6 +1034,8 @@ class _Rows:
 def _rows_jacobian(eq, state, n, hr, method):
     """The Jacobian of one Stormer-Verlet or RK4 step over a box of states: each stage's value over the box and its
     derivatives along the state, the derivatives of the forces and accelerations taken symbolically."""
+    if getattr(eq, "linear_blocks", ()):
+        return None
     jac = Program()
     env = {s: jac.input(s) for s in state}
     nc = len(state) - 1

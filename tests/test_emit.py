@@ -233,3 +233,103 @@ def test_a_rayleigh_function_joins_euler_and_lagrange_under_rk4():
     made = _first_steps_hold("worlds/action/DAMPED_OSCILLATOR.scene", 200)
     assert made.method == "rk4" and any(line.startswith("R = ") for line in made.listing)
     assert made.observed_compare  # the reference's momenta p = m v, checked against the emitted p
+
+
+def test_interval_trig_and_hyperbolic_intrinsics_enclose_exact_values():
+    for x in (-2.0, -0.7, -0.05, 0.0, 0.35, 1.1):
+        for width in (0.0, 1e-12, 0.15):
+            lo, hi = x, x + width
+            tl, th = emit_runtime.itan(lo, hi)
+            if abs(x) < 1.2:
+                for f in (0.0, 0.5, 1.0):
+                    assert tl <= math.tan(lo + width * f) <= th
+            al, ah = emit_runtime.iatan(lo, hi)
+            shl, shh = emit_runtime.isinh(lo, hi)
+            chl, chh = emit_runtime.icosh(lo, hi)
+            thl, thh = emit_runtime.itanh(lo, hi)
+            for f in (0.0, 0.5, 1.0):
+                v = lo + width * f
+                assert al <= math.atan(v) <= ah
+                assert shl <= math.sinh(v) <= shh
+                assert chl <= math.cosh(v) <= chh
+                assert thl <= math.tanh(v) <= thh
+
+    with pytest.raises(ZeroDivisionError):
+        emit_runtime.itan(1.5, 1.7)  # crosses pi/2
+
+    for yl, yh, xl, xh in ((0.5, 0.8, 0.4, 0.9), (0.2, 0.6, -0.9, -0.3), (-0.8, -0.2, -0.7, 0.5)):
+        al, ah = emit_runtime.iatan2(yl, yh, xl, xh)
+        for fy in (0.0, 0.5, 1.0):
+            for fx in (0.0, 0.5, 1.0):
+                assert al <= math.atan2(yl + (yh - yl) * fy, xl + (xh - xl) * fx) <= ah
+
+    # Branch cut on the negative x-axis encloses [-pi, pi]
+    bl, bh = emit_runtime.iatan2(-0.2, 0.2, -2.0, -1.0)
+    assert bl <= -math.pi and bh >= math.pi
+    with pytest.raises(ArithmeticError):
+        emit_runtime.iatan2(-0.1, 0.1, -0.1, 0.1)
+
+
+@pytest.mark.skipif(shutil.which("cc") is None, reason="no C compiler")
+def test_four_dof_moving_mass_matrix_emits_to_python_c_and_wasm():
+    import subprocess
+    import tempfile
+
+    # 4-link planar pendulum chain: dense 4x4 state-dependent mass matrix M(q)
+    qs = [S.variable(f"q{i}") for i in range(4)]
+    places = []
+    cx, cy = S.ZERO, S.ZERO
+    for i in range(4):
+        cx = S.add(cx, S.sin(qs[i]))
+        cy = S.subtract(cy, S.cos(qs[i]))
+        places.append([cx, cy])
+    vels = [emit.velocity(p, 4) for p in places]
+    kinetic = S.add(*(S.multiply(S.number((1, 2)), emit._dot(v, v)) for v in vels))
+    g = S.number(9.81)
+    potential = S.add(*(S.multiply(g, p[1]) for p in places))
+
+    model = emit.Model(
+        names=[f"link{i}.theta" for i in range(4)],
+        places=places,
+        particles=[f"link{i}" for i in range(4)],
+        potential=potential,
+        kinetic=kinetic,
+        start_q=[0.4, 0.3, -0.2, 0.15],
+        start_rate=[0.0, 0.0, 0.0, 0.0],
+        method="rk4",
+    )
+    made = emit.emit_rows(model, 0.002, "quadruple_pendulum")
+    made.stop_steps = 50
+    assert any(ins[0] == "lsolve" for ins in made.step.code)
+
+    py_run = emit_targets.run(made, "emitted-py", enclosure="box")
+    c_run = emit_targets.run(made, "emitted-c", enclosure="box")
+    assert len(py_run.states) == 51 and len(c_run.states) == 51
+    for i in range(8):
+        pl, ph = py_run.states[-1][2 * i], py_run.states[-1][2 * i + 1]
+        cl, ch = c_run.states[-1][2 * i], c_run.states[-1][2 * i + 1]
+        assert max(pl, cl) <= min(ph, ch)
+        assert ph - pl < 1e-8 and ch - cl < 1e-8
+
+    # Mechanical energy E = T + U at t = 0 vs t = 0.1 s is conserved to RK4 O(h^4)
+    def energy(st):
+        env = {f"q{i}": 0.5 * (st[2 * i] + st[2 * i + 1]) for i in range(4)}
+        env.update({f"v{i}": 0.5 * (st[2 * (4 + i)] + st[2 * (4 + i) + 1]) for i in range(4)})
+        return S.evaluate(S.add(kinetic, potential), env)
+
+    assert abs(energy(c_run.states[-1]) - energy(c_run.states[0])) < 1e-7
+
+    # Verify wasm_source compiles cleanly under C99 strict warnings with zero errors
+    wasm_c = emit_targets.wasm_source(made)
+    with tempfile.NamedTemporaryFile(suffix=".c", mode="w", delete=False) as fh:
+        fh.write(wasm_c)
+        c_path = fh.name
+    try:
+        res = subprocess.run(
+            ["cc", "-std=c99", "-Wall", "-Wextra", "-Wno-unused-function", "-fsyntax-only", c_path],
+            capture_output=True,
+            text=True,
+        )
+        assert res.returncode == 0, res.stderr
+    finally:
+        Path(c_path).unlink(missing_ok=True)

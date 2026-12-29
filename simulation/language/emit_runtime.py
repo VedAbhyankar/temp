@@ -171,6 +171,113 @@ def ilog(lo, hi):
     return nx(nx(math.log(lo), NI), NI), nx(nx(math.log(hi), PI_), PI_)
 
 
+def itan(lo, hi):
+    """Outward-rounded interval enclosure of tan([lo, hi]) = sin([lo, hi]) / cos([lo, hi])."""
+    sl, sh = isin(lo, hi)
+    cl, ch = icos(lo, hi)
+    if cl <= 0.0 <= ch:
+        raise ZeroDivisionError(f"tan over [{lo!r}, {hi!r}] crosses a pole where cos reaches 0")
+    a, b, c, d = sl / cl, sl / ch, sh / cl, sh / ch
+    return nx(min(a, b, c, d), NI), nx(max(a, b, c, d), PI_)
+
+
+def iatan(lo, hi):
+    """Outward-rounded interval enclosure of atan([lo, hi]) with a 2-ulp libm safety margin."""
+    return nx(nx(math.atan(lo), NI), NI), nx(nx(math.atan(hi), PI_), PI_)
+
+
+def iatan2(yl, yh, xl, xh):
+    """Outward-rounded interval enclosure of atan2([yl, yh], [xl, xh]) across all quadrants."""
+    if xl <= 0.0 <= xh and yl <= 0.0 <= yh:
+        raise ArithmeticError("atan2 over a box containing the origin (0, 0)")
+    if xl > 0.0 or yl > 0.0 or yh < 0.0:
+        corners = (math.atan2(yl, xl), math.atan2(yl, xh), math.atan2(yh, xl), math.atan2(yh, xh))
+        return nx(nx(min(corners), NI), NI), nx(nx(max(corners), PI_), PI_)
+    # Box crosses the negative x-axis branch cut (-pi, pi]: enclose the full angular range.
+    pi_hi = nx(nx(math.pi, PI_), PI_)
+    return -pi_hi, pi_hi
+
+
+def isinh(lo, hi):
+    """Outward-rounded interval enclosure of sinh([lo, hi]) with a 2-ulp libm safety margin."""
+    return nx(nx(math.sinh(lo), NI), NI), nx(nx(math.sinh(hi), PI_), PI_)
+
+
+def icosh(lo, hi):
+    """Outward-rounded interval enclosure of cosh([lo, hi]) with a 2-ulp libm safety margin."""
+    if lo >= 0.0:
+        return max(1.0, nx(nx(math.cosh(lo), NI), NI)), nx(nx(math.cosh(hi), PI_), PI_)
+    if hi <= 0.0:
+        return max(1.0, nx(nx(math.cosh(hi), NI), NI)), nx(nx(math.cosh(lo), PI_), PI_)
+    top = max(-lo, hi)
+    return 1.0, nx(nx(math.cosh(top), PI_), PI_)
+
+
+def itanh(lo, hi):
+    """Outward-rounded interval enclosure of tanh([lo, hi]) with a 2-ulp libm safety margin."""
+    a = max(-1.0, nx(nx(math.tanh(lo), NI), NI))
+    b = min(1.0, nx(nx(math.tanh(hi), PI_), PI_))
+    return a, b
+
+
+def ilsolve(n, a_flat, b_flat):
+    """Verified outward-rounded enclosure of x solving A x = b for all A in [a_flat] and b in [b_flat].
+
+    Uses Rump's preconditioned Neumann bound: with float R approx mid(A)^-1 and x_tilde = R mid(b),
+    let [E] = I - R [A] and [z] = R ([b] - [A] x_tilde). When e = ||[E]||_inf < 1, every A in [A]
+    is nonsingular and every exact solution satisfies x_i in x_tilde_i + [z_i] + [-d, +d] with
+    d = e / (1 - e) * ||[z]||_inf.
+    """
+    am = [[_mid(a_flat[2 * (i * n + j)], a_flat[2 * (i * n + j) + 1]) for j in range(n)] for i in range(n)]
+    bm = [_mid(b_flat[2 * i], b_flat[2 * i + 1]) for i in range(n)]
+    r_inv = float_inverse(am)
+    xt = [sum(r_inv[i][j] * bm[j] for j in range(n)) for i in range(n)]
+
+    # Residual [res] = [b] - [A] * xt
+    res = []
+    for i in range(n):
+        lo, hi = b_flat[2 * i], b_flat[2 * i + 1]
+        for j in range(n):
+            pl, ph = _ipoint(a_flat[2 * (i * n + j)], a_flat[2 * (i * n + j) + 1], xt[j])
+            lo, hi = nx(lo - ph, NI), nx(hi - pl, PI_)
+        res.append((lo, hi))
+
+    # Preconditioned residual [z] = R * [res]
+    z = []
+    z_norm = 0.0
+    for i in range(n):
+        lo = hi = 0.0
+        for j in range(n):
+            pl, ph = _ipoint(res[j][0], res[j][1], r_inv[i][j])
+            lo, hi = nx(lo + pl, NI), nx(hi + ph, PI_)
+        z.append((lo, hi))
+        z_norm = max(z_norm, abs(lo), abs(hi))
+
+    # Defect norm e = ||I - R [A]||_inf rounded upward
+    e = 0.0
+    for i in range(n):
+        row = 0.0
+        for j in range(n):
+            el = eh = 1.0 if i == j else 0.0
+            for k in range(n):
+                pl, ph = _ipoint(a_flat[2 * (k * n + j)], a_flat[2 * (k * n + j) + 1], r_inv[i][k])
+                el, eh = nx(el - ph, NI), nx(eh - pl, PI_)
+            row = nx(row + max(abs(el), abs(eh)), PI_)
+        e = max(e, row)
+    if not e < 1.0:
+        raise ArithmeticError(f"interval linear solve could not prove nonsingularity (||I - R A||_inf = {e:.3g})")
+    denom = nx(1.0 - e, NI)
+    if denom <= 0.0:
+        raise ArithmeticError("interval linear solve contraction denominator reached zero")
+    delta = nx(nx(e / denom, PI_) * z_norm, PI_)
+    out = []
+    for i in range(n):
+        lo = nx(nx(xt[i] + z[i][0], NI) - delta, NI)
+        hi = nx(nx(xt[i] + z[i][1], PI_) + delta, PI_)
+        out.extend((lo, hi))
+    return out
+
+
 # ---- Lohner's method: the state as a box in turning axes (decision E9) -----------------------------------------------
 
 

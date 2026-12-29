@@ -72,8 +72,22 @@ def _py_ops(program, prefix):
                 lines.append(f"if l{y} <= 0.0 <= h{y}: raise ZeroDivisionError('a divisor whose range holds 0')")
                 lines.append(f"a_ = l{x} / l{y}; b_ = l{x} / h{y}; c_ = h{x} / l{y}; d_ = h{x} / h{y}")
                 lines.append(f"{lo} = nx(min(a_, b_, c_, d_), NI); {hi} = nx(max(a_, b_, c_, d_), PI_)")
-        elif op in ("sqr", "sqrt", "sin", "cos", "exp", "log"):
+        elif op in ("sqr", "sqrt", "sin", "cos", "tan", "atan", "sinh", "cosh", "tanh", "exp", "log"):
             lines.append(f"{lo}, {hi} = i{op}(l{a[0]}, h{a[0]})")
+        elif op == "atan2":
+            y_i, x_i = a
+            lines.append(f"{lo}, {hi} = iatan2(l{y_i}, h{y_i}, l{x_i}, h{x_i})")
+        elif op == "lsolve":
+            n = a[0]
+            m_idx = a[1 : 1 + n * n]
+            r_idx = a[1 + n * n : 1 + n * n + n]
+            a_list = ", ".join(f"l{k}, h{k}" for k in m_idx)
+            b_list = ", ".join(f"l{k}, h{k}" for k in r_idx)
+            lines.append(f"ls_{i} = ilsolve({n}, [{a_list}], [{b_list}])")
+            lines.append(f"{lo} = ls_{i}[0]; {hi} = ls_{i}[1]")
+        elif op == "lget":
+            src, k = a
+            lines.append(f"{lo} = ls_{src}[{2 * k}]; {hi} = ls_{src}[{2 * k + 1}]")
         elif op == "guard":  # the step holds only where the value is surely at least 0
             lines.append(f"if l{a[0]} < 0.0: raise ArithmeticError({a[1]!r})")
             lines.append(f"{lo} = l{a[0]}; {hi} = h{a[0]}")
@@ -94,14 +108,19 @@ def _point_side(program, x, y):
 
 def _py_function(name, program):
     body, ret = _py_ops(program, name)
-    head = f"def {name}(s, nx=nx, NI=NI, PI_=PI_, isqr=isqr, isqrt=isqrt, isin=isin, icos=icos, iexp=iexp, ilog=ilog):"
+    head = (
+        f"def {name}(s, nx=nx, NI=NI, PI_=PI_, isqr=isqr, isqrt=isqrt, isin=isin, icos=icos, "
+        f"itan=itan, iatan=iatan, iatan2=iatan2, isinh=isinh, icosh=icosh, itanh=itanh, "
+        f"iexp=iexp, ilog=ilog, ilsolve=ilsolve):"
+    )
     return "\n".join([head] + ["    " + line for line in body] + ["    " + ret])
 
 
 def python_source(emitted):
     parts = [f"# the emitted step of {emitted.name}: {emitted.method}, h = {emitted.h!r} s",
              f"# state: {', '.join(emitted.state)} (each a pair lo, hi)",
-             "from simulation.language.emit_runtime import nx, NI, PI_, isqr, isqrt, isin, icos, iexp, ilog", ""]
+             "from simulation.language.emit_runtime import ("
+             "nx, NI, PI_, isqr, isqrt, isin, icos, itan, iatan, iatan2, isinh, icosh, itanh, iexp, ilog, ilsolve)", ""]
     for name, program in _programs(emitted):
         parts.append(_py_function(name, program))
         parts.append("")
@@ -273,6 +292,88 @@ static void trig(double lo, double hi, int sine, double *l, double *h) {
     el = nextafter(fmin(a, b), -INFINITY); eh = nextafter(fmax(a, b), INFINITY);
     if (el <= hi && eh >= lo) { if (r == top) oh = 1.0; else ol = -1.0; } }
   *l = ol < -1.0 ? -1.0 : ol; *h = oh > 1.0 ? 1.0 : oh; }
+static void itan_(double al, double ah, double *l, double *h) {
+  double sl, sh, cl, ch;
+  trig(al, ah, 1, &sl, &sh); trig(al, ah, 0, &cl, &ch);
+  DIV(*l, *h, sl, sh, cl, ch) }
+static void iatan_(double al, double ah, double *l, double *h) {
+  *l = nextafter(nextafter(atan(al), -INFINITY), -INFINITY);
+  *h = nextafter(nextafter(atan(ah), INFINITY), INFINITY); }
+static void iatan2_(double yl, double yh, double xl, double xh, double *l, double *h) {
+  if (xl <= 0.0 && xh >= 0.0 && yl <= 0.0 && yh >= 0.0) { bad = 1; *l = -4.0; *h = 4.0; return; }
+  if (xl > 0.0 || yl > 0.0 || yh < 0.0) {
+    double c1 = atan2(yl, xl), c2 = atan2(yl, xh), c3 = atan2(yh, xl), c4 = atan2(yh, xh);
+    double mn = fmin(fmin(c1, c2), fmin(c3, c4)), mx = fmax(fmax(c1, c2), fmax(c3, c4));
+    *l = nextafter(nextafter(mn, -INFINITY), -INFINITY);
+    *h = nextafter(nextafter(mx, INFINITY), INFINITY);
+    return; }
+  double pi_hi = nextafter(nextafter(3.14159265358979323846, INFINITY), INFINITY);
+  *l = -pi_hi; *h = pi_hi; }
+static void isinh_(double al, double ah, double *l, double *h) {
+  *l = nextafter(nextafter(sinh(al), -INFINITY), -INFINITY);
+  *h = nextafter(nextafter(sinh(ah), INFINITY), INFINITY); }
+static void icosh_(double al, double ah, double *l, double *h) {
+  if (al >= 0.0) {
+    double lo = nextafter(nextafter(cosh(al), -INFINITY), -INFINITY);
+    *l = lo < 1.0 ? 1.0 : lo; *h = nextafter(nextafter(cosh(ah), INFINITY), INFINITY); }
+  else if (ah <= 0.0) {
+    double lo = nextafter(nextafter(cosh(ah), -INFINITY), -INFINITY);
+    *l = lo < 1.0 ? 1.0 : lo; *h = nextafter(nextafter(cosh(al), INFINITY), INFINITY); }
+  else {
+    double top = -al > ah ? -al : ah;
+    *l = 1.0; *h = nextafter(nextafter(cosh(top), INFINITY), INFINITY); } }
+static void itanh_(double al, double ah, double *l, double *h) {
+  double lo = nextafter(nextafter(tanh(al), -INFINITY), -INFINITY);
+  double hi = nextafter(nextafter(tanh(ah), INFINITY), INFINITY);
+  *l = lo < -1.0 ? -1.0 : lo; *h = hi > 1.0 ? 1.0 : hi; }
+static double lmid_(double l, double h) { double m = 0.5 * l + 0.5 * h; return m < l ? l : m > h ? h : m; }
+static int lfinv_(int n, const double *a, double *y) {
+  double m[n][2 * n]; int i, j, k;
+  for (i = 0; i < n; i++) for (j = 0; j < 2 * n; j++) m[i][j] = j < n ? a[i * n + j] : (j - n == i ? 1.0 : 0.0);
+  for (k = 0; k < n; k++) { int p = k; double inv;
+    for (i = k + 1; i < n; i++) if (fabs(m[i][k]) > fabs(m[p][k])) p = i;
+    if (m[p][k] == 0.0) return 1;
+    for (j = 0; j < 2 * n; j++) { double x = m[k][j]; m[k][j] = m[p][j]; m[p][j] = x; }
+    inv = 1.0 / m[k][k]; for (j = 0; j < 2 * n; j++) m[k][j] *= inv;
+    for (i = 0; i < n; i++) if (i != k && m[i][k] != 0.0) { double f = m[i][k];
+      for (j = 0; j < 2 * n; j++) m[i][j] -= f * m[k][j]; } }
+  for (i = 0; i < n; i++) for (j = 0; j < n; j++) y[i * n + j] = m[i][n + j];
+  return 0; }
+static void ilsolve_(int n, const double *al, const double *ah, const double *bl, const double *bh,
+                     double *xl, double *xh) {
+  double am[n * n], rm[n * n], bm[n], xt[n], rl[n], rh[n], zl[n], zh[n];
+  double znorm = 0.0, e = 0.0, denom, delta; int i, j, k;
+  for (i = 0; i < n * n; i++) am[i] = lmid_(al[i], ah[i]);
+  for (i = 0; i < n; i++) bm[i] = lmid_(bl[i], bh[i]);
+  if (lfinv_(n, am, rm)) { bad = 4; for (i = 0; i < n; i++) { xl[i] = -INFINITY; xh[i] = INFINITY; } return; }
+  for (i = 0; i < n; i++) { double s = 0.0; for (j = 0; j < n; j++) s += rm[i * n + j] * bm[j]; xt[i] = s; }
+  for (i = 0; i < n; i++) { double lo = bl[i], hi = bh[i], pl, ph;
+    for (j = 0; j < n; j++) { double c = xt[j];
+      if (c >= 0.0) { pl = -((-al[i * n + j]) * c); ph = ah[i * n + j] * c; }
+      else { pl = -((-ah[i * n + j]) * c); ph = al[i * n + j] * c; }
+      SUB(lo, hi, lo, hi, pl, ph) }
+    rl[i] = lo; rh[i] = hi; }
+  for (i = 0; i < n; i++) { double lo = 0.0, hi = 0.0, pl, ph;
+    for (j = 0; j < n; j++) { double c = rm[i * n + j];
+      if (c >= 0.0) { pl = -((-rl[j]) * c); ph = rh[j] * c; }
+      else { pl = -((-rh[j]) * c); ph = rl[j] * c; }
+      ADD(lo, hi, lo, hi, pl, ph) }
+    zl[i] = lo; zh[i] = hi;
+    znorm = fmax(znorm, fmax(fabs(lo), fabs(hi))); }
+  for (i = 0; i < n; i++) { double row = 0.0;
+    for (j = 0; j < n; j++) { double el = i == j ? 1.0 : 0.0, eh = el, pl, ph;
+      for (k = 0; k < n; k++) { double c = rm[i * n + k];
+        if (c >= 0.0) { pl = -((-al[k * n + j]) * c); ph = ah[k * n + j] * c; }
+        else { pl = -((-ah[k * n + j]) * c); ph = al[k * n + j] * c; }
+        SUB(el, eh, el, eh, pl, ph) }
+      row += fmax(fabs(el), fabs(eh)); }
+    if (row > e) e = row; }
+  denom = -(e - 1.0);
+  if (!(e < 1.0) || denom <= 0.0) { bad = 4; for (i = 0; i < n; i++) { xl[i] = -INFINITY; xh[i] = INFINITY; } return; }
+  delta = (e / denom) * znorm;
+  for (i = 0; i < n; i++) {
+    double lo = -((-xt[i]) - zl[i]), hi = xt[i] + zh[i];
+    xl[i] = -(delta - lo); xh[i] = hi + delta; } }
 """
 
 C_IMPLICIT = r"""
@@ -478,6 +579,28 @@ def _c_function(name, program):
             lines.append(f"  ilog_(l[{a[0]}], h[{a[0]}], &l[{i}], &h[{i}]);")
         elif op in ("sin", "cos"):
             lines.append(f"  trig(l[{a[0]}], h[{a[0]}], {1 if op == 'sin' else 0}, &l[{i}], &h[{i}]);")
+        elif op in ("tan", "atan", "sinh", "cosh", "tanh"):
+            lines.append(f"  i{op}_(l[{a[0]}], h[{a[0]}], &l[{i}], &h[{i}]);")
+        elif op == "atan2":
+            lines.append(f"  iatan2_(l[{a[0]}], h[{a[0]}], l[{a[1]}], h[{a[1]}], &l[{i}], &h[{i}]);")
+        elif op == "lsolve":
+            n = a[0]
+            m_idx = a[1 : 1 + n * n]
+            r_idx = a[1 + n * n : 1 + n * n + n]
+            al_s = ", ".join(f"l[{k}]" for k in m_idx)
+            ah_s = ", ".join(f"h[{k}]" for k in m_idx)
+            bl_s = ", ".join(f"l[{k}]" for k in r_idx)
+            bh_s = ", ".join(f"h[{k}]" for k in r_idx)
+            lines.append(
+                f"  double ls_xl_{i}[{n}], ls_xh_{i}[{n}]; "
+                f"{{ const double al_[] = {{{al_s}}}; const double ah_[] = {{{ah_s}}}; "
+                f"const double bl_[] = {{{bl_s}}}; const double bh_[] = {{{bh_s}}}; "
+                f"ilsolve_({n}, al_, ah_, bl_, bh_, ls_xl_{i}, ls_xh_{i}); }} "
+                f"l[{i}] = ls_xl_{i}[0]; h[{i}] = ls_xh_{i}[0];"
+            )
+        elif op == "lget":
+            src, k = a
+            lines.append(f"  l[{i}] = ls_xl_{src}[{k}]; h[{i}] = ls_xh_{src}[{k}];")
         elif op == "guard":
             lines.append(f"  if (l[{a[0]}] < 0.0) bad = 1; l[{i}] = l[{a[0]}]; h[{i}] = h[{a[0]}];")
         else:
@@ -733,8 +856,10 @@ def c_float_function(name, program):
             lines.append(f"{v} -v{a[0]};")
         elif op == "sqr":
             lines.append(f"{v} v{a[0]} * v{a[0]};")
-        elif op in ("sqrt", "sin", "cos"):
+        elif op in ("sqrt", "sin", "cos", "tan", "atan", "sinh", "cosh", "tanh", "exp", "log"):
             lines.append(f"{v} {op}(v{a[0]});")
+        elif op == "atan2":
+            lines.append(f"{v} atan2(v{a[0]}, v{a[1]});")
         elif op == "guard":
             lines.append(f"{v} v{a[0]};")
         else:
@@ -876,6 +1001,88 @@ static void trig(double lo, double hi, int sine, double *l, double *h) {
     el = nextafter(fmin(a, b), -INFINITY); eh = nextafter(fmax(a, b), INFINITY);
     if (el <= hi && eh >= lo) { if (r == top) oh = 1.0; else ol = -1.0; } }
   *l = ol < -1.0 ? -1.0 : ol; *h = oh > 1.0 ? 1.0 : oh; }
+static void itan_(double al, double ah, double *l, double *h) {
+  double sl, sh, cl, ch;
+  trig(al, ah, 1, &sl, &sh); trig(al, ah, 0, &cl, &ch);
+  DIV(*l, *h, sl, sh, cl, ch) }
+static void iatan_(double al, double ah, double *l, double *h) {
+  *l = nextafter(nextafter(atan(al), -INFINITY), -INFINITY);
+  *h = nextafter(nextafter(atan(ah), INFINITY), INFINITY); }
+static void iatan2_(double yl, double yh, double xl, double xh, double *l, double *h) {
+  if (xl <= 0.0 && xh >= 0.0 && yl <= 0.0 && yh >= 0.0) { bad = 1; *l = -4.0; *h = 4.0; return; }
+  if (xl > 0.0 || yl > 0.0 || yh < 0.0) {
+    double c1 = atan2(yl, xl), c2 = atan2(yl, xh), c3 = atan2(yh, xl), c4 = atan2(yh, xh);
+    double mn = fmin(fmin(c1, c2), fmin(c3, c4)), mx = fmax(fmax(c1, c2), fmax(c3, c4));
+    *l = nextafter(nextafter(mn, -INFINITY), -INFINITY);
+    *h = nextafter(nextafter(mx, INFINITY), INFINITY);
+    return; }
+  double pi_hi = nextafter(nextafter(3.14159265358979323846, INFINITY), INFINITY);
+  *l = -pi_hi; *h = pi_hi; }
+static void isinh_(double al, double ah, double *l, double *h) {
+  *l = nextafter(nextafter(sinh(al), -INFINITY), -INFINITY);
+  *h = nextafter(nextafter(sinh(ah), INFINITY), INFINITY); }
+static void icosh_(double al, double ah, double *l, double *h) {
+  if (al >= 0.0) {
+    double lo = nextafter(nextafter(cosh(al), -INFINITY), -INFINITY);
+    *l = lo < 1.0 ? 1.0 : lo; *h = nextafter(nextafter(cosh(ah), INFINITY), INFINITY); }
+  else if (ah <= 0.0) {
+    double lo = nextafter(nextafter(cosh(ah), -INFINITY), -INFINITY);
+    *l = lo < 1.0 ? 1.0 : lo; *h = nextafter(nextafter(cosh(al), INFINITY), INFINITY); }
+  else {
+    double top = -al > ah ? -al : ah;
+    *l = 1.0; *h = nextafter(nextafter(cosh(top), INFINITY), INFINITY); } }
+static void itanh_(double al, double ah, double *l, double *h) {
+  double lo = nextafter(nextafter(tanh(al), -INFINITY), -INFINITY);
+  double hi = nextafter(nextafter(tanh(ah), INFINITY), INFINITY);
+  *l = lo < -1.0 ? -1.0 : lo; *h = hi > 1.0 ? 1.0 : hi; }
+static double lmid_(double l, double h) { double m = 0.5 * l + 0.5 * h; return m < l ? l : m > h ? h : m; }
+static int lfinv_(int n, const double *a, double *y) {
+  double m[n][2 * n]; int i, j, k;
+  for (i = 0; i < n; i++) for (j = 0; j < 2 * n; j++) m[i][j] = j < n ? a[i * n + j] : (j - n == i ? 1.0 : 0.0);
+  for (k = 0; k < n; k++) { int p = k; double inv;
+    for (i = k + 1; i < n; i++) if (fabs(m[i][k]) > fabs(m[p][k])) p = i;
+    if (m[p][k] == 0.0) return 1;
+    for (j = 0; j < 2 * n; j++) { double x = m[k][j]; m[k][j] = m[p][j]; m[p][j] = x; }
+    inv = 1.0 / m[k][k]; for (j = 0; j < 2 * n; j++) m[k][j] *= inv;
+    for (i = 0; i < n; i++) if (i != k && m[i][k] != 0.0) { double f = m[i][k];
+      for (j = 0; j < 2 * n; j++) m[i][j] -= f * m[k][j]; } }
+  for (i = 0; i < n; i++) for (j = 0; j < n; j++) y[i * n + j] = m[i][n + j];
+  return 0; }
+static void ilsolve_(int n, const double *al, const double *ah, const double *bl, const double *bh,
+                     double *xl, double *xh) {
+  double am[n * n], rm[n * n], bm[n], xt[n], rl[n], rh[n], zl[n], zh[n];
+  double znorm = 0.0, e = 0.0, denom, delta; int i, j, k;
+  for (i = 0; i < n * n; i++) am[i] = lmid_(al[i], ah[i]);
+  for (i = 0; i < n; i++) bm[i] = lmid_(bl[i], bh[i]);
+  if (lfinv_(n, am, rm)) { bad = 4; for (i = 0; i < n; i++) { xl[i] = -INFINITY; xh[i] = INFINITY; } return; }
+  for (i = 0; i < n; i++) { double s = 0.0; for (j = 0; j < n; j++) s += rm[i * n + j] * bm[j]; xt[i] = s; }
+  for (i = 0; i < n; i++) { double lo = bl[i], hi = bh[i], pl, ph;
+    for (j = 0; j < n; j++) { double c = xt[j];
+      if (c >= 0.0) { pl = nextafter(al[i * n + j] * c, -INFINITY); ph = nextafter(ah[i * n + j] * c, INFINITY); }
+      else { pl = nextafter(ah[i * n + j] * c, -INFINITY); ph = nextafter(al[i * n + j] * c, INFINITY); }
+      SUB(lo, hi, lo, hi, pl, ph) }
+    rl[i] = lo; rh[i] = hi; }
+  for (i = 0; i < n; i++) { double lo = 0.0, hi = 0.0, pl, ph;
+    for (j = 0; j < n; j++) { double c = rm[i * n + j];
+      if (c >= 0.0) { pl = nextafter(rl[j] * c, -INFINITY); ph = nextafter(rh[j] * c, INFINITY); }
+      else { pl = nextafter(rh[j] * c, -INFINITY); ph = nextafter(rl[j] * c, INFINITY); }
+      ADD(lo, hi, lo, hi, pl, ph) }
+    zl[i] = lo; zh[i] = hi;
+    znorm = fmax(znorm, fmax(fabs(lo), fabs(hi))); }
+  for (i = 0; i < n; i++) { double row = 0.0;
+    for (j = 0; j < n; j++) { double el = i == j ? 1.0 : 0.0, eh = el, pl, ph;
+      for (k = 0; k < n; k++) { double c = rm[i * n + k];
+        if (c >= 0.0) { pl = nextafter(al[k * n + j] * c, -INFINITY); ph = nextafter(ah[k * n + j] * c, INFINITY); }
+        else { pl = nextafter(ah[k * n + j] * c, -INFINITY); ph = nextafter(al[k * n + j] * c, INFINITY); }
+        SUB(el, eh, el, eh, pl, ph) }
+      row = nextafter(row + fmax(fabs(el), fabs(eh)), INFINITY); }
+    if (row > e) e = row; }
+  denom = nextafter(1.0 - e, -INFINITY);
+  if (!(e < 1.0) || denom <= 0.0) { bad = 4; for (i = 0; i < n; i++) { xl[i] = -INFINITY; xh[i] = INFINITY; } return; }
+  delta = nextafter(nextafter(e / denom, INFINITY) * znorm, INFINITY);
+  for (i = 0; i < n; i++) {
+    xl[i] = nextafter(nextafter(xt[i] + zl[i], -INFINITY) - delta, -INFINITY);
+    xh[i] = nextafter(nextafter(xt[i] + zh[i], INFINITY) + delta, INFINITY); } }
 """
 
 
