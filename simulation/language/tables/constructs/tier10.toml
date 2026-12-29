@@ -321,7 +321,7 @@ word = "gauge"
 forms = ["gauge <name> on <grid>"]
 slots.name = { type = "text", required = true }
 slots.grid = { type = "ref grid", required = true, assumption = "A10.44" }
-slots.group = { type = "word: u1 | z2 | z3 | z4 | z5 | z6 | su2", required = false, default = "u1", assumption = "A10.44", words = { u1 = { tier = "10", assumption = "A10.44", engine = "u1" }, z2 = { tier = "10", assumption = "A10.44", engine = "z2" }, z3 = { tier = "10", assumption = "A10.44", engine = "z3" }, z4 = { tier = "10", assumption = "A10.44", engine = "z4" }, z5 = { tier = "10", assumption = "A10.44", engine = "z5" }, z6 = { tier = "10", assumption = "A10.44", engine = "z6" }, su2 = { tier = "10", assumption = "A10.44", engine = "su2" } } }
+slots.group = { type = "word: u1 | z2 | z3 | z4 | z5 | z6 | su2 | su3", required = false, default = "u1", assumption = "A10.44", words = { u1 = { tier = "10", assumption = "A10.44", engine = "u1" }, z2 = { tier = "10", assumption = "A10.44", engine = "z2" }, z3 = { tier = "10", assumption = "A10.44", engine = "z3" }, z4 = { tier = "10", assumption = "A10.44", engine = "z4" }, z5 = { tier = "10", assumption = "A10.44", engine = "z5" }, z6 = { tier = "10", assumption = "A10.44", engine = "z6" }, su2 = { tier = "10", assumption = "A10.44", engine = "su2" }, su3 = { tier = "10", assumption = "A10.44", engine = "su3" } } }
 phase = 3
 once = false
 tier = "10"
@@ -356,3 +356,113 @@ constraints = """
 The term is in 1/m^3 and reads no rate (E441, E447). The world holds no density, equation, body or potential (A10.39 at the build). The two-point function is measured on a periodic grid. A run whose autocorrelation window does not close within half its sweeps is refused (A10.40).
 """
 example = "axes 1\ngrid line\n  domain from 0 m to 32 m\n  cells 32\n  section 1 m^2\nfield phi on line\n  start 0\neuclidean free = (1 m^2 * phi.x^2 / 2 + phi^2 / 8) / (1 m^3)\n  sweeps 20000\n  thermalise 2000\n  seed 1"
+
+[[construct]]
+word = "fluid_box"
+forms = ["fluid_box <name>"]
+slots.name = { type = "text", required = true }
+slots.nx = { type = "count", required = false, default = "20", assumption = "A10.37" }
+slots.ny = { type = "count", required = false, default = "20", assumption = "A10.37" }
+slots.viscosity = { type = "number", required = false, default = "0.01", assumption = "A10.37" }
+slots.lid_speed = { type = "number", required = false, default = "1.0", assumption = "A10.37" }
+slots.length = { type = "number", required = false, default = "1.0", assumption = "A10.37" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.37"
+declares = "field"
+calls = [
+  { method = "add_fluid_box", args = { name = "name", nx = "nx", ny = "ny", viscosity = "viscosity", lid_speed = "lid_speed", length = "length" } },
+]
+example = "fluid_box Cavity\n  nx 20\n  ny 20\n  viscosity 0.01\n  lid_speed 1.0"
+
+[[construct]]
+word = "acoustic_box"
+forms = ["acoustic_box <name>"]
+slots.name = { type = "text", required = true }
+slots.nx = { type = "count", required = false, default = "20", assumption = "A10.37" }
+slots.ny = { type = "count", required = false, default = "20", assumption = "A10.37" }
+slots.sound_speed = { type = "number", required = false, default = "343.0", assumption = "A10.37" }
+slots.length = { type = "number", required = false, default = "1.0", assumption = "A10.37" }
+slots.amplitude = { type = "number", required = false, default = "1.0", assumption = "A10.37" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.37"
+declares = "field"
+calls = [
+  { method = "add_acoustic_box", args = { name = "name", nx = "nx", ny = "ny", sound_speed = "sound_speed", length = "length", amplitude = "amplitude" } },
+]
+example = "acoustic_box Room\n  nx 24\n  ny 24\n  sound_speed 343.0\n  length 1.0"
+
+[[construct]]
+word = "dirac_field"
+forms = ["dirac_field <name>"]
+slots.name = { type = "text", required = true }
+slots.cells = { type = "count", required = false, default = "64", assumption = "A10.32" }
+slots.length = { type = "number", required = false, default = "10.0", assumption = "A10.32" }
+slots.mass = { type = "number", required = false, default = "1.0", assumption = "A10.32" }
+slots.step_height = { type = "number", required = false, default = "0.0", assumption = "A10.32" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.32"
+declares = "field"
+calls = [
+  { method = "add_dirac_field", args = { name = "name", cells = "cells", length = "length", mass = "mass", step_height = "step_height" } },
+]
+example = "dirac_field Spinor\n  cells 64\n  length 10.0\n  mass 1.0"
+
+[[construct]]
+word = "eigen_well"
+forms = ["eigen_well <name>"]
+slots.name = { type = "text", required = true }
+slots.kind = { type = "word: harmonic | anharmonic | radial_coulomb | helium_hf", required = false, default = "harmonic", assumption = "A10.32", words = { harmonic = { tier = "10", assumption = "A10.32", engine = "harmonic" }, anharmonic = { tier = "10", assumption = "A10.32", engine = "anharmonic" }, radial_coulomb = { tier = "10", assumption = "A10.32", engine = "radial_coulomb" }, helium_hf = { tier = "10", assumption = "A10.32", engine = "helium_hf" } } }
+slots.cells = { type = "count", required = false, default = "160", assumption = "A10.32" }
+slots.levels = { type = "count", required = false, default = "4", assumption = "A10.32" }
+slots.charge = { type = "number", required = false, default = "2.0", assumption = "A10.32" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.32"
+declares = "field"
+calls = [
+  { method = "add_eigen_well", args = { name = "name", kind = "kind", cells = "cells", levels = "levels", charge = "charge" } },
+]
+example = "eigen_well Helium\n  kind helium_hf\n  cells 200\n  charge 2.0"
+
+[[construct]]
+word = "rg_flow"
+forms = ["rg_flow <name>"]
+slots.name = { type = "text", required = true }
+slots.theory = { type = "word: qcd | qed | casimir", required = false, default = "qcd", assumption = "A10.41", words = { qcd = { tier = "10", assumption = "A10.41", engine = "qcd" }, qed = { tier = "10", assumption = "A10.41", engine = "qed" }, casimir = { tier = "10", assumption = "A10.41", engine = "casimir" } } }
+slots.coupling = { type = "number", required = false, default = "0.118", assumption = "A10.41" }
+slots.from_scale = { type = "number", required = false, default = "91.1876", assumption = "A10.41" }
+slots.to_scale = { type = "number", required = false, default = "1000.0", assumption = "A10.41" }
+slots.flavors = { type = "count", required = false, default = "5", assumption = "A10.41" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.41"
+declares = "field"
+calls = [
+  { method = "add_rg_flow", args = { name = "name", theory = "theory", coupling = "coupling", from_scale = "from_scale", to_scale = "to_scale", flavors = "flavors" } },
+]
+example = "rg_flow Strong\n  theory qcd\n  coupling 0.118\n  from_scale 91.1876\n  to_scale 1000.0\n  flavors 5"
+
+[[construct]]
+word = "bssn_spacetime"
+forms = ["bssn_spacetime <name>"]
+slots.name = { type = "text", required = true }
+slots.mass = { type = "number", required = false, default = "1.0", assumption = "A10.37" }
+slots.extent = { type = "number", required = false, default = "3.0", assumption = "A10.37" }
+slots.resolution = { type = "number", required = false, default = "0.5", assumption = "A10.37" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.37"
+declares = "field"
+calls = [
+  { method = "add_bssn_spacetime", args = { name = "name", mass = "mass", extent = "extent", resolution = "resolution" } },
+]
+example = "bssn_spacetime Puncture\n  mass 1.0\n  extent 3.0\n  resolution 0.5"

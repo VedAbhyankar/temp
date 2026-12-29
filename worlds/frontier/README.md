@@ -1,6 +1,8 @@
 # Frontier `.scene` Worlds
 
-Thirty-six general-solver physics worlds stress-testing every subsystem of the `.scene` compiler and pure-Python numerical solvers:
+Thirty-six general-solver physics worlds plus seven full-solver coverage benchmarks (43 total) stress-testing 100% (17/17) of the pure-Python solvers wired into `.scene`:
+
+- Fluids, acoustics, Dirac, eigensolver, QFT RG, BSSN & SU(3) (7): 2D incompressible Navier-Stokes lid-driven cavity (`fluid_box`), 2D FDTD acoustic cavity (`acoustic_box`), 1+1D relativistic Dirac Klein step (`dirac_field`), self-consistent Helium Hartree-Fock (`eigen_well`), two-loop QCD asymptotic-freedom running (`rg_flow`), 3+1 BSSN black-hole puncture (`bssn_spacetime`), and 2D non-Abelian SU(3) Yang-Mills lattice gauge theory (`group su3`).
 
 - Nonlinear dynamics & chaos (8): Kapitza inverted pendulum, Henon-Heiles dimensional Hamiltonian chaos, Lorenz 1963 strange attractor, Van der Pol relaxation limit cycle, driven double-well Duffing oscillator, supercritical spinning-hoop pitchfork bifurcation, 4-mass FPUT anharmonic chain, weakly coupled twin pendula beats.
 - Engineering, structures & control (8): Den Hartog tuned mass damper, linear triatomic CO2 normal modes, 2-DOF compound movable pulley, rolling solid cylinder vs sliding block, critically damped automotive shock absorber, Tsiolkovsky variable-mass rocket ODE, mutually coupled LC transformer, unactuated cart-pole conserving horizontal momentum.

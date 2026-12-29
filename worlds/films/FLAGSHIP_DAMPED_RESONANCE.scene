@@ -1,4 +1,4 @@
-scene "Underdamped harmonic oscillator phase spiral (flagship 60fps)"
+scene "Underdamped 2D harmonic oscillator spiral (flagship 60fps)"
   description "A 2D harmonic oscillator with Rayleigh viscous dissipation spirals smoothly toward the origin as mechanical energy transfers irreversibly into thermal entropy."
   no_evidence "illustrative Rayleigh dissipation showcase"
 
@@ -6,11 +6,12 @@ tier 10
 
 axes 2
 step 0.002 s
+theory newtonian
 
 body Bob
   mass 1 kg
   place (1.2 m, 0 m)
-  velocity (0 m/s, 1.5 m/s)
+  velocity (0 m/s, 1.8 m/s)
 
 potential spring = 1 / 2 * 9 N/m * (Bob.x^2 + Bob.y^2)
 dissipation drag = 1 / 2 * 0.45 N s/m * (Bob.v.x^2 + Bob.v.y^2)

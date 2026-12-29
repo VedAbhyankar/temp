@@ -226,6 +226,26 @@ def _extract_from_reference(ran, max_frames: int) -> list[WorldState]:
         if fields_map:
             return [WorldState(t=t_final, fields=fields_map)]
 
+    # 5. General pure-Python solver adapters (`scene._general_solvers`)
+    gs_map = getattr(scene, "_general_solvers", None) or {}
+    if gs_map:
+        first_gs = next(iter(gs_map.values()))
+        trace = list(getattr(first_gs, "trace", None) or ())
+        if trace:
+            indices = _downsample_indices(len(trace), max_frames)
+            q_lbl, p_lbl = getattr(first_gs, "labels", ("q", "p", "1", "1"))[:2]
+            frames = []
+            for k in indices:
+                t_i, q_i, p_i = trace[k]
+                frames.append(
+                    WorldState(
+                        t=float(t_i),
+                        coords={first_gs.name: [float(q_i), float(p_i)]},
+                        scalars={q_lbl: float(q_i), p_lbl: float(p_i)},
+                    )
+                )
+            return frames
+
     return []
 
 

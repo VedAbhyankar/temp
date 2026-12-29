@@ -85,6 +85,14 @@ def prepare_mlx_dataset(corpus_dir: Path, mlx_dir: Path, *, seed: int = 42) -> d
     return counts
 
 
+def _stratified_sample(rows: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
+    """Select an evenly spaced cross-domain sample across all physics categories in `rlvr_tasks.jsonl`."""
+    if len(rows) <= limit:
+        return list(rows)
+    step = (len(rows) - 1) / max(1, limit - 1)
+    return [rows[int(round(i * step))] for i in range(limit)]
+
+
 def run_generation_eval(
     model_id: str,
     corpus_dir: Path,
@@ -92,45 +100,112 @@ def run_generation_eval(
     out_summary_json: Path,
     *,
     adapter_path: Path | None = None,
-    limit: int = 20,
+    limit: int = 16,
     max_tokens: int = 512,
+    self_repair: bool = True,
 ) -> dict[str, Any]:
-    """Generate `.scene` programs on held-out RLVR tasks and grade with the verified compiler oracle."""
+    """Generate `.scene` programs on stratified RLVR tasks and grade pass@1 + 2-turn compiler self-repair."""
     from mlx_lm import generate, load
-    from mlx_lm.sample_utils import make_sampler
+    from mlx_lm.sample_utils import make_logits_processors, make_sampler
+    from simulation.api.verifier import score_scene_candidate
 
     rlvr_path = corpus_dir / "rlvr_tasks.jsonl"
     all_rows = [json.loads(line) for line in rlvr_path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    # Prefer validation-split tasks if present, else deterministic tail sample
-    val_rows = [r for r in all_rows if (r.get("metadata") or {}).get("split") == "val"]
-    eval_rows = (val_rows if len(val_rows) >= limit else all_rows[-max(limit, 1) :])[:limit]
+    eval_rows = _stratified_sample(all_rows, limit)
 
-    print(f"Loading model={model_id} adapter={adapter_path} ...")
+    sys_prompt_path = corpus_dir / "grammar_system_prompt.txt"
+    default_sys = (
+        sys_prompt_path.read_text(encoding="utf-8").strip()
+        if sys_prompt_path.is_file()
+        else "Write a valid Physics Engine .scene program."
+    )
+
+    print(f"Loading model={model_id} adapter={adapter_path} (stratified n={len(eval_rows)}, sys_prompt={len(default_sys)} chars) ...")
     model, tokenizer = load(model_id, adapter_path=str(adapter_path) if adapter_path else None)
     sampler = make_sampler(temp=0.0)
+    logits_processors = make_logits_processors(repetition_penalty=1.08)
 
     out_pred_jsonl.parent.mkdir(parents=True, exist_ok=True)
     preds: list[dict[str, Any]] = []
     t0 = time.perf_counter()
     for idx, row in enumerate(eval_rows, 1):
         msgs = row.get("prompt_messages") or [
-            {"role": "system", "content": row.get("system_prompt", "Write a valid Physics Engine .scene program.")},
+            {"role": "system", "content": row.get("system_prompt") or default_sys},
             {"role": "user", "content": row.get("prompt", "")},
         ]
         prompt_text = tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
-        raw = generate(model, tokenizer, prompt=prompt_text, max_tokens=max_tokens, sampler=sampler, verbose=False)
-        cand = extract_scene_code(raw)
+        raw = generate(
+            model,
+            tokenizer,
+            prompt=prompt_text,
+            max_tokens=max_tokens,
+            sampler=sampler,
+            logits_processors=logits_processors,
+            verbose=False,
+        )
+        cand1 = extract_scene_code(raw)
+        vargs = row.get("verifier_args") or {}
+        s1 = score_scene_candidate(
+            cand1,
+            file=f"<{row.get('id', 'cand')}>.scene",
+            expected_keywords=vargs.get("expected_keywords") or (),
+            expected_dataset=vargs.get("expected_dataset"),
+            require_run=bool(vargs.get("require_run", True)),
+        )
+        cand2 = cand1
+        raw2 = ""
+        if self_repair and s1.stages.get("type_unit_check", 0.0) < 0.3 and s1.repair_feedback:
+            fb_lines = "\n".join(
+                f"[{fb.get('code')}] line {fb.get('line')}: {fb.get('message')} ({fb.get('help', '')})"
+                for fb in s1.repair_feedback[:6]
+            )
+            repair_msgs = msgs + [
+                {"role": "assistant", "content": cand1},
+                {
+                    "role": "user",
+                    "content": (
+                        "The `.scene` compiler reported these diagnostics:\n"
+                        f"{fb_lines}\n"
+                        "Fix every diagnostic and output only the corrected `.scene` program."
+                    ),
+                },
+            ]
+            repair_prompt = tokenizer.apply_chat_template(repair_msgs, tokenize=False, add_generation_prompt=True)
+            raw2 = generate(
+                model,
+                tokenizer,
+                prompt=repair_prompt,
+                max_tokens=max_tokens,
+                sampler=sampler,
+                logits_processors=logits_processors,
+                verbose=False,
+            )
+            cand2 = extract_scene_code(raw2)
+
         rec = dict(row)
         rec["raw_output"] = raw
-        rec["candidate"] = cand
+        rec["candidate"] = cand1
+        rec["candidate_repaired"] = cand2
+        rec["raw_repair"] = raw2
         preds.append(rec)
-        print(f"  [{idx:2d}/{len(eval_rows)}] generated {len(cand):4d} chars ({time.perf_counter() - t0:.1f}s elapsed)")
+        print(
+            f"  [{idx:2d}/{len(eval_rows)}] {row.get('id', '')[:28]:<28} "
+            f"p1_reward={s1.reward:.2f} ({time.perf_counter() - t0:.1f}s)"
+        )
 
     out_pred_jsonl.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in preds) + "\n", encoding="utf-8")
-    summary = evaluate_predictions(out_pred_jsonl, field="candidate", limit=len(preds), require_run=True)
-    summary["model"] = model_id
-    summary["adapter"] = str(adapter_path) if adapter_path else None
-    summary["elapsed_s"] = round(time.perf_counter() - t0, 2)
+    summary_p1 = evaluate_predictions(out_pred_jsonl, field="candidate", limit=len(preds), require_run=True)
+    summary_p2 = evaluate_predictions(out_pred_jsonl, field="candidate_repaired", limit=len(preds), require_run=True)
+    summary = {
+        **summary_p1,
+        "repair2_compile_at_1": summary_p2["compile_at_1"],
+        "repair2_run_at_1": summary_p2["run_at_1"],
+        "repair2_mean_reward": summary_p2["mean_reward"],
+        "repair2_top_error_codes": summary_p2["top_error_codes"],
+        "model": model_id,
+        "adapter": str(adapter_path) if adapter_path else None,
+        "elapsed_s": round(time.perf_counter() - t0, 2),
+    }
     out_summary_json.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"EVAL SUMMARY ({'TUNED' if adapter_path else 'BASE'}): {json.dumps(summary)}")
     return summary

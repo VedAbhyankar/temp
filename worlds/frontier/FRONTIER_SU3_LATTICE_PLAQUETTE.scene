@@ -1,0 +1,26 @@
+scene "Two-dimensional non-Abelian SU(3) Yang-Mills lattice gauge theory"
+  description "2D pure SU(3) QCD lattice gauge theory at coupling beta = 6.0 on a 6x6 periodic lattice, sampled via Cabibbo-Marinari embedded SU(2) subgroup Metropolis updates."
+  no_evidence "2D pure SU(3) Yang-Mills lattice Wilson plaquette benchmark"
+
+tier 17c
+
+let beta = 6
+
+axes 2
+step 1 s
+
+grid lattice
+  domain from (0 m, 0 m) to (6 m, 6 m)
+  cells 6
+  boundary periodic
+  section 1 m
+gauge U on lattice
+  group su3
+euclidean wilson = beta * (1 - U.plaquette) / (1 m^3)
+  sweeps 300
+  thermalise 60
+  seed 11
+
+stop at 1 s
+
+ask U.plaquette

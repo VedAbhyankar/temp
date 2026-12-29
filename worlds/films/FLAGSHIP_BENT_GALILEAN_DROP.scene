@@ -1,6 +1,6 @@
-scene "Projectile fan: complementary launch angles 30, 45, and 60 degrees (flagship 60fps)"
-  description "Three balls launched at 30, 45, and 60 degrees with equal speed 20 m/s under Earth's gravity: 30 and 60 degrees land at identical range while 45 degrees maximizes range."
-  no_evidence "classical kinematics range symmetry showcase"
+scene "Projectile fan: 30, 45, and 60 degrees (flagship 60fps)"
+  description "Three 1 kg balls launched at 20 m/s at 30, 45, and 60 degrees under Earth gravity, each resting cleanly on the ground at y = 0 m so the exact range match of 30 and 60 degrees is clear."
+  no_evidence "classical kinematics complementary-angle range symmetry showcase"
 
 tier 1
 
@@ -23,12 +23,18 @@ body High60
   velocity polar(20 m/s, 60 deg)
   mass 1 kg
 
-stop at 3.55 s
+watch land30: Low30.y reaches 0 m
+rest Low30 from land30
+watch land45: Mid45.y reaches 0 m
+rest Mid45 from land45
+watch land60: High60.y reaches 0 m
+rest High60 from land60
+stop when land60
 
 film fps 60 size 1920 x 1080
 shot layout plane from 0 s to 3.55 s seconds 7
-caption at 0.5 s "Equal speed 20 m/s launched at 30, 45, and 60 degrees under Earth gravity."
-caption at 3.8 s "Complementary angles 30 and 60 degrees land at the exact same horizontal range."
+caption at 0.5 s "Three projectiles launched at 20 m/s at 30, 45, and 60 degrees under Earth gravity."
+caption at 3.8 s "Complementary 30 and 60 degree launches land on the exact same spot (35.28 m); 45 reaches 40.73 m."
 still at 1 s
 still at 3.5 s
 still at 6 s

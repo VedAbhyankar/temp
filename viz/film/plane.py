@@ -240,6 +240,11 @@ class View:
                 mid = 0.5 * (self.a0 + self.a1)
                 self.a0, self.a1 = mid - 0.5 * MIN_ACROSS * up_span, mid + 0.5 * MIN_ACROSS * up_span
                 a_span = self.a1 - self.a0
+            if up_span < 0.36 * a_span:  # keep wide/1D scenes from collapsing into a thin horizontal strip
+                mid_u = 0.5 * (self.u0 + self.u1)
+                half_u = 0.5 * 0.36 * a_span
+                self.u0, self.u1 = mid_u - half_u, mid_u + half_u
+                up_span = self.u1 - self.u0
         self.scale = min(FILL * self.region.width() / a_span, FILL * self.region.height() / up_span)
         w, h = self.scale * a_span, self.scale * up_span
         gap, side = 0.06 * width, 0.17 * width

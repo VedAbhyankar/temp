@@ -1,0 +1,18 @@
+scene "Three-plus-one BSSN numerical relativity black-hole puncture evolution"
+  description "Constructs a single Schwarzschild black-hole puncture slice and steps the 3+1 BSSN Einstein field equations directly from .scene, monitoring the 1+log lapse minimum and Hamiltonian constraint L2 norm."
+  no_evidence "3+1 BSSN moving-puncture numerical relativity benchmark"
+
+tier 10
+
+axes 3
+step 0.1 s
+
+bssn_spacetime Puncture
+  mass 1.0
+  extent 3.0
+  resolution 0.5
+
+stop at 0.3 s
+
+ask lapse_min = Puncture.lapse_min
+ask ham_l2 = Puncture.hamiltonian_l2

@@ -558,6 +558,35 @@ def field_panels(scene):
     return out
 
 
+def general_solver_panels(scene):
+    """Phase-space diagnostic panels for general solver adapters (`scene._general_solvers`)."""
+    gs_map = getattr(scene, "_general_solvers", None) or {}
+    out = []
+    for name, gs in gs_map.items():
+        trace = list(getattr(gs, "trace", None) or ())
+        if len(trace) < 2:
+            continue
+        q_lbl, p_lbl, q_unit, p_unit = getattr(gs, "labels", ("q", "p", "1", "1"))
+        path = _thin([(float(t), float(q), float(p)) for t, q, p in trace])
+        box = _extent(path)
+        out.append({
+            "name": f"{name} ({getattr(gs, 'kind', 'solver')})",
+            "body": None,
+            "q_label": q_lbl,
+            "p_label": p_lbl,
+            "q_unit": q_unit,
+            "p_unit": p_unit,
+            "path": path,
+            "box": box,
+            "field": [],
+            "fixed": [],
+            "separatrix": [],
+            "marks": [],
+            "note": f"general pure-Python solver trajectory ({getattr(gs, 'kind', 'solver')})",
+        })
+    return out
+
+
 def panels(scene, names=None, pairs=None, flow=True):
     """The panels of a run's Scene: its action worlds' coordinates, its bodies' axes, plus ODE and field phase panels."""
     found = []
@@ -568,7 +597,7 @@ def panels(scene, names=None, pairs=None, flow=True):
             found += action_panels(record, occurrences)
     found = found + scene_panels(scene, names)
     if not found:
-        found = equation_panels(scene) + field_panels(scene)
+        found = equation_panels(scene) + field_panels(scene) + general_solver_panels(scene)
     found = chosen(found, pairs)
     for panel in found:
         work = panel.pop("flow", None)

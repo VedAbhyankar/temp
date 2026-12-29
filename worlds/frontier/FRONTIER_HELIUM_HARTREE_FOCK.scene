@@ -1,0 +1,20 @@
+scene "Self-consistent Helium Hartree-Fock atomic ground state"
+  description "Solves the coupled radial Hartree-Fock integrodifferential equations for neutral Helium (Z = 2) on a 200-point radial mesh, recovering the Hartree-Fock energy E_HF = -2.86 Ha directly from first principles."
+  no_evidence "self-consistent radial Hartree-Fock benchmark for neutral Helium"
+
+tier 10
+
+axes 1
+step 1 s
+
+eigen_well Helium
+  kind helium_hf
+  cells 200
+  levels 3
+  charge 2.0
+
+stop at 1 s
+
+ask total_energy_Ha = Helium.ground
+ask orbital_1s_Ha = Helium.first
+ask coulomb_J_Ha = Helium.second

@@ -89,19 +89,30 @@ def draw_end(painter, size, scene, title, shot, alpha=1.0):
     painter.setFont(theme.sans(24 * s, QFont.Weight.Medium))
     painter.drawText(QPointF(left, 0.20 * height), "END OF THE RUN")
     painter.setPen(palette.ink)
-    painter.setFont(theme.sans(56 * s, QFont.Weight.DemiBold))
-    painter.drawText(QPointF(left, 0.285 * height), title or "")
+    title_text = title or ""
+    title_font = theme.sans(52 * s, QFont.Weight.DemiBold)
+    title_lines = _wrapped(title_text, title_font, 0.78 * width)
+    if len(title_lines) > 1:
+        title_font = theme.sans(42 * s, QFont.Weight.DemiBold)
+        title_lines = _wrapped(title_text, title_font, 0.78 * width)[:2]
+    painter.setFont(title_font)
+    for k, line in enumerate(title_lines):
+        painter.drawText(QPointF(left, 0.275 * height + k * 54 * s), line)
+    rule_y = 0.315 * height + max(0, len(title_lines) - 1) * 54 * s
     painter.setPen(QPen(palette.series[0], 5 * s, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-    painter.drawLine(QPointF(left, 0.325 * height), QPointF(left + 120 * s, 0.325 * height))
+    painter.drawLine(QPointF(left, rule_y), QPointF(left + 120 * s, rule_y))
     clock = min(scene.time.value, shot["clock"][1])  # the film's end: the firing, inside the last step
-    painter.setFont(theme.sans(30 * s))
+    painter.setFont(theme.sans(28 * s))
     painter.setPen(palette.dim)
     energy = film_readings.plane_energy(scene, clock)
-    stop_lbl = readings.stop_label(scene)
-    stop_line = f"Stopped {stop_lbl}." if stop_lbl.startswith("at t =") else f"Stopped {stop_lbl}, at t = {clock:.6g} s."
+    stop_lbl = readings.stop_label(scene).strip()
+    if "t =" in stop_lbl or stop_lbl.startswith("at "):
+        stop_line = f"Stopped {stop_lbl}."
+    else:
+        stop_line = f"Stopped {stop_lbl}, at t = {clock:.6g} s."
     if energy is not None:
         stop_line += f"   E = {energy[2]:.4g} J  (T = {energy[0]:.4g} J, U = {energy[1]:.4g} J)"
-    painter.drawText(QPointF(left, 0.395 * height), stop_line)
+    painter.drawText(QPointF(left, rule_y + 66 * s), stop_line)
     view = plane.View(scene, shot, size)
     axes = min(scene.axes, 3)
     names = plane.AXIS_NAMES + tuple(f"x{k}" for k in range(4, 40))

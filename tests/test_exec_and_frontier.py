@@ -52,3 +52,27 @@ def test_frontier_analytic_benchmarks():
     assert rk.ok
     rvals = {a["name"]: a["value"]["value"] for a in rk.answers}
     assert abs(rvals["burnout_speed"] - rvals["tsiolkovsky_exact"]) < 1e-3
+
+
+def test_all_newly_wired_general_solvers_in_scene_language():
+    """Verify 100% solver wiring: Navier-Stokes, Acoustics2D, Dirac1D, Helium HF, QCD RG, BSSN, and SU(3)."""
+    targets = [
+        ("worlds/frontier/FRONTIER_NAVIER_STOKES_CAVITY.scene", "cavity_divergence", lambda v: abs(v) < 1e-6),
+        ("worlds/frontier/FRONTIER_ACOUSTIC_CAVITY_2D.scene", "probe_p", lambda v: abs(v) > 1e-3),
+        ("worlds/frontier/FRONTIER_DIRAC_KLEIN_STEP.scene", "spinor_norm", lambda v: abs(v - 1.0) < 1e-4),
+        ("worlds/frontier/FRONTIER_HELIUM_HARTREE_FOCK.scene", "total_energy_Ha", lambda v: -2.90 < v < -2.75),
+        ("worlds/frontier/FRONTIER_QCD_RG_RUNNING.scene", "alpha_s_1TeV", lambda v: 0.080 < v < 0.095),
+        ("worlds/frontier/FRONTIER_BSSN_BLACK_HOLE_PUNCTURE.scene", "ham_l2", lambda v: 0.0 <= v < 0.1),
+    ]
+    for rel, key, check in targets:
+        src = (ROOT / rel).read_text(encoding="utf-8")
+        r = pe.run_scene(src, file=rel)
+        assert r.ok, f"{rel} failed: {r.report}"
+        vals = {a["name"]: a["value"]["value"] for a in r.answers}
+        assert check(vals[key]), f"{rel} {key}={vals[key]} out of expected range"
+        ph = pe.phase_svg(src, file=rel)
+        assert ph["ok"] and ph["panels"] >= 1
+
+    su3_src = (ROOT / "worlds/frontier/FRONTIER_SU3_LATTICE_PLAQUETTE.scene").read_text(encoding="utf-8")
+    su3 = pe.run_scene(su3_src, file="su3.scene")
+    assert su3.ok and 0.2 < su3.answers[0]["value"]["value"] < 0.8

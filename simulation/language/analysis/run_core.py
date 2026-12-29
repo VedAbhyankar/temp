@@ -43,6 +43,14 @@ NAMED_BY_THEIR_NAME = {
     "add_universe": "universe",
     "add_comoving_galaxy": "comoving_galaxy",
 }
+GENERAL_SOLVER_FIELDS = (
+    "add_fluid_box",
+    "add_acoustic_box",
+    "add_dirac_field",
+    "add_eigen_well",
+    "add_rg_flow",
+    "add_bssn_spacetime",
+)
 _SPAN = re.compile(r"^(.+):(\d+):(\d+)-(\d+)$")
 
 
@@ -114,6 +122,8 @@ def make_calls(form: F.Form, *, scene_factory=Scene) -> Made:
             names[("body", call.args["name"].value.text)] = getattr(result, "id", result)
             if "x" in kwargs:
                 names[("place", call.args["name"].value.text)] = kwargs["x"]
+        if call.method in GENERAL_SOLVER_FIELDS and isinstance(call.args["name"].value, F.Text):
+            names[("field", call.args["name"].value.text)] = result
         if call.method in NAMED_BY_THEIR_NAME and isinstance(call.args["name"].value, F.Text):
             names[(NAMED_BY_THEIR_NAME[call.method], call.args["name"].value.text)] = call.args["name"].value.text
         if call.method in ("add_path", "add_curve") and isinstance(call.args["name"].value, F.Text):

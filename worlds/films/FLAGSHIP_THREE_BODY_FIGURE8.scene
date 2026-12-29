@@ -1,35 +1,42 @@
 scene "Three-body figure-8 choreography (flagship 60fps)"
-  description "Three equal masses chasing each other along a single figure-eight curve under mutual Newtonian gravitation (Moore 1993; Chenciner and Montgomery 2000)."
-  no_evidence "exact periodic three-body choreography showcase"
+  description "Three equal masses chase each other along Moore and Chenciner-Montgomery's periodic figure-8 choreography under general-action Yoshida-4 symplectic gravity."
+  no_evidence "Chenciner and Montgomery (2000) periodic three-body choreography"
 
-tier 5
+tier 10
+
+let G_eff = 1 m^3/(kg s^2)
+let m0 = 1 kg
 
 axes 2
 step 0.002 s
-integrator velocity_verlet
-gravitation on
+theory newtonian
+  integrator yoshida4
 
 body A
-  mass 1.498284e10 kg
+  mass m0
   place (0.97000436 m, -0.24308753 m)
   velocity (0.466203685 m/s, 0.43236573 m/s)
 
 body B
-  mass 1.498284e10 kg
+  mass m0
   place (-0.97000436 m, 0.24308753 m)
   velocity (0.466203685 m/s, 0.43236573 m/s)
 
 body C
-  mass 1.498284e10 kg
+  mass m0
   place (0 m, 0 m)
   velocity (-0.93240737 m/s, -0.86473146 m/s)
+
+potential g_ab = -G_eff * m0 * m0 / distance(A, B)
+potential g_bc = -G_eff * m0 * m0 / distance(B, C)
+potential g_ca = -G_eff * m0 * m0 / distance(C, A)
 
 stop at 6.3259 s
 
 film fps 60 size 1920 x 1080
 shot layout plane from 0 s to 6.3259 s seconds 8
-caption at 0.5 s "Chenciner-Montgomery figure-8: three equal masses sharing one periodic curve."
-caption at 4.5 s "Integrated by symplectic velocity Verlet; total momentum and energy remain bounded."
+caption at 0.5 s "Three equal masses trace the Chenciner-Montgomery figure-8 orbit under mutual gravity."
+caption at 4.2 s "Symplectic Yoshida-4 preserves total energy E across the full closed choreography."
 still at 1 s
 still at 4 s
 still at 7 s

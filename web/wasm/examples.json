@@ -125,6 +125,11 @@
     "source": "scene \"Quantum tunneling of a Schrodinger wavepacket in a symmetric double well\"\n  description \"An electron wavepacket placed inside the left minimum of a symmetric quartic double well V(x) = V0 ((x/a)^2 - 1)^2 tunnels across the central barrier under the real-and-imaginary Schrodinger Lagrangian density.\"\n  no_evidence \"1D quantum double-well tunneling benchmark\"\n\ntier 14b\n\nlet me = 9.1093837139e-31 kg\nlet hbar = 1.054571817e-34 J s\nlet a0 = 3e-10 m\nlet V0 = 1.2e-19 J\nlet volume = 1 m^3\n\naxes 1\nstep 1e-18 s\n\ngrid line\n  domain from -1.2e-9 m to 1.2e-9 m\n  cells 96\n  boundary fixed\n  section 1 m^2\nfield re on line\n  start exp(-(x + a0)^2 / (0.35 * a0^2))\nfield im on line\n  start 0\ndensity schrodinger = (hbar * (im * re.t - re * im.t) - hbar^2 / (2 * me) * (re.x^2 + im.x^2) - V0 * ((x / a0)^2 - 1)^2 * (re^2 + im^2)) / volume\n\nstop at 4e-15 s\n\nask re.spectrum\n"
   },
   {
+    "label": "Lattice/Gauge: 2D SU(3) Yang-Mills Plaquette",
+    "path": "worlds/frontier/FRONTIER_SU3_LATTICE_PLAQUETTE.scene",
+    "source": "scene \"Two-dimensional non-Abelian SU(3) Yang-Mills lattice gauge theory\"\n  description \"2D pure SU(3) QCD lattice gauge theory at coupling beta = 6.0 on a 6x6 periodic lattice, sampled via Cabibbo-Marinari embedded SU(2) subgroup Metropolis updates.\"\n  no_evidence \"2D pure SU(3) Yang-Mills lattice Wilson plaquette benchmark\"\n\ntier 17c\n\nlet beta = 6\n\naxes 2\nstep 1 s\n\ngrid lattice\n  domain from (0 m, 0 m) to (6 m, 6 m)\n  cells 6\n  boundary periodic\n  section 1 m\ngauge U on lattice\n  group su3\neuclidean wilson = beta * (1 - U.plaquette) / (1 m^3)\n  sweeps 300\n  thermalise 60\n  seed 11\n\nstop at 1 s\n\nask U.plaquette\n"
+  },
+  {
     "label": "Lattice/Gauge: 2D SU(2) Wilson Plaquette",
     "path": "worlds/frontier/FRONTIER_SU2_LATTICE_PLAQUETTE.scene",
     "source": "scene \"Two-dimensional non-Abelian SU(2) lattice gauge theory Wilson plaquette\"\n  description \"2D pure SU(2) Yang-Mills lattice gauge theory at coupling beta = 3.0 on an 8x8 periodic lattice, evaluated via Metropolis updates of the Euclidean Wilson plaquette action.\"\n  no_evidence \"2D pure SU(2) lattice gauge theory benchmark\"\n\ntier 17c\n\nlet beta = 3\n\naxes 2\nstep 1 s\n\ngrid lattice\n  domain from (0 m, 0 m) to (8 m, 8 m)\n  cells 8\n  boundary periodic\n  section 1 m\ngauge U on lattice\n  group su2\neuclidean wilson = beta * (1 - U.plaquette) / (1 m^3)\n  sweeps 600\n  thermalise 100\n  seed 7\n\nstop at 1 s\n\nask U.plaquette\n"
@@ -133,6 +138,36 @@
     "label": "Lattice/Gauge: 2D Z(2) Wegner Gauge",
     "path": "worlds/frontier/FRONTIER_Z2_ISING_GAUGE_PLAQUETTE.scene",
     "source": "scene \"Two-dimensional discrete Z(2) Wegner lattice gauge theory\"\n  description \"2D discrete Z(2) lattice gauge theory at beta = 1.2 on an 8x8 periodic lattice, verifying the exact 2D Wegner mean plaquette tanh(beta).\"\n  no_evidence \"Wegner (1971) 2D Z(2) lattice gauge theory exact benchmark\"\n\ntier 17c\n\nlet beta = 1.2\n\naxes 2\nstep 1 s\n\ngrid lattice\n  domain from (0 m, 0 m) to (8 m, 8 m)\n  cells 8\n  boundary periodic\n  section 1 m\ngauge s_link on lattice\n  group z2\neuclidean wilson = beta * (1 - s_link.plaquette) / (1 m^3)\n  sweeps 1500\n  thermalise 200\n  seed 3\n\nstop at 1 s\n\nask s_link.plaquette\nask exact_tanh_beta = (exp(beta) - exp(-beta)) / (exp(beta) + exp(-beta))\n"
+  },
+  {
+    "label": "Fluids: 2D Navier-Stokes Lid Cavity",
+    "path": "worlds/frontier/FRONTIER_NAVIER_STOKES_CAVITY.scene",
+    "source": "scene \"Two-dimensional incompressible Navier-Stokes lid-driven cavity\"\n  description \"Solves the 2D incompressible Navier-Stokes equations on a staggered MAC grid via Chorin projection (FluidProjection2D) driven by a unit-speed upper lid, tracking kinetic energy, enstrophy, and discrete divergence.\"\n  no_evidence \"2D incompressible lid-driven cavity Navier-Stokes benchmark\"\n\ntier 10\n\naxes 2\nstep 0.01 s\n\nfluid_box Cavity\n  nx 16\n  ny 16\n  viscosity 0.02\n  lid_speed 1.0\n  length 1.0\n\nstop at 0.2 s\n\nask cavity_energy = Cavity.energy\nask cavity_enstrophy = Cavity.enstrophy\nask cavity_divergence = Cavity.divergence\nask cavity_max_speed = Cavity.max_speed\n"
+  },
+  {
+    "label": "Acoustics: 2D FDTD Cavity Wave",
+    "path": "worlds/frontier/FRONTIER_ACOUSTIC_CAVITY_2D.scene",
+    "source": "scene \"Two-dimensional FDTD acoustic cavity wave propagation\"\n  description \"Propagates a centered 2D Gaussian acoustic pressure pulse inside a 1 m reflective cavity at c_s = 343 m/s (AcousticWave2D), tracking probe pressure and conserved acoustic energy.\"\n  no_evidence \"2D linear acoustic wave cavity energy conservation benchmark\"\n\ntier 10\n\naxes 2\nstep 2e-5 s\n\nacoustic_box Room\n  nx 20\n  ny 20\n  sound_speed 343.0\n  length 1.0\n  amplitude 1.0\n\nstop at 6e-4 s\n\nask probe_p = Room.pressure\nask acoustic_energy = Room.energy\n"
+  },
+  {
+    "label": "Relativistic QM: 1+1D Dirac Klein Step",
+    "path": "worlds/frontier/FRONTIER_DIRAC_KLEIN_STEP.scene",
+    "source": "scene \"One-dimensional relativistic Dirac spinor wavepacket and Klein step\"\n  description \"Evolves a two-component relativistic Dirac spinor wavepacket in 1+1D natural units (DiracWave1D) colliding with a supercritical potential step, preserving unitary spinor norm.\"\n  no_evidence \"1+1D Dirac equation unitary wavepacket scattering benchmark\"\n\ntier 10\n\naxes 1\nstep 0.02 s\n\ndirac_field Spinor\n  cells 64\n  length 12.0\n  mass 1.0\n  step_height 2.5\n\nstop at 0.5 s\n\nask spinor_norm = Spinor.norm\nask centroid_x = Spinor.position\n"
+  },
+  {
+    "label": "Atomic: Helium Hartree-Fock SCF",
+    "path": "worlds/frontier/FRONTIER_HELIUM_HARTREE_FOCK.scene",
+    "source": "scene \"Self-consistent Helium Hartree-Fock atomic ground state\"\n  description \"Solves the coupled radial Hartree-Fock integrodifferential equations for neutral Helium (Z = 2) on a 200-point radial mesh, recovering the Hartree-Fock energy E_HF = -2.86 Ha directly from first principles.\"\n  no_evidence \"self-consistent radial Hartree-Fock benchmark for neutral Helium\"\n\ntier 10\n\naxes 1\nstep 1 s\n\neigen_well Helium\n  kind helium_hf\n  cells 200\n  levels 3\n  charge 2.0\n\nstop at 1 s\n\nask total_energy_Ha = Helium.ground\nask orbital_1s_Ha = Helium.first\nask coulomb_J_Ha = Helium.second\n"
+  },
+  {
+    "label": "QFT: Two-Loop QCD RG Running",
+    "path": "worlds/frontier/FRONTIER_QCD_RG_RUNNING.scene",
+    "source": "scene \"Two-loop QCD renormalization-group running of alpha_s from M_Z to 1 TeV\"\n  description \"Integrates the two-loop SU(3) QCD beta function from mu = 91.1876 GeV (alpha_s = 0.118) up to 1000 GeV with five active quark flavors, demonstrating asymptotic freedom.\"\n  no_evidence \"two-loop perturbative QCD renormalization-group benchmark\"\n\ntier 10\n\naxes 1\nstep 1 s\n\nrg_flow QCD\n  theory qcd\n  coupling 0.118\n  from_scale 91.1876\n  to_scale 1000.0\n  flavors 5\n\nstop at 1 s\n\nask alpha_s_1TeV = QCD.coupling\nask beta_1TeV = QCD.beta\n"
+  },
+  {
+    "label": "NumRel: 3+1 BSSN Black-Hole Puncture",
+    "path": "worlds/frontier/FRONTIER_BSSN_BLACK_HOLE_PUNCTURE.scene",
+    "source": "scene \"Three-plus-one BSSN numerical relativity black-hole puncture evolution\"\n  description \"Constructs a single Schwarzschild black-hole puncture slice and steps the 3+1 BSSN Einstein field equations directly from .scene, monitoring the 1+log lapse minimum and Hamiltonian constraint L2 norm.\"\n  no_evidence \"3+1 BSSN moving-puncture numerical relativity benchmark\"\n\ntier 10\n\naxes 3\nstep 0.1 s\n\nbssn_spacetime Puncture\n  mass 1.0\n  extent 3.0\n  resolution 0.5\n\nstop at 0.3 s\n\nask lapse_min = Puncture.lapse_min\nask ham_l2 = Puncture.hamiltonian_l2\n"
   },
   {
     "label": "Ecosystems: Lotka-Volterra Cycle",

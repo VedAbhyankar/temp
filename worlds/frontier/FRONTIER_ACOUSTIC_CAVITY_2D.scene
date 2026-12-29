@@ -1,0 +1,20 @@
+scene "Two-dimensional FDTD acoustic cavity wave propagation"
+  description "Propagates a centered 2D Gaussian acoustic pressure pulse inside a 1 m reflective cavity at c_s = 343 m/s (AcousticWave2D), tracking probe pressure and conserved acoustic energy."
+  no_evidence "2D linear acoustic wave cavity energy conservation benchmark"
+
+tier 10
+
+axes 2
+step 2e-5 s
+
+acoustic_box Room
+  nx 20
+  ny 20
+  sound_speed 343.0
+  length 1.0
+  amplitude 1.0
+
+stop at 6e-4 s
+
+ask probe_p = Room.pressure
+ask acoustic_energy = Room.energy

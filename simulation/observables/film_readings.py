@@ -569,12 +569,20 @@ def plane_anchors(scene) -> list[tuple[str, list[float]]]:
 
 
 def plane_links(scene) -> list[tuple[str, str]]:
-    """Return rigid rod or distance-constraint endpoint pairs `(name_a, name_b)` for drawing."""
+    """Return rigid rod, distance-constraint, or spring-potential endpoint pairs `(name_a, name_b)` for drawing."""
     lag = getattr(scene, "_lagrangian", None)
     records = getattr(lag, "records", None) if lag is not None else None
     if not records:
         return []
     out: list[tuple[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+
+    def _add(a: str, b: str) -> None:
+        key = (a, b) if a <= b else (b, a)
+        if a and b and a != b and key not in seen:
+            seen.add(key)
+            out.append((a, b))
+
     for rec in records.values():
         for con in rec.system.world.get("constraints", ()):
             bodies = list(con.get("bodies") or ())
@@ -582,9 +590,29 @@ def plane_links(scene) -> list[tuple[str, str]]:
             anchor_info = data.get("anchor")
             anchor_name = anchor_info.get("text") if isinstance(anchor_info, dict) else anchor_info
             if len(bodies) == 1 and anchor_name:
-                out.append((anchor_name, bodies[0]))
+                _add(anchor_name, bodies[0])
             elif len(bodies) >= 2:
-                out.append((bodies[0], bodies[1]))
+                _add(bodies[0], bodies[1])
+        # Also draw elastic spring connectors for harmonic/wall potentials containing `distance(A, B)`
+        def _walk_dist(node):
+            if isinstance(node, dict):
+                if node.get("kind") == "call" and node.get("name") == "distance":
+                    args = node.get("args") or []
+                    if len(args) == 2:
+                        a = args[0].get("name") or args[0].get("text")
+                        b = args[1].get("name") or args[1].get("text")
+                        if isinstance(a, str) and isinstance(b, str):
+                            _add(a, b)
+                for v in node.values():
+                    _walk_dist(v)
+            elif isinstance(node, (list, tuple)):
+                for v in node:
+                    _walk_dist(v)
+
+        for term in rec.system.world.get("terms", ()):
+            tname = str(term.get("name") or "").lower()
+            if term.get("kind") == "potential" and any(k in tname for k in ("spring", "wall", "coupl", "bond", "elastic")):
+                _walk_dist(term)
     return out
 
 

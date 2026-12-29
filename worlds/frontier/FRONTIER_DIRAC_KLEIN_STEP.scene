@@ -1,0 +1,19 @@
+scene "One-dimensional relativistic Dirac spinor wavepacket and Klein step"
+  description "Evolves a two-component relativistic Dirac spinor wavepacket in 1+1D natural units (DiracWave1D) colliding with a supercritical potential step, preserving unitary spinor norm."
+  no_evidence "1+1D Dirac equation unitary wavepacket scattering benchmark"
+
+tier 10
+
+axes 1
+step 0.02 s
+
+dirac_field Spinor
+  cells 64
+  length 12.0
+  mass 1.0
+  step_height 2.5
+
+stop at 0.5 s
+
+ask spinor_norm = Spinor.norm
+ask centroid_x = Spinor.position

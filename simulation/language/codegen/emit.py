@@ -638,8 +638,14 @@ def _axis(value):
 def _float(value):
     for attr in ("value", "number", "n"):
         if hasattr(value, attr):
-            return float(getattr(value, attr))
-    return float(value)
+            try:
+                return float(getattr(value, attr))
+            except (TypeError, ValueError) as exc:
+                raise NotEmitted(f"non-scalar watch parameter ({type(value).__name__})") from exc
+    try:
+        return float(value)
+    except (TypeError, ValueError) as exc:
+        raise NotEmitted(f"non-scalar watch parameter ({type(value).__name__})") from exc
 
 
 def emit_form(form, name="the world"):

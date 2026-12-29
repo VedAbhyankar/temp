@@ -1,0 +1,20 @@
+scene "Two-loop QCD renormalization-group running of alpha_s from M_Z to 1 TeV"
+  description "Integrates the two-loop SU(3) QCD beta function from mu = 91.1876 GeV (alpha_s = 0.118) up to 1000 GeV with five active quark flavors, demonstrating asymptotic freedom."
+  no_evidence "two-loop perturbative QCD renormalization-group benchmark"
+
+tier 10
+
+axes 1
+step 1 s
+
+rg_flow QCD
+  theory qcd
+  coupling 0.118
+  from_scale 91.1876
+  to_scale 1000.0
+  flavors 5
+
+stop at 1 s
+
+ask alpha_s_1TeV = QCD.coupling
+ask beta_1TeV = QCD.beta

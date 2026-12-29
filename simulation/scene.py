@@ -147,6 +147,7 @@ from simulation.mixins.rockets import RocketsMixin
 from simulation.mixins.wave_bench import WaveBenchMixin
 from simulation.mixins.fields_that_move import MovingFieldsMixin
 from simulation.mixins.gases import GasesMixin
+from simulation.mixins.general_solvers import GeneralSolversMixin
 from simulation.mixins.history import HistoryMixin, RatePhase
 from simulation.mixins.spins import SpinsMixin
 from simulation.mixins.spin_beam import SpinBeamMixin
@@ -217,6 +218,7 @@ from simulation.scene_records import (
 
 
 class Scene(
+    GeneralSolversMixin,
     ConstraintsMixin,
     ChargesMixin,
     SpringsMixin,
@@ -305,6 +307,7 @@ class Scene(
         self._lagrangian = generalized.Systems()  # Tier 10: systems in generalized coordinates
         self._field_worlds = {}  # annex C: worlds of fields and bodies from a density (simulation/field_world.py)
         self._equation_worlds = {}  # annex C: worlds of equations with no action (simulation/equation_world.py)
+        self._general_solvers = {}  # general pure-Python solver adapters wired natively into .scene (fluid, acoustics, dirac, eigen, rg, bssn)
         self._planet_latitude = None  # A5.30: the planet does not turn unless the scene asks
         self._planet_spins = False  # A5.45: a centred planet turns only when the scene asks
         self._universe = universes.Universe()  # A0.43: the assumptions this scene bends
@@ -3718,6 +3721,9 @@ class Scene(
                     from simulation.solvers import equation_world
                     for ew in self._equation_worlds.values():
                         equation_world.advance(ew, self._time.value)
+                if self._general_solvers:
+                    for gs in self._general_solvers.values():
+                        gs.advance(self._time.value)
                 acted = self._action_watch_step(starts) if self._action_watches else []
             if not aristotle:  # A2.3: Aristotle's step bounds its own weight's change
                 self._bound_planet_model(planet_bodies, was, world)

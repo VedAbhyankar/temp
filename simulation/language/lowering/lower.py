@@ -554,8 +554,11 @@ class _Lowering:
         return False
 
     def _is_field(self, name) -> bool:
-        """Whether a name is a `field` row's (annex C)."""
-        return self._is_row(name, "field") or self._is_row(name, "gauge")
+        """Whether a name is a `field`, `gauge`, or general-solver field construct row (annex C)."""
+        return any(
+            self._is_row(name, w)
+            for w in ("field", "gauge", "fluid_box", "acoustic_box", "dirac_field", "eigen_well", "rg_flow", "bssn_spacetime")
+        )
 
     def _is_row(self, name, word) -> bool:
         """Whether a name is the name of a row of the word (annex C: `field`, `variable`)."""

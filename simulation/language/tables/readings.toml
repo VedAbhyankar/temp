@@ -239,3 +239,135 @@ dimension = {}
 angle = 0
 tier = "10"
 source = "simulation/gauge_ensemble.py:GaugeEnsemble.reading (the mean of Re tr U_p / n over the plaquettes and the measured sweeps, with its statistical error, A10.40)"
+
+# ---- general pure-Python solver adapters (fluid, acoustics, dirac, eigen, rg, bssn) ----------------------------------
+
+[[reading]]
+owner = "field"
+member = "enstrophy"
+shape = "quantity"
+axes = false
+dimension = { time = -2 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_FluidBoxAdapter.reading (2D Navier-Stokes enstrophy)"
+
+[[reading]]
+owner = "field"
+member = "divergence"
+shape = "quantity"
+axes = false
+dimension = { time = -1 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_FluidBoxAdapter.reading (max discrete velocity divergence)"
+
+[[reading]]
+owner = "field"
+member = "max_speed"
+shape = "quantity"
+axes = false
+dimension = { length = 1, time = -1 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_FluidBoxAdapter.reading (peak flow speed)"
+
+[[reading]]
+owner = "field"
+member = "pressure"
+shape = "quantity"
+axes = false
+dimension = { mass = 1, length = -1, time = -2 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_AcousticBoxAdapter.reading (acoustic probe pressure)"
+
+[[reading]]
+owner = "field"
+member = "norm"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_DiracFieldAdapter.reading (unitary Dirac spinor norm)"
+
+[[reading]]
+owner = "field"
+member = "position"
+shape = "quantity"
+axes = false
+dimension = { length = 1 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_DiracFieldAdapter.reading (Dirac spinor centroid <x>)"
+
+[[reading]]
+owner = "field"
+member = "ground"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_EigenWellAdapter.reading (lowest bound-state eigenvalue)"
+
+[[reading]]
+owner = "field"
+member = "first"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_EigenWellAdapter.reading (first excited eigenvalue or orbital energy)"
+
+[[reading]]
+owner = "field"
+member = "second"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_EigenWellAdapter.reading (second excited eigenvalue or Coulomb J)"
+
+[[reading]]
+owner = "field"
+member = "coupling"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_RGFlowAdapter.reading (running coupling alpha(mu) or Casimir energy)"
+
+[[reading]]
+owner = "field"
+member = "beta"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_RGFlowAdapter.reading (beta function value or analytic Casimir reference)"
+
+[[reading]]
+owner = "field"
+member = "lapse_min"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_BSSNSpacetimeAdapter.reading (minimum BSSN lapse alpha)"
+
+[[reading]]
+owner = "field"
+member = "hamiltonian_l2"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_BSSNSpacetimeAdapter.reading (BSSN Hamiltonian constraint L2 norm)"
