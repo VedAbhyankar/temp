@@ -508,10 +508,12 @@ def convert_chapter(path: Path) -> str:
                 if not nxt:
                     break
                 if ordered and re.match(r"^\d+\.\s+", nxt):
-                    out.append(f"  \\item {render_inline(re.sub(r'^\d+\.\s+', '', nxt), slug)}")
+                    stripped = re.sub(r"^\d+\.\s+", "", nxt)
+                    out.append(f"  \\item {render_inline(stripped, slug)}")
                     i += 1
                 elif not ordered and re.match(r"^[-*]\s+", nxt):
-                    out.append(f"  \\item {render_inline(re.sub(r'^[-*]\s+', '', nxt), slug)}")
+                    stripped = re.sub(r"^[-*]\s+", "", nxt)
+                    out.append(f"  \\item {render_inline(stripped, slug)}")
                     i += 1
                 else:
                     break

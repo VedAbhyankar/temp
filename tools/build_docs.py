@@ -24,12 +24,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from simulation.api import assumptions_explorer, sdk
+from tools.docs_site import codebase_explorer, language_explorer
 
 OUT_DIR = ROOT / "docs" / "site"
 TABLES_DIR = ROOT / "simulation" / "language" / "tables"
 
 NAV_ITEMS = (
     ("index.html", "Overview"),
+    ("codebase.html", "Codebase"),
     ("mathematics.html", "Mathematics"),
     ("physics.html", "Physics"),
     ("simulation.html", "Simulation"),
@@ -594,7 +596,7 @@ def _build_index(metrics: dict[str, Any]) -> str:
         <div class="card">
           <div class="meta">docs/site/ (You are here)</div>
           <h3>Graphical Documentation Portal</h3>
-          <p>Concept-guided visual explainers for <a href="mathematics.html">mathematics</a>, <a href="physics.html">physics</a>, <a href="simulation.html">simulation</a>, the <a href="language.html">.scene language manual</a>, and <a href="simulation-and-ai.html">practical workflows &amp; AI training</a>.</p>
+          <p>Interactive <a href="codebase.html">Codebase Explorer</a> (all modules, conceptual divisions, AST outlines, reading tours), concept-guided explainers for <a href="mathematics.html">mathematics</a>, <a href="physics.html">physics</a>, <a href="simulation.html">simulation</a>, the <a href="language.html">per-stage .scene language explorer</a>, and <a href="simulation-and-ai.html">practical workflows &amp; AI training</a>.</p>
         </div>
         <div class="card">
           <div class="meta">docs/language/</div>
@@ -1346,9 +1348,11 @@ def _build_language(tables: dict[str, Any]) -> str:
             f"<td>{escape(str(err.get('help', '')))}</td></tr>"
         )
 
+    stage_explorer_html, stage_explorer_js = language_explorer.build_stage_explorer_section()
+
     body = f"""
     <div class="hero">
-      <h1>The <code>.scene</code> Language Specification &amp; Reference</h1>
+      <h1>The <code>.scene</code> Language Specification &amp; Per-Stage Explorer</h1>
       <p class="lead">
         A dimensionally typed, declarative physics programming language compiled to verified interval code
         (pure-Python outward-rounded binary64 intervals). Every literal carries explicit SI units, every construct cites its
@@ -1356,14 +1360,17 @@ def _build_language(tables: dict[str, Any]) -> str:
       </p>
       <p style="margin-top: 12px; font-size: 14px;">
         Companion pages:
-        <a href="../language/pipeline.html">Interactive 8-Stage Pipeline</a> &middot;
+        <a href="codebase.html#file=simulation%2Flanguage%2Fpipeline.py">Inspect Compiler Code</a> &middot;
+        <a href="../language/pipeline.html">Standalone Pipeline Diagram</a> &middot;
         <a href="../language/specification.md">Full Formal Specification (Markdown)</a> &middot;
         <a href="../language/tutorial/README.md">9-Chapter Tutorial</a>
       </p>
     </div>
 
+    {stage_explorer_html}
+
     <section class="block">
-      <h2>1. Compiler Pipeline</h2>
+      <h2>2. Pipeline Architecture Diagram</h2>
       <div class="figure-box">
         {svg_pipeline}
         <div class="figure-caption">Every .scene file passes through eight deterministic stages; any error halts with an exact line/column diagnostic.</div>
@@ -1371,7 +1378,7 @@ def _build_language(tables: dict[str, Any]) -> str:
     </section>
 
     <section class="block">
-      <h2>2. Annotated Language Examples</h2>
+      <h2>3. Additional Annotated Patterns</h2>
       <div class="grid-2">
         <div class="card">
           <h3>Symplectic 4th-Order Action World (<code>yoshida4</code>)</h3>
@@ -1423,13 +1430,13 @@ ask Probe.v at 0.5 s as "v_final"</code></pre>
     </section>
 
     <section class="block">
-      <h2>3. Authoritative EBNF Grammar</h2>
+      <h2>4. Authoritative EBNF Grammar</h2>
       <p>Loaded live from <code>simulation/language/tables/grammar.ebnf</code>.</p>
       <pre><code>{escape(tables['grammar'].strip())}</code></pre>
     </section>
 
     <section class="block">
-      <h2>4. Language Constructs ({len(tables['constructs'])} rows)</h2>
+      <h2>5. Language Constructs ({len(tables['constructs'])} rows)</h2>
       <div class="search-bar">
         <input id="c-filter" type="search" placeholder="Search constructs (e.g. theory, potential, field, density, bend, gauge)...">
         <span id="c-count" class="search-count"></span>
@@ -1443,7 +1450,7 @@ ask Probe.v at 0.5 s as "v_final"</code></pre>
     </section>
 
     <section class="block">
-      <h2>5. SI Units ({len(tables['units'])}) &amp; Built-in Functions ({len(tables['functions'])})</h2>
+      <h2>6. SI Units ({len(tables['units'])}) &amp; Built-in Functions ({len(tables['functions'])})</h2>
       <div class="grid-2">
         <div>
           <h3>SI Unit Literals (<code>units.toml</code>)</h3>
@@ -1467,7 +1474,7 @@ ask Probe.v at 0.5 s as "v_final"</code></pre>
     </section>
 
     <section class="block">
-      <h2>6. Diagnostic &amp; Error Codes ({len(tables['codes'])} codes)</h2>
+      <h2>7. Diagnostic &amp; Error Codes ({len(tables['codes'])} codes)</h2>
       <div class="search-bar">
         <input id="e-filter" type="search" placeholder="Search diagnostic codes (e.g. E401, lexical, unit, tier, evidence)...">
         <span id="e-count" class="search-count"></span>
@@ -1481,7 +1488,8 @@ ask Probe.v at 0.5 s as "v_final"</code></pre>
     </section>
 """
     script = (
-        FILTER_JS
+        stage_explorer_js
+        + FILTER_JS
         + "<script>bindTableFilter('c-filter','c-table','c-count');"
         + "bindTableFilter('e-filter','e-table','e-count');</script>"
     )
@@ -1910,11 +1918,17 @@ def _build_gallery_page() -> str:
     return _page_shell("Live Gallery", "gallery.html", body)
 
 
+def _build_codebase_page() -> str:
+    body, extra_script = codebase_explorer.build_codebase_body()
+    return _page_shell("Codebase Explorer", "codebase.html", body, extra_script=extra_script)
+
+
 def render_all() -> dict[Path, str]:
     tables = _load_language_tables()
     metrics = _collect_metrics(tables)
     return {
         OUT_DIR / "index.html": _build_index(metrics),
+        OUT_DIR / "codebase.html": _build_codebase_page(),
         OUT_DIR / "mathematics.html": _build_mathematics(metrics),
         OUT_DIR / "physics.html": _build_physics(metrics),
         OUT_DIR / "simulation.html": _build_simulation(metrics),
