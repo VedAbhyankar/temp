@@ -254,3 +254,17 @@ def test_training_corpus_exporter_and_docs_portal_fresh(tmp_path: Path):
     assert {"id", "prompt", "reference_scene", "verifier_args"} <= set(first_rlvr)
 
     assert build_docs.main(["--check"]) == 0
+
+
+def test_sdk_reference_steps_watches_and_emitted_horizon_handling():
+    pend = pe.run_file(Path("worlds/action/ROD_PENDULUM.scene"))
+    assert pend.ok
+    assert pend.steps == 1030
+    assert "turn" in pend.watches and len(pend.watches["turn"]) == 1
+    turn_t = pend.watches["turn"][0]["time"]["value"]
+    assert abs(turn_t - 1.0290895130) < 1e-6
+
+    # Emitted interval horizon returns structured RunResult(ok=False) cleanly
+    moon = pe.run_file(Path("worlds/book/MOON_MONTH.scene"), backend="emitted-c")
+    assert not moon.ok
+    assert "emitted step" in moon.report

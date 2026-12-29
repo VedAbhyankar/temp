@@ -417,29 +417,23 @@ def _serialize_value(value: Any, *, label: str = "proven") -> Any:
     return value
 
 
-def _serialize_watches(result) -> dict[str, list[dict[str, Any]]]:
+def _serialize_watches(result, form=None) -> dict[str, list[dict[str, Any]]]:
     """Extract watch occurrence windows from a completed reference `Run`."""
     watches: dict[str, list[dict[str, Any]]] = {}
-    for (kind, label), watch in result.names.items():
-        if kind != "watch":
-            continue
-        events = []
-        for occ in getattr(watch, "occurrences", ()):
-            t_q = getattr(occ, "time", None)
-            if isinstance(t_q, Quantity):
-                events.append({"time": QuantityRecord.from_quantity(t_q).to_dict()})
-            elif hasattr(occ, "lower") and hasattr(occ, "upper"):
-                events.append(
-                    {
-                        "time": {
-                            "value": 0.5 * (float(occ.lower.value) + float(occ.upper.value)),
-                            "lower": float(occ.lower.lower),
-                            "upper": float(occ.upper.upper),
-                            "dimension": str(occ.lower.dimension),
-                            "label": "proven",
-                        }
-                    }
-                )
+    labels: list[str] = []
+    if form is not None:
+        labels = [w.label for w in getattr(form, "watches", ())]
+    if not labels:
+        labels = [label for kind, label in result.names if kind == "watch"]
+    for label in labels:
+        events: list[dict[str, Any]] = []
+        idx = 1
+        while True:
+            ans = language_answers.answer(result, language_answers.window(label, idx))
+            if ans.error is not None:
+                break
+            events.append({"time": _serialize_value(ans.value, label=ans.label)})
+            idx += 1
         watches[label] = events
     return watches
 
@@ -569,7 +563,10 @@ def run_scene(
             made = language_emit.emit_form(form, Path(file).stem or "world")
         except language_emit.NotEmitted as waiting:
             return RunResult(ok=False, file=file, backend=backend, report=f"not emitted: {waiting}")
-        done = language_emit_targets.run(made, backend)
+        try:
+            done = language_emit_targets.run(made, backend)
+        except (ArithmeticError, RuntimeError) as err:
+            return RunResult(ok=False, file=file, backend=backend, report=str(err))
         watches: dict[str, list[dict[str, Any]]] = {}
         for label, win in done.windows.items():
             watches[label] = (
@@ -654,8 +651,8 @@ def run_scene(
         backend=backend,
         stopped=bool(ran.stopped),
         stop=str(ran.stop),
-        steps=int(getattr(ran.scene, "steps", 0)),
-        watches=_serialize_watches(ran),
+        steps=int(getattr(ran.scene, "_steps", getattr(ran.scene, "steps", 0))),
+        watches=_serialize_watches(ran, form),
         answers=ans_rows,
         diagnostics=ans_errors,
         _run=ran,
