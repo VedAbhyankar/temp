@@ -306,6 +306,14 @@ Transient startup of water at 10 °C in Poiseuille's capillary A (D = 0.1411 mm,
 `worlds/book/POISEUILLE_TUBE_1846.scene` solves ρ ∂u/∂t = μ(∂²u/∂r² + r⁻¹ ∂u/∂r) + Δp/L across 41 odd-centred grid cells (avoiding the coordinate singularity at r = 0, RK4 at Δt = 4 μs). Centreline speed matches the 12-term Bessel series at 0.2 ms (0.205 vs 0.205 m/s) and 1.2 ms (0.803 vs 0.804 m/s), reaching the Poiseuille parabola at 20 ms to 3 × 10⁻¹⁵ m/s (flux 7.650 vs 7.659 mm³/s).
 :::
 
+::: example poiseuille-capillary-numbers
+*Shear stress, Reynolds number, and fourth-power vascular sensitivity.* In Poiseuille's glass capillary A (diameter D = 0.1411 mm, radius R = 7.055 × 10⁻⁵ m, length L = 0.1005 m) driven by Δp = 775 mm Hg = 1.033 × 10⁵ Pa with water at 10 °C (μ = 1.3059 × 10⁻³ Pa s, ρ = 999.7 kg/m³):
+1. Centreline velocity: u_max = Δp R²/(4 μ L) = (1.033 × 10⁵)(4.977 × 10⁻⁹)/(4 × 1.3059 × 10⁻³ × 0.1005) = 0.979 m/s, with mean speed ū = ½ u_max = 0.490 m/s.
+2. Wall shear stress: evaluating −μ (du/dr) at the wall r = R gives τ_w = Δp R/(2 L) = 36.3 Pa—determined purely by mechanical force balance π R² Δp = 2π R L τ_w, independent of viscosity!
+3. Pipe Reynolds number: Re = ρ ū D/μ = (999.7)(0.490)(1.411 × 10⁻⁴)/(1.3059 × 10⁻³) = 52.9 ≪ 2000, confirming laminar flow deep below Reynolds's transition.
+4. Fourth-power sensitivity: because Δp ∝ Q_V R⁻⁴ at fixed volumetric flow Q_V, narrowing an arteriole or glass tube by just 10 % (R → 0.9 R) increases the required driving pressure by (0.9)⁻⁴ = 1.524—a 52 % jump in pressure drop and viscous dissipation power Q_V Δp.
+:::
+
 ### Reynolds number, Stokes creep, and Prandtl's singular-perturbation resolution
 
 Rescaling equation {{num:eq:navier-stokes}} by characteristic length L, velocity U, time L/U, and dynamic pressure ρ U² exposes a single dimensionless governing parameter—the *Reynolds number* Re = ρ U L/μ (introduced by Osborne Reynolds in his 1883 pipe-turbulence transition experiments, where laminar Poiseuille flow breaks down into eddies near Re ≈ 2000[@reynolds1883experimental]):
@@ -320,6 +328,14 @@ The two asymptotic regimes of Re completely transform the drag problem:
   δ / L ∼ Re^{−1/2}.
 
   Even as μ → 0⁺, vorticity of intensity O(U/δ) = O(Re^{1/2}) is continuously generated at the wall inside this shrinking layer! Behind a blunt body (such as a cylinder or sphere), the rising downstream pressure gradient decelerates the slow-moving fluid inside the boundary layer until it reverses and detaches (*boundary-layer separation*), shedding vorticity into a broad low-pressure turbulent wake. Because the separated wake destroys the rear stagnation pressure recovery of {{ref:fig:pressure}}, the integrated pressure drag remains O(ρ U² A) even in the inviscid limit Re → ∞—finally elucidating d'Alembert's 1768 paradox after 136 years.
+
+::: example boundary-layer-airfoil
+*Boundary-layer thickness and wall vorticity on a plate in air.* Consider dry air at 20 °C (kinematic viscosity ν = μ/ρ = 1.51 × 10⁻⁵ m²/s) flowing at U = 20 m/s along a flat plate of chord L = 1.0 m. The chord Reynolds number is Re_L = U L/ν = 1.32 × 10⁶. By Prandtl's scaling (and Blasius's exact similarity coefficient 5.0 for the 99 % velocity thickness), the laminar boundary layer at distance x = 0.25 m from the leading edge (Re_x = 3.31 × 10⁵, just below flat-plate transition near Re_x ≈ 5 × 10⁵) has thickness
+
+δ ≈ 5.0 x / √Re_x = 5.0 (0.25 m) / √(3.31 × 10⁵) = 2.17 mm,
+
+less than 1 % of the run length x. Yet the entire 20 m/s velocity drop occurs across those 2.17 mm, producing mean wall vorticity ω ∼ U/δ ≈ 9.2 × 10³ s⁻¹. Even though the kinematic viscosity ν is tiny, the product ν ω² inside the thin boundary layer remains finite and drives both skin-friction drag and wake separation once the pressure gradient turns adverse.
+:::
 
 ## Hyperbolic advection, von Neumann stability, and modified equations {#sec:advection}
 

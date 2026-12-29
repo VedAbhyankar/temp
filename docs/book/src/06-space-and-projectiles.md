@@ -139,6 +139,29 @@ an equation with no term above the square of one unknown: a parabola, of Descart
 
 The equation of the path has lost the time. The same throw can be drawn in three ways, and they are different curves ({{ref:fig:clock}}). The distance across against the time is a straight line, the uniform motion. The height against the time is a parabola, the fall of the Third Day. The height against the distance across is the path, the semi-parabola a strobe photograph would show. The first two are graphs against a clock and hold the whole motion: from them the place at any instant can be read. The third is a curve in space, and a point on it says where the body passed; the time is gone from it. Equation {{num:eq:semi-parabola}} is the path; the pair $x$ = $ut$, $y$ = $h$ − ½ $g t²$ is the motion. Galileo's figure carries both, since its horizontal line $bc$, $cd$, $de$ is at once a distance and a clock.
 
+::: proof Envelope of safety and maximum range on an inclined plane
+Launch a projectile from the origin with fixed speed v₀ at elevation angle α above the horizontal under uniform gravity g. Eliminating t = x/(v₀ cos α) from y = (v₀ sin α) t − ½ g t² using sec² α = 1 + tan² α yields a quadratic equation in u = tan α:
+
+(g x²/(2 v₀²)) u² − x u + (y + g x²/(2 v₀²)) = 0.
+
+1. *Parabola of safety.* A point (x, y) is reachable at speed v₀ if and only if this quadratic admits a real root u = tan α, which requires its discriminant to be non-negative:
+
+   x² − 4 (g x²/(2 v₀²))(y + g x²/(2 v₀²)) ≥ 0   ⇔   y ≤ v₀²/(2 g) − g x²/(2 v₀²).
+
+   The boundary equality y_env(x) = v₀²/(2 g) − g x²/(2 v₀²) is Torricelli's *parabola of safety*: its focus lies at the launch origin, its apex stands at the vertical throw height H = v₀²/(2 g), and every trajectory of speed v₀ touches it tangentially at a single point.
+2. *Maximum range on a slope of inclination β.* Intersecting the envelope y_env(x) with the inclined ray y = x tan β gives the furthest reachable point along the slope, with unique root x_max = (v₀²/g) cos β / (1 + sin β), so the slant range is
+
+   R_max(β) = x_max/cos β = v₀² / (g (1 + sin β)).
+
+   At this tangent point the quadratic has a double root u* = tan α* = v₀²/(g x_max) = (1 + sin β)/cos β = tan(π/4 + β/2), proving that maximum range on any slope bisects the angle between the slope and the vertical: α* = π/4 + β/2 (reducing to α* = 45° on level ground β = 0).
+:::
+
+::: example projectile-envelope-numbers
+*Ballistic reach up a slope and twin launch angles.* Let v₀ = 20.0 m/s and g = 9.81 m/s² (vertical apex H = v₀²/(2 g) = 20.39 m, maximum level range R_max(0) = v₀²/g = 40.77 m).
+- *Up a 20° slope (β = 20°):* Optimal launch elevation is α* = 45° + 10° = 55°, achieving maximum slant range R_max(20°) = 40.77 / (1 + sin 20°) = 30.38 m (landing at x = 28.55 m, y = 10.39 m).
+- *Two trajectories to an interior target:* A target at (x, y) = (25.0 m, 5.0 m) lies safely inside the envelope y_env(25.0) = 20.39 − 7.66 = 12.73 m > 5.0 m. Solving 7.66 u² − 25.0 u + 12.66 = 0 yields u_± = (25.0 ± 15.40)/15.32 = 2.637 and 0.627, giving two distinct firing elevations: a high mortar arc α_+ = 69.2° (flight time 3.52 s) and a flat direct shot α_− = 32.1° (flight time 1.48 s).
+:::
+
 ::: figure clock
 {{svg:ch06.path_and_clock}}
 One horizontal throw at 3 m/s from 10 m, drawn three ways. Left: the distance across against the time, a straight line. Middle: the height against the time, a parabola with its vertex at the start. Right: the height against the distance across, the path. The dots mark the same four instants on all three; on the path they are equally spaced across and fall as 1, 4, 9 and 16 down.
@@ -166,6 +189,10 @@ Stevin's wreath: fourteen equal balls on a closed string around a triangle with 
 From the wreath Stevin went on, in the corollaries, to a body held by cords in different directions. In the fifth he draws a triangle $LDI$ with two sides parallel to the sides of the triangle of the planes, similar to it, and finds the weights that hold the body in the ratio of its sides: "ut igitur LD ad DI; ita M ad E".[@stevin1605statica, 36] Three pulls that hold a body at rest can be drawn head to tail as the sides of a triangle, or, what is the same, two of them as the sides of a parallelogram whose diagonal balances the third. The rule Galileo used for the motions of a projectile and the rule Stevin found for weights are one rule, and a quantity that combines by it is a vector.
 
 The length of a step is a further choice. By Pythagoras the step (x, y) has the length √(x² + y²), and a step turned in any direction keeps its length. A city of square blocks measures differently: a taxi that must keep to the streets covers |x| + |y|, and the points at one block from a corner form a square standing on its corner ({{ref:fig:steps}}).[@krause1986taxicab] Both rules give every step a length that is zero only for no step, grows in proportion when the step is stretched, and is at most the sum of the lengths of two steps that make it. Only the first keeps a length when the step is turned. Adding steps does not use the length at all, and composition of motions holds under either; what changes is every law that speaks of distance, the pull of a planet among them.
+
+::: example galilean-boost-norm
+*Frame invariance of vector addition versus rotational symmetry of the norm.* A ship sails east at 𝐮 = (3, 0) m/s while a passenger tosses a ball with velocity 𝐯′ = (4, 5) m/s relative to the deck. By vector addition, the shore observer measures initial velocity 𝐯 = 𝐮 + 𝐯′ = (7, 5) m/s and position 𝐫(t) = 𝐮 t + 𝐫′(t). Because 𝐮 is constant, both observers agree identically on the vertical flight time T = 2 v_y/g = 1.019 s, the apex height v_y²/(2 g) = 1.274 m, and the downward acceleration 𝐚 = 𝐚′ = (0, −g), while disagreeing on horizontal range (4.08 m on deck versus 7.13 m from shore) and launch speed (√(4² + 5²) = 6.40 m/s versus √(7² + 5²) = 8.60 m/s). Under a 45° rotation of the coordinate axes, the Euclidean norm of 𝐯′ remains invariant (√(4² + 5²) = 6.403 m/s), whereas the taxicab norm |v_x′| + |v_y′| jumps from 9.00 m/s to |9/√2| + |1/√2| = 7.07 m/s—showing why only an inner-product norm preserves physical isotropy of space.
+:::
 
 ::: figure steps
 {{svg:ch06.steps_and_balls}}

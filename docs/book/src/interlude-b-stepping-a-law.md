@@ -233,6 +233,13 @@ Where the order does not show, the estimate fails. Euler's method at 100 and 200
 
 Euler's runs at 100 and 200 steps fell off as $h^{0.51}$; with q = 0.51 and p = 1, equation {{num:eq:wrong-order}} gives $(2^{0.51} − 1)/(2 − 1)$ = 0.42, close to the 0.55 found. An estimate whose order is taken too high falls short, and one whose order is taken too low overstates. The remedy is to check the order before trusting the estimate: three runs at h, h/2 and h/4 give two differences, whose ratio is $2^q$ by {{ref:eq:12/observed-order}}, and the estimate is trusted only when q is near p.
 
+::: example richardson-three-grid
+*Certifying Richardson extrapolation on three step sizes.* Suppose three runs of a second-order integrator (Störmer–Verlet, theoretical order p = 2) on one Kepler orbit at N = 200, 400, and 800 steps return end-position misses (relative to the true perihelion) with successive differences |x_{200} − x_{400}| = 0.033 432 m and |x_{400} − x_{800}| = 0.008 310 m.
+1. *Observed order check:* Compute q = log₂(0.033 432 / 0.008 310) = log₂(4.023) = 2.008. Because |q − 2| < 0.01, the runs are squarely inside the asymptotic O(h²) regime and Richardson's hypothesis x_h = x + C h² + O(h⁴) is empirically verified.
+2. *Error estimate:* Equation {{num:eq:richardson}} gives the error of the 800-step run as 0.008 310 / (2² − 1) = 0.002 770 m, matching the true analytical miss (0.002 765 m) to 0.2 %.
+3. *Extrapolated improvement:* Forming x_ext = (4 x_{800} − x_{400})/3 cancels the O(h²) term identically, leaving only the O(h⁴) remainder (~2.2 × 10⁻⁵ m—a 125-fold accuracy boost without shrinking the step further).
+:::
+
 ::: sim
 The solver declares the truncation of a world it steps in this way. A watch on an action world is computed from runs at h, h/2 and h/4 and printed with the window of Richardson around its time, labelled "estimated" (A10.13); `python tools/world.py run worlds/book/PROJECTILE_WITH_DRAG.scene` printed, in a run made this session, the ball's landing at 11.033 141 770 929 s within ±4 × 10⁻¹² s, so labelled. A world with a dissipation keeps a ledger of the energy it loses, integrated by the trapezoid rule with the end correction of Euler–Maclaurin over the same three runs, and judges the balance of its energy by the window of Richardson (`simulation/mechanics/subsystems.py`).
 :::
@@ -279,6 +286,14 @@ The spring runs are the world `worlds/book/SPRING_STABILITY.scene`, stepped by e
 :::
 
 A stiff spring is where the limit binds. A mass of 0.1 kg on a spring of 10⁴ N/m has ω = √(10⁵) s⁻¹ = 316 s⁻¹, and Störmer–Verlet must take steps shorter than 2/ω = 6.3 ms, whatever accuracy the rest of the world needs; the implicit midpoint rule has no such limit, at the price of solving an equation at every step.
+
+::: example stiff-oscillator-stability
+*Comparing stability ceilings and amplitude growth across four integrators.* For the stiff spring m = 0.1 kg, k = 10⁴ N/m (ω = 316.23 s⁻¹, period T = 2π/ω = 19.87 ms), evaluate a step size h = 5.0 ms (y = ω h = 1.581):
+- *Forward Euler:* |λ| = √(1 + y²) = √(3.500) = 1.871 per step. Over just one period (4 steps), the amplitude inflates by 1.871⁴ = 12.25×, destroying the solution immediately.
+- *Störmer–Verlet:* Since y = 1.581 < 2, |λ| = 1 identically—amplitude stays bounded forever! Increasing h slightly to 6.5 ms pushes y = 2.055 > 2, switching to a real root |λ| = 1.592 and triggering exponential explosion.
+- *RK4:* Since y = 1.581 < 2√2 = 2.828, |λ| = √(1 − y⁶/72 + y⁸/576) = 0.923: the run stays stable, but loses 7.7 % of its amplitude every step (27 % per period!) due to numerical damping.
+- *Implicit midpoint:* |(1 + i y/2)/(1 − i y/2)| = 1 for *every* h > 0, preserving exact harmonic energy even at h = 20 ms (y = 6.32 > 2√2), though phase lags by (arctan(y/2) − y/2).
+:::
 
 ## The energy over long runs {#sec:drift}
 

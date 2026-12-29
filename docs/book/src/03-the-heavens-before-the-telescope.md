@@ -151,6 +151,21 @@ Copernicus kept uniform circular motion, and he went further than Ptolemy: he re
 
 Because it kept circles, the new arrangement predicted the planets no better than the old: the tables computed from *De revolutionibus* erred by degrees, as the tables before them had. The Earth's own orbit is eccentric too (by 0.0167), and Copernicus, like Ptolemy, referred the planets' motions to the mean Sun rather than to the true one. What it gained is what the last three sections worked out. To decide between it and the old arrangement by the planets' places needed observations far better than a degree.
 
+::: proof Eccentric–epicycle equivalence and the bisected-equant longitude law
+Two geometric results explain both why Ptolemy's circles matched naked-eye observations to 10′ and why the equant worked so well up to second order in eccentricity e.
+
+1. *Apollonius's equivalence.* Place the observer at O and let a planet P move uniformly with angular rate ω on a circle of radius R centred at C, where the eccentricity vector OC has length e R. Write the position vector as OP = OC + CP = e R 𝐮₀ + R 𝐮(t), where 𝐮₀ is fixed toward apogee and 𝐮(t) rotates counterclockwise at rate ω. Reversing the vector sum gives OP = R 𝐮(t) + e R 𝐮₀: a deferent circle of radius R centred on O carrying a point Q at rate +ω, together with an epicycle of radius e R whose radius vector QP stays parallel to 𝐮₀ (turning at rate −ω relative to OQ). The two mechanisms trace identical points at identical times.
+2. *Bisected-equant longitude expansion.* In Ptolemy's Mars model, the deferent centre C sits halfway between the Earth O and the equant E, so OC = CE = e R and the equant angle α = M = ω t advances uniformly. In triangle ECP with EC = e R and CP = R, the law of sines gives sin(M − β) = e sin M where β is the angle at C, so β = M − e sin M − (e³/6) sin³ M + O(e⁴). The coordinates of P relative to O are x = R(cos β + e), y = R sin β. Expanding the true longitude θ = arctan(y/x) in powers of e gives
+
+   θ(M) = M − 2 e sin M + (5/4) e² sin 2M + O(e³).
+
+Comparing with the Keplerian equation of centre (derived in the next chapter) shows that bisecting the eccentricity makes Ptolemy's equant agree with Kepler's area law in longitude identically through O(e²), leaving a discrepancy of order O(e³) in longitude—but an error of order O(e²) in distance, which only Tycho's multi-position triangulations could expose.
+:::
+
+::: example copernican-radii
+*Inferring planetary distances in astronomical units.* For an inferior planet on a circular orbit of radius r (in units of the Earth's orbit, 1 au), maximum elongation α_max occurs when the line of sight from Earth is tangent to the planet's orbit, forming a right triangle with hypotenuse 1 au and opposite side r, so r = sin α_max. Venus reaches α_max ≈ 46.3°, giving r_V = sin 46.3° = 0.723 au (Ptolemy's 43;10 / 60 = 0.719 au). For a superior planet of orbital radius r > 1, Copernicus measures the interval Δt from opposition (Sun–Earth–planet collinear) to quadrature (angle Sun–Earth–planet = 90°). Over Δt, the Earth advances by angle θ_E = 2π Δt/T_E and the planet by θ_P = 2π Δt/T_P, so the angle at the Sun is φ = θ_E − θ_P and the right triangle gives r = 1/cos φ. For Mars (T_P = 687.0 d, T_E = 365.25 d), mean opposition-to-quadrature takes Δt ≈ 106 d, giving φ = 360° × 106 × (1/365.25 − 1/687.0) = 49.0° and r_M = 1/cos 49.0° = 1.524 au.
+:::
+
 ## Tycho's record {#sec:tycho}
 
 Tycho Brahe was a Danish nobleman of 25 when, on the evening of 11 November 1572, he saw a star in Cassiopeia where none had been, brighter than Venus. By the doctrine of the time the heavens beyond the Moon were changeless, and a new light had to be a thing of the air, below the Moon. Tycho settled the question by measurement.
@@ -163,6 +178,14 @@ An object at the Moon's distance, 60 Earth radii, is seen from the Earth's surfa
 | lowest passage, below the pole | 29° | 57′ × cos 29° = 50′ |
 
 At the highest passage the horizon below it is on the side of the pole; at the lowest it is on the side away from the pole. So between the two passages a star at the Moon's distance would have moved by 8′ + 50′, nearly a degree, against the stars of Cassiopeia. Tycho measured its distances from those stars with a sextant of his own making, night after night, and found them unchanged within the minute or two to which he could read.[@brahe1573nova] A parallax smaller than 2′ means a distance larger than 1/sin 2′ = 1700 Earth radii, nearly thirty times the Moon's. The star was among the fixed stars. Five years later the great comet of 1577 also showed no parallax he could measure, and its path ran across the regions where the solid spheres that carried the planets were supposed to be.
+
+::: example tycho-parallax-bound
+*Diurnal parallax bound on the 1572 supernova.* An observer at Earth radius R_E viewing a celestial object at geocentric distance d and zenith distance z = 90° − h sees a downward shift toward the horizon given by sin p = (R_E/d) sin z = (R_E/d) cos h. For small angles p ≈ (R_E/d) cos h. Because Tycho's star crossed the meridian both above the pole (altitude h₁ = 82°, shifted southward away from the pole, decreasing apparent declination) and below the pole (altitude h₂ = 29°, shifted northward toward the northern horizon, increasing apparent polar distance), the two displacements add directly across a 12-hour baseline:
+
+Δp = (R_E/d)(cos 82° + cos 29°) = (R_E/d)(0.1392 + 0.8746) = 1.0138 R_E/d.
+
+Tycho's null result Δp < 2′ = 5.82 × 10⁻⁴ rad therefore enforces the rigorous lower bound d > 1.0138 R_E / (5.82 × 10⁻⁴) = 1742 R_E ≈ 29 lunar distances—placing the new star decisively beyond the sublunary sphere.
+:::
 
 ### The instruments
 

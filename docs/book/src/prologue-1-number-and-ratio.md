@@ -283,3 +283,61 @@ The world of this passage is `worlds/book/ARCHIMEDES_LEVER.scene`, written from 
 
 `worlds/book/ARCHIMEDES_LEVER_TIPPED.scene` makes the 3 kg 3.03 kg. The beam turns toward it, and the heavier end has fallen 0.1 m at 2.261 514 7 s. The check printed beside the run is the closed form for a uniform pull: with the moment 0.06 kg m × g unbalanced, the moment of inertia 30.12 kg m² and g = 9.820 22 m/s², the beam's energy gives the time to turn through arcsin 0.05 as 2.261 517 0 s. The two agree to one part in a million; the run alone does not say how much of the 2 μs between them is the pull's change with height and how much the step.
 :::
+
+::: example pell-convergents
+*Quadratic approximation and alternating enclosures for √2.* The side-and-diagonal recurrence s_{n+1} = s_n + d_n, d_{n+1} = 2 s_n + d_n starting from (s₁, d₁) = (1, 1) preserves the Pell invariant
+
+d_n² − 2 s_n² = (−1)^n.
+
+Dividing through by s_n² and factoring d_n/s_n − √2 yields an exact error formula for every rational convergent r_n = d_n/s_n:
+
+r_n − √2 = (−1)^n / (s_n² (r_n + √2)).
+
+Because r_n alternates above and below √2, every consecutive pair [r_{2k−1}, r_{2k}] forms a certified nested enclosure of √2 whose width shrinks faster than 1/(2 √2 s_n²). At n = 4, (s₄, d₄) = (12, 17) gives r₄ = 17/12 = 1.416 667 with excess +1/(144 × 2.8309) = +2.45 × 10⁻³; at n = 5, (s₅, d₅) = (29, 41) gives r₅ = 41/29 = 1.413 793 with deficit −4.20 × 10⁻⁴. The exact Eudoxian Dedekind cut is thus pinned inside [41/29, 17/12] to four significant digits using only integer additions.
+:::
+
+::: example lever-composite
+*Equilibrium and sensitivity of a compound balance.* Suppose three weights W₁ = 4 N, W₂ = 3 N, and W₃ = 5 N hang along a light beam at signed positions x₁ = −0.60 m, x₂ = +0.20 m, and x₃ = +0.50 m relative to a pivot O. By linearity of Proposition 6, equilibrium requires a fourth counterweight W₄ at x₄ satisfying
+
+W₁ x₁ + W₂ x₂ + W₃ x₃ + W₄ x₄ = 0.
+
+Computing the net moment of the first three weights gives 4(−0.60) + 3(0.20) + 5(0.50) = −2.40 + 0.60 + 2.50 = +0.70 N m. To balance at x₄ = −0.35 m requires W₄ = 0.70/0.35 = 2.00 N. If the pivot itself is shifted right by δ = +0.01 m, every arm shifts by −δ and the net moment changes by −(W₁ + W₂ + W₃ + W₄) δ = −(14.0 N)(0.01 m) = −0.14 N m: a finite-mass balance is neutrally sensitive to pivot shift if and only if total weight vanishes, whereas a small pivot displacement produces a restoring or destabilizing moment proportional to the total suspended weight.
+:::
+
+## Problems
+
+::: problem archimedean-cut derivation
+(★) Show that Eudoxus's definition of proportion (*Elements* V, Definition 5) determines a unique real ratio in the following sense: if positive magnitudes A, B and C, D satisfy the Archimedean property (for any two magnitudes of the same kind, some positive integer multiple of the smaller exceeds the larger) and have identical sets of rational multiples {m/n : m A > n B} = {m/n : m C > n D}, then A/B = C/D as real numbers. Explain where the proof breaks down if the Archimedean axiom is dropped (for example, for a horn angle between a circle and its tangent).
+::: shows
+If A/B < C/D, pick a positive integer n > 1/(C/D − A/B) by the Archimedean property and set m = ⌊n A/B⌋ + 1; then A/B < m/n < C/D, so n A < m B while n C > m D, contradicting identical rational cuts. Without the Archimedean axiom, an infinitesimal magnitude ε satisfies n ε < 1 for every integer n, so ε/1 and 0/1 induce identical rational cuts while differing.
+:::
+
+::: problem square-free-irrationality derivation
+(★) Generalize the parity proof for √2 to prove that √N is irrational whenever N is a positive integer that is not a perfect square. Use either unique prime factorization or Dedekind's well-ordering argument: if √N = a/b with least positive denominator b, let k = ⌊√N⌋ and examine the smaller fraction (N b − k a)/(a − k b).
+::: shows
+If √N = a/b with minimal b ∈ ℕ and k < √N < k + 1, then 0 < a − k b < b and (N b − k a)/(a − k b) = (a²/b − k a)/(a − k b) = a/b = √N, contradicting the minimality of b.
+:::
+
+::: problem pell-matrix derivation
+(★★) Express the side-and-diagonal recurrence (s_{n+1}, d_{n+1}) = (s_n + d_n, 2 s_n + d_n) as a 2 × 2 integer matrix M acting on (s_n, d_n)^T. Compute det M, its eigenvalues λ_± = 1 ± √2, and deduce the closed form d_n/s_n = √2 · (λ_+^n + λ_−^n)/(λ_+^n − λ_−^n) and the asymptotic convergence rate |d_n/s_n − √2| ∼ 2 √2 (3 − 2 √2)^n.
+::: shows
+M = [[1, 1], [2, 1]] has det M = −1, explaining d_n² − 2 s_n² = (−1)^n immediately via det(M^n) = (−1)^n. Diagonalizing over ℚ(√2) yields s_n = (λ_+^n − λ_−^n)/(2 √2) and d_n = (λ_+^n + λ_−^n)/2, so |d_n/s_n − √2| = 2 √2 |λ_−/λ_+|^n / |1 − (λ_−/λ_+)^n| ∼ 2 √2 (√2 − 1)^{2n} = 2 √2 (3 − 2 √2)^n.
+:::
+
+::: problem dimensional-pi derivation
+(★★) Suppose the period T of a small-amplitude pendulum depends only on its length L, bob mass m, and gravitational acceleration g. Form the dimensional matrix of (L, m, g) in the base (length, time, mass), show that its rank is 3, and prove that dimensional homogeneity uniquely restricts T to the form T = C √(L/g) for a pure number C independent of m. What additional dimensionless group appears if the initial release angle θ₀ is not small?
+::: shows
+Writing T ∝ L^a m^b g^c gives [L]^{a+c} [T]^{−2c} [M]^b = [T], forcing b = 0, c = −1/2, a = 1/2, hence T = C √(L/g). Because an angle θ₀ is dimensionless (arc length over radius), Buckingham's theorem allows C = f(θ₀), an arbitrary function of the amplitude.
+:::
+
+::: problem archimedes-centroid derivation
+(★★★) Using Archimedes's method of exhaustion (splitting a plane region into parallel thin strips and balancing moments about a line), verify that the centre of gravity of a uniform right triangle of base b and height h lies at distance h/3 from the base, and that the centre of gravity of a uniform parabolic segment bounded by y = h(1 − (x/a)²) and y = 0 lies at height (2/5) h above the base.
+::: shows
+For the triangle, slice width at height y is w(y) = b(1 − y/h), giving area ∫_0^h w dy = ½ b h and first moment ∫_0^h y w dy = b h²/6, so ȳ = h/3. For the parabola, w(y) = 2 a √(1 − y/h); substituting u = 1 − y/h gives area (4/3) a h and moment 2 a h² ∫_0^1 (1 − u) u^{1/2} du = (8/15) a h², so ȳ = (8/15)/(4/3) h = (2/5) h.
+:::
+
+## Notes and references
+
+- Euclid, *The Thirteen Books of Euclid's Elements*, translated by T. L. Heath (1908), Books V and X [@euclid1908elements; @euclid1908elements3].
+- Archimedes, *On the Equilibrium of Planes*, in *The Works of Archimedes*, translated by T. L. Heath (1897), Book I, Propositions 1–7 [@archimedes-planes].
+- E. Buckingham, "On Physically Similar Systems; Illustrations of the Use of Dimensional Equations," *Phys. Rev.* 4 (1914), 345–376.

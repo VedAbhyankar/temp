@@ -273,3 +273,50 @@ Kater also measured his pendulum against three different standard scales. Reduce
 :::
 
 The ancient results meet the same test by enclosures. Aristarchus' enclosure [18, 20] does not contain the true ratio 389, so his hypothesis is refuted, however sound his geometry. Eratosthenes' circumference cannot be judged so cleanly. In Heath's stadion of 157.5 m his 250 000 stadia are 39 375 km; the meridian of the GRS80 ellipsoid, four times its quadrant, is {{eval:f"{4 * pro2.meridian_quadrant() / 1000:,.1f}".replace(",", " ")}} km,[@moritz2000grs80] and the difference is 1.6 %. But the stadion's length is uncertain by an amount no source states, and the roundings of the angle and the distance, if they were as supposed in {{ref:sec:propagation}}, would allow seven times as much. The figure is consistent with the Earth's size, but with so wide an allowance it could hardly have failed.
+
+::: example aristarchus-condition-number
+*Sensitivity and condition number near a pole.* Let R(θ) = 1/cos θ be the Sun-to-Moon distance ratio inferred from the half-moon elongation angle θ. The relative change in R induced by a small angular error δθ is governed by the dimensionless *condition number*
+
+κ(θ) = |θ R′(θ)/R(θ)| = θ tan θ.
+
+At Aristarchus's assumed angle θ = 87° = 1.518 rad, tan 87° = 19.08, giving κ(87°) ≈ 29.0: a 1 % error in θ (0.87°) shifts R by nearly 30 %. At the true mean angle θ = 89.85° = 1.568 rad, tan 89.85° ≈ 382, giving κ(89.85°) ≈ 599! To determine the Sun's distance to 10 % by Aristarchus's triangle alone requires timing quadrature to δθ ≈ 0.015° ≈ 0.9′, which corresponds to discerning the exact lunar terminator to within 20 seconds of time—impossible for the naked eye because lunar mountains cast jagged shadows across the terminator.
+:::
+
+## Problems
+
+::: problem dependency-problem derivation
+(★) Evaluate the quadratic polynomial f(x) = x − x² over the interval X = [0, 1] using naive interval arithmetic in three algebraically equivalent forms: (a) X − X², (b) X(1 − X), and (c) ¼ − (X − ½)². Compare all three enclosures with the true image f([0, 1]) = [0, ¼], and explain why only form (c) is sharp.
+::: shows
+(a) [0, 1] − [0, 1] = [−1, 1] (width 2); (b) [0, 1] × [0, 1] = [0, 1] (width 1); (c) ¼ − [−½, ½]² = ¼ − [0, ¼] = [0, ¼] (exact!). Form (c) is sharp because the variable X appears only once, eliminating the interval dependency overestimation that occurs when two occurrences of X are treated as independent variables.
+:::
+
+::: problem eratosthenes-enclosure computational
+(★) In Eratosthenes's formula C = (2π/α) s, suppose the arc s = 5000 stadia carries a ±5 % pacing uncertainty and the shadow angle α = (1/50) turn carries a ±0.25° gnomon-reading uncertainty (about ±3.5 %). Compute both (a) the strict worst-case interval enclosure for C in stadia and (b) the first-order quadrature relative standard uncertainty u(C)/C assuming independent errors.
+::: shows
+Nominal C = 250 000 stadia. Worst-case endpoints: 5000(0.95) / (1/50 × 1.0347) = 229 500 and 5000(1.05) / (1/50 × 0.9653) = 271 900 stadia (±8.5 %). Quadrature: √(0.05² + 0.0347²) = 6.09 % (250 000 ± 15 200 stadia).
+:::
+
+::: problem bessel-correction derivation
+(★★) Let X₁, …, X_n be independent random draws from a distribution with finite mean μ and variance σ², and let X̄ = (1/n) Σ X_i be the sample mean. Prove directly that E[(X̄ − μ)²] = σ²/n and that the sample variance s² = (1/(n − 1)) Σ (X_i − X̄)² is unbiased: E[s²] = σ². Why would dividing by n instead of n − 1 systematically underestimate σ²?
+::: shows
+Expanding Σ (X_i − μ)² = Σ (X_i − X̄)² + n(X̄ − μ)² and taking expectations yields n σ² = E[Σ (X_i − X̄)²] + n(σ²/n) = E[Σ (X_i − X̄)²] + σ², so E[Σ (X_i − X̄)²] = (n − 1) σ². Replacing the unknown μ by X̄ absorbs one degree of freedom and minimizes the sum of squares, biasing (1/n) Σ (X_i − X̄)² downward by the factor (n − 1)/n.
+:::
+
+::: problem correlated-difference derivation
+(★★) Suppose two quantities A and B are measured with the same apparatus so that A = A_true + ε_stat,A + ε_sys and B = B_true + ε_stat,B + ε_sys, where ε_stat,A, ε_stat,B are independent zero-mean statistical errors of standard deviation σ_stat and ε_sys is a shared scale offset of standard deviation σ_sys. Compute Var(A + B) and Var(A − B), and show how Kater's comparison of Shuckburgh's and Roy's scales illustrates the cancellation of shared scatter in a difference.
+::: shows
+Var(A + B) = 2 σ_stat² + 4 σ_sys² (shared bias doubles in a sum), whereas Var(A − B) = 2 σ_stat² (shared bias cancels identically in a difference!). In Kater's scales, the twelve runs' random scatter was shared by both reductions and cancelled completely in their difference, isolating the pure scale offset between Shuckburgh's and Roy's brass standards.
+:::
+
+::: problem quadrature-systematic estimate
+(★★) A theory predicts a physical constant as y_th = 100.00 ± 0.02 (model truncation error), while an experiment reports y_exp = 100.15 ± 0.03 (statistical) ± 0.04 (systematic). Combine the three independent error sources in quadrature, compute the verdict score z of equation {{num:eq:verdict}}, and determine whether the discrepancy crosses the 3σ agreement bound or the 5σ discovery bound.
+::: shows
+Combined uncertainty u = √(0.02² + 0.03² + 0.04²) = √(0.0029) = 0.053 85; z = |100.15 − 100.00|/0.053 85 = 2.79 ≤ 3: the prediction and measurement agree within 3σ once the systematic and model errors are included (ignoring the systematic error would have given z = 4.16, a false tension).
+:::
+
+## Notes and references
+
+- T. L. Heath, *Aristarchus of Samos, the Ancient Copernicus* (1913) [@heath1913aristarchus].
+- Henry Kater, "An Account of Experiments for Determining the Length of the Pendulum Vibrating Seconds in the Latitude of London," *Phil. Trans. R. Soc.* 108 (1818), 33–102 [@kater1818pendulum].
+- H. Moritz, "Geodetic Reference System 1980," *J. Geodesy* 74 (2000), 128–133 [@moritz2000grs80].
+- Joint Committee for Guides in Metrology (JCGM 100:2008), *Evaluation of Measurement Data — Guide to the Expression of Uncertainty in Measurement (GUM)*.

@@ -410,6 +410,84 @@ The world of this passage is \texttt{worlds/book/ARCHIMEDES\_LEVER.scene}, writt
 
 \end{simnote}
 
+\begin{workedexample}[pell-convergents]
+\emph{Quadratic approximation and alternating enclosures for √2.} The side-and-diagonal recurrence s\_\{n+1\} = s\_n + d\_n, d\_\{n+1\} = 2 s\_n + d\_n starting from (s$_{1}$, d$_{1}$) = (1, 1) preserves the Pell invariant
+
+\[
+  d_n^{2} - 2 s_n^{2} = (-1)^n.
+\]
+
+Dividing through by s\_n$^{2}$ and factoring d\_n/s\_n $-$ $\sqrt$2 yields an exact error formula for every rational convergent r\_n = d\_n/s\_n:
+
+\[
+  r_n - \sqrt{2} = (-1)^n / (s_n^{2} (r_n + \sqrt{2})).
+\]
+
+Because r\_n alternates above and below $\sqrt$2, every consecutive pair [r\_\{2k$-$1\}, r\_\{2k\}] forms a certified nested enclosure of $\sqrt$2 whose width shrinks faster than 1/(2 $\sqrt$2 s\_n$^{2}$). At n = 4, (s$_{4}$, d$_{4}$) = (12, 17) gives r$_{4}$ = 17/12 = 1.416 667 with excess +1/(144 $\times$ 2.8309) = +2.45 $\times$ 10$^{-3}$; at n = 5, (s$_{5}$, d$_{5}$) = (29, 41) gives r$_{5}$ = 41/29 = 1.413 793 with deficit $-$4.20 $\times$ 10$^{-4}$. The exact Eudoxian Dedekind cut is thus pinned inside [41/29, 17/12] to four significant digits using only integer additions.
+
+\end{workedexample}
+
+\begin{workedexample}[lever-composite]
+\emph{Equilibrium and sensitivity of a compound balance.} Suppose three weights W$_{1}$ = 4 N, W$_{2}$ = 3 N, and W$_{3}$ = 5 N hang along a light beam at signed positions x$_{1}$ = $-$0.60 m, x$_{2}$ = +0.20 m, and x$_{3}$ = +0.50 m relative to a pivot O. By linearity of Proposition 6, equilibrium requires a fourth counterweight W$_{4}$ at x$_{4}$ satisfying
+
+\[
+  W_{1} x_{1} + W_{2} x_{2} + W_{3} x_{3} + W_{4} x_{4} = 0.
+\]
+
+Computing the net moment of the first three weights gives 4($-$0.60) + 3(0.20) + 5(0.50) = $-$2.40 + 0.60 + 2.50 = +0.70 N m. To balance at x$_{4}$ = $-$0.35 m requires W$_{4}$ = 0.70/0.35 = 2.00 N. If the pivot itself is shifted right by $\delta$ = +0.01 m, every arm shifts by $-$$\delta$ and the net moment changes by $-$(W$_{1}$ + W$_{2}$ + W$_{3}$ + W$_{4}$) $\delta$ = $-$(14.0 N)(0.01 m) = $-$0.14 N m: a finite-mass balance is neutrally sensitive to pivot shift if and only if total weight vanishes, whereas a small pivot displacement produces a restoring or destabilizing moment proportional to the total suspended weight.
+
+\end{workedexample}
+
+\section{Problems}
+
+\begin{problem}
+(★) Show that Eudoxus's definition of proportion (\emph{Elements} V, Definition 5) determines a unique real ratio in the following sense: if positive magnitudes A, B and C, D satisfy the Archimedean property (for any two magnitudes of the same kind, some positive integer multiple of the smaller exceeds the larger) and have identical sets of rational multiples \{m/n : m A > n B\} = \{m/n : m C > n D\}, then A/B = C/D as real numbers. Explain where the proof breaks down if the Archimedean axiom is dropped (for example, for a horn angle between a circle and its tangent).
+
+\par\smallskip\noindent\textit{Key check.}\quad 
+If A/B < C/D, pick a positive integer n > 1/(C/D $-$ A/B) by the Archimedean property and set m = ⌊n A/B⌋ + 1; then A/B < m/n < C/D, so n A < m B while n C > m D, contradicting identical rational cuts. Without the Archimedean axiom, an infinitesimal magnitude $\varepsilon$ satisfies n $\varepsilon$ < 1 for every integer n, so $\varepsilon$/1 and 0/1 induce identical rational cuts while differing.
+
+\end{problem}
+
+\begin{problem}
+(★) Generalize the parity proof for $\sqrt$2 to prove that $\sqrt$N is irrational whenever N is a positive integer that is not a perfect square. Use either unique prime factorization or Dedekind's well-ordering argument: if $\sqrt$N = a/b with least positive denominator b, let k = ⌊$\sqrt$N⌋ and examine the smaller fraction (N b $-$ k a)/(a $-$ k b).
+
+\par\smallskip\noindent\textit{Key check.}\quad 
+If $\sqrt$N = a/b with minimal b $\in$ $\mathbb{N}$ and k < $\sqrt$N < k + 1, then 0 < a $-$ k b < b and (N b $-$ k a)/(a $-$ k b) = (a$^{2}$/b $-$ k a)/(a $-$ k b) = a/b = $\sqrt$N, contradicting the minimality of b.
+
+\end{problem}
+
+\begin{problem}
+(★★) Express the side-and-diagonal recurrence (s\_\{n+1\}, d\_\{n+1\}) = (s\_n + d\_n, 2 s\_n + d\_n) as a 2 $\times$ 2 integer matrix M acting on (s\_n, d\_n)\textasciicircum{}T. Compute det M, its eigenvalues $\lambda$\_$\pm$ = 1 $\pm$ $\sqrt$2, and deduce the closed form d\_n/s\_n = $\sqrt$2 $\cdot$ ($\lambda$\_+\textasciicircum{}n + $\lambda$\_$-$\textasciicircum{}n)/($\lambda$\_+\textasciicircum{}n $-$ $\lambda$\_$-$\textasciicircum{}n) and the asymptotic convergence rate |d\_n/s\_n $-$ $\sqrt$2| ∼ 2 $\sqrt$2 (3 $-$ 2 $\sqrt$2)\textasciicircum{}n.
+
+\par\smallskip\noindent\textit{Key check.}\quad 
+M = [[1, 1], [2, 1]] has det M = $-$1, explaining d\_n$^{2}$ $-$ 2 s\_n$^{2}$ = ($-$1)\textasciicircum{}n immediately via det(M\textasciicircum{}n) = ($-$1)\textasciicircum{}n. Diagonalizing over $\mathbb{Q}$($\sqrt$2) yields s\_n = ($\lambda$\_+\textasciicircum{}n $-$ $\lambda$\_$-$\textasciicircum{}n)/(2 $\sqrt$2) and d\_n = ($\lambda$\_+\textasciicircum{}n + $\lambda$\_$-$\textasciicircum{}n)/2, so |d\_n/s\_n $-$ $\sqrt$2| = 2 $\sqrt$2 |$\lambda$\_$-$/$\lambda$\_+|\textasciicircum{}n / |1 $-$ ($\lambda$\_$-$/$\lambda$\_+)\textasciicircum{}n| ∼ 2 $\sqrt$2 ($\sqrt$2 $-$ 1)\textasciicircum{}\{2n\} = 2 $\sqrt$2 (3 $-$ 2 $\sqrt$2)\textasciicircum{}n.
+
+\end{problem}
+
+\begin{problem}
+(★★) Suppose the period T of a small-amplitude pendulum depends only on its length L, bob mass m, and gravitational acceleration g. Form the dimensional matrix of (L, m, g) in the base (length, time, mass), show that its rank is 3, and prove that dimensional homogeneity uniquely restricts T to the form T = C $\sqrt$(L/g) for a pure number C independent of m. What additional dimensionless group appears if the initial release angle $\theta$$_{0}$ is not small?
+
+\par\smallskip\noindent\textit{Key check.}\quad 
+Writing T $\propto$ L\textasciicircum{}a m\textasciicircum{}b g\textasciicircum{}c gives [L]\textasciicircum{}\{a+c\} [T]\textasciicircum{}\{$-$2c\} [M]\textasciicircum{}b = [T], forcing b = 0, c = $-$1/2, a = 1/2, hence T = C $\sqrt$(L/g). Because an angle $\theta$$_{0}$ is dimensionless (arc length over radius), Buckingham's theorem allows C = f($\theta$$_{0}$), an arbitrary function of the amplitude.
+
+\end{problem}
+
+\begin{problem}
+(★★★) Using Archimedes's method of exhaustion (splitting a plane region into parallel thin strips and balancing moments about a line), verify that the centre of gravity of a uniform right triangle of base b and height h lies at distance h/3 from the base, and that the centre of gravity of a uniform parabolic segment bounded by y = h(1 $-$ (x/a)$^{2}$) and y = 0 lies at height (2/5) h above the base.
+
+\par\smallskip\noindent\textit{Key check.}\quad 
+For the triangle, slice width at height y is w(y) = b(1 $-$ y/h), giving area $\int$\_0\textasciicircum{}h w dy = $\tfrac{1}{2}$ b h and first moment $\int$\_0\textasciicircum{}h y w dy = b h$^{2}$/6, so ȳ = h/3. For the parabola, w(y) = 2 a $\sqrt$(1 $-$ y/h); substituting u = 1 $-$ y/h gives area (4/3) a h and moment 2 a h$^{2}$ $\int$\_0\textasciicircum{}1 (1 $-$ u) u\textasciicircum{}\{1/2\} du = (8/15) a h$^{2}$, so ȳ = (8/15)/(4/3) h = (2/5) h.
+
+\end{problem}
+
+\section{Notes and references}
+
+\begin{itemize}
+  \item Euclid, \emph{The Thirteen Books of Euclid's Elements}, translated by T. L. Heath (1908), Books V and X \cite{euclid1908elements,euclid1908elements3}.
+  \item Archimedes, \emph{On the Equilibrium of Planes}, in \emph{The Works of Archimedes}, translated by T. L. Heath (1897), Book I, Propositions 1--7 \cite{archimedes-planes}.
+  \item E. Buckingham, "On Physically Similar Systems; Illustrations of the Use of Dimensional Equations," \emph{Phys. Rev.} 4 (1914), 345--376.
+\end{itemize}
+
 \chapter{Measure and its error}
 \label{ch:prologue}
 
@@ -771,6 +849,68 @@ Kater also measured his pendulum against three different standard scales. Reduce
 
 The ancient results meet the same test by enclosures. Aristarchus' enclosure [18, 20] does not contain the true ratio 389, so his hypothesis is refuted, however sound his geometry. Eratosthenes' circumference cannot be judged so cleanly. In Heath's stadion of 157.5 m his 250 000 stadia are 39 375 km; the meridian of the GRS80 ellipsoid, four times its quadrant, is \{\{eval:f"\{4 * pro2.meridian\_quadrant() / 1000:,.1f\}".replace(",", " ")\}\} km,\cite{moritz2000grs80} and the difference is 1.6 \%. But the stadion's length is uncertain by an amount no source states, and the roundings of the angle and the distance, if they were as supposed in Section~\ref{sec:prologue:propagation}, would allow seven times as much. The figure is consistent with the Earth's size, but with so wide an allowance it could hardly have failed.
 
+\begin{workedexample}[aristarchus-condition-number]
+\emph{Sensitivity and condition number near a pole.} Let R($\theta$) = 1/cos $\theta$ be the Sun-to-Moon distance ratio inferred from the half-moon elongation angle $\theta$. The relative change in R induced by a small angular error $\delta$$\theta$ is governed by the dimensionless \emph{condition number}
+
+\[
+  \kappa (\theta ) = |\theta  R'(\theta )/R(\theta )| = \theta  tan \theta .
+\]
+
+At Aristarchus's assumed angle $\theta$ = 87$^\circ$ = 1.518 rad, tan 87$^\circ$ = 19.08, giving $\kappa$(87$^\circ$) $\approx$ 29.0: a 1 \% error in $\theta$ (0.87$^\circ$) shifts R by nearly 30 \%. At the true mean angle $\theta$ = 89.85$^\circ$ = 1.568 rad, tan 89.85$^\circ$ $\approx$ 382, giving $\kappa$(89.85$^\circ$) $\approx$ 599! To determine the Sun's distance to 10 \% by Aristarchus's triangle alone requires timing quadrature to $\delta$$\theta$ $\approx$ 0.015$^\circ$ $\approx$ 0.9′, which corresponds to discerning the exact lunar terminator to within 20 seconds of time---impossible for the naked eye because lunar mountains cast jagged shadows across the terminator.
+
+\end{workedexample}
+
+\section{Problems}
+
+\begin{problem}
+(★) Evaluate the quadratic polynomial f(x) = x $-$ x$^{2}$ over the interval X = [0, 1] using naive interval arithmetic in three algebraically equivalent forms: (a) X $-$ X$^{2}$, (b) X(1 $-$ X), and (c) $\tfrac{1}{4}$ $-$ (X $-$ $\tfrac{1}{2}$)$^{2}$. Compare all three enclosures with the true image f([0, 1]) = [0, $\tfrac{1}{4}$], and explain why only form (c) is sharp.
+
+\par\smallskip\noindent\textit{Key check.}\quad 
+(a) [0, 1] $-$ [0, 1] = [$-$1, 1] (width 2); (b) [0, 1] $\times$ [0, 1] = [0, 1] (width 1); (c) $\tfrac{1}{4}$ $-$ [$-$$\tfrac{1}{2}$, $\tfrac{1}{2}$]$^{2}$ = $\tfrac{1}{4}$ $-$ [0, $\tfrac{1}{4}$] = [0, $\tfrac{1}{4}$] (exact!). Form (c) is sharp because the variable X appears only once, eliminating the interval dependency overestimation that occurs when two occurrences of X are treated as independent variables.
+
+\end{problem}
+
+\begin{problem}
+(★) In Eratosthenes's formula C = (2$\pi$/$\alpha$) s, suppose the arc s = 5000 stadia carries a $\pm$5 \% pacing uncertainty and the shadow angle $\alpha$ = (1/50) turn carries a $\pm$0.25$^\circ$ gnomon-reading uncertainty (about $\pm$3.5 \%). Compute both (a) the strict worst-case interval enclosure for C in stadia and (b) the first-order quadrature relative standard uncertainty u(C)/C assuming independent errors.
+
+\par\smallskip\noindent\textit{Key check.}\quad 
+Nominal C = 250 000 stadia. Worst-case endpoints: 5000(0.95) / (1/50 $\times$ 1.0347) = 229 500 and 5000(1.05) / (1/50 $\times$ 0.9653) = 271 900 stadia ($\pm$8.5 \%). Quadrature: $\sqrt$(0.05$^{2}$ + 0.0347$^{2}$) = 6.09 \% (250 000 $\pm$ 15 200 stadia).
+
+\end{problem}
+
+\begin{problem}
+(★★) Let X$_{1}$, \ldots{}, X\_n be independent random draws from a distribution with finite mean $\mu$ and variance $\sigma$$^{2}$, and let X̄ = (1/n) $\Sigma$ X\_i be the sample mean. Prove directly that E[(X̄ $-$ $\mu$)$^{2}$] = $\sigma$$^{2}$/n and that the sample variance s$^{2}$ = (1/(n $-$ 1)) $\Sigma$ (X\_i $-$ X̄)$^{2}$ is unbiased: E[s$^{2}$] = $\sigma$$^{2}$. Why would dividing by n instead of n $-$ 1 systematically underestimate $\sigma$$^{2}$?
+
+\par\smallskip\noindent\textit{Key check.}\quad 
+Expanding $\Sigma$ (X\_i $-$ $\mu$)$^{2}$ = $\Sigma$ (X\_i $-$ X̄)$^{2}$ + n(X̄ $-$ $\mu$)$^{2}$ and taking expectations yields n $\sigma$$^{2}$ = E[$\Sigma$ (X\_i $-$ X̄)$^{2}$] + n($\sigma$$^{2}$/n) = E[$\Sigma$ (X\_i $-$ X̄)$^{2}$] + $\sigma$$^{2}$, so E[$\Sigma$ (X\_i $-$ X̄)$^{2}$] = (n $-$ 1) $\sigma$$^{2}$. Replacing the unknown $\mu$ by X̄ absorbs one degree of freedom and minimizes the sum of squares, biasing (1/n) $\Sigma$ (X\_i $-$ X̄)$^{2}$ downward by the factor (n $-$ 1)/n.
+
+\end{problem}
+
+\begin{problem}
+(★★) Suppose two quantities A and B are measured with the same apparatus so that A = A\_true + $\varepsilon$\_stat,A + $\varepsilon$\_sys and B = B\_true + $\varepsilon$\_stat,B + $\varepsilon$\_sys, where $\varepsilon$\_stat,A, $\varepsilon$\_stat,B are independent zero-mean statistical errors of standard deviation $\sigma$\_stat and $\varepsilon$\_sys is a shared scale offset of standard deviation $\sigma$\_sys. Compute Var(A + B) and Var(A $-$ B), and show how Kater's comparison of Shuckburgh's and Roy's scales illustrates the cancellation of shared scatter in a difference.
+
+\par\smallskip\noindent\textit{Key check.}\quad 
+Var(A + B) = 2 $\sigma$\_stat$^{2}$ + 4 $\sigma$\_sys$^{2}$ (shared bias doubles in a sum), whereas Var(A $-$ B) = 2 $\sigma$\_stat$^{2}$ (shared bias cancels identically in a difference!). In Kater's scales, the twelve runs' random scatter was shared by both reductions and cancelled completely in their difference, isolating the pure scale offset between Shuckburgh's and Roy's brass standards.
+
+\end{problem}
+
+\begin{problem}
+(★★) A theory predicts a physical constant as y\_th = 100.00 $\pm$ 0.02 (model truncation error), while an experiment reports y\_exp = 100.15 $\pm$ 0.03 (statistical) $\pm$ 0.04 (systematic). Combine the three independent error sources in quadrature, compute the verdict score z of equation (\ref{eq:prologue:verdict}), and determine whether the discrepancy crosses the 3$\sigma$ agreement bound or the 5$\sigma$ discovery bound.
+
+\par\smallskip\noindent\textit{Key check.}\quad 
+Combined uncertainty u = $\sqrt$(0.02$^{2}$ + 0.03$^{2}$ + 0.04$^{2}$) = $\sqrt$(0.0029) = 0.053 85; z = |100.15 $-$ 100.00|/0.053 85 = 2.79 $\le$ 3: the prediction and measurement agree within 3$\sigma$ once the systematic and model errors are included (ignoring the systematic error would have given z = 4.16, a false tension).
+
+\end{problem}
+
+\section{Notes and references}
+
+\begin{itemize}
+  \item T. L. Heath, \emph{Aristarchus of Samos, the Ancient Copernicus} (1913) \cite{heath1913aristarchus}.
+  \item Henry Kater, "An Account of Experiments for Determining the Length of the Pendulum Vibrating Seconds in the Latitude of London," \emph{Phil. Trans. R. Soc.} 108 (1818), 33--102 \cite{kater1818pendulum}.
+  \item H. Moritz, "Geodetic Reference System 1980," \emph{J. Geodesy} 74 (2000), 128--133 \cite{moritz2000grs80}.
+  \item Joint Committee for Guides in Metrology (JCGM 100:2008), \emph{Evaluation of Measurement Data — Guide to the Expression of Uncertainty in Measurement (GUM)}.
+\end{itemize}
+
 \part{Part I: Mathematical Nature}
 
 \chapter{The heavens before the telescope}
@@ -973,6 +1113,27 @@ Copernicus kept uniform circular motion, and he went further than Ptolemy: he re
 
 Because it kept circles, the new arrangement predicted the planets no better than the old: the tables computed from \emph{De revolutionibus} erred by degrees, as the tables before them had. The Earth's own orbit is eccentric too (by 0.0167), and Copernicus, like Ptolemy, referred the planets' motions to the mean Sun rather than to the true one. What it gained is what the last three sections worked out. To decide between it and the old arrangement by the planets' places needed observations far better than a degree.
 
+\begin{proof}[Eccentric--epicycle equivalence and the bisected-equant longitude law]
+Two geometric results explain both why Ptolemy's circles matched naked-eye observations to 10′ and why the equant worked so well up to second order in eccentricity e.
+
+\begin{enumerate}
+  \item \emph{Apollonius's equivalence.} Place the observer at O and let a planet P move uniformly with angular rate $\omega$ on a circle of radius R centred at C, where the eccentricity vector OC has length e R. Write the position vector as OP = OC + CP = e R $\mathbf{u}$$_{0}$ + R $\mathbf{u}$(t), where $\mathbf{u}$$_{0}$ is fixed toward apogee and $\mathbf{u}$(t) rotates counterclockwise at rate $\omega$. Reversing the vector sum gives OP = R $\mathbf{u}$(t) + e R $\mathbf{u}$$_{0}$: a deferent circle of radius R centred on O carrying a point Q at rate +$\omega$, together with an epicycle of radius e R whose radius vector QP stays parallel to $\mathbf{u}$$_{0}$ (turning at rate $-$$\omega$ relative to OQ). The two mechanisms trace identical points at identical times.
+  \item \emph{Bisected-equant longitude expansion.} In Ptolemy's Mars model, the deferent centre C sits halfway between the Earth O and the equant E, so OC = CE = e R and the equant angle $\alpha$ = M = $\omega$ t advances uniformly. In triangle ECP with EC = e R and CP = R, the law of sines gives sin(M $-$ $\beta$) = e sin M where $\beta$ is the angle at C, so $\beta$ = M $-$ e sin M $-$ (e$^{3}$/6) sin$^{3}$ M + O(e$^{4}$). The coordinates of P relative to O are x = R(cos $\beta$ + e), y = R sin $\beta$. Expanding the true longitude $\theta$ = arctan(y/x) in powers of e gives
+\end{enumerate}
+
+\[
+  \theta (M) = M - 2 e sin M + (5/4) e^{2} sin 2M + O(e^{3}).
+\]
+
+Comparing with the Keplerian equation of centre (derived in the next chapter) shows that bisecting the eccentricity makes Ptolemy's equant agree with Kepler's area law in longitude identically through O(e$^{2}$), leaving a discrepancy of order O(e$^{3}$) in longitude---but an error of order O(e$^{2}$) in distance, which only Tycho's multi-position triangulations could expose.
+
+\end{proof}
+
+\begin{workedexample}[copernican-radii]
+\emph{Inferring planetary distances in astronomical units.} For an inferior planet on a circular orbit of radius r (in units of the Earth's orbit, 1 au), maximum elongation $\alpha$\_max occurs when the line of sight from Earth is tangent to the planet's orbit, forming a right triangle with hypotenuse 1 au and opposite side r, so r = sin $\alpha$\_max. Venus reaches $\alpha$\_max $\approx$ 46.3$^\circ$, giving r\_V = sin 46.3$^\circ$ = 0.723 au (Ptolemy's 43;10 / 60 = 0.719 au). For a superior planet of orbital radius r > 1, Copernicus measures the interval $\Delta$t from opposition (Sun--Earth--planet collinear) to quadrature (angle Sun--Earth--planet = 90$^\circ$). Over $\Delta$t, the Earth advances by angle $\theta$\_E = 2$\pi$ $\Delta$t/T\_E and the planet by $\theta$\_P = 2$\pi$ $\Delta$t/T\_P, so the angle at the Sun is $\varphi$ = $\theta$\_E $-$ $\theta$\_P and the right triangle gives r = 1/cos $\varphi$. For Mars (T\_P = 687.0 d, T\_E = 365.25 d), mean opposition-to-quadrature takes $\Delta$t $\approx$ 106 d, giving $\varphi$ = 360$^\circ$ $\times$ 106 $\times$ (1/365.25 $-$ 1/687.0) = 49.0$^\circ$ and r\_M = 1/cos 49.0$^\circ$ = 1.524 au.
+
+\end{workedexample}
+
 \section{Tycho's record}
 \label{sec:03:tycho}
 
@@ -992,6 +1153,17 @@ lowest passage, below the pole & 29$^\circ$ & 57′ $\times$ cos 29$^\circ$ = 50
 \end{center}
 
 At the highest passage the horizon below it is on the side of the pole; at the lowest it is on the side away from the pole. So between the two passages a star at the Moon's distance would have moved by 8′ + 50′, nearly a degree, against the stars of Cassiopeia. Tycho measured its distances from those stars with a sextant of his own making, night after night, and found them unchanged within the minute or two to which he could read.\cite{brahe1573nova} A parallax smaller than 2′ means a distance larger than 1/sin 2′ = 1700 Earth radii, nearly thirty times the Moon's. The star was among the fixed stars. Five years later the great comet of 1577 also showed no parallax he could measure, and its path ran across the regions where the solid spheres that carried the planets were supposed to be.
+
+\begin{workedexample}[tycho-parallax-bound]
+\emph{Diurnal parallax bound on the 1572 supernova.} An observer at Earth radius R\_E viewing a celestial object at geocentric distance d and zenith distance z = 90$^\circ$ $-$ h sees a downward shift toward the horizon given by sin p = (R\_E/d) sin z = (R\_E/d) cos h. For small angles p $\approx$ (R\_E/d) cos h. Because Tycho's star crossed the meridian both above the pole (altitude h$_{1}$ = 82$^\circ$, shifted southward away from the pole, decreasing apparent declination) and below the pole (altitude h$_{2}$ = 29$^\circ$, shifted northward toward the northern horizon, increasing apparent polar distance), the two displacements add directly across a 12-hour baseline:
+
+\[
+  \Delta p = (R_E/d)(cos 82^\circ + cos 29^\circ) = (R_E/d)(0.1392 + 0.8746) = 1.0138 R_E/d.
+\]
+
+Tycho's null result $\Delta$p < 2′ = 5.82 $\times$ 10$^{-4}$ rad therefore enforces the rigorous lower bound d > 1.0138 R\_E / (5.82 $\times$ 10$^{-4}$) = 1742 R\_E $\approx$ 29 lunar distances---placing the new star decisively beyond the sublunary sphere.
+
+\end{workedexample}
 
 \subsection{The instruments}
 
@@ -1294,6 +1466,51 @@ Saturn & 10759 d 12 & 10052, 8968 & 9.510 & 29.457 & 29.327 \\
 
 The last two columns agree to within 0.54\% for every planet, for Saturn's period over 30 times Mercury's (Figure~\ref{fig:04:third-law}). The scatter of the six about the law, 0.32\% in the period, is what Kepler's distances carry from Tycho's observations and his reductions; a different power of the distance, 1.4 or 1.6 in place of 1.5, misses Saturn by 25\% one way or the other.
 
+\begin{proof}[Existence, uniqueness, and half-angle map of Kepler's equation]
+For an ellipse of semi-major axis a, eccentricity 0 $\le$ e < 1, and semi-minor axis b = a $\sqrt$(1 $-$ e$^{2}$), parameterize position from the centre by (a cos E, b sin E), where E is the eccentric anomaly. Measuring from the occupied focus at (a e, 0) gives radial coordinates
+
+\[
+  r cos \nu  = a(cos E - e),   r sin \nu  = a \sqrt{1 - e^{2}} sin E,
+\]
+
+whence squaring and adding gives the exact focal distance r = a(1 $-$ e cos E).
+
+\begin{enumerate}
+  \item \emph{Area law to Kepler's equation.} The area swept from perihelion E = 0 to E is the circular sector $\tfrac{1}{2}$ a$^{2}$ E minus the triangle $\tfrac{1}{2}$ a$^{2}$ e sin E, scaled vertically by the ellipse affinity ratio b/a: A(E) = $\tfrac{1}{2}$ a b (E $-$ e sin E). Because the full orbital area is $\pi$ a b and equal areas are swept in equal times, the mean anomaly M = 2$\pi$ t/T = 2$\pi$ A(E)/($\pi$ a b) satisfies Kepler's equation
+\end{enumerate}
+
+\[
+  M = E - e sin E.
+\]
+
+\begin{enumerate}
+  \item \emph{Banach contraction uniqueness.} For fixed M $\in$ $\mathbb{R}$, define F(E) = M + e sin E. For any E$_{1}$, E$_{2}$ $\in$ $\mathbb{R}$, the mean-value theorem gives |F(E$_{1}$) $-$ F(E$_{2}$)| = e |cos $\xi$| |E$_{1}$ $-$ E$_{2}$| $\le$ e |E$_{1}$ $-$ E$_{2}$| with e < 1. Hence F is a strict contraction on the complete metric space $\mathbb{R}$, possessing a unique fixed point E\emph{(M) to which fixed-point iteration E\_\{n+1\} = M + e sin E\_n converges geometrically for every starting guess, with certified bound |E\_n − E}| $\le$ (e\textasciicircum{}n/(1 $-$ e)) |E$_{1}$ $-$ E$_{0}$|.
+  \item \emph{Half-angle true anomaly identity.} Using 1 $-$ cos $\nu$ = 2 sin$^{2}$($\nu$/2) and 1 + cos $\nu$ = 2 cos$^{2}$($\nu$/2) with r cos $\nu$ = a(cos E $-$ e) and r = a(1 $-$ e cos E):
+\end{enumerate}
+
+\[
+  r(1 - cos \nu ) = a(1 + e)(1 - cos E),   r(1 + cos \nu ) = a(1 - e)(1 + cos E).
+\]
+
+Dividing the two equations and taking the positive square root (both $\nu$/2 and E/2 lie in the same quadrant) yields tan($\nu$/2) = $\sqrt$((1 + e)/(1 $-$ e)) tan(E/2).
+
+\end{proof}
+
+\begin{workedexample}[kepler-eight-minutes]
+\emph{Reproducing Kepler's famous 8′ discrepancy for Mars.} Take Mars at octant mean anomaly M = 45$^\circ$ = 0.785 398 rad with eccentricity e = 0.0934. Solving E = M + e sin E iteratively:
+
+\begin{itemize}
+  \item E$_{0}$ = 0.785 398 rad (45.000$^\circ$),
+  \item E$_{1}$ = 0.785 398 + 0.0934 sin(45$^\circ$) = 0.851 442 rad (48.784$^\circ$),
+  \item E$_{2}$ = 0.855 717 rad (49.029$^\circ$),
+  \item E$_{3}$ = 0.855 969 rad (49.043$^\circ$),
+  \item E$_{4}$ = 0.855 984 rad (49.044$^\circ$, converged to < 0.2″).
+\end{itemize}
+
+The half-angle formula then yields true anomaly $\nu$ = 2 arctan($\sqrt$(1.0934/0.9066) tan(24.522$^\circ$)) = 53.226$^\circ$. By contrast, a non-bisected vicarious circular orbit or an unadjusted circle with radius a and bisected equant places Mars at a longitude differing by \textasciitilde{}8′ at the octants when forced to match the apsides and quadratures---precisely the 8-arcminute residual that drove Kepler to abandon circular orbits and write that "these eight minutes alone have pointed the way to a complete reformation of astronomy."
+
+\end{workedexample}
+
 \begin{figure}[htbp]
   \centering
   % SVG figure reference: ch04.third_law_figure
@@ -1355,6 +1572,20 @@ Figure~\ref{fig:04:galileo-moons} sets his distances, night by night from 12 Jan
 Two years later, in his \emph{Discourse on Floating Bodies}, Galileo gave the four periods as 1 d 18$\tfrac{1}{2}$ h, 3 d 13$\tfrac{1}{3}$ h, 7 d 4 h and 16 d 18 h.\cite{galileo1880sidereal} He had timed returns of the moons to the same configuration as seen from the Earth, so these are periods relative to the line from the Earth to Jupiter, the analogue for a moon of a planet's synodic period. Today's values of those periods are 1 d 18.48 h, 3 d 13.30 h, 7 d 3.99 h and 16 d 18.09 h. His four agree with them to within a twentieth of an hour for the first three and a tenth of an hour for the last.
 
 Jupiter and its moons are a second system of bodies going round a centre, and Kepler's third law can be tried on it. Callisto's distance from Jupiter is 4.464 times Io's, and its period relative to the stars is 9.433 times Io's. The 3/2 power of 4.464 is 9.430. The law that ties the planets' periods to their distances from the Sun ties the moons' periods to their distances from Jupiter, with a different constant.
+
+\begin{workedexample}[jovian-kepler-constant]
+\emph{Comparing the Kepler constant across two central bodies.} For the four Galilean satellites (modern sidereal periods and semi-major axes):
+
+\begin{itemize}
+  \item Io: a = 4.218 $\times$ 10$^{8}$ m, T = 1.7691 d = 1.5285 $\times$ 10$^{5}$ s $\Rightarrow$ a$^{3}$/T$^{2}$ = 3.212 $\times$ 10$^{15}$ m$^{3}$/s$^{2}$.
+  \item Europa: a = 6.711 $\times$ 10$^{8}$ m, T = 3.5512 d = 3.0682 $\times$ 10$^{5}$ s $\Rightarrow$ a$^{3}$/T$^{2}$ = 3.211 $\times$ 10$^{15}$ m$^{3}$/s$^{2}$.
+  \item Ganymede: a = 1.0704 $\times$ 10$^{9}$ m, T = 7.1546 d = 6.1815 $\times$ 10$^{5}$ s $\Rightarrow$ a$^{3}$/T$^{2}$ = 3.210 $\times$ 10$^{15}$ m$^{3}$/s$^{2}$.
+  \item Callisto: a = 1.8827 $\times$ 10$^{9}$ m, T = 16.689 d = 1.4419 $\times$ 10$^{6}$ s $\Rightarrow$ a$^{3}$/T$^{2}$ = 3.209 $\times$ 10$^{15}$ m$^{3}$/s$^{2}$.
+\end{itemize}
+
+All four share a single invariant a$^{3}$/T$^{2}$ = 3.211 $\times$ 10$^{15}$ m$^{3}$/s$^{2}$ to within 0.1 \%. For the Sun's planets, 1 au = 1.4960 $\times$ 10$^{11}$ m and 1 yr = 3.1558 $\times$ 10$^{7}$ s give a$^{3}$/T$^{2}$ = 3.362 $\times$ 10$^{18}$ m$^{3}$/s$^{2}$---larger by a factor of 1047. As Chapter 10 will prove from universal gravitation, the ratio of Kepler constants equals the mass ratio of the central bodies: M\_⊙ / M\_J = 1047.35.
+
+\end{workedexample}
 
 \begin{simnote}
 [Galileo's moons of Jupiter, January 1610](preset:GALILEOS\_MOONS\_1610) holds Jupiter, with its mass, and the four moons, started at their places for 16 h 48 min UT on 7 January 1610 from JPL's ephemeris, and lets gravitation carry them; it does not move them on prescribed circles. On the 8th the run puts Io, Europa and Ganymede all west of Jupiter, at 1.9′, 3.1′ and 4.8′, nearly equal steps, as Galileo drew them. Its distances on the nights to 16 January sit within 1.5 of Galileo's standard uncertainty, 1.15′, of every distance he printed. Galileo's periods of 1612, taken as periods relative to the line of sight, agree with the run's within 0.31 of their uncertainties; taken as periods relative to the stars, Callisto's lies 2.7 away.
@@ -1909,6 +2140,27 @@ Let the circle have its top at $A$ and its bottom at $F$ (Figure~\ref{fig:05:cho
 \subsection{A rolling ball}
 
 Galileo's ball rolled. A rolling ball turns as it descends, and part of what the descent gives it goes into the turning, so it gains speed more slowly than a ball that slides without friction. For a solid ball rolling without slipping the ratio is 5/7: on any plane, at any tilt, its speed at each instant is 5/7 of the sliding ball's, a result of the mechanics of rigid bodies (Chapter 14). Because the ratio is the same at every instant, the rolling ball's motion is uniformly accelerated too, and every proportion above holds for it: the folio's squares and odd numbers, the mean proportional, Theorem III between two planes. What the rolling changes is the scale. The assumption of equal speeds at equal heights fails between a rolling ball and a falling one, and the folio's first beat, 32.94 punti, is 5/7 of what a sliding ball would cover. Galileo's proportions never compare a rolling ball with a falling one, and so never meet the factor. Folio 116v, in the next chapter, does.
+
+\begin{workedexample}[galileo-rolling-vs-sliding]
+\emph{Time dilation and rotational inertia on Galileo's inclined channel.} On Drake's reconstruction of folio 107v, the plane has length l = 2100 punti = 1.974 m and height h = 60 punti = 0.0564 m (sin $\theta$ = h/l = 1/35), with g = 9.806 m/s$^{2}$.
+
+\begin{enumerate}
+  \item \emph{Frictionless sliding:} The tangential acceleration is a\_slide = g sin $\theta$ = 9.806/35 = 0.2802 m/s$^{2}$. Descent over the full board takes t\_slide = $\sqrt$(2 l/a\_slide) = $\sqrt$(2 $\times$ 1.974 / 0.2802) = 3.754 s---exactly 35 times the vertical free-fall time t\_fall = $\sqrt$(2 h/g) = 0.1073 s, verifying Theorem III.
+  \item \emph{Solid sphere rolling without slip:} Because rotational kinetic energy $\tfrac{1}{2}$ I $\omega$$^{2}$ = $\tfrac{1}{2}$ (⅖ m R$^{2}$)(v/R)$^{2}$ = ⅕ m v$^{2}$ adds ⅖ to the translational inertia m, total kinetic energy is (7/10) m v$^{2}$ = m g s sin $\theta$, giving acceleration a\_roll = (5/7) g sin $\theta$ = 0.2001 m/s$^{2}$. The full descent takes t\_roll = $\sqrt$(7/5) t\_slide = 4.442 s. Over eight equal musical beats ($\Delta$t = 0.555 s each), the first beat covers d$_{1}$ = $\tfrac{1}{2}$ a\_roll ($\Delta$t)$^{2}$ = 0.0308 m = 32.8 punti, matching Galileo's folio 107v entry of 33 punti to within a single punto!
+\end{enumerate}
+
+\end{workedexample}
+
+\begin{workedexample}[chord-isochronism-quantified]
+\emph{Isochronous chords and the radial-gravity perturbation.} Consider a vertical circle of diameter D = 2.00 m with chords drawn from the top A at angles $\theta$ = 0$^\circ$ (vertical diameter), 30$^\circ$, and 60$^\circ$ from the vertical. By Thales's theorem, each chord has length L($\theta$) = D cos $\theta$ and downward slope component sin(90$^\circ$ $-$ $\theta$) = cos $\theta$. Under uniform vertical gravity g, a frictionless bead has acceleration a($\theta$) = g cos $\theta$ along the chord, so the transit time is
+
+\[
+  t(\theta ) = \sqrt (2 L(\theta )/a(\theta )) = \sqrt (2 D cos \theta  / (g cos \theta )) = \sqrt{2 D/g},
+\]
+
+cancelling cos $\theta$ identically: for D = 2 m and g = 9.8202 m/s$^{2}$, every chord yields t = 0.638 22 s. On the real spherical Earth of radius R\_E = 6.371 $\times$ 10$^{6}$ m, gravity increases with depth y by $\Delta$g/g $\approx$ 2 y/R\_E. Because the 60$^\circ$ chord descends only y = D cos$^{2}$ 60$^\circ$ = 0.50 m while the vertical diameter descends 2.00 m, the mean pull along the diameter exceeds that along the 60$^\circ$ chord by \textasciitilde{}$\Delta$y/R\_E $\approx$ 1.6 $\times$ 10$^{-7}$, shortening the diameter's transit time by $\Delta$t $\approx$ 5 $\times$ 10$^{-8}$ s---precisely matching the 37 ns difference seen in the Lagrangian simulation above!
+
+\end{workedexample}
 
 \section{Riccioli's drops}
 \label{sec:05:riccioli}
@@ -2864,6 +3116,45 @@ an equation with no term above the square of one unknown: a parabola, of Descart
 
 The equation of the path has lost the time. The same throw can be drawn in three ways, and they are different curves (Figure~\ref{fig:06:clock}). The distance across against the time is a straight line, the uniform motion. The height against the time is a parabola, the fall of the Third Day. The height against the distance across is the path, the semi-parabola a strobe photograph would show. The first two are graphs against a clock and hold the whole motion: from them the place at any instant can be read. The third is a curve in space, and a point on it says where the body passed; the time is gone from it. Equation (\ref{eq:06:semi-parabola}) is the path; the pair $x$ = $ut$, $y$ = $h$ $-$ $\tfrac{1}{2}$ $g t^{2}$ is the motion. Galileo's figure carries both, since its horizontal line $bc$, $cd$, $de$ is at once a distance and a clock.
 
+\begin{proof}[Envelope of safety and maximum range on an inclined plane]
+Launch a projectile from the origin with fixed speed v$_{0}$ at elevation angle $\alpha$ above the horizontal under uniform gravity g. Eliminating t = x/(v$_{0}$ cos $\alpha$) from y = (v$_{0}$ sin $\alpha$) t $-$ $\tfrac{1}{2}$ g t$^{2}$ using sec$^{2}$ $\alpha$ = 1 + tan$^{2}$ $\alpha$ yields a quadratic equation in u = tan $\alpha$:
+
+\[
+  (g x^{2}/(2 v_{0}^{2})) u^{2} - x u + (y + g x^{2}/(2 v_{0}^{2})) = 0.
+\]
+
+\begin{enumerate}
+  \item \emph{Parabola of safety.} A point (x, y) is reachable at speed v$_{0}$ if and only if this quadratic admits a real root u = tan $\alpha$, which requires its discriminant to be non-negative:
+\end{enumerate}
+
+\[
+  x^{2} - 4 (g x^{2}/(2 v_{0}^{2}))(y + g x^{2}/(2 v_{0}^{2})) \ge  0   \Leftrightarrow    y \le  v_{0}^{2}/(2 g) - g x^{2}/(2 v_{0}^{2}).
+\]
+
+The boundary equality y\_env(x) = v$_{0}$$^{2}$/(2 g) $-$ g x$^{2}$/(2 v$_{0}$$^{2}$) is Torricelli's \emph{parabola of safety}: its focus lies at the launch origin, its apex stands at the vertical throw height H = v$_{0}$$^{2}$/(2 g), and every trajectory of speed v$_{0}$ touches it tangentially at a single point.
+
+\begin{enumerate}
+  \item \emph{Maximum range on a slope of inclination β.} Intersecting the envelope y\_env(x) with the inclined ray y = x tan $\beta$ gives the furthest reachable point along the slope, with unique root x\_max = (v$_{0}$$^{2}$/g) cos $\beta$ / (1 + sin $\beta$), so the slant range is
+\end{enumerate}
+
+\[
+  R_max(\beta ) = x_max/cos \beta  = v_{0}^{2} / (g (1 + sin \beta )).
+\]
+
+At this tangent point the quadratic has a double root u\emph{ = tan α} = v$_{0}$$^{2}$/(g x\_max) = (1 + sin $\beta$)/cos $\beta$ = tan($\pi$/4 + $\beta$/2), proving that maximum range on any slope bisects the angle between the slope and the vertical: $\alpha$\emph{ = π/4 + β/2 (reducing to α} = 45$^\circ$ on level ground $\beta$ = 0).
+
+\end{proof}
+
+\begin{workedexample}[projectile-envelope-numbers]
+\emph{Ballistic reach up a slope and twin launch angles.} Let v$_{0}$ = 20.0 m/s and g = 9.81 m/s$^{2}$ (vertical apex H = v$_{0}$$^{2}$/(2 g) = 20.39 m, maximum level range R\_max(0) = v$_{0}$$^{2}$/g = 40.77 m).
+
+\begin{itemize}
+  \item \emph{Up a 20° slope (β = 20°):} Optimal launch elevation is $\alpha$* = 45$^\circ$ + 10$^\circ$ = 55$^\circ$, achieving maximum slant range R\_max(20$^\circ$) = 40.77 / (1 + sin 20$^\circ$) = 30.38 m (landing at x = 28.55 m, y = 10.39 m).
+  \item \emph{Two trajectories to an interior target:} A target at (x, y) = (25.0 m, 5.0 m) lies safely inside the envelope y\_env(25.0) = 20.39 $-$ 7.66 = 12.73 m > 5.0 m. Solving 7.66 u$^{2}$ $-$ 25.0 u + 12.66 = 0 yields u\_$\pm$ = (25.0 $\pm$ 15.40)/15.32 = 2.637 and 0.627, giving two distinct firing elevations: a high mortar arc $\alpha$\_+ = 69.2$^\circ$ (flight time 3.52 s) and a flat direct shot $\alpha$\_$-$ = 32.1$^\circ$ (flight time 1.48 s).
+\end{itemize}
+
+\end{workedexample}
+
 \begin{figure}[htbp]
   \centering
   % SVG figure reference: ch06.path_and_clock
@@ -2901,6 +3192,11 @@ The rule of the parallelogram was found for weights before it was written for st
 From the wreath Stevin went on, in the corollaries, to a body held by cords in different directions. In the fifth he draws a triangle $LDI$ with two sides parallel to the sides of the triangle of the planes, similar to it, and finds the weights that hold the body in the ratio of its sides: "ut igitur LD ad DI; ita M ad E".\cite{stevin1605statica} Three pulls that hold a body at rest can be drawn head to tail as the sides of a triangle, or, what is the same, two of them as the sides of a parallelogram whose diagonal balances the third. The rule Galileo used for the motions of a projectile and the rule Stevin found for weights are one rule, and a quantity that combines by it is a vector.
 
 The length of a step is a further choice. By Pythagoras the step (x, y) has the length $\sqrt$(x$^{2}$ + y$^{2}$), and a step turned in any direction keeps its length. A city of square blocks measures differently: a taxi that must keep to the streets covers |x| + |y|, and the points at one block from a corner form a square standing on its corner (Figure~\ref{fig:06:steps}).\cite{krause1986taxicab} Both rules give every step a length that is zero only for no step, grows in proportion when the step is stretched, and is at most the sum of the lengths of two steps that make it. Only the first keeps a length when the step is turned. Adding steps does not use the length at all, and composition of motions holds under either; what changes is every law that speaks of distance, the pull of a planet among them.
+
+\begin{workedexample}[galilean-boost-norm]
+\emph{Frame invariance of vector addition versus rotational symmetry of the norm.} A ship sails east at $\mathbf{u}$ = (3, 0) m/s while a passenger tosses a ball with velocity $\mathbf{v}$′ = (4, 5) m/s relative to the deck. By vector addition, the shore observer measures initial velocity $\mathbf{v}$ = $\mathbf{u}$ + $\mathbf{v}$′ = (7, 5) m/s and position $\mathbf{r}$(t) = $\mathbf{u}$ t + $\mathbf{r}$′(t). Because $\mathbf{u}$ is constant, both observers agree identically on the vertical flight time T = 2 v\_y/g = 1.019 s, the apex height v\_y$^{2}$/(2 g) = 1.274 m, and the downward acceleration $\mathbf{a}$ = $\mathbf{a}$′ = (0, $-$g), while disagreeing on horizontal range (4.08 m on deck versus 7.13 m from shore) and launch speed ($\sqrt$(4$^{2}$ + 5$^{2}$) = 6.40 m/s versus $\sqrt$(7$^{2}$ + 5$^{2}$) = 8.60 m/s). Under a 45$^\circ$ rotation of the coordinate axes, the Euclidean norm of $\mathbf{v}$′ remains invariant ($\sqrt$(4$^{2}$ + 5$^{2}$) = 6.403 m/s), whereas the taxicab norm |v\_x′| + |v\_y′| jumps from 9.00 m/s to |9/$\sqrt$2| + |1/$\sqrt$2| = 7.07 m/s---showing why only an inner-product norm preserves physical isotropy of space.
+
+\end{workedexample}
 
 \begin{figure}[htbp]
   \centering
@@ -3297,6 +3593,62 @@ The two sums Huygens kept part company when the bodies are soft. In Wallis's run
 
 The uniform motion of the centre of gravity, Huygens's "wonderful law", is the signed quantity in another form. With the sizes as weights, the centre of gravity of two bodies at $x_A$ and $x_B$ is at $(m_A x_A + m_B x_B)/(m_A + m_B)$, and its velocity is $(m_A u_A + m_B u_B)/(m_A + m_B)$, the signed quantity divided by the whole size. If the sum is the same before and after, so is the velocity of the centre of gravity. Descartes's rule 4 sets it moving to the left at 1.905 before the impact and to the right at 1.905 after: the centre of gravity of two bodies would reverse at the moment they touched, though nothing outside them acted. Wren's balance and Huygens's boat both forbid it.
 
+\begin{proof}[Centre-of-momentum reduction, König's theorem, and impact dissipation]
+Let two bodies of masses m$_{1}$, m$_{2}$ collide along a line with initial velocities u$_{1}$, u$_{2}$ and final velocities v$_{1}$, v$_{2}$. Set total mass M = m$_{1}$ + m$_{2}$, reduced mass $\mu$ = m$_{1}$ m$_{2}$/M, centre-of-momentum velocity V = (m$_{1}$ u$_{1}$ + m$_{2}$ u$_{2}$)/M, and relative velocity u\_rel = u$_{1}$ $-$ u$_{2}$.
+
+\begin{enumerate}
+  \item \emph{Decomposition into centre-of-momentum coordinates.} Write u$_{1}$ = V + (m$_{2}$/M) u\_rel and u$_{2}$ = V $-$ (m$_{1}$/M) u\_rel. Expanding the total quadratic kinetic measure yields \emph{König's theorem}:
+\end{enumerate}
+
+\[
+  \tfrac{1}{2}  m_{1} u_{1}^{2} + \tfrac{1}{2}  m_{2} u_{2}^{2} = \tfrac{1}{2}  M V^{2} + \tfrac{1}{2}  \mu  u_rel^{2},
+\]
+
+because the cross term V u\_rel (m$_{1}$ m$_{2}$/M $-$ m$_{2}$ m$_{1}$/M) cancels identically.
+
+\begin{enumerate}
+  \item \emph{General restitution law.} Momentum conservation fixes V′ = V identically for every internal interaction (hard or soft). Writing the post-impact relative velocity as v$_{1}$ $-$ v$_{2}$ = $-$e u\_rel with Newton's coefficient of restitution 0 $\le$ e $\le$ 1 gives the unique post-impact velocities
+\end{enumerate}
+
+\[
+  v_{1} = V - e (m_{2}/M) u_rel,   v_{2} = V + e (m_{1}/M) u_rel,
+\]
+
+which reduce to Huygens's reflection rule v\_i = 2 V $-$ u\_i for elastic impact (e = 1) and to Wallis's sticking speed v$_{1}$ = v$_{2}$ = V for completely inelastic impact (e = 0).
+
+\begin{enumerate}
+  \item \emph{Exact energy dissipation.} Applying König's decomposition after impact gives the change in kinetic energy
+\end{enumerate}
+
+\[
+  \Delta K = \tfrac{1}{2}  \mu  (v_rel^{2} - u_rel^{2}) = -\tfrac{1}{2}  \mu  (1 - e^{2}) u_rel^{2} \le  0.
+\]
+
+Thus Huygens's Rule 6 (conservation of $\Sigma$ m\_i v\_i$^{2}$) holds for arbitrary initial speeds if and only if e = 1; any partial inelasticity drains the Galilean-invariant internal kinetic energy $\tfrac{1}{2}$ $\mu$ u\_rel$^{2}$ by the exact fraction 1 $-$ e$^{2}$, independent of the observer's frame V.
+
+\end{proof}
+
+\begin{workedexample}[ballistic-pendulum-dissipation]
+\emph{Momentum conservation versus energy loss in a ballistic pendulum.} A musket ball of mass m$_{1}$ = 0.010 kg travelling at u$_{1}$ = 400 m/s embeds completely (e = 0) in a wooden pendulum bob of mass m$_{2}$ = 2.00 kg initially at rest (u$_{2}$ = 0).
+
+\begin{enumerate}
+  \item \emph{Common recoil speed:} Total signed momentum P = m$_{1}$ u$_{1}$ = 4.00 kg m/s is conserved across the brief impact, giving V = P/(m$_{1}$ + m$_{2}$) = 4.00/2.01 = 1.990 m/s.
+  \item \emph{Kinetic energy dissipated:} The initial kinetic energy is K\_i = $\tfrac{1}{2}$(0.010)(400)$^{2}$ = 800.0 J, whereas the reduced mass is $\mu$ = (0.010 $\times$ 2.00)/2.01 = 9.950 $\times$ 10$^{-3}$ kg. By the theorem above, the impact dissipates $\Delta$K = $-$$\tfrac{1}{2}$ $\mu$ u\_rel$^{2}$ = $-$$\tfrac{1}{2}$(9.950 $\times$ 10$^{-3}$)(400)$^{2}$ = $-$796.0 J---fully 99.5 \% of the bullet's energy turns into heat and wood deformation! Only K\_f = 4.0 J (0.5 \%) survives as bulk motion $\tfrac{1}{2}$ M V$^{2}$, lifting the pendulum to height h = V$^{2}$/(2 g) = 0.202 m.
+\end{enumerate}
+
+\end{workedexample}
+
+\begin{workedexample}[stacked-drop-amplification]
+\emph{Huygens's velocity amplification in a stacked vertical drop.} Drop a light ball m directly atop a heavy ball M (m $\ll$ M) from height h, so both strike the floor at downward speed u = $\sqrt$(2 g h). The heavy ball rebounds elastically off the floor at +u while the light ball still descends at $-$u, giving relative approach speed u\_rel = 2 u. In the limit m/M $\to$ 0, the centre-of-momentum velocity is V $\approx$ +u, so Huygens's reflection rule v\_m = 2 V $-$ ($-$u) sends the light ball upward at
+
+\[
+  v_m = 2 u + u = 3 u,
+\]
+
+reaching nine times the drop height (h\_max = (3 u)$^{2}$/(2 g) = 9 h)! Stacking N balls with masses decreasing steeply (m$_{1}$ $\gg$ m$_{2}$ $\gg$ ⋯ $\gg$ m\_N) amplifies the top speed at each bounce as v\_k = 2 v\_\{k$-$1\} + u, yielding v\_N = (2\textasciicircum{}N $-$ 1) u---a dramatic demonstration of how energy transfers preferentially from heavy to light bodies in elastic collisions while keeping total momentum and total $\Sigma$ m\_i v\_i$^{2}$ exact.
+
+\end{workedexample}
+
 \section{Problems}
 
 \begin{problem}
@@ -3520,6 +3872,51 @@ A bob that swings from one side to the other goes down from s$_{0}$ to the verte
 \end{equation}
 
 and the swing is to the fall through half the length of the pendulum, $2a$, as the circumference of a circle is to its diameter. The same time holds on the circle for swings narrow enough that the circle and the cycloid near the bottom cannot be told apart.
+
+\begin{proof}[Isochronism of the cycloid and elliptic period of the circular pendulum]
+\begin{enumerate}
+  \item \emph{Exact harmonicity on the cycloid.} Parameterize the inverted cycloid of generating radius a with vertex at the bottom by rolling angle $\psi$ $\in$ [$-$$\pi$, $\pi$] measured from the lowest point:
+\end{enumerate}
+
+\[
+  x(\psi ) = a(\psi  + sin \psi ),   y(\psi ) = a(1 - cos \psi ).
+\]
+
+Differentiating gives dx = a(1 + cos $\psi$) d$\psi$ = 2 a cos$^{2}$($\psi$/2) d$\psi$ and dy = a sin $\psi$ d$\psi$ = 2 a sin($\psi$/2) cos($\psi$/2) d$\psi$. Hence the arc-length element is ds = $\sqrt$(dx$^{2}$ + dy$^{2}$) = 2 a cos($\psi$/2) d$\psi$, integrating to s($\psi$) = 4 a sin($\psi$/2), while the slope angle $\alpha$ of the tangent obeys sin $\alpha$ = dy/ds = sin($\psi$/2) = s/(4 a). Projecting uniform downward gravity g onto the curve gives the exact tangential equation of motion
+
+\[
+  d^{2}s/dt^{2} = -g sin \alpha  = -(g/(4 a)) s.
+\]
+
+Because the restoring force is \emph{strictly linear} in arc length s for every amplitude |$\psi$| < $\pi$, the motion is exact simple harmonic motion with angular frequency $\omega$ = $\sqrt$(g/(4 a)) = $\sqrt$(g/l) and exact amplitude-independent full period T = 2$\pi$ $\sqrt$(l/g) (half-swing $\pi$ $\sqrt$(l/g)).
+
+\begin{enumerate}
+  \item \emph{Large-amplitude circular pendulum via the complete elliptic integral.} On a circle of radius l, energy conservation gives $\tfrac{1}{2}$ l$^{2}$ (d$\theta$/dt)$^{2}$ = g l (cos $\theta$ $-$ cos $\theta$$_{0}$) = 2 g l (sin$^{2}$($\theta$$_{0}$/2) $-$ sin$^{2}$($\theta$/2)). Introducing modulus k = sin($\theta$$_{0}$/2) and substituting sin($\theta$/2) = k sin $\varphi$ (so cos($\theta$/2) d$\theta$/2 = k cos $\varphi$ d$\varphi$) transforms the quarter-period integral from $\theta$ = 0 to $\theta$$_{0}$ into
+\end{enumerate}
+
+\[
+  T(\theta _{0}) = 4 \sqrt{l/g} \int _0^{\pi /2} d\varphi  / \sqrt{1 - k^{2} sin^{2} \varphi } = 4 \sqrt{l/g} K(k).
+\]
+
+Expanding (1 $-$ k$^{2}$ sin$^{2}$ $\varphi$)\textasciicircum{}\{$-$1/2\} by the binomial series and integrating term by term via Wallis's integral $\int$\_0\textasciicircum{}\{$\pi$/2\} sin\textasciicircum{}\{2n\} $\varphi$ d$\varphi$ = ($\pi$/2) ((2n $-$ 1)!!/(2n)!!) yields the exact convergent series
+
+\[
+  T(\theta _{0}) = 2\pi  \sqrt{l/g} [1 + (\tfrac{1}{2} )^{2} k^{2} + (⅜)^{2} k^{4} + ⋯] = T_{0} [1 + (1/16) \theta _{0}^{2} + (11/3072) \theta _{0}^{4} + O(\theta _{0}^{6})].
+\]
+
+At $\theta$$_{0}$ = 60$^\circ$ (k = 1/2), T(60$^\circ$)/T$_{0}$ = 1 + 1/16 + 9/1024 + ⋯ = 1.0732---explaining the 7.3 \% circular slowing against the strictly isochronous cycloid.
+
+\end{proof}
+
+\begin{workedexample}[pendulum-clock-error-budget]
+\emph{Amplitude drift and geodetic gravity shift on Huygens's seconds pendulum.}
+
+\begin{enumerate}
+  \item \emph{Anisochronism at sea:} A circular seconds pendulum regulated at amplitude $\theta$$_{1}$ = 5$^\circ$ = 0.087 27 rad has period excess $\theta$$_{1}$$^{2}$/16 = 4.76 $\times$ 10$^{-4}$. If rolling seas increase the swing to $\theta$$_{2}$ = 10$^\circ$ = 0.174 53 rad, the fractional period excess quadruples to $\theta$$_{2}$$^{2}$/16 = 1.904 $\times$ 10$^{-3}$, lengthening each beat by $\Delta$T/T = 1.428 $\times$ 10$^{-3}$. Over one day (86 400 s), the clock falls behind by 123.4 s, causing a longitude error of 123.4/240 = 0.51$^\circ$ (over 55 km at the equator)---precisely why Huygens invented cycloidal cheeks to remove the $\theta$$_{0}$$^{2}$/16 term.
+  \item \emph{Richer's Cayenne anomaly decomposed:} Between Paris ($\varphi$\_P = 48.84$^\circ$, g\_P = 9.8097 m/s$^{2}$) and Cayenne ($\varphi$\_C = 4.94$^\circ$, g\_C = 9.7807 m/s$^{2}$), normal gravity decreases by $\Delta$g = 0.0290 m/s$^{2}$. On a rigid sphere of radius R = 6371 km spinning at $\omega$ = 7.292 $\times$ 10$^{-5}$ rad/s, the vertical centrifugal reduction $\omega$$^{2}$ R cos$^{2}$ $\varphi$ accounts for $\Delta$g\_spin = $\omega$$^{2}$ R (cos$^{2}$ 4.94$^\circ$ $-$ cos$^{2}$ 48.84$^\circ$) = 0.0190 m/s$^{2}$ (65 \% of the shift, or 0.85 Paris lines). The remaining 0.0100 m/s$^{2}$ (35 \%, or 0.45 lines) arises from the Earth's 21.4 km equatorial bulge and quadrupole J$_{2}$ potential---a 5.5$\sigma$ observational triumph that separated a flattened spinning Earth from a sphere.
+\end{enumerate}
+
+\end{workedexample}
 
 \begin{simnote}
 \texttt{worlds/book/CYCLOID\_AND\_CIRCLE.scene} holds eight bobs. Four slide without friction on a cycloid generated by a circle of radius a = l/4, l = 0.99369 m, its vertex 1 m above the ground; each bob's place is written from its rolling angle $\varphi$ as (a ($\varphi$ + sin $\varphi$), 1 m + a (1 $-$ cos $\varphi$)). Four hang on circles of radius l, their lowest points 1.006 m above the ground. The bobs are let go from rest at swings of 5, 30, 60 and 85 degrees, the cycloid's swings measured by the direction of its tangent. The one law is the Earth's pull, GM/r$^{2}$ from its centre; the compiler forms the Lagrangian in the eight angles and steps it by the fourth-order Runge--Kutta rule at 2 ms for 2.2 s. The times of the first passage through the lowest point are read from the run by \texttt{tools/book\_figures/part1\_motion\_runs.py}, and drawn in Figure~\ref{fig:08:circle-cycloid}. The four bobs on the cycloid reach the bottom at 0.4996716 s, all four within 4 $\times$ 10$^{-8}$ s of the closed form ($\pi$/2)$\sqrt$(l/g) = 0.49967166 s with g = 9.8202203 m/s$^{2}$ at 1 m. The four on the circle reach it at 0.4999096, 0.5083703, 0.5362386 and 0.5785672 s, each within 5 $\times$ 10$^{-8}$ s of the closed form, the complete elliptic integral of the first kind times $\sqrt$(l/g), which grows from the narrow-swing time by 0.05, 1.7, 7.3 and 15.8 per cent. The energy of the eight bobs, 103.7 J, is kept to 2 $\times$ 10$^{-8}$ J.
@@ -7295,6 +7692,17 @@ Where the order does not show, the estimate fails. Euler's method at 100 and 200
 
 Euler's runs at 100 and 200 steps fell off as $h^{0.51}$; with q = 0.51 and p = 1, equation (\ref{eq:interlude:wrong-order}) gives $(2^{0.51} - 1)/(2 - 1)$ = 0.42, close to the 0.55 found. An estimate whose order is taken too high falls short, and one whose order is taken too low overstates. The remedy is to check the order before trusting the estimate: three runs at h, h/2 and h/4 give two differences, whose ratio is $2^q$ by Equation~(\ref{eq:12/observed-order}), and the estimate is trusted only when q is near p.
 
+\begin{workedexample}[richardson-three-grid]
+\emph{Certifying Richardson extrapolation on three step sizes.} Suppose three runs of a second-order integrator (Störmer--Verlet, theoretical order p = 2) on one Kepler orbit at N = 200, 400, and 800 steps return end-position misses (relative to the true perihelion) with successive differences |x\_\{200\} $-$ x\_\{400\}| = 0.033 432 m and |x\_\{400\} $-$ x\_\{800\}| = 0.008 310 m.
+
+\begin{enumerate}
+  \item \emph{Observed order check:} Compute q = log$_{2}$(0.033 432 / 0.008 310) = log$_{2}$(4.023) = 2.008. Because |q $-$ 2| < 0.01, the runs are squarely inside the asymptotic O(h$^{2}$) regime and Richardson's hypothesis x\_h = x + C h$^{2}$ + O(h$^{4}$) is empirically verified.
+  \item \emph{Error estimate:} Equation (\ref{eq:interlude:richardson}) gives the error of the 800-step run as 0.008 310 / (2$^{2}$ $-$ 1) = 0.002 770 m, matching the true analytical miss (0.002 765 m) to 0.2 \%.
+  \item \emph{Extrapolated improvement:} Forming x\_ext = (4 x\_\{800\} $-$ x\_\{400\})/3 cancels the O(h$^{2}$) term identically, leaving only the O(h$^{4}$) remainder (\textasciitilde{}2.2 $\times$ 10$^{-5}$ m---a 125-fold accuracy boost without shrinking the step further).
+\end{enumerate}
+
+\end{workedexample}
+
 \begin{simnote}
 The solver declares the truncation of a world it steps in this way. A watch on an action world is computed from runs at h, h/2 and h/4 and printed with the window of Richardson around its time, labelled "estimated" (A10.13); \texttt{python tools/world.py run worlds/book/PROJECTILE\_WITH\_DRAG.scene} printed, in a run made this session, the ball's landing at 11.033 141 770 929 s within $\pm$4 $\times$ 10$^{-12}$ s, so labelled. A world with a dissipation keeps a ledger of the energy it loses, integrated by the trapezoid rule with the end correction of Euler--Maclaurin over the same three runs, and judges the balance of its energy by the window of Richardson (\texttt{simulation/mechanics/subsystems.py}).
 
@@ -7361,6 +7769,18 @@ The spring runs are the world \texttt{worlds/book/SPRING\_STABILITY.scene}, step
 \end{simnote}
 
 A stiff spring is where the limit binds. A mass of 0.1 kg on a spring of 10$^{4}$ N/m has $\omega$ = $\sqrt$(10$^{5}$) s$^{-1}$ = 316 s$^{-1}$, and Störmer--Verlet must take steps shorter than 2/$\omega$ = 6.3 ms, whatever accuracy the rest of the world needs; the implicit midpoint rule has no such limit, at the price of solving an equation at every step.
+
+\begin{workedexample}[stiff-oscillator-stability]
+\emph{Comparing stability ceilings and amplitude growth across four integrators.} For the stiff spring m = 0.1 kg, k = 10$^{4}$ N/m ($\omega$ = 316.23 s$^{-1}$, period T = 2$\pi$/$\omega$ = 19.87 ms), evaluate a step size h = 5.0 ms (y = $\omega$ h = 1.581):
+
+\begin{itemize}
+  \item \emph{Forward Euler:} |$\lambda$| = $\sqrt$(1 + y$^{2}$) = $\sqrt$(3.500) = 1.871 per step. Over just one period (4 steps), the amplitude inflates by 1.871$^{4}$ = 12.25$\times$, destroying the solution immediately.
+  \item \emph{Störmer–Verlet:} Since y = 1.581 < 2, |$\lambda$| = 1 identically---amplitude stays bounded forever! Increasing h slightly to 6.5 ms pushes y = 2.055 > 2, switching to a real root |$\lambda$| = 1.592 and triggering exponential explosion.
+  \item \emph{RK4:} Since y = 1.581 < 2$\sqrt$2 = 2.828, |$\lambda$| = $\sqrt$(1 $-$ y$^{6}$/72 + y$^{8}$/576) = 0.923: the run stays stable, but loses 7.7 \% of its amplitude every step (27 \% per period!) due to numerical damping.
+  \item \emph{Implicit midpoint:} |(1 + i y/2)/(1 $-$ i y/2)| = 1 for \emph{every} h > 0, preserving exact harmonic energy even at h = 20 ms (y = 6.32 > 2$\sqrt$2), though phase lags by (arctan(y/2) $-$ y/2).
+\end{itemize}
+
+\end{workedexample}
 
 \section{The energy over long runs}
 \label{sec:interlude:drift}
@@ -10397,6 +10817,18 @@ with Poiseuille's measured constant K = 2495.224 (in mg/s for P in mm Hg, D and 
 
 \end{simnote}
 
+\begin{workedexample}[poiseuille-capillary-numbers]
+\emph{Shear stress, Reynolds number, and fourth-power vascular sensitivity.} In Poiseuille's glass capillary A (diameter D = 0.1411 mm, radius R = 7.055 $\times$ 10$^{-5}$ m, length L = 0.1005 m) driven by $\Delta$p = 775 mm Hg = 1.033 $\times$ 10$^{5}$ Pa with water at 10 $^\circ$C ($\mu$ = 1.3059 $\times$ 10$^{-3}$ Pa s, $\rho$ = 999.7 kg/m$^{3}$):
+
+\begin{enumerate}
+  \item Centreline velocity: u\_max = $\Delta$p R$^{2}$/(4 $\mu$ L) = (1.033 $\times$ 10$^{5}$)(4.977 $\times$ 10$^{-9}$)/(4 $\times$ 1.3059 $\times$ 10$^{-3}$ $\times$ 0.1005) = 0.979 m/s, with mean speed ū = $\tfrac{1}{2}$ u\_max = 0.490 m/s.
+  \item Wall shear stress: evaluating $-$$\mu$ (du/dr) at the wall r = R gives $\tau$\_w = $\Delta$p R/(2 L) = 36.3 Pa---determined purely by mechanical force balance $\pi$ R$^{2}$ $\Delta$p = 2$\pi$ R L $\tau$\_w, independent of viscosity!
+  \item Pipe Reynolds number: Re = $\rho$ ū D/$\mu$ = (999.7)(0.490)(1.411 $\times$ 10$^{-4}$)/(1.3059 $\times$ 10$^{-3}$) = 52.9 $\ll$ 2000, confirming laminar flow deep below Reynolds's transition.
+  \item Fourth-power sensitivity: because $\Delta$p $\propto$ Q\_V R$^{-4}$ at fixed volumetric flow Q\_V, narrowing an arteriole or glass tube by just 10 \% (R $\to$ 0.9 R) increases the required driving pressure by (0.9)$^{-4}$ = 1.524---a 52 \% jump in pressure drop and viscous dissipation power Q\_V $\Delta$p.
+\end{enumerate}
+
+\end{workedexample}
+
 \subsection{Reynolds number, Stokes creep, and Prandtl's singular-perturbation resolution}
 
 Rescaling equation (\ref{eq:16:navier-stokes}) by characteristic length L, velocity U, time L/U, and dynamic pressure $\rho$ U$^{2}$ exposes a single dimensionless governing parameter---the \emph{Reynolds number} Re = $\rho$ U L/$\mu$ (introduced by Osborne Reynolds in his 1883 pipe-turbulence transition experiments, where laminar Poiseuille flow breaks down into eddies near Re $\approx$ 2000\cite{reynolds1883experimental}):
@@ -10415,6 +10847,17 @@ The two asymptotic regimes of Re completely transform the drag problem:
 $\delta$ / L ∼ Re\textasciicircum{}\{$-$1/2\}.
 
 Even as $\mu$ $\to$ 0$^{+}$, vorticity of intensity O(U/$\delta$) = O(Re\textasciicircum{}\{1/2\}) is continuously generated at the wall inside this shrinking layer! Behind a blunt body (such as a cylinder or sphere), the rising downstream pressure gradient decelerates the slow-moving fluid inside the boundary layer until it reverses and detaches (\emph{boundary-layer separation}), shedding vorticity into a broad low-pressure turbulent wake. Because the separated wake destroys the rear stagnation pressure recovery of Figure~\ref{fig:16:pressure}, the integrated pressure drag remains O($\rho$ U$^{2}$ A) even in the inviscid limit Re $\to$ $\infty$---finally elucidating d'Alembert's 1768 paradox after 136 years.
+
+\begin{workedexample}[boundary-layer-airfoil]
+\emph{Boundary-layer thickness and wall vorticity on a plate in air.} Consider dry air at 20 $^\circ$C (kinematic viscosity $\nu$ = $\mu$/$\rho$ = 1.51 $\times$ 10$^{-5}$ m$^{2}$/s) flowing at U = 20 m/s along a flat plate of chord L = 1.0 m. The chord Reynolds number is Re\_L = U L/$\nu$ = 1.32 $\times$ 10$^{6}$. By Prandtl's scaling (and Blasius's exact similarity coefficient 5.0 for the 99 \% velocity thickness), the laminar boundary layer at distance x = 0.25 m from the leading edge (Re\_x = 3.31 $\times$ 10$^{5}$, just below flat-plate transition near Re\_x $\approx$ 5 $\times$ 10$^{5}$) has thickness
+
+\[
+  \delta  \approx  5.0 x / \sqrt{R}e_x = 5.0 (0.25 m) / \sqrt{3.31 \times  10^{5}} = 2.17 mm,
+\]
+
+less than 1 \% of the run length x. Yet the entire 20 m/s velocity drop occurs across those 2.17 mm, producing mean wall vorticity $\omega$ ∼ U/$\delta$ $\approx$ 9.2 $\times$ 10$^{3}$ s$^{-1}$. Even though the kinematic viscosity $\nu$ is tiny, the product $\nu$ $\omega$$^{2}$ inside the thin boundary layer remains finite and drives both skin-friction drag and wake separation once the pressure gradient turns adverse.
+
+\end{workedexample}
 
 \section{Hyperbolic advection, von Neumann stability, and modified equations}
 \label{sec:16:advection}

@@ -23,25 +23,25 @@ every file into circled module clusters in `docs/project/dependency_graph.svg` (
 
 ### Kernel Subdirectories Across All Core Modules
 
-Every core package is grouped into explicit domain subpackages with zero import cycles outside the
-two isolated legacy islands (`simulation/presets/` and `viz/film/`):
+Every core package is grouped into explicit domain subpackages with zero import cycles across the
+entire 1,159-file repository (`tools/dep_graph.py`: 0 SCCs, 57 circled module clusters):
 
-- `mathematics/` (6 subpackages, 0 loose root files, 0 cycles): `core/` (outward-rounded arithmetic, intervals, units, enforcement), `geometry/` (vectors, complex numbers, metrics, Minkowski spacetime, handedness), `linalg/` (linear systems, matrices, operators, spectra, lattices, heaps), `special/` (angles, trig, exp, hyperbolic, Bessel, elliptic, zeta), `analysis/` (duals, symbolic calculus, quadrature, Kronrod, stiff ODEs, Lohner, discrete series), and `spectral/` (FFT, statistics, Monte Carlo).
-- `simulation/` (12 subpackages + 5 core root files `scene.py`, `scene_types.py`, `world.py`, `state_cache.py`, `run_cache.py`):
-  - `solvers/` (15 files, 0 cycles): `action_ir`, `codegen`, `field_grid`, `state` (`WorldState`, 8 `Term` adapters, `PES1`), `action_world`, `field_world`, `field_equation`, `fluid_projection`, `quantum_c99`, `equation_world`, `field_ensemble`, `gauge_ensemble`, `spacetime_evolved`, `handover`.
+- `mathematics/` (6 subpackages, 0 loose root files, 0 cycles): `core/` (outward-rounded arithmetic with interned `Dimension` singletons and direct C-descriptor `Quantity` slots, intervals, units, enforcement), `geometry/` (vectors, complex numbers, metrics, Minkowski spacetime, handedness), `linalg/` (linear systems, matrices, operators, spectra, lattices, heaps), `special/` (angles, trig, exp, hyperbolic, Bessel, elliptic, zeta), `analysis/` (duals, symbolic calculus, quadrature, Kronrod, stiff ODEs, Lohner, discrete series), and `spectral/` (FFT, statistics, Monte Carlo).
+- `simulation/` (12 subpackages + 6 core root files `scene.py`, `scene_records.py`, `scene_types.py`, `world.py`, `state_cache.py`, `run_cache.py`):
+  - `solvers/` (15 files, 0 cycles): `action_ir`, `codegen`, `field_grid`, `state` (`WorldState`, 8 `Term` adapters, `PES1`), `action_world` (picklable `_ParticlePlaces` and `_ParticlePotential` callables), `field_world`, `field_equation`, `fluid_projection`, `quantum_c99`, `equation_world`, `field_ensemble`, `gauge_ensemble`, `spacetime_evolved`, `handover`.
   - `api/` (5 files, 0 cycles): `sdk`, `cli`, `mcp_server`, `server` (local `PES1` web workbench paired with `web/workbench/index.html`).
   - `language/` (5 stage subpackages + `pipeline.py`, `stages.py`, `tables/`, 0 cycles): `frontend/` (lex, parse, AST, diagnostics, fmt, tables), `checker/` (types, units, stance, expressions, evaluate), `lowering/` (form, lower, action, handover, toolchain), `codegen/` (C99/Python/WASM interval emit + `ilsolve`), `analysis/` (run, answers, principles, regime).
   - `numrel/` (14 files, 0 cycles): OpenMP C99 BSSN, AMR (`Forest`), punctures, horizons, GRHD, symbolic matter fields.
   - `observables/` (23 files, 0 cycles): `reading_core`, `readings`, `system_readings`, `handedness`, and domain reading extractors.
   - `mechanics/` (19 files, 0 cycles): `Scene` runtime engines for charges, constraints, contacts, frames, lagrangian systems, oscillations, and waves.
   - `spacetime/` (6 files, 0 cycles): geodesic integrators, black hole ray tracing, GR checks, and Neptune precomputation.
-  - `epistemic/` (18 files, 0 cycles): assumptions, bends, universe stance, empirical `data`, predictions, phase diagrams, registry, colour, inputs.
-  - `mixins/` (28 files, 0 cycles): legacy `Scene` domain mixins isolated from general solvers.
+  - `epistemic/` (13 files, 0 cycles): assumptions, bends, universe stance, empirical `data`, predictions, phase diagrams, registry, colour, inputs (5 dead backward-compat re-export shims deleted).
+  - `mixins/` (32 files, 0 cycles): `Scene` domain mixins including extracted `constraints.py`, `charges_and_springs.py`, `lagrangian.py`, and `relativity.py` (reducing `simulation/scene.py` from 5,906 to 4,167 LOC).
   - `datasets/` (104 files, 0 cycles): primary-source empirical measurements with standard uncertainties.
-  - `presets/` (113 files): pedagogical catalog severed from `language/` and `solvers/` via `simulation/epistemic/bends.py`.
+  - `presets/` (113 files, 0 cycles): strictly acyclic pedagogical catalog (`preset.py` leaf + `evidence_kept.wire_registry(ALL)` dependency inversion + `saved_runs.py` above `__init__.py`).
   - `tier_assumptions/` (20 files, 0 cycles): simulation-layer tier assumption registries.
-- `viz/` (6 subpackages + 12 core root files): `controls/`, `views/`, `overlays/`, `chrome/`, `gpu3d/`, `film/`.
-- `tools/` (8 subpackages + 14 primary CLI scripts): `book/`, `language/`, `numrel/`, `bench/`, `figures_cli/`, `book_figures/`, `figlib/`, `scene_tools/`.
+- `viz/` (6 subpackages + 12 core root files, 0 cycles): `controls/`, `views/`, `overlays/`, `chrome/`, `gpu3d/`, `film/` (`wire_film` -> `seen` -> `bodies` -> `space`).
+- `tools/` (8 subpackages + 14 primary CLI scripts, 0 cycles): `book/`, `language/`, `numrel/`, `bench/`, `figures_cli/`, `book_figures/`, `figlib/`, `scene_tools/`.
 
 ## Core State Machines
 

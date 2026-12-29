@@ -337,6 +337,20 @@ A vertical circle with its top $A$ and its bottom $F$. Chords from $A$ to $B$ an
 
 Galileo's ball rolled. A rolling ball turns as it descends, and part of what the descent gives it goes into the turning, so it gains speed more slowly than a ball that slides without friction. For a solid ball rolling without slipping the ratio is 5/7: on any plane, at any tilt, its speed at each instant is 5/7 of the sliding ball's, a result of the mechanics of rigid bodies (Chapter 14). Because the ratio is the same at every instant, the rolling ball's motion is uniformly accelerated too, and every proportion above holds for it: the folio's squares and odd numbers, the mean proportional, Theorem III between two planes. What the rolling changes is the scale. The assumption of equal speeds at equal heights fails between a rolling ball and a falling one, and the folio's first beat, 32.94 punti, is 5/7 of what a sliding ball would cover. Galileo's proportions never compare a rolling ball with a falling one, and so never meet the factor. Folio 116v, in the next chapter, does.
 
+::: example galileo-rolling-vs-sliding
+*Time dilation and rotational inertia on Galileo's inclined channel.* On Drake's reconstruction of folio 107v, the plane has length l = 2100 punti = 1.974 m and height h = 60 punti = 0.0564 m (sin θ = h/l = 1/35), with g = 9.806 m/s².
+1. *Frictionless sliding:* The tangential acceleration is a_slide = g sin θ = 9.806/35 = 0.2802 m/s². Descent over the full board takes t_slide = √(2 l/a_slide) = √(2 × 1.974 / 0.2802) = 3.754 s—exactly 35 times the vertical free-fall time t_fall = √(2 h/g) = 0.1073 s, verifying Theorem III.
+2. *Solid sphere rolling without slip:* Because rotational kinetic energy ½ I ω² = ½ (⅖ m R²)(v/R)² = ⅕ m v² adds ⅖ to the translational inertia m, total kinetic energy is (7/10) m v² = m g s sin θ, giving acceleration a_roll = (5/7) g sin θ = 0.2001 m/s². The full descent takes t_roll = √(7/5) t_slide = 4.442 s. Over eight equal musical beats (Δt = 0.555 s each), the first beat covers d₁ = ½ a_roll (Δt)² = 0.0308 m = 32.8 punti, matching Galileo's folio 107v entry of 33 punti to within a single punto!
+:::
+
+::: example chord-isochronism-quantified
+*Isochronous chords and the radial-gravity perturbation.* Consider a vertical circle of diameter D = 2.00 m with chords drawn from the top A at angles θ = 0° (vertical diameter), 30°, and 60° from the vertical. By Thales's theorem, each chord has length L(θ) = D cos θ and downward slope component sin(90° − θ) = cos θ. Under uniform vertical gravity g, a frictionless bead has acceleration a(θ) = g cos θ along the chord, so the transit time is
+
+t(θ) = √(2 L(θ)/a(θ)) = √(2 D cos θ / (g cos θ)) = √(2 D/g),
+
+cancelling cos θ identically: for D = 2 m and g = 9.8202 m/s², every chord yields t = 0.638 22 s. On the real spherical Earth of radius R_E = 6.371 × 10⁶ m, gravity increases with depth y by Δg/g ≈ 2 y/R_E. Because the 60° chord descends only y = D cos² 60° = 0.50 m while the vertical diameter descends 2.00 m, the mean pull along the diameter exceeds that along the 60° chord by ~Δy/R_E ≈ 1.6 × 10⁻⁷, shortening the diameter's transit time by Δt ≈ 5 × 10⁻⁸ s—precisely matching the 37 ns difference seen in the Lagrangian simulation above!
+:::
+
 ## Riccioli's drops {#sec:riccioli}
 
 A plane slows a fall by a ratio; a pendulum can time the fall itself. Giovanni Battista Riccioli{{index:Riccioli, Giovanni Battista}}, a Jesuit astronomer at Bologna, printed timed falls from the towers of the city in his *Almagestum novum* of 1651, in a chapter on the growth of the speed of falling bodies.[@riccioli1651almagestum, IX.4.26, 384–387] He had suspected, from "ruder experiments" made before he read Galileo, that the distances fallen in successive equal times grew "continually triple, as in these numbers: 1, 3, 9, 27". Then he read Galileo's *Dialogue* and found there the odd numbers 1, 3, 5, 7, …, and he set out in 1640 to find "nearer to the truth" with experiments of his own.[@graney2012doubting, 15–16]

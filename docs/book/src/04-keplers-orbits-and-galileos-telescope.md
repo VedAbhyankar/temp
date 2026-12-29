@@ -136,6 +136,36 @@ Kepler printed his figures in the next chapter: the periods in days and sixtieth
 
 The last two columns agree to within 0.54% for every planet, for Saturn's period over 30 times Mercury's ({{ref:fig:third-law}}). The scatter of the six about the law, 0.32% in the period, is what Kepler's distances carry from Tycho's observations and his reductions; a different power of the distance, 1.4 or 1.6 in place of 1.5, misses Saturn by 25% one way or the other.
 
+::: proof Existence, uniqueness, and half-angle map of Kepler's equation
+For an ellipse of semi-major axis a, eccentricity 0 ≤ e < 1, and semi-minor axis b = a √(1 − e²), parameterize position from the centre by (a cos E, b sin E), where E is the eccentric anomaly. Measuring from the occupied focus at (a e, 0) gives radial coordinates
+
+r cos ν = a(cos E − e),   r sin ν = a √(1 − e²) sin E,
+
+whence squaring and adding gives the exact focal distance r = a(1 − e cos E).
+
+1. *Area law to Kepler's equation.* The area swept from perihelion E = 0 to E is the circular sector ½ a² E minus the triangle ½ a² e sin E, scaled vertically by the ellipse affinity ratio b/a: A(E) = ½ a b (E − e sin E). Because the full orbital area is π a b and equal areas are swept in equal times, the mean anomaly M = 2π t/T = 2π A(E)/(π a b) satisfies Kepler's equation
+
+   M = E − e sin E.
+
+2. *Banach contraction uniqueness.* For fixed M ∈ ℝ, define F(E) = M + e sin E. For any E₁, E₂ ∈ ℝ, the mean-value theorem gives |F(E₁) − F(E₂)| = e |cos ξ| |E₁ − E₂| ≤ e |E₁ − E₂| with e < 1. Hence F is a strict contraction on the complete metric space ℝ, possessing a unique fixed point E*(M) to which fixed-point iteration E_{n+1} = M + e sin E_n converges geometrically for every starting guess, with certified bound |E_n − E*| ≤ (e^n/(1 − e)) |E₁ − E₀|.
+3. *Half-angle true anomaly identity.* Using 1 − cos ν = 2 sin²(ν/2) and 1 + cos ν = 2 cos²(ν/2) with r cos ν = a(cos E − e) and r = a(1 − e cos E):
+
+   r(1 − cos ν) = a(1 + e)(1 − cos E),   r(1 + cos ν) = a(1 − e)(1 + cos E).
+
+   Dividing the two equations and taking the positive square root (both ν/2 and E/2 lie in the same quadrant) yields tan(ν/2) = √((1 + e)/(1 − e)) tan(E/2).
+:::
+
+::: example kepler-eight-minutes
+*Reproducing Kepler's famous 8′ discrepancy for Mars.* Take Mars at octant mean anomaly M = 45° = 0.785 398 rad with eccentricity e = 0.0934. Solving E = M + e sin E iteratively:
+- E₀ = 0.785 398 rad (45.000°),
+- E₁ = 0.785 398 + 0.0934 sin(45°) = 0.851 442 rad (48.784°),
+- E₂ = 0.855 717 rad (49.029°),
+- E₃ = 0.855 969 rad (49.043°),
+- E₄ = 0.855 984 rad (49.044°, converged to < 0.2″).
+
+The half-angle formula then yields true anomaly ν = 2 arctan(√(1.0934/0.9066) tan(24.522°)) = 53.226°. By contrast, a non-bisected vicarious circular orbit or an unadjusted circle with radius a and bisected equant places Mars at a longitude differing by ~8′ at the octants when forced to match the apsides and quadratures—precisely the 8-arcminute residual that drove Kepler to abandon circular orbits and write that "these eight minutes alone have pointed the way to a complete reformation of astronomy."
+:::
+
 ::: figure third-law
 {{svg:ch04.third_law_figure}}
 Kepler's periods of the six planets against their mean distances, from his table of 1619, on logarithmic scales; the line is $T = a^{3/2}$, the Earth's year and distance being the units. On these scales a power law is a straight line, and the slope 3/2 runs through all six within half a per cent.
@@ -184,6 +214,16 @@ Galileo's distances of the moons from Jupiter in January and February 1610 (blac
 Two years later, in his *Discourse on Floating Bodies*, Galileo gave the four periods as 1 d 18½ h, 3 d 13⅓ h, 7 d 4 h and 16 d 18 h.[@galileo1880sidereal, note 17, quoting the *Discorso intorno alle cose che stanno in su l'acqua*] He had timed returns of the moons to the same configuration as seen from the Earth, so these are periods relative to the line from the Earth to Jupiter, the analogue for a moon of a planet's synodic period. Today's values of those periods are 1 d 18.48 h, 3 d 13.30 h, 7 d 3.99 h and 16 d 18.09 h. His four agree with them to within a twentieth of an hour for the first three and a tenth of an hour for the last.
 
 Jupiter and its moons are a second system of bodies going round a centre, and Kepler's third law can be tried on it. Callisto's distance from Jupiter is 4.464 times Io's, and its period relative to the stars is 9.433 times Io's. The 3/2 power of 4.464 is 9.430. The law that ties the planets' periods to their distances from the Sun ties the moons' periods to their distances from Jupiter, with a different constant.
+
+::: example jovian-kepler-constant
+*Comparing the Kepler constant across two central bodies.* For the four Galilean satellites (modern sidereal periods and semi-major axes):
+- Io: a = 4.218 × 10⁸ m, T = 1.7691 d = 1.5285 × 10⁵ s ⇒ a³/T² = 3.212 × 10¹⁵ m³/s².
+- Europa: a = 6.711 × 10⁸ m, T = 3.5512 d = 3.0682 × 10⁵ s ⇒ a³/T² = 3.211 × 10¹⁵ m³/s².
+- Ganymede: a = 1.0704 × 10⁹ m, T = 7.1546 d = 6.1815 × 10⁵ s ⇒ a³/T² = 3.210 × 10¹⁵ m³/s².
+- Callisto: a = 1.8827 × 10⁹ m, T = 16.689 d = 1.4419 × 10⁶ s ⇒ a³/T² = 3.209 × 10¹⁵ m³/s².
+
+All four share a single invariant a³/T² = 3.211 × 10¹⁵ m³/s² to within 0.1 %. For the Sun's planets, 1 au = 1.4960 × 10¹¹ m and 1 yr = 3.1558 × 10⁷ s give a³/T² = 3.362 × 10¹⁸ m³/s²—larger by a factor of 1047. As Chapter 10 will prove from universal gravitation, the ratio of Kepler constants equals the mass ratio of the central bodies: M_⊙ / M_J = 1047.35.
+:::
 
 ::: sim
 [Galileo's moons of Jupiter, January 1610](preset:GALILEOS_MOONS_1610) holds Jupiter, with its mass, and the four moons, started at their places for 16 h 48 min UT on 7 January 1610 from JPL's ephemeris, and lets gravitation carry them; it does not move them on prescribed circles. On the 8th the run puts Io, Europa and Ganymede all west of Jupiter, at 1.9′, 3.1′ and 4.8′, nearly equal steps, as Galileo drew them. Its distances on the nights to 16 January sit within 1.5 of Galileo's standard uncertainty, 1.15′, of every distance he printed. Galileo's periods of 1612, taken as periods relative to the line of sight, agree with the run's within 0.31 of their uncertainties; taken as periods relative to the stars, Callisto's lies 2.7 away.

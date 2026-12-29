@@ -254,6 +254,40 @@ The two sums Huygens kept part company when the bodies are soft. In Wallis's run
 
 The uniform motion of the centre of gravity, Huygens's "wonderful law", is the signed quantity in another form. With the sizes as weights, the centre of gravity of two bodies at $x_A$ and $x_B$ is at $(m_A x_A + m_B x_B)/(m_A + m_B)$, and its velocity is $(m_A u_A + m_B u_B)/(m_A + m_B)$, the signed quantity divided by the whole size. If the sum is the same before and after, so is the velocity of the centre of gravity. Descartes's rule 4 sets it moving to the left at 1.905 before the impact and to the right at 1.905 after: the centre of gravity of two bodies would reverse at the moment they touched, though nothing outside them acted. Wren's balance and Huygens's boat both forbid it.
 
+::: proof Centre-of-momentum reduction, König's theorem, and impact dissipation
+Let two bodies of masses m₁, m₂ collide along a line with initial velocities u₁, u₂ and final velocities v₁, v₂. Set total mass M = m₁ + m₂, reduced mass μ = m₁ m₂/M, centre-of-momentum velocity V = (m₁ u₁ + m₂ u₂)/M, and relative velocity u_rel = u₁ − u₂.
+
+1. *Decomposition into centre-of-momentum coordinates.* Write u₁ = V + (m₂/M) u_rel and u₂ = V − (m₁/M) u_rel. Expanding the total quadratic kinetic measure yields *König's theorem*:
+
+   ½ m₁ u₁² + ½ m₂ u₂² = ½ M V² + ½ μ u_rel²,
+
+   because the cross term V u_rel (m₁ m₂/M − m₂ m₁/M) cancels identically.
+2. *General restitution law.* Momentum conservation fixes V′ = V identically for every internal interaction (hard or soft). Writing the post-impact relative velocity as v₁ − v₂ = −e u_rel with Newton's coefficient of restitution 0 ≤ e ≤ 1 gives the unique post-impact velocities
+
+   v₁ = V − e (m₂/M) u_rel,   v₂ = V + e (m₁/M) u_rel,
+
+   which reduce to Huygens's reflection rule v_i = 2 V − u_i for elastic impact (e = 1) and to Wallis's sticking speed v₁ = v₂ = V for completely inelastic impact (e = 0).
+3. *Exact energy dissipation.* Applying König's decomposition after impact gives the change in kinetic energy
+
+   ΔK = ½ μ (v_rel² − u_rel²) = −½ μ (1 − e²) u_rel² ≤ 0.
+
+   Thus Huygens's Rule 6 (conservation of Σ m_i v_i²) holds for arbitrary initial speeds if and only if e = 1; any partial inelasticity drains the Galilean-invariant internal kinetic energy ½ μ u_rel² by the exact fraction 1 − e², independent of the observer's frame V.
+:::
+
+::: example ballistic-pendulum-dissipation
+*Momentum conservation versus energy loss in a ballistic pendulum.* A musket ball of mass m₁ = 0.010 kg travelling at u₁ = 400 m/s embeds completely (e = 0) in a wooden pendulum bob of mass m₂ = 2.00 kg initially at rest (u₂ = 0).
+1. *Common recoil speed:* Total signed momentum P = m₁ u₁ = 4.00 kg m/s is conserved across the brief impact, giving V = P/(m₁ + m₂) = 4.00/2.01 = 1.990 m/s.
+2. *Kinetic energy dissipated:* The initial kinetic energy is K_i = ½(0.010)(400)² = 800.0 J, whereas the reduced mass is μ = (0.010 × 2.00)/2.01 = 9.950 × 10⁻³ kg. By the theorem above, the impact dissipates ΔK = −½ μ u_rel² = −½(9.950 × 10⁻³)(400)² = −796.0 J—fully 99.5 % of the bullet's energy turns into heat and wood deformation! Only K_f = 4.0 J (0.5 %) survives as bulk motion ½ M V², lifting the pendulum to height h = V²/(2 g) = 0.202 m.
+:::
+
+::: example stacked-drop-amplification
+*Huygens's velocity amplification in a stacked vertical drop.* Drop a light ball m directly atop a heavy ball M (m ≪ M) from height h, so both strike the floor at downward speed u = √(2 g h). The heavy ball rebounds elastically off the floor at +u while the light ball still descends at −u, giving relative approach speed u_rel = 2 u. In the limit m/M → 0, the centre-of-momentum velocity is V ≈ +u, so Huygens's reflection rule v_m = 2 V − (−u) sends the light ball upward at
+
+v_m = 2 u + u = 3 u,
+
+reaching nine times the drop height (h_max = (3 u)²/(2 g) = 9 h)! Stacking N balls with masses decreasing steeply (m₁ ≫ m₂ ≫ ⋯ ≫ m_N) amplifies the top speed at each bounce as v_k = 2 v_{k−1} + u, yielding v_N = (2^N − 1) u—a dramatic demonstration of how energy transfers preferentially from heavy to light bodies in elastic collisions while keeping total momentum and total Σ m_i v_i² exact.
+:::
+
 ## Problems
 
 ::: problem descartes-five derivation

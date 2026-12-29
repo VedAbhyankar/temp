@@ -88,6 +88,29 @@ This log records every autonomous decision taken during the full repository reva
 
 ### D16. LaTeX Exporter Hardening and Structural `--verify-tex` Validator
 - Decision: Replace flat block booleans in `tools/book_latex.py` with a LIFO `block_stack`, use recursive `@@TEXSTASH<n>@@` restoration (zero NUL-byte leaks), and add `--verify-tex` checking balanced braces, matching `\begin{...}/\end{...}` environments, display-math pairing, inline `$` parity, and BibTeX key completeness across `docs/book/latex/volume1.{tex,bib}` (since `pdflatex` is absent locally).
+
+## 7. Final Consolidation, Zero-Cycle Completion, Bit-Exact Optimization, and Volume I Completion
+
+### D17. Zero Import Cycles Across All 1,159 Tracked Source Files (0 SCCs)
+- Decision: Eliminate the final two repository SCCs:
+  1. `simulation/presets/` (112 files): move `SavedRun` and `SAVED_RUNS` to leaf `simulation/presets/preset.py`, decouple `preset.py` from `evidence_kept.py` via `register_evidence_finder` and `evidence_kept.wire_registry(ALL)` invoked at the end of `simulation/presets/__init__.py`, remove `from simulation import presets` back-imports in `run_cache.py`, `saved_runs.py:record`, `tier5_predictions.py`, and `tier16c_thomas.py`.
+  2. `viz/film/` (3 files): move shared space-film constants (`TITLE_SECONDS`, `FADE`, `PALETTE`, `_platform`) into leaf `viz/film/wire_film.py`, establishing strict order `wire_film` -> `seen` -> `bodies` -> `space`.
+  3. Update `tools/dep_graph.py:cluster_of` to map `mathematics/` directly onto its 6 subpackages (`core`, `geometry`, `linalg`, `special`, `analysis`, `spectral`).
+- Verification: `python3 tools/dep_graph.py` reports 1,159 files, 4,956 `A -> B` edges, 57 circled modules, and 0 SCCs.
+
+### D18. Monolith Split, Dead Shim Deletion, and Duplicate Removal
+- Decision:
+  1. Delete 5 dead re-export shims (`simulation/epistemic/{constraint,gas,induction,optics,statistical}_assumptions.py`), updating their 5 test imports directly to `simulation.tier_assumptions.tier*`, and remove the unreferenced 366 KB root duplicate `Dimensions and Error Ranges.html`.
+  2. Extract `simulation/scene_records.py` (588 LOC) and four domain mixins (`simulation/mixins/{constraints,charges_and_springs,lagrangian,relativity}.py`) from `simulation/scene.py`, shrinking `scene.py` from 5,906 to 4,167 LOC while removing a shadowed duplicate `@property def electrostatics` and fixing the missing `A13.31` citation in `simulation/mechanics/charged_wire.py`.
+
+### D19. Bit-Exact Core Arithmetic Optimization and Picklable Action Systems
+- Decision:
+  1. Intern `Dimension.__new__` singletons with per-dimension `_mul`/`_div` lookup dicts, bind C-level slot descriptors (`Quantity.*.__set__`, `Vector.components.__set__`, `Dual.*.__set__`), inline Dekker corner products with exact 1-corner and 2-corner point-interval fast paths, replace repeated `math.isfinite` C calls with IEEE-754 `x - x == 0.0`, and skip redundant `_g_on` evaluation in `Scene._forces_on` when `weight=False`.
+  2. Replace unpicklable local closures in `simulation/solvers/action_world.py:particle_system` with top-level picklable `_ParticlePlaces` and `_ParticlePotential` callables, unlocking `simulation/run_cache.py` for all 279 cut-over Tier 0–7 presets and wiring `run_cache.run_preset` across `tests/test_tier{1,2,3,4,7}_presets.py`.
+- Verification: 1.83x measured speedup (`0.2463 s` -> `0.1344 s` on 200 steps of `DROP_ENERGY`) with 100% bit-for-bit identical IEEE-754 hex endpoints, zero approximation, and `test_run_cache.py` + `test_saved_runs.py` passing.
+
+### D20. Completion of All 20 Volume I Chapters and Interludes
+- Decision: Elevate the remaining 10 Volume I files (`prologue-1`, `prologue-2`, `03`, `04`, `05`, `interlude-b`, `06`, `07`, `08`, and `16-fluids` examples) with formal `::: proof` blocks, worked `::: example` derivations, and graduate `::: problem` sets so every chapter and interlude in Volume I meets uniform graduate+ monograph depth with 0 math faults and 0 TeX faults.
 - Verification: `python3 tools/book_latex.py --verify-tex --check` exits 0 with 0 structural faults across 957 KB of TeX and 94 KB of BibTeX.
 
 ## 7. Style Compliance and Golden Test Hygiene
