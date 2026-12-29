@@ -52,6 +52,7 @@ from simulation.solvers.state import (
     FieldEquationTerm,
     FieldSlot,
     FieldTerm,
+    FluidProjectionTerm,
     SpacetimeTerm,
     Term,
     WorldRunner,
@@ -72,6 +73,7 @@ __all__ = [
     "FieldEquationTerm",
     "FieldSlot",
     "FieldTerm",
+    "FluidProjectionTerm",
     "PrinciplesResult",
     "QuantityRecord",
     "RunResult",
@@ -610,6 +612,7 @@ def run_scene(
             watches=watches,
             observables=observables,
             lyapunov=lyapunov,
+            _run=done,
         )
 
     ran = language_run.run(form)

@@ -280,3 +280,56 @@ def test_stiff_implicit_pde_wasm_emit_and_binary_world_state():
     assert decoded.fields["f"].components == st.fields["f"].components
     assert decoded.scalars == st.scalars
     assert decoded.reservoirs == st.reservoirs
+
+
+def test_workbench_http_api_and_pes1_binary_stream():
+    import base64
+    from simulation.api import server
+
+    # Workbench HTML page serves cleanly
+    status, ctype, html = server.dispatch_request("GET", "/")
+    assert status == 200 and "text/html" in ctype
+    assert b"decodePes1Frame" in html and b"Physics Engine Workbench" in html
+
+    # Health, worlds catalogue, safe path traversal rejection
+    status, _, body = server.dispatch_request("GET", "/api/health")
+    health = json.loads(body)
+    assert status == 200 and health["ok"] and health["pes_format"] == "PES1" and health["worlds"] >= 400
+
+    status, _, body = server.dispatch_request("GET", "/api/world?path=worlds/action/ROD_PENDULUM.scene")
+    world_res = json.loads(body)
+    assert status == 200 and world_res["ok"] and "scene" in world_res["source"]
+
+    status, _, _ = server.dispatch_request("GET", "/api/world?path=../../etc/passwd")
+    assert status in (400, 403)
+
+    # Check, Run (reference + emitted-c), Emit (wasm), Principles, Theory
+    req_json = json.dumps({"source": HARMONIC_SCENE, "file": "<workbench>.scene"}).encode("utf-8")
+    status, _, body = server.dispatch_request("POST", "/api/check", req_json)
+    assert status == 200 and json.loads(body)["emittable"] is True
+
+    run_req = json.dumps({"source": HARMONIC_SCENE, "backend": "emitted-c", "max_frames": 40}).encode("utf-8")
+    status, _, body = server.dispatch_request("POST", "/api/run", run_req)
+    run_res = json.loads(body)
+    assert status == 200 and run_res["ok"] and run_res["pes1_frames"] > 10
+    frames = server.decode_pes1_stream(base64.b64decode(run_res["pes1_stream_b64"]))
+    assert len(frames) == run_res["pes1_frames"]
+    assert "Bob" in frames[-1].coords
+    assert abs(frames[-1].coords["Bob"][0] - math.cos(2.0)) < 1e-3
+
+    # Raw binary PES1 stream endpoint on reference backend
+    ref_req = json.dumps({"source": HARMONIC_SCENE, "backend": "reference", "max_frames": 25}).encode("utf-8")
+    status, ctype, stream = server.dispatch_request("POST", "/api/run.pes1", ref_req)
+    assert status == 200 and ctype == "application/octet-stream"
+    ref_frames = server.decode_pes1_stream(stream)
+    assert len(ref_frames) >= 10 and "Bob" in ref_frames[-1].coords
+
+    emit_req = json.dumps({"source": HARMONIC_SCENE, "target": "wasm"}).encode("utf-8")
+    status, _, body = server.dispatch_request("POST", "/api/emit", emit_req)
+    assert status == 200 and "WASM_EXPORT(steps)" in json.loads(body)["source_code"]
+
+    status, _, body = server.dispatch_request("POST", "/api/principles", req_json)
+    assert status == 200 and json.loads(body)["ok"]
+
+    status, _, body = server.dispatch_request("POST", "/api/theory", req_json)
+    assert status == 200 and json.loads(body)["chosen"] == "newtonian"

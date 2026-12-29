@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics Engine Workbench — Verified First-Principles Simulator</title>
+<style>
+  :root {
+    --bg: #0c1017;
+    --panel: #131924;
+    --panel-alt: #18202e;
+    --border: #263144;
+    --text: #e6edf6;
+    --muted: #8b9bb4;
+    --accent: #4aa3ff;
+    --accent-soft: rgba(74, 163, 255, 0.14);
+    --ok: #3ad29f;
+    --warn: #f0b44c;
+    --err: #ff6b7a;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 13px; overflow: hidden;
+  }
+  .shell {
+    display: grid;
+    grid-template-rows: 46px 1fr;
+    height: 100vh;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; background: var(--panel); border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: 0.02em; }
+  .pill {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(74, 163, 255, 0.35);
+    font-family: var(--mono);
+  }
+  .toolbar { display: flex; align-items: center; gap: 8px; }
+  select, input, button {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    border-radius: 5px; padding: 5px 10px; font-size: 12px; font-family: inherit;
+  }
+  button { cursor: pointer; transition: background 0.12s, border-color 0.12s; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: #1d5fb8; border-color: #327ae0; color: #fff; font-weight: 600; }
+  button.primary:hover { background: #2670d4; }
+  main {
+    display: grid;
+    grid-template-columns: 260px minmax(420px, 1.15fr) minmax(360px, 0.95fr);
+    min-height: 0;
+  }
+  .col {
+    display: flex; flex-direction: column; min-height: 0;
+    border-right: 1px solid var(--border);
+  }
+  .col:last-child { border-right: none; }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; background: var(--panel); border-bottom: 1px solid var(--border);
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+  }
+  .world-filter { padding: 8px; border-bottom: 1px solid var(--border); display: flex; gap: 6px; }
+  .world-filter input { width: 100%; }
+  .world-list { overflow-y: auto; flex: 1; padding: 4px 0; }
+  .world-group {
+    padding: 6px 10px 3px; font-size: 10px; font-family: var(--mono);
+    text-transform: uppercase; color: var(--muted); letter-spacing: 0.08em;
+  }
+  .world-item {
+    padding: 5px 10px; cursor: pointer; border-left: 2px solid transparent;
+    display: flex; flex-direction: column; gap: 1px;
+  }
+  .world-item:hover { background: var(--panel-alt); }
+  .world-item.active { background: var(--accent-soft); border-left-color: var(--accent); }
+  .world-name { font-family: var(--mono); font-size: 11.5px; color: var(--text); }
+  .world-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .center-split { display: grid; grid-template-rows: 1fr 1.1fr; min-height: 0; flex: 1; }
+  .editor-wrap { display: flex; flex-direction: column; min-height: 0; border-bottom: 1px solid var(--border); }
+  textarea#editor {
+    flex: 1; width: 100%; resize: none; border: none; outline: none;
+    background: #0a0e14; color: #dce7f5; font-family: var(--mono); font-size: 12.5px;
+    line-height: 1.5; padding: 10px 12px; tab-size: 2;
+  }
+  .diag-bar {
+    padding: 6px 10px; font-family: var(--mono); font-size: 11.5px;
+    border-top: 1px solid var(--border); background: var(--panel);
+    max-height: 92px; overflow-y: auto; white-space: pre-wrap;
+  }
+  .diag-ok { color: var(--ok); }
+  .diag-err { color: var(--err); }
+
+  .viewport-wrap { display: flex; flex-direction: column; min-height: 0; background: #090d13; }
+  .canvas-host { flex: 1; position: relative; min-height: 0; }
+  canvas#stage { width: 100%; height: 100%; display: block; }
+  .hud {
+    position: absolute; top: 8px; left: 10px; pointer-events: none;
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    background: rgba(12, 16, 23, 0.78); padding: 4px 8px; border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+  .playback {
+    display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+    background: var(--panel); border-top: 1px solid var(--border);
+  }
+  .playback input[type="range"] { flex: 1; padding: 0; }
+
+  .tabs {
+    display: flex; background: var(--panel); border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 8px 11px; cursor: pointer; font-size: 11.5px; color: var(--muted);
+    border-bottom: 2px solid transparent; white-space: nowrap;
+  }
+  .tab.active { color: var(--text); border-bottom-color: var(--accent); background: var(--panel-alt); }
+  .inspector-body { flex: 1; overflow-y: auto; padding: 10px 12px; min-height: 0; }
+  table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11.5px; margin-bottom: 12px; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 10.5px; text-transform: uppercase; }
+  pre.code-box {
+    margin: 0; padding: 10px; background: #0a0e14; border: 1px solid var(--border);
+    border-radius: 5px; font-family: var(--mono); font-size: 11.5px; line-height: 1.45;
+    overflow-x: auto; white-space: pre; color: #d5e2f2;
+  }
+  .section-title {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--accent); margin: 12px 0 6px; font-weight: 600;
+  }
+  .section-title:first-child { margin-top: 0; }
+  .badge {
+    display: inline-block; font-family: var(--mono); font-size: 10px;
+    padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border);
+    background: var(--panel-alt); color: var(--ok);
+  }
+  .sub-controls { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <span>Physics Engine Workbench</span>
+      <span class="pill">PES1 Binary Stream</span>
+      <span id="status-pill" class="pill">ready</span>
+    </div>
+    <div class="toolbar">
+      <select id="backend">
+        <option value="reference">reference (interval)</option>
+        <option value="emitted-c">emitted-c (C99 FE_UPWARD)</option>
+        <option value="emitted-py">emitted-py (nextafter)</option>
+      </select>
+      <button id="btn-check">Check</button>
+      <button id="btn-run" class="primary">Run World</button>
+    </div>
+  </header>
+  <main>
+    <section class="col">
+      <div class="panel-head">
+        <span>Worlds</span>
+        <span id="world-count">0</span>
+      </div>
+      <div class="world-filter">
+        <input id="world-search" type="search" placeholder="Filter worlds (e.g. action, tier5, pendulum)">
+      </div>
+      <div id="world-list" class="world-list"></div>
+    </section>
+
+    <section class="col">
+      <div class="center-split">
+        <div class="editor-wrap">
+          <div class="panel-head">
+            <span id="current-file">&lt;workbench&gt;.scene</span>
+            <span id="tier-meta">tier —</span>
+          </div>
+          <textarea id="editor" spellcheck="false"></textarea>
+          <div id="diag" class="diag-bar diag-ok">Ready. Load a world or write a .scene program and click Run World.</div>
+        </div>
+        <div class="viewport-wrap">
+          <div class="panel-head">
+            <span>PES1 Trajectory &amp; Field Viewport</span>
+            <span id="pes-meta">0 frames</span>
+          </div>
+          <div class="canvas-host">
+            <canvas id="stage"></canvas>
+            <div id="hud" class="hud">t = 0.000 s</div>
+          </div>
+          <div class="playback">
+            <button id="btn-play">Play</button>
+            <button id="btn-reset">Reset</button>
+            <input id="scrubber" type="range" min="0" max="0" value="0">
+            <select id="speed">
+              <option value="0.25">0.25x</option>
+              <option value="1" selected>1x</option>
+              <option value="2">2x</option>
+              <option value="4">4x</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="col">
+      <div class="tabs" id="tabs">
+        <div class="tab active" data-tab="observables">Intervals</div>
+        <div class="tab" data-tab="principles">Principles</div>
+        <div class="tab" data-tab="theory">Theory Tree</div>
+        <div class="tab" data-tab="emit">C99 / WASM</div>
+        <div class="tab" data-tab="epistemic">Assumptions &amp; Data</div>
+      </div>
+      <div id="inspector" class="inspector-body"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const STARTER_SCENE = `scene "Harmonic Oscillator"
+  no_evidence "analytic harmonic oscillator: x(t) = cos(2 t)"
+
+tier 10
+
+axes 2
+step 0.01 s
+theory newtonian
+
+body Bob
+  mass 1 kg
+  place (1 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+potential spring = 1 / 2 * 4 N/m * dot(Bob, Bob)
+
+stop at 3.14 s
+ask Bob.x at 1 s as "x_at_1s"
+`;
+
+const state = {
+  worlds: [],
+  currentFile: "<workbench>.scene",
+  activeTab: "observables",
+  emitTarget: "c",
+  frames: [],
+  frameIndex: 0,
+  playing: false,
+  lastTick: 0,
+  lastCheck: null,
+  lastRun: null,
+  lastPrinciples: null,
+  lastTheory: null,
+  lastEmit: null,
+  tree: null,
+  assumptions: null,
+  datasets: null,
+  epistemicQuery: "",
+};
+
+const PALETTE = ["#4aa3ff", "#3ad29f", "#f0b44c", "#ff6b7a", "#b48cff", "#5cd6e6"];
+
+function decodePes1StreamBase64(b64) {
+  if (!b64) return [];
+  const raw = atob(b64);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  const view = new DataView(bytes.buffer);
+  const decoder = new TextDecoder("utf-8");
+  if (bytes.byteLength < 4) return [];
+  const count = view.getUint32(0, true);
+  let pos = 4;
+  const frames = [];
+  for (let f = 0; f < count; f++) {
+    const size = view.getUint32(pos, true);
+    pos += 4;
+    const frameBytes = bytes.subarray(pos, pos + size);
+    pos += size;
+    frames.push(decodePes1Frame(frameBytes, decoder));
+  }
+  return frames;
+}
+
+function decodePes1Frame(frameBytes, decoder) {
+  const view = new DataView(frameBytes.buffer, frameBytes.byteOffset, frameBytes.byteLength);
+  const magic = String.fromCharCode(frameBytes[0], frameBytes[1], frameBytes[2], frameBytes[3]);
+  if (magic !== "PES1") throw new Error("Invalid PES1 frame magic: " + magic);
+  const headerLen = view.getUint32(4, true);
+  const manifest = JSON.parse(decoder.decode(frameBytes.subarray(8, 8 + headerLen)));
+  let offset = 8 + headerLen;
+  const nextDouble = () => { const v = view.getFloat64(offset, true); offset += 8; return v; };
+  const t = nextDouble();
+  const coords = {};
+  for (const [k, n] of Object.entries(manifest.coords || {})) {
+    coords[k] = Array.from({ length: n }, nextDouble);
+  }
+  const velocities = {};
+  for (const [k, n] of Object.entries(manifest.velocities || {})) {
+    velocities[k] = Array.from({ length: n }, nextDouble);
+  }
+  const masses = {};
+  for (const k of manifest.masses || []) masses[k] = nextDouble();
+  const fields = {};
+  for (const [fname, fmeta] of Object.entries(manifest.fields || {})) {
+    const components = {};
+    for (const [cname, n] of Object.entries(fmeta.components || {})) {
+      components[cname] = Array.from({ length: n }, nextDouble);
+    }
+    const rates = {};
+    for (const [rname, n] of Object.entries(fmeta.rates || {})) {
+      rates[rname] = Array.from({ length: n }, nextDouble);
+    }
+    fields[fname] = { grid: fmeta.grid, components, rates };
+  }
+  const scalars = {};
+  for (const k of manifest.scalars || []) scalars[k] = nextDouble();
+  const reservoirs = {};
+  for (const k of manifest.reservoirs || []) reservoirs[k] = nextDouble();
+  return { t, coords, velocities, masses, fields, scalars, reservoirs };
+}
+
+async function apiGet(url) {
+  const r = await fetch(url);
+  return r.json();
+}
+
+async function apiPost(url, payload) {
+  const r = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return r.json();
+}
+
+function setStatus(text) {
+  document.getElementById("status-pill").textContent = text;
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderWorldList() {
+  const q = document.getElementById("world-search").value.trim().toLowerCase();
+  const list = document.getElementById("world-list");
+  const filtered = state.worlds.filter(w => !q || w.path.toLowerCase().includes(q) || (w.header || "").toLowerCase().includes(q));
+  document.getElementById("world-count").textContent = String(filtered.length);
+  const groups = new Map();
+  for (const w of filtered) {
+    const parts = w.path.split("/");
+    const g = parts.length > 2 ? parts[1] : "root";
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(w);
+  }
+  const html = [];
+  for (const [group, items] of groups) {
+    html.push(`<div class="world-group">${escapeHtml(group)} (${items.length})</div>`);
+    for (const item of items.slice(0, 120)) {
+      const name = item.path.split("/").pop().replace(/\.scene$/, "");
+      const active = item.path === state.currentFile ? " active" : "";
+      html.push(
+        `<div class="world-item${active}" data-path="${escapeHtml(item.path)}">` +
+        `<span class="world-name">${escapeHtml(name)}</span>` +
+        `<span class="world-sub">${escapeHtml(item.header || "")}</span></div>`
+      );
+    }
+  }
+  list.innerHTML = html.join("");
+  list.querySelectorAll(".world-item").forEach(el => {
+    el.addEventListener("click", () => loadWorld(el.dataset.path));
+  });
+}
+
+async function loadWorld(path) {
+  setStatus("loading");
+  const res = await apiGet("/api/world?path=" + encodeURIComponent(path));
+  if (!res.ok) {
+    setDiag(res.error || "Failed to load world", false);
+    setStatus("error");
+    return;
+  }
+  state.currentFile = res.path;
+  document.getElementById("current-file").textContent = res.path;
+  document.getElementById("editor").value = res.source;
+  renderWorldList();
+  await runCheck();
+}
+
+function setDiag(text, ok) {
+  const el = document.getElementById("diag");
+  el.textContent = text;
+  el.className = "diag-bar " + (ok ? "diag-ok" : "diag-err");
+}
+
+async function runCheck() {
+  setStatus("checking");
+  const source = document.getElementById("editor").value;
+  const res = await apiPost("/api/check", { source, file: state.currentFile });
+  state.lastCheck = res;
+  if (res.ok) {
+    const tier = res.tier_stated || res.tier_needed || "—";
+    const emitLabel = res.emittable ? `emittable (${res.emit_method})` : `reference (${res.emit_reason})`;
+    document.getElementById("tier-meta").textContent = `tier ${tier} | ${res.axes}D | ${emitLabel}`;
+    setDiag(`OK: ${res.title || res.file} — ${emitLabel}`, true);
+    setStatus("checked");
+  } else {
+    document.getElementById("tier-meta").textContent = "diagnostics";
+    setDiag(res.report || res.lowering_reason || "Check failed", false);
+    setStatus("error");
+  }
+  renderInspector();
+}
+
+async function runWorld() {
+  setStatus("running");
+  const source = document.getElementById("editor").value;
+  const backend = document.getElementById("backend").value;
+  const res = await apiPost("/api/run", { source, file: state.currentFile, backend, max_frames: 240 });
+  state.lastRun = res;
+  if (!res.ok) {
+    setDiag(res.report || res.error || "Run failed", false);
+    setStatus("error");
+    renderInspector();
+    return;
+  }
+  setDiag(`${res.backend}: ${res.stop} (${res.steps} steps, ${res.pes1_frames} PES1 frames, ${res.pes1_bytes} bytes)`, true);
+  state.frames = decodePes1StreamBase64(res.pes1_stream_b64);
+  state.frameIndex = 0;
+  const scrub = document.getElementById("scrubber");
+  scrub.max = String(Math.max(0, state.frames.length - 1));
+  scrub.value = "0";
+  document.getElementById("pes-meta").textContent = `${state.frames.length} PES1 frames (${res.pes1_bytes} B)`;
+  state.playing = state.frames.length > 1;
+  document.getElementById("btn-play").textContent = state.playing ? "Pause" : "Play";
+  setStatus("done");
+  drawViewport();
+  refreshActiveAuxTab();
+  renderInspector();
+}
+
+async function refreshActiveAuxTab() {
+  const source = document.getElementById("editor").value;
+  if (state.activeTab === "principles") {
+    state.lastPrinciples = await apiPost("/api/principles", { source, file: state.currentFile });
+    renderInspector();
+  } else if (state.activeTab === "theory") {
+    state.lastTheory = await apiPost("/api/theory", { source, file: state.currentFile });
+    if (!state.tree) state.tree = (await apiGet("/api/tree")).tree;
+    renderInspector();
+  } else if (state.activeTab === "emit") {
+    state.lastEmit = await apiPost("/api/emit", { source, file: state.currentFile, target: state.emitTarget });
+    renderInspector();
+  } else if (state.activeTab === "epistemic") {
+    if (!state.assumptions) state.assumptions = (await apiGet("/api/assumptions")).assumptions || [];
+    if (!state.datasets) state.datasets = (await apiGet("/api/datasets")).datasets || [];
+    renderInspector();
+  }
+}
+
+function fmtNum(v) {
+  if (typeof v !== "number") return String(v ?? "");
+  if (v === 0) return "0";
+  const a = Math.abs(v);
+  if (a >= 1e-3 && a < 1e5) return v.toPrecision(7);
+  return v.toExponential(5);
+}
+
+function renderQuantityCell(val) {
+  if (!val || typeof val !== "object") return escapeHtml(val);
+  if (val.kind === "vector" && Array.isArray(val.components)) {
+    return "(" + val.components.map(c => fmtNum(c.value)).join(", ") + ")";
+  }
+  if (typeof val.lower === "number" && typeof val.upper === "number") {
+    const dim = val.dimension ? " " + escapeHtml(val.dimension) : "";
+    return `${fmtNum(val.value)}${dim}<br><span style="color:var(--muted)">[${fmtNum(val.lower)}, ${fmtNum(val.upper)}]</span>`;
+  }
+  return escapeHtml(JSON.stringify(val));
+}
+
+function renderInspector() {
+  const host = document.getElementById("inspector");
+  if (state.activeTab === "observables") {
+    const r = state.lastRun;
+    if (!r) {
+      host.innerHTML = `<p style="color:var(--muted)">Click <code>Run World</code> to inspect proven outward-rounded intervals, watches, and answers.</p>`;
+      return;
+    }
+    let html = `<div class="section-title">Run Summary</div>`;
+    html += `<table><tr><th>Backend</th><td>${escapeHtml(r.backend)}</td></tr><tr><th>Stop</th><td>${escapeHtml(r.stop)}</td></tr><tr><th>Steps</th><td>${r.steps}</td></tr></table>`;
+    if (r.answers && r.answers.length) {
+      html += `<div class="section-title">Asked Readings</div><table><tr><th>Name</th><th>Value &amp; Interval</th><th>Status</th></tr>`;
+      for (const a of r.answers) {
+        html += `<tr><td>${escapeHtml(a.name || "—")}</td><td>${renderQuantityCell(a.value)}</td><td><span class="badge">${escapeHtml(a.label || (a.ok ? "proven" : "error"))}</span></td></tr>`;
+      }
+      html += `</table>`;
+    }
+    const watchEntries = Object.entries(r.watches || {});
+    if (watchEntries.length) {
+      html += `<div class="section-title">Watches</div><table><tr><th>Label</th><th>Crossing Window</th></tr>`;
+      for (const [label, events] of watchEntries) {
+        const desc = events.length ? events.map(e => renderQuantityCell(e.time)).join("<br>") : "no crossing";
+        html += `<tr><td>${escapeHtml(label)}</td><td>${desc}</td></tr>`;
+      }
+      html += `</table>`;
+    }
+    const obsEntries = Object.entries(r.observables || {});
+    if (obsEntries.length) {
+      html += `<div class="section-title">Final Interval Observables</div><table><tr><th>Observable</th><th>[Lower, Upper]</th><th>Radius</th></tr>`;
+      for (const [name, q] of obsEntries) {
+        html += `<tr><td>${escapeHtml(name)}</td><td>${renderQuantityCell(q)}</td><td>${fmtNum(q.radius)}</td></tr>`;
+      }
+      html += `</table>`;
+    }
+    if (r.lyapunov && r.lyapunov.length) {
+      html += `<div class="section-title">Lyapunov Exponents</div><table><tr><th>Block</th><th>Rate (1/s)</th><th>Frame Lost (s)</th></tr>`;
+      for (const item of r.lyapunov) {
+        html += `<tr><td>${escapeHtml((item.coordinates || []).join(", "))}</td><td>${fmtNum(item.rate_per_s)}</td><td>${item.lost_at_s === null ? "held" : fmtNum(item.lost_at_s)}</td></tr>`;
+      }
+      html += `</table>`;
+    }
+    host.innerHTML = html;
+    return;
+  }
+
+  if (state.activeTab === "principles") {
+    const p = state.lastPrinciples;
+    if (!p) { host.innerHTML = `<p style="color:var(--muted)">Computing Euler-Lagrange and Noether principles...</p>`; return; }
+    if (!p.ok) { host.innerHTML = `<pre class="code-box">${escapeHtml(p.reason || "Unavailable")}</pre>`; return; }
+    host.innerHTML = `<div class="section-title">Action, Symmetries &amp; Conservation</div><pre class="code-box">${escapeHtml(p.text)}</pre>`;
+    return;
+  }
+
+  if (state.activeTab === "theory") {
+    const th = state.lastTheory;
+    let html = `<div class="section-title">Regime Inference</div>`;
+    html += `<pre class="code-box">${escapeHtml(th ? th.text : "Computing theory-tree placement...")}</pre>`;
+    if (state.tree) {
+      html += `<div class="section-title">Two-Axis Theory Tree</div><table><tr><th>Node</th><th>Parent</th><th>Title</th></tr>`;
+      for (const [key, node] of Object.entries(state.tree.nodes || {})) {
+        html += `<tr><td>${escapeHtml(key)}</td><td>${escapeHtml(node.parent || "ROOT")}</td><td>${escapeHtml(node.name)}</td></tr>`;
+      }
+      html += `</table>`;
+    }
+    host.innerHTML = html;
+    return;
+  }
+
+  if (state.activeTab === "emit") {
+    const e = state.lastEmit;
+    const ctrl = `<div class="sub-controls">` +
+      `<button data-et="c"${state.emitTarget === "c" ? ' class="primary"' : ""}>C99 (FE_UPWARD)</button>` +
+      `<button data-et="wasm"${state.emitTarget === "wasm" ? ' class="primary"' : ""}>WebAssembly (wasm32)</button>` +
+      `<button data-et="python"${state.emitTarget === "python" ? ' class="primary"' : ""}>Python (nextafter)</button>` +
+      `</div>`;
+    let body = `<p style="color:var(--muted)">Emitting straight-line interval code...</p>`;
+    if (e) {
+      body = e.ok
+        ? `<div style="margin-bottom:6px;color:var(--muted)">${escapeHtml(e.method)} | h = ${fmtNum(e.step_size_s)} s | ${e.instruction_count} SSA ops</div>` +
+          `<pre class="code-box">${escapeHtml(e.source_code)}</pre>`
+        : `<pre class="code-box">${escapeHtml(e.reason || "Not emitted")}</pre>`;
+    }
+    host.innerHTML = ctrl + body;
+    host.querySelectorAll("button[data-et]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        state.emitTarget = btn.dataset.et;
+        state.lastEmit = null;
+        renderInspector();
+        await refreshActiveAuxTab();
+      });
+    });
+    return;
+  }
+
+  if (state.activeTab === "epistemic") {
+    const q = state.epistemicQuery.toLowerCase();
+    const assump = (state.assumptions || []).filter(a => !q || a.id.toLowerCase().includes(q) || a.title.toLowerCase().includes(q));
+    const ds = (state.datasets || []).filter(d => !q || d.key.toLowerCase().includes(q) || d.title.toLowerCase().includes(q));
+    let html = `<div class="sub-controls"><input id="ep-filter" style="width:100%" value="${escapeHtml(state.epistemicQuery)}" placeholder="Filter assumptions (A0.7) or datasets (mercury)..."></div>`;
+    html += `<div class="section-title">Assumptions (${assump.length})</div><table><tr><th>ID</th><th>Kind</th><th>Title</th></tr>`;
+    for (const a of assump.slice(0, 40)) {
+      html += `<tr><td>${escapeHtml(a.id)}</td><td>${escapeHtml(a.kind)}</td><td>${escapeHtml(a.title)}</td></tr>`;
+    }
+    html += `</table><div class="section-title">Primary-Source Datasets (${ds.length})</div><table><tr><th>Key</th><th>Records</th><th>Title</th></tr>`;
+    for (const d of ds.slice(0, 40)) {
+      html += `<tr><td>${escapeHtml(d.key)}</td><td>${d.record_count}</td><td>${escapeHtml(d.title)}</td></tr>`;
+    }
+    html += `</table>`;
+    host.innerHTML = html;
+    const inp = document.getElementById("ep-filter");
+    if (inp) {
+      inp.focus();
+      inp.setSelectionRange(inp.value.length, inp.value.length);
+      inp.addEventListener("input", () => { state.epistemicQuery = inp.value; renderInspector(); });
+    }
+  }
+}
+
+function projectPoint(pt) {
+  if (pt.length === 1) return [pt[0], 0];
+  if (pt.length === 2) return [pt[0], pt[1]];
+  // Isometric 3D projection: x right, y up, z depth
+  return [pt[0] - 0.55 * pt[2], pt[1] + 0.35 * pt[2]];
+}
+
+function drawViewport() {
+  const canvas = document.getElementById("stage");
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(100, Math.floor(rect.width));
+  const h = Math.max(100, Math.floor(rect.height));
+  if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#090d13";
+  ctx.fillRect(0, 0, w, h);
+
+  if (!state.frames.length) {
+    ctx.fillStyle = "#62738c";
+    ctx.font = "12px ui-monospace, monospace";
+    ctx.fillText("No PES1 frames loaded yet.", 16, 48);
+    return;
+  }
+
+  const idx = Math.min(state.frameIndex, state.frames.length - 1);
+  const frame = state.frames[idx];
+  const bodyNames = Object.keys(frame.coords || {});
+  document.getElementById("hud").textContent = `t = ${fmtNum(frame.t)} s  |  frame ${idx + 1} / ${state.frames.length}`;
+
+  if (bodyNames.length) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const f of state.frames) {
+      for (const b of Object.keys(f.coords || {})) {
+        const [px, py] = projectPoint(f.coords[b]);
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+      }
+    }
+    const spanX = Math.max(maxX - minX, 1e-6);
+    const spanY = Math.max(maxY - minY, 1e-6);
+    const pad = 42;
+    const scale = Math.min((w - 2 * pad) / spanX, (h - 2 * pad) / spanY);
+    const cx = 0.5 * (minX + maxX);
+    const cy = 0.5 * (minY + maxY);
+    const toScreen = (pt) => {
+      const [px, py] = projectPoint(pt);
+      return [w / 2 + (px - cx) * scale, h / 2 - (py - cy) * scale];
+    };
+
+    // Coordinate axes through origin when inside bounds
+    ctx.strokeStyle = "#1b2636";
+    ctx.lineWidth = 1;
+    const [ox, oy] = toScreen([0, 0]);
+    ctx.beginPath();
+    ctx.moveTo(0, oy); ctx.lineTo(w, oy);
+    ctx.moveTo(ox, 0); ctx.lineTo(ox, h);
+    ctx.stroke();
+
+    // Draw trails and current markers
+    bodyNames.forEach((b, bi) => {
+      const color = PALETTE[bi % PALETTE.length];
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let k = 0; k <= idx; k++) {
+        const pt = state.frames[k].coords[b];
+        if (!pt) continue;
+        const [sx, sy] = toScreen(pt);
+        if (k === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      const [sx, sy] = toScreen(frame.coords[b]);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 5, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = "#e6edf6";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText(b, sx + 8, sy - 6);
+    });
+    return;
+  }
+
+  // Fallback: render 1D scalar field curve or scalar time series
+  const fieldNames = Object.keys(frame.fields || {});
+  if (fieldNames.length) {
+    const slot = frame.fields[fieldNames[0]];
+    const cname = Object.keys(slot.components || {})[0];
+    const vals = cname ? slot.components[cname] : [];
+    if (vals.length) {
+      const lo = Math.min(...vals), hi = Math.max(...vals);
+      const span = Math.max(hi - lo, 1e-12);
+      ctx.strokeStyle = "#4aa3ff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      vals.forEach((v, i) => {
+        const x = 30 + (i / Math.max(1, vals.length - 1)) * (w - 60);
+        const y = h - 30 - ((v - lo) / span) * (h - 60);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.fillStyle = "#8b9bb4";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText(`${fieldNames[0]}.${cname} [${fmtNum(lo)}, ${fmtNum(hi)}]`, 16, h - 10);
+    }
+  }
+}
+
+function tick(ts) {
+  if (state.playing && state.frames.length > 1) {
+    const speed = parseFloat(document.getElementById("speed").value) || 1;
+    if (ts - state.lastTick >= 33 / speed) {
+      state.lastTick = ts;
+      state.frameIndex = (state.frameIndex + 1) % state.frames.length;
+      document.getElementById("scrubber").value = String(state.frameIndex);
+      drawViewport();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+async function boot() {
+  document.getElementById("editor").value = STARTER_SCENE;
+  document.getElementById("world-search").addEventListener("input", renderWorldList);
+  document.getElementById("btn-check").addEventListener("click", runCheck);
+  document.getElementById("btn-run").addEventListener("click", runWorld);
+  document.getElementById("btn-play").addEventListener("click", () => {
+    state.playing = !state.playing;
+    document.getElementById("btn-play").textContent = state.playing ? "Pause" : "Play";
+  });
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    state.frameIndex = 0;
+    document.getElementById("scrubber").value = "0";
+    drawViewport();
+  });
+  document.getElementById("scrubber").addEventListener("input", (e) => {
+    state.playing = false;
+    document.getElementById("btn-play").textContent = "Play";
+    state.frameIndex = parseInt(e.target.value, 10) || 0;
+    drawViewport();
+  });
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", async () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      state.activeTab = tab.dataset.tab;
+      renderInspector();
+      await refreshActiveAuxTab();
+    });
+  });
+  window.addEventListener("resize", drawViewport);
+  const res = await apiGet("/api/worlds");
+  state.worlds = res.worlds || [];
+  renderWorldList();
+  await runWorld();
+  requestAnimationFrame(tick);
+}
+
+boot();
+</script>
+</body>
+</html>

@@ -80,12 +80,21 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("mcp", help="Run the stdio JSON-RPC Model Context Protocol server.")
 
+    p_serve = sub.add_parser("serve", help="Run the local HTTP workbench and PES1 trajectory server.")
+    p_serve.add_argument("--host", default="127.0.0.1", help="Bind address (default 127.0.0.1).")
+    p_serve.add_argument("--port", type=int, default=8765, help="TCP port (default 8765).")
+
     args = parser.parse_args(argv)
 
     if args.cmd == "mcp":
         from simulation.api.mcp_server import main as mcp_main
 
         return mcp_main([])
+
+    if args.cmd == "serve":
+        from simulation.api.server import serve as serve_workbench
+
+        return serve_workbench(host=args.host, port=args.port)
 
     if args.cmd == "tree":
         payload = sdk.theory_tree()

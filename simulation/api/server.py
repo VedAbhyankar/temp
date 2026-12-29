@@ -1,0 +1,441 @@
+"""Local HTTP server and PES1 binary trajectory streamer for the browser workbench.
+
+Uses the single-threaded standard-library `http.server.HTTPServer` (A0.49) to expose `simulation.api.sdk`
+over JSON and binary `PES1` endpoints while serving `web/workbench/index.html`.
+
+Standard library, `mathematics/`, `physics/`, and `simulation/` only.
+"""
+
+from __future__ import annotations
+
+import base64
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import json
+import math
+from pathlib import Path
+import struct
+from typing import Any
+from urllib.parse import parse_qs, urlparse
+
+from simulation.api import sdk
+from simulation.solvers.state import FieldSlot, WorldState
+
+ROOT = Path(__file__).resolve().parents[2]
+WORKBENCH_HTML = ROOT / "web" / "workbench" / "index.html"
+WORLDS_DIR = ROOT / "worlds"
+
+
+def _as_float(val: Any) -> float:
+    while not isinstance(val, (int, float)):
+        if hasattr(val, "value"):
+            val = val.value
+        else:
+            return float(val)
+    return float(val)
+
+
+def _downsample_indices(total: int, max_frames: int) -> list[int]:
+    if total <= 0:
+        return []
+    cap = max(2, int(max_frames))
+    if total <= cap:
+        return list(range(total))
+    step = (total - 1) / (cap - 1)
+    idx = [int(round(i * step)) for i in range(cap - 1)] + [total - 1]
+    seen: set[int] = set()
+    out: list[int] = []
+    for k in idx:
+        if k not in seen:
+            seen.add(k)
+            out.append(k)
+    return out
+
+
+def _extract_from_emitted(done, max_frames: int) -> list[WorldState]:
+    """Convert an emitted `Run` (interval states and observables) into `WorldState` frames."""
+    emitted = done.emitted
+    obs_names = list(emitted.observables)
+    n_total = len(done.states)
+    indices = _downsample_indices(n_total, max_frames)
+    frames: list[WorldState] = []
+
+    axis_map = {"x": 0, "y": 1, "z": 2, "w": 3}
+    pos_slots: dict[str, dict[int, int]] = {}
+    vel_slots: dict[str, dict[int, int]] = {}
+    for idx, name in enumerate(obs_names):
+        parts = name.split(".")
+        if len(parts) == 3 and parts[1] in ("x", "v") and parts[2] in axis_map:
+            target = pos_slots if parts[1] == "x" else vel_slots
+            target.setdefault(parts[0], {})[axis_map[parts[2]]] = idx
+
+    for k in indices:
+        st = done.states[k]
+        t_val = 0.5 * (float(st[-2]) + float(st[-1]))
+        coords: dict[str, list[float]] = {}
+        velocities: dict[str, list[float]] = {}
+        scalars: dict[str, float] = {}
+        seen = done.seen[k] if k < len(done.seen) else None
+        if seen is not None and pos_slots:
+            for body, axes_idx in pos_slots.items():
+                dim = max(axes_idx) + 1
+                vec = [0.0] * dim
+                for a, oi in axes_idx.items():
+                    lo, hi = float(seen[2 * oi]), float(seen[2 * oi + 1])
+                    vec[a] = 0.5 * (lo + hi)
+                    scalars[f"{body}.x.{a}.radius"] = 0.5 * (hi - lo)
+                coords[body] = vec
+            for body, axes_idx in vel_slots.items():
+                dim = max(axes_idx) + 1
+                vec = [0.0] * dim
+                for a, oi in axes_idx.items():
+                    lo, hi = float(seen[2 * oi]), float(seen[2 * oi + 1])
+                    vec[a] = 0.5 * (lo + hi)
+                velocities[body] = vec
+        else:
+            # Record raw generalized state midpoints when body position observables are absent.
+            for si, sname in enumerate(emitted.state[:-1]):
+                lo, hi = float(st[2 * si]), float(st[2 * si + 1])
+                scalars[sname] = 0.5 * (lo + hi)
+                scalars[f"{sname}.radius"] = 0.5 * (hi - lo)
+        frames.append(WorldState(t=t_val, coords=coords, velocities=velocities, scalars=scalars))
+    return frames
+
+
+def _extract_from_reference(ran, max_frames: int) -> list[WorldState]:
+    """Convert a completed reference `Run` into `WorldState` frames across all solver families."""
+    scene = getattr(ran, "scene", None)
+    if scene is None:
+        return []
+
+    # 1. Direct body traces on `Scene._traces`
+    traces = getattr(scene, "_traces", {})
+    if traces:
+        id_to_name: dict[str, str] = {}
+        for (kind, label), obj in getattr(ran, "names", {}).items():
+            if kind == "body" and isinstance(obj, str):
+                id_to_name[obj] = label
+        for obj_id, obj in getattr(scene, "_objects", {}).items():
+            id_to_name.setdefault(obj_id, getattr(obj, "name", obj_id))
+        first_trace = next(iter(traces.values()))
+        n_total = len(first_trace.time)
+        indices = _downsample_indices(n_total, max_frames)
+        frames: list[WorldState] = []
+        for k in indices:
+            t_val = float(first_trace.time[k])
+            coords: dict[str, list[float]] = {}
+            velocities: dict[str, list[float]] = {}
+            for oid, tr in traces.items():
+                if k >= len(tr.time):
+                    continue
+                bname = id_to_name.get(oid, oid)
+                axes = int(tr.axes)
+                coords[bname] = [float(tr.column("x", a)[k]) for a in range(axes)]
+                velocities[bname] = [float(tr.column("v", a)[k]) for a in range(axes)]
+            frames.append(WorldState(t=t_val, coords=coords, velocities=velocities))
+        return frames
+
+    # 2. Action / Lagrangian systems on `Scene._lagrangian.records`
+    lagr = getattr(scene, "_lagrangian", None)
+    records = getattr(lagr, "records", {}) if lagr is not None else {}
+    if records:
+        first_rec = next(iter(records.values()))
+        hist = getattr(first_rec, "history", ())
+        indices = _downsample_indices(len(hist), max_frames)
+        frames = []
+        for k in indices:
+            t_val = float(hist[k][0])
+            coords = {}
+            scalars = {}
+            for rname, rec in records.items():
+                rhist = getattr(rec, "history", ())
+                if k >= len(rhist):
+                    continue
+                t_i, phase, energy = rhist[k]
+                if energy is not None and math.isfinite(float(energy)):
+                    scalars[f"{rname}.energy"] = float(energy)
+                sys_obj = rec.system
+                q_vals = [_as_float(v) for v in phase.q]
+                for qi, qv in enumerate(q_vals):
+                    scalars[f"{rname}.q{qi}"] = qv
+                if hasattr(sys_obj, "places"):
+                    try:
+                        pts = sys_obj.places(phase.q, t_i)
+                    except Exception:  # noqa: BLE001
+                        pts = ()
+                    names_list = [
+                        p.name for p in getattr(getattr(sys_obj, "world", None), "particles", ())
+                    ]
+                    if not names_list:
+                        names_list = [
+                            label
+                            for (kind, label), obj in getattr(ran, "names", {}).items()
+                            if kind == "body" and getattr(obj, "system", None) == rname
+                        ]
+                    for bi, pt in enumerate(pts):
+                        bname = names_list[bi] if bi < len(names_list) else f"{rname}_{bi}"
+                        if hasattr(pt, "components"):
+                            coords[bname] = [_as_float(c) for c in pt.components]
+                        elif isinstance(pt, (list, tuple)):
+                            coords[bname] = [_as_float(c) for c in pt]
+                        else:
+                            coords[bname] = [_as_float(pt)]
+            frames.append(WorldState(t=t_val, coords=coords, scalars=scalars))
+        return frames
+
+    # 3. Field worlds on `Scene._field_worlds` (export final grid snapshot as a PES1 field frame)
+    fworlds = getattr(scene, "_field_worlds", {})
+    if fworlds:
+        fields_map: dict[str, FieldSlot] = {}
+        t_final = _as_float(getattr(scene, "_time", 0.0))
+        for fname, fw in fworlds.items():
+            grid = getattr(fw, "grid", None)
+            n = getattr(fw, "N", 0)
+            comps: dict[str, list[float]] = {}
+            if hasattr(fw, "f") and hasattr(fw, "components") and n:
+                for a, cname in enumerate(fw.components):
+                    comps[cname] = [float(x) for x in fw.f[a * n : (a + 1) * n]]
+            elif hasattr(fw, "y") and hasattr(fw, "blocks") and n:
+                for bi, (bkind, cname) in enumerate(fw.blocks):
+                    if bkind == "value":
+                        comps[cname] = [float(x) for x in fw.y[bi * n : (bi + 1) * n]]
+            if comps:
+                fields_map[fname] = FieldSlot(grid=grid, components=comps)
+        if fields_map:
+            return [WorldState(t=t_final, fields=fields_map)]
+
+    return []
+
+
+def encode_pes1_stream(frames: list[WorldState]) -> bytes:
+    """Pack a sequence of `WorldState` frames into a binary stream: uint32 count + [uint32 len, PES1 bytes]*."""
+    chunks = [struct.pack("<I", len(frames))]
+    for frame in frames:
+        blob = frame.to_binary()
+        chunks.append(struct.pack("<I", len(blob)))
+        chunks.append(blob)
+    return b"".join(chunks)
+
+
+def decode_pes1_stream(data: bytes) -> list[WorldState]:
+    """Decode a binary stream written by `encode_pes1_stream` back into `WorldState` frames."""
+    if len(data) < 4:
+        raise ValueError("PES1 stream too short")
+    count = struct.unpack("<I", data[:4])[0]
+    pos = 4
+    frames: list[WorldState] = []
+    for _ in range(count):
+        if pos + 4 > len(data):
+            raise ValueError("truncated PES1 frame length prefix")
+        size = struct.unpack("<I", data[pos : pos + 4])[0]
+        pos += 4
+        if pos + size > len(data):
+            raise ValueError("truncated PES1 frame body")
+        frames.append(WorldState.from_binary(data[pos : pos + size]))
+        pos += size
+    return frames
+
+
+def _json_response(status: int, payload: Any) -> tuple[int, str, bytes]:
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    return status, "application/json; charset=utf-8", body
+
+
+def _read_world_safe(rel_path: str) -> tuple[int, str, bytes]:
+    if not rel_path or rel_path.startswith("/") or ".." in Path(rel_path).parts:
+        return _json_response(400, {"ok": False, "error": "invalid world path"})
+    candidate = (ROOT / rel_path).resolve()
+    worlds_root = WORLDS_DIR.resolve()
+    try:
+        candidate.relative_to(worlds_root)
+    except ValueError:
+        return _json_response(403, {"ok": False, "error": "path outside worlds/ directory"})
+    if not candidate.is_file() or candidate.suffix != ".scene":
+        return _json_response(404, {"ok": False, "error": f"world file not found: {rel_path}"})
+    return _json_response(
+        200,
+        {
+            "ok": True,
+            "path": candidate.relative_to(ROOT).as_posix(),
+            "source": candidate.read_text(encoding="utf-8"),
+        },
+    )
+
+
+def _resolve_folder(file_hint: str) -> Path:
+    if file_hint and not file_hint.startswith("<"):
+        candidate = (ROOT / file_hint).resolve()
+        try:
+            candidate.relative_to(WORLDS_DIR.resolve())
+            if candidate.parent.is_dir():
+                return candidate.parent
+        except ValueError:
+            pass
+    return WORLDS_DIR
+
+
+def _run_payload(body: dict[str, Any], *, raw_pes1: bool = False) -> tuple[int, str, bytes]:
+    source = str(body.get("source", ""))
+    file_hint = str(body.get("file", "<workbench>.scene"))
+    backend = str(body.get("backend", "reference"))
+    max_frames = int(body.get("max_frames", 240))
+    folder = _resolve_folder(file_hint)
+    try:
+        res = sdk.run_scene(source, file=file_hint, folder=folder, backend=backend)
+    except ValueError as err:
+        return _json_response(400, {"ok": False, "error": str(err)})
+
+    frames: list[WorldState] = []
+    if res.ok and res._run is not None:
+        if backend in ("emitted-c", "emitted-py"):
+            frames = _extract_from_emitted(res._run, max_frames)
+        else:
+            frames = _extract_from_reference(res._run, max_frames)
+
+    stream = encode_pes1_stream(frames)
+    if raw_pes1:
+        if not res.ok:
+            return _json_response(422, res.to_dict())
+        return 200, "application/octet-stream", stream
+
+    payload = res.to_dict()
+    payload["pes1_frames"] = len(frames)
+    payload["pes1_bytes"] = len(stream)
+    payload["pes1_stream_b64"] = base64.b64encode(stream).decode("ascii")
+    return 200, "application/json; charset=utf-8", json.dumps(payload, ensure_ascii=False).encode("utf-8")
+
+
+def dispatch_request(method: str, raw_path: str, body_bytes: bytes = b"") -> tuple[int, str, bytes]:
+    """Pure in-process HTTP router used by both `HTTPServer` and automated tests."""
+    parsed = urlparse(raw_path)
+    path = parsed.path
+    qs = parse_qs(parsed.query)
+
+    if method == "GET":
+        if path in ("/", "/index.html"):
+            if not WORKBENCH_HTML.exists():
+                return 404, "text/plain; charset=utf-8", b"workbench HTML missing"
+            return 200, "text/html; charset=utf-8", WORKBENCH_HTML.read_bytes()
+        if path == "/api/health":
+            return _json_response(
+                200,
+                {
+                    "ok": True,
+                    "engine": "physics-engine",
+                    "pes_format": "PES1",
+                    "worlds": len(sdk.list_worlds()),
+                },
+            )
+        if path == "/api/worlds":
+            category = qs.get("category", [None])[0]
+            return _json_response(200, {"ok": True, "worlds": sdk.list_worlds(category=category)})
+        if path == "/api/world":
+            rel = qs.get("path", [""])[0]
+            return _read_world_safe(rel)
+        if path == "/api/tree":
+            return _json_response(200, {"ok": True, "tree": sdk.theory_tree()})
+        if path == "/api/assumptions":
+            aid = qs.get("id", [None])[0]
+            try:
+                if aid:
+                    return _json_response(200, {"ok": True, "assumption": sdk.get_assumption(aid)})
+                tier = qs.get("tier", [None])[0]
+                query = qs.get("query", [None])[0]
+                return _json_response(200, {"ok": True, "assumptions": sdk.list_assumptions(tier=tier, query=query)})
+            except KeyError as err:
+                return _json_response(404, {"ok": False, "error": str(err)})
+        if path == "/api/datasets":
+            key = qs.get("key", [None])[0]
+            try:
+                if key:
+                    return _json_response(200, {"ok": True, "dataset": sdk.get_dataset(key)})
+                query = qs.get("query", [None])[0]
+                return _json_response(200, {"ok": True, "datasets": sdk.list_datasets(query=query)})
+            except KeyError as err:
+                return _json_response(404, {"ok": False, "error": str(err)})
+        return _json_response(404, {"ok": False, "error": f"unknown endpoint: {path}"})
+
+    if method == "POST":
+        try:
+            body = json.loads(body_bytes.decode("utf-8") or "{}")
+        except (UnicodeDecodeError, json.JSONDecodeError) as err:
+            return _json_response(400, {"ok": False, "error": f"invalid JSON payload: {err}"})
+        if not isinstance(body, dict):
+            return _json_response(400, {"ok": False, "error": "request body must be a JSON object"})
+
+        source = str(body.get("source", ""))
+        file_hint = str(body.get("file", "<workbench>.scene"))
+        folder = _resolve_folder(file_hint)
+
+        if path == "/api/check":
+            return _json_response(200, sdk.compile_scene(source, file=file_hint, folder=folder).to_dict())
+        if path == "/api/run":
+            return _run_payload(body, raw_pes1=False)
+        if path == "/api/run.pes1":
+            return _run_payload(body, raw_pes1=True)
+        if path == "/api/emit":
+            target = str(body.get("target", "c"))
+            try:
+                res = sdk.emit_scene(source, file=file_hint, folder=folder, target=target)
+            except ValueError as err:
+                return _json_response(400, {"ok": False, "error": str(err)})
+            return _json_response(200, res.to_dict())
+        if path == "/api/principles":
+            return _json_response(200, sdk.inspect_principles(source, file=file_hint, folder=folder).to_dict())
+        if path == "/api/theory":
+            prec = body.get("precision")
+            res = sdk.infer_theory(
+                source,
+                file=file_hint,
+                folder=folder,
+                precision=float(prec) if prec is not None else None,
+                verify=bool(body.get("verify", False)),
+                adaptive_map=bool(body.get("map", False)),
+            )
+            return _json_response(200, res.to_dict())
+        return _json_response(404, {"ok": False, "error": f"unknown endpoint: {path}"})
+
+    return _json_response(405, {"ok": False, "error": f"method {method} unsupported"})
+
+
+class WorkbenchHandler(BaseHTTPRequestHandler):
+    """Single-threaded HTTP request handler forwarding calls to `dispatch_request`."""
+
+    def _finish(self, status: int, content_type: str, payload: bytes) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def do_GET(self) -> None:  # noqa: N802
+        status, ctype, payload = dispatch_request("GET", self.path)
+        self._finish(status, ctype, payload)
+
+    def do_POST(self) -> None:  # noqa: N802
+        length = int(self.headers.get("Content-Length", "0"))
+        body = self.rfile.read(length) if length > 0 else b""
+        status, ctype, payload = dispatch_request("POST", self.path, body)
+        self._finish(status, ctype, payload)
+
+    def log_message(self, format: str, *args) -> None:  # noqa: A002
+        return
+
+
+def create_server(host: str = "127.0.0.1", port: int = 8765) -> HTTPServer:
+    """Create a bound single-threaded `HTTPServer` serving the workbench and API."""
+    return HTTPServer((host, int(port)), WorkbenchHandler)
+
+
+def serve(host: str = "127.0.0.1", port: int = 8765) -> int:
+    """Run the workbench HTTP server until interrupted."""
+    httpd = create_server(host, port)
+    bound_host, bound_port = httpd.server_address[:2]
+    print(f"Physics Engine Workbench listening at http://{bound_host}:{bound_port}/", flush=True)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+    return 0
