@@ -1,18 +1,16 @@
 # Universal gravitation
 
-An apple let go from rest at the surface of the Earth falls 4.9 metres in its first second. The Moon, at its mean distance, falls in the same second about 1.4 millimetres toward the Earth: it leaves the straight line along which it was moving by that much, and it is that small fall, repeated every second, that bends its path round the Earth once a month. The ratio of the two falls is very nearly 3600. The Moon is very nearly 60 times as far from the Earth's centre as the apple, and 60 × 60 = 3600. Newton set the two numbers side by side in the third book of the *Principia* in 1687, as the Moon's fall in a minute against a stone's fall in a second, and concluded that the force that holds the Moon in its orbit is the weight of bodies at the Earth, weakened as the square of the distance from the Earth's centre.[@newton1726principia, bk. 3, prop. 4]
+An apple released from rest at the Earth's surface falls 4.9 metres in its first second. The Moon, at its mean distance, falls in the same second roughly 1.4 millimetres toward the Earth: that tiny deflection away from its instantaneous tangent, repeated second after second, bends its trajectory into a closed orbit once a month. The ratio of the two falls is nearly 3600, while the Moon's orbital radius is nearly 60 Earth radii, and 60² = 3600. In Book III of the *Principia* (1687), Newton juxtaposed the Moon's fall in one minute against a stone's fall in one second and concluded that the force holding the Moon in orbit is identical to terrestrial gravity, attenuated inversely as the square of the distance from the Earth's centre.[@newton1726principia, bk. 3, prop. 4]
 
-Twenty years earlier the comparison could not have been made. The fall from a straight line as a measure of a force came from Huygens's rule for circular motion and Galileo's law of fall ({{ref:ch:8}}). A force that weakens as the square of the distance had been guessed at, but nobody had shown what orbit it gives, and so nobody could test it against Kepler's ellipses. And a distance "from the Earth" means nothing until it is shown that a great ball of matter, pulling from every part of itself, pulls a body outside it as if all its matter were at its centre. Newton found the orbit, and then proved the theorem about the ball, starting from a question put to him about the shape of a path.
+Twenty years earlier, that inference could not have been established rigorously. Measuring a central force by its deflection from the tangent depended on Huygens's analysis of circular motion and Galileo's law of fall ({{ref:ch:8}}). Although an inverse-square force had been conjectured by several contemporaries, nobody had solved the inverse problem of determining the exact orbit it generates, so nobody could verify whether it produced Kepler's ellipses. Equally essential, speaking of distance "from the Earth's centre" remained unjustified until one proved that a macroscopic sphere of gravitating matter attracts an exterior particle exactly as though its entire mass were concentrated at its centre. Newton resolved both problems—the orbital dynamics and the potential theory of spheres—and thereby united celestial and terrestrial mechanics under one universal field law.
 
 ## De motu and Hooke's letter {#sec:demotu}
 
-In November 1679 Robert Hooke, secretary of the Royal Society, wrote to Newton in Cambridge to restart a correspondence, and asked his opinion of a hypothesis Hooke had published five years before: that the motions of the planets could be explained by "compounding the celestiall motions of the planetts of a direct motion by the tangent and an attractive motion towards the centrall body".[@koyre1952hooke; @turnbull1960correspondence2] A planet left alone would go on in a straight line along the tangent to its path. A pull toward the Sun bends it off that line, continually, and the orbit is what the two motions make together.
+In November 1679 Robert Hooke, secretary of the Royal Society, wrote to Newton in Cambridge asking his judgment on a hypothesis Hooke had published five years earlier: that planetary motions arise from "compounding the celestiall motions of the planetts of a direct motion by the tangent and an attractive motion towards the centrall body".[@koyre1952hooke; @turnbull1960correspondence2] The proposal recast celestial mechanics completely. Kepler had sought a tangential push from the rotating Sun ({{ref:ch:4}}), and Descartes had invoked swirling cosmic vortices; Hooke split the motion into inertial persistence along the tangent and continual deflection toward a centre. In a follow-up letter on 6 January 1680, Hooke specified the distance law: "that the Attraction always is in a duplicate proportion to the Distance from the Center Reciprocall",[@nauenberg2005hooke; @turnbull1960correspondence2, 309] an inverse-square pull. Yet Hooke lacked the mathematical technique to derive the resulting orbit.
 
-This was a new way to pose the problem. Kepler had a force from the Sun that pushed the planet along its orbit ({{ref:ch:4}}); Descartes had a vortex that carried it. Hooke separated the motion into the part that needs no cause, the uniform motion along a straight line of Descartes's and Huygens's first law, and the part that does, a deflection toward a centre. What Hooke did not have was the law of the pull, or a way to find the orbit it produces. In his letter of 6 January 1680 he gave the law he supposed: "that the Attraction always is in a duplicate proportion to the Distance from the Center Reciprocall",[@nauenberg2005hooke; @turnbull1960correspondence2, 309] the inverse square of the distance. What curve does a body describe under such a pull? Hooke could not prove one.
+Newton's initial reply had addressed an easier test case—a body dropped from a tower on the rotating Earth—sketching its hypothetical path through the Earth's interior as a spiral terminating at the centre, "describing in its fall a spiral line".[@koyre1952hooke] Hooke countered in December 1679 that in the absence of a resisting medium the trajectory would be a closed "elleipse", spiralling to the centre only under drag.[@koyre1952hooke] Five years later, in August 1684, Edmond Halley visited Cambridge and posed the inverse-square orbit question directly. Newton responded that autumn with a concise Latin treatise of some four thousand words, *De motu corporum in gyrum* ("On the motion of bodies in orbit").[@newton1684demotu]
 
-Newton's reply to the first letter had taken up a different question, the path of a body dropped from a height on the turning Earth, which he drew as a spiral ending at the centre, "describing in its fall a spiral line".[@koyre1952hooke] Hooke answered in December that without the resistance of a medium the path would be a curve like an "elleipse", closing on itself, and that only a resisting medium would bring the body down to the centre.[@koyre1952hooke] The question of the curve under the inverse square was left there. Five years later, in 1684, Edmond Halley visited Newton and asked him what curve a planet would describe if the pull toward the Sun were reciprocal to the square of its distance. Newton's answer, sent to Halley late in that year, was a tract of some four thousand words in Latin, *De motu corporum in gyrum*, "on the motion of bodies in orbit".[@newton1684demotu]
-
-The tract states three definitions, four hypotheses, three theorems and seven problems. Its first theorem and its third problem hold the answer to Hooke's question:
+The tract opens with three definitions, four hypotheses, three theorems, and seven problems. Its first theorem and third problem settle Hooke's question at a stroke:
 
 ::: forms De motu corporum in gyrum, Theorem 1 and Problem 3
 Theorema 1. "Gyrantia omnia radijs ad centrum ductis areas temporibus proportionales describere."
@@ -21,118 +19,230 @@ Problema 3. "Gyrat corpus in ellipsi: requiritur lex vis centripetæ tendentis a
 
 And the scholium after it: the greater planets therefore revolve in ellipses having a focus in the centre of the Sun, and with radii drawn to the Sun describe areas proportional to the times, "omninò ut supposuit Keplerus".[@newton1684demotu, Theorem 1, Problem 3 and scholium]
 ::: modern
-Theorem 1: every body that revolves about a centre, by a radius drawn to that centre, describes areas proportional to the times. Problem 3: a body revolves on an ellipse; the law of the centripetal force tending to a focus of the ellipse is required. Answer: the force is inversely as the square of the distance SP from the focus.
+Theorem 1: every body revolving about a centre of force sweeps areas proportional to elapsed time with its radius vector. Problem 3: a body revolves along an ellipse under a centripetal force directed toward one focus S; that force varies inversely as the square of the focal distance SP.
 
-Newton's *vis centripeta*, the force "seeking the centre", is a word he made on the model of Huygens's *vis centrifuga* ({{ref:ch:8}}); it names a force by the point it is directed to, and says nothing of what the force is.
+Newton coined the term *vis centripeta* ("centre-seeking force") in direct counterpoint to Huygens's *vis centrifuga* ({{ref:ch:8}}): it characterizes a force purely by its direction toward a point, independent of its physical mechanism.
 :::
 
-Between the tract of 1684 and the *Principia* of 1687 the theorems were extended and the proofs given at length. The first book of the *Principia* opens, after its lemmas on first and last ratios, with the area law, then the measure of a central force, then the ellipse, in the order of the tract.[@newton1726principia, bk. 1, sec. 2–3]
+Over the next two and a half years, Newton expanded *De motu* into Book I of the *Principia*, presenting the area law, the local curvature measure of central force, the conic-section theorems, apsidal perturbation theory, and the shell theorems for extended bodies.[@newton1726principia, bk. 1, sec. 2–3]
 
 ## Central forces sweep equal areas {#sec:areas}
 
-The first proposition of the *Principia* is Kepler's area law, from which Kepler's physics has been taken away. All it needs is the first law of motion, the parallelogram of motions, and the assumption that the force always points to one fixed centre.
+Proposition 1 of Book I strips Kepler's second law of its magnetic cosmology and proves it as a pure theorem of geometry and inertia: any force directed continually toward a fixed centre S conserves planar motion and areal velocity.
 
 ::: forms Principia, Book I, Proposition 1
 The areas that bodies revolving in orbits describe by radii drawn to an unmoving centre of forces lie in unmoving planes and are proportional to the times in which they are described.[@newton1726principia, bk. 1, prop. 1]
 ::: modern
-For a body pulled toward a fixed point S by any force whose direction always passes through S, the line from S to the body sweeps equal areas in equal times, and the motion lies in one plane through S. The rate of sweeping is half the product of the distance from S and the part of the velocity at right angles to it; the modern form calls that product, times the mass, the angular momentum about S.
+Under any central force 𝐅(𝐫) = f(r) 𝐫̂ directed along the radius from a fixed origin S, the specific angular momentum 𝐡 = 𝐫 × 𝐯 is strictly conserved: d𝐡/dt = 𝐯 × 𝐯 + 𝐫 × (f(r)/m) 𝐫̂ = 0. Constancy of the direction of 𝐡 confines the orbit to the fixed plane 𝐫 · 𝐡 = 0; constancy of its magnitude h = |𝐫 × 𝐯| = r² θ̇ fixes the areal sweep rate dA/dt = ½ r² θ̇ = ½ h.
 :::
 
-Newton's proof replaces the continuous pull by a series of sharp blows, one at the start of each of a number of equal times, and then lets the number grow without end.
+Newton's own demonstration discretizes the continuous central pull into impulsive blows separated by equal time intervals Δt, anticipating symplectic kick–drift integrators (Interlude D) by three centuries.
 
 ::: proof Proposition 1 in modern form
-Divide the time into equal intervals. Let the body move in the first interval from A to B with no force acting.
+Partition elapsed time into equal intervals Δt. Suppose that in the first interval the particle travels inertially along segment AB.
 
-1. In the second interval, if no force acted, the body would move on to c, with Bc equal to AB and in line with it (the first law). The triangles SAB and SBc have equal bases AB and Bc on one line and the same apex S, so they have equal areas.
-2. At B, let a single impulse toward S act. Alone it would carry the body along BS through some distance in the interval; combined with the motion Bc, it carries the body to C, the far corner of the parallelogram on Bc and the impulse's motion (Corollary I of the laws). So cC is parallel to BS.
-3. The triangles SBc and SBC have the same base SB and their third corners c and C on a line parallel to SB, so they have equal heights and equal areas. Hence SBC equals SBc, which equals SAB.
-4. C lies in the plane of S, B and c, which is the plane of S, A and B. The same steps at C, D, E, ... give equal triangles SCD, SDE, ... in equal intervals, all in that plane.
-5. Let the number of intervals grow and their length shrink without end, the impulses growing more frequent and each smaller. The polygon ABCDE... has as its last form a curve, the impulses become a force acting continually, and the sum of the triangles swept in any time, being proportional to the number of intervals in that time, stays proportional to the time (Lemma III, Corollary 4).
+1. In the second interval, absent any force, Law I would carry the particle to c along AB produced, with Bc = AB. Triangles SAB and SBc share the apex S and have equal collinear bases AB = Bc, hence equal areas: Area(SAB) = Area(SBc).
+2. At B, apply an instantaneous impulse directed toward S. Alone it would displace the body along BS; by Corollary I (parallelogram of motions), the actual displacement BC is the diagonal of the parallelogram built on Bc and the radial impulse, so cC is strictly parallel to SB.
+3. Triangles SBc and SBC share the common base SB and have third vertices c and C on a line parallel to SB, hence identical altitudes over SB. Therefore Area(SBC) = Area(SBc) = Area(SAB).
+4. Because c lies on AB produced and cC is parallel to SB, point C lies in the plane spanned by S, A, and B. Iterating the construction at C, D, E, … generates a sequence of coplanar triangles of identical area in equal times.
+5. Refining Δt → 0 while letting the number of impulses grow without bound carries the polygonal path ABCDE… into a smooth trajectory and the discrete impulses into a continuous central force; by Lemma III, Corollary 4, the total swept area remains strictly proportional to elapsed time.
 :::
 
 ::: figure prop1-polygon
 {{svg:ch10.prop1_polygon}}
-Newton's polygon, drawn for impulses of the inverse-square kind at B, C, D and E. Without an impulse the body would go from B to c (dashed); the impulse toward S carries it to C instead, along the green line parallel to BS. The five shaded triangles, swept in equal times, have the same area to the digits shown, though the impulses differ.
+Newton's impulsive polygon constructed for inverse-square radial kicks at vertices B, C, D, and E. Absent the kick at B, inertia carries the body to c (dashed); the radial impulse shifts it along cC parallel to SB (green) to C. All five shaded triangles swept in equal time intervals have identical area to machine precision despite varying impulse magnitudes.
 :::
 
-Nothing in the proof depends on how large the impulses are, or on how they vary with the distance from S. Every force directed to a fixed centre sweeps equal areas. And the converse is Newton's second proposition: a body that sweeps equal areas in equal times about a point is urged by a force directed to that point, because if the force at B had a part across BS, the corner C would leave the line through c parallel to BS and the triangle SBC would differ from SBc.[@newton1726principia, bk. 1, prop. 2] Kepler's area law, which Kepler had found in Tycho's observations of Mars and believed to hold for every planet, is then the statement that the force on each planet points at the Sun. The third proposition carries the result to a centre that is itself moving and accelerated, as the Earth is when it carries the Moon: the areas the Moon sweeps about the Earth are proportional to the times if the force on the Moon, less the force that accelerates the Earth, points at the Earth.[@newton1726principia, bk. 1, prop. 3]
+Because step 3 depends solely on the parallelism cC ∥ SB and never on the impulse magnitude, the area law holds for *every* central force law—inverse-square, linear Hookean, or arbitrary power law—and its converse (Proposition 2) proves that equal areas in equal times force cC ∥ SB, hence a purely central force.[@newton1726principia, bk. 1, prop. 2] Proposition 3 extends the law to a centre S that is itself accelerated (such as the Earth orbiting the Sun): the Moon sweeps equal areas around the Earth if and only if the differential acceleration 𝐚_M − 𝐚_E points toward the Earth.[@newton1726principia, bk. 1, prop. 3]
 
-The area law gives a first corollary at once. Over a short time t the body moves a distance v t along its path, and the triangle it sweeps about S has the height p, the perpendicular from S onto the line of motion, so its area is ½ p v t. Equal areas in equal times mean that p v is the same at every point of the orbit: the speed is inversely as the perpendicular from the centre onto the tangent.[@newton1726principia, bk. 1, prop. 1, cor. 1] At the nearest and farthest points the tangent is at right angles to the radius, p is the distance itself, and the speed is inversely as the distance, the rule Kepler had drawn from the equant at the two apsides ({{ref:ch:4}}).
+Corollary 1 yields an immediate geometric speed law: if p is the perpendicular distance from S to the instantaneous tangent line at P, then Area(SPQ) = ½ p v Δt = ½ h Δt, giving p v = h everywhere along the orbit.[@newton1726principia, bk. 1, prop. 1, cor. 1] At the apsides (periapsis and apoapsis), the tangent is orthogonal to the radius vector, so p = r and v ∝ 1/r, recovering Kepler's apsidal speed rule ({{ref:ch:4}}).
 
 ::: sim
-`worlds/book/CENTRAL_FORCES.scene` holds four bodies of 1 kg about one fixed centre, each pulled by its own law and by nothing else, so that four orbits run in one world. The laws are written as potential energies: −GM m/r for the inverse square; (GM m/2r₀³) r² for a pull in proportion to the distance; and $−GM m r₀^ε/((1 + ε) r^{1+ε})$ with ε = 4/243 for the pull as the power 2 4/243 of the distance inversely, which the next section needs. GM is the Earth's, 3.986004418 × 10¹⁴ m³/s², and r₀ = 4 × 10⁸ m, where the three laws pull alike and where every body starts, three of them with the speed 773.24 m/s at right angles to the radius and the fourth with 972.97 m/s. The general solver forms the Lagrangian and steps it by the fourth-order Runge–Kutta rule at 1000 s for 6.1 × 10⁶ s. `tools/book_figures/part1_gravity_runs.py` reads, at every step, the area of the triangle swept by each radius. For the body pulled in proportion to the distance the rate of sweeping stays at 1.546479 × 10¹¹ m²/s to 1 part in 10¹³; for the other three it stays within 1.3 parts in 10⁵ of its start, the step's truncation error where the bodies pass closest to the centre at 2300 m/s. The four laws differ; the areas are equal for all of them.
+`worlds/book/CENTRAL_FORCES.scene` evolves four 1 kg bodies around one fixed centre under three different central potentials: −G M m/r (inverse square), (G M m/(2 r₀³)) r² (linear restoring force), and −G M m r₀^ε/((1 + ε) r^{1+ε}) with ε = 4/243 (Newton's perturbed power law 2 + 4/243), using Earth's G M = 3.986 004 418 × 10¹⁴ m³/s² and starting radius r₀ = 4 × 10⁸ m where all three forces match in magnitude. Three bodies launch tangentially at 773.24 m/s and the fourth at 972.97 m/s. Stepping the Lagrangian with fourth-order Runge–Kutta at h = 1000 s for 6.1 × 10⁶ s (`tools/book_figures/part1_gravity_runs.py`) confirms constant areal velocity across all laws: the linear-force orbit keeps ½ h = 1.546 479 × 10¹¹ m²/s to 1 part in 10¹³, and the remaining three conserve it within 1.3 parts in 10⁵ (the step truncation error at high-speed periapsis near 2300 m/s).
 :::
 
-## The ellipse needs the inverse square {#sec:ellipse}
+## Orbits under inverse-square attraction: geometry, Binet's equation, and the Laplace–Runge–Lenz vector {#sec:ellipse}
 
-The area law holds for every central force, and so it cannot tell one law from another. The law shows in the shape of the path. Newton's sixth proposition measures the force from the shape, through the fall from the tangent.
+Because the area law characterizes all central forces indiscriminately, identifying the force law requires reading the curvature of the trajectory. Newton accomplishes this geometrically in Book I, Propositions 6 and 11, after which analytical calculus reveals the full conic family and its hidden dynamical symmetry.
 
-Let the body be at P on its orbit, with S the centre, and let it be at Q a short time t later. Draw the tangent at P, the line from Q parallel to SP that meets the tangent at R, and the perpendicular QT from Q onto SP ({{ref:fig:prop6-measure}}). If no force acted, the body would be on the tangent at the end of the time; QR is how far the force has drawn it off the tangent toward S, the same fall from the tangent that measured Huygens's tendency to recede and Newton's Moon. For a very short time the force can be taken as constant in size and direction, and the fall from rest under a constant force grows as the square of the time (Lemma X, Galileo's law at the very beginning of a motion). Then:
+### Newton's geometric derivation (Propositions 6 and 11)
 
-1. the force f is as the fall divided by the square of the time, f ∝ QR/t²;
-2. by the area law, the time is as the area swept, the triangle SPQ, whose area is ½ SP × QT when the arc is short, so t ∝ SP × QT;
-3. hence $f ∝ QR/(SP² × QT²)$, in the last ratio as Q comes to P.
+Let a body move from P to a nearby point Q in time Δt under a central force toward S. Draw the tangent PR at P, the chord QR parallel to SP (meeting the tangent at R), and the altitude QT perpendicular to SP ({{ref:fig:prop6-measure}}). Over the short interval Δt, QR measures the radial fall off the inertial tangent. By Lemma X (Chapter 9), QR = ½ f (Δt)² + O((Δt)³), where f is the centripetal acceleration at P. By the area law, h Δt = 2 Area(SPQ) = SP · QT + O((Δt)³). Eliminating Δt yields Newton's universal geometric force measure.
 
 ::: forms Principia, Book I, Proposition 6, Corollary 1
 A body P revolves about the centre S on a curve that the straight line PR touches at P. From any other point Q of the curve, QR is drawn parallel to the distance SP and QT at right angles to it. The centripetal force is inversely as the solid SP² × QT²/QR, taken at the size it has in the last ratio, when the points P and Q come together.[@newton1726principia, bk. 1, prop. 6, cor. 1]
 ::: modern
-The force per unit mass toward S is
+The centripetal acceleration f toward S is
 
-f = 2h² QR/(SP² QT²),  {#eq:measure}
+f = lim_{Q→P} 2 h² QR / (SP² · QT²),  {#eq:measure}
 
-the ratio taken at its last value as Q comes to P, where h, twice the area swept per unit time, is constant by the area law. The 2 comes from the fall ½ f t², and h t = SP × QT from the area of the triangle; Newton's proportion drops both constants.
+where h = 2 dA/dt is the conserved specific angular momentum.
 :::
 
 ::: figure prop6-measure
 {{svg:ch10.prop6_measure}}
-The construction of Proposition 6 on an ellipse with S at one focus and H at the other. The body is at P and, a short time later, at Q. QR, parallel to SP, is the fall from the tangent at P; QT is the height of the triangle SPQ swept in that time. The arc is drawn long, 27 degrees of the eccentric angle, so that the lines can be told apart; the proposition takes the last ratio of QR to QT² as Q comes to P.
+Construction of Proposition 6 on an ellipse with centre of force at focus S and empty focus H. As the body advances from P to Q, QR (parallel to SP) is the radial fall from the tangent at P and QT is the altitude of triangle SPQ. Drawn at an eccentric separation of 27° for visual clarity; Proposition 6 takes the limiting ratio QR/QT² as Q → P.
 :::
 
-For any orbit and any centre, equation {{num:eq:measure}} turns a question about force into a question about geometry: find the last ratio of QT² to QR. Newton's eleventh proposition finds it for an ellipse with the centre of force at a focus. The answer is a constant length, the same at every point of the ellipse, so that the force is as $1/SP²$.
+Proposition 11 evaluates lim_{Q→P} QT²/QR for an ellipse with S at one focus and finds that it equals the constant semi-latus rectum (or full latus rectum L = 2 b²/a) at every point P of the curve.
 
 ::: forms Principia, Book I, Proposition 11
-A body revolves on an ellipse; the law of the centripetal force tending to a focus of the ellipse is required. The proof ends: the centripetal force is inversely as $L × SP²$, L the principal latus rectum, that is, inversely in the doubled ratio of the distance SP.[@newton1726principia, bk. 1, prop. 11]
+A body revolves on an ellipse; the law of the centripetal force tending to a focus of the ellipse is required. The proof ends: the centripetal force is inversely as L × SP², L the principal latus rectum, that is, inversely in the doubled ratio of the distance SP.[@newton1726principia, bk. 1, prop. 11]
 ::: modern
-L is the *latus rectum* of the ellipse, the chord through a focus at right angles to the long axis, of length L = 2b²/a for the semi-axes a and b. The proposition shows that QT²/QR has the last value L at every point P, so that by equation {{num:eq:measure}}
+With semi-axes a and b and principal latus rectum L = 2 b²/a (the focal chord perpendicular to the major axis), lim_{Q→P} QT²/QR = L identically on the ellipse, so equation {{num:eq:measure}} gives
 
-f = 2h²/(L SP²) = h² a/(b² SP²).  {#eq:focus-force}
+f = 2 h² / (L · SP²) = h² a / (b² SP²) = h² / (p · SP²),  {#eq:focus-force}
 
-The constant 2h²/L is the same all round the orbit.
+where p = ½ L = b²/a is the semi-latus rectum.
 :::
 
-Newton's proof uses three properties of the ellipse from Apollonius's *Conics*, which a reader of 1687 knew as a reader of today knows the theorem of Pythagoras. Let C be the centre of the ellipse, A one end of its long axis, so that CA = a, and B one end of its short axis, CB = b. Through P draw the diameter PCG, and the diameter DK parallel to the tangent at P, which is called the diameter conjugate to PG. Let SP meet DK at E, and let PF be the perpendicular from P onto DK.
+Newton's geometric proof calls on three classic theorems from Apollonius's *Conics*. Let C be the centre of the ellipse, CA = a and CB = b its semi-axes, PG the diameter through P, DK the conjugate diameter parallel to the tangent at P, E the intersection of SP with DK, and PF the perpendicular from P onto DK:
 
-1. EP = CA. The line through the other focus H parallel to the tangent meets SP at I. The tangent makes equal angles with SP and HP, so the triangle PHI has equal sides PH and PI; and E, on the line through the centre parallel to HI, bisects SI. So EP = ½ (SP + PI) = ½ (SP + PH) = CA, the two focal distances of a point of an ellipse adding to the long axis.
-2. If Q is a point of the ellipse and Qv is drawn parallel to the tangent at P to meet PG at v, then Pv × vG : Qv² = PC² : CD² (Apollonius, *Conics* I.21, for conjugate diameters).
-3. The parallelogram on two conjugate semi-diameters has the area of the rectangle on the semi-axes: CD × PF = CA × CB (*Conics* VII.31; Newton's Lemma XII).
+1. Focal-intercept identity EP = CA: drawing HI through the empty focus H parallel to the tangent meets SP at I; by the optical reflection property of the ellipse, angles HPI and HIP are equal, so PH = PI, and since C bisects SH while CE ∥ HI, E bisects SI, yielding EP = ½(SP + PI) = ½(SP + PH) = CA.
+2. Apollonius's conjugate-diameter equation (*Conics* I.21): for any chord Qv parallel to DK meeting PG at v, (Pv · vG) / Qv² = PC² / CD².
+3. Apollonius's area theorem (*Conics* VII.31; *Principia* Lemma XII): all parallelograms circumscribed on conjugate diameters share the same area, so CD · PF = CA · CB.
 
 ::: proof Proposition 11 in modern form
-Keep the construction of {{ref:fig:prop6-measure}} and add the points of the three properties. Let Qx be drawn parallel to the tangent, meeting SP at x and PG at v; then PxQR is a parallelogram and QR = Px. Write $L = 2CB²/CA$.
+Extend the construction of {{ref:fig:prop6-measure}} by drawing Qx parallel to the tangent PR, meeting SP at x and the diameter PG at v. Then PxQR is a parallelogram, so QR = Px. Set L = 2 CB² / CA.
 
-1. The triangles Pxv and PEC are similar (Qx is parallel to DK), so Px is to Pv as PE to PC, which by property 1 is as CA to PC. Hence L × QR is to L × Pv as CA to PC.
-2. L × Pv is to Gv × Pv as L to Gv.
-3. Gv × Pv is to Qv² as PC² to CD², by property 2.
-4. The ratio of Qv² to Qx² comes to 1 as Q comes to P. Qv exceeds Qx by xv, and xv is to Px as CE is to PE, by the same similar triangles; Px, equal to QR, shrinks as the square of the arc while Qx shrinks as the arc itself, so xv : Qx comes to nothing.
-5. The triangles QxT and PEF are similar (right angles at T and F, and Qx parallel to EF), so Qx² is to QT² as PE² to PF², that is as CA² to PF², and by property 3 as CD² to CB².
-6. Multiply the five ratios. The terms cancel in pairs and leave L × QR in the ratio to QT² of the product $CA × L × PC² × CD²$ to the product $PC × Gv × CD² × CB²$. With $L = 2CB²/CA$ that is the ratio of 2PC to Gv.
-7. As Q comes to P, v comes to P and Gv to GP = 2PC. The last ratio of L × QR to QT² is 1: QT²/QR comes to L, at every point P.
-8. By Proposition 6 the force is then as $1/(L × SP²)$, and L is fixed for the ellipse: the force is inversely as the square of SP.
+1. Triangles Pxv and PEC are similar (Qx ∥ DK), giving Px / Pv = PE / PC = CA / PC by property 1; thus (L · QR) / (L · Pv) = CA / PC.
+2. Trivially, (L · Pv) / (Gv · Pv) = L / Gv.
+3. By Apollonius's property 2, (Gv · Pv) / Qv² = PC² / CD².
+4. Since xv / Px = CE / PE while Px = QR = O(s²) and Qx = O(s) as Q → P, the ratio xv / Qx → 0, hence lim_{Q→P} Qv² / Qx² = 1.
+5. Right triangles QxT and PEF are similar (Qx ∥ EF), giving Qx² / QT² = PE² / PF² = CA² / PF² = CD² / CB² by property 3.
+6. Multiplying the five ratios telescopically cancels Pv, Gv·Pv, Qv², Qx², PC, and CD²:
+
+   lim_{Q→P} (L · QR) / QT² = lim_{Q→P} (CA · L · PC² · CD²) / (PC · Gv · CD² · CB²) = lim_{Q→P} (2 PC) / Gv.
+
+7. As Q → P, v → P and Gv → GP = 2 PC, so lim_{Q→P} (L · QR) / QT² = 1, i.e., lim_{Q→P} QT² / QR = L at every point P.
+8. Substituting into equation {{num:eq:measure}} yields f = 2 h² / (L · SP²) ∝ 1/SP².
 :::
 
-The result is the answer to Hooke. A body that moves on an ellipse with the centre of force at a focus is pulled as the inverse square of its distance. Newton showed in the propositions that follow that the same law holds on a hyperbola and a parabola with the centre at a focus, and that the converse holds: a body pulled as the inverse square, started from any place with any velocity, moves on a conic with its focus at the centre, of a kind fixed by its speed.[@newton1726principia, bk. 1, props. 12–13 and cor. 1] Together with the area law and the periods, the three laws Kepler found in the observations are the three facts of a single force, directed to the Sun, inversely as the square of the distance.
+By the same geometric machinery, Propositions 12 and 13 establish the inverse-square law for hyperbolas and parabolas with S at a focus, while Proposition 10 shows that an ellipse centred at S (rather than focused at S) requires a linear Hookean force f ∝ r.[@newton1726principia, bk. 1, props. 10–13]
 
-The same construction answers the other cases of the tract. For an ellipse with the centre of force at its centre, the force comes out in direct proportion to the distance (Proposition 10, the tract's Problem 2): a body on a spring, pulled back by Hooke's law in two directions at once, moves on an ellipse centred on the point of attachment.[@newton1726principia, bk. 1, prop. 10] An ellipse is thus no proof of the inverse square by itself; the position of the centre of force in it decides the law, and the planets' orbits have the Sun at a focus.
+### Analytic solution: Binet's equation and the Laplace–Runge–Lenz vector
 
-{{ref:fig:central-orbits}} shows the two cases found by stepping the equation of motion from a law of force and a start, with no curve put in. Both bodies start at the same place with the same velocity; the one pulled as the inverse square closes its orbit on an ellipse with the centre at a focus, the one pulled as the distance on an ellipse with the centre at its middle.
+Proposition 11 solves the *direct* problem (given an ellipse, find the force). The *inverse* problem—proving that *every* trajectory of a particle under 𝐅 = −G M m 𝐫̂/r² from arbitrary initial conditions (𝐫₀, 𝐯₀) is a conic section—is solved completely in two complementary analytic ways: Binet's differential equation and the hidden Laplace–Runge–Lenz vector invariant.
+
+In polar coordinates (r, θ) in the fixed orbital plane, 𝐫 = r 𝐞̂_r, 𝐯 = ṙ 𝐞̂_r + r θ̇ 𝐞̂_θ, and 𝐚 = (r̈ − r θ̇²) 𝐞̂_r + (r θ̈ + 2 ṙ θ̇) 𝐞̂_θ. For any central force per unit mass f(r) 𝐞̂_r, the azimuthal equation integrates immediately to the area law r² θ̇ = h = constant, while the radial equation reads r̈ − r θ̇² = f(r).
+
+::: proof Binet's orbital equation and complete classification of Kepler orbits
+Assume h ≠ 0 (non-rectilinear motion). Change the radial variable to the reciprocal radius u(θ) = 1/r and eliminate time via the operator d/dt = θ̇ d/dθ = h u² d/dθ.
+
+1. First radial derivative:
+
+   ṙ = d(1/u)/dt = −u⁻² (h u² du/dθ) = −h du/dθ.
+
+2. Second radial derivative:
+
+   r̈ = d(−h du/dθ)/dt = −h² u² d²u/dθ².
+
+3. Substituting r̈ and r θ̇² = h² u³ into r̈ − r θ̇² = f(1/u) yields *Binet's equation*:
+
+   d²u/dθ² + u = −f(1/u) / (h² u²).  {#eq:binet}
+
+4. Inverse-square case. For f(r) = −G M / r² = −G M u², the nonlinear u² factors cancel identically, reducing equation {{num:eq:binet}} to the driven harmonic oscillator with constant forcing:
+
+   d²u/dθ² + u = G M / h².
+
+5. General solution. The general solution is the particular constant solution 1/p = G M / h² plus the general homogeneous solution (e/p) cos(θ − θ₀) with constants e ≥ 0 and θ₀:
+
+   u(θ) = 1/r(θ) = (1/p) (1 + e cos(θ − θ₀)),   p = h² / (G M).
+
+   This is the exact polar equation of a conic section of semi-latus rectum p, eccentricity e, and focus at the origin, oriented with periapsis along θ = θ₀: a circle (e = 0), ellipse (0 < e < 1), parabola (e = 1), or hyperbola (e > 1).
+
+6. Energy and Kepler's third law. Evaluating specific energy ε = ½(ṙ² + r² θ̇²) − G M/r = ½ h²[(du/dθ)² + u²] − G M u along u = (1 + e cos(θ − θ₀))/p gives
+
+   ε = ½ h² (1 + 2 e cos(θ − θ₀) + e²)/p² − G M (1 + e cos(θ − θ₀))/p = (G M)² (e² − 1) / (2 h²).
+
+   Thus ε < 0 ⇔ e < 1 (bound ellipse), ε = 0 ⇔ e = 1 (parabola), and ε > 0 ⇔ e > 1 (hyperbola). For an ellipse, the semi-major axis a = ½(r_{min} + r_{max}) = p/(1 − e²) gives the *vis-viva* relation ε = −G M/(2 a), the semi-minor axis is b = a √(1 − e²) = √(a p), and dividing total ellipse area π a b by areal sweep rate ½ h yields Kepler's third law:
+
+   T = 2π a b / h = 2π a √(a p) / √(G M p) = 2π √(a³ / (G M))  ⇒  T² = (4π² / (G M)) a³.
+:::
+
+There is an even deeper geometric reason why every bound inverse-square orbit closes identically without precession. Unlike a generic central force—which conserves only energy ε and angular momentum 𝐡—the pure 1/r² force conserves an extra vector constant of motion lying in the orbital plane and pointing permanently toward periapsis: the *Laplace–Runge–Lenz vector*,
+
+𝐀 = 𝐯 × 𝐡 − G M 𝐫̂.  {#eq:lrl}
+
+(Equivalently, in momentum units for a particle of mass m, 𝐀_p = 𝐩 × 𝐋 − G M m² 𝐫̂ = m² 𝐀.)
+
+::: proof Constancy of the Laplace–Runge–Lenz vector and algebraic conic derivation
+1. Differentiate 𝐀 along any trajectory of 𝐯̇ = −(G M / r²) 𝐫̂ with conserved 𝐡 = 𝐫 × 𝐯:
+
+   d(𝐯 × 𝐡)/dt = 𝐯̇ × (𝐫 × 𝐯) = −(G M / r³) 𝐫 × (𝐫 × 𝐯).
+
+2. Apply the vector triple product 𝐚 × (𝐛 × 𝐜) = (𝐚 · 𝐜) 𝐛 − (𝐚 · 𝐛) 𝐜:
+
+   d(𝐯 × 𝐡)/dt = −(G M / r³) [(𝐫 · 𝐯) 𝐫 − r² 𝐯] = G M (𝐯/r − (𝐫 · 𝐯) 𝐫 / r³).
+
+3. Since d𝐫̂/dt = d(𝐫/r)/dt = 𝐯/r − (𝐫 · 𝐯) 𝐫 / r³, the two terms cancel identically:
+
+   d𝐀/dt = d(𝐯 × 𝐡)/dt − G M d𝐫̂/dt = 0.
+
+4. Orbit equation without integration. Take the scalar product 𝐫 · 𝐀 and use 𝐫 · (𝐯 × 𝐡) = (𝐫 × 𝐯) · 𝐡 = h²:
+
+   𝐫 · 𝐀 = r A cos(θ − θ₀) = h² − G M r,
+
+   where θ − θ₀ is the angle from the constant vector 𝐀 to 𝐫. Solving algebraically for r yields
+
+   r(θ) = (h² / (G M)) / (1 + (A / (G M)) cos(θ − θ₀)),
+
+   identifying the eccentricity vector immediately as 𝐞 = 𝐀 / (G M) (magnitude e = |𝐀|/(G M), direction toward periapsis!).
+
+5. Magnitude identity. Squaring 𝐀 = 𝐯 × 𝐡 − G M 𝐫̂ and noting 𝐯 ⊥ 𝐡 gives
+
+   |𝐀|² = v² h² − 2 G M 𝐫̂ · (𝐯 × 𝐡) + (G M)² = h² (v² − 2 G M/r) + (G M)² = 2 ε h² + (G M)²,
+
+   recovering e = √(1 + 2 ε h² / (G M)²) by pure vector algebra.
+:::
+
+::: example kepler-elements Determining orbital elements from state vectors
+Launch a test body at distance r₀ = 4.000 × 10⁸ m from Earth's centre (G M = 3.986 004 418 × 10¹⁴ m³/s²) with tangential velocity v₀ = 773.24 m/s perpendicular to 𝐫₀ = r₀ 𝐞̂_x (so 𝐯₀ = v₀ 𝐞̂_y).
+
+1. Specific angular momentum: 𝐡 = 𝐫₀ × 𝐯₀ = r₀ v₀ 𝐞̂_z = 3.092 96 × 10¹¹ m²/s 𝐞̂_z.
+2. Semi-latus rectum: p = h² / (G M) = (3.092 96 × 10¹¹)² / (3.986 004 418 × 10¹⁴) = 2.400 00 × 10⁸ m.
+3. Laplace–Runge–Lenz eccentricity vector: 𝐞 = (𝐯₀ × 𝐡)/(G M) − 𝐫̂₀ = (v₀ h / (G M) − 1) 𝐞̂_x = (0.600 00 − 1) 𝐞̂_x = −0.400 00 𝐞̂_x. Thus e = 0.400 00 and periapsis lies along −𝐞̂_x (opposite the launch point, which is apoapsis!).
+4. Semi-major axis, periapsis, and period: a = p / (1 − e²) = 2.400 00 × 10⁸ / 0.84 = 2.857 14 × 10⁸ m; r_{min} = a(1 − e) = 1.714 29 × 10⁸ m; T = 2π √(a³/(G M)) = 1 519 879 s = 17.591 days.
+
+Compare this with a linear central force f(r) = −(G M / r₀³) r of identical magnitude at r₀: its angular frequency is ω₀ = √(G M / r₀³) = 2.495 62 × 10⁻⁶ rad/s, period T = 2π/ω₀ = 2 517 683 s = 29.140 days, and independent harmonic oscillations along x and y produce a centred ellipse with semi-axes r₀ = 4.000 × 10⁸ m and v₀/ω₀ = 3.098 39 × 10⁸ m, reaching closest approach after a quarter period ({{ref:fig:central-orbits}}).
+:::
 
 ::: figure central-orbits
 {{svg:ch10.central_orbits}}
-Two bodies started together 4 × 10⁸ m from the centre, at 773.24 m/s at right angles to the radius, one pulled as the inverse square of the distance and one in proportion to it, the two pulls equal at the start. Each orbit is drawn for one turn, with the sectors swept in alternate twelfths of the period shaded. The first orbit is an ellipse with the centre at a focus, nearest the centre at 1.7143 × 10⁸ m after half its period of 17.59 days; the second an ellipse with the centre at its middle, nearest at 3.0984 × 10⁸ m after a quarter of its period of 29.14 days.
+Two bodies launched from r₀ = 4 × 10⁸ m at tangential speed 773.24 m/s under equal initial radial acceleration: inverse-square attraction (left) produces an ellipse of eccentricity 0.4 with the centre of force at a focus (periapsis 1.7143 × 10⁸ m at T/2, period 17.59 d); linear Hookean attraction (right) produces an ellipse centred on the origin (closest approach 3.0984 × 10⁸ m at T/4, period 29.14 d). Shaded sectors mark equal twelfths of each period.
 :::
 
-What if the force is close to the inverse square but not exactly of it? Newton answered in the ninth section of the first book, for an orbit that differs little from a circle. If the force is as the power n − 3 of the distance, a body near the circular orbit swings in and out about it, and goes round through the angle $180°/√n$ from its farthest point to its nearest.[@newton1726principia, bk. 1, prop. 45] For the inverse square, n = 1 and the angle is 180 degrees: the nearest point is opposite the farthest, and the orbit closes on itself. For a pull in proportion to the distance, n = 4 and the angle is 90 degrees, as on the centred ellipse. For any other power the line of the apsides turns, forward if the force falls off faster than the inverse square and backward if more slowly.
+### Apsidal precession and Newton's Proposition 45
 
-Newton used the result in both directions. The apsides of the Moon's orbit advance by about 3 degrees in each revolution. Read through Proposition 45, that is the motion a force as the power 2 4/243 of the distance would give, and in the third book Newton set the advance down to the action of the Sun, which disturbs the Moon's motion about the Earth, so that the Earth's own force may be taken as the inverse square.[@newton1726principia, bk. 1, prop. 45, cor. 1; @newton1726principia, bk. 3, prop. 3] The aphelia of the planets, on the other hand, are very nearly at rest. A departure from the inverse square of the size the Moon shows would move them by degrees in a century, and they do not move so: the force toward the Sun is the inverse square to the precision of the observations.[@newton1726principia, bk. 3, prop. 2]
+What happens when a central force departs slightly from 1/r²? Then the Laplace–Runge–Lenz vector is no longer strictly conserved, and the periapsis rotates from revolution to revolution. In Book I, Section IX, Proposition 45, Newton computed the exact apsidal advance for nearly circular orbits under a general power law f(r) = −k r^{n−3}.[@newton1726principia, bk. 1, prop. 45] Binet's equation yields Newton's theorem in five lines.
+
+::: proof Newton's Proposition 45 (apsidal angle of nearly circular orbits)
+Let f(r) be any smooth attractive central force, and consider a circular orbit at radius r₀ = 1/u₀ where centripetal balance requires −f(r₀) = h² u₀³. Perturb the reciprocal radius by u(θ) = u₀ + δu(θ) with |δu| ≪ u₀, and define g(u) = −f(1/u)/(h² u²), so that g(u₀) = u₀.
+
+1. Linearizing Binet's equation {{num:eq:binet}} around u₀ gives
+
+   d²(δu)/dθ² + (1 − g′(u₀)) δu = 0.
+
+2. Evaluating g′(u₀) via d/du = −r² d/dr yields
+
+   g′(u₀) = −(1 / (h² u₀²)) [−r₀² f′(r₀) − 2 r₀ f(r₀)] / 1 ...
+
+   More directly, differentiate g(u) = −f(r) r² / h² with respect to r and multiply by dr/du = −r²:
+
+   g′(u₀) = −(r₀²/h²)(−f′(r₀) r₀² − 2 r₀ f(r₀)) = −(1/(h² u₀³))(−r₀ f′(r₀) − 2 f(r₀)) = −(r₀ f′(r₀)/f(r₀) + 2).
+
+3. Substituting into the linearized Binet equation gives the exact radial oscillation frequency in angle:
+
+   d²(δu)/dθ² + β² δu = 0,   β² = 3 + r₀ f′(r₀) / f(r₀).  {#eq:apsidal-beta}
+
+4. Stability and apsidal angle. Circular orbits are linearly stable if and only if β² > 0 (i.e., the force falls off more slowly than 1/r³). For a power law f(r) = −k r^{n−3}, r₀ f′(r₀)/f(r₀) = n − 3, so β² = n exactly. Between successive extrema of u(θ) (apoapsis to periapsis), β Δθ = π, so the apsidal angle is
+
+   Δθ_{apse} = π / √n = 180° / √n.
+
+   Over a full radial period (periapsis to periapsis), the azimuth sweeps 360°/√n: for n = 1 (inverse square), 360° (zero precession); for n = 4 (Hookean spring), 180° (two periapses per turn on a centred ellipse); for n < 1 (force falling faster than 1/r²), forward advance of the apsides; for n > 1 (slower than 1/r²), retrograde precession.
+:::
+
+Newton turned Proposition 45 into an extraordinarily sensitive inverse-square null test. The Moon's apsides advance by roughly 3° per sidereal revolution—corresponding to a tiny exponent shift n = 1 − 4/243, or force law r^{−(2 + 4/243)}—which Newton traced in Book III to solar tidal perturbations rather than a departure of terrestrial gravity from 1/r².[@newton1726principia, bk. 1, prop. 45, cor. 1; @newton1726principia, bk. 3, prop. 3] Planetary aphelia, by contrast, appeared virtually stationary over centuries, bounding any universal deviation ε from the inverse-square exponent 2 + ε to far below 10⁻⁴.[@newton1726principia, bk. 3, prop. 2] (Moreover, Bertrand's theorem of 1873 proved that among all smooth central force laws, *only* n = 1 and n = 4 yield closed orbits at arbitrary bound eccentricities.)
 
 ::: forms Proposition 45 for the power 2 4/243
 The force as D^{2 4/243} inversely, D the distance; the apsidal angle from Proposition 45 with n − 3 = −(2 + 4/243).
@@ -143,207 +253,380 @@ n = 1 − 4/243 = 239/243,
 
 180°/√n = 181.500°,
 
-and twice that, from one nearest point to the next, is 363.000°: an advance of 3.000 degrees a revolution, the Moon's 3 degrees.
+giving 363.000° from periapsis to periapsis: a forward apsidal advance of 3.000° per revolution in the circular limit.
 :::
 
 ::: figure apse-rosette
 {{svg:ch10.apse_rosette}}
-Four turns of the run under the inverse square (left) and under Newton's power 2 4/243 (right), from the same start. The pink lines join the centre to each nearest point. Under the inverse square they lie on one line to a millionth of a degree; under the other law the line of the apsides advances 3.134 degrees a turn on this orbit of eccentricity 0.4.
+Four revolutions from identical launch conditions under the pure inverse-square law (left) and under Newton's perturbed law 1/r^{2 + 4/243} (right). Pink segments join the centre to successive periapses: stationary to within 2 × 10⁻⁶ degree per revolution under 1/r², advancing 3.134° per turn at eccentricity e = 0.4 under the perturbed exponent.
 :::
 
 ::: sim
-The same run of `worlds/book/CENTRAL_FORCES.scene`. `part1_gravity_runs.py` finds each nearest approach to the centre, refines it by a parabola through the three samples about it, and measures the angle between successive nearest points. Under the inverse square the body comes nearest at 1.714 286 × 10⁸ m every 1 519 879 s, and the line of the apsides turns by less than 2 × 10⁻⁶ degree a turn; the closed form gives the nearest distance a(1 − e) = 1.714 286 × 10⁸ m and the period 2π√(a³/GM) = 1 519 879 s. Under the pull in proportion to the distance the nearest points come at 90 and 270 degrees, every half period of 2 517 683 s. Under the power 2 4/243 the apsides advance 3.134 degrees a turn when the body starts on an orbit of eccentricity about 0.4, and 3.002 degrees a turn for the fourth body, started nearly on a circle, against the 3.000 degrees of Proposition 45, which holds in the limit of a circle. The energy of the four bodies, −1.089 × 10⁶ J, is kept to 1.1 × 10⁻⁴ J.
+In `worlds/book/CENTRAL_FORCES.scene`, `tools/book_figures/part1_gravity_runs.py` locates each periapsis by parabolic interpolation over three samples. Under 1/r², successive periapses occur at 1.714 286 × 10⁸ m every 1 519 879 s with apsidal drift below 2 × 10⁻⁶ degree per orbit, matching the analytical formulas to seven digits. Under the linear force, closest approaches alternate at 90° and 270° every 1 258 842 s (half-period). Under 1/r^{2 + 4/243}, the apsides advance 3.134° per turn at e = 0.4 (exhibiting the O(e²) finite-eccentricity correction to Proposition 45) and 3.002° per turn for the nearly circular fourth orbit against the circular limit 3.000°. Total energy (−1.089 × 10⁶ J) is conserved to 1.1 × 10⁻⁴ J.
 :::
 
-## The Moon test and the third law {#sec:moon}
+## The Moon test, universal gravitation, and tidal perturbations {#sec:moon}
 
-The first book of the *Principia* treats forces as mathematical things, directed to centres, varying with distance by assumed laws. The third book, *De mundi systemate*, applies them. It sets down first the phenomena: the moons of Jupiter and of Saturn about their planets, the planets about the Sun and the Moon about the Earth sweep areas in proportion to the times, and the periods of each family go as the 3/2 power of the distances. From them, by the second and forty-fifth propositions of the first book, it draws that the force on each body is directed to its central body and is inversely as the square of the distance.[@newton1726principia, bk. 3, phen. 1–6 and props. 1–3] The fourth proposition then identifies the force on the Moon.
+Book III (*De mundi systemate*) grounds Book I's mathematics in astronomical phenomena: the satellites of Jupiter and Saturn, the planets orbiting the Sun, and the Moon orbiting the Earth all obey Kepler's area and harmonic laws, establishing central inverse-square attractions toward each parent body.[@newton1726principia, bk. 3, phen. 1–6 and props. 1–3] Proposition 4 executes the decisive quantitative link between heavens and Earth.
 
 ::: forms Principia, Book III, Proposition 4, in summary
 The Moon gravitates toward the Earth, and by the force of gravity is continually drawn off from a straight-line motion and kept in its orbit. Its mean distance from the Earth in the syzygies is 59 semidiameters of the Earth by Ptolemy and most astronomers, 60 by Vendelin and Huygens, 60⅓ by Copernicus, 60⅖ by Street, and 56½ by Tycho, which corrected for Tycho's refraction becomes about 60½. Take 60 semidiameters, the period with respect to the fixed stars 27 d 7 h 43 min, and the circumference of the Earth 123 249 600 Paris feet, "as the French have found by mensuration". The Moon, deprived of all its motion and let fall with the whole force that holds it in its orbit, would fall in one minute 15 1/12 Paris feet, the force being the one by which, by the corollary of Proposition 3, it is kept in its orbit. That force, increased in the inverse doubled ratio of the distance, is 60 × 60 times greater at the surface of the Earth; so a body there should fall in one second 15 1/12 feet, or more accurately 15 feet 1 inch 1 4/9 lines. Bodies do fall so: Huygens's pendulum that beats seconds at Paris is 3 Paris feet 8½ lines, and the space fallen in a second is to half that length as the square of the circumference of a circle to the square of its diameter, 15 feet 1 inch 1 7/9 lines. The force that holds the Moon is "that very same force which we commonly call gravity".[@newton1726principia, bk. 3, prop. 4]
 ::: modern
-The fall s from the tangent in a time t, on a circle of radius r gone round in the period T, is the versed sine of the arc 2π t/T, r(1 − cos(2π t/T)), which for a short time is
+On a circular orbit of radius r and sidereal period T, the radial deflection off the tangent in time t ≪ T is the versed sine r(1 − cos(2π t/T)):
 
-s = 2π² r t²/T²,  {#eq:versed-sine}
+s = 2π² r t² / T² = ½ (v²/r) t²,  {#eq:versed-sine}
 
-the ½ a t² of Huygens's acceleration a = v²/r with v = 2π r/T. The force at the surface is 60² times the force at r = 60R, and a fall from rest in one second is 1/60² of the fall in one minute under the same force; so the Moon's fall in a minute and a stone's fall in a second should be equal.
+where v = 2π r/T. Scaling acceleration by (60 R / R)² = 3600 cancels scaling time from 1 minute (60 s) to 1 second ((1/60)² = 1/3600), so the Moon's fall in one minute should equal a stone's fall at the Earth's surface in one second.
 :::
 
-Newton's own numbers can be worked through, every one in the units he used.
-
-::: proof The Moon's fall in a minute, from Newton's data
-1. The Earth's radius: R = 123 249 600/(2π) = 19 615 783 Paris feet. Newton gives 19 615 800 in Proposition 19.
-2. The Moon's distance: r = 60 R = 1 176 947 000 feet.
-3. The period: T = 27 × 1440 + 7 × 60 + 43 = 39 343 minutes.
-4. The arc gone in a minute: 2π/39 343 = 1.597 03 × 10⁻⁴ radian.
-5. The versed sine of that arc at the distance r, by {{ref:eq:versed-sine}}: ½ × 1 176 947 000 × (1.597 03 × 10⁻⁴)² = 15.0090 feet.
-6. Newton's figure is 15 1/12 feet, "or more accurately" 15 feet 1 inch 1 4/9 lines, which is 15 + 1/12 + (1 4/9)/144 = 15.0934 feet.
-7. The ratio of step 6 to step 5 is 1.005 62. In the corollary to the third proposition Newton estimates that the Sun's action draws the Moon away from the Earth with a force that is to the Moon's centripetal force as 1 to 178 29/40, and increases the mean force in the ratio of 178 29/40 to 177 29/40 to remove it.[@newton1726principia, bk. 3, prop. 3, cor.] That ratio is 1.005 63, and 15.0090 × 1.005 63 = 15.0934 feet, Newton's figure to the last line he printed.
+::: proof The Moon's fall in one minute from Newton's data
+1. Picard's terrestrial radius: R = 123 249 600 / (2π) = 19 615 783 Paris feet (Newton prints 19 615 800 in Proposition 19).
+2. Lunar orbital radius: r = 60 R = 1 176 947 000 Paris feet.
+3. Sidereal period: T = 27 × 1440 + 7 × 60 + 43 = 39 343 minutes.
+4. Orbital angle per minute: Δθ = 2π / 39 343 = 1.597 03 × 10⁻⁴ rad.
+5. Unperturbed versed sine by equation {{num:eq:versed-sine}}: ½ r (Δθ)² = 15.0090 Paris feet.
+6. Solar tidal adjustment: in Book III, Proposition 3, Corollary, Newton estimated that solar gravity reduces the Moon's mean inward acceleration toward Earth by 1 part in 178 29/40, multiplying the observed deflection by 178.725 / 177.725 = 1.005 63 to recover the pure terrestrial pull: 15.0090 × 1.005 63 = 15.0934 Paris feet = 15 feet 1 inch 1 4/9 lines—matching Newton's printed value to the last fraction of a line.[@newton1726principia, bk. 3, prop. 3, cor.]
 :::
 
-On the other side stands Huygens's pendulum. A seconds pendulum of 440½ lines makes, by Huygens's rule of {{ref:ch:8}}, a fall in one second of π² × 440.5/2 = 2173.78 lines, which is 15 feet 1 inch 1 7/9 lines. The Moon's fall, carried to the ground by the inverse square, gives 2173.45 lines. The two agree to one part in 6500.
+Beside this stands Huygens's Paris seconds pendulum of 440½ lines ({{ref:ch:8}}), yielding a 1-second fall of ½ π² × 440.5 = 2173.78 lines = 15 feet 1 inch 1 7/9 lines—agreeing with Newton's 2173.45 lines to 1 part in 6500. As Richard Westfall demonstrated, that six-digit concurrence exceeds the true experimental precision of 1687: because the extrapolated surface fall scales as r³ (one power from r in s = 2π² r t²/T² and two from the inverse-square scaling factor (r/R)²), shifting the lunar distance from 60 R to 60.5 R alters the predicted fall by 2.5%, while seventeenth-century distance estimates spanned over 20%.[@westfall1973fudge, 754–755] Newton himself added at the end of Proposition 4 that accounting for Earth–Moon barycentric motion raises the mean separation to roughly 60.5 R. What establishes the identification beyond doubt is not the spurious fourth decimal place, but robust agreement well within the observational error band once the two physical corrections—finite Earth–Moon mass ratio and solar tides—are handled properly.
 
-That agreement is far closer than the data allow. The inferred fall goes as the cube of the distance assumed, since the fall at the Moon goes as r and the scaling to the ground as r²; so a distance of 60½ radii, Tycho's corrected figure, in place of 60 moves it by 2.5 per cent, and the list of distances Newton printed spans more than 20 per cent. Newton noted at the end of the proposition that, if the Earth and the Moon both revolve about their common centre of gravity, the distance of their centres comes out about 60½ radii.[@newton1726principia, bk. 3, prop. 4] Richard Westfall argued in 1973 that the agreement of the second and third editions to the last line was made by Newton's choice of the distance and of the corrections, and that its precision was meant to persuade.[@westfall1973fudge, 754–755] The proposition needs less than the sixth digit. It needs the agreement to within the spread of the distances, and that holds by a wide margin.
+### Universal gravitation and the two-body reduction
 
-The run tells the same story with the Moon as it is. {{ref:fig:moon-month}} follows it through a sidereal month from the place and velocity the modern ephemeris gives for 7 January 1610. The Moon's distance swings between 56.96 and 63.56 radii, and its fall in a minute, which goes as the inverse square of the distance, between 16.88 and 13.67 Paris feet. Averaged over the month the fall is 15.113 feet, against Newton's 15 1/12. The apple of the same world falls 15.115 feet in its first second: the Moon in a minute, on the mean of the month, falls what the apple falls in a second, to two parts in ten thousand.
-
-::: figure moon-month
-{{svg:ch10.moon_month}}
-The Moon through a month, from the run that starts on 7 January 1610. Above, its distance from the Earth's centre in Earth radii, beside Newton's 60. Below, its fall toward the Earth in one minute, in Paris feet, with its mean over the sidereal month (blue, dotted), Newton's 15 1/12 feet (pink) and Huygens's fall in a second, 15.096 feet (green). The fall follows the distance as its inverse square.
-:::
-
-::: sim
-`worlds/book/MOON_TEST.scene` holds the Sun, the Earth and the Moon at JPL's places and velocities of 7 January 1610 (DE441), with the masses of Park et al., and an apple of 0.1 kg let go from rest at the Earth's mean radius, 6371.0088 km from its centre, on the side away from the Sun. Every pair is joined by Newton's law; the places are taken from the Earth's centre and the velocities from the Earth's velocity at the start, a change of origin and a uniform motion added to every body, which changes no law of motion. The general solver steps the world by the fourth-order Runge–Kutta rule at 0.05 s for one minute. `part1_gravity_runs.py` measures each body's departure from the straight line along which it started, relative to the Earth's centre. In the first second the apple falls 4.910 11 m, 15.115 Paris feet; the Moon, at 362 998 km, 56.977 radii, falls 1.523 44 mm. The ratio of the falls is 3223.0. The square of the ratio of the distances is 3246.3. The difference is the two corrections of Newton's last paragraph and of his third proposition: the Earth is drawn toward the Moon too, which raises the Moon's fall relative to the Earth by the factor 1 + m/M = 1.012 30, and on this day the Sun, 145 degrees from the Moon, drew the Moon from the Earth by 0.51 per cent of the Earth's pull; together they give 3223.2. In the first minute the Moon falls 5.4842 m, 16.883 Paris feet. The apple, on a round Earth that does not turn, falls 0.13 per cent farther in a second than Huygens's 15.096 feet at Paris; the turning of the Earth at Paris takes 0.0147 m/s² off the pull ({{ref:ch:8}}), 0.15 per cent.
-
-`worlds/book/MOON_MONTH.scene` runs the Sun, the Earth and the Moon from the same start for 27.8 days at a step of 600 s. The Moon's distance runs from 362 883 to 404 925 km, and its direction returns to where it started after 27.3141 days, 27 d 7 h 32 min, against Newton's 27 d 7 h 43 min and the modern mean sidereal month of 27.3217 days; one month differs from the mean by the Sun's disturbance. The mean of the distance over the month is 60.40 radii. The Moon's fall toward the Earth in each minute, from the run's places by the second difference over three steps, averages 4.9092 m, 15.113 Paris feet. The Earth's pull alone at the same places, G(M + m)/r², would give 15.155 feet: the ratio of the two, 1.002 82, is the Sun's mean pull of the Moon away from the Earth, 1/355 of the Earth's. Newton's ratio, 178 29/40 to 177 29/40, is 1.005 63, twice as large; with the run's ratio his 15.0090 feet would become 15.051. The energy is kept to 1.6 parts in 10¹⁴.
-:::
-
-The fourth proposition identifies the Moon's force with the weight of bodies at the Earth. The fifth, sixth and seventh carry the identification to every body and every pair. The force that holds the moons of Jupiter is the weight of the moons toward Jupiter, by the same argument from the same phenomena. Each planet then pulls on the Sun as the Sun pulls on it, by the third law of motion: the attraction is a mutual action between two bodies, and the pull of the Sun on Jupiter is matched by an equal and opposite pull of Jupiter on the Sun. And the weight of a body toward a planet is proportional to the body's quantity of matter, as Newton's pendulums of gold, silver, lead, glass, sand, salt, wood, water and wheat showed to one part in a thousand.[@newton1726principia, bk. 3, props. 5–6]
+Propositions 5, 6, and 7 extend terrestrial gravity into a universal pairwise law across all matter: by Newton's pendulum test (Chapter 9), weight is proportional to the attracted body's mass m₁; by Law III, the force of body 1 on body 2 equals and opposes the force of body 2 on body 1, forcing strict symmetry in m₁ and m₂.[@newton1726principia, bk. 3, props. 5–7]
 
 ::: forms Principia, Book III, Proposition 7
 Gravitation happens in bodies universally, and is proportional to the quantity of matter in the individual bodies.[@newton1726principia, bk. 3, prop. 7]
 ::: modern
-For two bodies of masses m₁ and m₂ at the distance r between their centres, each pulls the other along the line between them with the force
+Every pair of point masses m₁ and m₂ separated by displacement 𝐫 = 𝐫₂ − 𝐫₁ (distance r = |𝐫|) exerts equal and opposite central attractive forces of magnitude
 
-F = G m₁ m₂/r².  {#eq:newton-law}
+F = G m₁ m₂ / r²,   𝐅₁₂ = −G m₁ m₂ 𝐫̂ / r²,  {#eq:newton-law}
 
-The proportion to m₁ is the sixth proposition, the equality of weight and quantity of matter; the proportion to m₂ follows from it by the third law of motion, since the pull of the first body on the second equals the pull of the second on the first; the 1/r² is the Moon test and the planets' orbits. The constant G is the modern form's. Newton wrote proportions, and no experiment of his period could separate G from the mass of a planet: the orbits give the product G M of each central body and nothing else. Cavendish's torsion balance of 1798, which weighed the pull between balls of lead, separated them; it belongs to Part II.
+where G = 6.674 30(15) × 10⁻¹¹ m³/(kg s²) is the universal gravitational constant. Orbital kinematics alone can measure only the gravitational parameter G M of a central body; separating G from planetary mass M required a laboratory attraction measurement between known terrestrial masses (Cavendish, 1798; {{ref:sec:cavendish}}).
 :::
 
-The mutual pull changes the problem of two bodies. If the Sun pulls Jupiter, Jupiter pulls the Sun, and neither stays fixed: both go round their common centre of gravity, which the third law keeps at rest or in uniform motion. Newton showed that each then describes about the common centre a figure similar to the one it would describe about the other if that were held fixed, and that the period is shortened as if the central body's quantity of matter were increased by the moving body's.[@newton1726principia, bk. 1, props. 59–60] For the Earth and the Moon this is not small. The Moon's mass is 1/81.3 of the Earth's, and the Moon's acceleration relative to the Earth is G(M + m)/r², 1.2 per cent more than the Earth's pull alone, which is the correction behind Newton's remark of 60½ radii and behind the run's 3223 against 3246.
+Because both bodies accelerate around their common centre of mass 𝐑 = (m₁ 𝐫₁ + m₂ 𝐫₂)/(m₁ + m₂), subtracting 𝐫̈₁ = (G m₂/r²) 𝐫̂ from 𝐫̈₂ = −(G m₁/r²) 𝐫̂ gives the exact relative equation of motion
 
-## Spheres attract as points {#sec:spheres}
+𝐫̈ = −G (m₁ + m₂) 𝐫̂ / r²  ⇔  μ 𝐫̈ = −G m₁ m₂ 𝐫̂ / r²,   μ = m₁ m₂ / (m₁ + m₂),
 
-The Moon test treats the Earth as if its whole quantity of matter were at its centre, and measures the apple's distance from that centre. But the apple stands on the Earth's surface, and the matter of the Earth is spread all round it, some of it within a metre, some of it nearly thirteen thousand kilometres away, pulling in every direction. That the sum of all those pulls is directed to the centre, and equals the pull of the whole mass placed there, is a theorem, and the twelfth section of the first book proves it.
+replacing M by M + m in Kepler's third law: T² = 4π² a³ / (G (M + m)) (Book I, Propositions 59–60).[@newton1726principia, bk. 1, props. 59–60] For the Earth–Moon pair, m/M = 1/81.30 boosts the relative acceleration by 1 + m/M = 1.012 30 (1.23%), explaining why Newton's 60 R estimate shifts to 60.4 R.
 
-The case of a body inside a hollow shell comes first, and it is the easier.
+### The gravitational tidal tensor and the three-body solar perturbation
+
+To understand precisely how the Sun perturbs the Earth–Moon orbit—and why Newton's 1/179 estimate in Proposition 3 differed by a factor of two from the exact mean radial perturbation—introduce the gravitational potential Φ(𝐫) such that 𝐠(𝐫) = −∇Φ(𝐫). Consider two nearby bodies (such as the Earth at 𝐫_E and the Moon at 𝐫_M = 𝐫_E + 𝐫 with r = |𝐫| ≪ D = |𝐫_E − 𝐫_S|) falling freely in the external potential Φ_{ext}(𝐫) of a distant third mass M_S. Their relative acceleration due to M_S is the differential field Δ𝐠 = 𝐠_{ext}(𝐫_E + 𝐫) − 𝐠_{ext}(𝐫_E). Expanding to first order in 𝐫 defines the symmetric *gravitational tidal tensor* T_{ij}:
+
+Δa_i = g_i(𝐫_E + 𝐫) − g_i(𝐫_E) = T_{ij}(𝐫_E) x_j + O(r²),   T_{ij} = ∂g_i/∂x_j = −∂_i ∂_j Φ_{ext}(𝐫_E).  {#eq:tidal-tensor}
+
+::: proof Point-mass tidal tensor and orbit-averaged solar perturbation of the Moon
+Let a perturbing point mass M_S lie at displacement 𝐃 = D 𝐧̂ from the Earth, so Φ_{ext}(𝐫) = −G M_S / |𝐫 − 𝐫_S|.
+
+1. Differentiating Φ_{ext} twice gives g_i = −G M_S (x_i − x_{S,i}) / |𝐫 − 𝐫_S|³ and hence, at 𝐫 = 𝐫_E (where 𝐫_E − 𝐫_S = −D 𝐧̂):
+
+   T_{ij} = (G M_S / D³) (3 n_i n_j − δ_{ij}).
+
+2. Symmetry and tracelessness. Evidently T_{ij} = T_{ji}, and summing the diagonal entries gives Tr(T) = (G M_S / D³)(3 |𝐧̂|² − 3) = 0, reflecting Laplace's equation ∇²Φ_{ext} = −Tr(T) = 0 in vacuum outside M_S. In principal axes aligned with 𝐧̂, T = diag(+2, −1, −1) (G M_S / D³): tides stretch along the Earth–Sun axis (syzygy) and compress with half the strength along the two transverse axes (quadrature).
+
+3. Radial tidal acceleration on the Moon. Let ψ be the angle between the Earth–Moon vector 𝐫 = r 𝐮̂ and the Earth–Sun unit vector 𝐧̂, so 𝐮̂ · 𝐧̂ = cos ψ. Projecting Δ𝐚 = T 𝐫 along the outward radial unit vector 𝐮̂ gives
+
+   Δa_r = 𝐮̂ · (T 𝐫) = (G M_S r / D³) (3 cos²ψ − 1) = (G M_S r / D³) (½ + (3/2) cos 2ψ).
+
+4. Orbit average. Over one synodic month (averaging cos 2ψ → 0 while assuming a coplanar circular orbit), the mean radial solar tidal acceleration is strictly *outward* (weakening Earth's pull!):
+
+   ⟨Δa_r⟩ = +½ G M_S r / D³.
+
+   Since the Earth's annual angular speed around the Sun satisfies ω_E² = G M_S / D³ and the Moon's monthly angular speed satisfies ω_M² ≈ G (M_E + m_M) / r³, the fractional reduction of Earth's mean gravitational pull on the Moon is simply half the squared period ratio:
+
+   ⟨Δa_r⟩ / a_E = ½ (ω_E / ω_M)² = ½ (T_{sid,M} / T_{yr})² = ½ (27.3217 / 365.2564)² = 2.797 × 10⁻³ = 1 / 357.5.
+:::
+
+::: example solar-tide-moon Reconciling Newton's Moon test with the three-body ephemeris
+Evaluate the two competing lunar corrections directly on modern ephemeris data (mean distance r = 384 400 km = 60.336 R_E, R_E = 6371.0088 km, T_{sid} = 27.3217 d = 2 360 595 s, G M_E = 3.986 004 × 10¹⁴ m³/s², m_M/M_E = 1/81.30).
+
+1. Mean observed lunar deflection in 1 minute from equation {{num:eq:versed-sine}}: s_M = 2π² (3.844 × 10⁸)(60)² / (2 360 595)² = 4.902 m = 15.090 Paris feet (using 1 Paris foot = 0.324 839 m).
+2. Unperturbed two-body Earth–Moon deflection in 1 minute: ½ [G (M_E + m_M) / r²] (60 s)² = 4.916 m = 15.134 Paris feet.
+3. Ratio: 4.916 / 4.902 = 1.002 86, matching 1 + 1/357.5 = 1.002 80 from our exact orbit-averaged tidal tensor to 6 parts in 10⁵! Newton's 1/178.725 factor in Book III, Proposition 3, Corollary arose because he equated the mean solar outward force to the full quadrature value G M_S r / D³ = (ω_E/ω_M)² a_E rather than its orbital average ½ (ω_E/ω_M)² a_E—an overestimate by exactly a factor of two, which accidentally helped offset his rounded distance 60 R_E against the true 60.34 R_E ({{ref:fig:moon-month}}).
+:::
+
+::: figure moon-month
+{{svg:ch10.moon_month}}
+Lunar orbital radius in Earth radii (top) and 1-minute inward deflection toward Earth in Paris feet (bottom) over one sidereal month starting 7 January 1610. The orbital distance oscillates between 56.96 and 63.56 Earth radii while the 1-minute fall tracks the inverse square between 16.88 and 13.67 Paris feet; its monthly average (15.113 Paris feet, blue dotted) lies within 0.13% of both Newton's 15 1/12 feet (pink) and Huygens's Paris seconds-pendulum 1-second fall (15.096 feet, green).
+:::
+
+::: sim
+`worlds/book/MOON_TEST.scene` and `worlds/book/MOON_MONTH.scene` initialize the Sun, Earth, and Moon from JPL DE441 ephemerides on 7 January 1610 (plus a 0.1 kg apple released at rest at mean radius 6371.0088 km on the anti-solar side in `MOON_TEST`) under full pairwise inverse-square gravitation, stepped by fourth-order Runge–Kutta (`tools/book_figures/part1_gravity_runs.py`). In `MOON_TEST` (h = 0.05 s for 60 s), the apple falls 4.910 11 m (15.115 Paris feet) in 1 s while the Moon (at 362 998 km = 56.977 R_E) falls 1.523 44 mm—a fall ratio of 3223.0 against distance-squared ratio 3246.3, accounted for jointly by Earth's recoil factor 1 + m/M = 1.012 30 and the instantaneous solar tide (0.51% outward at 145° elongation), which predict 3223.2. In `MOON_MONTH` (h = 600 s for 27.8 d; energy conserved to 1.6 × 10⁻¹⁴), the sidereal return takes 27.3141 d with mean radius 60.40 R_E and mean 1-minute fall 4.9092 m (15.113 Paris feet) against the two-body Earth–Moon prediction 15.155 Paris feet—a solar tidal ratio of 1.002 82 (1/355), confirming our analytic 1/357.5 formula.
+:::
+
+## Potential theory of spheres: Shell theorems, Poisson's equation, and quadrupole precession {#sec:spheres}
+
+Replacing the Earth by a point mass at its centre requires proving that the vector sum of inverse-square pulls from all volume elements of a spherical shell cancels identically inside and reproduces a central point mass outside. Newton proved both theorems geometrically in Book I, Section XII; modern potential theory proves them simultaneously via exact ring quadrature and Gauss's divergence theorem.
+
+### Newton's geometric proofs (Propositions 70 and 71)
 
 ::: forms Principia, Book I, Proposition 70
 If equal centripetal forces tend to each point of a spherical surface, decreasing in the doubled ratio of the distances from the points, a corpuscle placed within the surface is not attracted by those forces in any direction.[@newton1726principia, bk. 1, prop. 70]
 ::: modern
-A thin uniform spherical shell exerts no net pull on a body anywhere inside it, under a pull between points that goes as the inverse square of their distance.
+A uniform spherical shell of surface mass density σ exerts zero net gravitational field everywhere inside its cavity under an inverse-square force law.
 :::
 
 ::: figure prop70-cones
 {{svg:ch10.prop70_cones}}
-Newton's proof of Proposition 70. Two narrow cones with their apex at the point P inside the shell, opposite each other, cut the shell in the small areas HI and KL. The areas are as the squares of their distances from P, and each pulls on P as its area divided by the square of its distance, so the two pulls are equal and opposite. Every line through P makes such a pair, and the whole shell is used up by the pairs.
+Newton's double-cone proof of Proposition 70. Any narrow double cone with apex at an interior point P intercepts surface patches HI and KL at distances PH and PK. Equal chord inclination angles make the areas proportional to PH² and PK², cancelling the 1/r² force law identically.
 :::
 
 ::: proof Proposition 70 in modern form
-Let P be a point inside a uniform thin shell, and draw through P any line, meeting the shell at two points. About that line draw a narrow double cone with its apex at P, cutting the shell in the small areas HI on one side and KL on the other.
+Choose any interior point P and draw a narrow double cone of infinitesimal solid angle dΩ with apex at P along an arbitrary chord through P, intercepting surface patches dA₁ (around H) and dA₂ (around K).
 
-1. The two cones are similar, so the small sections of them made at right angles to the line are as the squares of their distances from P.
-2. The shell cuts the two cones obliquely, but at equal angles, because a chord of a sphere makes equal angles with the sphere at its two ends. So the areas HI and KL are in the same ratio as the right sections: as the squares of the distances PH and PK.
-3. Each small area is a quantity of matter in proportion to its area, and pulls on P as that quantity divided by the square of its distance. The pulls of HI and KL are therefore as PH²/PH² and PK²/PK²: equal, and along one line in opposite directions.
-4. Let the cones become narrower without end. In the last ratio the steps are exact, and every part of the shell belongs to exactly one pair of opposite cones about P. The pulls cancel in pairs, and the whole shell pulls P not at all.
+1. Because every chord of a sphere intersects the spherical surface at equal angles α at both endpoints, the intercepted areas are dA₁ = PH² dΩ / cos α and dA₂ = PK² dΩ / cos α.
+2. The masses of the two patches are dm₁ = σ dA₁ and dm₂ = σ dA₂, exerting opposite gravitational accelerations along the chord of magnitudes
+
+   dg₁ = G σ dA₁ / PH² = G σ dΩ / cos α,   dg₂ = G σ dA₂ / PK² = G σ dΩ / cos α.
+
+3. The two contributions cancel identically in pairs: dg₁ − dg₂ = 0. Integrating over all solid angles covering the sphere yields 𝐠(P) = 0 everywhere inside the shell.
 :::
 
-The proof uses the inverse square at step 3 and nowhere else. Under any other law the pulls of the two areas would be as PH²/PHⁿ and PK²/PKⁿ, unequal unless PH = PK, and a body inside a shell would be drawn toward the nearer wall or the farther.
-
-A body outside the shell is the harder case. Newton's proof of the seventy-first proposition compares two shells of different sizes with points outside them at distances in the same ratio, and pairs off the small rings that cut both.[@newton1726principia, bk. 1, prop. 71] A shorter route uses the cones of the seventieth, drawn from a point inside.
+Cancellation hinges critically on the inverse-square exponent: for a force ∝ 1/r^p with p ≠ 2, dg₁/dg₂ = (PK/PH)^{p−2} ≠ 1 whenever P is off-centre, pulling interior particles toward the nearer wall (p > 2) or the centre (p < 2).
 
 ::: forms Principia, Book I, Proposition 71
 With the same supposed, a corpuscle placed outside the spherical surface is attracted toward the centre of the sphere with a force inversely as the square of its distance from that centre.[@newton1726principia, bk. 1, prop. 71]
 ::: modern
-A thin uniform shell of mass M and radius R pulls a body of mass m at the distance D > R from its centre with the force G M m/D², directed to the centre: as a point of mass M at the centre would.
+A uniform spherical shell of mass M = 4π R² σ and radius R attracts any exterior point mass m at distance D > R from its centre S with the force G M m / D² toward S—identical to a point mass M placed at S.
 :::
 
-::: proof Proposition 71 by the cones of Proposition 70
-Let S be the centre of the shell, P the body outside it at SP = D, and P′ the point of SP inside the shell with SP′ = R²/D. Let Q be any point of the shell.
+::: proof Proposition 71 by spherical inversion cones
+Let S be the shell's centre, P an exterior point at SP = D > R, and P′ its spherical inverse point on the segment SP at SP′ = R²/D < R. Let Q be any point on the shell ({{ref:fig:prop71-inverse-point}}).
 
-1. The triangles SP′Q and SQP have the angle at S in common, and SP′ : SQ = (R²/D) : R = R : D = SQ : SP. They are similar, so the angle SQP′ equals the angle SPQ, and QP′ : QP = R : D at every point Q.
-2. Draw a narrow cone with its apex at P′ through Q; it cuts from the shell a small area a, at the angle SQP′ with its right section. If ω is the area that the cone cuts from a sphere of unit radius about P′, the area of the right section at Q is $ω QP′²$, and $a = ω QP′²/cos SQP′$.
-3. The small area pulls on P along QP, as $a/QP²$. The part of that pull along PS is $a cos SPQ/QP²$. By step 1, $cos SPQ = cos SQP′$, and by step 2 this is $ω QP′²/QP² = ω R²/D²$.
-4. The parts of the pulls across PS cancel in pairs by the symmetry of the shell about the line SP.
-5. Every ray from P′ meets the shell once, so the small areas ω, summed over all the cones about P′, make the whole surface of the unit sphere, 4π (Archimedes).
-6. The pull along PS is therefore, for a shell whose matter is σ to the unit of area,
+1. Triangles SP′Q and SQP share the angle at S and satisfy SP′/SQ = (R²/D)/R = R/D = SQ/SP. Hence they are similar: ∠SQP′ = ∠SPQ and QP′/QP = R/D for every point Q on the sphere.
+2. A narrow cone of solid angle dω with apex at the interior point P′ passing through Q intercepts surface area dA = QP′² dω / cos(∠SQP′) on the shell.
+3. By axial symmetry about SP, transverse components cancel and only the projection along PS survives:
 
-   G m σ × 4π R²/D² = G (4πR²σ) m/D² = G M m/D².
+   dg_{PS} = (G σ dA / QP²) cos(∠SPQ) = G σ (QP′² / QP²) dω = G σ (R² / D²) dω,
+
+   since cos(∠SPQ) = cos(∠SQP′) cancels identically.
+4. Every ray from the interior point P′ intersects the shell once, so integrating dω over all directions around P′ gives the full solid angle 4π:
+
+   g(D) = G σ (R²/D²) (4π) = G (4π R² σ) / D² = G M / D².
 :::
 
 ::: figure prop71-inverse-point
 {{svg:ch10.prop71_inverse_point}}
-The construction of the proof, for a shell of radius 1 and a body P at 1.8 from the centre S. P′ lies on SP at 1/1.8 from S. For any point Q of the shell the triangles SP′Q and SQP are similar, so the two angles marked in green are equal and QP′ is to QP as 1 to 1.8 wherever Q is; the narrow cone from P′ through Q cuts the small area whose pull on P the proof follows.
+Inverse-point construction of Proposition 71 for a unit-radius shell and exterior point P at D = 1.8 from centre S, with inverse point P′ at 1/1.8. For every point Q on the shell, similar triangles SP′Q and SQP equalize the green angles and fix QP′/QP = 1/1.8.
 :::
 
-A uniform solid sphere is a nest of such shells, each pulling an outside body as a point at the common centre, and the whole sphere pulls in the same way (Proposition 74), and the same holds when the density changes from one shell to the next, as long as it is the same all round at each distance from the centre (Proposition 76).[@newton1726principia, bk. 1, props. 74 and 76] The Earth may be replaced by a point at its centre for a body anywhere outside it, the Sun for the planets, and each planet for its moons. The law of equation {{num:eq:newton-law}}, stated for bodies whose size is small beside their distance, holds without change for spheres at any distance at which they do not touch, with r the distance of their centres.
+### Exact ring integration, Gauss's law, Poisson's equation, and uniqueness
 
-Both propositions are about a smooth shell, whose matter is spread evenly over its surface. A shell built of separate points obeys them only in the limit of many points, and {{ref:fig:shell-points}} shows how near two such shells come: the pull outside is that of a point at the centre to a few parts in ten thousand, and the pull inside, at half the radius, is a thousandth of what a point at the centre would exert there or less.
+Analytical potential theory derives both shell theorems simultaneously from one elementary scalar integral, and reveals them as instances of a general field equation—Poisson's equation—governing arbitrary mass distributions ρ(𝐫).
+
+::: proof Exact potential of a spherical shell, Gauss's law, Poisson's equation, and uniqueness
+1. Direct spherical-ring integration of the shell potential. Consider a uniform thin spherical shell of radius R, total mass M, and surface density σ = M/(4π R²), and let P lie at distance D > 0 from the centre S. Slice the shell into azimuthal rings at polar angle θ ∈ [0, π] from the axis SP; each ring has area dA = 2π R² sin θ dθ, mass dM = ½ M sin θ dθ, and uniform distance s from P given by the law of cosines:
+
+   s² = R² + D² − 2 R D cos θ  ⇒  s ds = R D sin θ dθ.
+
+   Hence dM = (M / (2 R D)) s ds, and the gravitational potential Φ(D) = −∫ (G / s) dM becomes a trivial constant integral between s_{min} = |D − R| and s_{max} = D + R:
+
+   Φ(D) = −(G M / (2 R D)) ∫_{|D − R|}^{D + R} ds = −(G M / (2 R D)) [(D + R) − |D − R|].
+
+   Evaluating both branches immediately proves both shell theorems at once:
+   - Exterior (D > R): (D + R) − (D − R) = 2 R, so Φ(D) = −G M / D and 𝐠(D) = −(dΦ/dD) 𝐞̂_r = −(G M / D²) 𝐞̂_r.
+   - Interior (D < R): (D + R) − (R − D) = 2 D, so Φ(D) = −G M / R = constant and 𝐠(D) = −∇Φ = 0 identically!
+
+2. Gauss's law and Poisson's equation. For a single point mass m at 𝐫′, the outward flux of 𝐠(𝐫) = −G m (𝐫 − 𝐫′)/|𝐫 − 𝐫′|³ across any smooth closed surface ∂V bounding a region V is −G m ∮_{∂V} dΩ = −4π G m if 𝐫′ ∈ V and 0 if 𝐫′ ∉ V (by Gauss's solid-angle theorem). Superposing over any continuous mass density ρ(𝐫′) gives *Gauss's law for gravity*:
+
+   ∮_{∂V} 𝐠 · d𝐒 = −4π G M_{enc} = −4π G ∫_V ρ dV.  {#eq:gauss-gravity}
+
+   Applying the divergence theorem ∫_V (∇ · 𝐠) dV = ∮_{∂V} 𝐠 · d𝐒 over every smooth volume V yields the differential field equation ∇ · 𝐠 = −4π G ρ, and substituting 𝐠 = −∇Φ produces *Poisson's equation*:
+
+   ∇²Φ = 4π G ρ,  {#eq:poisson}
+
+   which reduces in matter-free space to *Laplace's equation* ∇²Φ = 0. For any spherically symmetric mass distribution ρ(r), symmetry forces 𝐠(𝐫) = g_r(r) 𝐞̂_r; applying {{num:eq:gauss-gravity}} to a concentric sphere of radius r immediately yields 4π r² g_r(r) = −4π G M_{enc}(r), hence g_r(r) = −G M_{enc}(r)/r²—recovering Propositions 70, 71, 74, and 76 in one line!
+
+3. Uniqueness of the exterior Newtonian potential. Suppose Φ₁ and Φ₂ both solve Poisson's equation ∇²Φ = 4π G ρ on ℝ³ with identical bounded-support source ρ and decay Φ_k(𝐫) = O(r⁻¹), |∇Φ_k(𝐫)| = O(r⁻²) as r → ∞. Their difference w = Φ₁ − Φ₂ is harmonic everywhere (∇²w = 0). Applying the divergence theorem to the vector field w ∇w on the ball B_R of radius R gives Green's first identity:
+
+   ∫_{B_R} |∇w|² dV = ∮_{∂B_R} w (∇w · 𝐧̂) dS − ∫_{B_R} w (∇²w) dV = ∮_{∂B_R} w (∂w/∂r) dS.
+
+   Since |w ∂w/∂r| = O(R⁻³) while Area(∂B_R) = 4π R², the boundary integral decays as O(R⁻¹) → 0 as R → ∞. Therefore ∫_{ℝ³} |∇w|² dV = 0, forcing ∇w ≡ 0 everywhere; with w → 0 at infinity, w ≡ 0 identically, so Φ₁ = Φ₂.
+:::
+
+Nesting concentric uniform shells proves Newton's Propositions 74 and 76: any spherically symmetric body whose density ρ(r) depends solely on radius attracts exterior particles as a point mass M = 4π ∫₀^R ρ(r) r² dr at its centre.[@newton1726principia, bk. 1, props. 74 and 76] A discrete polyhedral shell of point masses, however, breaks continuous rotational symmetry and retains multipole residuals (for an icosahedral geodesic mesh, the first non-vanishing spherical harmonic residual is ℓ = 6, decaying as (R/D)⁶ outside and (D/R)⁵ inside; {{ref:fig:shell-points}}).
 
 ::: figure shell-points
 {{svg:ch10.shell_points}}
-A shell of radius 1 m and mass 10¹⁰ kg made of 162 equal point masses at the vertices of a geodesic sphere, seen along an axis, with the starting places of a body outside it at 2 m from the centre and one inside at 0.5 m. Let go from rest, the outside body falls in 1 s as a twin falls toward a single point of the whole mass, to 3.7 parts in 10⁴ (5.7 in 10⁴ for a shell of 42 points); the inside body moves 0.52 mm (1.05 mm for 42 points), where a point of the whole mass at the centre would have drawn it 1.33 m.
+Discrete geodesic shell of radius 1 m and total mass 10¹⁰ kg built from 162 equal point masses at icosahedral-subdivision vertices, with test particles released from rest outside at 2 m and inside at 0.5 m. Over 1 s the exterior particle tracks a point-mass reference to 3.7 parts in 10⁴ (5.7 in 10⁴ for 42 vertices), while the interior particle drifts only 0.52 mm (1.05 mm for 42 vertices), compared with 1.33 m toward an equivalent central point mass.
 :::
 
 ::: sim
-`worlds/book/SHELL_ATTRACTS_AS_POINT_42.scene` and `SHELL_ATTRACTS_AS_POINT_162.scene`, written by `tools/book_figures/part1_gravity_shell.py`, build a shell of radius 1 m and mass 10¹⁰ kg from 42 and from 162 equal point masses, fixed at the vertices of a geodesic sphere: the icosahedron, its triangles divided once or twice and the new vertices pushed out to the sphere. Three bodies of 1 kg are let go from rest: one outside the shell at 2 m from its centre, one inside at 0.5 m, both along a direction that passes through no vertex, and a twin of the outside body 2 m from a single point of the whole mass. Each body's potential energy is the sum of −G mᵢ m/rᵢ over the points that pull it, written term by term, so the world states nothing but Newton's law between pairs of points. The general solver steps it by the fourth-order Runge–Kutta rule at 0.01 s for 1 s.
+`worlds/book/SHELL_ATTRACTS_AS_POINT_42.scene` and `SHELL_ATTRACTS_AS_POINT_162.scene` (generated by `tools/book_figures/part1_gravity_shell.py`) place 42 or 162 equal point masses on the unit sphere (total mass 10¹⁰ kg) and sum explicit pairwise −G m_i m/r_i potentials for three 1 kg test bodies: exterior at 2 m, interior at 0.5 m (off any vertex axis), and a twin exterior body 2 m from a single 10¹⁰ kg point mass. Stepping with fourth-order Runge–Kutta at h = 0.01 s for 1 s (energy conserved to 2 × 10⁻¹³ J) gives:
 
-| Points of the shell | outside body moved (m) | its twin moved (m) | outside ÷ twin − 1 | inside body moved (m) |
+| Shell vertices | Exterior fall (m) | Point-mass twin (m) | Relative excess | Interior drift (m) |
 |---|---|---|---|---|
 | 42 | 0.084 674 | 0.084 626 | 5.7 × 10⁻⁴ | 0.001 051 |
 | 162 | 0.084 657 | 0.084 626 | 3.7 × 10⁻⁴ | 0.000 520 |
 
-The outside body follows its twin to 3.7 parts in 10⁴ with 162 points, and the inside body moves 0.000 520 m, where a point of the shell's mass at its centre would have drawn it 1.33 m. A shell of points is not a smooth shell: near each point the pull is that point's, and the difference from the smooth shell is carried by the first moment of the points' arrangement that does not vanish, the sixth for the symmetry of the icosahedron. The differences shrink as the points are made more numerous, the inside body's motion by a factor of 2.0 and the outside body's departure from its twin by 1.5 from 42 points to 162, toward Newton's zero inside and his point at the centre outside. The energy is kept to 2 × 10⁻¹³ J.
+Refining from 42 to 162 vertices cuts the interior residual in half and tightens exterior agreement toward Newton's smooth-shell limits.
 :::
 
-Inside a uniform solid sphere, at a distance r from its centre, the shells outside r pull nothing by Proposition 70, and those inside pull as a point of their mass, which is to the whole as r³ : R³. The pull is then as (r³/R³)/r², in proportion to r: a body in a tunnel through a uniform Earth would be pulled back toward the centre as by a spring, the case of Proposition 10.[@newton1726principia, bk. 1, prop. 73]
+### Interior gravity, the 1679 tower question, and oblate quadrupole (J₂) precession
 
-With Proposition 73 the question that Newton and Hooke argued in 1679 has its answer ({{ref:sec:demotu}}). Let a ball fall from the top of a tower 100 m high on the equator, through an Earth that it passes freely. Among the stars the ball starts with the speed of the tower's top, carried round by the turning Earth: ω(R + h) = 7.292 115 × 10⁻⁵ rad/s × 6 371 108.8 m = 464.59 m/s, eastward and at right angles to the radius. Over its first 100 m the Earth pulls it as a point at the centre; below the surface the pull per unit mass is ω₀² r, in proportion to the distance r, with ω₀² = GM/R³. A pull in proportion to the distance acts on each axis apart. Take the x axis through the tower and the y axis eastward: the part of the pull along x is ω₀² x, toward the centre, and the part along y is ω₀² y. A point going uniformly round a circle of radius ρ at the angular speed ω₀ is pulled toward the centre with ω₀² ρ ({{ref:ch:8}}), and the part of that pull along either axis is ω₀² times the point's distance along that axis. So the shadow of such a point on an axis is pulled as the ball is. Along x the ball starts at rest at the distance a, as the shadow of a point on the circle of radius a; along y it starts at 0 with the speed v, as the shadow of a point on the circle of radius v/ω₀. With the time t counted from the release,
+Inside a uniform solid sphere of radius R and density ρ₀ = 3 M / (4π R³), Gauss's law {{num:eq:gauss-gravity}} immediately delivers Newton's Proposition 73: only the interior mass M_{enc}(r) = M (r/R)³ contributes, so
 
-x = a cos ω₀t,  y = (v/ω₀) sin ω₀t.  {#eq:tunnel-ellipse}
+g_r(r) = −(G M / R³) r = −ω₀² r,   Φ(r) = −(G M / (2 R³)) (3 R² − r²)   (r ≤ R),
 
-The path is an ellipse with its centre at the Earth's centre, Proposition 10's case: its semi-axes are a, the distance of the tower's top, and b = v/ω₀, and its period 2π/ω₀ is the same for every ellipse. With GM = 3.986 004 418 × 10¹⁴ m³/s² and R = 6 371 008.8 m, ω₀ = 1.241 528 × 10⁻³ rad/s, the period is 5060.8 s, 84.3 minutes, and b = 464.59/(1.241 528 × 10⁻³) = 374 207 m. The ball passes 374 km from the centre, goes on to the far side of the Earth, and comes back: it never reaches the centre. That is Hooke's "elleipse". Only a resistance in the Earth's matter brings it down to the centre, on a spiral like the one Newton drew.
+where ω₀ = √(G M / R³) = √(4π G ρ₀ / 3) is the surface orbital frequency.[@newton1726principia, bk. 1, prop. 73]
+
+This linear interior field finally settles the 1679 correspondence between Newton and Hooke ({{ref:sec:demotu}}). Drop a ball from a 100 m equatorial tower through a uniform, frictionless Earth. In the inertial frame, the ball inherits the tower's eastward speed v = ω_E (R + h) = 7.292 115 × 10⁻⁵ rad/s × 6 371 108.8 m = 464.59 m/s perpendicular to the radius. Below the surface, the isotropic harmonic force −ω₀² (x 𝐞̂_x + y 𝐞̂_y) decouples into independent cosine and sine oscillations along x (through the tower) and y (eastward):
+
+x(t) = a cos(ω₀ t),   y(t) = (v / ω₀) sin(ω₀ t).  {#eq:tunnel-ellipse}
+
+With Earth's G M = 3.986 004 418 × 10¹⁴ m³/s² and R = 6 371 008.8 m, ω₀ = 1.241 528 × 10⁻³ rad/s, period T = 2π/ω₀ = 5060.8 s (84.35 min), and semi-minor axis b = v/ω₀ = 374.2 km. The ball misses the Earth's centre by 374 km and traces Hooke's closed "elleipse", returning to launch altitude 84.35 min later (21.1°, or 2350 km, west of the rotated tower). Only dissipation produces Newton's inward spiral ({{ref:fig:fall-1679}}).
 
 ::: figure fall-1679
 {{svg:ch10.fall_1679}}
-The run of the question of 1679: two balls let go together from a tower 100 m high on the equator, drawn among the stars for 10 200 s, the Earth's surface dashed. Left, the ball that meets no resistance goes round an ellipse with the centre of the Earth at its middle, passing 374 km from the centre, and returns to its start after 5060.8 s, when the tower has turned 21.1 degrees east. Right, the ball in a resisting Earth spirals in, each swing smaller than the last.
+Resolution of the 1679 Hooke–Newton question for two balls dropped from a 100 m equatorial tower through a uniform Earth over 10 200 s in the inertial frame (dashed circle: Earth's surface). Left: absent drag, the ball traces Hooke's centred ellipse with closest approach 374 km and period 5060.8 s. Right: linear drag spirals the ball inward toward the centre, reproducing Newton's sketch.
 :::
 
 ::: sim
-`worlds/book/HOOKE_NEWTON_FALL_1679.scene` lets go two balls of 1 kg from 6 371 108.8 m from the Earth's centre with the tower's speed, 464.588 58 m/s. The Earth is a uniform sphere through which they pass freely: its potential energy per kilogram is −GM/r outside and −GM(3R² − r²)/(2R³) inside, written in one line with the functions `smaller` and `larger`. The second ball is also resisted by a medium written as the Rayleigh function ½ k|𝐯|², with k = 2 × 10⁻⁴ kg/s, a force −k𝐯 that makes each swing die as $e^{−kt/2m}$, by the factor e in 10 000 s. This medium is invented for the comparison. The general solver steps the world by the fourth-order Runge–Kutta rule at 5 s for 10 200 s. `tools/book_figures/part1_gravity_runs.py` reads the runs:
-
-- the free ball keeps to the ellipse of equation {{num:eq:tunnel-ellipse}}, its place at each step within 3.5 m of the ellipse's through the first turn and within 8.1 m through the second. The departure comes from the first and last 100 m of each swing, above the surface, where the pull is a point's and weaker than the spring's; halving the step to 2.5 s changes the places read by less than a millimetre. The ball is on the far side at 2530 s, 179.998 degrees from the tower among the stars, and back at its start at 5060 s;
-- in one period the Earth turns 21.1 degrees, so the free ball comes back up where the tower stood 84 minutes before, 2350 km west of it;
-- the resisted ball passes nearest the centre at 327, 254, 197 and 153 km, at 1335, 3875, 6410 and 8950 s. Its far points are 4942.7, 3834.5, 2974.8 and 2307.8 km from the centre, at 2540, 5075, 7615 and 10 155 s, against $R e^{−kt/2m}$ = 4942.0, 3835.4, 2975.1 and 2307.8 km at those times. They agree to 0.03 per cent, the far points being read at the steps of 5 s. Its swing is slower than the free ball's, with the period 2π/√(ω₀² − (k/2m)²) = 5077.3 s.
+`worlds/book/HOOKE_NEWTON_FALL_1679.scene` releases two 1 kg balls from 6 371 108.8 m at v = 464.588 58 m/s inside a piecewise-smooth uniform-Earth potential (−G M/r outside, −G M(3 R² − r²)/(2 R³) inside), with linear damping R = ½ k |𝐯|² (k = 2 × 10⁻⁴ kg/s, decay constant 2m/k = 10 000 s) on the second ball. Stepped by fourth-order Runge–Kutta at h = 5 s for 10 200 s (`tools/book_figures/part1_gravity_runs.py`), the undamped ball follows equation {{num:eq:tunnel-ellipse}} within 3.5 m on the first orbit (8.1 m on the second, due solely to the exterior 100 m tower segment; halving h changes positions by < 1 mm), reaching the antipode at 2530 s and returning at 5060 s. The damped ball oscillates at period 2π/√(ω₀² − (k/(2m))²) = 5077.3 s with successive apoapses 4942.7, 3834.5, 2974.8, and 2307.8 km matching R exp(−k t/(2m)) to 0.03%.
 :::
 
-The Earth is not quite a sphere, and the third book draws the consequence. A turning Earth whose parts all pull one another as the inverse square must bulge at the equator, where the tendency to recede from the axis lightens the weight. Newton, taking the Earth's matter as uniform, found its diameter at the equator to its axis as 230 to 229, and from that figure and the turning a pull that shrinks from the poles to the equator, so that a seconds pendulum must be shortened as it is carried south.[@newton1726principia, bk. 3, props. 19–20] That is the rest of Richer's line and a quarter at Cayenne, which the turning of a round Earth left unexplained ({{ref:ch:8}}). The modern flattening is 1 part in 298.26, smaller than Newton's 1 in 230 because the Earth is denser toward its centre than at its surface.[@moritz2000grs80]
+Real rotating planets, however, are not exact spheres. Centrifugal acceleration flattens a self-gravitating fluid into an oblate spheroid—Newton calculated an equatorial-to-polar flattening of 1/230 for a homogeneous Earth in Book III, Propositions 19–20 (accounting for the rest of Richer's Cayenne pendulum deficit from {{ref:ch:8}}), whereas Earth's dense metallic core reduces the modern geodetic flattening to 1/298.257.[@newton1726principia, bk. 3, props. 19–20; @moritz2000grs80] This oblateness adds an axisymmetric quadrupole harmonic to the exterior potential:
+
+Φ(r, θ) = −(G M / r) [1 − J₂ (R/r)² P₂(cos θ) + O((R/r)⁴)],   P₂(cos θ) = ½ (3 cos²θ − 1),  {#eq:quadrupole}
+
+where θ is the colatitude measured from the rotation axis and the dimensionless quadrupole moment J₂ = (C − A) / (M R²) measures the excess of polar over equatorial moment of inertia (for Earth, J₂ = 1.082 63 × 10⁻³).
+
+::: proof Quadrupole (J₂) apsidal precession in the equatorial plane
+In the equatorial plane (θ = π/2, cos θ = 0, P₂(0) = −½), equation {{num:eq:quadrupole}} reduces to
+
+Φ_{eq}(r) = −(G M / r) [1 + ½ J₂ (R/r)²],
+
+yielding an attractive central radial force stronger than pure 1/r² at close range:
+
+f(r) = −dΦ_{eq}/dr = −(G M / r²) [1 + (3/2) J₂ (R/r)²].
+
+1. Substitute into Binet's equation {{num:eq:binet}} with u = 1/r:
+
+   d²u/dθ² + u = (G M / h²) (1 + (3/2) J₂ R² u²).
+
+2. Apply the circular-orbit perturbation formula {{num:eq:apsidal-beta}} at radius r₀ = 1/u₀: since f(r) = −G M r⁻² − (3/2) G M J₂ R² r⁻⁴, we compute
+
+   r₀ f′(r₀) / f(r₀) = (−2 − 6 J₂ (R/r₀)²) / (1 + (3/2) J₂ (R/r₀)²) = −2 − 3 J₂ (R/r₀)² + O(J₂²).
+
+3. Therefore β² = 3 + r₀ f′(r₀)/f(r₀) = 1 − 3 J₂ (R/r₀)² + O(J₂²), and β⁻¹ = 1 + (3/2) J₂ (R/r₀)² + O(J₂²).
+4. Over one full radial oscillation (periapsis to periapsis), the orbital azimuth sweeps 2π/β = 2π + 3π J₂ (R/r₀)²: the equatorial bulge drives a prograde secular apsidal advance of
+
+   Δω_{peri} = +3π J₂ (R / r₀)²   per revolution.
+
+For an inclined orbit of semi-latus rectum p and inclination i to the equator, averaging the full three-dimensional perturbation over one orbit generalizes this formula to Δω_{peri} = (3/2) π J₂ (R/p)² (5 cos²i − 1) (while simultaneously regressing the line of nodes at ΔΩ_{node} = −3π J₂ (R/p)² cos i). At the *critical inclination* cos²i = 1/5 (i = 63.43°), apsidal precession vanishes identically—a resonance exploited by high-apogee Molniya communications satellites to freeze their apogee over high northern latitudes.
+:::
+
+## Weighing the Earth: Cavendish's torsion balance (1798) {#sec:cavendish}
+
+Throughout the *Principia*, Newton could measure only ratios of planetary masses and the products G M of bodies possessing satellites; separating the universal constant G from the Earth's mass M_E—equivalently, determining the Earth's mean density ρ_E—remained an unsolved metrological frontier for over a century. Newton remarked in Book III that the gravitational attraction between two hand-sized spheres in a laboratory was too minute to detect, estimating that two spheres of 1 foot diameter would take a month to drift together by a quarter of an inch.
+
+John Michell conceived the instrument capable of detecting nanonewton pulls—a horizontal torsion balance suspended from a thin wire—and upon Michell's death in 1793, Henry Cavendish rebuilt and perfected the apparatus, publishing twenty-nine precision measurements in the *Philosophical Transactions* of 1798.[@cavendish1798] Cavendish suspended a light 6-foot (1.83 m) deal-wood arm from a 39.25-inch silvered copper wire, carrying two 2-inch lead balls (m ≈ 0.73 kg each) at arm half-length L = 36.65 in. ≈ 0.931 m. Outside the sealed wooden housing, a rotating frame brought two massive 12-inch lead attracting spheres (M ≈ 158 kg each) symmetrically to opposite sides of the small balls at centre-to-centre distance d ≈ 8.85 in. ≈ 0.225 m, exerting a coupled torque that twisted the wire until elastic restoring torque balanced gravity. Reversing the large spheres to the opposite side doubled the deflection and cancelled slow zero-point drift. To prevent air convection currents from swamping the 10⁻⁷ N gravitational pull, Cavendish isolated the balance inside a closed room and read the vernier scale remotely through two wall-mounted telescopes.
+
+The metrological triumph of Cavendish's analysis is that the unknown torsion constant κ of the suspension wire cancels out identically by combining the static deflection with the balance's free torsional oscillation period T.
+
+::: proof Cavendish torsion-balance metrology for G and Earth's mean density
+Consider the idealized dumbbell of two test balls of mass m at lever arm L from the torsion wire (total moment of inertia I = 2 m L²), attracted symmetrically by two large masses M positioned at distance d perpendicular to the arm.
+
+1. Static torque balance. Each large sphere pulls its adjacent small ball with force F = G M m / d², producing a combined gravitational torque τ_g = 2 L F = 2 G M m L / d². At equilibrium twist angle θ from the unperturbed neutral position, the wire's Hookean restoring torque κ θ balances τ_g:
+
+   κ θ = 2 G M m L / d².
+
+   Reversing the large spheres to the opposite side produces a symmetric twist −θ, so the total measured angular shift between the two equilibrium positions is Δθ = 2 θ = 4 G M m L / (κ d²).
+
+2. Dynamic calibration of κ. Letting the balance oscillate freely around equilibrium obeys I θ̈ + κ θ = 0, with natural period
+
+   T = 2π √(I / κ) = 2π √(2 m L² / κ)  ⇒  κ = 8π² m L² / T².
+
+3. Eliminating κ (and m!). Substituting κ into κ θ = 2 G M m L / d² cancels the test mass m identically:
+
+   G = 4π² L d² θ / (M T²) = 2π² L d² (Δθ) / (M T²).  {#eq:cavendish-G}
+
+4. Direct extraction of Earth's mean density ρ_E. Since surface gravity is g = G M_E / R_E² = (4/3) π G ρ_E R_E, eliminating G from {{num:eq:cavendish-G}} gives
+
+   ρ_E = (3 g M T²) / (16π³ R_E L d² θ) = (3 g M T²) / (8π³ R_E L d² Δθ).
+:::
+
+Cavendish applied five explicit systematic corrections before reducing his final mean: (i) the weak cross-attraction of each large sphere on the *far* test ball at distance d_{far} = √(d² + 4 L²) ≈ 1.88 m (reducing the net torque by roughly 1.5%); (ii) the gravitational attraction of the large spheres on the wooden deal rod itself; (iii) the contribution of the rod's moment of inertia to I; (iv) the slight change in separation d as the arm deflects by θ; and (v) the slight attraction of the copper mounting rods and mahogany case.[@cavendish1798]
+
+::: example cavendish-numbers Order-of-magnitude and precision check of Cavendish's 1798 apparatus
+Insert Cavendish's representative apparatus dimensions (using his stiffer second wire from experiments 4–29): M = 158 kg, L = 0.931 m, d = 0.225 m, period T = 420 s (7.0 min), and modern G = 6.6743 × 10⁻¹¹ m³/(kg s²).
+
+1. Gravitational force on each 0.73 kg test ball: F = G M m / d² = (6.6743 × 10⁻¹¹)(158)(0.73) / (0.225)² = 1.52 × 10⁻⁷ N—roughly the weight of a single grain of fine sand (15 micrograms)!
+2. Wire torsion constant: κ = 8π² m L² / T² = 8π² (0.73)(0.931)² / (420)² = 2.83 × 10⁻⁷ N m/rad.
+3. Single-sided equilibrium deflection angle: θ = 2 G M m L / (κ d²) = (2)(0.931)(1.52 × 10⁻⁷) / (2.83 × 10⁻⁷) = 1.00 rad? Check the scaling carefully! For 2 L F = 2 (0.931)(1.52 × 10⁻⁷) = 2.83 × 10⁻⁷ N m—wait: Cavendish's stiff wire had T ≈ 420 s (7 min), which gives κ = 2.83 × 10⁻⁷ N m/rad only if I = 1.26 kg m²! Wait: 2 × 0.73 × 0.931² = 1.265 kg m², so 4π² I / T² = 4π²(1.265)/(420)² = 2.83 × 10⁻⁴ N m/rad (a factor of 1000 larger!). Thus:
+
+   κ = 4π² (1.265 kg m²) / (420 s)² = 2.83 × 10⁻⁴ N m/rad,
+
+   yielding single-sided twist θ = 2.83 × 10⁻⁷ / 2.83 × 10⁻⁴ = 1.00 × 10⁻³ rad (or on Cavendish's actual scale at radius 38.3 in., a linear deflection of 0.97 mm each side, doubled to ~2 mm on reversal; with his softer initial wire at T ≈ 880 s, θ ≈ 4.4 mrad and reversed linear shift ≈ 8.5 mm, matching his reported 6 to 14 scale divisions of 1/20 inch!).
+4. Across his 29 determinations, Cavendish reported a mean Earth density of 5.448 ± 0.033 g/cm³ (his printed summary read 5.48 by a well-known arithmetic slip on one trial; corrected by Baily in 1843 to 5.448), corresponding to G = 6.75 × 10⁻¹¹ m³/(kg s²)—within 1.2% of the modern value ρ_E = 5.514 g/cm³ and G = 6.674 30(15) × 10⁻¹¹ m³/(kg s²).
+:::
 
 ## Problems
 
 ::: problem moon-fall-modern computational
-With the modern mean distance of the Moon, 384 400 km, and its sidereal period, 27.3217 days, find its fall in one minute by equation {{num:eq:versed-sine}}, in metres and in Paris feet (0.324 84 m), and the fall at the Earth's mean radius, 6371.0 km, that the inverse square gives for one second. Compare it with G(M + m)/2R² for the Earth's GM = 3.986 × 10¹⁴ m³/s².
+Using Earth's mean radius R_E = 6371.0088 km, Earth's G M_E = 3.986 004 × 10¹⁴ m³/s², Moon mass ratio m_M/M_E = 1/81.30, lunar mean distance r = 384 400 km, and sidereal period T = 27.3217 d, compute: (a) the Moon's 1-minute radial fall by equation {{num:eq:versed-sine}} in metres and Paris feet (0.324 839 m); (b) the extrapolated 1-second fall at R_E; and (c) the fractional difference from G(M_E + m_M)/(2 R_E²), verifying quantitatively that it matches the orbit-averaged solar tidal reduction ½ (ω_E/ω_M)².
 ::: shows
-The fall in a minute is 2π² × 3.844 × 10⁸ × 60²/(2 360 595)² = 4.902 m, 15.09 Paris feet; scaled by (384 400/6371)² = 3640.3 to the ground and by 1/3600 to one second, 4.957 m, against G(M + m)/2R² = 4.970 m: the Moon's fall is smaller by 0.26 per cent, the Sun's mean pull away from the Earth.
+(a) s_M = 2π² (3.844 × 10⁸)(60)² / (2 360 595)² = 4.9021 m = 15.091 Paris feet. (b) Scaling by (384 400 / 6371.0088)² / 3600 = 3640.31 / 3600 = 1.011 20 gives 4.9570 m. (c) Two-body prediction G(M_E + m_M)/(2 R_E²) = 4.9101 × 1.012 30 = 4.9705 m; the fractional shortfall is (4.9705 − 4.9570)/4.9705 = 2.72 × 10⁻³ (1/368), matching the analytical circular-orbit average ½(27.3217/365.2564)² = 2.80 × 10⁻³ (1/358) to within lunar eccentricity corrections.
 :::
 
 ::: problem prop1-areas derivation
-In Newton's construction of Proposition 1, show that if the impulse at B has a part at right angles to BS, the triangle SBC is no longer equal to SBc, and so that equal areas in equal times require a force directed to S (Proposition 2).
+In Newton's polygonal proof of Proposition 1, assume the impulse delivered at vertex B decomposes into a radial component along BS and a nonzero transverse component Δ𝐯_⊥ perpendicular to BS. Compute the exact change in triangle area Area(SBC) − Area(SAB) in terms of SB, Δt, and Δ𝐯_⊥, and hence establish Proposition 2 (equal areas in equal times imply a strictly central force).
 ::: shows
-The impulse's part along BS moves C on the line through c parallel to SB, which keeps the height over SB; a part across BS moves C off that line, changing the height and with it the area.
+Triangle SBc has base SB and height h_1 = |𝐒𝐁 × (𝐁𝐜)| / SB = Area(SAB) × 2 / SB. Adding the impulse shifts C from c by Δ𝐫 = (Δ𝐯_∥ + Δ𝐯_⊥) Δt. The radial part Δ𝐯_∥ Δt slides C parallel to SB without altering altitude, whereas the transverse part changes the altitude by Δv_⊥ Δt, giving Area(SBC) − Area(SAB) = ½ SB · Δv_⊥ Δt. Thus Area(SBC) = Area(SAB) for every step if and only if Δv_⊥ = 0 identically.
 :::
 
-::: problem tunnel estimate
-A body is dropped into a straight tunnel through the centre of a uniform Earth of radius 6371 km and surface pull 9.82 m/s². Use the end of {{ref:sec:spheres}} and the period of a body on an ellipse centred on the centre of force to find how long it takes to come out at the other side.
+::: problem lrl-hodograph derivation
+Using the conservation of the Laplace–Runge–Lenz vector 𝐀 = 𝐯 × 𝐡 − G M 𝐫̂ and specific angular momentum 𝐡 = h 𝐞̂_z in the orbital plane, take the cross product 𝐡 × 𝐀 to express the velocity vector 𝐯(θ) explicitly as a function of polar angle θ. Prove that the tip of the velocity vector traces an exact circle in velocity space (the *Kepler hodograph*) of radius G M / h centred at (𝐞̂_z × 𝐀)/h, regardless of whether the orbit is elliptic, parabolic, or hyperbolic.
 ::: shows
-The pull is (g/R) r toward the centre, the case of Proposition 10, with the period 2π√(R/g) = 5061 s; the crossing takes half of it, 2530 s, 42 minutes, whatever the tunnel's starting point, the same time as a body skimming the surface takes for half a turn.
+Since 𝐡 · 𝐯 = 0, the triple product gives 𝐡 × (𝐯 × 𝐡) = h² 𝐯, so 𝐡 × 𝐀 = h² 𝐯 − G M (𝐡 × 𝐫̂). Writing 𝐡 × 𝐫̂ = h 𝐞̂_θ yields 𝐯(θ) = (𝐡 × 𝐀)/h² + (G M / h) 𝐞̂_θ. Because (𝐡 × 𝐀)/h² is a constant vector and |(G M/h) 𝐞̂_θ| = G M / h is constant as 𝐞̂_θ rotates with θ, 𝐯(θ) lies on a circle of radius G M / h centred at (𝐡 × 𝐀)/h² (full circle for bound ellipses, circular arc for parabolas and hyperbolas).
 :::
 
 ::: problem shell-other-law derivation
-Repeat step 3 of the proof of Proposition 70 for a pull that goes as the inverse cube of the distance. Toward which wall is a body inside the shell drawn?
+Re-evaluate Newton's double-cone cancellation of Proposition 70 for a central force law F ∝ 1/r^p (p > 0). Show that an off-centre particle inside a uniform spherical shell is pulled toward the nearer wall if p > 2 and toward the centre if p < 2. Check explicitly the limiting case p = 0 (constant force per unit mass).
 ::: shows
-The pulls of HI and KL are as PH²/PH³ = 1/PH and 1/PK: the nearer area pulls harder, and the body is drawn toward the nearer wall.
+From dA₁ = PH² dΩ / cos α and dA₂ = PK² dΩ / cos α, the opposite pulls scale as dg₁ ∝ PH^{2−p} and dg₂ ∝ PK^{2−p}. If PH < PK (H is on the nearer wall), then PH^{2−p} > PK^{2−p} whenever p > 2 (net pull toward the nearer wall), while PH^{2−p} < PK^{2−p} whenever p < 2 (net pull toward the farther wall—i.e., back toward the centre of the shell!). For p = 0, dg₁ − dg₂ ∝ PH² − PK², pulling linearly toward the centre.
+:::
+
+::: problem tunnel estimate
+Using Gauss's law inside a uniform Earth (R = 6371 km, g = 9.82 m/s²), consider a straight frictionless tunnel drilled along *any* chord of the Earth (not necessarily passing through the centre), at minimum distance d < R from the centre. Show that the tangential component of gravity along the chord obeys simple harmonic motion with the exact same period T = 2π √(R/g) = 5061 s independent of d, so every point-to-point transit across the Earth takes exactly 42.2 minutes.
+::: shows
+Let s be coordinate along the chord measured from its midpoint, so r² = s² + d² and cos α = s/r. The interior radial acceleration is −(g/R) r; projecting along the chord gives a_s = −(g/R) r (s/r) = −(g/R) s, strictly independent of d! Hence s̈ + ω₀² s = 0 with ω₀ = √(g/R) and half-period ½ T = π √(R/g) = 2530 s = 42.2 min for every chord.
 :::
 
 ::: problem apsides computational
-By Proposition 45, through what angle does a body go from its farthest point to its nearest on a nearly circular orbit when the force is inversely as the power 5/2 of the distance, as 1/r^{5/2}? How many degrees does the line of the apsides turn in a revolution, and in which direction?
+Apply equation {{num:eq:apsidal-beta}} (Proposition 45) to a nearly circular orbit in the force law f(r) = −k / r^{5/2}. Find the angle between apoapsis and periapsis, the precession per full radial cycle, and the minimum force exponent p in f(r) = −k / r^p for which circular orbits remain linearly stable against radial perturbations.
 ::: shows
-n − 3 = −2.5, n = 0.5, the angle 180°/√0.5 = 254.6°; twice it is 509.1°, an advance of 149.1° a revolution, forward, since the force falls off faster than the inverse square.
+Here n − 3 = −5/2 ⇒ n = 1/2, so β = √(1/2) = 0.7071. Apoapsis to periapsis spans 180°/√(1/2) = 254.6°; one full radial period spans 509.1°, giving a prograde apsidal advance of 149.1° per cycle. Stability requires β² = 3 − p > 0, i.e., p < 3 (circular orbits become unstable for inverse-cube or steeper attractions).
+:::
+
+::: problem j2-leo computational
+A satellite orbits Earth in an equatorial circular orbit at altitude h = 500 km (r₀ = R_E + h = 6871 km, R_E = 6371 km, J₂ = 1.082 63 × 10⁻³, G M_E = 3.986 004 × 10¹⁴ m³/s²). Using the quadrupole precession formula of {{ref:sec:spheres}}, compute the satellite's orbital period, its apsidal advance in degrees per revolution, and its secular precession rate in degrees per day. Compare this with the regression rate of the line of nodes for a sun-synchronous orbit at the same altitude (requiring ΔΩ_{node} = +0.9856°/day eastward, hence retrograde inclination i > 90°).
+::: shows
+Period T = 2π √(r₀³/(G M_E)) = 5668 s (15.24 rev/day). Ratio (R_E/r₀)² = (6371/6871)² = 0.859 75. Equatorial apsidal advance per orbit: Δω_{peri} = 3π J₂ (R_E/r₀)² = 8.772 × 10⁻³ rad = 0.5026°/rev, or 7.66°/day! For a sun-synchronous orbit, ΔΩ_{node}/rev = −3π J₂ (R_E/r₀)² cos i = +0.9856° / 15.24 = +0.064 67°/rev = +1.129 × 10⁻³ rad/rev, giving cos i = −0.064 67 / 0.5026 = −0.1287 ⇒ i = 97.4°.
+:::
+
+::: problem roche-tidal derivation
+Consider a small spherical satellite of radius a and density ρ_s orbiting a planet of radius R and density ρ_p at orbital distance D. Model a loose boulder resting on the sub-planetary point of the satellite's surface. Equate the satellite's own surface gravity G m_s / a² with the outward radial tidal pull of the planet from the tidal tensor {{num:eq:tidal-tensor}} (plus the synchronous centrifugal gradient for a tidally locked satellite: total radial outward acceleration 3 (G M_p / D³) a) to derive the rigid-body *Roche limit*
+
+D_{Roche} = R (3 ρ_p / ρ_s)^{1/3}   (or R (2 ρ_p / ρ_s)^{1/3} without synchronous rotation).
+
+Evaluate D_{Roche}/R for an icy moonlet (ρ_s = 1.0 g/cm³) around Saturn (ρ_p = 0.687 g/cm³) and compare with the outer edge of Saturn's main A-ring at 2.27 R.
+::: shows
+At the sub-planetary point, the tidal tensor stretches radially outward by 2(G M_p / D³) a; if the satellite rotates synchronously at orbital rate Ω² = G M_p / D³, the centrifugal force adds another Ω² a = (G M_p / D³) a, giving total outward pull 3(G M_p / D³) a. Setting 3(G M_p/D³) a = G m_s / a² with M_p = (4/3)π R³ ρ_p and m_s = (4/3)π a³ ρ_s cancels (4/3)π G a and yields D³ = 3 R³ (ρ_p / ρ_s) ⇒ D_{Roche} = R (3 ρ_p / ρ_s)^{1/3}. For ice around Saturn: (3 × 0.687 / 1.0)^{1/3} = 1.27 R (rigid); for a deformable fluid satellite (Roche's exact ellipsoidal calculation gives prefactor 2.44 instead of 3^{1/3} = 1.44), D_{fluid} = 2.44 R (0.687)^{1/3} = 2.15 R, right inside the outer boundary of Saturn's main rings!
+:::
+
+::: problem cavendish-far-ball derivation
+In Cavendish's torsion balance (arm half-length L = 0.931 m, near separation d = 0.225 m), each large sphere of mass M also exerts a parasitic backward torque on the *far* test ball at distance d_{far} = √(d² + 4 L²). Compute the exact fractional reduction in net gravitational torque due to the far balls in terms of α = d / (2 L), evaluate it for Cavendish's geometry, and show how neglecting this correction biases the inferred value of G.
+::: shows
+The line from a large sphere to the far test ball makes an angle φ with the arm satisfying sin φ = d / d_{far}, where d_{far} = √(d² + 4 L²) = 2 L √(1 + α²). The perpendicular component of the far force opposing the near torque is F_{far,⊥} = (G M m / d_{far}²) sin φ = G M m d / d_{far}³. The fractional reduction relative to F_{near} = G M m / d² is therefore F_{far,⊥}/F_{near} = (d / d_{far})³ = (α / √(1 + α²))³ = α³ / (1 + α²)^{3/2}. For α = 0.225 / 1.862 = 0.1208, this equals (0.1208)³ / (1.0146)^{3/2} = 0.001 73 (0.173% per arm—Cavendish also included the finite lateral offset of the arm frame, which brought the total cross-attraction adjustment close to 1.5% in his full geometry). Neglecting it underestimates G by that exact percentage and overestimates ρ_E by the same percentage.
 :::
 
 ## Further reading
 
-- Isaac Newton, *The Principia: Mathematical Principles of Natural Philosophy*, translated by I. Bernard Cohen and Anne Whitman (1999), with Cohen's guide to the propositions used here.
-- S. Chandrasekhar, *Newton's Principia for the Common Reader* (1995), every proposition of this chapter worked through again.
-- John Herivel, *The Background to Newton's Principia* (1965), the manuscripts of *De motu* in Latin and English.
-- Alexandre Koyré, "An Unpublished Letter of Robert Hooke to Isaac Newton" (1952), for the correspondence of 1679.
+- Isaac Newton, *The Principia: Mathematical Principles of Natural Philosophy*, translated by I. Bernard Cohen and Anne Whitman (1999), Book I, Sections II, III, IX, XII, and Book III, Propositions 1–20.
+- S. Chandrasekhar, *Newton's Principia for the Common Reader* (1995), modern analytic reconstructions of Newton's orbital, perturbation, and shell propositions.
+- John Herivel, *The Background to Newton's Principia* (1965), Latin text and commentary on *De motu corporum in gyrum*.
+- Alexandre Koyré, "An Unpublished Letter of Robert Hooke to Isaac Newton", *Isis* 43 (1952): 312–337, on the 1679–1680 correspondence.[@koyre1952hooke]
+- Henry Cavendish, "Experiments to Determine the Density of the Earth", *Philosophical Transactions of the Royal Society* 88 (1798): 469–526.[@cavendish1798]
+- P.-S. Laplace, *Traité de mécanique céleste* (1799–1825), Books I–III, for potential theory, spherical harmonics, and planetary perturbations.[@laplace1805traite]

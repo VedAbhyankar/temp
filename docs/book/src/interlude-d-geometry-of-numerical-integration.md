@@ -33,7 +33,21 @@ and the kick at the next vertex changes the velocity by an impulse along the rad
 
 v_{k+3/2} = v_{k+½} + h a(x_{k+1}),  with a(x_{k+1}) parallel to x_{k+1}.  {#eq:kick}
 
-Newton's triangle *SAB* has the area ½ |$x_k$ × ($x_{k+1}$ − $x_k$)| = ½ h |$x_k$ × $v_{k+½}$|. The vector $x_k$ × $v_{k+½}$ is the angular momentum per unit mass, twice the rate at which the line from the centre sweeps out area, read at the vertex with the velocity of the side. The drift keeps it: $x_{k+1}$ × $v_{k+½}$ = $x_k$ × $v_{k+½}$ + h $v_{k+½}$ × $v_{k+½}$ = $x_k$ × $v_{k+½}$. The kick keeps it: $x_{k+1}$ × $v_{k+3/2}$ = $x_{k+1}$ × $v_{k+½}$ + h $x_{k+1}$ × a($x_{k+1}$), and the last product is zero because the two vectors are parallel. Each step therefore keeps x × v exactly, whatever the step h and whatever the force's dependence on distance, and Newton's geometry says the same thing: the triangle *SBc* has the base *SB* and the height of *c* above it, and *C* lies on the line through *c* parallel to *SB*, at the same height.
+Newton's triangle *SAB* has the area ½ |x_k × (x_{k+1} − x_k)| = ½ h |x_k × v_{k+½}|. The vector L_k = x_k × v_{k+½} is the specific angular momentum, twice the areal velocity read at the vertex with the side velocity.
+
+::: proof Newton's polygon preserves angular momentum identically
+1. Drift step: x_{k+1} = x_k + h v_{k+½} leaves the velocity unchanged, so
+
+   x_{k+1} × v_{k+½} = (x_k + h v_{k+½}) × v_{k+½} = x_k × v_{k+½} + h (v_{k+½} × v_{k+½}) = x_k × v_{k+½}.
+
+2. Kick step: v_{k+3/2} = v_{k+½} + h a(x_{k+1}) leaves the position unchanged, and because the force is central, a(x_{k+1}) = f(|x_{k+1}|) x_{k+1} is parallel to x_{k+1}. Therefore
+
+   x_{k+1} × v_{k+3/2} = x_{k+1} × v_{k+½} + h f(|x_{k+1}|) (x_{k+1} × x_{k+1}) = x_{k+1} × v_{k+½}.
+
+3. Composing drift and kick shows L_{k+1} = L_k identically for every step h > 0 and every central radial law f(r), without passing to the limit h → 0.
+:::
+
+Newton's geometry says the same thing: the triangle *SBc* has the base *SB* and the height of *c* above it, and *C* lies on the line through *c* parallel to *SB*, at the same height.
 
 Term by term, Newton's equal triangles are the modern angular momentum, and his impulses "at once" are the kicks of a symplectic step. What was reinterpreted is the role of the step. For Newton the polygon was a device of proof, to be refined until it vanished into the curve; a computation stops before the limit and keeps the polygon. What the modern form adds is that the exactness belongs to the polygon itself: at a finite step, with the polygon far from the orbit, the angular momentum is kept to the last digit of the arithmetic, and the error of the step goes elsewhere, into the energy and into the timing of the motion. The angular momentum is kept because each kick points along the radius. The energy has no such reason to be kept, and the rest of this interlude finds what the step keeps in its place.
 
@@ -87,7 +101,23 @@ the {{define:modified Hamiltonian}} of the step. With several degrees of freedom
 
 Two checks. For the linear oscillator V = ½ k q², and H̃ = (p²/(2m))(1 + x²/6) + ½ k q² (1 − x²/12); the ratio of its two coefficients, (k/m)(1 − x²/12)/(1 + x²/6) = ω²(1 − x²/4 + O(x⁴)), is the ratio in the exact invariant of the linear step, so the series and the closed form agree to the order the series is carried. For the pendulum, a bob of 1 kg on a rod of 1 m, the coordinate is the angle, the mass is m ℓ² and V = −m g ℓ cos q. At the release from 60°, where p = 0, h² $H_2$ = −h² V′²/(24 m ℓ²) = {{eval:number(intd.release_correction()[0], 3)}} J at a step of 0.05 s, a share {{eval:number(abs(intd.release_correction()[1]), 2)}} of |H₀|: the step's own energy lies that far from the pendulum's.
 
-One more property fixes the series' shape. Verlet's step is its own reverse: the step of −h applied to ($q_1$, $p_1$) undoes the half kick, the drift and the half kick in turn and returns (q, p), so $Φ_{−h}$ = $Φ_h$⁻¹. A method with this property is a {{define:symmetric method}}, and its modified equation holds only even powers of h. Write $f̃_h$ for the right side of {{ref:eq:modified}}. Its flow over the time h is $Φ_h$, so the flow of $f̃_h$ over the time −h is $Φ_h$⁻¹ = $Φ_{−h}$. The flow of $f̃_{−h}$, the modified equation of the step −h, over the time −h is also $Φ_{−h}$, by definition. The two series in h, $f̃_h$ and $f̃_{−h}$, therefore have the same flow over the time −h, and the matching determines the coefficients of such a series uniquely, order by order; so $f̃_{−h}$ = $f̃_h$, that is, Σ (−h)ʲ $f_j$ = Σ hʲ $f_j$, and every coefficient of odd order is zero. Verlet's local error after the correction h² $H_2$ is of order h⁵.
+One more property fixes the series' shape. Verlet's step is its own reverse: the step of −h applied to (q₁, p₁) undoes the half kick, the drift and the half kick in turn and returns (q, p), so Φ_{−h} = Φ_h⁻¹. A method with this property is a {{define:symmetric method}}, and its modified equation holds only even powers of h.
+
+::: proof Time-reversibility eliminates all odd powers in the modified equation
+1. Let $f̃_h = f + h f_1 + h² f_2 + h³ f_3 + ⋯$ denote the formal modified vector field whose time-h flow matches Φ_h to every order in h.
+2. Reversing time along a single autonomous vector field inverts its flow: the flow of $f̃_h$ over time −h is Φ_h⁻¹.
+3. By symmetry of the method, Φ_h⁻¹ = Φ_{−h}. On the other hand, by definition of the modified equation evaluated at step −h, Φ_{−h} is the flow of $f̃_{−h}$ over time −h.
+4. Matching Taylor expansions of the time-(−h) flows determines the formal vector field uniquely order by order, forcing $f̃_{−h}(z) = f̃_h(z)$ identically.
+5. Comparing coefficients of hʲ yields (−1)ʲ f_j(z) = f_j(z), so f_{2k−1}(z) = 0 for every k ≥ 1. In particular, for Störmer–Verlet the local error after H + h² H₂ begins at order h⁵.
+:::
+
+::: example verlet-bch-oscillator Poisson-bracket structure of H₂ and the linear oscillator check
+For a separable Hamiltonian H = T(p) + V(q) with T = ½ pᵀ M⁻¹ p, the symmetric Strang splitting Φ_h = exp((h/2) L_V) ∘ exp(h L_T) ∘ exp((h/2) L_V) is governed by the Baker–Campbell–Hausdorff formula for Lie derivatives L_F = {·, F}:
+
+H̃ = T + V + h² (1/12 {T, {T, V}} − 1/24 {V, {V, T}}) + O(h⁴).
+
+Evaluating the nested Poisson brackets gives {T, V} = −v · ∇V, {T, {T, V}} = vᵀ (∇²V) v = V″(v, v), and {V, {V, T}} = |∇V|²_{M⁻¹} = F · M⁻¹ F, reproducing {{num:eq:h2}} in arbitrary dimension n. For the 1D harmonic oscillator V = ½ k q², this gives H̃ = (p²/(2m))(1 + x²/6) + ½ k q² (1 − x²/12), whose coefficient ratio ω² (1 − x²/12)/(1 + x²/6) = ω² (1 − x²/4 + O(x⁴)) matches the exact invariant b p² − c q² of {{num:eq:modified-matrix}} through O(h²).
+:::
 
 ::: sim
 `bands.verlet_shadow(system, phase, dt, mass)` in `physics/analytical/bands.py` returns H̃ = H + h² $H_2$ and h² $H_2$, with V″(v, v) read from the Jacobian of the phase field by dual numbers and F from `integrators.forces`. It checks the mass matrix constant and H separable, as the step does (A10.9), and states the remainder, of order h⁴, as estimated (A10.10). `tests/test_tier10_shadow.py` halves the step on the 60° pendulum.
@@ -95,15 +125,75 @@ One more property fixes the series' shape. Verlet's step is its own reverse: the
 
 ## Why the correction is a Hamiltonian {#sec:hamiltonian}
 
-That $f_2$ came out as the field of a function was a property of the step, and the property is its area. Suppose the modified equation has been found Hamiltonian up to its coefficient of order $h^{r−1}$, so that the step is the flow, over the time h, of a Hamiltonian $K_r$, plus a term $h^{r+1}$ $f_r$(z) and terms of higher order. The flow of any Hamiltonian keeps area (Liouville's theorem), so its Jacobian $J_φ$ has determinant 1; and $J_φ$ = I + O(h). The step's Jacobian is $J_φ$ + $h^{r+1}$ ∂$f_r$ + O($h^{r+2}$), where ∂$f_r$ is the matrix of derivatives of $f_r$, and its determinant is
+That f₂ came out as the Hamiltonian vector field of a scalar function H₂ is not an accident of algebra; it is forced by the geometric invariant shared by every Hamiltonian flow and every symplectic integrator. On 2n-dimensional phase space with coordinates z = (q, p) and canonical matrix
 
-det(J_φ (I + h^{r+1} J_φ⁻¹ ∂f_r)) = 1 · (1 + h^{r+1} tr ∂f_r + O(h^{r+2})),  {#eq:det}
+J = [[0, I_n], [−I_n, 0]],  Jᵀ = −J,  J² = −I_{2n},
 
-since the determinant of I + εB is 1 + ε tr B + O(ε²) and $J_φ$⁻¹ = I + O(h). If the step keeps area, the left side is 1 for every h, and tr ∂$f_r$ = ∂$f_{r,q}$/∂q + ∂$f_{r,p}$/∂p = 0: the field $f_r$ has no divergence. A field on the plane of (q, p) with no divergence is the field of a function. Define
+Hamilton's equations read ż = J ∇H(z). A smooth map Ψ : ℝ²ⁿ → ℝ²ⁿ is {{define:symplectic}} when its Jacobian DΨ preserves the canonical 2-form ω = Σ_{i=1}^n dp_i ∧ dq_i, equivalently
 
-H_r(q, p) = ∫₀¹ (p f_{r,q}(tq, tp) − q f_{r,p}(tq, tp)) dt,  {#eq:poincare-lemma}
+(DΨ(z))ᵀ J⁻¹ DΨ(z) = J⁻¹  (or equivalently (DΨ(z))ᵀ J DΨ(z) = J).  {#eq:symplectic-cond}
 
-with $f_{r,q}$ and $f_{r,p}$ the two components of $f_r$, taken along the segment from the origin to (q, p). Differentiate under the integral sign with respect to p: the integrand becomes $f_{r,q}$ + t p ∂$f_{r,q}$/∂p − t q ∂$f_{r,p}$/∂p, all at (tq, tp). The divergence is zero, so −∂$f_{r,p}$/∂p = ∂$f_{r,q}$/∂q, and the integrand is $f_{r,q}$ + t (p ∂$f_{r,q}$/∂p + q ∂$f_{r,q}$/∂q), which is the derivative with respect to t of t $f_{r,q}$(tq, tp). Its integral from 0 to 1 is $f_{r,q}$(q, p): ∂$H_r$/∂p = $f_{r,q}$. In the same way the derivative with respect to q has the integrand −$f_{r,p}$ − t (p ∂$f_{r,p}$/∂p + q ∂$f_{r,p}$/∂q), the derivative of −t $f_{r,p}$(tq, tp), and ∂$H_r$/∂q = −$f_{r,p}$. So $f_r$ = (∂$H_r$/∂p, −∂$H_r$/∂q), the Hamiltonian field of a function defined on the whole plane, since every point of the plane is joined to the origin by a segment along which the integral exists. By induction on r, every truncation of the modified equation of a step that keeps area is Hamiltonian. In 2n dimensions the same argument runs with the condition Jᵀ Ω J = Ω in place of the determinant: at order $h^{r+1}$ it reads (∂$f_r$)ᵀ Ω + Ω ∂$f_r$ = 0, which says that the matrix −Ω ∂$f_r$ is symmetric, so −Ω $f_r$ has a symmetric Jacobian and is the gradient of the function ∫₀¹ (−Ω $f_r$(tz)) · z dt, by the computation just made in each component.
+In one degree of freedom (n = 1), condition {{num:eq:symplectic-cond}} reduces to det(DΨ) = 1, exact preservation of oriented phase-space area.
+
+::: proof Exact Hamiltonian flows and Störmer–Verlet are symplectic in n degrees of freedom
+1. Exact flow: differentiate M(t) = (Dφ_t)ᵀ J⁻¹ Dφ_t along the variational equation (d/dt) Dφ_t = J S(t) Dφ_t, where S(t) = D²H(φ_t(z)) is the symmetric Hessian of H:
+
+   dM/dt = (Dφ_t)ᵀ (S Jᵀ J⁻¹ + J⁻¹ J S) Dφ_t = (Dφ_t)ᵀ (−S + S) Dφ_t = 0,
+
+   using Jᵀ = −J and J⁻¹ = −J. Since M(0) = J⁻¹, (Dφ_t)ᵀ J⁻¹ Dφ_t = J⁻¹ for all t.
+2. Störmer–Verlet: each half-kick K_{h/2}(q, p) = (q, p − (h/2) ∇V(q)) has block Jacobian [[I, 0], [−(h/2) D²V, I]], and direct block multiplication confirms its transpose times J⁻¹ times itself equals J⁻¹ because D²V is symmetric. Each drift D_h(q, p) = (q + h M⁻¹ p, p) has Jacobian [[I, h M⁻¹], [0, I]], which satisfies {{num:eq:symplectic-cond}} because M⁻¹ is symmetric.
+3. Because symplectic matrices form a group under multiplication, the composition Φ_h = K_{h/2} ∘ D_h ∘ K_{h/2} preserves ω identically for every step h and every dimension n.
+:::
+
+Now we show that any symplectic one-step method admits a Hamiltonian modified equation to every order in h.
+
+::: proof Every truncation of a symplectic method's modified equation is Hamiltonian
+1. Assume inductively that the modified equation is Hamiltonian up to order h^{r−1}, with scalar Hamiltonian K_r, so that the step Φ_h differs from the time-h flow φ_h of K_r by h^{r+1} f_r(z) + O(h^{r+2}).
+2. Write J_φ = Dφ_h. Since φ_h is Hamiltonian, J_φᵀ J⁻¹ J_φ = J⁻¹ (in 1 DOF, det J_φ = 1), and J_φ = I + O(h).
+3. Differentiate Φ_h = φ_h + h^{r+1} f_r + O(h^{r+2}) to obtain DΦ_h = J_φ + h^{r+1} Df_r + O(h^{r+2}). In one degree of freedom,
+
+   det(J_φ (I + h^{r+1} J_φ⁻¹ Df_r)) = 1 · (1 + h^{r+1} tr(Df_r) + O(h^{r+2})).  {#eq:det}
+
+   Because det(DΦ_h) = 1 identically in h, tr(Df_r) = ∂f_{r,q}/∂q + ∂f_{r,p}/∂p = 0.
+4. In general dimension 2n, substituting DΦ_h into (DΦ_h)ᵀ J⁻¹ DΦ_h = J⁻¹ and extracting the coefficient of h^{r+1} gives
+
+   (Df_r)ᵀ J⁻¹ + J⁻¹ Df_r = 0,
+
+   which states that the matrix A(z) = J⁻¹ Df_r(z) is symmetric (Aᵀ = −(Df_r)ᵀ J⁻¹ = J⁻¹ Df_r = A).
+5. Define the scalar function along rays from the origin (Poincaré's homotopy formula):
+
+   H_r(z) = ∫₀¹ (J⁻¹ f_r(t z)) · z dt  (in 1 DOF: H_r(q, p) = ∫₀¹ (p f_{r,q}(tq, tp) − q f_{r,p}(tq, tp)) dt).  {#eq:poincare-lemma}
+
+6. Differentiating under the integral sign with respect to z_i and using symmetry of A(tz) = J⁻¹ Df_r(tz) yields
+
+   ∂H_r/∂z_i = ∫₀¹ [ (J⁻¹ f_r(tz))_i + t Σ_j A_{ji}(tz) z_j ] dt = ∫₀¹ (d/dt)[ t (J⁻¹ f_r(tz))_i ] dt = (J⁻¹ f_r(z))_i.
+
+   Multiplying by J gives f_r(z) = J ∇H_r(z) on any star-shaped domain, completing the induction.
+:::
+
+What if H(q, p) is not separable — for instance, a charged particle in a magnetic field H = (p − e A(q))²/(2m), or a constrained pendulum chain whose mass matrix M(q) depends on q? Explicit kick-drift splitting no longer applies. The implicit midpoint rule
+
+z₁ − z₀ = h J ∇H((z₀ + z₁)/2)  {#eq:implicit-midpoint}
+
+remains symplectic for arbitrary smooth Hamiltonians, separable or non-separable.
+
+::: proof Symplecticity of the implicit midpoint rule via the Cayley transform
+1. Differentiate {{num:eq:implicit-midpoint}} with respect to z₀, letting S = D²H((z₀ + z₁)/2) be the symmetric Hessian at the midpoint:
+
+   DΦ_h − I = (h/2) J S (I + DΦ_h)  ⇒  (I − (h/2) J S) DΦ_h = I + (h/2) J S.
+
+2. For small enough h, I − (h/2) J S is invertible and DΦ_h = (I − (h/2) J S)⁻¹ (I + (h/2) J S).
+3. Set B = (h/2) J S. Using Jᵀ = −J, J⁻¹ = −J and Sᵀ = S, observe that Bᵀ J⁻¹ = −(h/2) S Jᵀ J⁻¹ = −(h/2) S = −J⁻¹ B, so (I ± B)ᵀ J⁻¹ = J⁻¹ (I ∓ B).
+4. Compute directly:
+
+   (DΦ_h)ᵀ J⁻¹ DΦ_h = (I + B)ᵀ (I − B)⁻ᵀ J⁻¹ (I − B)⁻¹ (I + B) = (I + B)ᵀ J⁻¹ (I + B)⁻¹ (I − B)⁻¹ (I + B) = J⁻¹ (I − B) (I − B)⁻¹ = J⁻¹,
+
+   because (I − B) and (I + B) commute. Thus the implicit midpoint rule is exactly symplectic and symmetric (Φ_{−h} = Φ_h⁻¹) for every smooth Hamiltonian H(q, p).
+:::
+
+::: example implicit-midpoint-nonseparable Non-separable Hamiltonians and magnetic motion
+Consider the double pendulum or a relativistic bead on a rotating hoop, where M(q) varies with angle and p appears coupled to q. Störmer–Verlet is undefined because the kinetic energy cannot be drifted independently of the coordinates. Solving {{num:eq:implicit-midpoint}} by Newton's method at each step (and certifying uniqueness via Krawczyk's interval operator) produces an exactly symplectic, time-reversible map whose modified Hamiltonian H̃ = H + h² H₂ + O(h⁴) bounds the energy over hundreds of thousands of periods.
+:::
 
 A step that does not keep area has no such function. How far RK4 is from keeping it can be found exactly for the linear oscillator. There the motion is ż = A z with a constant matrix A whose eigenvalues are ±iω, and the four stages of an RK4 step combine into the matrix R(hA), with R(s) = 1 + s + s²/2 + s³/6 + s⁴/24 the first five terms of the exponential series. The eigenvalues of R(hA) are R(±iωh), two complex conjugates, and its determinant is their product, |R(ix)|² with x = ωh:
 
@@ -113,19 +203,22 @@ The terms in x² and x⁴ cancel, and the first that survives is −x⁶/72: eac
 
 ## How long the shadow lasts {#sec:how-long}
 
-The modified Hamiltonian is kept by its own flow exactly and by the step to the order of the series' remainder. The remainder can be summed over a run.
+The modified Hamiltonian is kept by its own flow exactly and by the step to the order of the series' remainder. The remainder can be summed over a run to prove polynomial-time near-conservation of energy directly.
 
-Let $K_r$ be the modified Hamiltonian cut after its term of order $h^{r−1}$, and suppose that on a closed and bounded set Z of phase space that holds the computed states, one step differs from the flow $φ_h$ of $K_r$ over the time h by at most C $h^{r+1}$, and $K_r$ changes by at most L times the distance between two points of Z. Since $K_r$ is constant along its own flow, for each step
+::: proof Polynomial-time energy confinement from truncated backward error analysis
+1. Let K_r be the modified Hamiltonian truncated after its $h^{r−1}$ term, and suppose the computed orbit {z_k} remains in a compact set Z on which one step differs from the exact time-h flow φ_h of K_r by at most $C h^{r+1}$, and K_r is Lipschitz with constant L on Z.
+2. Because K_r is conserved along its own flow, K_r(φ_h(z_k)) = K_r(z_k). Hence at each step
 
-|K_r(z_{k+1}) − K_r(z_k)| = |K_r(Φ_h(z_k)) − K_r(φ_h(z_k))| ≤ L C h^{r+1},  {#eq:one-step}
+   |K_r(z_{k+1}) − K_r(z_k)| = |K_r(Φ_h(z_k)) − K_r(φ_h(z_k))| ≤ L C h^{r+1}.  {#eq:one-step}
 
-and summing over n steps, with n h = t,
+3. Summing the triangle inequality over n steps with n h = t gives
 
-|K_r(z_n) − K_r(z_0)| ≤ n L C h^{r+1} = L C t h^r.  {#eq:drift-bound}
+   |K_r(z_n) − K_r(z_0)| ≤ n L C h^{r+1} = L C t h^r.  {#eq:drift-bound}
 
-The energy itself differs from $K_r$ by the series' correction, h² $H_2$ + h⁴ $H_4$ + …, which is bounded on Z by some D h², so
+4. On Z the difference K_r − H = h² H₂ + h⁴ H₄ + ⋯ is bounded in magnitude by D h² for some constant D. Applying the triangle inequality twice yields
 
-|H(z_n) − H(z_0)| ≤ 2 D h² + L C t h^r.  {#eq:energy-bound}
+   |H(z_n) − H(z_0)| ≤ |H(z_n) − K_r(z_n)| + |K_r(z_n) − K_r(z_0)| + |K_r(z_0) − H(z_0)| ≤ 2 D h² + L C t h^r.  {#eq:energy-bound}
+:::
 
 For Verlet, r can be taken as 4 with the single correction of {{ref:eq:shadow}}, since the remainder after it is of order h⁵ in one step. The energy then stays in a band of order h² for every time t up to about h⁻², and the shadow itself departs by at most L C t h⁴. If the force has derivatives of every order, more terms of the series can be computed, r taken larger, and the band shown to hold for times longer than any fixed power of 1/h. The series does not converge in general: its coefficients grow like factorials. Giancarlo Benettin and Antonio Giorgilli, and then Ernst Hairer and Christian Lubich, showed that for a force analytic in a neighbourhood of the motion the series can be cut at an order near c/h, where the remainder is smallest, and that the energy is then kept within a band of order h² for times as long as $e^{c/h}$.[@benettin1994hamiltonian; @hairer1997lifespan; @hairer2006geometric, chap. IX] {{chronology:benettin1994-exponential}} The proof of that sharper statement needs bounds on every coefficient of the series from Cauchy's estimates for analytic functions, which this book has not developed; the argument of {{ref:eq:drift-bound}} is the part of it the book uses, and it is proved here in full.
 
@@ -219,7 +312,19 @@ The time 1/(ω̃ − ω) ≈ 24/(ω³h²): {{eval:number(intd.radian_time(intd.S
 ::: problem varying-step computational
 With `intd.run("verlet", h, varying=True)`, run the pendulum with the step set by the state at h = 0.0125 s and compare the drift at 100 s with the two runs of {{ref:sec:lost}}. Then make the step depend on the time instead, h (1 + ½ cos t), and say whether the band returns.
 ::: shows
-The factor by which the drift falls at a further halving, read from the run, set beside the {{eval:number(intd.varying()[0] / intd.varying()[1], 2)}} of the first halving; and, for the step set by the time, the departure read the same way, with the reason the argument of {{ref:eq:drift-bound}} does not apply as it stands: each stride is still the flow of its own modified Hamiltonian, H + $h_k^2$ $H_2$, and the bound must be rebuilt by summing the changes ($h_{k+1}^2$ − $h_k^2$) $H_2$ from stride to stride, which the run then tests.
+The factor by which the drift falls at a further halving, read from the run, set beside the {{eval:number(intd.varying()[0] / intd.varying()[1], 2)}} of the first halving; and, for the step set by the time, the departure read the same way, with the reason the argument of {{ref:eq:drift-bound}} does not apply as it stands: each stride is still the flow of its own modified Hamiltonian, H + h_k² H₂, and the bound must be rebuilt by summing the changes (h_{k+1}² − h_k²) H₂ from stride to stride, which the run then tests.
+:::
+
+::: problem explicit-euler-area derivation
+For the harmonic oscillator H = p²/(2m) + ½ k q² with ω² = k/m, write the step matrices of explicit Euler (q₁ = q + h p/m, p₁ = p − h k q) and symplectic Euler (q₁ = q + h p/m, p₁ = p − h k q₁). Compute both determinants explicitly and show that explicit Euler multiplies energy by 1 + ω² h² at every step while symplectic Euler preserves the modified quadratic form H̃ = H − ½ ω² h q p identically.
+::: shows
+Explicit Euler has matrix [[1, h/m], [−k h, 1]], determinant 1 + ω² h² > 1, and H(z₁) = (1 + ω² h²) H(z₀), blowing up exponentially for every h > 0. Symplectic Euler has matrix [[1, h/m], [−k h, 1 − ω² h²]], determinant 1, and direct substitution confirms H̃(z₁) = H̃(z₀) identically for ω h < 2.
+:::
+
+::: problem trapezoidal-vs-midpoint derivation
+Compare the implicit midpoint rule {{num:eq:implicit-midpoint}} with the implicit trapezoidal rule z₁ − z₀ = (h/2) (J ∇H(z₀) + J ∇H(z₁)) on a nonlinear Hamiltonian in 1 DOF. Show that the trapezoidal rule is not symplectic (DΦ_h^T J⁻¹ DΦ_h ≠ J⁻¹ when S(z₀) ≠ S(z₁)), yet is conjugate to the midpoint rule via the half-step map Ψ = I + (h/2) J ∇H.
+::: shows
+Differentiating gives (I − (h/2) J S₁) DΦ_trap = I + (h/2) J S₀; when S₀ ≠ S₁ the matrices fail to commute, so det DΦ_trap = det(I + (h/2) J S₀) / det(I − (h/2) J S₁) ≠ 1 in general. Writing y = z₀ + (h/2) J ∇H(z₀) shows that Φ_trap = Ψ⁻¹ ∘ Φ_mid ∘ Ψ, explaining why trapezoidal orbits inherit bounded energy on a deformed symplectic form despite det DΦ_trap ≠ 1.
 :::
 
 ## Further reading

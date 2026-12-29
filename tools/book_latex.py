@@ -1,8 +1,9 @@
 """Export Volume I of the physics monograph from Markdown sources to a LaTeX manuscript.
 
 Usage:
-    python3 tools/book_latex.py            # write docs/book/latex/volume1.tex and volume1.bib
-    python3 tools/book_latex.py --check    # exit 1 if generated TeX or BibTeX differs from disk
+    python3 tools/book_latex.py               # write docs/book/latex/volume1.tex and volume1.bib
+    python3 tools/book_latex.py --check       # exit 1 if generated TeX or BibTeX differs from disk
+    python3 tools/book_latex.py --verify-tex  # validate TeX structure, environments, braces, math, and citations
 """
 
 from __future__ import annotations
@@ -174,6 +175,7 @@ def tex_escape(text: str) -> str:
     """Escape LaTeX special characters in ordinary prose."""
     out = text.replace("\\", r"\textbackslash{}")
     for ch, rep in [
+        ("$", r"\$"),
         ("&", r"\&"),
         ("%", r"\%"),
         ("#", r"\#"),
@@ -357,11 +359,7 @@ def convert_chapter(path: Path) -> str:
     lines = path.read_text(encoding="utf-8").splitlines()
     out: list[str] = []
     i = 0
-    in_sim = False
-    in_forms = False
-    in_proof = False
-    in_example = False
-    in_problem = False
+    block_stack: list[str] = []
     in_figure = False
     fig_name = ""
     fig_svg = ""
@@ -431,26 +429,11 @@ def convert_chapter(path: Path) -> str:
             flush_paragraph(para_buf)
             rest = stripped[3:].strip()
             if not rest:
-                if in_sim:
-                    out.append(r"\end{simnote}")
-                    out.append("")
-                    in_sim = False
-                elif in_forms:
-                    out.append(r"\end{sourcebox}")
-                    out.append("")
-                    in_forms = False
-                elif in_proof:
-                    out.append(r"\end{proof}")
-                    out.append("")
-                    in_proof = False
-                elif in_example:
-                    out.append(r"\end{workedexample}")
-                    out.append("")
-                    in_example = False
-                elif in_problem:
-                    out.append(r"\end{problem}")
-                    out.append("")
-                    in_problem = False
+                if block_stack:
+                    env = block_stack.pop()
+                    if env:
+                        out.append(f"\\end{{{env}}}")
+                        out.append("")
                 continue
             head = rest.split(None, 1)
             kind = head[0]
@@ -461,27 +444,29 @@ def convert_chapter(path: Path) -> str:
                 fig_svg = ""
                 fig_caption = []
             elif kind == "sim":
-                in_sim = True
+                block_stack.append("simnote")
                 out.append(r"\begin{simnote}")
             elif kind == "forms":
-                in_forms = True
+                block_stack.append("sourcebox")
                 out.append(r"\begin{sourcebox}{" + render_inline(arg, slug) + "}")
             elif kind == "modern":
                 out.append(r"\par\medskip\noindent\textit{Modern transcription.}\quad ")
             elif kind == "proof":
-                in_proof = True
+                block_stack.append("proof")
                 title = f"[{render_inline(arg, slug)}]" if arg else ""
                 out.append(f"\\begin{{proof}}{title}")
             elif kind == "example":
-                in_example = True
+                block_stack.append("workedexample")
                 parts = arg.split(None, 1)
                 title = parts[1] if len(parts) > 1 else arg
                 out.append(r"\begin{workedexample}[" + render_inline(title, slug) + "]")
             elif kind == "problem":
-                in_problem = True
+                block_stack.append("problem")
                 out.append(r"\begin{problem}")
             elif kind == "shows":
                 out.append(r"\par\smallskip\noindent\textit{Key check.}\quad ")
+            else:
+                block_stack.append("")
             continue
 
         if not stripped:
@@ -537,6 +522,11 @@ def convert_chapter(path: Path) -> str:
         para_buf.append(raw)
 
     flush_paragraph(para_buf)
+    while block_stack:
+        env = block_stack.pop()
+        if env:
+            out.append(f"\\end{{{env}}}")
+            out.append("")
     return "\n".join(out)
 
 
@@ -656,14 +646,109 @@ def build_volume1() -> tuple[str, str]:
     return "\n".join(chunks), build_bibtex()
 
 
+def verify_tex(tex: str, bib: str) -> list[str]:
+    """Run structural TeX validation: NUL/stash absence, balanced braces, matching environments, math parity, citations."""
+    errors: list[str] = []
+    if "\x00" in tex:
+        errors.append("NUL byte found in generated TeX")
+    if "@@TEXSTASH" in tex:
+        errors.append("unexpanded @@TEXSTASH placeholder found in generated TeX")
+
+    env_stack: list[tuple[str, int]] = []
+    brace_depth = 0
+    in_display = False
+    lines = tex.splitlines()
+    for lineno, line in enumerate(lines, 1):
+        # Strip unescaped TeX comments
+        stripped_comment = re.sub(r"(?<!\\)%.*$", "", line)
+        for m in re.finditer(r"\\(begin|end)\{([A-Za-z0-9_*]+)\}", stripped_comment):
+            kind, env = m.group(1), m.group(2)
+            if kind == "begin":
+                env_stack.append((env, lineno))
+            else:
+                if not env_stack:
+                    errors.append(f"line {lineno}: unmatched \\end{{{env}}}")
+                else:
+                    top_env, start_line = env_stack.pop()
+                    if top_env != env:
+                        errors.append(
+                            f"line {lineno}: \\end{{{env}}} closes \\begin{{{top_env}}} opened at line {start_line}"
+                        )
+        # Check brace balance ignoring escaped braces \{ \}
+        j = 0
+        dollar_count = 0
+        while j < len(stripped_comment):
+            ch = stripped_comment[j]
+            if ch == "\\" and j + 1 < len(stripped_comment):
+                nxt = stripped_comment[j + 1]
+                if nxt == "[":
+                    if in_display:
+                        errors.append(f"line {lineno}: nested display math \\[")
+                    in_display = True
+                elif nxt == "]":
+                    if not in_display:
+                        errors.append(f"line {lineno}: unmatched display math \\]")
+                    in_display = False
+                j += 2
+                continue
+            if ch == "{":
+                brace_depth += 1
+            elif ch == "}":
+                brace_depth -= 1
+                if brace_depth < 0:
+                    errors.append(f"line {lineno}: negative brace depth (extra '}}')")
+                    brace_depth = 0
+            elif ch == "$":
+                dollar_count += 1
+            j += 1
+        if dollar_count % 2 != 0:
+            errors.append(f"line {lineno}: odd number of inline math '$' delimiters ({dollar_count})")
+
+    if env_stack:
+        for env, start_line in env_stack:
+            errors.append(f"unclosed environment \\begin{{{env}}} opened at line {start_line}")
+    if brace_depth != 0:
+        errors.append(f"unbalanced braces at end of document (depth {brace_depth})")
+    if in_display:
+        errors.append("unclosed display math \\[ at end of document")
+
+    bib_keys = set(re.findall(r"@\w+\{([^,\s]+),", bib))
+    cited_keys: set[str] = set()
+    for m in re.finditer(r"\\cite\{([^}]+)\}", tex):
+        for k in m.group(1).split(","):
+            key = k.strip()
+            if key:
+                cited_keys.add(key)
+    missing_cites = sorted(cited_keys - bib_keys)
+    if missing_cites:
+        errors.append(f"citations missing from volume1.bib: {', '.join(missing_cites[:10])}")
+    return errors
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Export Volume I book sources to LaTeX.")
     parser.add_argument("--check", action="store_true", help="Exit 1 if outputs are stale.")
+    parser.add_argument(
+        "--verify-tex",
+        action="store_true",
+        help="Validate structural TeX integrity (environments, braces, math parity, BibTeX keys).",
+    )
     args = parser.parse_args(argv)
 
     tex, bib = build_volume1()
     tex_path = OUT_DIR / "volume1.tex"
     bib_path = OUT_DIR / "volume1.bib"
+
+    if args.verify_tex:
+        faults = verify_tex(tex, bib)
+        if faults:
+            for msg in faults[:25]:
+                print(f"TeX fault: {msg}", file=sys.stderr)
+            print(f"{len(faults)} structural TeX fault(s) found.", file=sys.stderr)
+            return 1
+        print(f"Volume I TeX structure verified: 0 faults ({len(tex) // 1024} KB TeX, {len(bib) // 1024} KB BibTeX).")
+        if not args.check:
+            return 0
 
     if args.check:
         if not tex_path.exists() or not bib_path.exists():

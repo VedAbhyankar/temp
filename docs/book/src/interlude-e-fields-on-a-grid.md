@@ -19,14 +19,14 @@ In empty space Maxwell's curl equations are Faraday's law and Ampère's law with
 
 Each field changes at the rate set by the curl of the other. A computer holds each field at a finite set of places and times, and must replace each derivative by a difference.
 
-Yee's choice was to put each component where its difference is centred. The x component of ∂E/∂t needs ∂($c B_z$)/∂y and ∂($c B_y$)/∂z; if $E_x$ sits at the middle of a cell's edge along x, and $c B_z$ and $c B_y$ at the middles of the faces on either side of that edge, each difference spans one cell and is centred on $E_x$. Carried through all six components, this places E at the middle of each edge, along it, and c B at the middle of each face, across it, the arrangement called the {{define:Yee grid}}: Yee's Figure 1, whose caption reads "The E-components are in the middle of the edges and the H-components are in the center of the faces."[@yee1966numerical, 303] In time, the fields are staggered the same way: E is held at the whole steps n dt and c B at the half steps (n + ½) dt, so that the change of each over one step is centred on the moment the other is known. This is the *leapfrog*{{index:leapfrog}}, the staggered form of the velocity Verlet of the chapter on the long run, written for a field ({{ref:fig:cell}}).
+Yee's choice was to put each component where its difference is centred. The x component of ∂E/∂t needs ∂(c B_z)/∂y and ∂(c B_y)/∂z; if E_x sits at the middle of a cell's edge along x, and c B_z and c B_y at the middles of the faces on either side of that edge, each difference spans one cell and is centred on E_x. Carried through all six components, this places E at the middle of each edge, along it, and c B at the middle of each face, across it, the arrangement called the {{define:Yee grid}}: Yee's Figure 1, whose caption reads "The E-components are in the middle of the edges and the H-components are in the center of the faces."[@yee1966numerical, 303] In time, the fields are staggered the same way: E is held at the whole steps n dt and c B at the half steps (n + ½) dt, so that the change of each over one step is centred on the moment the other is known. This is the *leapfrog*{{index:leapfrog}}, the staggered form of the velocity Verlet of the chapter on the long run, written for a field ({{ref:fig:cell}}).
 
 ::: figure cell
 {{svg:inte.yee_cell}}
-Left: the cell of the Yee grid, E (green) at the middle of each of its twelve edges and pointing along it, c B (purple) at the middle of each of its six faces and pointing across it. Each face's c B is circled by the four E on the face's edges, which is the curl of E; each edge's E is circled by the four c B on the faces that meet at it. Right: the same arrangement on a line, $E_y$ at the whole nodes i and whole steps n, $c B_z$ at the half nodes and half steps; the purple arrows show what Faraday's half-step reads to move $c B_z$ from n − ½ to n + ½, the green ones what Ampère–Maxwell's reads to move $E_y$ from n to n + 1.
+Left: the cell of the Yee grid, E (green) at the middle of each of its twelve edges and pointing along it, c B (purple) at the middle of each of its six faces and pointing across it. Each face's c B is circled by the four E on the face's edges, which is the curl of E; each edge's E is circled by the four c B on the faces that meet at it. Right: the same arrangement on a line, E_y at the whole nodes i and whole steps n, c B_z at the half nodes and half steps; the purple arrows show what Faraday's half-step reads to move c B_z from n − ½ to n + ½, the green ones what Ampère–Maxwell's reads to move E_y from n to n + 1.
 :::
 
-Write δ × F for the curl taken across one cell, its a component the difference of $F_c$ across the cell along b less the difference of $F_b$ along c, with (a, b, c) cyclic; the curl of a smooth field is δ × F/ds plus a truncation we bound in {{ref:sec:order}}. Writing the time derivatives as differences over one step dt and multiplying through by dt, {{ref:eq:curls}} becomes
+Write δ × F for the curl taken across one cell, its a component the difference of F_c across the cell along b less the difference of F_b along c, with (a, b, c) cyclic; the curl of a smooth field is δ × F/ds plus a truncation we bound in {{ref:sec:order}}. Writing the time derivatives as differences over one step dt and multiplying through by dt, {{ref:eq:curls}} becomes
 
 c Bⁿ⁺½ = c Bⁿ⁻½ − S δ × Eⁿ,  {#eq:faraday-step}
 
@@ -38,7 +38,7 @@ S = c dt / ds,  {#eq:courant}
 
 the {{define:Courant number}}: the distance light runs in one step, in cells. The engine steps exactly these two equations, Faraday's half-step and then Ampère–Maxwell's, in `YeeGrid.half_step`, and it refuses a half-step of the law it has just taken, since the two fields are staggered and each must be moved by the other's newest values (A11.35). It fixes the step from the Courant number, dt = S ds/c (A11.34), and the current enters as the kick (dt/ε₀) J, with ε₀ = 1/(μ₀ c²) and μ₀'s measured range carried as a share of every kick (A11.33). One class holds a line, a plane and space: the curl is the same stencil on each, and a missing axis contributes no difference.
 
-On a line the scheme is two lines of arithmetic. With $E_y$ on the nodes i and $c B_z$ on the half nodes i + ½,
+On a line the scheme is two lines of arithmetic. With E_y on the nodes i and c B_z on the half nodes i + ½,
 
 c B_z(i + ½) ← c B_z(i + ½) − S (E_y(i + 1) − E_y(i)),  {#eq:line-faraday}
 
@@ -60,21 +60,21 @@ The engine estimates its truncation in just this way wherever it cannot prove a 
 
 ## Stability: the Courant–Friedrichs–Lewy condition {#sec:cfl}
 
-{{chronology:cfl1928}}A scheme is stable if no solution of it grows without bound when the true solution does not. For a linear scheme on a uniform grid the question can be answered wave by wave, by the method that bears von Neumann's name: every field on a periodic grid is a sum of plane waves $e^{i(k·x − ω t)}$, the scheme moves each one separately, and it is stable when no wave's size grows. On a staggered grid the difference of a plane wave across one cell along a is
+{{chronology:cfl1928}}A scheme is stable if no solution of it grows without bound when the true solution does not. For a linear scheme on a uniform grid the question can be answered wave by wave, by the method that bears von Neumann's name: every field on a periodic grid is a sum of plane waves e^{i(k·x − ω t)}, the scheme moves each one separately, and it is stable when no wave's size grows. On a staggered grid the difference of a plane wave across one cell along a is
 
 e^{i k_a ds/2} − e^{−i k_a ds/2} = 2i sin(k_a ds/2),  {#eq:symbol}
 
-times the wave itself, and the difference over one step is −2i sin(ω dt/2). Put a plane wave with amplitudes E₀ and B₀, the latter for c B, into {{ref:eq:faraday-step}} and {{ref:eq:ampere-step}} without current, and write κ for the vector with components 2 sin($k_a$ ds/2). Faraday's half-step gives $2 sin(ω dt/2) B₀ = S κ × E₀$, Ampère–Maxwell's gives $−2 sin(ω dt/2) E₀ = S κ × B₀$, and together
+times the wave itself, and the difference over one step is −2i sin(ω dt/2). Put a plane wave with amplitudes E₀ and B₀, the latter for c B, into {{ref:eq:faraday-step}} and {{ref:eq:ampere-step}} without current, and write κ for the vector with components 2 sin(k_a ds/2). Faraday's half-step gives 2 sin(ω dt/2) B₀ = S κ × E₀, Ampère–Maxwell's gives −2 sin(ω dt/2) E₀ = S κ × B₀, and together
 
 −4 sin²(ω dt/2) E₀ = S² κ × (κ × E₀) = S² (κ (κ · E₀) − |κ|² E₀).
 
-A wave carries no charge, so its discrete divergence vanishes, $κ · E₀ = 0$ (proved for the scheme in {{ref:sec:gauss}}), and the relation between ω and k on the grid is
+A wave carries no charge, so its discrete divergence vanishes, κ · E₀ = 0 (proved for the scheme in {{ref:sec:gauss}}), and the relation between ω and k on the grid is
 
 sin(ω dt/2) = S σ,  σ² = Σ_a sin²(k_a ds/2).  {#eq:dispersion}
 
 This is the scheme's *dispersion relation*, the same as `dispersion.py` states, and exact for every wave the grid holds.
 
-For each k, σ lies between 0 and √d on d axes, and reaches √d only for the wave with $k_a$ ds = π along every axis: the checkerboard, whose sign alternates from each node to the next along every axis, the shortest wave the grid holds, running along the cell's diagonal. If S σ ≤ 1, {{ref:eq:dispersion}} has a real ω and the wave keeps its size. If S σ > 1, the sine of a real angle cannot reach it, and ω dt/2 = π/2 ± i arcosh(S σ): the wave is multiplied at each step by $e^{∓2 arcosh(S σ)}$, and one of the two grows as
+For each k, σ lies between 0 and √d on d axes, and reaches √d only for the wave with k_a ds = π along every axis: the checkerboard, whose sign alternates from each node to the next along every axis, the shortest wave the grid holds, running along the cell's diagonal. If S σ ≤ 1, {{ref:eq:dispersion}} has a real ω and the wave keeps its size. If S σ > 1, the sine of a real angle cannot reach it, and ω dt/2 = π/2 ± i arcosh(S σ): the wave is multiplied at each step by e^{∓2 arcosh(S σ)}, and one of the two grows as
 
 g = (S σ + √(S² σ² − 1))².  {#eq:growth}
 
@@ -82,14 +82,14 @@ No wave grows at any S if and only if S √d ≤ 1, that is
 
 S = c dt/ds ≤ 1/√d,  {#eq:cfl}
 
-1 on a line, 1/√2 ≈ 0.7071 on a plane and 1/√3 ≈ 0.5774 in space. This is the {{define:Courant–Friedrichs–Lewy condition}} for the Yee grid ({{ref:fig:stability}}). Past it the checkerboard grows first: at S = 1.01 on a line by a factor {{eval:inte.number(inte.growth_per_step(1.01), 4)}} at every step, so that a rounding error of 10⁻¹⁶ V/m reaches 1 V/m in about 130 steps. On cells whose sides $Δx_a$ differ from axis to axis, the same analysis, each difference along a divided by $Δx_a$, gives $(1/(c dt))² sin²(ω dt/2) = Σ_a (1/Δx_a²) sin²(k_a Δx_a/2)$ and the condition c dt ≤ 1/√(Σ_a 1/Δx_a²), with the checkerboard again the first wave to grow; the engine's cells have one side ds on every axis, and the two reduce to {{ref:eq:dispersion}} and {{ref:eq:cfl}}.
+1 on a line, 1/√2 ≈ 0.7071 on a plane and 1/√3 ≈ 0.5774 in space. This is the {{define:Courant–Friedrichs–Lewy condition}} for the Yee grid ({{ref:fig:stability}}). Past it the checkerboard grows first: at S = 1.01 on a line by a factor {{eval:inte.number(inte.growth_per_step(1.01), 4)}} at every step, so that a rounding error of 10⁻¹⁶ V/m reaches 1 V/m in about 130 steps. On cells whose sides Δx_a differ from axis to axis, the same analysis, each difference along a divided by Δx_a, gives (1/(c dt))² sin²(ω dt/2) = Σ_a (1/Δx_a²) sin²(k_a Δx_a/2) and the condition c dt ≤ 1/√(Σ_a 1/Δx_a²), with the checkerboard again the first wave to grow; the engine's cells have one side ds on every axis, and the two reduce to {{ref:eq:dispersion}} and {{ref:eq:cfl}}.
 
 ::: figure stability
 {{svg:inte.stability}}
 The factor by which one step multiplies the fastest-growing wave, against the Courant number, from {{ref:eq:growth}} with σ = √d: exactly 1 up to S = 1/√3 in space, 1/√2 on a plane and 1 on a line, and growing steeply past each. The blue dots are the growth the line shows when stepped past its limit, measured over ten steps once the growing wave dominates: {{eval:inte.number(inte.measured_growth(1.02)[0], 4)}} at S = 1.02 against {{eval:inte.number(inte.growth_per_step(1.02), 4)}} from {{ref:eq:growth}}, a little below it because neighbouring waves that grow more slowly share the field.
 :::
 
-At the limit itself the stable side is reached only just. With S σ = 1, ω dt = π, and the two roots of the step coincide at −1; a scheme with a repeated root admits solutions that grow in proportion to the number of steps. On a line at S = 1, {{ref:eq:line-faraday}} and {{ref:eq:line-steps}} combine into E(i, n + 1) = E(i + 1, n) + E(i − 1, n) − E(i, n − 1), and the checkerboard $E(i, n) = (−1)^i a_n$ obeys $a_{n+1} + 2 a_n + a_{n−1} = 0$, whose solutions are (−1)ⁿ (α + β n). The engine meets this growth in its account of rounding at the limit, which lets an error made m steps ago reach as many as 2 (2m + 3) values and so grows linearly with the run ({{ref:sec:energy}}).
+At the limit itself the stable side is reached only just. With S σ = 1, ω dt = π, and the two roots of the step coincide at −1; a scheme with a repeated root admits solutions that grow in proportion to the number of steps. On a line at S = 1, {{ref:eq:line-faraday}} and {{ref:eq:line-steps}} combine into E(i, n + 1) = E(i + 1, n) + E(i − 1, n) − E(i, n − 1), and the checkerboard E(i, n) = (−1)^i a_n obeys a_{n+1} + 2 a_n + a_{n−1} = 0, whose solutions are (−1)ⁿ (α + β n). The engine meets this growth in its account of rounding at the limit, which lets an error made m steps ago reach as many as 2 (2m + 3) values and so grows linearly with the run ({{ref:sec:energy}}).
 
 The engine enforces {{ref:eq:cfl}} where the grid is made: `YeeGrid` refuses a Courant number past the limit, and judges it on the exact value of the float given, comparing n² d with m² in integers for S = n/m (`courant_against_limit`, A11.36):
 
@@ -123,17 +123,17 @@ Interactive. A Gaussian pulse 4 cells wide on a periodic line of 200 cells, rele
 
 ## Dispersion: the speed of each wave {#sec:dispersion}
 
-The dispersion relation {{ref:eq:dispersion}} gives the grid's frequency for each wave, and with it the speed at which the wave's crests travel, the phase speed $v_p$ = ω/|k|. Write N = λ/ds for the number of cells a wavelength and n for the unit vector of the wave's direction, so that $k_a$ ds/2 = π $n_a$/N. Light's own frequency is c|k|, and c|k| dt/2 = S π/N, so
+The dispersion relation {{ref:eq:dispersion}} gives the grid's frequency for each wave, and with it the speed at which the wave's crests travel, the phase speed v_p = ω/|k|. Write N = λ/ds for the number of cells a wavelength and n for the unit vector of the wave's direction, so that k_a ds/2 = π n_a/N. Light's own frequency is c|k|, and c|k| dt/2 = S π/N, so
 
 v_p/c = arcsin(S σ) / (S π/N),  σ² = Σ_a sin²(π n_a/N).  {#eq:phase-speed}
 
 This is the ratio `dispersion.phase_error` computes, less 1, as a proven range: the arcsine is bracketed by moving a float guess outward until the sine's own proven range holds the target (A11.38). On a line at S = 1, σ = sin(π/N) and arcsin(sin(π/N)) = π/N: every wave runs at c, and the scheme is exact on its nodes, the discrete form of d'Alembert's solution (A11.37). Everywhere else the grid's waves run slow, and how slow depends on each wave's length and direction: the grid's {{define:numerical dispersion}}.
 
-The size of the error follows from the series sin x = x − x³/6 + … and arcsin x = x + x³/6 + …. With θ = π/N, $σ² = θ² − (θ⁴/3) Σ n_a⁴ + …$, so $σ = θ (1 − (θ²/6) Σ n_a⁴) + …$, and $arcsin(S σ) = S θ (1 − (θ²/6) Σ n_a⁴ + S² θ²/6) + …$. Dividing by S θ,
+The size of the error follows from the series sin x = x − x³/6 + … and arcsin x = x + x³/6 + …. With θ = π/N, σ² = θ² − (θ⁴/3) Σ n_a⁴ + …, so σ = θ (1 − (θ²/6) Σ n_a⁴) + …, and arcsin(S σ) = S θ (1 − (θ²/6) Σ n_a⁴ + S² θ²/6) + …. Dividing by S θ,
 
 v_p/c − 1 = −(π²/(6N²)) (Σ_a n_a⁴ − S²) + O(N⁻⁴).  {#eq:anisotropy}
 
-The error falls as 1/N², the second order of {{ref:sec:order}} seen in a wave. It depends on the direction through $Σ n_a⁴$, which is 1 along an axis and 1/d along the cell's diagonal: the grid is *anisotropic*, slowest along its axes. And it shrinks as S approaches the limit, vanishing along the diagonal at S = 1/√d. At S = 0.5 and 20 cells a wavelength a wave along an axis runs slow by {{eval:inte.number(-100 * dispersion.phase_error(20, 0.5, (1.0,)).value, 4)}} per cent, against {{eval:inte.number(100 * math.pi**2 * 0.75 / 2400, 4)}} per cent from the leading term of {{ref:eq:anisotropy}}; along a plane's diagonal by {{eval:inte.number(-100 * dispersion.phase_error(20, 0.5, dispersion.diagonal(2)).value, 4)}} per cent, and along space's by {{eval:inte.number(-100 * dispersion.phase_error(20, 0.5, dispersion.diagonal(3)).value, 4)}} per cent ({{ref:fig:dispersion}}). Solving {{ref:eq:anisotropy}} for N, a phase error ε along an axis needs N = π √((1 − S²)/(6ε)) cells a wavelength: 11 for one per cent at S = 0.5, 35 for a tenth of a per cent.
+The error falls as 1/N², the second order of {{ref:sec:order}} seen in a wave. It depends on the direction through Σ n_a⁴, which is 1 along an axis and 1/d along the cell's diagonal: the grid is *anisotropic*, slowest along its axes. And it shrinks as S approaches the limit, vanishing along the diagonal at S = 1/√d. At S = 0.5 and 20 cells a wavelength a wave along an axis runs slow by {{eval:inte.number(-100 * dispersion.phase_error(20, 0.5, (1.0,)).value, 4)}} per cent, against {{eval:inte.number(100 * math.pi * math.pi * 0.75 / 2400, 4)}} per cent from the leading term of {{ref:eq:anisotropy}}; along a plane's diagonal by {{eval:inte.number(-100 * dispersion.phase_error(20, 0.5, dispersion.diagonal(2)).value, 4)}} per cent, and along space's by {{eval:inte.number(-100 * dispersion.phase_error(20, 0.5, dispersion.diagonal(3)).value, 4)}} per cent ({{ref:fig:dispersion}}). Solving {{ref:eq:anisotropy}} for N, a phase error ε along an axis needs N = π √((1 − S²)/(6ε)) cells a wavelength: 11 for one per cent at S = 0.5, 35 for a tenth of a per cent.
 
 ::: figure dispersion
 {{svg:inte.dispersion_error}}
@@ -150,14 +150,14 @@ The engine's Gaussian on a line shows the same effect, smaller because the Gauss
 
 ::: figure pulse
 {{svg:inte.pulse}}
-Left: the pulse after light has run 150 cells each way, near x = 150, where the half that left x = 100 to the left arrives round the periodic line. Pink, nature's; blue, the grid at S = 0.5 after 300 steps, slow and trailing ripples on its right; amber, the grid at S = 1 after 150 steps, on nature's curve. Right: the largest |$E_y$| on the line after each step, on a log scale. At S = 1 it stays near the pulse's 0.5 V/m. At S = 1.01 and 1.05 the line, stepped by hand past the engine's refusal, holds the pulse for a while; the checkerboard grows from the rounding at the rate of {{ref:eq:growth}} (dashed) until it swamps the pulse.
+Left: the pulse after light has run 150 cells each way, near x = 150, where the half that left x = 100 to the left arrives round the periodic line. Pink, nature's; blue, the grid at S = 0.5 after 300 steps, slow and trailing ripples on its right; amber, the grid at S = 1 after 150 steps, on nature's curve. Right: the largest |E_y| on the line after each step, on a log scale. At S = 1 it stays near the pulse's 0.5 V/m. At S = 1.01 and 1.05 the line, stepped by hand past the engine's refusal, holds the pulse for a while; the checkerboard grows from the rounding at the rate of {{ref:eq:growth}} (dashed) until it swamps the pulse.
 :::
 
 ## Gauss's law, kept exactly {#sec:gauss}
 
 Maxwell's curl equations carry Gauss's law with them: the divergence of a curl is zero, so ∂(∇ · E)/∂t = −∇ · J/ε₀, and with charge conservation, ∂ρ/∂t = −∇ · J, the quantity ∇ · E − ρ/ε₀ never changes. If it is zero at the start, Gauss's law holds forever. The Yee grid keeps this exactly, by its geometry.
 
-Define the discrete divergence of E at a node as the sum over the axes of the differences of $E_a$ across the node, $δ · E = Σ_a δ_a E_a$, each $δ_a$ the difference across one cell along a. The proof rests on one fact: differences along two different axes commute,
+Define the discrete divergence of E at a node as the sum over the axes of the differences of E_a across the node, δ · E = Σ_a δ_a E_a, each δ_a the difference across one cell along a. The proof rests on one fact: differences along two different axes commute,
 
 δ_a δ_b F = δ_b δ_a F,  {#eq:commute}
 
@@ -175,12 +175,12 @@ In floating point the identity holds to rounding. The engine's `YeeGrid.divergen
 
 {{session}}
 >>> plane = YeeGrid((32, 32), 1.0, 0.5, polarization="in plane")
->>> painted = plane.paint_swirl("E", 2, lambda p: math.exp(-((p[0] - 16) ** 2 + (p[1] - 16) ** 2) / 8))
+>>> painted = plane.paint_swirl("E", 2, lambda p: math.exp(-((p[0] - 16) * (p[0] - 16) + (p[1] - 16) * (p[1] - 16)) / 8))
 >>> for _ in range(100): plane.step()
 >>> max(map(abs, plane.divergence()))
 {{/session}}
 
-A bump of $E_x$ painted directly holds a divergence of {{eval:inte.number(inte.bump_divergence()[0], 3)}} V/m per cell at its flanks, a charge that nobody placed, and {{ref:eq:gauss-step}} keeps it: after 100 steps the divergence differs from its start by {{eval:inte.number(inte.bump_divergence()[1], 2)}} V/m per cell, while the field round it has rung and spread. The grid cannot remove a charge once it holds one, which is why the scene refuses to paint E along the grid's own axes except as a swirl (A11.50). At a conducting wall the engine reads the divergence as zero, the field there ending on the charge the wall's surface holds (A11.41). The sources the engine's grid takes are currents given in advance, sheets on a line, lines on a plane and current elements in space (`current_kicks`); charges that move under the grid's own field, whose current must be deposited so that its divergence matches the charge's motion, are open work (A11.40, A11.47).
+A bump of E_x painted directly holds a divergence of {{eval:inte.number(inte.bump_divergence()[0], 3)}} V/m per cell at its flanks, a charge that nobody placed, and {{ref:eq:gauss-step}} keeps it: after 100 steps the divergence differs from its start by {{eval:inte.number(inte.bump_divergence()[1], 2)}} V/m per cell, while the field round it has rung and spread. The grid cannot remove a charge once it holds one, which is why the scene refuses to paint E along the grid's own axes except as a swirl (A11.50). At a conducting wall the engine reads the divergence as zero, the field there ending on the charge the wall's surface holds (A11.41). The sources the engine's grid takes are currents given in advance, sheets on a line, lines on a plane and current elements in space (`current_kicks`); charges that move under the grid's own field, whose current must be deposited so that its divergence matches the charge's motion, are open work (A11.40, A11.47).
 
 ## The discrete energy, and the grid's rounding {#sec:energy}
 
@@ -196,7 +196,7 @@ W is an energy only if it is positive. Writing c Bⁿ⁻½ = c Bⁿ⁺½ + S δ 
 
 with P the plain energy at the same moment. Below the limit, S√d < 1, W is equivalent to the plain energy, and since W is kept, no solution can grow beyond the factor √((1 + S√d)/(1 − S√d)) in size: the proof of stability {{ref:sec:order}} needed, and the counterpart of Courant, Friedrichs and Lewy's factor 1 − 1/κ². At the limit the lower bound is zero and the proof fails, as the linear growth of {{ref:sec:cfl}} says it must.
 
-The engine uses {{ref:eq:energy-bounds}} to bound its rounding (A11.39). The grid holds floats, and each half-step rounds each value it writes by at most γ₇(1 + 4S) times the largest value it reads, $γ_n$ = n u/(1 − n u), Higham's bound on n roundings in turn. The scheme is linear, so the error each half-step makes is carried by the scheme itself, and by the kept energy its size grows by at most κ = √((1 + S√d)/(1 − S√d)) over any number of whole steps, and by 1 + 2S√d across a lone half-step. `GridRounding` sums each half-step's error in this way into one radius that holds every value on the grid. On a line at S = 1, where W no longer bounds every wave, it counts instead: an error made m steps ago reaches at most 2(2m + 3) values, each no larger than itself, which is the linear growth of the limit. The pulse of {{ref:fig:pulse}} after 150 steps at S = 0.5 carries a rounding radius of {{eval:inte.number(inte.radius_after(0.5, 150), 2)}} V/m; at S = 1, by the count, {{eval:inte.number(inte.radius_after(1.0, 150), 2)}} V/m. As S approaches 1/√d on a plane or in space, κ grows without bound, and the radius with it.
+The engine uses {{ref:eq:energy-bounds}} to bound its rounding (A11.39). The grid holds floats, and each half-step rounds each value it writes by at most γ₇(1 + 4S) times the largest value it reads, γ_n = n u/(1 − n u), Higham's bound on n roundings in turn. The scheme is linear, so the error each half-step makes is carried by the scheme itself, and by the kept energy its size grows by at most κ = √((1 + S√d)/(1 − S√d)) over any number of whole steps, and by 1 + 2S√d across a lone half-step. `GridRounding` sums each half-step's error in this way into one radius that holds every value on the grid. On a line at S = 1, where W no longer bounds every wave, it counts instead: an error made m steps ago reaches at most 2(2m + 3) values, each no larger than itself, which is the linear growth of the limit. The pulse of {{ref:fig:pulse}} after 150 steps at S = 0.5 carries a rounding radius of {{eval:inte.number(inte.radius_after(0.5, 150), 2)}} V/m; at S = 1, by the count, {{eval:inte.number(inte.radius_after(1.0, 150), 2)}} V/m. As S approaches 1/√d on a plane or in space, κ grows without bound, and the radius with it.
 
 ## What the engine proves on a grid, and what it does not {#sec:proves}
 
@@ -223,9 +223,9 @@ Two things are absent from the grid on main. It holds vacuum alone: a permittivi
 
 A grid ends, and the end must behave. The engine offers three edges for each axis (A11.41). A periodic axis wraps, as the lines of this interlude do. A conducting wall sets the tangential E to zero on it, Yee's own boundary condition, for which he chose the grid so that the conductor's surfaces contain the places where the tangential E components are defined.[@yee1966numerical, 303] A wall reflects every wave whole, inverted in E. An absorbing edge must take in a wave leaving the grid as though the grid went on.
 
-{{chronology:mur1981}}The first answer was a boundary condition. A wave W leaving through the plane x = 0 at normal incidence obeys the one-way wave equation $(∂_x − c⁻¹ ∂_t) W = 0$ there, and Mur in 1981 took this as his first approximation, with a second from the next term in the expansion of the square root that relates the wave's components along and across the boundary, the method, he wrote, "similar to the scalar derivation of Engquist and Majda".[@mur1981absorbing, 378–379] Discretized with centred differences, each condition is second-order accurate; each absorbs best at normal incidence and reflects more as the wave grazes the boundary.
+{{chronology:mur1981}}The first answer was a boundary condition. A wave W leaving through the plane x = 0 at normal incidence obeys the one-way wave equation (∂_x − c⁻¹ ∂_t) W = 0 there, and Mur in 1981 took this as his first approximation, with a second from the next term in the expansion of the square root that relates the wave's components along and across the boundary, the method, he wrote, "similar to the scalar derivation of Engquist and Majda".[@mur1981absorbing, 378–379] Discretized with centred differences, each condition is second-order accurate; each absorbs best at normal incidence and reflects more as the wave grazes the boundary.
 
-{{chronology:berenger1994}}Berenger in 1994 changed the question: in place of a condition at the edge he placed a layer of artificial absorbing material, and constructed it so that a wave entering from vacuum at any angle passes in without reflection, a {{define:perfectly matched layer}}.[@berenger1994perfectly; @johnson2021notes, 3–4] On a line the matching is a one-line calculation. A medium with an electric conductivity $σ_e$ and a magnetic conductivity $σ_m$ has, for a wave $e^{−iωt}$, the effective constants $ε₀ + iσ_e/ω$ and $μ₀ + iσ_m/ω$, and the impedance
+{{chronology:berenger1994}}Berenger in 1994 changed the question: in place of a condition at the edge he placed a layer of artificial absorbing material, and constructed it so that a wave entering from vacuum at any angle passes in without reflection, a {{define:perfectly matched layer}}.[@berenger1994perfectly; @johnson2021notes, 3–4] On a line the matching is a one-line calculation. A medium with an electric conductivity σ_e and a magnetic conductivity σ_m has, for a wave e^{−iωt}, the effective constants ε₀ + iσ_e/ω and μ₀ + iσ_m/ω, and the impedance
 
 Z = √((μ₀ + iσ_m/ω)/(ε₀ + iσ_e/ω)),  {#eq:impedance}
 
@@ -235,11 +235,11 @@ which equals the vacuum's √(μ₀/ε₀) at every frequency when
 
 A wave meets no change of impedance at the layer's face and does not reflect; inside, it decays. On the grid the match is no longer perfect, since the grid solves the equations only approximately, and the absorption is turned on gradually, a quadratic or cubic rise, to keep the reflection small.[@johnson2021notes, 14–15]
 
-The engine's absorbing layer is a graded electric loss alone (A11.41): within `layer` cells of the edge the damping α = loss (depth/layer)³ enters the Ampère–Maxwell half-step as Eⁿ⁺¹ = ((1 − α)/(1 + α)) Eⁿ + ΔE/(1 + α), and the discrete energy falls by α |Eⁿ⁺¹ + Eⁿ|²/2 at each step, so the layer can only take energy out. With $σ_m$ = 0 it is unmatched, and by {{ref:eq:impedance}} its impedance differs from the vacuum's: it reflects. The assumption's text says the reflection is "measured and declared", but no code on main measures it. It was measured for this interlude by `layer_return` in `tools/book_figures/inte.py`: a Gaussian 4 cells wide is released from rest at the middle of a line of 400 cells with an absorbing layer at each end, its two halves meet the two layers together, and after 600 steps at S = 0.5, when what the layers return has come back inside and none has met them again, the sum of $E_y²$ and $c B_z²$ over the cells inside the layers is divided by the same sum at the start. The share of the energy returned is steady from step 550 to step 750, so the reading does not depend on the step chosen. The default layer, 12 cells with loss up to 0.5, returns {{eval:inte.number(100 * inte.layer_return(12, 0.5), 3)}} per cent of its energy; a layer of 24 cells returns {{eval:inte.number(100 * inte.layer_return(24, 0.5), 3)}} per cent, and one of 48 cells with loss up to 0.1, {{eval:inte.number(100 * inte.layer_return(48, 0.1), 3)}} per cent. The engine's notes name a matched layer with magnetic loss as open work; until it is built, every run with an absorbing edge carries a reflection of this order, and the engine's estimate by refinement does not see it, since a refined run reflects alike.
+The engine's absorbing layer is a graded electric loss alone (A11.41): within `layer` cells of the edge the damping α = loss (depth/layer)³ enters the Ampère–Maxwell half-step as Eⁿ⁺¹ = ((1 − α)/(1 + α)) Eⁿ + ΔE/(1 + α), and the discrete energy falls by α |Eⁿ⁺¹ + Eⁿ|²/2 at each step, so the layer can only take energy out. With σ_m = 0 it is unmatched, and by {{ref:eq:impedance}} its impedance differs from the vacuum's: it reflects. The assumption's text says the reflection is "measured and declared", but no code on main measures it. It was measured for this interlude by `layer_return` in `tools/book_figures/inte.py`: a Gaussian 4 cells wide is released from rest at the middle of a line of 400 cells with an absorbing layer at each end, its two halves meet the two layers together, and after 600 steps at S = 0.5, when what the layers return has come back inside and none has met them again, the sum of E_y² and c B_z² over the cells inside the layers is divided by the same sum at the start. The share of the energy returned is steady from step 550 to step 750, so the reading does not depend on the step chosen. The default layer, 12 cells with loss up to 0.5, returns {{eval:inte.number(100 * inte.layer_return(12, 0.5), 3)}} per cent of its energy; a layer of 24 cells returns {{eval:inte.number(100 * inte.layer_return(24, 0.5), 3)}} per cent, and one of 48 cells with loss up to 0.1, {{eval:inte.number(100 * inte.layer_return(48, 0.1), 3)}} per cent. The engine's notes name a matched layer with magnetic loss as open work; until it is built, every run with an absorbing edge carries a reflection of this order, and the engine's estimate by refinement does not see it, since a refined run reflects alike.
 
 ## Conclusion {-}
 
-Yee's scheme places E on the edges of each cell and c B on its faces, half a step apart in time, so that every difference is centred and the scheme is second order in space and time. Plane waves reveal everything else. Each obeys sin(ω dt/2) = S σ exactly; no wave grows if and only if S ≤ 1/√d, the condition whose necessity Courant, Friedrichs and Lewy proved in 1928 from the domains of dependence and whose sufficiency they proved by an energy identity; past it the checkerboard grows by (S√d + √(S²d − 1))² a step. Every wave runs slow except along a line at S = 1, by $π² (Σ n_a⁴ − S²)/(6N²)$ for N cells a wavelength, slowest along the axes; the shortest waves stand still, and trail a pulse as the ripples Yee saw in 1966. The discrete divergence of the discrete curl vanishes identically, so Gauss's law is kept to rounding; a discrete energy is kept exactly, which bounds the growth of every error and gives the engine one proven radius for its rounding. The engine proves the phase error of every wave and the error of a Gaussian pulse in vacuum; it estimates every other run by refinement, labelled; its absorbing layer reflects a third of a short pulse's energy, unmeasured by its own code; and its grid holds vacuum alone. {{ref:ch:20}} puts glass on the grid, and with it the question of what the dispersion relation proves in a medium.
+Yee's scheme places E on the edges of each cell and c B on its faces, half a step apart in time, so that every difference is centred and the scheme is second order in space and time. Plane waves reveal everything else. Each obeys sin(ω dt/2) = S σ exactly; no wave grows if and only if S ≤ 1/√d, the condition whose necessity Courant, Friedrichs and Lewy proved in 1928 from the domains of dependence and whose sufficiency they proved by an energy identity; past it the checkerboard grows by (S√d + √(S²d − 1))² a step. Every wave runs slow except along a line at S = 1, by π² (Σ n_a⁴ − S²)/(6N²) for N cells a wavelength, slowest along the axes; the shortest waves stand still, and trail a pulse as the ripples Yee saw in 1966. The discrete divergence of the discrete curl vanishes identically, so Gauss's law is kept to rounding; a discrete energy is kept exactly, which bounds the growth of every error and gives the engine one proven radius for its rounding. The engine proves the phase error of every wave and the error of a Gaussian pulse in vacuum; it estimates every other run by refinement, labelled; its absorbing layer reflects a third of a short pulse's energy, unmeasured by its own code; and its grid holds vacuum alone. {{ref:ch:20}} puts glass on the grid, and with it the question of what the dispersion relation proves in a medium.
 
 ## Problems
 
@@ -250,21 +250,21 @@ The factor i sin(k ds)/ds, zero at k ds = π: the checkerboard is invisible to t
 :::
 
 ::: problem tm-dispersion derivation
-On a plane holding $E_z$ with $c B_x$ and $c B_y$ (the engine's polarization "across"), write the two half-steps and derive the dispersion relation directly, without the vector identity. Show that it agrees with {{ref:eq:dispersion}} with σ² = sin²($k_x$ ds/2) + sin²($k_y$ ds/2).
+On a plane holding E_z with c B_x and c B_y (the engine's polarization "across"), write the two half-steps and derive the dispersion relation directly, without the vector identity. Show that it agrees with {{ref:eq:dispersion}} with σ² = sin²(k_x ds/2) + sin²(k_y ds/2).
 ::: shows
-Faraday's for $c B_x$ and $c B_y$ from differences of $E_z$ along y and x, Ampère–Maxwell's for $E_z$ from both; substituting the plane wave, $4 sin²(ω dt/2) E_z = S² (κ_x² + κ_y²) E_z$ for the amplitudes.
+Faraday's for c B_x and c B_y from differences of E_z along y and x, Ampère–Maxwell's for E_z from both; substituting the plane wave, 4 sin²(ω dt/2) E_z = S² (κ_x² + κ_y²) E_z for the amplitudes.
 :::
 
 ::: problem commute derivation
 Prove {{ref:eq:commute}} on a periodic grid, and show that the proof of {{ref:eq:divcurl}} survives a cell side that changes from one cell to the next along an axis, each difference divided by its own side.
 ::: shows
-Both orders give the four corner values with alternating signs; with unequal sides each difference is divided by its own side, and $δ_a(δ_b F/ds_b)/ds_a$ still commutes since $ds_b$ depends only on the b index: the identity needs a rectilinear grid, and a uniform one is not required.
+Both orders give the four corner values with alternating signs; with unequal sides each difference is divided by its own side, and δ_a(δ_b F/ds_b)/ds_a still commutes since ds_b depends only on the b index: the identity needs a rectilinear grid, and a uniform one is not required.
 :::
 
 ::: problem group-velocity derivation
 Differentiate {{ref:eq:dispersion}} on a line to obtain {{ref:eq:group}}. Find the group velocity at N = 4 and S = 0.5, and the distance a group of such waves falls behind light over 95 steps.
 ::: shows
-cos(ω dt/2) (dt/2) dω = S cos(k ds/2)(ds/2) dk; at N = 4, $v_g$/c = cos(π/4)/√(1 − 0.25 × 0.5) = 0.756; light runs 47.5 cells in 95 steps, the group 35.9, falling about 11.6 cells behind.
+cos(ω dt/2) (dt/2) dω = S cos(k ds/2)(ds/2) dk; at N = 4, v_g/c = cos(π/4)/√(1 − 0.25 × 0.5) = 0.756; light runs 47.5 cells in 95 steps, the group 35.9, falling about 11.6 cells behind.
 :::
 
 ::: problem yee-criterion derivation
@@ -280,19 +280,19 @@ A phase error ε gives 2π × 100 ε radians, so ε < 1.6 × 10⁻⁴; N = π �
 :::
 
 ::: problem matched-layer derivation
-Derive {{ref:eq:impedance}} from Maxwell's curl equations with an electric current $σ_e$ E and a magnetic current $σ_m$ H, and show that {{ref:eq:matched}} makes the layer's impedance equal the vacuum's at every frequency. What is the reflection at the face of a sharp layer with $σ_m$ = 0 and $σ_e$/(ω ε₀) = 1?
+Derive {{ref:eq:impedance}} from Maxwell's curl equations with an electric current σ_e E and a magnetic current σ_m H, and show that {{ref:eq:matched}} makes the layer's impedance equal the vacuum's at every frequency. What is the reflection at the face of a sharp layer with σ_m = 0 and σ_e/(ω ε₀) = 1?
 ::: shows
-For $e^{−iωt}$, −iωε₀E + $σ_e$ E = ∇ × H and −iωμ₀H + $σ_m$ H = −∇ × E give $ε₀(1 + iσ_e/(ωε₀))$ and $μ₀(1 + iσ_m/(ωμ₀))$; equal ratios cancel in Z. With $σ_m$ = 0, Z = Z₀/√(1 + i), and r = (Z − Z₀)/(Z + Z₀), |r|² ≈ 0.047 for the energy.
+For e^{−iωt}, −iωε₀E + σ_e E = ∇ × H and −iωμ₀H + σ_m H = −∇ × E give ε₀(1 + iσ_e/(ωε₀)) and μ₀(1 + iσ_m/(ωμ₀)); equal ratios cancel in Z. With σ_m = 0, Z = Z₀/√(1 + i), and r = (Z − Z₀)/(Z + Z₀), |r|² ≈ 0.047 for the energy.
 :::
 
 ::: problem blow-up computational
-In the applet of {{ref:fig:courant-applet}}, set S = 1.01 and run. Read the step at which the largest |$E_y$| first passes 1 V/m above the pulse's own size, and compare it with the number of steps a growth of {{eval:inte.number(inte.growth_per_step(1.01), 4)}} a step takes to carry the unit roundoff, 1.1 × 10⁻¹⁶, to 1.
+In the applet of {{ref:fig:courant-applet}}, set S = 1.01 and run. Read the step at which the largest |E_y| first passes 1 V/m above the pulse's own size, and compare it with the number of steps a growth of {{eval:inte.number(inte.growth_per_step(1.01), 4)}} a step takes to carry the unit roundoff, 1.1 × 10⁻¹⁶, to 1.
 ::: shows
 ln(1/u)/ln g = 36.7/0.283 ≈ 130 steps; the applet's blow-up within some tens of steps of that, the seed being the rounding of the first steps, of the order of u times the pulse's size.
 :::
 
 ::: problem divergence computational
-With the engine's `YeeGrid` on a plane of 32 × 32 cells, paint a bump of $E_x$ and read `divergence()` before and after 100 steps; then paint the same field as `paint_swirl` of a potential and repeat. Explain both results from {{ref:eq:gauss-step}}.
+With the engine's `YeeGrid` on a plane of 32 × 32 cells, paint a bump of E_x and read `divergence()` before and after 100 steps; then paint the same field as `paint_swirl` of a potential and repeat. Explain both results from {{ref:eq:gauss-step}}.
 ::: shows
 The bump's divergence unchanged to about 10⁻¹⁶, the charge kept forever; the swirl's divergence zero to about 10⁻¹⁶ before and after, by {{ref:eq:divcurl}}.
 :::

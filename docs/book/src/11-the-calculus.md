@@ -231,40 +231,78 @@ The rolling circle turns at a steady rate, and
 
 T = ∫₀^{φ_B} √(a/g) dφ = φ_B √(a/g).  {#eq:cycloid-time}
 
-With g = 9.820219 m/s², √(a/g) = 0.2415379 s and T = 2.412011 × 0.2415379 s = 0.5825921 s. The run gives 0.5825922 s.
+With g = 9.820219 m/s², √(a/g) = 0.2415379 s and T = 2.412011 × 0.2415379 s = 0.5825921 s.
 
-The other two wires give their times the same way. On the line, of length √2 m and slope 45 degrees, the bead has the steady quickening g/√2, so $√2 m = ½ (g/√2) t²$, $t² = 4 m/g$ and $t = 2 √(1 m/g)$ = 0.6382185 s. On the quarter circle of radius R the bead moves as a pendulum let go at 90 degrees from the vertical and timed to its lowest point: the time is $K(sin 45°) √(R/g)$ with K the complete elliptic integral of Chapter 8, K(sin 45°) = 1.854075, so 0.5916524 s. The cycloid wins by 9.06 ms over the circle and by 55.6 ms over the line. All three beads reach B with the same speed, $√(2 g × 1 m)$ = 4.43 m/s, since the speed depends only on the depth; the cycloid's advantage is in when the speed is gained.
+The other two wires give their times the same way. On the line, of length √2 m and slope 45 degrees, the bead has the steady quickening g/√2, so √2 m = ½ (g/√2) t², t² = 4 m/g and t = 2 √(1 m/g) = 0.6382185 s. On the quarter circle of radius R the bead moves as a pendulum let go at 90 degrees from the vertical and timed to its lowest point: the time is K(sin 45°) √(R/g) with K the complete elliptic integral of Chapter 8, K(sin 45°) = 1.854075, so 0.5916524 s. The cycloid wins by 9.06 ms over the circle and by 55.6 ms over the line. All three beads reach B with the same speed, √(2 g × 1 m) = 4.43 m/s, since the speed depends only on the depth; the cycloid's advantage is in when the speed is gained.
 
 ::: figure area
 {{svg:ch11.speeds_and_area}}
 The speed of each bead along its wire against time, read from the run, up to its arrival at B; all three arrive at 4.43 m/s. Under the cycloid's speed the area from 0 to 0.30 s is shaded: summed from the recorded speeds, it is the 0.427888 m the bead has gone along its wire. The strip from 0.30 to 0.35 s lies between the rectangle of the lowest speed in it (solid) and of the highest (dashed).
 :::
 
-The speed is the rate at which the distance along the wire grows, so by the fundamental theorem the distance gone is the area under the speed. {{ref:fig:area}} checks it on the run. The cycloid's bead has its speed recorded every 2 ms; the sum of thin trapezoids under those speeds from 0 to 0.30 s is 0.427888 m. Its recorded angle at 0.30 s, φ = 1.242041 rad, gives the distance along the cycloid from the cusp as $∫₀^φ 2a sin(ψ/2) dψ = 4a (1 − cos(φ/2))$ = 0.427889 m. In the next 0.05 s its speed rises from 2.7603 to 3.1442 m/s, and the distance it goes, 0.14774 m, lies between 2.7603 × 0.05 = 0.13802 m and 3.1442 × 0.05 = 0.15721 m, the two bounds in the first step of the proof of the fundamental theorem.
+The speed is the rate at which the distance along the wire grows, so by the fundamental theorem the distance traversed up to time t is s(t) = ∫₀ᵗ v(τ) dτ. On the cycloid, φ grows uniformly at rate √(g/a), and the exact arc length from the cusp to turn φ is
 
-Equation {{num:eq:descent-time}} states the problem fully. For a wire $y(x)$ from A to B, $ds = √(1 + y′²) dx$ and
+s(φ) = ∫₀^φ 2a sin(ψ/2) dψ = 4a (1 − cos(φ/2)).
 
-T[y] = ∫ (√(1 + y′(x)²) / √(2 g y(x))) dx,
+Over any short interval [t, t + h], the monotonicity of speed along the descending branch sandwiches s(t + h) − s(t) between v(t) h and v(t + h) h, the exact two bounds of the first step of the proof of the fundamental theorem.
 
-a number that depends on the whole function y. Bernoulli asked for the function that makes it least. Jakob Bernoulli's solution of 1697 attacked the problem in that form, by varying the curve over two neighbouring elements, and from his method and its generalisations by Euler and Lagrange grew the calculus of variations, and through it the principle of least action.
+Equation {{num:eq:descent-time}} states the problem in the language of functionals. For a wire y(x) descending from A = (0, 0) to B = (x_B, y_B), the arc element is ds = √(1 + y′²) dx and the descent time is
 
-A least value has a mark that can be tested on a run before any of that method is in hand. At the lowest point of an ordinary curve the slope is zero: a step h to either side raises the value by an amount of the order h², with no part of the order h. If the cycloid gives T[y] its least value, a wire bent from the cycloid by a small amount e should take longer by an amount of the order e², the same on either side, with no part proportional to e. {{ref:fig:family}} bends it. The depth of the cycloid at the turn φ is changed by $e (φ/φ_B)² (1 − φ/φ_B)$, which is zero at A and at B, so that every bent wire still joins the two points; e = +0.1 and +0.2 m bend the wire up, e = −0.1 and −0.2 m bend it down.
+T[y] = ∫₀^{x_B} F(y(x), y′(x)) dx,  with F(y, y′) = √(1 + y′²) / √(2 g y).  {#eq:functional}
+
+Bernoulli's optical analogy found a curve satisfying a local condition, yet it left open whether another curve might bypass the analogy and beat the cycloid. Jakob Bernoulli in 1697 attacked {{num:eq:functional}} directly by perturbing the curve locally, and Leonhard Euler and Joseph-Louis Lagrange turned that idea into the calculus of variations. Replace the candidate curve y(x) by a smooth one-parameter family y_ε(x) = y(x) + ε η(x) with η(0) = η(x_B) = 0 so every member joins A to B. If y minimizes T, the ordinary function g(ε) = T[y + ε η] attains a minimum at ε = 0, forcing its first derivative g′(0) to vanish for every admissible perturbation η.
+
+::: proof The Euler–Lagrange equation and Beltrami's identity
+1. Differentiate g(ε) = ∫₀^{x_B} F(y + ε η, y′ + ε η′) dx under the integral sign at ε = 0:
+
+   g′(0) = ∫₀^{x_B} (∂F/∂y · η(x) + ∂F/∂y′ · η′(x)) dx = 0.
+
+2. Integrate the second term by parts using the product rule and the endpoint condition η(0) = η(x_B) = 0:
+
+   ∫₀^{x_B} (∂F/∂y′) η′ dx = [η ∂F/∂y′]₀^{x_B} − ∫₀^{x_B} η (d/dx)(∂F/∂y′) dx = −∫₀^{x_B} η (d/dx)(∂F/∂y′) dx.
+
+3. Collect the integrand:
+
+   ∫₀^{x_B} η(x) [∂F/∂y − (d/dx)(∂F/∂y′)] dx = 0  for every smooth η with η(0) = η(x_B) = 0.
+
+4. By the fundamental lemma of the calculus of variations, if a continuous function h(x) satisfies ∫ h(x) η(x) dx = 0 for every smooth η vanishing at the endpoints, then h(x) = 0 identically (otherwise h keeps one sign on some subinterval [α, β], and picking a positive bump η supported in (α, β) makes the integral strictly nonzero). Therefore any smooth stationary curve satisfies the Euler–Lagrange equation
+
+   ∂F/∂y − (d/dx)(∂F/∂y′) = 0.  {#eq:el-preview}
+
+5. When F(y, y′) does not depend explicitly on x, differentiate H_B = F − y′ ∂F/∂y′ along y(x):
+
+   d/dx (F − y′ ∂F/∂y′) = (∂F/∂y) y′ + (∂F/∂y′) y″ − y″ (∂F/∂y′) − y′ (d/dx)(∂F/∂y′) = y′ [∂F/∂y − (d/dx)(∂F/∂y′)] = 0.
+
+   Hence Beltrami's first integral holds along every stationary curve:
+
+   F − y′ ∂F/∂y′ = C  (a constant).  {#eq:beltrami}
+:::
+
+::: example beltrami-brachistochrone Solving the brachistochrone directly by Beltrami's identity
+Substitute F(y, y′) = √((1 + y′²)/(2 g y)) into {{num:eq:beltrami}}. First compute
+
+∂F/∂y′ = y′ / √(2 g y (1 + y′²)).
+
+Then Beltrami's first integral simplifies immediately to
+
+F − y′ ∂F/∂y′ = (1 + y′² − y′²) / √(2 g y (1 + y′²)) = 1 / √(2 g y (1 + y′²)) = C.
+
+Squaring and setting c = 1/(2 g C²) gives y (1 + y′²) = c, or
+
+dx/dy = 1/y′ = √(y/(c − y)),
+
+which is {{num:eq:cycloid-de}} without any appeal to optics. The same identity solves the minimal surface of revolution formed by a soap film stretched between two coaxial rings: minimizing area 2π ∫ y √(1 + y′²) dx sets F = y √(1 + y′²), giving y / √(1 + y′²) = C and hence y(x) = C cosh((x − x₀)/C), the catenary.
+:::
+
+Because g′(0) = 0 at a stationary curve, Taylor's expansion of the descent time along any perturbation y + ε η lacks a linear term in ε: the excess time begins at order ε², symmetric on either side of the cycloid, while odd departures enter only at order ε³. {{ref:fig:family}} illustrates this quadratic valley on a one-parameter family of wires displaced vertically from the cycloid by e (φ/φ_B)² (1 − φ/φ_B), vanishing at A and B.
 
 ::: figure family
 {{svg:ch11.family}}
 Left: the cycloid from A to B (blue) and the four wires bent from it by e = +0.2 m (amber), +0.1 m (green), −0.1 m (violet) and −0.2 m (pink), a bead of 1 kg let go from rest at A on each. Right: the time each bead takes to reach B less the cycloid's 0.5825922 s, read from the run: +0.0817 and +0.3333 ms for the wires bent up, +0.0789 and +0.3110 ms for the wires bent down. The thin curve is the quartic through the five times.
 :::
 
-All four bent wires are slower than the cycloid. Their excess times split into a part the same on both sides and a part that changes sign with e. The even part, the mean of the excesses at +e and −e, is 80.34 μs at e = 0.1 m and 322.15 μs at e = 0.2 m, a ratio of 4.010; doubling e multiplies it by 2², so it is of the order e². The odd part, half the difference of the two, is 1.395 μs at 0.1 m and 11.171 μs at 0.2 m, a ratio of 8.01; it is of the order e³. Writing the excess as $c_1 e + c_2 e² + c_3 e³ + c_4 e⁴$ and solving for the four coefficients from the four excesses gives
-
-c₁ = −2.4 × 10⁻⁸ s/m,  c₂ = 8.028 × 10⁻³ s/m²,
-
-with $c_3$ = 1.40 × 10⁻³ s/m³ and $c_4$ = 6.5 × 10⁻⁴ s/m⁴.
-
-The term of the first order contributes −2.4 × 10⁻⁹ s at e = 0.1 m, smaller than the error of the excesses, about 10⁻⁷ s by the run at twice the step, while the term of the second order contributes 80.3 μs, eight hundred times that error. To within what the run can measure, the time has no part of the first order in the bend: it is stationary at the cycloid, and the cycloid is a minimum among these neighbours, since $c_2$ is positive. The vanishing of the part of the first order, for every bend that keeps the ends fixed, is the condition from which Euler and Lagrange derived the equation a least curve must satisfy.
-
 ::: sim
-`worlds/book/BRACHISTOCHRONE_FAMILY.scene` holds five beads of 1 kg in the Earth's pull, each on its own wire, written as the cycloid's place $(a (φ − sin φ), 2 m − a (1 − cos φ))$ with $e (φ/φ_B)² (1 − φ/φ_B)$ added to the height; a = 0.5729170 m and $φ_B$ = 2.412011 rad as in {{ref:fig:race}}. Each bead is let go from rest at φ = 0.001 rad. The compiler forms the five Lagrangians, and `tools/book_figures/part2_calculus_runs.py FAMILY` steps them by the fourth-order Runge–Kutta rule at 0.1 ms and reads the time each coordinate passes $φ_B$: 0.5829255, 0.5826739, 0.5825922, 0.5826711 and 0.5829032 s for e = +0.2, +0.1, 0, −0.1 and −0.2 m. The cycloid's time is 7 × 10⁻⁸ s above the closed form {{num:eq:cycloid-time}}, 0.5825921 s, the delay of the start below A included. A run made this session at 0.2 ms gives the four excesses over the cycloid within 10⁻⁷ s of these, and the energy of the five beads, 98.20 J, is kept to 9 × 10⁻⁹ J.
+`worlds/book/BRACHISTOCHRONE_FAMILY.scene` holds five beads of 1 kg in the Earth's pull, each on its own wire, written as the cycloid's place (a (φ − sin φ), 2 m − a (1 − cos φ)) with e (φ/φ_B)² (1 − φ/φ_B) added to the height; a = 0.5729170 m and φ_B = 2.412011 rad as in {{ref:fig:race}}. Each bead is let go from rest at φ = 0.001 rad. The compiler forms the five Lagrangians, and `tools/book_figures/part2_calculus_runs.py FAMILY` steps them by the fourth-order Runge–Kutta rule at 0.1 ms and reads the time each coordinate passes φ_B: 0.5829255, 0.5826739, 0.5825922, 0.5826711 and 0.5829032 s for e = +0.2, +0.1, 0, −0.1 and −0.2 m. Fitting the excess ΔT(e) = c₁ e + c₂ e² + c₃ e³ + c₄ e⁴ yields c₁ = −2.4 × 10⁻⁸ s/m (below the 10⁻⁷ s step uncertainty), c₂ = 8.028 × 10⁻³ s/m², c₃ = 1.40 × 10⁻³ s/m³ and c₄ = 6.5 × 10⁻⁴ s/m⁴; the even part scales by 4.010 upon doubling e and the odd part by 8.01. For {{ref:fig:area}}, summing trapezoids of recorded speeds every 2 ms from 0 to 0.30 s yields 0.427888 m against 4a (1 − cos(φ/2)) = 0.427889 m at φ = 1.242041 rad, and over [0.30, 0.35] s the traversed 0.14774 m lies between 2.7603 × 0.05 = 0.13802 m and 3.1442 × 0.05 = 0.15721 m. The energy of the five beads, 98.20 J, is kept to 9 × 10⁻⁹ J.
 :::
 
 ## Series {#sec:series}
@@ -380,9 +418,48 @@ The proof is Newton's Problem I with the dropped terms bounded where he rejected
 5. |(1 − cos h)/h| ≤ h²/|h| = |h| < ε for 0 < |h| < ε: (1 − cos h)/h → 0.
 :::
 
-The definitions are later than the calculus they justify. Everything in this chapter, from Newton's fluxions to Euler's formula, was found and used by mathematicians who had no such definitions, and they were right because the functions they worked with were smooth enough that the infinitely small terms they dropped are, in the language of ε and δ, bounded by a multiple of h. Where the functions are not so smooth, the old arguments fail, and the definitions say where. The integral {{num:eq:integral}} exists for a continuous function, a series may be rearranged when the series of absolute values converges, and the limit of a sum is the sum of the limits; each is a theorem about ε and δ, proved in the courses of analysis that followed Cauchy's.
+The definitions are later than the calculus they justify. Everything in this chapter, from Newton's fluxions to Euler's formula, was found and used by mathematicians who had no such definitions, and they were right because the functions they worked with were smooth enough that the infinitely small terms they dropped are, in the language of ε and δ, bounded by a multiple of h. Where the functions are not so smooth, the old arguments fail, and the definitions say where.
 
-Bernoulli's argument found the curve by an analogy with light and showed that it obeys a law at every point; it did not show that no other curve does better. The proof of that belongs to the calculus of variations of Euler and Lagrange, which asks of a whole function, as the derivative asks of a number, where a quantity that depends on it is least.
+Three foundational theorems complete the analytical apparatus needed for the equations of motion in Chapter 12: the Carathéodory characterization of the derivative (which generalizes directly to the Fréchet derivative in ℝⁿ and proves the chain rule without division by zero), the uniform convergence of power series inside their radius of convergence, and the Picard–Lindelöf existence and uniqueness theorem for ordinary differential equations.
+
+A function f is differentiable at a with derivative L = f′(a) if and only if there exists a function φ, continuous at a with φ(a) = L, such that f(x) − f(a) = φ(x) (x − a) for all x in a neighbourhood of a. Equivalently, f(a + h) = f(a) + L h + r(h) with r(h)/h → 0 as h → 0: the derivative is the unique linear map whose error vanishes faster than the step. This viewpoint strips the chain rule of any need to divide by u(x + h) − u(x), which can vanish arbitrarily close to x.
+
+::: proof The chain rule via linear approximation
+1. Suppose u is differentiable at a with u(a) = b, and f is differentiable at b. Define φ(y) = (f(y) − f(b))/(y − b) for y ≠ b and φ(b) = f′(b); by definition of f′(b), φ is continuous at b, and f(y) − f(b) = φ(y) (y − b) holds for all y, including y = b.
+2. Similarly define ψ(x) = (u(x) − u(a))/(x − a) for x ≠ a and ψ(a) = u′(a), so ψ is continuous at a and u(x) − u(a) = ψ(x) (x − a).
+3. Compose the two identities at y = u(x):
+
+   f(u(x)) − f(u(a)) = φ(u(x)) (u(x) − u(a)) = φ(u(x)) ψ(x) (x − a).
+
+4. Since u is differentiable at a, it is continuous at a, so φ(u(x)) → φ(u(a)) = f′(u(a)) and ψ(x) → u′(a) as x → a. Dividing by x − a ≠ 0 and letting x → a gives (f ∘ u)′(a) = f′(u(a)) u′(a).
+:::
+
+Next, consider a power series S(x) = Σ_{k=0}^∞ c_k xᵏ. By the Cauchy–Hadamard formula, its radius of convergence is R = 1 / lim sup_{k→∞} |c_k|^{1/k} (with R = ∞ when the limit superior is 0, as for sin, cos and exp). For every r < R, pick ρ with r < ρ < R; then |c_k| ρᵏ is bounded by some M, so |c_k xᵏ| ≤ M (r/ρ)ᵏ on [−r, r]. By the Weierstrass M-test, the partial sums converge uniformly on [−r, r], and the term-by-term differentiated series Σ k c_k xᵏ⁻¹ has the same radius of convergence R because k^{1/k} → 1. Uniform convergence permits passing limits inside integrals and derivatives, establishing that every power series is infinitely differentiable inside (−R, R), equals its own Taylor series there, and may be rearranged freely whenever |x| < R (justifying Euler's complex rearrangement of {{num:eq:exp-series}}).
+
+Finally, physics writes laws as differential equations y′(t) = f(t, y(t)) with initial value y(t₀) = y₀. Integrating both sides via the fundamental theorem converts the differential equation into the Volterra integral equation
+
+y(t) = y₀ + ∫_{t₀}^t f(s, y(s)) ds.  {#eq:volterra}
+
+Does a given force law determine a unique trajectory? If f is only continuous, uniqueness can fail: y′ = 3 y^{2/3} with y(0) = 0 admits both y(t) = 0 and y(t) = (t − c)³ for t ≥ c, any c ≥ 0 (the mechanical Norton dome). A uniform Lipschitz bound |f(t, y₁) − f(t, y₂)| ≤ L |y₁ − y₂| closes that door completely.
+
+::: proof Picard–Lindelöf existence and uniqueness
+1. Let f be continuous on the rectangle R = [t₀ − a, t₀ + a] × [y₀ − b, y₀ + b], with |f(t, y)| ≤ M and |f(t, y₁) − f(t, y₂)| ≤ L |y₁ − y₂| on R. Choose δ > 0 with δ ≤ a, M δ ≤ b, and L δ < 1.
+2. Let X be the space of continuous functions y : [t₀ − δ, t₀ + δ] → [y₀ − b, y₀ + b], equipped with the supremum metric d(u, v) = max_{|t − t₀| ≤ δ} |u(t) − v(t)|. Because uniform limits of continuous functions are continuous, X is a complete metric space.
+3. Define the Picard operator (P y)(t) = y₀ + ∫_{t₀}^t f(s, y(s)) ds. For y ∈ X, |(P y)(t) − y₀| ≤ M |t − t₀| ≤ M δ ≤ b, so P maps X into X.
+4. For any u, v ∈ X and |t − t₀| ≤ δ:
+
+   |(P u)(t) − (P v)(t)| ≤ |∫_{t₀}^t |f(s, u(s)) − f(s, v(s))| ds| ≤ L δ d(u, v).
+
+   Taking the maximum over t yields d(P u, P v) ≤ q d(u, v) with q = L δ < 1: P is a contraction.
+5. Starting from y⁽⁰⁾(t) = y₀, set y⁽ⁿ⁺¹⁾ = P y⁽ⁿ⁾. By induction d(y⁽ⁿ⁺¹⁾, y⁽ⁿ⁾) ≤ qⁿ d(y⁽¹⁾, y⁽⁰⁾), so for m > n, d(y⁽ᵐ⁾, y⁽ⁿ⁾) ≤ qⁿ / (1 − q) d(y⁽¹⁾, y⁽⁰⁾) → 0. Thus {y⁽ⁿ⁾} is Cauchy in X and converges uniformly to a continuous limit y ∈ X satisfying P y = y, hence y′ = f(t, y) and y(t₀) = y₀.
+6. If z is any other solution on [t₀ − δ, t₀ + δ], then P z = z, so d(y, z) = d(P y, P z) ≤ q d(y, z); since q < 1, d(y, z) = 0 and y = z identically.
+:::
+
+::: example picard-blowup Picard iteration on linear growth versus finite-time blowup
+On y′ = y with y(0) = 1, the Picard iterates start at y⁽⁰⁾(t) = 1 and generate y⁽¹⁾(t) = 1 + t, y⁽²⁾(t) = 1 + t + t²/2!, and by induction y⁽ⁿ⁾(t) = Σ_{k=0}^n tᵏ/k!, converging uniformly on every bounded interval to eᵗ because L = 1 holds globally. Contrast this with y′ = y², y(0) = 1, whose right-hand side is only locally Lipschitz (|y₁² − y₂²| ≤ 2 R |y₁ − y₂| on |y| ≤ R). The exact solution y(t) = 1/(1 − t) exists and is unique locally by Picard–Lindelöf, yet escapes to infinity at t = 1: global existence requires either a global Lipschitz bound or an a priori conservation law (such as bounded energy) that traps trajectories inside a compact set.
+:::
+
+Bernoulli's brachistochrone opened the calculus of variations, and Picard–Lindelöf fixes when a differential law determines a unique motion. Both instruments now pass directly into Chapter 12, where Euler writes Newton's second law as a system of differential equations in three dimensions.
 
 ## Problems
 
@@ -431,7 +508,19 @@ Here $q(h) = ((2 + h)² − 4)/h = 4 + h$, so $|q(h) − 4| = |h|$ and δ = ε w
 ::: problem layers computational
 In {{ref:fig:refraction}}, compute the end of the ray through N layers between depths 0 and 1 m, each layer's speed that of a fall to its middle, for N = 4, 8 and 16, and explain why the error falls more slowly than 1/N² near the top of the curve.
 ::: shows
-0.98507, 0.99626, 0.99925 m with g = 9.8202 m/s²; dx/dy = √(y/(c − y)) behaves as √y near y = 0, whose slope is unbounded there, so the midpoint rule's error in the top layer falls only as $N^{−3/2}$.
+0.98507, 0.99626, 0.99925 m with g = 9.8202 m/s²; dx/dy = √(y/(c − y)) behaves as √y near y = 0, whose slope is unbounded there, so the midpoint rule's error in the top layer falls only as N^{−3/2}.
+:::
+
+::: problem beltrami-catenoid derivation
+Apply Beltrami's identity {{num:eq:beltrami}} to the surface area of revolution A[y] = 2π ∫_{-L}^L y √(1 + y′²) dx with y(±L) = R. Show that every smooth extremal is a catenary y(x) = c cosh(x/c), and find the critical ratio R/L below which no smooth catenary joins the two rings (the Goldschmidt discontinuous collapse).
+::: shows
+With F = y √(1 + y′²), Beltrami's identity gives y / √(1 + y′²) = c, hence y′ = ±√((y/c)² − 1) and y(x) = c cosh((x − x₀)/c); by symmetry x₀ = 0 and R/L = (c/L) cosh(L/c) = u⁻¹ cosh u where u = L/c. Minimizing f(u) = (cosh u)/u gives u tanh u = 1 (u ≈ 1.19968), so smooth catenaries exist only for R/L ≥ sinh(1.19968) ≈ 1.50888.
+:::
+
+::: problem picard-contraction-step derivation
+For the pendulum equation θ″ + ω² sin θ = 0 written as a first-order system z′ = (v, −ω² sin θ) on ℝ² with the weighted norm ‖(θ, v)‖ = |θ| + |v|/ω, find a global Lipschitz constant L for the vector field, verify the contraction step δ < 1/L of the Picard–Lindelöf proof, and explain why solutions exist uniquely for all t ∈ (−∞, ∞).
+::: shows
+|v₁ − v₂| + ω |sin θ₁ − sin θ₂| ≤ ω (|v₁ − v₂|/ω + |θ₁ − θ₂|) = ω ‖z₁ − z₂‖, so L = ω globally. Any δ < 1/ω gives a contraction on [t₀ − δ, t₀ + δ]; because L does not depend on the starting point, the local interval of fixed width δ can be chained indefinitely in both directions of time, proving global existence and uniqueness.
 :::
 
 ## Further reading
