@@ -1,0 +1,27 @@
+scene "Central-force orbit in a bent Manhattan taxicab metric universe"
+  description "Bending the Euclidean distance law (A1.3 -> manhattan) forces radial distance to obey |x| + |y|, breaking rotational symmetry and distorting a circular launch into a faceted diamond-precessing trajectory."
+  no_evidence "alternate-universe taxicab metric orbit benchmark"
+
+tier 5
+
+bend A1.3 manhattan
+
+axes 2
+step 0.02 s
+integrator velocity_verlet
+metric manhattan
+gravitation on
+
+body Star
+  mass 1e11 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+body Satellite
+  mass 1 kg
+  place (4 m, 0 m)
+  velocity (0 m/s, 1.29 m/s)
+
+stop at 6 s
+
+ask final_x = Satellite.x
+ask final_y = Satellite.y

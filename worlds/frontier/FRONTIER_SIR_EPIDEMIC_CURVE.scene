@@ -1,0 +1,29 @@
+scene "Kermack-McKendrick SIR epidemic compartmental ODE"
+  description "Normalized susceptible-infected-recovered population dynamics with basic reproduction number R0 = beta / gamma = 3.0, conserving S + I + R = 1 and matching the herd-immunity final-size relation."
+  no_evidence "Kermack and McKendrick (1927) deterministic SIR benchmark"
+
+tier 19
+
+let beta = 0.6
+let gamma = 0.2
+
+variable day
+  start 0
+  end 40
+variable S
+  start 0.99
+variable I
+  start 0.01
+variable R
+  start 0
+
+equation dS S.day = -beta * S * I
+equation dI I.day = beta * S * I - gamma * I
+equation dR R.day = gamma * I
+
+stop at 1 s
+
+ask final_S = S.value
+ask final_I = I.value
+ask final_R = R.value
+ask total_pop = S.value + I.value + R.value

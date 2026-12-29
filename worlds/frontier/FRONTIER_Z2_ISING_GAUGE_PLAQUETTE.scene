@@ -1,0 +1,27 @@
+scene "Two-dimensional discrete Z(2) Wegner lattice gauge theory"
+  description "2D discrete Z(2) lattice gauge theory at beta = 1.2 on an 8x8 periodic lattice, verifying the exact 2D Wegner mean plaquette tanh(beta)."
+  no_evidence "Wegner (1971) 2D Z(2) lattice gauge theory exact benchmark"
+
+tier 17c
+
+let beta = 1.2
+
+axes 2
+step 1 s
+
+grid lattice
+  domain from (0 m, 0 m) to (8 m, 8 m)
+  cells 8
+  boundary periodic
+  section 1 m
+gauge s_link on lattice
+  group z2
+euclidean wilson = beta * (1 - s_link.plaquette) / (1 m^3)
+  sweeps 1500
+  thermalise 200
+  seed 3
+
+stop at 1 s
+
+ask s_link.plaquette
+ask exact_tanh_beta = (exp(beta) - exp(-beta)) / (exp(beta) + exp(-beta))

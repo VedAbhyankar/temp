@@ -1,0 +1,25 @@
+scene "Special-relativistic particle accelerated by a constant strong force"
+  description "A 1 kg test body under theory special pulled by a constant force F = 1e8 N for 5 s, showing relativistic momentum p = gamma m v growing linearly while speed asymptotically approaches c without exceeding it."
+  no_evidence "exact hyperbolic motion benchmark for special relativistic action dynamics"
+
+tier 10
+
+let mass_p = 1 kg
+let F0 = 1e8 N
+let c0 = 299792458 m/s
+
+axes 2
+step 0.005 s
+theory special
+
+body ElectronMacro
+  mass mass_p
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+potential accel = dot((-F0, 0 N), ElectronMacro)
+
+stop at 5 s
+
+ask final_speed = sqrt(ElectronMacro.v.x^2 + ElectronMacro.v.y^2)
+ask exact_speed = (F0 * 5 s / mass_p) / sqrt(1 + (F0 * 5 s / (mass_p * c0))^2)

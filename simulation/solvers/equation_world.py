@@ -190,9 +190,13 @@ class EquationWorld:
     def advance_to(self, s1):
         """Integrate the rate equations from the present value of the independent variable to s1 (A10.41)."""
         if self.diff and s1 != self.s:
+            if not self.trace:
+                self.trace.append((self.s, list(self.y), list(self.z)))
             atol = [1e-300 + 1e-14 * abs(v) for v in self.y]
             shadow = getattr(self, "_shadow", None) or list(self.y)
-            s, y, err, _ = odes.integrate(self.rates, self.jacobian, self.s, self.y, s1, rtol=RTOL, atol=atol)
+            s, y, err, _ = odes.integrate(
+                self.rates, self.jacobian, self.s, self.y, s1, rtol=RTOL, atol=atol, record=self._record
+            )
             # A10.41: a shadow run at a tolerance 100 times looser; the gap between the two is the global error's
             # estimate, with the steps' own estimates added
             with _quadrature(100.0 * RTOL):  # A10.45: the shadow's integrals 100 times looser too
@@ -224,9 +228,10 @@ class EquationWorld:
         runs = []
         for rtol in (RTOL, 100.0 * RTOL):  # A10.42: the run at the kept tolerance and at one 100 times looser
             atol = [1e-300 + 1e-3 * rtol * abs(x) for x in start[1]]
+            rec = self._record if rtol == RTOL else None
             with _quadrature(rtol):  # A10.45: the integrals at the run's own tolerance, so the gap holds their error
                 runs.append(odes.integrate(self.rates, self.jacobian, start[0], start[1], end, rtol=rtol, atol=atol,
-                                           h=h0, until=until))
+                                           h=h0, until=until, record=rec))
         (s, y, err, gap), (s2, y2, _, _) = runs
         # the error estimate: the two runs' gap (the looser run's error, which bounds the kept run's where the error
         # falls with the tolerance), plus the steps' own estimates and the extrapolation to a surface (rule 5)
@@ -352,7 +357,8 @@ def build(text):
 
 def attach(world, step):
     """Initialize the solution trace on an `EquationWorld` before attaching it to a scene clock."""
-    world.trace = [(world.s, list(world.y), list(world.z))]
+    if not world.trace:
+        world.trace = [(world.s, list(world.y), list(world.z))]
     return world
 
 

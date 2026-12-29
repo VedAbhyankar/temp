@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Physics Engine — Zero-Server WebAssembly Studio</title>
+<style>
+  :root { --bg:#090d16; --panel:#111827; --border:#1f2937; --accent:#3b82f6; --ok:#22c55e; --err:#ef4444; --text:#e5e7eb; --muted:#94a3b8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; }
+  header { padding:12px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:#0d1321; }
+  .brand { font-size:17px; font-weight:700; display:flex; align-items:center; gap:10px; }
+  .pill { font-size:11px; padding:3px 9px; border-radius:999px; background:#1e293b; color:#93c5fd; font-weight:600; }
+  .pill.ready { background:#14532d; color:#86efac; }
+  .pill.err { background:#7f1d1d; color:#fca5a5; }
+  .toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  select, button { font-size:13px; border-radius:7px; padding:7px 12px; border:1px solid #334155; background:#1e293b; color:var(--text); cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button.primary:disabled { opacity:0.5; cursor:wait; }
+  main { flex:1; display:grid; grid-template-columns:1.05fr 1.15fr; gap:14px; padding:14px 20px; }
+  @media (max-width:1050px) { main { grid-template-columns:1fr; } }
+  .col { display:flex; flex-direction:column; gap:14px; min-width:0; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .card-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .card h2 { margin:0; font-size:14px; color:#93c5fd; letter-spacing:0.02em; }
+  textarea#editor { width:100%; min-height:430px; background:#050811; color:#e2e8f0; border:1px solid var(--border); border-radius:8px; padding:12px; font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:12.5px; line-height:1.5; resize:vertical; tab-size:2; }
+  canvas#stage { width:100%; height:320px; background:#04070e; border:1px solid var(--border); border-radius:8px; display:block; }
+  .controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .controls input[type=range] { flex:1; min-width:120px; }
+  .svg-box { background:#ffffff; border-radius:8px; padding:8px; overflow:auto; min-height:180px; display:flex; align-items:center; justify-content:center; color:#475569; }
+  .svg-box svg { max-width:100%; height:auto; display:block; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); }
+  th { color:var(--muted); font-weight:600; }
+  pre#log { margin:0; background:#050811; padding:10px; border-radius:8px; font-size:11.5px; color:#cbd5e1; max-height:150px; overflow:auto; white-space:pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>Physics Engine Studio</span>
+    <span class="pill" id="wasmStatus">Booting Pyodide WebAssembly...</span>
+  </div>
+  <div class="toolbar">
+    <select id="exampleSelect" title="Curated .scene library"><option>Loading examples...</option></select>
+    <button id="btnRun" class="primary" disabled>Compile &amp; Solve (WASM)</button>
+    <button id="btnDlJson" disabled>solution.json</button>
+    <button id="btnDlCsv" disabled>trajectory.csv</button>
+    <button id="btnDlSvg" disabled>phase.svg</button>
+  </div>
+</header>
+<main>
+  <div class="col">
+    <div class="card">
+      <div class="card-head">
+        <h2>.scene Program Editor</h2>
+        <span style="font-size:11px;color:var(--muted);">100% Pure Python Stdlib in WebAssembly — Zero Server</span>
+      </div>
+      <textarea id="editor" spellcheck="false"></textarea>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>Solved Answers &amp; Provenance</h2>
+        <span id="runTiming" style="font-size:11px;color:var(--muted);"></span>
+      </div>
+      <div style="overflow:auto;max-height:220px;">
+        <table>
+          <thead><tr><th>Name</th><th>Value</th><th>Kind</th></tr></thead>
+          <tbody id="answersBody"><tr><td colspan="3" style="color:var(--muted);">Click Compile &amp; Solve to execute in WebAssembly.</td></tr></tbody>
+        </table>
+      </div>
+      <pre id="log">Ready. Waiting for Pyodide runtime + physics_engine wheel...</pre>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card">
+      <div class="card-head">
+        <h2>Interactive 2D Trajectory Player &amp; WebM Video Export</h2>
+        <span id="clockLbl" style="font-family:monospace;font-size:12px;color:#93c5fd;">t = 0.000 s</span>
+      </div>
+      <canvas id="stage" width="900" height="460"></canvas>
+      <div class="controls">
+        <button id="btnPlay">Play</button>
+        <button id="btnReset">Reset</button>
+        <button id="btnWebm">Record WebM</button>
+        <input id="scrub" type="range" min="0" max="0" value="0"/>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>Mandatory Phase-Space Portrait (Including Fault Diagrams)</h2>
+        <span id="phaseBadge" class="pill">awaiting run</span>
+      </div>
+      <div class="svg-box" id="phaseBox">Phase-space SVG appears here on every run — even when the program has a compile or runtime fault.</div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let pyodide = null;
+let lastResult = null;
+let anim = { bodies: [], times: [], series: {} };
+let frameIdx = 0, playing = false;
+
+const statusEl = document.getElementById("wasmStatus");
+const editorEl = document.getElementById("editor");
+const selectEl = document.getElementById("exampleSelect");
+const btnRun = document.getElementById("btnRun");
+const btnDlJson = document.getElementById("btnDlJson");
+const btnDlCsv = document.getElementById("btnDlCsv");
+const btnDlSvg = document.getElementById("btnDlSvg");
+const answersBody = document.getElementById("answersBody");
+const phaseBox = document.getElementById("phaseBox");
+const phaseBadge = document.getElementById("phaseBadge");
+const logEl = document.getElementById("log");
+const timingEl = document.getElementById("runTiming");
+const cv = document.getElementById("stage"), ctx = cv.getContext("2d");
+const scrub = document.getElementById("scrub"), clockLbl = document.getElementById("clockLbl");
+const PAL = ["#60a5fa","#f472b6","#34d399","#fbbf24","#a78bfa","#fb7185","#22d3ee"];
+
+async function loadExamples() {
+  try {
+    const resp = await fetch("examples.json");
+    const list = await resp.json();
+    selectEl.innerHTML = "";
+    list.forEach((ex, i) => {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = ex.label;
+      selectEl.appendChild(opt);
+    });
+    selectEl.onchange = () => { editorEl.value = list[parseInt(selectEl.value, 10)].source; };
+    if (list.length) editorEl.value = list[0].source;
+  } catch (e) {
+    editorEl.value = 'scene "Harmonic Oscillator"\ntier 10\naxes 2\nstep 0.01 s\ntheory newtonian\ncoordinate qx\n  start 1 m\n  rate 0 m/s\nbody Bob\n  mass 1 kg\n  place = (qx, 0 m)\npotential spring = 1 / 2 * 4 N/m * qx^2\nstop at 6 s\nask final_x = Bob.x\n';
+    logEl.textContent = "Loaded built-in fallback scene (" + e.message + ")";
+  }
+}
+
+async function bootPyodide() {
+  try {
+    statusEl.textContent = "Loading Pyodide runtime...";
+    pyodide = await loadPyodide();
+    statusEl.textContent = "Installing pure-Python physics_engine wheel...";
+    const manifest = await (await fetch("manifest.json")).json();
+    await pyodide.loadPackage("micropip");
+    const wheelUrl = new URL(manifest.wheel, window.location.href).href;
+    await pyodide.runPythonAsync(`
+import micropip
+await micropip.install("${wheelUrl}", deps=False)
+import json, io, csv
+import physics_engine as pe
+from simulation.api.exec_bundle import phase_svg, _frames_to_js_payload
+from simulation.api.server import _extract_from_reference
+from simulation.language import pipeline as lang_pipeline
+from simulation.language.analysis import run as lang_run
+
+def wasm_execute(source, filename="studio.scene"):
+    run_res = pe.run_scene(source, file=filename)
+    ph = phase_svg(source, file=filename)
+    frames = []
+    if run_res.ok:
+        checked = lang_pipeline.check(source, file=filename)
+        if checked.form is not None:
+            ran = lang_run.run(checked.form)
+            if ran.ok and getattr(ran, "scene", None) is not None:
+                frames = _extract_from_reference(ran, max_frames=240)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    if frames:
+        bodies = sorted({b for fr in frames for b in fr.coords})
+        w.writerow(["t"] + [f"{b}.x" for b in bodies] + [f"{b}.y" for b in bodies])
+        for fr in frames:
+            row = [fr.t]
+            for b in bodies:
+                v = fr.coords.get(b, [0.0, 0.0])
+                row.append(v[0] if len(v) > 0 else "")
+            for b in bodies:
+                v = fr.coords.get(b, [0.0, 0.0])
+                row.append(v[1] if len(v) > 1 else "")
+            w.writerow(row)
+    return json.dumps({
+        "ok": run_res.ok,
+        "run": run_res.to_dict(),
+        "phase": ph,
+        "anim": _frames_to_js_payload(frames),
+        "csv": buf.getvalue(),
+    })
+`);
+    statusEl.textContent = "WASM Ready (physics-engine 0.2.0)";
+    statusEl.classList.add("ready");
+    btnRun.disabled = false;
+    logEl.textContent = "Pyodide + physics_engine wheel ready. All physics runs locally in your browser.";
+  } catch (err) {
+    statusEl.textContent = "WASM Load Error";
+    statusEl.classList.add("err");
+    logEl.textContent = "Failed to initialize Pyodide/wheel: " + err;
+  }
+}
+
+function drawStage(k) {
+  ctx.fillStyle = "#04070e"; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = "#121d33"; ctx.lineWidth = 1;
+  for (let gx = 50; gx < cv.width; gx += 50) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, cv.height); ctx.stroke(); }
+  for (let gy = 50; gy < cv.height; gy += 50) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cv.width, gy); ctx.stroke(); }
+  const n = anim.times.length;
+  if (!n || !anim.bodies.length) {
+    ctx.fillStyle = "#64748b"; ctx.font = "15px sans-serif";
+    ctx.fillText("Run a 2D/3D particle or coordinate world to animate trajectories here.", 36, cv.height / 2);
+    return;
+  }
+  let minX=1e9, maxX=-1e9, minY=1e9, maxY=-1e9;
+  for (const b of anim.bodies) for (const pt of anim.series[b]) {
+    if (pt[0]<minX) minX=pt[0]; if (pt[0]>maxX) maxX=pt[0];
+    if (pt[1]<minY) minY=pt[1]; if (pt[1]>maxY) maxY=pt[1];
+  }
+  const span = Math.max(maxX - minX, maxY - minY, 1e-6);
+  const cx = 0.5*(minX+maxX), cy = 0.5*(minY+maxY);
+  const scale = Math.min(cv.width - 110, cv.height - 110) / (1.18 * span);
+  const toX = x => cv.width*0.5 + (x - cx)*scale;
+  const toY = y => cv.height*0.5 - (y - cy)*scale;
+  anim.bodies.forEach((b, bi) => {
+    const col = PAL[bi % PAL.length], pts = anim.series[b];
+    ctx.strokeStyle = col; ctx.lineWidth = 2.1; ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    for (let i = 0; i <= k && i < pts.length; i++) {
+      const px = toX(pts[i][0]), py = toY(pts[i][1]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke(); ctx.globalAlpha = 1.0;
+    const cur = pts[Math.min(k, pts.length - 1)];
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(toX(cur[0]), toY(cur[1]), 6, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "12px monospace"; ctx.fillText(b, toX(cur[0]) + 9, toY(cur[1]) - 7);
+  });
+  clockLbl.textContent = "t = " + (anim.times[Math.min(k, n - 1)] || 0).toFixed(4) + " s";
+  scrub.value = k;
+}
+
+btnRun.onclick = async () => {
+  if (!pyodide) return;
+  btnRun.disabled = true;
+  const t0 = performance.now();
+  logEl.textContent = "Compiling and solving in WebAssembly...";
+  try {
+    pyodide.globals.set("_src", editorEl.value);
+    const raw = await pyodide.runPythonAsync("wasm_execute(_src)");
+    const res = JSON.parse(raw);
+    lastResult = res;
+    const dt = ((performance.now() - t0) / 1000).toFixed(2);
+    timingEl.textContent = `solved in ${dt} s`;
+    phaseBox.innerHTML = res.phase.svg;
+    phaseBadge.textContent = res.phase.ok ? `${res.phase.panels} panels` : `fault at ${res.phase.stage}`;
+    phaseBadge.className = "pill " + (res.phase.ok ? "ready" : "err");
+    answersBody.innerHTML = "";
+    const answers = (res.run && res.run.answers) || [];
+    if (answers.length) {
+      for (const a of answers) {
+        const tr = document.createElement("tr");
+        const valStr = typeof a.value === "object" ? JSON.stringify(a.value).slice(0, 90) : String(a.value);
+        tr.innerHTML = `<td><code>${a.name || "ask"}</code></td><td><code>${valStr}</code></td><td>${a.label || ""}</td>`;
+        answersBody.appendChild(tr);
+      }
+    } else {
+      answersBody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);">No scalar answers.</td></tr>';
+    }
+    const diags = (res.run && res.run.diagnostics) || [];
+    logEl.textContent = res.ok
+      ? `SOLVED (${res.anim.times.length} animation frames, ${answers.length} answers, ${res.phase.panels} phase panels).`
+      : diags.map(d => `[${d.code}] line ${d.line}: ${d.message}`).join("\n") || res.phase.error || "Fault.";
+    anim = res.anim || { bodies: [], times: [], series: {} };
+    frameIdx = 0;
+    scrub.max = Math.max(0, anim.times.length - 1);
+    playing = anim.times.length > 1;
+    document.getElementById("btnPlay").textContent = playing ? "Pause" : "Play";
+    drawStage(0);
+    btnDlJson.disabled = false; btnDlCsv.disabled = false; btnDlSvg.disabled = false;
+  } catch (err) {
+    logEl.textContent = "Execution error: " + err;
+  } finally {
+    btnRun.disabled = false;
+  }
+};
+
+function dl(name, content, mime) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+  a.download = name; a.click();
+}
+btnDlJson.onclick = () => lastResult && dl("solution.json", JSON.stringify(lastResult.run, null, 2), "application/json");
+btnDlCsv.onclick = () => lastResult && dl("trajectory.csv", lastResult.csv || "t\n", "text/csv");
+btnDlSvg.onclick = () => lastResult && dl("phase.svg", lastResult.phase.svg, "image/svg+xml");
+
+document.getElementById("btnPlay").onclick = () => { playing = !playing; document.getElementById("btnPlay").textContent = playing ? "Pause" : "Play"; };
+document.getElementById("btnReset").onclick = () => { frameIdx = 0; drawStage(0); };
+scrub.oninput = () => { playing = false; document.getElementById("btnPlay").textContent = "Play"; frameIdx = parseInt(scrub.value, 10); drawStage(frameIdx); };
+document.getElementById("btnWebm").onclick = () => {
+  if (!cv.captureStream || typeof MediaRecorder === "undefined" || anim.times.length < 2) { alert("Run a trajectory first in a browser supporting MediaRecorder."); return; }
+  const rec = new MediaRecorder(cv.captureStream(30), { mimeType: "video/webm" });
+  const chunks = [];
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  rec.onstop = () => dl("physics_simulation.webm", new Blob(chunks, { type: "video/webm" }), "video/webm");
+  frameIdx = 0; playing = true; rec.start();
+  const h = setInterval(() => { if (frameIdx >= anim.times.length - 1) { clearInterval(h); rec.stop(); } }, 80);
+};
+
+function loop() {
+  if (playing && anim.times.length > 1) {
+    drawStage(frameIdx);
+    frameIdx = (frameIdx + 1) % anim.times.length;
+  }
+  requestAnimationFrame(loop);
+}
+
+loadExamples();
+bootPyodide();
+drawStage(0);
+loop();
+</script>
+</body>
+</html>

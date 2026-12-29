@@ -1,0 +1,32 @@
+{
+  "name": "physics-engine-scene",
+  "displayName": "Physics Engine (.scene)",
+  "description": "Syntax highlighting, snippets, and one-click `world exec` execution for Physics Engine .scene programs.",
+  "version": "0.2.0",
+  "publisher": "physics-engine",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages", "Snippets"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "scene",
+        "aliases": ["Physics Scene", "scene"],
+        "extensions": [".scene", ".part"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "scene",
+        "scopeName": "source.scene",
+        "path": "./syntaxes/scene.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "scene",
+        "path": "./snippets/scene.json"
+      }
+    ]
+  }
+}

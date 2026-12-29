@@ -1,0 +1,56 @@
+scene "3D Inclined Comet Flyby"
+  description "A three-dimensional general-action gravitational world: two planets orbiting a central star in the ecliptic plane while an inclined comet sweeps smoothly through periapsis on a 40-degree tilted ellipse, filmed with orbiting 3D OpenGL cameras."
+  no_evidence "scaled three-dimensional gravitational choreography demonstrating layout space cinema from a pure general-action world"
+
+tier 10
+
+let G_eff = 1 m^3/(kg s^2)
+let M_star = 80 kg
+let m_inner = 0.2 kg
+let m_outer = 0.3 kg
+let m_comet = 0.01 kg
+
+axes 3
+step 0.005 s
+theory newtonian
+  integrator yoshida4
+
+body Star
+  mass M_star
+  place (0 m, 0 m, 0 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+body InnerPlanet
+  mass m_inner
+  place (2.6 m, 0 m, 0 m)
+  velocity (0 m/s, sqrt(G_eff * M_star / 2.6 m), 0 m/s)
+body OuterPlanet
+  mass m_outer
+  place (-4.8 m, 0 m, 0 m)
+  velocity (0 m/s, -sqrt(G_eff * M_star / 4.8 m), 0 m/s)
+body Comet
+  mass m_comet
+  place (6.0 m, 0 m, 0 m)
+  velocity (0 m/s, 2.1 m/s, 1.85 m/s)
+
+potential grav_si = -G_eff * M_star * m_inner / distance(Star, InnerPlanet)
+potential grav_so = -G_eff * M_star * m_outer / distance(Star, OuterPlanet)
+potential grav_sc = -G_eff * M_star * m_comet / distance(Star, Comet)
+potential grav_io = -G_eff * m_inner * m_outer / distance(InnerPlanet, OuterPlanet)
+
+stop at 8 s
+
+film fps 30 size 1920 x 1080
+shot layout space from 0 s to 4 s seconds 6
+  camera orbit around Star radius 16 m from -60 deg to 20 deg elevation 30 deg to 20 deg
+  camera ease in_out
+shot layout space from 4 s to 8 s seconds 6
+  camera orbit around Star radius 12 m from 20 deg to 130 deg elevation 20 deg to 42 deg
+  camera ease in_out
+
+caption at 3.2 s "A 3D general-action world: two ecliptic planets and a 41-degree inclined comet."
+caption at 6.5 s "Comet sweeps around Star at {Comet.distance}, speed {Comet.speed}."
+caption at 10.0 s "Closest approach over the run: {Comet.closest}. All four bodies step under Yoshida-4."
+
+still at 4.0 s
+still at 7.5 s
+still at 10.8 s

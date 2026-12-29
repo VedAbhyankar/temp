@@ -1,0 +1,33 @@
+scene "Mutually coupled twin LC resonant transformer circuit"
+  description "Two identical LC tank circuits (L = 1 H, C = 0.25 F) coupled by mutual inductance M = 0.4 H, solved via coupled current/charge ODEs to capture energy sloshing between primary and secondary windings."
+  no_evidence "idealized lossless mutually coupled LC transformer circuit"
+
+tier 19
+
+let ind_L = 1
+let mut_M = 0.4
+let cap_C = 0.25
+let det = ind_L^2 - mut_M^2
+
+variable tau
+  start 0
+  end 12
+variable q1
+  start 1
+variable i1
+  start 0
+variable q2
+  start 0
+variable i2
+  start 0
+
+equation dq1 q1.tau = i1
+equation dq2 q2.tau = i2
+equation di1 i1.tau = (-ind_L * q1 + mut_M * q2) / (cap_C * det)
+equation di2 i2.tau = (mut_M * q1 - ind_L * q2) / (cap_C * det)
+
+stop at 1 s
+
+ask q1_end = q1.value
+ask q2_end = q2.value
+ask energy_end = 0.5 * (ind_L * i1.value^2 + ind_L * i2.value^2 + 2 * mut_M * i1.value * i2.value) + 0.5 * (q1.value^2 + q2.value^2) / cap_C

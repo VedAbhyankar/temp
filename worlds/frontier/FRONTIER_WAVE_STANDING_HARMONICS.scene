@@ -1,0 +1,27 @@
+scene "Fixed-end elastic string standing wave harmonic spectrum"
+  description "A taut 1 m string with fixed ends excited in a 1st plus 3rd standing harmonic superposition under the 1D wave Lagrangian density L = 1/2 (rho u_t^2 - T u_x^2), extracting the fundamental and third-harmonic peaks."
+  no_evidence "exact Dirichlet 1D string normal modes benchmark"
+
+tier 10
+
+let rho = 0.01 kg/m
+let tension = 100 N
+let length = 1 m
+
+axes 1
+step 0.0001 s
+
+grid elastic_str
+  domain from 0 m to 1 m
+  cells 64
+  boundary fixed
+  section 1 m^2
+field u on elastic_str
+  start 0.02 m * sin(pi * x / length) + 0.008 m * sin(3 * pi * x / length)
+density wave = (1 / 2 * rho * u.t^2 - 1 / 2 * tension * u.x^2) / (1 m^2)
+
+stop at 0.08 s
+
+ask u.spectrum
+ask omega_1 = pi / length * sqrt(tension / rho)
+ask omega_3 = 3 * pi / length * sqrt(tension / rho)

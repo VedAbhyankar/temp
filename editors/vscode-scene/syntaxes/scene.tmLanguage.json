@@ -1,0 +1,13 @@
+{
+  "name": "Physics Scene",
+  "scopeName": "source.scene",
+  "patterns": [
+    { "name": "comment.line.number-sign.scene", "match": "#.*$" },
+    { "name": "string.quoted.double.scene", "begin": "\"", "end": "\"", "patterns": [{ "name": "constant.character.escape.scene", "match": "\\\\." }] },
+    { "name": "keyword.control.scene", "match": "\\b(scene|part|tier|let|param|include|bend|model|error|laws|axes|step|integrator|planet|theory|precision|metric|gravitation|electrostatics|field_formulation|body|particle|anchor|coordinate|constraint|potential|kinetic|hamiltonian|dissipation|grid|field|density|variable|equation|gauge|euclidean|watch|stop|when|at|ask|evidence|compare|film|shot|layout|camera|frame|split|table|plot|caption|still|start|rate|mass|charge|place|velocity|domain|cells|boundary|section|group|sweeps|thermalise|seed|until|end|description|no_evidence|from|to|on|off|between|and|with|in|by|least)\\b" },
+    { "name": "support.function.scene", "match": "\\b(sin|cos|tan|exp|log|sqrt|abs|dot|norm|distance|surface_pull|p)\\b" },
+    { "name": "constant.numeric.scene", "match": "\\b[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?\\b" },
+    { "name": "constant.other.assumption.scene", "match": "\\bA[0-9]+[a-z]?\\.[0-9]+\\b" },
+    { "name": "entity.name.type.unit.scene", "match": "\\b(kg|m|s|N|J|W|C|A|V|T|K|Hz|rad|deg|eV|Pa)\\b" }
+  ]
+}

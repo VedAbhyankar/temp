@@ -1,0 +1,23 @@
+scene "Macroscopic special relativity in a c = 50 m/s slow-light universe"
+  description "Bending the speed of light down to 50 m/s (bend A13.25) turns an everyday 10 N push on a 1 kg block into an ultra-relativistic boost reaching 0.949 c in 15 s."
+  no_evidence "counterfactual slow-light special relativity benchmark"
+
+tier 13b
+
+bend A13.25 50 m/s
+
+axes 2
+step 0.01 s
+theory special
+
+body Runner
+  mass 1 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+potential push = dot((-10 N, 0 N), Runner)
+
+stop at 15 s
+
+ask final_speed = sqrt(Runner.v.x^2 + Runner.v.y^2)
+ask expected_speed = 150 m/s / sqrt(1 + (150 / 50)^2)

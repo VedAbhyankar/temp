@@ -1,0 +1,32 @@
+scene "First post-Newtonian (1PN EIH) relativistic perihelion advance"
+  description "A compact test mass orbiting a heavy central star on an eccentric 3D orbit at 18 Schwarzschild radii under the 1PN Einstein-Infeld-Hoffmann Lagrangian (theory post_newtonian, axes 3, gravitation on), demonstrating relativistic apsidal precession."
+  no_evidence "strong-field 1PN EIH perihelion advance test in SI units"
+
+tier 10
+
+let G_const = 6.67430e-11 N m^2/kg^2
+let M_star = 1.98847e30 kg
+let c_val = 299792458 m/s
+let rs = 2 * G_const * M_star / c_val^2
+let r_peri = 18 * rs
+let v_peri = sqrt(G_const * M_star / r_peri * 1.4)
+
+axes 3
+step 5e-5 s
+gravitation on
+theory post_newtonian
+  integrator rk4
+
+body Star
+  mass M_star
+  place (0 m, 0 m, 0 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+body Orbiter
+  mass 1e20 kg
+  place (r_peri, 0 m, 0 m)
+  velocity (0 m/s, v_peri, 0 m/s)
+
+stop at 0.006 s
+
+ask final_dist = sqrt((Orbiter.x - Star.x)^2 + (Orbiter.y - Star.y)^2)
+ask final_speed = sqrt(Orbiter.v.x^2 + Orbiter.v.y^2)

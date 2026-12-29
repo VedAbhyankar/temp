@@ -1,0 +1,41 @@
+{
+  "Action World Template": {
+    "prefix": "scene-action",
+    "body": [
+      "scene \"${1:My Physics World}\"",
+      "  description \"${2:First-principles action world}\"",
+      "  no_evidence \"${3:idealized numerical experiment}\"",
+      "",
+      "tier 10",
+      "axes 2",
+      "step ${4:0.005 s}",
+      "theory ${5|newtonian,special,post_newtonian,adaptive|}",
+      "  integrator ${6|yoshida4,rk4,stormer_verlet,implicit_midpoint|}",
+      "",
+      "body ${7:Probe}",
+      "  mass ${8:1 kg}",
+      "  place (${9:1 m, 0 m})",
+      "  velocity (${10:0 m/s, 1 m/s})",
+      "",
+      "potential ${11:well} = ${12:1 / 2 * 4 N/m * (Probe.x^2 + Probe.y^2)}",
+      "",
+      "stop at ${13:5 s}",
+      "ask final_x = ${7:Probe}.x"
+    ],
+    "description": "Create a general-action .scene world"
+  },
+  "Hamiltonian Template": {
+    "prefix": "scene-hamiltonian",
+    "body": [
+      "coordinate ${1:q}",
+      "  start ${2:0.5 m}",
+      "  rate ${3:0 m/s}",
+      "body ${4:Mass}",
+      "  mass ${5:1 kg}",
+      "  place = (${1:q}, 0 m)",
+      "hamiltonian kinetic = p(${1:q})^2 / (2 * ${5:1 kg})",
+      "potential well = 1 / 2 * ${6:4 N/m} * ${1:q}^2"
+    ],
+    "description": "Insert a dimensional H(q, p) coordinate and Hamiltonian"
+  }
+}

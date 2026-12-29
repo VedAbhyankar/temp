@@ -1,0 +1,26 @@
+scene "Two-dimensional non-Abelian SU(2) lattice gauge theory Wilson plaquette"
+  description "2D pure SU(2) Yang-Mills lattice gauge theory at coupling beta = 3.0 on an 8x8 periodic lattice, evaluated via Metropolis updates of the Euclidean Wilson plaquette action."
+  no_evidence "2D pure SU(2) lattice gauge theory benchmark"
+
+tier 17c
+
+let beta = 3
+
+axes 2
+step 1 s
+
+grid lattice
+  domain from (0 m, 0 m) to (8 m, 8 m)
+  cells 8
+  boundary periodic
+  section 1 m
+gauge U on lattice
+  group su2
+euclidean wilson = beta * (1 - U.plaquette) / (1 m^3)
+  sweeps 600
+  thermalise 100
+  seed 7
+
+stop at 1 s
+
+ask U.plaquette

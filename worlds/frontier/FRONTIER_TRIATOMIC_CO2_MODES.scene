@@ -1,0 +1,42 @@
+scene "Linear triatomic CO2 molecule vibrational normal modes"
+  description "A linear symmetric triatomic O-C-O model (m_O = 16, m_C = 12 in scaled units) linked by equal bond springs. Asymmetric displacement excites both the symmetric stretch and antisymmetric stretch frequencies."
+  no_evidence "classical harmonic triatomic linear molecule normal-mode test"
+
+tier 10
+
+let m_O = 16 kg
+let m_C = 12 kg
+let k_bond = 120 N/m
+
+axes 2
+step 0.005 s
+theory newtonian
+  integrator yoshida4
+
+coordinate x1
+  start -0.2 m
+  rate 0 m/s
+coordinate x2
+  start 0.05 m
+  rate 0 m/s
+coordinate x3
+  start 0.12 m
+  rate 0 m/s
+
+body OxygenL
+  mass m_O
+  place = (-1 m + x1, 0 m)
+body Carbon
+  mass m_C
+  place = (x2, 0 m)
+body OxygenR
+  mass m_O
+  place = (1 m + x3, 0 m)
+
+potential bonds = 1 / 2 * k_bond * ((x2 - x1)^2 + (x3 - x2)^2)
+
+stop at 4 s
+
+ask omega_sym = sqrt(k_bond / m_O)
+ask omega_asym = sqrt(k_bond * (1 / m_O + 2 / m_C))
+ask com_x = (m_O * OxygenL.x + m_C * Carbon.x + m_O * OxygenR.x) / (2 * m_O + m_C)

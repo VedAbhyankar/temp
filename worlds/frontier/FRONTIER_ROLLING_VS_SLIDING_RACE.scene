@@ -1,0 +1,35 @@
+scene "Rolling solid cylinder versus frictionless block on an incline"
+  description "A solid cylinder (rotational inertia I = 1/2 m R^2 added via extra kinetic term) and a frictionless block of equal mass start side-by-side down a 30 degree ramp. Exact kinematics gives s_roll = (2/3) s_slide."
+  no_evidence "classic rigid-body rolling vs sliding ramp benchmark"
+
+tier 10
+
+let mass_b = 2 kg
+let alpha = 30 deg
+
+axes 2
+step 0.002 s
+planet earth
+theory newtonian
+
+coordinate s_slide
+  start 0 m
+  rate 0 m/s
+coordinate s_roll
+  start 0 m
+  rate 0 m/s
+
+body Slider
+  mass mass_b
+  place = (s_slide * cos(alpha), -s_slide * sin(alpha))
+body Cylinder
+  mass mass_b
+  place = (s_roll * cos(alpha), -s_roll * sin(alpha) + 0.4 m)
+
+kinetic spin_energy = 1 / 4 * mass_b * dot(Cylinder.v, Cylinder.v)
+
+stop at 2 s
+
+ask slide_x = Slider.x
+ask roll_x = Cylinder.x
+ask ratio_residual = Cylinder.x - 2 / 3 * Slider.x

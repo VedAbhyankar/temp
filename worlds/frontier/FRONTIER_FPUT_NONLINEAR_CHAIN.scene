@@ -1,0 +1,49 @@
+scene "Fermi-Pasta-Ulam-Tsingou four-mass anharmonic chain"
+  description "Four coupled unit masses between fixed walls with linear stiffness k = 10 N/m and cubic anharmonic coupling alpha = 4 N/m^2, excited in the fundamental sine mode to test nonlinear mode-sharing and recurrence."
+  no_evidence "four-mass anharmonic FPUT chain benchmark"
+
+tier 10
+
+let mass_b = 1 kg
+let k_lin = 10 N/m
+let alpha = 4 N/m^2
+
+axes 2
+step 0.005 s
+theory newtonian
+  integrator yoshida4
+
+coordinate u1
+  start 0.587785 m
+  rate 0 m/s
+coordinate u2
+  start 0.951057 m
+  rate 0 m/s
+coordinate u3
+  start 0.951057 m
+  rate 0 m/s
+coordinate u4
+  start 0.587785 m
+  rate 0 m/s
+
+body M1
+  mass mass_b
+  place = (1 m + u1, 0 m)
+body M2
+  mass mass_b
+  place = (2 m + u2, 0 m)
+body M3
+  mass mass_b
+  place = (3 m + u3, 0 m)
+body M4
+  mass mass_b
+  place = (4 m + u4, 0 m)
+
+potential springs = 1 / 2 * k_lin * (u1^2 + (u2 - u1)^2 + (u3 - u2)^2 + (u4 - u3)^2 + u4^2) + alpha / 3 * (u1^3 + (u2 - u1)^3 + (u3 - u2)^3 + (u4 - u3)^3 + (-u4)^3)
+
+stop at 6 s
+
+ask m1_x = M1.x
+ask m2_x = M2.x
+ask m3_x = M3.x
+ask m4_x = M4.x

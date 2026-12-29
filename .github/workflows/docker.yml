@@ -1,0 +1,36 @@
+name: Build Wheel & Docker Image
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install build
+      - run: python -m build --wheel --outdir dist/
+      - run: |
+          python -m venv /tmp/smoke
+          /tmp/smoke/bin/pip install dist/physics_engine-*.whl
+          /tmp/smoke/bin/world check worlds/frontier/FRONTIER_HENON_HEILES_CHAOS.scene
+          /tmp/smoke/bin/world exec worlds/frontier/FRONTIER_LANE_EMDEN_N1_POLYTROPE.scene --out /tmp/out_le --no-video
+          test -s /tmp/out_le/solution.json
+          test -s /tmp/out_le/phase.svg
+          test -s /tmp/out_le/player.html
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: physics-engine:ci

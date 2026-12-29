@@ -8,8 +8,9 @@ logs/
 build/
 dist/
 *.egg-info/
-artifacts/films/
-artifacts/training_corpus/
+.venv-mlx/
+web/wasm/dist/
+artifacts/
 
 # sources the project may not publish (owner note 129)
 docs/sources/library/

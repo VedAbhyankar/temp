@@ -4,9 +4,9 @@ Render with:
     python tools/film.py films/blast.py --out ~/Desktop/renderings/2026-10-19_blast
 """
 
-from mathematics.quantity import METRE, SECOND, Quantity
-from mathematics.vector import Vector
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, SECOND, Quantity
+from mathematics.geometry.vector import Vector
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.thermodynamics.units import KELVIN
 
 

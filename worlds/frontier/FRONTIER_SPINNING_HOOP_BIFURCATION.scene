@@ -1,0 +1,28 @@
+scene "Supercritical pitchfork bifurcation on a damped spinning hoop"
+  description "A bead of mass 0.1 kg on a circular hoop of radius 0.25 m rotating about its vertical diameter at 12 rad/s, above the critical rate sqrt(g/R) = 6.26 rad/s. With gentle Rayleigh damping, the bead leaves the unstable bottom and settles near cos(theta*) = g/(omega^2 R)."
+  no_evidence "idealized rotating hoop pitchfork bifurcation with viscous wire damping"
+
+tier 10
+
+let radius = 0.25 m
+let omega = 12 rad/s
+let drag_c = 0.15 kg/s
+
+axes 3
+step 0.002 s
+planet earth
+theory newtonian
+
+coordinate theta
+  start 0.15 rad
+  rate 0 rad/s
+body Bead
+  mass 0.1 kg
+  place = (radius * sin(theta) * cos(omega * t), -radius * cos(theta), radius * sin(theta) * sin(omega * t))
+
+dissipation wire_drag = 1 / 2 * drag_c * (Bead.v.y^2)
+
+stop at 4 s
+
+ask settled_y = Bead.y
+ask exact_eq_y = -surface_pull(earth) / omega^2

@@ -1408,31 +1408,42 @@
   "sec:wien": "31.4"
  },
  "32": {
+  "eq:double-slit": "32.47",
   "eq:heisenberg": "32.30",
   "eq:spread": "32.35",
   "eq:tdse": "32.10",
   "eq:tise": "32.37",
+  "eq:tunnel": "32.58",
+  "eq:wkb-tunnel": "32.61",
   "ex:ch32-ex1": "32.1",
   "prob:ch32-p1": "32.1",
   "prob:ch32-p2": "32.2",
   "prob:ch32-p3": "32.3",
   "prob:ch32-p4": "32.4",
   "sec:continuity": "32.2",
+  "sec:double-slit": "32.5",
   "sec:heisenberg": "32.3",
   "sec:oscillator": "32.4",
-  "sec:schrodinger": "32.1"
+  "sec:schrodinger": "32.1",
+  "sec:tunneling": "32.6"
  },
  "33": {
+  "eq:hellmann": "33.33",
   "eq:lap-sph": "33.9",
+  "eq:pt1": "33.38",
+  "eq:pt2": "33.40",
   "eq:radial": "33.14",
+  "eq:virial": "33.28",
   "ex:ch33-ex1": "33.1",
   "prob:ch33-p1": "33.1",
   "prob:ch33-p2": "33.2",
   "prob:ch33-p3": "33.3",
   "prob:ch33-p4": "33.4",
   "sec:central-field": "33.1",
-  "sec:helium": "33.3",
-  "sec:hydrogen-spectrum": "33.2"
+  "sec:helium": "33.5",
+  "sec:hydrogen-spectrum": "33.2",
+  "sec:perturbation": "33.4",
+  "sec:radial-moments": "33.3"
  },
  "34": {
   "eq:bec-tc": "34.68",

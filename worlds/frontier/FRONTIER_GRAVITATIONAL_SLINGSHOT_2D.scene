@@ -1,0 +1,30 @@
+scene "Planetary gravitational slingshot energy boost in two dimensions"
+  description "A lightweight spacecraft enters behind a moving 20 kg planet on a hyperbolic encounter. In the lab frame the probe steals orbital kinetic energy from the planet and exits with a substantially higher speed."
+  no_evidence "scaled hyperbolic gravity-assist encounter"
+
+tier 10
+
+let G_eff = 1 m^3/(kg s^2)
+let M_p = 20 kg
+let m_s = 0.01 kg
+
+axes 2
+step 0.002 s
+theory newtonian
+  integrator yoshida4
+
+body Planet
+  mass M_p
+  place (0 m, 0 m)
+  velocity (3 m/s, 0 m/s)
+body Probe
+  mass m_s
+  place (-1.5 m, -4 m)
+  velocity (1.8 m/s, 4.5 m/s)
+
+potential pull = -G_eff * M_p * m_s / distance(Planet, Probe)
+
+stop at 2.2 s
+
+ask exit_speed = sqrt(Probe.v.x^2 + Probe.v.y^2)
+ask start_speed = sqrt((1.8 m/s)^2 + (4.5 m/s)^2)

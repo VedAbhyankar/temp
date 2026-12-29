@@ -1,0 +1,29 @@
+scene "Lorenz 1963 atmospheric convection strange attractor"
+  description "The classic three-variable nonlinear Lorenz system (sigma = 10, rho = 28, beta = 8/3) integrated as coupled dimensionless first-order ODEs, exhibiting chaotic lobe switching on the butterfly attractor."
+  no_evidence "Edward Lorenz (1963) deterministic nonperiodic flow benchmark"
+
+tier 19
+
+let sigma = 10
+let rho = 28
+let beta = 8 / 3
+
+variable tau
+  start 0
+  end 12
+variable x
+  start 1
+variable y
+  start 1
+variable z
+  start 1
+
+equation dx x.tau = sigma * (y - x)
+equation dy y.tau = x * (rho - z) - y
+equation dz z.tau = x * y - beta * z
+
+stop at 1 s
+
+ask final_x = x.value
+ask final_y = y.value
+ask final_z = z.value

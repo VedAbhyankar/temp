@@ -14,6 +14,7 @@ from pathlib import Path
 
 from simulation.api import (
     assumptions_explorer as explorer_mod,
+    exec_bundle as bundle_mod,
     fitting as fitting_mod,
     sdk,
     sweep as sweep_mod,
@@ -50,6 +51,23 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("file", help="Path to a .scene file or '-' for stdin.")
     p_run.add_argument("--backend", choices=("reference", "emitted-py"), default="reference")
     p_run.add_argument("--json", action="store_true", help="Emit JSON output.")
+
+    p_phase = sub.add_parser("phase", help="Generate mandatory directed phase-space SVG (including fault diagrams).")
+    p_phase.add_argument("file", help="Path to a .scene file or '-' for stdin.")
+    p_phase.add_argument("--out", default=None, help="Output SVG path (default: <stem>_phase.svg).")
+    p_phase.add_argument("--json", action="store_true", help="Emit JSON payload including SVG.")
+
+    p_exec = sub.add_parser(
+        "exec",
+        help="Turnkey compile + solve + export bundle (solution.json, CSV, phase.svg, player.html, film.mp4).",
+    )
+    p_exec.add_argument("file", help="Path to a .scene file or '-' for stdin.")
+    p_exec.add_argument("--out", default=None, help="Output directory (default: <stem>_out).")
+    p_exec.add_argument("--no-video", action="store_true", help="Skip MP4 rendering.")
+    p_exec.add_argument("--audio", action="store_true", help="Mux physics-driven audio into film.mp4.")
+    p_exec.add_argument("--fps", type=int, default=30, help="Video frame rate (default 30).")
+    p_exec.add_argument("--size", default="1280x720", help="Video frame size WxH (default 1280x720).")
+    p_exec.add_argument("--json", action="store_true", help="Emit JSON manifest.")
 
     p_emit = sub.add_parser("emit", help="Emit straight-line outward-rounded Python interval code.")
     p_emit.add_argument("file", help="Path to a .scene file or '-' for stdin.")
@@ -397,6 +415,42 @@ def main(argv: list[str] | None = None) -> int:
             for ev in (res.get("altered") or {}).get("events", []):
                 print(f"  event t={ev['time_s']:.4g}s: {ev['assumption_id']} {ev['old_value']} -> {ev['new_value']}")
         return 0 if res.get("ok") else 1
+
+    if args.cmd == "phase":
+        res = bundle_mod.phase_svg(source, file=filename, folder=folder)
+        out_path = Path(args.out) if args.out else Path(f"{Path(filename).stem}_phase.svg")
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(res["svg"], encoding="utf-8")
+        if args.json:
+            _print_json({**res, "out": str(out_path)})
+        else:
+            kind = f"{res['panels']} panels" if res["ok"] else f"diagnostic fault at {res['stage']}"
+            print(f"wrote {out_path} ({kind})")
+        return 0 if res["ok"] else 1
+
+    if args.cmd == "exec":
+        out_dir = Path(args.out) if args.out else Path(f"{Path(filename).stem}_out")
+        manifest = bundle_mod.solve_and_bundle(
+            source,
+            out_dir,
+            file=filename,
+            folder=folder,
+            video=not args.no_video,
+            audio=args.audio,
+            fps=args.fps,
+            size=args.size,
+        )
+        if args.json:
+            _print_json(manifest)
+        else:
+            status = "SOLVED" if manifest["ok"] else "FAULT"
+            print(f"{status} {filename} -> {out_dir}")
+            print(f"  solution.json   ({len(manifest['run'].get('answers') or [])} answers)")
+            print(f"  trajectory.csv  ({manifest['trajectory_rows']} frames)")
+            print(f"  phase.svg       ({manifest['phase_panels']} panels)")
+            print("  player.html     (interactive Canvas player + WebM capture)")
+            print(f"  video           ({manifest['video_status']})")
+        return 0 if manifest["ok"] else 1
 
     return 2
 

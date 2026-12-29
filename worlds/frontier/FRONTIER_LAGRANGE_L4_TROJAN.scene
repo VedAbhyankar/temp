@@ -1,0 +1,41 @@
+scene "Restricted three-body Sun-Jupiter-Trojan stability at Lagrange L4"
+  description "A Trojan asteroid placed 60 degrees ahead of a heavy planet (mass ratio mu = 0.01, below Routh's critical ratio 0.0385) with a small initial perturbation, librating stably in a tadpole orbit near L4."
+  no_evidence "scaled three-body Trojan L4 stability demonstration in natural units"
+
+tier 10
+
+let G_eff = 1 m^3/(kg s^2)
+let M_sun = 100 kg
+let M_jup = 1 kg
+let m_troj = 1e-6 kg
+let R_orb = 2 m
+let w_orb = sqrt(G_eff * (M_sun + M_jup) / R_orb^3)
+let r_sun = -R_orb * M_jup / (M_sun + M_jup)
+let r_jup = R_orb * M_sun / (M_sun + M_jup)
+
+axes 2
+step 0.005 s
+theory newtonian
+  integrator yoshida4
+
+body Sun
+  mass M_sun
+  place (r_sun, 0 m)
+  velocity (0 m/s, r_sun * w_orb)
+body Jupiter
+  mass M_jup
+  place (r_jup, 0 m)
+  velocity (0 m/s, r_jup * w_orb)
+body Trojan
+  mass m_troj
+  place (r_sun + 1.02 * R_orb * cos(60 deg), 1.02 * R_orb * sin(60 deg))
+  velocity (-1.02 * R_orb * w_orb * sin(60 deg), (r_sun + 1.02 * R_orb * cos(60 deg)) * w_orb)
+
+potential g_sj = -G_eff * M_sun * M_jup / distance(Sun, Jupiter)
+potential g_st = -G_eff * M_sun * m_troj / distance(Sun, Trojan)
+potential g_jt = -G_eff * M_jup * m_troj / distance(Jupiter, Trojan)
+
+stop at 10 s
+
+ask troj_sun_dist = sqrt((Trojan.x - Sun.x)^2 + (Trojan.y - Sun.y)^2)
+ask troj_jup_dist = sqrt((Trojan.x - Jupiter.x)^2 + (Trojan.y - Jupiter.y)^2)

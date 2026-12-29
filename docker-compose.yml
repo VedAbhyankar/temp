@@ -1,0 +1,18 @@
+services:
+  workbench:
+    build: .
+    image: physics-engine:0.2.0
+    ports:
+      - "8765:8765"
+    command: ["serve", "--host", "0.0.0.0", "--port", "8765"]
+    volumes:
+      - ./worlds:/app/worlds:ro
+      - ./out:/app/out
+
+  exec:
+    image: physics-engine:0.2.0
+    profiles: ["cli"]
+    volumes:
+      - ./worlds:/app/worlds:ro
+      - ./out:/app/out
+    command: ["exec", "/app/worlds/frontier/FRONTIER_HENON_HEILES_CHAOS.scene", "--out", "/app/out/henon"]

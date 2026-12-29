@@ -1,0 +1,27 @@
+scene "Kapitza inverted pendulum dynamically stabilized by rapid pivot vibration"
+  description "A rigid pendulum of length 0.5 m whose pivot oscillates vertically at 80 rad/s with 0.04 m amplitude. Released near the inverted upright position theta = 3.00 rad, the ponderomotive effective potential traps it upright instead of letting it fall."
+  no_evidence "idealized Kapitza stabilization with a prescribed sinusoidal vertical pivot drive"
+
+tier 10
+
+let length = 0.5 m
+let amp = 0.04 m
+let omega = 80 rad/s
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+  integrator rk4
+
+coordinate theta
+  start 3.00 rad
+  rate 0 rad/s
+body Bob
+  mass 0.2 kg
+  place = (length * sin(theta), -length * cos(theta) + amp * cos(omega * t))
+
+stop at 1.0 s
+
+ask final_bob_x = Bob.x
+ask final_bob_y = Bob.y

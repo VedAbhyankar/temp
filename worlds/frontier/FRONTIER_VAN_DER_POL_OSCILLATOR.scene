@@ -1,0 +1,23 @@
+scene "Van der Pol nonlinear relaxation limit-cycle oscillator"
+  description "The self-sustained Van der Pol oscillator x'' - mu (1 - x^2) x' + x = 0 at mu = 2.0, converging from a small initial perturbation onto a stable asymmetric relaxation limit cycle."
+  no_evidence "Balthasar van der Pol (1920) nonlinear vacuum-tube limit cycle benchmark"
+
+tier 19
+
+let mu = 2
+
+variable tau
+  start 0
+  end 15
+variable x
+  start 0.2
+variable v
+  start 0
+
+equation dx x.tau = v
+equation dv v.tau = mu * (1 - x^2) * v - x
+
+stop at 1 s
+
+ask final_x = x.value
+ask final_v = v.value

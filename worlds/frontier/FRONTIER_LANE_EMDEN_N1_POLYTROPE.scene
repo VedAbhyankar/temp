@@ -1,0 +1,24 @@
+scene "Lane-Emden n = 1 stellar polytrope exact sin(xi)/xi verification"
+  description "Hydrostatic equilibrium for an n = 1 polytropic gas sphere (theta'' + (2/xi) theta' + theta = 0). Stopping at the stellar surface theta = 0 recovers the exact analytic root xi_1 = pi = 3.14159265."
+  no_evidence "exact analytic n = 1 Lane-Emden stellar structure benchmark"
+
+tier 19
+
+let xi0 = 1e-4
+
+variable xi
+  start xi0
+  until theta
+variable theta
+  start 1 - xi0^2 / 6
+variable slope
+  start -xi0 / 3
+
+equation dtheta theta.xi = slope
+equation dslope slope.xi = -theta - 2 * slope / xi
+
+stop at 1 s
+
+ask surface_xi1 = xi.value
+ask exact_pi = pi
+ask central_over_mean = -xi.value / (3 * slope.value)

@@ -1,0 +1,35 @@
+scene "Unactuated cart-pole benchmark conserving horizontal momentum"
+  description "A 1 kg pendulum bob on a 0.8 m rigid rod hinged to a 3 kg cart sliding freely along a frictionless horizontal rail. Released at 60 degrees, the cart recoils oppositely to keep total horizontal momentum identically zero."
+  no_evidence "classic 2-DOF cart-pole Lagrangian control benchmark"
+
+tier 10
+
+let m_cart = 3 kg
+let m_bob = 1 kg
+let length = 0.8 m
+
+axes 2
+step 0.005 s
+planet earth
+theory newtonian
+  integrator rk4
+
+coordinate xc
+  start 0 m
+  rate 0 m/s
+coordinate phi
+  start 1.04719755 rad
+  rate 0 rad/s
+
+body Cart
+  mass m_cart
+  place = (xc, 0 m)
+body PoleBob
+  mass m_bob
+  place = (xc + length * sin(phi), -length * cos(phi))
+
+stop at 3 s
+
+ask cart_x = Cart.x
+ask bob_x = PoleBob.x
+ask px_total = m_cart * Cart.v.x + m_bob * PoleBob.v.x

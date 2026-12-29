@@ -1,0 +1,28 @@
+scene "Lotka-Volterra nonlinear predator-prey population cycle"
+  description "Classic nonlinear predator-prey dynamics dx/dt = alpha x - beta x y, dy/dt = delta x y - gamma y preserving the exact Lotka-Volterra first integral V = delta x - gamma ln(x) + beta y - alpha ln(y)."
+  no_evidence "Lotka (1925) and Volterra (1926) ecological oscillator benchmark"
+
+tier 19
+
+let alpha_r = 1.2
+let beta_r = 0.6
+let gamma_r = 0.8
+let delta_r = 0.3
+
+variable tau
+  start 0
+  end 15
+variable prey
+  start 3
+variable pred
+  start 1.5
+
+equation dprey prey.tau = alpha_r * prey - beta_r * prey * pred
+equation dpred pred.tau = delta_r * prey * pred - gamma_r * pred
+
+stop at 1 s
+
+ask prey_end = prey.value
+ask pred_end = pred.value
+ask invariant_end = delta_r * prey.value - gamma_r * log(prey.value) + beta_r * pred.value - alpha_r * log(pred.value)
+ask invariant_start = delta_r * 3 - gamma_r * log(3) + beta_r * 1.5 - alpha_r * log(1.5)

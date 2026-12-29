@@ -162,6 +162,179 @@ Check the lowest exact normalized hydrogen radial wavefunctions directly from th
 - 2s state (n = 2, l = 0, n_r = 1): κ = 1/2, recurrence gives c₁ / c₀ = (2 · ½ · 1 − 2) / (1 · 2) = −½, so w(ρ) = c₀ (1 − ρ/2), giving one radial node at r = 2 a₀.
 - 2p states (n = 2, l = 1, n_r = 0): κ = 1/2, w(ρ) = c₀, so u_{21}(ρ) ∝ ρ² exp(−ρ/2) with zero radial nodes.
 
+## Radial moments, the virial theorem, and Hellmann–Feynman {#sec:radial-moments}
+
+Knowing the eigenvalues E_n = −E_h / (2 n²) tells us the unperturbed spectral lines, yet as soon as hydrogen sits inside an electric field, a magnetic field, or a relativistic spin–orbit potential (proportional to 1/r³), we need exact averages of powers of r such as ⟨r⟩, ⟨1/r⟩, and ⟨1/r²⟩ across arbitrary (n, l) orbitals. Rather than wrestling with associated Laguerre polynomial integrals one by one, two general theorems deliver all of them in a few transparent lines.
+
+### Explicit low-lying radial normalizations
+
+Recall the elementary Gamma integral for any non-negative integer k and positive rate α:
+
+∫_0^∞ r^k exp(−α r) dr = k! / α^(k+1).
+
+Let us normalize the first three hydrogen radial functions R_{nl}(r) = u_{nl}(r) / r using ∫_0^∞ |u_{nl}(r)|² dr = ∫_0^∞ r² |R_{nl}(r)|² dr = 1:
+- 1s (n = 1, l = 0): u₁₀(r) = C r exp(−r / a₀). Integrating C² ∫_0^∞ r² exp(−2 r / a₀) dr = C² · 2! / (2 / a₀)³ = C² a₀³ / 4 = 1 yields C = 2 / a₀^(3/2), so R₁₀(r) = 2 a₀^(−3/2) exp(−r / a₀).
+- 2s (n = 2, l = 0): u₂₀(r) = C r (1 − r / (2 a₀)) exp(−r / (2 a₀)). Expanding the square gives r² − r³ / a₀ + r⁴ / (4 a₀²), and integrating against exp(−r / a₀) term by term gives C² [2! a₀³ − (3! / a₀) a₀⁴ + (4! / (4 a₀²)) a₀⁵] = C² a₀³ (2 − 6 + 6) = 2 C² a₀³ = 1, so R₂₀(r) = (1 / √2) a₀^(−3/2) (1 − r / (2 a₀)) exp(−r / (2 a₀)).
+- 2p (n = 2, l = 1): u₂₁(r) = C r² exp(−r / (2 a₀)). Integrating C² ∫_0^∞ r⁴ exp(−r / a₀) dr = C² · 4! a₀⁵ = 24 C² a₀⁵ = 1 yields C = 1 / (√24 a₀^(5/2)), so R₂₁(r) = (1 / √24) a₀^(−3/2) (r / a₀) exp(−r / (2 a₀)).
+
+Notice a subtle physical contrast between 2s and 2p: both share the exact same energy E₂ = −E_h / 8, yet 2s has an inner probability peak near r ≈ 0.5 a₀ (penetrating right to the nucleus where |ψ₂₀₀(0)|² = 1 / (8 π a₀³) > 0), whereas 2p vanishes at r = 0 because of the l = 1 centrifugal barrier. In multi-electron atoms, that inner 2s penetration experiences less screening from core electrons, pulling 2s strictly below 2p — the reason the periodic table fills 2s before 2p and 4s before 3d!
+
+::: proof The quantum virial theorem and Hellmann–Feynman radial averages
+Step 1: Quantum virial theorem. Consider any stationary normalized eigenstate |ψ⟩ of Ĥ = p̂² / (2 μ) + V(r̂) with eigenvalue E. Compute the expectation value of the commutator [r̂ · p̂, Ĥ]:
+
+⟨ψ | [r̂ · p̂, Ĥ] | ψ⟩ = ⟨ψ | (r̂ · p̂) Ĥ − Ĥ (r̂ · p̂) | ψ⟩ = E ⟨ψ | r̂ · p̂ | ψ⟩ − E ⟨ψ | r̂ · p̂ | ψ⟩ = 0,
+
+because Ĥ is self-adjoint and acts on both ⟨ψ| and |ψ⟩ with the same scalar E. Now evaluate [r̂ · p̂, Ĥ] explicitly using [x̂_j, p̂_k] = i ħ δ_jk:
+
+- Kinetic part: [x̂_j p̂_j, p̂_k²] = [x̂_j, p̂_k²] p̂_j = (2 i ħ δ_jk p̂_k) p̂_j. Summing over j and k gives [r̂ · p̂, p̂² / (2 μ)] = 2 i ħ (p̂² / (2 μ)) = 2 i ħ T̂.
+- Potential part: [x̂_j p̂_j, V(r̂)] = x̂_j [p̂_j, V(r̂)] = x̂_j (−i ħ ∂V / ∂x_j) = −i ħ (r̂ · ∇V).
+
+Combining both parts and dividing by i ħ proves the quantum virial theorem:
+
+2 ⟨T̂⟩ = ⟨r̂ · ∇V(r̂)⟩.  {#eq:virial}
+
+For a power-law potential V(r) = c r^k, Euler's homogeneous function identity gives r · ∇V = k V, so 2 ⟨T̂⟩ = k ⟨V̂⟩. For Coulomb's law (k = −1), 2 ⟨T̂⟩ = −⟨V̂⟩. Combining with E_n = ⟨T̂⟩ + ⟨V̂⟩ yields immediately
+
+⟨T̂⟩ = −E_n = +E_h / (2 n²),   ⟨V̂⟩ = 2 E_n = −E_h / n².
+
+Since V(r) = −e² / (4 π ε₀ r) = −E_h a₀ / r, dividing ⟨V̂⟩ = −E_h / n² by −E_h a₀ delivers the first exact radial moment for EVERY orbital (n, l):
+
+⟨1 / r⟩ = 1 / (n² a₀).
+
+Step 2: Hellmann–Feynman theorem. Suppose a Hamiltonian Ĥ(λ) depends smoothly on a real parameter λ, with normalized eigenstate |ψ(λ)⟩ satisfying Ĥ(λ) |ψ(λ)⟩ = E(λ) |ψ(λ)⟩ and ⟨ψ(λ) | ψ(λ)⟩ = 1. Differentiate E(λ) = ⟨ψ(λ) | Ĥ(λ) | ψ(λ)⟩ using the product rule:
+
+∂E/∂λ = ⟨∂ψ/∂λ | Ĥ | ψ⟩ + ⟨ψ | (∂Ĥ/∂λ) | ψ⟩ + ⟨ψ | Ĥ | ∂ψ/∂λ⟩.
+
+Substitute Ĥ |ψ⟩ = E |ψ⟩ and ⟨ψ| Ĥ = E ⟨ψ| in the first and third terms:
+
+∂E/∂λ = E [⟨∂ψ/∂λ | ψ⟩ + ⟨ψ | ∂ψ/∂λ⟩] + ⟨ψ | (∂Ĥ/∂λ) | ψ⟩ = E ∂/∂λ ⟨ψ | ψ⟩ + ⟨∂Ĥ/∂λ⟩.
+
+Because ⟨ψ | ψ⟩ = 1 is constant, its derivative is zero, proving the Hellmann–Feynman theorem:
+
+∂E / ∂λ = ⟨ψ(λ) | ∂Ĥ / ∂λ | ψ(λ)⟩.  {#eq:hellmann}
+
+Step 3: Exact ⟨1 / r²⟩ from differentiating with respect to l. Treat the angular momentum label l in the radial Hamiltonian {{num:eq:radial}} as a continuous real parameter while holding the radial node count n_r fixed (so n(l) = n_r + l + 1 and ∂n/∂l = 1). Then:
+
+∂Ĥ_rad / ∂l = ħ² (2 l + 1) / (2 μ r²),
+
+while differentiating E(l) = −μ e⁴ / (32 π² ε₀² ħ² (n_r + l + 1)²) = −ħ² / (2 μ a₀² n²) gives
+
+∂E / ∂l = +ħ² / (μ a₀² n³).
+
+Equating the two via {{num:eq:hellmann}} and dividing by ħ² (2 l + 1) / (2 μ) gives the exact inverse-square moment in two lines:
+
+⟨1 / r²⟩ = 1 / (n³ (l + ½) a₀²).
+
+(A parallel Kramers recurrence gives ⟨r⟩ = (a₀ / 2) [3 n² − l(l + 1)] and ⟨r²⟩ = (n² a₀² / 2) [5 n² + 1 − 3 l(l + 1)]. Notice that at fixed n, circular states with maximal l = n − 1 have the smallest average radius ⟨r⟩ = n (n + ½) a₀ and tightest radial spread, whereas l = 0 s-states stretch out to ⟨r⟩ = (3/2) n² a₀ while still penetrating to r = 0.)
+:::
+
+## Perturbation theory: the linear Stark effect and the Zeeman splitting {#sec:perturbation}
+
+Very few Hamiltonians in nature admit closed-form Frobenius solutions. Once an atom sits in a weak external electric field, a laboratory magnetic field, or relativistic fine-structure interactions, we split the Hamiltonian into an exactly solved unperturbed part Ĥ₀ plus a small perturbation λ Ŵ:
+
+Ĥ(λ) = Ĥ₀ + λ Ŵ,   where Ĥ₀ |n⁰⟩ = E_n⁰ |n⁰⟩.
+
+Rayleigh–Schrödinger perturbation theory expands both the exact eigenvalue and eigenstate as power series in the bookkeeping parameter λ (set to λ = 1 at the end):
+
+E_n(λ) = E_n⁰ + λ E_n¹ + λ² E_n² + ...,
+|n(λ)⟩ = |n⁰⟩ + λ |n¹⟩ + λ² |n²⟩ + ...,
+
+choosing intermediate normalization ⟨n⁰ | n(λ)⟩ = 1, which forces ⟨n⁰ | n¹⟩ = ⟨n⁰ | n²⟩ = ... = 0 (all state corrections are orthogonal to |n⁰⟩).
+
+### Non-degenerate first and second-order shifts
+
+Substitute both series into (Ĥ₀ + λ Ŵ) |n(λ)⟩ = E_n(λ) |n(λ)⟩ and collect equal powers of λ:
+
+- Order λ⁰:  Ĥ₀ |n⁰⟩ = E_n⁰ |n⁰⟩ (satisfied identically).
+- Order λ¹:  (Ĥ₀ − E_n⁰) |n¹⟩ = (E_n¹ − Ŵ) |n⁰⟩.
+- Order λ²:  (Ĥ₀ − E_n⁰) |n²⟩ = (E_n¹ − Ŵ) |n¹⟩ + E_n² |n⁰⟩.
+
+Take the inner product of the order-λ¹ equation with ⟨n⁰|. Since ⟨n⁰ | (Ĥ₀ − E_n⁰) = 0, the left-hand side vanishes identically, leaving the first-order energy shift:
+
+E_n¹ = ⟨n⁰ | Ŵ | n⁰⟩.  {#eq:pt1}
+
+In words: to first order, the energy shifts simply by the expectation value of the perturbation in the unperturbed state!
+
+Next take the inner product of the order-λ¹ equation with any other unperturbed eigenstate ⟨m⁰| (m ≠ n, assuming E_m⁰ ≠ E_n⁰). Since ⟨m⁰ | n⁰⟩ = 0 and ⟨m⁰ | (Ĥ₀ − E_n⁰) = (E_m⁰ − E_n⁰) ⟨m⁰|, we read off every expansion coefficient of |n¹⟩ immediately:
+
+⟨m⁰ | n¹⟩ = ⟨m⁰ | Ŵ | n⁰⟩ / (E_n⁰ − E_m⁰)   ⟹   |n¹⟩ = ∑_{m ≠ n} [⟨m⁰ | Ŵ | n⁰⟩ / (E_n⁰ − E_m⁰)] |m⁰⟩.
+
+Finally take the inner product of the order-λ² equation with ⟨n⁰|. Again the left side vanishes, and ⟨n⁰ | n¹⟩ = 0 drops the E_n¹ term, leaving E_n² = ⟨n⁰ | Ŵ | n¹⟩. Plugging in our expansion of |n¹⟩ yields the second-order energy shift:
+
+E_n² = ∑_{m ≠ n} |⟨m⁰ | Ŵ | n⁰⟩|² / (E_n⁰ − E_m⁰).  {#eq:pt2}
+
+Notice two structural consequences of {{num:eq:pt2}}: first, nearby levels repel one another (a higher state m with E_m⁰ > E_n⁰ pushes E_n downward, while a lower state pushes E_n upward); second, for the ground state (E₀⁰ < E_m⁰ for every m > 0), every single denominator is negative, so the second-order shift E₀² is ALWAYS strictly negative (consistent with the variational upper bound!).
+
+### Degenerate perturbation theory and the linear Stark effect
+
+What happens when E_m⁰ = E_n⁰ for distinct states in the same energy shell — such as hydrogen's fourfold-degenerate n = 2 manifold (|2s⟩, |2p₀⟩, |2p₊₁⟩, |2p₋₁⟩)? The denominator E_n⁰ − E_m⁰ in {{num:eq:pt2}} blows up unless the perturbation matrix W_{ab} = ⟨a⁰ | Ŵ | b⁰⟩ is diagonalized *inside* the degenerate subspace first. Projecting the order-λ¹ equation onto every basis state ⟨a⁰| inside the degenerate subspace D gives the finite secular eigenvalue problem
+
+∑_{b ∈ D} W_{ab} c_b = E¹ c_a.
+
+Apply this immediately to the Stark effect: place a hydrogen atom in a uniform external electric field E_ext pointing along +z, so the electron (charge −e) feels perturbation
+
+Ŵ = +e E_ext z = +e E_ext r cos θ.
+
+Check the 1s ground state first: since 1s is non-degenerate and spherically symmetric (even parity under r → −r), while z is odd parity, E_{1s}¹ = ⟨1s | e E_ext z | 1s⟩ = 0 identically! Hydrogen's ground state has no permanent electric dipole moment and exhibits only a tiny quadratic Stark shift E_{1s}² = −½ α_pol E_ext² (with polarizability α_pol = (9/2) (4 π ε₀) a₀³).
+
+Now examine the fourfold-degenerate n = 2 shell {|2s⟩, |2p₀⟩, |2p₊₁⟩, |2p₋₁⟩}. Two exact symmetries eliminate 14 of the 16 entries of the 4×4 matrix W_{ab}:
+1. Azimuthal symmetry: Ŵ = e E_ext r cos θ commutes with L̂_z, so ⟨n l' m' | z | n l m⟩ = 0 unless m' = m. Thus |2p₊₁⟩ and |2p₋₁⟩ do not couple to anything else and have E¹ = 0.
+2. Parity selection rule: under inversion r → −r, spherical harmonics transform as Y_l^m → (−1)^l Y_l^m, while z → −z is odd. Therefore ⟨2s | z | 2s⟩ = 0 and ⟨2p₀ | z | 2p₀⟩ = 0!
+
+Only the off-diagonal coupling between |2s⟩ (even, m = 0) and |2p₀⟩ (odd, m = 0) survives. Compute it explicitly from our normalized wavefunctions above:
+
+⟨2s | z | 2p₀⟩ = [∫_0^∞ r² R₂₀(r) · r · R₂₁(r) dr] · [∬ (Y₀⁰)* cos θ Y₁⁰ dΩ].
+
+Evaluate the angular integral first (with Y₀⁰ = 1/√(4 π) and Y₁⁰ = √(3 / (4 π)) cos θ, dΩ = sin θ dθ dφ):
+
+∬ (Y₀⁰)* cos θ Y₁⁰ dΩ = (√3 / (4 π)) · (2 π) ∫_0^π cos² θ sin θ dθ = (√3 / 2) · (2 / 3) = 1 / √3.
+
+Now evaluate the radial integral using R₂₀ R₂₁ = (1 / (4 √3 a₀⁴)) (1 − r / (2 a₀)) r exp(−r / a₀):
+
+∫_0^∞ r³ R₂₀(r) R₂₁(r) dr = (1 / (4 √3 a₀⁴)) ∫_0^∞ (r⁴ − r⁵ / (2 a₀)) exp(−r / a₀) dr
+                         = (1 / (4 √3 a₀⁴)) [4! a₀⁵ − (5! / (2 a₀)) a₀⁶]
+                         = (a₀ / (4 √3)) [24 − 60] = −9 a₀ / √3 = −3 √3 a₀.
+
+Multiply the radial and angular factors together: the √3 cancels cleanly, giving
+
+⟨2s | z | 2p₀⟩ = (−3 √3 a₀) · (1 / √3) = −3 a₀   ⟹   W_{2s, 2p₀} = −3 e E_ext a₀.
+
+The secular matrix in the {|2s⟩, |2p₀⟩} subspace is therefore
+
+W = [[ 0,          −3 e E_ext a₀ ],
+     [ −3 e E_ext a₀,  0         ]].
+
+Its eigenvalues and eigenvectors are immediate:
+
+E¹ = ±3 e E_ext a₀,   |±⟩ = (1 / √2) (|2s⟩ ∓ |2p₀⟩),
+
+while |2p₊₁⟩ and |2p₋₁⟩ stay unshifted at E¹ = 0. An external electric field mixes 2s and 2p₀ into polarized hybrid orbitals carrying a permanent electric dipole moment ±3 e a₀, splitting the n = 2 level linearly into three distinct components — exactly as Johannes Stark observed in canal rays in 1913!
+
+### The orbital Zeeman effect
+
+Now place the hydrogen atom in a uniform magnetic field B = B₀ ẑ. Recall from electromagnetism that the magnetic vector potential for a uniform field in the symmetric gauge is A = ½ (B × r) (verify: ∇ × (½ B × r) = B identically, and ∇ · A = 0). Replacing the canonical momentum p̂ by the kinetic momentum p̂ + e A (for electron charge q = −e) in the kinetic Hamiltonian gives
+
+Ĥ = (p̂ + e A)² / (2 m_e) + V(r)
+  = p̂² / (2 m_e) + V(r) + (e / (2 m_e)) (p̂ · A + A · p̂) + (e² / (2 m_e)) A².
+
+Because ∇ · A = 0, p̂ commutes with A, so p̂ · A + A · p̂ = 2 A · p̂ = (B × r) · p̂ = B · (r × p̂) = B · L̂! The Hamiltonian splits cleanly into three terms:
+
+Ĥ = Ĥ₀ + (μ_B / ħ) B₀ L̂_z + (e² B₀² / (8 m_e)) (x² + y²),
+
+where we defined the Bohr magneton
+
+μ_B = e ħ / (2 m_e) = 9.274 01 × 10⁻²⁴ J/T = 5.788 38 × 10⁻⁵ eV/T.
+
+Look at the ratio between the quadratic diamagnetic term and the linear paramagnetic term for a laboratory field B₀ = 1 T on an atomic orbital of radius a₀:
+- Paramagnetic shift: μ_B B₀ = 5.79 × 10⁻⁵ eV.
+- Diamagnetic shift: e² B₀² a₀² / (8 m_e) ≈ 6.1 × 10⁻¹¹ eV — six orders of magnitude smaller! (Only in the 10⁸ T magnetic fields of white dwarfs and magnetars does the diamagnetic term compete with the Coulomb potential.)
+
+Ignoring the tiny diamagnetic term, every spherical harmonic eigenstate |n l m⟩ is ALREADY an exact eigenstate of L̂_z with eigenvalue m ħ, so first-order perturbation theory is exact for the orbital motion:
+
+ΔE_Zeeman = m μ_B B₀,   m = −l, ..., +l.
+
+Because electric dipole selection rules allow only Δm = 0, ±1, every spectral line splits into a symmetric Lorentz triplet of frequencies ν₀ and ν₀ ± μ_B B₀ / h — the normal Zeeman effect observed by Pieter Zeeman in 1896. Yet most spectral lines in nature — including sodium's famous yellow D doublet and hydrogen's own H-α line at weak fields — split into *even* numbers of lines (four, six, or more) with anomalous spacings that pure orbital angular momentum L̂ can never produce. Resolving that anomaly forces us to introduce intrinsic electron spin in {{ref:ch:34}}.
+
 ## The variational principle and the helium atom {#sec:helium}
 
 As soon as we add a second electron around a nucleus of charge Z e (Z = 2 for helium), the Hamiltonian in atomic units (ħ = m_e = e = 4 π ε₀ = 1) becomes

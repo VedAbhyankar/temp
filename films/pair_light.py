@@ -9,7 +9,7 @@ Render with:
 
 import math
 
-from mathematics.quantity import SECOND, Quantity
+from mathematics.core.quantity import SECOND, Quantity
 from physics.electromagnetism.charge.units import ELEMENTARY_CHARGE
 from physics.electromagnetism.fields_that_move.retarded import LIGHT, Arc
 

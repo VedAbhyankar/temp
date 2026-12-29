@@ -285,10 +285,179 @@ ln ψ₀(x) = −(m ω / (2 ħ)) x² + const   ⟹   ψ₀(x) = C exp(−m ω x�
 Normalize ∫ |ψ₀(x)|² dx = C² ∫ exp(−m ω x² / ħ) dx = C² √(π ħ / (m ω)) = 1 to obtain C = (m ω / (π ħ))^(1/4). Notice that ψ₀(x) is a minimum-uncertainty Gaussian with σ_x = √(ħ / (2 m ω)) and σ_p = √(m ħ ω / 2), saturating σ_x σ_p = ħ / 2 identically!
 :::
 
-::: example ch32-ex1 Davisson–Germer diffraction, Gaussian spreading, and harmonic levels
+## Double-slit interference and quantum superposition {#sec:double-slit}
+
+Davisson and Germer proved that a dense beam of electrons diffracts from a crystal lattice, yet a skeptic in 1927 might still have wondered whether diffraction was merely a collective fluid ripple among many electrons jostling together. In 1989 Akira Tonomura and colleagues settled that doubt conclusively by turning the beam current down until, on average, fewer than one electron occupied the entire apparatus at any moment. Each electron struck the fluorescent screen at a single localized dot, like a particle — yet after 70,000 individual impacts, those dots assembled into crisp bright and dark interference fringes.
+
+Let us calculate that fringe pattern and explain precisely why learning which slit the electron traversed destroys it. Suppose a monochromatic electron beam of de Broglie wavelength λ = h / p (wavenumber k = 2 π / λ) illuminates two narrow slits separated by distance d, located a large distance L ≫ d from a detection screen along coordinate y. When only slit 1 is open, the wavefunction arriving at screen height y is a cylindrical wave ψ₁(y) = A₁ exp(i k r₁) / √r₁; when only slit 2 is open, it is ψ₂(y) = A₂ exp(i k r₂) / √r₂. Because Schrödinger's equation {{num:eq:tdse}} is linear, opening both slits simultaneously produces the coherent sum ψ(y) = ψ₁(y) + ψ₂(y).
+
+Apply Born's rule to compute the probability density P(y) = |ψ₁(y) + ψ₂(y)|²:
+
+P(y) = (ψ₁* + ψ₂*)(ψ₁ + ψ₂) = |ψ₁|² + |ψ₂|² + ψ₁* ψ₂ + ψ₂* ψ₁.
+
+Write the two complex amplitudes in polar form, ψ₁ = |ψ₁| exp(i φ₁) and ψ₂ = |ψ₂| exp(i φ₂), with relative phase Δφ = φ₂ − φ₁ = k (r₂ − r₁). Then
+
+ψ₁* ψ₂ + ψ₂* ψ₁ = |ψ₁| |ψ₂| [exp(i Δφ) + exp(−i Δφ)] = 2 |ψ₁| |ψ₂| cos(Δφ).
+
+For equal slit amplitudes |ψ₁| = |ψ₂| = A, this simplifies by the half-angle identity 1 + cos(Δφ) = 2 cos²(Δφ / 2) to
+
+P(y) = 2 A² (1 + cos(Δφ)) = 4 A² cos²(k (r₂ − r₁) / 2).  {#eq:double-slit}
+
+In the Fraunhofer far-field limit L ≫ d and small angle sin θ ≈ y / L, the geometric path difference is r₂ − r₁ = d sin θ ≈ d y / L, so Δφ = 2 π d y / (λ L). Constructive maxima (P = 4 A²) appear whenever Δφ = 2 π m (m ∈ ℤ), spaced uniformly by
+
+Δy = λ L / d,
+
+while destructive zeros (P = 0) sit midway between them at y = (m + ½) λ L / d — locations where electrons *never* arrive when both slits are open, even though plenty of electrons hit those exact spots when either slit is open alone.
+
+Now add a microscopic "which-way" detector near the slits whose internal quantum state starts in |χ₀⟩ and flips to |χ₁⟩ if the electron passes through slit 1, or to |χ₂⟩ if the electron passes through slit 2. Because the combined electron-plus-detector system evolves linearly, the joint state reaching the screen is the entangled superposition
+
+|Ψ(y)⟩ = ψ₁(y) |χ₁⟩ + ψ₂(y) |χ₂⟩.
+
+What is the probability density of detecting an electron at screen position y regardless of the detector's final state? We sum the squared amplitudes over all detector states — equivalently, we take the squared norm ⟨Ψ(y), Ψ(y)⟩ in the detector Hilbert space:
+
+P_det(y) = ⟨ψ₁ χ₁ + ψ₂ χ₂, ψ₁ χ₁ + ψ₂ χ₂⟩
+         = |ψ₁|² ⟨χ₁, χ₁⟩ + |ψ₂|² ⟨χ₂, χ₂⟩ + ψ₁* ψ₂ ⟨χ₁, χ₂⟩ + ψ₂* ψ₁ ⟨χ₂, χ₁⟩.
+
+For normalized detector states (⟨χ₁, χ₁⟩ = ⟨χ₂, χ₂⟩ = 1) and equal slit amplitudes A, write the detector overlap as ⟨χ₁, χ₂⟩ = V exp(i α), where the fringe visibility V = |⟨χ₁, χ₂⟩| lies between 0 and 1. Then
+
+P_det(y) = 2 A² [1 + V cos(Δφ + α)].
+
+Look at the two extreme limits of this exact identity:
+- If the detector cannot distinguish the two paths (|χ₁⟩ = |χ₂⟩), then V = |⟨χ₁, χ₁⟩| = 1, and full 100% interference fringes return.
+- If the detector reliably records which slit the electron took, then |χ₁⟩ and |χ₂⟩ must be orthogonal (⟨χ₁, χ₂⟩ = 0), forcing V = 0! The cross term vanishes identically, leaving the classical incoherent sum P_det(y) = |ψ₁|² + |ψ₂|² = 2 A². Interference is not erased by a clumsy mechanical "kick" alone; it disappears whenever path information becomes correlated with orthogonal states of the environment, even if no human ever reads the record.
+
+## Potential wells, rectangular-barrier tunneling, and WKB quantization {#sec:tunneling}
+
+In classical mechanics a particle of energy E is strictly forbidden from entering any region where V(x) > E, because kinetic energy ½ m v² = E − V(x) cannot be negative. In wave mechanics, the time-independent Schrödinger equation {{num:eq:tise}} simply flips the sign of φ''(x) / φ(x): where E > V(x), φ'' has the opposite sign to φ and the wavefunction oscillates sinusoidally; where E < V(x), φ'' has the same sign as φ and the wavefunction decays or grows exponentially. That single sign change governs every quantum dot, semiconductor heterostructure, scanning tunneling microscope, and radioactive α-decay in nature.
+
+### The infinite and finite square wells
+
+First confine a particle of mass m strictly to the interval 0 < x < L by infinite hard walls (V = 0 inside, V = ∞ outside, forcing φ(0) = φ(L) = 0). Inside the well, {{num:eq:tise}} reads φ''(x) = −k² φ(x) with k = √(2 m E) / ħ, whose general solution is φ(x) = A sin(k x) + B cos(k x). Imposing φ(0) = 0 sets B = 0; imposing φ(L) = A sin(k L) = 0 with A ≠ 0 forces k L = n π for positive integers n = 1, 2, 3, ... Normalizing A² ∫_0^L sin²(n π x / L) dx = A² (L / 2) = 1 gives A = √(2 / L) and the exact discrete spectrum
+
+E_n = n² π² ħ² / (2 m L²),   φ_n(x) = √(2 / L) sin(n π x / L),   n = 1, 2, 3, ...
+
+Notice that the lowest energy E₁ = π² ħ² / (2 m L²) is strictly positive — again forced by Heisenberg's inequality {{num:eq:heisenberg}}, since squeezing a particle inside width L requires momentum spread σ_p ~ ħ / L and minimum kinetic energy ~ ħ² / (m L²).
+
+Now soften the walls to a finite symmetric square well of depth V₀ > 0: V(x) = −V₀ for |x| < a, and V(x) = 0 for |x| > a. We seek bound states with −V₀ < E < 0. Define the interior wavenumber k = √(2 m (E + V₀)) / ħ > 0 and the exterior decay constant κ = √(−2 m E) / ħ > 0. Notice immediately that
+
+k² + κ² = 2 m V₀ / ħ²,   or in dimensionless variables u = k a, v = κ a:   u² + v² = u₀² ≡ 2 m V₀ a² / ħ².
+
+Because V(−x) = V(x) is symmetric, every non-degenerate eigenstate is either strictly even (φ(−x) = +φ(x)) or strictly odd (φ(−x) = −φ(x)):
+- Even states: φ(x) = A cos(k x) inside (|x| < a) and φ(x) = C exp(−κ |x|) outside (|x| > a). Matching both φ and φ' at x = a requires A cos(k a) = C exp(−κ a) and −A k sin(k a) = −C κ exp(−κ a). Dividing the second equation by the first eliminates A and C cleanly:
+  k tan(k a) = κ   ⟹   u tan u = √(u₀² − u²),   u ∈ (0, u₀).
+- Odd states: φ(x) = B sin(k x) inside and φ(x) = ±D exp(−κ |x|) outside. Dividing φ'(a) by φ(a) gives
+  −k cot(k a) = κ   ⟹   −u cot u = √(u₀² − u²),   u ∈ (π/2, u₀).
+
+Look at the graphical intersection of u tan u with the quarter-circle √(u₀² − u²) on (0, u₀): as u → 0⁺, u tan u starts at 0 while √(u₀² − u²) starts at u₀ > 0; as u approaches min(u₀, π/2), u tan u either diverges to +∞ or stays positive while the circle hits zero. By the intermediate value theorem, the two curves ALWAYS cross at least once in (0, π/2) for EVERY V₀ > 0! A one-dimensional attractive well ALWAYS supports at least one bound state, no matter how shallow. By contrast, an odd bound state exists only when u₀ > π/2, and the total number of bound states is N = ⌊2 u₀ / π⌋ + 1.
+
+### Exact transmission across a rectangular barrier
+
+Now invert the well into a rectangular barrier of height V₀ > 0 across 0 < x < a, with V(x) = 0 elsewhere, and fire a plane wave of energy 0 < E < V₀ from the left. Classically the reflection probability is 100%. Quantum mechanically, the evanescent exponential tail reaches x = a with nonzero amplitude and re-emerges as a propagating wave on the right. We now derive the exact transmission probability T(E) without skipping a single algebraic step.
+
+::: proof Exact rectangular-barrier tunneling transmission T(E)
+Define the free wavenumber k = √(2 m E) / ħ > 0 outside the barrier and the evanescent decay constant κ = √(2 m (V₀ − E)) / ħ > 0 inside the barrier. Write the general stationary solution in all three regions (taking unit incident amplitude from the left and purely outgoing transmitted wave on the right):
+
+Region I (x < 0):       φ_I(x)   = exp(i k x) + r exp(−i k x),
+Region II (0 < x < a):  φ_II(x)  = A exp(κ x) + B exp(−κ x),
+Region III (x > a):     φ_III(x) = t exp(i k (x − a)),
+
+where shifting the phase origin in Region III by a keeps the final algebra crisp without changing |t|².
+
+Step 1: Continuity of φ and φ' at x = a. Matching Region II to Region III gives two linear equations for A and B in terms of t:
+
+(1)  A exp(κ a) + B exp(−κ a) = t,
+(2)  κ [A exp(κ a) − B exp(−κ a)] = i k t   ⟹   A exp(κ a) − B exp(−κ a) = (i k / κ) t.
+
+Add (1) and (2) and divide by 2; then subtract (2) from (1) and divide by 2:
+
+A = ½ (1 + i k / κ) exp(−κ a) t,
+B = ½ (1 − i k / κ) exp(+κ a) t.
+
+Step 2: Continuity of φ and φ' at x = 0. Matching Region I to Region II gives
+
+(3)  1 + r = A + B,
+(4)  i k (1 − r) = κ (A − B)   ⟹   1 − r = (κ / (i k)) (A − B) = −i (κ / k) (A − B).
+
+Add (3) and (4) to eliminate the reflection amplitude r immediately:
+
+2 = (A + B) − i (κ / k) (A − B) = (1 − i κ / k) A + (1 + i κ / k) B.
+
+Step 3: Substitute A and B and simplify into hyperbolic functions. Plugging our expressions from Step 1 into the formula for 2 / t gives
+
+2 / t = ½ (1 − i κ / k)(1 + i k / κ) exp(−κ a) + ½ (1 + i κ / k)(1 − i k / κ) exp(+κ a).
+
+Multiply out the two complex factors carefully, keeping track of (−i)(+i) = +1:
+
+(1 − i κ / k)(1 + i k / κ) = 1 + (κ / k)(k / κ) + i (k / κ − κ / k) = 2 + i (k / κ − κ / k),
+(1 + i κ / k)(1 − i k / κ) = 2 − i (k / κ − κ / k).
+
+Substitute both products back and group the real and imaginary parts using cosh(κ a) = ½ (exp(κ a) + exp(−κ a)) and sinh(κ a) = ½ (exp(κ a) − exp(−κ a)):
+
+1 / t = cosh(κ a) + ½ i (κ / k − k / κ) sinh(κ a).
+
+Step 4: Compute T = |t|² = 1 / |1 / t|². Since cosh(κ a) and (κ / k − k / κ) sinh(κ a) are both strictly real,
+
+1 / T = |1 / t|² = cosh²(κ a) + ¼ (κ / k − k / κ)² sinh²(κ a).
+
+Replace cosh²(κ a) by 1 + sinh²(κ a) and combine the two sinh²(κ a) coefficients:
+
+1 + ¼ (κ / k − k / κ)² = 1 + ¼ (κ² / k² − 2 + k² / κ²) = ¼ (κ² / k² + 2 + k² / κ²) = ¼ (κ / k + k / κ)² = (k² + κ²)² / (4 k² κ²).
+
+Finally substitute k² = 2 m E / ħ², κ² = 2 m (V₀ − E) / ħ², and k² + κ² = 2 m V₀ / ħ²:
+
+(k² + κ²)² / (4 k² κ²) = V₀² / (4 E (V₀ − E)).
+
+Inverting gives the exact rectangular-barrier transmission probability:
+
+T(E) = [ 1 + V₀² sinh²(κ a) / (4 E (V₀ − E)) ]⁻¹.  {#eq:tunnel}
+
+Three immediate checks confirm {{num:eq:tunnel}}:
+1. Probability conservation: solving for r and computing R = |r|² gives R + T = 1 identically (matching the constant probability current J = (ħ k / m) (1 − |r|²) = (ħ k / m) |t|² across all three regions).
+2. Thick-barrier limit (κ a ≫ 1): since sinh(κ a) ≈ ½ exp(κ a), the 1 becomes negligible and
+   T(E) ≈ 16 (E / V₀)(1 − E / V₀) exp(−2 κ a).
+   Transmission drops exponentially with both barrier thickness a and √(V₀ − E) — the exact principle behind the scanning tunneling microscope, where a 1 Å vertical shift of a tungsten tip changes the tunneling current by an order of magnitude!
+3. Over-the-barrier resonances (E > V₀): analytically continuing κ → i k' with k' = √(2 m (E − V₀)) / ħ turns sinh(i k' a) = i sin(k' a), giving
+   T(E) = [ 1 + V₀² sin²(k' a) / (4 E (E − V₀)) ]⁻¹.
+   Even above the barrier (E > V₀), quantum reflection R = 1 − T is nonzero EXCEPT at the exact Fabry–Pérot half-wavelength resonances k' a = n π (n = 1, 2, ...), where sin(k' a) = 0 and T = 1 identically (the Ramsauer–Townsend transparency effect).
+:::
+
+### The WKB semiclassical approximation and Gamow α-decay
+
+Real potential barriers — such as the Coulomb barrier confining an α-particle inside a uranium nucleus — are rarely rectangular. When V(x) varies slowly compared to the local de Broglie wavelength λ(x) = h / p(x), where p(x) = √(2 m (E − V(x))), we can solve {{num:eq:tise}} systematically in powers of ħ using the Wentzel–Kramers–Brillouin (WKB) method.
+
+Write ψ(x) = A(x) exp(i S(x) / ħ) with real amplitude A(x) and real phase S(x). Differentiating twice gives
+
+ψ' = (A' + (i / ħ) A S') exp(i S / ħ),
+ψ'' = [A'' + (2 i / ħ) A' S' + (i / ħ) A S'' − (1 / ħ²) A (S')²] exp(i S / ħ).
+
+Substitute into −(ħ² / (2 m)) ψ'' = (E − V(x)) ψ = (p(x)² / (2 m)) ψ and divide out exp(i S / ħ). Separate the real and imaginary parts cleanly:
+- Real part: (S')² − ħ² A'' / A = p(x)².
+- Imaginary part: 2 A' S' + A S'' = 0.
+
+Notice that the imaginary equation is EXACT and integrates immediately! Multiply by A to see (A² S')' = 2 A A' S' + A² S'' = 0, so A² S' = const, meaning A(x) = C / √|S'(x)|. Now drop the O(ħ²) curvature term ħ² A'' / A in the real equation (valid whenever |dλ/dx| ≪ 2 π):
+
+(S'(x))² ≈ p(x)²   ⟹   S(x) = ±∫ p(x) dx,   A(x) = C / √|p(x)|.
+
+Thus in a classically allowed region (E > V), the WKB wavefunction oscillates as
+
+ψ_WKB(x) = (C₊ / √p(x)) exp(+(i / ħ) ∫ p(x) dx) + (C₋ / √p(x)) exp(−(i / ħ) ∫ p(x) dx),
+
+whose probability density |ψ|² ∝ 1 / p(x) ∝ 1 / v(x) matches the classical intuition that a particle spends more time where it moves more slowly! Inside a classically forbidden barrier (V(x) > E between turning points x₁ and x₂), p(x) becomes imaginary i κ(x) ħ with κ(x) = √(2 m (V(x) − E)) / ħ, and the exponential attenuation across the barrier gives the Gamow tunneling transmission formula
+
+T_WKB ≈ exp(−2 γ),   γ = (1 / ħ) ∫_{x₁}^{x₂} √(2 m (V(x) − E)) dx.  {#eq:wkb-tunnel}
+
+Inside a confining well between two smooth turning points x₁ and x₂, matching the oscillatory interior solution to the decaying exterior tails across each linear turning point via Airy functions introduces a phase shift of π / 4 at each wall (π / 2 total). Requiring single-valued constructive phase around one full closed loop gives the WKB (Bohr–Sommerfeld–Maslov) quantization rule
+
+∮ p(x) dx = 2 ∫_{x₁}^{x₂} √(2 m (E − V(x))) dx = (n + ½) h,   n = 0, 1, 2, ...
+
+Check this formula on the harmonic oscillator V(x) = ½ m ω² x²: the phase-space area enclosed by an ellipse of semi-axes x_max = √(2 E / (m ω²)) and p_max = √(2 m E) is ∮ p dx = π x_max p_max = 2 π E / ω = E h / (ħ ω). Setting this equal to (n + ½) h yields E_n = (n + ½) ħ ω — exact for every single n!
+
+::: example ch32-ex1 Davisson–Germer diffraction, tunneling, α-decay, and harmonic levels
 1. Davisson–Germer (1927): For an electron accelerated through V = 54 V, kinetic energy is K = e V = 54 × 1.602 18 × 10⁻¹⁹ J = 8.6518 × 10⁻¹⁸ J. With m_e = 9.109 38 × 10⁻³¹ kg, momentum is p = √(2 m_e K) = 3.9702 × 10⁻²⁴ kg m/s, giving de Broglie wavelength λ = h / p = 6.626 07 × 10⁻³⁴ / 3.9702 × 10⁻²⁴ = 1.669 × 10⁻¹⁰ m = 1.669 Å. Against nickel's surface row spacing d = 2.15 Å, Bragg's first maximum predicts sin θ = λ / d = 0.7763, so θ = 50.9° (measured 50° ± 4°). Repeating at V = 65 V gives λ = 1.521 Å and θ = 45.0° (measured 44° ± 4°).
 2. Spreading timescales: From {{num:eq:spread}}, the variance doubles when t = τ_s = 2 m σ₀² / ħ. For an electron localized to an atomic radius σ₀ = 1 Å = 10⁻¹⁰ m, τ_s = 2 (9.11 × 10⁻³¹) (10⁻²⁰) / (1.055 × 10⁻³⁴) = 1.73 × 10⁻¹⁶ s (a tenth of a femtosecond). For a 1 g marble localized to σ₀ = 1 μm = 10⁻⁶ m, τ_s = 2 (10⁻³) (10⁻¹²) / (1.055 × 10⁻³⁴) = 1.9 × 10¹⁹ s — roughly forty times the current age of the universe!
-3. Finite-difference harmonic oscillator: Discretizing {{num:eq:tise}} with m = ħ = ω = 1 on N = 400 grid points across [−8, 8] (Δx = 0.04) and bisecting with Sturm's sign-change count yields E₀ = 0.499 95, E₁ = 1.499 75, E₂ = 2.499 35, E₃ = 3.498 76, matching (n + ½) with O(Δx²) truncation error.
+3. Scanning tunneling microscope gap: An electron with energy E = 1 eV faces a vacuum work-function barrier V₀ = 5 eV (V₀ − E = 4 eV) of width a = 5 Å = 0.5 nm. Here κ = √(2 m_e (V₀ − E)) / ħ = √(2 × 9.109 × 10⁻³¹ × 4 × 1.602 × 10⁻¹⁹) / (1.055 × 10⁻³⁴) = 1.025 × 10¹⁰ m⁻¹ = 1.025 Å⁻¹. Thus κ a = 5.125, sinh(5.125) = 84.1, and {{num:eq:tunnel}} gives T = [1 + 25 × 84.1² / (4 × 1 × 4)]⁻¹ = 9.0 × 10⁻⁵. Widening the gap by just 1 Å (to a = 6 Å) increases 2 κ a by 2.05, dropping T by exp(−2.05) = 0.129 — almost an order of magnitude for a single atomic step!
+4. Gamow WKB α-decay: An α-particle (Z₁ = 2) escaping a daughter thorium-234 nucleus (Z₂ = 90) with kinetic energy E = 4.27 MeV tunnels from nuclear radius R ≈ 9 fm out to the classical turning point b = Z₁ Z₂ e² / (4 π ε₀ E) = 60.7 fm. Evaluating the Coulomb integral {{num:eq:wkb-tunnel}} yields 2 γ ≈ 89.2, giving a per-collision tunneling probability exp(−89.2) ≈ 1.8 × 10⁻³⁹. Multiplied by an assault frequency v / (2 R) ≈ 10²¹ s⁻¹, this yields a lifetime of order 10¹⁷ s ≈ 4.5 billion years — explaining why uranium-238 still survives in Earth's crust while polonium-212 (E = 8.95 MeV, 2 γ ≈ 36) decays in 0.3 microseconds!
+5. Finite-difference harmonic oscillator: Discretizing {{num:eq:tise}} with m = ħ = ω = 1 on N = 400 grid points across [−8, 8] (Δx = 0.04) and bisecting with Sturm's sign-change count yields E₀ = 0.499 95, E₁ = 1.499 75, E₂ = 2.499 35, E₃ = 3.498 76, matching (n + ½) with O(Δx²) truncation error.
 :::
 
 ::: sim

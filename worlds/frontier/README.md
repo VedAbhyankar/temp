@@ -1,0 +1,9 @@
+# Frontier `.scene` Worlds
+
+Thirty-six general-solver physics worlds stress-testing every subsystem of the `.scene` compiler and pure-Python numerical solvers:
+
+- Nonlinear dynamics & chaos (8): Kapitza inverted pendulum, Henon-Heiles dimensional Hamiltonian chaos, Lorenz 1963 strange attractor, Van der Pol relaxation limit cycle, driven double-well Duffing oscillator, supercritical spinning-hoop pitchfork bifurcation, 4-mass FPUT anharmonic chain, weakly coupled twin pendula beats.
+- Engineering, structures & control (8): Den Hartog tuned mass damper, linear triatomic CO2 normal modes, 2-DOF compound movable pulley, rolling solid cylinder vs sliding block, critically damped automotive shock absorber, Tsiolkovsky variable-mass rocket ODE, mutually coupled LC transformer, unactuated cart-pole conserving horizontal momentum.
+- Astrophysics, relativity & cosmology (7): 3D first post-Newtonian (1PN EIH) perihelion advance, special-relativistic hyperbolic accelerator, adaptive Newtonian-to-SR theory handover, restricted 3-body Lagrange L4 Trojan stability, flat Lambda-CDM Friedmann expansion, Lane-Emden n = 1 stellar polytrope, 2D planetary gravitational slingshot.
+- Waves, continua, quantum & ecosystems (7): 1+1D relativistic sine-Gordon breather, phi^4 double-well scalar field, Schrodinger double-well tunneling, Schrodinger smooth potential-step scattering, Lotka-Volterra predator-prey cycle, Kermack-McKendrick SIR epidemic curve, fixed-end elastic string standing harmonics.
+- Lattice field theory, gauge theory & universe bends (6): 2D pure non-Abelian SU(2) Wilson plaquette, 2D discrete Z(2) Wegner gauge theory, 1D Euclidean phi^4 lattice path integral, inverted-potential runaway repeller, Manhattan taxicab central-force orbit (`bend A1.3`), and macroscopic slow-light special relativity (`bend A13.25`).

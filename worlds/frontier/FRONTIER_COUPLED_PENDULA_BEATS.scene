@@ -1,0 +1,36 @@
+scene "Weakly coupled twin pendula exhibiting complete energy beats"
+  description "Two identical 1 kg, 1 m pendula coupled by a weak horizontal spring (k = 1.2 N/m). Releasing the first pendulum while the second starts at rest produces slow energy exchange between the two bobs."
+  no_evidence "idealized coupled pendula normal-mode beats"
+
+tier 10
+
+let length = 1 m
+let sep = 1.2 m
+let k_cpl = 1.2 N/m
+
+axes 2
+step 0.002 s
+planet earth
+theory newtonian
+  integrator yoshida4
+
+coordinate th1
+  start 0.35 rad
+  rate 0 rad/s
+coordinate th2
+  start 0 rad
+  rate 0 rad/s
+
+body LeftBob
+  mass 1 kg
+  place = (length * sin(th1), -length * cos(th1))
+body RightBob
+  mass 1 kg
+  place = (sep + length * sin(th2), -length * cos(th2))
+
+potential coupler = 1 / 2 * k_cpl * (distance(LeftBob, RightBob) - sep)^2
+
+stop at 10 s
+
+ask left_x = LeftBob.x
+ask right_x = RightBob.x

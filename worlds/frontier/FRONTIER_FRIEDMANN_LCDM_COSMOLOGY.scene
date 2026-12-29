@@ -1,0 +1,21 @@
+scene "Flat Lambda-CDM Friedmann cosmic expansion from early universe to present"
+  description "Integrates the flat Friedmann equation da/dt = H0 * a * sqrt(Omega_m * a^-3 + Omega_L) in Hubble time units (tau = H0 t) with Planck parameters Omega_m = 0.315, Omega_L = 0.685, recovering the cosmic age H0 t_0 = 0.951."
+  no_evidence "flat matter plus dark energy Friedmann equation benchmark"
+
+tier 19
+
+let om_m = 0.315
+let om_L = 0.685
+
+variable tau
+  start 0.001
+  end 0.951
+variable a
+  start 0.0114
+
+equation friedmann a.tau = a * sqrt(om_m / a^3 + om_L)
+
+stop at 1 s
+
+ask scale_factor_today = a.value
+ask exact_age_H0t0 = 2 / (3 * sqrt(om_L)) * log(sqrt(om_L / om_m) + sqrt(1 + om_L / om_m))

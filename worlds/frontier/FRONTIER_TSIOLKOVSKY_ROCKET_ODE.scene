@@ -1,0 +1,27 @@
+scene "Variable-mass single-stage rocket launch with gravity loss"
+  description "Vertical ascent of a rocket with dry mass 400 kg, initial mass 2000 kg, exhaust speed 2800 m/s, and burn rate 20 kg/s over an 80 s burn, verifying the exact Tsiolkovsky velocity equation v(t) = v_e ln(m0 / m(t)) - g t."
+  no_evidence "idealized vertical Tsiolkovsky rocket ODE without air drag"
+
+tier 19
+
+let m0 = 2000 kg
+let mdot = 20 kg/s
+let ve = 2800 m/s
+let g0 = 9.80665 m/s^2
+
+variable t_burn
+  start 0 s
+  end 80 s
+variable alt
+  start 0 m
+variable vel
+  start 0 m/s
+
+equation dalt alt.t_burn = vel
+equation dvel vel.t_burn = ve * mdot / (m0 - mdot * t_burn) - g0
+
+stop at 1 s
+
+ask burnout_speed = vel.value
+ask tsiolkovsky_exact = ve * log(m0 / (m0 - mdot * 80 s)) - g0 * 80 s
+ask burnout_altitude = alt.value

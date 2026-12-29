@@ -185,7 +185,27 @@ def _extract_from_reference(ran, max_frames: int) -> list[WorldState]:
             frames.append(WorldState(t=t_val, coords=coords, scalars=scalars))
         return frames
 
-    # 3. Field worlds on `Scene._field_worlds` (export final grid snapshot as a PES1 field frame)
+    # 3. Equation / ODE worlds on `Scene._equation_worlds`
+    eq_worlds = getattr(scene, "_equation_worlds", None) or {}
+    if eq_worlds:
+        first_ew = next(iter(eq_worlds.values()))
+        trace = getattr(first_ew, "trace", None) or []
+        names = list(getattr(first_ew, "diff", None) or ())
+        if trace and names:
+            indices = _downsample_indices(len(trace), max_frames)
+            frames = []
+            for k in indices:
+                s_val, y_vec = float(trace[k][0]), [float(v) for v in trace[k][1]]
+                scalars = {nm: y_vec[i] for i, nm in enumerate(names) if i < len(y_vec)}
+                coords = {}
+                if len(y_vec) >= 2:
+                    coords["state"] = y_vec[:3]
+                elif len(y_vec) == 1:
+                    coords["state"] = [s_val, y_vec[0]]
+                frames.append(WorldState(t=s_val, coords=coords, scalars=scalars))
+            return frames
+
+    # 4. Field worlds on `Scene._field_worlds` (export final grid snapshot as a PES1 field frame)
     fworlds = getattr(scene, "_field_worlds", {})
     if fworlds:
         fields_map: dict[str, FieldSlot] = {}

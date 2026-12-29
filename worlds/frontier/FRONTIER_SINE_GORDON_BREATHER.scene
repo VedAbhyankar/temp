@@ -1,0 +1,25 @@
+scene "One-dimensional relativistic nonlinear sine-Gordon scalar field"
+  description "Nonlinear relativistic scalar field theory L = 1/2 (phi_t^2 - phi_x^2) - m^2 (1 - cos(phi)) on a periodic 1D ring, initialized as a smooth localized breather-like pulse to stress nonlinear trigonometric field densities."
+  no_evidence "1+1D sine-Gordon nonlinear PDE benchmark"
+
+tier 16a
+
+let c_eff = 1 m/s
+let m2 = 4 1/m^2
+let kappa = 1 J/m
+
+axes 1
+step 0.005 s
+
+grid ring
+  domain from -6 m to 6 m
+  cells 96
+  boundary periodic
+  section 1 m^2
+field phi on ring
+  start 2.2 * exp(-x^2 / (2 m^2))
+density sine_gordon = kappa * (1 / 2 * (phi.t^2 / c_eff^2 - phi.x^2) - m2 * (1 - cos(phi)))
+
+stop at 2 s
+
+ask phi.spectrum

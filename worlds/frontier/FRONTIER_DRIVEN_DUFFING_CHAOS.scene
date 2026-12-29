@@ -1,0 +1,25 @@
+scene "Driven damped double-well Duffing chaotic oscillator"
+  description "A particle in the symmetric double-well potential V(x) = -x^2/2 + x^4/4 under linear damping delta = 0.25 and periodic forcing gamma cos(omega tau) with gamma = 0.30, omega = 1.2."
+  no_evidence "classic driven double-well Duffing oscillator chaos benchmark"
+
+tier 19
+
+let delta = 0.25
+let gamma = 0.3
+let omega = 1.2
+
+variable tau
+  start 0
+  end 20
+variable x
+  start 0.5
+variable v
+  start 0
+
+equation dx x.tau = v
+equation dv v.tau = -delta * v + x - x^3 + gamma * cos(omega * tau)
+
+stop at 1 s
+
+ask final_x = x.value
+ask final_v = v.value

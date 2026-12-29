@@ -1,0 +1,27 @@
+scene "Inverted-potential universe: hyperbolic runaway when U flips sign"
+  description "Reversing the sign of the harmonic potential from U = +1/2 k x^2 to U = -1/2 k x^2 turns a restoring spring into an exponential runaway repeller, demonstrating why bounded-below potentials are required for stability."
+  no_evidence "counterfactual inverted-potential stability comparison"
+
+tier 10
+
+let mass_p = 1 kg
+let k_rep = 4 N/m
+
+axes 2
+step 0.005 s
+theory newtonian
+
+coordinate qx
+  start 0.1 m
+  rate 0 m/s
+
+body Probe
+  mass mass_p
+  place = (qx, 0 m)
+
+potential inverted = -1 / 2 * k_rep * qx^2
+
+stop at 1.5 s
+
+ask final_x = Probe.x
+ask exact_cosh = 0.05 m * (exp(sqrt(k_rep / mass_p) * 1.5 s) + exp(-sqrt(k_rep / mass_p) * 1.5 s))

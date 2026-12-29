@@ -12,6 +12,7 @@ relativity, and composite Lie-Trotter/Strang WorldRunner), scientific exporters 
 from __future__ import annotations
 
 from simulation.api.assumptions_explorer import assumption_space_graph, compare_universes
+from simulation.api.exec_bundle import phase_svg, solve_and_bundle
 from simulation.api.exporters import export_csv, export_npy, export_vtk_structured_points, load_npy
 from simulation.api.fitting import FitResult, fit_scene
 from simulation.api.sdk import (
@@ -72,6 +73,8 @@ __all__ = [
     "emit_scene",
     "run_scene",
     "run_file",
+    "phase_svg",
+    "solve_and_bundle",
     "sweep_scene",
     "SweepPoint",
     "SweepReport",

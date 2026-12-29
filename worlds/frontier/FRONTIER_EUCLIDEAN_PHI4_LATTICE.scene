@@ -1,0 +1,29 @@
+scene "One-dimensional Euclidean phi-fourth anharmonic oscillator path integral"
+  description "Monte Carlo sampling of the 1D Euclidean lattice path integral with quadratic mass term plus quartic phi^4 anharmonicity, measuring the lattice two-point correlation function."
+  no_evidence "1D Euclidean quartic oscillator lattice path integral benchmark"
+
+tier 12
+
+let thermal = 1.380649e-23 J/K * 300 K
+let tension = 1e-12 N
+let pin = 2000 N/m^2
+let quartic = 1e15 N/m^4
+
+axes 1
+step 1 s
+
+grid line
+  domain from 0 m to 320e-9 m
+  cells 32
+  boundary periodic
+  section 1 m^2
+field y on line
+  start 0 m
+euclidean phi4 = (tension / 2 * y.x^2 + pin / 2 * y^2 + quartic / 4 * y^4) / (thermal * 1 m^2)
+  sweeps 40000
+  thermalise 4000
+  seed 2
+
+stop at 1 s
+
+ask y.correlation
