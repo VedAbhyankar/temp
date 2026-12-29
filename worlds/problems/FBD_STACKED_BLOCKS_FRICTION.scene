@@ -1,0 +1,42 @@
+scene "Free-body diagram: stacked two-block system with inter-block Coulomb friction"
+  description "A 2 kg upper block rests on a 5 kg lower block on a frictionless floor. A horizontal force F = 28 N pulls the lower block; since F / (m1 + m2) = 4 m/s^2 exceeds mu g = 2.452 m/s^2 (mu = 0.25), the upper block slips at a1 = mu g while the lower block accelerates at a2 = (F - mu m1 g) / m2 = 4.619 m/s^2."
+  no_evidence "classic stacked two-block friction slip FBD problem"
+
+tier 10
+
+axes 2
+step 0.002 s
+theory newtonian
+
+let m1 = 2 kg
+let m2 = 5 kg
+let pull_force = 28 N
+let mu_k = 0.25
+let g_val = surface_pull(earth)
+let a1_exact = mu_k * g_val
+let a2_exact = (pull_force - mu_k * m1 * g_val) / m2
+
+coordinate x1
+  start 0 m
+  rate 0 m/s
+
+coordinate x2
+  start 0 m
+  rate 0 m/s
+
+body TopBlock
+  mass 2 kg
+  place = (x1, 0.3 m)
+
+body BottomBlock
+  mass 5 kg
+  place = (x2, 0 m)
+
+potential pull = -1 * pull_force * BottomBlock.x
+dissipation interface_friction = mu_k * m1 * g_val * norm(TopBlock.v - BottomBlock.v)
+
+stop at 1.0 s
+
+ask top_accel_exact = a1_exact
+ask bottom_accel_exact = a2_exact
+ask relative_slip_1s = 0.5 * (a2_exact - a1_exact) * (1.0 s)^2

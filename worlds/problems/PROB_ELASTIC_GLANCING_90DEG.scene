@@ -1,0 +1,27 @@
+scene "Physics problem: 2D glancing elastic billiard collision (90-degree theorem)"
+  description "An incoming 1 kg cue ball moving at 4 m/s along +x strikes an identical stationary target ball at impact parameter b = 0.20 m (radius 0.20 m each, sum of radii 0.40 m). Momentum and kinetic energy conservation force the outgoing velocity vectors to separate at exactly 90 degrees."
+  no_evidence "classic 2D elastic collision scattering theorem"
+
+tier 4
+
+axes 2
+step 0.001 s
+collisions elastic
+
+body Cue
+  mass 1 kg
+  radius 0.2 m
+  place (-1.0 m, 0.2 m)
+  velocity (4.0 m/s, 0 m/s)
+
+body Target
+  mass 1 kg
+  radius 0.2 m
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+stop at 0.6 s
+
+ask impact_angle_deg = 30 deg
+ask expected_cue_speed = 4.0 m/s * sin(30 deg)
+ask expected_target_speed = 4.0 m/s * cos(30 deg)

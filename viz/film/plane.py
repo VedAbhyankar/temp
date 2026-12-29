@@ -26,6 +26,7 @@ from bisect import bisect_right
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QFontMetricsF, QPainterPath, QPen, QPolygonF, QRadialGradient
 
+from simulation.observables import film_readings
 from viz.film import theme
 
 NOTES = (
@@ -83,14 +84,13 @@ def _speed(velocity):
 def paths(scene):
     """Each body's trail so far: (name, [[axis 0 values], [axis 1 values], ...])."""
     out = []
-    for obj in scene.objects():
-        trace = scene.trace(obj.id)
-        out.append((obj.name, [list(trace.column("x", axis)) for axis in range(scene.axes)]))
+    for name, trace in film_readings.plane_traces(scene):
+        out.append((name, [list(trace.column("x", axis)) for axis in range(scene.axes)]))
     return out
 
 
 def bounds_of(scene):
-    """The whole of every path so far: [(low, high)] per axis, from the traces; None before any sample."""
+    """The whole of every path and fixed anchor so far: [(low, high)] per axis; None before any sample."""
     box = None
     for _, columns in paths(scene):
         for axis, column in enumerate(columns):
@@ -100,6 +100,12 @@ def bounds_of(scene):
                 box = [None] * len(columns)
             low, high = min(column), max(column)
             box[axis] = (low, high) if box[axis] is None else (min(box[axis][0], low), max(box[axis][1], high))
+    for _, coords in film_readings.plane_anchors(scene):
+        if box is None:
+            box = [(c, c) for c in coords]
+        else:
+            for axis, c in enumerate(coords[: len(box)]):
+                box[axis] = (c, c) if box[axis] is None else (min(box[axis][0], c), max(box[axis][1], c))
     return box
 
 
@@ -135,13 +141,12 @@ def fit_scene(scene, film):
         return
     box = bounds_of(scene)
     ghost, vmax = [], 0.0
-    for obj in scene.objects():
-        trace = scene.trace(obj.id)
+    for name, trace in film_readings.plane_traces(scene):
         columns = [list(trace.column("x", axis)) for axis in range(scene.axes)]
         speeds = [_speed([trace.column("v", a)[i] for a in range(scene.axes)]) for i in _thinned(trace.time, 4000)]
         vmax = max([vmax, *speeds])
         keep = _thinned(columns[0], GHOST_POINTS) if columns else []
-        ghost.append((obj.name, [[column[i] for i in keep] for column in columns]))
+        ghost.append((name, [[column[i] for i in keep] for column in columns]))
     events = _events(scene)
     for shot in shots:
         if box is not None:
@@ -388,11 +393,19 @@ def _bodies(painter, scene, shot, context, view, palette, clock):
     painter.setClipRect(view.box.adjusted(-6 * s, -6 * s, 6 * s, 6 * s))
     states = []
     ink = []  # points of the trails drawn, for the names to keep off
-    for index, obj in enumerate(scene.objects()):
+    for index, (name, trace) in enumerate(film_readings.plane_traces(scene)):
         colour = palette.series[index % len(palette.series)]
-        trace = scene.trace(obj.id)
         place, velocity = sample(trace, scene.axes, clock)
-        states.append((obj.name, colour, place, velocity, trace))
+        states.append((name, colour, place, velocity, trace))
+    anchors_list = film_readings.plane_anchors(scene)
+    place_map = {name: place for name, _, place, _, _ in states}
+    for aname, acoords in anchors_list:
+        place_map[aname] = acoords
+    for end_a, end_b in film_readings.plane_links(scene):
+        if end_a in place_map and end_b in place_map:
+            pa, pb = view.point(place_map[end_a]), view.point(place_map[end_b])
+            painter.setPen(QPen(palette.dim, 3.0 * s, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            painter.drawLine(pa, pb)
     ghosts = {name: columns for name, columns in shot.get("ghost", [])}
     for name, colour, place, velocity, trace in states:  # the path ahead, then the trail made
         columns = ghosts.get(name)
@@ -423,6 +436,15 @@ def _bodies(painter, scene, shot, context, view, palette, clock):
                     painter.drawEllipse(centre, 17 * s, 17 * s)
                     rings.append(centre)
                     break
+    anchor_centres = []
+    for aname, acoords in anchors_list:
+        pt = view.point(acoords)
+        anchor_centres.append((aname, pt))
+        painter.setPen(QPen(palette.ink, 2.2 * s))
+        painter.setBrush(palette.paper)
+        painter.drawEllipse(pt, 7.5 * s, 7.5 * s)
+        painter.drawLine(QPointF(pt.x() - 12 * s, pt.y()), QPointF(pt.x() + 12 * s, pt.y()))
+        painter.drawLine(QPointF(pt.x(), pt.y() - 12 * s), QPointF(pt.x(), pt.y() + 12 * s))
     centres = [view.point(place) for _, _, place, _, _ in states]
     vmax = shot.get("vmax") or max([_speed(v) for _, _, _, v, _ in states] + [1e-300])
     reach = 0.2 * min(view.box.width(), view.box.height())
@@ -444,10 +466,21 @@ def _bodies(painter, scene, shot, context, view, palette, clock):
     metrics = QFontMetricsF(painter.font())
     widths = [metrics.horizontalAdvance(name) for name, *_ in states]
     anchors = [(name, c, w) for (name, *_), c, w in zip(states, centres, widths)]
-    rects = _place_labels(view, anchors, widths, metrics.height(), centres + tips + rings,
-                         context.setdefault("labels", {}), ink)
-    for (name, colour, *_), rect in zip(states, rects):
+    for aname, pt in anchor_centres:
+        anchors.append((aname, pt, metrics.horizontalAdvance(aname)))
+    rects = _place_labels(
+        view,
+        anchors,
+        widths,
+        metrics.height(),
+        centres + [pt for _, pt in anchor_centres] + tips + rings,
+        context.setdefault("labels", {}),
+        ink,
+    )
+    for (name, colour, *_), rect in zip(states, rects[: len(states)]):
         _label(painter, name, rect, colour.darker(112), palette.paper)
+    for (aname, _), rect in zip(anchor_centres, rects[len(states) :]):
+        _label(painter, aname, rect, palette.dim, palette.paper)
     painter.restore()
     return states
 

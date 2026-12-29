@@ -99,3 +99,53 @@ def test_acoustic_scene_world_and_scene_sonification(tmp_path: Path):
         Path("worlds/action/ROD_PENDULUM.scene"), do_run=True, do_phase=True, do_principles=True
     )
     assert rec["compile_ok"] and rec["run_ok"] and rec["principles_ok"] and rec["phase_ok"]
+
+
+def test_tier10_plane_traces_anchors_links_and_shot_audio_sync(tmp_path: Path):
+    import struct
+
+    from simulation.observables import film_readings
+    from simulation.observables.audio import sonify_shots
+
+    kepler = run_file(Path("worlds/films/FLAGSHIP_KEPLER_ELLIPSE.scene"))
+    assert kepler.ok
+    traces = film_readings.plane_traces(kepler._run.scene)
+    assert len(traces) == 1 and traces[0][0] == "Planet"
+    assert len(traces[0][1].time) > 100
+    anchors = film_readings.plane_anchors(kepler._run.scene)
+    assert anchors and anchors[0][0] == "Star"
+
+    rod = run_file(Path("worlds/films/FLAGSHIP_DOUBLE_PENDULUM_CHAOS.scene"))
+    assert rod.ok
+    links = film_readings.plane_links(rod._run.scene)
+    assert ("Pivot", "Bob") in links
+
+    shots = [{"clock": (0.0, 2.0), "seconds": 1.0}]
+    wav_path = sonify_shots(
+        kepler._run.scene,
+        shots,
+        tmp_path / "sync.wav",
+        fps=60,
+        sample_rate=8000,
+        lead_silence=0.5,
+        tail_silence=0.5,
+    )
+    with wave.open(str(wav_path), "rb") as wf:
+        raw = wf.readframes(wf.getnframes())
+    pcm = struct.unpack(f"<{len(raw) // 2}h", raw)
+    assert len(pcm) == 16000
+    # Title card (first 0.5 s = 4000 samples) and end card (last 0.5 s) must be exact silence
+    assert max(abs(x) for x in pcm[:4000]) == 0
+    assert max(abs(x) for x in pcm[12000:]) == 0
+    # Active shot window [4000:12000] must contain audible signal
+    assert max(abs(x) for x in pcm[4500:11500]) > 1000
+
+
+def test_textbook_problem_suite_compiles():
+    from simulation.api.sdk import compile_scene
+
+    problems = sorted(Path("worlds/problems").glob("*.scene"))
+    assert len(problems) >= 18
+    for path in problems:
+        res = compile_scene(path.read_text(encoding="utf-8"), file=str(path), folder=path.parent)
+        assert res.ok, f"{path.name} failed: {res.diagnostics}"

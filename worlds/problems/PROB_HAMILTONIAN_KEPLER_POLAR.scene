@@ -1,0 +1,31 @@
+scene "Physics problem: Kepler orbit in polar Hamiltonian coordinates"
+  description "Central gravitational potential V(r) = -k / r written in polar coordinates (r, phi) with explicit Hamiltonian kinetic term H_kin = p(r)^2 / (2 m) + p(phi)^2 / (2 m r^2). Because phi is cyclic, Hamilton's equation dp(phi)/dt = -dH/dphi = 0 conserves angular momentum identically."
+  no_evidence "classic Goldstein analytical mechanics polar Hamiltonian problem"
+
+tier 10
+
+axes 2
+step 0.005 s
+theory newtonian
+
+anchor Star
+  place (0 m, 0 m)
+
+coordinate u
+  start 1.0
+  rate 0 1/s
+
+coordinate phi
+  start 0 rad
+  rate 1.25 rad/s
+
+body Planet
+  mass 1 kg
+  place = (1 m * u * cos(phi), 1 m * u * sin(phi))
+
+hamiltonian polar_kinetic = p(u)^2 / (2 * 1 kg * 1 m^2) + p(phi)^2 / (2 * 1 kg * 1 m^2 * u^2)
+potential central_gravity = -1 J / u
+
+stop at 6.0 s
+
+ask initial_angular_momentum = 1 kg * (1 m)^2 * 1.25 rad/s

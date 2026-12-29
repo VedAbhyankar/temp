@@ -1,0 +1,39 @@
+scene "Free-body diagram: two blocks coupled over a pulley on a rough 30-degree incline"
+  description "A 3 kg block on a rough 30-degree ramp (mu_k = 0.15) is pulled up the slope by a 4 kg hanging weight connected over a pulley at the top. Combining both FBDs gives a = g (m2 - m1 (sin 30 deg + mu_k cos 30 deg)) / (m1 + m2)."
+  no_evidence "classic two-body incline-pulley FBD problem"
+
+tier 10
+
+axes 2
+step 0.002 s
+planet earth
+theory newtonian
+
+let m1 = 3 kg
+let m2 = 4 kg
+let mu_k = 0.15
+let theta = 30 deg
+let g_val = surface_pull(earth)
+let accel_exact = g_val * (m2 - m1 * (sin(theta) + mu_k * cos(theta))) / (m1 + m2)
+
+anchor Pulley
+  place (3.0 m, 1.732 m)
+
+coordinate s
+  start 0 m
+  rate 0 m/s
+
+body RampBlock
+  mass 3 kg
+  place = (s * cos(theta), s * sin(theta))
+
+body HangBlock
+  mass 4 kg
+  place = (3.0 m, 1.5 m - s)
+
+dissipation ramp_friction = mu_k * m1 * g_val * cos(theta) * norm(RampBlock.v)
+
+stop at 1.0 s
+
+ask textbook_acceleration = accel_exact
+ask textbook_speed_1s = accel_exact * 1.0 s

@@ -1,0 +1,40 @@
+scene "Free-body diagram: half-Atwood block on rough table pulled by hanging mass"
+  description "A 4 kg block on a rough horizontal table (mu_k = 0.25) is connected by a light cord over a frictionless pulley to a hanging 2 kg weight. Normal force N = m1 g produces kinetic friction f_k = mu_k m1 g, giving exact acceleration a = g (m2 - mu_k m1)/(m1 + m2) = g / 6."
+  no_evidence "classic introductory mechanics table-pulley FBD problem"
+
+tier 10
+
+axes 2
+step 0.002 s
+planet earth
+theory newtonian
+
+let m1 = 4 kg
+let m2 = 2 kg
+let mu_k = 0.25
+let g_val = surface_pull(earth)
+let accel_exact = g_val * (m2 - mu_k * m1) / (m1 + m2)
+let tension_exact = m2 * (g_val - accel_exact)
+
+anchor Pulley
+  place (2.2 m, 1.0 m)
+
+coordinate s
+  start 0 m
+  rate 0 m/s
+
+body TableBlock
+  mass 4 kg
+  place = (s, 1.0 m)
+
+body HangingMass
+  mass 2 kg
+  place = (2.2 m, 0.8 m - s)
+
+dissipation table_friction = mu_k * m1 * g_val * norm(TableBlock.v)
+
+stop at 1.2 s
+
+ask textbook_acceleration = accel_exact
+ask textbook_tension = tension_exact
+ask textbook_distance_1p2s = 0.5 * accel_exact * (1.2 s)^2

@@ -109,6 +109,77 @@ def sonify_probe(
     return write_wav(path, samples, sample_rate=sample_rate)
 
 
+def _extract_scene_speeds(scene) -> tuple[list[float], list[float]]:
+    """Extract a unified `(times, rms_speed)` series across standard traces and Tier 10 action worlds."""
+    from simulation.observables import film_readings
+
+    traces = film_readings.plane_traces(scene)
+    if not traces:
+        return [], []
+    first = traces[0][1]
+    ts = [float(x) for x in first.time]
+    n = len(ts)
+    axes = int(getattr(scene, "axes", 2))
+    speeds: list[float] = []
+    for k in range(n):
+        v2 = 0.0
+        for _, tr in traces:
+            if k < len(tr.time):
+                for a in range(axes):
+                    vc = float(tr.column("v", a)[k])
+                    v2 += vc * vc
+        speeds.append(math.sqrt(v2))
+    return ts, speeds
+
+
+def _synthesize_window(
+    ts: Sequence[float],
+    speeds: Sequence[float],
+    t_start: float,
+    t_end: float,
+    n_out: int,
+    *,
+    sample_rate: int,
+    base_freq: float,
+    v_max: float,
+    fade_s: float = 0.04,
+) -> list[float]:
+    """Synthesize `n_out` samples synchronized to simulation clock `[t_start, t_end]`."""
+    if n_out <= 0:
+        return []
+    if len(ts) < 2 or t_end <= t_start:
+        return [0.0] * n_out
+    span = t_end - t_start
+    samples = [0.0] * n_out
+    phase_acc = 0.0
+    j = 0
+    n_in = len(ts)
+    dt_audio = 1.0 / float(sample_rate)
+    denom = v_max if v_max > 0.0 else 1.0
+    for k in range(n_out):
+        frac = k / float(n_out - 1) if n_out > 1 else 0.0
+        t_sim = t_start + frac * span
+        while j + 2 < n_in and ts[j + 1] < t_sim:
+            j += 1
+        while j > 0 and ts[j] > t_sim:
+            j -= 1
+        ta, tb = ts[j], ts[j + 1]
+        w = (t_sim - ta) / (tb - ta) if tb > ta else 0.0
+        w = 0.0 if w < 0.0 else (1.0 if w > 1.0 else w)
+        v_norm = ((1.0 - w) * speeds[j] + w * speeds[j + 1]) / denom
+        freq = base_freq * (0.75 + 1.25 * min(1.5, v_norm))
+        phase_acc += 2.0 * math.pi * freq * dt_audio
+        amp = 0.12 + 0.68 * min(1.0, v_norm)
+        samples[k] = amp * (0.8 * math.sin(phase_acc) + 0.2 * math.sin(2.0 * phase_acc))
+
+    fade_n = min(n_out // 6, int(round(fade_s * sample_rate)))
+    for k in range(fade_n):
+        env = 0.5 * (1.0 - math.cos(math.pi * k / float(fade_n)))
+        samples[k] *= env
+        samples[n_out - 1 - k] *= env
+    return samples
+
+
 def sonify_scene(
     scene,
     path: str | Path,
@@ -116,64 +187,75 @@ def sonify_scene(
     duration: float = 6.0,
     sample_rate: int = 44100,
     base_freq: float = 220.0,
+    clock_start: float | None = None,
+    clock_end: float | None = None,
+    lead_silence: float = 0.0,
+    tail_silence: float = 0.0,
 ) -> Path:
-    """Synthesize a physics-driven `.wav` soundtrack from a completed `Scene` trajectory.
+    """Synthesize a physics-driven `.wav` soundtrack synchronized to `[clock_start, clock_end]`.
 
-    Maps instantaneous kinetic speed / generalized velocity into harmonic FM pitch and amplitude
-    modulation over `duration` seconds so oscillators, orbits, and impacts produce an audible cue
-    synchronized with the rendered film clock.
+    Prepends `lead_silence` seconds (for title cards) and appends `tail_silence` seconds (for end
+    cards) so audio begins on frame 0 of the active shot and ends on the shot's final frame.
     """
-    # Collect nominal (t, speed) series from either Scene traces or Lagrangian histories
-    ts: list[float] = []
-    speeds: list[float] = []
-    traces = getattr(scene, "_traces", {})
-    if traces:
-        first = next(iter(traces.values()))
-        ts = [float(x) for x in first.time]
-        for k in range(len(ts)):
-            v2 = 0.0
-            for tr in traces.values():
-                if k < len(tr.time):
-                    for a in range(int(tr.axes)):
-                        vc = float(tr.column("v", a)[k])
-                        v2 += vc * vc
-            speeds.append(math.sqrt(v2))
-    else:
-        lagr = getattr(scene, "_lagrangian", None)
-        records = getattr(lagr, "records", {}) if lagr is not None else {}
-        if records:
-            rec = next(iter(records.values()))
-            for t_i, phase, _ in getattr(rec, "history", ()):
-                ts.append(float(t_i))
-                p_norm = math.sqrt(sum(float(getattr(c, "value", c)) ** 2 for c in phase.p))
-                speeds.append(p_norm)
-
-    n_out = max(2, int(round(float(duration) * sample_rate)))
+    ts, speeds = _extract_scene_speeds(scene)
+    n_lead = max(0, int(round(float(lead_silence) * sample_rate)))
+    n_tail = max(0, int(round(float(tail_silence) * sample_rate)))
+    n_body = max(2, int(round(float(duration) * sample_rate)))
     if len(ts) < 2:
-        return write_wav(path, [0.0] * n_out, sample_rate=sample_rate)
+        return write_wav(path, [0.0] * (n_lead + n_body + n_tail), sample_rate=sample_rate)
 
+    t0 = ts[0] if clock_start is None else float(clock_start)
+    t1 = ts[-1] if clock_end is None else float(clock_end)
     v_max = max(speeds) or 1.0
-    t0, t1 = ts[0], ts[-1]
-    span = (t1 - t0) or 1.0
-    samples = [0.0] * n_out
-    phase_acc = 0.0
-    j = 0
-    dt_audio = 1.0 / float(sample_rate)
-    for k in range(n_out):
-        t_sim = t0 + (k / float(n_out - 1)) * span
-        while j + 2 < len(ts) and ts[j + 1] < t_sim:
-            j += 1
-        ta, tb = ts[j], ts[j + 1]
-        w = (t_sim - ta) / (tb - ta) if tb > ta else 0.0
-        v_norm = ((1.0 - w) * speeds[j] + w * speeds[j + 1]) / v_max
-        freq = base_freq * (0.75 + 1.5 * v_norm)
-        phase_acc += 2.0 * math.pi * freq * dt_audio
-        amp = 0.15 + 0.65 * min(1.0, v_norm)
-        samples[k] = amp * (0.8 * math.sin(phase_acc) + 0.2 * math.sin(2.0 * phase_acc))
+    body = _synthesize_window(
+        ts,
+        speeds,
+        t0,
+        t1,
+        n_body,
+        sample_rate=sample_rate,
+        base_freq=base_freq,
+        v_max=v_max,
+    )
+    full = ([0.0] * n_lead) + body + ([0.0] * n_tail)
+    return write_wav(path, full, sample_rate=sample_rate)
 
-    fade_n = min(n_out // 6, int(round(0.05 * sample_rate)))
-    for k in range(fade_n):
-        env = 0.5 * (1.0 - math.cos(math.pi * k / float(fade_n)))
-        samples[k] *= env
-        samples[n_out - 1 - k] *= env
-    return write_wav(path, samples, sample_rate=sample_rate)
+
+def sonify_shots(
+    scene,
+    shots: Sequence[dict],
+    path: str | Path,
+    *,
+    fps: int = 60,
+    sample_rate: int = 44100,
+    base_freq: float = 220.0,
+    lead_silence: float = 0.0,
+    tail_silence: float = 0.0,
+) -> Path:
+    """Synthesize a multi-shot film soundtrack aligned to exact frame counts at `fps`."""
+    ts, speeds = _extract_scene_speeds(scene)
+    lead_sec = round(float(lead_silence) * fps) / float(fps) if lead_silence > 0.0 else 0.0
+    tail_sec = round(float(tail_silence) * fps) / float(fps) if tail_silence > 0.0 else 0.0
+    out: list[float] = [0.0] * max(0, int(round(lead_sec * sample_rate)))
+    v_max = max(speeds) if speeds else 1.0
+    for shot in shots:
+        shot_frames = round(float(shot["seconds"]) * fps)
+        shot_sec = shot_frames / float(fps)
+        n_shot = max(0, int(round(shot_sec * sample_rate)))
+        c0, c1 = float(shot["clock"][0]), float(shot["clock"][1])
+        out.extend(
+            _synthesize_window(
+                ts,
+                speeds,
+                c0,
+                c1,
+                n_shot,
+                sample_rate=sample_rate,
+                base_freq=base_freq,
+                v_max=v_max,
+            )
+        )
+    out.extend([0.0] * max(0, int(round(tail_sec * sample_rate))))
+    if len(out) < 2:
+        out = [0.0, 0.0]
+    return write_wav(path, out, sample_rate=sample_rate)

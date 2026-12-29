@@ -1,0 +1,31 @@
+scene "Physics problem: projectile motion with linear viscous air resistance"
+  description "A 0.5 kg projectile launched at 25 m/s at 45 deg experiences gravity and linear viscous drag F_d = -c v (c = 0.25 N s/m, time constant tau = m / c = 2 s). The asymmetric trajectory reaches a shorter range and lower apex than the vacuum parabola."
+  no_evidence "classic Taylor mechanics damped projectile problem"
+
+tier 10
+
+axes 2
+step 0.002 s
+planet earth
+theory newtonian
+
+let mass_p = 0.5 kg
+let drag_c = 0.25 N s/m
+let v0 = 25 m/s
+let launch_angle = 45 deg
+let g_val = surface_pull(earth)
+let tau = mass_p / drag_c
+let v_term = mass_p * g_val / drag_c
+
+body Ball
+  mass 0.5 kg
+  place (0 m, 0 m)
+  velocity polar(25 m/s, 45 deg)
+
+dissipation air_drag = 1 / 2 * drag_c * (Ball.v.x^2 + Ball.v.y^2)
+
+stop at 3.2 s
+
+ask drag_time_constant = tau
+ask terminal_speed = v_term
+ask vacuum_range = v0^2 * sin(2 * launch_angle) / g_val

@@ -1,0 +1,32 @@
+scene "Physics problem: Wien crossed E and B velocity selector for three ions"
+  description "Three identical ions (m = 1 kg, q = 1 C) enter crossed uniform fields E = (0, 6) V/m and B = 2 T along +x at speeds 2 m/s, 3 m/s, and 4 m/s. Only the ion with matched speed v = E / B = 3 m/s experiences zero net Lorentz force q (E + v x B) = 0 and travels straight along y = 0."
+  no_evidence "classic electromagnetism Wien velocity selector problem"
+
+tier 11a
+
+axes 2
+step 0.002 s
+electric_field Plates = (0.0, 6.0) V/m
+magnetic_field Magnet = 2.0 T
+
+body SlowIon
+  mass 1e-12 kg
+  charge 1e-12 C
+  place (0 m, -2 m)
+  velocity (2.0 m/s, 0 m/s)
+
+body MatchedIon
+  mass 1e-12 kg
+  charge 1e-12 C
+  place (0 m, 0 m)
+  velocity (3.0 m/s, 0 m/s)
+
+body FastIon
+  mass 1e-12 kg
+  charge 1e-12 C
+  place (0 m, 2 m)
+  velocity (4.0 m/s, 0 m/s)
+
+stop at 2.0 s
+
+ask matched_velocity = 6.0 V/m / 2.0 T

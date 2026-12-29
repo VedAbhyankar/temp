@@ -1,0 +1,25 @@
+scene "Physics problem: Duffing double-well oscillator in Hamiltonian form"
+  description "A 1 kg particle in the symmetric double-well potential V(q) = -2 q^2 + 0.5 q^4 (minima at q = +-sqrt(2), barrier height 2 J) formulated explicitly as H(q, p) = p^2 / (2 m) + V(q). Released at q = 1.8 m with zero velocity (E < 0), it oscillates strictly inside the right well while conserving total Hamiltonian H."
+  no_evidence "classic nonlinear Hamiltonian double-well benchmark"
+
+tier 10
+
+axes 2
+step 0.002 s
+theory newtonian
+
+coordinate q
+  start 1.8
+  rate 0 1/s
+
+body Particle
+  mass 1 kg
+  place = (1 m * q, 0 m)
+
+hamiltonian kinetic = p(q)^2 / (2 * 1 kg * 1 m^2)
+potential double_well = -2 J * q^2 + 0.5 J * q^4
+
+stop at 5.0 s
+
+ask barrier_height = 2 J
+ask well_minimum = sqrt(2) * 1 m

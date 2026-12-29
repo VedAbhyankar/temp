@@ -1,0 +1,36 @@
+scene "Free-body diagram: car on a frictionless 20-degree banked curve at design speed"
+  description "A 1000 kg car travels around a frictionless curve of radius R = 50 m banked at alpha = 20 deg. Horizontal component of normal force N sin(alpha) provides centripetal acceleration while N cos(alpha) = m g, giving design speed v = sqrt(R g tan 20 deg) = 13.359 m/s at which radial drift s along the slope stays zero."
+  no_evidence "classic frictionless banked curve FBD problem"
+
+tier 10
+
+axes 3
+step 0.005 s
+theory newtonian
+
+let r0 = 50 m
+let mass_c = 1000 kg
+let alpha = 20 deg
+let g_val = surface_pull(earth)
+let v_design = sqrt(r0 * g_val * tan(alpha))
+let omega_design = v_design / r0
+
+coordinate s
+  start 0 m
+  rate 0 m/s
+
+coordinate phi
+  start 0 rad
+  rate 0.2671819313626466 rad/s
+
+body Car
+  mass 1000 kg
+  place = ((r0 + s * cos(alpha)) * cos(phi), (r0 + s * cos(alpha)) * sin(phi), s * sin(alpha))
+
+potential gravity = mass_c * g_val * Car.z
+
+stop at 3.0 s
+
+ask design_speed = v_design
+ask design_omega = omega_design
+ask normal_force = mass_c * g_val / cos(alpha)

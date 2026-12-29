@@ -429,3 +429,160 @@ def atom_ladders(z, alphas, n_max=3, workers=None):
     alphas = list(alphas)
     with ProcessPoolExecutor(max_workers=workers) as pool:
         return list(pool.map(atom_world.ladder_at, [z] * len(alphas), alphas, [n_max] * len(alphas), chunksize=4))
+
+
+class PlaneTrace:
+    """Plain-float trajectory table compatible with `viz/film/plane.py` for Tier 10 action worlds."""
+
+    def __init__(self, axes: int):
+        self.axes = int(axes)
+        self.time: list[float] = []
+        self._x: list[list[float]] = [[] for _ in range(self.axes)]
+        self._v: list[list[float]] = [[] for _ in range(self.axes)]
+
+    def column(self, kind: str, axis: int) -> list[float]:
+        return self._x[axis] if kind == "x" else self._v[axis]
+
+
+def _float_of(entry) -> float:
+    if isinstance(entry, dict):
+        if "quantity" in entry:
+            return float(entry["quantity"][0])
+        if "value" in entry:
+            return float(entry["value"])
+    return float(getattr(entry, "value", entry))
+
+
+def _place_coords(place, axes: int) -> list[float]:
+    if hasattr(place, "components"):
+        comps = list(place.components)
+    elif isinstance(place, (list, tuple)):
+        comps = list(place)
+    else:
+        comps = [place[a] for a in range(axes)]
+    out = [_float_of(comps[a]) if a < len(comps) else 0.0 for a in range(axes)]
+    return out
+
+
+_PLANE_CACHE: dict[int, tuple[object, int, list[PlaneTrace]]] = {}
+
+
+def plane_traces(scene) -> list[tuple[str, object]]:
+    """Return `[(name, trace), ...]` across both standard `scene.objects()` and Tier 10 action records.
+
+    Caches incrementally per Lagrangian record so 60 fps rendering does O(1) work per frame.
+    """
+    out: list[tuple[str, object]] = []
+    for obj in scene.objects():
+        out.append((obj.name, scene.trace(obj.id)))
+
+    lag = getattr(scene, "_lagrangian", None)
+    records = getattr(lag, "records", None) if lag is not None else None
+    if not records:
+        return out
+
+    axes = int(getattr(scene, "axes", 2))
+    for rec in records.values():
+        sys_obj = rec.system
+        body_entries = sys_obj.world.get("particles", ())
+        names = [entry["name"] for entry in body_entries]
+        if not names:
+            continue
+        direct_cartesian = (
+            not sys_obj.world.get("constraints")
+            and not getattr(sys_obj, "generalized", None)
+        )
+        key = id(rec)
+        cached = _PLANE_CACHE.get(key)
+        if cached is None or cached[0] is not rec or len(rec.history) < cached[1]:
+            traces = [PlaneTrace(axes) for _ in names]
+            processed = 0
+        else:
+            _, processed, traces = cached
+
+        history = rec.history
+        n_hist = len(history)
+        if processed < n_hist:
+            for idx in range(processed, n_hist):
+                t_i, phase, _ = history[idx]
+                t_val = float(t_i)
+                places = sys_obj.places(phase.q, t_val)
+                vels = None
+                if direct_cartesian:
+                    raw_v = sys_obj.velocities(phase.q, phase.p, t_val)
+                    if len(raw_v) == len(names) * axes:
+                        vels = [_float_of(c) for c in raw_v]
+                for b_idx, tr in enumerate(traces):
+                    coords = _place_coords(places[b_idx], axes) if b_idx < len(places) else [0.0] * axes
+                    tr.time.append(t_val)
+                    for a in range(axes):
+                        tr._x[a].append(coords[a])
+                        if vels is not None:
+                            tr._v[a].append(vels[b_idx * axes + a])
+                        else:
+                            tr._v[a].append(0.0)
+                    if vels is None:
+                        m = len(tr.time)
+                        if m == 2:
+                            dt = tr.time[1] - tr.time[0]
+                            if dt > 0.0:
+                                for a in range(axes):
+                                    dv = (tr._x[a][1] - tr._x[a][0]) / dt
+                                    tr._v[a][0] = dv
+                                    tr._v[a][1] = dv
+                        elif m >= 3:
+                            dt_prev = tr.time[m - 1] - tr.time[m - 3]
+                            dt_last = tr.time[m - 1] - tr.time[m - 2]
+                            for a in range(axes):
+                                if dt_prev > 0.0:
+                                    tr._v[a][m - 2] = (tr._x[a][m - 1] - tr._x[a][m - 3]) / dt_prev
+                                if dt_last > 0.0:
+                                    tr._v[a][m - 1] = (tr._x[a][m - 1] - tr._x[a][m - 2]) / dt_last
+            if len(_PLANE_CACHE) > 64:
+                _PLANE_CACHE.clear()
+            _PLANE_CACHE[key] = (rec, n_hist, traces)
+
+        for name, tr in zip(names, traces):
+            out.append((name, tr))
+    return out
+
+
+def plane_anchors(scene) -> list[tuple[str, list[float]]]:
+    """Return fixed anchor markers `[(name, [x0, x1, ...]), ...]` declared in Tier 10 action worlds."""
+    lag = getattr(scene, "_lagrangian", None)
+    records = getattr(lag, "records", None) if lag is not None else None
+    if not records:
+        return []
+    axes = int(getattr(scene, "axes", 2))
+    out: list[tuple[str, list[float]]] = []
+    seen: set[str] = set()
+    for rec in records.values():
+        for anchor in rec.system.world.get("anchors", ()):
+            name = anchor.get("name", "Anchor")
+            if name in seen:
+                continue
+            seen.add(name)
+            vec = (anchor.get("place") or {}).get("vector", ())
+            coords = [_float_of(vec[a]) if a < len(vec) else 0.0 for a in range(axes)]
+            out.append((name, coords))
+    return out
+
+
+def plane_links(scene) -> list[tuple[str, str]]:
+    """Return rigid rod or distance-constraint endpoint pairs `(name_a, name_b)` for drawing."""
+    lag = getattr(scene, "_lagrangian", None)
+    records = getattr(lag, "records", None) if lag is not None else None
+    if not records:
+        return []
+    out: list[tuple[str, str]] = []
+    for rec in records.values():
+        for con in rec.system.world.get("constraints", ()):
+            bodies = list(con.get("bodies") or ())
+            data = con.get("data") or {}
+            anchor_info = data.get("anchor")
+            anchor_name = anchor_info.get("text") if isinstance(anchor_info, dict) else anchor_info
+            if len(bodies) == 1 and anchor_name:
+                out.append((anchor_name, bodies[0]))
+            elif len(bodies) >= 2:
+                out.append((bodies[0], bodies[1]))
+    return out

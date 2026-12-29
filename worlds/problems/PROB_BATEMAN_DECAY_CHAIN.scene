@@ -1,0 +1,30 @@
+scene "Physics problem: three-nuclide radioactive Bateman decay chain"
+  description "Parent nuclide N1 decays with rate lambda1 = 1.0 /s into daughter N2, which decays with rate lambda2 = 0.4 /s into stable product N3. Verifies exact Bateman peak time t_max = ln(lambda1 / lambda2) / (lambda1 - lambda2) = 1.52715 s, peak daughter fraction, and total nuclide conservation N1 + N2 + N3 = 1."
+  no_evidence "classic nuclear physics Bateman coupled rate-equation problem"
+
+tier 17c
+
+let lam1 = 1.0
+let lam2 = 0.4
+let t_peak = log(lam1 / lam2) / (lam1 - lam2)
+let n2_peak_exact = (lam1 / (lam2 - lam1)) * (exp(-1 * lam1 * t_peak) - exp(-1 * lam2 * t_peak))
+
+step 0.002 s
+
+variable n1
+  start 1.0
+variable n2
+  start 0.0
+variable n3
+  start 0.0
+
+equation parent_decay n1.t = (-1 * lam1 * n1) / (1 s)
+equation daughter_balance n2.t = (lam1 * n1 - lam2 * n2) / (1 s)
+equation stable_growth n3.t = (lam2 * n2) / (1 s)
+
+stop at t_peak * 1 s
+
+ask bateman_peak_time = t_peak
+ask exact_daughter_at_peak = n2_peak_exact
+ask simulated_daughter_at_peak = n2.value
+ask total_conserved = n1.value + n2.value + n3.value

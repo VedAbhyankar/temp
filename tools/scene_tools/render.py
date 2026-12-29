@@ -197,14 +197,25 @@ def render_form(form, out, *, program=None, command="render", seconds=None, fps=
         shutil.rmtree(out / "stills")
     film = _with_overrides(form, _film_of(form), seconds, fps, size)
     if audio:
+        from viz.film import recorder as rec_mod
+
         pre_scene = _scene_of(form)
-        pre_scene.run()
-        total_sec = sum(float(shot["seconds"]) for shot in film["shots"])
-        if film.get("title"):
-            from viz.film import recorder as rec_mod
-            total_sec += float(rec_mod.TITLE_SECONDS) + float(rec_mod.END_SECONDS)
-        wav_path = audio_mod.sonify_scene(pre_scene, out / "soundtrack.wav", duration=max(1.0, total_sec))
+        end_clock = max(float(shot["clock"][1]) for shot in film["shots"])
+        while pre_scene.time.value < end_clock - 1e-15 * max(end_clock, 1e-300) and not pre_scene.stopped:
+            pre_scene.step()
+        lead_s = float(rec_mod.TITLE_SECONDS) if film.get("title") else 0.0
+        tail_s = float(rec_mod.END_SECONDS) if film.get("title") else 0.0
+        wav_path = audio_mod.sonify_shots(
+            pre_scene,
+            film["shots"],
+            out / "soundtrack.wav",
+            fps=int(film["fps"]),
+            lead_silence=lead_s,
+            tail_silence=tail_s,
+        )
         film["audio"] = str(wav_path)
+    elif (out / "soundtrack.wav").exists():
+        (out / "soundtrack.wav").unlink()
     name = Path(program).name if program else Path(form.source.path).name
     if program and Path(program).exists():
         shutil.copyfile(program, out / name)  # the program first: the folder says what it holds

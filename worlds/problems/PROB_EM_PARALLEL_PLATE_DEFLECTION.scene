@@ -1,0 +1,21 @@
+scene "Physics problem: electrostatic parallel-plate cathode-ray deflection"
+  description "A positive probe (m = 1 kg, q = 1 C) enters a uniform vertical electric field E = (0, 4) V/m horizontally at v0 = 10 m/s. Vertical acceleration a_y = q E / m = 4 m/s^2 produces exact parabolic deflection y(t) = (1/2) a_y t^2 = 2 m after t = 1 s (x = 10 m)."
+  no_evidence "classic Griffiths/Halliday parallel-plate electrostatic deflection problem"
+
+tier 11a
+
+axes 2
+step 0.002 s
+electric_field Deflector = (0.0, 4.0) V/m
+
+body Probe
+  mass 1 kg
+  charge 1 C
+  place (0 m, 0 m)
+  velocity (10.0 m/s, 0 m/s)
+
+stop at 1.0 s
+
+ask exact_x_1s = 10.0 m
+ask exact_y_1s = 0.5 * 4.0 m/s^2 * (1.0 s)^2
+ask exact_exit_vy = 4.0 m/s^2 * 1.0 s

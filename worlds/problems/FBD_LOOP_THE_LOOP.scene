@@ -1,0 +1,34 @@
+scene "Free-body diagram: bead completing a vertical loop-the-loop track"
+  description "A 1 kg bead on a smooth vertical circular track of radius R = 1 m is launched from the bottom with speed v0 = 7.344 m/s = sqrt(5.5 g R), above the critical minimum sqrt(5 g R). At the apex theta = pi its speed is sqrt(1.5 g R) and inward normal force is N = m v_top^2 / R - m g = 0.5 m g > 0."
+  no_evidence "classic circular motion and normal-force FBD problem"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+let radius = 1 m
+let mass_b = 1 kg
+let g_val = surface_pull(earth)
+let v0 = sqrt(5.5 * g_val * radius)
+let v_top_exact = sqrt(1.5 * g_val * radius)
+let n_top_exact = 0.5 * mass_b * g_val
+
+anchor Centre
+  place (0 m, 0 m)
+
+coordinate theta
+  start 0 rad
+  rate 7.344152435781817 rad/s
+
+body Bead
+  mass 1 kg
+  place = (radius * sin(theta), -1 * radius * cos(theta))
+
+stop at 1.5 s
+
+ask launch_speed = v0
+ask apex_speed_exact = v_top_exact
+ask apex_normal_force_exact = n_top_exact

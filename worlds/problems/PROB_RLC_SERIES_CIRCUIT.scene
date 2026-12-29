@@ -1,0 +1,29 @@
+scene "Physics problem: underdamped series RLC circuit free oscillation"
+  description "A series RLC circuit with L = 0.5 H, R = 1.0 ohm, C = 0.02 F starts with capacitor charge q(0) = 1 C and current i(0) = 0 A. Evolves dq/dt = i and di/dt = -(R/L) i - q/(L C) with exact damping gamma = R/(2 L) = 1/s and damped angular frequency omega_d = sqrt(1/(L C) - gamma^2) = sqrt(99) rad/s."
+  no_evidence "classic undergraduate circuit ODE problem"
+
+tier 11a
+
+let ind_l = 0.5
+let res_r = 1.0
+let cap_c = 0.02
+let gamma = res_r / (2 * ind_l)
+let omega0 = sqrt(1 / (ind_l * cap_c))
+let omega_d = sqrt(omega0^2 - gamma^2)
+let period_d = 2 * pi / omega_d
+
+step 0.002 s
+
+variable charge_q
+  start 1.0
+variable current_i
+  start 0.0
+
+equation charge_rate charge_q.t = current_i / (1 s)
+equation kirchhoff_loop current_i.t = (-1 * (res_r / ind_l) * current_i - charge_q / (ind_l * cap_c)) / (1 s)
+
+stop at period_d * 1 s
+
+ask exact_damped_frequency = omega_d
+ask exact_q_after_one_period = exp(-1 * gamma * period_d)
+ask simulated_q_after_one_period = charge_q.value

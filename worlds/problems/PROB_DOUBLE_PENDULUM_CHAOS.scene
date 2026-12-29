@@ -1,0 +1,39 @@
+scene "Physics problem: coupled double pendulum energy conservation and chaos"
+  description "Two 1 kg bobs linked by 1 m rigid massless rods released from theta1 = 2.0 rad and theta2 = 1.5 rad. The compiler derives the coupled nonlinear Euler-Lagrange equations automatically and conserves total mechanical energy across large chaotic swings."
+  no_evidence "classic analytical mechanics chaotic double pendulum problem"
+
+tier 10
+
+axes 2
+step 0.001 s
+planet earth
+theory newtonian
+
+anchor Pivot
+  place (0 m, 0 m)
+
+coordinate theta1
+  start 2.0 rad
+  rate 0 rad/s
+
+coordinate theta2
+  start 1.5 rad
+  rate 0 rad/s
+
+body Upper
+  mass 1 kg
+  place = (1 m * sin(theta1), -1 m * cos(theta1))
+
+body Lower
+  mass 1 kg
+  place = (1 m * sin(theta1) + 1 m * sin(theta2), -1 m * cos(theta1) - 1 m * cos(theta2))
+
+stop at 4.0 s
+
+film fps 60 size 1920 x 1080
+shot layout plane from 0 s to 4 s seconds 6
+caption at 0.4 s "Two coupled 1 m rods released high above equilibrium: nonlinear chaotic motion."
+caption at 3.2 s "Exact coupled Euler-Lagrange equations conserve total energy across reversals."
+still at 1 s
+still at 3 s
+still at 5 s

@@ -1,0 +1,39 @@
+scene "Free-body diagram: 3D conical pendulum in steady circular motion"
+  description "A 1 kg bob on a 1 m light rod sweeps a horizontal circle at constant cone half-angle theta = 30 deg. Vertical equilibrium T cos(theta) = m g and centripetal balance T sin(theta) = m omega^2 L sin(theta) fix exact angular speed omega = sqrt(g / (L cos 30 deg)) = 3.3650 rad/s, keeping theta strictly constant."
+  no_evidence "classic 3D conical pendulum FBD problem"
+
+tier 10
+
+axes 3
+step 0.002 s
+theory newtonian
+
+let length = 1 m
+let mass_b = 1 kg
+let g_val = surface_pull(earth)
+let theta0 = 30 deg
+let omega_exact = sqrt(g_val / (length * cos(theta0)))
+let tension_exact = mass_b * g_val / cos(theta0)
+
+anchor Pivot
+  place (0 m, 0 m, 0 m)
+
+coordinate theta
+  start 0.5235987755982988 rad
+  rate 0 rad/s
+
+coordinate phi
+  start 0 rad
+  rate 3.3650412516598583 rad/s
+
+body Bob
+  mass 1 kg
+  place = (length * sin(theta) * cos(phi), length * sin(theta) * sin(phi), -1 * length * cos(theta))
+
+potential gravity = mass_b * g_val * Bob.z
+
+stop at 2.0 s
+
+ask exact_angular_speed = omega_exact
+ask exact_tension = tension_exact
+ask exact_period = 2 * pi / omega_exact

@@ -1,0 +1,37 @@
+scene "Free-body diagram: classic Atwood machine with 3 kg and 5 kg masses"
+  description "Two masses m1 = 3 kg and m2 = 5 kg hang from a light inextensible string over a frictionless pulley. Free-body equations T - m1 g = m1 a and m2 g - T = m2 a yield exact acceleration a = g (m2 - m1)/(m1 + m2) = g / 4 and tension T = 2 m1 m2 g / (m1 + m2)."
+  no_evidence "classic introductory mechanics Atwood machine FBD problem"
+
+tier 10
+
+axes 2
+step 0.002 s
+planet earth
+theory newtonian
+
+let m1 = 3 kg
+let m2 = 5 kg
+let g_val = surface_pull(earth)
+let accel_exact = g_val * (m2 - m1) / (m1 + m2)
+let tension_exact = 2 * m1 * m2 * g_val / (m1 + m2)
+
+anchor Pulley
+  place (0 m, 2.5 m)
+
+coordinate y
+  start 0 m
+  rate 0 m/s
+
+body MassLeft
+  mass 3 kg
+  place = (-0.3 m, 1.0 m + y)
+
+body MassRight
+  mass 5 kg
+  place = (0.3 m, 1.0 m - y)
+
+stop at 1.0 s
+
+ask textbook_acceleration = accel_exact
+ask textbook_tension = tension_exact
+ask textbook_displacement_1s = 0.5 * accel_exact * (1.0 s)^2
