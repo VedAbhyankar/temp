@@ -52,7 +52,7 @@ def speed(system, q, q_dot, t):
 
 
 def margin(theory, state, share):
-    """(margin, the binding grid.Bound or None) of a theory's domain at a reading of the state."""
+    """(margin, the binding grid.Bound or None) of a theory's domain at a reading of the state (A19.9)."""
     return grid.domain(grid.Place(theory)).margin(state, share)
 
 

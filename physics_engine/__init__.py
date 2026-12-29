@@ -9,6 +9,7 @@ exporters (CSV, NumPy .npy v1.0, VTK Structured Points), and the RLVR/MCP candid
 
 from __future__ import annotations
 
+from simulation.api.assumptions_explorer import assumption_space_graph, compare_universes
 from simulation.api.exporters import export_csv, export_npy, export_vtk_structured_points, load_npy
 from simulation.api.sdk import (
     compare_with_dataset,
@@ -62,6 +63,8 @@ __all__ = [
     "sweep_scene",
     "SweepPoint",
     "SweepReport",
+    "assumption_space_graph",
+    "compare_universes",
     "CandidateScore",
     "score_scene_candidate",
     "inspect_principles",

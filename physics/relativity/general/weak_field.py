@@ -36,8 +36,8 @@ from physics.relativity.general.spacetime import Metric
 
 G_NEWTON = 6.67430e-11  # m^3 kg^-1 s^-2, CODATA 2018, standard uncertainty 1.5e-15
 C_LIGHT = 299792458.0  # m/s, exact
-WEAK_EDGE = 1e-2  # |Phi|/c^2 below which the linear metric's model error (Phi/c^2)^2 is 1e-4 of h or less
-STRONG_EDGE = 0.1  # above it no expansion holds: an exact solution, or numerical relativity, or a refusal
+WEAK_EDGE = 1e-2  # A15b.7: |Phi|/c^2 where linear h_00 = -2 Phi/c^2 has model error (Phi/c^2)^2 <= 1e-4 of h
+STRONG_EDGE = 0.1  # A15b.7: above it no linear expansion holds: exact solution, numrel, or refusal
 
 _V, _N = S.variable, S.number
 CART = ("x0", "x", "y", "z")

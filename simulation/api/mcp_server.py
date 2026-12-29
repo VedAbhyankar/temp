@@ -15,7 +15,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from simulation.api import sdk, sweep as sweep_mod, verifier as verifier_mod
+from simulation.api import (
+    assumptions_explorer as explorer_mod,
+    sdk,
+    sweep as sweep_mod,
+    verifier as verifier_mod,
+)
 
 SERVER_NAME = "physics-engine"
 SERVER_VERSION = "0.2.0"
@@ -217,6 +222,52 @@ TOOLS: list[dict[str, Any]] = [
             "required": ["source"],
         },
     },
+    {
+        "name": "physics_assumption_space",
+        "description": (
+            "Return the complete 500-assumption dependency graph, including all 42 registered "
+            "bends, mid-run bendability flags, liftable flags, and inter-assumption edges."
+        ),
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "physics_compare_universe",
+        "description": (
+            "Run a .scene world in Our Universe beside a Bent/Lifted Universe (with initial bends, "
+            "mid-run scheduled bends, and/or creative-mode lifts), returning trajectories, answer "
+            "deltas, withheld conservation laws, mid-run transition log, and ledger entries."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string", "description": "Full .scene program text."},
+                "file": {"type": "string", "description": "Optional path for diagnostics."},
+                "bends": {
+                    "type": "object",
+                    "description": "Map of assumption ID -> bent value (e.g. {'A5.3': 'inverse cube'}).",
+                },
+                "scheduled_bends": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "time_s": {"type": "number"},
+                            "assumption_id": {"type": "string"},
+                            "value": {},
+                        },
+                        "required": ["time_s", "assumption_id", "value"],
+                    },
+                    "description": "Mid-simulation assumption bends triggered at time_s.",
+                },
+                "lifts": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "List of assumption IDs to lift in creative mode.",
+                },
+            },
+            "required": ["source"],
+        },
+    },
 ]
 
 RESOURCES: list[dict[str, Any]] = [
@@ -348,6 +399,21 @@ class MCPServer:
                 require_emittable=bool(args.get("require_emittable", False)),
             )
             return self._tool_payload(score.to_dict(), is_error=False)
+        if name == "physics_assumption_space":
+            return self._tool_payload(explorer_mod.assumption_space_graph())
+        if name == "physics_compare_universe":
+            sched = [
+                (float(item["time_s"]), str(item["assumption_id"]), item["value"])
+                for item in (args.get("scheduled_bends") or ())
+            ]
+            res = explorer_mod.compare_universes(
+                args["source"],
+                file=args.get("file", "<compare>.scene"),
+                bends=args.get("bends"),
+                scheduled_bends=sched,
+                lifts=args.get("lifts") or (),
+            )
+            return self._tool_payload(res, is_error=not res.get("ok"))
         raise ValueError(f"unknown tool: {name!r}")
 
     def _read_resource(self, uri: str) -> dict[str, Any]:

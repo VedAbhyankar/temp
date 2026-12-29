@@ -12,7 +12,12 @@ import json
 import sys
 from pathlib import Path
 
-from simulation.api import sdk, sweep as sweep_mod, verifier as verifier_mod
+from simulation.api import (
+    assumptions_explorer as explorer_mod,
+    sdk,
+    sweep as sweep_mod,
+    verifier as verifier_mod,
+)
 
 
 def _read_source(target: str) -> tuple[str, str, Path | None]:
@@ -102,6 +107,13 @@ def main(argv: list[str] | None = None) -> int:
     p_verify.add_argument("--emittable", action="store_true", help="Require C99/WASM interval emission.")
     p_verify.add_argument("--no-run", action="store_true", help="Skip execution stage.")
     p_verify.add_argument("--json", action="store_true", help="Emit JSON output.")
+
+    p_cmp = sub.add_parser("compare-universe", help="Compare Our Universe vs a Bent/Lifted Universe.")
+    p_cmp.add_argument("file", help="Path to a .scene file or '-' for stdin.")
+    p_cmp.add_argument("--bend", action="append", default=[], help="Initial bend as 'ID=VALUE' (repeatable).")
+    p_cmp.add_argument("--bend-at", action="append", default=[], help="Mid-run bend as 'TIME:ID=VALUE' (repeatable).")
+    p_cmp.add_argument("--lift", action="append", default=[], help="Lift assumption ID in creative mode (repeatable).")
+    p_cmp.add_argument("--json", action="store_true", help="Emit JSON output.")
 
     args = parser.parse_args(argv)
 
@@ -282,6 +294,34 @@ def main(argv: list[str] | None = None) -> int:
             for item in score.repair_feedback:
                 print(f"  [{item['stage']}:{item['code']}] line {item['line']}: {item['message']}")
         return 0 if score.ok else 1
+
+    if args.cmd == "compare-universe":
+        bends_map = {}
+        for spec in args.bend:
+            aid, _, val = spec.partition("=")
+            bends_map[aid.strip()] = val.strip()
+        sched = []
+        for spec in args.bend_at:
+            t_part, _, rest = spec.partition(":")
+            aid, _, val = rest.partition("=")
+            sched.append((float(t_part.strip()), aid.strip(), val.strip()))
+        res = explorer_mod.compare_universes(
+            source,
+            file=filename,
+            folder=folder,
+            bends=bends_map or None,
+            scheduled_bends=sched,
+            lifts=args.lift,
+        )
+        if args.json:
+            _print_json(res)
+        else:
+            print(f"{filename}: ok={res['ok']} | deltas={len(res.get('answer_deltas', []))}")
+            for d in res.get("answer_deltas", []):
+                print(f"  {d['name'] or 'ask'}: ours={d['ours']:.6g} altered={d['altered']:.6g} delta={d['delta']:.3g} {d['dimension']}")
+            for ev in (res.get("altered") or {}).get("events", []):
+                print(f"  event t={ev['time_s']:.4g}s: {ev['assumption_id']} {ev['old_value']} -> {ev['new_value']}")
+        return 0 if res.get("ok") else 1
 
     return 2
 

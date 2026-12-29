@@ -70,7 +70,8 @@ from mathematics.core.quantity import outward_rounding
 from physics.kinematics.rate_law import RateParticle1D
 from physics.kinematics.vector_rate_law import RateParticle
 from physics.kinematics import line_closed_form as closed_form
-from mathematics.core.enforcement import decide, enforce
+from mathematics.core.enforcement import decide, enforce, lifting
+from simulation.epistemic.ledger import AssumptionLedger
 from mathematics.core.quantity import (
     DIMENSIONLESS,
     METRE,
@@ -307,6 +308,9 @@ class Scene(
         self._planet_latitude = None  # A5.30: the planet does not turn unless the scene asks
         self._planet_spins = False  # A5.45: a centred planet turns only when the scene asks
         self._universe = universes.Universe()  # A0.43: the assumptions this scene bends
+        self._bend_schedule = []  # [(t_s, assumption_id, value, applied)] for mid-run transitions
+        self._assumption_events = []  # provenance log of bends applied at start or mid-run
+        self._assumption_ledger = None  # AssumptionLedger when creative-mode lifting is active (A0.49)
         self._model_errors = {}  # A0.40: label -> ModelError, the scene's truncated theories
         self._relativity = relativity.Relativity()  # Tier 13b: Einstein's mechanics, clocks
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
@@ -384,20 +388,86 @@ class Scene(
         """The scene's universe: the assumptions it bends, and to what (A0.43)."""
         return self._universe
 
-    def bend(self, assumption_id, value):
+    def bend(self, assumption_id, value, *, mid_run=False):
         """A0.43: bend an assumption the code registers as bendable to `value`, within its
-        allowed range, before a run or at any moment as its bend allows. The code that
-        enforces it reads the bent rule from then on; our universe's value unbends it."""
+        allowed range, before a run or at any moment (when registered AT_ANY_MOMENT or when
+        `mid_run=True` on non-structural bends). Logs every transition to `assumption_events()`."""
+        bends.register_all()
         found = universes.bend_of(assumption_id)
-        if found.when == universes.BEFORE_A_RUN and not self._at_start():  # A0.43
-            raise ValueError(f"{assumption_id} ({found.title}) is bent before a run: reset first")
+        if not self._at_start() and found.when == universes.BEFORE_A_RUN:
+            if not mid_run or assumption_id == "A1.14":  # A0.43: axis count cannot mutate mid-run
+                raise ValueError(f"{assumption_id} ({found.title}) is bent before a run: reset first")
+        old_shown = found.shown(self._universe.value(assumption_id))
         value = self._universe.checked(assumption_id, value)
         found.admits(self, value)  # A0.43: nothing the scene holds is left outside the rule
         self._universe.choose(assumption_id, value)
         found.changed(self)
         self._lagrangian.universe_changed(self._central_universe())  # A1.3, A5.3, as bent
         self._world = None
-        logger.info("bend: %s = %s", assumption_id, found.shown(value))
+        self._edits += 1
+        self._assumption_events.append(
+            {
+                "time_s": float(self._time.value),
+                "step": int(self._steps),
+                "assumption_id": assumption_id,
+                "title": found.title,
+                "old_value": old_shown,
+                "new_value": found.shown(value),
+                "mid_run": not self._at_start(),
+                "withheld": sorted(self._universe.withheld(self).keys()),
+            }
+        )
+        logger.info("bend: %s = %s (t=%.6g)", assumption_id, found.shown(value), float(self._time.value))
+
+    def schedule_bend(self, at_time, assumption_id, value):
+        """Schedule a mid-simulation assumption bend to take effect once clock reaches `at_time` (s)."""
+        bends.register_all()
+        found = universes.bend_of(assumption_id)
+        if assumption_id == "A1.14":
+            raise ValueError("A1.14 (number of axes) cannot be scheduled mid-run (A0.43)")
+        t_val = float(at_time.value) if isinstance(at_time, Quantity) else float(at_time)
+        if t_val < 0.0:
+            raise ValueError(f"scheduled bend time must be non-negative, got {t_val}")
+        checked_val = self._universe.checked(assumption_id, value)
+        self._bend_schedule.append([t_val, assumption_id, checked_val, False])
+        self._bend_schedule.sort(key=lambda item: item[0])
+
+    def _apply_scheduled_bends(self):
+        if not self._bend_schedule:
+            return
+        now = float(self._time.value)
+        for item in self._bend_schedule:
+            if not item[3] and now + 1e-15 >= item[0]:
+                item[3] = True
+                self.bend(item[1], item[2], mid_run=True)
+
+    def assumption_events(self):
+        """Chronological log of all initial and mid-run assumption bends applied on this scene."""
+        return [dict(e) for e in self._assumption_events]
+
+    @property
+    def assumption_ledger(self):
+        """Active creative-mode `AssumptionLedger`, or None in strict mode (A0.49)."""
+        return self._assumption_ledger
+
+    def lift(self, assumption_id, kinds=None):
+        """Lift a non-HELD assumption on this scene, recording triggered checks in `assumption_ledger`."""
+        if self._assumption_ledger is None:
+            self._assumption_ledger = AssumptionLedger(clock=lambda: float(self._time.value))
+        self._assumption_ledger.lift(assumption_id, kinds=kinds)
+        return self._assumption_ledger
+
+    def lift_tier(self, tier, kinds=None):
+        """Lift all non-HELD assumptions of `tier` on this scene, recording checks in `assumption_ledger`."""
+        if self._assumption_ledger is None:
+            self._assumption_ledger = AssumptionLedger(clock=lambda: float(self._time.value))
+        self._assumption_ledger.lift_tier(tier, kinds=kinds)
+        return self._assumption_ledger
+
+    def unlift(self, assumption_id):
+        """Stop lifting `assumption_id` on this scene."""
+        if self._assumption_ledger is not None:
+            self._assumption_ledger.unlift(assumption_id)
 
     def unbend(self, assumption_id):
         """A0.43: give the assumption our universe's rule again."""
@@ -3507,8 +3577,13 @@ class Scene(
 
     def step(self):
         """One step, in the arithmetic of the scene's universe: every range's ends rounded outward, as in
-        ours, or left as the arithmetic puts them where A0.8 is bent (`_step_once`)."""
+        ours, or left as the arithmetic puts them where A0.8 is bent (`_step_once`). Applies scheduled
+        mid-run bends and opens the scene's creative-mode `lifting()` ledger when active."""
+        self._apply_scheduled_bends()
         with outward_rounding(self.rule("A0.8")):  # A0.8: ours rounds every end outward
+            if self._assumption_ledger is not None:
+                with lifting(self._assumption_ledger):
+                    return self._step_once()
             return self._step_once()
 
     def _step_once(self):
