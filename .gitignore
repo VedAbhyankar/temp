@@ -9,6 +9,7 @@ build/
 dist/
 *.egg-info/
 artifacts/films/
+artifacts/training_corpus/
 
 # sources the project may not publish (owner note 129)
 docs/sources/library/

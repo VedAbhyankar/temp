@@ -1,0 +1,29 @@
+scene "Bertrand broken: inverse-cube gravity spiral (flagship 60fps)"
+  description "Bending the gravitational potential from -1/r to -1/(2 r^2) destroys closed bound orbits: a small radial perturbation sends the planet spiraling into the centre."
+  no_evidence "what-if inverse-cube potential illustrating Bertrand's theorem"
+
+tier 10
+
+axes 2
+step 0.002 s
+theory newtonian
+
+anchor Star
+  place (0 m, 0 m)
+
+body Planet
+  mass 1 kg
+  place (1 m, 0 m)
+  velocity (0 m/s, 0.92 m/s)
+
+potential inverse_cube = -0.5 N m^3 / distance(Planet, Star)^2
+
+stop at 3.2 s
+
+film fps 60 size 1920 x 1080
+shot layout plane from 0 s to 3.2 s seconds 7
+caption at 0.5 s "An inverse-cube central force U = -k / (2 r^2) violates Bertrand's theorem."
+caption at 3.5 s "With angular momentum just below threshold, the orbit spirals inward without closing."
+still at 1 s
+still at 3.5 s
+still at 6 s

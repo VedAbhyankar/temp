@@ -1,0 +1,32 @@
+scene "Coupled oscillators: normal modes and energy beating (flagship 60fps)"
+  description "Two masses joined by a weak coupling spring between fixed walls exchange energy periodically at the beat frequency (omega_2 - omega_1) / 2."
+  no_evidence "illustrative coupled normal-mode acoustic beat showcase"
+
+tier 10
+
+axes 2
+step 0.002 s
+
+body Left
+  mass 1 kg
+  place (-1.2 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body Right
+  mass 1 kg
+  place (1.0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+potential wall_left = 1 / 2 * 16 N/m * (Left.x + 1 m)^2 + 1 / 2 * 16 N/m * Left.y^2
+potential wall_right = 1 / 2 * 16 N/m * (Right.x - 1 m)^2 + 1 / 2 * 16 N/m * Right.y^2
+potential coupling = 1 / 2 * 2 N/m * (Right.x - Left.x - 2 m)^2
+
+stop at 12 s
+
+film fps 60 size 1920 x 1080
+shot layout plane from 0 s to 12 s seconds 8
+caption at 0.5 s "Weakly coupled oscillators: initially only the left mass is displaced."
+caption at 4.5 s "Energy flows back and forth at the beat frequency between symmetric and antisymmetric modes."
+still at 1 s
+still at 4 s
+still at 7 s

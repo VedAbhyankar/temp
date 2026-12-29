@@ -1315,6 +1315,24 @@
   "sec:still": "29.7",
   "sec:walkers": "29.1"
  },
+ "30": {
+  "eq:ac-balance": "30.8",
+  "eq:ac-energy": "30.7",
+  "eq:ac-mass": "30.1",
+  "eq:ac-mom": "30.2",
+  "eq:ac-p": "30.3",
+  "eq:ac-rt": "30.9",
+  "eq:ac-u": "30.4",
+  "eq:doppler": "30.10",
+  "eq:mach": "30.11",
+  "ex:ch30-ex1": "30.1",
+  "prob:ch30-p1": "30.1",
+  "prob:ch30-p2": "30.2",
+  "prob:ch30-p3": "30.3",
+  "sec:acoustic-wave": "30.1",
+  "sec:doppler": "30.3",
+  "sec:impedance": "30.2"
+ },
  "31": {
   "eq:a-over-b": "31.28",
   "eq:bose-count": "31.30",
@@ -1376,6 +1394,79 @@
   "sec:rayleigh-jeans": "31.3",
   "sec:stefan": "31.10",
   "sec:wien": "31.4"
+ },
+ "32": {
+  "eq:spread": "32.7",
+  "eq:tdse": "32.1",
+  "eq:tise": "32.8",
+  "ex:ch32-ex1": "32.1",
+  "prob:ch32-p1": "32.1",
+  "prob:ch32-p2": "32.2",
+  "prob:ch32-p3": "32.3",
+  "sec:heisenberg": "32.2",
+  "sec:oscillator": "32.3",
+  "sec:schrodinger": "32.1"
+ },
+ "33": {
+  "eq:lap-sph": "33.1",
+  "eq:radial": "33.2",
+  "ex:ch33-ex1": "33.1",
+  "prob:ch33-p1": "33.1",
+  "prob:ch33-p2": "33.2",
+  "prob:ch33-p3": "33.3",
+  "sec:central-field": "33.1",
+  "sec:helium": "33.2"
+ },
+ "34": {
+  "eq:pauli": "34.1",
+  "eq:qhe": "34.6",
+  "prob:ch34-p1": "34.1",
+  "prob:ch34-p2": "34.2",
+  "prob:ch34-p3": "34.3",
+  "sec:bell": "34.2",
+  "sec:pauli": "34.1",
+  "sec:qhe-bec": "34.3"
+ },
+ "35": {
+  "eq:bateman": "35.6",
+  "eq:semf": "35.2",
+  "ex:ch35-ex1": "35.1",
+  "prob:ch35-p1": "35.1",
+  "prob:ch35-p2": "35.2",
+  "prob:ch35-p3": "35.3",
+  "sec:bateman": "35.4",
+  "sec:gamow": "35.3",
+  "sec:rutherford": "35.1",
+  "sec:semf": "35.2"
+ },
+ "36": {
+  "eq:clifford": "36.2",
+  "eq:kg": "36.1",
+  "eq:qcd-rg": "36.8",
+  "prob:ch36-p1": "36.1",
+  "prob:ch36-p2": "36.2",
+  "prob:ch36-p3": "36.3",
+  "sec:dirac": "36.1",
+  "sec:rg": "36.3",
+  "sec:vacuum": "36.2"
+ },
+ "37": {
+  "eq:chirp": "37.10",
+  "eq:flrw": "37.1",
+  "eq:friedmann1": "37.2",
+  "eq:friedmann2": "37.3",
+  "eq:hydrostatic-star": "37.6",
+  "eq:lane-emden": "37.7",
+  "prob:ch37-p1": "37.1",
+  "prob:ch37-p2": "37.2",
+  "prob:ch37-p3": "37.3",
+  "sec:compact": "37.3",
+  "sec:friedmann": "37.1",
+  "sec:stars": "37.2"
+ },
+ "Ep": {
+  "sec:open-frontiers": "Ep.2",
+  "sec:two-axes": "Ep.1"
  },
  "A": {
   "eq:product-radius": "A.4",

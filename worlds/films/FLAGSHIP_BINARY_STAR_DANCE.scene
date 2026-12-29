@@ -1,0 +1,30 @@
+scene "Unequal-mass binary star system about its barycentre (flagship 60fps)"
+  description "Two stars with a 2:1 mass ratio orbit their stationary centre of mass under mutual Newtonian gravity, demonstrating two-way gravitational coupling."
+  no_evidence "illustrative two-body binary orbit showcase"
+
+tier 5
+
+axes 2
+step 0.002 s
+integrator velocity_verlet
+gravitation on
+
+body Primary
+  mass 2.0e10 kg
+  place (-0.5 m, 0 m)
+  velocity (0 m/s, -0.45 m/s)
+
+body Companion
+  mass 1.0e10 kg
+  place (1.0 m, 0 m)
+  velocity (0 m/s, 0.90 m/s)
+
+stop at 8 s
+
+film fps 60 size 1920 x 1080
+shot layout plane from 0 s to 8 s seconds 7
+caption at 0.5 s "A 2:1 binary star system with zero net momentum starts at opposite sides of its barycentre."
+caption at 3.8 s "Both stars trace similar ellipses around the stationary centre of mass."
+still at 1 s
+still at 3.5 s
+still at 6 s

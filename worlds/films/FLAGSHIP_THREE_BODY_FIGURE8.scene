@@ -1,0 +1,35 @@
+scene "Three-body figure-8 choreography (flagship 60fps)"
+  description "Three equal masses chasing each other along a single figure-eight curve under mutual Newtonian gravitation (Moore 1993; Chenciner and Montgomery 2000)."
+  no_evidence "exact periodic three-body choreography showcase"
+
+tier 5
+
+axes 2
+step 0.002 s
+integrator velocity_verlet
+gravitation on
+
+body A
+  mass 1.498284e10 kg
+  place (0.97000436 m, -0.24308753 m)
+  velocity (0.466203685 m/s, 0.43236573 m/s)
+
+body B
+  mass 1.498284e10 kg
+  place (-0.97000436 m, 0.24308753 m)
+  velocity (0.466203685 m/s, 0.43236573 m/s)
+
+body C
+  mass 1.498284e10 kg
+  place (0 m, 0 m)
+  velocity (-0.93240737 m/s, -0.86473146 m/s)
+
+stop at 6.3259 s
+
+film fps 60 size 1920 x 1080
+shot layout plane from 0 s to 6.3259 s seconds 8
+caption at 0.5 s "Chenciner-Montgomery figure-8: three equal masses sharing one periodic curve."
+caption at 4.5 s "Integrated by symplectic velocity Verlet; total momentum and energy remain bounded."
+still at 1 s
+still at 4 s
+still at 7 s

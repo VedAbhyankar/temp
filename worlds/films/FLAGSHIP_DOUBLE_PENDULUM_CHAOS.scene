@@ -1,0 +1,30 @@
+scene "Nonlinear rod pendulum near the separatrix (flagship 60fps)"
+  description "A rigid rod pendulum released near the top unstable equilibrium lingers near pi before swinging rapidly through the bottom, tracing the separatrix in phase space."
+  no_evidence "illustrative nonlinear analytical mechanics showcase"
+
+tier 10
+
+axes 2
+step 0.002 s
+planet earth
+theory newtonian
+
+anchor Pivot
+  place (0 m, 0 m)
+
+body Bob
+  mass 1 kg
+  place (0.28 m, 0.96 m)
+  velocity (0 m/s, 0 m/s)
+
+constraint rod distance(Bob, Pivot) = 1 m
+
+stop at 6 s
+
+film fps 60 size 1920 x 1080
+shot layout plane from 0 s to 6 s seconds 7
+caption at 0.5 s "A nonlinear pendulum released at 163 degrees, close to the inverted saddle point."
+caption at 3.8 s "Period lengthens logarithmically as initial energy approaches the separatrix."
+still at 1 s
+still at 3.5 s
+still at 6 s

@@ -68,44 +68,81 @@ def isqrt(lo, hi):
 
 
 def _mul(al, ah, bl, bh):
+    _nx = nx
+    if al >= 0.0 and bl >= 0.0:
+        return _nx(al * bl, NI), _nx(ah * bh, PI_)
+    if ah <= 0.0 and bh <= 0.0:
+        return _nx(ah * bh, NI), _nx(al * bl, PI_)
     a, b, c, d = al * bl, al * bh, ah * bl, ah * bh
-    return nx(min(a, b, c, d), NI), nx(max(a, b, c, d), PI_)
+    return _nx(min(a, b, c, d), NI), _nx(max(a, b, c, d), PI_)
 
 
 SIN_TERMS, COS_TERMS = 8, 9  # sin to degree 17, cos to degree 18
+_SIN_DENOMS = tuple(float((2 * n) * (2 * n + 1)) for n in range(SIN_TERMS, 0, -1))
+_COS_DENOMS = tuple(float((2 * n - 1) * (2 * n)) for n in range(COS_TERMS, 0, -1))
+# Proven upper bounds on 1 / 19! and 1 / 20! (rounded up twice to absorb any float division rounding)
+_SIN_INV_FACT_HI = nx(nx(1.0 / math.factorial(2 * SIN_TERMS + 3), PI_), PI_)
+_COS_INV_FACT_HI = nx(nx(1.0 / math.factorial(2 * COS_TERMS + 2), PI_), PI_)
 
 
 def _series(rl, rh, sine):
     """sin r or cos r for |r| <= 1, by Horner's rule in intervals and Lagrange's tail."""
-    sl, sh = isqr(rl, rh)
-    al, ah = 1.0, 1.0
-    terms = SIN_TERMS if sine else COS_TERMS
-    for n in range(terms, 0, -1):
-        d = float((2 * n) * (2 * n + 1)) if sine else float((2 * n - 1) * (2 * n))
-        pl, ph = _mul(sl, sh, al, ah)
-        pl, ph = nx(pl / d, NI), nx(ph / d, PI_)
-        al, ah = nx(1.0 - ph, NI), nx(1.0 - pl, PI_)
+    _nx = nx
+    _ni, _pi = NI, PI_
+    if rl >= 0.0:
+        sl, sh = _nx(rl * rl, _ni), _nx(rh * rh, _pi)
+        m = rh
+    elif rh <= 0.0:
+        sl, sh = _nx(rh * rh, _ni), _nx(rl * rl, _pi)
+        m = -rl
+    else:
+        m = -rl if -rl > rh else rh
+        sl, sh = 0.0, _nx(m * m, _pi)
+    al = ah = 1.0
+    denoms = _SIN_DENOMS if sine else _COS_DENOMS
+    for d in denoms:
+        # For |r| <= 1, sl >= 0 and al >= 0 throughout the Horner chain (1 - 1/6 > 0).
+        if al >= 0.0:
+            pl = _nx(_nx(sl * al, _ni) / d, _ni)
+            ph = _nx(_nx(sh * ah, _pi) / d, _pi)
+        else:
+            pl, ph = _mul(sl, sh, al, ah)
+            pl, ph = _nx(pl / d, _ni), _nx(ph / d, _pi)
+        al, ah = _nx(1.0 - ph, _ni), _nx(1.0 - pl, _pi)
     if sine:
-        al, ah = _mul(rl, rh, al, ah)
-    m = max(abs(rl), abs(rh))
-    degree = 2 * terms + 3 if sine else 2 * terms + 2
-    tail = 1.0
-    for k in range(1, degree + 1):  # m^degree / degree!, rounded up at each step
-        tail = nx(nx(tail * m, PI_) / k, PI_)
-    return nx(al - tail, NI), nx(ah + tail, PI_)
+        if rl >= 0.0 and al >= 0.0:
+            al, ah = _nx(rl * al, _ni), _nx(rh * ah, _pi)
+        elif rh <= 0.0 and al >= 0.0:
+            al, ah = _nx(rl * ah, _ni), _nx(rh * al, _pi)
+        else:
+            al, ah = _mul(rl, rh, al, ah)
+    # Lagrange tail bound: |m|^degree / degree! <= (m^2)^k * (m if sine else 1) / degree!
+    # Since m <= 1, squaring sh <= 1 monotonically upper-bounds m^degree in 4 multiplications.
+    p2 = sh  # >= m^2
+    p4 = _nx(p2 * p2, _pi)
+    p8 = _nx(p4 * p4, _pi)
+    p16 = _nx(p8 * p8, _pi)
+    if sine:
+        p19 = _nx(_nx(p16 * p2, _pi) * m, _pi)
+        tail = _nx(p19 * _SIN_INV_FACT_HI, _pi)
+    else:
+        p20 = _nx(p16 * p4, _pi)
+        tail = _nx(p20 * _COS_INV_FACT_HI, _pi)
+    return _nx(al - tail, _ni), _nx(ah + tail, _pi)
 
 
 def _at(x, sine):
     """An enclosure of sin x or cos x at the float x."""
+    _nx = nx
     k = round(x / PI2_LO)
     if k >= 0:
-        kl, kh = nx(k * PI2_LO, NI), nx(k * PI2_HI, PI_)
+        kl, kh = _nx(k * PI2_LO, NI), _nx(k * PI2_HI, PI_)
     else:
-        kl, kh = nx(k * PI2_HI, NI), nx(k * PI2_LO, PI_)
-    rl, rh = nx(x - kh, NI), nx(x - kl, PI_)
-    if max(abs(rl), abs(rh)) > 1.0:
+        kl, kh = _nx(k * PI2_HI, NI), _nx(k * PI2_LO, PI_)
+    rl, rh = _nx(x - kh, NI), _nx(x - kl, PI_)
+    if (rl < -1.0) or (rh > 1.0):
         return -1.0, 1.0
-    quadrant = (k + (0 if sine else 1)) % 4  # cos x = sin(x + pi/2)
+    quadrant = (k + (0 if sine else 1)) & 3  # cos x = sin(x + pi/2)
     if quadrant == 0:
         return _series(rl, rh, True)
     if quadrant == 1:
@@ -116,15 +153,29 @@ def _at(x, sine):
 
 def _extremes(lo, hi, top, bottom):
     """Whether [lo, hi] may hold m pi/2 with m mod 4 == top (a maximum) or == bottom (a minimum)."""
+    if lo >= 0.0:
+        k_lo = int(lo / PI2_HI)
+        k_hi = int(hi / PI2_LO)
+        if k_lo == k_hi and (k_lo + 1) * PI2_LO > hi and k_lo * PI2_HI < lo:
+            return False, False
+    elif hi <= 0.0:
+        k_lo = math.floor(lo / PI2_LO)
+        k_hi = math.floor(hi / PI2_HI)
+        if k_lo == k_hi and (k_lo + 1) * PI2_HI > hi and k_lo * PI2_LO < lo:
+            return False, False
     first = math.floor(min(lo / PI2_LO, lo / PI2_HI)) - 1
     last = math.ceil(max(hi / PI2_LO, hi / PI2_HI)) + 1
     has_top = has_bottom = False
+    _nx = nx
     for m in range(first, last + 1):
-        r = m % 4
+        r = m & 3
         if r != top and r != bottom:
             continue
         a, b = m * PI2_LO, m * PI2_HI
-        el, eh = nx(min(a, b), NI), nx(max(a, b), PI_)
+        if a <= b:
+            el, eh = _nx(a, NI), _nx(b, PI_)
+        else:
+            el, eh = _nx(b, NI), _nx(a, PI_)
         if el <= hi and eh >= lo:
             if r == top:
                 has_top = True

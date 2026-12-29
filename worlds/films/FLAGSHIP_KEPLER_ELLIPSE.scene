@@ -1,0 +1,29 @@
+scene "Kepler ellipse: equal areas in equal times (flagship 60fps)"
+  description "An eccentric gravitational orbit integrated with 4th-order symplectic Yoshida4, sweeping faster at periapsis and slower at apoapsis while conserving energy and angular momentum."
+  no_evidence "illustrative orbital mechanics showcase"
+
+tier 10
+
+axes 2
+step 0.005 s
+theory newtonian
+
+anchor Star
+  place (0 m, 0 m)
+
+body Planet
+  mass 1 kg
+  place (1 m, 0 m)
+  velocity (0 m/s, 1.25 m/s)
+
+potential gravity = -1 N m^2 / distance(Planet, Star)
+
+stop at 10 s
+
+film fps 60 size 1920 x 1080
+shot layout plane from 0 s to 10 s seconds 8
+caption at 0.5 s "An eccentric Kepler orbit integrated with 4th-order symplectic Yoshida4."
+caption at 4.5 s "At periapsis speed peaks; angular momentum L = r x p stays conserved."
+still at 1 s
+still at 4 s
+still at 7 s

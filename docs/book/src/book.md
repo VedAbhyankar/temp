@@ -92,21 +92,24 @@ Clocks that run at different rates at different heights, orbits that turn, light
 - Chapter 28. Gravitational waves
 - Interlude F. Curvature
 
-## Part XI. Continua
+## Part XI. Continua and waves
 
-Matter as a field: a dye that spreads.
+Matter as a field: diffusion, sound, and elastic waves.
 
 - Chapter 29. Diffusion
+- Chapter 30. Sound and elastic waves
 
-## Part XII. The quanta
+## Part XII. The quanta, fields, and the cosmos
 
-Light that comes in quanta, matter that comes as waves, and the atom, the spin and the nucleus they explain.
+Light that comes in quanta, matter that comes as waves, atoms, spin, nuclei, relativistic quantum fields, and the stars and expanding universe they build.
 
 - Chapter 31. The black body
 - Chapter 32. Waves of matter
 - Chapter 33. The hydrogen atom
-- Chapter 34. Spin and entanglement
+- Chapter 34. Spin, entanglement, and quantum statistics
 - Chapter 35. The nucleus
+- Chapter 36. Relativistic electrons and quantum fields
+- Chapter 37. The expanding universe and the stars
 
 ## Epilogue
 

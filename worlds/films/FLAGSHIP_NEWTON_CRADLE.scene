@@ -1,0 +1,49 @@
+scene "Elastic five-ball Newton cradle chain (flagship 60fps)"
+  description "Five equal elastic spheres in a line: an incoming ball transfers its entire momentum and kinetic energy cleanly through the middle three to launch the last."
+  no_evidence "illustrative elastic collision conservation showcase"
+
+tier 4
+
+axes 2
+step 0.001 s
+collisions elastic
+
+body B1
+  mass 1 kg
+  radius 0.2 m
+  place (-1.5 m, 0 m)
+  velocity (2.5 m/s, 0 m/s)
+
+body B2
+  mass 1 kg
+  radius 0.2 m
+  place (0.0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body B3
+  mass 1 kg
+  radius 0.2 m
+  place (0.42 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body B4
+  mass 1 kg
+  radius 0.2 m
+  place (0.84 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body B5
+  mass 1 kg
+  radius 0.2 m
+  place (1.26 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+stop at 1.4 s
+
+film fps 60 size 1920 x 1080
+shot layout plane from 0 s to 1.4 s seconds 6
+caption at 0.4 s "Five equal spheres with elastic collisions: momentum and kinetic energy are conserved."
+caption at 3.2 s "Each pairwise impulse exchanges velocities cleanly down the chain."
+still at 0.8 s
+still at 3 s
+still at 5 s

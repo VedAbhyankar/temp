@@ -587,40 +587,82 @@ class BSSNState:
         j2y = self.j2[1][j0]
         j2z = self.j2[2][k0]
         jx2 = jx * jx
-        jy2 = jy * jy
-        jz2 = jz * jz
-        jxy = jx * jy
-        jxz = jx * jz
-        jyz = jy * jz
+        jx_12 = jx / 12.0
+        jy_12 = jy / 12.0
+        jz_12 = jz / 12.0
+        jx2_12 = (jx * jx) / 12.0
+        jy2_12 = (jy * jy) / 12.0
+        jz2_12 = (jz * jz) / 12.0
+        j2x_12 = j2x / 12.0
+        j2y_12 = j2y / 12.0
+        j2z_12 = j2z / 12.0
+        jxy_144 = (jx * jy) / 144.0
+        jxz_144 = (jx * jz) / 144.0
+        jyz_144 = (jy * jz) / 144.0
         s1_2 = 2 * s1
         s2_2 = 2 * s2
 
         def _d1(off):
             q = off + p
             return (
-                jx * (U[q - 2] - 8.0 * U[q - 1] + 8.0 * U[q + 1] - U[q + 2]) / 12.0,
-                jy * (U[q - s1_2] - 8.0 * U[q - s1] + 8.0 * U[q + s1] - U[q + s1_2]) / 12.0,
-                jz * (U[q - s2_2] - 8.0 * U[q - s2] + 8.0 * U[q + s2] - U[q + s2_2]) / 12.0,
+                jx_12 * (U[q - 2] - 8.0 * U[q - 1] + 8.0 * U[q + 1] - U[q + 2]),
+                jy_12 * (U[q - s1_2] - 8.0 * U[q - s1] + 8.0 * U[q + s1] - U[q + s1_2]),
+                jz_12 * (U[q - s2_2] - 8.0 * U[q - s2] + 8.0 * U[q + s2] - U[q + s2_2]),
             )
 
         def _d1_d2(off):
             q = off + p
             u0 = U[q]
-            dx1 = (U[q - 2] - 8.0 * U[q - 1] + 8.0 * U[q + 1] - U[q + 2]) / 12.0
-            dy1 = (U[q - s1_2] - 8.0 * U[q - s1] + 8.0 * U[q + s1] - U[q + s1_2]) / 12.0
-            dz1 = (U[q - s2_2] - 8.0 * U[q - s2] + 8.0 * U[q + s2] - U[q + s2_2]) / 12.0
-            dx2 = (-U[q - 2] + 16.0 * U[q - 1] - 30.0 * u0 + 16.0 * U[q + 1] - U[q + 2]) / 12.0
-            dy2 = (-U[q - s1_2] + 16.0 * U[q - s1] - 30.0 * u0 + 16.0 * U[q + s1] - U[q + s1_2]) / 12.0
-            dz2 = (-U[q - s2_2] + 16.0 * U[q - s2] - 30.0 * u0 + 16.0 * U[q + s2] - U[q + s2_2]) / 12.0
-            dxy = jxy * d11(U, q, 1, s1)
-            dxz = jxz * d11(U, q, 1, s2)
-            dyz = jyz * d11(U, q, s1, s2)
+            xm2 = U[q - 2]
+            xm1 = U[q - 1]
+            xp1 = U[q + 1]
+            xp2 = U[q + 2]
+            ym2 = U[q - s1_2]
+            ym1 = U[q - s1]
+            yp1 = U[q + s1]
+            yp2 = U[q + s1_2]
+            zm2 = U[q - s2_2]
+            zm1 = U[q - s2]
+            zp1 = U[q + s2]
+            zp2 = U[q + s2_2]
+            dx1 = xm2 - 8.0 * xm1 + 8.0 * xp1 - xp2
+            dy1 = ym2 - 8.0 * ym1 + 8.0 * yp1 - yp2
+            dz1 = zm2 - 8.0 * zm1 + 8.0 * zp1 - zp2
+            dx2 = -xm2 + 16.0 * xm1 - 30.0 * u0 + 16.0 * xp1 - xp2
+            dy2 = -ym2 + 16.0 * ym1 - 30.0 * u0 + 16.0 * yp1 - yp2
+            dz2 = -zm2 + 16.0 * zm1 - 30.0 * u0 + 16.0 * zp1 - zp2
+            qm2 = q - 2
+            qm1 = q - 1
+            qp1 = q + 1
+            qp2 = q + 2
+            dxy = jxy_144 * (
+                (U[qm2 - s1_2] - 8.0 * U[qm2 - s1] + 8.0 * U[qm2 + s1] - U[qm2 + s1_2])
+                - 8.0 * (U[qm1 - s1_2] - 8.0 * U[qm1 - s1] + 8.0 * U[qm1 + s1] - U[qm1 + s1_2])
+                + 8.0 * (U[qp1 - s1_2] - 8.0 * U[qp1 - s1] + 8.0 * U[qp1 + s1] - U[qp1 + s1_2])
+                - (U[qp2 - s1_2] - 8.0 * U[qp2 - s1] + 8.0 * U[qp2 + s1] - U[qp2 + s1_2])
+            )
+            dxz = jxz_144 * (
+                (U[qm2 - s2_2] - 8.0 * U[qm2 - s2] + 8.0 * U[qm2 + s2] - U[qm2 + s2_2])
+                - 8.0 * (U[qm1 - s2_2] - 8.0 * U[qm1 - s2] + 8.0 * U[qm1 + s2] - U[qm1 + s2_2])
+                + 8.0 * (U[qp1 - s2_2] - 8.0 * U[qp1 - s2] + 8.0 * U[qp1 + s2] - U[qp1 + s2_2])
+                - (U[qp2 - s2_2] - 8.0 * U[qp2 - s2] + 8.0 * U[qp2 + s2] - U[qp2 + s2_2])
+            )
+            qym2 = q - s1_2
+            qym1 = q - s1
+            qyp1 = q + s1
+            qyp2 = q + s1_2
+            dyz = jyz_144 * (
+                (U[qym2 - s2_2] - 8.0 * U[qym2 - s2] + 8.0 * U[qym2 + s2] - U[qym2 + s2_2])
+                - 8.0 * (U[qym1 - s2_2] - 8.0 * U[qym1 - s2] + 8.0 * U[qym1 + s2] - U[qym1 + s2_2])
+                + 8.0 * (U[qyp1 - s2_2] - 8.0 * U[qyp1 - s2] + 8.0 * U[qyp1 + s2] - U[qyp1 + s2_2])
+                - (U[qyp2 - s2_2] - 8.0 * U[qyp2 - s2] + 8.0 * U[qyp2 + s2] - U[qyp2 + s2_2])
+            )
             return (
-                (jx * dx1, jy * dy1, jz * dz1),
+                (jx_12 * dx1, jy_12 * dy1, jz_12 * dz1),
                 (
-                    (jx2 * dx2 + j2x * dx1, dxy, dxz),
-                    (dxy, jy2 * dy2 + j2y * dy1, dyz),
-                    (dxz, dyz, jz2 * dz2 + j2z * dz1),
+                    (jx2_12 * dx2 + j2x_12 * dx1, dxy, dxz),
+                    (dxy, jy2_12 * dy2 + j2y_12 * dy1, dyz),
+                    (dxz, dyz, jz2_12 * dz2 + j2z_12 * dz1),
                 ),
             )
 

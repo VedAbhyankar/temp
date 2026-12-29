@@ -1,0 +1,26 @@
+scene "Anisotropic 3:2 Lissajous harmonic oscillator (flagship 60fps)"
+  description "A particle in an anisotropic 2D harmonic well with omega_x : omega_y = 3 : 2 traces a closed Lissajous curve while keeping independent x and y energies constant."
+  no_evidence "illustrative separable 2D harmonic oscillator showcase"
+
+tier 10
+
+axes 2
+step 0.002 s
+theory newtonian
+
+body Probe
+  mass 1 kg
+  place (1 m, 0 m)
+  velocity (0 m/s, 2 m/s)
+
+potential well = 1 / 2 * 9 N/m * Probe.x^2 + 1 / 2 * 4 N/m * Probe.y^2
+
+stop at 6.2832 s
+
+film fps 60 size 1920 x 1080
+shot layout plane from 0 s to 6.2832 s seconds 7
+caption at 0.5 s "Anisotropic harmonic well with stiffness ratio k_x : k_y = 9 : 4 (frequency ratio 3 : 2)."
+caption at 3.8 s "Separable axes preserve E_x and E_y independently, closing the Lissajous knot."
+still at 1 s
+still at 3.5 s
+still at 6 s

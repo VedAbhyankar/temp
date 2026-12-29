@@ -1,5 +1,5 @@
 scene "Two-loop QCD running of the strong coupling alpha_s(mu)"
-  description "Renormalization-group flow d(alpha_s)/d(ln mu) = -beta_0 / (2 pi) alpha_s^2 - beta_1 / (4 pi^2) alpha_s^3 with n_f = 5 active quark flavours from mu = M_Z = 91.1876 GeV up to 1 TeV, showing asymptotic freedom."
+  description "Renormalization-group flow d(alpha_s)/d(ln mu) = -beta_0 / (2 pi) alpha_s^2 - beta_1 / (8 pi^2) alpha_s^3 with n_f = 5 active quark flavours from mu = M_Z = 91.1876 GeV up to 1 TeV, showing asymptotic freedom."
 
 tier 17c
 
@@ -13,7 +13,7 @@ step log_span * 1 s
 
 variable alpha_s
   start alpha_mz
-equation qcd_rg alpha_s.t = (-beta0 / (2 * pi) * alpha_s^2 - beta1 / (4 * pi^2) * alpha_s^3) / (1 s)
+equation qcd_rg alpha_s.t = (-beta0 / (2 * pi) * alpha_s^2 - beta1 / (8 * pi^2) * alpha_s^3) / (1 s)
 
 stop at log_span * 1 s
 
