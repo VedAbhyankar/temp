@@ -1,0 +1,30 @@
+scene "Block sliding down a 35 deg rough incline (mu = 0.2)"
+  description "A 2 kg block sliding down a 35 degree incline with kinetic friction coefficient mu = 0.2, solved via constrained coordinate plus Rayleigh friction dissipation."
+  no_evidence "textbook rough-incline free-body diagram benchmark"
+
+tier 10
+
+let mass_b = 2 kg
+let theta = 35 deg
+let mu_k = 0.2
+let g_val = surface_pull(earth)
+
+axes 2
+step 0.005 s
+planet earth
+theory newtonian
+
+coordinate s_ramp
+  start 0 m
+  rate 0.1 m/s
+
+body Block
+  mass mass_b
+  place = (s_ramp * cos(theta), -s_ramp * sin(theta))
+
+dissipation friction = mu_k * mass_b * g_val * cos(theta) * norm(Block.v)
+
+stop at 1.5 s
+
+ask final_x = Block.x
+ask final_vx = Block.v.x

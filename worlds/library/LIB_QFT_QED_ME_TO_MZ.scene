@@ -1,0 +1,20 @@
+scene "QFT renormalization group / vacuum energy (qed_me_to_mz)"
+  description "Computes QED running coupling or Casimir vacuum energy directly from pure-Python QFT RG routines."
+  no_evidence "QFT perturbative RG / Casimir benchmark"
+
+tier 10
+
+axes 1
+step 1 s
+
+rg_flow Flow
+  theory qed
+  coupling 0.00729735
+  from_scale 0.000511
+  to_scale 91.1876
+  flavors 1
+
+stop at 1 s
+
+ask val = Flow.coupling
+ask rate = Flow.beta

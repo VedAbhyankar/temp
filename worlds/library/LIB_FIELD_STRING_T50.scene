@@ -1,0 +1,26 @@
+scene "Fixed-end 1D elastic string wave (tension = 50 N)"
+  description "Dirichlet elastic string wave equation L = 1/2 (rho u_t^2 - T u_x^2) verifying fundamental frequency."
+  no_evidence "1D fixed-end wave equation benchmark"
+
+tier 10
+
+let rho = 0.01 kg/m
+let tension = 50 N
+let length = 1 m
+
+axes 1
+step 0.0001 s
+
+grid wire
+  domain from 0 m to 1 m
+  cells 48
+  boundary fixed
+  section 1 m^2
+field u on wire
+  start 0.015 m * sin(pi * x / length)
+density wave = (1 / 2 * rho * u.t^2 - 1 / 2 * tension * u.x^2) / (1 m^2)
+
+stop at 0.05 s
+
+ask u.spectrum
+ask omega_1 = pi / length * sqrt(tension / rho)

@@ -1,0 +1,20 @@
+scene "Flat Friedmann cosmology (planck_lcdm: Omega_m = 0.315, Omega_L = 0.685)"
+  description "Integrates flat Friedmann expansion da/dtau = a sqrt(Omega_m a^-3 + Omega_L) in Hubble time units."
+  no_evidence "flat FRW cosmology expansion benchmark"
+
+tier 19
+
+let om_m = 0.315
+let om_L = 0.685
+
+variable tau
+  start 0.002
+  end 0.65
+variable a_scale
+  start 0.02
+
+equation friedmann a_scale.tau = a_scale * sqrt(om_m / a_scale^3 + om_L)
+
+stop at 1 s
+
+ask scale_factor = a_scale.value

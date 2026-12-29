@@ -1,0 +1,30 @@
+scene "Anharmonic quartic Duffing oscillator (beta = 0.5 N/m^3)"
+  description "A 1 kg mass in U(x) = 1/2 k x^2 + (beta/4) x^4 formulated as a dimensional Hamiltonian H(q, p) under Yoshida-4."
+  no_evidence "conservative quartic anharmonic oscillator benchmark"
+
+tier 10
+
+let mass_p = 1 kg
+let k_lin = 4 N/m
+let beta_4 = 0.5 N/m^3
+
+axes 2
+step 0.005 s
+theory newtonian
+  integrator yoshida4
+
+coordinate qx
+  start 1.2 m
+  rate 0 m/s
+
+body Particle
+  mass mass_p
+  place = (qx, 0 m)
+
+hamiltonian kinetic = p(qx)^2 / (2 * mass_p)
+potential duffing = 1 / 2 * k_lin * qx^2 + 1 / 4 * beta_4 * qx^4
+
+stop at 5 s
+
+ask final_x = Particle.x
+ask final_vx = Particle.v.x

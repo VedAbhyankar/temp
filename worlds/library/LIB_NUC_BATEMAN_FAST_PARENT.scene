@@ -1,0 +1,28 @@
+scene "Bateman two-step radioactive decay chain (fast_parent)"
+  description "Coupled parent-daughter-stable decay ODEs with decay constants 0.5 and 0.1, conserving total nuclei N1 + N2 + N3 = 1."
+  no_evidence "Bateman radioactive decay chain benchmark"
+
+tier 19
+
+let lam1 = 0.5
+let lam2 = 0.1
+
+variable tau
+  start 0
+  end 8
+variable N1
+  start 1
+variable N2
+  start 0
+variable N3
+  start 0
+
+equation dN1 N1.tau = -lam1 * N1
+equation dN2 N2.tau = lam1 * N1 - lam2 * N2
+equation dN3 N3.tau = lam2 * N2
+
+stop at 1 s
+
+ask parent = N1.value
+ask daughter = N2.value
+ask total = N1.value + N2.value + N3.value

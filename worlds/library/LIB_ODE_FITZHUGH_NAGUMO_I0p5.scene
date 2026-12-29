@@ -1,0 +1,26 @@
+scene "FitzHugh-Nagumo excitable neuron spike train (I_ext = 0.5)"
+  description "Two-variable excitable membrane potential model driven by external current I = 0.5."
+  no_evidence "FitzHugh-Nagumo neurodynamics benchmark"
+
+tier 19
+
+let I_ext = 0.5
+let a_n = 0.7
+let b_n = 0.8
+let tau_n = 12.5
+
+variable t_ms
+  start 0
+  end 60
+variable v
+  start -1
+variable w
+  start -0.5
+
+equation dv v.t_ms = v - v^3 / 3 - w + I_ext
+equation dw w.t_ms = (v + a_n - b_n * w) / tau_n
+
+stop at 1 s
+
+ask v_end = v.value
+ask w_end = w.value

@@ -1026,7 +1026,7 @@ class _Lowering:
                     parts[f"t{g}_{m}"] = self._value(evaluate.expression(member, file=self.file, sources=self.sources,
                                                                          env=self.env))
             builder = "tuple_list" if slot.kind == "tuples" else "float_list"
-            return F.Build("simulation.language.engine_values." + builder, parts), None, span
+            return F.Build("simulation.language.lowering.engine_values." + builder, parts), None, span
         if slot.kind == "pair":  # K17: the (low, high) tuple the Scene takes, from two quantities
             groups = check.coordinate_groups(items)
             if len(groups) != 2 or any(len(g) != 1 or g[0].expression is None for g in groups):
@@ -1052,7 +1052,7 @@ class _Lowering:
                 parts[f"v{k}"] = self._value(evaluate.expression(group[0].expression, file=self.file,
                                                                  sources=self.sources, env=self.env))
             builder = "quantity_list" if slot.kind == "list" else "vector_of"
-            return F.Build("simulation.language.engine_values." + builder, parts), None, span
+            return F.Build("simulation.language.lowering.engine_values." + builder, parts), None, span
         if slot.kind == "coordinates":  # Tier 10 (K13): one quantity per coordinate, held as the components of a vector
             parts = []
             for group in check.coordinate_groups(items):

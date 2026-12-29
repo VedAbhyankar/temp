@@ -1,0 +1,34 @@
+scene "Cart-pole benchmark (M_cart = 4 kg, m_bob = 1 kg, phi0 = 1.0 rad)"
+  description "Unactuated cart-pole conserving horizontal momentum under non-separable Lagrangian dynamics (RK4)."
+  no_evidence "2-DOF cart-pole Lagrangian benchmark"
+
+tier 10
+
+let m_cart = 4 kg
+let m_bob = 1 kg
+let L_arm = 0.8 m
+
+axes 2
+step 0.005 s
+planet earth
+theory newtonian
+  integrator rk4
+
+coordinate xc
+  start 0 m
+  rate 0 m/s
+coordinate phi
+  start 1.0 rad
+  rate 0 rad/s
+
+body Cart
+  mass m_cart
+  place = (xc, 0 m)
+body Bob
+  mass m_bob
+  place = (xc + L_arm * sin(phi), -L_arm * cos(phi))
+
+stop at 2.5 s
+
+ask cart_x = Cart.x
+ask px_tot = m_cart * Cart.v.x + m_bob * Bob.v.x

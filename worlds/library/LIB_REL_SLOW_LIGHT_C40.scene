@@ -1,0 +1,23 @@
+scene "Special-relativistic boost in a bent c = 40 m/s universe"
+  description "Bending c down to 40 m/s (bend A13.25) shows macroscopic Lorentz momentum saturation under a constant 15 N push."
+  no_evidence "counterfactual slow-light special relativity benchmark"
+
+tier 13b
+
+bend A13.25 40 m/s
+
+axes 2
+step 0.01 s
+theory special
+
+body Ship
+  mass 1 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+potential thrust = dot((-15 N, 0 N), Ship)
+
+stop at 6 s
+
+ask final_speed = sqrt(Ship.v.x^2 + Ship.v.y^2)
+ask exact_speed = (15 N * 6 s / 1 kg) / sqrt(1 + (15 * 6 / 40)^2)

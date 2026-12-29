@@ -1,0 +1,26 @@
+scene "2D SU3 lattice gauge theory Wilson plaquette (beta = 4.5)"
+  description "2D pure SU3 lattice gauge theory at coupling beta = 4.5 on a 5x5 periodic lattice."
+  no_evidence "2D lattice gauge theory Wilson plaquette sweep"
+
+tier 17c
+
+let beta = 4.5
+
+axes 2
+step 1 s
+
+grid lattice
+  domain from (0 m, 0 m) to (5 m, 5 m)
+  cells 5
+  boundary periodic
+  section 1 m
+gauge U on lattice
+  group su3
+euclidean wilson = beta * (1 - U.plaquette) / (1 m^3)
+  sweeps 250
+  thermalise 50
+  seed 5
+
+stop at 1 s
+
+ask U.plaquette

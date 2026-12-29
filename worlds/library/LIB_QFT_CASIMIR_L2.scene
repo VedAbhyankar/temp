@@ -1,0 +1,20 @@
+scene "QFT renormalization group / vacuum energy (casimir_l2)"
+  description "Computes CASIMIR running coupling or Casimir vacuum energy directly from pure-Python QFT RG routines."
+  no_evidence "QFT perturbative RG / Casimir benchmark"
+
+tier 10
+
+axes 1
+step 1 s
+
+rg_flow Flow
+  theory casimir
+  coupling 1.0
+  from_scale 2.0
+  to_scale 2.0
+  flavors 1
+
+stop at 1 s
+
+ask val = Flow.coupling
+ask rate = Flow.beta

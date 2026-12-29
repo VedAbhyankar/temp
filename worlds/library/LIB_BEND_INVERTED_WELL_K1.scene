@@ -1,0 +1,25 @@
+scene "Counterfactual inverted harmonic potential (k = -1 N/m)"
+  description "Flipping the harmonic potential sign produces hyperbolic runaway x(t) = x0 cosh(sqrt(k/m) t)."
+  no_evidence "counterfactual unstable potential benchmark"
+
+tier 10
+
+let k_r = 1 N/m
+
+axes 2
+step 0.005 s
+theory newtonian
+
+coordinate qx
+  start 0.05 m
+  rate 0 m/s
+
+body Probe
+  mass 1 kg
+  place = (qx, 0 m)
+
+potential repeller = -1 / 2 * k_r * qx^2
+
+stop at 1 s
+
+ask final_x = Probe.x

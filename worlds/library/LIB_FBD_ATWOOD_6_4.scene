@@ -1,0 +1,29 @@
+scene "Atwood machine with 6 kg and 4 kg masses"
+  description "Two masses (6 kg and 4 kg) linked by an inextensible massless cord over a frictionless pulley, derived directly from the Lagrangian."
+  no_evidence "idealized Atwood machine Lagrangian benchmark"
+
+tier 10
+
+let m_a = 6 kg
+let m_b = 4 kg
+
+axes 2
+step 0.005 s
+planet earth
+theory newtonian
+
+coordinate y_drop
+  start 0 m
+  rate 0 m/s
+
+body Heavy
+  mass m_a
+  place = (-0.5 m, -1 m - y_drop)
+body Light
+  mass m_b
+  place = (0.5 m, -1 m + y_drop)
+
+stop at 1.2 s
+
+ask heavy_y = Heavy.y
+ask exact_accel = (m_a - m_b) / (m_a + m_b) * surface_pull(earth)

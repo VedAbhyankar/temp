@@ -1,0 +1,26 @@
+scene "Bead on a vertical hoop spinning at 14 rad/s"
+  description "A 0.1 kg bead on a 0.25 m hoop spinning about its vertical axis at 14 rad/s (critical bifurcation rate 6.26 rad/s)."
+  no_evidence "rotating hoop bifurcation benchmark"
+
+tier 10
+
+let radius = 0.25 m
+let omega = 14 rad/s
+
+axes 3
+step 0.004 s
+planet earth
+theory newtonian
+  integrator rk4
+
+coordinate theta
+  start 0.3 rad
+  rate 0 rad/s
+
+body Bead
+  mass 0.1 kg
+  place = (radius * sin(theta) * cos(omega * t), -radius * cos(theta), radius * sin(theta) * sin(omega * t))
+
+stop at 2.5 s
+
+ask bead_y = Bead.y

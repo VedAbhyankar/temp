@@ -1,0 +1,23 @@
+scene "Lane-Emden stellar polytrope n = 1.5"
+  description "Hydrostatic stellar structure ODE theta'' + (2/xi) theta' + theta^1.5 = 0 integrated to the stellar surface theta = 0."
+  no_evidence "Lane-Emden stellar polytrope family benchmark"
+
+tier 19
+
+let xi0 = 1e-4
+
+variable xi
+  start xi0
+  until theta
+variable theta
+  start 1 - xi0^2 / 6
+variable slope
+  start -xi0 / 3
+
+equation dtheta theta.xi = slope
+equation dslope slope.xi = -theta^1.5 - 2 * slope / xi
+
+stop at 1 s
+
+ask surface_xi1 = xi.value
+ask concentration = -xi.value / (3 * slope.value)

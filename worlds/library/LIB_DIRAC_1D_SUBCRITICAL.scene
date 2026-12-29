@@ -1,0 +1,19 @@
+scene "1+1D relativistic Dirac spinor wavepacket (subcritical)"
+  description "Two-component Dirac spinor evolution (m = 1.0, step = 1.5) conserving unitary probability norm."
+  no_evidence "1+1D Dirac equation benchmark"
+
+tier 10
+
+axes 1
+step 0.02 s
+
+dirac_field Spinor
+  cells 64
+  length 10.0
+  mass 1.0
+  step_height 1.5
+
+stop at 0.3 s
+
+ask norm_val = Spinor.norm
+ask mean_x = Spinor.position

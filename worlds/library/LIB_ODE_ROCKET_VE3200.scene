@@ -1,0 +1,26 @@
+scene "Vertical Tsiolkovsky rocket ascent (v_e = 3200 m/s)"
+  description "Single-stage rocket launch verifying exact Tsiolkovsky delta-v minus gravity loss."
+  no_evidence "variable-mass vertical rocket ODE benchmark"
+
+tier 19
+
+let m0 = 2000 kg
+let mdot = 20 kg/s
+let ve = 3200 m/s
+let g0 = 9.80665 m/s^2
+
+variable t_b
+  start 0 s
+  end 70 s
+variable alt
+  start 0 m
+variable vel
+  start 0 m/s
+
+equation dalt alt.t_b = vel
+equation dvel vel.t_b = ve * mdot / (m0 - mdot * t_b) - g0
+
+stop at 1 s
+
+ask burnout_v = vel.value
+ask exact_v = ve * log(m0 / (m0 - mdot * 70 s)) - g0 * 70 s

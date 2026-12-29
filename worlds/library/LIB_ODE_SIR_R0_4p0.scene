@@ -1,0 +1,27 @@
+scene "Kermack-McKendrick SIR epidemic model (R0 = 4.0)"
+  description "Normalized SIR epidemic curve with gamma = 0.2 and beta = 0.8 (R0 = 4.0)."
+  no_evidence "SIR compartmental epidemiology benchmark"
+
+tier 19
+
+let beta = 0.8
+let gamma = 0.2
+
+variable day
+  start 0
+  end 35
+variable S
+  start 0.99
+variable I
+  start 0.01
+variable R
+  start 0
+
+equation dS S.day = -beta * S * I
+equation dI I.day = beta * S * I - gamma * I
+equation dR R.day = gamma * I
+
+stop at 1 s
+
+ask final_S = S.value
+ask final_R = R.value

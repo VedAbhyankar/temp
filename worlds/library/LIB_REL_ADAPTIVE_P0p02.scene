@@ -1,0 +1,21 @@
+scene "Adaptive Newtonian-to-SR handover at precision 0.02"
+  description "Constant-thrust relativistic probe under theory adaptive with precision threshold 0.02."
+  no_evidence "adaptive theory-tree handover benchmark"
+
+tier 10
+
+axes 2
+step 0.005 s
+theory adaptive
+  precision 0.02
+
+body Probe
+  mass 500 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+potential thrust = dot((-6e10 N, 0 N), Probe)
+
+stop at 2 s
+
+ask final_speed = sqrt(Probe.v.x^2 + Probe.v.y^2)

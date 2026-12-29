@@ -1,0 +1,28 @@
+scene "Lorenz convection ODE at Rayleigh parameter rho = 35"
+  description "Three-variable Lorenz atmospheric convection system with sigma = 10, beta = 8/3, rho = 35."
+  no_evidence "Lorenz system bifurcation survey"
+
+tier 19
+
+let sigma = 10
+let rho = 35
+let beta = 8 / 3
+
+variable tau
+  start 0
+  end 10
+variable x
+  start 1
+variable y
+  start 1
+variable z
+  start 1
+
+equation dx x.tau = sigma * (y - x)
+equation dy y.tau = x * (rho - z) - y
+equation dz z.tau = x * y - beta * z
+
+stop at 1 s
+
+ask x_end = x.value
+ask z_end = z.value

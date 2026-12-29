@@ -1,0 +1,25 @@
+scene "Anisotropic 3:2 Lissajous harmonic oscillator"
+  description "A 1 kg particle in an anisotropic 2D harmonic well with angular frequencies 3 rad/s and 2 rad/s."
+  no_evidence "separable 2D harmonic oscillator Lissajous benchmark"
+
+tier 10
+
+let kx = 9 N/m
+let ky = 4 N/m
+
+axes 2
+step 0.005 s
+theory newtonian
+  integrator yoshida4
+
+body Probe
+  mass 1 kg
+  place (1 m, 0 m)
+  velocity (0 m/s, 2 m/s)
+
+potential well = 1 / 2 * kx * Probe.x^2 + 1 / 2 * ky * Probe.y^2
+
+stop at 4 s
+
+ask final_x = Probe.x
+ask final_y = Probe.y

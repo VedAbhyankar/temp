@@ -1,0 +1,33 @@
+scene "Henon-Heiles Hamiltonian system (high_e initial energy)"
+  description "2D nonlinear galactic Hamiltonian H = (px^2 + py^2)/(2m) + 1/2 k(x^2 + y^2) + lam(x^2 y - y^3/3) integrated with Yoshida-4."
+  no_evidence "Henon-Heiles chaos energy survey"
+
+tier 10
+
+let mass_s = 1 kg
+let k_st = 1 N/m
+let lam = 1 N/m^2
+
+axes 2
+step 0.01 s
+theory newtonian
+  integrator yoshida4
+
+coordinate qx
+  start 0.08 m
+  rate 0.15 m/s
+coordinate qy
+  start -0.12 m
+  rate 0.38 m/s
+
+body Star
+  mass mass_s
+  place = (qx, qy)
+
+hamiltonian kinetic = (p(qx)^2 + p(qy)^2) / (2 * mass_s)
+potential galactic = 1 / 2 * k_st * (qx^2 + qy^2) + lam * (qx^2 * qy - qy^3 / 3)
+
+stop at 8 s
+
+ask final_x = Star.x
+ask final_y = Star.y

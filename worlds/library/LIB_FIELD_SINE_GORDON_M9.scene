@@ -1,0 +1,25 @@
+scene "Nonlinear 1+1D sine-Gordon scalar field (m^2 = 9 1/m^2)"
+  description "Relativistic sine-Gordon density L = 1/2(phi_t^2 - phi_x^2) - m^2(1 - cos(phi)) evolving a breather pulse."
+  no_evidence "1+1D sine-Gordon nonlinear field benchmark"
+
+tier 16a
+
+let c_eff = 1 m/s
+let m2 = 9 1/m^2
+let kappa = 1 J/m
+
+axes 1
+step 0.005 s
+
+grid ring
+  domain from -6 m to 6 m
+  cells 64
+  boundary periodic
+  section 1 m^2
+field phi on ring
+  start 1.8 * exp(-x^2 / (2 m^2))
+density sg = kappa * (1 / 2 * (phi.t^2 / c_eff^2 - phi.x^2) - m2 * (1 - cos(phi)))
+
+stop at 5 s
+
+ask phi.spectrum

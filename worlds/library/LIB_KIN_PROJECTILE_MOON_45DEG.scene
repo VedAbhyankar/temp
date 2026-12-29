@@ -1,0 +1,20 @@
+scene "Projectile launch at 45 deg on Moon"
+  description "A 1 kg projectile launched at 22 m/s and 45 degrees under Moon gravity, resting when it returns to y = 0 m."
+  no_evidence "idealized vacuum projectile benchmark on Moon"
+
+tier 1
+
+axes 2
+step 0.005 s
+planet moon
+
+body Ball
+  mass 1 kg
+  place (0, 0) m
+  velocity polar(22 m/s, 45 deg)
+
+watch land: Ball.y reaches 0 m
+stop when land
+
+ask range_x = Ball.x at land
+ask flight_time = land.time

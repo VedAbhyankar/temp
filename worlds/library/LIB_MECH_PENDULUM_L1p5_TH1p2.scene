@@ -1,0 +1,29 @@
+scene "Hamiltonian rigid pendulum (L = 1.5 m, theta0 = 1.2 rad)"
+  description "Rigid pendulum of length 1.5 m released from 1.2 rad, formulated directly via H(theta, p_theta)."
+  no_evidence "nonlinear Hamiltonian pendulum benchmark"
+
+tier 10
+
+let L_rod = 1.5 m
+let m_bob = 1 kg
+
+axes 2
+step 0.004 s
+planet earth
+theory newtonian
+  integrator yoshida4
+
+coordinate theta
+  start 1.2 rad
+  rate 0 rad/s
+
+body Bob
+  mass m_bob
+  place = (L_rod * sin(theta), -L_rod * cos(theta))
+
+hamiltonian kinetic = p(theta)^2 / (2 * m_bob * L_rod^2)
+
+stop at 4 s
+
+ask bob_x = Bob.x
+ask bob_y = Bob.y

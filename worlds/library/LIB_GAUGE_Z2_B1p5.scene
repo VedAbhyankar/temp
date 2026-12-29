@@ -1,0 +1,26 @@
+scene "2D Z2 lattice gauge theory Wilson plaquette (beta = 1.5)"
+  description "2D pure Z2 lattice gauge theory at coupling beta = 1.5 on a 6x6 periodic lattice."
+  no_evidence "2D lattice gauge theory Wilson plaquette sweep"
+
+tier 17c
+
+let beta = 1.5
+
+axes 2
+step 1 s
+
+grid lattice
+  domain from (0 m, 0 m) to (6 m, 6 m)
+  cells 6
+  boundary periodic
+  section 1 m
+gauge U on lattice
+  group z2
+euclidean wilson = beta * (1 - U.plaquette) / (1 m^3)
+  sweeps 250
+  thermalise 50
+  seed 5
+
+stop at 1 s
+
+ask U.plaquette

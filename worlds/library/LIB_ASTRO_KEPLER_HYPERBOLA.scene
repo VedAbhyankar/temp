@@ -1,0 +1,24 @@
+scene "Central-force Kepler trajectory (hyperbola, v0 = 1.45 m/s)"
+  description "Unit mass orbiting a central anchor under U(r) = -1/r in general-action Yoshida-4."
+  no_evidence "general-action Kepler orbit family"
+
+tier 10
+
+axes 2
+step 0.005 s
+theory newtonian
+  integrator yoshida4
+
+anchor Star
+  place (0 m, 0 m)
+
+body Planet
+  mass 1 kg
+  place (1 m, 0 m)
+  velocity (0 m/s, 1.45 m/s)
+
+potential grav = -1 N m^2 / distance(Planet, Star)
+
+stop at 6 s
+
+ask final_r = sqrt(Planet.x^2 + Planet.y^2)

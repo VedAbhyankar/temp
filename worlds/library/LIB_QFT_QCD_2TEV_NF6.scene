@@ -1,0 +1,20 @@
+scene "QFT renormalization group / vacuum energy (qcd_2tev_nf6)"
+  description "Computes QCD running coupling or Casimir vacuum energy directly from pure-Python QFT RG routines."
+  no_evidence "QFT perturbative RG / Casimir benchmark"
+
+tier 10
+
+axes 1
+step 1 s
+
+rg_flow Flow
+  theory qcd
+  coupling 0.118
+  from_scale 91.1876
+  to_scale 2000.0
+  flavors 6
+
+stop at 1 s
+
+ask val = Flow.coupling
+ask rate = Flow.beta

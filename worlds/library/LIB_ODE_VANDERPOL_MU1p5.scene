@@ -1,0 +1,23 @@
+scene "Van der Pol relaxation oscillator (mu = 1.5)"
+  description "Self-sustained Van der Pol limit cycle at nonlinearity parameter mu = 1.5."
+  no_evidence "Van der Pol limit cycle parameter sweep"
+
+tier 19
+
+let mu = 1.5
+
+variable tau
+  start 0
+  end 12
+variable x
+  start 0.3
+variable v
+  start 0
+
+equation dx x.tau = v
+equation dv v.tau = mu * (1 - x^2) * v - x
+
+stop at 1 s
+
+ask x_end = x.value
+ask v_end = v.value

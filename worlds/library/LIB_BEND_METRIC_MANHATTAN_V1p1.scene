@@ -1,0 +1,27 @@
+scene "Central-force orbit in a bent manhattan metric (v0 = 1.1 m/s)"
+  description "Bending the spatial metric (A1.3 -> manhattan) breaks rotational symmetry of Newtonian orbits."
+  no_evidence "alternate-geometry central-force benchmark"
+
+tier 5
+
+bend A1.3 manhattan
+
+axes 2
+step 0.02 s
+integrator velocity_verlet
+metric manhattan
+gravitation on
+
+body Star
+  mass 1e11 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+body Orbiter
+  mass 1 kg
+  place (4 m, 0 m)
+  velocity (0 m/s, 1.1 m/s)
+
+stop at 5 s
+
+ask final_x = Orbiter.x
+ask final_y = Orbiter.y

@@ -1,0 +1,28 @@
+scene "Harmonically driven damped oscillator (F0 = 4.0 N, omega = 1.5 rad/s)"
+  description "A 1 kg damped oscillator (omega_0 = 3 rad/s) driven by F0 sin(omega t) demonstrating forced resonance response."
+  no_evidence "forced damped oscillator resonance benchmark"
+
+tier 10
+
+let F0 = 4.0 N
+let wd = 1.5 rad/s
+
+axes 2
+step 0.005 s
+theory newtonian
+
+coordinate qx
+  start 0 m
+  rate 0 m/s
+
+body Mass
+  mass 1 kg
+  place = (qx, 0 m)
+
+potential spring_drive = 1 / 2 * 9 N/m * qx^2 - F0 * sin(wd * t) * qx
+dissipation damp = 1 / 2 * 0.6 N s/m * Mass.v.x^2
+
+stop at 5 s
+
+ask final_x = Mass.x
+ask final_vx = Mass.v.x

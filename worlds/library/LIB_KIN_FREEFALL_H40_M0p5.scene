@@ -1,0 +1,20 @@
+scene "Vertical free fall from 40 m with 0.5 kg mass"
+  description "A 0.5 kg body dropped from rest at height 40 m under Earth gravity, demonstrating mass-independent fall time."
+  no_evidence "idealized vertical free-fall benchmark"
+
+tier 1
+
+axes 2
+step 0.005 s
+planet earth
+
+body Drop
+  mass 0.5 kg
+  place (0 m, 40 m)
+  velocity (0 m/s, 0 m/s)
+
+watch hit: Drop.y reaches 0 m
+stop when hit
+
+ask impact_vy = Drop.v.y at hit
+ask fall_time = hit.time

@@ -1,0 +1,21 @@
+scene "2D incompressible Navier-Stokes flow (re20_cavity, nu = 0.05)"
+  description "Chorin projection MAC-grid Navier-Stokes solver verifying divergence-free flow and kinetic/enstrophy evolution."
+  no_evidence "2D incompressible Navier-Stokes benchmark"
+
+tier 10
+
+axes 2
+step 0.008 s
+
+fluid_box Flow
+  nx 14
+  ny 14
+  viscosity 0.05
+  lid_speed 1.0
+  length 1.0
+
+stop at 0.12 s
+
+ask ke = Flow.energy
+ask enst = Flow.enstrophy
+ask div_max = Flow.divergence

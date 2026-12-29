@@ -1,0 +1,18 @@
+scene "Time-reversed uniform motion (bend A0.17 backward)"
+  description "Bending the arrow of time backward steps uniform 1D motion negatively from t = 0 s to t = -2 s."
+  no_evidence "counterfactual time-direction benchmark"
+
+tier 0
+
+bend A0.17 backward
+
+axes 1
+step -0.05 s
+
+body Stone
+  place (10 m)
+  velocity (3 m/s)
+
+stop at -2 s
+
+ask final_x = Stone.x

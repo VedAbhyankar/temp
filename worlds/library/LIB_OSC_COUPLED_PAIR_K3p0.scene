@@ -1,0 +1,34 @@
+scene "Coupled twin harmonic oscillators (k_coupling = 3.0 N/m)"
+  description "Two 1 kg masses between fixed walls joined by a coupling spring k_c = 3.0 N/m exhibiting normal-mode energy beating."
+  no_evidence "coupled two-body normal-mode benchmark"
+
+tier 10
+
+let k_wall = 12 N/m
+let k_c = 3.0 N/m
+
+axes 2
+step 0.005 s
+theory newtonian
+  integrator yoshida4
+
+coordinate u1
+  start 0.4 m
+  rate 0 m/s
+coordinate u2
+  start 0 m
+  rate 0 m/s
+
+body Left
+  mass 1 kg
+  place = (-1 m + u1, 0 m)
+body Right
+  mass 1 kg
+  place = (1 m + u2, 0 m)
+
+potential springs = 1 / 2 * k_wall * (u1^2 + u2^2) + 1 / 2 * k_c * (u2 - u1)^2
+
+stop at 6 s
+
+ask left_x = Left.x
+ask right_x = Right.x

@@ -1,0 +1,30 @@
+scene "Diatomic Morse potential bond vibration (D = 4.0 J, a = 0.8 1/m)"
+  description "Anharmonic molecular bond vibration governed by the Morse potential U(r) = D (1 - exp(-a (r - r0)))^2."
+  no_evidence "classical Morse diatomic oscillator benchmark"
+
+tier 10
+
+let mass_r = 1 kg
+let D_e = 4.0 J
+let alpha_m = 0.8 1/m
+let r0 = 1 m
+
+axes 2
+step 0.005 s
+theory newtonian
+  integrator yoshida4
+
+coordinate r_bond
+  start 1.35 m
+  rate 0 m/s
+
+body Atom
+  mass mass_r
+  place = (r_bond, 0 m)
+
+potential morse = D_e * (1 - exp(-alpha_m * (r_bond - r0)))^2
+
+stop at 4 s
+
+ask bond_r = Atom.x
+ask bond_v = Atom.v.x

@@ -266,10 +266,11 @@ def train_qlora(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Apple Silicon MLX QLoRA pipeline for .scene code generation.")
-    parser.add_argument("stage", choices=("prepare", "eval-base", "train", "eval-tuned", "all"))
+    parser.add_argument("stage", choices=("prepare", "eval-base", "train", "eval-tuned", "fuse-hf", "all"))
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--corpus", default="artifacts/training_corpus")
     parser.add_argument("--adapter", default="artifacts/models/scene-coder-3b-lora")
+    parser.add_argument("--hf-out", default="artifacts/models/scene-coder-3b-hf")
     parser.add_argument("--iters", type=int, default=300)
     parser.add_argument("--eval-limit", type=int, default=16)
     args = parser.parse_args(argv)
@@ -302,6 +303,26 @@ def main(argv: list[str] | None = None) -> int:
             adapter_path=adapter_dir,
             limit=args.eval_limit,
         )
+    if args.stage in ("fuse-hf", "all"):
+        hf_dir = ROOT / args.hf_out
+        hf_dir.mkdir(parents=True, exist_ok=True)
+        cmd = [
+            sys.executable,
+            "-m",
+            "mlx_lm",
+            "fuse",
+            "--model",
+            args.model,
+            "--adapter-path",
+            str(adapter_dir),
+            "--save-path",
+            str(hf_dir),
+            "--dequantize",
+        ]
+        print("Fusing standalone Transformers .safetensors model:", " ".join(cmd))
+        rc = subprocess.run(cmd).returncode
+        if rc != 0:
+            return rc
     return 0
 
 

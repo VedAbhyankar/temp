@@ -1,0 +1,29 @@
+scene "Mutual two-body binary orbit (20:1 mass ratio)"
+  description "Two gravitating bodies with 20:1 mass ratio orbiting their stationary barycentre under Yoshida-4."
+  no_evidence "two-body barycentric gravitational orbit benchmark"
+
+tier 10
+
+let G_eff = 1 m^3/(kg s^2)
+let m1 = 20 kg
+let m2 = 1 kg
+
+axes 2
+step 0.005 s
+theory newtonian
+  integrator yoshida4
+
+body Primary
+  mass m1
+  place (-0.5 m, 0 m)
+  velocity (0 m/s, 0.0381 m/s)
+body Companion
+  mass m2
+  place (10.0 m, 0 m)
+  velocity (0 m/s, -0.7619 m/s)
+
+potential grav = -G_eff * m1 * m2 / distance(Primary, Companion)
+
+stop at 5 s
+
+ask sep = sqrt((Companion.x - Primary.x)^2 + (Companion.y - Primary.y)^2)

@@ -1,0 +1,29 @@
+scene "Rossler spiral chaotic attractor (c = 5.7)"
+  description "Three-variable Rossler continuous chaotic ODE system (a = 0.2, b = 0.2, c = 5.7)."
+  no_evidence "Otto Rossler (1976) chaotic attractor benchmark"
+
+tier 19
+
+let a_r = 0.2
+let b_r = 0.2
+let c_r = 5.7
+
+variable tau
+  start 0
+  end 18
+variable x
+  start 1
+variable y
+  start 0
+variable z
+  start 0
+
+equation dx x.tau = -y - z
+equation dy y.tau = x + a_r * y
+equation dz z.tau = b_r + z * (x - c_r)
+
+stop at 1 s
+
+ask x_end = x.value
+ask y_end = y.value
+ask z_end = z.value

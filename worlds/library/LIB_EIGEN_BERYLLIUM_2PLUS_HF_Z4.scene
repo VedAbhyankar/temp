@@ -1,0 +1,20 @@
+scene "Quantum bound-state eigensolver (beryllium_2plus_hf_z4)"
+  description "Direct Sturm-Liouville / Hartree-Fock bound-state solver (helium_hf, Z = 4.0)."
+  no_evidence "quantum eigenvalue benchmark"
+
+tier 10
+
+axes 1
+step 1 s
+
+eigen_well Atom
+  kind helium_hf
+  cells 140
+  levels 3
+  charge 4.0
+
+stop at 1 s
+
+ask e0 = Atom.ground
+ask e1 = Atom.first
+ask e2 = Atom.second

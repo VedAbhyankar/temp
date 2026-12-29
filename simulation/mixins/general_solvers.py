@@ -248,8 +248,8 @@ class _RGFlowAdapter:
         self.theory = theory
         if theory == "casimir":
             res = qft_rg_mod.casimir_vacuum_energy(length=max(from_scale, 1e-6), n_modes=4000, regulator=0.01)
-            self.final_coupling = float(res["numeric"])
-            self.final_beta = float(res["analytic"])
+            self.final_coupling = float(res["energy_numeric"])
+            self.final_beta = float(res["energy_analytic"])
             self.trace = [(0.0, self.final_coupling, self.final_beta), (1.0, self.final_coupling, self.final_beta)]
             self.labels = ("casimir_numeric", "casimir_analytic", "1", "1")
         else:

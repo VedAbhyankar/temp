@@ -1,0 +1,20 @@
+scene "2D FDTD acoustic cavity pulse in steel (c_s = 5100.0 m/s)"
+  description "2D linear acoustic wave equation in a 1 m reflective cavity at sound speed 5100.0 m/s."
+  no_evidence "2D acoustic cavity benchmark"
+
+tier 10
+
+axes 2
+step 1.96e-06 s
+
+acoustic_box Cavity
+  nx 16
+  ny 16
+  sound_speed 5100.0
+  length 1.0
+  amplitude 1.0
+
+stop at 3.92e-05 s
+
+ask p_probe = Cavity.pressure
+ask energy_ac = Cavity.energy
