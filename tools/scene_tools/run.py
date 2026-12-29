@@ -33,7 +33,7 @@ def run(argv) -> int:
     parser.add_argument("file", metavar="FILE")
     parser.add_argument("--json", metavar="OUT")
     parser.add_argument("--strict", action="store_true", help="refuse a .world built by another engine")
-    parser.add_argument("--backend", choices=("reference", "emitted-py", "emitted-c"), default="reference",
+    parser.add_argument("--backend", choices=("reference", "emitted-py"), default="reference",
                         help="the engine that steps the world: the reference engine, or the emit stage's code")
     args = parser.parse_intermixed_args(argv)
     path = Path(args.file)
@@ -65,7 +65,7 @@ def run(argv) -> int:
 
 
 def run_emitted(path: Path, backend: str) -> int:
-    """`run --backend emitted-py|emitted-c`: the world's emitted step run to its stop; each number an enclosure."""
+    """`run --backend emitted-py`: the world's emitted step run to its stop; each number an enclosure."""
     import time
     from simulation.language.codegen import emit, emit_targets
     text = path.read_text(encoding="utf-8")

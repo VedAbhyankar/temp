@@ -84,9 +84,10 @@ def report(runs):
 
 def run(h, cowling, until, out, every=1.0):
     """Evolve the star; record the density at the cell nearest the centre, the rest mass and the central lapse."""
-    import ctypes
+    from array import array
     import importlib.util
     import time
+    from simulation.numrel import hydro
     spec = importlib.util.spec_from_file_location("w", ROOT / "worlds" / "numrel" / "tov_star.py")
     w = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(w)
@@ -94,15 +95,14 @@ def run(h, cowling, until, out, every=1.0):
     st = w.build(h, cowling=cowling)
     st.build()
     print("grid", st.nx, st.npt, "dt", st.dt, "build", round(time.time() - t0), flush=True)
-    prims = (ctypes.c_double * (6 * st.npt))()
-    st.lib.nr_fluid_prims.argtypes = [ctypes.POINTER(ctypes.c_double)] * 2
+    prims = array("d", [0.0]) * (6 * st.npt)
     c = st.index(4, 4, 4)            # the first evolved cell (octant: points at h/2 from the planes)
     oD, oA = st.names.index("D") * st.npt, st.names.index("alpha") * st.npt
     inv = [[1.0 / st.axes[a].j1[i] for i in range(st.nx[a])] for a in range(3)]
     rec = {"h": h, "cowling": cowling, "t": [], "rho_c": [], "mass0": [], "alpha_c": []}
 
     def watch(s):
-        s.lib.nr_fluid_prims(s.U, prims)
+        hydro.fluid_prims(s.core, s.U, prims)
         m0 = 0.0
         for k in range(4, s.nx[2] - 4):
             for j in range(4, s.nx[1] - 4):

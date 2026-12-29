@@ -1,6 +1,6 @@
 """Packageable CLI entry point (`world`) for the verified physics compiler and SDK.
 
-Exposes declarative `.scene` checking, execution, C99 interval emission, symbolic principles,
+Exposes declarative `.scene` checking, execution, Python interval emission, symbolic principles,
 theory-tree inference, assumption lookup, dataset inspection, world listing, and the MCP server
 using the standard library and `simulation.api.sdk` alone.
 """
@@ -14,6 +14,7 @@ from pathlib import Path
 
 from simulation.api import (
     assumptions_explorer as explorer_mod,
+    fitting as fitting_mod,
     sdk,
     sweep as sweep_mod,
     verifier as verifier_mod,
@@ -46,12 +47,12 @@ def main(argv: list[str] | None = None) -> int:
 
     p_run = sub.add_parser("run", help="Compile and run a .scene file to its stop.")
     p_run.add_argument("file", help="Path to a .scene file or '-' for stdin.")
-    p_run.add_argument("--backend", choices=("reference", "emitted-c", "emitted-py"), default="reference")
+    p_run.add_argument("--backend", choices=("reference", "emitted-py"), default="reference")
     p_run.add_argument("--json", action="store_true", help="Emit JSON output.")
 
-    p_emit = sub.add_parser("emit", help="Emit straight-line interval code (C99, Python, or WebAssembly).")
+    p_emit = sub.add_parser("emit", help="Emit straight-line outward-rounded Python interval code.")
     p_emit.add_argument("file", help="Path to a .scene file or '-' for stdin.")
-    p_emit.add_argument("--target", choices=("c", "python", "wasm"), default="c")
+    p_emit.add_argument("--target", choices=("python",), default="python")
     p_emit.add_argument("--json", action="store_true", help="Emit JSON metadata and source.")
 
     p_princ = sub.add_parser("principles", help="Derive Euler-Lagrange/Noether principles and assumptions.")
@@ -93,18 +94,18 @@ def main(argv: list[str] | None = None) -> int:
     p_sweep.add_argument("file", help="Path to a .scene file or '-' for stdin.")
     p_sweep.add_argument("--param", required=True, help="Parameter name ('step', 'let' name, or '{name}').")
     p_sweep.add_argument("--values", required=True, help="Comma-separated values (e.g. '0.04 s,0.02 s,0.01 s').")
-    p_sweep.add_argument("--backend", choices=("reference", "emitted-c", "emitted-py"), default="reference")
+    p_sweep.add_argument("--backend", choices=("reference", "emitted-py"), default="reference")
     p_sweep.add_argument("--csv", dest="csv_path", default=None, help="Optional path to export sweep CSV.")
     p_sweep.add_argument("--json", action="store_true", help="Emit JSON output.")
 
     p_verify = sub.add_parser("verify", help="Score a candidate .scene file on [0.0, 1.0] with repair feedback.")
     p_verify.add_argument("file", help="Path to a .scene file or '-' for stdin.")
-    p_verify.add_argument("--backend", choices=("reference", "emitted-c", "emitted-py"), default="reference")
+    p_verify.add_argument("--backend", choices=("reference", "emitted-py"), default="reference")
     p_verify.add_argument("--keywords", default="", help="Comma-separated required keywords.")
     p_verify.add_argument("--dataset", default=None, help="Required dataset key.")
     p_verify.add_argument("--principles", action="store_true", help="Require symbolic principles analysis.")
     p_verify.add_argument("--conservation", action="store_true", help="Require conservation check.")
-    p_verify.add_argument("--emittable", action="store_true", help="Require C99/WASM interval emission.")
+    p_verify.add_argument("--emittable", action="store_true", help="Require pure-Python interval emission.")
     p_verify.add_argument("--no-run", action="store_true", help="Skip execution stage.")
     p_verify.add_argument("--json", action="store_true", help="Emit JSON output.")
 
@@ -114,6 +115,27 @@ def main(argv: list[str] | None = None) -> int:
     p_cmp.add_argument("--bend-at", action="append", default=[], help="Mid-run bend as 'TIME:ID=VALUE' (repeatable).")
     p_cmp.add_argument("--lift", action="append", default=[], help="Lift assumption ID in creative mode (repeatable).")
     p_cmp.add_argument("--json", action="store_true", help="Emit JSON output.")
+
+    p_aspace = sub.add_parser("assumption-space", help="Export the complete assumption dependency and bend graph.")
+    p_aspace.add_argument("--json", action="store_true", help="Emit JSON output.")
+
+    p_fit = sub.add_parser("fit", help="Fit named `let` parameters against target observations with covariance.")
+    p_fit.add_argument("file", help="Path to a .scene file or '-' for stdin.")
+    p_fit.add_argument(
+        "--param",
+        action="append",
+        required=True,
+        help="Parameter spec as 'name=start' or 'name=start:low:high' (repeatable).",
+    )
+    p_fit.add_argument(
+        "--target",
+        action="append",
+        required=True,
+        help="Target observation as 'answer=value:sigma' (repeatable).",
+    )
+    p_fit.add_argument("--backend", choices=("reference", "emitted-py"), default="reference")
+    p_fit.add_argument("--max-evals", type=int, default=60)
+    p_fit.add_argument("--json", action="store_true", help="Emit JSON output.")
 
     args = parser.parse_args(argv)
 
@@ -126,6 +148,18 @@ def main(argv: list[str] | None = None) -> int:
         from simulation.api.server import serve as serve_workbench
 
         return serve_workbench(host=args.host, port=args.port)
+
+    if args.cmd == "assumption-space":
+        graph = explorer_mod.assumption_space_graph()
+        if args.json:
+            _print_json(graph)
+        else:
+            c = graph["counts"]
+            print(
+                f"assumptions={c['total']} bendable={c['bendable']} "
+                f"mid_run={c['mid_run_bendable']} edges={c['edges']}"
+            )
+        return 0
 
     if args.cmd == "tree":
         payload = sdk.theory_tree()
@@ -294,6 +328,46 @@ def main(argv: list[str] | None = None) -> int:
             for item in score.repair_feedback:
                 print(f"  [{item['stage']}:{item['code']}] line {item['line']}: {item['message']}")
         return 0 if score.ok else 1
+
+    if args.cmd == "fit":
+        params_spec = {}
+        for spec in args.param:
+            name, _, rhs = spec.partition("=")
+            parts = rhs.split(":")
+            if len(parts) == 1:
+                params_spec[name.strip()] = float(parts[0])
+            elif len(parts) == 3:
+                params_spec[name.strip()] = (float(parts[0]), float(parts[1]), float(parts[2]))
+            else:
+                print(f"invalid --param spec: {spec}", file=sys.stderr)
+                return 2
+        targets_spec = {}
+        for spec in args.target:
+            name, _, rhs = spec.partition("=")
+            parts = rhs.split(":")
+            if len(parts) == 1:
+                targets_spec[name.strip()] = (float(parts[0]), 1.0)
+            elif len(parts) == 2:
+                targets_spec[name.strip()] = (float(parts[0]), float(parts[1]))
+            else:
+                print(f"invalid --target spec: {spec}", file=sys.stderr)
+                return 2
+        res = fitting_mod.fit_scene(
+            source,
+            params_spec,
+            targets_spec,
+            backend=args.backend,
+            max_evals=args.max_evals,
+        )
+        if args.json:
+            _print_json(res.to_dict())
+        else:
+            print(f"{filename}: ok={res.ok} chi2={res.chi2:.4g} evals={res.evaluations} converged={res.converged}")
+            for name, val in res.parameters.items():
+                sig = res.uncertainties.get(name)
+                sig_str = f" +- {sig:.4g}" if sig is not None else ""
+                print(f"  {name} = {val:.6g}{sig_str}")
+        return 0 if res.ok else 1
 
     if args.cmd == "compare-universe":
         bends_map = {}

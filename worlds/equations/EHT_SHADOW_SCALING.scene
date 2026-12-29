@@ -1,0 +1,28 @@
+scene "Event Horizon Telescope M87* black hole shadow angular diameter"
+  description "Computes the Schwarzschild critical impact parameter b_c = 3 sqrt(3) G M / c^2 and angular shadow diameter theta = 2 b_c / D for M87* (M = 6.5e9 M_sun, D = 16.8 Mpc) against EHT 2019."
+
+tier 15b
+
+let big_g = 6.67430e-11 N m^2/kg^2
+let light = 299792458 m/s
+let solar_mass = 1.98841e30 kg
+let mpc = 3.085677581491367e22 m
+let mass_m87 = 6.5e9 * solar_mass
+let dist_m87 = 16.8 * mpc
+let rg = big_g * mass_m87 / light^2
+let shadow_diameter_rad = 6 * sqrt(3) * rg / dist_m87
+
+step 1 s
+
+variable u_null
+  start 1 / (6 * rg)
+variable du_null
+  start 0 1/m
+equation null_orbit u_null.t = du_null / (1 s)
+equation null_accel du_null.t = (3 * rg * u_null^2 - u_null) / (1 s)
+
+stop at 1 s
+
+ask gravitational_radius = rg
+ask shadow_rad = shadow_diameter_rad
+evidence "EHT 2019 M87* bright ring diameter": shadow_diameter_rad against dataset EHT_BLACK_HOLES "M87* bright emission ring diameter (rad)"

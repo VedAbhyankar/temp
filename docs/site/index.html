@@ -313,6 +313,8 @@ footer {
       <a href="physics.html">Physics</a>
       <a href="simulation.html">Simulation</a>
       <a href="language.html">.scene Language</a>
+      <a href="assumptions.html">Assumptions</a>
+      <a href="gallery.html">Live Gallery</a>
       <a href="simulation-and-ai.html">Practical &amp; AI</a>
       </nav>
     </div>
@@ -323,14 +325,14 @@ footer {
       <h1>Physics Engine Documentation</h1>
       <p class="lead">
         A first-principles verified physics compiler, general numerical solver suite, and graduate-level
-        laboratory built in pure Python 3.11+ with emitted C99 and WebAssembly kernels. Every computed
+        laboratory built in 100% pure Python 3.11+ standard library. Every computed
         figure carries outward-rounded binary64 interval bounds, SI dimensions, and registered assumption IDs.
       </p>
       <div class="stats-bar">
-        <div class="stat"><span class="num">776</span><span class="lbl">Core engine modules (0 cycles)</span></div>
+        <div class="stat"><span class="num">797</span><span class="lbl">Core engine modules (0 cycles)</span></div>
         <div class="stat"><span class="num">500</span><span class="lbl">Registered A&lt;tier&gt;.&lt;n&gt; assumptions</span></div>
-        <div class="stat"><span class="num">112</span><span class="lbl">Cited empirical datasets</span></div>
-        <div class="stat"><span class="num">470</span><span class="lbl">Standalone .scene worlds</span></div>
+        <div class="stat"><span class="num">122</span><span class="lbl">Cited empirical datasets</span></div>
+        <div class="stat"><span class="num">484</span><span class="lbl">Standalone .scene worlds</span></div>
         <div class="stat"><span class="num">114</span><span class="lbl">Compiler diagnostic codes</span></div>
         <div class="stat"><span class="num">28</span><span class="lbl">Volume I monograph chapters</span></div>
       </div>
@@ -387,11 +389,11 @@ footer {
     <text x="522" y="62" font-size="15" font-weight="700" fill="#9a5b13">3. Solvers &amp; Compiler</text>
     <text x="522" y="81" font-size="12" fill="#334155">simulation/</text>
     <text x="522" y="108" font-size="12.5" fill="#1b222c">&#8226; 8-stage .scene compiler</text>
-    <text x="522" y="128" font-size="12.5" fill="#1b222c">&#8226; C99 / Python / WASM emit</text>
-    <text x="522" y="148" font-size="12.5" fill="#1b222c">&#8226; Fluid2D, Quantum, PDE C99</text>
-    <text x="522" y="168" font-size="12.5" fill="#1b222c">&#8226; SU(3) Lattice &amp; BSSN AMR</text>
+    <text x="522" y="128" font-size="12.5" fill="#1b222c">&#8226; Pure-Python interval emit</text>
+    <text x="522" y="148" font-size="12.5" fill="#1b222c">&#8226; Fluid2D, Acoustics, Quantum</text>
+    <text x="522" y="168" font-size="12.5" fill="#1b222c">&#8226; Dirac, Eigen, SU(3), BSSN</text>
     <text x="522" y="188" font-size="12.5" fill="#1b222c">&#8226; WorldState Strang splitting</text>
-    <text x="522" y="208" font-size="12.5" fill="#1b222c">&#8226; 112 datasets (3&#963; / 5&#963;)</text>
+    <text x="522" y="208" font-size="12.5" fill="#1b222c">&#8226; {len(metrics['datasets'])} datasets (3&#963; / 5&#963;)</text>
     <text x="522" y="256" font-size="11.5" font-weight="600" fill="#9a5b13">Open Simulation Explainer &#8594;</text>
   </a>
 
@@ -419,7 +421,7 @@ footer {
   <text x="50" y="328" font-size="14" font-weight="700" fill="#1d4e89">Base Default Layer: General World Solver (GOAL.md)</text>
   <text x="50" y="350" font-size="12.5" fill="#1b222c">Arbitrary initial conditions, boundary conditions, actions, PDEs, lattice</text>
   <text x="50" y="369" font-size="12.5" fill="#1b222c">gauge fields, and 3+1 BSSN metrics. Two-way coupling is the default.</text>
-  <text x="50" y="388" font-size="12" fill="#526071">Enforced zero third-party numeric dependencies; native speed via C99/WASM.</text>
+  <text x="50" y="388" font-size="12" fill="#526071">100% pure Python stdlib base; zero third-party numeric packages or C extensions.</text>
 
   <rect x="506" y="302" width="440" height="96" rx="10" fill="#ffffff" stroke="#0f766e" stroke-dasharray="5 3"/>
   <text x="522" y="328" font-size="14" font-weight="700" fill="#0f766e">Opt-In Granular Layer: Pedagogy, Theories &amp; Evidence</text>
@@ -477,7 +479,7 @@ footer {
 pip install -e ".[viz,dev]"      # add PySide6 sandbox + pytest + black
 
 world check worlds/action/ROD_PENDULUM.scene
-world run worlds/action/ROD_PENDULUM.scene --backend emitted-c
+world run worlds/action/ROD_PENDULUM.scene --backend emitted-py
 world sweep worlds/action/DAMPED_OSCILLATOR.scene --param step --values "0.004 s,0.002 s,0.001 s"
 world verify worlds/action/ROD_PENDULUM.scene --conservation
 world serve                      # local browser workbench on :8765</code></pre>

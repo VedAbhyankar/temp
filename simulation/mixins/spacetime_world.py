@@ -13,11 +13,11 @@ the first query the scene infers the metric by the tree of theories (weak_field.
 - beyond: refused (E807): 3+1 numerical relativity is out of this engine's scope.
 
 Each body or ray then follows the geodesic of that metric: Hamilton's equations of H = (1/2) g^mu_nu p_mu p_nu,
-derived symbolically from the metric and emitted as C (simulation.language.emit.hamilton_program), stepped by
-Dormand-Prince 5(4) at the relative tolerance `rtol`. The body is a path of the scene (A1.20) read at the scene's
-clock t = x^0 / c: the coordinate time of the source's chart (for one source, the Kerr-Schild time, which differs from
-Schwarzschild's by 2 m ln|r/2m - 1| / c, constant along a circular orbit). Its proper time tau = lambda / c is read
-by `geodesic_reading`.
+derived symbolically from the metric and compiled into a pure-Python function (simulation.spacetime.geodesics),
+stepped by Dormand-Prince 5(4) at the relative tolerance `rtol`. The body is a path of the scene (A1.20) read at the
+scene's clock t = x^0 / c: the coordinate time of the source's chart (for one source, the Kerr-Schild time, which
+differs from Schwarzschild's by 2 m ln|r/2m - 1| / c, constant along a circular orbit). Its proper time tau = lambda / c
+is read by `geodesic_reading`.
 
 The sources sit still: a test body does not move them (A15b.6, the test-particle limit; its own field is of order
 m_body / M of theirs).
@@ -27,7 +27,6 @@ Derivation: docs/notes/tier_notes/tier15b.md, "From the sources to the paths".
 
 from __future__ import annotations
 
-import ctypes
 import math
 
 from mathematics.analysis import symbolic as S
@@ -42,8 +41,7 @@ from mathematics.geometry.vector import Vector2, Vector3
 from physics.kinematics import curvilinear
 from physics.relativity.general import solutions, weak_field
 from physics.relativity.general.spacetime import Metric
-from simulation.language.codegen import emit_targets
-from simulation.language.codegen.emit_program import hamilton_program
+from simulation.spacetime.geodesics import compile_hamilton_rates, dopri54
 
 C = 299792458.0
 G = weak_field.G_NEWTON
@@ -94,13 +92,7 @@ _KERNELS = {}
 def _kernel(metric, key):
     found = _KERNELS.get(key)
     if found is None:
-        text = ("#include <math.h>\n" + emit_targets.c_float_function("rates", hamilton_program(metric))
-                + emit_targets.DOPRI_FLOAT)
-        found = emit_targets.build_float_library(text)
-        array = ctypes.POINTER(ctypes.c_double)
-        found.dopri.argtypes = [array, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
-                                ctypes.c_long, array]
-        found.dopri.restype = ctypes.c_long
+        found = compile_hamilton_rates(metric)
         _KERNELS[key] = found
     return found
 
@@ -116,27 +108,22 @@ class GeodesicTrack:
         self.ended = ""
 
     def _extend(self, ct):
-        lib = self.world.kernel()
+        rates = self.world.kernel()
         span = max(1.0, abs(self.rows[-1][1]) + 1.0)
         while self.rows[-1][1] < ct and not self.ended:
             last = self.rows[-1]
-            y = (ctypes.c_double * 8)(*last[1:])
-            out = (ctypes.c_double * (9 * self.CHUNK))()
             span = max(span, 2.0 * (ct - last[1]))
-            n = lib.dopri(y, span * 1e-6, span, self.rtol, 0.0, self.CHUNK, out)
-            if n < 0:
+            status, new_rows = dopri54(rates, last[1:], span * 1e-6, span, self.rtol, 0.0, self.CHUNK)
+            if status < 0:
                 self.ended = "the state is not a number: the singularity reached"
-                n = -n - 1
-            flat = out[:9 * n]
-            for k in range(n):
-                row = flat[9 * k:9 * k + 9]
+            for row in new_rows:
                 row[0] += last[0]
                 inside = self.world.inside(row[2:5])
                 if inside:
                     self.ended = inside
                     break
                 self.rows.append(row)
-            if n == 0:
+            if not new_rows:
                 self.ended = self.ended or "no step accepted"
 
     def at(self, t):

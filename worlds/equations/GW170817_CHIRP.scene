@@ -1,0 +1,23 @@
+scene "GW170817 binary neutron star quadrupole chirp evolution"
+  description "Leading-order Peters-Mathews frequency chirp df/dt = (96/5) pi^(8/3) (G M_c / c^3)^(5/3) f^(11/3) integrated for GW170817's source-frame chirp mass 1.188 solar masses from f = 30 Hz over 30 s."
+
+tier 15d
+
+let big_g = 6.67430e-11 N m^2/kg^2
+let light = 299792458 m/s
+let solar_mass = 1.98841e30 kg
+let chirp_msun = 1.188
+let gm_c3_sec = big_g * chirp_msun * solar_mass / light^3 / (1 s)
+let k_chirp = 96 / 5 * pi^(8 / 3) * gm_c3_sec^(5 / 3)
+
+step 30 s
+
+variable f_hz
+  start 30
+equation peters_chirp f_hz.t = k_chirp * f_hz^(11 / 3) / (1 s)
+
+stop at 30 s
+
+ask freq_at_30s = f_hz.value * 1 1/s
+ask chirp_mass_msun = chirp_msun
+evidence "GW170817 chirp mass": chirp_msun against dataset GW170817 "source-frame chirp mass in solar masses"

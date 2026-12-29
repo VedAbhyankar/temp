@@ -8,7 +8,8 @@ diffusion, an advection, a reaction-diffusion system, a telegraph equation, a Ca
 the solver holds none of them by name. It discretizes each derivative by its central difference of second order on
 the grid (`central_weights`, Fornberg's algorithm, exact rational weights; a mixed derivative is the tensor product of
 the axes' weights), which turns the field into one ordinary system of N nodes, and steps that system by an explicit
-integrator of the `theory` row (classical RK4 where it names none, or forward Euler).
+integrator (classical RK4 or forward Euler) or a stiff implicit integrator (implicit midpoint or backward Euler via
+matrix-free Newton-GMRES).
 
 The step is checked against the integrator's stability (A10.38): the right side is linearized at the state, frozen
 node by node, and its von Neumann symbol A(theta) = sum_k J_k exp(i theta . o_k) (a matrix over the components and
@@ -21,18 +22,19 @@ checked at the start and every CHECK_EVERY steps.
 A sum over a stencil's weights is zero for every derivative, so on a periodic grid the total sum_i w f_i of an
 equation in the form f_t = (derivatives of f) is kept to rounding, as the continuum keeps it (A10.37).
 
-The kernels are C: the right side written by simulation/numrel/emit.py's c_expr and compiled by
-simulation/language/emit_targets.build_float_library, as simulation/field_world.py does for a density.
+The right-hand side and time integrators execute in pure Python, compiled per equation to specialized Python loops.
 """
 
 import array
 import cmath
-import ctypes
 import math
 from fractions import Fraction
+from operator import mul
 
+from mathematics.analysis import kronrod, series
 from mathematics.analysis import symbolic as S
 from physics.analytical import field_theory as FT
+from simulation.numrel.emit import c_expr
 from simulation.solvers.field_grid import (
     FieldWorldError,
     Grid,
@@ -41,8 +43,6 @@ from simulation.solvers.field_grid import (
     _to_symbolic,
     derivative_symbol,
 )
-from simulation.solvers.codegen import build_float_library
-from simulation.numrel.emit import c_expr
 
 AXES = "xyz"
 CHECK_EVERY = 64  # A10.38: the stability check's interval, in steps
@@ -56,11 +56,6 @@ def value_symbol(f):
 
 def rate_symbol(f):
     return FT.velocity(f)
-
-
-def derivative_symbol(f, orders):
-    """The symbol of the spatial derivative of f of the orders (n_x, n_y, n_z): d_x2_y1_f."""
-    return "d_" + "_".join(f"{AXES[k]}{n}" for k, n in enumerate(orders) if n) + "_" + f
 
 
 def central_weights(order):
@@ -148,182 +143,192 @@ def eigenvalues(m):
     return roots
 
 
-_KERNEL = r"""
-#include <math.h>
-#include <stdlib.h>
-#include <string.h>
-static long N, K; static const long *NB; static const char *HELD; static const double *X;
-void setup(long n, long k, const long *nb, const char *held, const double *x) { N = n; K = k; NB = nb; HELD = held; X = x; }
-static void rhs(double t, const double *y, double *dy) {
-  long i; double s[%(nin)d];
-  for (i = 0; i < N; i++) {
-    const long *nb = NB + i * K;
-    if (HELD[i]) {
-%(held)s
-      continue;
-    }
-    s[0] = X[3 * i]; s[1] = X[3 * i + 1]; s[2] = X[3 * i + 2]; s[3] = t;
-%(inputs)s
-%(outputs)s
-  }
-}
+def _vec_dot(a, b):
+    return sum(map(mul, a, b))
 
-static double vec_dot(long n, const double *a, const double *b) {
-  double s = 0.0;
-  for (long i = 0; i < n; i++) s += a[i] * b[i];
-  return s;
-}
 
-static double vec_norm(long n, const double *a) {
-  return sqrt(vec_dot(n, a, a));
-}
+def _vec_norm(a):
+    return math.sqrt(sum(map(mul, a, a)))
 
-/* Residual G(y1) = y1 - y0 - dt * rhs(t_mid, (1 - theta) * y0 + theta * y1) */
-static void implicit_res(double t_eval, double dt, double theta, long size,
-                         const double *y0, const double *y1, double *ym, double *fval, double *out) {
-  for (long j = 0; j < size; j++) ym[j] = (1.0 - theta) * y0[j] + theta * y1[j];
-  rhs(t_eval, ym, fval);
-  for (long j = 0; j < size; j++) out[j] = y1[j] - y0[j] - dt * fval[j];
-}
 
-/* Matrix-free Jacobian-vector product J * v = (G(y1 + eps * v) - G(y1)) / eps */
-static void jv_prod(double t_eval, double dt, double theta, long size,
-                    const double *y0, const double *y1, const double *g0,
-                    const double *v, double *ytmp, double *ym, double *fval, double *out) {
-  double vn = vec_norm(size, v);
-  if (vn == 0.0) { memset(out, 0, sizeof(double) * (size_t)size); return; }
-  double yn = vec_norm(size, y1);
-  double eps = 1e-7 * (1.0 + yn) / vn;
-  for (long j = 0; j < size; j++) ytmp[j] = y1[j] + eps * v[j];
-  implicit_res(t_eval, dt, theta, size, y0, ytmp, ym, fval, out);
-  for (long j = 0; j < size; j++) out[j] = (out[j] - g0[j]) / eps;
-}
+def _implicit_res(rhs, t_eval, dt, theta, size, y0, y1, ym, fval, out):
+    """Residual G(y1) = y1 - y0 - dt * rhs(t_eval, (1 - theta) * y0 + theta * y1)."""
+    om = 1.0 - theta
+    for j in range(size):
+        ym[j] = om * y0[j] + theta * y1[j]
+    rhs(t_eval, ym, fval)
+    for j in range(size):
+        out[j] = y1[j] - y0[j] - dt * fval[j]
 
-/* Restarted matrix-free GMRES(m) solving J * dx = -g0 */
-static int gmres_solve(double t_eval, double dt, double theta, long size,
-                       const double *y0, const double *y1, const double *g0,
-                       double *dx, double *ytmp, double *ym, double *fval, double *w) {
-  const int m = 24;
-  double *V = (double *)malloc(sizeof(double) * (size_t)(m + 1) * (size_t)size);
-  double *H = (double *)calloc((size_t)(m + 1) * (size_t)m, sizeof(double));
-  double *cs = (double *)calloc((size_t)m, sizeof(double));
-  double *sn = (double *)calloc((size_t)m, sizeof(double));
-  double *e1 = (double *)calloc((size_t)(m + 1), sizeof(double));
-  double *sol = (double *)calloc((size_t)m, sizeof(double));
-  if (!V || !H || !cs || !sn || !e1 || !sol) {
-    free(V); free(H); free(cs); free(sn); free(e1); free(sol);
-    return 1;
-  }
-  memset(dx, 0, sizeof(double) * (size_t)size);
-  double gnorm = vec_norm(size, g0);
-  double tol = 1e-11 * (gnorm + 1.0);
-  int converged = 0;
-  for (int restart = 0; restart < 6 && !converged; restart++) {
-    if (restart == 0) {
-      for (long i = 0; i < size; i++) w[i] = -g0[i];
-    } else {
-      jv_prod(t_eval, dt, theta, size, y0, y1, g0, dx, ytmp, ym, fval, w);
-      for (long i = 0; i < size; i++) w[i] = -g0[i] - w[i];
-    }
-    double beta = vec_norm(size, w);
-    if (beta <= tol) { converged = 1; break; }
-    for (long i = 0; i < size; i++) V[i] = w[i] / beta;
-    memset(e1, 0, sizeof(double) * (size_t)(m + 1));
-    e1[0] = beta;
-    int k_done = 0;
-    for (int k = 0; k < m; k++) {
-      jv_prod(t_eval, dt, theta, size, y0, y1, g0, V + (size_t)k * (size_t)size, ytmp, ym, fval, w);
-      for (int j = 0; j <= k; j++) {
-        double hij = vec_dot(size, w, V + (size_t)j * (size_t)size);
-        H[j * m + k] = hij;
-        const double *vj = V + (size_t)j * (size_t)size;
-        for (long i = 0; i < size; i++) w[i] -= hij * vj[i];
-      }
-      double hnext = vec_norm(size, w);
-      H[(k + 1) * m + k] = hnext;
-      if (hnext > 1e-30) {
-        double *vk1 = V + (size_t)(k + 1) * (size_t)size;
-        for (long i = 0; i < size; i++) vk1[i] = w[i] / hnext;
-      }
-      for (int j = 0; j < k; j++) {
-        double tmp = cs[j] * H[j * m + k] + sn[j] * H[(j + 1) * m + k];
-        H[(j + 1) * m + k] = -sn[j] * H[j * m + k] + cs[j] * H[(j + 1) * m + k];
-        H[j * m + k] = tmp;
-      }
-      double a = H[k * m + k], b = H[(k + 1) * m + k];
-      double r = hypot(a, b);
-      if (r == 0.0) { cs[k] = 1.0; sn[k] = 0.0; } else { cs[k] = a / r; sn[k] = b / r; }
-      H[k * m + k] = cs[k] * a + sn[k] * b;
-      H[(k + 1) * m + k] = 0.0;
-      double e_next = -sn[k] * e1[k];
-      e1[k] = cs[k] * e1[k];
-      e1[k + 1] = e_next;
-      k_done = k + 1;
-      if (fabs(e_next) <= tol) { converged = 1; break; }
-    }
-    for (int i = k_done - 1; i >= 0; i--) {
-      double ssum = e1[i];
-      for (int j = i + 1; j < k_done; j++) ssum -= H[i * m + j] * sol[j];
-      sol[i] = (fabs(H[i * m + i]) > 1e-30) ? (ssum / H[i * m + i]) : 0.0;
-    }
-    for (int j = 0; j < k_done; j++) {
-      const double *vj = V + (size_t)j * (size_t)size;
-      for (long i = 0; i < size; i++) dx[i] += sol[j] * vj[i];
-    }
-  }
-  free(V); free(H); free(cs); free(sn); free(e1); free(sol);
-  return 0;
-}
 
-/* n steps of dt: 0=RK4, 1=forward Euler, 2=implicit midpoint (Crank-Nicolson), 3=backward Euler */
-long step(int method, long n, double dt, double t, long size, double *y, double *k1, double *k2, double *k3,
-          double *k4, double *w) {
-  long s, j;
-  for (s = 0; s < n; s++) {
-    double t0 = t + s * dt;
-    if (method == 2 || method == 3) {
-      double theta = (method == 2) ? 0.5 : 1.0;
-      double t_eval = t0 + theta * dt;
-      double *y0 = k1, *y1 = k2, *g0 = k3, *dx = k4;
-      double *ytmp = (double *)malloc(sizeof(double) * (size_t)size);
-      double *ym = (double *)malloc(sizeof(double) * (size_t)size);
-      double *wbuf = (double *)malloc(sizeof(double) * (size_t)size);
-      if (!ytmp || !ym || !wbuf) { free(ytmp); free(ym); free(wbuf); return s + 1; }
-      memcpy(y0, y, sizeof(double) * (size_t)size);
-      rhs(t0, y0, g0);
-      for (j = 0; j < size; j++) y1[j] = y0[j] + dt * g0[j];
-      int ok = 0;
-      for (int it = 0; it < 20; it++) {
-        implicit_res(t_eval, dt, theta, size, y0, y1, ym, w, g0);
-        double res_norm = vec_norm(size, g0);
-        double scale = 1.0 + vec_norm(size, y1);
-        if (res_norm <= 1e-11 * scale) { ok = 1; break; }
-        if (gmres_solve(t_eval, dt, theta, size, y0, y1, g0, dx, ytmp, ym, w, wbuf)) break;
-        for (j = 0; j < size; j++) y1[j] += dx[j];
-        if (vec_norm(size, dx) <= 1e-12 * scale) { ok = 1; break; }
-      }
-      if (!ok) { free(ytmp); free(ym); free(wbuf); return s + 1; }
-      memcpy(y, y1, sizeof(double) * (size_t)size);
-      free(ytmp); free(ym); free(wbuf);
-    } else {
-      rhs(t0, y, k1);
-      if (method == 1) {
-        for (j = 0; j < size; j++) y[j] += dt * k1[j];
-      } else {
-        for (j = 0; j < size; j++) w[j] = y[j] + 0.5 * dt * k1[j];
-        rhs(t0 + 0.5 * dt, w, k2);
-        for (j = 0; j < size; j++) w[j] = y[j] + 0.5 * dt * k2[j];
-        rhs(t0 + 0.5 * dt, w, k3);
-        for (j = 0; j < size; j++) w[j] = y[j] + dt * k3[j];
-        rhs(t0 + dt, w, k4);
-        for (j = 0; j < size; j++) y[j] += dt / 6.0 * (k1[j] + 2.0 * k2[j] + 2.0 * k3[j] + k4[j]);
-      }
-    }
-    for (j = 0; j < size; j++) if (!isfinite(y[j])) return s + 1;
-  }
-  return 0;
-}
-"""
+def _jv_prod(rhs, t_eval, dt, theta, size, y0, y1, g0, v, ytmp, ym, fval, out):
+    """Matrix-free Jacobian-vector product J * v = (G(y1 + eps * v) - G(y1)) / eps."""
+    vn = _vec_norm(v)
+    if vn == 0.0:
+        out[:] = [0.0] * size
+        return
+    yn = _vec_norm(y1)
+    eps = 1e-7 * (1.0 + yn) / vn
+    inv_eps = 1.0 / eps
+    for j in range(size):
+        ytmp[j] = y1[j] + eps * v[j]
+    _implicit_res(rhs, t_eval, dt, theta, size, y0, ytmp, ym, fval, out)
+    for j in range(size):
+        out[j] = (out[j] - g0[j]) * inv_eps
+
+
+def _gmres_solve(rhs, t_eval, dt, theta, size, y0, y1, g0, dx, ytmp, ym, fval, w):
+    """Restarted matrix-free GMRES(24) solving J * dx = -g0."""
+    m = 24
+    dx[:] = [0.0] * size
+    gnorm = _vec_norm(g0)
+    tol = 1e-11 * (gnorm + 1.0)
+    converged = False
+    for restart in range(6):
+        if converged:
+            break
+        if restart == 0:
+            for i in range(size):
+                w[i] = -g0[i]
+        else:
+            _jv_prod(rhs, t_eval, dt, theta, size, y0, y1, g0, dx, ytmp, ym, fval, w)
+            for i in range(size):
+                w[i] = -g0[i] - w[i]
+        beta = _vec_norm(w)
+        if beta <= tol:
+            converged = True
+            break
+        inv_beta = 1.0 / beta
+        V = [[v * inv_beta for v in w]]
+        H = [[0.0] * m for _ in range(m + 1)]
+        cs = [0.0] * m
+        sn = [0.0] * m
+        e1 = [0.0] * (m + 1)
+        e1[0] = beta
+        k_done = 0
+        for k in range(m):
+            _jv_prod(rhs, t_eval, dt, theta, size, y0, y1, g0, V[k], ytmp, ym, fval, w)
+            for j in range(k + 1):
+                vj = V[j]
+                hij = _vec_dot(w, vj)
+                H[j][k] = hij
+                if hij != 0.0:
+                    for i in range(size):
+                        w[i] -= hij * vj[i]
+            hnext = _vec_norm(w)
+            H[k + 1][k] = hnext
+            if hnext > 1e-30:
+                inv_h = 1.0 / hnext
+                V.append([v * inv_h for v in w])
+            else:
+                V.append([0.0] * size)
+            for j in range(k):
+                cj, sj = cs[j], sn[j]
+                hj = H[j][k]
+                hj1 = H[j + 1][k]
+                H[j][k] = cj * hj + sj * hj1
+                H[j + 1][k] = -sj * hj + cj * hj1
+            a, b = H[k][k], H[k + 1][k]
+            r = math.hypot(a, b)
+            if r == 0.0:
+                cs[k], sn[k] = 1.0, 0.0
+            else:
+                cs[k], sn[k] = a / r, b / r
+            H[k][k] = cs[k] * a + sn[k] * b
+            H[k + 1][k] = 0.0
+            e_next = -sn[k] * e1[k]
+            e1[k] = cs[k] * e1[k]
+            e1[k + 1] = e_next
+            k_done = k + 1
+            if abs(e_next) <= tol:
+                converged = True
+                break
+        sol = [0.0] * k_done
+        for i in range(k_done - 1, -1, -1):
+            ssum = e1[i]
+            hi = H[i]
+            for j in range(i + 1, k_done):
+                ssum -= hi[j] * sol[j]
+            sol[i] = ssum / hi[i] if abs(hi[i]) > 1e-30 else 0.0
+        for j in range(k_done):
+            sj = sol[j]
+            if sj != 0.0:
+                vj = V[j]
+                for i in range(size):
+                    dx[i] += sj * vj[i]
+
+
+def _step_system(rhs, method, n, dt, t, size, y):
+    """Run n steps of dt: rk4, forward-euler, implicit-midpoint, or backward-euler. Returns 0 on success or 1-based bad step."""
+    k1 = [0.0] * size
+    if method in ("implicit-midpoint", "backward-euler"):
+        theta = 0.5 if method == "implicit-midpoint" else 1.0
+        y0 = [0.0] * size
+        y1 = [0.0] * size
+        g0 = [0.0] * size
+        dx = [0.0] * size
+        ytmp = [0.0] * size
+        ym = [0.0] * size
+        fval = [0.0] * size
+        wbuf = [0.0] * size
+        for s in range(n):
+            t0 = t + s * dt
+            t_eval = t0 + theta * dt
+            y0[:] = y
+            rhs(t0, y0, g0)
+            for j in range(size):
+                y1[j] = y0[j] + dt * g0[j]
+            ok = False
+            for _it in range(20):
+                _implicit_res(rhs, t_eval, dt, theta, size, y0, y1, ym, fval, g0)
+                res_norm = _vec_norm(g0)
+                scale = 1.0 + _vec_norm(y1)
+                if res_norm <= 1e-11 * scale:
+                    ok = True
+                    break
+                _gmres_solve(rhs, t_eval, dt, theta, size, y0, y1, g0, dx, ytmp, ym, fval, wbuf)
+                for j in range(size):
+                    y1[j] += dx[j]
+                if _vec_norm(dx) <= 1e-12 * scale:
+                    ok = True
+                    break
+            if not ok or not all(math.isfinite(v) for v in y1):
+                return s + 1
+            y[:] = y1
+        return 0
+
+    if method == "forward-euler":
+        for s in range(n):
+            rhs(t + s * dt, y, k1)
+            for j in range(size):
+                y[j] += dt * k1[j]
+            if not all(math.isfinite(v) for v in y):
+                return s + 1
+        return 0
+
+    k2 = [0.0] * size
+    k3 = [0.0] * size
+    k4 = [0.0] * size
+    w = [0.0] * size
+    half_dt = 0.5 * dt
+    sixth_dt = dt / 6.0
+    for s in range(n):
+        t0 = t + s * dt
+        rhs(t0, y, k1)
+        for j in range(size):
+            w[j] = y[j] + half_dt * k1[j]
+        rhs(t0 + half_dt, w, k2)
+        for j in range(size):
+            w[j] = y[j] + half_dt * k2[j]
+        rhs(t0 + half_dt, w, k3)
+        for j in range(size):
+            w[j] = y[j] + dt * k3[j]
+        rhs(t0 + dt, w, k4)
+        for j in range(size):
+            y[j] += sixth_dt * (k1[j] + 2.0 * k2[j] + 2.0 * k3[j] + k4[j])
+        if not all(math.isfinite(v) for v in y):
+            return s + 1
+    return 0
 
 
 class FieldEquations:
@@ -384,7 +389,7 @@ class FieldEquations:
         self._build()
         self.start_totals = {f: self.total(f) for f in self.components}
 
-    # ---- the stencils and the kernel ------------------------------------------------------------------------------
+    # ---- the stencils and the pure-Python RHS ---------------------------------------------------------------------
     def _parse(self, sym):
         if not sym.startswith("d_"):
             return None
@@ -408,68 +413,115 @@ class FieldEquations:
         self.stencils = {sym: stencil(orders, g.h) for sym, (_f, orders) in self.derivs.items()}
         offsets = sorted({o for st in self.stencils.values() for o, _w in st} | {(0,) * g.axes})
         self.offsets = offsets
-        K = len(offsets)
-        nb = array.array("l", [0] * (N * K))
-        for i in range(N):
-            idx = g.index(i)
-            for k, o in enumerate(offsets):
-                j = g.node([a + b for a, b in zip(idx, o)])
-                nb[i * K + k] = i if j is None else j
-        self._nb = nb
-        self._heldb = bytes(1 if x else 0 for x in self.held)
-        xs = array.array("d", [0.0] * (3 * N))
+        nb_cols = []
+        for o in offsets:
+            col = []
+            for i in range(N):
+                j = g.node([a + b for a, b in zip(g.index(i), o)])
+                col.append(i if j is None else j)
+            nb_cols.append(col)
+        xs = [[0.0] * N for _ in range(3)]
         for i in range(N):
             for k, c in enumerate(g.place(i)):
-                xs[3 * i + k] = c
-        self._x = xs
+                xs[k][i] = c
         names = list(FT.COORDS) + [FT.TIME]
         names += [value_symbol(f) for f in self.components]
         names += [rate_symbol(f) for f in self.components if self.order[f] == 2]
         names += sorted(self.derivs)
         self.inputs = names
-        index = {n: i for i, n in enumerate(names)}
-        lines = []
-        for f in self.components:
-            lines.append(f"    s[{index[value_symbol(f)]}] = y[{self._block('value', f)} * N + i];")
-            if self.order[f] == 2:
-                lines.append(f"    s[{index[rate_symbol(f)]}] = y[{self._block('rate', f)} * N + i];")
-        for sym in sorted(self.derivs):
-            f = self.derivs[sym][0]
-            b = self._block("value", f)
-            terms = " + ".join(f"({w!r}) * y[{b} * N + nb[{offsets.index(o)}]]" for o, w in self.stencils[sym])
-            lines.append(f"    s[{index[sym]}] = {terms};")
-        name_of = lambda sym: f"s[{index[sym]}]"  # noqa: E731
-        outs, held = [], []
+
+        used_syms = set().union(*(S.variables(self.rhs[f]) for f in self.components))
+        free_nodes = [i for i in range(N) if not self.held[i]]
+        held_nodes = [i for i in range(N) if self.held[i]]
+        nblocks = len(self.blocks)
+
+        sym_var = {FT.TIME: "t"}
+        ns = {
+            "pow": math.pow,
+            "sqrt": math.sqrt,
+            "sin": math.sin,
+            "cos": math.cos,
+            "tan": math.tan,
+            "atan": math.atan,
+            "sinh": math.sinh,
+            "cosh": math.cosh,
+            "tanh": math.tanh,
+            "exp": math.exp,
+            "log": math.log,
+            "_integral": kronrod.value,
+            "_series": series.value,
+            "_free": free_nodes,
+            "_held": held_nodes,
+        }
+        loop_lines = []
+        for k, cname in enumerate(FT.COORDS):
+            if cname in used_syms:
+                ns[f"_x{k}"] = xs[k]
+                sym_var[cname] = f"x{k}"
+                loop_lines.append(f"        x{k} = _x{k}[i]")
         for f in self.components:
             vb = self._block("value", f)
+            voff = vb * N
+            vname = f"v_{vb}"
+            sym_var[value_symbol(f)] = vname
+            if value_symbol(f) in used_syms:
+                idx_expr = "i" if voff == 0 else f"{voff} + i"
+                loop_lines.append(f"        {vname} = y[{idx_expr}]")
+            if self.order[f] == 2:
+                rb = self._block("rate", f)
+                roff = rb * N
+                rname = f"r_{rb}"
+                sym_var[rate_symbol(f)] = rname
+                idx_expr = "i" if roff == 0 else f"{roff} + i"
+                loop_lines.append(f"        {rname} = y[{idx_expr}]")
+        used_offsets = set()
+        for sym in sorted(self.derivs):
+            if sym not in used_syms:
+                continue
+            for o, _w in self.stencils[sym]:
+                used_offsets.add(offsets.index(o))
+        for k in sorted(used_offsets):
+            ns[f"_nb{k}"] = nb_cols[k]
+        for idx_d, sym in enumerate(sorted(self.derivs)):
+            if sym not in used_syms:
+                continue
+            f = self.derivs[sym][0]
+            b = self._block("value", f)
+            boff = b * N
+            terms = []
+            for o, w in self.stencils[sym]:
+                k = offsets.index(o)
+                nexpr = f"_nb{k}[i]" if boff == 0 else f"{boff} + _nb{k}[i]"
+                terms.append(f"({w!r}) * y[{nexpr}]")
+            dname = f"d_{idx_d}"
+            sym_var[sym] = dname
+            loop_lines.append(f"        {dname} = {' + '.join(terms)}")
+        for f in self.components:
+            vb = self._block("value", f)
+            voff = vb * N
+            vidx = "i" if voff == 0 else f"{voff} + i"
             if self.order[f] == 1:
-                outs.append(f"    dy[{vb} * N + i] = {c_expr(self.rhs[f], name_of)};")
+                loop_lines.append(f"        dy[{vidx}] = {c_expr(self.rhs[f], sym_var.__getitem__)}")
             else:
                 rb = self._block("rate", f)
-                outs.append(f"    dy[{vb} * N + i] = y[{rb} * N + i];")
-                outs.append(f"    dy[{rb} * N + i] = {c_expr(self.rhs[f], name_of)};")
-        for b in range(len(self.blocks)):
-            held.append(f"      dy[{b} * N + i] = 0.0;")
-        text = _KERNEL % {"nin": len(names), "inputs": "\n".join(lines), "outputs": "\n".join(outs),
-                          "held": "\n".join(held)}
-        lib = build_float_library(text)
-        D, L, P = ctypes.c_double, ctypes.c_long, ctypes.POINTER
-        lib.setup.argtypes = [L, L, P(L), ctypes.c_char_p, P(D)]
-        lib.setup.restype = None
-        lib.step.argtypes = [ctypes.c_int, L, D, D, L, P(D), P(D), P(D), P(D), P(D), P(D)]
-        lib.step.restype = L
-        self.lib = lib
-        self._work = [array.array("d", [0.0] * self.size) for _ in range(5)]
-        self._setup()
+                roff = rb * N
+                ridx = "i" if roff == 0 else f"{roff} + i"
+                loop_lines.append(f"        dy[{vidx}] = r_{rb}")
+                loop_lines.append(f"        dy[{ridx}] = {c_expr(self.rhs[f], sym_var.__getitem__)}")
+
+        held_lines = []
+        if held_nodes:
+            held_lines.append("    for i in _held:")
+            for b in range(nblocks):
+                boff = b * N
+                bidx = "i" if boff == 0 else f"{boff} + i"
+                held_lines.append(f"        dy[{bidx}] = 0.0")
+
+        src_lines = ["def _rhs(t, y, dy):"] + held_lines + ["    for i in _free:"] + loop_lines
+        exec(compile("\n".join(src_lines), f"<field_equation {self.name}>", "exec"), ns)
+        self._rhs_fn = ns["_rhs"]
         self._partials = {f: {sym: _py(S.derivative(self.rhs[f], sym)) for sym in self.inputs[4:]
                               if sym in S.variables(self.rhs[f])} for f in self.components}
-
-    def _buf(self, a):
-        return (ctypes.c_double * len(a)).from_buffer(a)
-
-    def _setup(self):
-        self.lib.setup(self.N, len(self.offsets), (ctypes.c_long * len(self._nb)).from_buffer(self._nb), self._heldb,
-                       self._buf(self._x))
 
     # ---- the step -------------------------------------------------------------------------------------------------
     def run_steps(self, dt, n):
@@ -479,11 +531,9 @@ class FieldEquations:
             if self.steps % CHECK_EVERY == 0:
                 self.check_step(dt)
             chunk = min(n - done, CHECK_EVERY - self.steps % CHECK_EVERY)
-            self._setup()
-            k1, k2, k3, k4, w = (self._buf(a) for a in self._work)
-            method_code = {"rk4": 0, "forward-euler": 1, "implicit-midpoint": 2, "backward-euler": 3}[self.method]
-            bad = self.lib.step(method_code, chunk, dt, self.t, self.size, self._buf(self.y),
-                                k1, k2, k3, k4, w)
+            y_list = list(self.y)
+            bad = _step_system(self._rhs_fn, self.method, chunk, dt, self.t, self.size, y_list)
+            self.y[:] = array.array("d", y_list)
             if bad:
                 raise FieldWorldError("A10.38", f"a value of {self.name} is not finite after the step at t = "
                                       f"{self.t + bad * dt:.6g} s: the step is past the equation's stability limit")

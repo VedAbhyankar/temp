@@ -1,8 +1,8 @@
-"""Geodesics of any metric, run by the emit stage: bodies and light on the geometry the sources make.
+"""Geodesics of any metric, integrated in pure Python: bodies and light on the geometry the sources make.
 
-`run` integrates one geodesic of a `Metric` (physics.relativity.general.spacetime) by the emitted RK4 step in C,
-every value an enclosure of the discrete step's exact value (rounding enclosed; the step's truncation is estimated
-apart by step doubling, as A15b.4 labels it). The checks below read the runs:
+`run` integrates one geodesic of a `Metric` (physics.relativity.general.spacetime) by classical RK4 in pure Python,
+and `AdaptiveGeodesic` integrates by Dormand-Prince 5(4) with embedded step control. The truncation error is estimated
+apart by step doubling or tolerance reduction (A15b.4). The checks below read the runs:
 
 - `perihelion_advance`: one radial period of a bound orbit from perihelion to perihelion; the angle beyond 2 pi.
 - `deflection`: a ray from x = -D to x = +D past the mass at impact parameter b; the turn of its direction.
@@ -19,11 +19,314 @@ from __future__ import annotations
 import math
 
 from mathematics.analysis import symbolic as S
-from simulation.language.codegen import emit_targets
-from simulation.language.codegen.emit import emit_geodesic, geodesic_rates_program
 
 C = 299792458.0
 RK4_ORDER = 4
+
+# Dormand-Prince 5(4) Butcher tableau (Hairer, Norsett and Wanner, Solving ODEs I, section II.5)
+_DA = (
+    (),
+    (1.0 / 5.0,),
+    (3.0 / 40.0, 9.0 / 40.0),
+    (44.0 / 45.0, -56.0 / 15.0, 32.0 / 9.0),
+    (19372.0 / 6561.0, -25360.0 / 2187.0, 64448.0 / 6561.0, -212.0 / 729.0),
+    (9017.0 / 3168.0, -355.0 / 33.0, 46732.0 / 5247.0, 49.0 / 176.0, -5103.0 / 18656.0),
+    (35.0 / 384.0, 0.0, 500.0 / 1113.0, 125.0 / 192.0, -2187.0 / 6784.0, 11.0 / 84.0),
+)
+_DE = (
+    71.0 / 57600.0,
+    0.0,
+    -71.0 / 16695.0,
+    71.0 / 1920.0,
+    -17253.0 / 339200.0,
+    22.0 / 525.0,
+    -1.0 / 40.0,
+)
+
+
+class _PyBuilder:
+    """Common-subexpression straight-line compiler turning symbolic expressions into one Python function."""
+
+    def __init__(self, inputs):
+        self.lines = []
+        self.made = {}
+        self.cache = {}
+        self.env = {}
+        for idx, name in enumerate(inputs):
+            var = f"v{len(self.lines)}"
+            self.lines.append(f"{var} = s[{idx}]")
+            self.env[name] = var
+
+    def emit(self, key, expr_str):
+        var = self.made.get(key)
+        if var is None:
+            var = f"v{len(self.lines)}"
+            self.made[key] = var
+            self.lines.append(f"{var} = {expr_str}")
+        return var
+
+    def const(self, r):
+        p, q = r
+        val = p / q
+        return self.emit(("k", val), repr(val))
+
+    def add(self, a, b):
+        if a > b:
+            a, b = b, a
+        return self.emit(("add", a, b), f"{a} + {b}")
+
+    def sub(self, a, b):
+        return self.emit(("sub", a, b), f"{a} - {b}")
+
+    def mul(self, a, b):
+        if a > b:
+            a, b = b, a
+        return self.emit(("mul", a, b), f"{a} * {b}")
+
+    def div(self, a, b):
+        return self.emit(("div", a, b), f"{a} / {b}")
+
+    def neg(self, a):
+        return self.emit(("neg", a), f"-{a}")
+
+    def total(self, values):
+        out = values[0]
+        for v in values[1:]:
+            out = self.add(out, v)
+        return out
+
+    def value(self, e):
+        found = self.cache.get(e)
+        if found is not None:
+            return found
+        if e == S.ZERO:
+            found = self.const(S.ZERO_R)
+        else:
+            plus, minus = [], []
+            for coef, mono in e[1]:
+                size = (abs(coef[0]), coef[1])
+                term = self._monomial(size, mono)
+                (plus if coef[0] > 0 else minus).append(term)
+            if plus:
+                found = self.total(plus)
+                for m in minus:
+                    found = self.sub(found, m)
+            else:
+                found = self.neg(self.total(minus))
+        self.cache[e] = found
+        return found
+
+    def _monomial(self, coef, mono):
+        factors = [self._factor(base, exp) for base, exp in mono]
+        if not factors:
+            return self.const(coef)
+        out = factors[0]
+        for f in factors[1:]:
+            out = self.mul(out, f)
+        if coef != S.ONE_R:
+            if coef[0] == 1 and coef[1] > 1:
+                return self.div(out, self.const((coef[1], 1)))
+            out = self.mul(self.const(coef), out)
+        return out
+
+    def _base(self, base):
+        if base[0] == "var":
+            return self.env[base[1]]
+        if base[0] == "sum":
+            return self.value(base)
+        arg = self.value(base[2])
+        op = base[1]
+        return self.emit((op, arg), f"{op}({arg})")
+
+    def _int_pow(self, b, n):
+        if n == 0:
+            return self.const(S.ONE_R)
+        if n == 1:
+            return b
+        if n % 2 == 0:
+            half = self._int_pow(b, n // 2)
+            return self.emit(("sqr", half), f"{half} * {half}")
+        return self.mul(self._int_pow(b, n - 1), b)
+
+    def _factor(self, base, exponent):
+        b = self._base(base)
+        p, q = exponent
+        if q == 2:
+            b = self.emit(("sqrt", b), f"sqrt({b})")
+        elif q != 1:
+            return self.emit(("pow", b, p, q), f"pow({b}, {p / q!r})")
+        out = self._int_pow(b, abs(p))
+        return self.div(self.const(S.ONE_R), out) if p < 0 else out
+
+    def finish(self, outputs, name="rates"):
+        head = (
+            f"def {name}(s, sqrt=sqrt, sin=sin, cos=cos, tan=tan, atan=atan, "
+            f"sinh=sinh, cosh=cosh, tanh=tanh, exp=exp, log=log, pow=pow):"
+        )
+        body = ["    " + line for line in self.lines]
+        ret = "    return [" + ", ".join(outputs) + "]"
+        ns = {
+            "sqrt": math.sqrt,
+            "sin": math.sin,
+            "cos": math.cos,
+            "tan": math.tan,
+            "atan": math.atan,
+            "sinh": math.sinh,
+            "cosh": math.cosh,
+            "tanh": math.tanh,
+            "exp": math.exp,
+            "log": math.log,
+            "pow": math.pow,
+        }
+        exec(compile("\n".join([head] + body + [ret]), f"<geodesic {name}>", "exec"), ns)
+        return ns[name]
+
+
+def compile_geodesic_rates(metric):
+    """Compile geodesic rates (v^mu, -Gamma^mu_ab v^a v^b) of `metric` into a pure-Python callable."""
+    bound = metric.bound(metric.parameters) if metric.parameters else metric
+    ren = {x: S.variable(f"q{i}") for i, x in enumerate(bound.coordinates)}
+    vel = [f"v{i}" for i in range(4)]
+    acc = [S.substitute(a, ren) for a in bound.geodesic_accelerations(vel)]
+    builder = _PyBuilder([f"q{i}" for i in range(4)] + vel)
+    for aux_name, (e, _) in bound.auxiliary.items():
+        builder.env[aux_name] = builder.value(S.substitute(e, ren))
+    outputs = [builder.env[v] for v in vel] + [builder.value(a) for a in acc]
+    return builder.finish(outputs, name="geodesic_rates")
+
+
+def compile_hamilton_rates(metric):
+    """Compile Hamiltonian geodesic rates (dx^mu/dlambda, dp_mu/dlambda) of `metric` into a pure-Python callable."""
+    bound = metric.bound(metric.parameters) if metric.parameters else metric
+    ren = {x: S.variable(f"q{i}") for i, x in enumerate(bound.coordinates)}
+    mom = [f"p{i}" for i in range(4)]
+    dx, dp = bound.hamilton_equations(mom)
+    builder = _PyBuilder([f"q{i}" for i in range(4)] + mom)
+    for aux_name, (e, _) in bound.auxiliary.items():
+        builder.env[aux_name] = builder.value(S.substitute(e, ren))
+    outputs = [builder.value(S.substitute(e, ren)) for e in dx + dp]
+    return builder.finish(outputs, name="hamilton_rates")
+
+
+def rk4_integrate(rates, start, h, steps):
+    """Classical RK4 for an 8-component ODE system y' = rates(y) over `steps` steps of size `h`.
+
+    Returns (failed_step, states): failed_step is 0 on success or 1-based step index where a non-finite state or
+    singularity occurred; states is the list of 8-element float lists after each step.
+    """
+    y = [float(v) for v in start]
+    half_h = 0.5 * h
+    sixth_h = h / 6.0
+    out = []
+    isfinite = math.isfinite
+    for i in range(steps):
+        try:
+            k1 = rates(y)
+            t1 = [y[j] + half_h * k1[j] for j in range(8)]
+            k2 = rates(t1)
+            t2 = [y[j] + half_h * k2[j] for j in range(8)]
+            k3 = rates(t2)
+            t3 = [y[j] + h * k3[j] for j in range(8)]
+            k4 = rates(t3)
+        except (ZeroDivisionError, ValueError, OverflowError):
+            return i + 1, out
+        y = [y[j] + sixth_h * (k1[j] + 2.0 * k2[j] + 2.0 * k3[j] + k4[j]) for j in range(8)]
+        if not all(isfinite(v) for v in y):
+            return i + 1, out
+        out.append(y)
+    return 0, out
+
+
+def dopri54(rates, start, h0, lam_end, rtol=1e-12, atol=0.0, cap=2_000_000):
+    """Dormand-Prince 5(4) adaptive integration of y' = rates(y) on [0, lam_end].
+
+    Returns (status, rows) where each row is [lam, y0, ..., y7]. On success status == len(rows); on a non-finite
+    state or coordinate singularity, status == -len(rows) - 1 and rows holds all accepted steps prior to failure.
+    """
+    y = [float(v) for v in start]
+    h = float(h0)
+    lam = 0.0
+    rows = []
+    isfinite = math.isfinite
+    try:
+        k0 = rates(y)
+    except (ZeroDivisionError, ValueError, OverflowError):
+        return -1, rows
+    if not all(isfinite(v) for v in k0):
+        return -1, rows
+
+    a10 = _DA[1][0]
+    a20, a21 = _DA[2]
+    a30, a31, a32 = _DA[3]
+    a40, a41, a42, a43 = _DA[4]
+    a50, a51, a52, a53, a54 = _DA[5]
+    a60, _, a62, a63, a64, a65 = _DA[6]
+    e0, _, e2, e3, e4, e5, e6 = _DE
+
+    while lam < lam_end and len(rows) < cap:
+        if lam + h > lam_end:
+            h = lam_end - lam
+        if h <= 0.0 or lam + h == lam:
+            return -len(rows) - 1, rows
+        try:
+            k1 = rates([y[j] + h * a10 * k0[j] for j in range(8)])
+            k2 = rates([y[j] + h * (a20 * k0[j] + a21 * k1[j]) for j in range(8)])
+            k3 = rates([y[j] + h * (a30 * k0[j] + a31 * k1[j] + a32 * k2[j]) for j in range(8)])
+            k4 = rates([y[j] + h * (a40 * k0[j] + a41 * k1[j] + a42 * k2[j] + a43 * k3[j]) for j in range(8)])
+            k5 = rates([y[j] + h * (a50 * k0[j] + a51 * k1[j] + a52 * k2[j] + a53 * k3[j] + a54 * k4[j])
+                        for j in range(8)])
+            yn = [y[j] + h * (a60 * k0[j] + a62 * k2[j] + a63 * k3[j] + a64 * k4[j] + a65 * k5[j])
+                  for j in range(8)]
+            k6 = rates(yn)
+        except (ZeroDivisionError, ValueError, OverflowError):
+            return -len(rows) - 1, rows
+
+        err = 0.0
+        bad = False
+        for j in range(8):
+            yj, ynj = y[j], yn[j]
+            if not (isfinite(ynj) and isfinite(k6[j])):
+                bad = True
+                break
+            ej = h * (e0 * k0[j] + e2 * k2[j] + e3 * k3[j] + e4 * k4[j] + e5 * k5[j] + e6 * k6[j])
+            if not isfinite(ej):
+                bad = True
+                break
+            if ej != 0.0:
+                sc = atol + rtol * (abs(yj) if abs(yj) >= abs(ynj) else abs(ynj))
+                ratio = math.inf if sc == 0.0 else abs(ej) / sc
+                if ratio > err:
+                    err = ratio
+        if bad or math.isnan(err):
+            return -len(rows) - 1, rows
+        if err <= 1.0:
+            lam += h
+            y = yn
+            k0 = k6
+            rows.append([lam, *y])
+        if err > 0.0:
+            fac = 0.9 * (err ** -0.2)
+            if fac > 5.0:
+                fac = 5.0
+            elif fac < 0.2:
+                fac = 0.2
+        else:
+            fac = 5.0
+        h *= fac
+    return len(rows), rows
+
+
+class _GeodesicKernel:
+    """Pure-Python geodesic kernel holding compiled rates, RK4, and Dormand-Prince 5(4) steppers."""
+
+    def __init__(self, rates):
+        self.rates = rates
+
+    def rk4(self, start, h, steps):
+        return rk4_integrate(self.rates, start, h, steps)
+
+    def dopri(self, start, h0, lam_end, rtol=1e-12, atol=0.0, cap=2_000_000):
+        return dopri54(self.rates, start, h0, lam_end, rtol, atol, cap)
 
 
 class Geodesic:
@@ -42,77 +345,53 @@ class Geodesic:
 
 
 def run(metric, start, h, steps, backend="float"):
-    """One geodesic: start = (x^0..x^3, v^0..v^3), h the step in lambda, `steps` steps.
-
-    backend "float": the emitted rates as C doubles in an RK4 loop (fast; rounding about 1e-16 of each value a step,
-    below the step-doubling estimate in every check here). "emitted-c": the emitted step in interval arithmetic with
-    Lohner's frame, each value an enclosure of the discrete step; over a long orbit the frame does not hold the shear
-    and the enclosures widen (Mercury: 3e-6 rad in phi after one orbit), so the checks read the float run and give
-    the enclosed run's width beside it."""
-    if backend == "float":
+    """One geodesic: start = (x^0..x^3, v^0..v^3), h the step in lambda, `steps` steps, integrated in pure Python."""
+    if backend in ("float", "python"):
         return FloatGeodesic(metric, start, h, steps)
-    emitted = emit_geodesic(metric, h, start, steps, name=f"a geodesic of {metric.name}")
-    return Geodesic(emitted, emit_targets.run(emitted, backend))
+    raise ValueError(f"unsupported geodesic backend {backend!r}; use 'float' or 'python'")
 
 
 _KERNELS = {}
 
 
 def float_kernel(metric):
-    """The library of the metric's emitted rates in C doubles with the RK4 loop, built once a metric."""
+    """The pure-Python geodesic kernel of `metric`, compiled once per metric."""
     key = (metric.name, tuple(sorted(metric.parameters.items())), id(metric) if not metric.parameters else 0)
     found = _KERNELS.get(key)
     if found is None:
-        import ctypes
-        program = geodesic_rates_program(metric)
-        text = ("#include <math.h>\n" + emit_targets.c_float_function("rates", program) + emit_targets.RK4_FLOAT
-                + emit_targets.DOPRI_FLOAT)
-        found = emit_targets.build_float_library(text)
-        array = ctypes.POINTER(ctypes.c_double)
-        found.rk4.argtypes = [array, ctypes.c_double, ctypes.c_long, array]
-        found.dopri.argtypes = [array, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
-                                ctypes.c_long, array]
-        found.dopri.restype = ctypes.c_long
+        found = _GeodesicKernel(compile_geodesic_rates(metric))
         _KERNELS[key] = found
     return found
 
 
 class AdaptiveGeodesic:
-    """A run of the emitted rates by Dormand-Prince 5(4), the step chosen by the embedded error estimate against
+    """A run of the geodesic rates by Dormand-Prince 5(4), the step chosen by the embedded error estimate against
     rtol (the error a step admits, relative to each value). The error of a result is estimated by the change when
     rtol falls by a factor 32 (a 5th-order method's global error scales as rtol: an estimate, labelled)."""
 
     def __init__(self, metric, start, lam_end, rtol=1e-12, cap=2_000_000):
-        import ctypes
-        lib = float_kernel(metric)
-        y = (ctypes.c_double * 8)(*start)
-        out = (ctypes.c_double * (9 * cap))()
-        rows = lib.dopri(y, lam_end * 1e-6, lam_end, rtol, 0.0, cap, out)
-        if rows < 0:
-            raise ArithmeticError(f"the geodesic's state is not a number after row {-rows - 1}")
-        flat = out[:9 * rows]
-        self.lam = [0.0] + [flat[9 * k] for k in range(rows)]
-        self.x = [list(start[:4])] + [flat[9 * k + 1:9 * k + 5] for k in range(rows)]
-        self.v = [list(start[4:])] + [flat[9 * k + 5:9 * k + 9] for k in range(rows)]
+        kernel = float_kernel(metric)
+        status, rows = kernel.dopri(start, lam_end * 1e-6, lam_end, rtol, 0.0, cap)
+        if status < 0:
+            raise ArithmeticError(f"the geodesic's state is not a number after row {-status - 1}")
+        self.lam = [0.0] + [row[0] for row in rows]
+        self.x = [list(start[:4])] + [row[1:5] for row in rows]
+        self.v = [list(start[4:])] + [row[5:9] for row in rows]
         self.width = None
 
 
 class FloatGeodesic:
-    """A run of the float kernel: lambda, x and v at each step, and the range of g v v along it."""
+    """A run of the pure-Python RK4 geodesic kernel: lambda, x and v at each step, and the range of g v v along it."""
 
     def __init__(self, metric, start, h, steps):
-        import ctypes
-        lib = float_kernel(metric)
-        y = (ctypes.c_double * 8)(*start)
-        out = (ctypes.c_double * (8 * steps))()
-        failed = lib.rk4(y, h, steps, out)
+        kernel = float_kernel(metric)
+        failed, states = kernel.rk4(start, h, steps)
         if failed:
             raise ArithmeticError(f"the geodesic's state is not a number after step {failed} (a horizon or a "
                                   "coordinate singularity reached)")
-        flat = list(out)
         self.lam = [h * k for k in range(steps + 1)]
-        self.x = [list(start[:4])] + [flat[8 * k:8 * k + 4] for k in range(steps)]
-        self.v = [list(start[4:])] + [flat[8 * k + 4:8 * k + 8] for k in range(steps)]
+        self.x = [list(start[:4])] + [st[:4] for st in states]
+        self.v = [list(start[4:])] + [st[4:] for st in states]
         bound = metric.bound(metric.parameters) if metric.parameters else metric
         norm = bound.norm([f"v{i}" for i in range(4)])
         names = bound.coordinates

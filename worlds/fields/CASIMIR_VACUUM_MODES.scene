@@ -1,0 +1,28 @@
+scene "Massless scalar field between conducting plates: standing-wave spectrum and 1D Casimir energy"
+  description "One-dimensional massless Klein-Gordon field density between fixed Dirichlet walls at x = 0 and x = L, measuring the fundamental and harmonic standing-wave frequencies omega_n = n pi c / L."
+
+tier 17a
+
+let light = 299792458 m/s
+let hbar = 1.054571817e-34 J s
+let kappa = 1 J/m
+let sep = 1 m
+
+axes 1
+step 2e-12 s
+
+grid cavity
+  domain from 0 m to 1 m
+  cells 64
+  boundary fixed
+  section 1 m^2
+field phi on cavity
+  start sin(pi * x / sep) + 0.5 * sin(2 * pi * x / sep) + 0.25 * sin(3 * pi * x / sep)
+density massless_scalar = 1 / 2 * kappa * (phi.t^2 / light^2 - phi.x^2)
+
+stop at 2e-8 s
+
+ask phi.spectrum
+ask mode_1 = pi * light / sep
+ask mode_2 = 2 * pi * light / sep
+ask casimir_1d_energy = -pi * hbar * light / (24 * sep)

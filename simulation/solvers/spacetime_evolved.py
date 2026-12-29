@@ -2,7 +2,7 @@
 
 `set_spacetime("general_relativity")`, the default, routes a scene's sources and free bodies here. The sources are
 black holes (punctures: mass, place, spin) that move and merge by the field equations; the geodesic bodies and light
-rays are point bodies of negligible mass on the evolving grid, moved by their own action (particles.c). Nothing here
+rays are point bodies of negligible mass on the evolving grid, moved by their own action (particles.py). Nothing here
 picks a known metric: the tree of solutions (Kerr-Newman, the weak field) is `theory tree`, chosen by the program.
 
 Units: the run's length unit is L = G M / c^2 with M the sources' total mass, its time unit L / c. A source of radius
@@ -24,9 +24,9 @@ This module also exposes `EvolvedAMR` (moving-mesh Berger-Oliger refinement via 
 SI units) and `EvolvedMatter` (symbolic matter actions and GRHD perfect fluids via `simulation.numrel.spacetime.Spacetime`).
 """
 
-import ctypes
 import math
 
+from simulation.numrel import hydro
 from simulation.numrel.boxes import Forest
 from simulation.numrel.spacetime import NG, NumericalRelativityError, Spacetime
 
@@ -594,7 +594,7 @@ class EvolvedMatter:
 
     def _require_unbuilt(self, action):
         if self.st.built:
-            raise EvolvedError("E809", f"cannot {action} after build() has compiled the spacetime")
+            raise EvolvedError("E809", f"cannot {action} after build() has initialized the spacetime")
 
     def _require_built(self):
         if not self.st.built:
@@ -623,7 +623,7 @@ class EvolvedMatter:
         return self.st.add_body(mass, position, momentum=momentum, charge=charge, radius=radius)
 
     def build(self):
-        """Compile kernels, enforce resolution checks, and initialize fields, fluid, and metric."""
+        """Allocate grids, enforce resolution checks, and initialize fields, fluid, and metric."""
         if self.st.built:
             return self
         s = self.st.spec
@@ -715,16 +715,11 @@ class EvolvedMatter:
         return sign * s
 
     def fluid_primitives(self):
-        """Recover all six primitive arrays `(rho, vx, vy, vz, p, eps)` from the C99 hydro kernel."""
+        """Recover all six primitive arrays `(rho, vx, vy, vz, p, eps)` from the pure-Python hydro kernel."""
         self._require_built()
         if self.st.fluid is None:
             raise EvolvedError("E809", "no fluid is registered on this EvolvedMatter instance")
-        P = ctypes.POINTER(ctypes.c_double)
-        fn = self.st.lib.nr_fluid_prims
-        fn.argtypes = [P, P]
-        fn.restype = None
-        out = (ctypes.c_double * (6 * self.st.npt))()
-        fn(self.st.U, out)
+        out = hydro.fluid_prims(self.st.core, self.st.U)
         npt = self.st.npt
         return {name: out[idx * npt : (idx + 1) * npt] for idx, name in enumerate(_FLUID_PRIMS)}
 

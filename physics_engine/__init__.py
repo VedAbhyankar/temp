@@ -1,16 +1,19 @@
 """Top-level public facade for physics-engine.
 
-Exposes the verified `.scene` compiler, interval/C99/WASM execution engine, parameter sweeps,
-general numerical solvers (2D Navier-Stokes Chorin projection, 1D/2D unitary Crank-Nicolson
-quantum wavepackets, stiff Newton-GMRES PDEs, SU(3)/Gauge-Higgs lattice samplers, 3+1 BSSN
-AMR/GRHD numerical relativity, and composite Lie-Trotter/Strang WorldRunner), scientific
-exporters (CSV, NumPy .npy v1.0, VTK Structured Points), and the RLVR/MCP candidate verifier.
+Exposes the verified `.scene` compiler, pure-Python interval execution engine, parameter sweeps,
+inverse parameter fitting, Assumption-Space Explorer, general pure-Python numerical solvers
+(acoustics, 2D Navier-Stokes Chorin projection, 1D/2D unitary Crank-Nicolson quantum wavepackets,
+1+1D Dirac/Pauli spin dynamics, Sturm-Liouville / Hartree-Fock eigensolver, QFT RG / Casimir,
+stiff Newton-GMRES PDEs, SU(3)/Gauge-Higgs lattice samplers, 3+1 BSSN AMR/GRHD numerical
+relativity, and composite Lie-Trotter/Strang WorldRunner), scientific exporters (CSV, NumPy
+`.npy` v1.0, VTK Structured Points), PCM WAV audio sonification, and the RLVR/MCP verifier.
 """
 
 from __future__ import annotations
 
 from simulation.api.assumptions_explorer import assumption_space_graph, compare_universes
 from simulation.api.exporters import export_csv, export_npy, export_vtk_structured_points, load_npy
+from simulation.api.fitting import FitResult, fit_scene
 from simulation.api.sdk import (
     compare_with_dataset,
     compile_file,
@@ -31,11 +34,20 @@ from simulation.api.server import decode_pes1_stream, encode_pes1_stream
 from simulation.api.sweep import SweepPoint, SweepReport, sweep_scene
 from simulation.api.verifier import CandidateScore, score_scene_candidate
 from simulation.observables.audio import resample_signal, sonify_probe, sonify_scene, write_wav
-from simulation.solvers.acoustics_c99 import AcousticTerm, AcousticWave1D, AcousticWave2D
+from simulation.solvers.acoustics import AcousticTerm, AcousticWave1D, AcousticWave2D
+from simulation.solvers.dirac import DiracWave1D, PauliSpinSolver
+from simulation.solvers.eigen_solver import EigenSolver1D, helium_hartree_fock, radial_bound_states
 from simulation.solvers.field_equation import FieldEquations
 from simulation.solvers.fluid_projection import FluidProjection2D
 from simulation.solvers.gauge_ensemble import GaugeEnsemble, GaugeHiggsEnsemble
-from simulation.solvers.quantum_c99 import QuantumWave1D, QuantumWave2D
+from simulation.solvers.qft_rg import (
+    casimir_vacuum_energy,
+    integrate_cross_section,
+    qcd_beta,
+    qed_beta,
+    run_rg_flow,
+)
+from simulation.solvers.quantum import QuantumWave1D, QuantumWave2D
 from simulation.solvers.spacetime_evolved import Evolved, EvolvedAMR, EvolvedMatter
 from simulation.solvers.state import (
     ActionTerm,
@@ -63,6 +75,8 @@ __all__ = [
     "sweep_scene",
     "SweepPoint",
     "SweepReport",
+    "fit_scene",
+    "FitResult",
     "assumption_space_graph",
     "compare_universes",
     "CandidateScore",
@@ -84,6 +98,16 @@ __all__ = [
     "AcousticTerm",
     "AcousticWave1D",
     "AcousticWave2D",
+    "DiracWave1D",
+    "PauliSpinSolver",
+    "EigenSolver1D",
+    "radial_bound_states",
+    "helium_hartree_fock",
+    "qcd_beta",
+    "qed_beta",
+    "run_rg_flow",
+    "casimir_vacuum_energy",
+    "integrate_cross_section",
     "resample_signal",
     "sonify_probe",
     "sonify_scene",

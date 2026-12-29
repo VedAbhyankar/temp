@@ -24,7 +24,6 @@ include = ["physics_engine*", "mathematics*", "physics*", "simulation*"]
 
 [tool.setuptools.package-data]
 "simulation.language" = ["tables/*.toml", "tables/*.ebnf", "tables/constructs/*.toml"]
-"simulation.numrel" = ["*.c", "*.h"]
 "simulation.datasets" = ["files/*", "files/*/*"]
 "simulation.presets" = ["explainers/*.md", "saved/*.json"]
 

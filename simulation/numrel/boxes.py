@@ -1,6 +1,6 @@
 """Moving mesh refinement: a tree of boxes, several to a level, that follow the black holes and merge as they meet.
 
-Each box is a Spacetime of its own (uniform spacing h_0 / 2^l on level l, its own copy of the kernels), its parent the
+Each box is a Spacetime of its own (uniform spacing h_0 / 2^l on level l, with its own BSSNState), its parent the
 box of the level above that holds it. One step of a box is Berger and Oliger's recursion: the box steps by its dt,
 each child takes two steps of half that with its outer ghosts set from the parent (space: tricubic; time: linear
 between the parent's old and new states, at every RK stage), and the child's values are written back into the
@@ -17,16 +17,12 @@ conformal factor (the Hamiltonian constraint's solution) from one solve on a str
 interpolated to every box (`initial_grid`).
 """
 
-import ctypes
+from array import array
 import math
 import pickle
 
-from simulation.numrel.refine import _ptr
+from simulation.numrel import diagnostics
 from simulation.numrel.spacetime import NG, Spacetime
-
-P = ctypes.POINTER(ctypes.c_double)
-LP = ctypes.POINTER(ctypes.c_long)
-IP = ctypes.POINTER(ctypes.c_int)
 
 
 class Box:
@@ -80,10 +76,7 @@ class Forest:
 
     def _inside(self, box, outer):
         """Whether `outer` can feed `box`'s outer ghosts: the child's last ghost point, NG + 1 of its spacings past its
-        half-width (the axis may overshoot the half-width by one spacing), lies one parent spacing inside the parent's
-        evolved points, where the parent's tricubic stencil reads evolved values only. (The check this replaces asked
-        for NG parent spacings between the two faces, which refused a level-2 box of half-width 3.5 at h = 0.5 in a
-        level-1 box of half-width 7 at h = 1, whose ghosts reach 6 of the parent's 7.)"""
+        half-width, lies one parent spacing inside the parent's evolved points."""
         h_in, h_out = self.h0 / 2 ** box.level, self.h0 / 2 ** outer.level
         reach = (NG + 1) * h_in
         for a in range(3):
@@ -106,9 +99,7 @@ class Forest:
             g.add_black_hole(hh["mass"], hh["position"], hh["momentum"], hh["spin"], hh.get("charge", 0.0))
         g.build()
         self.initial_residual = g.initial_residual
-        g.lib.nr_interp.argtypes = [P, ctypes.c_int, IP, ctypes.c_long, P, P, P, P]
-        # the solve's grid reaches `extent`; boxes past it read u on its edge scaled by 1 / r (see Spacetime)
-        self.u_source = (g.lib, _ptr(g.u), (ctypes.c_int * 3)(1, 1, 1), 0.9 * extent)
+        self.u_source = (g.core, g.u, (1, 1, 1), 0.9 * extent)
         self._idgrid = g
 
     def build(self):
@@ -132,7 +123,7 @@ class Forest:
         ix = {id(b): n for n, b in enumerate(self.boxes)}
         rec = dict(t=self.t, positions=self.positions,
                    boxes=[dict(level=b.level, center=b.center, half=b.half, pad=b.pad, hole=b.hole, t=b.st.t,
-                               dt=b.st.dt, parent=ix[id(b.parent)] if b.parent else None, U=bytes(b.st.U))
+                               dt=b.st.dt, parent=ix[id(b.parent)] if b.parent else None, U=b.st.U.tobytes())
                           for b in self.boxes])
         with open(path, "wb") as f:
             pickle.dump(rec, f, protocol=pickle.HIGHEST_PROTOCOL)
@@ -147,7 +138,9 @@ class Forest:
             b.pad = r["pad"]
             b.st = self._spacetime(b)
             b.st.build(initial=False)
-            ctypes.memmove(b.st.U, r["U"], len(r["U"]))
+            buf = array("d")
+            buf.frombytes(r["U"])
+            b.st.U[:] = buf
             b.st.t, b.st.dt = r["t"], r["dt"]
             for k, h in enumerate(b.st.holes):
                 h.track = [(b.st.t, self.positions[k])]
@@ -176,12 +169,12 @@ class Forest:
                         ghosts.append(child.index(i, j, k))
         n = len(ghosts)
         X = [a.x for a in child.axes]
-        b.gh_idx = (ctypes.c_long * n)(*ghosts)
-        b.gh_x = (ctypes.c_double * n)(*[X[0][p % nx[0]] for p in ghosts])
-        b.gh_y = (ctypes.c_double * n)(*[X[1][(p // nx[0]) % nx[1]] for p in ghosts])
-        b.gh_z = (ctypes.c_double * n)(*[X[2][p // (nx[0] * nx[1])] for p in ghosts])
-        b.gh0 = (ctypes.c_double * (n * child.nvar))()
-        b.gh1 = (ctypes.c_double * (n * child.nvar))()
+        b.gh_idx = tuple(ghosts)
+        b.gh_x = array("d", (X[0][p % nx[0]] for p in ghosts))
+        b.gh_y = array("d", (X[1][(p // nx[0]) % nx[1]] for p in ghosts))
+        b.gh_z = array("d", (X[2][p // (nx[0] * nx[1])] for p in ghosts))
+        b.gh0 = array("d", [0.0]) * (n * child.nvar)
+        b.gh1 = array("d", [0.0]) * (n * child.nvar)
         b.n_gh = n
         margin = 2 * NG * child.spec["h_in"]
         pnx, PX = parent.nx, [a.x for a in parent.axes]
@@ -192,35 +185,29 @@ class Forest:
                     if child.contains((PX[0][i], PX[1][j], PX[2][k]), margin):
                         rest.append(parent.index(i, j, k))
         m = len(rest)
-        b.rs_idx = (ctypes.c_long * max(1, m))(*rest)
-        b.rs_x = (ctypes.c_double * max(1, m))(*[PX[0][p % pnx[0]] for p in rest])
-        b.rs_y = (ctypes.c_double * max(1, m))(*[PX[1][(p // pnx[0]) % pnx[1]] for p in rest])
-        b.rs_z = (ctypes.c_double * max(1, m))(*[PX[2][p // (pnx[0] * pnx[1])] for p in rest])
-        b.rs_out = (ctypes.c_double * max(1, m * child.nvar))()
+        b.rs_idx = tuple(rest)
+        b.rs_x = array("d", (PX[0][p % pnx[0]] for p in rest))
+        b.rs_y = array("d", (PX[1][(p // pnx[0]) % pnx[1]] for p in rest))
+        b.rs_z = array("d", (PX[2][p // (pnx[0] * pnx[1])] for p in rest))
+        b.rs_out = array("d", [0.0]) * max(1, m * child.nvar)
         b.n_rs = m
-        for lib in (child.lib, parent.lib):
-            lib.nr_interp.argtypes = [P, ctypes.c_int, IP, ctypes.c_long, P, P, P, P]
-            lib.nr_scatter.argtypes = [P, ctypes.c_long, LP, P]
-        child.lib.nr_set_parent_boundary.argtypes = [ctypes.c_long, LP, P, P, ctypes.c_double, ctypes.c_double]
         self._sample(b, b.gh0)
-        ctypes.memmove(b.gh1, b.gh0, ctypes.sizeof(b.gh0))
-        child.lib.nr_set_parent_boundary(ctypes.c_long(n), b.gh_idx, b.gh0, b.gh1, ctypes.c_double(0.0),
-                                         ctypes.c_double(1.0))
+        b.gh1[:] = b.gh0
+        child.core.set_parent_boundary(b.gh_idx, b.gh0, b.gh1, 0.0, 1.0)
 
     def _sample(self, b, out):
         p = b.parent.st
-        p.lib.nr_symmetry(p.U)
-        p.lib.nr_interp(_ptr(p.U), ctypes.c_int(p.nvar), p._keep[3], ctypes.c_long(b.n_gh), b.gh_x, b.gh_y, b.gh_z, out)
+        p.core.symmetry(p.U)
+        diagnostics.interp(p.core, p.U, p.nvar, p.par, b.gh_x, b.gh_y, b.gh_z, out)
 
     def _restrict(self, b):
         c, p = b.st, b.parent.st
         if b.n_rs == 0:
             return
-        c.lib.nr_symmetry(c.U)
-        c.lib.nr_interp(_ptr(c.U), ctypes.c_int(c.nvar), c._keep[3], ctypes.c_long(b.n_rs), b.rs_x, b.rs_y, b.rs_z,
-                        b.rs_out)
-        p.lib.nr_scatter(_ptr(p.U), ctypes.c_long(b.n_rs), b.rs_idx, b.rs_out)
-        p.lib.nr_symmetry(p.U)
+        c.core.symmetry(c.U)
+        diagnostics.interp(c.core, c.U, c.nvar, c.par, b.rs_x, b.rs_y, b.rs_z, b.rs_out)
+        p.core.scatter(p.U, b.rs_idx, b.rs_out)
+        p.core.symmetry(p.U)
 
     # ---- the recursion ------------------------------------------------------------------------------------------------
     def _advance(self, b):
@@ -230,8 +217,7 @@ class Forest:
         b.st.step(1)
         for c in b.children:
             self._sample(c, c.gh1)
-            c.st.lib.nr_set_parent_boundary(ctypes.c_long(c.n_gh), c.gh_idx, c.gh0, c.gh1, ctypes.c_double(t0),
-                                            ctypes.c_double(b.st.t))
+            c.st.core.set_parent_boundary(c.gh_idx, c.gh0, c.gh1, t0, b.st.t)
             for _ in range(2):
                 self._advance(c)
             self._restrict(c)
@@ -246,10 +232,7 @@ class Forest:
 
     def _read_holes(self):
         """Each hole's place from the finest box that holds it (with the tracker's interpolation stencil, NG points,
-        inside its evolved region). A margin of 2 NG spacings, the earlier choice, equals the half-width of the
-        boxes that follow a hole (8 points), so the place came from the box over both holes at four times the
-        spacing, where the shift of a puncture of mass 1/2 is unresolved: the holes of an orbit crawled at a tenth of
-        their speed."""
+        inside its evolved region)."""
         for k in range(len(self.holes)):
             best = None
             for b in self.boxes:
@@ -259,7 +242,7 @@ class Forest:
             if best is not None:
                 x = best.st.holes[k].track[-1][1]
                 self.positions[k] = x
-                for b in self.boxes:   # every box carries the same place for the hole from now on
+                for b in self.boxes:
                     b.st.holes[k].track[-1] = (b.st.holes[k].track[-1][0], x)
 
     # ---- moving and merging -------------------------------------------------------------------------------------------
@@ -288,18 +271,15 @@ class Forest:
             if not idx:
                 continue
             n = len(idx)
-            xs = (ctypes.c_double * n)(*[pts[p][0] for p in idx])
-            ys = (ctypes.c_double * n)(*[pts[p][1] for p in idx])
-            zs = (ctypes.c_double * n)(*[pts[p][2] for p in idx])
-            out = (ctypes.c_double * (n * st.nvar))()
-            src.lib.nr_interp.argtypes = [P, ctypes.c_int, IP, ctypes.c_long, P, P, P, P]
-            src.lib.nr_symmetry(src.U)
-            src.lib.nr_interp(_ptr(src.U), ctypes.c_int(src.nvar), src._keep[3], ctypes.c_long(n), xs, ys, zs, out)
-            st.lib.nr_scatter.argtypes = [P, ctypes.c_long, LP, P]
-            st.lib.nr_scatter(_ptr(st.U), ctypes.c_long(n), (ctypes.c_long * n)(*idx), out)
-        st.lib.nr_enforce(st.U)
-        st.lib.nr_symmetry(st.U)
-        # the tree
+            xs = array("d", (pts[p][0] for p in idx))
+            ys = array("d", (pts[p][1] for p in idx))
+            zs = array("d", (pts[p][2] for p in idx))
+            out = array("d", [0.0]) * (n * st.nvar)
+            src.core.symmetry(src.U)
+            diagnostics.interp(src.core, src.U, src.nvar, src.par, xs, ys, zs, out)
+            st.core.scatter(st.U, idx, out)
+        st.core.enforce(st.U)
+        st.core.symmetry(st.U)
         for ob in old_boxes:
             self.boxes.remove(ob)
             if ob.parent:
@@ -364,8 +344,6 @@ class Forest:
                     continue
                 c, half = target
                 if not self._inside(Box(b.level, c, half), b.parent):
-                    # the moved box would read its ghosts outside its parent's evolved points: a parent that follows
-                    # holes moves first; a fixed parent holds the box where it is
                     par = b.parent
                     pt = self._target(par, force=True) if par.hole is not None and par.level > 0 else None
                     if pt is None or (tuple(pt[0]), tuple(pt[1])) == (tuple(par.center), tuple(par.half)) or not self._inside(Box(par.level, pt[0], pt[1]), par.parent):
@@ -394,7 +372,7 @@ class Forest:
         center = tuple(round(c / h) * h for c in center)
         parent = a.parent
         if not self._inside(Box(a.level, center, half), parent):
-            return   # the parent must grow first (it merges when its own boxes meet)
+            return
         follows = sorted(set(self._followed(a)) | set(self._followed(b)))
         self._rebuild([a, b], a.level, center, half, tuple(follows) if follows else None, parent)
 
@@ -406,9 +384,7 @@ class Forest:
         return tuple(b.hole) if isinstance(b.hole, tuple) else (b.hole,)
 
     def _target(self, b, force=False):
-        """Where a following box should be, or None if it may stay: a box that follows one hole recentres on it when
-        the hole has moved `shift` of its half-width; a merged box keeps every hole it follows `pad` inside its faces,
-        grown (or shrunk) to their bounding box with that pad when a hole comes within (1 - shift) pad of a face."""
+        """Where a following box should be, or None if it may stay."""
         hs = self._followed(b)
         if not hs or b.level == 0:
             return None

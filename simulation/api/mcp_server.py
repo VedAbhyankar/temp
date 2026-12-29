@@ -1,7 +1,7 @@
 """Zero-dependency Model Context Protocol (MCP) stdio server for the verified physics engine.
 
 Exposes `.scene` compilation, interval-verified execution, symbolic Euler-Lagrange/Noether
-principles analysis, two-axis theory-tree regime inference, straight-line C99 emission, registered
+principles analysis, two-axis theory-tree regime inference, straight-line Python interval emission, registered
 assumption queries, and primary-source empirical dataset lookup over standard JSON-RPC 2.0 stdio.
 
 Synchronous single-threaded execution keeps full compliance with `A0.49` and zero external packages.
@@ -17,6 +17,7 @@ from typing import Any
 
 from simulation.api import (
     assumptions_explorer as explorer_mod,
+    fitting as fitting_mod,
     sdk,
     sweep as sweep_mod,
     verifier as verifier_mod,
@@ -33,8 +34,8 @@ TOOLS: list[dict[str, Any]] = [
         "name": "physics_check",
         "description": (
             "Compile and validate a .scene physics program (lex, parse, link, unit/dimension check, "
-            "assumption check, and Action IR lowering). Reports exact line/column diagnostics and C99 "
-            "emit readiness."
+            "assumption check, and Action IR lowering). Reports exact line/column diagnostics and Python "
+            "interval emit readiness."
         ),
         "inputSchema": {
             "type": "object",
@@ -59,9 +60,9 @@ TOOLS: list[dict[str, Any]] = [
                 "file": {"type": "string", "description": "Optional path for diagnostics."},
                 "backend": {
                     "type": "string",
-                    "enum": ["reference", "emitted-c", "emitted-py"],
+                    "enum": ["reference", "emitted-py"],
                     "default": "reference",
-                    "description": "Execution engine: reference Scene, compiled C99 intervals, or Python intervals.",
+                    "description": "Execution engine: reference Scene or pure-Python outward-rounded intervals.",
                 },
             },
             "required": ["source"],
@@ -105,14 +106,14 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "physics_emit",
         "description": (
-            "Compile a .scene physics program into straight-line outward-rounded binary64 interval source "
-            "code (C99 with FE_UPWARD rounding or Python)."
+            "Compile a .scene physics program into straight-line outward-rounded binary64 Python interval "
+            "source code."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "source": {"type": "string", "description": "Full .scene program text."},
-                "target": {"type": "string", "enum": ["c", "python", "wasm"], "default": "c"},
+                "target": {"type": "string", "enum": ["python"], "default": "python"},
                 "file": {"type": "string", "description": "Optional path for diagnostics."},
             },
             "required": ["source"],
@@ -175,7 +176,7 @@ TOOLS: list[dict[str, Any]] = [
                 },
                 "backend": {
                     "type": "string",
-                    "enum": ["reference", "emitted-c", "emitted-py"],
+                    "enum": ["reference", "emitted-py"],
                     "default": "reference",
                 },
                 "file": {"type": "string", "description": "Optional path for diagnostics."},
@@ -197,7 +198,7 @@ TOOLS: list[dict[str, Any]] = [
                 "file": {"type": "string", "description": "Optional virtual path for diagnostics."},
                 "backend": {
                     "type": "string",
-                    "enum": ["reference", "emitted-c", "emitted-py"],
+                    "enum": ["reference", "emitted-py"],
                     "default": "reference",
                 },
                 "expected_keywords": {
@@ -266,6 +267,34 @@ TOOLS: list[dict[str, Any]] = [
                 },
             },
             "required": ["source"],
+        },
+    },
+    {
+        "name": "physics_fit_scene",
+        "description": (
+            "Fit named `let` parameters in a .scene program against target observations with standard "
+            "uncertainties via bounded Nelder-Mead chi-squared minimization and Fisher-matrix covariance."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string", "description": "Full .scene program text."},
+                "parameters": {
+                    "type": "object",
+                    "description": "Map of let-name -> start float or {start, low, high}.",
+                },
+                "targets": {
+                    "type": "object",
+                    "description": "Map of ask-name -> target float or {value, sigma}.",
+                },
+                "backend": {
+                    "type": "string",
+                    "enum": ["reference", "emitted-py"],
+                    "default": "reference",
+                },
+                "max_evals": {"type": "integer", "default": 60},
+            },
+            "required": ["source", "parameters", "targets"],
         },
     },
 ]
@@ -361,7 +390,7 @@ class MCPServer:
             res = sdk.emit_scene(
                 args["source"],
                 file=args.get("file", "<inline>.scene"),
-                target=args.get("target", "c"),
+                target=args.get("target", "python"),
             )
             return self._tool_payload(res.to_dict(), is_error=not res.ok)
         if name == "physics_assumptions":
@@ -414,6 +443,15 @@ class MCPServer:
                 lifts=args.get("lifts") or (),
             )
             return self._tool_payload(res, is_error=not res.get("ok"))
+        if name == "physics_fit_scene":
+            res = fitting_mod.fit_scene(
+                args["source"],
+                args["parameters"],
+                args["targets"],
+                backend=args.get("backend", "reference"),
+                max_evals=int(args.get("max_evals", 60)),
+            )
+            return self._tool_payload(res.to_dict(), is_error=not res.ok)
         raise ValueError(f"unknown tool: {name!r}")
 
     def _read_resource(self, uri: str) -> dict[str, Any]:

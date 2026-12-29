@@ -284,6 +284,20 @@ def test_nothing_imports_numpy_or_scipy():
             assert not banned, f"{path.relative_to(ROOT)} imports {banned}"
 
 
+def test_core_packages_are_pure_python_without_ctypes_or_c_sources():
+    """Core packages stay 100% pure Python stdlib: no ctypes bindings and no .c/.h solver sources."""
+    for package in (*ENGINES, "simulation", "physics_engine"):
+        for path in python_files(package):
+            banned = sorted(name for name in imports_of(path) if top(name) == "ctypes")
+            assert not banned, f"{path.relative_to(ROOT)} imports ctypes: {banned}"
+        c_files = sorted(
+            p.relative_to(ROOT).as_posix()
+            for p in (ROOT / package).rglob("*")
+            if p.suffix in {".c", ".h"}
+        )
+        assert not c_files, f"{package}/ still holds C source files: {c_files}"
+
+
 def test_the_figures_draw_from_the_simulation_and_the_standard_library_alone():
     for path in python_files("figures"):
         outside = sorted(

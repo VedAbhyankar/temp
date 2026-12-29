@@ -1,17 +1,17 @@
-"""Check the emit stage's back ends against the reference engine (docs/project/plans/action_language.md, section 9).
+"""Check the emit stage's back end against the reference engine (docs/project/plans/action_language.md, section 9).
 
-    python tools/language/emit_check.py [--backends emitted-py,emitted-c] [--skip-reference-time] FILE...
+    python tools/language/emit_check.py [--backends emitted-py] [--skip-reference-time] FILE...
     python tools/language/emit_check.py --coverage [--out docs/lab/emit_coverage.md] [--limit SECONDS] [--refusals-only] [--reuse LOG...] PATH...
     python tools/language/emit_check.py --survey [PATH...]
 
 For each world: the reference engine's state after every step must lie inside each back end's enclosure, and each watch
 must fire inside the back end's window, or the back end's window lie inside the reference's (which adds the declared
-error of its integrator). Prints the wall time of each back end (the C build is made before the clock
-starts), the speed-up over the reference, and the enclosures' widths at the stop. With --skip-reference-time the
-reference's time is that of its run with the watches, which includes the stages before the run. With --coverage every
-program under the given folders is emitted or refused with its reason and each emitted world is checked, optionally
-writing a Markdown table to --out. With --survey every program under the given folders (worlds/ by default) is checked
-and emitted, printing one line per program and counts by reason and by tier. Runs under CPython and pypy3.
+error of its integrator). Prints the wall time of each back end, the speed-up over the reference, and the enclosures'
+widths at the stop. With --skip-reference-time the reference's time is that of its run with the watches, which includes
+the stages before the run. With --coverage every program under the given folders is emitted or refused with its reason
+and each emitted world is checked, optionally writing a Markdown table to --out. With --survey every program under the
+given folders (worlds/ by default) is checked and emitted, printing one line per program and counts by reason and by
+tier. Runs under CPython and pypy3.
 """
 
 from __future__ import annotations
@@ -101,8 +101,6 @@ def check(path, backends, time_reference=True):
         ref_wall = time.perf_counter() - start
     rows, references = [], {}
     for backend in backends:
-        if backend == "emitted-c":
-            emit_targets.build_c(emitted)  # the build is cached, outside the clock
         start = time.perf_counter()
         run = emit_targets.run(emitted, backend)
         wall = time.perf_counter() - start
@@ -179,32 +177,29 @@ def _coverage_one(path, refusals_only, reused):
         return {"status": "emitted", "key": key}
     if key in reused:  # the same emitted program, checked by an earlier run
         return dict(reused[key])
-    _, ref_wall, _, rows = check(path, ["emitted-py", "emitted-c"], False)
+    _, ref_wall, _, rows = check(path, ["emitted-py"], False)
     row = {"status": "emitted", "key": key, "steps": rows[0][2], "ref": ref_wall}
     for backend, wall, steps, outside, worst, widest, rel, fired in rows:
-        tag = "py" if backend == "emitted-py" else "c"
-        row[tag] = wall
-        row[tag + "_outside"] = outside
-        row[tag + "_rel"] = rel
-        row[tag + "_watch"] = all(f.endswith(("inside", "within")) for f in fired)
+        row["py"] = wall
+        row["py_outside"] = outside
+        row["py_rel"] = rel
+        row["py_watch"] = all(f.endswith(("inside", "within")) for f in fired)
     return row
 
 
 def _coverage_table(results):
-    lines = ["| program | emitted, or the reason | steps | holds (Python, C) | speed-up Python | speed-up C |",
-             "|---|---|---|---|---|---|"]
+    lines = ["| program | emitted, or the reason | steps | holds (Python) | speed-up Python |",
+             "|---|---|---|---|---|"]
     for path, r in results:
         name = str(path.relative_to(ROOT)) if path.is_absolute() else str(path)
         if r["status"] != "emitted":
-            lines.append(f"| `{name}` | {r['status']}: {r['reason'].replace('|', '/')} | | | | |")
+            lines.append(f"| `{name}` | {r['status']}: {r['reason'].replace('|', '/')} | | | |")
             continue
         if "py" not in r:
-            lines.append(f"| `{name}` | emitted | | | | |")
+            lines.append(f"| `{name}` | emitted | | | |")
             continue
-        holds = ", ".join("yes" if r[k + "_outside"] == 0 and r[k + "_watch"] else
-                          f"no ({r[k + '_outside']} outside)" for k in ("py", "c"))
-        lines.append(f"| `{name}` | emitted | {r['steps']} | {holds} | {r['ref'] / r['py']:.1f} | "
-                     f"{r['ref'] / r['c']:.0f} |")
+        holds = "yes" if r["py_outside"] == 0 and r["py_watch"] else f"no ({r['py_outside']} outside)"
+        lines.append(f"| `{name}` | emitted | {r['steps']} | {holds} | {r['ref'] / r['py']:.1f} |")
     return lines
 
 
@@ -302,7 +297,7 @@ def run_survey(paths):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("files", nargs="*")
-    parser.add_argument("--backends", default="emitted-py,emitted-c")
+    parser.add_argument("--backends", default="emitted-py")
     parser.add_argument("--skip-reference-time", action="store_true")
     parser.add_argument("--coverage", action="store_true", help="emit or refuse every program and check each emitted world")
     parser.add_argument("--out", default=None, help="write the coverage Markdown table to FILE (--coverage)")

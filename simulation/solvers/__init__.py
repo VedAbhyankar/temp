@@ -4,7 +4,7 @@ All core numerical engines live in this package with zero imports from `simulati
 `simulation.scene`, composing through `WorldState` and `WorldRunner`.
 """
 
-from simulation.solvers import action_ir, codegen, field_grid
+from simulation.solvers import action_ir, field_grid
 from simulation.solvers.state import (
     ActionTerm,
     CouplingTerm,
@@ -32,6 +32,5 @@ __all__ = [
     "WorldRunner",
     "WorldState",
     "action_ir",
-    "codegen",
     "field_grid",
 ]

@@ -1,4 +1,4 @@
-"""Tests for Project A: public SDK, CLI, MCP stdio server, C99 GaugeEnsemble, emit upgrades, and WorldState terms."""
+"""Tests for Project A: public SDK, CLI, MCP stdio server, GaugeEnsemble, Python emit, and WorldState terms."""
 
 from __future__ import annotations
 
@@ -69,7 +69,9 @@ def test_sdk_compile_and_reject_dimension_mismatch():
     assert bad.diagnostics[0].code.startswith("E")
 
 
-def test_sdk_run_reference_and_emitted_c_agree_with_cosine():
+def test_sdk_run_reference_and_emitted_py_agree_with_cosine():
+    import pytest
+
     ref = sdk.run_scene(HARMONIC_SCENE, backend="reference")
     assert ref.ok
     assert ref.answers
@@ -77,14 +79,22 @@ def test_sdk_run_reference_and_emitted_c_agree_with_cosine():
     exact = math.cos(2.0)  # omega = sqrt(4/1) = 2 rad/s at t = 1 s
     assert abs(x_ref["value"] - exact) < 1e-3
 
-    emitted = sdk.emit_scene(HARMONIC_SCENE, target="c")
+    emitted = sdk.emit_scene(HARMONIC_SCENE, target="python")
     assert emitted.ok
-    assert "fesetround" in emitted.source_code
+    assert emitted.backend == "emitted-py"
+    assert "def step(" in emitted.source_code
     assert emitted.instruction_count > 0
 
-    c_run = sdk.run_scene(HARMONIC_SCENE, backend="emitted-c")
-    assert c_run.ok
-    assert c_run.steps == 100
+    emitted_alias = sdk.emit_scene(HARMONIC_SCENE, target="emitted-py")
+    assert emitted_alias.ok and emitted_alias.source_code == emitted.source_code
+
+    with pytest.raises(ValueError):
+        sdk.emit_scene(HARMONIC_SCENE, target="unknown-target")
+
+    py_run = sdk.run_scene(HARMONIC_SCENE, backend="emitted-py")
+    assert py_run.ok
+    assert py_run.steps == 100
+    assert abs(py_run.observables["Bob.x.x"]["value"] - exact) < 1e-3
 
 
 def test_sdk_principles_and_theory_tree_epistemology():
@@ -135,17 +145,14 @@ def test_emit_unlocks_idealization_and_gravitation_worlds():
         assert res.emittable, f"{rel} should emit, got: {res.emit_reason}"
 
 
-def test_c99_gauge_ensemble_matches_python_and_world_state_ensemble_term():
-    c_ens = GaugeEnsemble(6, 2, "u1", _wilson(1.5), 1.0, 200, 50, seed=7, use_c=True)
-    p_ens = GaugeEnsemble(6, 2, "u1", _wilson(1.5), 1.0, 200, 50, seed=7, use_c=False)
-    c_ens.run()
-    p_ens.run()
-    assert c_ens.backend == "c99"
-    assert p_ens.backend == "python"
-    assert abs(c_ens.estimate(c_ens.plaquettes).mean - p_ens.estimate(p_ens.plaquettes).mean) < 0.02
+def test_gauge_ensemble_and_world_state_ensemble_term():
+    ens = GaugeEnsemble(6, 2, "u1", _wilson(1.5), 1.0, 200, 50, seed=7)
+    ens.run()
+    est = ens.estimate(ens.plaquettes)
+    assert 0.5 < est.mean < 0.7
 
     # EnsembleTerm integrated into unified WorldState + WorldRunner + regime_check
-    ens2 = GaugeEnsemble(6, 2, "z2", _wilson(0.8), 1.0, 250, 50, seed=3, use_c=True)
+    ens2 = GaugeEnsemble(6, 2, "z2", _wilson(0.8), 1.0, 250, 50, seed=3)
     state = WorldState()
     runner = WorldRunner(state, [EnsembleTerm("ising_gauge", ens2)])
     runner.run(steps=1, dt=1.0)
@@ -201,12 +208,24 @@ def test_mcp_server_full_jsonrpc_roundtrip():
             "jsonrpc": "2.0",
             "id": 4,
             "method": "tools/call",
-            "params": {"name": "physics_run", "arguments": {"source": HARMONIC_SCENE, "backend": "emitted-c"}},
+            "params": {"name": "physics_run", "arguments": {"source": HARMONIC_SCENE, "backend": "emitted-py"}},
         }
     )
     run_payload = json.loads(run_reply["result"]["content"][0]["text"])
     assert run_payload["ok"] is True
     assert run_payload["steps"] == 100
+
+    emit_reply = server.handle_message(
+        {
+            "jsonrpc": "2.0",
+            "id": 41,
+            "method": "tools/call",
+            "params": {"name": "physics_emit", "arguments": {"source": HARMONIC_SCENE, "target": "python"}},
+        }
+    )
+    emit_payload = json.loads(emit_reply["result"]["content"][0]["text"])
+    assert emit_payload["ok"] is True
+    assert "def step(" in emit_payload["source_code"]
 
     res_reply = server.handle_message(
         {
@@ -239,7 +258,7 @@ def test_cli_json_commands(capsys):
     assert json.dumps(sdk.list_datasets())
 
 
-def test_stiff_implicit_pde_wasm_emit_and_binary_world_state():
+def test_stiff_implicit_pde_python_emit_and_binary_world_state():
     from simulation.solvers.field_equation import FieldEquations
     from simulation.solvers.field_grid import Grid, derivative_symbol
     from simulation.solvers.state import FieldSlot
@@ -256,12 +275,12 @@ def test_stiff_implicit_pde_wasm_emit_and_binary_world_state():
     exact_cn = ((1.0 + 0.5 * z) / (1.0 - 0.5 * z)) ** 10
     assert abs(max(fe.values("u")) - exact_cn) < 1e-10
 
-    # Turning frame and log emission + WASM source target
+    # Turning frame and log emission + Python source target
     for rel in ("worlds/book/CENTRAL_FORCES.scene", "worlds/action/catalog/FOUCAULT_PENDULUM.scene"):
         res = sdk.compile_file(sdk.ROOT / rel)
         assert res.ok and res.emittable, (rel, res.emit_reason)
-    wasm_out = sdk.emit_scene(HARMONIC_SCENE, target="wasm")
-    assert wasm_out.ok and "WASM_EXPORT(steps)" in wasm_out.source_code
+    py_out = sdk.emit_scene(HARMONIC_SCENE, target="python")
+    assert py_out.ok and "def step(" in py_out.source_code
 
     # PES1 binary round-trip
     st = WorldState(
@@ -303,12 +322,12 @@ def test_workbench_http_api_and_pes1_binary_stream():
     status, _, _ = server.dispatch_request("GET", "/api/world?path=../../etc/passwd")
     assert status in (400, 403)
 
-    # Check, Run (reference + emitted-c), Emit (wasm), Principles, Theory
+    # Check, Run (reference + emitted-py), Emit (python), Principles, Theory
     req_json = json.dumps({"source": HARMONIC_SCENE, "file": "<workbench>.scene"}).encode("utf-8")
     status, _, body = server.dispatch_request("POST", "/api/check", req_json)
     assert status == 200 and json.loads(body)["emittable"] is True
 
-    run_req = json.dumps({"source": HARMONIC_SCENE, "backend": "emitted-c", "max_frames": 40}).encode("utf-8")
+    run_req = json.dumps({"source": HARMONIC_SCENE, "backend": "emitted-py", "max_frames": 40}).encode("utf-8")
     status, _, body = server.dispatch_request("POST", "/api/run", run_req)
     run_res = json.loads(body)
     assert status == 200 and run_res["ok"] and run_res["pes1_frames"] > 10
@@ -324,9 +343,9 @@ def test_workbench_http_api_and_pes1_binary_stream():
     ref_frames = server.decode_pes1_stream(stream)
     assert len(ref_frames) >= 10 and "Bob" in ref_frames[-1].coords
 
-    emit_req = json.dumps({"source": HARMONIC_SCENE, "target": "wasm"}).encode("utf-8")
+    emit_req = json.dumps({"source": HARMONIC_SCENE, "target": "python"}).encode("utf-8")
     status, _, body = server.dispatch_request("POST", "/api/emit", emit_req)
-    assert status == 200 and "WASM_EXPORT(steps)" in json.loads(body)["source_code"]
+    assert status == 200 and "def step(" in json.loads(body)["source_code"]
 
     status, _, body = server.dispatch_request("POST", "/api/principles", req_json)
     assert status == 200 and json.loads(body)["ok"]

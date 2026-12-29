@@ -1,0 +1,27 @@
+scene "Relativistic Klein-Gordon wavepacket dispersion and subluminal group velocity"
+  description "Massive relativistic scalar density L = 1/2 (phi_t^2 / c^2 - phi_x^2 - mu^2 phi^2) demonstrating positive mass gap omega(0) = mu c and group velocity v_g = c^2 k / omega < c."
+
+tier 16a
+
+let light = 299792458 m/s
+let mu = 6 1/m
+let kappa = 1 J/m
+let k1 = 2 * pi / (1 m)
+
+axes 1
+step 2e-12 s
+
+grid line
+  domain from 0 m to 1 m
+  cells 64
+  boundary periodic
+  section 1 m^2
+field phi on line
+  start cos(k1 * x) + 0.5 * cos(3 * k1 * x)
+density massive_kg = 1 / 2 * kappa * (phi.t^2 / light^2 - phi.x^2 - mu^2 * phi^2)
+
+stop at 2e-8 s
+
+ask phi.spectrum
+ask omega_1 = light * sqrt(k1^2 + mu^2)
+ask group_speed_over_c = k1 / sqrt(k1^2 + mu^2)

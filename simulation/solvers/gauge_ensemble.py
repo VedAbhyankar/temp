@@ -5,7 +5,7 @@ Rev. D 10 (1974) 2445). The plaquette of a site and a plane mu < nu is the produ
 U_p = U_mu(x) U_nu(x + mu) U_mu(x + nu)^-1 U_nu(x)^-1, and a gauge-invariant action is a sum over the plaquettes of a
 function of P = Re tr U_p / n, the plaquette's normalized trace. The program writes that function as the Euclidean
 density of the row, in 1/m^3, reading `NAME.plaquette` for P; each plaquette carries the weight w of a cell (its
-volume times the section), as a site field's cell does (simulation/field_ensemble.py). Wilson's action is
+volume times the section), as a site field's cell does (simulation/solvers/field_ensemble.py). Wilson's action is
 beta (1 - P) per plaquette.
 
 The groups (A10.44):
@@ -23,26 +23,22 @@ Cabibbo-Marinari updates (Phys. Lett. B 119 (1982) 387) across the three embedde
 acceptance of one half during the thermalisation and fixed while measuring. For zN it is the heat-bath: the link takes
 each of the N values with probability exp(-S_k) / sum_j exp(-S_j), S_k the action of its plaquettes. A Metropolis flip
 of z2 is deterministic, and a fixed sweep order then keeps the chain in one class. The random numbers are a
-xoshiro256** generator seeded by splitmix64, compiled to C99 via `simulation.solvers.codegen.build_float_library` with a
-reference Python fallback, so a run is reproducible.
+xoshiro256** generator seeded by splitmix64 in pure Python, so a run is reproducible.
 
 `GaugeHiggsEnsemble` couples a fixed-length site Higgs field phi(x) to link gauge fields U_mu(x) for u1 and su2 under
 the Wilson-Higgs action S_E = beta sum_p (1 - P) - kappa sum_{x,mu} Re tr(phi(x)^dagger U_mu(x) phi(x + mu)) / n.
 
-Each sweep measures the mean P over the plaquettes and S_E over the plaquettes' count (or per site for GaugeHiggsEnsemble).
-The estimates carry the error sqrt(2 tau_int var / n), tau_int summed to Sokal's window (mathematics/spectral/montecarlo.py);
-a window that does not close within half the run is refused (A10.40).
+Each sweep measures the mean P over the plaquettes and S_E over the plaquettes' count (or per site for
+GaugeHiggsEnsemble). The estimates carry the error sqrt(2 tau_int var / n), tau_int summed to Sokal's window
+(mathematics/spectral/montecarlo.py); a window that does not close within half the run is refused (A10.40).
 """
 
 from __future__ import annotations
 
-import ctypes
 import math
 
-from mathematics.spectral import montecarlo
 from mathematics.analysis import symbolic as S
-from simulation.numrel.emit import c_expr
-from simulation.solvers.codegen import build_float_library
+from mathematics.spectral import montecarlo
 from simulation.solvers.field_grid import FieldWorldError, _f, _py, _to_symbolic
 
 GROUPS = ("u1", "su2", "su3")  # and zN for any N >= 2
@@ -55,733 +51,6 @@ SU3_ID = (
     0.0, 0.0, 0.0, 0.0, 1.0, 0.0,
 )
 _SU3_SUBGROUPS = ((0, 1), (0, 2), (1, 2))
-
-_C_KERNEL = r"""
-#include <math.h>
-#include <stdint.h>
-#include <stdlib.h>
-
-#ifndef M_PI
-#define M_PI 3.14159265358979323846
-#endif
-
-static uint64_t S0, S1, S2, S3;
-
-static uint64_t rotl64(uint64_t x, int k) {
-  return (x << k) | (x >> (64 - k));
-}
-
-static uint64_t next64(void) {
-  uint64_t r = rotl64(S1 * 5ULL, 7) * 9ULL;
-  uint64_t t = S1 << 17;
-  S2 ^= S0; S3 ^= S1; S1 ^= S2; S0 ^= S3; S2 ^= t; S3 = rotl64(S3, 45);
-  return r;
-}
-
-static double uniform01(void) {
-  return (double)(next64() >> 11) * (1.0 / 9007199254740992.0);
-}
-
-static uint64_t splitmix64(uint64_t *x) {
-  uint64_t z = (*x += 0x9e3779b97f4a7c15ULL);
-  z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
-  z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
-  return z ^ (z >> 31);
-}
-
-static double action_of(double p) {
-  return %(action_expr)s;
-}
-
-static void qmul(const double *a, const double *b, double *out) {
-  double a0 = a[0], a1 = a[1], a2 = a[2], a3 = a[3];
-  double b0 = b[0], b1 = b[1], b2 = b[2], b3 = b[3];
-  out[0] = a0 * b0 - a1 * b1 - a2 * b2 - a3 * b3;
-  out[1] = a0 * b1 + a1 * b0 + a2 * b3 - a3 * b2;
-  out[2] = a0 * b2 - a1 * b3 + a2 * b0 + a3 * b1;
-  out[3] = a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0;
-}
-
-static void qinv(const double *a, double *out) {
-  out[0] = a[0]; out[1] = -a[1]; out[2] = -a[2]; out[3] = -a[3];
-}
-
-static void su3_mul(const double *a, const double *b, double *out) {
-  for (int i = 0; i < 3; i++) {
-    for (int j = 0; j < 3; j++) {
-      double sr = 0.0, si = 0.0;
-      for (int k = 0; k < 3; k++) {
-        double ar = a[2 * (3 * i + k)], ai = a[2 * (3 * i + k) + 1];
-        double br = b[2 * (3 * k + j)], bi = b[2 * (3 * k + j) + 1];
-        sr += ar * br - ai * bi;
-        si += ar * bi + ai * br;
-      }
-      out[2 * (3 * i + j)] = sr;
-      out[2 * (3 * i + j) + 1] = si;
-    }
-  }
-}
-
-static void su3_dag(const double *a, double *out) {
-  for (int i = 0; i < 3; i++) {
-    for (int j = 0; j < 3; j++) {
-      out[2 * (3 * i + j)] = a[2 * (3 * j + i)];
-      out[2 * (3 * i + j) + 1] = -a[2 * (3 * j + i) + 1];
-    }
-  }
-}
-
-static double su3_re_trace_mul(const double *a, const double *b) {
-  double s = 0.0;
-  for (int i = 0; i < 3; i++) {
-    for (int j = 0; j < 3; j++) {
-      double ar = a[2 * (3 * i + j)], ai = a[2 * (3 * i + j) + 1];
-      double br = b[2 * (3 * j + i)], bi = b[2 * (3 * j + i) + 1];
-      s += ar * br - ai * bi;
-    }
-  }
-  return s / 3.0;
-}
-
-static void su3_reunitarize(double *m) {
-  double n0 = 0.0;
-  for (int j = 0; j < 6; j++) n0 += m[j] * m[j];
-  double inv0 = 1.0 / sqrt(n0);
-  for (int j = 0; j < 6; j++) m[j] *= inv0;
-
-  double dr = 0.0, di = 0.0;
-  for (int j = 0; j < 3; j++) {
-    double r0r = m[2 * j], r0i = m[2 * j + 1];
-    double r1r = m[6 + 2 * j], r1i = m[6 + 2 * j + 1];
-    dr += r0r * r1r + r0i * r1i;
-    di += r0r * r1i - r0i * r1r;
-  }
-  for (int j = 0; j < 3; j++) {
-    double r0r = m[2 * j], r0i = m[2 * j + 1];
-    m[6 + 2 * j] -= dr * r0r - di * r0i;
-    m[6 + 2 * j + 1] -= dr * r0i + di * r0r;
-  }
-  double n1 = 0.0;
-  for (int j = 0; j < 6; j++) n1 += m[6 + j] * m[6 + j];
-  double inv1 = 1.0 / sqrt(n1);
-  for (int j = 0; j < 6; j++) m[6 + j] *= inv1;
-
-  for (int c = 0; c < 3; c++) {
-    int a = (c + 1) % 3, b = (c + 2) % 3;
-    double a0r = m[2 * a], a0i = m[2 * a + 1];
-    double b0r = m[2 * b], b0i = m[2 * b + 1];
-    double a1r = m[6 + 2 * a], a1i = m[6 + 2 * a + 1];
-    double b1r = m[6 + 2 * b], b1i = m[6 + 2 * b + 1];
-    double xr = (a0r * b1r - a0i * b1i) - (b0r * a1r - b0i * a1i);
-    double xi = (a0r * b1i + a0i * b1r) - (b0r * a1i + b0i * a1r);
-    m[12 + 2 * c] = xr;
-    m[12 + 2 * c + 1] = -xi;
-  }
-  double n2 = 0.0;
-  for (int j = 0; j < 6; j++) n2 += m[12 + j] * m[12 + j];
-  double inv2 = 1.0 / sqrt(n2);
-  for (int j = 0; j < 6; j++) m[12 + j] *= inv2;
-}
-
-static double trace_u1(const double *u, const long *fwd, long sites, long x, int mu, int nu) {
-  long xm = fwd[(long)mu * sites + x];
-  long xn = fwd[(long)nu * sites + x];
-  return cos(u[(long)mu * sites + x] + u[(long)nu * sites + xm]
-             - u[(long)mu * sites + xn] - u[(long)nu * sites + x]);
-}
-
-static double trace_su2(const double *u, const long *fwd, long sites, long x, int mu, int nu) {
-  long xm = fwd[(long)mu * sites + x];
-  long xn = fwd[(long)nu * sites + x];
-  const double *u1 = u + 4L * ((long)mu * sites + x);
-  const double *u2 = u + 4L * ((long)nu * sites + xm);
-  const double *u3 = u + 4L * ((long)mu * sites + xn);
-  const double *u4 = u + 4L * ((long)nu * sites + x);
-  double t1[4], i3[4], i4[4], t2[4], res[4];
-  qmul(u1, u2, t1);
-  qinv(u3, i3);
-  qinv(u4, i4);
-  qmul(i3, i4, t2);
-  qmul(t1, t2, res);
-  return res[0];
-}
-
-static double trace_su3(const double *u, const long *fwd, long sites, long x, int mu, int nu) {
-  long xm = fwd[(long)mu * sites + x];
-  long xn = fwd[(long)nu * sites + x];
-  const double *u1 = u + 18L * ((long)mu * sites + x);
-  const double *u2 = u + 18L * ((long)nu * sites + xm);
-  const double *u3 = u + 18L * ((long)mu * sites + xn);
-  const double *u4 = u + 18L * ((long)nu * sites + x);
-  double t1[18], t2[18];
-  su3_mul(u1, u2, t1);
-  su3_mul(u4, u3, t2);
-  double s = 0.0;
-  for (int k = 0; k < 18; k++) s += t1[k] * t2[k];
-  return s / 3.0;
-}
-
-static double local_u1(const double *u, const long *fwd, const long *bwd, int dims, long sites, long x, int mu) {
-  double total = 0.0;
-  for (int nu = 0; nu < dims; nu++) {
-    if (nu == mu) continue;
-    int a = mu < nu ? mu : nu;
-    int b = mu < nu ? nu : mu;
-    total += action_of(trace_u1(u, fwd, sites, x, a, b));
-    total += action_of(trace_u1(u, fwd, sites, bwd[(long)nu * sites + x], a, b));
-  }
-  return total;
-}
-
-static double local_su2(const double *u, const long *fwd, const long *bwd, int dims, long sites, long x, int mu) {
-  double total = 0.0;
-  for (int nu = 0; nu < dims; nu++) {
-    if (nu == mu) continue;
-    int a = mu < nu ? mu : nu;
-    int b = mu < nu ? nu : mu;
-    total += action_of(trace_su2(u, fwd, sites, x, a, b));
-    total += action_of(trace_su2(u, fwd, sites, bwd[(long)nu * sites + x], a, b));
-  }
-  return total;
-}
-
-static long sweep_u1(double *u, const long *fwd, const long *bwd, int dims, long sites, double delta) {
-  long accepted = 0;
-  for (int mu = 0; mu < dims; mu++) {
-    double *row = u + (long)mu * sites;
-    for (long x = 0; x < sites; x++) {
-      double before = local_u1(u, fwd, bwd, dims, sites, x, mu);
-      double old = row[x];
-      row[x] = old + delta * (2.0 * uniform01() - 1.0);
-      double after = local_u1(u, fwd, bwd, dims, sites, x, mu);
-      double diff = after - before;
-      if (diff <= 0.0 || uniform01() < exp(-diff)) {
-        accepted++;
-      } else {
-        row[x] = old;
-      }
-    }
-  }
-  return accepted;
-}
-
-static long sweep_zn(double *u, const long *fwd, const long *bwd, int dims, long sites, int zn,
-                     double *local_buf, double *weights_buf) {
-  long accepted = 0;
-  const double step = 2.0 * M_PI / (double)zn;
-  for (int mu = 0; mu < dims; mu++) {
-    double *row = u + (long)mu * sites;
-    for (long x = 0; x < sites; x++) {
-      double old = row[x];
-      double low = 1e300;
-      for (int k = 0; k < zn; k++) {
-        row[x] = step * (double)k;
-        double val = local_u1(u, fwd, bwd, dims, sites, x, mu);
-        local_buf[k] = val;
-        if (val < low) low = val;
-      }
-      double wsum = 0.0;
-      for (int k = 0; k < zn; k++) {
-        weights_buf[k] = exp(low - local_buf[k]);
-        wsum += weights_buf[k];
-      }
-      double draw = uniform01() * wsum;
-      int chosen = 0;
-      double acc = weights_buf[0];
-      while (acc < draw && chosen < zn - 1) {
-        chosen++;
-        acc += weights_buf[chosen];
-      }
-      row[x] = step * (double)chosen;
-      if (fabs(remainder(row[x] - old, 2.0 * M_PI)) > 1e-9) {
-        accepted++;
-      }
-    }
-  }
-  return accepted;
-}
-
-static long sweep_su2(double *u, const long *fwd, const long *bwd, int dims, long sites, double delta) {
-  long accepted = 0;
-  for (int mu = 0; mu < dims; mu++) {
-    for (long x = 0; x < sites; x++) {
-      double *slot = u + 4L * ((long)mu * sites + x);
-      double before = local_su2(u, fwd, bwd, dims, sites, x, mu);
-      double old[4] = {slot[0], slot[1], slot[2], slot[3]};
-      double ru = uniform01();
-      double rv = uniform01();
-      double rw = uniform01();
-      double z = 2.0 * rv - 1.0;
-      double phi = 2.0 * M_PI * rw;
-      double q = 1.0 - z * z;
-      q = q > 0.0 ? sqrt(q) : 0.0;
-      double angle = delta * (2.0 * ru - 1.0);
-      double c = cos(angle), s = sin(angle);
-      double rot[4] = {c, s * q * cos(phi), s * q * sin(phi), s * z};
-      double prop[4];
-      qmul(rot, old, prop);
-      double norm = sqrt(prop[0] * prop[0] + prop[1] * prop[1] + prop[2] * prop[2] + prop[3] * prop[3]);
-      slot[0] = prop[0] / norm;
-      slot[1] = prop[1] / norm;
-      slot[2] = prop[2] / norm;
-      slot[3] = prop[3] / norm;
-      double after = local_su2(u, fwd, bwd, dims, sites, x, mu);
-      double diff = after - before;
-      if (diff <= 0.0 || uniform01() < exp(-diff)) {
-        accepted++;
-      } else {
-        slot[0] = old[0]; slot[1] = old[1]; slot[2] = old[2]; slot[3] = old[3];
-      }
-    }
-  }
-  return accepted;
-}
-
-static long sweep_su3(double *u, const long *fwd, const long *bwd, int dims, long sites,
-                      double delta, double *staples) {
-  long accepted = 0;
-  int nst = 2 * (dims - 1);
-  static const int SUB_A[3] = {0, 0, 1};
-  static const int SUB_B[3] = {1, 2, 2};
-  double t1[18], t2[18], prop[18];
-  for (int mu = 0; mu < dims; mu++) {
-    for (long x = 0; x < sites; x++) {
-      double *slot = u + 18L * ((long)mu * sites + x);
-      long xm = fwd[(long)mu * sites + x];
-      int si = 0;
-      for (int nu = 0; nu < dims; nu++) {
-        if (nu == mu) continue;
-        long xn = fwd[(long)nu * sites + x];
-        const double *ua = u + 18L * ((long)nu * sites + xm);
-        const double *ub = u + 18L * ((long)mu * sites + xn);
-        const double *uc = u + 18L * ((long)nu * sites + x);
-        su3_mul(uc, ub, t1);
-        su3_dag(t1, t2);
-        su3_mul(ua, t2, staples + 18L * si);
-        si++;
-
-        long xmn = bwd[(long)nu * sites + x];
-        long xmnm = fwd[(long)mu * sites + xmn];
-        const double *ba = u + 18L * ((long)nu * sites + xmnm);
-        const double *bb = u + 18L * ((long)mu * sites + xmn);
-        const double *bc = u + 18L * ((long)nu * sites + xmn);
-        su3_mul(bb, ba, t1);
-        su3_dag(t1, t2);
-        su3_mul(t2, bc, staples + 18L * si);
-        si++;
-      }
-      double before = 0.0;
-      for (int k = 0; k < nst; k++) {
-        before += action_of(su3_re_trace_mul(slot, staples + 18L * k));
-      }
-      for (int sub = 0; sub < 3; sub++) {
-        int a = SUB_A[sub], b = SUB_B[sub];
-        double ru = uniform01();
-        double rv = uniform01();
-        double rw = uniform01();
-        double z = 2.0 * rv - 1.0;
-        double phi = 2.0 * M_PI * rw;
-        double q = 1.0 - z * z;
-        q = q > 0.0 ? sqrt(q) : 0.0;
-        double angle = delta * (2.0 * ru - 1.0);
-        double c = cos(angle), s = sin(angle);
-        double a0 = c, a1 = s * q * cos(phi), a2 = s * q * sin(phi), a3 = s * z;
-        for (int k = 0; k < 18; k++) prop[k] = slot[k];
-        for (int j = 0; j < 3; j++) {
-          int ia = 2 * (3 * a + j), ib = 2 * (3 * b + j);
-          double uar = slot[ia], uai = slot[ia + 1];
-          double ubr = slot[ib], ubi = slot[ib + 1];
-          prop[ia] = (a0 * uar - a3 * uai) + (a2 * ubr - a1 * ubi);
-          prop[ia + 1] = (a0 * uai + a3 * uar) + (a2 * ubi + a1 * ubr);
-          prop[ib] = (-a2 * uar - a1 * uai) + (a0 * ubr + a3 * ubi);
-          prop[ib + 1] = (-a2 * uai + a1 * uar) + (a0 * ubi - a3 * ubr);
-        }
-        double after = 0.0;
-        for (int k = 0; k < nst; k++) {
-          after += action_of(su3_re_trace_mul(prop, staples + 18L * k));
-        }
-        double diff = after - before;
-        if (diff <= 0.0 || uniform01() < exp(-diff)) {
-          for (int k = 0; k < 18; k++) slot[k] = prop[k];
-          before = after;
-          accepted++;
-        }
-      }
-      su3_reunitarize(slot);
-    }
-  }
-  return accepted;
-}
-
-long gauge_run(int mode, int zn, int dims, long sites, const long *fwd, const long *bwd,
-               long thermalise, long n_sweeps, uint64_t seed,
-               double *u, double *plaquettes, double *actions, double *delta_out) {
-  uint64_t seed_state = seed;
-  S0 = splitmix64(&seed_state);
-  S1 = splitmix64(&seed_state);
-  S2 = splitmix64(&seed_state);
-  S3 = splitmix64(&seed_state);
-
-  double *local_buf = NULL;
-  double *weights_buf = NULL;
-  double *staples_buf = NULL;
-  if (mode == 1) {
-    local_buf = (double *)malloc(sizeof(double) * (size_t)zn);
-    weights_buf = (double *)malloc(sizeof(double) * (size_t)zn);
-    if (!local_buf || !weights_buf) {
-      free(local_buf);
-      free(weights_buf);
-      return -1;
-    }
-  } else if (mode == 3) {
-    staples_buf = (double *)malloc(sizeof(double) * 18U * (size_t)(2 * (dims - 1)));
-    if (!staples_buf) {
-      return -1;
-    }
-  }
-
-  double delta = 1.0;
-  long links = (long)dims * sites;
-  long proposals = (mode == 3) ? (3L * links) : links;
-  long done = 0;
-  while (done < thermalise) {
-    long chunk = thermalise - done;
-    if (chunk > 50) chunk = 50;
-    long acc = 0;
-    for (long k = 0; k < chunk; k++) {
-      if (mode == 0) acc += sweep_u1(u, fwd, bwd, dims, sites, delta);
-      else if (mode == 1) acc += sweep_zn(u, fwd, bwd, dims, sites, zn, local_buf, weights_buf);
-      else if (mode == 2) acc += sweep_su2(u, fwd, bwd, dims, sites, delta);
-      else acc += sweep_su3(u, fwd, bwd, dims, sites, delta, staples_buf);
-    }
-    if (mode != 1) {
-      double ratio = ((double)acc / (double)(chunk * proposals)) / 0.5;
-      if (ratio < 0.5) ratio = 0.5;
-      if (ratio > 2.0) ratio = 2.0;
-      delta *= ratio;
-      if (delta > M_PI) delta = M_PI;
-    }
-    done += chunk;
-  }
-
-  *delta_out = delta;
-  long nplanes = (long)dims * (dims - 1) / 2;
-  double count = (double)(sites * nplanes);
-  long total_acc = 0;
-  for (long s = 0; s < n_sweeps; s++) {
-    if (mode == 0) total_acc += sweep_u1(u, fwd, bwd, dims, sites, delta);
-    else if (mode == 1) total_acc += sweep_zn(u, fwd, bwd, dims, sites, zn, local_buf, weights_buf);
-    else if (mode == 2) total_acc += sweep_su2(u, fwd, bwd, dims, sites, delta);
-    else total_acc += sweep_su3(u, fwd, bwd, dims, sites, delta, staples_buf);
-
-    double psum = 0.0, asum = 0.0;
-    for (long x = 0; x < sites; x++) {
-      for (int m = 0; m < dims; m++) {
-        for (int n = m + 1; n < dims; n++) {
-          double tr;
-          if (mode == 2) tr = trace_su2(u, fwd, sites, x, m, n);
-          else if (mode == 3) tr = trace_su3(u, fwd, sites, x, m, n);
-          else tr = trace_u1(u, fwd, sites, x, m, n);
-          psum += tr;
-          asum += action_of(tr);
-        }
-      }
-    }
-    plaquettes[s] = psum / count;
-    actions[s] = asum / count;
-  }
-
-  free(local_buf);
-  free(weights_buf);
-  free(staples_buf);
-  return total_acc;
-}
-"""
-
-_C_HIGGS_KERNEL = r"""
-#include <math.h>
-#include <stdint.h>
-
-#ifndef M_PI
-#define M_PI 3.14159265358979323846
-#endif
-
-static uint64_t H0, H1, H2, H3;
-
-static uint64_t h_rotl64(uint64_t x, int k) {
-  return (x << k) | (x >> (64 - k));
-}
-
-static uint64_t h_next64(void) {
-  uint64_t r = h_rotl64(H1 * 5ULL, 7) * 9ULL;
-  uint64_t t = H1 << 17;
-  H2 ^= H0; H3 ^= H1; H1 ^= H2; H0 ^= H3; H2 ^= t; H3 = h_rotl64(H3, 45);
-  return r;
-}
-
-static double h_uniform01(void) {
-  return (double)(h_next64() >> 11) * (1.0 / 9007199254740992.0);
-}
-
-static uint64_t h_splitmix64(uint64_t *x) {
-  uint64_t z = (*x += 0x9e3779b97f4a7c15ULL);
-  z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
-  z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
-  return z ^ (z >> 31);
-}
-
-static void h_qmul(const double *a, const double *b, double *out) {
-  double a0 = a[0], a1 = a[1], a2 = a[2], a3 = a[3];
-  double b0 = b[0], b1 = b[1], b2 = b[2], b3 = b[3];
-  out[0] = a0 * b0 - a1 * b1 - a2 * b2 - a3 * b3;
-  out[1] = a0 * b1 + a1 * b0 + a2 * b3 - a3 * b2;
-  out[2] = a0 * b2 - a1 * b3 + a2 * b0 + a3 * b1;
-  out[3] = a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0;
-}
-
-static void h_qinv(const double *a, double *out) {
-  out[0] = a[0]; out[1] = -a[1]; out[2] = -a[2]; out[3] = -a[3];
-}
-
-static void h_propose_su2(const double *old, double delta, double *out) {
-  double ru = h_uniform01();
-  double rv = h_uniform01();
-  double rw = h_uniform01();
-  double z = 2.0 * rv - 1.0;
-  double phi = 2.0 * M_PI * rw;
-  double q = 1.0 - z * z;
-  q = q > 0.0 ? sqrt(q) : 0.0;
-  double angle = delta * (2.0 * ru - 1.0);
-  double c = cos(angle), s = sin(angle);
-  double rot[4] = {c, s * q * cos(phi), s * q * sin(phi), s * z};
-  double prop[4];
-  h_qmul(rot, old, prop);
-  double norm = sqrt(prop[0] * prop[0] + prop[1] * prop[1] + prop[2] * prop[2] + prop[3] * prop[3]);
-  out[0] = prop[0] / norm;
-  out[1] = prop[1] / norm;
-  out[2] = prop[2] / norm;
-  out[3] = prop[3] / norm;
-}
-
-static double h_trace_u1(const double *u, const long *fwd, long sites, long x, int mu, int nu) {
-  long xm = fwd[(long)mu * sites + x];
-  long xn = fwd[(long)nu * sites + x];
-  return cos(u[(long)mu * sites + x] + u[(long)nu * sites + xm]
-             - u[(long)mu * sites + xn] - u[(long)nu * sites + x]);
-}
-
-static double h_trace_su2(const double *u, const long *fwd, long sites, long x, int mu, int nu) {
-  long xm = fwd[(long)mu * sites + x];
-  long xn = fwd[(long)nu * sites + x];
-  const double *u1 = u + 4L * ((long)mu * sites + x);
-  const double *u2 = u + 4L * ((long)nu * sites + xm);
-  const double *u3 = u + 4L * ((long)mu * sites + xn);
-  const double *u4 = u + 4L * ((long)nu * sites + x);
-  double t1[4], i3[4], i4[4], t2[4], res[4];
-  h_qmul(u1, u2, t1);
-  h_qinv(u3, i3);
-  h_qinv(u4, i4);
-  h_qmul(i3, i4, t2);
-  h_qmul(t1, t2, res);
-  return res[0];
-}
-
-static double h_hop_u1(const double *u, const double *phi, const long *fwd, long sites, long x, int mu) {
-  long xm = fwd[(long)mu * sites + x];
-  return cos(u[(long)mu * sites + x] + phi[xm] - phi[x]);
-}
-
-static double h_hop_su2(const double *u, const double *phi, const long *fwd, long sites, long x, int mu) {
-  long xm = fwd[(long)mu * sites + x];
-  double px_inv[4], t1[4], res[4];
-  h_qinv(phi + 4L * x, px_inv);
-  h_qmul(px_inv, u + 4L * ((long)mu * sites + x), t1);
-  h_qmul(t1, phi + 4L * xm, res);
-  return res[0];
-}
-
-static double h_local_link_u1(const double *u, const double *phi, const long *fwd, const long *bwd,
-                              int dims, long sites, long x, int mu, double beta, double kappa) {
-  double total = 0.0;
-  for (int nu = 0; nu < dims; nu++) {
-    if (nu == mu) continue;
-    int a = mu < nu ? mu : nu;
-    int b = mu < nu ? nu : mu;
-    total += beta * (1.0 - h_trace_u1(u, fwd, sites, x, a, b));
-    total += beta * (1.0 - h_trace_u1(u, fwd, sites, bwd[(long)nu * sites + x], a, b));
-  }
-  total -= kappa * h_hop_u1(u, phi, fwd, sites, x, mu);
-  return total;
-}
-
-static double h_local_link_su2(const double *u, const double *phi, const long *fwd, const long *bwd,
-                               int dims, long sites, long x, int mu, double beta, double kappa) {
-  double total = 0.0;
-  for (int nu = 0; nu < dims; nu++) {
-    if (nu == mu) continue;
-    int a = mu < nu ? mu : nu;
-    int b = mu < nu ? nu : mu;
-    total += beta * (1.0 - h_trace_su2(u, fwd, sites, x, a, b));
-    total += beta * (1.0 - h_trace_su2(u, fwd, sites, bwd[(long)nu * sites + x], a, b));
-  }
-  total -= kappa * h_hop_su2(u, phi, fwd, sites, x, mu);
-  return total;
-}
-
-static double h_local_site_u1(const double *u, const double *phi, const long *fwd, const long *bwd,
-                              int dims, long sites, long x, double kappa) {
-  double total = 0.0;
-  for (int mu = 0; mu < dims; mu++) {
-    total -= kappa * h_hop_u1(u, phi, fwd, sites, x, mu);
-    total -= kappa * h_hop_u1(u, phi, fwd, sites, bwd[(long)mu * sites + x], mu);
-  }
-  return total;
-}
-
-static double h_local_site_su2(const double *u, const double *phi, const long *fwd, const long *bwd,
-                               int dims, long sites, long x, double kappa) {
-  double total = 0.0;
-  for (int mu = 0; mu < dims; mu++) {
-    total -= kappa * h_hop_su2(u, phi, fwd, sites, x, mu);
-    total -= kappa * h_hop_su2(u, phi, fwd, sites, bwd[(long)mu * sites + x], mu);
-  }
-  return total;
-}
-
-static void h_sweep_u1(double *u, double *phi, const long *fwd, const long *bwd, int dims, long sites,
-                       double beta, double kappa, double delta_u, double delta_phi,
-                       long *acc_u, long *acc_phi) {
-  for (int mu = 0; mu < dims; mu++) {
-    double *row = u + (long)mu * sites;
-    for (long x = 0; x < sites; x++) {
-      double before = h_local_link_u1(u, phi, fwd, bwd, dims, sites, x, mu, beta, kappa);
-      double old = row[x];
-      row[x] = old + delta_u * (2.0 * h_uniform01() - 1.0);
-      double after = h_local_link_u1(u, phi, fwd, bwd, dims, sites, x, mu, beta, kappa);
-      double diff = after - before;
-      if (diff <= 0.0 || h_uniform01() < exp(-diff)) {
-        (*acc_u)++;
-      } else {
-        row[x] = old;
-      }
-    }
-  }
-  for (long x = 0; x < sites; x++) {
-    double before = h_local_site_u1(u, phi, fwd, bwd, dims, sites, x, kappa);
-    double old = phi[x];
-    phi[x] = old + delta_phi * (2.0 * h_uniform01() - 1.0);
-    double after = h_local_site_u1(u, phi, fwd, bwd, dims, sites, x, kappa);
-    double diff = after - before;
-    if (diff <= 0.0 || h_uniform01() < exp(-diff)) {
-      (*acc_phi)++;
-    } else {
-      phi[x] = old;
-    }
-  }
-}
-
-static void h_sweep_su2(double *u, double *phi, const long *fwd, const long *bwd, int dims, long sites,
-                        double beta, double kappa, double delta_u, double delta_phi,
-                        long *acc_u, long *acc_phi) {
-  for (int mu = 0; mu < dims; mu++) {
-    for (long x = 0; x < sites; x++) {
-      double *slot = u + 4L * ((long)mu * sites + x);
-      double before = h_local_link_su2(u, phi, fwd, bwd, dims, sites, x, mu, beta, kappa);
-      double old[4] = {slot[0], slot[1], slot[2], slot[3]};
-      h_propose_su2(old, delta_u, slot);
-      double after = h_local_link_su2(u, phi, fwd, bwd, dims, sites, x, mu, beta, kappa);
-      double diff = after - before;
-      if (diff <= 0.0 || h_uniform01() < exp(-diff)) {
-        (*acc_u)++;
-      } else {
-        slot[0] = old[0]; slot[1] = old[1]; slot[2] = old[2]; slot[3] = old[3];
-      }
-    }
-  }
-  for (long x = 0; x < sites; x++) {
-    double *slot = phi + 4L * x;
-    double before = h_local_site_su2(u, phi, fwd, bwd, dims, sites, x, kappa);
-    double old[4] = {slot[0], slot[1], slot[2], slot[3]};
-    h_propose_su2(old, delta_phi, slot);
-    double after = h_local_site_su2(u, phi, fwd, bwd, dims, sites, x, kappa);
-    double diff = after - before;
-    if (diff <= 0.0 || h_uniform01() < exp(-diff)) {
-      (*acc_phi)++;
-    } else {
-      slot[0] = old[0]; slot[1] = old[1]; slot[2] = old[2]; slot[3] = old[3];
-    }
-  }
-}
-
-void gauge_higgs_run(int mode, int dims, long sites, const long *fwd, const long *bwd,
-                     double beta, double kappa, long thermalise, long n_sweeps, uint64_t seed,
-                     double *u, double *phi,
-                     double *plaquettes, double *link_higgs, double *actions,
-                     double *delta_out, long *acc_out) {
-  uint64_t seed_state = seed;
-  H0 = h_splitmix64(&seed_state);
-  H1 = h_splitmix64(&seed_state);
-  H2 = h_splitmix64(&seed_state);
-  H3 = h_splitmix64(&seed_state);
-
-  double delta_u = 1.0, delta_phi = 1.0;
-  long links = (long)dims * sites;
-  long done = 0;
-  while (done < thermalise) {
-    long chunk = thermalise - done;
-    if (chunk > 50) chunk = 50;
-    long au = 0, ap = 0;
-    for (long k = 0; k < chunk; k++) {
-      if (mode == 0) h_sweep_u1(u, phi, fwd, bwd, dims, sites, beta, kappa, delta_u, delta_phi, &au, &ap);
-      else h_sweep_su2(u, phi, fwd, bwd, dims, sites, beta, kappa, delta_u, delta_phi, &au, &ap);
-    }
-    double ru = ((double)au / (double)(chunk * links)) / 0.5;
-    if (ru < 0.5) ru = 0.5;
-    if (ru > 2.0) ru = 2.0;
-    delta_u *= ru;
-    if (delta_u > M_PI) delta_u = M_PI;
-
-    double rp = ((double)ap / (double)(chunk * sites)) / 0.5;
-    if (rp < 0.5) rp = 0.5;
-    if (rp > 2.0) rp = 2.0;
-    delta_phi *= rp;
-    if (delta_phi > M_PI) delta_phi = M_PI;
-    done += chunk;
-  }
-
-  delta_out[0] = delta_u;
-  delta_out[1] = delta_phi;
-  long nplanes = (long)dims * (dims - 1) / 2;
-  double pcount = (double)(sites * nplanes);
-  double lcount = (double)links;
-  long total_au = 0, total_ap = 0;
-
-  for (long s = 0; s < n_sweeps; s++) {
-    if (mode == 0) h_sweep_u1(u, phi, fwd, bwd, dims, sites, beta, kappa, delta_u, delta_phi, &total_au, &total_ap);
-    else h_sweep_su2(u, phi, fwd, bwd, dims, sites, beta, kappa, delta_u, delta_phi, &total_au, &total_ap);
-
-    double psum = 0.0, lsum = 0.0;
-    for (long x = 0; x < sites; x++) {
-      for (int m = 0; m < dims; m++) {
-        lsum += (mode == 0) ? h_hop_u1(u, phi, fwd, sites, x, m) : h_hop_su2(u, phi, fwd, sites, x, m);
-        for (int n = m + 1; n < dims; n++) {
-          psum += (mode == 0) ? h_trace_u1(u, fwd, sites, x, m, n) : h_trace_su2(u, fwd, sites, x, m, n);
-        }
-      }
-    }
-    double pmean = psum / pcount;
-    double lmean = lsum / lcount;
-    plaquettes[s] = pmean;
-    link_higgs[s] = lmean;
-    actions[s] = (beta * (pcount - psum) - kappa * lsum) / (double)sites;
-  }
-
-  acc_out[0] = total_au;
-  acc_out[1] = total_ap;
-}
-"""
-
-_HIGGS_FN = None
 
 
 def _splitmix(x):
@@ -803,15 +72,15 @@ class _Random:
 
     def next(self):
         s0, s1, s2, s3 = self.s
-        rot = lambda v, k: ((v << k) | (v >> (64 - k))) & MASK  # noqa: E731
-        r = (rot((s1 * 5) & MASK, 7) * 9) & MASK
+        t5 = (s1 * 5) & MASK
+        r = ((((t5 << 7) | (t5 >> 57)) & MASK) * 9) & MASK
         t = (s1 << 17) & MASK
         s2 ^= s0
         s3 ^= s1
         s1 ^= s2
         s0 ^= s3
         s2 ^= t
-        s3 = rot(s3, 45)
+        s3 = ((s3 << 45) | (s3 >> 19)) & MASK
         self.s = [s0, s1, s2, s3]
         return r
 
@@ -938,61 +207,6 @@ def su3_det(u):
     )
 
 
-def _compile_kernel(expr):
-    """Compile the plaquette action expression and sweep loops into a cached C99 shared library."""
-    action_expr = c_expr(expr, lambda _: "p")
-    source = _C_KERNEL.replace("%(action_expr)s", action_expr)
-    lib = build_float_library(source)
-    fn = lib.gauge_run
-    fn.argtypes = [
-        ctypes.c_int,
-        ctypes.c_int,
-        ctypes.c_int,
-        ctypes.c_long,
-        ctypes.POINTER(ctypes.c_long),
-        ctypes.POINTER(ctypes.c_long),
-        ctypes.c_long,
-        ctypes.c_long,
-        ctypes.c_uint64,
-        ctypes.POINTER(ctypes.c_double),
-        ctypes.POINTER(ctypes.c_double),
-        ctypes.POINTER(ctypes.c_double),
-        ctypes.POINTER(ctypes.c_double),
-    ]
-    fn.restype = ctypes.c_long
-    return fn
-
-
-def _compile_higgs_kernel():
-    """Compile the coupled Wilson-Higgs sweep kernel into a cached C99 shared library."""
-    global _HIGGS_FN
-    if _HIGGS_FN is None:
-        lib = build_float_library(_C_HIGGS_KERNEL)
-        fn = lib.gauge_higgs_run
-        fn.argtypes = [
-            ctypes.c_int,
-            ctypes.c_int,
-            ctypes.c_long,
-            ctypes.POINTER(ctypes.c_long),
-            ctypes.POINTER(ctypes.c_long),
-            ctypes.c_double,
-            ctypes.c_double,
-            ctypes.c_long,
-            ctypes.c_long,
-            ctypes.c_uint64,
-            ctypes.POINTER(ctypes.c_double),
-            ctypes.POINTER(ctypes.c_double),
-            ctypes.POINTER(ctypes.c_double),
-            ctypes.POINTER(ctypes.c_double),
-            ctypes.POINTER(ctypes.c_double),
-            ctypes.POINTER(ctypes.c_double),
-            ctypes.POINTER(ctypes.c_long),
-        ]
-        fn.restype = None
-        _HIGGS_FN = fn
-    return _HIGGS_FN
-
-
 class GaugeEnsemble:
     """Links of one periodic lattice, sampled with exp(-S_E), S_E = sum over the plaquettes of w L_E(P)."""
 
@@ -1011,7 +225,7 @@ class GaugeEnsemble:
         name="the lattice gauge field",
         link="U",
         *,
-        use_c=True,
+        use_c=False,
     ):
         if dims < 2:  # A10.44: a plaquette needs two axes
             raise FieldWorldError("A10.44", f"a lattice gauge field needs two axes or more (got {dims})")
@@ -1035,6 +249,8 @@ class GaugeEnsemble:
         self.sites = side ** dims
         self._weighted_expr = S.multiply(S.number(weight), density)
         self.term = _py(self._weighted_expr)
+        self._term_fn = self.term[0]
+        self._env = {PLAQUETTE: 0.0}
         self.n_sweeps, self.thermalise, self.seed = int(sweeps), int(thermalise), int(seed)
         self.use_c = bool(use_c)
         self.backend = "python"
@@ -1047,6 +263,12 @@ class GaugeEnsemble:
             unit = 0.0
         self.U = [[unit] * self.sites for _ in range(dims)]  # a cold start: every link the identity
         self.planes = [(m, n) for m in range(dims) for n in range(m + 1, dims)]
+        self._fwd = [[self.shift(x, mu, 1) for x in range(self.sites)] for mu in range(dims)]
+        self._bwd = [[self.shift(x, mu, -1) for x in range(self.sites)] for mu in range(dims)]
+        self._staples_table = [
+            [tuple(self._build_staples(x, mu)) for x in range(self.sites)]
+            for mu in range(dims)
+        ]
         self.done = False
         self.bodies, self.components = [], [link]
 
@@ -1062,10 +284,20 @@ class GaugeEnsemble:
             out = out * self.side + c
         return out
 
+    def _build_staples(self, x, mu):
+        out = []
+        for nu in range(self.dims):
+            if nu == mu:
+                continue
+            a, b = (mu, nu) if mu < nu else (nu, mu)
+            out.append((x, a, b))
+            out.append((self._bwd[nu][x], a, b))
+        return out
+
     def trace(self, x, mu, nu):
         """P of the plaquette at x in the plane (mu, nu): Re tr U_p / n."""
         U = self.U
-        xm, xn = self.shift(x, mu), self.shift(x, nu)
+        xm, xn = self._fwd[mu][x], self._fwd[nu][x]
         if self.group == "su2":
             p = _qmul(_qmul(U[mu][x], U[nu][xm]), _qmul(_qinv(U[mu][xn]), _qinv(U[nu][x])))
             return p[0]
@@ -1076,31 +308,27 @@ class GaugeEnsemble:
         return math.cos(U[mu][x] + U[nu][xm] - U[mu][xn] - U[nu][x])
 
     def _s(self, p):
-        return self.term[0]({PLAQUETTE: p})
+        self._env[PLAQUETTE] = p
+        return self._term_fn(self._env)
 
     def _staples(self, x, mu):
         """The plaquettes that hold the link (x, mu): (site, plane) pairs, 2 (d - 1) of them."""
-        out = []
-        for nu in range(self.dims):
-            if nu == mu:
-                continue
-            a, b = (mu, nu) if mu < nu else (nu, mu)
-            out.append((x, a, b))
-            out.append((self.shift(x, nu, -1), a, b))
-        return out
+        return self._staples_table[mu][x]
 
     def _su3_staple_matrices(self, x, mu):
         """Return the 2 (d - 1) SU(3) staple matrices W such that Re tr(U_mu(x) W) / 3 gives each touching plaquette."""
         U = self.U
-        xm = self.shift(x, mu)
+        fwd = self._fwd
+        bwd = self._bwd
+        xm = fwd[mu][x]
         staples = []
         for nu in range(self.dims):
             if nu == mu:
                 continue
-            xn = self.shift(x, nu)
+            xn = fwd[nu][x]
             staples.append(_su3_mul(U[nu][xm], _su3_dag(_su3_mul(U[nu][x], U[mu][xn]))))
-            xmn = self.shift(x, nu, -1)
-            xmnm = self.shift(xmn, mu)
+            xmn = bwd[nu][x]
+            xmnm = fwd[mu][xmn]
             staples.append(_su3_mul(_su3_dag(_su3_mul(U[mu][xmn], U[nu][xmnm])), U[nu][xmn]))
         return staples
 
@@ -1119,8 +347,9 @@ class GaugeEnsemble:
         fixed order, leaves the chain in one class (a 3 x 3 torus at beta 0.5 gave P = 0.528 against the exact 0.4638)."""
         old = row[x]
         local = []
+        step = 2.0 * math.pi / self.N
         for k in range(self.N):
-            row[x] = 2.0 * math.pi * k / self.N
+            row[x] = step * k
             local.append(math.fsum(self._s(self.trace(*h)) for h in held))
         low = min(local)
         weights = [math.exp(low - a) for a in local]
@@ -1129,7 +358,7 @@ class GaugeEnsemble:
         while total < u and k < self.N - 1:
             k += 1
             total += weights[k]
-        row[x] = 2.0 * math.pi * k / self.N
+        row[x] = step * k
         return int(abs(math.remainder(row[x] - old, 2.0 * math.pi)) > 1e-9)
 
     def _sweep_su3(self, delta):
@@ -1174,10 +403,13 @@ class GaugeEnsemble:
         if self.group == "su3":
             return self._sweep_su3(delta)
         accepted = 0
+        rng = self.random
+        staples_table = self._staples_table
         for mu in range(self.dims):
             row = self.U[mu]
+            st_mu = staples_table[mu]
             for x in range(self.sites):
-                held = self._staples(x, mu)
+                held = st_mu[x]
                 if self.N is not None:  # A10.44: Z_N by heat-bath, the new value drawn from all N with weight exp(-S)
                     accepted += self._heat_bath(row, x, held)
                     continue
@@ -1186,97 +418,14 @@ class GaugeEnsemble:
                 row[x] = self._propose(old, delta)
                 after = math.fsum(self._s(self.trace(*h)) for h in held)
                 change = after - before
-                if change <= 0.0 or self.random.uniform() < math.exp(-change):
+                if change <= 0.0 or rng.uniform() < math.exp(-change):
                     accepted += 1
                 else:
                     row[x] = old
         return accepted
 
-    def _run_c(self):
-        fn = _compile_kernel(self._weighted_expr)
-        if self.N is not None:
-            mode = 1
-        elif self.group == "su2":
-            mode = 2
-        elif self.group == "su3":
-            mode = 3
-        else:
-            mode = 0
-        zn = self.N or 0
-        links = self.dims * self.sites
-        proposals = 3 * links if mode == 3 else links
-        fwd = (ctypes.c_long * links)(
-            *(self.shift(x, mu, 1) for mu in range(self.dims) for x in range(self.sites))
-        )
-        bwd = (ctypes.c_long * links)(
-            *(self.shift(x, mu, -1) for mu in range(self.dims) for x in range(self.sites))
-        )
-        if mode == 2:
-            flat = [c for mu in range(self.dims) for q in self.U[mu] for c in q]
-            u_buf = (ctypes.c_double * (4 * links))(*flat)
-        elif mode == 3:
-            flat = [c for mu in range(self.dims) for m in self.U[mu] for c in m]
-            u_buf = (ctypes.c_double * (18 * links))(*flat)
-        else:
-            flat = [float(v) for mu in range(self.dims) for v in self.U[mu]]
-            u_buf = (ctypes.c_double * links)(*flat)
-        plaq_buf = (ctypes.c_double * self.n_sweeps)()
-        act_buf = (ctypes.c_double * self.n_sweeps)()
-        delta_out = ctypes.c_double(1.0)
-
-        acc = fn(
-            mode,
-            zn,
-            self.dims,
-            self.sites,
-            fwd,
-            bwd,
-            self.thermalise,
-            self.n_sweeps,
-            self.seed & MASK,
-            u_buf,
-            plaq_buf,
-            act_buf,
-            ctypes.byref(delta_out),
-        )
-        if acc < 0:
-            raise MemoryError("gauge_run failed to allocate scratch buffers")
-
-        if mode == 2:
-            for mu in range(self.dims):
-                base = 4 * mu * self.sites
-                self.U[mu] = [
-                    (u_buf[base + 4 * x], u_buf[base + 4 * x + 1], u_buf[base + 4 * x + 2], u_buf[base + 4 * x + 3])
-                    for x in range(self.sites)
-                ]
-        elif mode == 3:
-            for mu in range(self.dims):
-                base = 18 * mu * self.sites
-                self.U[mu] = [
-                    tuple(u_buf[base + 18 * x + k] for k in range(18))
-                    for x in range(self.sites)
-                ]
-        else:
-            for mu in range(self.dims):
-                base = mu * self.sites
-                self.U[mu] = [u_buf[base + x] for x in range(self.sites)]
-
-        self.delta = float(delta_out.value)
-        self.plaquettes = list(plaq_buf)
-        self.actions = list(act_buf)
-        self.acceptance = acc / (self.n_sweeps * proposals)
-        self.backend = "c99"
-        self.done = True
-
     def run(self):
         """Thermalise with delta tuned toward an acceptance of one half, then measure each sweep (A10.39, A10.44)."""
-        if self.use_c:
-            try:
-                self._run_c()
-                return
-            except (OSError, RuntimeError):
-                pass
-
         links = self.dims * self.sites
         proposals = 3 * links if self.group == "su3" else links
         delta = 1.0
@@ -1356,7 +505,7 @@ class GaugeHiggsEnsemble:
         seed=1,
         name="the lattice gauge-Higgs field",
         *,
-        use_c=True,
+        use_c=False,
     ):
         if dims < 2:  # A10.44: a plaquette needs two axes
             raise FieldWorldError("A10.44", f"a lattice gauge-Higgs field needs two axes or more (got {dims})")
@@ -1375,6 +524,8 @@ class GaugeHiggsEnsemble:
         self.U = [[unit] * self.sites for _ in range(self.dims)]
         self.phi = [unit] * self.sites
         self.planes = [(m, n) for m in range(self.dims) for n in range(m + 1, self.dims)]
+        self._fwd = [[self.shift(x, mu, 1) for x in range(self.sites)] for mu in range(self.dims)]
+        self._bwd = [[self.shift(x, mu, -1) for x in range(self.sites)] for mu in range(self.dims)]
         self.done = False
         self.bodies, self.components = [], ["U", "phi"]
 
@@ -1392,7 +543,7 @@ class GaugeHiggsEnsemble:
     def trace(self, x, mu, nu):
         """Normalized plaquette trace Re tr U_p / n at site x in plane (mu, nu)."""
         U = self.U
-        xm, xn = self.shift(x, mu), self.shift(x, nu)
+        xm, xn = self._fwd[mu][x], self._fwd[nu][x]
         if self.group == "su2":
             p = _qmul(_qmul(U[mu][x], U[nu][xm]), _qmul(_qinv(U[mu][xn]), _qinv(U[nu][x])))
             return p[0]
@@ -1400,7 +551,7 @@ class GaugeHiggsEnsemble:
 
     def link_higgs_trace(self, x, mu):
         """Gauge-invariant hopping trace Re tr(phi(x)^dagger U_mu(x) phi(x + mu)) / n on link (x, mu)."""
-        xm = self.shift(x, mu)
+        xm = self._fwd[mu][x]
         if self.group == "su2":
             prod = _qmul(_qmul(_qinv(self.phi[x]), self.U[mu][x]), self.phi[xm])
             return prod[0]
@@ -1408,19 +559,21 @@ class GaugeHiggsEnsemble:
 
     def _local_link_action(self, x, mu):
         total = 0.0
+        bwd = self._bwd
         for nu in range(self.dims):
             if nu == mu:
                 continue
             a, b = (mu, nu) if mu < nu else (nu, mu)
             total += self.beta * (1.0 - self.trace(x, a, b))
-            total += self.beta * (1.0 - self.trace(self.shift(x, nu, -1), a, b))
+            total += self.beta * (1.0 - self.trace(bwd[nu][x], a, b))
         return total - self.kappa * self.link_higgs_trace(x, mu)
 
     def _local_site_action(self, x):
         total = 0.0
+        bwd = self._bwd
         for mu in range(self.dims):
             total -= self.kappa * self.link_higgs_trace(x, mu)
-            total -= self.kappa * self.link_higgs_trace(self.shift(x, mu, -1), mu)
+            total -= self.kappa * self.link_higgs_trace(bwd[mu][x], mu)
         return total
 
     def _propose(self, old, delta):
@@ -1431,6 +584,7 @@ class GaugeHiggsEnsemble:
     def sweep(self, delta_u, delta_phi):
         """One joint Metropolis sweep over all links and all site Higgs fields; returns (acc_u, acc_phi)."""
         acc_u = 0
+        rng = self.random
         for mu in range(self.dims):
             row = self.U[mu]
             for x in range(self.sites):
@@ -1439,7 +593,7 @@ class GaugeHiggsEnsemble:
                 row[x] = self._propose(old, delta_u)
                 after = self._local_link_action(x, mu)
                 diff = after - before
-                if diff <= 0.0 or self.random.uniform() < math.exp(-diff):
+                if diff <= 0.0 or rng.uniform() < math.exp(-diff):
                     acc_u += 1
                 else:
                     row[x] = old
@@ -1450,94 +604,14 @@ class GaugeHiggsEnsemble:
             self.phi[x] = self._propose(old, delta_phi)
             after = self._local_site_action(x)
             diff = after - before
-            if diff <= 0.0 or self.random.uniform() < math.exp(-diff):
+            if diff <= 0.0 or rng.uniform() < math.exp(-diff):
                 acc_phi += 1
             else:
                 self.phi[x] = old
         return acc_u, acc_phi
 
-    def _run_c(self):
-        fn = _compile_higgs_kernel()
-        mode = 1 if self.group == "su2" else 0
-        links = self.dims * self.sites
-        fwd = (ctypes.c_long * links)(
-            *(self.shift(x, mu, 1) for mu in range(self.dims) for x in range(self.sites))
-        )
-        bwd = (ctypes.c_long * links)(
-            *(self.shift(x, mu, -1) for mu in range(self.dims) for x in range(self.sites))
-        )
-        if mode == 1:
-            u_buf = (ctypes.c_double * (4 * links))(
-                *(c for mu in range(self.dims) for q in self.U[mu] for c in q)
-            )
-            phi_buf = (ctypes.c_double * (4 * self.sites))(*(c for q in self.phi for c in q))
-        else:
-            u_buf = (ctypes.c_double * links)(
-                *(float(v) for mu in range(self.dims) for v in self.U[mu])
-            )
-            phi_buf = (ctypes.c_double * self.sites)(*(float(v) for v in self.phi))
-        plaq_buf = (ctypes.c_double * self.n_sweeps)()
-        higgs_buf = (ctypes.c_double * self.n_sweeps)()
-        act_buf = (ctypes.c_double * self.n_sweeps)()
-        delta_out = (ctypes.c_double * 2)()
-        acc_out = (ctypes.c_long * 2)()
-
-        fn(
-            mode,
-            self.dims,
-            self.sites,
-            fwd,
-            bwd,
-            self.beta,
-            self.kappa,
-            self.thermalise,
-            self.n_sweeps,
-            self.seed & MASK,
-            u_buf,
-            phi_buf,
-            plaq_buf,
-            higgs_buf,
-            act_buf,
-            delta_out,
-            acc_out,
-        )
-
-        if mode == 1:
-            for mu in range(self.dims):
-                base = 4 * mu * self.sites
-                self.U[mu] = [
-                    (u_buf[base + 4 * x], u_buf[base + 4 * x + 1], u_buf[base + 4 * x + 2], u_buf[base + 4 * x + 3])
-                    for x in range(self.sites)
-                ]
-            self.phi = [
-                (phi_buf[4 * x], phi_buf[4 * x + 1], phi_buf[4 * x + 2], phi_buf[4 * x + 3])
-                for x in range(self.sites)
-            ]
-        else:
-            for mu in range(self.dims):
-                base = mu * self.sites
-                self.U[mu] = [u_buf[base + x] for x in range(self.sites)]
-            self.phi = [phi_buf[x] for x in range(self.sites)]
-
-        self.delta_u = float(delta_out[0])
-        self.delta_phi = float(delta_out[1])
-        self.plaquettes = list(plaq_buf)
-        self.link_higgs = list(higgs_buf)
-        self.actions = list(act_buf)
-        self.acceptance = acc_out[0] / (self.n_sweeps * links)
-        self.higgs_acceptance = acc_out[1] / (self.n_sweeps * self.sites)
-        self.backend = "c99"
-        self.done = True
-
     def run(self):
         """Thermalise link and site step sizes toward acceptance 0.5, then measure each sweep (A10.39, A10.44)."""
-        if self.use_c:
-            try:
-                self._run_c()
-                return
-            except (OSError, RuntimeError):
-                pass
-
         links = self.dims * self.sites
         delta_u, delta_phi = 1.0, 1.0
         done = 0

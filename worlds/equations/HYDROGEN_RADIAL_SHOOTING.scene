@@ -1,0 +1,26 @@
+scene "Radial Schrodinger equation for the hydrogen 1s bound state"
+  description "Integrates the dimensionless radial Schrodinger equation u''(r) = (-2/r - 2 E) u(r) in atomic units (a_0 = 1, E_h = 1) at the exact ground-state eigenvalue E = -1/2, verifying u(r) = r exp(-r) decay."
+
+tier 14b
+
+let r0 = 1e-3
+let energy = -0.5
+
+step 8 s
+
+variable r
+  start r0
+variable u
+  start r0 * exp(-r0)
+variable du
+  start (1 - r0) * exp(-r0)
+
+equation dr_step r.t = 1 / (1 s)
+equation du_step u.t = du / (1 s)
+equation d2u_step du.t = (-2 / r - 2 * energy) * u / (1 s)
+
+stop at 8 s
+
+ask r_end = r.value
+ask u_end = u.value
+ask exact_1s = r.value * exp(-r.value)

@@ -1,7 +1,7 @@
 """Gravitational waves read from the evolving spacetime: Psi4 on coordinate spheres, its spin-weight -2 modes, the
 strain and the radiated energy and momentum.
 
-Psi4 (diagnostics.c) is the Weyl scalar on a quasi-Kinnersley frame; far away it is the second time derivative of the
+Psi4 (diagnostics.py) is the Weyl scalar on a quasi-Kinnersley frame; far away it is the second time derivative of the
 strain, Psi4 = d^2/dt^2 (h_+ - i h_x) (Teukolsky's convention as used by Baker, Campanelli and Lousto 2002), with
 an error of order M/R from the finite radius R (an estimate: the next term of the peeling expansion), carried with
 each figure.
@@ -11,9 +11,11 @@ Modes: psi4_lm(t) = integral of Psi4 times the conjugate of -2Y_lm over the sphe
 is dE/dt = (R^2 / 16 pi) sum_lm |integral_0^t psi4_lm dt'|^2 (e.g. Ruiz, Alcubierre, Nunez & Takahashi 2008).
 """
 
+from array import array
 import cmath
-import ctypes
 import math
+
+from simulation.numrel import diagnostics
 
 
 def factorial(n):
@@ -76,10 +78,10 @@ class Sphere:
         self.ylm = {(l, m): [swsh(-2, l, m, th, ph).conjugate() for th, ph in self.angles]
                     for l in range(2, lmax + 1) for m in (range(-l, l + 1) if n_phi > 1 else [0])}
         n = len(self.points)
-        self.xs = (ctypes.c_double * n)(*[p[0] for p in self.points])
-        self.ys = (ctypes.c_double * n)(*[p[1] for p in self.points])
-        self.zs = (ctypes.c_double * n)(*[p[2] for p in self.points])
-        self.out = (ctypes.c_double * (2 * n))()
+        self.xs = array("d", (p[0] for p in self.points))
+        self.ys = array("d", (p[1] for p in self.points))
+        self.zs = array("d", (p[2] for p in self.points))
+        self.out = array("d", [0.0]) * (2 * n)
 
     def modes(self, psi4):
         return {lm: sum(w * p * y for w, p, y in zip(self.weights, psi4, ys)) for lm, ys in self.ylm.items()}
@@ -104,18 +106,16 @@ class Extractor:
     def __init__(self, st, radii, n_theta=24, n_phi=48, lmax=4):
         self.st = st
         self.spheres = [Sphere(r, n_theta, n_phi, lmax) for r in radii]
-        self.EB = (ctypes.c_double * (12 * st.npt))()
-        self.par = (ctypes.c_int * 57)(*_parities())
+        self.EB = array("d", [0.0]) * (12 * st.npt)
+        self.par = tuple(_parities())
         self.record = {r: [] for r in radii}   # radius -> [(t, {lm: psi4_lm})]
-        P = ctypes.POINTER(ctypes.c_double)
-        st.lib.nr_psi4_points.argtypes = [P, P, ctypes.POINTER(ctypes.c_int), ctypes.c_long, P, P, P, P]
 
     def __call__(self, st=None):
         st = self.st
-        st.lib.nr_weyl(st.U, self.EB)
+        diagnostics.weyl(st.core, st.U, self.EB)
         for sp in self.spheres:
             n = len(sp.points)
-            st.lib.nr_psi4_points(st.U, self.EB, self.par, ctypes.c_long(n), sp.xs, sp.ys, sp.zs, sp.out)
+            diagnostics.psi4_points(st.core, st.U, self.EB, self.par, sp.xs, sp.ys, sp.zs, sp.out)
             psi4 = [complex(sp.out[2 * q], sp.out[2 * q + 1]) for q in range(n)]
             self.record[sp.R].append((st.t, sp.modes(psi4)))
 
@@ -128,6 +128,7 @@ class Extractor:
         rec = self.record[radius]
         if len(rec) < 3:
             return 0.0, 0.0
+
         def total(step):
             pts = rec[::step]
             news = {lm: 0j for lm in pts[0][1]}
@@ -143,5 +144,6 @@ class Extractor:
                     E += 0.5 * dt * (power + prev)
                 prev = power
             return E
+
         e1, e2 = total(1), total(2)
         return e1, abs(e1 - e2)

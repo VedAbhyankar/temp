@@ -3,12 +3,12 @@ the PNG frames, waveforms and series as SVG. Dark marks on white. Reads the stat
 sampling it.
 """
 
-import ctypes
-import math
+from pathlib import Path
 import struct
 import subprocess
 import zlib
-from pathlib import Path
+
+from simulation.numrel import diagnostics
 
 # a light-to-dark sequential map (white, pale blue, blue, deep violet, near black), linear in each segment
 STOPS = [(0.0, (255, 255, 255)), (0.25, (198, 219, 239)), (0.5, (66, 146, 198)), (0.75, (84, 39, 143)),
@@ -39,16 +39,10 @@ def write_png(path, width, height, rgb):
 
 
 def sample(st, name, xs, ys, zs):
-    """A variable at many points (C interpolation, reflected into the evolved region)."""
+    """A variable at many points (tricubic interpolation, reflected into the evolved region)."""
     v = st.var(name)
-    n = len(xs)
-    X = (ctypes.c_double * n)(*xs)
-    Y = (ctypes.c_double * n)(*ys)
-    Z = (ctypes.c_double * n)(*zs)
-    out = (ctypes.c_double * n)()
-    par = (ctypes.c_int * 3)(*[st._keep[3][3 * v + a] for a in range(3)])
-    base = ctypes.cast(ctypes.addressof(st.U) + 8 * v * st.npt, ctypes.POINTER(ctypes.c_double))
-    st.lib.nr_interp(base, ctypes.c_int(1), par, ctypes.c_long(n), X, Y, Z, out)
+    par = (st.par[3 * v], st.par[3 * v + 1], st.par[3 * v + 2])
+    out = diagnostics.interp(st.core, st.U, 1, par, xs, ys, zs, offset=v * st.npt)
     return list(out)
 
 

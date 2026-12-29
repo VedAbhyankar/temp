@@ -1,4 +1,4 @@
-"""Physics verification tests for C99 2D Navier-Stokes Chorin projection and 1D/2D Crank-Nicolson quantum solvers."""
+"""Physics verification tests for pure-Python 2D Navier-Stokes Chorin projection and 1D/2D Crank-Nicolson quantum solvers."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import pytest
 
 from simulation.solvers.field_grid import FieldWorldError
 from simulation.solvers.fluid_projection import FluidProjection2D, lid_cavity, taylor_green
-from simulation.solvers.quantum_c99 import (
+from simulation.solvers.quantum import (
     QuantumWave1D,
     QuantumWave2D,
     gaussian_packet_1d,
@@ -18,27 +18,24 @@ from simulation.solvers.state import FluidProjectionTerm, WorldRunner, WorldStat
 
 
 def test_taylor_green_vortex_exact_decay_divergence_and_convergence():
-    """Verify exact Taylor-Green exponential energy decay, zero divergence, O(h^2) convergence, and C99/Python parity."""
+    """Verify exact Taylor-Green exponential energy decay, zero divergence, and O(h^2) convergence."""
     L = 2.0 * math.pi
     nu = 0.05
     u0 = 1.0
     k = 2.0 * math.pi / L
     t_end = 0.4
 
-    # C99 vs pure-Python parity on 16x16 grid
-    fg_c = taylor_green(16, 16, L=L, nu=nu, u0=u0, backend="c99")
-    fg_p = taylor_green(16, 16, L=L, nu=nu, u0=u0, backend="python")
-    assert fg_c.backend == "c99" and fg_p.backend == "python"
-    fg_c.advance(0.1, 0.005)
-    fg_p.advance(0.1, 0.005)
-    assert max(abs(a - b) for a, b in zip(fg_c.u, fg_p.u)) < 1e-11
-    assert max(abs(a - b) for a, b in zip(fg_c.v, fg_p.v)) < 1e-11
-    assert fg_c.max_divergence() < 1e-12
+    # Pure-Python divergence and backend check on 16x16 grid
+    fg = taylor_green(16, 16, L=L, nu=nu, u0=u0)
+    assert fg.backend == "python"
+    fg.advance(0.1, 0.005)
+    assert fg.max_divergence() < 1e-12
 
     # Spatial convergence check: 16x16 vs 32x32 against analytical E(t) = E(0) exp(-4 nu k^2 t)
     errors = []
     for n, dt in ((16, 0.005), (32, 0.0025)):
-        sim = taylor_green(n, n, L=L, nu=nu, u0=u0, backend="c99")
+        sim = taylor_green(n, n, L=L, nu=nu, u0=u0)
+        assert sim.backend == "python"
         e0 = sim.kinetic_energy()
         sim.advance(t_end, dt)
         assert sim.max_divergence() < 1e-10
@@ -60,8 +57,8 @@ def test_taylor_green_vortex_exact_decay_divergence_and_convergence():
 
 def test_lid_driven_cavity_recirculation_and_incompressibility():
     """Verify lid-driven cavity at Re = 100 produces a recirculating vortex with discrete div(u) < 1e-9."""
-    cav = lid_cavity(24, 24, L=1.0, nu=0.01, u_lid=1.0, backend="c99")
-    assert cav.backend == "c99"
+    cav = lid_cavity(24, 24, L=1.0, nu=0.01, u_lid=1.0)
+    assert cav.backend == "python"
     cav.advance(0.6, 0.002)
     assert cav.max_divergence() < 1e-9
     ke = cav.kinetic_energy()
@@ -79,11 +76,11 @@ def test_lid_driven_cavity_recirculation_and_incompressibility():
 
 def test_fluid_projection_refuses_unstable_step_and_wraps_world_state():
     """Verify A10.38 stability refusal and WorldRunner composition via FluidProjectionTerm."""
-    sim = taylor_green(16, 16, nu=0.2, backend="c99")
+    sim = taylor_green(16, 16, nu=0.2)
     with pytest.raises(FieldWorldError, match="A10.38"):
         sim.step(1.0)
 
-    term = FluidProjectionTerm("flow", taylor_green(16, 16, nu=0.05, backend="c99"))
+    term = FluidProjectionTerm("flow", taylor_green(16, 16, nu=0.05))
     state = WorldState()
     runner = WorldRunner(state, [term], splitting="strang")
     e0 = runner.energies()["flow"]
@@ -97,38 +94,32 @@ def test_fluid_projection_refuses_unstable_step_and_wraps_world_state():
 
 
 def test_quantum_1d_free_gaussian_dispersion_and_unitarity():
-    """Verify 1D Crank-Nicolson preserves unitarity, energy, drift x(t), and spreading sigma(t) across C99 and Python."""
+    """Verify 1D pure-Python Crank-Nicolson preserves unitarity, energy, drift x(t), and spreading sigma(t)."""
     m, hbar = 1.0, 1.0
     x0, sigma0, p0 = -2.0, 1.0, 1.5
     dt, steps = 0.005, 200
     t_end = dt * steps
 
-    q_c = gaussian_packet_1d(512, -16.0, 16.0, x0=x0, sigma0=sigma0, p0=p0, mass=m, hbar=hbar, backend="c99")
-    q_p = gaussian_packet_1d(512, -16.0, 16.0, x0=x0, sigma0=sigma0, p0=p0, mass=m, hbar=hbar, backend="python")
-    assert q_c.backend == "c99" and q_p.backend == "python"
-    e0 = q_c.expectation_energy().value
+    q = gaussian_packet_1d(512, -16.0, 16.0, x0=x0, sigma0=sigma0, p0=p0, mass=m, hbar=hbar)
+    assert q.backend == "python"
+    e0 = q.expectation_energy().value
 
-    q_c.step(dt, steps=steps)
-    q_p.step(dt, steps=steps)
-
-    # C99 matches pure-Python fallback to machine precision
-    max_diff = max(abs(a - b) for a, b in zip(q_c.psi, q_p.psi))
-    assert max_diff < 1e-12
+    q.step(dt, steps=steps)
 
     # Exact unitarity proven inside outward-rounded Quantity interval
-    norm_q = q_c.norm()
+    norm_q = q.norm()
     assert abs(norm_q.value - 1.0) < 1e-12
     assert norm_q.lower <= 1.0 <= norm_q.upper
 
     # Exact expectation energy conservation
-    e1 = q_c.expectation_energy().value
+    e1 = q.expectation_energy().value
     assert abs(e1 - e0) / abs(e0) < 1e-11
 
     # Analytical center x(t) = x0 + (p0/m) t and variance sigma(t)^2 = sigma0^2 + (hbar t / (2 m sigma0))^2
     x_exact = x0 + (p0 / m) * t_end
     sig_exact = math.sqrt(sigma0 * sigma0 + (hbar * t_end / (2.0 * m * sigma0)) ** 2)
-    assert abs(q_c.expectation_x().value - x_exact) < 5e-3
-    assert abs(q_c.spread_x().value - sig_exact) < 5e-3
+    assert abs(q.expectation_x().value - x_exact) < 5e-3
+    assert abs(q.spread_x().value - sig_exact) < 5e-3
 
 
 def test_quantum_1d_harmonic_coherent_state_and_periodic_bc():
@@ -150,8 +141,8 @@ def test_quantum_1d_harmonic_coherent_state_and_periodic_bc():
         mass=m,
         hbar=hbar,
         boundary="dirichlet",
-        backend="c99",
     )
+    assert osc.backend == "python"
     e_exact = 0.5 * hbar * omega + 0.5 * m * omega * omega * x0 * x0
     assert abs(osc.expectation_energy().value - e_exact) < 2e-3
 
@@ -171,8 +162,8 @@ def test_quantum_1d_harmonic_coherent_state_and_periodic_bc():
         mass=1.0,
         hbar=1.0,
         boundary="periodic",
-        backend="c99",
     )
+    assert ring.backend == "python"
     ring.step(0.01, steps=100)
     assert abs(ring.norm().value - 1.0) < 1e-12
 
@@ -197,9 +188,8 @@ def test_quantum_2d_adi_crank_nicolson_free_packet_and_oscillator():
         py0=-0.8,
         mass=m,
         hbar=hbar,
-        backend="c99",
     )
-    assert free2d.backend == "c99"
+    assert free2d.backend == "python"
     free2d.step(dt, steps=steps)
     assert abs(free2d.norm().value - 1.0) < 1e-12
     assert abs(free2d.expectation_x().value - (-1.0 + 1.2 * t_end)) < 3e-2
@@ -221,8 +211,8 @@ def test_quantum_2d_adi_crank_nicolson_free_packet_and_oscillator():
         potential=lambda x, y: 0.5 * m * omega * omega * (x * x + y * y),
         mass=m,
         hbar=hbar,
-        backend="c99",
     )
+    assert osc2d.backend == "python"
     osc2d.step(0.01, steps=50)
     t_osc = 0.5
     assert abs(osc2d.norm().value - 1.0) < 1e-12

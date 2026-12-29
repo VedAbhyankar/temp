@@ -14,7 +14,6 @@ Units: Heaviside-Lorentz with c = 1, so Coulomb's force is q1 q2 / (4 pi d^2) an
 """
 
 import argparse
-import ctypes
 import json
 import math
 import sys
@@ -25,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from physics.relativity.general.numerical.theories import electromagnetism  # noqa: E402
+from simulation.numrel import particles  # noqa: E402
 from simulation.numrel.render import series_svg  # noqa: E402
 from simulation.numrel.spacetime import Spacetime  # noqa: E402
 
@@ -83,8 +83,7 @@ def static(out):
     for h, R, ext in [(0.5, 2.0, 40), (0.25, 2.0, 40), (0.125, 2.0, 40), (0.25, 2.0, 80)]:
         d = 8.0
         st = pair(h, R, d, q, m, extent=ext)
-        rates = (ctypes.c_double * 12)()
-        st.lib.nr_body_rates(st.U, st.W, rates)
+        rates = particles.body_rates(st.core, st.U, st.W)
         F = q * q / (4 * math.pi * d * d)
         rows.append({"h": h, "R": R, "extent": ext, "d": d, "force": -rates[5], "coulomb": F,
                      "ratio": -rates[5] / F, "static_residual": st.static_history})
@@ -114,14 +113,11 @@ def larmor(out, h=0.25, T=80.0):
     st.add_field(th, {})
     st.build()
     st.solve_static(th, "A_t")
-    L = st.lib
-    L.nr_field_at.argtypes = [ctypes.POINTER(ctypes.c_double)] + [ctypes.c_double] * 3 + [ctypes.POINTER(ctypes.c_double)]
-    buf, rates = (ctypes.c_double * 9)(), (ctypes.c_double * 12)()
     radii, nth = [8.0, 12.0, 16.0], 48
     rec = {"h": h, "q": q, "R": R, "t": [], "z0": [], "z1": [], "flux": {str(r): [] for r in radii}}
 
     def watch(s):
-        L.nr_body_rates(s.U, s.W, rates)   # the fields' velocities of this slice (E reads them)
+        particles.body_rates(s.core, s.U, s.W)   # the fields' velocities of this slice (E reads them)
         rec["t"].append(s.t)
         rec["z0"].append(s.PS[2])
         rec["z1"].append(s.PS[8])
@@ -130,7 +126,7 @@ def larmor(out, h=0.25, T=80.0):
             for k in range(nth):
                 th_ = (k + 0.5) * math.pi / nth
                 x, z = r * math.sin(th_), r * math.cos(th_)
-                L.nr_field_at(s.U, x, 0.0, z, buf)
+                buf = particles.field_at(s.core, s.U, x, 0.0, z)
                 E, B = buf[0:3], buf[3:6]
                 Sx, Sz = E[1] * B[2] - E[2] * B[1], E[0] * B[1] - E[1] * B[0]
                 F += (Sx * x + Sz * z) / r * 2 * math.pi * r * r * math.sin(th_) * math.pi / nth

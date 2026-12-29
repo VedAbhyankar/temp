@@ -1,27 +1,29 @@
-"""A field theory's 3+1 equations (physics/relativity/general/numerical/action.py) written as C for the grid.
+"""A field theory's 3+1 equations (physics/relativity/general/numerical/action.py) evaluated in pure Python on the grid.
 
-For each theory the C reads, at every interior point, the symbols its expressions hold: the metric in 3+1 form
-from the BSSN state (gamma_ij = gt_ij / chi, gamma^ij = chi gt^ij, sqrt(gamma) = sqrt(det gt) chi^-3/2, and
-d_k gamma_ij = d_k gt_ij / chi - gt_ij d_k chi / chi^2), lapse, shift and their derivatives, the field's components
-and momenta and their first and second derivatives (the grid's fourth-order stencils); then writes d_t of each
-component and momentum, and adds the field's rho, S_i and S_ij to the sources gravity reads.
+For each theory the generated pure-Python kernel reads, at every interior point, the symbols its expressions hold:
+the metric in 3+1 form from the BSSN state (gamma_ij = gt_ij / chi, gamma^ij = chi gt^ij,
+sqrt(gamma) = sqrt(det gt) chi^-3/2, and d_k gamma_ij = d_k gt_ij / chi - gt_ij d_k chi / chi^2), lapse, shift and
+their derivatives, the field's components and momenta and their first and second derivatives (fourth-order stencils);
+then writes d_t of each component and momentum, and adds the field's rho, S_i and S_ij to the sources gravity reads.
 
 A field's second derivatives are the first-derivative stencil applied twice, along one axis as across two: then
-the discrete identities div curl = 0 and curl grad = 0 hold exactly in the interior (on a uniform grid), which keeps
-a gauge field's constraint from drifting near a steep source (the five-point d2/dx2 and D1 D1 differ at fifth order,
-and in the temporal gauge A grows linearly in time around a static charge, multiplying that difference).
+the discrete identities div curl = 0 and curl grad = 0 hold in the interior (on a uniform grid), keeping a gauge
+field's constraint from drifting near a steep source.
 
 The Lagrangian route (the default) runs in two passes: first the velocities v from M v = sqrt(gamma) Pi - b at each
 point (Gaussian elimination with partial pivoting on the n x n system), stored on the grid with their ghosts filled;
 then Euler-Lagrange's right side, which reads v and its stencils. Layout of a theory's grid variables: its components
-in order, then their momenta Pi in the same order (a vector's three components stay together for the cartoon's
-rotation).
+in order, then their momenta Pi in the same order.
 """
+
+from array import array
+import math
 
 from mathematics.analysis import symbolic as S
 from physics.relativity.general.numerical.action import AXES, PAIRS, pair
+from simulation.numrel import bssn_core as bc
 
-NGRAV = 24
+NGRAV = bc.NGRAV
 AX = "xyz"
 
 
@@ -33,7 +35,7 @@ def _num(r):
 
 
 def c_expr(e, name_of):
-    """An expression of mathematics.symbolic as C."""
+    """An expression of mathematics.symbolic formatted as a scalar expression string."""
     if e == S.ZERO:
         return "0.0"
     terms = []
@@ -76,17 +78,62 @@ def _factor(b, x, name_of):
     return f"pow({t}, {p / q!r})"
 
 
-def _cname(sym):
+def _pyname(sym):
     return "s_" + sym.replace("-", "m")
 
 
 def _rate():
     """d_t ln sqrt(gamma) = -alpha K + d_k beta^k + beta^k d_k ln sqrt(gamma)."""
     v = S.variable
-    dln = [S.multiply(S.number(S.rational(1, 2)), S.add(*[S.multiply(v("ginv_" + pair(a, b)), v(f"d{AXES[k]}_g_" + pair(a, b)))
-                                                       for a in range(3) for b in range(3)])) for k in range(3)]
-    return S.add(S.negate(S.multiply(v("alpha"), v("trK"))), *[v(f"d{AXES[k]}_beta_{AXES[k]}") for k in range(3)],
-                 *[S.multiply(v("beta_" + AXES[k]), dln[k]) for k in range(3)])
+    dln = [
+        S.multiply(
+            S.number(S.rational(1, 2)),
+            S.add(
+                *[
+                    S.multiply(v("ginv_" + pair(a, b)), v(f"d{AXES[k]}_g_" + pair(a, b)))
+                    for a in range(3)
+                    for b in range(3)
+                ]
+            ),
+        )
+        for k in range(3)
+    ]
+    return S.add(
+        S.negate(S.multiply(v("alpha"), v("trK"))),
+        *[v(f"d{AXES[k]}_beta_{AXES[k]}") for k in range(3)],
+        *[S.multiply(v("beta_" + AXES[k]), dln[k]) for k in range(3)],
+    )
+
+
+def _math_namespace():
+    ns = {
+        "array": array,
+        "abs": abs,
+        "fabs": math.fabs,
+        "pow": pow,
+        "sqrt": math.sqrt,
+        "sin": math.sin,
+        "cos": math.cos,
+        "tan": math.tan,
+        "asin": math.asin,
+        "acos": math.acos,
+        "atan": math.atan,
+        "sinh": math.sinh,
+        "cosh": math.cosh,
+        "tanh": math.tanh,
+        "exp": math.exp,
+        "log": math.log,
+        "d1": bc.d1,
+        "d11": bc.d11,
+        "deriv1": bc.deriv1,
+        "invert_sym": bc.invert_sym,
+        "CHI": bc.CHI,
+        "GXX": bc.GXX,
+        "TRK": bc.TRK,
+        "ALPHA": bc.ALPHA,
+        "BETAX": bc.BETAX,
+    }
+    return ns
 
 
 class MatterCode:
@@ -106,7 +153,13 @@ class MatterCode:
                     self._meta[n] = (th, f)
         self.nvel = nv
         self.diag_names = [(th.name, g) for th in theories for g in getattr(th, "constraints", {})]
-        self.c_source = self._source()
+        self.py_source = self._build_py_source()
+        ns = _math_namespace()
+        exec(compile(self.py_source, "<numrel_matter>", "exec"), ns)
+        self.velocities = ns["velocities"]
+        self.matter_all = ns["matter_all"]
+        self.matter_rest = ns["matter_rest"]
+        self.matter_diag = ns["matter_diag"]
 
     def parity(self, name, axis):
         th, f = self._meta[name]
@@ -117,169 +170,307 @@ class MatterCode:
         return th.kinds.get(f, 0)
 
     def var_index(self, theory, name):
-        return self.offset[theory.name] + (len(theory.dynamical) if name.startswith("Pi_") else 0) + \
-            theory.dynamical.index(name[3:] if name.startswith("Pi_") else name)
+        return (
+            self.offset[theory.name]
+            + (len(theory.dynamical) if name.startswith("Pi_") else 0)
+            + theory.dynamical.index(name[3:] if name.startswith("Pi_") else name)
+        )
 
     # ---- the symbols the grid can give -------------------------------------------------------------------------------
     def _decl(self):
-        decl = {"alpha": "U[ALPHA * NPT + p]", "trK": "U[TRK * NPT + p]", "sqrtg": "sqrt(det) * pow(chi, -1.5)"}
+        decl = {
+            "alpha": "U[ALPHA * npt + p]",
+            "trK": "U[TRK * npt + p]",
+            "sqrtg": "sqrt(det) * (chi ** -1.5)",
+        }
         for k, mu in enumerate("txyz"):
-            decl["J_" + mu] = f"(EXT ? EXT[{k}L * NPT + p] : 0.0)"
+            decl["J_" + mu] = f"(ext[{k} * npt + p] if ext is not None else 0.0)"
         for i in range(3):
-            decl["beta_" + AX[i]] = f"U[(BETAX + {i}) * NPT + p]"
+            decl["beta_" + AX[i]] = f"U[(BETAX + {i}) * npt + p]"
             decl[f"d{AX[i]}_alpha"] = f"dal[{i}]"
             for j in range(3):
                 decl[f"d{AX[i]}_beta_{AX[j]}"] = f"dbe[{j}][{i}]"
         for a, (i, j) in enumerate(PAIRS):
-            decl["g_" + pair(i, j)] = f"gt[{a}] / chi"
-            decl["ginv_" + pair(i, j)] = f"chi * gtu[{i}][{j}]"
+            decl["g_" + pair(i, j)] = f"(gt[{a}] / chi)"
+            decl["ginv_" + pair(i, j)] = f"(chi * gtu[{i}][{j}])"
             for k in range(3):
                 decl[f"d{AX[k]}_g_" + pair(i, j)] = f"(dgt[{a}][{k}] / chi - gt[{a}] * dchi[{k}] / (chi * chi))"
 
-        def grid(name, arr):
-            decl[name] = f"{arr}[p]"
+        def grid(name, arr_name, off_expr):
+            decl[name] = f"{arr_name}[{off_expr} + p]"
             for k in range(3):
-                decl[f"d{AX[k]}_{name}"] = f"J1[{k}][ix[{k}]] * D1({arr}, p, STR[{k}])"
+                decl[f"d{AX[k]}_{name}"] = f"(j1[{k}][ix[{k}]] * d1({arr_name}, {off_expr} + p, st[{k}]))"
             for a in range(3):
                 for b in range(a, 3):
                     nm = f"dd{AX[a]}{AX[b]}_{name}"
-                    if a == b:   # D1 applied twice, like the mixed ones: the discrete div curl and curl grad vanish
-                        decl[nm] = (f"(J1[{a}][ix[{a}]] * J1[{a}][ix[{a}]] * d11({arr}, p, STR[{a}], STR[{a}])"
-                                    f" + J2[{a}][ix[{a}]] * D1({arr}, p, STR[{a}]))")
+                    if a == b:
+                        decl[nm] = (
+                            f"(j1[{a}][ix[{a}]] * j1[{a}][ix[{a}]] * d11({arr_name}, {off_expr} + p, st[{a}], st[{a}])"
+                            f" + j2[{a}][ix[{a}]] * d1({arr_name}, {off_expr} + p, st[{a}]))"
+                        )
                     else:
-                        decl[nm] = f"(J1[{a}][ix[{a}]] * J1[{b}][ix[{b}]] * d11({arr}, p, STR[{a}], STR[{b}]))"
+                        decl[nm] = f"(j1[{a}][ix[{a}]] * j1[{b}][ix[{b}]] * d11({arr_name}, {off_expr} + p, st[{a}], st[{b}]))"
+
         for th in self.theories:
             for f in th.dynamical:
                 for n in (f, "Pi_" + f):
-                    grid(n, f"(U + {self.var_index(th, n)}L * NPT)")
+                    grid(n, "U", f"{self.var_index(th, n)} * npt")
                 if th.route != "hamiltonian":
-                    grid("dt_" + f, f"(VEL + {self.voff[th.name] + th.dynamical.index(f)}L * NPT)")
+                    grid("dt_" + f, "vel", f"{self.voff[th.name] + th.dynamical.index(f)} * npt")
         return decl
 
-    def _gather(self, exprs, decl, indent="      "):
+    def _needed_flags(self, used):
+        need_gt = any(
+            s == "sqrtg" or s.startswith(("g_", "ginv_", "dx_g_", "dy_g_", "dz_g_")) for s in used
+        )
+        need_dg = any(s.startswith(("dx_g_", "dy_g_", "dz_g_")) for s in used)
+        need_dal = any(s.endswith("_alpha") for s in used)
+        need_dbe = any("_beta_" in s for s in used)
+        return need_gt, need_dg, need_dal, need_dbe
+
+    def _point_prelude(self, used, indent="                "):
+        need_gt, need_dg, need_dal, need_dbe = self._needed_flags(used)
+        lines = []
+        if need_gt or need_dg:
+            lines += [
+                f"{indent}chi = U[p]",
+                f"{indent}if chi < floor: chi = floor",
+                f"{indent}gt = (U[o_gxx + p], U[o_gxy + p], U[o_gxz + p], U[o_gyy + p], U[o_gyz + p], U[o_gzz + p])",
+                f"{indent}gtu, det = invert_sym(gt)",
+            ]
+        if need_dg:
+            lines += [
+                f"{indent}dchi = deriv1(state, U, 0, p, ix)",
+                f"{indent}dgt = (deriv1(state, U, o_gxx, p, ix), deriv1(state, U, o_gxy, p, ix), deriv1(state, U, o_gxz, p, ix), deriv1(state, U, o_gyy, p, ix), deriv1(state, U, o_gyz, p, ix), deriv1(state, U, o_gzz, p, ix))",
+            ]
+        if need_dal:
+            lines.append(f"{indent}dal = deriv1(state, U, o_al, p, ix)")
+        if need_dbe:
+            lines.append(
+                f"{indent}dbe = (deriv1(state, U, o_bx, p, ix), deriv1(state, U, o_by, p, ix), deriv1(state, U, o_bz, p, ix))"
+            )
+        return lines
+
+    def _gather(self, exprs, decl, indent="                "):
         used = set()
         for e in exprs:
             used |= S.variables(e)
-        out = []
+        lines = []
         for sym in sorted(used):
             if sym not in decl:
                 raise KeyError(f"the grid has no value for the symbol {sym}")
-            out.append(f"{indent}const double {_cname(sym)} = {decl[sym]};")
-        return out
+            lines.append(f"{indent}{_pyname(sym)} = {decl[sym]}")
+        return used, lines
 
-    # ---- C -----------------------------------------------------------------------------------------------------------
-    POINT = ["    int ix[3]; index_of(p, ix);",
-             "    if (!is_interior(ix)) continue;",
-             "    double chi = U[CHI * NPT + p]; if (chi < CHI_FLOOR) chi = CHI_FLOOR;",
-             "    double gt[6]; for (int a = 0; a < 6; a++) gt[a] = U[(GXX + a) * NPT + p];",
-             "    double gtu[3][3], det; invert_sym(gt, gtu, &det);",
-             "    double dchi[3]; deriv1(U + CHI * NPT, p, ix, dchi);",
-             "    double dgt[6][3]; for (int a = 0; a < 6; a++) deriv1(U + (GXX + a) * NPT, p, ix, dgt[a]);",
-             "    double dal[3]; deriv1(U + ALPHA * NPT, p, ix, dal);",
-             "    double dbe[3][3]; for (int a = 0; a < 3; a++) deriv1(U + (BETAX + a) * NPT, p, ix, dbe[a]);",
-             "    (void)dchi; (void)dgt; (void)dal; (void)dbe; (void)gtu;"]
+    def _loop_header(self, indent="    "):
+        return [
+            f"{indent}npt = state.npt",
+            f"{indent}nx0, nx1, nx2 = state.nx",
+            f"{indent}ng = state.ng",
+            f"{indent}st = state.str",
+            f"{indent}s1 = state.str1",
+            f"{indent}s2 = state.str2",
+            f"{indent}j1 = state.j1",
+            f"{indent}j2 = state.j2",
+            f"{indent}floor = state.chi_floor",
+            f"{indent}ext = state.ext",
+            f"{indent}o_gxx = GXX * npt",
+            f"{indent}o_gxy = (GXX + 1) * npt",
+            f"{indent}o_gxz = (GXX + 2) * npt",
+            f"{indent}o_gyy = (GXX + 3) * npt",
+            f"{indent}o_gyz = (GXX + 4) * npt",
+            f"{indent}o_gzz = (GXX + 5) * npt",
+            f"{indent}o_al = ALPHA * npt",
+            f"{indent}o_bx = BETAX * npt",
+            f"{indent}o_by = (BETAX + 1) * npt",
+            f"{indent}o_bz = (BETAX + 2) * npt",
+            f"{indent}j_range = (nx1 // 2,) if state.cartoon else range(ng, nx1 - ng)",
+        ]
 
-    def _source(self):
-        out = ["/* generated by simulation/numrel/emit.py from the theories' Lagrangians */",
-               f"/* {self.nvel} velocity arrays in VEL (bssn_core.c) */"]
+    def _build_py_source(self):
         decl = self._decl()
         lag = [th for th in self.theories if th.route != "hamiltonian"]
-        # pass A: the velocities
-        out.append("static void velocities(const double *U) {")
-        if self.nvel:
-            out.append(f"  if (!VEL) VEL = calloc({self.nvel}L * NPT, sizeof(double));")
-            par = [th.parity_of(f, a) for th in self.theories for f in th.dynamical for a in range(3)]
-            # in an axisymmetric run x < 0 is the rotation by pi about z: the x and y parities multiply
-            parc = [th.parity_of(f, a) * (th.parity_of(f, 1) if a == 0 else 1)
-                    for th in self.theories for f in th.dynamical for a in range(3)]
-            kinds = [th.kinds.get(f, 0) for th in self.theories for f in th.dynamical]
-            out.append(f"  static const int vpar_p[{max(1, len(par))}] = {{{', '.join(map(str, par)) or '0'}}};")
-            out.append(f"  static const int vpar_c[{max(1, len(par))}] = {{{', '.join(map(str, parc)) or '0'}}};")
-            out.append("  const int *vpar = CARTOON ? vpar_c : vpar_p;")
-            out.append(f"  static const int vkind[{max(1, len(kinds))}] = {{{', '.join(map(str, kinds)) or '0'}}};")
-        for th in lag:
-            n = len(th.dynamical)
-            exprs = [e for row in th.M for e in row] + th.b + [S.variable("sqrtg")]
-            out += ["  #pragma omp parallel for schedule(dynamic, 64)", "  for (long p = 0; p < NPT; p++) {"] + self.POINT
-            out.append("    {")
-            out += self._gather(exprs, decl)
-            out.append(f"      double M[{n}][{n + 1}];")
-            for a in range(n):
-                for b in range(n):
-                    out.append(f"      M[{a}][{b}] = {c_expr(th.M[a][b], _cname)};")
-                pi = f"U[{self.var_index(th, 'Pi_' + th.dynamical[a])}L * NPT + p]"
-                out.append(f"      M[{a}][{n}] = s_sqrtg * {pi} - {c_expr(th.b[a], _cname)};")
-            out += [f"      for (int c = 0; c < {n}; c++) {{",
-                    f"        int piv = c; for (int r = c + 1; r < {n}; r++) if (fabs(M[r][c]) > fabs(M[piv][c])) piv = r;",
-                    f"        for (int k = 0; k <= {n}; k++) {{ double t = M[c][k]; M[c][k] = M[piv][k]; M[piv][k] = t; }}",
-                    f"        for (int r = 0; r < {n}; r++) {{ if (r == c) continue; double f = M[r][c] / M[c][c];",
-                    f"          for (int k = c; k <= {n}; k++) M[r][k] -= f * M[c][k]; }}",
-                    "      }"]
-            for a in range(n):
-                out.append(f"      VEL[{self.voff[th.name] + a}L * NPT + p] = M[{a}][{n}] / M[{a}][{a}];")
-            out += ["    }", "  }"]
-        if self.nvel:
-            out.append(f"  nr_fill_aux(VEL, {self.nvel}, vpar, vkind);")
-        out.append("}")
-        # pass B: the right-hand side and the sources
-        out += ["void matter_all(const double *U, double *R, double *SRC_, long NPT_, const int *NX_, int NG_,",
-                "                const long *STR_, double **J1_, double **J2_) {",
-                "  (void)NPT_; (void)NX_; (void)NG_; (void)STR_; (void)J1_; (void)J2_; (void)SRC_;"]
-        if self.theories:
-            out.append("  velocities(U);")
+        out = []
+
+        # ---- velocities ----
+        out.append("def velocities(state, U):")
+        if not self.nvel:
+            out.append("    return")
+        else:
+            par = tuple(th.parity_of(f, a) for th in self.theories for f in th.dynamical for a in range(3))
+            parc = tuple(
+                th.parity_of(f, a) * (th.parity_of(f, 1) if a == 0 else 1)
+                for th in self.theories
+                for f in th.dynamical
+                for a in range(3)
+            )
+            kinds = tuple(th.kinds.get(f, 0) for th in self.theories for f in th.dynamical)
+            out += self._loop_header("    ")
+            out += [
+                f"    if state.vel is None or len(state.vel) != {self.nvel} * npt:",
+                f"        state.vel = array('d', [0.0]) * ({self.nvel} * npt)",
+                "    vel = state.vel",
+                f"    vpar = {parc!r} if state.cartoon else {par!r}",
+                f"    vkind = {kinds!r}",
+            ]
+            for th in lag:
+                n = len(th.dynamical)
+                exprs = [e for row in th.M for e in row] + th.b + [S.variable("sqrtg")]
+                used, gather_lines = self._gather(exprs, decl, "                ")
+                out += [
+                    "    for k in range(ng, nx2 - ng):",
+                    "        koff = k * s2",
+                    "        for j in j_range:",
+                    "            joff = koff + j * s1",
+                    "            for i in range(ng, nx0 - ng):",
+                    "                p = joff + i",
+                    "                ix = (i, j, k)",
+                ]
+                out += self._point_prelude(used, "                ")
+                out += gather_lines
+                if n == 1:
+                    pi = f"U[{self.var_index(th, 'Pi_' + th.dynamical[0])} * npt + p]"
+                    m00 = c_expr(th.M[0][0], _pyname)
+                    b0 = c_expr(th.b[0], _pyname)
+                    out.append(f"                vel[{self.voff[th.name]} * npt + p] = (s_sqrtg * {pi} - {b0}) / ({m00})")
+                else:
+                    rows = []
+                    for a in range(n):
+                        pi = f"U[{self.var_index(th, 'Pi_' + th.dynamical[a])} * npt + p]"
+                        row_items = [c_expr(th.M[a][b], _pyname) for b in range(n)]
+                        row_items.append(f"s_sqrtg * {pi} - {c_expr(th.b[a], _pyname)}")
+                        rows.append("[" + ", ".join(row_items) + "]")
+                    out.append(f"                M = [{', '.join(rows)}]")
+                    out += [
+                        f"                for c in range({n}):",
+                        "                    piv = c",
+                        f"                    for r in range(c + 1, {n}):",
+                        "                        if abs(M[r][c]) > abs(M[piv][c]):",
+                        "                            piv = r",
+                        "                    if piv != c:",
+                        "                        M[c], M[piv] = M[piv], M[c]",
+                        "                    mcc = M[c][c]",
+                        f"                    for r in range({n}):",
+                        "                        if r == c:",
+                        "                            continue",
+                        "                        fac = M[r][c] / mcc",
+                        f"                        for kc in range(c, {n + 1}):",
+                        "                            M[r][kc] -= fac * M[c][kc]",
+                    ]
+                    for a in range(n):
+                        out.append(f"                vel[{self.voff[th.name] + a} * npt + p] = M[{a}][{n}] / M[{a}][{a}]")
+            out.append(f"    state.fill_aux(vel, {self.nvel}, vpar, vkind)")
+
+        # ---- matter_all ----
+        out.append("")
+        out.append("def matter_all(state, U, R, SRC):")
+        if not self.theories:
+            out.append("    return")
+        else:
+            out.append("    velocities(state, U)")
+            out += self._loop_header("    ")
+            out.append("    vel = state.vel")
             rate = _rate()
-            out += ["  #pragma omp parallel for schedule(dynamic, 64)", "  for (long p = 0; p < NPT; p++) {"] + self.POINT
+            all_exprs = []
+            th_blocks = []
             for th in self.theories:
                 if th.route == "hamiltonian":
                     rhs = [th.rhs_s[f] for f in th.dynamical] + [th.rhs_s["Pi_" + f] for f in th.dynamical]
                     src = [th.rho_s] + th.S_down_s + th.S_ij_s
                 else:
-                    rhs = [S.variable("dt_" + f) for f in th.dynamical] + \
-                          [S.subtract(S.multiply(S.power(S.variable("sqrtg"), (-1, 1)), th.el[f]),
-                                      S.multiply(S.variable("Pi_" + f), rate)) for f in th.dynamical]
+                    rhs = [S.variable("dt_" + f) for f in th.dynamical] + [
+                        S.subtract(
+                            S.multiply(S.power(S.variable("sqrtg"), (-1, 1)), th.el[f]),
+                            S.multiply(S.variable("Pi_" + f), rate),
+                        )
+                        for f in th.dynamical
+                    ]
                     src = [th.rho_L] + th.S_down_L + th.S_ij_L
-                out.append("    {")
-                out += self._gather(rhs + src, decl)
+                all_exprs.extend(rhs)
+                all_exprs.extend(src)
+                th_blocks.append((th, rhs, src))
+            used_all, gather_lines = self._gather(all_exprs, decl, "                ")
+            out += [
+                "    for k in range(ng, nx2 - ng):",
+                "        koff = k * s2",
+                "        for j in j_range:",
+                "            joff = koff + j * s1",
+                "            for i in range(ng, nx0 - ng):",
+                "                p = joff + i",
+                "                ix = (i, j, k)",
+            ]
+            out += self._point_prelude(used_all, "                ")
+            out += gather_lines
+            for th, rhs, src in th_blocks:
                 names = th.dynamical + ["Pi_" + f for f in th.dynamical]
                 for nm, e in zip(names, rhs):
-                    out.append(f"      R[{self.var_index(th, nm)}L * NPT + p] = {c_expr(e, _cname)};")
-                out.append(f"      SRC[p] += {c_expr(src[0], _cname)};")
+                    out.append(f"                R[{self.var_index(th, nm)} * npt + p] = {c_expr(e, _pyname)}")
+                out.append(f"                SRC[p] += {c_expr(src[0], _pyname)}")
                 for i in range(3):
-                    out.append(f"      SRC[{1 + i}L * NPT + p] += {c_expr(src[1 + i], _cname)};")
+                    out.append(f"                SRC[{1 + i} * npt + p] += {c_expr(src[1 + i], _pyname)}")
                 for a in range(6):
-                    out.append(f"      SRC[{4 + a}L * NPT + p] += {c_expr(src[4 + a], _cname)};")
-                out.append("    }")
-            out.append("  }")
-        out.append("}")
-        # at rest: each theory's momenta set to their value at zero velocity, Pi = b / sqrt(gamma)
-        out += ["void matter_rest(double *U) {", "  nr_symmetry(U);"]
-        for th in lag:
-            out += ["  #pragma omp parallel for schedule(dynamic, 64)", "  for (long p = 0; p < NPT; p++) {"] + self.POINT
-            out.append("    {")
-            out += self._gather(th.b + [S.variable("sqrtg")], decl)
-            for a, f in enumerate(th.dynamical):
-                out.append(f"      U[{self.var_index(th, 'Pi_' + f)}L * NPT + p] = {c_expr(th.b[a], _cname)} / s_sqrtg;")
-            out += ["    }", "  }"]
-        out += ["  nr_symmetry(U);", "}"]
-        # diagnostics: each gauge-fixed component's constraint (per unit proper volume) and its source
-        out += ["void matter_diag(double *U, double *OUT) {", "  nr_symmetry(U);",
-                "  if (NP > 0) particles_deposit(U, PS);"]
+                    out.append(f"                SRC[{4 + a} * npt + p] += {c_expr(src[4 + a], _pyname)}")
+
+        # ---- matter_rest ----
+        out.append("")
+        out.append("def matter_rest(state, U):")
+        out.append("    state.symmetry(U)")
+        if lag:
+            out += self._loop_header("    ")
+            for th in lag:
+                used, gather_lines = self._gather(th.b + [S.variable("sqrtg")], decl, "                ")
+                out += [
+                    "    for k in range(ng, nx2 - ng):",
+                    "        koff = k * s2",
+                    "        for j in j_range:",
+                    "            joff = koff + j * s1",
+                    "            for i in range(ng, nx0 - ng):",
+                    "                p = joff + i",
+                    "                ix = (i, j, k)",
+                ]
+                out += self._point_prelude(used, "                ")
+                out += gather_lines
+                for a, f in enumerate(th.dynamical):
+                    out.append(
+                        f"                U[{self.var_index(th, 'Pi_' + f)} * npt + p] = ({c_expr(th.b[a], _pyname)}) / s_sqrtg"
+                    )
+        out.append("    state.symmetry(U)")
+
+        # ---- matter_diag ----
+        out.append("")
+        out.append("def matter_diag(state, U, OUT):")
+        out.append("    state.symmetry(U)")
+        out.append("    if state.np > 0 and state.particles_deposit_fn is not None:")
+        out.append("        state.particles_deposit_fn(state, U, state.ps)")
         if self.diag_names:
-            out.append("  velocities(U);")
-            out += ["  #pragma omp parallel for schedule(dynamic, 64)", "  for (long p = 0; p < NPT; p++) {"] + self.POINT
-            k = 0
+            out.append("    velocities(state, U)")
+            out += self._loop_header("    ")
+            out.append("    vel = state.vel")
+            diag_exprs = []
+            diag_items = []
+            k_idx = 0
             for th in self.theories:
                 for g, e in getattr(th, "constraints", {}).items():
                     srcs = th.gauge_sources.get(g, S.ZERO) if hasattr(th, "gauge_sources") else S.ZERO
                     con = S.multiply(S.power(S.variable("sqrtg"), (-1, 1)), e)
-                    out.append("    {")
-                    out += self._gather([con, srcs], decl)
-                    out.append(f"      OUT[{2 * k}L * NPT + p] = {c_expr(con, _cname)};")
-                    out.append(f"      OUT[{2 * k + 1}L * NPT + p] = {c_expr(srcs, _cname)};")
-                    out.append("    }")
-                    k += 1
-            out.append("  }")
-        out.append("}")
+                    diag_exprs.extend((con, srcs))
+                    diag_items.append((k_idx, con, srcs))
+                    k_idx += 1
+            used_d, gather_lines = self._gather(diag_exprs, decl, "                ")
+            out += [
+                "    for k in range(ng, nx2 - ng):",
+                "        koff = k * s2",
+                "        for j in j_range:",
+                "            joff = koff + j * s1",
+                "            for i in range(ng, nx0 - ng):",
+                "                p = joff + i",
+                "                ix = (i, j, k)",
+            ]
+            out += self._point_prelude(used_d, "                ")
+            out += gather_lines
+            for k_idx, con, srcs in diag_items:
+                out.append(f"                OUT[{2 * k_idx} * npt + p] = {c_expr(con, _pyname)}")
+                out.append(f"                OUT[{2 * k_idx + 1} * npt + p] = {c_expr(srcs, _pyname)}")
         return "\n".join(out)
 
     # ---- starting values ---------------------------------------------------------------------------------------------

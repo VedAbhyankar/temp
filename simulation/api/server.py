@@ -17,7 +17,10 @@ import struct
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
-from simulation.api import sdk
+from simulation.api import assumptions_explorer as explorer_mod, fitting as fitting_mod, sdk
+from simulation.epistemic import phase_diagram
+from simulation.language import pipeline as lang_pipeline
+from simulation.language.analysis import run as lang_run
 from simulation.solvers.state import FieldSlot, WorldState
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -286,7 +289,7 @@ def _run_payload(body: dict[str, Any], *, raw_pes1: bool = False) -> tuple[int, 
 
     frames: list[WorldState] = []
     if res.ok and res._run is not None:
-        if backend in ("emitted-c", "emitted-py"):
+        if backend == "emitted-py":
             frames = _extract_from_emitted(res._run, max_frames)
         else:
             frames = _extract_from_reference(res._run, max_frames)
@@ -343,6 +346,8 @@ def dispatch_request(method: str, raw_path: str, body_bytes: bytes = b"") -> tup
                 return _json_response(200, {"ok": True, "assumptions": sdk.list_assumptions(tier=tier, query=query)})
             except KeyError as err:
                 return _json_response(404, {"ok": False, "error": str(err)})
+        if path == "/api/assumption-space":
+            return _json_response(200, {"ok": True, **explorer_mod.assumption_space_graph()})
         if path == "/api/datasets":
             key = qs.get("key", [None])[0]
             try:
@@ -373,7 +378,7 @@ def dispatch_request(method: str, raw_path: str, body_bytes: bytes = b"") -> tup
         if path == "/api/run.pes1":
             return _run_payload(body, raw_pes1=True)
         if path == "/api/emit":
-            target = str(body.get("target", "c"))
+            target = str(body.get("target", "python"))
             try:
                 res = sdk.emit_scene(source, file=file_hint, folder=folder, target=target)
             except ValueError as err:
@@ -392,6 +397,79 @@ def dispatch_request(method: str, raw_path: str, body_bytes: bytes = b"") -> tup
                 adaptive_map=bool(body.get("map", False)),
             )
             return _json_response(200, res.to_dict())
+        if path == "/api/compare-universe":
+            sched = [
+                (float(item["time_s"]), str(item["assumption_id"]), item["value"])
+                for item in (body.get("scheduled_bends") or ())
+            ]
+            res = explorer_mod.compare_universes(
+                source,
+                file=file_hint,
+                folder=folder,
+                bends=body.get("bends"),
+                scheduled_bends=sched,
+                lifts=body.get("lifts") or (),
+            )
+            return _json_response(200, res)
+        if path == "/api/fit":
+            try:
+                res = fitting_mod.fit_scene(
+                    source,
+                    body.get("parameters") or {},
+                    body.get("targets") or {},
+                    backend=str(body.get("backend", "reference")),
+                    max_evals=int(body.get("max_evals", 60)),
+                    tol=float(body.get("tol", 1e-6)),
+                )
+            except ValueError as err:
+                return _json_response(400, {"ok": False, "error": str(err)})
+            return _json_response(200, res.to_dict())
+        if path == "/api/phase":
+            checked = lang_pipeline.check(source, file=file_hint, folder=folder)
+            if checked.errors or checked.form is None:
+                return _json_response(
+                    200,
+                    {"ok": False, "panels": [], "error": "program failed check or lowering"},
+                )
+            ran = lang_run.run(checked.form, scene_factory=phase_diagram.figure_scene)
+            if not ran.ok:
+                return _json_response(200, {"ok": False, "panels": [], "error": "program failed run"})
+            bare = phase_diagram.panels(ran.scene, ran.names, flow=False)
+            moving = [p for p in bare if len({(q, v) for _, q, v in p["path"]}) > 1] or bare
+            kept = phase_diagram.most_moving(moving)
+            names_sel = [p["name"] for p in kept]
+            raw_panels = phase_diagram.panels(ran.scene, ran.names, names_sel) if names_sel else []
+            out_panels = []
+            for p in raw_panels:
+                pts = p["path"]
+                step = max(1, len(pts) // 250)
+                sampled = [[float(t), float(q), float(v)] for t, q, v in pts[::step]]
+                if pts and sampled[-1][0] != float(pts[-1][0]):
+                    sampled.append([float(pts[-1][0]), float(pts[-1][1]), float(pts[-1][2])])
+                out_panels.append(
+                    {
+                        "name": p["name"],
+                        "q_unit": str(p.get("q_unit", "")),
+                        "v_unit": str(p.get("v_unit", "")),
+                        "path": sampled,
+                        "field": [
+                            [float(q), float(v), float(dq), float(dv)]
+                            for q, v, dq, dv in p.get("field", ())
+                        ],
+                        "fixed": [
+                            {"q": float(q), "v": float(v), "kind": str(kind)}
+                            for q, v, kind in p.get("fixed", ())
+                        ],
+                        "marks": [
+                            {"label": str(m[0]), "time": float(m[1]), "q": float(m[2]), "v": float(m[3])}
+                            if len(m) >= 4
+                            else {"label": str(m[0]), "q": float(m[1]), "v": float(m[2])}
+                            for m in p.get("marks", ())
+                        ],
+                        "note": str(p.get("note", "")),
+                    }
+                )
+            return _json_response(200, {"ok": True, "panels": out_panels})
         return _json_response(404, {"ok": False, "error": f"unknown endpoint: {path}"})
 
     return _json_response(405, {"ok": False, "error": f"method {method} unsupported"})

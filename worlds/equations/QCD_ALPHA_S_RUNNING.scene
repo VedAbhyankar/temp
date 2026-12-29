@@ -1,0 +1,22 @@
+scene "Two-loop QCD running of the strong coupling alpha_s(mu)"
+  description "Renormalization-group flow d(alpha_s)/d(ln mu) = -beta_0 / (2 pi) alpha_s^2 - beta_1 / (4 pi^2) alpha_s^3 with n_f = 5 active quark flavours from mu = M_Z = 91.1876 GeV up to 1 TeV, showing asymptotic freedom."
+
+tier 17c
+
+let nf = 5
+let beta0 = 11 - 2 / 3 * nf
+let beta1 = 102 - 38 / 3 * nf
+let alpha_mz = 0.1183
+let log_span = log(1000 / 91.1876)
+
+step log_span * 1 s
+
+variable alpha_s
+  start alpha_mz
+equation qcd_rg alpha_s.t = (-beta0 / (2 * pi) * alpha_s^2 - beta1 / (4 * pi^2) * alpha_s^3) / (1 s)
+
+stop at log_span * 1 s
+
+ask alpha_at_1tev = alpha_s.value
+ask one_loop_check = alpha_mz / (1 + beta0 / (2 * pi) * alpha_mz * log_span)
+evidence "FLAG 2024 strong coupling at M_Z": alpha_mz against dataset FLAG_QCD_2024 "strong coupling alpha_s(M_Z) (FLAG 2024 lattice average)"

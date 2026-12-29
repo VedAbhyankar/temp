@@ -313,6 +313,8 @@ footer {
       <a href="physics.html">Physics</a>
       <a href="simulation.html">Simulation</a>
       <a href="language.html" class="active">.scene Language</a>
+      <a href="assumptions.html">Assumptions</a>
+      <a href="gallery.html">Live Gallery</a>
       <a href="simulation-and-ai.html">Practical &amp; AI</a>
       </nav>
     </div>
@@ -323,7 +325,7 @@ footer {
       <h1>The <code>.scene</code> Language Specification &amp; Reference</h1>
       <p class="lead">
         A dimensionally typed, declarative physics programming language compiled to verified interval code
-        (C99, Python, and WebAssembly). Every literal carries explicit SI units, every construct cites its
+        (pure-Python outward-rounded binary64 intervals). Every literal carries explicit SI units, every construct cites its
         registered assumption, and every experiment states its empirical evidence or explicit idealization.
       </p>
       <p style="margin-top: 12px; font-size: 14px;">
@@ -388,8 +390,8 @@ footer {
 
   <rect x="628" y="34" width="104" height="112" rx="8" fill="#fbf1e1" stroke="#9a5b13"/>
   <text x="680" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9a5b13">6. Emit</text>
-  <text x="680" y="83" text-anchor="middle" font-size="11" fill="#334155">C99 FE_UP,</text>
-  <text x="680" y="99" text-anchor="middle" font-size="11" fill="#334155">Python, WASM</text>
+  <text x="680" y="83" text-anchor="middle" font-size="11" fill="#334155">Python</text>
+  <text x="680" y="99" text-anchor="middle" font-size="11" fill="#334155">nextafter</text>
   <text x="680" y="128" text-anchor="middle" font-size="10.5" fill="#0f766e">interval IR</text>
 
   <line x1="732" y1="90" x2="748" y2="90" stroke="#1d4e89" stroke-width="1.6" marker-end="url(#arr-l)"/>

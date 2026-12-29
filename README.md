@@ -1,7 +1,7 @@
 # Physics engine from scratch
 
 A first-principles verified physics compiler, general numerical solver suite, and graduate-level laboratory built in
-Python 3.11+ with emitted C99 and WebAssembly kernels.
+100% pure Python 3.11+ standard library.
 
 Every computed number carries an SI dimension and an outward-rounded binary64 interval (`A0.7`) or an explicit
 estimate label. Every physical precondition cites a registered `A<tier>.<n>` assumption on the line of its check
@@ -24,11 +24,11 @@ Start here:
 ## Package layout
 
 ```
-physics_engine/   top-level Python facade (SDK, sweeps, C99 solvers, exporters, RLVR verifier)
+physics_engine/   top-level Python facade (SDK, sweeps, fit_scene, pure-Python solvers, exporters, RLVR verifier)
 mathematics/      six subpackages: core, geometry, linalg, special, analysis, spectral
 physics/          twenty domain packages (Tiers 0 to 19), theories/ tree, and assumptions/ registry
-simulation/       Scene shell, 8-stage .scene language compiler, C99/WASM solvers, numrel/, API/MCP,
-                  observables, epistemic data engine, presets, and 112 cited empirical datasets
+simulation/       Scene shell, 8-stage .scene language compiler, pure-Python solvers, numrel/, API/MCP,
+                  observables, epistemic data engine, presets, and 122 cited empirical datasets
 viz/              PySide6 desktop sandbox (reads simulation alone, computes zero physics)
 web/workbench/    browser workbench streaming binary PES1 trajectories from `world serve`
 figures/          standalone SVG figures
@@ -52,7 +52,7 @@ pip install -e .                                       # core library + `world` 
 pip install -e ".[viz,dev]"                            # add PySide6 sandbox, pytest, and black
 
 world check worlds/action/ROD_PENDULUM.scene
-world run worlds/action/ROD_PENDULUM.scene --backend emitted-c
+world run worlds/action/ROD_PENDULUM.scene --backend emitted-py
 world sweep worlds/action/DAMPED_OSCILLATOR.scene --param step --values "0.004 s,0.002 s,0.001 s"
 world verify worlds/action/ROD_PENDULUM.scene --conservation
 world serve                                            # browser workbench at http://127.0.0.1:8765/

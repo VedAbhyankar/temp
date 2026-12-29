@@ -13,9 +13,9 @@ and the grid's interpolation (fourth order in the spacing); the finder reports m
 labelled estimates.
 """
 
-import ctypes
 import math
 
+from simulation.numrel import diagnostics
 from simulation.numrel.waves import gauss_legendre
 
 
@@ -23,7 +23,6 @@ def real_ylm(l, m, theta, phi):
     """Real spherical harmonics, orthonormal on the sphere."""
     am = abs(m)
     x = math.cos(theta)
-    # associated Legendre P_l^|m|(x) by recursion (Condon-Shortley phase omitted: real harmonics)
     pmm = 1.0
     if am > 0:
         s = math.sqrt(max(0.0, 1 - x * x))
@@ -71,9 +70,7 @@ class HorizonFinder:
                 self.angles.append((math.acos(c), 2 * math.pi * k / nphi))
                 self.weights.append(wt * 2 * math.pi / nphi)
         self.Y = {lm: [real_ylm(lm[0], lm[1], th, ph) for th, ph in self.angles] for lm in self.modes}
-        P = ctypes.POINTER(ctypes.c_double)
-        st.lib.nr_horizon_data.argtypes = [P, ctypes.POINTER(ctypes.c_int), ctypes.c_long, P, P, P, P]
-        self.par = st._keep[3]
+        self.par = st.par
 
     def _h(self, a, th, ph):
         return sum(c * real_ylm(l, m, th, ph) for (l, m), c in a.items() if c != 0.0)
@@ -94,11 +91,10 @@ class HorizonFinder:
 
     def _data(self, pts):
         n = len(pts)
-        xs = (ctypes.c_double * n)(*[p[0] for p in pts])
-        ys = (ctypes.c_double * n)(*[p[1] for p in pts])
-        zs = (ctypes.c_double * n)(*[p[2] for p in pts])
-        out = (ctypes.c_double * (37 * n))()
-        self.st.lib.nr_horizon_data(self.st.U, self.par, ctypes.c_long(n), xs, ys, zs, out)
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        zs = [p[2] for p in pts]
+        out = diagnostics.horizon_data(self.st.core, self.st.U, self.par, xs, ys, zs)
         return [out[37 * q:37 * q + 37] for q in range(n)]
 
     def expansion(self, a, c):
@@ -148,7 +144,7 @@ class HorizonFinder:
         a[(0, 0)] = r0 * math.sqrt(4 * math.pi)
         A = A if A is not None else 1.0 / (self.lmax * (self.lmax + 1)) + 0.5
         mx = float("inf")
-        for it in range(iters):
+        for _ in range(iters):
             th, rho, pts, data = self.expansion(a, center)
             mx = max(abs(t) for t in th)
             if mx < tol:
@@ -181,6 +177,5 @@ class HorizonFinder:
                 G[i][j] = G[j][i] = g[k]
             q = lambda u, v: sum(G[i][j] * u[i] * v[j] for i in range(3) for j in range(3))
             det = q(Xt, Xt) * q(Xp, Xp) - q(Xt, Xp) ** 2
-            # weights are in d(cos theta) d phi; the surface element in theta needs 1/sin(theta)
             total += w * math.sqrt(max(det, 0.0)) / math.sin(th)
         return total

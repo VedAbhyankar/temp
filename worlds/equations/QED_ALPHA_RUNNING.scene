@@ -1,0 +1,19 @@
+scene "One-loop QED running of the fine-structure constant and lepton magnetic anomaly"
+  description "Renormalization-group screening d(alpha)/d(ln mu) = 2 / (3 pi) alpha^2 from the electron mass to the Z-boson mass, alongside Schwinger's leading-order anomalous magnetic moment alpha / (2 pi)."
+
+tier 17b
+
+let alpha0 = 1 / 137.035999177
+let log_ratio = log(91187.6 / 0.51099895)
+
+step log_ratio * 1 s
+
+variable alpha_qed
+  start alpha0
+equation qed_rg alpha_qed.t = (2 / (3 * pi) * alpha_qed^2) / (1 s)
+
+stop at log_ratio * 1 s
+
+ask inverse_alpha_mz = 1 / alpha_qed.value
+ask schwinger_anomaly = alpha0 / (2 * pi)
+evidence "Fermilab 2023 muon anomaly against Schwinger leading order": alpha0 / (2 * pi) against dataset MUON_G2_2023 "muon magnetic anomaly a_mu (FNAL 2023)"

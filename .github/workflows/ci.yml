@@ -1,0 +1,35 @@
+name: Physics Engine CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pytest
+        run: python -m pip install --upgrade pip pytest
+      - name: Architecture and style gates
+        run: |
+          python3 tools/style.py scan
+          pytest -q tests/test_architecture.py tests/test_style.py
+      - name: Core pure-Python solver, emitter, SDK, MCP, and assumptions tests
+        run: |
+          pytest -q \
+            tests/test_emit.py \
+            tests/test_sdk_and_mcp.py \
+            tests/test_world_state.py \
+            tests/test_acoustics_and_audio.py \
+            tests/test_assumptions_and_explorer.py \
+            tests/test_practical_sim_and_rlvr.py
+      - name: Generated docs freshness check
+        run: |
+          python3 tools/build_docs.py --check
+          python3 tools/language/verify_all_stages.py --check

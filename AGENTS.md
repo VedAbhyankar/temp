@@ -15,7 +15,7 @@ This project builds a general physics world simulator and solver from first prin
 
 AST checks in `tests/test_architecture.py` enforce every import direction below.
 
-- `physics_engine/`: top-level installable Python facade exposing SDK, `sweep_scene`, `score_scene_candidate`, CSV/NumPy `.npy`/VTK exporters, all general C99 solvers, and `WorldState`/`WorldRunner`.
+- `physics_engine/`: top-level installable Python facade exposing SDK, `sweep_scene`, `fit_scene`, `score_scene_candidate`, `assumption_space_graph`, `compare_universes`, CSV/NumPy `.npy`/VTK exporters, all general pure-Python solvers, and `WorldState`/`WorldRunner`.
 - `mathematics/`: organized into six subpackages — `core/` (numbers, intervals, units, enforcement), `geometry/` (vectors, complex, metric, spacetime, handedness), `linalg/` (linear, matrix, operators, spectrum, lattice, heap), `special/` (angles, trig, exp, hyperbolic, Bessel, elliptic, zeta), `analysis/` (duals, symbolic, quadrature, Kronrod, ODEs, Lohner, series), and `spectral/` (FFT, statistics, Monte Carlo). Imports `math` and `mathematics` alone.
 - `physics/`: physical laws by domain, `tiers.py`, `theories/`, and `assumptions/` registries. Imports `math`, `mathematics`, and `physics` alone.
 - `simulation/`: core shell (`scene.py`, `scene_records.py`, `scene_types.py`, `world.py`, `run_cache.py`, `state_cache.py`) plus twelve subpackages — `solvers/`, `api/`, `language/` (`frontend/`, `checker/`, `lowering/`, `codegen/`, `analysis/`, `tables/`), `numrel/`, `observables/`, `mechanics/`, `spacetime/`, `epistemic/`, `mixins/`, `presets/`, `datasets/`, and `tier_assumptions/`. Imports the Python standard library, `mathematics`, `physics`, and `simulation`.
@@ -64,7 +64,7 @@ python3 tools/queue_run.py -- <command>
 
 ## Non-Negotiable Invariants
 
-1. Zero third-party numeric packages (`numpy`, `scipy`) in `mathematics/`, `physics/`, `simulation/`, `viz/`, `figures/`, or `tests/`. Native speed comes from emitted C99 (`simulation/language/codegen/emit_targets.py`) and C99 kernels (`simulation/numrel/`, `simulation/solvers/`).
+1. Zero third-party numeric packages (`numpy`, `scipy`) and zero C99/`ctypes` extensions in `mathematics/`, `physics/`, `simulation/`, `physics_engine/`, `viz/`, `figures/`, or `tests/`. Every core solver (`simulation/solvers/`, `simulation/numrel/`) and straight-line interval emitter (`simulation/language/codegen/emit_targets.py`) runs in 100% pure Python stdlib.
 2. Every non-`__init__.py` module in `mathematics/` and `physics/` declares top-level `TIER = (number, "letter")`, imports no later tier, and leaks no later-tier identifier unless logged in `REOPENED` (`tests/test_architecture.py`).
 3. Every computed number is a proven outward-rounded binary64 `Quantity` (`A0.7`) or a labelled estimate. Comparisons use `decide()` (`UNDECIDED` raises on `bool()`, `A0.11`). Refusals go through `enforce()` (`A0.49`) with a registered `A<tier>.<n>` id on the line of the check.
 4. Single-threaded enforcement (`A0.49`): `threading`, `concurrent`, `asyncio`, and `multiprocessing` are banned in `mathematics/`, `physics/`, and `simulation/` (exemptions: `simulation/spacetime/neptune.py`, `simulation/observables/film_readings.py`).

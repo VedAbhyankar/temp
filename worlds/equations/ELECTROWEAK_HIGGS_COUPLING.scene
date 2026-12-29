@@ -1,0 +1,23 @@
+scene "Electroweak Higgs self-coupling and one-loop scalar beta-function flow"
+  description "Higgs quartic self-coupling lambda_H = m_H^2 / (2 v^2) from the electroweak vacuum expectation value v = 246.22 GeV and PDG 2024 Higgs mass, evolved by the scalar self-coupling RG equation d(lambda)/d(ln mu) = 24 / (16 pi^2) lambda^2."
+
+tier 17d
+
+let gev_to_kg = 1.782661921e-27 kg
+let m_h_gev = 125.20
+let v_ew_gev = 246.22
+let lambda0 = m_h_gev^2 / (2 * v_ew_gev^2)
+let log_span = log(1000 / 125.20)
+
+step log_span * 1 s
+
+variable lam
+  start lambda0
+equation higgs_rg lam.t = (24 / (16 * pi^2) * lam^2) / (1 s)
+
+stop at log_span * 1 s
+
+ask lambda_at_mh = lambda0
+ask lambda_at_1tev = lam.value
+ask higgs_mass_kg = m_h_gev * gev_to_kg
+evidence "PDG 2024 Higgs mass": m_h_gev * gev_to_kg against dataset HIGGS_LHC "Higgs boson mass (PDG 2024 average)"

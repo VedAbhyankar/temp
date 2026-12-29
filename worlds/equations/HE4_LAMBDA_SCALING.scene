@@ -1,0 +1,22 @@
+scene "Superfluid helium-4 specific heat critical scaling near the lambda point"
+  description "Renormalization-group scaling C(t) = A / alpha * (t^(-alpha) - 1) + B with Lipa et al. (2003) 3D XY microgravity exponent alpha = -0.0127 as reduced temperature t = |T - T_lambda| / T_lambda approaches zero."
+
+tier 14d
+
+let alpha_xy = -0.0127
+let t_lambda = 2.1768 K
+
+step 1 s
+
+variable ln_t
+  start -2
+variable c_scaled
+  start 0
+equation sweep_t ln_t.t = -4 / (1 s)
+equation specific_heat_flow c_scaled.t = -exp(-alpha_xy * ln_t) / (1 s)
+
+stop at 1 s
+
+ask log_reduced_t = ln_t.value
+ask critical_exponent = alpha_xy
+evidence "Lipa et al. 2003 zero-gravity lambda exponent": alpha_xy against dataset SUPERFLUID_HE4_LAMBDA "specific-heat critical exponent alpha (3D XY class)"

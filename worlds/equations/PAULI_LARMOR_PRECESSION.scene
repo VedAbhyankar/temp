@@ -1,0 +1,24 @@
+scene "Pauli spin-1/2 Larmor precession in a uniform magnetic field"
+  description "Expectation value of the Pauli spin vector <sigma> under H = -(1/2) hbar omega_L sigma_z, evolving by dS/dt = omega_L z_hat x S from S(0) = (1, 0, 0) through one full Larmor period."
+
+tier 16c
+
+let omega_l = 2 * pi * 1 1/s
+
+step 0.25 s
+
+variable sx
+  start 1
+variable sy
+  start 0
+variable sz
+  start 0
+equation bloch_x sx.t = -omega_l * sy
+equation bloch_y sy.t = omega_l * sx
+equation bloch_z sz.t = 0 1/s * sz
+
+stop at 0.25 s
+
+ask sx_quarter = sx.value
+ask sy_quarter = sy.value
+ask norm_sq = sx.value^2 + sy.value^2 + sz.value^2

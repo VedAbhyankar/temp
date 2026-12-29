@@ -1,0 +1,21 @@
+scene "Integer quantum Hall resistance plateaus and the von Klitzing constant"
+  description "Landau-level Hall resistance R_xy(nu) = h / (nu e^2) for filling factors nu = 1, 2, 4 from exact SI h and e, checked against von Klitzing, Dorda and Pepper (1980) and SI 2019."
+
+tier 14c
+
+let h_planck = 6.62607015e-34 J s
+let e_charge = 1.602176634e-19 A s
+let r_klitzing = h_planck / e_charge^2
+
+step 1 s
+
+variable nu_sweep
+  start 1
+equation sweep nu_sweep.t = 1 / (1 s)
+
+stop at 1 s
+
+ask rk_plateau_1 = r_klitzing
+ask rk_plateau_2 = r_klitzing / 2
+ask rk_plateau_4 = r_klitzing / 4
+evidence "SI 2019 exact von Klitzing constant": r_klitzing against dataset QUANTUM_HALL_1980 "exact SI 2019 von Klitzing constant h / e^2"

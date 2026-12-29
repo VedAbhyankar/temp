@@ -21,8 +21,8 @@ p = M v + b(q), M constant (checked: FT1). Three integrators, each variational i
   Omega = J - J^T, by the implicit midpoint rule, which keeps every quadratic invariant (the norm) to the
   iteration's tolerance.
 
-The kernels are C: the cell's expressions written by simulation/numrel/emit.py's c_expr (the numerical-relativity
-lane's writer, shared) and compiled by simulation/language/emit_targets.build_float_library.
+The cell evaluations and time-stepping loops execute in pure Python, compiled per density and grid into specialized
+Python functions.
 
 Checks a world enforces (FieldWorldError, each naming its assumption):
 - A10.33 a body stays more than 1.5 cells inside a fixed boundary (its spline must lie on the grid).
@@ -32,12 +32,12 @@ Checks a world enforces (FieldWorldError, each naming its assumption):
 """
 
 import array
-import ctypes
 import math
 
+from mathematics.analysis import kronrod, series
 from mathematics.analysis import symbolic as S
 from physics.analytical import field_theory as FT
-from simulation.solvers.codegen import build_float_library
+from simulation.numrel.emit import c_expr
 from simulation.solvers.field_grid import (
     FieldWorldError,
     Grid,
@@ -50,141 +50,175 @@ from simulation.solvers.field_grid import (
     spline,
     velocity_symbol,
 )
-from simulation.numrel.emit import c_expr
 
 TOLERANCE = 1e-13   # A10.34: the midpoint iteration's relative change
 SWEEPS = 60
 
 
-_KERNEL = r"""
-#include <math.h>
-#include <string.h>
-static void cell(const double *s, double *o) {
-%(body)s
-}
-/* the momenta and the forces dS_h/df at every node (rule 3 of field_theory.py) */
-void forces(int d, const long *shape, const long *stride, int periodic, const double *h, const double *lo, double t,
-            int nc, long N, const double *f, const double *v, double w, double *mom, double *force, double *lag) {
-  double s[%(nin)d], o[%(nout)d]; long i, j; int a, k, edge; long idx[3];
-  memset(force, 0, sizeof(double) * nc * N); *lag = 0.0;
-  for (i = 0; i < N; i++) {
-    long r = i; edge = 0;
-    for (k = 0; k < d; k++) { idx[k] = r / stride[k]; r %%= stride[k]; if (!periodic && idx[k] == shape[k] - 1) edge = 1; }
-    if (edge) { for (a = 0; a < nc; a++) mom[a * N + i] = 0.0; continue; }
-    for (k = 0; k < d; k++) s[k] = lo[k] + idx[k] * h[k];
-    s[d] = t;
-    for (a = 0; a < nc; a++) { s[d + 1 + a] = f[a * N + i]; s[d + 1 + nc + a] = v[a * N + i]; }
-    for (a = 0; a < nc; a++) for (k = 0; k < d; k++) {
-      long nb = idx[k] + 1 == shape[k] ? i - (shape[k] - 1) * stride[k] : i + stride[k];
-      s[d + 1 + 2 * nc + a * d + k] = (f[a * N + nb] - f[a * N + i]) / h[k];
-    }
-    cell(s, o);
-    *lag += w * o[%(lagi)d];
-    for (a = 0; a < nc; a++) { mom[a * N + i] = w * o[a]; force[a * N + i] += w * o[nc + a]; }
-    for (a = 0; a < nc; a++) for (k = 0; k < d; k++) {
-      long nb = idx[k] + 1 == shape[k] ? i - (shape[k] - 1) * stride[k] : i + stride[k];
-      double q = w * o[2 * nc + a * d + k] / h[k];
-      force[a * N + i] -= q; force[a * N + nb] += q;
-    }
-  }
-}
-/* the inverse matrices applied node by node: out = inv_i . in (nc x nc each), held nodes zero */
-static void apply(int nc, long N, const double *inv, const char *held, const double *in, double *out) {
-  long i; int a, c;
-  for (i = 0; i < N; i++) for (a = 0; a < nc; a++) {
-    double acc = 0.0;
-    if (!held[i]) for (c = 0; c < nc; c++) acc += inv[(i * nc + a) * nc + c] * in[c * N + i];
-    out[a * N + i] = acc;
-  }
-}
-/* n leapfrog steps of a field alone: v += dt/2 a; f += dt v; a = M^-1 F(f); v += dt/2 a. acc holds a on entry and exit */
-void leapfrog(int d, const long *shape, const long *stride, int periodic, const double *h, const double *lo, double t,
-              int nc, long N, double *f, double *v, double w, const double *minv, const char *held, double dt, long n,
-              double *acc, double *mom, double *force) {
-  long s, j; double lag;
-  for (s = 0; s < n; s++) {
-    for (j = 0; j < nc * N; j++) { v[j] += 0.5 * dt * acc[j]; f[j] += dt * v[j]; }
-    forces(d, shape, stride, periodic, h, lo, t + (s + 1) * dt, nc, N, f, v, w, mom, force, &lag);
-    apply(nc, N, minv, held, force, acc);
-    for (j = 0; j < nc * N; j++) v[j] += 0.5 * dt * acc[j];
-  }
-}
-/* one implicit-midpoint step of a field of first order: f1 = f0 + dt (w Omega)^-1 F((f0 + f1)/2, 0), by fixed-point
-   sweeps to a relative change tol; returns the sweeps used, or -1 */
-int first_order(int d, const long *shape, const long *stride, int periodic, const double *h, const double *lo, double t,
-                int nc, long N, double *f, double w, const double *oinv, const char *held, double dt, double tol,
-                int sweeps, double *f0, double *mid, double *zero, double *rate, double *mom, double *force) {
-  long j; int k; double lag;
-  memcpy(f0, f, sizeof(double) * nc * N);
-  memset(zero, 0, sizeof(double) * nc * N);
-  for (k = 1; k <= sweeps; k++) {
-    double change = 0.0, scale = 1e-300;
-    for (j = 0; j < nc * N; j++) mid[j] = 0.5 * (f0[j] + f[j]);
-    forces(d, shape, stride, periodic, h, lo, t + 0.5 * dt, nc, N, mid, zero, w, mom, force, &lag);
-    apply(nc, N, oinv, held, force, rate);
-    for (j = 0; j < nc * N; j++) {
-      double nf = f0[j] + dt * rate[j];
-      double dd = fabs(nf - f[j]);
-      if (dd > change) change = dd;
-      if (fabs(nf) > scale) scale = fabs(nf);
-      f[j] = nf;
-    }
-    if (change <= tol * scale) return k;
-  }
-  return -1;
-}
-/* the field part of one midpoint sweep: fmid, pmid; b = p(fmid, 0); vm = M^-1 (pmid - b); force = F(fmid, vm) */
-void mid_sweep(int d, const long *shape, const long *stride, int periodic, const double *h, const double *lo, double t,
-               int nc, long N, const double *f0, const double *p0, const double *f1, const double *p1, double w,
-               const double *minv, const char *held, double *fmid, double *zero, double *b, double *vm, double *force) {
-  long j; double lag; double *pm = zero + nc * N;
-  for (j = 0; j < nc * N; j++) { fmid[j] = 0.5 * (f0[j] + f1[j]); pm[j] = 0.5 * (p0[j] + p1[j]); zero[j] = 0.0; }
-  forces(d, shape, stride, periodic, h, lo, t, nc, N, fmid, zero, w, b, force, &lag);
-  for (j = 0; j < nc * N; j++) b[j] = pm[j] - b[j];
-  apply(nc, N, minv, held, b, vm);
-  forces(d, shape, stride, periodic, h, lo, t, nc, N, fmid, vm, w, b, force, &lag);
-}
-/* f1 = f0 + dt vm, p1 = p0 + dt force (held nodes kept); out[0], out[1]: the largest changes, out[2], out[3]: scales */
-void mid_update(long n, double dt, const double *f0, const double *p0, const double *vm, const double *force,
-                double *f1, double *p1, const char *held, long N, double *out) {
-  long j; out[0] = out[1] = 0.0; out[2] = out[3] = 1e-300;
-  for (j = 0; j < n; j++) {
-    double nf = held[j %% N] ? f0[j] : f0[j] + dt * vm[j], np = p0[j] + dt * force[j];
-    if (fabs(nf - f1[j]) > out[0]) out[0] = fabs(nf - f1[j]);
-    if (fabs(np - p1[j]) > out[1]) out[1] = fabs(np - p1[j]);
-    if (fabs(nf) > out[2]) out[2] = fabs(nf);
-    if (fabs(np) > out[3]) out[3] = fabs(np);
-    f1[j] = nf; p1[j] = np;
-  }
-}
-"""
+def _compile_forces(density, grid):
+    """Compile a pure-Python function forces(f, v, t, mom, force) -> lag for one density and grid."""
+    d = grid.axes
+    nc = len(density.components)
+    N = grid.count
+    periodic = grid.boundary == "periodic"
+    w = grid.weight
+    inv_h = [1.0 / grid.h[k] for k in range(d)]
+    w_inv_h = [w / grid.h[k] for k in range(d)]
 
+    active_cells = []
+    edge_cells = []
+    nb_axis = [[0] * N for _ in range(d)]
+    coords_axis = [[0.0] * N for _ in range(d)]
+    for i in range(N):
+        idx = grid.index(i)
+        edge = (not periodic) and any(idx[k] == grid.shape[k] - 1 for k in range(d))
+        if edge:
+            edge_cells.append(i)
+        else:
+            active_cells.append(i)
+        for k in range(d):
+            coords_axis[k][i] = grid.lo[k] + idx[k] * grid.h[k]
+            if idx[k] + 1 == grid.shape[k]:
+                nb_axis[k][i] = i - (grid.shape[k] - 1) * grid.strides[k]
+            else:
+                nb_axis[k][i] = i + grid.strides[k]
 
-def _kernel(density):
-    """The C of one density's cell (its momenta, sources, spatial momenta and L) and of the loop over the grid."""
-    names = density.cell_inputs()
-    index = {n: i for i, n in enumerate(names)}
     outs = density.cell_terms() + [density.L]
-    name_of = lambda sym: f"s[{index[sym]}]"  # noqa: E731
-    body = "\n".join(f"  o[{k}] = {c_expr(e, name_of)};" for k, e in enumerate(outs))
-    text = _KERNEL % {"body": body, "nin": len(names), "nout": len(outs), "lagi": len(outs) - 1}
-    lib = build_float_library(text, flags=("-O2", "-std=c99", "-shared", "-fPIC"))
-    D, L, P = ctypes.c_double, ctypes.c_long, ctypes.POINTER
-    lib.forces.argtypes = [ctypes.c_int, P(L), P(L), ctypes.c_int, P(D), P(D), D, ctypes.c_int, L, P(D), P(D), D,
-                           P(D), P(D), P(D)]
-    lib.forces.restype = None
-    lib.leapfrog.argtypes = [ctypes.c_int, P(L), P(L), ctypes.c_int, P(D), P(D), D, ctypes.c_int, L, P(D), P(D), D,
-                             P(D), ctypes.c_char_p, D, L, P(D), P(D), P(D)]
-    lib.leapfrog.restype = None
-    lib.first_order.argtypes = [ctypes.c_int, P(L), P(L), ctypes.c_int, P(D), P(D), D, ctypes.c_int, L, P(D), D,
-                                P(D), ctypes.c_char_p, D, D, ctypes.c_int, P(D), P(D), P(D), P(D), P(D), P(D)]
-    lib.first_order.restype = ctypes.c_int
-    lib.mid_sweep.argtypes = [ctypes.c_int, P(L), P(L), ctypes.c_int, P(D), P(D), D, ctypes.c_int, L, P(D), P(D), P(D),
-                              P(D), D, P(D), ctypes.c_char_p, P(D), P(D), P(D), P(D), P(D)]
-    lib.mid_sweep.restype = None
-    lib.mid_update.argtypes = [L, D, P(D), P(D), P(D), P(D), P(D), P(D), ctypes.c_char_p, L, P(D)]
-    lib.mid_update.restype = None
-    return lib
+    used_syms = set().union(*(S.variables(e) for e in outs))
+
+    ns = {
+        "pow": math.pow,
+        "sqrt": math.sqrt,
+        "sin": math.sin,
+        "cos": math.cos,
+        "tan": math.tan,
+        "atan": math.atan,
+        "sinh": math.sinh,
+        "cosh": math.cosh,
+        "tanh": math.tanh,
+        "exp": math.exp,
+        "log": math.log,
+        "_integral": kronrod.value,
+        "_series": series.value,
+        "_active": active_cells,
+        "_edges": edge_cells,
+        "_zeros": [0.0] * (nc * N),
+    }
+
+    sym_var = {FT.TIME: "t"}
+    loop_lines = []
+    for k in range(d):
+        cname = FT.COORDS[k]
+        if cname in used_syms:
+            ns[f"_x{k}"] = coords_axis[k]
+            sym_var[cname] = f"x_{k}"
+            loop_lines.append(f"        x_{k} = _x{k}[i]")
+    for k in range(d):
+        ns[f"_nb{k}"] = nb_axis[k]
+        loop_lines.append(f"        nb_{k} = _nb{k}[i]")
+
+    for a, comp in enumerate(density.components):
+        aoff = a * N
+        idx_expr = "i" if aoff == 0 else f"{aoff} + i"
+        need_f = (comp in used_syms) or any(FT.gradient(comp, k) in used_syms for k in range(d))
+        if need_f:
+            sym_var[comp] = f"f_{a}"
+            loop_lines.append(f"        f_{a} = f[{idx_expr}]")
+        vname = FT.velocity(comp)
+        if vname in used_syms:
+            sym_var[vname] = f"v_{a}"
+            loop_lines.append(f"        v_{a} = v[{idx_expr}]")
+
+    for a, comp in enumerate(density.components):
+        aoff = a * N
+        for k in range(d):
+            gname = FT.gradient(comp, k)
+            if gname in used_syms:
+                sym_var[gname] = f"g_{a}_{k}"
+                nb_expr = f"nb_{k}" if aoff == 0 else f"{aoff} + nb_{k}"
+                loop_lines.append(f"        g_{a}_{k} = (f[{nb_expr}] - f_{a}) * {inv_h[k]!r}")
+
+    # Cell outputs: [0..nc-1] mom, [nc..2*nc-1] source, [2*nc..2*nc+nc*d-1] spatial, [lagi] L
+    lag_expr = c_expr(outs[-1], sym_var.__getitem__)
+    loop_lines.append(f"        lag += {w!r} * ({lag_expr})")
+    for a in range(nc):
+        aoff = a * N
+        idx_expr = "i" if aoff == 0 else f"{aoff} + i"
+        mom_e = outs[a]
+        if mom_e == S.ZERO:
+            loop_lines.append(f"        mom[{idx_expr}] = 0.0")
+        else:
+            loop_lines.append(f"        mom[{idx_expr}] = {w!r} * ({c_expr(mom_e, sym_var.__getitem__)})")
+        src_e = outs[nc + a]
+        if src_e != S.ZERO:
+            loop_lines.append(f"        force[{idx_expr}] += {w!r} * ({c_expr(src_e, sym_var.__getitem__)})")
+    for a in range(nc):
+        aoff = a * N
+        idx_expr = "i" if aoff == 0 else f"{aoff} + i"
+        for k in range(d):
+            sp_e = outs[2 * nc + a * d + k]
+            if sp_e != S.ZERO:
+                nb_expr = f"nb_{k}" if aoff == 0 else f"{aoff} + nb_{k}"
+                loop_lines.append(f"        q = {w_inv_h[k]!r} * ({c_expr(sp_e, sym_var.__getitem__)})")
+                loop_lines.append(f"        force[{idx_expr}] -= q")
+                loop_lines.append(f"        force[{nb_expr}] += q")
+
+    head_lines = [
+        "def _forces(f, v, t, mom, force):",
+        "    force[:] = _zeros",
+        "    lag = 0.0",
+    ]
+    if edge_cells:
+        head_lines.append("    for i in _edges:")
+        for a in range(nc):
+            aoff = a * N
+            idx_expr = "i" if aoff == 0 else f"{aoff} + i"
+            head_lines.append(f"        mom[{idx_expr}] = 0.0")
+    head_lines.append("    for i in _active:")
+    src = "\n".join(head_lines + loop_lines + ["    return lag"])
+    exec(compile(src, f"<field_world forces {density.name}>", "exec"), ns)
+    return ns["_forces"]
+
+
+def _compile_apply(nc, N, inv_list, held):
+    """Compile a pure-Python function apply(inp, out) applying node-local inverse matrices with held nodes zeroed."""
+    free_nodes = [i for i in range(N) if not held[i]]
+    held_nodes = [i for i in range(N) if held[i]]
+    constant = bool(inv_list) and all(m == inv_list[0] for m in inv_list)
+    ns = {"_free": free_nodes, "_held": held_nodes, "_inv": inv_list}
+    lines = ["def _apply(inp, out):"]
+    if held_nodes:
+        lines.append("    for i in _held:")
+        for a in range(nc):
+            aoff = a * N
+            idx_expr = "i" if aoff == 0 else f"{aoff} + i"
+            lines.append(f"        out[{idx_expr}] = 0.0")
+    lines.append("    for i in _free:")
+    if nc == 1:
+        if constant:
+            c0 = inv_list[0][0][0]
+            lines.append(f"        out[i] = {c0!r} * inp[i]")
+        else:
+            ns["_inv0"] = [m[0][0] for m in inv_list]
+            lines.append("        out[i] = _inv0[i] * inp[i]")
+    elif nc == 2 and constant:
+        m00, m01 = inv_list[0][0]
+        m10, m11 = inv_list[0][1]
+        lines.append("        u0 = inp[i]")
+        lines.append(f"        u1 = inp[{N} + i]")
+        lines.append(f"        out[i] = {m00!r} * u0 + {m01!r} * u1")
+        lines.append(f"        out[{N} + i] = {m10!r} * u0 + {m11!r} * u1")
+    else:
+        lines.append("        m = _inv[i]")
+        for a in range(nc):
+            aoff = a * N
+            idx_expr = "i" if aoff == 0 else f"{aoff} + i"
+            terms = " + ".join(
+                f"m[{a}][{c}] * inp[{'i' if c == 0 else f'{c * N} + i'}]" for c in range(nc)
+            )
+            lines.append(f"        out[{idx_expr}] = {terms}")
+    exec(compile("\n".join(lines), "<field_world apply>", "exec"), ns)
+    return ns["_apply"]
 
 
 def _invert(m):
@@ -239,14 +273,10 @@ class FieldWorld:
                 self.f[a * N + i] = float(start[comp](x)) if comp in start else 0.0
                 if rate and comp in rate:
                     self.v[a * N + i] = float(rate[comp](x))
-        self.lib = _kernel(self.theory)
-        self._shape = (ctypes.c_long * 3)(*(grid.shape + [1] * (3 - grid.axes)))
-        self._stride = (ctypes.c_long * 3)(*(grid.strides + [0] * (3 - grid.axes)))
-        self._h = (ctypes.c_double * 3)(*(grid.h + [1.0] * (3 - grid.axes)))
-        self._lo = (ctypes.c_double * 3)(*(grid.lo + [0.0] * (3 - grid.axes)))
-        self._mom = array.array("d", [0.0] * (nc * N))
-        self._force = array.array("d", [0.0] * (nc * N))
-        self._lag = ctypes.c_double(0.0)
+        self._forces_fn = _compile_forces(self.theory, grid)
+        self._mom = [0.0] * (nc * N)
+        self._force = [0.0] * (nc * N)
+        self._lag = 0.0
         self._body_terms(terms)
         self._mass_matrix()
         self._choose()
@@ -350,14 +380,8 @@ class FieldWorld:
                 if inv is None:
                     raise FT.FieldTheoryError("FT4", f"{self.name}: the symplectic form J - J^T is singular")
                 self.Oinv.append(inv)
-        nc = self.nc
-        flat = [0.0] * (self.N * nc * nc)
-        for i, inv in enumerate(self.Minv or self.Oinv):
-            for a in range(nc):
-                for c in range(nc):
-                    flat[(i * nc + a) * nc + c] = inv[a][c]
-        self._inv = array.array("d", flat)
-        self._held = bytes(1 if x else 0 for x in g.held)
+        self._apply_fn = _compile_apply(self.nc, self.N, self.Minv or self.Oinv, g.held)
+        self._held_mask = [g.held[j % self.N] for j in range(self.nc * self.N)]
         self.Mbinv = _invert(self.Mb) if self.bodies else []
         if self.bodies and self.Mbinv is None:
             raise FT.FieldTheoryError("FT2", "the bodies' kinetic matrix is singular")
@@ -386,10 +410,7 @@ class FieldWorld:
 
     # ---- evaluations --------------------------------------------------------------------------------------------
     def _call(self, f, v, t):
-        buf = lambda a: (ctypes.c_double * len(a)).from_buffer(a)  # noqa: E731
-        self.lib.forces(self.grid.axes, self._shape, self._stride, 1 if self.grid.boundary == "periodic" else 0,
-                        self._h, self._lo, t, self.nc, self.N, buf(f), buf(v), self.grid.weight, buf(self._mom),
-                        buf(self._force), ctypes.byref(self._lag))
+        self._lag = self._forces_fn(f, v, t, self._mom, self._force)
 
     def evaluate(self, f, v, X, V, t):
         """(field momenta, field forces, body momenta, body forces, L): the action's derivatives at a state."""
@@ -398,7 +419,7 @@ class FieldWorld:
         try:
             self._call(f, v, t)
             fm, ff = array.array("d", self._mom), array.array("d", self._force)
-            lag = self._lag.value
+            lag = self._lag
             pb, fb = [], []
             if self.bodies:
                 self.t, t0 = t, self.t
@@ -424,17 +445,12 @@ class FieldWorld:
 
     def _rates_of(self, fm, pb, b_f, b_b):
         """v = M^-1 (p - b) node by node, and for the bodies."""
-        nc, N = self.nc, self.N
-        v = array.array("d", [0.0] * (nc * N))
-        for i in range(N):
-            if self.grid.held[i]:
-                continue
-            inv = self.Minv[i]
-            r = [fm[a * N + i] - b_f[a * N + i] for a in range(nc)]
-            for a in range(nc):
-                v[a * N + i] = sum(inv[a][c] * r[c] for c in range(nc))
+        size = self.nc * self.N
+        diff = [fm[j] - b_f[j] for j in range(size)]
+        v_out = [0.0] * size
+        self._apply_fn(diff, v_out)
         V = array.array("d", [sum(self.Mbinv[j][k] * (pb[k] - b_b[k]) for k in range(len(pb))) for j in range(len(pb))])
-        return v, V
+        return array.array("d", v_out), V
 
     # ---- the step ------------------------------------------------------------------------------------------------
     def step(self, dt):
@@ -444,35 +460,39 @@ class FieldWorld:
         self.t += dt
 
     def _accel(self, ff, fb):
-        nc, N = self.nc, self.N
-        acc = array.array("d", [0.0] * (nc * N))
-        for i in range(N):
-            if self.grid.held[i]:
-                continue
-            inv = self.Minv[i]
-            for a in range(nc):
-                acc[a * N + i] = sum(inv[a][c] * ff[c * N + i] for c in range(nc))
+        acc_out = [0.0] * (self.nc * self.N)
+        self._apply_fn(ff, acc_out)
         accb = [sum(self.Mbinv[j][k] * fb[k] for k in range(len(fb))) for j in range(len(fb))]
-        return acc, accb
-
-    def _buf(self, a):
-        return (ctypes.c_double * len(a)).from_buffer(a)
-
-    def _common(self, t):
-        g = self.grid
-        return (g.axes, self._shape, self._stride, 1 if g.boundary == "periodic" else 0, self._h, self._lo, t, self.nc,
-                self.N)
+        return array.array("d", acc_out), accb
 
     def run_steps(self, dt, n):
-        """n steps of dt; a field alone is stepped in C."""
+        """n steps of dt in pure Python."""
         if self.method == "leapfrog" and not self.bodies:
             if not hasattr(self, "_acc"):
                 _fm, ff, _pb, fb, _l = self.evaluate(self.f, self.v, self.X, self.V, self.t)
                 self._acc = self._accel(ff, fb)
-            acc = self._acc[0]
-            b = self._buf
-            self.lib.leapfrog(*self._common(self.t), b(self.f), b(self.v), self.grid.weight, b(self._inv), self._held,
-                              dt, n, b(acc), b(self._mom), b(self._force))
+            acc = list(self._acc[0])
+            f = list(self.f)
+            v = list(self.v)
+            mom = self._mom
+            force = self._force
+            forces_fn = self._forces_fn
+            apply_fn = self._apply_fn
+            size = len(f)
+            hdt = 0.5 * dt
+            t0 = self.t
+            for s in range(n):
+                for j in range(size):
+                    vj = v[j] + hdt * acc[j]
+                    v[j] = vj
+                    f[j] += dt * vj
+                forces_fn(f, v, t0 + (s + 1) * dt, mom, force)
+                apply_fn(force, acc)
+                for j in range(size):
+                    v[j] += hdt * acc[j]
+            self.f[:] = array.array("d", f)
+            self.v[:] = array.array("d", v)
+            self._acc = (array.array("d", acc), self._acc[1])
             self.t += n * dt
             return
         for _ in range(n):
@@ -499,23 +519,35 @@ class FieldWorld:
             V[j] += h * accb[j]
 
     def _midpoint(self, dt):
-        """The implicit midpoint rule on (q, p), by fixed-point sweeps (A10.34); the field's part of each sweep in C,
-        the bodies' in Python (their terms and their splines' deposits)."""
+        """The implicit midpoint rule on (q, p), by fixed-point sweeps in pure Python (A10.34)."""
         size, nb = len(self.f), len(self.X)
         if not hasattr(self, "_mwork"):
-            self._mwork = [array.array("d", [0.0] * size) for _ in range(5)] + [array.array("d", [0.0] * (2 * size))]
-        fmid, bvec, vm, force, f1, zero = self._mwork
-        b = self._buf
+            self._mwork = (
+                [0.0] * size,
+                [0.0] * size,
+                [0.0] * size,
+                [0.0] * size,
+                [0.0] * size,
+                [0.0] * size,
+            )
+        fmid, bvec, vm, force, zero, pm = self._mwork
         fm, _ff, pb, _fb, _l = self.evaluate(self.f, self.v, self.X, self.V, self.t)
-        f0, p0, P0, X0 = array.array("d", self.f), array.array("d", fm), list(pb), list(self.X)
-        f1[:] = f0
-        p1, X1, P1 = array.array("d", p0), list(X0), list(P0)
-        out = (ctypes.c_double * 4)()
+        f0, p0, P0, X0 = list(self.f), list(fm), list(pb), list(self.X)
+        f1, p1, X1, P1 = list(f0), list(p0), list(X0), list(P0)
         tm = self.t + 0.5 * dt
         names = [x.name for x in self.bodies]
+        held_mask = self._held_mask
+        forces_fn = self._forces_fn
+        apply_fn = self._apply_fn
         for sweep in range(SWEEPS):
-            self.lib.mid_sweep(*self._common(tm), b(f0), b(p0), b(f1), b(p1), self.grid.weight, b(self._inv),
-                               self._held, b(fmid), b(zero), b(bvec), b(vm), b(force))
+            for j in range(size):
+                fmid[j] = 0.5 * (f0[j] + f1[j])
+                pm[j] = 0.5 * (p0[j] + p1[j])
+            forces_fn(fmid, zero, tm, bvec, force)
+            for j in range(size):
+                bvec[j] = pm[j] - bvec[j]
+            apply_fn(bvec, vm)
+            forces_fn(fmid, vm, tm, bvec, force)
             nX, nP = X1, P1
             if nb:
                 Xm = [(a + c) * 0.5 for a, c in zip(X0, X1)]
@@ -541,8 +573,26 @@ class FieldWorld:
                     self.f, self.t = saved, t0
                 nX = [a + dt * c for a, c in zip(X0, Vm)]
                 nP = [a + dt * c for a, c in zip(P0, fb)]
-            self.lib.mid_update(size, dt, b(f0), b(p0), b(vm), b(force), b(f1), b(p1), self._held, self.N, out)
-            done = out[0] <= TOLERANCE * out[2] and out[1] <= TOLERANCE * out[3]
+            df_max = dp_max = 0.0
+            sf_max = sp_max = 1e-300
+            for j in range(size):
+                nf = f0[j] if held_mask[j] else f0[j] + dt * vm[j]
+                np_val = p0[j] + dt * force[j]
+                df = abs(nf - f1[j])
+                if df > df_max:
+                    df_max = df
+                dp = abs(np_val - p1[j])
+                if dp > dp_max:
+                    dp_max = dp
+                af = abs(nf)
+                if af > sf_max:
+                    sf_max = af
+                ap = abs(np_val)
+                if ap > sp_max:
+                    sp_max = ap
+                f1[j] = nf
+                p1[j] = np_val
+            done = df_max <= TOLERANCE * sf_max and dp_max <= TOLERANCE * sp_max
             for new, old in ((nX, X1), (nP, P1)):
                 if new and max(abs(a - c) for a, c in zip(new, old)) > TOLERANCE * max(max(abs(a) for a in new), 1e-300):
                     done = False
@@ -560,13 +610,39 @@ class FieldWorld:
     def _first_order(self, dt):
         size = len(self.f)
         if not hasattr(self, "_work"):
-            self._work = [array.array("d", [0.0] * size) for _ in range(4)]
-        b = self._buf
-        used = self.lib.first_order(*self._common(self.t), b(self.f), self.grid.weight, b(self._inv), self._held, dt,
-                                    TOLERANCE, SWEEPS, *[b(w) for w in self._work], b(self._mom), b(self._force))
+            self._work = ([0.0] * size, [0.0] * size, [0.0] * size, [0.0] * size)
+        f0, mid, zero, rate = self._work
+        f = list(self.f)
+        f0[:] = f
+        mom = self._mom
+        force = self._force
+        forces_fn = self._forces_fn
+        apply_fn = self._apply_fn
+        tm = self.t + 0.5 * dt
+        used = -1
+        for k in range(1, SWEEPS + 1):
+            change = 0.0
+            scale = 1e-300
+            for j in range(size):
+                mid[j] = 0.5 * (f0[j] + f[j])
+            forces_fn(mid, zero, tm, mom, force)
+            apply_fn(force, rate)
+            for j in range(size):
+                nf = f0[j] + dt * rate[j]
+                dd = abs(nf - f[j])
+                if dd > change:
+                    change = dd
+                af = abs(nf)
+                if af > scale:
+                    scale = af
+                f[j] = nf
+            if change <= TOLERANCE * scale:
+                used = k
+                break
         if used < 0:
             raise FieldWorldError("A10.34", f"the midpoint iteration did not converge in {SWEEPS} sweeps at t = "
                                   f"{self.t:.6g}: the step is too long for the stiffest mode")
+        self.f[:] = array.array("d", f)
         self.sweeps = used
 
     # ---- readings ------------------------------------------------------------------------------------------------
@@ -702,9 +778,6 @@ def spectrum(samples, dt, floor=1e-3):
 
 
 # ---- the build of a world of the language (simulation/language/lowering/action.py, annex C) -----------------------------------
-
-
-# _to_symbolic and _f imported from simulation.solvers.field_grid
 
 
 def build(text):

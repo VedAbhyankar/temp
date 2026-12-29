@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from simulation.api import sdk
+from simulation.api import assumptions_explorer, sdk
 
 OUT_DIR = ROOT / "docs" / "site"
 TABLES_DIR = ROOT / "simulation" / "language" / "tables"
@@ -34,6 +34,8 @@ NAV_ITEMS = (
     ("physics.html", "Physics"),
     ("simulation.html", "Simulation"),
     ("language.html", ".scene Language"),
+    ("assumptions.html", "Assumptions"),
+    ("gallery.html", "Live Gallery"),
     ("simulation-and-ai.html", "Practical & AI"),
 )
 
@@ -513,11 +515,11 @@ def _build_index(metrics: dict[str, Any]) -> str:
     <text x="522" y="62" font-size="15" font-weight="700" fill="#9a5b13">3. Solvers &amp; Compiler</text>
     <text x="522" y="81" font-size="12" fill="#334155">simulation/</text>
     <text x="522" y="108" font-size="12.5" fill="#1b222c">&#8226; 8-stage .scene compiler</text>
-    <text x="522" y="128" font-size="12.5" fill="#1b222c">&#8226; C99 / Python / WASM emit</text>
-    <text x="522" y="148" font-size="12.5" fill="#1b222c">&#8226; Fluid2D, Quantum, PDE C99</text>
-    <text x="522" y="168" font-size="12.5" fill="#1b222c">&#8226; SU(3) Lattice &amp; BSSN AMR</text>
+    <text x="522" y="128" font-size="12.5" fill="#1b222c">&#8226; Pure-Python interval emit</text>
+    <text x="522" y="148" font-size="12.5" fill="#1b222c">&#8226; Fluid2D, Acoustics, Quantum</text>
+    <text x="522" y="168" font-size="12.5" fill="#1b222c">&#8226; Dirac, Eigen, SU(3), BSSN</text>
     <text x="522" y="188" font-size="12.5" fill="#1b222c">&#8226; WorldState Strang splitting</text>
-    <text x="522" y="208" font-size="12.5" fill="#1b222c">&#8226; 112 datasets (3&#963; / 5&#963;)</text>
+    <text x="522" y="208" font-size="12.5" fill="#1b222c">&#8226; {len(metrics['datasets'])} datasets (3&#963; / 5&#963;)</text>
     <text x="522" y="256" font-size="11.5" font-weight="600" fill="#9a5b13">Open Simulation Explainer &#8594;</text>
   </a>
 
@@ -545,7 +547,7 @@ def _build_index(metrics: dict[str, Any]) -> str:
   <text x="50" y="328" font-size="14" font-weight="700" fill="#1d4e89">Base Default Layer: General World Solver (GOAL.md)</text>
   <text x="50" y="350" font-size="12.5" fill="#1b222c">Arbitrary initial conditions, boundary conditions, actions, PDEs, lattice</text>
   <text x="50" y="369" font-size="12.5" fill="#1b222c">gauge fields, and 3+1 BSSN metrics. Two-way coupling is the default.</text>
-  <text x="50" y="388" font-size="12" fill="#526071">Enforced zero third-party numeric dependencies; native speed via C99/WASM.</text>
+  <text x="50" y="388" font-size="12" fill="#526071">100% pure Python stdlib base; zero third-party numeric packages or C extensions.</text>
 
   <rect x="506" y="302" width="440" height="96" rx="10" fill="#ffffff" stroke="#0f766e" stroke-dasharray="5 3"/>
   <text x="522" y="328" font-size="14" font-weight="700" fill="#0f766e">Opt-In Granular Layer: Pedagogy, Theories &amp; Evidence</text>
@@ -560,7 +562,7 @@ def _build_index(metrics: dict[str, Any]) -> str:
       <h1>Physics Engine Documentation</h1>
       <p class="lead">
         A first-principles verified physics compiler, general numerical solver suite, and graduate-level
-        laboratory built in pure Python 3.11+ with emitted C99 and WebAssembly kernels. Every computed
+        laboratory built in 100% pure Python 3.11+ standard library. Every computed
         figure carries outward-rounded binary64 interval bounds, SI dimensions, and registered assumption IDs.
       </p>
       <div class="stats-bar">
@@ -631,7 +633,7 @@ def _build_index(metrics: dict[str, Any]) -> str:
 pip install -e ".[viz,dev]"      # add PySide6 sandbox + pytest + black
 
 world check worlds/action/ROD_PENDULUM.scene
-world run worlds/action/ROD_PENDULUM.scene --backend emitted-c
+world run worlds/action/ROD_PENDULUM.scene --backend emitted-py
 world sweep worlds/action/DAMPED_OSCILLATOR.scene --param step --values "0.004 s,0.002 s,0.001 s"
 world verify worlds/action/ROD_PENDULUM.scene --conservation
 world serve                      # local browser workbench on :8765</code></pre>
@@ -1064,7 +1066,7 @@ def _build_physics(metrics: dict[str, Any]) -> str:
 
 def _build_simulation(metrics: dict[str, Any]) -> str:
     svg_worldstate = """
-<svg viewBox="0 0 960 300" width="960" height="300" role="img" aria-label="WorldState and composite C99 solver architecture">
+<svg viewBox="0 0 960 300" width="960" height="300" role="img" aria-label="WorldState and composite pure-Python solver architecture">
   <defs>
     <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#9a5b13"/>
@@ -1075,15 +1077,15 @@ def _build_simulation(metrics: dict[str, Any]) -> str:
   <!-- Left: Solver Terms -->
   <rect x="26" y="28" width="236" height="44" rx="8" fill="#e6eef7" stroke="#1d4e89"/>
   <text x="38" y="47" font-size="12.5" font-weight="700" fill="#1d4e89">ActionTerm / ActionSystem</text>
-  <text x="38" y="63" font-size="11" fill="#334155">Yoshida4, RK45, Verlet + C99/WASM</text>
+  <text x="38" y="63" font-size="11" fill="#334155">Yoshida4, RK45, Verlet + emitted-py</text>
 
   <rect x="26" y="82" width="236" height="44" rx="8" fill="#e4f3f1" stroke="#0f766e"/>
-  <text x="38" y="101" font-size="12.5" font-weight="700" fill="#0f766e">FluidProjectionTerm (C99)</text>
-  <text x="38" y="117" font-size="11" fill="#334155">2D Navier-Stokes Chorin + Poisson</text>
+  <text x="38" y="101" font-size="12.5" font-weight="700" fill="#0f766e">FluidProjection &amp; AcousticTerm</text>
+  <text x="38" y="117" font-size="11" fill="#334155">2D Navier-Stokes &amp; Acoustic Waves</text>
 
   <rect x="26" y="136" width="236" height="44" rx="8" fill="#e4f3f1" stroke="#0f766e"/>
-  <text x="38" y="155" font-size="12.5" font-weight="700" fill="#0f766e">FieldEquationTerm &amp; Quantum</text>
-  <text x="38" y="171" font-size="11" fill="#334155">Newton-GMRES PDE &amp; 1D/2D C-N C99</text>
+  <text x="38" y="155" font-size="12.5" font-weight="700" fill="#0f766e">FieldEquation, Quantum &amp; Dirac</text>
+  <text x="38" y="171" font-size="11" fill="#334155">Newton-GMRES, 1D/2D C-N, Eigen/HF</text>
 
   <rect x="26" y="190" width="236" height="44" rx="8" fill="#f5ebf4" stroke="#6d2869"/>
   <text x="38" y="209" font-size="12.5" font-weight="700" fill="#6d2869">EnsembleTerm &amp; SpacetimeTerm</text>
@@ -1134,10 +1136,10 @@ def _build_simulation(metrics: dict[str, Any]) -> str:
 """
 
     subpackages = [
-        ("solvers/", "General C99/WASM & Python numerical solvers", "state.py, action_world.py, fluid_projection.py, quantum_c99.py, field_equation.py, gauge_ensemble.py, spacetime_evolved.py, codegen.py"),
+        ("solvers/", "General pure-Python numerical solvers across all domains", "state.py, action_world.py, acoustics.py, fluid_projection.py, quantum.py, dirac.py, eigen_solver.py, qft_rg.py, field_equation.py, gauge_ensemble.py, spacetime_evolved.py"),
         ("language/", "8-stage .scene compiler (frontend, checker, lowering, codegen, analysis, tables)", "pipeline.py, frontend/, checker/, lowering/, codegen/, analysis/, tables/"),
-        ("api/", "Public SDK, CLI, MCP server, HTTP/PES1 workbench, sweeps, exporters, RLVR verifier", "sdk.py, cli.py, mcp_server.py, server.py, sweep.py, exporters.py, verifier.py"),
-        ("numrel/", "3+1 BSSN numerical relativity C99 kernels (AMR, puncture BBH, Valencia GRHD)", "bssn_core.c, hydro.c, punctures.c, diagnostics.c, particles.c, spacetime.py, refine.py"),
+        ("api/", "Public SDK, CLI, MCP server, HTTP/PES1 workbench, sweeps, fit_scene, assumption explorer, exporters, RLVR verifier", "sdk.py, cli.py, mcp_server.py, server.py, sweep.py, fitting.py, assumptions_explorer.py, exporters.py, verifier.py"),
+        ("numrel/", "Pure-Python 3+1 BSSN numerical relativity kernels (AMR, puncture BBH, Valencia GRHD)", "bssn_core.py, hydro.py, punctures.py, diagnostics.py, particles.py, spacetime.py, refine.py"),
         ("observables/", "Trajectory, energy, spectrum, fluid, quantum, and film readings", "readings.py, energy_readings.py, mechanics_readings.py, film_readings.py"),
         ("mechanics/", "Lagrangian records, collision handling, rigid bodies, constraints", "lagrangian_systems.py, constraints.py, rigid_body.py"),
         ("spacetime/", "Geodesics, gravitational lensing, post-Newtonian orbits, Neptune ephemeris", "geodesics.py, neptune.py"),
@@ -1159,7 +1161,7 @@ def _build_simulation(metrics: dict[str, Any]) -> str:
     <div class="hero">
       <h1>Simulation &amp; General Solvers (<code>simulation/</code>)</h1>
       <p class="lead">
-        Compiles declarative <code>.scene</code> worlds, drives general C99/WASM numerical solvers across
+        Compiles declarative <code>.scene</code> worlds, drives general pure-Python numerical solvers across
         arbitrary initial and boundary conditions, composes multi-physics subsystems on one clock, and checks
         predictions against {len(metrics['datasets'])} cited experimental datasets.
       </p>
@@ -1179,37 +1181,37 @@ def _build_simulation(metrics: dict[str, Any]) -> str:
     </section>
 
     <section class="block">
-      <h2>2. Production C99/WASM General Solver Suite</h2>
+      <h2>2. General Pure-Python Solver Suite</h2>
       <div class="grid-3">
         <div class="card">
           <div class="meta">simulation/solvers/action_world.py</div>
           <h3>Arbitrary Action Mechanics</h3>
-          <p>Compiles general particle, constraint, and field-coupled Lagrangians into Verlet, <code>yoshida4</code>, <code>rk45</code>, or straight-line FE_UPWARD interval C99/WASM code.</p>
+          <p>Compiles general particle, constraint, and field-coupled Lagrangians into Verlet, <code>yoshida4</code>, <code>rk45</code>, or straight-line outward-rounded Python interval code.</p>
         </div>
         <div class="card">
-          <div class="meta">simulation/solvers/fluid_projection.py</div>
-          <h3>2D Incompressible Navier-Stokes</h3>
-          <p>Chorin projection with semi-Lagrangian or upwind advection and Gauss-Seidel/SOR pressure Poisson solver compiled to native C99 (lid-driven cavity, Taylor-Green vortex, arbitrary BCs).</p>
+          <div class="meta">simulation/solvers/fluid_projection.py &amp; acoustics.py</div>
+          <h3>2D Navier-Stokes &amp; Acoustics</h3>
+          <p>Chorin projection with semi-Lagrangian or upwind advection and PCG pressure Poisson solver, plus 1D/2D acoustic FDTD wave solvers with PCM WAV audio sonification.</p>
         </div>
         <div class="card">
-          <div class="meta">simulation/solvers/quantum_c99.py</div>
-          <h3>1D &amp; 2D Unitary Quantum Waves</h3>
-          <p>Crank-Nicolson (1D Thomas tridiagonal) and Peaceman-Rachford ADI (2D) time-dependent Schrodinger solvers in C99 preserving L2 norm to machine precision on arbitrary V(x,y,t).</p>
+          <div class="meta">simulation/solvers/quantum.py, dirac.py &amp; eigen_solver.py</div>
+          <h3>Quantum, Dirac &amp; Hartree-Fock</h3>
+          <p>Unitary 1D/2D Crank-Nicolson Schrodinger waves, 1+1D split-step Dirac &amp; Pauli spin solvers, and Sturm-Liouville / Helium Hartree-Fock SCF eigensolvers.</p>
         </div>
         <div class="card">
-          <div class="meta">simulation/solvers/field_equation.py</div>
-          <h3>Stiff &amp; Explicit General PDEs</h3>
-          <p>Symbolic multi-component PDE system supporting explicit RK4 and stiff L-stable implicit midpoint with matrix-free Newton-GMRES far past explicit CFL limits.</p>
+          <div class="meta">simulation/solvers/field_equation.py &amp; qft_rg.py</div>
+          <h3>Stiff PDEs, QFT RG &amp; Casimir</h3>
+          <p>Symbolic multi-component PDE system with explicit RK4 and stiff Newton-GMRES implicit midpoint, plus 2-loop QED/QCD RG flow and Abel-regulated Casimir sums.</p>
         </div>
         <div class="card">
           <div class="meta">simulation/solvers/gauge_ensemble.py</div>
           <h3>Lattice Gauge &amp; Higgs Monte Carlo</h3>
-          <p>C99 Metropolis/heat-bath sampler for Z2, U(1), SU(2), SU(3), and Gauge-Higgs actions on arbitrary 2D-4D periodic lattices with jackknife error bars.</p>
+          <p>Pure-Python Metropolis/heat-bath sampler for Z2, U(1), SU(2), SU(3), and Gauge-Higgs actions on arbitrary 2D-4D periodic lattices with jackknife error bars.</p>
         </div>
         <div class="card">
           <div class="meta">simulation/solvers/spacetime_evolved.py</div>
           <h3>3+1 BSSN AMR &amp; GRHD Spacetime</h3>
-          <p>C99 BSSN-OK evolution with Berger-Oliger adaptive mesh refinement, moving-puncture black-hole binary initial data, and Valencia conservative GRHD hydrodynamics.</p>
+          <p>Pure-Python BSSN-OK evolution with Berger-Oliger adaptive mesh refinement, moving-puncture black-hole binary initial data, and Valencia conservative GRHD hydrodynamics.</p>
         </div>
       </div>
     </section>
@@ -1279,8 +1281,8 @@ def _build_language(tables: dict[str, Any]) -> str:
 
   <rect x="628" y="34" width="104" height="112" rx="8" fill="#fbf1e1" stroke="#9a5b13"/>
   <text x="680" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9a5b13">6. Emit</text>
-  <text x="680" y="83" text-anchor="middle" font-size="11" fill="#334155">C99 FE_UP,</text>
-  <text x="680" y="99" text-anchor="middle" font-size="11" fill="#334155">Python, WASM</text>
+  <text x="680" y="83" text-anchor="middle" font-size="11" fill="#334155">Python</text>
+  <text x="680" y="99" text-anchor="middle" font-size="11" fill="#334155">nextafter</text>
   <text x="680" y="128" text-anchor="middle" font-size="10.5" fill="#0f766e">interval IR</text>
 
   <line x1="732" y1="90" x2="748" y2="90" stroke="#1d4e89" stroke-width="1.6" marker-end="url(#arr-l)"/>
@@ -1349,7 +1351,7 @@ def _build_language(tables: dict[str, Any]) -> str:
       <h1>The <code>.scene</code> Language Specification &amp; Reference</h1>
       <p class="lead">
         A dimensionally typed, declarative physics programming language compiled to verified interval code
-        (C99, Python, and WebAssembly). Every literal carries explicit SI units, every construct cites its
+        (pure-Python outward-rounded binary64 intervals). Every literal carries explicit SI units, every construct cites its
         registered assumption, and every experiment states its empirical evidence or explicit idealization.
       </p>
       <p style="margin-top: 12px; font-size: 14px;">
@@ -1524,7 +1526,7 @@ def _build_simulation_and_ai(metrics: dict[str, Any]) -> str:
   <text x="502" y="77" font-size="11" fill="#526071">score_scene_candidate()</text>
   <text x="502" y="102" font-size="12" fill="#1b222c">+0.20 Lex &amp; parse (E1/E2)</text>
   <text x="502" y="120" font-size="12" fill="#1b222c">+0.30 SI units &amp; tiers</text>
-  <text x="502" y="138" font-size="12" fill="#1b222c">+0.25 Run &amp; C99/WASM emit</text>
+  <text x="502" y="138" font-size="12" fill="#1b222c">+0.25 Run &amp; interval emit</text>
   <text x="502" y="156" font-size="12" fill="#1b222c">+0.25 Conservation &amp; 3&#963;</text>
 
   <line x1="702" y1="108" x2="732" y2="108" stroke="#6d2869" stroke-width="1.8" marker-end="url(#arr-ai)"/>
@@ -1558,8 +1560,8 @@ def _build_simulation_and_ai(metrics: dict[str, Any]) -> str:
       <h2>1. Packaging &amp; Installation</h2>
       <p>
         <code>pyproject.toml</code> packages <code>physics_engine</code>, <code>mathematics</code>,
-        <code>physics</code>, and <code>simulation</code> (including language tables, C99 numerical relativity
-        kernels, primary-source datasets, and preset explainers) with zero mandatory runtime dependencies.
+        <code>physics</code>, and <code>simulation</code> (including language tables, pure-Python numerical relativity
+        solvers, primary-source datasets, and preset explainers) with zero mandatory runtime dependencies.
       </p>
       <pre><code># Core install (stdlib only, installs `world` and `physics-mcp` commands)
 pip install -e .
@@ -1608,11 +1610,12 @@ pe.export_npy("cavity_vorticity.npy", sim.vorticity(), shape=(sim.ny, sim.nx))</
       <h2>3. MCP Server (<code>physics-mcp</code>)</h2>
       <p>
         Launch the single-threaded stdio JSON-RPC 2.0 server via <code>physics-mcp</code> or <code>world mcp</code>.
-        Ten tools cover compilation (<code>physics_check</code>), execution (<code>physics_run</code>),
-        C99/WASM emission (<code>physics_emit</code>), symbolic Noether/Hamilton audit (<code>physics_principles</code>),
+        Thirteen tools cover compilation (<code>physics_check</code>), execution (<code>physics_run</code>),
+        pure-Python interval emission (<code>physics_emit</code>), symbolic Noether/Hamilton audit (<code>physics_principles</code>),
         regime placement (<code>physics_theory</code>, <code>physics_theory_tree</code>), parameter sweeps
-        (<code>physics_sweep</code>), assumption/dataset queries (<code>physics_assumptions</code>,
-        <code>physics_datasets</code>), and candidate grading (<code>physics_verify_candidate</code>).
+        (<code>physics_sweep</code>), inverse parameter fitting (<code>physics_fit_scene</code>), assumption/dataset queries
+        (<code>physics_assumptions</code>, <code>physics_datasets</code>), Assumption-Space Explorer &amp; mid-run universe comparison
+        (<code>physics_assumption_space</code>, <code>physics_compare_universe</code>), and candidate grading (<code>physics_verify_candidate</code>).
       </p>
       <pre><code>{{
   "mcpServers": {{
@@ -1669,6 +1672,244 @@ print(score.reward, score.stages, score.repair_feedback)</code></pre>
     return _page_shell("Practical & AI", "simulation-and-ai.html", body)
 
 
+def _build_assumptions_page() -> str:
+    graph = assumptions_explorer.assumption_space_graph()
+    counts = graph["counts"]
+    nodes = graph["nodes"]
+    bends = [n for n in nodes if n["bendable"]]
+    by_tier = graph["by_tier"]
+
+    # Build a compact tier distribution SVG bar chart
+    tier_counts: dict[str, list[int]] = {}
+    for n in nodes:
+        tname = str(n["tier"])
+        pair = tier_counts.setdefault(tname, [0, 0])
+        pair[0] += 1
+        if n["bendable"]:
+            pair[1] += 1
+    tier_items = list(tier_counts.items())[:22]
+    max_cnt = max((pair[0] for _, pair in tier_items), default=1)
+    bar_w = 34
+    gap = 8
+    chart_w = 60 + len(tier_items) * (bar_w + gap)
+    bars_svg = []
+    for i, (tname, (tot, bnd)) in enumerate(tier_items):
+        x = 46 + i * (bar_w + gap)
+        h_tot = int(150 * tot / max_cnt)
+        h_bend = int(150 * bnd / max_cnt)
+        bars_svg.append(
+            f'<rect x="{x}" y="{180 - h_tot}" width="{bar_w}" height="{h_tot}" rx="4" fill="#e6eef7" stroke="#1d4e89"/>'
+            f'<rect x="{x}" y="{180 - h_bend}" width="{bar_w}" height="{max(h_bend, 2 if bnd else 0)}" rx="3" fill="#0f766e"/>'
+            f'<text x="{x + bar_w // 2}" y="{174 - h_tot}" text-anchor="middle" font-size="10" fill="#1b222c">{tot}</text>'
+            f'<text x="{x + bar_w // 2}" y="198" text-anchor="middle" font-size="10" fill="#526071">{escape(tname)}</text>'
+        )
+    svg_tiers = (
+        f'<svg viewBox="0 0 {chart_w} 220" width="{chart_w}" height="220" role="img" aria-label="Assumptions per tier">'
+        f'<rect x="4" y="4" width="{chart_w - 8}" height="212" rx="10" fill="#fbfaf7" stroke="#dad3c5"/>'
+        f'<line x1="40" y1="180" x2="{chart_w - 18}" y2="180" stroke="#94a3b8"/>'
+        f'{"".join(bars_svg)}'
+        f'<text x="46" y="22" font-size="11.5" font-weight="600" fill="#1d4e89">Total assumptions per tier (blue) and bendable assumptions (teal)</text>'
+        f'</svg>'
+    )
+
+    bend_rows = []
+    for n in bends:
+        opts = ", ".join(str(x) for x in n.get("bend_options", ()))
+        mid = "yes" if n.get("mid_run_bendable") else "start only"
+        bend_rows.append(
+            f"<tr><td><code>{escape(n['id'])}</code></td>"
+            f"<td>{escape(n['title'])}</td>"
+            f"<td><code>{escape(str(n.get('bend_default', '')))}</code></td>"
+            f"<td><code>{escape(opts[:80])}</code></td>"
+            f"<td>{escape(mid)}</td></tr>"
+        )
+
+    all_rows = []
+    for n in nodes:
+        tag = "bendable" if n["bendable"] else ("liftable" if n.get("liftable") else "held")
+        all_rows.append(
+            f"<tr><td><code>{escape(n['id'])}</code></td>"
+            f"<td>{escape(str(n['tier']))}</td>"
+            f"<td>{escape(n['kind'])}</td>"
+            f"<td>{escape(tag)}</td>"
+            f"<td>{escape(n['title'])}</td></tr>"
+        )
+
+    body = f"""
+    <div class="hero">
+      <h1>Assumption-Space Explorer &amp; Mid-Run Bending</h1>
+      <p class="lead">
+        Every physical idealization, domain bound, and sign convention is a first-class registry entry
+        enforced on the line of its check. {counts['total']} total engine and simulation assumptions,
+        {counts['bendable']} registered bends ({counts['mid_run_bendable']} mid-run bendable,
+        {counts['at_any_moment']} continuous at-any-moment), and {counts['edges']} dependency edges.
+      </p>
+      <div class="stats-bar">
+        <div class="stat"><span class="num">{counts['total']}</span><span class="lbl">Registered assumptions</span></div>
+        <div class="stat"><span class="num">{counts['bendable']}</span><span class="lbl">Registered bends</span></div>
+        <div class="stat"><span class="num">{counts['mid_run_bendable']}</span><span class="lbl">Mid-run bendable</span></div>
+        <div class="stat"><span class="num">{counts['at_any_moment']}</span><span class="lbl">Continuous at-any-moment</span></div>
+        <div class="stat"><span class="num">{counts['edges']}</span><span class="lbl">Dependency edges</span></div>
+      </div>
+    </div>
+
+    <section class="block">
+      <h2>1. Tier Distribution of Assumptions</h2>
+      <div class="figure-box">
+        {svg_tiers}
+        <div class="figure-caption">Every engine assumption is cited in code; teal overlays mark laws you can bend before or mid-simulation.</div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>2. Mid-Run Bending &amp; Universe Comparison</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>CLI &amp; Python API</h3>
+          <pre><code>world compare-universe worlds/action/SPRING_PAIR.scene \\
+  --bend-at "0.4:A10.1=T + U"
+
+import physics_engine as pe
+diff = pe.compare_universes(
+    open("worlds/action/SPRING_PAIR.scene").read(),
+    scheduled_bends=[(0.4, "A10.1", "T + U")],
+)
+print(diff["answer_deltas"], diff["altered"]["events"])</code></pre>
+        </div>
+        <div class="card">
+          <h3>Natural Lifting with AssumptionLedger</h3>
+          <pre><code>scene.lift("A10.1", reason="exploratory creative mode")
+scene.schedule_bend(0.4, "A10.1", "T + U")
+scene.step(0.01)  # applies scheduled bend at t = 0.4 s
+print(scene.assumption_events())
+print(scene.assumption_ledger.summary())</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>3. All {len(bends)} Registered Bends</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Title</th><th>Our Universe</th><th>Bend Options</th><th>Mid-Run</th></tr></thead>
+          <tbody>{''.join(bend_rows)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>4. Full Assumption Registry ({len(nodes)} Entries)</h2>
+      <div class="filter-bar">
+        <input id="aspace-filter" type="search" placeholder="Search by ID (A10.1), tier, kind, or title...">
+        <span id="aspace-count" class="count-pill">{len(nodes)} rows</span>
+      </div>
+      <div class="table-wrap">
+        <table id="aspace-table">
+          <thead><tr><th>ID</th><th>Tier</th><th>Kind</th><th>Mode</th><th>Title</th></tr></thead>
+          <tbody>{''.join(all_rows)}</tbody>
+        </table>
+      </div>
+    </section>
+"""
+    script = FILTER_JS + "<script>bindTableFilter('aspace-filter','aspace-table','aspace-count');</script>"
+    return _page_shell("Assumptions", "assumptions.html", body, extra_script=script)
+
+
+def _build_gallery_page() -> str:
+    showcase_paths = (
+        "worlds/action/ROD_PENDULUM.scene",
+        "worlds/action/KEPLER_ORBIT.scene",
+        "worlds/fields/ACOUSTIC_PIPE_MODES.scene",
+        "worlds/fields/CASIMIR_VACUUM_MODES.scene",
+        "worlds/equations/EHT_SHADOW_SCALING.scene",
+        "worlds/equations/QCD_ALPHA_S_RUNNING.scene",
+        "worlds/equations/GW170817_CHIRP.scene",
+        "worlds/equations/QUANTUM_HALL_PLATEAUS.scene",
+    )
+    cards = []
+    for rel in showcase_paths:
+        p = ROOT / rel
+        if not p.exists():
+            continue
+        res = sdk.run_file(p)
+        ans_lines = []
+        for a in (res.answers or [])[:4]:
+            name = a.get("name") or "ask"
+            val = a.get("value")
+            if isinstance(val, dict) and val.get("kind") == "evidence":
+                verdict = str(val.get("verdict", ""))
+                theory = str(val.get("theory", ""))
+                ans_lines.append(f"<li><code>evidence</code>: {escape(theory)} &rarr; <code>{escape(verdict)}</code></li>")
+            elif isinstance(val, dict) and "value" in val:
+                dim = val.get("dimension") or ""
+                v = val["value"]
+                v_str = f"{v:.4g}" if isinstance(v, (int, float)) else str(v)
+                ans_lines.append(f"<li><code>{escape(name)}</code> = <code>{escape(v_str)} {escape(dim)}</code> ({escape(str(a.get('label', '')))})</li>")
+            elif isinstance(val, list):
+                items = []
+                for item in val[:3]:
+                    if isinstance(item, dict) and "value" in item:
+                        iv = item["value"]
+                        items.append(f"{iv:.3g}" if isinstance(iv, (int, float)) else str(iv))
+                    else:
+                        items.append(str(item))
+                dim = val[0].get("dimension", "") if val and isinstance(val[0], dict) else ""
+                ans_lines.append(f"<li><code>spectrum</code> = <code>[{escape(', '.join(items))}] {escape(dim)}</code> ({escape(str(a.get('label', '')))})</li>")
+            else:
+                ans_lines.append(f"<li><code>{escape(name)}</code> = <code>{escape(str(val)[:64])}</code></li>")
+        for wname, events in list((res.watches or {}).items())[:2]:
+            if events:
+                t_val = events[0].get("time", {}).get("value")
+                t_str = f"{t_val:.4g} s" if isinstance(t_val, (int, float)) else str(t_val)
+                ans_lines.append(f"<li><code>watch {escape(wname)}</code> = <code>{escape(t_str)}</code> ({len(events)} hit)</li>")
+        cards.append(
+            f'<div class="card">'
+            f'<div class="meta">{escape(rel)} &middot; {res.steps} steps &middot; {"OK" if res.ok else "ERR"}</div>'
+            f'<h3>{escape(p.stem.replace("_", " ").title())}</h3>'
+            f'<ul style="margin:6px 0 0 18px;padding:0;font-size:13.5px">{"".join(ans_lines)}</ul>'
+            f'</div>'
+        )
+
+    phase_dir = ROOT / "docs" / "assets" / "phase"
+    phase_svgs = sorted(phase_dir.rglob("*.svg")) if phase_dir.exists() else []
+    phase_cards = []
+    for svg_path in phase_svgs[:12]:
+        rel_img = Path("..") / svg_path.relative_to(ROOT / "docs")
+        phase_cards.append(
+            f'<div class="card">'
+            f'<div class="meta">{escape(svg_path.parent.name)}</div>'
+            f'<h3>{escape(svg_path.stem.replace("_phase", "").replace("_", " ").title())}</h3>'
+            f'<img src="{escape(rel_img.as_posix())}" alt="{escape(svg_path.stem)}" style="width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff"/>'
+            f'</div>'
+        )
+    phase_block = (
+        f'<div class="grid-2">{"".join(phase_cards)}</div>'
+        if phase_cards
+        else "<p>Run <code>python3 tools/figures_cli/phase_gallery.py</code> to generate SVG phase portraits under <code>docs/assets/phase/</code>.</p>"
+    )
+
+    body = f"""
+    <div class="hero">
+      <h1>Live Computed Worlds &amp; Phase-Space Gallery</h1>
+      <p class="lead">
+        Every numerical reading below was executed live by the pure-Python engine during portal generation,
+        paired with directed SVG phase-space portraits showing trajectories, vector fields, fixed points, and watch marks.
+      </p>
+    </div>
+
+    <section class="block">
+      <h2>1. Live Computed Showcase Worlds</h2>
+      <div class="grid-2">{''.join(cards)}</div>
+    </section>
+
+    <section class="block">
+      <h2>2. Directed Phase-Space Portraits ({len(phase_svgs)} SVGs)</h2>
+      {phase_block}
+    </section>
+"""
+    return _page_shell("Live Gallery", "gallery.html", body)
+
+
 def render_all() -> dict[Path, str]:
     tables = _load_language_tables()
     metrics = _collect_metrics(tables)
@@ -1678,6 +1919,8 @@ def render_all() -> dict[Path, str]:
         OUT_DIR / "physics.html": _build_physics(metrics),
         OUT_DIR / "simulation.html": _build_simulation(metrics),
         OUT_DIR / "language.html": _build_language(tables),
+        OUT_DIR / "assumptions.html": _build_assumptions_page(),
+        OUT_DIR / "gallery.html": _build_gallery_page(),
         OUT_DIR / "simulation-and-ai.html": _build_simulation_and_ai(metrics),
     }
 

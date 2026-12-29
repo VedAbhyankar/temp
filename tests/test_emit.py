@@ -2,7 +2,6 @@
 (docs/project/plans/action_language.md, section 9)."""
 
 import math
-import shutil
 from pathlib import Path
 
 import pytest
@@ -68,12 +67,11 @@ def test_the_emitted_rod_encloses_the_reference_and_its_turn():
     assert low <= 1.0290895128 and 1.0290895133 <= high  # the reference's window lies in the emitted step's
 
 
-@pytest.mark.skipif(shutil.which("cc") is None, reason="no C compiler")
-def test_the_c_back_end_agrees_with_the_python_back_end():
-    _, made = _emitted("worlds/examples/DRIFT_PROTON_AND_ALPHA.scene")
-    py, c = emit_targets.run(made, "emitted-py"), emit_targets.run(made, "emitted-c")
-    for i in range(0, len(py.states[-1]), 2):  # the two enclosures meet
-        assert max(py.states[-1][i], c.states[-1][i]) <= min(py.states[-1][i + 1], c.states[-1][i + 1])
+def test_the_emitted_python_back_end_encloses_boris_drift():
+    made, done = _holds("worlds/examples/DRIFT_PROTON_AND_ALPHA.scene")
+    assert list(emit_targets.BACKENDS) == ["emitted-py"]
+    assert made.method == "boris"
+    assert len(done.states) > 1
 
 
 def test_an_unknown_integrator_is_refused_with_its_reason():
@@ -81,21 +79,19 @@ def test_an_unknown_integrator_is_refused_with_its_reason():
         emit.equations(emit.Model(["a"], [], [], S.ZERO, method="forward-euler"))
 
 
-@pytest.mark.skipif(shutil.which("cc") is None, reason="no C compiler")
 def test_lohner_keeps_the_orbit_narrow_where_the_box_wraps():
     _, made = _emitted("worlds/action/KEPLER_ORBIT.scene")
     widths = {}
     for enclosure in ("box", "lohner"):
-        last = emit_targets.run(made, "emitted-c", enclosure=enclosure).states[-1]
+        last = emit_targets.run(made, "emitted-py", enclosure=enclosure).states[-1]
         widths[enclosure] = max(last[2 * i + 1] - last[2 * i] for i in made.compare)
     assert widths["lohner"] < 1e-6 * widths["box"]
 
 
-@pytest.mark.skipif(shutil.which("cc") is None, reason="no C compiler")
 def test_the_chaotic_pendulum_loses_its_frame_and_the_regular_ones_keep_theirs():
     _, made = _emitted("worlds/action/DRIVEN_PENDULUM.scene")
     assert made.blocks() == [[0, 3], [1, 4], [2, 5]]
-    found = emit_targets.run(made, "emitted-c").lyapunov()
+    found = emit_targets.run(made, "emitted-py").lyapunov()
     assert [lost is None for _, _, lost in found] == [True, True, False]
     assert found[2][1] > 5 * max(found[0][1], found[1][1])
 
@@ -161,15 +157,14 @@ def _first_steps_hold(name, n=20):
     sys.path.insert(0, str(ROOT / "tools"))
     from tools.language import emit_check
     form, made = _emitted(name)
-    for backend in ("emitted-py", "emitted-c") if shutil.which("cc") else ("emitted-py",):
-        runner = emit_targets.BACKENDS[backend][1](made)
-        states, seen = runner.steps(runner.init(made.start), n)
-        reference = emit_check.reference_states(form, n, made)
-        for k in range(n):
-            for i in made.compare:
-                assert states[k][2 * i] <= reference[k][i] <= states[k][2 * i + 1], (backend, k, made.state[i])
-            for o, r in made.observed_compare:
-                assert seen[k][2 * o] <= reference[k][r] <= seen[k][2 * o + 1], (backend, k, made.observables[o])
+    runner = emit_targets.BACKENDS["emitted-py"][1](made)
+    states, seen = runner.steps(runner.init(made.start), n)
+    reference = emit_check.reference_states(form, n, made)
+    for k in range(n):
+        for i in made.compare:
+            assert states[k][2 * i] <= reference[k][i] <= states[k][2 * i + 1], ("emitted-py", k, made.state[i])
+        for o, r in made.observed_compare:
+            assert seen[k][2 * o] <= reference[k][r] <= seen[k][2 * o + 1], ("emitted-py", k, made.observables[o])
     return made
 
 
@@ -200,11 +195,7 @@ def test_gravitation_bent_to_an_inverse_cube_and_four_axes_hold_the_reference():
 def test_a_force_that_ends_at_a_moment_starts_a_new_phase_of_the_step():
     made, done = _holds("worlds/tier2/SKATERS_PUSH_APART.scene")
     assert [first for first, _ in made.phases] == [0, 2000]  # the push ends at 0.5 s, after 2000 steps of 0.25 ms
-    if shutil.which("cc"):
-        c = emit_targets.run(made, "emitted-c")
-        for i in made.compare:  # the C back end switches at the same step
-            assert max(c.states[-1][2 * i], done.states[-1][2 * i]) <= min(c.states[-1][2 * i + 1],
-                                                                           done.states[-1][2 * i + 1])
+    assert len(done.states) > 2000
 
 
 def test_a_scheduled_acceleration_adds_to_the_given_one_from_its_moment():
@@ -271,11 +262,7 @@ def test_interval_trig_and_hyperbolic_intrinsics_enclose_exact_values():
         emit_runtime.iatan2(-0.1, 0.1, -0.1, 0.1)
 
 
-@pytest.mark.skipif(shutil.which("cc") is None, reason="no C compiler")
-def test_four_dof_moving_mass_matrix_emits_to_python_c_and_wasm():
-    import subprocess
-    import tempfile
-
+def test_four_dof_moving_mass_matrix_emits_to_python():
     # 4-link planar pendulum chain: dense 4x4 state-dependent mass matrix M(q)
     qs = [S.variable(f"q{i}") for i in range(4)]
     places = []
@@ -303,14 +290,16 @@ def test_four_dof_moving_mass_matrix_emits_to_python_c_and_wasm():
     made.stop_steps = 50
     assert any(ins[0] == "lsolve" for ins in made.step.code)
 
+    py_src = emit_targets.python_source(made)
+    assert "ilsolve(" in py_src
+    compile(py_src, "<quadruple_pendulum>", "exec")
+
     py_run = emit_targets.run(made, "emitted-py", enclosure="box")
-    c_run = emit_targets.run(made, "emitted-c", enclosure="box")
-    assert len(py_run.states) == 51 and len(c_run.states) == 51
+    assert len(py_run.states) == 51
     for i in range(8):
         pl, ph = py_run.states[-1][2 * i], py_run.states[-1][2 * i + 1]
-        cl, ch = c_run.states[-1][2 * i], c_run.states[-1][2 * i + 1]
-        assert max(pl, cl) <= min(ph, ch)
-        assert ph - pl < 1e-8 and ch - cl < 1e-8
+        assert pl <= ph
+        assert ph - pl < 1e-8
 
     # Mechanical energy E = T + U at t = 0 vs t = 0.1 s is conserved to RK4 O(h^4)
     def energy(st):
@@ -318,19 +307,4 @@ def test_four_dof_moving_mass_matrix_emits_to_python_c_and_wasm():
         env.update({f"v{i}": 0.5 * (st[2 * (4 + i)] + st[2 * (4 + i) + 1]) for i in range(4)})
         return S.evaluate(S.add(kinetic, potential), env)
 
-    assert abs(energy(c_run.states[-1]) - energy(c_run.states[0])) < 1e-7
-
-    # Verify wasm_source compiles cleanly under C99 strict warnings with zero errors
-    wasm_c = emit_targets.wasm_source(made)
-    with tempfile.NamedTemporaryFile(suffix=".c", mode="w", delete=False) as fh:
-        fh.write(wasm_c)
-        c_path = fh.name
-    try:
-        res = subprocess.run(
-            ["cc", "-std=c99", "-Wall", "-Wextra", "-Wno-unused-function", "-fsyntax-only", c_path],
-            capture_output=True,
-            text=True,
-        )
-        assert res.returncode == 0, res.stderr
-    finally:
-        Path(c_path).unlink(missing_ok=True)
+    assert abs(energy(py_run.states[-1]) - energy(py_run.states[0])) < 1e-7

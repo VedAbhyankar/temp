@@ -313,6 +313,8 @@ footer {
       <a href="physics.html">Physics</a>
       <a href="simulation.html">Simulation</a>
       <a href="language.html">.scene Language</a>
+      <a href="assumptions.html">Assumptions</a>
+      <a href="gallery.html">Live Gallery</a>
       <a href="simulation-and-ai.html" class="active">Practical &amp; AI</a>
       </nav>
     </div>
@@ -332,8 +334,8 @@ footer {
       <h2>1. Packaging &amp; Installation</h2>
       <p>
         <code>pyproject.toml</code> packages <code>physics_engine</code>, <code>mathematics</code>,
-        <code>physics</code>, and <code>simulation</code> (including language tables, C99 numerical relativity
-        kernels, primary-source datasets, and preset explainers) with zero mandatory runtime dependencies.
+        <code>physics</code>, and <code>simulation</code> (including language tables, pure-Python numerical relativity
+        solvers, primary-source datasets, and preset explainers) with zero mandatory runtime dependencies.
       </p>
       <pre><code># Core install (stdlib only, installs `world` and `physics-mcp` commands)
 pip install -e .
@@ -382,11 +384,12 @@ pe.export_npy("cavity_vorticity.npy", sim.vorticity(), shape=(sim.ny, sim.nx))</
       <h2>3. MCP Server (<code>physics-mcp</code>)</h2>
       <p>
         Launch the single-threaded stdio JSON-RPC 2.0 server via <code>physics-mcp</code> or <code>world mcp</code>.
-        Ten tools cover compilation (<code>physics_check</code>), execution (<code>physics_run</code>),
-        C99/WASM emission (<code>physics_emit</code>), symbolic Noether/Hamilton audit (<code>physics_principles</code>),
+        Thirteen tools cover compilation (<code>physics_check</code>), execution (<code>physics_run</code>),
+        pure-Python interval emission (<code>physics_emit</code>), symbolic Noether/Hamilton audit (<code>physics_principles</code>),
         regime placement (<code>physics_theory</code>, <code>physics_theory_tree</code>), parameter sweeps
-        (<code>physics_sweep</code>), assumption/dataset queries (<code>physics_assumptions</code>,
-        <code>physics_datasets</code>), and candidate grading (<code>physics_verify_candidate</code>).
+        (<code>physics_sweep</code>), inverse parameter fitting (<code>physics_fit_scene</code>), assumption/dataset queries
+        (<code>physics_assumptions</code>, <code>physics_datasets</code>), Assumption-Space Explorer &amp; mid-run universe comparison
+        (<code>physics_assumption_space</code>, <code>physics_compare_universe</code>), and candidate grading (<code>physics_verify_candidate</code>).
       </p>
       <pre><code>{
   "mcpServers": {
@@ -403,7 +406,7 @@ pe.export_npy("cavity_vorticity.npy", sim.vorticity(), shape=(sim.ny, sim.nx))</
       <p>
         Generating valid <code>.scene</code> programs from natural-language physics descriptions is well matched
         to a small specialized coder model (such as a 3B or 7B Qwen/Llama/Gemma coder checkpoint) for three
-        structural reasons: the grammar is compact and closed (470 existing worlds,
+        structural reasons: the grammar is compact and closed (484 existing worlds,
         35 SI units, 114 structured diagnostics); the compiler verifies dimensions, tiers, assumptions, and
         conservation deterministically in milliseconds; and the RLVR reward function gives smooth partial credit
         across syntax, unit typing, execution, and physical agreement.
@@ -446,7 +449,7 @@ pe.export_npy("cavity_vorticity.npy", sim.vorticity(), shape=(sim.ny, sim.nx))</
   <text x="502" y="77" font-size="11" fill="#526071">score_scene_candidate()</text>
   <text x="502" y="102" font-size="12" fill="#1b222c">+0.20 Lex &amp; parse (E1/E2)</text>
   <text x="502" y="120" font-size="12" fill="#1b222c">+0.30 SI units &amp; tiers</text>
-  <text x="502" y="138" font-size="12" fill="#1b222c">+0.25 Run &amp; C99/WASM emit</text>
+  <text x="502" y="138" font-size="12" fill="#1b222c">+0.25 Run &amp; interval emit</text>
   <text x="502" y="156" font-size="12" fill="#1b222c">+0.25 Conservation &amp; 3&#963;</text>
 
   <line x1="702" y1="108" x2="732" y2="108" stroke="#6d2869" stroke-width="1.8" marker-end="url(#arr-ai)"/>

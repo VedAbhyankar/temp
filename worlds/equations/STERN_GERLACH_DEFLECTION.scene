@@ -1,0 +1,27 @@
+scene "Stern-Gerlach silver-beam deflection in a magnetic field gradient"
+  description "Integrates the transverse motion m z'' = +- mu_B (dB/dz) of spin-up and spin-down silver atoms across a 3.5 cm inhomogeneous magnet gap, matching Gerlach and Stern's 1922 split separation of 0.20 mm."
+
+tier 14c
+
+let mu_b = 9.2740100783e-24 J/T
+let m_ag = 107.8682 * 1.66053906660e-27 kg
+let grad_b = 1400 T/m
+let beam_speed = 620 m/s
+let magnet_len = 0.035 m
+let transit_t = magnet_len / beam_speed
+let accel_z = mu_b * grad_b / m_ag
+
+step transit_t
+
+variable z_up
+  start 0 m
+variable vz_up
+  start 0 m/s
+equation dz_dt z_up.t = vz_up
+equation dvz_dt vz_up.t = accel_z
+
+stop at transit_t
+
+ask split_separation = 2 * z_up.value
+ask half_deflection = z_up.value
+evidence "Gerlach and Stern 1922 split separation": 2 * z_up.value against dataset STERN_GERLACH_1922 "split silver-beam separation b on collector plate"

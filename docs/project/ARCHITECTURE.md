@@ -24,16 +24,16 @@ every file into circled module clusters in `docs/project/dependency_graph.svg` (
 ### Kernel Subdirectories Across All Core Modules
 
 Every core package is grouped into explicit domain subpackages with zero import cycles across the
-entire 1,159-file repository (`tools/dep_graph.py`: 0 SCCs, 57 circled module clusters):
+entire 1,184-file repository (`tools/dep_graph.py`: 0 SCCs, 57 circled module clusters):
 
 - `mathematics/` (6 subpackages, 0 loose root files, 0 cycles): `core/` (outward-rounded arithmetic with interned `Dimension` singletons and direct C-descriptor `Quantity` slots, intervals, units, enforcement), `geometry/` (vectors, complex numbers, metrics, Minkowski spacetime, handedness), `linalg/` (linear systems, matrices, operators, spectra, lattices, heaps), `special/` (angles, trig, exp, hyperbolic, Bessel, elliptic, zeta), `analysis/` (duals, symbolic calculus, quadrature, Kronrod, stiff ODEs, Lohner, discrete series), and `spectral/` (FFT, statistics, Monte Carlo).
 - `simulation/` (12 subpackages + 6 core root files `scene.py`, `scene_records.py`, `scene_types.py`, `world.py`, `state_cache.py`, `run_cache.py`):
-  - `solvers/` (15 files, 0 cycles): `action_ir`, `codegen`, `field_grid`, `state` (`WorldState`, 8 `Term` adapters, `PES1`), `action_world` (picklable `_ParticlePlaces` and `_ParticlePotential` callables), `field_world`, `field_equation`, `fluid_projection`, `quantum_c99`, `equation_world`, `field_ensemble`, `gauge_ensemble`, `spacetime_evolved`, `handover`.
-  - `api/` (8 files, 0 cycles): `sdk`, `cli`, `mcp_server`, `server` (local `PES1` web workbench paired with `web/workbench/index.html`), `sweep` (parameter/step sweeps and Richardson convergence), `exporters` (CSV, NumPy `.npy` v1.0, VTK Structured Points), and `verifier` (deterministic `[0.0, 1.0]` RLVR candidate grader).
-- `physics_engine/`: top-level installable Python facade re-exporting SDK, sweeps, RLVR verifier, scientific exporters, all general C99 solvers, and `WorldState`/`WorldRunner`.
-- `docs/site/`: offline graphical HTML documentation portal built by `tools/build_docs.py` (`--check` verified).
-  - `language/` (5 stage subpackages + `pipeline.py`, `stages.py`, `tables/`, 0 cycles): `frontend/` (lex, parse, AST, diagnostics, fmt, tables), `checker/` (types, units, stance, expressions, evaluate), `lowering/` (form, lower, action, handover, toolchain), `codegen/` (C99/Python/WASM interval emit + `ilsolve`), `analysis/` (run, answers, principles, regime).
-  - `numrel/` (14 files, 0 cycles): OpenMP C99 BSSN, AMR (`Forest`), punctures, horizons, GRHD, symbolic matter fields.
+  - `solvers/` (18 files, 0 cycles, 100% pure Python): `action_ir`, `field_grid`, `state` (`WorldState`, `Term` adapters, `PES1`), `action_world`, `acoustics`, `field_world`, `field_equation`, `fluid_projection`, `quantum`, `dirac`, `eigen_solver`, `qft_rg`, `equation_world`, `field_ensemble`, `gauge_ensemble`, `spacetime_evolved`, `handover`.
+  - `api/` (10 files, 0 cycles): `sdk`, `cli`, `mcp_server`, `server` (local `PES1` web workbench paired with `web/workbench/index.html`, `/api/phase`, `/api/assumption-space`, `/api/compare-universe`, `/api/fit`), `sweep`, `fitting` (`fit_scene`), `assumptions_explorer`, `exporters` (CSV, NumPy `.npy` v1.0, VTK Structured Points), and `verifier` (deterministic `[0.0, 1.0]` RLVR candidate grader).
+- `physics_engine/`: top-level installable Python facade re-exporting SDK, sweeps, `fit_scene`, Assumption-Space Explorer, RLVR verifier, scientific exporters, PCM WAV sonification, all general pure-Python solvers, and `WorldState`/`WorldRunner`.
+- `docs/site/`: offline 8-page graphical HTML documentation portal built by `tools/build_docs.py` (`--check` verified), including `assumptions.html` and `gallery.html`.
+  - `language/` (5 stage subpackages + `pipeline.py`, `stages.py`, `tables/`, 0 cycles): `frontend/` (lex, parse, AST, diagnostics, fmt, tables), `checker/` (types, units, stance, expressions, evaluate), `lowering/` (form, lower, action, handover, toolchain), `codegen/` (pure-Python outward-rounded interval emit + `ilsolve`), `analysis/` (run, answers, principles, regime).
+  - `numrel/` (14 files, 0 cycles, 100% pure Python): BSSN (`bssn_core.py`), AMR (`Forest`), punctures (`punctures.py`), horizons, GRHD (`hydro.py`), charged bodies (`particles.py`), diagnostics, and symbolic matter fields.
   - `observables/` (23 files, 0 cycles): `reading_core`, `readings`, `system_readings`, `handedness`, and domain reading extractors.
   - `mechanics/` (19 files, 0 cycles): `Scene` runtime engines for charges, constraints, contacts, frames, lagrangian systems, oscillations, and waves.
   - `spacetime/` (6 files, 0 cycles): geodesic integrators, black hole ray tracing, GR checks, and Neptune precomputation.
@@ -61,7 +61,7 @@ Stages execute in order: `handover.prepare` (optional rule 6.4.6 sub-world start
 -> `parse` (`E2xx`) -> `link` (`E3xx`, `E7xx` lockfile SHA-256 verification) -> `check` (`E4xx`
 types/units/action, `E5xx` tiers, `E6xx` counts/defaults) -> `lower` (`action.through` or granular
 calls; `E452` blocks unrepresented mixing, `E224` flags unbuilt rows) -> `emit` (straight-line
-interval C99/Python/WASM or `NotEmitted`) -> `run` (`E801` refusal, `E802` unanswerable ask, `E901`
+interval pure Python (`emitted-py`) or `NotEmitted`) -> `run` (`E801` refusal, `E802` unanswerable ask, `E901`
 compiler fault).
 
 ### 3. Adaptive Theory Handover (`simulation/solvers/handover.py`, `physics/theories/grid.py`)
@@ -86,16 +86,17 @@ Full setup guide: `docs/guides/mcp-and-sdk.md`.
 
 ### Python SDK (`simulation/api/sdk.py`)
 
-- Compilation and codegen: `compile_scene`, `compile_file`, `emit_scene` (`target="c" | "python" | "wasm"`)
-- Execution: `run_scene`, `run_file` (`backend="reference" | "emitted-c" | "emitted-py"`)
+- Compilation and codegen: `compile_scene`, `compile_file`, `emit_scene` (`target="python"`)
+- Execution: `run_scene`, `run_file` (`backend="reference" | "emitted-py"`)
+- Parameter estimation & universe comparison: `sweep_scene`, `fit_scene`, `assumption_space_graph`, `compare_universes`
 - Symbolic and epistemic inspection: `inspect_principles`, `infer_theory`, `theory_tree`
 - Registries and empirical data: `list_assumptions`, `get_assumption`, `list_datasets`, `get_dataset`, `compare_with_dataset`, `list_worlds`
 - Direct programmatic worlds: re-exports `WorldState`, `WorldRunner`, `FieldSlot`, and all `Term` adapters.
 
 ### CLI (`world` / `python3 -m simulation.api.cli`)
 
-Subcommands: `check`, `run`, `emit` (`--target c|python|wasm`), `sweep`, `verify`, `principles`,
-`theory`, `assumptions`, `datasets`, `tree`, `worlds`, `mcp`, and `serve` (`--host`, `--port`).
+Subcommands: `check`, `run`, `emit` (`--target python`), `sweep`, `fit`, `verify`, `principles`,
+`theory`, `assumptions`, `assumption-space`, `compare-universe`, `datasets`, `tree`, `worlds`, `mcp`, and `serve` (`--host`, `--port`).
 Every query subcommand supports `--json`.
 
 ### Local Web Workbench (`world serve` / `simulation/api/server.py`)

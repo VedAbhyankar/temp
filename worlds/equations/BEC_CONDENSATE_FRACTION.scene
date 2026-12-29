@@ -1,0 +1,27 @@
+scene "Bose-Einstein condensate fraction in a 3D harmonic trap (Rb-87 JILA 1995)"
+  description "Computes the ideal Bose gas condensation temperature T_c = (hbar omega_bar / k_B) (N / zeta(3))^(1/3) and evolves the ground-state condensate fraction N_0 / N = 1 - (T / T_c)^3 as temperature drops below T_c."
+
+tier 14d
+
+let hbar = 1.054571817e-34 J s
+let k_b = 1.380649e-23 J/K
+let zeta3 = 1.2020569031595942
+let omega_bar = 2 * pi * 140 1/s
+let n_atoms = 20000
+let t_c = hbar * omega_bar / k_b * (n_atoms / zeta3)^(1 / 3)
+
+step 1 s
+
+variable temp_ratio
+  start 1
+variable frac_cond
+  start 0
+equation cool_rate temp_ratio.t = -0.5 / (1 s)
+equation condensate_growth frac_cond.t = 1.5 * temp_ratio^2 / (1 s)
+
+stop at 1 s
+
+ask critical_temperature = t_c
+ask fraction_at_half_tc = frac_cond.value
+ask exact_fraction = 1 - 0.5^3
+evidence "JILA 1995 Rb-87 onset temperature": t_c against dataset BEC_RUBIDIUM_1995 "condensate onset temperature T_c for trapped Rb-87"

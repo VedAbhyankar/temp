@@ -1,0 +1,27 @@
+scene "Atomic hydrogen n = 2 Lamb shift and proton finite-size correction"
+  description "Integrates the Bethe logarithmic vacuum-fluctuation shift plus leading Uehling vacuum polarization and finite proton charge radius shift delta_nu_p = (2/3) (alpha^4 m_e c^2 / h) (r_p / a_0)^2 against Bezginov et al. (2019)."
+
+tier 17b
+
+let alpha = 1 / 137.035999177
+let m_e = 9.1093837015e-31 kg
+let light = 299792458 m/s
+let h_planck = 6.62607015e-34 J s
+let a_bohr = 5.29177210903e-11 m
+let r_proton = 8.33e-16 m
+let bethe_log = 2.984128556
+let scale_hz = alpha^5 * m_e * light^2 / (6 * pi * h_planck)
+let bethe_shift = scale_hz * (log(1 / alpha^2) - bethe_log + 19 / 30 - 1 / 5)
+let proton_size_hz = 1.564e5 1/s * (r_proton / (1e-15 m))^2
+
+step 1 s
+
+variable accum_hz
+  start 0 1/s
+equation accumulate accum_hz.t = (bethe_shift + proton_size_hz) / (1 s)
+
+stop at 1 s
+
+ask leading_lamb_hz = bethe_shift
+ask proton_radius_shift_hz = proton_size_hz
+evidence "Bezginov et al. 2019 proton charge radius": r_proton against dataset LAMB_SHIFT_2019 "proton rms charge radius r_p"

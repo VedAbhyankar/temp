@@ -1,4 +1,4 @@
-"""2D incompressible Navier-Stokes Chorin projection solver with compiled C99 kernels.
+"""Pure-Python 2D incompressible Navier-Stokes Chorin projection solver.
 
 Evolves the incompressible Navier-Stokes equations on a uniform Cartesian MAC staggered grid
 over [0, Lx] x [0, Ly] with kinematic viscosity nu > 0 and density rho > 0:
@@ -8,472 +8,19 @@ over [0, Lx] x [0, Ly] with kinematic viscosity nu > 0 and density rho > 0:
 
 Supports periodic and no-slip wall / lid-driven cavity boundary modes. Time advancement uses
 two-stage Heun (SSP-RK2) with exact discrete Hodge pressure projection at each stage via a
-compiled C99 Conjugate Gradient Poisson solver (with a matching pure-Python reference path).
+pure-Python Jacobi-preconditioned Conjugate Gradient Poisson solver.
 """
 
 from __future__ import annotations
 
 import array
-import ctypes
 import math
 from typing import Callable
 
-from simulation.solvers.codegen import build_float_library
 from simulation.solvers.field_grid import FieldWorldError
 
 _BOUNDARY_PERIODIC = 0
 _BOUNDARY_WALLS = 1
-
-_C99_SOURCE = r"""
-#include <math.h>
-#include <stdlib.h>
-
-static void apply_neg_laplacian(
-    int boundary, int nx, int ny, double inv_dx2, double inv_dy2,
-    const double *x, double *y
-) {
-    if (boundary == 0) {
-        for (int j = 0; j < ny; ++j) {
-            int jm = (j == 0) ? (ny - 1) : (j - 1);
-            int jp = (j == ny - 1) ? 0 : (j + 1);
-            int row = j * nx;
-            int row_m = jm * nx;
-            int row_p = jp * nx;
-            for (int i = 0; i < nx; ++i) {
-                int im = (i == 0) ? (nx - 1) : (i - 1);
-                int ip = (i == nx - 1) ? 0 : (i + 1);
-                double c = x[row + i];
-                y[row + i] =
-                    (2.0 * c - x[row + im] - x[row + ip]) * inv_dx2 +
-                    (2.0 * c - x[row_m + i] - x[row_p + i]) * inv_dy2;
-            }
-        }
-    } else {
-        for (int j = 0; j < ny; ++j) {
-            int row = j * nx;
-            for (int i = 0; i < nx; ++i) {
-                double c = x[row + i];
-                double acc = 0.0;
-                if (i > 0) acc += (c - x[row + i - 1]) * inv_dx2;
-                if (i + 1 < nx) acc += (c - x[row + i + 1]) * inv_dx2;
-                if (j > 0) acc += (c - x[row - nx + i]) * inv_dy2;
-                if (j + 1 < ny) acc += (c - x[row + nx + i]) * inv_dy2;
-                y[row + i] = acc;
-            }
-        }
-    }
-}
-
-static int cg_poisson_solve(
-    int boundary, int nx, int ny, double dx, double dy,
-    double scale_div, double tol, int max_iter,
-    double *rhs, double *p,
-    double *r, double *z, double *d, double *ad, double *inv_diag
-) {
-    int n = nx * ny;
-    double inv_dx2 = 1.0 / (dx * dx);
-    double inv_dy2 = 1.0 / (dy * dy);
-
-    /* Remove discrete mean from rhs so the Neumann/periodic system stays compatible. */
-    double mean_b = 0.0;
-    for (int k = 0; k < n; ++k) mean_b += rhs[k];
-    mean_b /= (double)n;
-    double b_inf = 0.0;
-    for (int k = 0; k < n; ++k) {
-        rhs[k] -= mean_b;
-        double a = fabs(rhs[k]);
-        if (a > b_inf) b_inf = a;
-        p[k] = 0.0;
-        r[k] = rhs[k];
-    }
-
-    if (b_inf == 0.0) {
-        return 0;
-    }
-
-    /* Jacobi diagonal preconditioner for -Laplacian. */
-    if (boundary == 0) {
-        double diag = 2.0 * (inv_dx2 + inv_dy2);
-        double id = 1.0 / diag;
-        for (int k = 0; k < n; ++k) inv_diag[k] = id;
-    } else {
-        for (int j = 0; j < ny; ++j) {
-            int row = j * nx;
-            for (int i = 0; i < nx; ++i) {
-                double diag = 0.0;
-                if (i > 0) diag += inv_dx2;
-                if (i + 1 < nx) diag += inv_dx2;
-                if (j > 0) diag += inv_dy2;
-                if (j + 1 < ny) diag += inv_dy2;
-                inv_diag[row + i] = (diag > 0.0) ? (1.0 / diag) : 0.0;
-            }
-        }
-    }
-
-    double z_mean = 0.0;
-    for (int k = 0; k < n; ++k) {
-        z[k] = inv_diag[k] * r[k];
-        z_mean += z[k];
-    }
-    z_mean /= (double)n;
-    double rz = 0.0;
-    for (int k = 0; k < n; ++k) {
-        z[k] -= z_mean;
-        d[k] = z[k];
-        rz += r[k] * z[k];
-    }
-
-    double res_target = tol * (1.0 + b_inf);
-    double div_target = (scale_div > 0.0) ? (tol / scale_div) : tol;
-    if (div_target < res_target) res_target = div_target;
-
-    int iter = 0;
-    for (; iter < max_iter; ++iter) {
-        double r_inf = 0.0;
-        for (int k = 0; k < n; ++k) {
-            double a = fabs(r[k]);
-            if (a > r_inf) r_inf = a;
-        }
-        if (r_inf <= res_target) {
-            break;
-        }
-        apply_neg_laplacian(boundary, nx, ny, inv_dx2, inv_dy2, d, ad);
-        double dad = 0.0;
-        for (int k = 0; k < n; ++k) dad += d[k] * ad[k];
-        if (dad <= 0.0) {
-            break;
-        }
-        double alpha = rz / dad;
-        for (int k = 0; k < n; ++k) {
-            p[k] += alpha * d[k];
-            r[k] -= alpha * ad[k];
-        }
-        z_mean = 0.0;
-        for (int k = 0; k < n; ++k) {
-            z[k] = inv_diag[k] * r[k];
-            z_mean += z[k];
-        }
-        z_mean /= (double)n;
-        double rz_new = 0.0;
-        for (int k = 0; k < n; ++k) {
-            z[k] -= z_mean;
-            rz_new += r[k] * z[k];
-        }
-        if (rz == 0.0) {
-            break;
-        }
-        double beta = rz_new / rz;
-        for (int k = 0; k < n; ++k) {
-            d[k] = z[k] + beta * d[k];
-        }
-        rz = rz_new;
-    }
-
-    if (boundary == 0) {
-        double mean_p = 0.0;
-        for (int k = 0; k < n; ++k) mean_p += p[k];
-        mean_p /= (double)n;
-        for (int k = 0; k < n; ++k) p[k] -= mean_p;
-    } else {
-        double p0 = p[0];
-        for (int k = 0; k < n; ++k) p[k] -= p0;
-    }
-    return iter;
-}
-
-static void compute_rhs(
-    int boundary, int nx, int ny, double dx, double dy,
-    double nu, double lid_u, int has_forcing,
-    const double *uf, const double *vf,
-    const double *fx_u, const double *fy_v,
-    double *ru, double *rv
-) {
-    double inv_dx = 1.0 / dx;
-    double inv_dy = 1.0 / dy;
-    double inv_dx2 = inv_dx * inv_dx;
-    double inv_dy2 = inv_dy * inv_dy;
-
-    if (boundary == 0) {
-        /* Periodic MAC staggered grid: uf and vf each have shape (ny, nx). */
-        for (int j = 0; j < ny; ++j) {
-            int jm = (j == 0) ? (ny - 1) : (j - 1);
-            int jp = (j == ny - 1) ? 0 : (j + 1);
-            int row = j * nx;
-            int row_m = jm * nx;
-            int row_p = jp * nx;
-            for (int i = 0; i < nx; ++i) {
-                int im = (i == 0) ? (nx - 1) : (i - 1);
-                int ip = (i == nx - 1) ? 0 : (i + 1);
-                double uc = uf[row + i];
-                double ue = 0.5 * (uc + uf[row + ip]);
-                double uw = 0.5 * (uf[row + im] + uc);
-                double un = 0.5 * (uc + uf[row_p + i]);
-                double us = 0.5 * (uf[row_m + i] + uc);
-                double vn = 0.5 * (vf[row_p + im] + vf[row_p + i]);
-                double vs = 0.5 * (vf[row + im] + vf[row + i]);
-                double conv = -((ue * ue - uw * uw) * inv_dx + (un * vn - us * vs) * inv_dy);
-                double lap =
-                    (uf[row + ip] - 2.0 * uc + uf[row + im]) * inv_dx2 +
-                    (uf[row_p + i] - 2.0 * uc + uf[row_m + i]) * inv_dy2;
-                double f = has_forcing ? fx_u[row + i] : 0.0;
-                ru[row + i] = conv + nu * lap + f;
-
-                double vc = vf[row + i];
-                double v_n = 0.5 * (vc + vf[row_p + i]);
-                double v_s = 0.5 * (vf[row_m + i] + vc);
-                double v_e = 0.5 * (vc + vf[row + ip]);
-                double v_w = 0.5 * (vf[row + im] + vc);
-                double u_e = 0.5 * (uf[row_m + ip] + uf[row + ip]);
-                double u_w = 0.5 * (uf[row_m + i] + uf[row + i]);
-                double conv_v = -((u_e * v_e - u_w * v_w) * inv_dx + (v_n * v_n - v_s * v_s) * inv_dy);
-                double lap_v =
-                    (vf[row + ip] - 2.0 * vc + vf[row + im]) * inv_dx2 +
-                    (vf[row_p + i] - 2.0 * vc + vf[row_m + i]) * inv_dy2;
-                double fv = has_forcing ? fy_v[row + i] : 0.0;
-                rv[row + i] = conv_v + nu * lap_v + fv;
-            }
-        }
-    } else {
-        /* No-slip walls + top lid MAC grid: uf is (ny, nx + 1), vf is (ny + 1, nx). */
-        int u_stride = nx + 1;
-        for (int j = 0; j < ny; ++j) {
-            int urow = j * u_stride;
-            ru[urow] = 0.0;
-            ru[urow + nx] = 0.0;
-            for (int i = 1; i < nx; ++i) {
-                double uc = uf[urow + i];
-                double u_left = uf[urow + i - 1];
-                double u_right = uf[urow + i + 1];
-                double u_down = (j > 0) ? uf[urow - u_stride + i] : (-uc);
-                double u_up = (j + 1 < ny) ? uf[urow + u_stride + i] : (2.0 * lid_u - uc);
-
-                double ue = 0.5 * (uc + u_right);
-                double uw = 0.5 * (u_left + uc);
-                double un = (j + 1 < ny) ? (0.5 * (uc + u_up)) : lid_u;
-                double us = (j > 0) ? (0.5 * (u_down + uc)) : 0.0;
-                double vn = 0.5 * (vf[(j + 1) * nx + (i - 1)] + vf[(j + 1) * nx + i]);
-                double vs = 0.5 * (vf[j * nx + (i - 1)] + vf[j * nx + i]);
-
-                double conv = -((ue * ue - uw * uw) * inv_dx + (un * vn - us * vs) * inv_dy);
-                double lap =
-                    (u_right - 2.0 * uc + u_left) * inv_dx2 +
-                    (u_up - 2.0 * uc + u_down) * inv_dy2;
-                double f = has_forcing ? fx_u[urow + i] : 0.0;
-                ru[urow + i] = conv + nu * lap + f;
-            }
-        }
-        for (int i = 0; i < nx; ++i) {
-            rv[i] = 0.0;
-            rv[ny * nx + i] = 0.0;
-        }
-        for (int j = 1; j < ny; ++j) {
-            int vrow = j * nx;
-            for (int i = 0; i < nx; ++i) {
-                double vc = vf[vrow + i];
-                double v_down = vf[vrow - nx + i];
-                double v_up = vf[vrow + nx + i];
-                double v_left = (i > 0) ? vf[vrow + i - 1] : (-vc);
-                double v_right = (i + 1 < nx) ? vf[vrow + i + 1] : (-vc);
-
-                double v_n = 0.5 * (vc + v_up);
-                double v_s = 0.5 * (v_down + vc);
-                double v_e = (i + 1 < nx) ? (0.5 * (vc + v_right)) : 0.0;
-                double v_w = (i > 0) ? (0.5 * (v_left + vc)) : 0.0;
-                double u_e = 0.5 * (uf[(j - 1) * u_stride + (i + 1)] + uf[j * u_stride + (i + 1)]);
-                double u_w = 0.5 * (uf[(j - 1) * u_stride + i] + uf[j * u_stride + i]);
-
-                double conv_v = -((u_e * v_e - u_w * v_w) * inv_dx + (v_n * v_n - v_s * v_s) * inv_dy);
-                double lap_v =
-                    (v_right - 2.0 * vc + v_left) * inv_dx2 +
-                    (v_up - 2.0 * vc + v_down) * inv_dy2;
-                double fv = has_forcing ? fy_v[vrow + i] : 0.0;
-                rv[vrow + i] = conv_v + nu * lap_v + fv;
-            }
-        }
-    }
-}
-
-static void project_faces(
-    int boundary, int nx, int ny, double dx, double dy,
-    double dt, double rho, double tol, int max_iter,
-    double *uf, double *vf, double *p_out,
-    double *rhs, double *r, double *z, double *d, double *ad, double *inv_diag
-) {
-    double inv_dx = 1.0 / dx;
-    double inv_dy = 1.0 / dy;
-    double rho_over_dt = rho / dt;
-    double dt_over_rho = dt / rho;
-
-    if (boundary == 0) {
-        for (int j = 0; j < ny; ++j) {
-            int jp = (j == ny - 1) ? 0 : (j + 1);
-            int row = j * nx;
-            int row_p = jp * nx;
-            for (int i = 0; i < nx; ++i) {
-                int ip = (i == nx - 1) ? 0 : (i + 1);
-                double div =
-                    (uf[row + ip] - uf[row + i]) * inv_dx +
-                    (vf[row_p + i] - vf[row + i]) * inv_dy;
-                rhs[row + i] = -rho_over_dt * div;
-            }
-        }
-        cg_poisson_solve(boundary, nx, ny, dx, dy, dt_over_rho, tol, max_iter,
-                         rhs, p_out, r, z, d, ad, inv_diag);
-        for (int j = 0; j < ny; ++j) {
-            int jm = (j == 0) ? (ny - 1) : (j - 1);
-            int row = j * nx;
-            int row_m = jm * nx;
-            for (int i = 0; i < nx; ++i) {
-                int im = (i == 0) ? (nx - 1) : (i - 1);
-                uf[row + i] -= dt_over_rho * (p_out[row + i] - p_out[row + im]) * inv_dx;
-                vf[row + i] -= dt_over_rho * (p_out[row + i] - p_out[row_m + i]) * inv_dy;
-            }
-        }
-    } else {
-        int u_stride = nx + 1;
-        for (int j = 0; j < ny; ++j) {
-            uf[j * u_stride] = 0.0;
-            uf[j * u_stride + nx] = 0.0;
-        }
-        for (int i = 0; i < nx; ++i) {
-            vf[i] = 0.0;
-            vf[ny * nx + i] = 0.0;
-        }
-        for (int j = 0; j < ny; ++j) {
-            int urow = j * u_stride;
-            int row = j * nx;
-            for (int i = 0; i < nx; ++i) {
-                double div =
-                    (uf[urow + i + 1] - uf[urow + i]) * inv_dx +
-                    (vf[(j + 1) * nx + i] - vf[row + i]) * inv_dy;
-                rhs[row + i] = -rho_over_dt * div;
-            }
-        }
-        cg_poisson_solve(boundary, nx, ny, dx, dy, dt_over_rho, tol, max_iter,
-                         rhs, p_out, r, z, d, ad, inv_diag);
-        for (int j = 0; j < ny; ++j) {
-            int urow = j * u_stride;
-            int row = j * nx;
-            for (int i = 1; i < nx; ++i) {
-                uf[urow + i] -= dt_over_rho * (p_out[row + i] - p_out[row + i - 1]) * inv_dx;
-            }
-        }
-        for (int j = 1; j < ny; ++j) {
-            int row = j * nx;
-            for (int i = 0; i < nx; ++i) {
-                vf[row + i] -= dt_over_rho * (p_out[row + i] - p_out[row - nx + i]) * inv_dy;
-            }
-        }
-    }
-}
-
-int fluid_step_rk2(
-    int boundary, int nx, int ny, int nsteps,
-    double dx, double dy, double dt, double nu, double rho, double lid_u,
-    double tol, int max_iter, int has_forcing,
-    double *uf, double *vf, double *p,
-    const double *fx_u0, const double *fy_v0,
-    const double *fx_u1, const double *fy_v1,
-    double *work
-) {
-    int n_p = nx * ny;
-    int n_u = (boundary == 0) ? (nx * ny) : ((nx + 1) * ny);
-    int n_v = (boundary == 0) ? (nx * ny) : (nx * (ny + 1));
-
-    double *u1 = work;
-    double *v1 = u1 + n_u;
-    double *ru = v1 + n_v;
-    double *rv = ru + n_u;
-    double *p1 = rv + n_v;
-    double *p2 = p1 + n_p;
-    double *rhs = p2 + n_p;
-    double *r = rhs + n_p;
-    double *z = r + n_p;
-    double *d = z + n_p;
-    double *ad = d + n_p;
-    double *inv_diag = ad + n_p;
-
-    for (int step = 0; step < nsteps; ++step) {
-        /* Stage 1: explicit Euler predictor + Hodge projection. */
-        compute_rhs(boundary, nx, ny, dx, dy, nu, lid_u, has_forcing,
-                    uf, vf, fx_u0, fy_v0, ru, rv);
-        for (int k = 0; k < n_u; ++k) u1[k] = uf[k] + dt * ru[k];
-        for (int k = 0; k < n_v; ++k) v1[k] = vf[k] + dt * rv[k];
-        project_faces(boundary, nx, ny, dx, dy, dt, rho, tol, max_iter,
-                      u1, v1, p1, rhs, r, z, d, ad, inv_diag);
-
-        /* Stage 2: Heun corrector + Hodge projection. */
-        compute_rhs(boundary, nx, ny, dx, dy, nu, lid_u, has_forcing,
-                    u1, v1, fx_u1, fy_v1, ru, rv);
-        for (int k = 0; k < n_u; ++k) uf[k] = 0.5 * (uf[k] + u1[k] + dt * ru[k]);
-        for (int k = 0; k < n_v; ++k) vf[k] = 0.5 * (vf[k] + v1[k] + dt * rv[k]);
-        project_faces(boundary, nx, ny, dx, dy, dt, rho, tol, max_iter,
-                      uf, vf, p2, rhs, r, z, d, ad, inv_diag);
-
-        for (int k = 0; k < n_p; ++k) {
-            double pv = 0.5 * p1[k] + p2[k];
-            if (!isfinite(pv)) return step + 1;
-            p[k] = pv;
-        }
-        for (int k = 0; k < n_u; ++k) {
-            if (!isfinite(uf[k])) return step + 1;
-        }
-        for (int k = 0; k < n_v; ++k) {
-            if (!isfinite(vf[k])) return step + 1;
-        }
-    }
-    return 0;
-}
-"""
-
-_LIB_CACHE: ctypes.CDLL | None = None
-_LIB_TRIED = False
-
-
-def _load_c99_library() -> ctypes.CDLL | None:
-    """Compile and bind the C99 Navier-Stokes projection kernel once per process."""
-    global _LIB_CACHE, _LIB_TRIED
-    if _LIB_TRIED:
-        return _LIB_CACHE
-    _LIB_TRIED = True
-    try:
-        lib = build_float_library(_C99_SOURCE)
-        c_int = ctypes.c_int
-        c_dbl = ctypes.c_double
-        p_dbl = ctypes.POINTER(c_dbl)
-        lib.fluid_step_rk2.argtypes = [
-            c_int,
-            c_int,
-            c_int,
-            c_int,
-            c_dbl,
-            c_dbl,
-            c_dbl,
-            c_dbl,
-            c_dbl,
-            c_dbl,
-            c_dbl,
-            c_int,
-            c_int,
-            p_dbl,
-            p_dbl,
-            p_dbl,
-            p_dbl,
-            p_dbl,
-            p_dbl,
-            p_dbl,
-            p_dbl,
-        ]
-        lib.fluid_step_rk2.restype = c_int
-        _LIB_CACHE = lib
-    except RuntimeError:
-        _LIB_CACHE = None
-    return _LIB_CACHE
-
-
-def _buf(arr: array.array):
-    """Return a ctypes double array view over an array.array('d')."""
-    return (ctypes.c_double * len(arr)).from_buffer(arr)
 
 
 def _py_apply_neg_laplacian(
@@ -482,13 +29,15 @@ def _py_apply_neg_laplacian(
     """Apply the symmetric positive semi-definite -Laplacian operator on cell centers."""
     out = [0.0] * (nx * ny)
     if boundary == _BOUNDARY_PERIODIC:
+        nx_m1 = nx - 1
+        ny_m1 = ny - 1
         for j in range(ny):
             row = j * nx
-            row_m = ((j - 1) % ny) * nx
-            row_p = ((j + 1) % ny) * nx
+            row_m = (ny_m1 if j == 0 else j - 1) * nx
+            row_p = (0 if j == ny_m1 else j + 1) * nx
             for i in range(nx):
-                im = (i - 1) % nx
-                ip = (i + 1) % nx
+                im = nx_m1 if i == 0 else i - 1
+                ip = 0 if i == nx_m1 else i + 1
                 c = x[row + i]
                 out[row + i] = (
                     (2.0 * c - x[row + im] - x[row + ip]) * inv_dx2
@@ -497,6 +46,8 @@ def _py_apply_neg_laplacian(
     else:
         for j in range(ny):
             row = j * nx
+            has_jm = j > 0
+            has_jp = j + 1 < ny
             for i in range(nx):
                 c = x[row + i]
                 acc = 0.0
@@ -504,9 +55,9 @@ def _py_apply_neg_laplacian(
                     acc += (c - x[row + i - 1]) * inv_dx2
                 if i + 1 < nx:
                     acc += (c - x[row + i + 1]) * inv_dx2
-                if j > 0:
+                if has_jm:
                     acc += (c - x[row - nx + i]) * inv_dy2
-                if j + 1 < ny:
+                if has_jp:
                     acc += (c - x[row + nx + i]) * inv_dy2
                 out[row + i] = acc
     return out
@@ -523,7 +74,7 @@ def _py_cg_poisson(
     max_iter: int,
     rhs: list[float],
 ) -> list[float]:
-    """Pure-Python Jacobi-preconditioned Conjugate Gradient solver matching the C99 kernel."""
+    """Pure-Python Jacobi-preconditioned Conjugate Gradient Poisson solver."""
     n = nx * ny
     inv_dx2 = 1.0 / (dx * dx)
     inv_dy2 = 1.0 / (dy * dy)
@@ -558,7 +109,7 @@ def _py_cg_poisson(
     z_mean = math.fsum(z) / n
     z = [val - z_mean for val in z]
     d = list(z)
-    rz = math.fsum(r[k] * z[k] for k in range(n))
+    rz = math.fsum(rk * zk for rk, zk in zip(r, z))
 
     res_target = tol * (1.0 + b_inf)
     div_target = (tol / scale_div) if scale_div > 0.0 else tol
@@ -570,18 +121,18 @@ def _py_cg_poisson(
         if r_inf <= res_target:
             break
         ad = _py_apply_neg_laplacian(boundary, nx, ny, inv_dx2, inv_dy2, d)
-        dad = math.fsum(d[k] * ad[k] for k in range(n))
+        dad = math.fsum(dk * adk for dk, adk in zip(d, ad))
         if dad <= 0.0:
             break
         alpha = rz / dad
         for k in range(n):
             p[k] += alpha * d[k]
             r[k] -= alpha * ad[k]
-        z = [inv_diag[k] * r[k] for k in range(n)]
+        z = [id_k * r_k for id_k, r_k in zip(inv_diag, r)]
         z_mean = math.fsum(z) / n
         for k in range(n):
             z[k] -= z_mean
-        rz_new = math.fsum(r[k] * z[k] for k in range(n))
+        rz_new = math.fsum(rk * zk for rk, zk in zip(r, z))
         if rz == 0.0:
             break
         beta = rz_new / rz
@@ -768,7 +319,7 @@ def _py_project(
 
 
 class FluidProjection2D:
-    """2D incompressible Navier-Stokes solver using RK2 Chorin Hodge projection on a MAC grid.
+    """Pure-Python 2D incompressible Navier-Stokes solver using RK2 Chorin projection on a MAC grid.
 
     boundary: "periodic", "cavity", or "walls".
     u, v, p: cell-centered flat row-major arrays of length nx * ny.
@@ -793,7 +344,7 @@ class FluidProjection2D:
         forcing: Callable[[float, float, float], tuple[float, float]] | tuple | None = None,
         poisson_tol: float = 1e-13,
         max_cg_iter: int | None = None,
-        backend: str = "auto",
+        backend: str = "python",
     ):
         if nx < 4 or ny < 4:
             raise FieldWorldError("A10.30", f"fluid grid requires at least 4 cells per axis (got {nx} x {ny})")
@@ -801,8 +352,8 @@ class FluidProjection2D:
             raise FieldWorldError("A10.30", "domain extents, viscosity nu, and density rho must be positive")
         if boundary not in ("periodic", "cavity", "walls"):
             raise FieldWorldError("A10.30", f"unknown boundary mode {boundary!r}")
-        if backend not in ("auto", "c99", "python"):
-            raise ValueError(f"backend must be 'auto', 'c99', or 'python' (got {backend!r})")
+        if backend not in ("auto", "python"):
+            raise ValueError(f"backend must be 'auto' or 'python' (got {backend!r})")
 
         self.nx = int(nx)
         self.ny = int(ny)
@@ -858,13 +409,7 @@ class FluidProjection2D:
         self._fy0 = array.array("d", [0.0] * n_v)
         self._fx1 = array.array("d", [0.0] * n_u)
         self._fy1 = array.array("d", [0.0] * n_v)
-        self._work = array.array("d", [0.0] * (2 * n_u + 2 * n_v + 8 * n_p))
-
-        lib = None if backend == "python" else _load_c99_library()
-        if backend == "c99" and lib is None:
-            raise RuntimeError("C99 compiler unavailable for FluidProjection2D")
-        self._lib = lib
-        self.backend = "c99" if lib is not None else "python"
+        self.backend = "python"
 
         self.u: list[float] = [0.0] * n_p
         self.v: list[float] = [0.0] * n_p
@@ -1067,10 +612,8 @@ class FluidProjection2D:
                 f"(CFL = {cfl:.4g}, viscous number = {visc:.4g})",
             )
 
-    def _step_python_once(
-        self, dt: float, has_forcing: bool
-    ) -> None:
-        """Single pure-Python RK2 Chorin projection step matching the C99 kernel."""
+    def _step_python_once(self, dt: float, has_forcing: bool) -> None:
+        """Single pure-Python RK2 Chorin projection step."""
         fx0 = self._fx0 if has_forcing else None
         fy0 = self._fy0 if has_forcing else None
         fx1 = self._fx1 if has_forcing else None
@@ -1115,89 +658,22 @@ class FluidProjection2D:
         active_forcing = self.forcing if forcing is None else forcing
         time_varying = callable(active_forcing)
 
-        if self._lib is not None and not time_varying:
-            has_f = self._fill_forcing(active_forcing, self.t, self._fx0, self._fy0)
-            if has_f:
+        has_static_f = False
+        if not time_varying:
+            has_static_f = self._fill_forcing(active_forcing, self.t, self._fx0, self._fy0)
+            if has_static_f:
                 self._fx1[:] = self._fx0
                 self._fy1[:] = self._fy0
-            done = 0
-            chunk_cap = 32
-            while done < steps:
-                self._check_stability(dt)
-                chunk = min(steps - done, chunk_cap)
-                bad = self._lib.fluid_step_rk2(
-                    self._bcode,
-                    self.nx,
-                    self.ny,
-                    chunk,
-                    self.dx,
-                    self.dy,
-                    dt,
-                    self.nu,
-                    self.rho,
-                    self.lid_velocity,
-                    self.poisson_tol,
-                    self.max_cg_iter,
-                    1 if has_f else 0,
-                    _buf(self._uf),
-                    _buf(self._vf),
-                    _buf(self._p),
-                    _buf(self._fx0),
-                    _buf(self._fy0),
-                    _buf(self._fx1),
-                    _buf(self._fy1),
-                    _buf(self._work),
-                )
-                if bad:  # A10.38
-                    raise FieldWorldError(
-                        "A10.38",
-                        f"non-finite fluid state at t = {self.t + bad * dt:.6g} s",
-                    )
-                done += chunk
-                self.t += chunk * dt
-                self.steps += chunk
-            self._sync_cell_arrays()
-            return
 
         for _ in range(steps):
             self._check_stability(dt)
-            has_f = self._fill_forcing(active_forcing, self.t, self._fx0, self._fy0)
-            if has_f:
-                if time_varying:
+            if time_varying:
+                has_f = self._fill_forcing(active_forcing, self.t, self._fx0, self._fy0)
+                if has_f:
                     self._fill_forcing(active_forcing, self.t + dt, self._fx1, self._fy1)
-                else:
-                    self._fx1[:] = self._fx0
-                    self._fy1[:] = self._fy0
-            if self._lib is not None:
-                bad = self._lib.fluid_step_rk2(
-                    self._bcode,
-                    self.nx,
-                    self.ny,
-                    1,
-                    self.dx,
-                    self.dy,
-                    dt,
-                    self.nu,
-                    self.rho,
-                    self.lid_velocity,
-                    self.poisson_tol,
-                    self.max_cg_iter,
-                    1 if has_f else 0,
-                    _buf(self._uf),
-                    _buf(self._vf),
-                    _buf(self._p),
-                    _buf(self._fx0),
-                    _buf(self._fy0),
-                    _buf(self._fx1),
-                    _buf(self._fy1),
-                    _buf(self._work),
-                )
-                if bad:  # A10.38
-                    raise FieldWorldError(
-                        "A10.38", f"non-finite fluid state at t = {self.t + dt:.6g} s"
-                    )
             else:
-                self._step_python_once(dt, has_f)
+                has_f = has_static_f
+            self._step_python_once(dt, has_f)
             self.t += dt
             self.steps += 1
         self._sync_cell_arrays()
@@ -1327,7 +803,7 @@ class FluidProjection2D:
         nu: float = 0.05,
         u0: float = 1.0,
         rho: float = 1.0,
-        backend: str = "auto",
+        backend: str = "python",
     ) -> FluidProjection2D:
         """Build a periodic 2D Taylor-Green vortex on [0, L] x [0, L]."""
         dx = L / nx
@@ -1366,7 +842,7 @@ class FluidProjection2D:
         nu: float = 0.01,
         u_lid: float = 1.0,
         rho: float = 1.0,
-        backend: str = "auto",
+        backend: str = "python",
     ) -> FluidProjection2D:
         """Build a 2D lid-driven cavity on [0, L] x [0, L] starting from rest."""
         return cls(
@@ -1390,7 +866,7 @@ def taylor_green(
     nu: float = 0.05,
     u0: float = 1.0,
     rho: float = 1.0,
-    backend: str = "auto",
+    backend: str = "python",
 ) -> FluidProjection2D:
     """Create a periodic 2D Taylor-Green vortex FluidProjection2D instance."""
     return FluidProjection2D.taylor_green(nx, ny, L=L, nu=nu, u0=u0, rho=rho, backend=backend)
@@ -1404,7 +880,7 @@ def lid_cavity(
     nu: float = 0.01,
     u_lid: float = 1.0,
     rho: float = 1.0,
-    backend: str = "auto",
+    backend: str = "python",
 ) -> FluidProjection2D:
     """Create a 2D lid-driven cavity FluidProjection2D instance."""
     return FluidProjection2D.lid_cavity(nx, ny, L=L, nu=nu, u_lid=u_lid, rho=rho, backend=backend)

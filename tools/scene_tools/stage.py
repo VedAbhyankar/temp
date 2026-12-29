@@ -1,5 +1,5 @@
 """`stage NAME FILE` prints the output of one stage: lex, parse, link, check, action (the ActionWorld
-as tables), emit (the equations and the step as interval code; `--target c` for C), lower (`--json` prints the whole form)
+as tables), emit (the equations and the step as pure-Python interval code), lower (`--json` prints the whole form)
 or run. The stages before NAME run first. An error stops the chain and is printed. See docs/language/stages.md.
 """
 
@@ -19,7 +19,7 @@ def run(argv) -> int:
     parser.add_argument("name", choices=pipeline.STAGES)
     parser.add_argument("file", metavar="FILE")
     parser.add_argument("--json", action="store_true", help="lower: the whole form as JSON")
-    parser.add_argument("--target", choices=("py", "c"), default="py", help="emit: the back end's language")
+    parser.add_argument("--target", choices=("py",), default="py", help="emit: the back end's language")
     args = parser.parse_intermixed_args(argv)
     path = Path(args.file)
     text = path.read_text(encoding="utf-8")
@@ -82,8 +82,8 @@ def emit_lines(made, target) -> list:
            "frames   " + "  ".join("(" + " ".join(made.state[i] for i in b) + ")" for b in made.blocks()),
            "", "equations"]
     out += ["  " + line for line in made.listing]
-    out += ["", f"code ({'Python' if target == 'py' else 'C'})"]
-    text = emit_targets.python_source(made) if target == "py" else emit_targets.c_source(made)
+    out += ["", "code (Python)"]
+    text = emit_targets.python_source(made)
     return out + text.split("\n")
 
 

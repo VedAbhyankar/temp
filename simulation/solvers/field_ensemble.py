@@ -2,10 +2,10 @@
 
 The `euclidean` row (simulation/language/lowering/action.py, annex C of the specification) writes S_E as a density over the
 `grid` and `field` rows' domain, in 1/m^3: S_E = sum_cells w L_E(f, D+ f, x), w the cell's volume times the section,
-the same discretization as a Lagrangian density's (simulation/field_world.py, forward differences). S_E is the action
-in units of hbar of a Euclidean field theory, or the energy over k T of a classical field in equilibrium (a string, a
-membrane, a magnet's order parameter): the ensemble is the same, the configurations weighted by exp(-S_E). No closed
-form of any theory is held here.
+the same discretization as a Lagrangian density's (simulation/solvers/field_world.py, forward differences). S_E is the
+action in units of hbar of a Euclidean field theory, or the energy over k T of a classical field in equilibrium (a
+string, a membrane, a magnet's order parameter): the ensemble is the same, the configurations weighted by exp(-S_E). No
+closed form of any theory is held here.
 
 The sampler is Metropolis's (Metropolis, Rosenbluth, Rosenbluth, Teller and Teller, J. Chem. Phys. 21 (1953) 1087):
 a sweep visits each free node of each component in order, proposes f -> f + delta (2u - 1), u uniform on [0, 1), and
@@ -22,139 +22,260 @@ autocorrelation time summed to Sokal's automatic window, the smallest W with W >
 J. Stat. Phys. 50 (1988) 109; Wolff, Comput. Phys. Commun. 156 (2004) 143). A window that does not close within the
 run's half is refused: the run is too short for its own autocorrelation.
 
-The kernels are C, the cell written by simulation/numrel/emit.py's c_expr and compiled by
-simulation/language/emit_targets.build_float_library, as for a density.
+The cell action, Metropolis sweeps, and Sokal autocorrelation estimator execute in pure Python, compiled per density
+and grid into specialized Python functions.
 """
 
 import array
-import ctypes
 import math
+from operator import itemgetter, mul
 
+from mathematics.analysis import kronrod, series
 from mathematics.analysis import symbolic as S
 from physics.analytical import field_theory as FT
-from simulation.solvers.field_grid import FieldWorldError, Grid, _f, _to_symbolic
-from simulation.solvers.codegen import build_float_library
 from simulation.numrel.emit import c_expr
+from simulation.solvers.field_grid import FieldWorldError, Grid, _f, _to_symbolic
 
 WINDOW = 6.0  # A10.40: Sokal's window, W >= 6 tau_int(W)
 TUNE_EVERY = 100  # A10.39: the thermalisation's sweeps between two tunings of delta
+_MASK = (1 << 64) - 1
 
-_KERNEL = r"""
-#include <math.h>
-#include <stdint.h>
-#include <string.h>
-static long N, R; static int D, NC, PER; static const long *SHAPE, *STRIDE; static const double *H, *LO;
-static double W; static const char *HELD;
-static uint64_t S0, S1, S2, S3;
-static void cell(const double *s, double *o) {
-%(body)s
-}
-static uint64_t rotl(uint64_t x, int k) { return (x << k) | (x >> (64 - k)); }
-static uint64_t next(void) {
-  uint64_t r = rotl(S1 * 5, 7) * 9, t = S1 << 17;
-  S2 ^= S0; S3 ^= S1; S1 ^= S2; S0 ^= S3; S2 ^= t; S3 = rotl(S3, 45);
-  return r;
-}
-static double uniform(void) { return (double)(next() >> 11) * (1.0 / 9007199254740992.0); }
-static uint64_t splitmix(uint64_t *x) {
-  uint64_t z = (*x += 0x9e3779b97f4a7c15ULL);
-  z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL; z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
-  return z ^ (z >> 31);
-}
-void setup(long n, int d, int nc, int per, const long *shape, const long *stride, const double *h, const double *lo,
-           double w, const char *held, long r) {
-  N = n; D = d; NC = nc; PER = per; SHAPE = shape; STRIDE = stride; H = h; LO = lo; W = w; HELD = held; R = r;
-}
-/* the generator's state from a seed, by splitmix64 */
-void seed_state(uint64_t seed, uint64_t *state) {
-  int k; for (k = 0; k < 4; k++) state[k] = splitmix(&seed);
-}
-/* the action of cell c, zero for an edge cell of a fixed grid */
-static double cell_at(long c, const double *f) {
-  long idx[3], r = c, nb; int k, a; double s[%(nin)d], o[1];
-  for (k = 0; k < D; k++) { idx[k] = r / STRIDE[k]; r %%= STRIDE[k]; if (!PER && idx[k] == SHAPE[k] - 1) return 0.0; }
-  for (k = 0; k < 3; k++) s[k] = k < D ? LO[k] + idx[k] * H[k] : 0.0;
-  for (a = 0; a < NC; a++) s[3 + a] = f[a * N + c];
-  for (a = 0; a < NC; a++) for (k = 0; k < D; k++) {
-    nb = idx[k] + 1 == SHAPE[k] ? c - (SHAPE[k] - 1) * STRIDE[k] : c + STRIDE[k];
-    s[3 + NC + a * D + k] = (f[a * N + nb] - f[a * N + c]) / H[k];
-  }
-  cell(s, o);
-  return W * o[0];
-}
-/* the action of the cells that hold node i: its own and the one behind it along each axis */
-static double local(long i, const double *f) {
-  long r = i, idx[3]; int k; double tot = cell_at(i, f);
-  for (k = 0; k < D; k++) { idx[k] = r / STRIDE[k]; r %%= STRIDE[k]; }
-  for (k = 0; k < D; k++) {
-    if (idx[k] > 0) tot += cell_at(i - STRIDE[k], f);
-    else if (PER) tot += cell_at(i + (SHAPE[k] - 1) * STRIDE[k], f);
-  }
-  return tot;
-}
-double action(const double *f) { long c; double s = 0.0; for (c = 0; c < N; c++) s += cell_at(c, f); return s; }
-/* n Metropolis sweeps with step delta; where meas is set, each sweep's S, site means of f and f^2 (per component) and
-   G(r), r = 0..R (per component), written to meas (1 + NC (2 + R + 1) doubles a sweep). Returns the acceptances. */
-long sweeps(long n, double delta, double *f, double *meas, uint64_t *state) {
-  long s, i, acc = 0, r; int a, k;
-  long stride_m = 1 + NC * (3 + R);
-  S0 = state[0]; S1 = state[1]; S2 = state[2]; S3 = state[3];
-  for (s = 0; s < n; s++) {
-    for (a = 0; a < NC; a++) for (i = 0; i < N; i++) {
-      double old, s0, s1, dS;
-      if (HELD[i]) continue;
-      old = f[a * N + i];
-      s0 = local(i, f);
-      f[a * N + i] = old + delta * (2.0 * uniform() - 1.0);
-      s1 = local(i, f);
-      dS = s1 - s0;
-      if (dS > 0.0 && uniform() >= exp(-dS)) f[a * N + i] = old; else acc++;
+
+def _seed_state(seed):
+    """Initialize 4-word xoshiro256** state via splitmix64."""
+    x = seed & _MASK
+    state = []
+    for _ in range(4):
+        x = (x + 0x9E3779B97F4A7C15) & _MASK
+        z = x
+        z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & _MASK
+        z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & _MASK
+        state.append(z ^ (z >> 31))
+    return state
+
+
+def _tau_int(vals, c):
+    """Integrated autocorrelation time of vals summed to Sokal's window W >= c tau_int(W).
+
+    Returns (failed, tau, window, var); failed is True where no window closes within n // 2.
+    """
+    n = len(vals)
+    mean = sum(vals) / n
+    d = [v - mean for v in vals]
+    var = sum(map(mul, d, d)) / n
+    if var <= 0.0:
+        return False, 0.5, 0, var
+    tau = 0.5
+    half = n // 2
+    for t in range(1, half):
+        acc = sum(map(mul, d, d[t:]))
+        tau += acc / ((n - t) * var)
+        if t >= c * tau:
+            return False, tau, t, var
+    return True, tau, half, var
+
+
+def _compile_ensemble_kernels(grid, components, density, R):
+    """Compile pure-Python action(f) and sweeps(n, delta, f, meas, state) for one density and grid."""
+    D = grid.axes
+    nc = len(components)
+    N = grid.count
+    periodic = grid.boundary == "periodic"
+    w = grid.weight
+    inv_h = [1.0 / grid.h[k] for k in range(D)]
+
+    active_cells = []
+    is_edge = [False] * N
+    fwd_axis = [[0] * N for _ in range(D)]
+    coords_axis = [[0.0] * N for _ in range(D)]
+    for c in range(N):
+        idx = grid.index(c)
+        edge = (not periodic) and any(idx[k] == grid.shape[k] - 1 for k in range(D))
+        is_edge[c] = edge
+        if not edge:
+            active_cells.append(c)
+        for k in range(D):
+            coords_axis[k][c] = grid.lo[k] + idx[k] * grid.h[k]
+            if idx[k] + 1 == grid.shape[k]:
+                fwd_axis[k][c] = c - (grid.shape[k] - 1) * grid.strides[k]
+            else:
+                fwd_axis[k][c] = c + grid.strides[k]
+
+    local_cells = []
+    for i in range(N):
+        idx = grid.index(i)
+        cells = []
+        if not is_edge[i]:
+            cells.append(i)
+        for k in range(D):
+            if idx[k] > 0:
+                bk = i - grid.strides[k]
+                if not is_edge[bk]:
+                    cells.append(bk)
+            elif periodic:
+                bk = i + (grid.shape[k] - 1) * grid.strides[k]
+                if not is_edge[bk]:
+                    cells.append(bk)
+        local_cells.append(tuple(cells))
+
+    free_nodes = [i for i in range(N) if not grid.held[i]]
+
+    # Precompute itemgetter shifts for periodic two-point correlation G(r), r = 1..R
+    corr_getters = []
+    if periodic and R > 0:
+        for r in range(1, R + 1):
+            axis_getters = []
+            for k in range(D):
+                perm = []
+                for i in range(N):
+                    idx = grid.index(i)
+                    idx[k] = (idx[k] + r) % grid.shape[k]
+                    perm.append(grid.node(idx))
+                axis_getters.append(itemgetter(*perm))
+            corr_getters.append(tuple(axis_getters))
+
+    used_syms = S.variables(density)
+    ns = {
+        "pow": math.pow,
+        "sqrt": math.sqrt,
+        "sin": math.sin,
+        "cos": math.cos,
+        "tan": math.tan,
+        "atan": math.atan,
+        "sinh": math.sinh,
+        "cosh": math.cosh,
+        "tanh": math.tanh,
+        "exp": math.exp,
+        "log": math.log,
+        "_exp": math.exp,
+        "_integral": kronrod.value,
+        "_series": series.value,
+        "_mul": mul,
+        "_active": active_cells,
+        "_free": free_nodes,
+        "_local": local_cells,
+        "_corr_getters": corr_getters,
     }
-    if (meas) {
-      double *m = meas + s * stride_m;
-      m[0] = action(f);
-      for (a = 0; a < NC; a++) {
-        double sum = 0.0, sq = 0.0; const double *fa = f + a * N;
-        for (i = 0; i < N; i++) { sum += fa[i]; sq += fa[i] * fa[i]; }
-        m[1 + a * (3 + R)] = sum / N; m[2 + a * (3 + R)] = sq / N;
-        for (r = 0; r <= R; r++) m[3 + a * (3 + R) + r] = 0.0;
-        if (PER) for (i = 0; i < N; i++) {
-          long rr = i, idx[3];
-          for (k = 0; k < D; k++) { idx[k] = rr / STRIDE[k]; rr %%= STRIDE[k]; }
-          for (k = 0; k < D; k++) {
-            long base = i - idx[k] * STRIDE[k], q = idx[k];
-            for (r = 0; r <= R; r++, q++) {
-              if (q >= SHAPE[k]) q -= SHAPE[k];
-              m[3 + a * (3 + R) + r] += fa[i] * fa[base + q * STRIDE[k]];
-            }
-          }
-        }
-        for (r = 0; r <= R; r++) m[3 + a * (3 + R) + r] /= (double)(N * D);
-      }
-    }
-  }
-  state[0] = S0; state[1] = S1; state[2] = S2; state[3] = S3;
-  return acc;
-}
-/* the integrated autocorrelation time of a series of n, summed to Sokal's window (the smallest W >= c tau(W));
-   out[0] = tau, out[1] = W, out[2] = the variance; returns 0, or 1 where no window closes within n / 2 */
-int tau_int(const double *x, long n, long stride, double c, double *out) {
-  double m = 0.0, var = 0.0, tau = 0.5; long i, t;
-  for (i = 0; i < n; i++) m += x[i * stride];
-  m /= n;
-  for (i = 0; i < n; i++) { double d = x[i * stride] - m; var += d * d; }
-  var /= n; out[2] = var; out[0] = 0.5; out[1] = 0;
-  if (var <= 0.0) return 0;
-  for (t = 1; t < n / 2; t++) {
-    double acc = 0.0;
-    for (i = 0; i + t < n; i++) acc += (x[i * stride] - m) * (x[(i + t) * stride] - m);
-    tau += acc / ((n - t) * var);
-    if (t >= c * tau) { out[0] = tau; out[1] = t; return 0; }
-  }
-  out[0] = tau; out[1] = n / 2;
-  return 1;
-}
-"""
+
+    def _cell_expr_lines(cell_var, indent):
+        sym_var = {}
+        lines = []
+        for k in range(D):
+            cname = FT.COORDS[k]
+            if cname in used_syms:
+                ns[f"_x{k}"] = coords_axis[k]
+                sym_var[cname] = f"x_{k}"
+                lines.append(f"{indent}x_{k} = _x{k}[{cell_var}]")
+        for a, comp in enumerate(components):
+            aoff = a * N
+            cidx = cell_var if aoff == 0 else f"{aoff} + {cell_var}"
+            need_f = (comp in used_syms) or any(FT.gradient(comp, k) in used_syms for k in range(D))
+            if need_f:
+                sym_var[comp] = f"fc_{a}"
+                lines.append(f"{indent}fc_{a} = f[{cidx}]")
+            for k in range(D):
+                gname = FT.gradient(comp, k)
+                if gname in used_syms:
+                    ns[f"_fwd{k}"] = fwd_axis[k]
+                    sym_var[gname] = f"g_{a}_{k}"
+                    nb_expr = f"_fwd{k}[{cell_var}]" if aoff == 0 else f"{aoff} + _fwd{k}[{cell_var}]"
+                    lines.append(f"{indent}g_{a}_{k} = (f[{nb_expr}] - fc_{a}) * {inv_h[k]!r}")
+        expr_code = c_expr(density, sym_var.__getitem__)
+        return lines, f"({w!r} * ({expr_code}))"
+
+    act_body, act_val = _cell_expr_lines("c", "        ")
+    loc_body, loc_val = _cell_expr_lines("c", "                ")
+    loc_body2, loc_val2 = _cell_expr_lines("c", "                ")
+
+    stride_m = 1 + nc * (3 + R)
+    inv_N = 1.0 / N
+    inv_ND = 1.0 / (N * D)
+    inv_2_53 = 1.0 / 9007199254740992.0
+
+    src_lines = [
+        "def _action(f):",
+        "    tot = 0.0",
+        "    for c in _active:",
+        *act_body,
+        f"        tot += {act_val}",
+        "    return tot",
+        "",
+        "def _sweeps(n, delta, f, meas, state):",
+        "    s0, s1, s2, s3 = state",
+        "    acc = 0",
+        f"    MASK = {_MASK}",
+        f"    INV53 = {inv_2_53!r}",
+        "    exp = _exp",
+        "    local_table = _local",
+        "    free_nodes = _free",
+        "    for s in range(n):",
+    ]
+    for a in range(nc):
+        aoff = a * N
+        fidx = "i" if aoff == 0 else f"{aoff} + i"
+        src_lines.extend([
+            "        for i in free_nodes:",
+            "            cells = local_table[i]",
+            f"            old = f[{fidx}]",
+            "            s_before = 0.0",
+            "            for c in cells:",
+            *loc_body,
+            f"                s_before += {loc_val}",
+            "            t5 = (s1 * 5) & MASK",
+            "            r = ((((t5 << 7) | (t5 >> 57)) & MASK) * 9) & MASK",
+            "            tt = (s1 << 17) & MASK",
+            "            s2 ^= s0; s3 ^= s1; s1 ^= s2; s0 ^= s3; s2 ^= tt; s3 = ((s3 << 45) | (s3 >> 19)) & MASK",
+            "            u1 = (r >> 11) * INV53",
+            f"            f[{fidx}] = old + delta * (2.0 * u1 - 1.0)",
+            "            s_after = 0.0",
+            "            for c in cells:",
+            *loc_body2,
+            f"                s_after += {loc_val2}",
+            "            dS = s_after - s_before",
+            "            if dS > 0.0:",
+            "                t5 = (s1 * 5) & MASK",
+            "                r = ((((t5 << 7) | (t5 >> 57)) & MASK) * 9) & MASK",
+            "                tt = (s1 << 17) & MASK",
+            "                s2 ^= s0; s3 ^= s1; s1 ^= s2; s0 ^= s3; s2 ^= tt; s3 = ((s3 << 45) | (s3 >> 19)) & MASK",
+            "                u2 = (r >> 11) * INV53",
+            "                if u2 >= exp(-dS):",
+            f"                    f[{fidx}] = old",
+            "                else:",
+            "                    acc += 1",
+            "            else:",
+            "                acc += 1",
+        ])
+
+    src_lines.extend([
+        "        if meas is not None:",
+        f"            base = s * {stride_m}",
+        "            meas[base] = _action(f)",
+    ])
+    for a in range(nc):
+        aoff = a * N
+        mbase = 1 + a * (3 + R)
+        src_lines.append(f"            fa = f[{aoff}:{aoff + N}]")
+        src_lines.append(f"            meas[base + {mbase}] = sum(fa) * {inv_N!r}")
+        src_lines.append(f"            sq = sum(map(_mul, fa, fa))")
+        src_lines.append(f"            meas[base + {mbase + 1}] = sq * {inv_N!r}")
+        if periodic:
+            src_lines.append(f"            meas[base + {mbase + 2}] = sq * {inv_N!r}")
+            if R > 0:
+                src_lines.append("            for r_idx, getters in enumerate(_corr_getters):")
+                src_lines.append("                csum = 0.0")
+                src_lines.append("                for gt in getters:")
+                src_lines.append("                    csum += sum(map(_mul, fa, gt(fa)))")
+                src_lines.append(f"                meas[base + {mbase + 3} + r_idx] = csum * {inv_ND!r}")
+        else:
+            for r in range(R + 1):
+                src_lines.append(f"            meas[base + {mbase + 2 + r}] = 0.0")
+
+    src_lines.extend([
+        "    state[0] = s0; state[1] = s1; state[2] = s2; state[3] = s3",
+        "    return acc",
+    ])
+    exec(compile("\n".join(src_lines), "<field_ensemble kernel>", "exec"), ns)
+    return ns["_action"], ns["_sweeps"]
 
 
 class FieldEnsemble:
@@ -193,67 +314,36 @@ class FieldEnsemble:
         self.done = False
 
     def _build(self):
-        g = self.grid
-        names = list(FT.COORDS) + list(self.components) + \
-            [FT.gradient(f, k) for f in self.components for k in range(g.axes)]
-        index = {n: i for i, n in enumerate(names)}
-        body = f"  o[0] = {c_expr(self.density, lambda sym: f's[{index[sym]}]')};"
-        self.lib = build_float_library(_KERNEL % {"body": body, "nin": len(names)})
-        D, L, P = ctypes.c_double, ctypes.c_long, ctypes.POINTER
-        self.lib.setup.argtypes = [L, ctypes.c_int, ctypes.c_int, ctypes.c_int, P(L), P(L), P(D), P(D), D,
-                                   ctypes.c_char_p, L]
-        self.lib.setup.restype = None
-        self.lib.seed_state.argtypes = [ctypes.c_uint64, P(ctypes.c_uint64)]
-        self.lib.seed_state.restype = None
-        self.lib.sweeps.argtypes = [L, D, P(D), P(D), P(ctypes.c_uint64)]
-        self.lib.sweeps.restype = L
-        self.lib.action.argtypes = [P(D)]
-        self.lib.action.restype = D
-        self.lib.tau_int.argtypes = [P(D), L, L, D, P(D)]
-        self.lib.tau_int.restype = ctypes.c_int
-        self._shape = (ctypes.c_long * 3)(*(g.shape + [1] * (3 - g.axes)))
-        self._stride = (ctypes.c_long * 3)(*(g.strides + [0] * (3 - g.axes)))
-        self._h = (ctypes.c_double * 3)(*(g.h + [1.0] * (3 - g.axes)))
-        self._lo = (ctypes.c_double * 3)(*(g.lo + [0.0] * (3 - g.axes)))
-        self._held = bytes(1 if x else 0 for x in g.held)
-        self._state = (ctypes.c_uint64 * 4)()
-        self.lib.seed_state(ctypes.c_uint64(self.seed & (2 ** 64 - 1)), self._state)
-
-    def _setup(self):
-        """The kernel's geometry, set before each call: one library serves every ensemble of the same density."""
-        g = self.grid
-        self.lib.setup(self.N, g.axes, self.nc, 1 if g.boundary == "periodic" else 0, self._shape, self._stride,
-                       self._h, self._lo, g.weight, self._held, self.R)
-
-    def _buf(self, a):
-        return (ctypes.c_double * len(a)).from_buffer(a)
+        self._action_fn, self._sweeps_fn = _compile_ensemble_kernels(
+            self.grid, self.components, self.density, self.R
+        )
+        self._state = _seed_state(self.seed)
 
     def action(self):
-        self._setup()
-        return self.lib.action(self._buf(self.f))
+        return self._action_fn(self.f)
 
     def run(self):
         """The thermalisation, delta tuned toward an acceptance of one half, then the measured sweeps (A10.39)."""
         free = sum(1 for x in self.grid.held if not x) * self.nc
-        delta = 1.0
         scale = max((abs(x) for x in self.f), default=0.0)
         if scale > 0.0:
             delta = scale
         else:  # a cold start of zeros: a step of the field's natural size, read from the action's curvature
             delta = self._natural_step()
+        f_list = list(self.f)
         done = 0
         while done < self.thermalise:
             n = min(TUNE_EVERY, self.thermalise - done)
-            self._setup()
-            acc = self.lib.sweeps(n, delta, self._buf(self.f), None, self._state)
+            acc = self._sweeps_fn(n, delta, f_list, None, self._state)
             rate = acc / (n * free)
             delta *= min(2.0, max(0.5, rate / 0.5))  # A10.39: toward an acceptance of one half, while thermalising
             done += n
         self.delta = delta
         width = 1 + self.nc * (3 + self.R)
-        self.meas = array.array("d", [0.0] * (self.n_sweeps * width))
-        self._setup()
-        acc = self.lib.sweeps(self.n_sweeps, delta, self._buf(self.f), self._buf(self.meas), self._state)
+        meas_list = [0.0] * (self.n_sweeps * width)
+        acc = self._sweeps_fn(self.n_sweeps, delta, f_list, meas_list, self._state)
+        self.f[:] = array.array("d", f_list)
+        self.meas = array.array("d", meas_list)
         self.acceptance = acc / (self.n_sweeps * free)
         self.width = width
         self.done = True
@@ -279,18 +369,14 @@ class FieldEnsemble:
         """(mean, error, tau_int, window) of measurement column k."""
         if not self.done:
             self.run()
-        out = (ctypes.c_double * 3)()
-        xs = self.meas
-        ptr = ctypes.cast(ctypes.addressof((ctypes.c_double * len(xs)).from_buffer(xs)) + 8 * k,
-                          ctypes.POINTER(ctypes.c_double))
-        failed = self.lib.tau_int(ptr, self.n_sweeps, self.width, WINDOW, out)
+        vals = list(self.meas[k::self.width])
+        failed, tau, window, var = _tau_int(vals, WINDOW)
         if failed:  # A10.40: the window closes within half the run
             raise FieldWorldError("A10.40", f"the autocorrelation window of {self.name} does not close within half of "
-                                  f"its {self.n_sweeps} sweeps (tau_int {out[0]:.4g} so far): run more sweeps")
+                                  f"its {self.n_sweeps} sweeps (tau_int {tau:.4g} so far): run more sweeps")
         n = self.n_sweeps
-        mean = sum(xs[k + j * self.width] for j in range(n)) / n
-        tau, window, var = out[0], out[1], out[2]
-        return mean, math.sqrt(2.0 * tau * var / n), tau, window
+        mean = sum(vals) / n
+        return mean, math.sqrt(2.0 * tau * var / n), tau, float(window)
 
     def column(self, member, comp=0, r=0):
         base = 1 + comp * (3 + self.R)

@@ -41,13 +41,13 @@ from __future__ import annotations
 
 import math
 import os
-import subprocess
+import struct
 from dataclasses import dataclass, field
 
 from physics.relativity.general import circular, disk, solutions
 from mathematics.analysis import symbolic as S
-from simulation.language.codegen import emit_targets
 from simulation.language.codegen.emit import hamilton_program, metric_program
+from simulation.spacetime.geodesics import _compile_program
 
 H_PLANCK, C_LIGHT, K_BOLTZMANN = 6.62607015e-34, 299792458.0, 1.380649e-23  # exact (SI 2019)
 
@@ -184,211 +184,201 @@ def disk_tables(world, points=2000):
     return [r for r, _ in table], [t for _, t in table], omegas, err
 
 
-# ---- the C source ----------------------------------------------------------------------------------------------------
+# ---- pure-Python Kerr-Newman null-geodesic renderer ------------------------------------------------------------------
 
 
-def _array(name, rows, ctype="double"):
-    flat = [v for row in rows for v in (row if isinstance(row, (list, tuple)) else (row,))]
-    body = ",".join(repr(float(v)) for v in flat)
-    return f"static const {ctype} {name}[{len(flat)}] = {{{body}}};\n"
+_DA = (
+    (),
+    (1.0 / 5.0,),
+    (3.0 / 40.0, 9.0 / 40.0),
+    (44.0 / 45.0, -56.0 / 15.0, 32.0 / 9.0),
+    (19372.0 / 6561.0, -25360.0 / 2187.0, 64448.0 / 6561.0, -212.0 / 729.0),
+    (9017.0 / 3168.0, -355.0 / 33.0, 46732.0 / 5247.0, 49.0 / 176.0, -5103.0 / 18656.0),
+    (35.0 / 384.0, 0.0, 500.0 / 1113.0, 125.0 / 192.0, -2187.0 / 6784.0, 11.0 / 84.0),
+)
+_DE = (71.0 / 57600.0, 0.0, -71.0 / 16695.0, 71.0 / 1920.0, -17253.0 / 339200.0, 22.0 / 525.0, -1.0 / 40.0)
 
 
-def c_source(world):
-    metric = world.metric()
-    rates = emit_targets.c_float_function("rates", hamilton_program(metric))
-    gmet = emit_targets.c_float_function("gmet", metric_program(metric))
-    rs, ts, oms, _ = disk_tables(world)
-    span = world.frames * world.dtau * 1.2
-    stars = star_catalog(world)
-    nz, nphi = 90, 180
-    bins = [[] for _ in range(nz * nphi)]
-    for k, (x, y, z, _, _) in enumerate(stars):
-        iz = min(nz - 1, int((z + 1) / 2 * nz))
-        ip = min(nphi - 1, int((math.atan2(y, x) + math.pi) / (2 * math.pi) * nphi))
-        bins[iz * nphi + ip].append(k)
-    start, order = [], []
-    for b in bins:
-        start.append(len(order))
-        order.extend(b)
-    start.append(len(order))
-    lt0, lt1, nb = math.log(300.0), math.log(2.0e5), 600
-    bb = [blackbody_rgb(math.exp(lt0 + (lt1 - lt0) * k / (nb - 1))) for k in range(nb)]
-    star_rgb = []
-    for x, y, z, dil, t in stars:
-        star_rgb.append((x, y, z, dil, t))
-    params = f"""
-#define A_SPIN {world.spin!r}
-#define Q_CHG {world.charge!r}
-#define R_HOR {world.horizon()!r}
-#define R_IN {rs[0]!r}
-#define R_OUT {rs[-1]!r}
-#define NR {len(rs)}
-#define R_ESC {world.r_escape!r}
-#define NB {nb}
-#define LT0 {lt0!r}
-#define LT1 {lt1!r}
-#define NS {len(stars)}
-#define NZ {nz}
-#define NPHI {nphi}
-#define SIG {world.star_sigma!r}
-#define NM {world.pattern_modes}
-#define RTOL {world.rtol!r}
-#define MAXSTEPS {world.max_steps}
-"""
-    tables = (_array("TTAB", ts) + _array("OMTAB", oms) + _array("BB", bb) + _array("STAR", star_rgb)
-              + f"static const int SBIN[{len(start)}] = {{{','.join(map(str, start))}}};\n"
-              + f"static const int SORD[{max(1, len(order))}] = {{{','.join(map(str, order or [0]))}}};\n"
-              + _array("MODE", pattern_modes(world, span)))
-    return ("#include <math.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n" + params + tables
-            + rates + "\n" + gmet + "\n" + RENDER_C)
+class PurePythonBlackHoleRenderer:
+    """Pure-Python relativistic ray tracer for `World`, using compiled Hamilton geodesic equations."""
+
+    def __init__(self, world):
+        self.world = world
+        metric = world.metric()
+        self.rates = _compile_program("bh_rates", hamilton_program(metric))
+        self.gmet = _compile_program("bh_gmet", metric_program(metric))
+        self.rs, self.ts, self.oms, _ = disk_tables(world)
+        self.r_in, self.r_out = self.rs[0], self.rs[-1]
+        self.r_hor = world.horizon()
+        self.a_spin = world.spin
+        self.modes = pattern_modes(world, world.frames * world.dtau * 1.2)
+        self.stars = star_catalog(world)
+        lt0, lt1, nb = math.log(300.0), math.log(2.0e5), 600
+        self.lt0, self.lt1, self.nb = lt0, lt1, nb
+        self.bb = [blackbody_rgb(math.exp(lt0 + (lt1 - lt0) * k / (nb - 1))) for k in range(nb)]
+
+    def _kr(self, y):
+        a2 = self.a_spin * self.a_spin
+        w = y[1] * y[1] + y[2] * y[2] + y[3] * y[3] - a2
+        return math.sqrt(0.5 * (w + math.sqrt(w * w + 4.0 * a2 * y[3] * y[3])))
+
+    def _lerp(self, tab, r):
+        s = (r - self.r_in) / (self.r_out - self.r_in) * (len(tab) - 1)
+        k = max(0, min(len(tab) - 2, int(s)))
+        f = s - k
+        return tab[k] * (1.0 - f) + tab[k + 1] * f
+
+    def _bbrgb(self, temp, weight, col):
+        if temp <= 300.0:
+            return
+        s = (math.log(temp) - self.lt0) / (self.lt1 - self.lt0) * (self.nb - 1)
+        k = max(0, min(self.nb - 2, int(s)))
+        f = min(1.0, max(0.0, s - k))
+        c0, c1 = self.bb[k], self.bb[k + 1]
+        col[0] += weight * (c0[0] * (1.0 - f) + c1[0] * f)
+        col[1] += weight * (c0[1] * (1.0 - f) + c1[1] * f)
+        col[2] += weight * (c0[2] * (1.0 - f) + c1[2] * f)
+
+    def _pattern(self, r, ph, t):
+        d = 0.0
+        lr = math.log(r)
+        om = self._lerp(self.oms, r)
+        for m in self.modes:
+            age = (t - m[4]) / m[5]
+            rr = (lr - m[6]) / m[7]
+            if abs(age) > 3.0 or abs(rr) > 3.0:
+                continue
+            d += m[3] * math.exp(-age * age - 0.5 * rr * rr) * math.cos(m[0] * (ph - om * (t - m[4])) + m[1] * lr + m[2])
+        return -0.9 if d < -0.9 else d
+
+    def _rk4(self, y, h):
+        k1 = self.rates(y)
+        k2 = self.rates([y[j] + 0.5 * h * k1[j] for j in range(8)])
+        k3 = self.rates([y[j] + 0.5 * h * k2[j] for j in range(8)])
+        k4 = self.rates([y[j] + h * k3[j] for j in range(8)])
+        return [y[j] + (h / 6.0) * (k1[j] + 2.0 * k2[j] + 2.0 * k3[j] + k4[j]) for j in range(8)]
+
+    @staticmethod
+    def _dotg(g, a, b):
+        return sum(g[4 * i + j] * a[i] * b[j] for i in range(4) for j in range(4))
+
+    def trace_ray(self, y0):
+        """Trace one null ray backward from camera `(x, p)`; returns `(code, [r, g, b])`."""
+        y = list(y0)
+        col = [0.0, 0.0, 0.0]
+        h = 0.5
+        r = self._kr(y)
+        k = [self.rates(y)] + [None] * 6
+        rtol = self.world.rtol
+        for _ in range(self.world.max_steps):
+            hmax = 0.2 * r
+            if h > hmax:
+                h = hmax
+            for st in range(1, 7):
+                t = [y[j] + h * sum(_DA[st][i] * k[i][j] for i in range(st)) for j in range(8)]
+                k[st] = self.rates(t)
+            yn = t
+            err = 0.0
+            for j in range(8):
+                e = h * sum(_DE[i] * k[i][j] for i in range(7))
+                sc = rtol * (r + 1.0 if j < 4 else abs(y[j]) + 1.0)
+                ratio = abs(e) / sc
+                if ratio > err:
+                    err = ratio
+            if not math.isfinite(err):
+                return 3, col
+            if err > 1.0:
+                h *= max(0.2, 0.9 * (err ** -0.2))
+                continue
+            rn = self._kr(yn)
+            if y[3] * yn[3] <= 0.0 and y[3] != yn[3]:
+                lo, hi, z0 = 0.0, 1.0, y[3]
+                for _ in range(40):
+                    mid = 0.5 * (lo + hi)
+                    tmp = self._rk4(y, h * mid)
+                    if (tmp[3] > 0.0) == (z0 > 0.0):
+                        lo = mid
+                    else:
+                        hi = mid
+                tmp = self._rk4(y, h * 0.5 * (lo + hi))
+                rh = self._kr(tmp)
+                if self.r_in <= rh <= self.r_out:
+                    g = self.gmet(tmp)
+                    om = self._lerp(self.oms, rh)
+                    u = [1.0, -om * tmp[2], om * tmp[1], 0.0]
+                    nn = self._dotg(g, u, u)
+                    if nn >= 0.0:
+                        return 2, col
+                    inv_n = 1.0 / math.sqrt(-nn)
+                    u = [c * inv_n for c in u]
+                    pu = sum(tmp[4 + i] * u[i] for i in range(4))
+                    gred = 1.0 / pu
+                    temp = self._lerp(self.ts, rh) * ((1.0 + self._pattern(rh, math.atan2(tmp[2], tmp[1]), tmp[0])) ** 0.25)
+                    if gred > 0.0:
+                        self._bbrgb(gred * temp, 1.0, col)
+                    return 1, col
+            y = yn
+            k[0] = k[6]
+            r = rn
+            if r < self.r_hor + 0.01:
+                return 2, col
+            if r > self.world.r_escape:
+                return 0, col
+            h *= min(5.0, max(0.2, 0.9 * (err ** -0.2) if err > 0.0 else 5.0))
+        return 3, col
+
+    def render_frame(self, cam, width, height, fov_deg=55.0, ss=1, out_path=None):
+        """Render a single linear RGB float frame at camera state `cam = [x0..x3, p0..p3]`."""
+        g = self.gmet(cam)
+        dx = self.rates(cam)
+        u = dx[:4]
+
+        def project(v, e, sign):
+            s = self._dotg(g, v, e) * sign
+            return [v[i] - s * e[i] for i in range(4)]
+
+        def normal(v):
+            n = math.sqrt(abs(self._dotg(g, v, v)))
+            return [c / n for c in v]
+
+        us = normal([1.0, 0.0, 0.0, 0.0])
+        es = normal(project([0.0, -cam[1], -cam[2], -cam[3]], us, -1.0))
+        e1 = normal(project([es[i] - us[i] for i in range(4)], u, -1.0))
+        e2 = normal(project(project([0.0, 0.0, 0.0, 1.0], u, -1.0), e1, 1.0))
+        fw = [-cam[1], -cam[2], -cam[3]]
+        rt = [fw[1], -fw[0], 0.0]
+        e3 = normal(project(project(project([0.0, rt[0], rt[1], rt[2]], u, -1.0), e1, 1.0), e2, 1.0))
+
+        tx = math.tan(0.5 * math.radians(fov_deg))
+        ty = tx * height / width
+        pixels = []
+        for j in range(height):
+            for i in range(width):
+                acc = [0.0, 0.0, 0.0]
+                for sj in range(ss):
+                    for si in range(ss):
+                        al = (2.0 * (i + (si + 0.5) / ss) / width - 1.0) * tx
+                        be = (1.0 - 2.0 * (j + (sj + 0.5) / ss) / height) * ty
+                        nn = math.sqrt(1.0 + al * al + be * be)
+                        q = [(e1[a] + al * e3[a] + be * e2[a]) / nn - u[a] for a in range(4)]
+                        p = [sum(g[4 * a + b] * q[b] for b in range(4)) for a in range(4)]
+                        _, c = self.trace_ray(cam[:4] + p)
+                        acc[0] += c[0]
+                        acc[1] += c[1]
+                        acc[2] += c[2]
+                scale = 1.0 / (ss * ss)
+                pixels.extend((acc[0] * scale, acc[1] * scale, acc[2] * scale))
+        if out_path is not None:
+            os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+            with open(out_path, "wb") as fh:
+                fh.write(struct.pack(f"<{len(pixels)}f", *pixels))
+        return pixels
 
 
-RENDER_C = r"""
-static double kr(const double *y) {  /* Kerr-Schild r from x, y, z */
-  double w = y[1]*y[1] + y[2]*y[2] + y[3]*y[3] - A_SPIN*A_SPIN;
-  return sqrt(0.5 * (w + sqrt(w*w + 4.0*A_SPIN*A_SPIN*y[3]*y[3]))); }
-static double lerp_tab(const double *tab, double r) {
-  double s = (r - R_IN) / (R_OUT - R_IN) * (NR - 1); int k = (int)s; if (k < 0) k = 0; if (k > NR - 2) k = NR - 2;
-  s -= k; return tab[k] * (1 - s) + tab[k + 1] * s; }
-static void bbrgb(double t, double w, double *col) {
-  double s, lt; int k;
-  if (t <= 300.0) return;
-  lt = log(t); s = (lt - LT0) / (LT1 - LT0) * (NB - 1); k = (int)s; if (k > NB - 2) { k = NB - 2; s = k + 1; }
-  s -= k;
-  for (int c = 0; c < 3; c++) col[c] += w * (BB[3*k + c] * (1 - s) + BB[3*(k+1) + c] * s); }
-static double pattern(double r, double ph, double t) {
-  double d = 0.0, lr = log(r), om = lerp_tab(OMTAB, r);
-  for (int k = 0; k < NM; k++) {
-    const double *m = MODE + 8*k; double age = (t - m[4]) / m[5], rr = (lr - m[6]) / m[7];
-    if (fabs(age) > 3.0 || fabs(rr) > 3.0) continue;
-    d += m[3] * exp(-age*age - 0.5*rr*rr) * cos(m[0] * (ph - om * (t - m[4])) + m[1] * lr + m[2]); }
-  return d < -0.9 ? -0.9 : d; }
-static double dotg(const double *g, const double *a, const double *b) {
-  double s = 0; for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) s += g[4*i+j] * a[i] * b[j]; return s; }
-static void rk4(const double *y, double h, double *out) {
-  double k1[8], k2[8], k3[8], k4[8], t[8]; int j;
-  rates(y, k1); for (j = 0; j < 8; j++) t[j] = y[j] + 0.5*h*k1[j];
-  rates(t, k2); for (j = 0; j < 8; j++) t[j] = y[j] + 0.5*h*k2[j];
-  rates(t, k3); for (j = 0; j < 8; j++) t[j] = y[j] + h*k3[j];
-  rates(t, k4); for (j = 0; j < 8; j++) out[j] = y[j] + h/6.0*(k1[j] + 2*k2[j] + 2*k3[j] + k4[j]); }
-static const double DA[7][6] = {{0}, {1.0/5}, {3.0/40, 9.0/40}, {44.0/45, -56.0/15, 32.0/9},
-  {19372.0/6561, -25360.0/2187, 64448.0/6561, -212.0/729},
-  {9017.0/3168, -355.0/33, 46732.0/5247, 49.0/176, -5103.0/18656},
-  {35.0/384, 0.0, 500.0/1113, 125.0/192, -2187.0/6784, 11.0/84}};
-static const double DE[7] = {71.0/57600, 0.0, -71.0/16695, 71.0/1920, -17253.0/339200, 22.0/525, -1.0/40};
-static long STEPS_TOTAL = 0, CAPPED = 0;
-
-static void sky(const double *y, const double *dx, double *col) {
-  double n = sqrt(dx[1]*dx[1] + dx[2]*dx[2] + dx[3]*dx[3]), d[3] = {dx[1]/n, dx[2]/n, dx[3]/n};
-  double gs = 1.0 / y[4];  /* g = (p.u_cam)/(p.u_inf), p.u_cam = 1, u_inf = d/dx0: p.u_inf = p_0 */
-  int iz = (int)((d[2] + 1) / 2 * NZ), ip = (int)((atan2(d[1], d[0]) + M_PI) / (2*M_PI) * NPHI);
-  if (gs <= 0) return;
-  for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
-    int z = iz + a, p = (ip + b + NPHI) % NPHI; if (z < 0 || z >= NZ) continue;
-    for (int s = SBIN[z*NPHI + p]; s < SBIN[z*NPHI + p + 1]; s++) {
-      const double *st = STAR + 5*SORD[s];
-      double c = d[0]*st[0] + d[1]*st[1] + d[2]*st[2], th2 = 2*(1 - c);
-      if (th2 > 16*SIG*SIG) continue;
-      bbrgb(gs * st[4], st[3] * exp(-0.5*th2/(SIG*SIG)), col); } } }
-
-/* trace one ray backward from the camera; y = (x, p); returns 0 escaped, 1 disk, 2 horizon, 3 capped */
-static int trace(double *y, double *col) {
-  double k[7][8], t[8], yn[8], h = 0.5, err, r = kr(y); int st, i, j; long n;
-  rates(y, k[0]);
-  for (n = 0; n < MAXSTEPS; n++) {
-    double hmax = 0.2 * r; if (h > hmax) h = hmax;
-    for (st = 1; st < 7; st++) {
-      for (j = 0; j < 8; j++) { double s = y[j]; for (i = 0; i < st; i++) s += h*DA[st][i]*k[i][j]; t[j] = s; }
-      rates(t, k[st]); }
-    memcpy(yn, t, sizeof yn); err = 0.0;
-    for (j = 0; j < 8; j++) { double e = 0, sc; for (i = 0; i < 7; i++) e += DE[i]*k[i][j]; e *= h;
-      sc = RTOL * (j < 4 ? r + 1.0 : fabs(y[j]) + 1.0);  /* a step's error against the radius, or the momentum */
-      if (fabs(e)/sc > err) err = fabs(e)/sc; }
-    if (!(err == err)) return 3;
-    if (err > 1.0) { h *= fmax(0.2, 0.9*pow(err, -0.2)); continue; }
-    STEPS_TOTAL++;
-    double rn = kr(yn);
-    if (y[3] * yn[3] <= 0.0 && y[3] != yn[3]) {  /* the plane z = 0 crossed in this step: bisect an RK4 sub-step */
-      double lo = 0, hi = 1, tmp[8], z0 = y[3];
-      for (int it = 0; it < 40; it++) { double mid = 0.5*(lo + hi); rk4(y, h*mid, tmp);
-        if ((tmp[3] > 0) == (z0 > 0)) lo = mid; else hi = mid; }
-      rk4(y, h*0.5*(lo + hi), tmp);
-      double rh = kr(tmp);
-      if (rh >= R_IN && rh <= R_OUT) {
-        double g[16], u[4] = {1.0, -lerp_tab(OMTAB, rh)*tmp[2], lerp_tab(OMTAB, rh)*tmp[1], 0.0}, nn, pu;
-        gmet(tmp, g); nn = dotg(g, u, u); if (nn >= 0) return 2;
-        nn = 1.0 / sqrt(-nn); for (i = 0; i < 4; i++) u[i] *= nn;
-        pu = tmp[4]*u[0] + tmp[5]*u[1] + tmp[6]*u[2] + tmp[7]*u[3];
-        double gred = 1.0 / pu, temp = lerp_tab(TTAB, rh) * pow(1.0 + pattern(rh, atan2(tmp[2], tmp[1]), tmp[0]), 0.25);
-        if (gred > 0) bbrgb(gred * temp, 1.0, col);
-        return 1; } }
-    for (j = 0; j < 8; j++) { y[j] = yn[j]; k[0][j] = k[6][j]; }
-    r = rn;
-    if (r < R_HOR + 0.01) return 2;
-    if (r > R_ESC) { double dx[8]; rates(y, dx); sky(y, dx, col); return 0; }
-    h *= fmin(5.0, fmax(0.2, err > 0 ? 0.9*pow(err, -0.2) : 5.0)); }
-  CAPPED++; return 3; }
-
-static void cross3(const double *a, const double *b, double *c) {
-  c[0] = a[1]*b[2] - a[2]*b[1]; c[1] = a[2]*b[0] - a[0]*b[2]; c[2] = a[0]*b[1] - a[1]*b[0]; }
-static void project(const double *g, double *v, const double *e, double sign) {  /* v -= sign (v.e) e */
-  double s = dotg(g, v, e) * sign; for (int i = 0; i < 4; i++) v[i] -= s * e[i]; }
-static void normal(const double *g, double *v) { double n = sqrt(fabs(dotg(g, v, v))); for (int i = 0; i < 4; i++) v[i] /= n; }
-
-int main(int argc, char **argv) {
-  /* argv: W H SS FOV(deg) first step count dtau outdir y0..y7 (the camera's x and p at tau = 0) */
-  int W = atoi(argv[1]), H = atoi(argv[2]), SS = atoi(argv[3]); double fov = atof(argv[4]) * M_PI / 180;
-  int first = atoi(argv[5]), stride = atoi(argv[6]), count = atoi(argv[7]); double dtau = atof(argv[8]);
-  const char *dir = argv[9]; double cam[8]; for (int i = 0; i < 8; i++) cam[i] = atof(argv[10 + i]);
-  float *img = malloc(sizeof(float) * 3 * W * H);
-  double tau = 0.0, hc = 0.01;
-  for (int f = first; f < count; f += stride) {
-    double target = f * dtau;
-    while (tau < target - 1e-12) { double h = fmin(hc, target - tau), nx[8]; rk4(cam, h, nx); memcpy(cam, nx, sizeof cam); tau += h; }
-    double g[16], dx[8], u[4], e1[4], e2[4], e3[4], fw[3], up[3] = {0, 0, 1}, rt[3];
-    gmet(cam, g); rates(cam, dx); for (int i = 0; i < 4; i++) u[i] = dx[i];
-    /* aim: the light a static observer receives from the hole's direction e_s has k = u_s - e_s; the moving camera
-       looks along -k projected orthogonal to its u (the aberration of its own motion, taken out of the framing) */
-    double us[4] = {1, 0, 0, 0}, es[4] = {0, -cam[1], -cam[2], -cam[3]}, l[4];
-    normal(g, us); project(g, es, us, -1.0); normal(g, es);
-    for (int i = 0; i < 4; i++) { l[i] = es[i] - us[i]; e1[i] = l[i]; }
-    project(g, e1, u, -1.0); normal(g, e1);
-    e2[0] = 0; e2[1] = 0; e2[2] = 0; e2[3] = 1; project(g, e2, u, -1.0); project(g, e2, e1, 1.0); normal(g, e2);
-    fw[0] = -cam[1]; fw[1] = -cam[2]; fw[2] = -cam[3]; cross3(fw, up, rt);
-    e3[0] = 0; e3[1] = rt[0]; e3[2] = rt[1]; e3[3] = rt[2];
-    project(g, e3, u, -1.0); project(g, e3, e1, 1.0); project(g, e3, e2, 1.0); normal(g, e3);
-    double tx = tan(0.5 * fov), ty = tx * H / W;
-    STEPS_TOTAL = 0; CAPPED = 0;
-    for (int j = 0; j < H; j++) for (int i = 0; i < W; i++) {
-      double col[3] = {0, 0, 0};
-      for (int sj = 0; sj < SS; sj++) for (int si = 0; si < SS; si++) {
-        double al = (2.0*(i + (si + 0.5)/SS)/W - 1.0) * tx, be = (1.0 - 2.0*(j + (sj + 0.5)/SS)/H) * ty;
-        double n[4], q[4], y[8], c[3] = {0, 0, 0}, nn = sqrt(1 + al*al + be*be);
-        for (int a = 0; a < 4; a++) { n[a] = (e1[a] + al*e3[a] + be*e2[a]) / nn; q[a] = n[a] - u[a]; }
-        for (int a = 0; a < 4; a++) { y[a] = cam[a]; y[4 + a] = 0; for (int b = 0; b < 4; b++) y[4 + a] += g[4*a + b] * q[b]; }
-        trace(y, c); col[0] += c[0]; col[1] += c[1]; col[2] += c[2]; }
-      for (int c = 0; c < 3; c++) img[3*(j*W + i) + c] = (float)(col[c] / (SS*SS)); }
-    char path[1024]; snprintf(path, sizeof path, "%s/frame_%04d.raw", dir, f);
-    FILE *fp = fopen(path, "wb"); fwrite(img, sizeof(float), 3*W*H, fp); fclose(fp);
-    fprintf(stderr, "frame %d tau %.3f x0 %.3f steps/ray %.1f capped %ld\n", f, tau, cam[0],
-            (double)STEPS_TOTAL / (W*H*SS*SS), CAPPED); }
-  return 0; }
-"""
-
-
-def build(world, workdir):
-    """The renderer for this world, compiled once: the path of the executable."""
-    text = c_source(world)
-    os.makedirs(workdir, exist_ok=True)
-    src = os.path.join(workdir, "render.c")
-    exe = os.path.join(workdir, "render")
-    with open(src, "w", encoding="utf-8") as fh:
-        fh.write(text)
-    made = subprocess.run([os.environ.get("CC", "cc"), "-O3", "-std=c99", src, "-o", exe, "-lm"],
-                          capture_output=True, text=True)
-    if made.returncode != 0:
-        raise RuntimeError(made.stderr[:2000])
-    return exe
+def build(world, workdir=None):
+    """Return a pure-Python renderer instance for `world`."""
+    _ = workdir
+    return PurePythonBlackHoleRenderer(world)
 
 
 def camera_start(world):

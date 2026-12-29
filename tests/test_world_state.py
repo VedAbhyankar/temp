@@ -1,12 +1,9 @@
-"""Tests for codegen, WorldState, WorldRunner, emit_form field/equation refusal, and Tier 14a speed."""
+"""Tests for WorldState, WorldRunner, emit_form field/equation refusal, and Tier 14a speed."""
 
 from __future__ import annotations
 
-import ctypes
 import json
 import math
-import shutil
-import tempfile
 import time
 from pathlib import Path
 
@@ -18,12 +15,11 @@ from physics.analytical.lagrangian import LagrangianSystem
 from physics.quantum.waves.constants import ELECTRON_MASS, HBAR
 from physics.quantum.waves.grid import Grid as WaveGrid
 from physics.quantum.waves.schrodinger import crank_nicolson_step_with_bound, evolve_bounded
-from simulation.solvers import codegen
 from simulation.mechanics import wave_runs
 from simulation.solvers.equation_world import EquationWorld, Variable
 from simulation.solvers.field_equation import FieldEquations, derivative_symbol
 from simulation.solvers.field_world import FieldWorld, Grid as FieldGrid
-from simulation.language.codegen import emit, emit_targets
+from simulation.language.codegen import emit, emit_runtime, emit_targets
 from simulation.language import pipeline
 from simulation.solvers.state import (
     ActionTerm,
@@ -41,47 +37,12 @@ def _assert_close(actual: float, expected: float, *, rel: float = 1e-6, abs_tol:
     assert abs(actual - expected) <= tol, f"{actual!r} != {expected!r} (tol={tol!r})"
 
 
-def test_codegen_compiles_interval_kernel_and_caches_builds():
-    assert shutil.which("cc") is not None, "a C99 compiler is needed"
-    assert emit_targets.FLAGS == codegen.INTERVAL_FLAGS
-    assert "-frounding-math" in codegen.INTERVAL_FLAGS
-    assert "-fno-fast-math" in codegen.INTERVAL_FLAGS
-    assert "-ffp-contract=off" in codegen.INTERVAL_FLAGS
-
-    source = r"""
-#include <fenv.h>
-#pragma STDC FENV_ACCESS ON
-void add_enclose(double a, double b, double *out) {
-  int saved = fegetround();
-  fesetround(FE_UPWARD);
-  out[0] = -((-a) - b);
-  out[1] = a + b;
-  fesetround(saved);
-}
-"""
-    with tempfile.TemporaryDirectory() as tmp:
-        before = codegen.cache_stats()
-        lib1 = codegen.build_interval_library(source, cache_dir=tmp)
-        mid = codegen.cache_stats()
-        lib2 = codegen.build_interval_library(source, cache_dir=tmp)
-        after = codegen.cache_stats()
-
-        assert mid["compiles"] == before["compiles"] + 1
-        assert after["compiles"] == mid["compiles"]
-        assert after["hits"] >= mid["hits"] + 1
-        assert lib1 is lib2
-
-        lib1.add_enclose.argtypes = [ctypes.c_double, ctypes.c_double, ctypes.POINTER(ctypes.c_double)]
-        out = (ctypes.c_double * 2)()
-        lib1.add_enclose(1.0, 1e-16, out)
-        # 1.0 + 1e-16 lies strictly between 1.0 and nextafter(1.0, +inf), so lo <= 1.0 < hi.
-        assert out[0] <= 1.0 < out[1], f"interval bounds failed: ({out[0]!r}, {out[1]!r})"
-
-        float_src = "double sq(double x) { return x * x; }\n"
-        flib = codegen.build_float_library(float_src, openmp=False, cache_dir=tmp)
-        flib.sq.argtypes = [ctypes.c_double]
-        flib.sq.restype = ctypes.c_double
-        _assert_close(flib.sq(3.5), 12.25, rel=1e-15)
+def test_emitted_python_interval_backend_encloses_operations():
+    assert emit_targets.BACKENDS == {"emitted-py": (emit_targets.python_source, emit_targets.PythonRunner)}
+    # 1.0 + 1e-16 lies strictly between 1.0 and nextafter(1.0, +inf), so lo <= 1.0 < hi.
+    lo = emit_runtime.nx(1.0 + 1e-16, emit_runtime.NI)
+    hi = emit_runtime.nx(1.0 + 1e-16, emit_runtime.PI_)
+    assert lo <= 1.0 < hi, f"interval bounds failed: ({lo!r}, {hi!r})"
 
 
 def _harmonic_oscillator(mass: float = 2.0, stiffness: float = 8.0) -> LagrangianSystem:
@@ -412,7 +373,7 @@ def test_emit_form_refuses_field_and_equation_systems_clearly():
 
 
 ALL_TESTS = (
-    test_codegen_compiles_interval_kernel_and_caches_builds,
+    test_emitted_python_interval_backend_encloses_operations,
     test_world_runner_evolves_oscillator_pde_and_ode_on_one_state_and_clock,
     test_field_term_evolves_lagrangian_field_world_and_conserves_energy,
     test_bidirectional_coupling_conserves_total_energy_across_particle_field_and_reservoir,

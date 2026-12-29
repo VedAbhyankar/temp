@@ -153,8 +153,7 @@
     <div class="toolbar">
       <select id="backend">
         <option value="reference">reference (interval)</option>
-        <option value="emitted-c">emitted-c (C99 FE_UPWARD)</option>
-        <option value="emitted-py">emitted-py (nextafter)</option>
+        <option value="emitted-py">emitted-py (Python nextafter)</option>
       </select>
       <button id="btn-check">Check</button>
       <button id="btn-run" class="primary">Run World</button>
@@ -209,10 +208,12 @@
     <section class="col">
       <div class="tabs" id="tabs">
         <div class="tab active" data-tab="observables">Intervals</div>
+        <div class="tab" data-tab="phase">Phase Space</div>
+        <div class="tab" data-tab="assumptions">Assumption Space</div>
         <div class="tab" data-tab="principles">Principles</div>
         <div class="tab" data-tab="theory">Theory Tree</div>
-        <div class="tab" data-tab="emit">C99 / WASM</div>
-        <div class="tab" data-tab="epistemic">Assumptions &amp; Data</div>
+        <div class="tab" data-tab="emit">Python Emit</div>
+        <div class="tab" data-tab="epistemic">Data &amp; Registry</div>
       </div>
       <div id="inspector" class="inspector-body"></div>
     </section>
@@ -244,13 +245,20 @@ const state = {
   worlds: [],
   currentFile: "<workbench>.scene",
   activeTab: "observables",
-  emitTarget: "c",
+  emitTarget: "python",
   frames: [],
   frameIndex: 0,
   playing: false,
   lastTick: 0,
   lastCheck: null,
   lastRun: null,
+  lastPhase: null,
+  assumptionSpace: null,
+  lastComparison: null,
+  bendId: "A10.1",
+  bendValue: "T + U",
+  bendAtTime: "0.4",
+  liftIds: "",
   lastPrinciples: null,
   lastTheory: null,
   lastEmit: null,
@@ -443,7 +451,15 @@ async function runWorld() {
 
 async function refreshActiveAuxTab() {
   const source = document.getElementById("editor").value;
-  if (state.activeTab === "principles") {
+  if (state.activeTab === "phase") {
+    state.lastPhase = await apiPost("/api/phase", { source, file: state.currentFile });
+    renderInspector();
+  } else if (state.activeTab === "assumptions") {
+    if (!state.assumptionSpace) {
+      state.assumptionSpace = await apiGet("/api/assumption-space");
+    }
+    renderInspector();
+  } else if (state.activeTab === "principles") {
     state.lastPrinciples = await apiPost("/api/principles", { source, file: state.currentFile });
     renderInspector();
   } else if (state.activeTab === "theory") {
@@ -480,8 +496,161 @@ function renderQuantityCell(val) {
   return escapeHtml(JSON.stringify(val));
 }
 
+function renderPhaseSvg(panel) {
+  const W = 400, H = 260, L = 48, R = 16, T = 26, B = 34;
+  const pts = panel.path || [];
+  if (!pts.length) return `<p style="color:var(--muted)">No trajectory points for ${escapeHtml(panel.name)}.</p>`;
+  let minQ = Infinity, maxQ = -Infinity, minV = Infinity, maxV = -Infinity;
+  for (const [, q, v] of pts) {
+    if (q < minQ) minQ = q; if (q > maxQ) maxQ = q;
+    if (v < minV) minV = v; if (v > maxV) maxV = v;
+  }
+  const padQ = Math.max((maxQ - minQ) * 0.12, 1e-6);
+  const padV = Math.max((maxV - minV) * 0.12, 1e-6);
+  minQ -= padQ; maxQ += padQ; minV -= padV; maxV += padV;
+  const sx = q => L + ((q - minQ) / (maxQ - minQ)) * (W - L - R);
+  const sy = v => H - B - ((v - minV) / (maxV - minV)) * (H - T - B);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:#0a0e14;border:1px solid var(--border);border-radius:6px;margin-bottom:10px">`;
+  svg += `<text x="${L}" y="16" fill="#4aa3ff" font-size="11" font-family="ui-monospace,monospace">${escapeHtml(panel.name)}</text>`;
+  svg += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="none" stroke="#263144"/>`;
+  for (const [q, v, dq, dv] of (panel.field || [])) {
+    const x0 = sx(q), y0 = sy(v);
+    const mag = Math.hypot(dq, dv) || 1;
+    const dx = (dq / mag) * 8, dy = -(dv / mag) * 8;
+    svg += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${(x0 + dx).toFixed(1)}" y2="${(y0 + dy).toFixed(1)}" stroke="#35465e" stroke-width="1"/>`;
+  }
+  const poly = pts.map(([, q, v]) => `${sx(q).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+  svg += `<polyline fill="none" stroke="#4aa3ff" stroke-width="2" points="${poly}"/>`;
+  const [, q0, v0] = pts[0];
+  svg += `<circle cx="${sx(q0).toFixed(1)}" cy="${sy(v0).toFixed(1)}" r="4" fill="#3ad29f"/>`;
+  for (const fx of (panel.fixed || [])) {
+    if (fx.q >= minQ && fx.q <= maxQ && fx.v >= minV && fx.v <= maxV) {
+      svg += `<circle cx="${sx(fx.q).toFixed(1)}" cy="${sy(fx.v).toFixed(1)}" r="3.5" fill="none" stroke="#f0b44c" stroke-width="1.5"/>`;
+    }
+  }
+  for (const mk of (panel.marks || [])) {
+    svg += `<circle cx="${sx(mk.q).toFixed(1)}" cy="${sy(mk.v).toFixed(1)}" r="3.5" fill="#ff6b7a"/>`;
+  }
+  svg += `<text x="${W / 2}" y="${H - 8}" text-anchor="middle" fill="#8b9bb4" font-size="10" font-family="ui-monospace,monospace">q (${escapeHtml(panel.q_unit || "1")})</text>`;
+  svg += `<text x="12" y="${H / 2}" transform="rotate(-90 12 ${H / 2})" text-anchor="middle" fill="#8b9bb4" font-size="10" font-family="ui-monospace,monospace">q_dot (${escapeHtml(panel.v_unit || "1")})</text>`;
+  svg += `</svg>`;
+  if (panel.note) svg += `<div style="font-size:11px;color:var(--muted);margin:-6px 0 10px">${escapeHtml(panel.note)}</div>`;
+  return svg;
+}
+
 function renderInspector() {
   const host = document.getElementById("inspector");
+  if (state.activeTab === "phase") {
+    const ph = state.lastPhase;
+    if (!ph) {
+      host.innerHTML = `<p style="color:var(--muted)">Computing phase-space panels and flow field...</p>`;
+      return;
+    }
+    if (!ph.ok || !(ph.panels || []).length) {
+      host.innerHTML = `<p style="color:var(--muted)">${escapeHtml(ph.error || "No moving phase-space coordinates in this world.")}</p>`;
+      return;
+    }
+    let html = `<div class="section-title">Phase Space Portraits (${ph.panels.length})</div>`;
+    for (const panel of ph.panels) {
+      html += renderPhaseSvg(panel);
+    }
+    host.innerHTML = html;
+    return;
+  }
+
+  if (state.activeTab === "assumptions") {
+    const sp = state.assumptionSpace;
+    if (!sp) {
+      host.innerHTML = `<p style="color:var(--muted)">Loading 663-node assumption dependency graph...</p>`;
+      return;
+    }
+    const c = sp.counts || {};
+    const bendNodes = (sp.nodes || []).filter(n => n.bendable);
+    const options = bendNodes.map(n => {
+      const sel = n.id === state.bendId ? " selected" : "";
+      const choices = (n.bend_options || []).join(", ");
+      return `<option value="${escapeHtml(n.id)}"${sel}>${escapeHtml(n.id)} — ${escapeHtml(n.title)} [${escapeHtml(choices)}]</option>`;
+    }).join("");
+    let html = `<div class="section-title">Assumption-Space Explorer</div>`;
+    html += `<table><tr><th>Total</th><th>Bendable</th><th>Mid-Run</th><th>Edges</th></tr>` +
+      `<tr><td>${c.total || 0}</td><td>${c.bendable || 0}</td><td>${c.mid_run_bendable || 0}</td><td>${c.edges || 0}</td></tr></table>`;
+    html += `<div class="section-title">Compare Our Universe vs Bent / Lifted Universe</div>`;
+    html += `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px">` +
+      `<select id="as-bend-id">${options}</select>` +
+      `<div style="display:flex;gap:6px">` +
+      `<input id="as-bend-val" style="flex:1" value="${escapeHtml(state.bendValue)}" placeholder="Bent value (e.g. T + U, inverse cube, 2.0)">` +
+      `<input id="as-bend-t" style="width:90px" value="${escapeHtml(state.bendAtTime)}" placeholder="t (s) or blank">` +
+      `</div>` +
+      `<input id="as-lifts" value="${escapeHtml(state.liftIds)}" placeholder="Optional creative-mode lifts (comma IDs, e.g. A10.1)">` +
+      `<button id="btn-compare" class="primary">Compare Universes</button>` +
+      `</div>`;
+    const cmp = state.lastComparison;
+    if (cmp) {
+      if (!cmp.ok) {
+        html += `<pre class="code-box">${escapeHtml(cmp.error || "Comparison failed")}</pre>`;
+      } else {
+        const deltas = cmp.answer_deltas || [];
+        html += `<div class="section-title">Answer Deltas (${deltas.length})</div>`;
+        if (deltas.length) {
+          html += `<table><tr><th>Ask</th><th>Our Universe</th><th>Altered</th><th>Delta</th></tr>`;
+          for (const d of deltas) {
+            html += `<tr><td>${escapeHtml(d.name || "ask")}</td><td>${fmtNum(d.ours)}</td><td>${fmtNum(d.altered)}</td><td>${fmtNum(d.delta)} ${escapeHtml(d.dimension || "")}</td></tr>`;
+          }
+          html += `</table>`;
+        } else {
+          html += `<p style="color:var(--muted)">No numeric ask deltas recorded.</p>`;
+        }
+        const evs = (cmp.altered && cmp.altered.events) || [];
+        if (evs.length) {
+          html += `<div class="section-title">Mid-Run Transition Log</div><table><tr><th>Time (s)</th><th>ID</th><th>Transition</th></tr>`;
+          for (const ev of evs) {
+            html += `<tr><td>${fmtNum(ev.time_s)}</td><td>${escapeHtml(ev.assumption_id)}</td><td>${escapeHtml(ev.old_value)} -> ${escapeHtml(ev.new_value)}</td></tr>`;
+          }
+          html += `</table>`;
+        }
+        const wh = (cmp.altered && cmp.altered.withheld) || [];
+        if (wh.length) {
+          html += `<div class="section-title">Withheld Laws &amp; Refusals</div><pre class="code-box">${escapeHtml(wh.join("\\n"))}</pre>`;
+        }
+      }
+    }
+    host.innerHTML = html;
+    const selEl = document.getElementById("as-bend-id");
+    const valEl = document.getElementById("as-bend-val");
+    const tEl = document.getElementById("as-bend-t");
+    const liftEl = document.getElementById("as-lifts");
+    if (selEl) selEl.addEventListener("change", () => {
+      state.bendId = selEl.value;
+      const node = bendNodes.find(n => n.id === state.bendId);
+      if (node && node.bend_options && node.bend_options.length > 1) {
+        state.bendValue = String(node.bend_options[1]);
+        if (valEl) valEl.value = state.bendValue;
+      }
+    });
+    if (valEl) valEl.addEventListener("input", () => { state.bendValue = valEl.value; });
+    if (tEl) tEl.addEventListener("input", () => { state.bendAtTime = tEl.value; });
+    if (liftEl) liftEl.addEventListener("input", () => { state.liftIds = liftEl.value; });
+    const cmpBtn = document.getElementById("btn-compare");
+    if (cmpBtn) cmpBtn.addEventListener("click", async () => {
+      setStatus("comparing");
+      const source = document.getElementById("editor").value;
+      const rawVal = state.bendValue.trim();
+      const parsedVal = rawVal !== "" && !Number.isNaN(Number(rawVal)) ? Number(rawVal) : rawVal;
+      const tStr = state.bendAtTime.trim();
+      const lifts = state.liftIds.split(",").map(s => s.trim()).filter(Boolean);
+      const payload = { source, file: state.currentFile, lifts };
+      if (tStr !== "" && !Number.isNaN(Number(tStr))) {
+        payload.scheduled_bends = [{ time_s: Number(tStr), assumption_id: state.bendId, value: parsedVal }];
+      } else {
+        payload.bends = { [state.bendId]: parsedVal };
+      }
+      state.lastComparison = await apiPost("/api/compare-universe", payload);
+      setStatus("done");
+      renderInspector();
+    });
+    return;
+  }
+
   if (state.activeTab === "observables") {
     const r = state.lastRun;
     if (!r) {
@@ -551,11 +720,9 @@ function renderInspector() {
   if (state.activeTab === "emit") {
     const e = state.lastEmit;
     const ctrl = `<div class="sub-controls">` +
-      `<button data-et="c"${state.emitTarget === "c" ? ' class="primary"' : ""}>C99 (FE_UPWARD)</button>` +
-      `<button data-et="wasm"${state.emitTarget === "wasm" ? ' class="primary"' : ""}>WebAssembly (wasm32)</button>` +
-      `<button data-et="python"${state.emitTarget === "python" ? ' class="primary"' : ""}>Python (nextafter)</button>` +
+      `<button data-et="python" class="primary">Python (nextafter)</button>` +
       `</div>`;
-    let body = `<p style="color:var(--muted)">Emitting straight-line interval code...</p>`;
+    let body = `<p style="color:var(--muted)">Emitting straight-line Python interval code...</p>`;
     if (e) {
       body = e.ok
         ? `<div style="margin-bottom:6px;color:var(--muted)">${escapeHtml(e.method)} | h = ${fmtNum(e.step_size_s)} s | ${e.instruction_count} SSA ops</div>` +
@@ -690,13 +857,39 @@ function drawViewport() {
     return;
   }
 
-  // Fallback: render 1D scalar field curve or scalar time series
+  // Fallback: render 2D field heatmap or 1D scalar field curve
   const fieldNames = Object.keys(frame.fields || {});
   if (fieldNames.length) {
     const slot = frame.fields[fieldNames[0]];
     const cname = Object.keys(slot.components || {})[0];
     const vals = cname ? slot.components[cname] : [];
-    if (vals.length) {
+    const g = slot.grid || {};
+    const side = Math.round(Math.sqrt(vals.length));
+    const is2d = (g.axes === 2 || (Array.isArray(g.cells) && g.cells.length === 2)) && side * side === vals.length && side >= 4;
+    if (vals.length && is2d) {
+      const nx = Array.isArray(g.cells) ? g.cells[0] : side;
+      const ny = Array.isArray(g.cells) ? g.cells[1] : side;
+      const lo = Math.min(...vals), hi = Math.max(...vals);
+      const span = Math.max(hi - lo, 1e-12);
+      const size = Math.min(w - 60, h - 60);
+      const x0 = (w - size) / 2, y0 = (h - size) / 2;
+      const cw = size / nx, ch = size / ny;
+      for (let j = 0; j < ny; j++) {
+        for (let i = 0; i < nx; i++) {
+          const u = (vals[j * nx + i] - lo) / span;
+          const r = Math.round(25 + 225 * Math.pow(u, 1.3));
+          const gr = Math.round(40 + 180 * Math.sin(u * Math.PI));
+          const b = Math.round(90 + 150 * (1 - u));
+          ctx.fillStyle = `rgb(${r},${gr},${b})`;
+          ctx.fillRect(x0 + i * cw, y0 + (ny - 1 - j) * ch, Math.ceil(cw), Math.ceil(ch));
+        }
+      }
+      ctx.strokeStyle = "#263144";
+      ctx.strokeRect(x0, y0, size, size);
+      ctx.fillStyle = "#8b9bb4";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText(`2D field ${fieldNames[0]}.${cname} (${nx}x${ny}) [${fmtNum(lo)}, ${fmtNum(hi)}]`, 16, h - 10);
+    } else if (vals.length) {
       const lo = Math.min(...vals), hi = Math.max(...vals);
       const span = Math.max(hi - lo, 1e-12);
       ctx.strokeStyle = "#4aa3ff";

@@ -3,7 +3,7 @@
 This module exposes one cohesive programmatic surface covering both architectural layers defined in
 `docs/project/GOAL.md`:
 
-- Base general solver layer: `.scene` compilation (`compile_scene`, `compile_file`), C99/Python
+- Base general solver layer: `.scene` compilation (`compile_scene`, `compile_file`), Python
   interval emission (`emit_scene`), execution (`run_scene`), symbolic principles and Noether
   conservation analysis (`inspect_principles`), plus direct multi-physics composition via
   `WorldState`, `WorldRunner`, and the solver `Term` adapters.
@@ -32,7 +32,6 @@ from mathematics.geometry.vector import Vector
 from physics import assumptions as assumption_registry
 from physics.kinematics.records import UpperLimit
 from physics.theories import grid as theory_grid, tree as theory_tree_mod
-from simulation.solvers import codegen
 from simulation.epistemic import data as data_mod
 from simulation import datasets as datasets_mod
 from simulation.language.lowering import action as language_action
@@ -85,7 +84,6 @@ __all__ = [
     "TheoryResult",
     "WorldRunner",
     "WorldState",
-    "codegen",
     "compare_with_dataset",
     "compile_file",
     "compile_scene",
@@ -492,19 +490,16 @@ def emit_scene(
     *,
     file: str = "<inline>.scene",
     folder: str | Path | None = None,
-    target: str = "c",
+    target: str = "python",
 ) -> EmitResult:
-    """Compile a `.scene` program to straight-line outward-rounded interval code (`c`, `python`, or `wasm`)."""
+    """Compile a `.scene` program to straight-line outward-rounded Python interval code (`python` or `emitted-py`)."""
     aliases = {
-        "c": "emitted-c",
         "python": "emitted-py",
-        "wasm": "wasm",
-        "emitted-c": "emitted-c",
         "emitted-py": "emitted-py",
     }
     backend_key = aliases.get(target)
-    if backend_key is None or (backend_key != "wasm" and backend_key not in language_emit_targets.BACKENDS):
-        raise ValueError(f"target must be 'c', 'python', 'wasm', 'emitted-c', or 'emitted-py', got {target!r}")
+    if backend_key is None or backend_key not in language_emit_targets.BACKENDS:
+        raise ValueError(f"target must be 'python' or 'emitted-py', got {target!r}")
     compiled = compile_scene(source, file=file, folder=folder)
     if not compiled.ok:
         return EmitResult(
@@ -518,11 +513,8 @@ def emit_scene(
         made = language_emit.emit_form(compiled._checked.form, Path(file).stem or "world")
     except language_emit.NotEmitted as waiting:
         return EmitResult(ok=False, file=file, backend=backend_key, reason=str(waiting))
-    if backend_key == "wasm":
-        src_text = language_emit_targets.wasm_source(made)
-    else:
-        source_fn, _runner_cls = language_emit_targets.BACKENDS[backend_key]
-        src_text = source_fn(made)
+    source_fn, _runner_cls = language_emit_targets.BACKENDS[backend_key]
+    src_text = source_fn(made)
     prog = made.step if made.step is not None else made.field
     op_count = len(prog.code) if prog is not None else 0
     return EmitResult(
@@ -545,9 +537,9 @@ def run_scene(
     folder: str | Path | None = None,
     backend: str = "reference",
 ) -> RunResult:
-    """Compile and run a `.scene` program on `reference`, `emitted-c`, or `emitted-py`."""
-    if backend not in ("reference", "emitted-c", "emitted-py"):
-        raise ValueError(f"backend must be 'reference', 'emitted-c', or 'emitted-py', got {backend!r}")
+    """Compile and run a `.scene` program on `reference` or `emitted-py`."""
+    if backend not in ("reference", "emitted-py"):
+        raise ValueError(f"backend must be 'reference' or 'emitted-py', got {backend!r}")
     compiled = compile_scene(source, file=file, folder=folder)
     if not compiled.ok:
         return RunResult(
@@ -558,7 +550,7 @@ def run_scene(
             report=compiled.report or compiled.lowering_reason,
         )
     form = compiled._checked.form
-    if backend in ("emitted-c", "emitted-py"):
+    if backend == "emitted-py":
         try:
             made = language_emit.emit_form(form, Path(file).stem or "world")
         except language_emit.NotEmitted as waiting:
