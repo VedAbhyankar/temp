@@ -29,6 +29,7 @@ from pathlib import Path
 
 from mathematics.core.quantity import SECOND, decimal
 from simulation.observables import readings
+from simulation.presets.preset import SAVED_RUNS, SavedRun
 
 PRESETS = Path(__file__).resolve().parent
 SAVED = PRESETS / "saved"
@@ -36,24 +37,6 @@ ROOT = Path(__file__).resolve().parents[2]
 CODE = ("mathematics", "physics", "simulation")  # the code whose content the hash covers: all that computes
 FRAME_STEPS = 20  # a frame every 20 steps: every 0.1 s at the orbits' 5 ms
 STEP_LIMIT = 2_000_000  # tools/run_preset.py's
-
-
-class SavedRun:
-    """What a preset's saved run is: its stop, `stop` (s, a decimal string, as the explainers
-    quote it), the moments its readings are kept at besides every frame, `moments` (s), and
-    the seed set before it is built, `seed` (the orbits draw no random number, but the seed is
-    set so that a run that did would be the same)."""
-
-    __slots__ = ("stop", "moments", "seed")
-
-    def __init__(self, stop, moments=(), seed=0):
-        self.stop, self.moments, self.seed = stop, tuple(moments), seed
-
-    def __repr__(self):
-        return f"SavedRun(stop={self.stop!r}, moments={self.moments!r}, seed={self.seed})"
-
-
-SAVED_RUNS = {}  # key -> SavedRun: the runs a program's `saved "KEY"` annotation names (section 2.7); none for Tier 0
 
 
 def code_files(preset):
@@ -144,14 +127,15 @@ def _frame(scene):
 def record(preset):
     """Run `preset`'s saved run from its start and return its record: {"key", "seed", "code",
     "stop", "step_size", "steps", "stopped", "frames", "moments"}, plain data."""
-    from simulation import presets  # the presets import this module
+    from simulation.scene import Scene
 
     saved = preset.saved
     if saved is None:
         raise ValueError(f"{preset.key} has no saved run")
     code = code_hash(preset)  # the code as it is when the run begins
     random.seed(saved.seed)
-    scene = presets.load(preset)
+    scene = Scene()
+    preset.build(scene)
     scene.stop_at_time(decimal(saved.stop, SECOND))
     frames = [_frame(scene)]
     moments = []

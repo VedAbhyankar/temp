@@ -188,7 +188,7 @@ def render_form(form, out, *, program=None, command="render", seconds=None, fps=
     """Render the film of `form` into the directory `out`: film.mp4, stills/, run.log, README.md, and a copy of the
     program file `program` where it is given. Returns the recorder's summary dict (frames, steps, clock, stills,
     seconds, scene)."""
-    import film as film_tool
+    from tools.figures_cli import film as film_tool
 
     out = Path(out).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)

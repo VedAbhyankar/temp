@@ -127,9 +127,11 @@ def long_run_beside_the_world():
     LongRun from the same states at the same step, Mercury's places compared at the end.
     Returns (distance between the two runs' Mercury in m, the World's declared range on
     Mercury's place, the largest of its axes, in m, whether the float run lies inside)."""
-    from simulation import presets
+    from simulation.scene import Scene
 
-    scene = presets.load(presets.find_preset("MERCURYS_PERIHELION"))  # the program's scene, as the sandbox opens it
+    preset = next(p for p in PREDICTION_PRESETS if p.key == "MERCURYS_PERIHELION")
+    scene = Scene()
+    preset.build(scene)  # the program's scene, as the sandbox opens it
     scene.run()
     names = [obj.name for obj in scene.objects()]
     run = predictions.mercury_start([n for n in names if n not in ("Sun", "Mercury")])

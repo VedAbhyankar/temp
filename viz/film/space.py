@@ -26,12 +26,10 @@ from PySide6.QtGui import QColor, QPainter
 
 from simulation.observables import wire_readings
 from viz.film import recorder, render3d, wire_film
-from viz.film.wire_film import (B_LINE, E_LINE, arrow, badge, bracket, caption, divider, ease, label, line_ribbons,
-                                morph_picture, orbit, panel, sci, smooth, spheres_of, title_card,
-                                trail_ribbon)  # fmt: skip
+from viz.film.wire_film import (B_LINE, E_LINE, FADE, TITLE_SECONDS, _platform, arrow, badge, bracket, caption, divider,
+                                ease, label, line_ribbons, morph_picture, orbit, panel, sci, smooth, spheres_of,
+                                title_card, trail_ribbon)  # fmt: skip
 
-TITLE_SECONDS = 3.2
-FADE = 0.8
 FOLLOW_OFFSET = (-6.0, 3.2, 8.5)  # the eye's place from a followed body, in wire spacings, when the line gives none
 FOLLOW_LEAD = (3.0, -1.4, 0.0)  # the target's place from a followed body, in wire spacings
 ARROW_NEWTONS = 1.6e-16  # the push drawn one spacing long (a picture's scale, the same in every program)
@@ -441,18 +439,6 @@ def _number(value, unit):
     if unit == "m" and abs(value) < 1e-3:
         return f"{value * 1e6:.2f} µm"
     return sci(value, 3, unit)
-
-
-def _platform():
-    """The offscreen Qt platform has no OpenGL on macOS: the native one is chosen there before the application is
-    made (the renderer draws into its own offscreen surface, and no window opens)."""
-    import os
-    import sys
-
-    from PySide6.QtGui import QGuiApplication
-
-    if sys.platform == "darwin" and os.environ.get("QT_QPA_PLATFORM") == "offscreen" and not QGuiApplication.instance():
-        os.environ["QT_QPA_PLATFORM"] = "cocoa"
 
 
 def _film_of(scene, film, log):

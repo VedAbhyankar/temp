@@ -18,8 +18,7 @@ from mathematics.core.units_oscillation import DAMPING, PER_SECOND, STIFFNESS
 from physics.oscillation import falling_slinky as slinky_law
 from mathematics.core.quantity import DIMENSIONLESS, sqrt
 from simulation.datasets import find
-from simulation.presets.preset import Preset
-from simulation.presets.saved_runs import SavedRun
+from simulation.presets.preset import Preset, SavedRun
 
 
 def spring_and_mass(scene):

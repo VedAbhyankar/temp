@@ -201,10 +201,10 @@ def _run_counting(preset):
     wrapper of Scene.step that counts only the outermost call: the event windows run a copy
     of the scene ahead inside a step, and those steps belong to the outer step. No closure is
     left on the scene, so the record pickles and copies behave."""
-    from simulation import presets
     from simulation.scene import Scene
 
-    scene = presets.load(preset)
+    scene = Scene()
+    preset.build(scene)
     real_step = Scene.step
     counts = [0, 0]  # steps taken at the outer level, and the nesting depth
 

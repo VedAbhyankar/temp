@@ -589,7 +589,7 @@ def frame(film, time, clock, view, camera, text, alpha):
     from PySide6.QtCore import QPointF, QRectF
     from PySide6.QtGui import QColor, QFont, QPainter, QPen
 
-    from viz.film.bodies import PALETTE
+    from viz.film.wire_film import PALETTE
 
     _prepare(film)
     w, h, s, u = film.width, film.height, film.s, film.unit

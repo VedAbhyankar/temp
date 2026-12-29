@@ -85,7 +85,7 @@
   <h2><span class="sec">§4</span>The calculator, stretch by stretch</h2>
   <p>While the forces on a body stay the same, its acceleration is constant, and its motion has a closed form. The scene keeps that motion as a list of stretches, one per stretch of constant force, each a <code>Phase</code> beginning at <var>t</var><sub>0</sub> at <var>x</var><sub>0</sub> moving at <var>v</var><sub>0</sub>:</p>
   <p class="formula"><var>x</var>(<var>t</var>) = <var>x</var><sub>0</sub> + <var>v</var><sub>0</sub>(<var>t</var> − <var>t</var><sub>0</sub>) + ½ <var>a</var> (<var>t</var> − <var>t</var><sub>0</sub>)²,&emsp;&emsp;<var>v</var>(<var>t</var>) = <var>v</var><sub>0</sub> + <var>a</var> (<var>t</var> − <var>t</var><sub>0</sub>)</p>
-  {{code:simulation/scene.py:Phase.state}}
+  {{code:simulation/scene_records.py:Phase.state}}
   <p>A stretch takes <var>a</var> = <var>F</var>/<var>m</var> from the forces in force when it begins. When a force changes, a new stretch begins, and it starts from the <em>calculator's own</em> position and velocity at that moment, the old stretch's closed form worked out there. The simulated body's state is never copied in, so Euler's lag cannot leak into the reference it is checked against <a class="aid" href="correctness.html#assumption-A0.32">A0.32</a>:</p>
   {{code:simulation/scene.py:Scene._begin_phase}}
   <p>Only an edit by hand of a position or a velocity, or the velocity a collision sets, starts the new stretch from the body itself: the body was put there, and no motion took it there.</p>

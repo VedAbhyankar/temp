@@ -52,10 +52,14 @@ SUBGROUP_ORDER = {
     "simulation/api": 2,
     "simulation/language": 3,
     "simulation/core": 4,
-    "simulation/mixins": 5,
-    "simulation/tier_assumptions": 6,
-    "simulation/datasets": 7,
-    "simulation/presets": 8,
+    "simulation/mechanics": 5,
+    "simulation/spacetime": 6,
+    "simulation/observables": 7,
+    "simulation/epistemic": 8,
+    "simulation/mixins": 9,
+    "simulation/tier_assumptions": 10,
+    "simulation/datasets": 11,
+    "simulation/presets": 12,
 }
 
 
@@ -64,12 +68,7 @@ def cluster_of(rel: str) -> str:
     parts = rel.split("/")
     pkg = parts[0]
     if pkg == "mathematics":
-        stem = pathlib.Path(rel).stem
-        if stem in ("enforcement", "quantity", "vector", "numbers", "metric", "angles", "handedness", "__init__"):
-            return "mathematics/kernel"
-        if "units" in stem or stem in ("decimals", "intervals", "ranges"):
-            return "mathematics/units"
-        return "mathematics/calculus_and_solvers"
+        return f"mathematics/{parts[1]}" if len(parts) > 2 else "mathematics/core"
     if pkg == "physics":
         return f"physics/{parts[1]}" if len(parts) > 2 else "physics/core"
     if pkg == "simulation":

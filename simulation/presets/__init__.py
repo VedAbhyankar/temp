@@ -6,7 +6,14 @@ made several in a row. Loading a preset replaces the current scene. Each has
 an explainer, explainers/<KEY>.md, whose code builds the very same scene.
 """
 
-from simulation.presets.preset import Preset
+from simulation.presets.preset import (
+    EXPLAINERS,
+    SAVED_RUNS,
+    SHOWS,
+    VIEWS,
+    Preset,
+    SavedRun,
+)
 from simulation.presets.tier0 import TIER0_PRESETS
 from simulation.presets.tier0_thought import TIER0_THOUGHT_PRESETS
 from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
@@ -227,6 +234,10 @@ ALL = (
 # The tiers whose presets are built from their programs, worlds/tierT/KEY.scene, through Preset.from_program, with no
 # Python build function (language_spec.md 11.4, M14); tests/test_architecture.py fails a preset of these tiers that has one.
 CUT_OVER = ("0", "1", "2", "3", "4", "5", "6", "7")
+
+from simulation.presets import evidence_kept as _evidence_kept  # noqa: E402
+
+_evidence_kept.wire_registry(ALL)
 
 __all__ = ["ALL", "CUT_OVER", "Preset", "find_preset", "load"]
 

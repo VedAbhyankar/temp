@@ -20,7 +20,7 @@ from simulation.datasets.moon_test import NEWTON_MOON, newton_distance
 from simulation.datasets.planets import ORBITS
 from simulation.presets.evidence import named
 from simulation.presets.programs import from_programs
-from simulation.presets.saved_runs import SAVED_RUNS, SavedRun
+from simulation.presets.preset import SAVED_RUNS, SavedRun
 
 
 # The three orbits' full runs, 73 s, three turns of the Euclidean circle, take eight to thirteen

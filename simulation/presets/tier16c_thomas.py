@@ -23,7 +23,7 @@ from mathematics.core.quantity import (
 from physics.quantum.thomas import spin_orbit as so
 from physics.quantum.thomas.thomas import C_SI
 from physics.quantum.thomas.wigner import wigner_angle_perpendicular, wigner_cosine
-from simulation.presets import tier16b_fine_structure as tier16b
+import simulation.presets.tier16b_fine_structure as tier16b
 from simulation.epistemic.data import ModelError
 from simulation.presets.preset import Preset
 

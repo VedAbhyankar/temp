@@ -504,7 +504,7 @@
 <section id="events">
   <h2><span class="sec">§10</span>Event windows</h2>
   <p>Noticing is not proving. The scene notices an event at the end of the step whose nominal values cross it <a class="aid" href="#assumption-A0.27">A0.27</a>. Then it proves a window that must hold the true event, using nothing but what the ranges guarantee.</p>
-  {{code:scene:_side}}
+  {{code:simulation/scene_records.py:_side}}
   {{code:scene:Scene._watch_step}}
   <p>The argument is continuity <a class="aid" href="#assumption-A0.21">A0.21</a>. If the watched difference is surely above zero at one boundary, its whole range above, and surely below zero at a later one, the exact motion crossed zero in between. So the window starts at the last boundary where the difference was surely on the side it came from, and ends at the first where it is surely on the other side. That second boundary may lie ahead; a copy of the scene runs on to find it, and the scene itself does not move <a class="aid" href="#assumption-A0.28">A0.28</a>.</p>
   {{code:scene:Scene._finish}}

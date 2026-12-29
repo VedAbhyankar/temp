@@ -9,7 +9,7 @@ from mathematics.core.quantity import DIMENSIONLESS, METRE, SECOND, decimal
 from mathematics.geometry.vector import Vector2
 from registry_checks import missing_tests, numbered, uncited_enforcers
 from simulation.observables import optics_readings, system_readings
-from simulation.epistemic.optics_assumptions import TIER11D_SCENE_ASSUMPTIONS
+from simulation.tier_assumptions.tier11d import ASSUMPTIONS as TIER11D_SCENE_ASSUMPTIONS
 from simulation.scene import Scene
 
 

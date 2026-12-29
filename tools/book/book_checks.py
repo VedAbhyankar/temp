@@ -21,7 +21,8 @@ _stamp = {}
 def _digest(paths):
     digest = hashlib.sha256()
     for path in sorted(paths):
-        digest.update(path.relative_to(ROOT).as_posix().encode())
+        label = path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path.as_posix()
+        digest.update(label.encode())
         digest.update(hashlib.sha256(path.read_bytes()).digest())
     return digest.hexdigest()
 

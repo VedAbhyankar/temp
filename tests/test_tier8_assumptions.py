@@ -5,7 +5,7 @@ twice across the engine's and the simulation's registries."""
 from registry_checks import missing_tests, numbered, uncited_enforcers
 
 from physics.assumptions.tier8 import ASSUMPTIONS
-from simulation.epistemic.constraint_assumptions import TIER8_ASSUMPTIONS as SIMULATION
+from simulation.tier_assumptions.tier8 import ASSUMPTIONS as SIMULATION
 
 
 def test_every_tier_8_assumption_names_code_that_cites_it_and_tests_that_exist():

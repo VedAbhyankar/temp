@@ -434,31 +434,31 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>A constant force <var>F</var> does work on a body that moves through a displacement <var>d</var>:</p>
   <p class="formula"><var>W</var> = <var>F</var> · <var>d</var> = <var>F</var><sub><var>x</var></sub><var>d</var><sub><var>x</var></sub> + <var>F</var><sub><var>y</var></sub><var>d</var><sub><var>y</var></sub> (+ <var>F</var><sub><var>z</var></sub><var>d</var><sub><var>z</var></sub>)</p>
   <p>Only the part of the force along the motion does work <a class="aid" href="correctness.html#assumption-A3.2">A3.2</a>. The dot product entered Tier 1's vectors when work needed it: each product and each sum is the engine's arithmetic, its rounding counted, and the dimensions multiply, newtons by metres into joules <a class="aid" href="correctness.html#assumption-A3.1">A3.1</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">Vector.dot</span><span class="code-where">mathematics/geometry/vector.py · lines 162–186</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/geometry/vector.py" data-first="162" data-last="186"><span class="ln" data-n="162">    <span class="t-k">def</span> <span class="t-f">dot</span>(self, other):</span>
-<span class="ln" data-n="163">        <span class="t-d">"""The dot product, its dimension the product of the two: force · displacement is work.</span></span>
-<span class="ln" data-n="164"></span>
-<span class="ln" data-n="165"><span class="t-d">            a · b = Σ a_i b_i</span></span>
-<span class="ln" data-n="166"></span>
-<span class="ln" data-n="167"><span class="t-d">        Each product and sum counts its rounding (A0.8).</span></span>
-<span class="ln" data-n="168"><span class="t-d">        Re-opened at Tier 3, whose work needs it (A1.6, A3.1).</span></span>
-<span class="ln" data-n="169"><span class="t-d">        """</span></span>
-<span class="ln" data-n="170">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(other, Vector):</span>
-<span class="ln" data-n="171">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a dot product needs two vectors, not {other!r}"</span>)</span>
-<span class="ln" data-n="172">        <span class="t-k">if</span> <span class="t-b">type</span>(other) <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-b">type</span>(self):  <span class="t-c"># A1.1: each kind of vector is a space of its own</span></span>
-<span class="ln" data-n="173">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(</span>
-<span class="ln" data-n="174">                <span class="t-s">f"cannot dot a {type(self).__name__} and a {type(other).__name__}: "</span></span>
-<span class="ln" data-n="175">                <span class="t-s">"two kinds of vector never combine"</span></span>
-<span class="ln" data-n="176">            )</span>
-<span class="ln" data-n="177">        <span class="t-k">if</span> other.axes != self.axes:  <span class="t-c"># A1.2</span></span>
-<span class="ln" data-n="178">            <span class="t-k">raise</span> AxisCountError(</span>
-<span class="ln" data-n="179">                <span class="t-s">f"cannot dot a {self.axes}-axis vector and a {other.axes}-axis one"</span></span>
-<span class="ln" data-n="180">            )</span>
-<span class="ln" data-n="181">        pairs = <span class="t-b">zip</span>(self.components, other.components)</span>
-<span class="ln" data-n="182">        first, second = <span class="t-b">next</span>(pairs)</span>
-<span class="ln" data-n="183">        total = first * second</span>
-<span class="ln" data-n="184">        <span class="t-k">for</span> first, second <span class="t-k">in</span> pairs:</span>
-<span class="ln" data-n="185">            total = total + first * second</span>
-<span class="ln" data-n="186">        <span class="t-k">return</span> total</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Vector.dot</span><span class="code-where">mathematics/geometry/vector.py · lines 186–210</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/geometry/vector.py" data-first="186" data-last="210"><span class="ln" data-n="186">    <span class="t-k">def</span> <span class="t-f">dot</span>(self, other):</span>
+<span class="ln" data-n="187">        <span class="t-d">"""The dot product, its dimension the product of the two: force · displacement is work.</span></span>
+<span class="ln" data-n="188"></span>
+<span class="ln" data-n="189"><span class="t-d">            a · b = Σ a_i b_i</span></span>
+<span class="ln" data-n="190"></span>
+<span class="ln" data-n="191"><span class="t-d">        Each product and sum counts its rounding (A0.8).</span></span>
+<span class="ln" data-n="192"><span class="t-d">        Re-opened at Tier 3, whose work needs it (A1.6, A3.1).</span></span>
+<span class="ln" data-n="193"><span class="t-d">        """</span></span>
+<span class="ln" data-n="194">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(other, Vector):</span>
+<span class="ln" data-n="195">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a dot product needs two vectors, not {other!r}"</span>)</span>
+<span class="ln" data-n="196">        <span class="t-k">if</span> <span class="t-b">type</span>(other) <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-b">type</span>(self):  <span class="t-c"># A1.1: each kind of vector is a space of its own</span></span>
+<span class="ln" data-n="197">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(</span>
+<span class="ln" data-n="198">                <span class="t-s">f"cannot dot a {type(self).__name__} and a {type(other).__name__}: "</span></span>
+<span class="ln" data-n="199">                <span class="t-s">"two kinds of vector never combine"</span></span>
+<span class="ln" data-n="200">            )</span>
+<span class="ln" data-n="201">        <span class="t-k">if</span> other.axes != self.axes:  <span class="t-c"># A1.2</span></span>
+<span class="ln" data-n="202">            <span class="t-k">raise</span> AxisCountError(</span>
+<span class="ln" data-n="203">                <span class="t-s">f"cannot dot a {self.axes}-axis vector and a {other.axes}-axis one"</span></span>
+<span class="ln" data-n="204">            )</span>
+<span class="ln" data-n="205">        pairs = <span class="t-b">zip</span>(self.components, other.components)</span>
+<span class="ln" data-n="206">        first, second = <span class="t-b">next</span>(pairs)</span>
+<span class="ln" data-n="207">        total = first * second</span>
+<span class="ln" data-n="208">        <span class="t-k">for</span> first, second <span class="t-k">in</span> pairs:</span>
+<span class="ln" data-n="209">            total = total + first * second</span>
+<span class="ln" data-n="210">        <span class="t-k">return</span> total</span></code></pre></div></figure>
   <figure class="code"><figcaption><span class="code-name">work</span><span class="code-where">physics/energy/energy.py · lines 19–26</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/energy/energy.py" data-first="19" data-last="26"><span class="ln" data-n="19"><span class="t-k">def</span> <span class="t-f">work</span>(force, displacement):</span>
 <span class="ln" data-n="20">    <span class="t-d">"""The work a constant force does over a displacement, in joules (A3.2).</span></span>
 <span class="ln" data-n="21"></span>

@@ -331,16 +331,23 @@ def found_by(key):
 
 LATE_TIERS = ("15a", "15b", "15c", "15d", "16a", "16b", "16c", "17a", "17b", "17c", "17d", "18a", "18b", "18c", "18d",
               "19")  # decision A12.2: tiers whose presets keep their Python build and evidence (not cut over, M14)
+_LATE_PRESETS = {}
+
+
+def wire_registry(all_presets):
+    """Register kept-evidence lookup and index LATE_TIERS presets without importing simulation.presets."""
+    from simulation.presets.preset import register_evidence_finder
+
+    _LATE_PRESETS.clear()
+    for preset in all_presets:
+        if str(preset.tier) in LATE_TIERS:
+            _LATE_PRESETS[preset.key] = preset
+    register_evidence_finder(found_by)
 
 
 def _late_preset(key):
     """The Python preset of a tier in LATE_TIERS with this key, or None (decision A12.2)."""
-    from simulation.presets import ALL
-
-    for preset in ALL:
-        if preset.key == key and str(preset.tier) in LATE_TIERS:
-            return preset
-    return None
+    return _LATE_PRESETS.get(key)
 
 
 def ground_marks(key):

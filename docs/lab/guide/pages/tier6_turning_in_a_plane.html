@@ -124,7 +124,7 @@
 <section id="calculator">
   <h2><span class="sec">§7</span>The turning calculator, every step</h2>
   <p>As a body's motion has its calculator, so does its turning: <code>Spin</code>, a stretch of constant torque in closed form, θ(<var>t</var>) = θ<sub>0</sub> + ω<sub>0</sub>(<var>t</var> − <var>t</var><sub>0</sub>) + ½ α (<var>t</var> − <var>t</var><sub>0</sub>)², begun again at every change of torque, from its own angle and spin, and at every edit by hand. After every step the simulated angle and spin must agree with it, or the step fails <a class="aid" href="correctness.html#assumption-A6.11">A6.11</a>:</p>
-  {{code:simulation/scene.py:Spin}}
+  {{code:simulation/scene_records.py:Spin}}
   {{code:simulation/scene.py:Scene._spin}}
   <p>The preset <code>MOTOR_SPINS_A_WHEEL</code>: a 4 kg disc of radius 0.5 m, <var>I</var> = 0.5 kg m², driven by 5 N m for 2 s, stepped every millisecond. Then the same wheel under velocity Verlet:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}

@@ -22,7 +22,7 @@ from mathematics.spectral import montecarlo
 from physics.assumptions.tier12_statistical import ASSUMPTIONS
 from simulation.observables import system_readings
 from simulation.scene import Scene
-from simulation.epistemic.statistical_assumptions import TIER12_STATISTICAL_ASSUMPTIONS
+from simulation.tier_assumptions.tier12 import ASSUMPTIONS as TIER12_STATISTICAL_ASSUMPTIONS
 
 getcontext().prec = 60
 

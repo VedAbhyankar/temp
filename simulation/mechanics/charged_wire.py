@@ -97,7 +97,7 @@ class Wire:
 
 
 class TestCharge:
-    """A charge pushed by the fields, unpushing (A11.54); its state (t, x, p) in floats, its history kept."""
+    """A charge pushed by the fields, unpushing (A11.54, A13.31); its state (t, x, p) in floats, its history kept."""
 
     def __init__(self, name, charge, mass, place, velocity, c):
         if not mass > 0.0:
@@ -129,7 +129,7 @@ class TestCharge:
                 q * (E[2] + v[0] * B[1] - v[1] * B[0])]  # fmt: skip
 
     def step_to(self, time, field, c):
-        """One classical Runge-Kutta step of (x, p) from its time to `time`, under `field(x, t) -> (E, B)`."""
+        """One classical Runge-Kutta step of (x, p) from its time to `time`, under `field(x, t) -> (E, B)` (A13.31)."""
         h = time - self.t
         if h <= 0.0:
             return

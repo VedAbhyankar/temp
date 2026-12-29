@@ -521,22 +521,22 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§6</span>A length that never goes below zero</h2>
   <p>A vector's Euclidean length is Pythagoras's, |<var>v</var>| = √(<var>v</var><sub>1</sub>² + … + <var>v</var><sub><var>N</var></sub>²). A walk 3 m east and 4 m north ends 5 m away, exactly: 9 + 16 = 25, and √25 = 5 with no rounding at all.</p>
   <p>The sum of squares cannot be negative, yet its range can reach below zero. A component of 0 ± <var>r</var>, a body at rest within rounding, has a square of 0 ± <var>r</var>² by the engine's product rule, and the range [−<var>r</var>², <var>r</var>²] holds negative values. The square root of such a range is refused <a class="aid" href="correctness.html#assumption-A0.11">A0.11</a>. The length knows better, and cuts the range at zero <a class="aid" href="correctness.html#assumption-A1.3">A1.3</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Vector.magnitude</span><span class="code-where">mathematics/geometry/vector.py · lines 219–234</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/geometry/vector.py" data-first="219" data-last="234"><span class="ln" data-n="219">    <span class="t-k">def</span> <span class="t-f">magnitude</span>(self):</span>
-<span class="ln" data-n="220">        <span class="t-d">"""The vector's Euclidean length, by Pythagoras (A1.3).</span></span>
-<span class="ln" data-n="221"></span>
-<span class="ln" data-n="222"><span class="t-d">            |v| = √(Σ v_i²)</span></span>
-<span class="ln" data-n="223"></span>
-<span class="ln" data-n="224"><span class="t-d">        Each component is squared by _square, whose range is that of the square of a value</span></span>
-<span class="ln" data-n="225"><span class="t-d">        within its range (A1.3, audit D1). A sum of squares is never negative: where rounding</span></span>
-<span class="ln" data-n="226"><span class="t-d">        takes its range below zero, the range is cut at zero.</span></span>
-<span class="ln" data-n="227"><span class="t-d">        """</span></span>
-<span class="ln" data-n="228">        <span class="t-k">try</span>:  <span class="t-c"># a Vector never changes (A1.11), so its length is worked once</span></span>
-<span class="ln" data-n="229">            <span class="t-k">return</span> self._length</span>
-<span class="ln" data-n="230">        <span class="t-k">except</span> <span class="t-b">AttributeError</span>:</span>
-<span class="ln" data-n="231">            <span class="t-k">pass</span></span>
-<span class="ln" data-n="232">        length = self._work_magnitude()</span>
-<span class="ln" data-n="233">        <span class="t-b">object</span>.__setattr__(self, <span class="t-s">"_length"</span>, length)</span>
-<span class="ln" data-n="234">        <span class="t-k">return</span> length</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Vector.magnitude</span><span class="code-where">mathematics/geometry/vector.py · lines 243–258</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/geometry/vector.py" data-first="243" data-last="258"><span class="ln" data-n="243">    <span class="t-k">def</span> <span class="t-f">magnitude</span>(self):</span>
+<span class="ln" data-n="244">        <span class="t-d">"""The vector's Euclidean length, by Pythagoras (A1.3).</span></span>
+<span class="ln" data-n="245"></span>
+<span class="ln" data-n="246"><span class="t-d">            |v| = √(Σ v_i²)</span></span>
+<span class="ln" data-n="247"></span>
+<span class="ln" data-n="248"><span class="t-d">        Each component is squared by _square, whose range is that of the square of a value</span></span>
+<span class="ln" data-n="249"><span class="t-d">        within its range (A1.3, audit D1). A sum of squares is never negative: where rounding</span></span>
+<span class="ln" data-n="250"><span class="t-d">        takes its range below zero, the range is cut at zero.</span></span>
+<span class="ln" data-n="251"><span class="t-d">        """</span></span>
+<span class="ln" data-n="252">        <span class="t-k">try</span>:  <span class="t-c"># a Vector never changes (A1.11), so its length is worked once</span></span>
+<span class="ln" data-n="253">            <span class="t-k">return</span> self._length</span>
+<span class="ln" data-n="254">        <span class="t-k">except</span> <span class="t-b">AttributeError</span>:</span>
+<span class="ln" data-n="255">            <span class="t-k">pass</span></span>
+<span class="ln" data-n="256">        length = self._work_magnitude()</span>
+<span class="ln" data-n="257">        <span class="t-b">object</span>.__setattr__(self, <span class="t-s">"_length"</span>, length)</span>
+<span class="ln" data-n="258">        <span class="t-k">return</span> length</span></code></pre></div></figure>
   <p>The range [0, <var>U</var>] is written as the midpoint <var>U</var>/2 with radius <var>U</var>/2. Both halvings are exact in binary, so the lower end is exactly zero and the upper end exactly <var>U</var>.</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.geometry.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; Vector2(decimal("3", METRE), decimal("4", METRE)).magnitude()</span>

@@ -121,7 +121,7 @@
 <section id="kept">
   <h2><span class="sec">§6</span>Kept, within ranges</h2>
   <p>The formulas keep momentum exactly, as algebra. Worked in the engine's arithmetic, every product and quotient rounds, so the momentum after is a range that must overlap the momentum before. In a scene every collision is logged with its bodies' velocities, total momentum and total kinetic energy before and after; momentum must be kept, and kinetic energy too if the collision is elastic, or the step fails <a class="aid" href="correctness.html#assumption-A4.10">A4.10</a> <a class="aid" href="correctness.html#assumption-A4.3">A4.3</a>:</p>
-  {{code:simulation/scene.py:Collision}}
+  {{code:simulation/scene_records.py:Collision}}
   <p>Ranges in the positions carry through. A ball moving in a field has Euler's declared error in its place; a place known to half a millimetre gives a line of centres known to about a hundredth of a radian, and the velocities after carry that:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> blurred = Vector2(Quantity(0.0342, METRE, 0.0005), Quantity(0.0456, METRE, 0.0005))

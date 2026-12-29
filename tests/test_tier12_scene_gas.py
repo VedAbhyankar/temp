@@ -9,7 +9,7 @@ from mathematics.geometry.vector import Vector
 from mathematics.core.units_dynamics import KILOGRAM
 from physics.thermodynamics.units import KELVIN
 from simulation.observables import gas_readings
-from simulation.epistemic.gas_assumptions import TIER12_GAS_ASSUMPTIONS
+from simulation.tier_assumptions.tier12_gas import ASSUMPTIONS as TIER12_GAS_ASSUMPTIONS
 from simulation.scene import Scene
 
 ARGON = decimal("6.6335e-26", KILOGRAM)

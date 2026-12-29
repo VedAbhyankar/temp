@@ -32,6 +32,37 @@ def _listed(annotation):
     return annotation if isinstance(annotation, (tuple, list)) else (annotation,)
 
 
+class SavedRun:
+    """What a preset's saved run is: its stop, `stop` (s, a decimal string, as the explainers
+    quote it), the moments its readings are kept at besides every frame, `moments` (s), and
+    the seed set before it is built, `seed` (the orbits draw no random number, but the seed is
+    set so that a run that did would be the same)."""
+
+    __slots__ = ("stop", "moments", "seed")
+
+    def __init__(self, stop, moments=(), seed=0):
+        self.stop, self.moments, self.seed = stop, tuple(moments), seed
+
+    def __repr__(self):
+        return f"SavedRun(stop={self.stop!r}, moments={self.moments!r}, seed={self.seed})"
+
+
+SAVED_RUNS = {}  # key -> SavedRun: the runs a program's `saved "KEY"` annotation names (section 2.7); none for Tier 0
+_EVIDENCE_FINDER = None  # registered by simulation/presets/evidence_kept.py via simulation/presets/__init__.py
+
+
+def register_evidence_finder(finder):
+    """Register the kept-evidence lookup function without creating a preset-to-evidence import cycle."""
+    global _EVIDENCE_FINDER
+    _EVIDENCE_FINDER = finder
+
+
+def _find_kept_evidence(key):
+    if _EVIDENCE_FINDER is None:
+        raise RuntimeError(f"{key}: kept-evidence lookup was requested before simulation.presets registered it")
+    return _EVIDENCE_FINDER(key)
+
+
 class Preset:
     """A named, complete scene demonstrating a tier's physics.
 
@@ -179,9 +210,7 @@ class Preset:
             return True
         if re.search(r"^[ \t]+no_evidence ", text, re.M):
             return False
-        from simulation.presets import evidence_kept
-
-        return evidence_kept.found_by(self.key) is not None
+        return _find_kept_evidence(self.key) is not None
 
     def __getattr__(self, attribute):
         # reached only for a slot not yet set: a lazily made preset is completed from its checked program
@@ -223,8 +252,6 @@ class Preset:
         tier = int(tier) if str(tier).isdigit() else tier
         saved = None
         if "saved" in header:
-            from simulation.presets.saved_runs import SAVED_RUNS
-
             saved = SAVED_RUNS[text_of(header["saved"])]
         rows = [q for q in form.questions if q.kind == "evidence"]
         evidence = None
@@ -236,9 +263,7 @@ class Preset:
                 return [answers.evidence_row(made, row) for row in rows]
 
         elif "no_evidence" not in header:
-            from simulation.presets import evidence_kept
-
-            evidence = evidence_kept.found_by(key)
+            evidence = _find_kept_evidence(key)
 
         def build(scene):
             made = language_run.make_calls(form, scene_factory=lambda: scene)

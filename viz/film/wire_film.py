@@ -26,6 +26,22 @@ E_LINE = (1.0, 0.56, 0.22)
 FORCE = (1.0, 0.82, 0.32)
 GROUND = -8.5  # the ground grid's height, µm (a picture)
 REACH = 70.0  # charges drawn within this many µm of the camera's target along x
+TITLE_SECONDS = 3.2
+FADE = 0.8
+PALETTE = [(1.0, 0.62, 0.25), (0.35, 0.70, 1.0), (0.55, 1.0, 0.62), (1.0, 0.45, 0.62), (0.80, 0.62, 1.0),
+           (1.0, 0.88, 0.40), (0.45, 1.0, 0.95)]
+
+
+def _platform():
+    """The offscreen Qt platform has no OpenGL on macOS: the native one is chosen there before the application is
+    made (the renderer draws into its own offscreen surface, and no window opens)."""
+    import os
+    import sys
+
+    from PySide6.QtGui import QGuiApplication
+
+    if sys.platform == "darwin" and os.environ.get("QT_QPA_PLATFORM") == "offscreen" and not QGuiApplication.instance():
+        os.environ["QT_QPA_PLATFORM"] = "cocoa"
 
 
 def smooth(s):

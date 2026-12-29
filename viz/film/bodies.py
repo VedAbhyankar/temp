@@ -23,8 +23,20 @@ import math
 from array import array
 
 from viz.film import recorder, render3d
-from viz.film.space import FADE, TITLE_SECONDS, _platform  # noqa: F401  (shared constants of the space films)
-from viz.film.wire_film import _font, badge, caption, ease, orbit, sci, smooth, title_card
+from viz.film.wire_film import (
+    FADE,
+    PALETTE,
+    TITLE_SECONDS,
+    _font,
+    _platform,
+    badge,
+    caption,
+    ease,
+    orbit,
+    sci,
+    smooth,
+    title_card,
+)  # noqa: F401  (shared constants of the space films)
 
 COMPUTED = [  # what each element of the frame is computed from, and what is a picture (the film's README)
     ("Places and trails", "the run: the world's action stepped by the solver, each particle placed between logged steps by "
@@ -39,8 +51,6 @@ COMPUTED = [  # what each element of the frame is computed from, and what is a p
 ]
 PROJECTION_TURN = 40.0  # film seconds for one turn of the x-w plane in a world of four axes (a picture)
 TRAIL_POINTS = 1600  # the most points a trail keeps (the run's steps are thinned evenly)
-PALETTE = [(1.0, 0.62, 0.25), (0.35, 0.70, 1.0), (0.55, 1.0, 0.62), (1.0, 0.45, 0.62), (0.80, 0.62, 1.0),
-           (1.0, 0.88, 0.40), (0.45, 1.0, 0.95)]
 THEORY_NAME = {"newtonian": "Newton's gravity", "post_newtonian": "post-Newtonian gravity",
                "special_relativistic": "special relativity"}
 THEORY_COLOUR = {"newtonian": (150, 200, 255), "post_newtonian": (255, 170, 110), "special_relativistic": (255, 120, 200)}
