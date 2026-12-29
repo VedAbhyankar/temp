@@ -58,7 +58,7 @@ from physics.kinematics import curvilinear, helix, rate_law
 from mathematics.special.angles import cos, degrees, polar
 from mathematics.geometry.vector import Vector, Vector2, Vector3
 from mathematics.geometry.vector import agrees as vectors_agree
-from simulation import presets
+from simulation import presets, run_cache
 from simulation.observables import readings
 from simulation.scene import Scene
 from simulation.mechanics.uniform_field import (
@@ -311,9 +311,7 @@ SECTIONS = (
 
 
 def run(preset):
-    scene = presets.load(preset)
-    assert scene.run(), f"{preset.key} never reached its stop"
-    return scene
+    return run_cache.run_preset(preset)
 
 
 def components(figure):

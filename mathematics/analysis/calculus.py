@@ -36,11 +36,14 @@ class Dual(Quantity):
     @staticmethod
     def of(value, slope, tag):
         """The dual with this `value` as its base and this `slope`, of the seed `tag`."""
-        dual = object.__new__(Dual)
-        q._set(dual, value.value, value.dimension, value.lower, value.upper)
-        object.__setattr__(dual, "base", value)
-        object.__setattr__(dual, "slope", slope)
-        object.__setattr__(dual, "tag", tag)
+        dual = _new_dual(Dual)
+        _q_set_val(dual, value.value + 0.0)
+        _q_set_dim(dual, value.dimension)
+        _q_set_lo(dual, value.lower + 0.0)
+        _q_set_hi(dual, value.upper + 0.0)
+        _set_base(dual, value)
+        _set_slope(dual, slope)
+        _set_tag(dual, tag)
         return dual
 
     def _meets(self, other):
@@ -50,7 +53,7 @@ class Dual(Quantity):
         - "later": a dual of a later seed, whose operation is used, this one a constant to it;
         - "constant": anything else, of slope zero along this seed.
         """
-        if isinstance(other, Dual):
+        if type(other) is Dual or isinstance(other, Dual):
             if other.tag == self.tag:
                 return "same"
             if other.tag > self.tag:
@@ -59,11 +62,13 @@ class Dual(Quantity):
 
     def __add__(self, other):
         """(a + a' e) + (b + b' e) = (a + b) + (a' + b') e; a constant adds to the base alone."""
-        meets = self._meets(other)
-        if meets == "later":  # Python tries no reflected method between two duals
-            return other.__radd__(self)
-        if meets == "same":
-            return Dual.of(self.base + other.base, self.slope + other.slope, self.tag)
+        if type(other) is Dual:
+            ot, st = other.tag, self.tag
+            if ot == st:
+                return Dual.of(self.base + other.base, self.slope + other.slope, st)
+            if ot > st:  # Python tries no reflected method between two duals
+                return other.__radd__(self)
+            return Dual.of(self.base + other, self.slope, st)
         return Dual.of(self.base + other, self.slope, self.tag)
 
     __radd__ = __add__
@@ -76,7 +81,14 @@ class Dual(Quantity):
         """The difference, as the sum with the negative of `other`."""
         if other is self:  # A0.20: one number less itself is exactly zero, slope and all
             return Dual.of(self.base - self.base, self.slope - self.slope, self.tag)
-        return self + (-other)
+        if type(other) is Dual:
+            ot, st = other.tag, self.tag
+            if ot == st:
+                return Dual.of(self.base - other.base, self.slope - other.slope, st)
+            if ot > st:
+                return (-other).__radd__(self)
+            return Dual.of(self.base - other, self.slope, st)
+        return Dual.of(self.base - other, self.slope, self.tag)
 
     def __rsub__(self, other):
         """A constant less this dual."""
@@ -87,27 +99,31 @@ class Dual(Quantity):
 
         A constant scales the base and the slope alike.
         """
+        if type(other) is Dual:
+            ot, st = other.tag, self.tag
+            if ot == st:  # (a + a'e)(b + b'e) = a b + (a' b + a b') e
+                sb, ob = self.base, other.base
+                return Dual.of(sb * ob, self.slope * ob + sb * other.slope, st)
+            if ot > st:
+                return other.__rmul__(self)
+            return Dual.of(self.base * other, self.slope * other, st)
         if isinstance(other, Vector):
             return NotImplemented
-        meets = self._meets(other)
-        if meets == "later":
-            return other.__rmul__(self)
-        if meets == "same":  # (a + a'e)(b + b'e) = a b + (a' b + a b') e
-            slope = self.slope * other.base + self.base * other.slope
-            return Dual.of(self.base * other.base, slope, self.tag)
         return Dual.of(self.base * other, self.slope * other, self.tag)
 
     __rmul__ = __mul__
 
     def __truediv__(self, other):
         """The quotient rule: (a / b)' = (a' b - a b') / b^2; a constant divides both."""
-        meets = self._meets(other)
-        if meets == "later":
-            return other.__rtruediv__(self)
-        if meets == "same":  # (a / b)' = (a' b - a b') / b^2
-            below = other.base
-            slope = (self.slope * below - self.base * other.slope) / (below * below)
-            return Dual.of(self.base / below, slope, self.tag)
+        if type(other) is Dual:
+            ot, st = other.tag, self.tag
+            if ot == st:  # (a / b)' = (a' b - a b') / b^2
+                below = other.base
+                slope = (self.slope * below - self.base * other.slope) / (below * below)
+                return Dual.of(self.base / below, slope, st)
+            if ot > st:
+                return other.__rtruediv__(self)
+            return Dual.of(self.base / other, self.slope / other, st)
         return Dual.of(self.base / other, self.slope / other, self.tag)
 
     def __rtruediv__(self, other):
@@ -127,6 +143,16 @@ class Dual(Quantity):
     def __repr__(self):
         """The base, the slope and the seed's tag."""
         return f"Dual({self.base!r}, slope={self.slope!r}, tag={self.tag})"
+
+
+_new_dual = object.__new__
+_q_set_val = q._set_val
+_q_set_dim = q._set_dim
+_q_set_lo = q._set_lo
+_q_set_hi = q._set_hi
+_set_base = Dual.base.__set__
+_set_slope = Dual.slope.__set__
+_set_tag = Dual.tag.__set__
 
 
 def sqrt(x):

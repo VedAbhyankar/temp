@@ -24,7 +24,7 @@ from mathematics.geometry import vector
 from mathematics.geometry.vector import Vector2
 from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.rotation import shapes
-from simulation import presets
+from simulation import presets, run_cache
 from simulation.observables import readings
 from simulation.presets.tier4_thought import TIER4_THOUGHT_PRESETS
 from simulation.scene import Scene
@@ -52,7 +52,7 @@ def run(scene):
 @functools.cache
 def ran(key):
     """The preset run to its stop, shared by the tests that only read it."""
-    return run(presets.load(presets.find_preset(key)))
+    return run_cache.run_preset(presets.find_preset(key))
 
 
 def named(scene):

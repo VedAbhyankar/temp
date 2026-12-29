@@ -43,7 +43,7 @@ def test_a_preset_run_twice_through_the_cache_runs_the_engine_once(store, engine
 def test_the_manifest_holds_the_repo_source_files_the_run_loaded(store):
     files = set(run_cache.loaded_sources())
     assert run_cache.ROOT / "simulation" / "scene.py" in files
-    assert run_cache.ROOT / "mathematics" / "quantity.py" in files
+    assert run_cache.ROOT / "mathematics" / "core" / "quantity.py" in files
     assert all(p.suffix == ".py" and "tests" not in p.parts for p in files)
 
 

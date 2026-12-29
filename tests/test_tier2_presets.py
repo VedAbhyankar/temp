@@ -60,7 +60,7 @@ from mathematics.geometry.vector import Vector, Vector2
 from mathematics.geometry.vector import agrees as vectors_agree
 from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.dynamics.closed_form import RESISTANCE
-from simulation import presets
+from simulation import presets, run_cache
 from simulation.observables import readings
 from simulation.scene import Scene, ScheduledForce
 
@@ -184,9 +184,7 @@ SECTIONS = (
 @functools.cache
 def ran(key):
     """The preset's scene, run to its stop (shared: tests only read it)."""
-    scene = presets.load(presets.find_preset(key))
-    assert scene.run(), f"{key} never reached its stop"
-    return scene
+    return run_cache.run_preset(presets.find_preset(key))
 
 
 def loaded(key):

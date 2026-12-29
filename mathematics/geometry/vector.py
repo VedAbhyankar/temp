@@ -139,14 +139,32 @@ class Vector:
         Every operation that returns a vector returns one of its operands' kind, so a
         kind of vector a later tier defines stays that kind (Tier 1's re-opening 5)."""
         self._match(other, "add")
-        return type(self)(*(a + b for a, b in zip(self.components, other.components)))
+        sc, oc = self.components, other.components
+        n = len(sc)
+        if n == 2:
+            return _fast_vector(type(self), (sc[0] + oc[0], sc[1] + oc[1]))
+        if n == 3:
+            return _fast_vector(type(self), (sc[0] + oc[0], sc[1] + oc[1], sc[2] + oc[2]))
+        return _fast_vector(type(self), tuple(a + b for a, b in zip(sc, oc)))
 
     def __sub__(self, other):
         self._match(other, "subtract")
-        return type(self)(*(a - b for a, b in zip(self.components, other.components)))
+        sc, oc = self.components, other.components
+        n = len(sc)
+        if n == 2:
+            return _fast_vector(type(self), (sc[0] - oc[0], sc[1] - oc[1]))
+        if n == 3:
+            return _fast_vector(type(self), (sc[0] - oc[0], sc[1] - oc[1], sc[2] - oc[2]))
+        return _fast_vector(type(self), tuple(a - b for a, b in zip(sc, oc)))
 
     def __neg__(self):
-        return type(self)(*(-a for a in self.components))
+        sc = self.components
+        n = len(sc)
+        if n == 2:
+            return _fast_vector(type(self), (-sc[0], -sc[1]))
+        if n == 3:
+            return _fast_vector(type(self), (-sc[0], -sc[1], -sc[2]))
+        return _fast_vector(type(self), tuple(-a for a in sc))
 
     def __mul__(self, scale):
         """The vector scaled by a number or a quantity, axis by axis (A1.1).
@@ -155,7 +173,13 @@ class Vector:
         """
         if isinstance(scale, Vector):
             raise TypeError("two vectors multiply by dot() or cross() (A1.6)")
-        return type(self)(*(a * scale for a in self.components))
+        sc = self.components
+        n = len(sc)
+        if n == 2:
+            return _fast_vector(type(self), (sc[0] * scale, sc[1] * scale))
+        if n == 3:
+            return _fast_vector(type(self), (sc[0] * scale, sc[1] * scale, sc[2] * scale))
+        return _fast_vector(type(self), tuple(a * scale for a in sc))
 
     __rmul__ = __mul__
 
@@ -255,23 +279,35 @@ class Vector:
         It is how a method declares its error axis by axis.
         """
         self._match(bounds, "widen")
-        return type(self)(*(a.widened_by(b) for a, b in zip(self.components, bounds.components)))
+        sc, bc = self.components, bounds.components
+        n = len(sc)
+        if n == 2:
+            return _fast_vector(type(self), (sc[0].widened_by(bc[0]), sc[1].widened_by(bc[1])))
+        if n == 3:
+            return _fast_vector(
+                type(self),
+                (sc[0].widened_by(bc[0]), sc[1].widened_by(bc[1]), sc[2].widened_by(bc[2])),
+            )
+        return _fast_vector(type(self), tuple(a.widened_by(b) for a, b in zip(sc, bc)))
 
     @classmethod
     def zero(cls, axes, dimension):
         """The zero vector: `axes` components, each exactly zero in `dimension` (A1.1)."""
-        return cls(*(Quantity(0.0, dimension) for _ in range(axes)))
+        z = Quantity(0.0, dimension)
+        if cls is Vector and axes in (1, 2, 3, 4):
+            return _fast_vector(cls, (z,) * axes)
+        return cls(*(z for _ in range(axes)))
 
     def nominal(self):
         """The vector of its components' nominal values, each without its range.
 
         It is the place an integrator's own run takes a body to be at.
         """
-        return type(self)(*(Quantity(c.value, c.dimension) for c in self.components))
+        return _fast_vector(type(self), tuple(Quantity(c.value, c.dimension) for c in self.components))
 
     def radii(self):
         """Each component's radius, as an exact quantity of the vector's dimension."""
-        return type(self)(*(Quantity(c.radius, c.dimension) for c in self.components))
+        return _fast_vector(type(self), tuple(Quantity(c.radius, c.dimension) for c in self.components))
 
     def axis_sizes(self):
         """Each component's size |c_i|, its range kept; magnitude() is the vector's length.
@@ -280,7 +316,13 @@ class Vector:
 
             0.5 * a.axis_sizes() * dt * dt
         """
-        return type(self)(*(abs(c) for c in self.components))
+        sc = self.components
+        n = len(sc)
+        if n == 2:
+            return _fast_vector(type(self), (abs(sc[0]), abs(sc[1])))
+        if n == 3:
+            return _fast_vector(type(self), (abs(sc[0]), abs(sc[1]), abs(sc[2])))
+        return _fast_vector(type(self), tuple(abs(c) for c in sc))
 
     def map(self, function):
         """The vector with each component replaced by function(component), axis by axis (A1.1).
@@ -315,6 +357,19 @@ class Vector:
         widest = max(c.radius for c in self.components)
         spread = f" ± {widest:.2g}" if widest else ""
         return f"({parts}){spread} {self.dimension}"
+
+
+_new_vec = object.__new__
+_set_components = Vector.components.__set__
+
+
+def _fast_vector(cls, components):
+    """Build a Vector (or subclass sharing Vector's slots) from already-validated uniform-dimension quantities."""
+    if cls is Vector:
+        vec = _new_vec(Vector)
+        _set_components(vec, components)
+        return vec
+    return cls(*components)
 
 
 def Vector2(x, y):

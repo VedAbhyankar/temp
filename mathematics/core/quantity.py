@@ -100,17 +100,33 @@ class Dimension:
     amperes, when Tier 11 did: each a re-opening of Tier 0 (A0.41, A0.42). A value is held
     in the SI unit of its dimension and in no other unit (A0.6)."""
 
-    __slots__ = ("length", "time", "mass", "temperature", "current")
+    __slots__ = ("length", "time", "mass", "temperature", "current", "_exps", "_hash", "_mul", "_div")
 
-    def __init__(self, length=0, time=0, *, mass=0, temperature=0, current=0):
-        for exponent in (length, time, mass, temperature, current):
-            if isinstance(exponent, bool) or not isinstance(exponent, int):
+    def __new__(cls, length=0, time=0, *, mass=0, temperature=0, current=0):
+        key = (length, time, mass, temperature, current)
+        found = _DIMENSIONS.get(key)
+        if found is not None and cls is Dimension:
+            return found
+        for exponent in key:
+            if type(exponent) is not int:
                 raise TypeError(f"dimension exponents are whole numbers, not {exponent!r}")
+        self = object.__new__(cls)
         object.__setattr__(self, "length", length)
         object.__setattr__(self, "time", time)
         object.__setattr__(self, "mass", mass)
         object.__setattr__(self, "temperature", temperature)  # A0.42: kelvins, a base dimension
         object.__setattr__(self, "current", current)  # A0.41: amperes, a base dimension
+        object.__setattr__(self, "_exps", key)
+        object.__setattr__(self, "_hash", hash(key))
+        object.__setattr__(self, "_mul", {})
+        object.__setattr__(self, "_div", {})
+        if cls is Dimension:
+            _DIMENSIONS[key] = self
+        return self
+
+    def __init__(self, length=0, time=0, *, mass=0, temperature=0, current=0):
+        # A0.41: amperes, A0.42: kelvins — interned and validated in Dimension.__new__.
+        pass
 
     def __setattr__(self, name, value):
         raise AttributeError("a Dimension cannot be changed once made")
@@ -123,29 +139,41 @@ class Dimension:
 
     def _exponents(self):
         """(length, time, mass, temperature, current): the powers of the base dimensions."""
-        return (self.length, self.time, self.mass, self.temperature, self.current)
+        return self._exps
 
     def __reduce__(self):
-        return _dimension, self._exponents()
+        return _dimension, self._exps
 
     def __mul__(self, other):
-        if isinstance(other, Dimension):
-            return _dimension(*(a + b for a, b in zip(self._exponents(), other._exponents())))
+        if type(other) is Dimension:
+            found = self._mul.get(other)
+            if found is None:
+                a, b = self._exps, other._exps
+                found = self._mul[other] = _dimension(
+                    a[0] + b[0], a[1] + b[1], a[2] + b[2], a[3] + b[3], a[4] + b[4]
+                )
+            return found
         return Quantity(other, self) if _is_number(other) else NotImplemented
 
     def __rmul__(self, other):
         return Quantity(other, self) if _is_number(other) else NotImplemented
 
     def __truediv__(self, other):
-        if isinstance(other, Dimension):
-            return _dimension(*(a - b for a, b in zip(self._exponents(), other._exponents())))
+        if type(other) is Dimension:
+            found = self._div.get(other)
+            if found is None:
+                a, b = self._exps, other._exps
+                found = self._div[other] = _dimension(
+                    a[0] - b[0], a[1] - b[1], a[2] - b[2], a[3] - b[3], a[4] - b[4]
+                )
+            return found
         if isinstance(other, Quantity):
             return (1 / other) * self  # A0.5: a unit over a quantity is the unit times its reciprocal
         return NotImplemented
 
     def __rtruediv__(self, other):
         return (
-            Quantity(other, _dimension(*(-a for a in self._exponents())))
+            Quantity(other, _dimension(*(-a for a in self._exps)))
             if _is_number(other)
             else NotImplemented
         )
@@ -153,33 +181,36 @@ class Dimension:
     def __pow__(self, exponent):
         if isinstance(exponent, bool) or not isinstance(exponent, int):
             return NotImplemented
-        return _dimension(*(a * exponent for a in self._exponents()))
+        a = self._exps
+        return _dimension(
+            a[0] * exponent, a[1] * exponent, a[2] * exponent, a[3] * exponent, a[4] * exponent
+        )
 
     def raised(self, p, q):
         """This dimension to the power p/q, q > 0 (DimensionError where an exponent is not whole)."""
-        exponents = [a * p for a in self._exponents()]
+        exponents = [a * p for a in self._exps]
         if any(a % q for a in exponents):
             raise DimensionError(f"a quantity in {self} to the power {p}/{q} has no unit")
         return _dimension(*(a // q for a in exponents))
 
     def root(self):
         """The dimension whose square this is (DimensionError where none is)."""
-        if any(a % 2 for a in self._exponents()):
+        if any(a % 2 for a in self._exps):
             raise DimensionError(f"{self} has no square root among dimensions")
-        return _dimension(*(a // 2 for a in self._exponents()))
+        return _dimension(*(a // 2 for a in self._exps))
 
     def __eq__(self, other):
         if self is other:
             return True
-        if not isinstance(other, Dimension):
-            return False
-        return self._exponents() == other._exponents()
+        if type(other) is Dimension:
+            return self._exps == other._exps
+        return False
 
     def __hash__(self):
-        return hash(self._exponents())
+        return self._hash
 
     def __str__(self):
-        exponents = self._exponents()
+        exponents = self._exps
         text = _TEXTS.get(exponents)  # a Dimension never changes: its text is made once
         if text is None:
             text = _TEXTS[exponents] = self._text()
@@ -214,21 +245,24 @@ def _power(symbol, exponent):
 
 
 _DIMENSIONS = {}  # (length, time, mass, temperature, current) -> the one Dimension made
+_DIM_MUL = {}  # (Dimension, Dimension) -> Dimension product cache
+_DIM_DIV = {}  # (Dimension, Dimension) -> Dimension quotient cache
 
 
 def _dimension(length, time, mass=0, temperature=0, current=0):
     """The one Dimension with these exponents, made once and shared by every product."""
     key = (length, time, mass, temperature, current)
-    if key not in _DIMENSIONS:
-        _DIMENSIONS[key] = Dimension(
+    found = _DIMENSIONS.get(key)
+    if found is None:
+        found = _DIMENSIONS[key] = Dimension(
             length, time, mass=mass, temperature=temperature, current=current
         )
-    return _DIMENSIONS[key]
+    return found
 
 
-DIMENSIONLESS = Dimension()
-METRE = Dimension(length=1)  # the SI unit of length, and the dimension it measures
-SECOND = Dimension(time=1)  # the SI unit of time, and the dimension it measures
+DIMENSIONLESS = _dimension(0, 0)
+METRE = _dimension(1, 0)  # the SI unit of length, and the dimension it measures
+SECOND = _dimension(0, 1)  # the SI unit of time, and the dimension it measures
 METRE_PER_SECOND = METRE / SECOND  # velocity
 METRE_PER_SECOND_SQUARED = METRE / SECOND**2  # acceleration
 
@@ -370,6 +404,17 @@ class Quantity:
     __slots__ = ("value", "dimension", "lower", "upper")
 
     def __init__(self, value, dimension=DIMENSIONLESS, radius=0.0):
+        if type(value) is float and radius == 0.0 and type(dimension) is Dimension:
+            if value - value != 0.0:
+                raise ValueError(
+                    f"a quantity's value and radius must be finite, not {value!r} ± {radius!r} (A0.2)"
+                )
+            v = value + 0.0
+            _set_val(self, v)
+            _set_dim(self, dimension)
+            _set_lo(self, v)
+            _set_hi(self, v)
+            return
         if not _is_number(value):
             raise TypeError(f"a quantity's value is a real number, not {value!r}")
         below = above = 0.0  # an integer binary64 cannot hold: how far the exact integer may lie
@@ -506,49 +551,100 @@ class Quantity:
 
     # arithmetic
 
-    def __add__(self, other):
-        other = _coerce(other)
-        if other is None:
-            return NotImplemented
-        _same_dimension(self, other, "add")
+    def __add__(self, other, _nextafter=math.nextafter, _inf=math.inf, _ninf=-math.inf, _outward=_OUTWARD):
+        if type(other) is not Quantity:
+            other = _coerce(other)
+            if other is None:
+                return NotImplemented
+        dim = self.dimension
+        if dim is not other.dimension and dim != other.dimension:
+            raise DimensionError(f"cannot add {self} and {other}: {dim} is not {other.dimension}")
         # A0.8: x + y lies in [la + lb, ua + ub]. Each end sum is rounded to nearest, s, with
         # TwoSum's exact error e (written out in place, as in _two_sum); |e| is at most half the
         # gap beside s, so s itself holds when e has the outward sign or is zero, and the next
         # number outward holds otherwise. The nominal value is the sum rounded once (A0.4).
-        a, b = self.lower, other.lower
+        a = self.lower
+        b = other.lower
         lower = a + b
         t = lower - a
-        if (a - (lower - t)) + (b - t) < 0.0:
-            lower = _out(lower, -math.inf)
-        a, b = self.upper, other.upper
+        if (a - (lower - t)) + (b - t) < 0.0 and _outward[0]:
+            lower = _nextafter(lower, _ninf)
+        a = self.upper
+        b = other.upper
         upper = a + b
         t = upper - a
-        if (a - (upper - t)) + (b - t) > 0.0:
-            upper = _out(upper, math.inf)
-        return _make_from_ends(self.value + other.value, self.dimension, lower, upper)
+        if (a - (upper - t)) + (b - t) > 0.0 and _outward[0]:
+            upper = _nextafter(upper, _inf)
+        val = self.value + other.value
+        if val - val != 0.0 or lower - lower != 0.0 or upper - upper != 0.0:
+            raise OverflowError(
+                "a result left the range of binary64: space and time hold no infinite values (A0.2)"
+            )
+        q = _new_q(Quantity)
+        _set_val(q, val + 0.0)
+        _set_dim(q, dim)
+        _set_lo(q, lower + 0.0)
+        _set_hi(q, upper + 0.0)
+        return q
 
     __radd__ = __add__
 
-    def __sub__(self, other):
+    def __sub__(self, other, _nextafter=math.nextafter, _inf=math.inf, _ninf=-math.inf, _outward=_OUTWARD):
         if other is self:  # A0.20: one number, less itself, is exactly zero
-            return _make_from_ends(0.0, self.dimension, 0.0, 0.0)
-        other = _coerce(other)
-        if other is None:
-            return NotImplemented
-        return self + (-other)
+            q = _new_q(Quantity)
+            _set_val(q, 0.0)
+            _set_dim(q, self.dimension)
+            _set_lo(q, 0.0)
+            _set_hi(q, 0.0)
+            return q
+        if type(other) is not Quantity:
+            other = _coerce(other)
+            if other is None:
+                return NotImplemented
+        dim = self.dimension
+        if dim is not other.dimension and dim != other.dimension:
+            raise DimensionError(f"cannot add {self} and {-other}: {dim} is not {other.dimension}")
+        a = self.lower
+        b = -other.upper + 0.0
+        lower = a + b
+        t = lower - a
+        if (a - (lower - t)) + (b - t) < 0.0 and _outward[0]:
+            lower = _nextafter(lower, _ninf)
+        a = self.upper
+        b = -other.lower + 0.0
+        upper = a + b
+        t = upper - a
+        if (a - (upper - t)) + (b - t) > 0.0 and _outward[0]:
+            upper = _nextafter(upper, _inf)
+        val = self.value + (-other.value + 0.0)
+        if val - val != 0.0 or lower - lower != 0.0 or upper - upper != 0.0:
+            raise OverflowError(
+                "a result left the range of binary64: space and time hold no infinite values (A0.2)"
+            )
+        q = _new_q(Quantity)
+        _set_val(q, val + 0.0)
+        _set_dim(q, dim)
+        _set_lo(q, lower + 0.0)
+        _set_hi(q, upper + 0.0)
+        return q
 
     def __rsub__(self, other):
         other = _coerce(other)
         if other is None:
             return NotImplemented
-        return other + (-self)
+        return other.__sub__(self)
 
     def __pos__(self):
         return self  # a quantity is immutable, and +x is x
 
     def __neg__(self):
         # A0.8: -x lies in [-upper, -lower], exactly, since negation never rounds
-        return _make_from_ends(-self.value, self.dimension, -self.upper, -self.lower)
+        q = _new_q(Quantity)
+        _set_val(q, -self.value + 0.0)
+        _set_dim(q, self.dimension)
+        _set_lo(q, -self.upper + 0.0)
+        _set_hi(q, -self.lower + 0.0)
+        return q
 
     def __abs__(self):
         # A0.8: |x| for x in [lower, upper] lies in [0, max(|lower|, |upper|)] when the range holds
@@ -569,12 +665,23 @@ class Quantity:
             new_upper = abs_lower
         return _make_from_ends(abs(self.value), self.dimension, new_lower, new_upper)
 
-    def __mul__(self, other):
-        if isinstance(other, Dimension):  # A0.8: a unit changes no number; the ends are kept
-            return _make_from_ends(self.value, self.dimension * other, self.lower, self.upper)
-        other = _coerce(other)
-        if other is None:
-            return NotImplemented
+    def __mul__(
+        self,
+        other,
+        _nextafter=math.nextafter,
+        _inf=math.inf,
+        _ninf=-math.inf,
+        _outward=_OUTWARD,
+        _splitter=_SPLITTER,
+        _safe_lo=_SAFE_LOW,
+        _safe_hi=_SAFE_HIGH,
+    ):
+        if type(other) is not Quantity:
+            if type(other) is Dimension:  # A0.8: a unit changes no number; the ends are kept
+                return _make_from_ends(self.value, self.dimension * other, self.lower, self.upper)
+            other = _coerce(other)
+            if other is None:
+                return NotImplemented
         # A0.8: x·y is bilinear, so on the box [la, ua] × [lb, ub] (every x and y of the ranges)
         # it is monotone in each operand and its extremes lie at the four corners. Each corner
         # product p + e = a·b is rounded outward by the sign of its exact error e (the lower end
@@ -582,29 +689,95 @@ class Quantity:
         # is unavailable (outside 2**-450 to 2**450, where the error is under one step). The lower
         # end is the least corner and the upper end the greatest. The nominal value is the float
         # product of the nominal values (A0.4), which lies in the box and so in [lower, upper].
-        lower = upper = None
-        for a in (self.lower, self.upper):
-            for b in (other.lower, other.upper):
-                p, e = _two_product(a, b)
-                low = _corner_low(p, e)
-                high = _corner_high(p, e)
-                lower = low if lower is None else min(lower, low)
-                upper = high if upper is None else max(upper, high)
-        return _make_from_ends(
-            self.value * other.value, self.dimension * other.dimension, lower, upper
-        )
+        la, ua = self.lower, self.upper
+        lb, ub = other.lower, other.upper
+        out = _outward[0]
+        if la == ua and lb == ub:
+            p = la * lb
+            if la == 0.0 or lb == 0.0:
+                lower = upper = p
+            elif _safe_lo < (la if la >= 0.0 else -la) < _safe_hi and _safe_lo < (lb if lb >= 0.0 else -lb) < _safe_hi:
+                c = _splitter * la
+                ah = c - (c - la)
+                al = la - ah
+                c = _splitter * lb
+                bh = c - (c - lb)
+                bl = lb - bh
+                e = ((ah * bh - p) + ah * bl + al * bh) + al * bl
+                lower = _nextafter(p, _ninf) if (e < 0.0 and out) else p
+                upper = _nextafter(p, _inf) if (e > 0.0 and out) else p
+            else:
+                lower = _nextafter(p, _ninf) if out else p
+                upper = _nextafter(p, _inf) if out else p
+        else:
+            if la == ua:
+                pairs = ((la, lb), (la, ub))
+            elif lb == ub:
+                pairs = ((la, lb), (ua, lb))
+            else:
+                pairs = ((la, lb), (la, ub), (ua, lb), (ua, ub))
+            lower = upper = None
+            for a, b in pairs:
+                p = a * b
+                if a == 0.0 or b == 0.0:
+                    low = high = p
+                elif _safe_lo < (a if a >= 0.0 else -a) < _safe_hi and _safe_lo < (b if b >= 0.0 else -b) < _safe_hi:
+                    c = _splitter * a
+                    ah = c - (c - a)
+                    al = a - ah
+                    c = _splitter * b
+                    bh = c - (c - b)
+                    bl = b - bh
+                    e = ((ah * bh - p) + ah * bl + al * bh) + al * bl
+                    low = _nextafter(p, _ninf) if (e < 0.0 and out) else p
+                    high = _nextafter(p, _inf) if (e > 0.0 and out) else p
+                else:
+                    low = _nextafter(p, _ninf) if out else p
+                    high = _nextafter(p, _inf) if out else p
+                if lower is None:
+                    lower = low
+                    upper = high
+                else:
+                    if low < lower:
+                        lower = low
+                    if high > upper:
+                        upper = high
+        val = self.value * other.value
+        if val - val != 0.0 or lower - lower != 0.0 or upper - upper != 0.0:
+            raise OverflowError(
+                "a result left the range of binary64: space and time hold no infinite values (A0.2)"
+            )
+        sd, od = self.dimension, other.dimension
+        dim = sd._mul.get(od)
+        if dim is None:
+            dim = sd * od
+        q = _new_q(Quantity)
+        _set_val(q, val + 0.0)
+        _set_dim(q, dim)
+        _set_lo(q, lower + 0.0)
+        _set_hi(q, upper + 0.0)
+        return q
 
     __rmul__ = __mul__
 
-    def __truediv__(self, other):
-        if isinstance(other, Dimension):  # A0.8: a unit changes no number; the ends are kept
-            return _make_from_ends(self.value, self.dimension / other, self.lower, self.upper)
-        other = _coerce(other)
-        if other is None:
-            return NotImplemented
-        if other.lower == other.upper == 0.0:
+    def __truediv__(
+        self,
+        other,
+        _nextafter=math.nextafter,
+        _inf=math.inf,
+        _ninf=-math.inf,
+        _outward=_OUTWARD,
+    ):
+        if type(other) is not Quantity:
+            if type(other) is Dimension:  # A0.8: a unit changes no number; the ends are kept
+                return _make_from_ends(self.value, self.dimension / other, self.lower, self.upper)
+            other = _coerce(other)
+            if other is None:
+                return NotImplemented
+        lb, ub = other.lower, other.upper
+        if lb == ub == 0.0:
             raise ZeroDivisionError(f"{self} divided by exactly zero")
-        if other.lower <= 0.0 <= other.upper:  # A0.11
+        if lb <= 0.0 <= ub:  # A0.11
             raise IndeterminateError(
                 f"the divisor {other!r} may be zero within its error range (A0.11)"
             )
@@ -616,19 +789,46 @@ class Quantity:
         # zero and the product is x). The lower end is the least corner and the upper end the
         # greatest. The nominal value is the float quotient (A0.4), which lies in the box and so in
         # [lower, upper].
+        la, ua = self.lower, self.upper
+        if la == ua and lb == ub:
+            pairs = ((la, lb),)
+        elif la == ua:
+            pairs = ((la, lb), (la, ub))
+        elif lb == ub:
+            pairs = ((la, lb), (ua, lb))
+        else:
+            pairs = ((la, lb), (la, ub), (ua, lb), (ua, ub))
+        out = _outward[0]
         lower = upper = None
-        for a in (self.lower, self.upper):
-            for b in (other.lower, other.upper):
-                q = a / b
-                p, e = _two_product(q, b)
-                exact = e is not None and p == a and e == 0.0
-                low = q if exact else _out(q, -math.inf)
-                high = q if exact else _out(q, math.inf)
-                lower = low if lower is None else min(lower, low)
-                upper = high if upper is None else max(upper, high)
-        return _make_from_ends(
-            self.value / other.value, self.dimension / other.dimension, lower, upper
-        )
+        for a, b in pairs:
+            q = a / b
+            p, e = _two_product(q, b)
+            exact = e is not None and p == a and e == 0.0
+            low = q if (exact or not out) else _nextafter(q, _ninf)
+            high = q if (exact or not out) else _nextafter(q, _inf)
+            if lower is None:
+                lower = low
+                upper = high
+            else:
+                if low < lower:
+                    lower = low
+                if high > upper:
+                    upper = high
+        val = self.value / other.value
+        if val - val != 0.0 or lower - lower != 0.0 or upper - upper != 0.0:
+            raise OverflowError(
+                "a result left the range of binary64: space and time hold no infinite values (A0.2)"
+            )
+        sd, od = self.dimension, other.dimension
+        dim = sd._div.get(od)
+        if dim is None:
+            dim = sd / od
+        res = _new_q(Quantity)
+        _set_val(res, val + 0.0)
+        _set_dim(res, dim)
+        _set_lo(res, lower + 0.0)
+        _set_hi(res, upper + 0.0)
+        return res
 
     def __rtruediv__(self, other):
         other = _coerce(other)
@@ -818,6 +1018,13 @@ def rounded_up(width, digits=2):
     return float(f"{steps}e{exponent}")
 
 
+_new_q = object.__new__
+_set_val = Quantity.value.__set__
+_set_dim = Quantity.dimension.__set__
+_set_lo = Quantity.lower.__set__
+_set_hi = Quantity.upper.__set__
+
+
 def _set(quantity, value, dimension, lower, upper):
     """Fill a new quantity's slots, past the guard in Quantity.__setattr__.
 
@@ -825,10 +1032,10 @@ def _set(quantity, value, dimension, lower, upper):
     and x + 0.0 is x for every other float, so a nonzero number is stored bit for bit, and the
     real number 0 has one binary64 value in a reading and in a written range. IEEE arithmetic
     inside an operation is untouched; only what a quantity stores is normalised."""
-    object.__setattr__(quantity, "value", value + 0.0)
-    object.__setattr__(quantity, "dimension", dimension)
-    object.__setattr__(quantity, "lower", lower + 0.0)
-    object.__setattr__(quantity, "upper", upper + 0.0)
+    _set_val(quantity, value + 0.0)
+    _set_dim(quantity, dimension)
+    _set_lo(quantity, lower + 0.0)
+    _set_hi(quantity, upper + 0.0)
 
 
 def _make(value, dimension, radius):
@@ -851,8 +1058,11 @@ def _make(value, dimension, radius):
         raise OverflowError(
             "a result left the range of binary64: space and time hold no infinite values (A0.2)"
         )
-    quantity = object.__new__(Quantity)
-    _set(quantity, value, dimension, lower, upper)
+    quantity = _new_q(Quantity)
+    _set_val(quantity, value + 0.0)
+    _set_dim(quantity, dimension)
+    _set_lo(quantity, lower + 0.0)
+    _set_hi(quantity, upper + 0.0)
     return quantity
 
 
@@ -860,17 +1070,35 @@ def _make_from_ends(value, dimension, lower, upper):
     """A result of arithmetic with proven bounds: checked for overflow, otherwise trusted.
 
     Takes the nominal value and the proven lower and upper ends directly (A0.8)."""
-    if not (math.isfinite(value) and math.isfinite(lower) and math.isfinite(upper)):
+    if value - value != 0.0 or lower - lower != 0.0 or upper - upper != 0.0:
         raise OverflowError(
             "a result left the range of binary64: space and time hold no infinite values (A0.2)"
         )
-    quantity = object.__new__(Quantity)
-    _set(quantity, value, dimension, lower, upper)
+    quantity = _new_q(Quantity)
+    _set_val(quantity, value + 0.0)
+    _set_dim(quantity, dimension)
+    _set_lo(quantity, lower + 0.0)
+    _set_hi(quantity, upper + 0.0)
     return quantity
 
 
 def _coerce(other):
     """A plain number joins the arithmetic as itself, exact and dimensionless (A0.10)."""
+    t = type(other)
+    if t is Quantity:
+        return other
+    if t is float:
+        if other - other != 0.0:
+            raise ValueError(f"a quantity's value is finite, not {other!r} (A0.2)")
+        q = _new_q(Quantity)
+        v = other + 0.0
+        _set_val(q, v)
+        _set_dim(q, DIMENSIONLESS)
+        _set_lo(q, v)
+        _set_hi(q, v)
+        return q
+    if t is int:
+        return Quantity(other)
     if isinstance(other, Quantity):
         return other
     if _is_number(other):

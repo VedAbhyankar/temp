@@ -65,7 +65,7 @@ from mathematics.geometry.vector import agrees as vectors_agree
 from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.energy import energy as energies
 from mathematics.core.units_energy import JOULE, WATT
-from simulation import presets
+from simulation import presets, run_cache
 from simulation.observables import readings
 from simulation.presets.tier3 import TIER3_PRESETS
 from simulation.presets.tier3_history import TIER3_HISTORY_PRESETS
@@ -191,7 +191,7 @@ def run(preset):
 @functools.cache
 def ran(key):
     """The preset run to its stop, shared by the tests that only read it."""
-    return run(presets.find_preset(key))
+    return run_cache.run_preset(presets.find_preset(key))
 
 
 def load(key):

@@ -76,6 +76,45 @@ def value_of(obj):
     return quantity(obj)
 
 
+class _ParticlePlaces:
+    """Picklable coordinate-to-place map for a single particle system (A10.9)."""
+
+    __slots__ = ("axes",)
+
+    def __init__(self, axes):
+        self.axes = axes
+
+    def __call__(self, q, t, p):
+        return [numbers.vector(*q[:self.axes])]
+
+
+class _ParticlePotential:
+    """Picklable potential U(q, t, p) for a single particle system (A10.9, A2.12, A5.15, A5.27)."""
+
+    __slots__ = ("axes", "uniform", "scheduled", "pulled", "forced")
+
+    def __init__(self, axes, uniform, scheduled, pulled, forced):
+        self.axes = axes
+        self.uniform = uniform
+        self.scheduled = scheduled
+        self.pulled = pulled
+        self.forced = forced
+
+    def __call__(self, q, t, p):
+        x = _place_vector(q, 0, self.axes)
+        total = 0.0 * (p.m * _dot(x, x) * p.per_s2)  # a zero of the kind and dimension of an energy
+        if self.uniform and _within(t, p, "a"):
+            total = total - p.m * _dot(p.a, x)
+        for k in range(self.scheduled):
+            if _acts(t, getattr(p, f"from{k}"), getattr(p, f"until{k}", None)):
+                total = total - p.m * _dot(getattr(p, f"a{k}"), x)
+        if self.forced:
+            total = total - _dot(p.f, x)
+        if self.pulled and _within(t, p, "pull"):
+            total = total + planet_u(p.m, x, p)
+        return total
+
+
 def particle_system(name, axes, params, uniform, scheduled, pulled, forced=False):
     """One particle's system: q its place's components; U = -m a . x for a uniform field (per unit mass, m = 1), minus
     m a_k . x for each scheduled field while it acts, plus the planet's pull (A5.27); `forced`, minus f . x for the
@@ -84,24 +123,8 @@ def particle_system(name, axes, params, uniform, scheduled, pulled, forced=False
     a_from and a_until for the uniform field, pull_from and pull_until for the planet, each missing where it is open;
     L then holds t, and dH/dt = -dL/dt is the work of the switch."""
     coordinates = Coordinates(*((f"{name}.{AXIS_NAMES[i]}", METRE) for i in range(axes)))
-
-    def places(q, t, p):
-        return [numbers.vector(*q[:axes])]
-
-    def potential(q, t, p):
-        x = _place_vector(q, 0, axes)
-        total = 0.0 * (p.m * _dot(x, x) * p.per_s2)  # a zero of the kind and dimension of an energy
-        if uniform and _within(t, p, "a"):
-            total = total - p.m * _dot(p.a, x)
-        for k in range(scheduled):
-            if _acts(t, getattr(p, f"from{k}"), getattr(p, f"until{k}", None)):
-                total = total - p.m * _dot(getattr(p, f"a{k}"), x)
-        if forced:
-            total = total - _dot(p.f, x)
-        if pulled and _within(t, p, "pull"):
-            total = total + planet_u(p.m, x, p)
-        return total
-
+    places = _ParticlePlaces(axes)
+    potential = _ParticlePotential(axes, uniform, scheduled, pulled, forced)
     return LagrangianSystem(coordinates, params, potential, places=places, masses=("m",), name=name)
 
 
