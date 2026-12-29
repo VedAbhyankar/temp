@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulation — Physics Engine Documentation</title>
+  <style>
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --surface-alt: #f0ece3;
+  --ink: #1b222c;
+  --muted: #526071;
+  --line: #dad3c5;
+  --accent: #1d4e89;
+  --accent-soft: #e6eef7;
+  --teal: #0f766e;
+  --teal-soft: #e4f3f1;
+  --amber: #9a5b13;
+  --amber-soft: #fbf1e1;
+  --plum: #6d2869;
+  --plum-soft: #f5ebf4;
+  --code-bg: #171c24;
+  --code-ink: #e8edf4;
+  --radius: 10px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.62;
+  font-size: 15.5px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand {
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-badge {
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+nav.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+nav.nav a {
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+nav.nav a:hover {
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-decoration: none;
+}
+nav.nav a.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 24px 72px;
+}
+.hero {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 30px 32px;
+  margin-bottom: 28px;
+}
+.hero h1 {
+  margin: 0 0 10px;
+  font-size: 31px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.hero p.lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16.5px;
+  max-width: 860px;
+}
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+.stat {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.stat .num {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.15;
+}
+.stat .lbl {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+section.block {
+  margin-top: 32px;
+}
+section.block h2 {
+  font-size: 22px;
+  letter-spacing: -0.015em;
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+section.block h3 {
+  font-size: 17px;
+  margin: 20px 0 8px;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+.card h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.card p {
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+.card .meta {
+  font-size: 12.5px;
+  color: var(--teal);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.figure-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  margin: 16px 0;
+  overflow-x: auto;
+}
+.figure-box svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+.figure-caption {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--muted);
+  text-align: center;
+}
+pre {
+  background: var(--code-bg);
+  color: var(--code-ink);
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-size: 13.2px;
+  line-height: 1.5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--surface-alt);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+}
+.hi { font-weight: 600; color: var(--ink); }
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-right: 4px;
+}
+.pill-teal { background: var(--teal-soft); color: var(--teal); }
+.pill-amber { background: var(--amber-soft); color: var(--amber); }
+.pill-plum { background: var(--plum-soft); color: var(--plum); }
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  margin: 14px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th, td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th {
+  background: var(--surface-alt);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+tr:last-child td { border-bottom: none; }
+.search-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0 8px;
+}
+.search-bar input {
+  width: 100%;
+  max-width: 420px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.search-count {
+  font-size: 13px;
+  color: var(--muted);
+}
+footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13.5px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span>Physics Engine</span>
+        <span class="brand-badge">v0.2.0</span>
+      </a>
+      <nav class="nav">
+      <a href="index.html">Overview</a>
+      <a href="mathematics.html">Mathematics</a>
+      <a href="physics.html">Physics</a>
+      <a href="simulation.html" class="active">Simulation</a>
+      <a href="language.html">.scene Language</a>
+      <a href="simulation-and-ai.html">Practical &amp; AI</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+
+    <div class="hero">
+      <h1>Simulation &amp; General Solvers (<code>simulation/</code>)</h1>
+      <p class="lead">
+        Compiles declarative <code>.scene</code> worlds, drives general C99/WASM numerical solvers across
+        arbitrary initial and boundary conditions, composes multi-physics subsystems on one clock, and checks
+        predictions against 112 cited experimental datasets.
+      </p>
+    </div>
+
+    <section class="block">
+      <h2>1. Composite Multi-Physics Architecture</h2>
+      <p>
+        Every solver family plugs into one shared <code>WorldState</code> through a lightweight <code>Term</code>
+        adapter. <code>WorldRunner</code> advances coupled terms with Lie-Trotter or symmetric Strang splitting
+        and checks validity margins against the theory tree.
+      </p>
+      <div class="figure-box">
+        
+<svg viewBox="0 0 960 300" width="960" height="300" role="img" aria-label="WorldState and composite C99 solver architecture">
+  <defs>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#9a5b13"/>
+    </marker>
+  </defs>
+  <rect x="8" y="8" width="944" height="284" rx="12" fill="#fbfaf7" stroke="#dad3c5"/>
+
+  <!-- Left: Solver Terms -->
+  <rect x="26" y="28" width="236" height="44" rx="8" fill="#e6eef7" stroke="#1d4e89"/>
+  <text x="38" y="47" font-size="12.5" font-weight="700" fill="#1d4e89">ActionTerm / ActionSystem</text>
+  <text x="38" y="63" font-size="11" fill="#334155">Yoshida4, RK45, Verlet + C99/WASM</text>
+
+  <rect x="26" y="82" width="236" height="44" rx="8" fill="#e4f3f1" stroke="#0f766e"/>
+  <text x="38" y="101" font-size="12.5" font-weight="700" fill="#0f766e">FluidProjectionTerm (C99)</text>
+  <text x="38" y="117" font-size="11" fill="#334155">2D Navier-Stokes Chorin + Poisson</text>
+
+  <rect x="26" y="136" width="236" height="44" rx="8" fill="#e4f3f1" stroke="#0f766e"/>
+  <text x="38" y="155" font-size="12.5" font-weight="700" fill="#0f766e">FieldEquationTerm &amp; Quantum</text>
+  <text x="38" y="171" font-size="11" fill="#334155">Newton-GMRES PDE &amp; 1D/2D C-N C99</text>
+
+  <rect x="26" y="190" width="236" height="44" rx="8" fill="#f5ebf4" stroke="#6d2869"/>
+  <text x="38" y="209" font-size="12.5" font-weight="700" fill="#6d2869">EnsembleTerm &amp; SpacetimeTerm</text>
+  <text x="38" y="225" font-size="11" fill="#334155">SU(3)/Higgs MC &amp; 3+1 BSSN AMR</text>
+
+  <rect x="26" y="242" width="236" height="36" rx="8" fill="#fbf1e1" stroke="#9a5b13"/>
+  <text x="38" y="264" font-size="12.5" font-weight="700" fill="#9a5b13">CouplingTerm (Two-Way Default)</text>
+
+  <!-- Center: WorldState + WorldRunner -->
+  <rect x="330" y="42" width="286" height="218" rx="12" fill="#ffffff" stroke="#9a5b13" stroke-width="2"/>
+  <text x="473" y="69" text-anchor="middle" font-size="15" font-weight="700" fill="#9a5b13">WorldState &amp; WorldRunner</text>
+  <text x="473" y="88" text-anchor="middle" font-size="11.5" fill="#526071">simulation/solvers/state.py</text>
+  <rect x="350" y="102" width="246" height="76" rx="7" fill="#fbf1e1"/>
+  <text x="362" y="122" font-size="12" fill="#1b222c">&#8226; coords, velocities, masses</text>
+  <text x="362" y="140" font-size="12" fill="#1b222c">&#8226; fields (FieldSlot grid arrays)</text>
+  <text x="362" y="158" font-size="12" fill="#1b222c">&#8226; scalars (ODE/DAE) &amp; reservoirs</text>
+  <text x="350" y="199" font-size="12" fill="#1b222c">Splitting: Lie-Trotter (1st) or</text>
+  <text x="350" y="217" font-size="12" fill="#1b222c">symmetric Strang (2nd order).</text>
+  <text x="350" y="241" font-size="11.5" font-weight="600" fill="#0f766e">+ regime_check() validity guard</text>
+
+  <!-- Arrows left -> center -->
+  <line x1="262" y1="50" x2="328" y2="108" stroke="#9a5b13" stroke-width="1.6" marker-end="url(#arr-s)"/>
+  <line x1="262" y1="104" x2="328" y2="132" stroke="#9a5b13" stroke-width="1.6" marker-end="url(#arr-s)"/>
+  <line x1="262" y1="158" x2="328" y2="158" stroke="#9a5b13" stroke-width="1.6" marker-end="url(#arr-s)"/>
+  <line x1="262" y1="212" x2="328" y2="188" stroke="#9a5b13" stroke-width="1.6" marker-end="url(#arr-s)"/>
+  <line x1="262" y1="260" x2="328" y2="218" stroke="#9a5b13" stroke-width="1.6" marker-end="url(#arr-s)"/>
+
+  <!-- Right: Outputs & Evidence -->
+  <line x1="616" y1="104" x2="682" y2="74" stroke="#9a5b13" stroke-width="1.8" marker-end="url(#arr-s)"/>
+  <line x1="616" y1="152" x2="682" y2="152" stroke="#9a5b13" stroke-width="1.8" marker-end="url(#arr-s)"/>
+  <line x1="616" y1="202" x2="682" y2="228" stroke="#9a5b13" stroke-width="1.8" marker-end="url(#arr-s)"/>
+
+  <rect x="684" y="34" width="248" height="72" rx="9" fill="#e6eef7" stroke="#1d4e89"/>
+  <text x="700" y="58" font-size="13" font-weight="700" fill="#1d4e89">Scientific Export (exporters.py)</text>
+  <text x="700" y="77" font-size="12" fill="#1b222c">CSV tables, NumPy .npy v1.0,</text>
+  <text x="700" y="95" font-size="12" fill="#1b222c">VTK Structured Points (.vtk)</text>
+
+  <rect x="684" y="116" width="248" height="72" rx="9" fill="#e4f3f1" stroke="#0f766e"/>
+  <text x="700" y="140" font-size="13" font-weight="700" fill="#0f766e">Evidence Verdict (epistemic/)</text>
+  <text x="700" y="159" font-size="12" fill="#1b222c">Quadrature model error vs 112</text>
+  <text x="700" y="177" font-size="12" fill="#1b222c">datasets: 3&#963; agrees, 5&#963; disagrees</text>
+
+  <rect x="684" y="198" width="248" height="72" rx="9" fill="#f5ebf4" stroke="#6d2869"/>
+  <text x="700" y="222" font-size="13" font-weight="700" fill="#6d2869">PES1 Streaming &amp; Workbench</text>
+  <text x="700" y="241" font-size="12" fill="#1b222c">Binary PES1 frame codec for</text>
+  <text x="700" y="259" font-size="12" fill="#1b222c">browser UI &amp; PySide6 sandbox</text>
+</svg>
+
+        <div class="figure-caption">Unified WorldState, composable solver terms, bidirectional couplings, and scientific/epistemic outputs.</div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>2. Production C99/WASM General Solver Suite</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="meta">simulation/solvers/action_world.py</div>
+          <h3>Arbitrary Action Mechanics</h3>
+          <p>Compiles general particle, constraint, and field-coupled Lagrangians into Verlet, <code>yoshida4</code>, <code>rk45</code>, or straight-line FE_UPWARD interval C99/WASM code.</p>
+        </div>
+        <div class="card">
+          <div class="meta">simulation/solvers/fluid_projection.py</div>
+          <h3>2D Incompressible Navier-Stokes</h3>
+          <p>Chorin projection with semi-Lagrangian or upwind advection and Gauss-Seidel/SOR pressure Poisson solver compiled to native C99 (lid-driven cavity, Taylor-Green vortex, arbitrary BCs).</p>
+        </div>
+        <div class="card">
+          <div class="meta">simulation/solvers/quantum_c99.py</div>
+          <h3>1D &amp; 2D Unitary Quantum Waves</h3>
+          <p>Crank-Nicolson (1D Thomas tridiagonal) and Peaceman-Rachford ADI (2D) time-dependent Schrodinger solvers in C99 preserving L2 norm to machine precision on arbitrary V(x,y,t).</p>
+        </div>
+        <div class="card">
+          <div class="meta">simulation/solvers/field_equation.py</div>
+          <h3>Stiff &amp; Explicit General PDEs</h3>
+          <p>Symbolic multi-component PDE system supporting explicit RK4 and stiff L-stable implicit midpoint with matrix-free Newton-GMRES far past explicit CFL limits.</p>
+        </div>
+        <div class="card">
+          <div class="meta">simulation/solvers/gauge_ensemble.py</div>
+          <h3>Lattice Gauge &amp; Higgs Monte Carlo</h3>
+          <p>C99 Metropolis/heat-bath sampler for Z2, U(1), SU(2), SU(3), and Gauge-Higgs actions on arbitrary 2D-4D periodic lattices with jackknife error bars.</p>
+        </div>
+        <div class="card">
+          <div class="meta">simulation/solvers/spacetime_evolved.py</div>
+          <h3>3+1 BSSN AMR &amp; GRHD Spacetime</h3>
+          <p>C99 BSSN-OK evolution with Berger-Oliger adaptive mesh refinement, moving-puncture black-hole binary initial data, and Valencia conservative GRHD hydrodynamics.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>3. Subpackage Inventory (402 modules)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Subpackage</th><th>Py Modules</th><th>Role</th><th>Key Entry Points</th></tr></thead>
+          <tbody><tr><td><code>simulation/solvers/</code></td><td>14</td><td>General C99/WASM &amp; Python numerical solvers</td><td><code>state.py, action_world.py, fluid_projection.py, quantum_c99.py, field_equation.py, gauge_ensemble.py, spacetime_evolved.py, codegen.py</code></td></tr><tr><td><code>simulation/language/</code></td><td>45</td><td>8-stage .scene compiler (frontend, checker, lowering, codegen, analysis, tables)</td><td><code>pipeline.py, frontend/, checker/, lowering/, codegen/, analysis/, tables/</code></td></tr><tr><td><code>simulation/api/</code></td><td>7</td><td>Public SDK, CLI, MCP server, HTTP/PES1 workbench, sweeps, exporters, RLVR verifier</td><td><code>sdk.py, cli.py, mcp_server.py, server.py, sweep.py, exporters.py, verifier.py</code></td></tr><tr><td><code>simulation/numrel/</code></td><td>8</td><td>3+1 BSSN numerical relativity C99 kernels (AMR, puncture BBH, Valencia GRHD)</td><td><code>bssn_core.c, hydro.c, punctures.c, diagnostics.c, particles.c, spacetime.py, refine.py</code></td></tr><tr><td><code>simulation/observables/</code></td><td>22</td><td>Trajectory, energy, spectrum, fluid, quantum, and film readings</td><td><code>readings.py, energy_readings.py, mechanics_readings.py, film_readings.py</code></td></tr><tr><td><code>simulation/mechanics/</code></td><td>18</td><td>Lagrangian records, collision handling, rigid bodies, constraints</td><td><code>lagrangian_systems.py, constraints.py, rigid_body.py</code></td></tr><tr><td><code>simulation/spacetime/</code></td><td>5</td><td>Geodesics, gravitational lensing, post-Newtonian orbits, Neptune ephemeris</td><td><code>geodesics.py, neptune.py</code></td></tr><tr><td><code>simulation/epistemic/</code></td><td>12</td><td>Empirical comparison engine (3-sigma/5-sigma), model errors, provenance</td><td><code>data.py, provenance.py</code></td></tr><tr><td><code>simulation/mixins/</code></td><td>31</td><td>Modular Scene capabilities split out of scene.py</td><td><code>constraints.py, charges_and_springs.py, lagrangian.py, relativity.py</code></td></tr><tr><td><code>simulation/presets/</code></td><td>112</td><td>279 cut-over pedagogical presets built from worlds/tier0-7 + 592 explainers</td><td><code>explainers/*.md, saved/*.json</code></td></tr><tr><td><code>simulation/datasets/</code></td><td>103</td><td>112 cited primary-source experimental datasets with standard uncertainties</td><td><code>files/*, __init__.py</code></td></tr><tr><td><code>simulation/tier_assumptions/</code></td><td>19</td><td>Per-tier scene assumption guards wired into enforcement</td><td><code>tier0.py .. tier19.py</code></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+  <footer>
+    <span>Generated from live source registries by <code>tools/build_docs.py</code>.</span>
+    <span>
+      <a href="../project/dependency_graph.html">Dependency Graph</a> &middot;
+      <a href="../language/pipeline.html">Compiler Pipeline</a> &middot;
+      <a href="../lab/guide/index.html">Lab Guides</a> &middot;
+      <a href="../book/index.html">Volume I Monograph</a>
+    </span>
+  </footer>
+  
+</body>
+</html>

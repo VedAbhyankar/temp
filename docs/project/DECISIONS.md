@@ -113,10 +113,24 @@ This log records every autonomous decision taken during the full repository reva
 - Decision: Elevate the remaining 10 Volume I files (`prologue-1`, `prologue-2`, `03`, `04`, `05`, `interlude-b`, `06`, `07`, `08`, and `16-fluids` examples) with formal `::: proof` blocks, worked `::: example` derivations, and graduate `::: problem` sets so every chapter and interlude in Volume I meets uniform graduate+ monograph depth with 0 math faults and 0 TeX faults.
 - Verification: `python3 tools/book_latex.py --verify-tex --check` exits 0 with 0 structural faults across 957 KB of TeX and 94 KB of BibTeX.
 
-## 7. Style Compliance and Golden Test Hygiene
+## 8. Style Compliance and Golden Test Hygiene
 
-### D17. Zero `tools/style.py scan` Hits Across All Tracked Files
+### D21. Zero `tools/style.py scan` Hits Across All Tracked Files
 - Decision: Remediate all 898 pre-existing `docs/guides/project-style.md` violations across code, docstrings, comments, tests, and guides, and enforce 0 hits on every new and edited tracked file.
+
+## 9. Practical Simulation Suite, Packaging, Graphical Documentation Portal, and RLVR Training Infrastructure
+
+### D22. High-Order Symplectic `yoshida4` and Adaptive `rk45` Integrators, Sweeps, and Scientific Exporters
+- Decision:
+  1. Implement Yoshida (1990) 4th-order triple-jump symplectic integrator `yoshida4` and Dormand–Prince 5(4) adaptive `rk45` (FSAL) in `physics/analytical/integrators.py`, wire both through `simulation/mechanics/lagrangian_systems.py`, `simulation/language/lowering/action.py`, `simulation/language/tables/constructs/tier10.toml`, and `simulation/language/analysis/principles.py` (with 3-stage Liouville rounding budget for `yoshida4`).
+  2. Add zero-dependency scientific exporters (`simulation/api/exporters.py`: CSV, NumPy `.npy` v1.0 `<f8`, VTK Legacy `STRUCTURED_POINTS` for ParaView/VisIt) and parameter/step-size convergence sweep driver (`simulation/api/sweep.py` + `world sweep` + MCP `physics_sweep`).
+  3. Expose top-level installable package facade `physics_engine/__init__.py` and complete `pyproject.toml` wheel package-data (`tables/`, `numrel/*.c`, `datasets/files/`, `presets/explainers/`).
+
+### D23. Concept-Guided Graphical HTML Documentation Portal (`docs/site/`) and README Refresh
+- Decision: Build `tools/build_docs.py` (with `--check` freshness gate) generating six offline, XML-valid SVG-illustrated HTML pages under `docs/site/` (`index`, `mathematics`, `physics`, `simulation`, `language`, `simulation-and-ai`) pulled live from registries and `simulation/language/tables/`, and update `README.md`, `docs/README.md`, `docs/guides/README.md`, `mathematics/README.md`, `physics/README.md`, and `simulation/README.md`.
+
+### D24. Deterministic RLVR Candidate Verifier and Small-Model `.scene` Corpus Exporter
+- Decision: Add `simulation/api/verifier.py` (`score_scene_candidate`, exposed via `physics_engine`, `world verify`, and MCP `physics_verify_candidate`) scoring `.scene` candidates deterministically on `[0.0, 1.0]` across lex/parse, dimensional/tier checking, execution, and physics/conservation/evidence checks with structured `repair_feedback`. Add `tools/language/export_training_data.py` harvesting all 469 standalone `.scene` worlds and 295 preset explainers into ChatML SFT and RLVR/GRPO JSONL datasets.
 
 ### D18. Golden Language Test Reconciliation
 - Decision:

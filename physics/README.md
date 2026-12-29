@@ -1,34 +1,33 @@
 # physics
 
-The laws, by subject. Each subject is a package. A module holds one concept and carries `TIER`, the tier that introduced it. The package imports `math`, `mathematics/` and itself, and no module of a later tier.
+Physical laws organized into twenty domain packages plus `tiers.py`. Every non-`__init__.py` module declares
+top-level `TIER = (number, "letter")`, imports `math`, `mathematics/`, and `physics/` alone, and imports zero
+later tiers.
 
-Subjects, in the order of the tiers:
+Graphical concept explainer: [docs/site/physics.html](../docs/site/physics.html).
 
-- `kinematics/` (Tiers 0, 1): motion described before any cause.
-- `dynamics/` (2): Newton's second and third laws.
-- `energy/` (3): work, energy and power, read from the state.
-- `momentum/` (4): momentum, impulse and collisions of point masses.
-- `gravitation/` (5): forces between bodies, potentials and the tides.
-- `rotation/` (6): a rigid body in a plane, then in three axes.
-- `collision/` (7): contact, the broad and narrow phases, impulses.
-- `constraints/` (8): joints, friction and position correction.
-- `oscillation/` (9): springs, driving, chains, strings and waves.
-- `analytical/` (10): Lagrangian and Hamiltonian mechanics, chaos.
-- `electromagnetism/` (11a to 11d): `charge/`, `induction/`, `fields_that_move/` and `optics/`.
-- `thermodynamics/` (12): gases of discs, entropy, the Ising model.
-- `continuum/` (13a): fields on a grid.
-- `relativity/` (13b, 15a to 15d): `special/` and `general/`.
-- `quantum/` (14a to 14e, 16a to 16c): waves, atom, spin, statistics, nuclei, relativistic, fine structure and Thomas precession.
-- `fields/` (17a to 17d): `qed/`, `monte_carlo/`, `lattice/` and `standard_model/`.
-- `cosmology/` (18a to 18d): `expansion/`, `nucleosynthesis/`, `recombination/` and `growth/`.
-- `stars/` (19): hydrostatic equilibrium, the main sequence and the lines of a stellar atmosphere.
+## Domain packages (in tier order)
 
-Also: `assumptions/`, one registry module per tier (`tier0.py` to `tier19.py`), and `tiers.py`, the tiers' order.
+- `kinematics/` (Tiers 0, 1): motion, curvilinear T/N frames, empirical measurement records.
+- `dynamics/` (2): Newton's second and third laws, inertial mass.
+- `energy/` (3): work, kinetic energy, conservative potentials, power, thermal baths.
+- `momentum/` (4): linear momentum, impulse, point-mass collisions.
+- `gravitation/` (5): universal gravitation, Kepler orbits, tidal fields, bendable power laws.
+- `rotation/` (6): planar and 3D rigid bodies, inertia tensors, quaternions, torque.
+- `collision/` (7): broad-phase AABB, narrow-phase contact manifolds, restitution impulses.
+- `constraints/` (8): holonomic joints, friction, position stabilization.
+- `oscillation/` (9): springs, coupled chains, normal modes, strings, waves.
+- `analytical/` (10): action principles, Euler-Lagrange, Legendre/Hamilton, integrators (`forward_euler`,
+  `stormer_verlet`, `implicit_midpoint`, `yoshida4`, `rk4`, `rk45`), symplectic Jacobian tests, Noether checks, chaos.
+- `electromagnetism/` (11a to 11d): `charge/`, `induction/`, `fields_that_move/`, `optics/`.
+- `thermodynamics/` (12): hard-disc gases, entropy, ensembles, 2D Ising model.
+- `continuum/` (13a): continuum stress, elasticity, fluid balance laws.
+- `relativity/` (13b, 15a to 15d): `special/` and `general/` (1PN EIH, Schwarzschild/Kerr, 3+1 ADM/BSSN).
+- `quantum/` (14a to 14e, 16a to 16c): wavepackets, hydrogen atom, spin, statistics, nuclei, Dirac and fine structure.
+- `fields/` (17a to 17d): `qed/`, `monte_carlo/`, `lattice/`, `standard_model/`.
+- `cosmology/` (18a to 18d): `expansion/`, `nucleosynthesis/`, `recombination/`, `growth/`.
+- `stars/` (19): hydrostatic equilibrium, nuclear burning main sequence, stellar atmospheres.
+- `theories/`: two-axis theory tree (`tree.py`) and coarse-graining grid (`grid.py`).
+- `assumptions/`: registered `A<tier>.<n>` assumption catalog (`tier0.py` to `tier19.py`).
 
-Reading order: `kinematics/`, `dynamics/`, `gravitation/`, `analytical/`, then the package of the tier in hand.
-
-Ideas the engine rests on:
-
-- A result carries its range. An assumption has an id, such as A5.6, enforced on the line of its check and tested.
-- A closed form is a calculator. A stepped run is checked against it.
-- The engine uses the standard library only. A numerical backend (Phase R stage 2) waits for the owner's word.
+Reading order: `kinematics/`, `dynamics/`, `gravitation/`, `analytical/`, `theories/`, then the target domain.

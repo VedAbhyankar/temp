@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>.scene Language — Physics Engine Documentation</title>
+  <style>
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --surface-alt: #f0ece3;
+  --ink: #1b222c;
+  --muted: #526071;
+  --line: #dad3c5;
+  --accent: #1d4e89;
+  --accent-soft: #e6eef7;
+  --teal: #0f766e;
+  --teal-soft: #e4f3f1;
+  --amber: #9a5b13;
+  --amber-soft: #fbf1e1;
+  --plum: #6d2869;
+  --plum-soft: #f5ebf4;
+  --code-bg: #171c24;
+  --code-ink: #e8edf4;
+  --radius: 10px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.62;
+  font-size: 15.5px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand {
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-badge {
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+nav.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+nav.nav a {
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+nav.nav a:hover {
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-decoration: none;
+}
+nav.nav a.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 24px 72px;
+}
+.hero {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 30px 32px;
+  margin-bottom: 28px;
+}
+.hero h1 {
+  margin: 0 0 10px;
+  font-size: 31px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.hero p.lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16.5px;
+  max-width: 860px;
+}
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+.stat {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.stat .num {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.15;
+}
+.stat .lbl {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+section.block {
+  margin-top: 32px;
+}
+section.block h2 {
+  font-size: 22px;
+  letter-spacing: -0.015em;
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+section.block h3 {
+  font-size: 17px;
+  margin: 20px 0 8px;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+.card h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.card p {
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+.card .meta {
+  font-size: 12.5px;
+  color: var(--teal);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.figure-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  margin: 16px 0;
+  overflow-x: auto;
+}
+.figure-box svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+.figure-caption {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--muted);
+  text-align: center;
+}
+pre {
+  background: var(--code-bg);
+  color: var(--code-ink);
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-size: 13.2px;
+  line-height: 1.5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--surface-alt);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+}
+.hi { font-weight: 600; color: var(--ink); }
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-right: 4px;
+}
+.pill-teal { background: var(--teal-soft); color: var(--teal); }
+.pill-amber { background: var(--amber-soft); color: var(--amber); }
+.pill-plum { background: var(--plum-soft); color: var(--plum); }
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  margin: 14px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th, td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th {
+  background: var(--surface-alt);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+tr:last-child td { border-bottom: none; }
+.search-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0 8px;
+}
+.search-bar input {
+  width: 100%;
+  max-width: 420px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.search-count {
+  font-size: 13px;
+  color: var(--muted);
+}
+footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13.5px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span>Physics Engine</span>
+        <span class="brand-badge">v0.2.0</span>
+      </a>
+      <nav class="nav">
+      <a href="index.html">Overview</a>
+      <a href="mathematics.html">Mathematics</a>
+      <a href="physics.html">Physics</a>
+      <a href="simulation.html">Simulation</a>
+      <a href="language.html" class="active">.scene Language</a>
+      <a href="simulation-and-ai.html">Practical &amp; AI</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+
+    <div class="hero">
+      <h1>The <code>.scene</code> Language Specification &amp; Reference</h1>
+      <p class="lead">
+        A dimensionally typed, declarative physics programming language compiled to verified interval code
+        (C99, Python, and WebAssembly). Every literal carries explicit SI units, every construct cites its
+        registered assumption, and every experiment states its empirical evidence or explicit idealization.
+      </p>
+      <p style="margin-top: 12px; font-size: 14px;">
+        Companion pages:
+        <a href="../language/pipeline.html">Interactive 8-Stage Pipeline</a> &middot;
+        <a href="../language/specification.md">Full Formal Specification (Markdown)</a> &middot;
+        <a href="../language/tutorial/README.md">9-Chapter Tutorial</a>
+      </p>
+    </div>
+
+    <section class="block">
+      <h2>1. Compiler Pipeline</h2>
+      <div class="figure-box">
+        
+<svg viewBox="0 0 980 180" width="980" height="180" role="img" aria-label="Eight-stage .scene compiler pipeline">
+  <defs>
+    <marker id="arr-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4e89"/>
+    </marker>
+  </defs>
+  <rect x="6" y="6" width="968" height="168" rx="12" fill="#fbfaf7" stroke="#dad3c5"/>
+
+  <rect x="20" y="34" width="102" height="112" rx="8" fill="#e6eef7" stroke="#1d4e89"/>
+  <text x="71" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4e89">1. Lex</text>
+  <text x="71" y="83" text-anchor="middle" font-size="11" fill="#334155">tokens, SI</text>
+  <text x="71" y="99" text-anchor="middle" font-size="11" fill="#334155">literals</text>
+  <text x="71" y="128" text-anchor="middle" font-size="10.5" fill="#9a5b13">E1xx</text>
+
+  <line x1="122" y1="90" x2="138" y2="90" stroke="#1d4e89" stroke-width="1.6" marker-end="url(#arr-l)"/>
+
+  <rect x="140" y="34" width="102" height="112" rx="8" fill="#e6eef7" stroke="#1d4e89"/>
+  <text x="191" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4e89">2. Parse</text>
+  <text x="191" y="83" text-anchor="middle" font-size="11" fill="#334155">rows, slots,</text>
+  <text x="191" y="99" text-anchor="middle" font-size="11" fill="#334155">expressions</text>
+  <text x="191" y="128" text-anchor="middle" font-size="10.5" fill="#9a5b13">E2xx</text>
+
+  <line x1="242" y1="90" x2="258" y2="90" stroke="#1d4e89" stroke-width="1.6" marker-end="url(#arr-l)"/>
+
+  <rect x="260" y="34" width="102" height="112" rx="8" fill="#e4f3f1" stroke="#0f766e"/>
+  <text x="311" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">3. Link</text>
+  <text x="311" y="83" text-anchor="middle" font-size="11" fill="#334155">parts/, lets,</text>
+  <text x="311" y="99" text-anchor="middle" font-size="11" fill="#334155">names</text>
+  <text x="311" y="128" text-anchor="middle" font-size="10.5" fill="#9a5b13">E3xx</text>
+
+  <line x1="362" y1="90" x2="378" y2="90" stroke="#1d4e89" stroke-width="1.6" marker-end="url(#arr-l)"/>
+
+  <rect x="380" y="34" width="108" height="112" rx="8" fill="#e4f3f1" stroke="#0f766e"/>
+  <text x="434" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">4. Check</text>
+  <text x="434" y="83" text-anchor="middle" font-size="11" fill="#334155">SI dims, tier,</text>
+  <text x="434" y="99" text-anchor="middle" font-size="11" fill="#334155">assumptions</text>
+  <text x="434" y="128" text-anchor="middle" font-size="10.5" fill="#9a5b13">E4xx-E6xx</text>
+
+  <line x1="488" y1="90" x2="504" y2="90" stroke="#1d4e89" stroke-width="1.6" marker-end="url(#arr-l)"/>
+
+  <rect x="506" y="34" width="104" height="112" rx="8" fill="#fbf1e1" stroke="#9a5b13"/>
+  <text x="558" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9a5b13">5. Lower</text>
+  <text x="558" y="83" text-anchor="middle" font-size="11" fill="#334155">Action IR,</text>
+  <text x="558" y="99" text-anchor="middle" font-size="11" fill="#334155">Fields, PDE</text>
+  <text x="558" y="128" text-anchor="middle" font-size="10.5" fill="#9a5b13">E7xx</text>
+
+  <line x1="610" y1="90" x2="626" y2="90" stroke="#1d4e89" stroke-width="1.6" marker-end="url(#arr-l)"/>
+
+  <rect x="628" y="34" width="104" height="112" rx="8" fill="#fbf1e1" stroke="#9a5b13"/>
+  <text x="680" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9a5b13">6. Emit</text>
+  <text x="680" y="83" text-anchor="middle" font-size="11" fill="#334155">C99 FE_UP,</text>
+  <text x="680" y="99" text-anchor="middle" font-size="11" fill="#334155">Python, WASM</text>
+  <text x="680" y="128" text-anchor="middle" font-size="10.5" fill="#0f766e">interval IR</text>
+
+  <line x1="732" y1="90" x2="748" y2="90" stroke="#1d4e89" stroke-width="1.6" marker-end="url(#arr-l)"/>
+
+  <rect x="750" y="34" width="100" height="112" rx="8" fill="#f5ebf4" stroke="#6d2869"/>
+  <text x="800" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6d2869">7. Run</text>
+  <text x="800" y="83" text-anchor="middle" font-size="11" fill="#334155">watches,</text>
+  <text x="800" y="99" text-anchor="middle" font-size="11" fill="#334155">asks, PES1</text>
+  <text x="800" y="128" text-anchor="middle" font-size="10.5" fill="#9a5b13">E8xx-E9xx</text>
+
+  <line x1="850" y1="90" x2="866" y2="90" stroke="#1d4e89" stroke-width="1.6" marker-end="url(#arr-l)"/>
+
+  <rect x="868" y="34" width="94" height="112" rx="8" fill="#f5ebf4" stroke="#6d2869"/>
+  <text x="915" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6d2869">8. Audit</text>
+  <text x="915" y="83" text-anchor="middle" font-size="11" fill="#334155">Noether,</text>
+  <text x="915" y="99" text-anchor="middle" font-size="11" fill="#334155">3&#963;/5&#963; check</text>
+  <text x="915" y="128" text-anchor="middle" font-size="10.5" fill="#0f766e">RLVR score</text>
+</svg>
+
+        <div class="figure-caption">Every .scene file passes through eight deterministic stages; any error halts with an exact line/column diagnostic.</div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>2. Annotated Language Examples</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Symplectic 4th-Order Action World (<code>yoshida4</code>)</h3>
+          <pre><code>scene "Harmonic Oscillator (Yoshida4)"
+  no_evidence "analytic cosine check: x(t) = cos(t)"
+
+tier 10
+axes 1
+step 0.04 s
+theory newtonian
+  integrator yoshida4
+
+let k = 1 N/m
+
+body Bob
+  mass 1 kg
+  place 1 m
+  velocity 0 m/s
+
+potential spring = 0.5 * k * Bob.x^2
+
+stop at 6.283185307179586 s
+ask Bob.x at 1 s as "x_at_1s"</code></pre>
+        </div>
+        <div class="card">
+          <h3>Adaptive Theory Handover &amp; Adaptive RK45</h3>
+          <pre><code>scene "Fast Probe Handover"
+  description "Starts Newtonian and upgrades to special relativity."
+  no_evidence "regime handover demonstration"
+
+tier 10
+axes 2
+step 0.001 s
+theory adaptive
+  precision 0.01
+  integrator rk45
+
+body Probe
+  mass 1000 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+potential push = dot((-1e11 N, 0 N), Probe)
+
+stop at 0.5 s
+ask Probe.v at 0.5 s as "v_final"</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>3. Authoritative EBNF Grammar</h2>
+      <p>Loaded live from <code>simulation/language/tables/grammar.ebnf</code>.</p>
+      <pre><code>file          = ( scene_file | part_file ) EOF ;
+scene_file    = header { statement } ;
+part_file     = &quot;part&quot; STRING NEWLINE { statement } ;
+header        = &quot;scene&quot; STRING NEWLINE [ block ] ;          (* the block holds the annotations, section 2.7 *)
+
+statement     = tier | let | param | include | bend | model_error | laws
+              | watch | stop | ask | evidence | compare
+              | film | shot | caption | still
+              | construct ;
+
+tier          = &quot;tier&quot; ( INTEGER | LABEL ) NEWLINE ;
+let           = &quot;let&quot; NAME &quot;=&quot; expr NEWLINE ;
+param         = &quot;param&quot; NAME &quot;=&quot; expr &quot;in&quot; &quot;[&quot; expr &quot;,&quot; expr &quot;]&quot; [ &quot;as&quot; STRING ] NEWLINE ;
+include       = &quot;include&quot; NAME [ &quot;with&quot; binding { &quot;,&quot; binding } ] NEWLINE ;
+binding       = NAME &quot;=&quot; expr ;
+bend          = &quot;bend&quot; ASSUMPTION phrase NEWLINE ;
+model_error   = &quot;model&quot; &#x27;error&#x27; STRING expr &quot;by&quot; STRING &quot;from&quot; STRING NEWLINE ;
+laws          = &quot;laws&quot; NAME { NAME } NEWLINE ;
+
+film          = &quot;film&quot; [ &#x27;fps&#x27; INTEGER ] [ &#x27;size&#x27; INTEGER &#x27;x&#x27; INTEGER ] NEWLINE ;
+shot          = &quot;shot&quot; &#x27;layout&#x27; NAME &quot;from&quot; expr &quot;to&quot; expr &#x27;seconds&#x27; NUMBER NEWLINE [ block ] ;
+(* the block of a space shot holds view lines: camera, frame, split, table (simulation/language/film.py) *)
+caption       = &quot;caption&quot; &quot;at&quot; expr STRING NEWLINE ;
+still         = &#x27;still&#x27; &quot;at&quot; expr NEWLINE ;
+
+watch         = &quot;watch&quot; ( NAME watch_rest | STRING reading_tail condition ) NEWLINE ;
+watch_rest    = &quot;:&quot; target reading_tail condition       (* the watch&#x27;s label, then what it watches *)
+              | reading_tail condition ;                (* no label: the NAME began the reading *)
+target        = NAME | STRING ;
+reading_tail  = { &quot;.&quot; NAME | &quot;[&quot; INTEGER &quot;]&quot; } ;
+condition     = &quot;reaches&quot; expr | &quot;meets&quot; target [ &quot;on&quot; NAME ] | &quot;max&quot; | &quot;min&quot; ;
+stop          = &quot;stop&quot; ( &quot;at&quot; expr | &quot;when&quot; NAME ) NEWLINE ;
+
+ask           = &quot;ask&quot; ask_body [ &quot;as&quot; STRING ] [ variant ] NEWLINE ;
+ask_body      = NAME ( &quot;=&quot; expr | expr_after_name ) | expr_not_name ;
+variant       = &quot;with&quot; NAME ( &quot;on&quot; | &quot;off&quot; ) ;
+evidence      = &quot;evidence&quot; STRING &quot;:&quot; expr &quot;against&quot; record [ &quot;with&quot; &quot;model&quot; STRING ] NEWLINE ;
+compare       = &quot;compare&quot; expr &quot;with&quot; expr [ &quot;as&quot; STRING ] NEWLINE ;
+
+construct     = NAME phrase NEWLINE [ block ] ;
+block         = INDENT construct { construct } DEDENT ;
+phrase        = { item } ;
+item          = NAME expr_after_name         (* a word when nothing after the NAME continues an expression *)
+              | expr_not_name
+              | connective | &quot;,&quot; | &quot;=&quot; ;
+connective    = &quot;on&quot; | &quot;off&quot; | &quot;from&quot; | &quot;to&quot; | &quot;by&quot; | &quot;between&quot; | &quot;and&quot; | &quot;with&quot; | &quot;in&quot; | &quot;over&quot; ;
+
+expr          = term { ( &quot;+&quot; | &quot;-&quot; ) term } ;
+term          = unary { ( &quot;*&quot; | &quot;/&quot; ) unary } ;
+unary         = &quot;-&quot; unary | power ;
+power         = postfix [ &quot;^&quot; exponent ] ;
+exponent      = [ &quot;-&quot; ] NUMBER | &quot;(&quot; [ &quot;-&quot; ] NUMBER [ &quot;/&quot; NUMBER ] &quot;)&quot; ;
+postfix       = primary reading_tail [ sample ] ;
+sample        = &quot;at&quot; moment | &quot;max&quot; | &quot;min&quot; ;
+moment        = &quot;each&quot; NAME | primary reading_tail ;
+primary       = NUMBER [ unit ] [ uncertainty ]                  (* a number, or a quantity *)
+              | NAME [ arguments ]                              (* a name, or a call *)
+              | STRING                                         (* a quoted name *)
+              | &quot;(&quot; component { &quot;,&quot; component } &quot;)&quot; [ unit ]   (* a parenthesis, or a vector *)
+              | record ;
+arguments     = &quot;(&quot; [ argument { &quot;,&quot; argument } ] &quot;)&quot; ;
+argument      = NAME ( &quot;=&quot; expr | expr_after_name ) | expr_not_name ;
+record        = &quot;dataset&quot; NAME STRING ;
+component     = expr [ &quot;to&quot; expr ] ;                            (* a component of a vector; the ends form (parity cause B) *)
+uncertainty   = &quot;+-&quot; NUMBER [ unit ] | &quot;(&quot; ( &quot;quoted&quot; | &quot;exactly&quot; | NUMBER &quot;to&quot; NUMBER ) &quot;)&quot; ;   (* K3 *)
+
+(* The left-factored forms the parser uses where a NAME has been read (section 2.10); they build the nodes of the
+   productions above and have no node of their own. *)
+expr_after_name = [ arguments ] reading_tail [ sample ] [ &quot;^&quot; exponent ]
+                  { ( &quot;*&quot; | &quot;/&quot; ) unary } { ( &quot;+&quot; | &quot;-&quot; ) term } ;
+expr_not_name = expr ;                                          (* an expr whose first token is not a NAME *)
+
+unit          = unit_product [ &quot;/&quot; unit_below ]
+              | ONE &quot;/&quot; unit_below ;                            (* the reciprocal: 1/s, 1/(m s) *)
+unit_product  = unit_power { unit_power } ;
+unit_below    = unit_power | &quot;(&quot; unit_power { unit_power } &quot;)&quot; ;
+unit_power    = UNIT [ &quot;^&quot; [ &quot;-&quot; ] INTEGER ] ;</code></pre>
+    </section>
+
+    <section class="block">
+      <h2>4. Language Constructs (172 rows)</h2>
+      <div class="search-bar">
+        <input id="c-filter" type="search" placeholder="Search constructs (e.g. theory, potential, field, density, bend, gauge)...">
+        <span id="c-count" class="search-count"></span>
+      </div>
+      <div class="table-wrap" style="max-height: 430px; overflow-y: auto;">
+        <table id="c-table">
+          <thead><tr><th>Keyword</th><th>Tier</th><th>Assumption</th><th>Forms</th><th>Semantics</th></tr></thead>
+          <tbody><tr><td><code>axes</code></td><td>0</td><td><code>A1.14</code></td><td><code>axes &lt;axes&gt;</code></td><td></td></tr><tr><td><code>step</code></td><td>0</td><td><code>A0.15</code></td><td><code>step &lt;step&gt;</code></td><td></td></tr><tr><td><code>integrator</code></td><td>0</td><td><code>A5.7</code></td><td><code>integrator &lt;integrator&gt;</code></td><td></td></tr><tr><td><code>planet</code></td><td>0</td><td><code>A5.27</code></td><td><code>planet &lt;planet&gt;</code></td><td></td></tr><tr><td><code>accelerate</code></td><td>0</td><td><code>A0.26</code></td><td><code>accelerate &lt;body&gt; by &lt;value&gt; from &lt;start&gt; [ to &lt;end&gt; ]</code></td><td></td></tr><tr><td><code>clock</code></td><td>0</td><td><code>A0.46</code></td><td><code>clock register &lt;tick&gt; places &lt;places&gt;</code></td><td></td></tr><tr><td><code>body</code></td><td>0</td><td><code>A0.14</code></td><td><code>body &lt;name&gt;</code></td><td></td></tr><tr><td><code>colour</code></td><td>0</td><td><code>A0.34</code></td><td><code>colour &lt;hue&gt;</code></td><td></td></tr><tr><td><code>rest</code></td><td>0</td><td><code>A0.50</code></td><td><code>rest &lt;body&gt; from &lt;watch&gt;</code></td><td></td></tr><tr><td><code>metric</code></td><td>1</td><td><code>A1.3</code></td><td><code>metric &lt;metric&gt;</code></td><td></td></tr><tr><td><code>path</code></td><td>1</td><td><code>A1.20</code></td><td><code>path &lt;name&gt;</code></td><td></td></tr><tr><td><code>kind</code></td><td>1</td><td><code>A1.20</code></td><td><code>kind circle; kind constant_acceleration; kind cycloid; kind sine; kind helix; kind polygon</code></td><td></td></tr><tr><td><code>curve</code></td><td>1</td><td><code>A1.20</code></td><td><code>curve &lt;name&gt;</code></td><td></td></tr><tr><td><code>kind</code></td><td>1</td><td><code>A1.20</code></td><td><code>kind circle; kind constant_acceleration; kind cycloid; kind sine; kind helix; kind polygon</code></td><td></td></tr><tr><td><code>force</code></td><td>2</td><td><code>A2.12</code></td><td><code>force &lt;name&gt; on &lt;body&gt; = &lt;value&gt; [ from &lt;start&gt; ] [ to &lt;end&gt; ]</code></td><td></td></tr><tr><td><code>pair</code></td><td>2</td><td><code>A2.18</code></td><td><code>pair &lt;name&gt; between &lt;first&gt; and &lt;second&gt; = &lt;value&gt; [ from &lt;start&gt; ] [ to &lt;end&gt; ]</code></td><td></td></tr><tr><td><code>third_law</code></td><td>2</td><td><code>A2.18</code></td><td><code>third_law &lt;switch&gt;</code></td><td></td></tr><tr><td><code>frame</code></td><td>2</td><td><code>A2.20</code></td><td><code>frame turning; frame &lt;body&gt; [ turning &lt;turning&gt; ]</code></td><td></td></tr><tr><td><code>gravity</code></td><td>3</td><td><code>A2.14</code></td><td><code>gravity &lt;g&gt;</code></td><td></td></tr><tr><td><code>switch</code></td><td>3</td><td><code>A5.15</code></td><td><code>switch &lt;field&gt; &lt;state&gt; [ from &lt;time&gt; ]</code></td><td></td></tr><tr><td><code>unregister</code></td><td>3</td><td><code>A5.15</code></td><td><code>unregister &lt;body&gt; from &lt;field&gt;</code></td><td></td></tr><tr><td><code>heat_bath</code></td><td>3</td><td><code>A3.13</code></td><td><code>heat_bath &lt;capacity&gt;</code></td><td></td></tr><tr><td><code>collisions</code></td><td>4</td><td><code>A4.6</code></td><td><code>collisions &lt;kind&gt;</code></td><td></td></tr><tr><td><code>restitution</code></td><td>4</td><td><code>A4.6</code></td><td><code>restitution between &lt;first&gt; and &lt;second&gt; with &lt;e&gt;; restitution law; restitution &lt;e&gt;</code></td><td></td></tr><tr><td><code>rocket</code></td><td>4</td><td><code>A4.13</code></td><td><code>rocket &lt;name&gt;</code></td><td></td></tr><tr><td><code>stage</code></td><td>4</td><td><code>A4.14</code></td><td><code>stage</code></td><td></td></tr><tr><td><code>thrust_turning</code></td><td>4</td><td><code>A4.13</code></td><td><code>thrust_turning &lt;angle&gt; by &lt;rate&gt;</code></td><td></td></tr><tr><td><code>gravitation</code></td><td>5</td><td><code>A5.1</code></td><td><code>gravitation &lt;switch&gt;</code></td><td></td></tr><tr><td><code>spring</code></td><td>9</td><td><code>A9.1</code></td><td><code>spring &lt;name&gt; between &lt;first&gt; and anchor to &lt;point&gt;; spring &lt;name&gt; between &lt;first&gt; and &lt;se</code></td><td></td></tr><tr><td><code>stiffness</code></td><td>9</td><td><code>A9.1</code></td><td><code>stiffness &lt;stiffness&gt;</code></td><td></td></tr><tr><td><code>rest_length</code></td><td>9</td><td><code>A9.1</code></td><td><code>rest_length &lt;rest_length&gt;</code></td><td></td></tr><tr><td><code>cubic</code></td><td>9</td><td><code>A9.1</code></td><td><code>cubic &lt;cubic&gt;</code></td><td></td></tr><tr><td><code>remove_spring</code></td><td>9</td><td><code>A9.17</code></td><td><code>remove_spring &lt;name&gt;</code></td><td></td></tr><tr><td><code>formulation</code></td><td>5</td><td><code>A5.12</code></td><td><code>formulation &lt;field&gt; &lt;formulation&gt;</code></td><td></td></tr><tr><td><code>phase_patch</code></td><td>5</td><td><code>A5.44</code></td><td><code>phase_patch &lt;body&gt;</code></td><td></td></tr><tr><td><code>shape</code></td><td>6</td><td><code>A6.2</code></td><td><code>shape disc &lt;disc_radius&gt;; shape box &lt;box_width&gt; by &lt;box_height&gt;; shape dumbbell &lt;dumbbell_</code></td><td></td></tr><tr><td><code>angle</code></td><td>6</td><td><code>A6.1</code></td><td><code>angle &lt;angle&gt;</code></td><td></td></tr><tr><td><code>omega</code></td><td>6</td><td><code>A6.1</code></td><td><code>omega &lt;omega&gt;</code></td><td></td></tr><tr><td><code>torque</code></td><td>6</td><td><code>A6.4</code></td><td><code>torque &lt;name&gt; on &lt;body&gt; = &lt;torque&gt;</code></td><td></td></tr><tr><td><code>body_in_space</code></td><td>6</td><td><code>A6.15</code></td><td><code>body_in_space &lt;name&gt;</code></td><td></td></tr><tr><td><code>static</code></td><td>7</td><td><code>A7.1</code></td><td><code>static &lt;name&gt;</code></td><td></td></tr><tr><td><code>shape</code></td><td>7</td><td><code>A7.1</code></td><td><code>shape disc &lt;disc_radius&gt;; shape box &lt;box_width&gt; by &lt;box_height&gt;</code></td><td></td></tr><tr><td><code>friction</code></td><td>8</td><td><code>A8.3</code></td><td><code>friction between &lt;first&gt; and &lt;second&gt;</code></td><td></td></tr><tr><td><code>solver</code></td><td>7</td><td><code>A7.5</code></td><td><code>solver &lt;solver&gt;</code></td><td></td></tr><tr><td><code>joint</code></td><td>8</td><td><code>A8.15</code></td><td><code>joint &lt;name&gt; distance between &lt;first&gt; [ on &lt;first_offset&gt; ] and &lt;second&gt; [ on &lt;second_offs</code></td><td></td></tr><tr><td><code>rope</code></td><td>8</td><td><code>A8.13</code></td><td><code>rope &lt;name&gt; between &lt;first&gt; [ on &lt;first_offset&gt; ] and &lt;second&gt; [ on &lt;second_offset&gt; ]</code></td><td></td></tr><tr><td><code>pulley</code></td><td>8</td><td><code>A8.26</code></td><td><code>pulley &lt;name&gt; between &lt;first&gt; [ on &lt;first_offset&gt; ] and &lt;second&gt; [ on &lt;second_offset&gt; ]</code></td><td></td></tr><tr><td><code>surface</code></td><td>8</td><td><code>A8.16</code></td><td><code>surface &lt;surface&gt;</code></td><td></td></tr><tr><td><code>surface</code></td><td>8</td><td><code>A8.16</code></td><td><code>surface &lt;surface&gt;</code></td><td></td></tr><tr><td><code>iterations</code></td><td>8</td><td><code>A7.7</code></td><td><code>iterations &lt;count&gt;</code></td><td></td></tr><tr><td><code>warm_starting</code></td><td>8</td><td><code>A8.6</code></td><td><code>warm_starting &lt;state&gt;</code></td><td></td></tr><tr><td><code>position_correction</code></td><td>8</td><td><code>A8.7</code></td><td><code>position_correction &lt;kind&gt;</code></td><td></td></tr><tr><td><code>error_frame</code></td><td>8</td><td><code>A8.22</code></td><td><code>error_frame &lt;frame&gt;</code></td><td></td></tr><tr><td><code>rest_age</code></td><td>8</td><td><code>A8.24</code></td><td><code>rest_age between &lt;first&gt; and &lt;second&gt; for &lt;age&gt;</code></td><td></td></tr><tr><td><code>chain</code></td><td>9</td><td><code>A9.13</code></td><td><code>chain &lt;name&gt;</code></td><td></td></tr><tr><td><code>strike</code></td><td>9</td><td><code>A0.25</code></td><td><code>strike &lt;chain&gt;</code></td><td></td></tr><tr><td><code>slinky</code></td><td>9</td><td><code>A9.13</code></td><td><code>slinky &lt;name&gt;</code></td><td></td></tr><tr><td><code>contact_spring</code></td><td>9</td><td><code>A9.12</code></td><td><code>contact_spring &lt;name&gt; on &lt;body&gt; [ and &lt;second&gt; ]</code></td><td></td></tr><tr><td><code>dashpot</code></td><td>9</td><td><code>A9.3</code></td><td><code>dashpot &lt;name&gt; on &lt;body&gt; [ and &lt;second&gt; ]</code></td><td></td></tr><tr><td><code>drive</code></td><td>9</td><td><code>A9.4</code></td><td><code>drive &lt;name&gt; on &lt;body&gt;</code></td><td></td></tr><tr><td><code>string</code></td><td>9</td><td><code>A9.8</code></td><td><code>string &lt;name&gt;</code></td><td></td></tr><tr><td><code>pluck</code></td><td>9</td><td><code>A9.8</code></td><td><code>pluck &lt;string&gt;</code></td><td></td></tr><tr><td><code>drag</code></td><td>9</td><td><code>A9.3</code></td><td><code>drag &lt;damping&gt;</code></td><td></td></tr><tr><td><code>theory</code></td><td>10</td><td><code>A10.1</code></td><td><code>theory &lt;theory&gt;</code></td><td>Names the theory that steps the world of the action&#x27;s rows. `newtonian` steps each particle with the kinetic term 1/2 m v^2. `special` steps each particle with m c^2 beta</td></tr><tr><td><code>particle</code></td><td>10</td><td><code>A10.1</code></td><td><code>particle &lt;name&gt;</code></td><td></td></tr><tr><td><code>anchor</code></td><td>10</td><td><code>A10.1</code></td><td><code>anchor &lt;name&gt;</code></td><td></td></tr><tr><td><code>coordinate</code></td><td>10</td><td><code>A10.17</code></td><td><code>coordinate &lt;name&gt;</code></td><td></td></tr><tr><td><code>constraint</code></td><td>10</td><td><code>A10.1</code></td><td><code>constraint &lt;name&gt; &lt;left&gt; = &lt;right&gt;; constraint &lt;name&gt; &lt;left&gt; at_most &lt;right&gt;; constraint &lt;</code></td><td>Adds a constraint between the places. With `=`, the constraint is holonomic: g(q) = 0. The compiler eliminates distance(P, A) = l, for a particle P and an anchor A in a p</td></tr><tr><td><code>potential</code></td><td>10</td><td><code>A10.15</code></td><td><code>potential &lt;name&gt; = &lt;energy&gt;</code></td><td></td></tr><tr><td><code>lagrangian</code></td><td>10</td><td><code>A10.1</code></td><td><code>lagrangian &lt;name&gt; = &lt;term&gt;</code></td><td></td></tr><tr><td><code>hamiltonian</code></td><td>10</td><td><code>A10.5</code></td><td><code>hamiltonian &lt;name&gt; = &lt;energy&gt;</code></td><td>Writes the world as H(q, p, t). In the expression, p(q) is the momentum conjugate to the coordinate q, in J s. The compiler derives Hamilton&#x27;s equations, q_dot = dH/dp an</td></tr><tr><td><code>dissipation</code></td><td>10</td><td><code>A10.1</code></td><td><code>dissipation &lt;name&gt; = &lt;rate&gt;</code></td><td>Adds a Rayleigh function R(q, q_dot, t) to the world. R is a power, in W. The motion follows Lagrange-d&#x27;Alembert: the force -dR/dq_dot acts on each coordinate. The power </td></tr><tr><td><code>subsystem</code></td><td>10</td><td><code>A19.8</code></td><td><code>subsystem &lt;name&gt;</code></td><td>Declares a subsystem: a body that the world does not step as particles. The only grain now is `lumped`, a body in equilibrium with one temperature. `capacity` is its heat</td></tr><tr><td><code>idealization</code></td><td>10</td><td><code>A19.7</code></td><td><code>idealization &lt;name&gt;</code></td><td>Records an idealization of the world as an edge of the tree of theories. An ideal part in worlds/parts/ideal/ holds this row. `edge` names the tree&#x27;s term (physics.theori</td></tr><tr><td><code>grid</code></td><td>10</td><td><code>A10.30</code></td><td><code>grid &lt;name&gt;</code></td><td>Declares the domain of the fields: `domain from LOW to HIGH`, a length on a line and a vector of lengths on a plane or in space, cut into `cells` equal cells along each a</td></tr><tr><td><code>field</code></td><td>10</td><td><code>A10.31</code></td><td><code>field &lt;name&gt; on &lt;grid&gt;</code></td><td>Declares a real field component on a grid. `start` is its value at t = 0 as an expression of the place x, y, z on the domain; its unit is the field&#x27;s unit. `rate` is its </td></tr><tr><td><code>density</code></td><td>10</td><td><code>A10.32</code></td><td><code>density &lt;name&gt; = &lt;term&gt;</code></td><td>A Lagrangian density L(f, f.t, f.x, ..., x, t) of the fields of the world, in J/m^3. The solver derives the Euler-Lagrange field equations by the functional derivative (p</td></tr><tr><td><code>variable</code></td><td>10</td><td><code>A10.41</code></td><td><code>variable &lt;name&gt;</code></td><td>Declares an unknown of the `equation` rows that has no place: the atoms of a nucleus in a decay chain, an ionized fraction, the pressure in a star. `start` is its value w</td></tr><tr><td><code>equation</code></td><td>10</td><td><code>A10.37</code></td><td><code>equation &lt;name&gt; &lt;left&gt; = &lt;right&gt;; equation &lt;name&gt; least &lt;term&gt;</code></td><td>A law with no action, written as its equation. Over the fields of a grid: `F.t = RIGHT` (first order in time: a diffusion, an advection, a reaction-diffusion rate equatio</td></tr><tr><td><code>gauge</code></td><td>10</td><td><code>A10.44</code></td><td><code>gauge &lt;name&gt; on &lt;grid&gt;</code></td><td>Declares a gauge field on the links of a periodic grid: one element of its group for each site and axis (Wilson 1974). The group is u1 (an angle), zN (the angles 2 pi k /</td></tr><tr><td><code>euclidean</code></td><td>10</td><td><code>A10.39</code></td><td><code>euclidean &lt;name&gt; = &lt;term&gt;</code></td><td>A Euclidean action of the fields of a grid, written as its density in 1/m^3: S_E = sum over the cells of the cell&#x27;s volume times the section times the term, in units of h</td></tr><tr><td><code>electrostatics</code></td><td>11a</td><td><code>A11.3</code></td><td><code>electrostatics &lt;electrostatics&gt;</code></td><td></td></tr><tr><td><code>charge_magnetism</code></td><td>11a</td><td><code>A11.13</code></td><td><code>charge_magnetism &lt;charge_magnetism&gt;</code></td><td></td></tr><tr><td><code>share_charge</code></td><td>11a</td><td><code>A11.1</code></td><td><code>share_charge between &lt;first&gt; and &lt;second&gt;</code></td><td></td></tr><tr><td><code>electric_field</code></td><td>11a</td><td><code>A11.4</code></td><td><code>electric_field &lt;name&gt; = &lt;field&gt;</code></td><td></td></tr><tr><td><code>magnetic_field</code></td><td>11a</td><td><code>A11.4</code></td><td><code>magnetic_field &lt;name&gt; = &lt;field&gt;</code></td><td></td></tr><tr><td><code>charge</code></td><td>11a</td><td><code>A11.1</code></td><td><code>charge &lt;charge&gt;</code></td><td></td></tr><tr><td><code>stokes_drag</code></td><td>11a</td><td><code>A11.88</code></td><td><code>stokes_drag &lt;radius&gt; in &lt;viscosity&gt; [ slip &lt;slip&gt; ]</code></td><td></td></tr><tr><td><code>point_charge</code></td><td>11a</td><td><code>A11.3</code></td><td><code>point_charge &lt;name&gt;</code></td><td></td></tr><tr><td><code>shell</code></td><td>11a</td><td><code>A11.3</code></td><td><code>shell &lt;name&gt;</code></td><td></td></tr><tr><td><code>wire</code></td><td>11a</td><td><code>A11.9</code></td><td><code>wire &lt;name&gt;</code></td><td></td></tr><tr><td><code>loop</code></td><td>11a</td><td><code>A11.9</code></td><td><code>loop &lt;name&gt;</code></td><td></td></tr><tr><td><code>magnet</code></td><td>11a</td><td><code>A11.11</code></td><td><code>magnet &lt;name&gt;</code></td><td></td></tr><tr><td><code>monopole</code></td><td>11a</td><td><code>A11.18</code></td><td><code>monopole &lt;name&gt;</code></td><td></td></tr><tr><td><code>bar_on_rails</code></td><td>11b</td><td><code>A11.20</code></td><td><code>bar_on_rails &lt;name&gt;</code></td><td></td></tr><tr><td><code>carry_magnet</code></td><td>11b</td><td><code>A11.11</code></td><td><code>carry_magnet &lt;name&gt;</code></td><td></td></tr><tr><td><code>copper_tube</code></td><td>11b</td><td><code>A11.29</code></td><td><code>copper_tube &lt;name&gt;</code></td><td></td></tr><tr><td><code>ring</code></td><td>11b</td><td><code>A11.22</code></td><td><code>ring &lt;name&gt;</code></td><td></td></tr><tr><td><code>lenz_sign</code></td><td>11b</td><td><code>A11.21</code></td><td><code>lenz_sign &lt;sign&gt;</code></td><td></td></tr><tr><td><code>drive_ring</code></td><td>11b</td><td><code>A11.24</code></td><td><code>drive_ring &lt;ring&gt;</code></td><td></td></tr><tr><td><code>field_grid</code></td><td>11c</td><td><code>A11.35</code></td><td><code>field_grid &lt;name&gt;</code></td><td></td></tr><tr><td><code>field_source</code></td><td>11c</td><td><code>A11.37</code></td><td><code>field_source &lt;name&gt; on &lt;grid&gt;</code></td><td></td></tr><tr><td><code>probe</code></td><td>11c</td><td><code>A11.42</code></td><td><code>probe &lt;name&gt; on &lt;grid&gt;</code></td><td></td></tr><tr><td><code>moving_charge</code></td><td>11c</td><td><code>A11.43</code></td><td><code>moving_charge &lt;name&gt;</code></td><td></td></tr><tr><td><code>field_formulation</code></td><td>11c</td><td><code>A11.49</code></td><td><code>field_formulation &lt;formulation&gt;</code></td><td></td></tr><tr><td><code>speed_of_light</code></td><td>11c</td><td><code>A13.25</code></td><td><code>speed_of_light &lt;speed&gt;</code></td><td></td></tr><tr><td><code>paint_field</code></td><td>11c</td><td><code>A11.50</code></td><td><code>paint_field &lt;grid&gt;</code></td><td></td></tr><tr><td><code>release_field</code></td><td>11c</td><td><code>A11.38</code></td><td><code>release_field &lt;grid&gt;</code></td><td></td></tr><tr><td><code>charged_wire</code></td><td>11c</td><td><code>A11.54</code></td><td><code>charged_wire &lt;name&gt;</code></td><td></td></tr><tr><td><code>optical_table</code></td><td>11d</td><td><code>A11.77</code></td><td><code>optical_table &lt;name&gt;</code></td><td></td></tr><tr><td><code>ray</code></td><td>11d</td><td><code>A11.59</code></td><td><code>ray &lt;name&gt; on &lt;table&gt;</code></td><td></td></tr><tr><td><code>beam</code></td><td>11d</td><td><code>A11.59</code></td><td><code>beam &lt;name&gt; on &lt;table&gt;</code></td><td></td></tr><tr><td><code>lens</code></td><td>11d</td><td><code>A11.72</code></td><td><code>lens &lt;name&gt; on &lt;table&gt;</code></td><td></td></tr><tr><td><code>mirror</code></td><td>11d</td><td><code>A11.72</code></td><td><code>mirror &lt;name&gt; on &lt;table&gt;</code></td><td></td></tr><tr><td><code>prism</code></td><td>11d</td><td><code>A11.73</code></td><td><code>prism &lt;name&gt; on &lt;table&gt;</code></td><td></td></tr><tr><td><code>slab</code></td><td>11d</td><td><code>A11.73</code></td><td><code>slab &lt;name&gt; on &lt;table&gt;</code></td><td></td></tr><tr><td><code>drop</code></td><td>11d</td><td><code>A11.73</code></td><td><code>drop &lt;name&gt; on &lt;table&gt;</code></td><td></td></tr><tr><td><code>hot_road</code></td><td>11d</td><td><code>A11.80</code></td><td><code>hot_road &lt;name&gt; on &lt;table&gt;</code></td><td></td></tr><tr><td><code>fermat_path</code></td><td>11d</td><td><code>A11.86</code></td><td><code>fermat_path &lt;name&gt; on &lt;table&gt;</code></td><td></td></tr><tr><td><code>what_if</code></td><td>11d</td><td><code>A11.71</code></td><td><code>what_if &lt;what&gt; &lt;state&gt;</code></td><td></td></tr><tr><td><code>wave_bench</code></td><td>11d</td><td><code>A11.82</code></td><td><code>wave_bench &lt;name&gt;</code></td><td></td></tr><tr><td><code>slit</code></td><td>11d</td><td><code>A11.70</code></td><td><code>slit &lt;name&gt; on &lt;bench&gt;</code></td><td></td></tr><tr><td><code>double_slit</code></td><td>11d</td><td><code>A11.70</code></td><td><code>double_slit &lt;name&gt; on &lt;bench&gt;</code></td><td></td></tr><tr><td><code>disc</code></td><td>11d</td><td><code>A11.70</code></td><td><code>disc &lt;name&gt; on &lt;bench&gt;</code></td><td></td></tr><tr><td><code>gap</code></td><td>11d</td><td><code>A11.59</code></td><td><code>gap &lt;name&gt; on &lt;bench&gt;</code></td><td></td></tr><tr><td><code>plates</code></td><td>11d</td><td><code>A11.76</code></td><td><code>plates &lt;name&gt; on &lt;bench&gt;</code></td><td></td></tr><tr><td><code>film_wedge</code></td><td>11d</td><td><code>A11.68</code></td><td><code>film_wedge &lt;name&gt; on &lt;bench&gt;</code></td><td></td></tr><tr><td><code>newtons_rings</code></td><td>11d</td><td><code>A11.69</code></td><td><code>newtons_rings &lt;name&gt; on &lt;bench&gt;</code></td><td></td></tr><tr><td><code>coating</code></td><td>11d</td><td><code>A11.68</code></td><td><code>coating &lt;name&gt; on &lt;bench&gt;</code></td><td></td></tr><tr><td><code>wake_charge</code></td><td>11d</td><td><code>A11.87</code></td><td><code>wake_charge &lt;name&gt; on &lt;bench&gt;</code></td><td></td></tr><tr><td><code>gas</code></td><td>12</td><td><code>A12.23</code></td><td><code>gas &lt;name&gt;</code></td><td></td></tr><tr><td><code>wall</code></td><td>12</td><td><code>A12.17</code></td><td><code>wall &lt;wall&gt; &lt;kind&gt;</code></td><td></td></tr><tr><td><code>hole</code></td><td>12</td><td><code>A12.34</code></td><td><code>hole</code></td><td></td></tr><tr><td><code>piston</code></td><td>12</td><td><code>A12.94</code></td><td><code>piston</code></td><td></td></tr><tr><td><code>snapshots</code></td><td>12</td><td><code>A12.8</code></td><td><code>snapshots &lt;spacing&gt;</code></td><td></td></tr><tr><td><code>brownian_grains</code></td><td>12</td><td><code>A12.89</code></td><td><code>brownian_grains &lt;name&gt;</code></td><td></td></tr><tr><td><code>einstein_pairs</code></td><td>12</td><td><code>A12.101</code></td><td><code>einstein_pairs &lt;name&gt;</code></td><td></td></tr><tr><td><code>einstein_solids</code></td><td>12</td><td><code>A12.77</code></td><td><code>einstein_solids &lt;name&gt;</code></td><td></td></tr><tr><td><code>heat_engine</code></td><td>12</td><td><code>A12.75</code></td><td><code>heat_engine &lt;name&gt;</code></td><td></td></tr><tr><td><code>kac_ring</code></td><td>12</td><td><code>A12.78</code></td><td><code>kac_ring &lt;name&gt;</code></td><td></td></tr><tr><td><code>spin_lattice</code></td><td>12</td><td><code>A12.63</code></td><td><code>spin_lattice &lt;name&gt;</code></td><td></td></tr><tr><td><code>szilard_engine</code></td><td>12</td><td><code>A12.83</code></td><td><code>szilard_engine &lt;name&gt;</code></td><td></td></tr><tr><td><code>urns</code></td><td>12</td><td><code>A12.79</code></td><td><code>urns &lt;name&gt;</code></td><td></td></tr><tr><td><code>van_der_waals</code></td><td>12</td><td><code>A12.80</code></td><td><code>van_der_waals &lt;name&gt;</code></td><td></td></tr><tr><td><code>reverse_gas</code></td><td>12</td><td><code>A12.3</code></td><td><code>reverse_gas &lt;gas&gt;</code></td><td></td></tr><tr><td><code>reverse_ring</code></td><td>12</td><td><code>A12.78</code></td><td><code>reverse_ring &lt;ring&gt;</code></td><td></td></tr><tr><td><code>ramp_spin_field</code></td><td>12</td><td><code>A12.68</code></td><td><code>ramp_spin_field &lt;lattice&gt;</code></td><td></td></tr><tr><td><code>dye_grid</code></td><td>13a</td><td><code>A13a.0.2</code></td><td><code>dye_grid &lt;name&gt;</code></td><td></td></tr><tr><td><code>flow</code></td><td>13a</td><td><code>A13a.2</code></td><td><code>flow &lt;name&gt;</code></td><td></td></tr><tr><td><code>relativity</code></td><td>13b</td><td><code>A13.19</code></td><td><code>relativity &lt;relativity&gt;</code></td><td></td></tr><tr><td><code>gravity_at_light_speed</code></td><td>13b</td><td><code>A13.30</code></td><td><code>gravity_at_light_speed &lt;gravity_at_light_speed&gt;</code></td><td></td></tr><tr><td><code>event</code></td><td>13b</td><td><code>A13.21</code></td><td><code>event &lt;name&gt;</code></td><td></td></tr><tr><td><code>light_clock</code></td><td>13b</td><td><code>A13.28</code></td><td><code>light_clock &lt;name&gt;</code></td><td></td></tr><tr><td><code>lifetime</code></td><td>13b</td><td><code>A13.20</code></td><td><code>lifetime &lt;lifetime&gt;</code></td><td></td></tr><tr><td><code>test_charge</code></td><td>13b</td><td><code>A13.31</code></td><td><code>test_charge &lt;name&gt;</code></td><td></td></tr><tr><td><code>wave_function</code></td><td>14a</td><td><code>A14a.13</code></td><td><code>wave_function &lt;name&gt;</code></td><td></td></tr><tr><td><code>packet</code></td><td>14a</td><td><code>A14a.1</code></td><td><code>packet &lt;wave&gt;</code></td><td></td></tr><tr><td><code>hbar</code></td><td>14a</td><td><code>A14a.20</code></td><td><code>hbar &lt;value&gt;</code></td><td></td></tr><tr><td><code>wave_plane</code></td><td>14a</td><td><code>A14a.17</code></td><td><code>wave_plane &lt;name&gt;</code></td><td></td></tr><tr><td><code>plane_wall</code></td><td>14a</td><td><code>A14a.15</code></td><td><code>plane_wall &lt;wave&gt;</code></td><td></td></tr><tr><td><code>plane_packet</code></td><td>14a</td><td><code>A14a.1</code></td><td><code>plane_packet &lt;wave&gt;</code></td><td></td></tr><tr><td><code>spin_beam</code></td><td>14c</td><td><code>A14c.1</code></td><td><code>spin_beam &lt;name&gt;</code></td><td></td></tr><tr><td><code>spin_pairs</code></td><td>14c</td><td><code>A14c.2</code></td><td><code>spin_pairs &lt;name&gt;</code></td><td></td></tr><tr><td><code>ghz_triples</code></td><td>14c</td><td><code>A14c.2</code></td><td><code>ghz_triples &lt;name&gt;</code></td><td></td></tr><tr><td><code>spacetime</code></td><td>15b</td><td><code>A15b.5</code></td><td><code>spacetime &lt;name&gt;</code></td><td>Names the theory of gravity of the program and, for `theory tree`, its integration tolerance. The program gives only the sources (`source` rows) and the free bodies and r</td></tr><tr><td><code>source</code></td><td>15b</td><td><code>A15b.5</code></td><td><code>source &lt;name&gt;</code></td><td>A mass that makes the geometry, at rest at `place`. `spin` is its angular momentum J along the z axis. `charge` is its electric charge. `radius` is its surface. A geodesi</td></tr><tr><td><code>geodesic</code></td><td>15b</td><td><code>A15b.6</code></td><td><code>geodesic &lt;name&gt;</code></td><td>A body that falls freely in the geometry of the sources: a timelike geodesic. Its place and velocity are given in the chart of the metric, at t = 0. The run reads its pat</td></tr><tr><td><code>light_ray</code></td><td>15b</td><td><code>A15b.6</code></td><td><code>light_ray &lt;name&gt;</code></td><td>Light that starts at `place` along `direction`: a null geodesic. The compiler sets its coordinate speed from g(u, u) = 0 at the start.</td></tr><tr><td><code>fine_structure_constant</code></td><td>16b</td><td><code>A16b.4</code></td><td><code>fine_structure_constant &lt;value&gt;</code></td><td></td></tr><tr><td><code>atom</code></td><td>16b</td><td><code>A16b.4</code></td><td><code>atom &lt;name&gt;</code></td><td></td></tr><tr><td><code>universe</code></td><td>18a</td><td><code>A18.1</code></td><td><code>universe &lt;name&gt;</code></td><td></td></tr><tr><td><code>comoving_galaxy</code></td><td>18a</td><td><code>A18.1</code></td><td><code>comoving_galaxy &lt;name&gt;</code></td><td></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>5. SI Units (35) &amp; Built-in Functions (20)</h2>
+      <div class="grid-2">
+        <div>
+          <h3>SI Unit Literals (<code>units.toml</code>)</h3>
+          <div class="table-wrap" style="max-height: 380px; overflow-y: auto;">
+            <table>
+              <thead><tr><th>Unit</th><th>Name</th><th>Dim</th><th>Kind</th><th>Scale</th><th>Source</th></tr></thead>
+              <tbody><tr><td><code>m</code></td><td>the metre</td><td><code>L</code></td><td>exact</td><td><code>1</code></td><td>the metre, the SI&#x27;s unit of length</td></tr><tr><td><code>km</code></td><td>the kilometre</td><td><code>L</code></td><td>exact</td><td><code>1000</code></td><td>the SI prefix kilo, 10^3, exact</td></tr><tr><td><code>cm</code></td><td>the centimetre</td><td><code>L</code></td><td>exact</td><td><code>1/100</code></td><td>the SI prefix centi, 10^-2, exact</td></tr><tr><td><code>mm</code></td><td>the millimetre</td><td><code>L</code></td><td>exact</td><td><code>1/1000</code></td><td>the SI prefix milli, 10^-3, exact</td></tr><tr><td><code>um</code></td><td>the micrometre</td><td><code>L</code></td><td>exact</td><td><code>1/1000000</code></td><td>the SI prefix micro, 10^-6, exact (written u for micro, L2)</td></tr><tr><td><code>nm</code></td><td>the nanometre</td><td><code>L</code></td><td>exact</td><td><code>1/1000000000</code></td><td>the SI prefix nano, 10^-9, exact</td></tr><tr><td><code>s</code></td><td>the second</td><td><code>T</code></td><td>exact</td><td><code>1</code></td><td>the second, the SI&#x27;s unit of time</td></tr><tr><td><code>ms</code></td><td>the millisecond</td><td><code>T</code></td><td>exact</td><td><code>1/1000</code></td><td>the SI prefix milli, 10^-3, exact</td></tr><tr><td><code>us</code></td><td>the microsecond</td><td><code>T</code></td><td>exact</td><td><code>1/1000000</code></td><td>the SI prefix micro, 10^-6, exact</td></tr><tr><td><code>ns</code></td><td>the nanosecond</td><td><code>T</code></td><td>exact</td><td><code>1/1000000000</code></td><td>the SI prefix nano, 10^-9, exact</td></tr><tr><td><code>ps</code></td><td>the picosecond</td><td><code>T</code></td><td>exact</td><td><code>1/1000000000000</code></td><td>the SI prefix pico, 10^-12, exact</td></tr><tr><td><code>minute</code></td><td>the minute</td><td><code>T</code></td><td>exact</td><td><code>60</code></td><td>the SI Brochure (9th edition), table 8: 1 min = 60 s, exact</td></tr><tr><td><code>h</code></td><td>the hour</td><td><code>T</code></td><td>exact</td><td><code>3600</code></td><td>the SI Brochure (9th edition), table 8: 1 h = 3600 s, exact</td></tr><tr><td><code>day</code></td><td>the day</td><td><code>T</code></td><td>exact</td><td><code>86400</code></td><td>the SI Brochure (9th edition), table 8: 1 d = 86400 s, exact (spelled day, D15)</td></tr><tr><td><code>kg</code></td><td>the kilogram</td><td><code>M</code></td><td>exact</td><td><code>1</code></td><td>the kilogram, the SI&#x27;s unit of mass</td></tr><tr><td><code>g</code></td><td>the gram</td><td><code>M</code></td><td>exact</td><td><code>1/1000</code></td><td>the gram, of which the kilogram is a thousand: 10^-3 kg, exact</td></tr><tr><td><code>tonne</code></td><td>the tonne</td><td><code>M</code></td><td>exact</td><td><code>1000</code></td><td>the SI Brochure (9th edition), table 8: 1 t = 10^3 kg, exact (spelled tonne, D15)</td></tr><tr><td><code>Da</code></td><td>the dalton</td><td><code>M</code></td><td>measured</td><td><code></code></td><td>CODATA 2022 (Mohr et al., Rev. Mod. Phys. 97, 025002, 2025): u = 1.660 539 068 92(52) x 10^-27 kg; enters as its 3 sigma range (D13)</td></tr><tr><td><code>N</code></td><td>the newton</td><td><code>M L T^-2</code></td><td>exact</td><td><code>1</code></td><td>the newton, kg m s^-2, the SI&#x27;s definition of its derived unit</td></tr><tr><td><code>Pa</code></td><td>the pascal</td><td><code>M L^-1 T^-2</code></td><td>exact</td><td><code>1</code></td><td>the pascal, N m^-2 = kg m^-1 s^-2, the SI&#x27;s definition of its derived unit (a string&#x27;s modulus, A9.12)</td></tr><tr><td><code>J</code></td><td>the joule</td><td><code>M L^2 T^-2</code></td><td>exact</td><td><code>1</code></td><td>the joule, kg m^2 s^-2, the SI&#x27;s definition of its derived unit</td></tr><tr><td><code>W</code></td><td>the watt</td><td><code>M L^2 T^-3</code></td><td>exact</td><td><code>1</code></td><td>the watt, kg m^2 s^-3, the SI&#x27;s definition of its derived unit</td></tr><tr><td><code>eV</code></td><td>the electronvolt</td><td><code>M L^2 T^-2</code></td><td>exact</td><td><code>1602176634/10000000000000000000000000000</code></td><td>the electronvolt, 1.602 176 634 x 10^-19 J, exact since the SI of 2019 (SI Brochure, 9th edition)</td></tr><tr><td><code>C</code></td><td>the coulomb</td><td><code>T I</code></td><td>exact</td><td><code>1</code></td><td>the coulomb, A s, the SI&#x27;s definition of its derived unit</td></tr><tr><td><code>A</code></td><td>the ampere</td><td><code>I</code></td><td>exact</td><td><code>1</code></td><td>the ampere, the SI&#x27;s unit of electric current</td></tr><tr><td><code>V</code></td><td>the volt</td><td><code>M L^2 T^-3 I^-1</code></td><td>exact</td><td><code>1</code></td><td>the volt, kg m^2 s^-3 A^-1, the SI&#x27;s definition of its derived unit</td></tr><tr><td><code>ohm</code></td><td>the ohm</td><td><code>M L^2 T^-3 I^-2</code></td><td>exact</td><td><code>1</code></td><td>the ohm, V/A = kg m^2 s^-3 A^-2, the SI&#x27;s definition of its derived unit (written ohm for the symbol, which is not ASCII)</td></tr><tr><td><code>S</code></td><td>the siemens</td><td><code>M^-1 L^-2 T^3 I^2</code></td><td>exact</td><td><code>1</code></td><td>the siemens, A/V = kg^-1 m^-2 s^3 A^2, the SI&#x27;s definition of its derived unit</td></tr><tr><td><code>T</code></td><td>the tesla</td><td><code>M T^-2 I^-1</code></td><td>exact</td><td><code>1</code></td><td>the tesla, kg s^-2 A^-1, the SI&#x27;s definition of its derived unit</td></tr><tr><td><code>K</code></td><td>the kelvin</td><td><code>Θ</code></td><td>exact</td><td><code>1</code></td><td>the kelvin, the SI&#x27;s unit of thermodynamic temperature</td></tr><tr><td><code>rad</code></td><td>the radian</td><td><code>1</code></td><td>exact</td><td><code>1</code></td><td>the radian, the SI&#x27;s unit of plane angle, counted as a kind of its own (D6)</td></tr><tr><td><code>deg</code></td><td>the degree</td><td><code>1</code></td><td>enclosure</td><td><code></code></td><td>pi/180 rad, an irrational factor: its proven enclosure is mathematics.special.angles.degrees</td></tr><tr><td><code>degrees</code></td><td>the degree</td><td><code>1</code></td><td>enclosure</td><td><code></code></td><td>the second spelling of deg (D16): pi/180 rad, enclosed by mathematics.special.angles.degrees</td></tr><tr><td><code>mph</code></td><td>the mile per hour</td><td><code>L T^-1</code></td><td>exact</td><td><code>1397/3125</code></td><td>the international mile of 1959, 1609.344 m, over the hour of 3600 s: 0.44704 m/s, exact</td></tr><tr><td><code>c</code></td><td>the speed of light</td><td><code>L T^-1</code></td><td>exact</td><td><code>299792458</code></td><td>the speed of light in vacuum, 299 792 458 m/s, exact by the SI&#x27;s definition of the metre</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3>Built-in Functions (<code>functions.toml</code>)</h3>
+          <div class="table-wrap" style="max-height: 380px; overflow-y: auto;">
+            <table>
+              <thead><tr><th>Signature</th><th>Result</th><th>Tier</th><th>ID</th><th>Example</th></tr></thead>
+              <tbody><tr><td><code>polar(r: Q(D, k), theta: Q(1, 1))</code></td><td><code>V(2, D, k)</code></td><td>1</td><td><code>A1.14</code></td><td><code>polar(2 m, 30 deg)</code></td></tr><tr><td><code>sqrt(a: Q(D, k), every exponent of D and k even)</code></td><td><code>Q(D^(1/2), k/2)</code></td><td>0</td><td><code>none</code></td><td><code>sqrt(4 m^2)</code></td></tr><tr><td><code>pi()</code></td><td><code>Q(1, 0)</code></td><td>0</td><td><code>none</code></td><td><code>pi</code></td></tr><tr><td><code>sin(theta: Q(1, 1))</code></td><td><code>Q(1, 0)</code></td><td>0</td><td><code>none</code></td><td><code>sin(30 deg)</code></td></tr><tr><td><code>cos(theta: Q(1, 1))</code></td><td><code>Q(1, 0)</code></td><td>0</td><td><code>none</code></td><td><code>cos(60 deg)</code></td></tr><tr><td><code>tan(theta: Q(1, 1))</code></td><td><code>Q(1, 0)</code></td><td>0</td><td><code>none</code></td><td><code>tan(45 deg)</code></td></tr><tr><td><code>exp(a: Q(1, 0))</code></td><td><code>Q(1, 0)</code></td><td>0</td><td><code>none</code></td><td><code>exp(1)</code></td></tr><tr><td><code>log(a: Q(1, 0))</code></td><td><code>Q(1, 0)</code></td><td>0</td><td><code>none</code></td><td><code>log(10)</code></td></tr><tr><td><code>norm(u: V(n, D, k))</code></td><td><code>Q(D, k)</code></td><td>1</td><td><code>none</code></td><td><code>norm(polar(3 m, 0 deg))</code></td></tr><tr><td><code>dot(u: V(n, D1, k1), w: V(n, D2, k2))</code></td><td><code>Q(D1 D2, k1 + k2)</code></td><td>1</td><td><code>none</code></td><td><code>dot(polar(2 m, 0 deg), polar(3 m, 0 deg))</code></td></tr><tr><td><code>cross(u: V(3, D1, k1), w: V(3, D2, k2))</code></td><td><code>V(3, D1 D2, k1 + k2)</code></td><td>6</td><td><code>none</code></td><td><code>cross((1, 0, 0) m, (0, 1, 0) m)</code></td></tr><tr><td><code>angle(u: V(n, D1, k1), w: V(n, D2, k2))</code></td><td><code>Q(1, 1)</code></td><td>11d</td><td><code>none</code></td><td><code>angle((1, 0) m, (0, 1) m)</code></td></tr><tr><td><code>atan2(y: Q(D, k), x: Q(D, k))</code></td><td><code>Q(1, 1)</code></td><td>1</td><td><code>none</code></td><td><code>atan2(1 m, 1 m)</code></td></tr><tr><td><code>value_at_min(key: Q(D1, k1), value: Q(D2, k2))</code></td><td><code>Q(D2, k2)</code></td><td>1</td><td><code>none</code></td><td><code>value_at_min(Rock.y, Rock.x)</code></td></tr><tr><td><code>value_at_max(key: Q(D1, k1), value: Q(D2, k2))</code></td><td><code>Q(D2, k2)</code></td><td>1</td><td><code>none</code></td><td><code>value_at_max(Rock.y, Rock.x)</code></td></tr><tr><td><code>surface_pull(p: word of the planets of uniform_field.PLANETS)</code></td><td><code>Q(m s^-2, 0)</code></td><td>0</td><td><code>A5.27</code></td><td><code>surface_pull(earth)</code></td></tr><tr><td><code>uniform_field_model_error(h: Q(m, 0), p: word of the planets of uniform_field.PLANETS)</code></td><td><code>Q(m s^-2, 0)</code></td><td>0</td><td><code>A0.14</code></td><td><code>uniform_field_model_error(20 m, earth)</code></td></tr><tr><td><code>turning_model_error(d: Q(m, 0), p: word of the planets of uniform_field.PLANETS)</code></td><td><code>Q(m s^-2, 0)</code></td><td>0</td><td><code>A0.14</code></td><td><code>turning_model_error(20 m, earth)</code></td></tr><tr><td><code>hull(a: Q(D, k), b: Q(D, k))</code></td><td><code>Q(D, k)</code></td><td>0</td><td><code>A0.21</code></td><td><code>hull(2 m, 3 m)</code></td></tr><tr><td><code>riccioli_drag_shift()</code></td><td><code>Q(1, 0)</code></td><td>0</td><td><code>A0.40</code></td><td><code>riccioli_drag_shift()</code></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>6. Diagnostic &amp; Error Codes (114 codes)</h2>
+      <div class="search-bar">
+        <input id="e-filter" type="search" placeholder="Search diagnostic codes (e.g. E401, lexical, unit, tier, evidence)...">
+        <span id="e-count" class="search-count"></span>
+      </div>
+      <div class="table-wrap" style="max-height: 400px; overflow-y: auto;">
+        <table id="e-table">
+          <thead><tr><th>Code</th><th>Phase</th><th>Diagnostic Message</th><th>Help</th></tr></thead>
+          <tbody><tr><td><code>E102</code></td><td>lexical</td><td>the character C is not part of the language outside a string or a comment</td><td>the ASCII spelling (µ as u)</td></tr><tr><td><code>E103</code></td><td>lexical</td><td>a tab is not whitespace in this language</td><td>indent with spaces</td></tr><tr><td><code>E104</code></td><td>lexical</td><td>this line&#x27;s indent matches no open block</td><td>the indents of the open blocks</td></tr><tr><td><code>E105</code></td><td>lexical</td><td>X is no escape of a string</td><td>write \&quot; or \\, or the character itself</td></tr><tr><td><code>E106</code></td><td>lexical</td><td>&quot;20m&quot; joins a number to a letter</td><td>put a space between the number and its unit</td></tr><tr><td><code>E107</code></td><td>lexical</td><td>V is beyond binary64&#x27;s range (A0.2)</td><td>a value within the range</td></tr><tr><td><code>E108</code></td><td>lexical</td><td>the string has no closing quotation mark on its line</td><td>close it on the line</td></tr><tr><td><code>E200</code></td><td>syntax</td><td>in RULE, expected one of {...}, found T</td><td>the form of RULE</td></tr><tr><td><code>E201</code></td><td>syntax</td><td>a scene file opens with its header</td><td>move the scene line to the top</td></tr><tr><td><code>E202</code></td><td>syntax</td><td>a part holds no S</td><td>remove S from the part</td></tr><tr><td><code>E203</code></td><td>syntax</td><td>a watch&#x27;s label is followed by a colon</td><td>watch LABEL: READING ...</td></tr><tr><td><code>E204</code></td><td>syntax</td><td>evidence sets a prediction against a dataset record</td><td>dataset KEY &quot;label&quot;, or compare</td></tr><tr><td><code>E210</code></td><td>syntax</td><td>the bracket opened here is not closed on its line</td><td>close it; a statement is one line</td></tr><tr><td><code>E214</code></td><td>syntax</td><td>the unit reads two ways</td><td>kg/(m s), or kg s/m</td></tr><tr><td><code>E215</code></td><td>syntax</td><td>a number after a quantity begins its reciprocal unit</td><td>separate the values with a word, or write 1 1/s</td></tr><tr><td><code>E216</code></td><td>syntax</td><td>two values stand in a row</td><td>join them with the signature&#x27;s word or a comma</td></tr><tr><td><code>E217</code></td><td>syntax</td><td>an exponent is a number or a fraction in parentheses</td><td>write the power as a number, such as 3, 1.5 or (3/2)</td></tr><tr><td><code>E218</code></td><td>syntax</td><td>a unit stands after a number or a vector</td><td>1 s, or (a, b) s</td></tr><tr><td><code>E220</code></td><td>syntax</td><td>the phrase matches no form of WORD</td><td>WORD&#x27;s forms, from the construct table</td></tr><tr><td><code>E221</code></td><td>syntax</td><td>WORD is no construct of the language</td><td>the nearest construct word</td></tr><tr><td><code>E222</code></td><td>syntax</td><td>a WORD has no property P</td><td>WORD&#x27;s properties</td></tr><tr><td><code>E224</code></td><td>syntax</td><td>C is in the language, and its lowering is not built</td><td>the re-opening that builds it</td></tr><tr><td><code>E225</code></td><td>syntax</td><td>WORD takes W as one word; found the two words of the old spelling</td><td>write WORD with the word as one identifier</td></tr><tr><td><code>E226</code></td><td>syntax</td><td>K is not a word of the language; the construct or line is spelled W</td><td>write W</td></tr><tr><td><code>E301</code></td><td>names</td><td>NAME is declared twice</td><td>another name for the second</td></tr><tr><td><code>E302</code></td><td>names</td><td>NAME is a keyword and cannot name a K</td><td>another name, or quote it</td></tr><tr><td><code>E303</code></td><td>names</td><td>NAME is the symbol of a unit and cannot name a K</td><td>another name, or quote it</td></tr><tr><td><code>E304</code></td><td>names</td><td>NAME is a function and cannot name a K</td><td>another name</td></tr><tr><td><code>E305</code></td><td>names</td><td>NAME is no name this program declares</td><td>the nearest declared name</td></tr><tr><td><code>E306</code></td><td>names</td><td>SLOT takes a K, and NAME is a K&#x27;</td><td>a name of kind K</td></tr><tr><td><code>E307</code></td><td>names</td><td>a K has no member M</td><td>the members of K</td></tr><tr><td><code>E308</code></td><td>names</td><td>AXIS is no axis of this scene of N axes (A1.14)</td><td>an axis the scene has</td></tr><tr><td><code>E309</code></td><td>names</td><td>a reading is known after the run</td><td>ask for it</td></tr><tr><td><code>E310</code></td><td>names</td><td>the lets L1 ... Ln are defined through each other</td><td>give one a value that uses none of them</td></tr><tr><td><code>E401</code></td><td>types</td><td>a SLOT is in U, and V is in U&#x27;</td><td>write V in U</td></tr><tr><td><code>E402</code></td><td>types</td><td>the radius is in U&#x27;, and the value in U</td><td>the radius in the value&#x27;s dimension</td></tr><tr><td><code>E403</code></td><td>types</td><td>the components of this vector differ in type</td><td>one type for every component; / 1 rad where an angle is read as a number</td></tr><tr><td><code>E404</code></td><td>types</td><td>this product of vectors has no single meaning.</td><td>write the dot product, the cross product or the norm instead.</td></tr><tr><td><code>E405</code></td><td>types</td><td>F takes T, and the argument is T&#x27;</td><td>the argument F takes</td></tr><tr><td><code>E406</code></td><td>types</td><td>the engine&#x27;s arithmetic refuses this expression: its message</td><td>a range that excludes the fault</td></tr><tr><td><code>E407</code></td><td>types</td><td>a moment is a time or an event</td><td>a time, or a watch&#x27;s label</td></tr><tr><td><code>E408</code></td><td>types</td><td>at each stands at the top of an ask</td><td>ask READING at each EVENT</td></tr><tr><td><code>E409</code></td><td>types</td><td>the two sides differ in type: U and U&#x27;</td><td>one type for both; / 1 rad where an angle is read as a number</td></tr><tr><td><code>E410</code></td><td>types</td><td>the vectors have N and N&#x27; components</td><td>vectors of the scene&#x27;s axes</td></tr><tr><td><code>E412</code></td><td>types</td><td>SLOT is a count, and V is not a whole number</td><td>a whole number</td></tr><tr><td><code>E413</code></td><td>types</td><td>SLOT takes one of WORDS; found W</td><td>a word of the list</td></tr><tr><td><code>E414</code></td><td>types</td><td>NAME is no switch</td><td>the switches</td></tr><tr><td><code>E415</code></td><td>types</td><td>the prediction is in U, and the record in U&#x27;</td><td>a prediction of the record&#x27;s dimension</td></tr><tr><td><code>E417</code></td><td>types</td><td>B is no basis of a model error</td><td>first omitted term, sourced estimate, fit residual</td></tr><tr><td><code>E418</code></td><td>types</td><td>SLOT is on or off</td><td>on, or off</td></tr><tr><td><code>E419</code></td><td>types</td><td>the program&#x27;s vectors have different counts of components</td><td>one count, the scene&#x27;s axes</td></tr><tr><td><code>E420</code></td><td>types</td><td>the program states N axes, and its vectors have N&#x27;</td><td>the axes the vectors have</td></tr><tr><td><code>E422</code></td><td>types</td><td>the view V does not show a scene of N axes</td><td>the views for N axes</td></tr><tr><td><code>E423</code></td><td>types</td><td>a body with P cannot also have P&#x27; (the assumption)</td><td>leave one out</td></tr><tr><td><code>E424</code></td><td>types</td><td>the value V lies outside its own ends, L to U</td><td>ends that hold the value</td></tr><tr><td><code>E425</code></td><td>types</td><td>F takes N arguments, and this call gives M</td><td>the arguments F&#x27;s signature lists</td></tr><tr><td><code>E426</code></td><td>types</td><td>F has no argument named A</td><td>one of the names F&#x27;s signature lists</td></tr><tr><td><code>E428</code></td><td>types</td><td>the shot runs the clock from F to T, and F is not before T</td><td>write the shot&#x27;s from before its to</td></tr><tr><td><code>E429</code></td><td>types</td><td>the shot starts at S, before the shot before it ends at E</td><td>start the shot at E or later: a film runs its clock forward</td></tr><tr><td><code>E430</code></td><td>types</td><td>the film&#x27;s N is not above zero</td><td>write N above zero</td></tr><tr><td><code>E431</code></td><td>types</td><td>the C at T lies outside the film, which lasts L s</td><td>put it inside the film, from 0 s to L s</td></tr><tr><td><code>E501</code></td><td>tiers</td><td>T is no tier of the ladder</td><td>the nearest labels</td></tr><tr><td><code>E502</code></td><td>tiers</td><td>this scene stands on Tier T, and C needs Tier T&#x27; (A)</td><td>tier T&#x27;, or leave C out</td></tr><tr><td><code>E503</code></td><td>tiers</td><td>the id written is no assumption a scene may bend.</td><td>the bendable ids, physics/assumptions/</td></tr><tr><td><code>E504</code></td><td>tiers</td><td>the bend of A takes F; found F&#x27;</td><td>A&#x27;s bend form</td></tr><tr><td><code>E601</code></td><td>counts</td><td>the program has a second header</td><td>remove it</td></tr><tr><td><code>E602</code></td><td>counts</td><td>the program has a second tier line</td><td>keep one</td></tr><tr><td><code>E603</code></td><td>counts</td><td>the program has a second stop</td><td>keep one</td></tr><tr><td><code>E604</code></td><td>counts</td><td>the program has no stop (A0.33)</td><td>stop at a time, or when a watch fires</td></tr><tr><td><code>E605</code></td><td>counts</td><td>SLOT of C has no value and no default</td><td>the value</td></tr><tr><td><code>E606</code></td><td>counts</td><td>the setting S is stated twice</td><td>keep one</td></tr><tr><td><code>E607</code></td><td>counts</td><td>NAME has two P lines</td><td>keep one</td></tr><tr><td><code>E608</code></td><td>counts</td><td>the force F of B is set twice over one span of time</td><td>another name, or spans that do not overlap</td></tr><tr><td><code>E610</code></td><td>counts</td><td>the model error &quot;L&quot; is stated twice</td><td>one line a label</td></tr><tr><td><code>E611</code></td><td>counts</td><td>the program has a second film line</td><td>keep one</td></tr><tr><td><code>E701</code></td><td>parts</td><td>no part PART.scene in this file&#x27;s folder or in worlds/parts/</td><td>the part&#x27;s name</td></tr><tr><td><code>E702</code></td><td>parts</td><td>the part PATH hashes to H&#x27;, and worlds/scene.lock pins H</td><td>read the change, then `world.py pin`</td></tr><tr><td><code>E703</code></td><td>parts</td><td>the parts include one another: P1 ... Pn</td><td>break the cycle</td></tr><tr><td><code>E704</code></td><td>parts</td><td>the part has no param NAME</td><td>its params</td></tr><tr><td><code>E705</code></td><td>parts</td><td>the part PATH has no entry in worlds/scene.lock</td><td>`world.py pin`</td></tr><tr><td><code>E706</code></td><td>parts</td><td>the part PATH was compiled at H, and worlds/scene.lock holds H&#x27;</td><td>compile the program again, or `world.py pin` the part</td></tr><tr><td><code>E707</code></td><td>parts</td><td>the function NAME is not in the engine&#x27;s function table</td><td>link with the engine the object was compiled for, or compile the program again</td></tr><tr><td><code>E711</code></td><td>data</td><td>KEY is no dataset of simulation/datasets</td><td>the nearest keys</td></tr><tr><td><code>E712</code></td><td>data</td><td>the dataset KEY has no measurement &quot;L&quot;</td><td>its labels</td></tr><tr><td><code>E713</code></td><td>data</td><td>the measurement &quot;L&quot; was printed with no uncertainty (A0.40)</td><td>a measurement with its σ, or a stated range</td></tr><tr><td><code>E714</code></td><td>data</td><td>the measurement &quot;L&quot; is an upper limit</td><td>a measurement with its σ</td></tr><tr><td><code>E715</code></td><td>data</td><td>the record dataset KEY &quot;L&quot; is not in simulation/datasets</td><td>name a dataset and a label that simulation/datasets holds, then compile again</td></tr><tr><td><code>E731</code></td><td>params</td><td>NAME&#x27;s value V lies outside its range</td><td>a value within the range</td></tr><tr><td><code>E801</code></td><td>lowering</td><td>the Scene refuses this value: its message</td><td>the assumption behind the refusal</td></tr><tr><td><code>E802</code></td><td>run</td><td>the run cannot answer this question: the reason</td><td>the stop, the event or the index to change</td></tr><tr><td><code>E451</code></td><td>types</td><td>the term NAME is of degree D in the velocities, so it is a K term (written as K&#x27;)</td><td>write K NAME = ...</td></tr><tr><td><code>E452</code></td><td>types</td><td>NAME has no term in a world of laws, which would leave it out of the run</td><td>write it as a term of the action: potential, interaction, dissipation or constraint</td></tr><tr><td><code>E453</code></td><td>types</td><td>a gravitational mass apart from the inertial mass: in our universe they are equal</td><td>give the gravitational_mass the value of mass, or bend A5.48 to run a universe where they differ</td></tr><tr><td><code>E454</code></td><td>types</td><td>a sum is sum(F, n, A, B) or sum(F, n, A), n a new name and A, B whole numbers</td><td>give the index a name of no other thing, and limits with no unit that hold no variable</td></tr><tr><td><code>E901</code></td><td>compiler</td><td>the compiler failed on this line: the exception</td><td>report it; the program may be correct</td></tr><tr><td><code>E427</code></td><td>types</td><td>the ends of R are written backwards: LOW is above HIGH</td><td>the lower end first, then the upper: LOW to HIGH UNIT, with LOW at most HIGH</td></tr><tr><td><code>E440</code></td><td>types</td><td>NAME is no particle, anchor, coordinate or function of an action&#x27;s expression</td><td>name a particle, an anchor, a coordinate, the time t, or one of distance, dot, norm, sin, cos, sqrt, exp, log</td></tr><tr><td><code>E441</code></td><td>types</td><td>the term NAME has the dimension D; a potential or lagrangian needs an energy and a dissipation needs a power</td><td>a potential and a lagrangian term are energies, J; a Rayleigh function is a power, W</td></tr><tr><td><code>E442</code></td><td>types</td><td>a potential, a constraint or a place is a function of the places and t alone (a velocity appeared)</td><td>a velocity enters a `lagrangian` term or a `dissipation`</td></tr><tr><td><code>E443</code></td><td>types</td><td>the particle NAME needs a place or a place_by, one of them</td><td>write `place` and `velocity`, or `place_by` of the coordinates and t</td></tr><tr><td><code>E444</code></td><td>types</td><td>the particle does not start on its constraint</td><td>start the particle at the rod&#x27;s length from its anchor, moving across the rod</td></tr><tr><td><code>E445</code></td><td>types</td><td>no rule eliminates this constraint yet</td><td>A1 eliminates distance(P, A) = l in a plane by an angle; or write the particle&#x27;s place_by of a coordinate</td></tr><tr><td><code>E446</code></td><td>types</td><td>a negative mass: the kinetic term is not positive definite and the energy has no floor (ill-posed)</td><td>give the mass a positive value, or bend A2.2 to run the alternate universe where masses may be negative</td></tr><tr><td><code>E447</code></td><td>types</td><td>an action&#x27;s expression holds what it cannot: a sample, a record, a member other than v and the axes</td><td>write one expression of the places, the velocities (in a lagrangian or a dissipation) and t</td></tr><tr><td><code>E448</code></td><td>types</td><td>an adaptive world needs its precision, the share of its quantities the run resolves</td><td>write `theory adaptive` with a block `precision 1e-3`</td></tr><tr><td><code>E449</code></td><td>types</td><td>a coordinate&#x27;s rate is not in its start&#x27;s unit per second</td><td>write the start in the coordinate&#x27;s unit (rad, m) and the rate in that unit per second (rad/s, m/s)</td></tr><tr><td><code>E450</code></td><td>types</td><td>a turning frame needs its rate, and a latitude on a planet&#x27;s ground in three axes</td><td>write `rate` in rad/s or name the planet; give the latitude in three axes and leave it out in a plane</td></tr><tr><td><code>E803</code></td><td>lowering</td><td>the theory T gives no spacetime</td><td>write `theory general_relativity` (the field equations evolved) or `theory tree` (the known solutions, a limit)</td></tr><tr><td><code>E804</code></td><td>lowering</td><td>a source or a geodesic comes before the spacetime</td><td>write `spacetime` before the sources</td></tr><tr><td><code>E805</code></td><td>lowering</td><td>a source comes after the metric was made from the sources</td><td>write every source before the first reading of a geodesic</td></tr><tr><td><code>E806</code></td><td>lowering</td><td>a source has a mass that is not positive</td><td>give the source a positive mass in kg</td></tr><tr><td><code>E807</code></td><td>lowering</td><td>the sources give no metric: there is no source, or the field of several sources is too strong</td><td>give one source for an exact solution, or sources with |Phi|/c^2 at most 0.1 at their surfaces</td></tr><tr><td><code>E808</code></td><td>lowering</td><td>a start that the metric does not allow: no horizon, a velocity that is not timelike, or no direction</td><td>keep a^2 + q^2 at most m^2, a speed below the local speed of light, and a direction that is not zero</td></tr><tr><td><code>E809</code></td><td>lowering</td><td>the field equations cannot be evolved for this world here: a source with matter the program does not describe, a charge at or past the mass (no horizon), a charged source with spin or test bodies, or a grid past the run&#x27;s budget</td><td>give the sources as black holes (radius 0), or choose `theory tree` for the known solutions and the weak field (a limit with its model error)</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+  <footer>
+    <span>Generated from live source registries by <code>tools/build_docs.py</code>.</span>
+    <span>
+      <a href="../project/dependency_graph.html">Dependency Graph</a> &middot;
+      <a href="../language/pipeline.html">Compiler Pipeline</a> &middot;
+      <a href="../lab/guide/index.html">Lab Guides</a> &middot;
+      <a href="../book/index.html">Volume I Monograph</a>
+    </span>
+  </footer>
+  
+<script>
+function bindTableFilter(inputId, tableId, countId) {
+  const input = document.getElementById(inputId);
+  const table = document.getElementById(tableId);
+  const count = document.getElementById(countId);
+  if (!input || !table) return;
+  const rows = Array.from(table.querySelectorAll('tbody tr'));
+  const update = () => {
+    const q = input.value.trim().toLowerCase();
+    let shown = 0;
+    for (const row of rows) {
+      const hit = !q || row.textContent.toLowerCase().includes(q);
+      row.style.display = hit ? '' : 'none';
+      if (hit) shown += 1;
+    }
+    if (count) count.textContent = shown + ' of ' + rows.length + ' shown';
+  };
+  input.addEventListener('input', update);
+  update();
+}
+</script>
+<script>bindTableFilter('c-filter','c-table','c-count');bindTableFilter('e-filter','e-table','e-count');</script>
+</body>
+</html>

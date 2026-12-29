@@ -15,6 +15,7 @@ This project builds a general physics world simulator and solver from first prin
 
 AST checks in `tests/test_architecture.py` enforce every import direction below.
 
+- `physics_engine/`: top-level installable Python facade exposing SDK, `sweep_scene`, `score_scene_candidate`, CSV/NumPy `.npy`/VTK exporters, all general C99 solvers, and `WorldState`/`WorldRunner`.
 - `mathematics/`: organized into six subpackages — `core/` (numbers, intervals, units, enforcement), `geometry/` (vectors, complex, metric, spacetime, handedness), `linalg/` (linear, matrix, operators, spectrum, lattice, heap), `special/` (angles, trig, exp, hyperbolic, Bessel, elliptic, zeta), `analysis/` (duals, symbolic, quadrature, Kronrod, ODEs, Lohner, series), and `spectral/` (FFT, statistics, Monte Carlo). Imports `math` and `mathematics` alone.
 - `physics/`: physical laws by domain, `tiers.py`, `theories/`, and `assumptions/` registries. Imports `math`, `mathematics`, and `physics` alone.
 - `simulation/`: core shell (`scene.py`, `scene_records.py`, `scene_types.py`, `world.py`, `run_cache.py`, `state_cache.py`) plus twelve subpackages — `solvers/`, `api/`, `language/` (`frontend/`, `checker/`, `lowering/`, `codegen/`, `analysis/`, `tables/`), `numrel/`, `observables/`, `mechanics/`, `spacetime/`, `epistemic/`, `mixins/`, `presets/`, `datasets/`, and `tier_assumptions/`. Imports the Python standard library, `mathematics`, `physics`, and `simulation`.
@@ -22,7 +23,7 @@ AST checks in `tests/test_architecture.py` enforce every import direction below.
 - `figures/`: standalone SVG figures. Imports the standard library, `simulation`, and `figures` alone.
 - `tools/`: 14 primary CLI entry scripts at root (`world.py`, `style.py`, `dep_graph.py`, `build_book.py`, `build_guide.py`, `book_latex.py`, `assumptions_table.py`, `language_docs.py`, `language_examples.py`, `language_stages.py`, `run_preset.py`, `screenshot.py`, `queue_run.py`, `test.sh`) plus subpackages `book/`, `language/`, `numrel/`, `bench/`, `figures_cli/`, `book_figures/`, `figlib/`, and `scene_tools/`. Reads `simulation` without computing physics.
 - `worlds/`: `.scene` programs (`tier0` to `tier7`, `action`, `fields`, `equations`, `book`, `parts`, `ideal`, `showcase`, `films`, `examples`, `collision`) plus `numrel/` scripts.
-- `docs/`: `guides/`, `project/` (`GOAL.md`, `plans/`), `book/`, `language/`, `notes/`, and `lab/`.
+- `docs/`: `site/` (graphical HTML documentation portal built by `tools/build_docs.py`), `guides/`, `project/` (`GOAL.md`, `plans/`), `book/`, `language/`, `notes/`, and `lab/`.
 
 ## Exact Commands
 
@@ -50,6 +51,7 @@ QT_QPA_PLATFORM=offscreen python3 tools/screenshot.py sandbox|guide|book <target
 python3 tools/figlib/check.py <page>
 
 # Generated artifact freshness checks (exit 1 when stale)
+python3 tools/build_docs.py --check
 python3 tools/assumptions_table.py --check
 python3 tools/build_guide.py --check
 python3 tools/build_book.py --check --jobs 8 --cache

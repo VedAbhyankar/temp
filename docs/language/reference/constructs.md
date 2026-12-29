@@ -2325,7 +2325,7 @@ Phase 2. At most once. Tier 10, assumption A10.1.
 |---|---|---|---|---|
 | theory | word: newtonian \| special \| post_newtonian \| adaptive | - | yes | - |
 | precision | quantity 1 | 1 | no | - |
-| integrator | word: rk4 \| forward_euler \| stormer_verlet \| implicit_midpoint | - | no | - |
+| integrator | word: rk4 \| rk45 \| forward_euler \| stormer_verlet \| yoshida4 \| implicit_midpoint | - | no | - |
 
 | Slot | Word | Tier | Assumption |
 |---|---|---|---|
@@ -2334,8 +2334,10 @@ Phase 2. At most once. Tier 10, assumption A10.1.
 | theory | post_newtonian | 10 | A15a.1 |
 | theory | adaptive | 10 | A19.9 |
 | integrator | rk4 | 10 | A10.7 |
+| integrator | rk45 | 10 | A10.7 |
 | integrator | forward_euler | 10 | A10.7 |
 | integrator | stormer_verlet | 10 | A10.9 |
+| integrator | yoshida4 | 10 | A10.9 |
 | integrator | implicit_midpoint | 10 | A10.8 |
 
 #### Example

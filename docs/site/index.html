@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview — Physics Engine Documentation</title>
+  <style>
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --surface-alt: #f0ece3;
+  --ink: #1b222c;
+  --muted: #526071;
+  --line: #dad3c5;
+  --accent: #1d4e89;
+  --accent-soft: #e6eef7;
+  --teal: #0f766e;
+  --teal-soft: #e4f3f1;
+  --amber: #9a5b13;
+  --amber-soft: #fbf1e1;
+  --plum: #6d2869;
+  --plum-soft: #f5ebf4;
+  --code-bg: #171c24;
+  --code-ink: #e8edf4;
+  --radius: 10px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.62;
+  font-size: 15.5px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand {
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-badge {
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+nav.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+nav.nav a {
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+nav.nav a:hover {
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-decoration: none;
+}
+nav.nav a.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 24px 72px;
+}
+.hero {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 30px 32px;
+  margin-bottom: 28px;
+}
+.hero h1 {
+  margin: 0 0 10px;
+  font-size: 31px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.hero p.lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16.5px;
+  max-width: 860px;
+}
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+.stat {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.stat .num {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.15;
+}
+.stat .lbl {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+section.block {
+  margin-top: 32px;
+}
+section.block h2 {
+  font-size: 22px;
+  letter-spacing: -0.015em;
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+section.block h3 {
+  font-size: 17px;
+  margin: 20px 0 8px;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+.card h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.card p {
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+.card .meta {
+  font-size: 12.5px;
+  color: var(--teal);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.figure-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  margin: 16px 0;
+  overflow-x: auto;
+}
+.figure-box svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+.figure-caption {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--muted);
+  text-align: center;
+}
+pre {
+  background: var(--code-bg);
+  color: var(--code-ink);
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-size: 13.2px;
+  line-height: 1.5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--surface-alt);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+}
+.hi { font-weight: 600; color: var(--ink); }
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-right: 4px;
+}
+.pill-teal { background: var(--teal-soft); color: var(--teal); }
+.pill-amber { background: var(--amber-soft); color: var(--amber); }
+.pill-plum { background: var(--plum-soft); color: var(--plum); }
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  margin: 14px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th, td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th {
+  background: var(--surface-alt);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+tr:last-child td { border-bottom: none; }
+.search-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0 8px;
+}
+.search-bar input {
+  width: 100%;
+  max-width: 420px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.search-count {
+  font-size: 13px;
+  color: var(--muted);
+}
+footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13.5px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span>Physics Engine</span>
+        <span class="brand-badge">v0.2.0</span>
+      </a>
+      <nav class="nav">
+      <a href="index.html" class="active">Overview</a>
+      <a href="mathematics.html">Mathematics</a>
+      <a href="physics.html">Physics</a>
+      <a href="simulation.html">Simulation</a>
+      <a href="language.html">.scene Language</a>
+      <a href="simulation-and-ai.html">Practical &amp; AI</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+
+    <div class="hero">
+      <h1>Physics Engine Documentation</h1>
+      <p class="lead">
+        A first-principles verified physics compiler, general numerical solver suite, and graduate-level
+        laboratory built in pure Python 3.11+ with emitted C99 and WebAssembly kernels. Every computed
+        figure carries outward-rounded binary64 interval bounds, SI dimensions, and registered assumption IDs.
+      </p>
+      <div class="stats-bar">
+        <div class="stat"><span class="num">773</span><span class="lbl">Core engine modules (0 cycles)</span></div>
+        <div class="stat"><span class="num">500</span><span class="lbl">Registered A&lt;tier&gt;.&lt;n&gt; assumptions</span></div>
+        <div class="stat"><span class="num">112</span><span class="lbl">Cited empirical datasets</span></div>
+        <div class="stat"><span class="num">469</span><span class="lbl">Standalone .scene worlds</span></div>
+        <div class="stat"><span class="num">114</span><span class="lbl">Compiler diagnostic codes</span></div>
+        <div class="stat"><span class="num">28</span><span class="lbl">Volume I monograph chapters</span></div>
+      </div>
+    </div>
+
+    <section class="block">
+      <h2>Concept-to-Code Architecture Atlas</h2>
+      <p>
+        Each package corresponds to one epistemic layer. Dependencies point strictly left to right
+        (verified by <code>tests/test_architecture.py</code> and <a href="../project/dependency_graph.html">the full file dependency graph</a>).
+        Click any layer below to walk through its physics concepts and code entry points.
+      </p>
+      <div class="figure-box">
+        
+<svg viewBox="0 0 980 430" width="980" height="430" role="img" aria-label="Concept-to-code architecture atlas">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#526071"/>
+    </marker>
+  </defs>
+  <rect x="10" y="10" width="960" height="410" rx="12" fill="#fbfaf7" stroke="#dad3c5"/>
+
+  <!-- Layer 1: Mathematics -->
+  <a href="mathematics.html">
+    <rect x="34" y="34" width="205" height="240" rx="10" fill="#e6eef7" stroke="#1d4e89" stroke-width="1.6"/>
+    <text x="50" y="62" font-size="15" font-weight="700" fill="#1d4e89">1. Mathematics</text>
+    <text x="50" y="81" font-size="12" fill="#334155">mathematics/</text>
+    <text x="50" y="108" font-size="12.5" fill="#1b222c">&#8226; Outward-rounded Quantity</text>
+    <text x="50" y="128" font-size="12.5" fill="#1b222c">&#8226; 6D SI Dimension algebra</text>
+    <text x="50" y="148" font-size="12.5" fill="#1b222c">&#8226; decide() &amp; enforce() (A0.49)</text>
+    <text x="50" y="168" font-size="12.5" fill="#1b222c">&#8226; Nested Dual AD &amp; Symbolic</text>
+    <text x="50" y="188" font-size="12.5" fill="#1b222c">&#8226; Radau IIA &amp; Lohner boxes</text>
+    <text x="50" y="208" font-size="12.5" fill="#1b222c">&#8226; FFT, Lanczos, Monte Carlo</text>
+    <text x="50" y="256" font-size="11.5" font-weight="600" fill="#1d4e89">Open Mathematics Explainer &#8594;</text>
+  </a>
+
+  <!-- Layer 2: Physics -->
+  <a href="physics.html">
+    <rect x="270" y="34" width="205" height="240" rx="10" fill="#e4f3f1" stroke="#0f766e" stroke-width="1.6"/>
+    <text x="286" y="62" font-size="15" font-weight="700" fill="#0f766e">2. Physical Laws</text>
+    <text x="286" y="81" font-size="12" fill="#334155">physics/</text>
+    <text x="286" y="108" font-size="12.5" fill="#1b222c">&#8226; 20 domain packages (T0-T19)</text>
+    <text x="286" y="128" font-size="12.5" fill="#1b222c">&#8226; Euler-Lagrange &amp; Hamilton</text>
+    <text x="286" y="148" font-size="12.5" fill="#1b222c">&#8226; Yoshida4, RK45, Verlet</text>
+    <text x="286" y="168" font-size="12.5" fill="#1b222c">&#8226; Two-axis Theory Tree</text>
+    <text x="286" y="188" font-size="12.5" fill="#1b222c">&#8226; 500 A&lt;tier&gt;.&lt;n&gt; assumptions</text>
+    <text x="286" y="208" font-size="12.5" fill="#1b222c">&#8226; Strict TIER DAG ordering</text>
+    <text x="286" y="256" font-size="11.5" font-weight="600" fill="#0f766e">Open Physics Explainer &#8594;</text>
+  </a>
+
+  <!-- Layer 3: Simulation & Language -->
+  <a href="simulation.html">
+    <rect x="506" y="34" width="215" height="240" rx="10" fill="#fbf1e1" stroke="#9a5b13" stroke-width="1.6"/>
+    <text x="522" y="62" font-size="15" font-weight="700" fill="#9a5b13">3. Solvers &amp; Compiler</text>
+    <text x="522" y="81" font-size="12" fill="#334155">simulation/</text>
+    <text x="522" y="108" font-size="12.5" fill="#1b222c">&#8226; 8-stage .scene compiler</text>
+    <text x="522" y="128" font-size="12.5" fill="#1b222c">&#8226; C99 / Python / WASM emit</text>
+    <text x="522" y="148" font-size="12.5" fill="#1b222c">&#8226; Fluid2D, Quantum, PDE C99</text>
+    <text x="522" y="168" font-size="12.5" fill="#1b222c">&#8226; SU(3) Lattice &amp; BSSN AMR</text>
+    <text x="522" y="188" font-size="12.5" fill="#1b222c">&#8226; WorldState Strang splitting</text>
+    <text x="522" y="208" font-size="12.5" fill="#1b222c">&#8226; 112 datasets (3&#963; / 5&#963;)</text>
+    <text x="522" y="256" font-size="11.5" font-weight="600" fill="#9a5b13">Open Simulation Explainer &#8594;</text>
+  </a>
+
+  <!-- Layer 4: Interfaces & AI -->
+  <a href="simulation-and-ai.html">
+    <rect x="752" y="34" width="194" height="240" rx="10" fill="#f5ebf4" stroke="#6d2869" stroke-width="1.6"/>
+    <text x="768" y="62" font-size="15" font-weight="700" fill="#6d2869">4. Surfaces &amp; AI</text>
+    <text x="768" y="81" font-size="12" fill="#334155">physics_engine/ &#183; viz/</text>
+    <text x="768" y="108" font-size="12.5" fill="#1b222c">&#8226; Python facade &amp; pip wheel</text>
+    <text x="768" y="128" font-size="12.5" fill="#1b222c">&#8226; world CLI &amp; sweep driver</text>
+    <text x="768" y="148" font-size="12.5" fill="#1b222c">&#8226; CSV, .npy v1.0, .vtk export</text>
+    <text x="768" y="168" font-size="12.5" fill="#1b222c">&#8226; physics-mcp &amp; RLVR oracle</text>
+    <text x="768" y="188" font-size="12.5" fill="#1b222c">&#8226; Browser PES1 workbench</text>
+    <text x="768" y="208" font-size="12.5" fill="#1b222c">&#8226; PySide6 desktop sandbox</text>
+    <text x="768" y="256" font-size="11.5" font-weight="600" fill="#6d2869">Open Practical &amp; AI &#8594;</text>
+  </a>
+
+  <!-- Directed arrows between layers -->
+  <line x1="239" y1="154" x2="268" y2="154" stroke="#526071" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="475" y1="154" x2="504" y2="154" stroke="#526071" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="721" y1="154" x2="750" y2="154" stroke="#526071" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Bottom horizontal band: Two architectural layers -->
+  <rect x="34" y="302" width="441" height="96" rx="10" fill="#ffffff" stroke="#1d4e89" stroke-dasharray="5 3"/>
+  <text x="50" y="328" font-size="14" font-weight="700" fill="#1d4e89">Base Default Layer: General World Solver (GOAL.md)</text>
+  <text x="50" y="350" font-size="12.5" fill="#1b222c">Arbitrary initial conditions, boundary conditions, actions, PDEs, lattice</text>
+  <text x="50" y="369" font-size="12.5" fill="#1b222c">gauge fields, and 3+1 BSSN metrics. Two-way coupling is the default.</text>
+  <text x="50" y="388" font-size="12" fill="#526071">Enforced zero third-party numeric dependencies; native speed via C99/WASM.</text>
+
+  <rect x="506" y="302" width="440" height="96" rx="10" fill="#ffffff" stroke="#0f766e" stroke-dasharray="5 3"/>
+  <text x="522" y="328" font-size="14" font-weight="700" fill="#0f766e">Opt-In Granular Layer: Pedagogy, Theories &amp; Evidence</text>
+  <text x="522" y="350" font-size="12.5" fill="#1b222c">Theory tree handovers (theory adaptive), 500 bendable assumptions,</text>
+  <text x="522" y="369" font-size="12.5" fill="#1b222c">279 cut-over presets, 112 empirical datasets, Volume I monograph.</text>
+  <text x="522" y="388" font-size="12" fill="#526071">Active only when a world program requests a named limit, preset, or dataset.</text>
+</svg>
+
+        <div class="figure-caption">Interactive concept-to-code flow across the four codebase layers and the two GOAL.md execution modes.</div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Where Every Document Lives</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="meta">docs/site/ (You are here)</div>
+          <h3>Graphical Documentation Portal</h3>
+          <p>Concept-guided visual explainers for <a href="mathematics.html">mathematics</a>, <a href="physics.html">physics</a>, <a href="simulation.html">simulation</a>, the <a href="language.html">.scene language manual</a>, and <a href="simulation-and-ai.html">practical workflows &amp; AI training</a>.</p>
+        </div>
+        <div class="card">
+          <div class="meta">docs/language/</div>
+          <h3>Language Spec, Tutorial &amp; Pipeline</h3>
+          <p>Nine-chapter <a href="../language/tutorial/README.md">tutorial</a>, formal <a href="../language/specification.md">specification</a>, generated reference tables, and the <a href="../language/pipeline.html">interactive 8-stage compiler pipeline</a>.</p>
+        </div>
+        <div class="card">
+          <div class="meta">docs/project/</div>
+          <h3>Goal, Architecture &amp; Dependency Graph</h3>
+          <p>Governing <a href="../project/GOAL.md">GOAL.md</a>, <a href="../project/ARCHITECTURE.md">ARCHITECTURE.md</a>, <a href="../project/mathematics_map.md">mathematics map</a>, and the <a href="../project/dependency_graph.html">zoomable 1,159-file module dependency graph</a>.</p>
+        </div>
+        <div class="card">
+          <div class="meta">docs/book/</div>
+          <h3>Volume I Graduate Monograph</h3>
+          <p>Self-contained graduate textbook (<a href="../book/index.html">45 HTML chapters</a> and <code>docs/book/latex/volume1.tex</code>) with formal proofs, worked numerical examples, interactive applets, and problems.</p>
+        </div>
+        <div class="card">
+          <div class="meta">docs/lab/guide/</div>
+          <h3>Interactive Lab &amp; Tier Guides</h3>
+          <p>Twenty <a href="../lab/guide/index.html">interactive lab guide pages</a> covering correctness proofs and Tiers 0 through 13b, paired with <code>docs/notes/tier_notes/</code> and <code>simulation/presets/explainers/</code>.</p>
+        </div>
+        <div class="card">
+          <div class="meta">web/workbench/ &amp; viz/</div>
+          <h3>Browser Workbench &amp; Desktop Sandbox</h3>
+          <p>Run <code>world serve</code> to open the browser workbench streaming binary <code>PES1</code> trajectories, or launch <code>python3 -m viz</code> for the PySide6 desktop sandbox.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Five-Minute Quickstart</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Install &amp; CLI</h3>
+          <pre><code>pip install -e .                 # pure stdlib core + world + physics-mcp
+pip install -e ".[viz,dev]"      # add PySide6 sandbox + pytest + black
+
+world check worlds/action/ROD_PENDULUM.scene
+world run worlds/action/ROD_PENDULUM.scene --backend emitted-c
+world sweep worlds/action/DAMPED_OSCILLATOR.scene --param step --values "0.004 s,0.002 s,0.001 s"
+world verify worlds/action/ROD_PENDULUM.scene --conservation
+world serve                      # local browser workbench on :8765</code></pre>
+        </div>
+        <div class="card">
+          <h3>Python Facade</h3>
+          <pre><code>import physics_engine as pe
+
+res = pe.run_file("worlds/action/ROD_PENDULUM.scene")
+print(res.stop, res.answers)
+
+fluid = pe.FluidProjection2D.taylor_green(32, 32, nu=0.01)
+fluid.step(dt=0.005, steps=50)
+pe.export_vtk("vorticity.vtk", {"vorticity": fluid.vorticity()}, shape=(fluid.ny, fluid.nx))
+pe.export_npy("pressure.npy", fluid.pressure_field(), shape=(fluid.ny, fluid.nx))</code></pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <footer>
+    <span>Generated from live source registries by <code>tools/build_docs.py</code>.</span>
+    <span>
+      <a href="../project/dependency_graph.html">Dependency Graph</a> &middot;
+      <a href="../language/pipeline.html">Compiler Pipeline</a> &middot;
+      <a href="../lab/guide/index.html">Lab Guides</a> &middot;
+      <a href="../book/index.html">Volume I Monograph</a>
+    </span>
+  </footer>
+  
+</body>
+</html>

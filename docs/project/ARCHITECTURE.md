@@ -29,7 +29,9 @@ entire 1,159-file repository (`tools/dep_graph.py`: 0 SCCs, 57 circled module cl
 - `mathematics/` (6 subpackages, 0 loose root files, 0 cycles): `core/` (outward-rounded arithmetic with interned `Dimension` singletons and direct C-descriptor `Quantity` slots, intervals, units, enforcement), `geometry/` (vectors, complex numbers, metrics, Minkowski spacetime, handedness), `linalg/` (linear systems, matrices, operators, spectra, lattices, heaps), `special/` (angles, trig, exp, hyperbolic, Bessel, elliptic, zeta), `analysis/` (duals, symbolic calculus, quadrature, Kronrod, stiff ODEs, Lohner, discrete series), and `spectral/` (FFT, statistics, Monte Carlo).
 - `simulation/` (12 subpackages + 6 core root files `scene.py`, `scene_records.py`, `scene_types.py`, `world.py`, `state_cache.py`, `run_cache.py`):
   - `solvers/` (15 files, 0 cycles): `action_ir`, `codegen`, `field_grid`, `state` (`WorldState`, 8 `Term` adapters, `PES1`), `action_world` (picklable `_ParticlePlaces` and `_ParticlePotential` callables), `field_world`, `field_equation`, `fluid_projection`, `quantum_c99`, `equation_world`, `field_ensemble`, `gauge_ensemble`, `spacetime_evolved`, `handover`.
-  - `api/` (5 files, 0 cycles): `sdk`, `cli`, `mcp_server`, `server` (local `PES1` web workbench paired with `web/workbench/index.html`).
+  - `api/` (8 files, 0 cycles): `sdk`, `cli`, `mcp_server`, `server` (local `PES1` web workbench paired with `web/workbench/index.html`), `sweep` (parameter/step sweeps and Richardson convergence), `exporters` (CSV, NumPy `.npy` v1.0, VTK Structured Points), and `verifier` (deterministic `[0.0, 1.0]` RLVR candidate grader).
+- `physics_engine/`: top-level installable Python facade re-exporting SDK, sweeps, RLVR verifier, scientific exporters, all general C99 solvers, and `WorldState`/`WorldRunner`.
+- `docs/site/`: offline graphical HTML documentation portal built by `tools/build_docs.py` (`--check` verified).
   - `language/` (5 stage subpackages + `pipeline.py`, `stages.py`, `tables/`, 0 cycles): `frontend/` (lex, parse, AST, diagnostics, fmt, tables), `checker/` (types, units, stance, expressions, evaluate), `lowering/` (form, lower, action, handover, toolchain), `codegen/` (C99/Python/WASM interval emit + `ilsolve`), `analysis/` (run, answers, principles, regime).
   - `numrel/` (14 files, 0 cycles): OpenMP C99 BSSN, AMR (`Forest`), punctures, horizons, GRHD, symbolic matter fields.
   - `observables/` (23 files, 0 cycles): `reading_core`, `readings`, `system_readings`, `handedness`, and domain reading extractors.
@@ -92,9 +94,9 @@ Full setup guide: `docs/guides/mcp-and-sdk.md`.
 
 ### CLI (`world` / `python3 -m simulation.api.cli`)
 
-Subcommands: `check`, `run`, `emit` (`--target c|python|wasm`), `principles`, `theory`,
-`assumptions`, `datasets`, `tree`, `worlds`, `mcp`, and `serve` (`--host`, `--port`). Every query
-subcommand supports `--json`.
+Subcommands: `check`, `run`, `emit` (`--target c|python|wasm`), `sweep`, `verify`, `principles`,
+`theory`, `assumptions`, `datasets`, `tree`, `worlds`, `mcp`, and `serve` (`--host`, `--port`).
+Every query subcommand supports `--json`.
 
 ### Local Web Workbench (`world serve` / `simulation/api/server.py`)
 
@@ -107,6 +109,7 @@ JavaScript via `DataView`.
 ### MCP Stdio Server (`physics-mcp` / `python3 -m simulation.api.mcp_server`)
 
 Synchronous single-threaded JSON-RPC 2.0 server (`A0.49` compliant) supporting both NDJSON and
-`Content-Length` framed stdio transport. Exposes 8 tools (`physics_check`, `physics_run`,
-`physics_principles`, `physics_theory`, `physics_emit`, `physics_assumptions`, `physics_datasets`,
-`physics_theory_tree`) and 2 resources (`physics://theory-tree`, `physics://language-grammar`).
+`Content-Length` framed stdio transport. Exposes 10 tools (`physics_check`, `physics_run`,
+`physics_principles`, `physics_theory`, `physics_emit`, `physics_sweep`,
+`physics_verify_candidate`, `physics_assumptions`, `physics_datasets`, `physics_theory_tree`)
+and 2 resources (`physics://theory-tree`, `physics://language-grammar`).

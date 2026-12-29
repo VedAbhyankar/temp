@@ -1,56 +1,62 @@
 # Physics engine from scratch
 
-This project builds a physics engine in Python, one tier at a time. Each tier starts with a scenario that the tier
-before it cannot do. The tiers go from motion on a line to quantum fields, cosmology and the stars.
+A first-principles verified physics compiler, general numerical solver suite, and graduate-level laboratory built in
+Python 3.11+ with emitted C99 and WebAssembly kernels.
 
-Every number in the engine has a unit and a range. The range holds each value that the inputs allow, with the
-rounding. Each assumption has an id, and the code that enforces it cites that id. A test checks each assumption.
+Every computed number carries an SI dimension and an outward-rounded binary64 interval (`A0.7`) or an explicit
+estimate label. Every physical precondition cites a registered `A<tier>.<n>` assumption on the line of its check
+(`A0.49`).
 
-Read these documents first:
+Start here:
 
-- `AGENTS.md`: the rules of the project.
-- `Physics Engine From Scratch — Tiered Build Specification.md`: the scope of each tier.
-- `HANDOVER.md`: the ideas to know, the open work, and how the owner works.
-- `docs/project/plans/status.md`: the status of each tier and the work that is open.
+- Graphical documentation portal: [docs/site/index.html](docs/site/index.html) (overview, mathematics, physics,
+  simulation, `.scene` language reference, packaging, MCP, and small-model training).
+- Governing specification and rules: [docs/project/GOAL.md](docs/project/GOAL.md) and [AGENTS.md](AGENTS.md).
+- Interactive module dependency graph (0 cycles across all tracked files):
+  [docs/project/dependency_graph.html](docs/project/dependency_graph.html).
+- Language specification, tutorial, and 8-stage pipeline:
+  [docs/language/specification.md](docs/language/specification.md),
+  [docs/language/pipeline.html](docs/language/pipeline.html), and
+  [docs/language/tutorial/README.md](docs/language/tutorial/README.md).
+- Volume I graduate monograph: [docs/book/index.html](docs/book/index.html).
+- Lab guide pages: [docs/lab/guide/index.html](docs/lab/guide/index.html).
 
-## The layout
-
-```
-mathematics/      what is true of numbers, vectors and functions, whatever they measure
-physics/          the laws, by subject; each module declares the tier that adds it
-simulation/       the Scene, the World, the readings, the presets, the datasets and the scene language
-viz/              the sandbox (PySide6): it reads the simulation and computes no physics
-tests/            one module per tier and scenario; test_architecture.py checks the imports
-tools/            the builders, the audits and the checks; tools/README.md lists them
-worlds/           the worlds written in the scene language
-docs/             the book, the lab, the notes, the project and the guides; docs/README.md is the map
-```
-
-Each package has a README: [mathematics/README.md](mathematics/README.md), [physics/README.md](physics/README.md),
-[simulation/README.md](simulation/README.md), [viz/README.md](viz/README.md), [tests/README.md](tests/README.md) and
-[worlds/README.md](worlds/README.md).
-
-## Running it
-
-The engine and the simulation use Python 3.11 or later and the standard library. The tests use pytest, and the
-sandbox uses PySide6. `pyproject.toml` gives the versions.
+## Package layout
 
 ```
-pip install pytest pyside6
-python3 -m viz                             # the sandbox
-python3 -m viz --preset BALL_DROP          # the sandbox with a preset
-python3 -m viz.lessons                     # the lesson of each tier beside a live scene
-python3 tools/world.py run FILE.scene      # a world in the scene language
-python3 -m pytest tests/test_tier0_ball_drop.py   # the tests of one file
+physics_engine/   top-level Python facade (SDK, sweeps, C99 solvers, exporters, RLVR verifier)
+mathematics/      six subpackages: core, geometry, linalg, special, analysis, spectral
+physics/          twenty domain packages (Tiers 0 to 19), theories/ tree, and assumptions/ registry
+simulation/       Scene shell, 8-stage .scene language compiler, C99/WASM solvers, numrel/, API/MCP,
+                  observables, epistemic data engine, presets, and 112 cited empirical datasets
+viz/              PySide6 desktop sandbox (reads simulation alone, computes zero physics)
+web/workbench/    browser workbench streaming binary PES1 trajectories from `world serve`
+figures/          standalone SVG figures
+worlds/           489 .scene world programs and reusable parts/
+tools/            builders, verification gates, corpus exporter, and CLI helpers (tools/README.md)
+tests/            scoped tier, solver, compiler, API, architecture, and style test modules
+docs/             site/, language/, project/, lab/, notes/, guides/, and book/ (docs/README.md)
 ```
 
-Run the tests of the files that you change. `tools/README.md` tells how to run the full suite.
+Package explainers: [mathematics/README.md](mathematics/README.md), [physics/README.md](physics/README.md),
+[simulation/README.md](simulation/README.md), [viz/README.md](viz/README.md),
+[tests/README.md](tests/README.md), and [worlds/README.md](worlds/README.md).
 
-## Where to read more
+## Install and run
 
-- The lesson of each tier: `docs/notes/tier_notes/tierN.md`.
-- The sandbox's controls and the tests of each tier: `docs/lab/sandbox.md`.
-- The scene language: `docs/language/README.md`.
-- The book: `docs/book/index.html`.
-- The guide pages: `docs/lab/guide/index.html`.
-- The plans, the decisions and the owner's notes: `docs/project/plans/README.md`.
+Core solvers, the `.scene` compiler, CLI (`world`), and MCP server (`physics-mcp`) use Python 3.11+ and the
+standard library with zero third-party numeric dependencies.
+
+```bash
+pip install -e .                                       # core library + `world` and `physics-mcp`
+pip install -e ".[viz,dev]"                            # add PySide6 sandbox, pytest, and black
+
+world check worlds/action/ROD_PENDULUM.scene
+world run worlds/action/ROD_PENDULUM.scene --backend emitted-c
+world sweep worlds/action/DAMPED_OSCILLATOR.scene --param step --values "0.004 s,0.002 s,0.001 s"
+world verify worlds/action/ROD_PENDULUM.scene --conservation
+world serve                                            # browser workbench at http://127.0.0.1:8765/
+physics-mcp                                            # stdio JSON-RPC 2.0 MCP server
+python3 -m viz                                         # PySide6 desktop sandbox
+tools/test.sh tests/test_sdk_and_mcp.py tests/test_architecture.py tests/test_style.py
+```

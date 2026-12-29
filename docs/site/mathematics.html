@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mathematics — Physics Engine Documentation</title>
+  <style>
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --surface-alt: #f0ece3;
+  --ink: #1b222c;
+  --muted: #526071;
+  --line: #dad3c5;
+  --accent: #1d4e89;
+  --accent-soft: #e6eef7;
+  --teal: #0f766e;
+  --teal-soft: #e4f3f1;
+  --amber: #9a5b13;
+  --amber-soft: #fbf1e1;
+  --plum: #6d2869;
+  --plum-soft: #f5ebf4;
+  --code-bg: #171c24;
+  --code-ink: #e8edf4;
+  --radius: 10px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.62;
+  font-size: 15.5px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand {
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-badge {
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+nav.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+nav.nav a {
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+nav.nav a:hover {
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-decoration: none;
+}
+nav.nav a.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 24px 72px;
+}
+.hero {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 30px 32px;
+  margin-bottom: 28px;
+}
+.hero h1 {
+  margin: 0 0 10px;
+  font-size: 31px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.hero p.lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16.5px;
+  max-width: 860px;
+}
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+.stat {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.stat .num {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.15;
+}
+.stat .lbl {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+section.block {
+  margin-top: 32px;
+}
+section.block h2 {
+  font-size: 22px;
+  letter-spacing: -0.015em;
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+section.block h3 {
+  font-size: 17px;
+  margin: 20px 0 8px;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+.card h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.card p {
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+.card .meta {
+  font-size: 12.5px;
+  color: var(--teal);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.figure-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  margin: 16px 0;
+  overflow-x: auto;
+}
+.figure-box svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+.figure-caption {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--muted);
+  text-align: center;
+}
+pre {
+  background: var(--code-bg);
+  color: var(--code-ink);
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-size: 13.2px;
+  line-height: 1.5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--surface-alt);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+}
+.hi { font-weight: 600; color: var(--ink); }
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-right: 4px;
+}
+.pill-teal { background: var(--teal-soft); color: var(--teal); }
+.pill-amber { background: var(--amber-soft); color: var(--amber); }
+.pill-plum { background: var(--plum-soft); color: var(--plum); }
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  margin: 14px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th, td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th {
+  background: var(--surface-alt);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+tr:last-child td { border-bottom: none; }
+.search-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0 8px;
+}
+.search-bar input {
+  width: 100%;
+  max-width: 420px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.search-count {
+  font-size: 13px;
+  color: var(--muted);
+}
+footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13.5px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span>Physics Engine</span>
+        <span class="brand-badge">v0.2.0</span>
+      </a>
+      <nav class="nav">
+      <a href="index.html">Overview</a>
+      <a href="mathematics.html" class="active">Mathematics</a>
+      <a href="physics.html">Physics</a>
+      <a href="simulation.html">Simulation</a>
+      <a href="language.html">.scene Language</a>
+      <a href="simulation-and-ai.html">Practical &amp; AI</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+
+    <div class="hero">
+      <h1>Mathematics Layer (<code>mathematics/</code>)</h1>
+      <p class="lead">
+        Pure mathematical objects that know nothing about specific physical laws. Imports only Python's
+        <code>math</code> module and itself (51 modules across six focused subpackages).
+        Every numerical claim in the engine inherits its correctness from this foundation.
+      </p>
+    </div>
+
+    <section class="block">
+      <h2>1. Proven Quantities, Dimensions, and Refusal Gates</h2>
+      <p>
+        Standard floating-point code silently discards rounding error and mixes units. In
+        <code>mathematics/core/</code>, every measurement is an immutable <code>Quantity</code> holding a nominal
+        value, an outward-rounded interval <code>[lower, upper]</code>, and a six-dimensional SI exponent vector.
+        Arithmetic switches between proven intervals and fast float64 explicitly per run via <code>core/numbers.py</code>.
+      </p>
+      <div class="figure-box">
+        
+<svg viewBox="0 0 960 280" width="960" height="280" role="img" aria-label="Outward-rounded Quantity and tri-state decide diagram">
+  <defs>
+    <marker id="arr-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4e89"/>
+    </marker>
+  </defs>
+  <rect x="8" y="8" width="944" height="264" rx="12" fill="#fbfaf7" stroke="#dad3c5"/>
+
+  <!-- Quantity box -->
+  <rect x="28" y="34" width="275" height="212" rx="10" fill="#e6eef7" stroke="#1d4e89" stroke-width="1.5"/>
+  <text x="44" y="60" font-size="14.5" font-weight="700" fill="#1d4e89">Quantity (core/quantity.py)</text>
+  <text x="44" y="86" font-size="12.5" fill="#1b222c">Every physical number carries:</text>
+  <line x1="52" y1="126" x2="275" y2="126" stroke="#1b222c" stroke-width="2"/>
+  <line x1="88" y1="114" x2="88" y2="138" stroke="#1d4e89" stroke-width="3"/>
+  <line x1="236" y1="114" x2="236" y2="138" stroke="#1d4e89" stroke-width="3"/>
+  <rect x="88" y="119" width="148" height="14" fill="#1d4e89" opacity="0.22"/>
+  <circle cx="162" cy="126" r="4.5" fill="#1d4e89"/>
+  <text x="72" y="155" font-size="11.5" fill="#1d4e89">lower (FE_DOWN)</text>
+  <text x="148" y="111" font-size="11.5" fill="#1b222c">value</text>
+  <text x="206" y="155" font-size="11.5" fill="#1d4e89">upper (FE_UP)</text>
+  <text x="44" y="186" font-size="12.5" fill="#1b222c">+ Dimension (L, T, M, I, &#920;, N)</text>
+  <text x="44" y="206" font-size="12.5" fill="#1b222c">+ Epistemic label: proven | estimated</text>
+  <text x="44" y="226" font-size="12" fill="#526071">Guarantee A0.7: true real value &#8712; [lower, upper]</text>
+
+  <!-- Arrow 1 -->
+  <line x1="303" y1="140" x2="342" y2="140" stroke="#1d4e89" stroke-width="2" marker-end="url(#arr-m)"/>
+
+  <!-- decide() box -->
+  <rect x="344" y="34" width="278" height="212" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="360" y="60" font-size="14.5" font-weight="700" fill="#0f766e">Tri-State decide() (A0.11)</text>
+  <text x="360" y="84" font-size="12.5" fill="#1b222c">Comparing [a-, a+] &lt; [b-, b+]:</text>
+  <rect x="360" y="98" width="246" height="36" rx="6" fill="#e4f3f1"/>
+  <text x="370" y="121" font-size="12.5" fill="#0f766e">a+ &lt; b-  &#8594;  TRUE (disjoint left)</text>
+  <rect x="360" y="142" width="246" height="36" rx="6" fill="#fdecec"/>
+  <text x="370" y="165" font-size="12.5" fill="#991b1b">a- &#8805; b+  &#8594;  FALSE (disjoint right)</text>
+  <rect x="360" y="186" width="246" height="44" rx="6" fill="#fbf1e1"/>
+  <text x="370" y="205" font-size="12.5" fill="#9a5b13">Overlap  &#8594;  UNDECIDED</text>
+  <text x="370" y="222" font-size="11.5" fill="#526071">bool(UNDECIDED) raises TypeError</text>
+
+  <!-- Arrow 2 -->
+  <line x1="622" y1="140" x2="660" y2="140" stroke="#1d4e89" stroke-width="2" marker-end="url(#arr-m)"/>
+
+  <!-- enforce() box -->
+  <rect x="662" y="34" width="268" height="212" rx="10" fill="#f5ebf4" stroke="#6d2869" stroke-width="1.5"/>
+  <text x="678" y="60" font-size="14.5" font-weight="700" fill="#6d2869">enforce() Gate (A0.49)</text>
+  <text x="678" y="86" font-size="12.5" fill="#1b222c">core/enforcement.py</text>
+  <text x="678" y="114" font-size="12.5" fill="#1b222c">Every physical precondition check</text>
+  <text x="678" y="134" font-size="12.5" fill="#1b222c">cites its registered assumption ID</text>
+  <text x="678" y="154" font-size="12.5" fill="#1b222c">on the line of the check.</text>
+  <rect x="678" y="174" width="236" height="52" rx="6" fill="#ffffff" stroke="#d8bfd8"/>
+  <text x="688" y="195" font-size="12" font-family="monospace" fill="#1b222c">enforce(mass &gt; 0, "A2.2",</text>
+  <text x="688" y="213" font-size="12" font-family="monospace" fill="#1b222c">        "mass must be positive")</text>
+</svg>
+
+        <div class="figure-caption">Data flow from an outward-rounded Quantity through tri-state interval logic into A0.49 assumption enforcement.</div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>2. Differentiation, Symbolic Derivation, and Enclosures</h2>
+      <p>
+        Because physical laws enter the engine as actions, Lagrangians, Hamiltonians, or PDE expressions,
+        <code>mathematics/analysis/</code> supplies both symbolic differentiation and forward-mode nested
+        <code>Dual</code> numbers that work seamlessly over interval <code>Quantity</code> objects.
+      </p>
+      <div class="figure-box">
+        
+<svg viewBox="0 0 960 210" width="960" height="210" role="img" aria-label="Calculus, symbolic, ODE, and Lohner enclosure flow">
+  <defs>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#526071"/>
+    </marker>
+  </defs>
+  <rect x="8" y="8" width="944" height="194" rx="12" fill="#fbfaf7" stroke="#dad3c5"/>
+
+  <rect x="28" y="34" width="196" height="142" rx="9" fill="#ffffff" stroke="#1d4e89" stroke-width="1.4"/>
+  <text x="42" y="60" font-size="14" font-weight="700" fill="#1d4e89">Symbolic AST</text>
+  <text x="42" y="80" font-size="11.5" fill="#526071">analysis/symbolic.py</text>
+  <text x="42" y="106" font-size="12.5" fill="#1b222c">Differentiates actions L,</text>
+  <text x="42" y="125" font-size="12.5" fill="#1b222c">field densities, and PDEs</text>
+  <text x="42" y="144" font-size="12.5" fill="#1b222c">into exact expressions.</text>
+
+  <line x1="224" y1="105" x2="256" y2="105" stroke="#526071" stroke-width="1.8" marker-end="url(#arr-a)"/>
+
+  <rect x="258" y="34" width="206" height="142" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
+  <text x="272" y="60" font-size="14" font-weight="700" fill="#0f766e">Nested Dual AD</text>
+  <text x="272" y="80" font-size="11.5" fill="#526071">analysis/calculus.py, slopes.py</text>
+  <text x="272" y="106" font-size="12.5" fill="#1b222c">Exact gradients, Jacobians,</text>
+  <text x="272" y="125" font-size="12.5" fill="#1b222c">and Hessians over both</text>
+  <text x="272" y="144" font-size="12.5" fill="#1b222c">floats and Quantity ranges.</text>
+
+  <line x1="464" y1="105" x2="496" y2="105" stroke="#526071" stroke-width="1.8" marker-end="url(#arr-a)"/>
+
+  <rect x="498" y="34" width="206" height="142" rx="9" fill="#ffffff" stroke="#9a5b13" stroke-width="1.4"/>
+  <text x="512" y="60" font-size="14" font-weight="700" fill="#9a5b13">Quadrature &amp; Stiff ODE</text>
+  <text x="512" y="80" font-size="11.5" fill="#526071">analysis/kronrod.py, odes.py</text>
+  <text x="512" y="106" font-size="12.5" fill="#1b222c">Gauss-Kronrod integration</text>
+  <text x="512" y="125" font-size="12.5" fill="#1b222c">and L-stable Radau IIA for</text>
+  <text x="512" y="144" font-size="12.5" fill="#1b222c">stiff multi-scale dynamics.</text>
+
+  <line x1="704" y1="105" x2="736" y2="105" stroke="#526071" stroke-width="1.8" marker-end="url(#arr-a)"/>
+
+  <rect x="738" y="34" width="194" height="142" rx="9" fill="#ffffff" stroke="#6d2869" stroke-width="1.4"/>
+  <text x="752" y="60" font-size="14" font-weight="700" fill="#6d2869">Lohner QR Enclosure</text>
+  <text x="752" y="80" font-size="11.5" fill="#526071">analysis/lohner.py</text>
+  <text x="752" y="106" font-size="12.5" fill="#1b222c">Propagates rotated boxes</text>
+  <text x="752" y="125" font-size="12.5" fill="#1b222c">to contain wrapping drift</text>
+  <text x="752" y="144" font-size="12.5" fill="#1b222c">and measure Lyapunov time.</text>
+</svg>
+
+        <div class="figure-caption">How symbolic expressions, dual numbers, quadrature, stiff ODEs, and Lohner QR boxes fit together.</div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>3. Subpackage Guide &amp; Reading Order</h2>
+      <p>
+        Recommended reading order through the code: <code>core/quantity.py</code> &rarr; <code>core/numbers.py</code>
+        &rarr; <code>geometry/vector.py</code> &rarr; <code>linalg/matrix.py</code> &rarr; <code>analysis/calculus.py</code>
+        &rarr; <code>analysis/symbolic.py</code>. See also the theorem-level index in
+        <a href="../project/mathematics_map.md">docs/project/mathematics_map.md</a>.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Subpackage</th><th>Modules</th><th>Mathematical Concepts</th><th>Key Files</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>mathematics/core/</code></td><td>13</td><td><span class="hi">Numbers, intervals, dimensions, units, enforcement</span><br>Outward-rounded binary64 arithmetic, 6D SI dimensions, tri-state decide(), and A0.49 refusal gates.</td><td><code>quantity.py, numbers.py, rounding.py, enclosure.py, enforcement.py, units_*.py</code></td></tr><tr><td><code>mathematics/geometry/</code></td><td>7</td><td><span class="hi">Vectors, complex space, metrics, Minkowski spacetime</span><br>Dimensional Euclidean and Lorentzian geometry, dot/cross products, frame handedness, spacetime intervals.</td><td><code>vector.py, complex_vector.py, metric.py, spacetime.py, handedness.py</code></td></tr><tr><td><code>mathematics/linalg/</code></td><td>6</td><td><span class="hi">Linear solvers, matrices, operators, spectra, lattices</span><br>LU/QR/Cholesky/GMRES linear solves, Hermitian eigensolvers, sparse operators, periodic lattices.</td><td><code>linear.py, matrix.py, operators.py, spectrum.py, lattice.py, heap.py</code></td></tr><tr><td><code>mathematics/special/</code></td><td>12</td><td><span class="hi">Elementary and special functions with interval enclosures</span><br>Proven range-enclosing trig, exp, log, Bessel J/Y/I, complete elliptic integrals, Riemann zeta.</td><td><code>angles.py, trigonometric.py, exponential.py, hyperbolic.py, bessel.py, elliptic.py, zeta.py</code></td></tr><tr><td><code>mathematics/analysis/</code></td><td>10</td><td><span class="hi">Dual AD, symbolic expressions, quadrature, ODEs, Lohner</span><br>Exact automatic differentiation, symbolic manipulation, Gauss-Kronrod, Radau IIA, QR box enclosures.</td><td><code>calculus.py, slopes.py, symbolic.py, quadrature.py, kronrod.py, odes.py, lohner.py, series.py</code></td></tr><tr><td><code>mathematics/spectral/</code></td><td>3</td><td><span class="hi">Fourier analysis, statistics, Monte Carlo, sensitivity</span><br>Radix-2/Bluestein FFT, weighted regression, jackknife/bootstrap, Markov-chain sampling, Sobol/local sensitivity.</td><td><code>fft.py, statistics.py, montecarlo.py, sensitivity.py</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+  <footer>
+    <span>Generated from live source registries by <code>tools/build_docs.py</code>.</span>
+    <span>
+      <a href="../project/dependency_graph.html">Dependency Graph</a> &middot;
+      <a href="../language/pipeline.html">Compiler Pipeline</a> &middot;
+      <a href="../lab/guide/index.html">Lab Guides</a> &middot;
+      <a href="../book/index.html">Volume I Monograph</a>
+    </span>
+  </footer>
+  
+</body>
+</html>
