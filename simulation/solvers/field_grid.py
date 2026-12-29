@@ -99,14 +99,17 @@ def derivative_symbol(f: str, orders) -> str:
 
 
 def place_symbol(body: str, i: int) -> str:
+    """Canonical symbolic name `X_<body>_<i>` for position coordinate `i` of coupled particle `body`."""
     return f"X_{body}_{i}"
 
 
 def velocity_symbol(body: str, i: int) -> str:
+    """Canonical symbolic name `V_<body>_<i>` for velocity coordinate `i` of coupled particle `body`."""
     return f"V_{body}_{i}"
 
 
 def sample_symbol(component: str, body: str) -> str:
+    """Canonical symbolic name `S_<component>_<body>` for field `component` sampled at particle `body`."""
     return f"S_{component}_{body}"
 
 

@@ -155,6 +155,7 @@ def islands(bodies, constraints):
 
 
 def static(body):
+    """Whether `body` is a `StaticBody` whose velocity remains zero under constraint impulses (A7.8)."""
     return isinstance(body, StaticBody)
 
 

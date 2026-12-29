@@ -48,17 +48,13 @@ The calculus of Newton, Leibniz and the Bernoullis, and the equation of motion E
 - Interlude C. Solving many contacts at once
 - Chapter 16. Fluids
 
-## From the earlier edition, being rewritten
-
-The pages from here on are the earlier edition. They are rewritten in the order of the outline, and each one rewritten takes its place above this line.
-
-## Part VI. The principle of least action
+## Part III. The principle of least action
 
 Mechanics rewritten from one principle, and what it says about the long run.
 
 - Interlude D. Geometry of numerical integration
 
-## Part VII. Fields
+## Part IV. Fields
 
 Charges, currents and light, and the end of action at a distance.
 
@@ -68,21 +64,21 @@ Charges, currents and light, and the end of action at a distance.
 - Chapter 20. Optics
 - Interlude E. Fields on a grid
 
-## Part VIII. Many bodies
+## Part V. Many bodies
 
 Temperature, pressure and the arrow of time from bodies too many to follow one by one.
 
 - Chapter 21. Temperature and pressure
 - Chapter 22. Entropy and time's arrow
 
-## Part IX. Relativity
+## Part VI. Relativity
 
 One speed for every observer, and mechanics rebuilt on it.
 
 - Chapter 23. The same speed for everyone
 - Chapter 24. Spacetime dynamics
 
-## Part X. Gravitation as geometry
+## Part VII. Gravitation as geometry
 
 Clocks that run at different rates at different heights, orbits that turn, light that bends and is delayed, and waves that carry gravity at the speed of light.
 
@@ -92,14 +88,14 @@ Clocks that run at different rates at different heights, orbits that turn, light
 - Chapter 28. Gravitational waves
 - Interlude F. Curvature
 
-## Part XI. Continua and waves
+## Part VIII. Continua and waves
 
 Matter as a field: diffusion, sound, and elastic waves.
 
 - Chapter 29. Diffusion
 - Chapter 30. Sound and elastic waves
 
-## Part XII. The quanta, fields, and the cosmos
+## Part IX. The quanta, fields, and the cosmos
 
 Light that comes in quanta, matter that comes as waves, atoms, spin, nuclei, relativistic quantum fields, and the stars and expanding universe they build.
 

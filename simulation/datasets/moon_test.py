@@ -122,6 +122,7 @@ def _astronomers_mean(tycho_corrected):
 
 
 def newton_period():
+    """Newton's sidereal lunar period from *Principia* Book III Prop. IV (27 d 7 h 43 min), in seconds."""
     days, hours, minutes = (decimal(text, DIMENSIONLESS) for text in NEWTON_PERIOD)
     return (days * decimal("86400", SECOND) + hours * decimal("3600", SECOND)
             + minutes * decimal("60", SECOND))  # fmt: skip

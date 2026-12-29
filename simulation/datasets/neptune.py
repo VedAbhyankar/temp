@@ -115,6 +115,7 @@ def degrees(whole, minutes):
 
 
 def mass_over_sun(name):
+    """Planet-to-Sun mass ratio M_planet / M_Sun for planet `name` from Le Verrier's table (dimensionless)."""
     top, bottom = ELEMENTS[name]["mass_over_sun"]
     return float(top) / float(bottom)
 

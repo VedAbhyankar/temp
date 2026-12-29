@@ -502,6 +502,7 @@ def _write_stdio_message(stream, payload: dict[str, Any], mode: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run the stdio JSON-RPC Model Context Protocol server loop until EOF and return 0."""
     _ = argv
     server = MCPServer()
     stdin = sys.stdin.buffer

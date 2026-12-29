@@ -177,6 +177,7 @@ def two_masses(n=41):
 
 
 def table():
+    """Run the benchmark general-relativity checks (Mercury, deflection, Shapiro, ISCO, GP-B, Poisson) and return rows."""
     rows = []
     adv, err, inp = mercury()
     rows.append(("Mercury's perihelion advance (\"/century)", f"{adv:.4f}", f"step doubling {abs(err):.1e}; inputs "

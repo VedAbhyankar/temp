@@ -68,18 +68,22 @@ ZERO_R, ONE_R = (0, 1), (1, 1)
 
 
 def r_add(a, b):
+    """Exact sum a + b of two reduced rational pairs (p, q)."""
     return rational(a[0] * b[1] + b[0] * a[1], a[1] * b[1])
 
 
 def r_mul(a, b):
+    """Exact product a * b of two reduced rational pairs (p, q)."""
     return rational(a[0] * b[0], a[1] * b[1])
 
 
 def r_neg(a):
+    """Exact additive inverse -a of a reduced rational pair (p, q)."""
     return (-a[0], a[1])
 
 
 def r_inv(a):
+    """Exact multiplicative inverse 1 / a of a nonzero rational pair (p, q)."""
     return rational(a[1], a[0])
 
 
@@ -91,6 +95,7 @@ def r_pow(a, n):
 
 
 def r_is_integer(a):
+    """Whether the reduced rational pair (p, q) represents an exact integer (q == 1)."""
     return a[1] == 1
 
 
@@ -134,6 +139,7 @@ ONE = number(1)
 
 
 def variable(name):
+    """Symbolic expression representing a single named variable with coefficient 1."""
     return ("sum", ((ONE_R, ((("var", name), ONE_R),)),))
 
 
@@ -237,10 +243,12 @@ def add(*parts):
 
 
 def negate(e):
+    """Additive inverse -e of a symbolic expression, negating each monomial coefficient."""
     return ("sum", tuple((r_neg(c), m) for c, m in e[1]))
 
 
 def subtract(a, b):
+    """Difference a - b of two symbolic expressions."""
     return add(a, negate(b))
 
 
@@ -305,32 +313,38 @@ def power(e, r):
 
 
 def divide(a, b):
+    """Quotient a / b of two symbolic expressions, formed as a * b^(-1)."""
     return multiply(a, power(b, -1))
 
 
 def sqrt(e):
+    """Principal square root e^(1/2) of a symbolic expression."""
     return power(e, (1, 2))
 
 
 def sin(e):
+    """Symbolic sine sin(e), folding sin(0) to ZERO (rule 4)."""
     if e == ZERO:
         return ZERO
     return ("sum", ((ONE_R, ((("fn", "sin", e), ONE_R),)),))
 
 
 def cos(e):
+    """Symbolic cosine cos(e), folding cos(0) to ONE (rule 4)."""
     if e == ZERO:
         return ONE
     return ("sum", ((ONE_R, ((("fn", "cos", e), ONE_R),)),))
 
 
 def exp(e):
+    """Symbolic exponential exp(e), folding exp(0) to ONE (rule 7)."""
     if e == ZERO:
         return ONE
     return ("sum", ((ONE_R, ((("fn", "exp", e), ONE_R),)),))
 
 
 def log(e):
+    """Symbolic natural logarithm log(e), folding log(1) to ZERO (rule 7)."""
     if e == ONE:
         return ZERO
     return ("sum", ((ONE_R, ((("fn", "log", e), ONE_R),)),))

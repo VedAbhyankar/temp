@@ -35,6 +35,7 @@ def _print_json(payload) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Parse CLI arguments, dispatch the `world` subcommand, and return the process exit code."""
     parser = argparse.ArgumentParser(
         prog="world",
         description="First-principles verified physics compiler, solver, and epistemic CLI.",

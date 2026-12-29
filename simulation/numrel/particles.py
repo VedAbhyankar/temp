@@ -28,10 +28,12 @@ from simulation.numrel.bssn_core import (
 
 
 def set_potential_index(state, at):
+    """Bind the grid variable index `at` of the scalar gauge potential A_t on a BSSN `state`."""
     state.atidx = int(at)
 
 
 def set_particles(state, n, ps, q, m, r, aidx, ext, vidx):
+    """Attach `n` point bodies (phase array `ps`, charges `q`, masses `m`, kernel radii `r`) and hooks to `state`."""
     state.np = int(n)
     state.ps = ps
     state.pstage = ps

@@ -50,11 +50,13 @@ class Sheet:
 
 
 def fact(label, q, unit="", scale=1.0):
+    """Build a plain-data reading dictionary from a `Quantity` scaled by `scale` into `unit`."""
     return {"label": label, "value": q.value * scale, "radius": q.radius * abs(scale),
             "unit": unit}  # fmt: skip
 
 
 def nm(w):
+    """Format a wavelength `Quantity` `w` (in metres) as a nanometre string."""
     return f"{w.value * 1e9:.1f} nm"
 
 
@@ -127,6 +129,7 @@ def film_reflectance(n_in, n_film, n_sub, thickness, wavelength, flip):
 
 
 def rings(bench, experiment):
+    """Build the wave-bench `Sheet` for Newton's rings air-gap reflectance vs radial distance (A11.82, A11.84)."""
     p, flip = experiment.parameters, FLIP not in bench.what_ifs
     radius, count, air = p["radius"], p["count"], medium("air")
     curves, marks, facts = [], [], []
@@ -172,6 +175,7 @@ def rings(bench, experiment):
 
 
 def double_slit(bench, experiment):
+    """Build the wave-bench `Sheet` for Young's double-slit intensity pattern and geometric ray comparison (A11.82)."""
     p = experiment.parameters
     d, a, z = p["separation"], p["width"], p["distance"]
     low, high = experiment.span
@@ -217,6 +221,7 @@ def double_slit(bench, experiment):
 
 
 def disc(bench, experiment):
+    """Build the wave-bench `Sheet` for Fresnel diffraction behind a circular disc showing the Arago spot (A11.82)."""
     p = experiment.parameters
     a, w, z = p["radius"], p["wavelength"], p["distance"]
 
@@ -241,6 +246,7 @@ def disc(bench, experiment):
 
 
 def slit(bench, experiment):
+    """Build the wave-bench `Sheet` for Rayleigh-Sommerfeld single-slit diffraction and geometric blur (A11.82)."""
     p = experiment.parameters
     a, w, z = p["width"], p["wavelength"], p["distance"]
     low, high = experiment.span
@@ -291,6 +297,7 @@ def slit(bench, experiment):
 
 
 def gap(bench, experiment):
+    """Build the wave-bench `Sheet` for frustrated total internal reflection across an evanescent gap (A11.82)."""
     p = experiment.parameters
     w, theta = p["wavelength"], p["angle"]
     n1, n2 = p["block"].at(w), p["gap"].at(w)
@@ -315,6 +322,7 @@ def gap(bench, experiment):
 
 
 def film_wedge(bench, experiment):
+    """Build the wave-bench `Sheet` for thin-film reflectance versus film thickness across wavelengths (A11.82, A11.84)."""
     p, flip = experiment.parameters, FLIP not in bench.what_ifs
     low, high = experiment.span
     curves, facts = [], []
@@ -332,6 +340,7 @@ def film_wedge(bench, experiment):
 
 
 def coating(bench, experiment):
+    """Build the wave-bench `Sheet` comparing quarter-wave antireflection-coated and bare glass reflectance (A11.82, A11.84)."""
     p, flip = experiment.parameters, FLIP not in bench.what_ifs
     low, high = experiment.span
     design = p["design"]
@@ -373,6 +382,7 @@ def coating(bench, experiment):
 
 
 def plates(bench, experiment):
+    """Build the wave-bench `Sheet` for parallel-plate waveguide group speed and evanescent cutoff frequencies (A11.82)."""
     p = experiment.parameters
     a = p["separation"]
     cutoff = guides.plate_cutoff(a, 1, LIGHT_SPEED)

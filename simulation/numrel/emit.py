@@ -137,6 +137,8 @@ def _math_namespace():
 
 
 class MatterCode:
+    """Compiled pure-Python RHS, velocity, and constraint-diagnostic evaluator for 3+1 matter `FieldTheory` objects."""
+
     def __init__(self, theories):
         self.theories = theories
         self.names, self.far, self._meta, self.offset, self.voff = [], [], {}, {}, {}
@@ -489,4 +491,5 @@ class MatterCode:
 
 
 def matter_code(theories):
+    """Compile a sequence of 3+1 matter `FieldTheory` objects into a `MatterCode` evaluator."""
     return MatterCode(theories)

@@ -26,6 +26,8 @@ from simulation.numrel.spacetime import NG, Spacetime
 
 
 class Box:
+    """Single uniform-grid refinement patch in a Berger-Oliger `Forest`, tracking level, centre, and half-widths."""
+
     def __init__(self, level, center, half, parent=None, hole=None):
         self.level, self.center, self.half, self.parent, self.hole = level, tuple(center), tuple(half), parent, hole
         self.pad = tuple(half)   # a follower's reach about each hole it follows (its half-widths when it was made)
@@ -34,6 +36,8 @@ class Box:
 
 
 class Forest:
+    """Moving-mesh adaptive refinement hierarchy of nested BSSN `Box` patches following black holes."""
+
     def __init__(self, h0, planes="z", courant=0.25, eta=1.0, ko=0.3, shift=0.25, gap=2.0, after_merger=None):
         """after_merger: {level: pad} for the boxes that follow holes once those holes have met (their places within
         0.3): each listed level takes that pad (the final hole's horizon, about its mass across in these coordinates,

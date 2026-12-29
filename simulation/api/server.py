@@ -425,15 +425,31 @@ def dispatch_request(method: str, raw_path: str, body_bytes: bytes = b"") -> tup
                 return _json_response(400, {"ok": False, "error": str(err)})
             return _json_response(200, res.to_dict())
         if path == "/api/phase":
+            from simulation.language.frontend import errors as lang_errors
+
             checked = lang_pipeline.check(source, file=file_hint, folder=folder)
+            sources_map = {file_hint: tuple(source.split("\n"))}
             if checked.errors or checked.form is None:
+                err_txt = (
+                    lang_errors.format_report(checked.errors, checked.sources or sources_map)
+                    if checked.errors
+                    else f"not lowered yet: {checked.lowering}"
+                )
+                code = getattr(checked.errors[0], "code", "ERR") if checked.errors else "LOWER"
+                stage = "lex" if code.startswith("E1") else "parse" if code.startswith("E2") else "link" if code.startswith("E3") else "check" if checked.errors else "lower"
+                svg = phase_diagram.diagnostic_fault_svg(f"{Path(file_hint).stem}: fault at {stage}", stage, err_txt.splitlines())
                 return _json_response(
                     200,
-                    {"ok": False, "panels": [], "error": "program failed check or lowering"},
+                    {"ok": False, "stage": stage, "panels": [], "svg": svg, "error": err_txt},
                 )
             ran = lang_run.run(checked.form, scene_factory=phase_diagram.figure_scene)
             if not ran.ok:
-                return _json_response(200, {"ok": False, "panels": [], "error": "program failed run"})
+                err_txt = lang_errors.format_report(ran.errors, sources_map)
+                svg = phase_diagram.diagnostic_fault_svg(f"{Path(file_hint).stem}: runtime fault", "run", err_txt.splitlines())
+                return _json_response(
+                    200,
+                    {"ok": False, "stage": "run", "panels": [], "svg": svg, "error": err_txt},
+                )
             bare = phase_diagram.panels(ran.scene, ran.names, flow=False)
             moving = [p for p in bare if len({(q, v) for _, q, v in p["path"]}) > 1] or bare
             kept = phase_diagram.most_moving(moving)
@@ -469,7 +485,7 @@ def dispatch_request(method: str, raw_path: str, body_bytes: bytes = b"") -> tup
                         "note": str(p.get("note", "")),
                     }
                 )
-            return _json_response(200, {"ok": True, "panels": out_panels})
+            return _json_response(200, {"ok": True, "stage": "run", "panels": out_panels})
         return _json_response(404, {"ok": False, "error": f"unknown endpoint: {path}"})
 
     return _json_response(405, {"ok": False, "error": f"method {method} unsupported"})

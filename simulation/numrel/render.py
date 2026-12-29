@@ -18,6 +18,7 @@ DIVERGE = [(0.0, (33, 102, 172)), (0.5, (255, 255, 255)), (1.0, (178, 24, 43))]
 
 
 def colour(t, stops=STOPS):
+    """Linearly interpolate an RGB 3-tuple (0..255) for normalized scalar `t` in [0, 1] along `stops`."""
     t = min(1.0, max(0.0, t))
     for (a, ca), (b, cb) in zip(stops, stops[1:]):
         if t <= b:

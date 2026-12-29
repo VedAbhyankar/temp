@@ -215,6 +215,32 @@ class AcousticWave2D:
         self.steps = 0
         self._probes: dict[str, tuple[int, list[float], list[float]]] = {}
         self.backend = "python"
+        # Precompute face inverse densities and absorbing sponge table once
+        self._inv_rho_x = array.array(
+            "d",
+            [
+                2.0 / (rho_list[j * self.nx + i] + rho_list[j * self.nx + ((i + 1) % self.nx)])
+                for j in range(self.ny)
+                for i in range(self.nx)
+            ],
+        )
+        self._inv_rho_y = array.array(
+            "d",
+            [
+                2.0 / (rho_list[j * self.nx + i] + rho_list[((j + 1) % self.ny) * self.nx + i])
+                for j in range(self.ny)
+                for i in range(self.nx)
+            ],
+        )
+        self._sponge: list[tuple[int, float]] = []
+        if self._bc_code == 3:
+            pad = 4
+            for j in range(self.ny):
+                for i in range(self.nx):
+                    dist = min(i, self.nx - 1 - i, j, self.ny - 1 - j)
+                    if dist < pad:
+                        frac = (pad - dist) / float(pad)
+                        self._sponge.append((j * self.nx + i, math.exp(-0.18 * frac * frac)))
 
     def pressure_field(self) -> list[float]:
         """Return flat row-major pressure array of length ny * nx."""
@@ -243,64 +269,66 @@ class AcousticWave2D:
     def _step_python(self, dt: float, sx: int, sy: int, sval: float) -> None:
         nx, ny, bc = self.nx, self.ny, self._bc_code
         inv_dx, inv_dy = 1.0 / self.dx, 1.0 / self.dy
+        dt_inv_dx, dt_inv_dy = dt * inv_dx, dt * inv_dy
         d_fac = 1.0 / (1.0 + 0.5 * self.damping * dt)
         d_mul = 1.0 - 0.5 * self.damping * dt
-        p, vx, vy, rho, kappa = self.p, self.vx, self.vy, self.rho, self.kappa
+        p, vx, vy, kappa = self.p, self.vx, self.vy, self.kappa
+        inv_rx, inv_ry = self._inv_rho_x, self._inv_rho_y
+        nx_m1 = nx - 1
+        ny_m1 = ny - 1
         for j in range(ny):
             row = j * nx
-            for i in range(nx - 1):
-                rf = 0.5 * (rho[row + i] + rho[row + i + 1])
-                vx[row + i] = (
-                    vx[row + i] * d_mul - (dt / rf) * (p[row + i + 1] - p[row + i]) * inv_dx
-                ) * d_fac
+            for i in range(nx_m1):
+                k = row + i
+                vx[k] = (vx[k] * d_mul - dt_inv_dx * inv_rx[k] * (p[k + 1] - p[k])) * d_fac
+            end_k = row + nx_m1
             if bc == 2:
-                rf = 0.5 * (rho[row + nx - 1] + rho[row])
-                vx[row + nx - 1] = (
-                    vx[row + nx - 1] * d_mul - (dt / rf) * (p[row] - p[row + nx - 1]) * inv_dx
-                ) * d_fac
+                vx[end_k] = (vx[end_k] * d_mul - dt_inv_dx * inv_rx[end_k] * (p[row] - p[end_k])) * d_fac
             else:
-                vx[row + nx - 1] = 0.0
-        for j in range(ny - 1):
-            row, rowp = j * nx, (j + 1) * nx
+                vx[end_k] = 0.0
+        for j in range(ny_m1):
+            row = j * nx
+            rowp = row + nx
             for i in range(nx):
-                rf = 0.5 * (rho[row + i] + rho[rowp + i])
-                vy[row + i] = (
-                    vy[row + i] * d_mul - (dt / rf) * (p[rowp + i] - p[row + i]) * inv_dy
-                ) * d_fac
-        last_row = (ny - 1) * nx
-        for i in range(nx):
-            if bc == 2:
-                rf = 0.5 * (rho[last_row + i] + rho[i])
-                vy[last_row + i] = (
-                    vy[last_row + i] * d_mul - (dt / rf) * (p[i] - p[last_row + i]) * inv_dy
-                ) * d_fac
-            else:
+                k = row + i
+                vy[k] = (vy[k] * d_mul - dt_inv_dy * inv_ry[k] * (p[rowp + i] - p[k])) * d_fac
+        last_row = ny_m1 * nx
+        if bc == 2:
+            for i in range(nx):
+                k = last_row + i
+                vy[k] = (vy[k] * d_mul - dt_inv_dy * inv_ry[k] * (p[i] - p[k])) * d_fac
+        else:
+            for i in range(nx):
                 vy[last_row + i] = 0.0
+        # Interior pressure update (branch-free)
+        for j in range(1, ny_m1):
+            row = j * nx
+            rowm = row - nx
+            for i in range(1, nx_m1):
+                k = row + i
+                div_v = (vx[k] - vx[k - 1]) * inv_dx + (vy[k] - vy[rowm + i]) * inv_dy
+                p[k] = (p[k] * d_mul - dt * kappa[k] * div_v) * d_fac
+        # Perimeter cells
         for j in range(ny):
             row = j * nx
-            rowm = (ny - 1 if j == 0 else j - 1) * nx
-            for i in range(nx):
-                if bc == 1 and (i in (0, nx - 1) or j in (0, ny - 1)):
-                    p[row + i] = 0.0
+            rowm = (ny_m1 if j == 0 else j - 1) * nx
+            cols = range(nx) if (j == 0 or j == ny_m1) else (0, nx_m1)
+            for i in cols:
+                k = row + i
+                if bc == 1 and (i == 0 or i == nx_m1 or j == 0 or j == ny_m1):
+                    p[k] = 0.0
                     continue
-                vx_r = 0.0 if (i == nx - 1 and bc != 2) else vx[row + i]
-                vx_l = (vx[row + nx - 1] if bc == 2 else 0.0) if i == 0 else vx[row + i - 1]
-                vy_u = 0.0 if (j == ny - 1 and bc != 2) else vy[row + i]
+                vx_r = 0.0 if (i == nx_m1 and bc != 2) else vx[k]
+                vx_l = (vx[row + nx_m1] if bc == 2 else 0.0) if i == 0 else vx[k - 1]
+                vy_u = 0.0 if (j == ny_m1 and bc != 2) else vy[k]
                 vy_d = (vy[last_row + i] if bc == 2 else 0.0) if j == 0 else vy[rowm + i]
                 div_v = (vx_r - vx_l) * inv_dx + (vy_u - vy_d) * inv_dy
-                p[row + i] = (p[row + i] * d_mul - dt * kappa[row + i] * div_v) * d_fac
-        if bc == 3:
-            pad = 4
-            for j in range(ny):
-                for i in range(nx):
-                    dist = min(i, nx - 1 - i, j, ny - 1 - j)
-                    if dist < pad:
-                        frac = (pad - dist) / float(pad)
-                        att = math.exp(-0.18 * frac * frac)
-                        k = j * nx + i
-                        p[k] *= att
-                        vx[k] *= att
-                        vy[k] *= att
+                p[k] = (p[k] * d_mul - dt * kappa[k] * div_v) * d_fac
+        if self._sponge:
+            for k, att in self._sponge:
+                p[k] *= att
+                vx[k] *= att
+                vy[k] *= att
         if 0 <= sx < nx and 0 <= sy < ny:
             p[sy * nx + sx] += dt * sval
 

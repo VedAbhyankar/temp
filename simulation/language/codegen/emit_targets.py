@@ -104,6 +104,7 @@ def _py_function(name, program):
 
 
 def python_source(emitted):
+    """Emit straight-line outward-rounded Python interval source code for an `Emitted` world (A0.7)."""
     parts = [
         f"# the emitted step of {emitted.name}: {emitted.method}, h = {emitted.h!r} s",
         f"# state: {', '.join(emitted.state)} (each a pair lo, hi)",

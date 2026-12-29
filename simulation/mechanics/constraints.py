@@ -728,6 +728,7 @@ def withheld(scene):
 
 
 def checked_solver(kind):
+    """Validate that constraint solver name `kind` is in `SOLVERS` and return it."""
     if kind not in SOLVERS:
         raise ValueError(f"a solver is one of {SOLVERS}, not {kind!r}")
     return kind

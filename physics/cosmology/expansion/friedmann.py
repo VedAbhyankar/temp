@@ -74,6 +74,7 @@ def luminosity_distance_with_error(z, H0, Om, OL=None, Or=0.0, Ok=None):
 
 
 def luminosity_distance(z, H0, Om, OL=None, Or=0.0, Ok=None):
+    """Luminosity distance d_L(z) in Mpc for an FLRW universe with Hubble constant H0 in km/s/Mpc (A18.1)."""
     return luminosity_distance_with_error(z, H0, Om, OL, Or, Ok)[0]
 
 

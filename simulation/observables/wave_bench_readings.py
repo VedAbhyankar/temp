@@ -28,6 +28,7 @@ def _probe(experiment, sheet):
 
 
 def experiment_row(bench, experiment):
+    """Plain-data dictionary of curves, marks, facts, and probe readings for one wave-bench experiment (A11.82)."""
     sheet = sheet_of(bench, experiment)
     return {
         "name": experiment.name,

@@ -69,12 +69,16 @@ class Unit:
 
 @dataclass(frozen=True)
 class Argument:
+    """Named parameter and expected type descriptor for a scene-language built-in function."""
+
     name: str
     type: str
 
 
 @dataclass(frozen=True)
 class Function:
+    """One row of `functions.toml`: signature, result type, backing implementation, tier, and assumption."""
+
     name: str
     args: tuple
     result: str

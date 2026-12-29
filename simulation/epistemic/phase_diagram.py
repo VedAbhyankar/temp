@@ -22,6 +22,7 @@ no enclosure.
 
 from __future__ import annotations
 
+import html
 import math
 
 from mathematics.core.quantity import DIMENSIONLESS, Quantity
@@ -373,6 +374,7 @@ def _action_refusal(system, now):
 
 
 def action_panels(record, occurrences=()):
+    """Build per-coordinate phase-space panel dictionaries `(q_i, p_i)` with lazy flow samplers for an action run."""
     system, now = record.system, record.phase
     names = list(system.coordinates.names)
     dims = list(system.coordinates.dimensions)
@@ -448,16 +450,126 @@ def _action_flow(system, now, i, angle, panel):
         panel["field"] = []
 
 
+def equation_panels(scene):
+    """Phase panels for general ODE/DAE equation worlds (`scene._equation_worlds`).
+
+    Pairs consecutive differential variables `(v_i, v_{i+1})` when at least two exist, or `(v_0, dv_0/dt)`
+    for scalar rate equations, so ODE systems always produce directed phase-space portraits.
+    """
+    eq_worlds = getattr(scene, "_equation_worlds", None) or {}
+    out = []
+    for world_name, ew in eq_worlds.items():
+        trace = getattr(ew, "trace", None) or []
+        names = list(getattr(ew, "diff", None) or ())
+        if len(trace) < 2 or not names:
+            continue
+        ts = [float(row[0]) for row in trace]
+        cols = [[float(row[1][i]) for row in trace] for i in range(len(names))]
+        if len(names) >= 2:
+            for idx in range(len(names) - 1):
+                q_vals, p_vals = cols[idx], cols[idx + 1]
+                path = _thin(list(zip(ts, q_vals, p_vals)))
+                box = _extent(path)
+                out.append({
+                    "name": f"{names[idx]} vs {names[idx + 1]}",
+                    "body": None,
+                    "q_label": names[idx],
+                    "p_label": names[idx + 1],
+                    "q_unit": "1",
+                    "p_unit": "1",
+                    "path": path,
+                    "box": box,
+                    "field": [],
+                    "fixed": [],
+                    "separatrix": [],
+                    "marks": [],
+                    "note": f"coupled ODE trajectory from {world_name}",
+                })
+        else:
+            q_vals = cols[0]
+            rates = []
+            for k in range(len(ts)):
+                lo = max(0, k - 1)
+                hi = min(len(ts) - 1, k + 1)
+                dt = ts[hi] - ts[lo]
+                rates.append((q_vals[hi] - q_vals[lo]) / dt if dt > 0.0 else 0.0)
+            path = _thin(list(zip(ts, q_vals, rates)))
+            box = _extent(path)
+            out.append({
+                "name": f"{names[0]} phase",
+                "body": None,
+                "q_label": names[0],
+                "p_label": f"d({names[0]})/dt",
+                "q_unit": "1",
+                "p_unit": "1/s",
+                "path": path,
+                "box": box,
+                "field": [],
+                "fixed": [],
+                "separatrix": [],
+                "marks": [],
+                "note": f"scalar ODE trajectory from {world_name}",
+            })
+    return out
+
+
+def field_panels(scene):
+    """Spatial phase-portrait panels `(u(x), du/dx)` for continuum field PDE worlds (`scene._field_worlds`)."""
+    fw_map = getattr(scene, "_field_worlds", None) or {}
+    out = []
+    for world_name, fw in fw_map.items():
+        y_vec = list(getattr(fw, "y", None) or ())
+        comps = list(getattr(fw, "components", None) or ())
+        n_cells = int(getattr(fw, "N", 0) or 0)
+        if not comps or n_cells < 4 or len(y_vec) < n_cells:
+            continue
+        grid = getattr(fw, "grid", None)
+        dx = float(getattr(grid, "dx", 1.0) or 1.0)
+        # First component values across the grid at stop time (and rate if second-order)
+        u_vals = [float(v) for v in y_vec[:n_cells]]
+        has_rate = len(y_vec) >= 2 * n_cells
+        if has_rate:
+            p_vals = [float(v) for v in y_vec[n_cells : 2 * n_cells]]
+            p_lbl, p_unit = f"d({comps[0]})/dt", "1/s"
+        else:
+            p_vals = [
+                (u_vals[min(n_cells - 1, k + 1)] - u_vals[max(0, k - 1)]) / (2.0 * dx)
+                for k in range(n_cells)
+            ]
+            p_lbl, p_unit = f"d({comps[0]})/dx", "1/m"
+        xs = [k * dx for k in range(n_cells)]
+        path = _thin(list(zip(xs, u_vals, p_vals)))
+        box = _extent(path)
+        out.append({
+            "name": f"{comps[0]} field phase",
+            "body": None,
+            "q_label": comps[0],
+            "p_label": p_lbl,
+            "q_unit": "1",
+            "p_unit": p_unit,
+            "path": path,
+            "box": box,
+            "field": [],
+            "fixed": [],
+            "separatrix": [],
+            "marks": [],
+            "note": f"spatial field phase snapshot at t = {float(getattr(fw, 't', 0.0)):.4g} s",
+        })
+    return out
+
+
 def panels(scene, names=None, pairs=None, flow=True):
-    """The panels of a run's Scene: its action worlds' coordinates, then its bodies' axes; those `pairs` names (see
-    chosen), each with its flow, fixed points and separatrices where `flow`."""
+    """The panels of a run's Scene: its action worlds' coordinates, its bodies' axes, plus ODE and field phase panels."""
     found = []
     occurrences = _occurrences(scene, names)
     component = scene.lagrangian_component()
     for record in (component.records.values() if component is not None else ()):
         if getattr(record, "history", None) and getattr(record.system, "coordinates", None) is not None:
             found += action_panels(record, occurrences)
-    found = chosen(found + scene_panels(scene, names), pairs)
+    found = found + scene_panels(scene, names)
+    if not found:
+        found = equation_panels(scene) + field_panels(scene)
+    found = chosen(found, pairs)
     for panel in found:
         work = panel.pop("flow", None)
         if work is not None and flow:
@@ -497,3 +609,49 @@ def chosen(found, pairs):
                 raise KeyError(f"no panel {pick!r}: the panels are {', '.join(p['name'] for p in found)}")
             kept += match
     return kept
+
+
+def diagnostic_fault_svg(title: str, stage: str, error_lines) -> str:
+    """Emit a self-contained diagnostic phase-space SVG when compilation or execution faults."""
+    fault_col = "#b91c1c"
+    fault_bg = "#fef2f2"
+    ink = "#1b1f24"
+    faint = "#5a6470"
+    wrapped = []
+    for raw in error_lines:
+        clean = str(raw).rstrip()
+        if not clean:
+            continue
+        while len(clean) > 86:
+            wrapped.append(clean[:86])
+            clean = "  " + clean[86:]
+        wrapped.append(clean)
+    shown = wrapped[:14]
+    diag_h = 44 + 16 * max(2, len(shown))
+    width, head, plot_h = 720, 52, 190
+    height = head + plot_h + diag_h + 24
+    fw, fh = width - 110, plot_h - 46
+
+    def _txt(x, y, words, anchor="start", size=11, col=ink, weight=None):
+        st = f"fill:{col};" + (f"font-weight:{weight};" if weight else "")
+        return f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" font-size="{size}" style="{st}">{html.escape(words)}</text>'
+
+    parts = [
+        f'<rect width="{width}" height="{height}" style="fill:#fff"/>',
+        f'<rect x="0" y="0" width="{width}" height="{head - 6}" style="fill:{fault_bg}"/>',
+        _txt(14, 22, f"DIAGNOSTIC PHASE DIAGRAM — {title[:85]}", "start", 13, fault_col, "700"),
+        _txt(14, 39, f"Halted at stage: {stage.upper()} · Inspect error details below", "start", 10.5, faint),
+        f'<rect x="74" y="{head + 16}" width="{fw}" height="{fh}" style="fill:#fafafa;stroke:{fault_col};stroke-width:1.2;stroke-dasharray:6 4"/>',
+        _txt(74 + fw / 2, head + 16 + fh / 2 - 4, f"✕ Halted in `{stage}` before phase-space integration", "middle", 12, fault_col, "700"),
+        _txt(74 + fw / 2, head + 16 + fh + 18, "q (generalized coordinate)", "middle", 10.5, faint),
+        _txt(64, head + 16 + fh / 2, "p", "end", 11, faint),
+        f'<rect x="14" y="{head + plot_h + 6}" width="{width - 28}" height="{diag_h}" rx="6" style="fill:{fault_bg};stroke:{fault_col};stroke-width:1.2"/>',
+        _txt(26, head + plot_h + 26, f"Compiler / Runtime Diagnostic ({stage.upper()}):", "start", 11, fault_col, "700"),
+    ]
+    for idx, line in enumerate(shown):
+        parts.append(_txt(26, head + plot_h + 44 + 16 * idx, line, "start", 10, ink))
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" '
+        f'height="{height}" role="img" aria-label="{html.escape(title)}" '
+        'style="font-family:Menlo, Consolas, monospace">' + "".join(parts) + "</svg>\n"
+    )

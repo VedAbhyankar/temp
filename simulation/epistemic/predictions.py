@@ -304,6 +304,7 @@ def _solve(matrix, right):
 
 
 def rms(values):
+    """Root-mean-square sqrt(sum(v^2) / N) of a non-empty sequence of numeric residuals."""
     return math.sqrt(sum(v * v for v in values) / len(values))
 
 

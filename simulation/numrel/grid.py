@@ -19,6 +19,8 @@ def _lncosh(u):
 
 
 class Axis:
+    """One smoothly stretched Cartesian grid axis x = F(xbar) with spacing h_in inside r_fine and h_out outside."""
+
     def __init__(self, h_in, r_fine, h_out, extent, ng=3, half=True, width=None, center=0.0):
         self.h_in, self.h_out, self.ng, self.half = h_in, h_out, ng, half
         self.center = 0.0 if half else float(center)   # a mesh-refinement box off the origin (full axes only)

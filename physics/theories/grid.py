@@ -82,6 +82,7 @@ EDGES = fundamental_edges()
 
 
 def parents(node):
+    """List of parent theory keys immediately above `node` on the fundamental-limits axis."""
     return [p for (c, p) in EDGES if c == node]
 
 
@@ -177,6 +178,7 @@ class Domain:
 
 
 def domain(place):
+    """Construct the `Domain` of validity for a `(theory, grain)` grid `Place`."""
     return Domain(place)
 
 

@@ -1545,18 +1545,20 @@ def _build(world, theory):
         else:
             seen = turning(places, "spin")  # A10.12: plane axes turning about the axis out of the plane
 
+    compiled_potentials = [_compile_tree(tree, context) for tree in potentials]
+    mg_attrs = tuple(f"mg{k}" for k in range(len(world["particles"])))
+
     def potential(q, t, p):
         total = 0.0 * p.joule
         here = places(q, t, p)
-        env = context.env(q, t, p, here, None)
-        for tree in potentials:
-            total = total + evaluate(tree, env)
+        for fn in compiled_potentials:
+            total = total + fn(q, t, p, here, None, None)
         if planet is not None:
-            for k, x in enumerate(here):
-                total = total + planet_pull(getattr(p, f"mg{k}"), x, p.gm, p.radius)  # A5.48
+            for attr, x in zip(mg_attrs, here):
+                total = total + planet_pull(getattr(p, attr), x, p.gm, p.radius)  # A5.48
         if field is not None:  # A2.14: U = -m g . x on every body
-            for k, x in enumerate(here):
-                total = total - getattr(p, f"mg{k}") * _dot(p.gravity, x)  # A5.48
+            for attr, x in zip(mg_attrs, here):
+                total = total - getattr(p, attr) * _dot(p.gravity, x)  # A5.48
         if gravitation is not None:
             total = total + gravitation_u(here, t, p, gravitation)
         return total
@@ -1576,17 +1578,19 @@ def _build(world, theory):
         params["c"] = quantity(light["data"]["c"]) if light is not None else Quantity(SPEED_OF_LIGHT, Dimension(1, -1))
     by_hand = None
     if hamiltonians:
+        compiled_hamiltonians = [_compile_tree(tree, context) for tree in hamiltonians]
+
         def rows_h(q, momenta, t, p):
-            env = context.env(q, t, p, None, None)  # a place the row names is made when it is read
-            env["momenta"] = momenta
             total = 0.0 * p.joule
-            for tree in hamiltonians:
-                total = total + evaluate(tree, env)
+            for fn in compiled_hamiltonians:
+                total = total + fn(q, t, p, None, None, momenta)
             return total
         rows_h.joined = _joined(hamiltonians, coordinate_index)
         by_hand = _legendre(rows_h)
 
     if extras or special or hamiltonians or pn:
+        compiled_extras = [_compile_tree(tree, context) for tree in extras]
+
         def kinetic(q, q_dot, t, p):
             here = places(q, t, p)
             moving = _velocities(places, q, q_dot, t, p)
@@ -1603,25 +1607,28 @@ def _build(world, theory):
                     total = total + 0.5 * m * v.dot(v)
             if pn:  # decision S2: the first post-Newtonian terms of the particles' gravitation (EIH)
                 total = total + eih(here, inertial, p, gravitation[0], kinds)
-            env = context.env(q, t, p, here, moving)
-            for tree in extras:
-                total = total + evaluate(tree, env)
+            for fn in compiled_extras:
+                total = total + fn(q, t, p, here, moving, None)
             return total
 
     rayleigh = None
     if rayleighs:
+        compiled_rayleighs = [_compile_tree(tree, context) for tree in rayleighs]
+
         def rayleigh(q, q_dot, t, p):
             here = places(q, t, p)
-            env = context.env(q, t, p, here, _velocities(places, q, q_dot, t, p))
+            moving = _velocities(places, q, q_dot, t, p)
             total = 0.0 * p.watt
-            for tree in rayleighs:
-                total = total + evaluate(tree, env)
+            for fn in compiled_rayleighs:
+                total = total + fn(q, t, p, here, moving, None)
             return total
 
     def one(tree):
+        fn = _compile_tree(tree, context)
+
         def part(q, q_dot, t, p):
             here = places(q, t, p)
-            return evaluate(tree, context.env(q, t, p, here, _velocities(places, q, q_dot, t, p)))
+            return fn(q, t, p, here, _velocities(places, q, q_dot, t, p), None)
         return part
 
     holds = [c for c in world["constraints"] if c["kind"] in ("joint", "unilateral")]  # decision I1
@@ -1643,34 +1650,36 @@ def _build(world, theory):
         """A4: each potential row's force on each coordinate, -dU_row/dq_i by one dual a coordinate, floats."""
         par = made.p(False)
         out = []
-        for tree in potentials:
+        for fn in compiled_potentials:
             row = []
             for i in range(len(q)):
                 tag = numbers.new_tag(False)
                 qs = list(q)
                 qs[i] = numbers.seeded(q[i], 1.0, tag)
-                row.append(-_number(numbers.slope(evaluate(tree, context.env(qs, t, par, places(qs, t, par), None)),
-                                                  tag)))
+                row.append(-_number(numbers.slope(fn(qs, t, par, places(qs, t, par), None, None), tag)))
             out.append(row)
         return out
 
     made.term_forces = term_forces
     if holds:  # decision I1
+        compiled_holds = [_compile_tree(tree, context) for tree in hold_trees]
+
         def g_values(q, t, p):
             here = places(q, t, p)
-            env = context.env(q, t, p, here, None)
-            return [evaluate(tree, env) for tree in hold_trees]
+            return [fn(q, t, p, here, None, None) for fn in compiled_holds]
         made.g_values = g_values
         made.holds = [(c["label"].split(":")[0], c["kind"]) for c in holds]
         made.unilateral = True
     if ideals:  # decision I2
+        compiled_ideals = [(i["data"]["edge"]["text"], _compile_tree(i["data"]["tree"]["tree"], context)) for i in ideals]
+
         def ideal_values(q, q_dot, t):
             par = made.p(False)
             q = [_number(x) for x in q]
-            here = places(q, _number(t), par)
-            env = context.env(q, _number(t), par, here, _velocities(places, q, [_number(v) for v in q_dot],
-                                                                      _number(t), par))
-            return {i["data"]["edge"]["text"]: _number(evaluate(i["data"]["tree"]["tree"], env)) for i in ideals}
+            t_num = _number(t)
+            here = places(q, t_num, par)
+            moving = _velocities(places, q, [_number(v) for v in q_dot], t_num, par)
+            return {edge_text: _number(fn(q, t_num, par, here, moving, None)) for edge_text, fn in compiled_ideals}
         made.ideal_values = ideal_values
     if hamiltonians:
         made.rows_hamiltonian = rows_h
@@ -1719,29 +1728,35 @@ def _joined(trees, coordinate_index):
 def _h_parts(rows_h, q, t, p):
     """(H0, g, K) of the rows' H at p = 0: its value, dH/dp and d2H/dp2, by one and two nested seeds (A10.2)."""
     proven = numbers.is_proven(q)
-    zero = 0.0 * p.action
     one = Quantity(1.0, DIMENSIONLESS) if proven else 1.0
-    per = p.action.dimension if proven else None
     n = len(q)
-    base = [zero] * n
+    zeros = []
+    pers = []
+    for qi in q:
+        qdim = qi.dimension if proven and hasattr(qi, "dimension") else DIMENSIONLESS
+        pdim = p.action.dimension / qdim if proven else None
+        zeros.append(Quantity(0.0, pdim) if proven else 0.0)
+        pers.append(pdim)
+    base = list(zeros)
     h0 = rows_h(q, base, t, p)
     g = []
     for i in range(n):
         tag = numbers.new_tag(proven)
         ps = list(base)
-        ps[i] = numbers.seeded(zero, one, tag)
-        g.append(numbers.slope(rows_h(q, ps, t, p), tag, per))
+        ps[i] = numbers.seeded(zeros[i], one, tag)
+        g.append(numbers.slope(rows_h(q, ps, t, p), tag, pers[i]))
     k = [[None] * n for _ in range(n)]
     for i in range(n):
         for j in range(i, n):
             if j != i and (i, j) not in getattr(rows_h, "joined", {(i, j)}):  # no term holds both: K_ij = 0
-                k[i][j] = k[j][i] = 0.0 * (p.joule / (p.action * p.action))
+                zero_k = Quantity(0.0, p.joule.dimension / (pers[i] * pers[j])) if proven else 0.0
+                k[i][j] = k[j][i] = zero_k
                 continue
             inner, outer = numbers.new_tag(proven), numbers.new_tag(proven)
             ps = list(base)
-            ps[i] = numbers.seeded(zero, one, inner)
+            ps[i] = numbers.seeded(zeros[i], one, inner)
             ps[j] = numbers.seeded(ps[j], one, outer)
-            value = numbers.slope(numbers.slope(rows_h(q, ps, t, p), outer, per), inner, per)
+            value = numbers.slope(numbers.slope(rows_h(q, ps, t, p), outer, pers[j]), inner, pers[i])
             k[i][j] = k[j][i] = value
     return h0, g, k
 
@@ -1875,6 +1890,113 @@ def _velocities(places, q, q_dot, t, p):
     qs = [numbers.seeded(x, v, tag) for x, v in zip(q, q_dot)]
     ts = numbers.seeded(t, one, tag)
     return [numbers.slope(x, tag, SECOND if proven else None) for x in places(qs, ts, p)]
+
+
+def _compile_tree(tree, context):
+    """Compile an action expression dict once into a direct closure (q, t, p, places, velocities, momenta)."""
+    if "c" in tree:
+        attr = f"c{tree['c']}"
+        return lambda q, t, p, pl, v, m, _a=attr: getattr(p, _a)
+    if "place" in tree:
+        name = tree["place"]
+        if name in context.anchors:
+            attr = f"anchor{context.anchors[name]}"
+            return lambda q, t, p, pl, v, m, _a=attr: getattr(p, _a)
+        idx = context.names[name]
+        maker = context.makers[idx]
+        return lambda q, t, p, pl, v, m, _k=idx, _m=maker, _c=context: (
+            pl[_k] if pl is not None else _m(q, t, p, _c)
+        )
+    if "vel" in tree:
+        idx = context.names[tree["vel"]]
+        return lambda q, t, p, pl, v, m, _k=idx: v[_k]
+    if "coord" in tree:
+        idx = context.coordinates[tree["coord"]]
+        return lambda q, t, p, pl, v, m, _k=idx: q[_k]
+    if "mom" in tree:
+        idx = context.coordinates[tree["mom"]]
+        return lambda q, t, p, pl, v, m, _k=idx: m[_k]
+    if "t" in tree:
+        return lambda q, t, p, pl, v, m: t
+    if "neg" in tree:
+        inner = _compile_tree(tree["neg"], context)
+        return lambda q, t, p, pl, v, m, _f=inner: -_f(q, t, p, pl, v, m)
+    if "pow" in tree:
+        inner = _compile_tree(tree["pow"], context)
+        n = tree["n"]
+        if "d" in tree:
+            d = tree["d"]
+            return lambda q, t, p, pl, v, m, _f=inner, _n=n, _d=d: numbers.rational_power(_f(q, t, p, pl, v, m), _n, _d)
+        if n == 0:
+            def _pow0(q, t, p, pl, v, m, _f=inner):
+                b = _f(q, t, p, pl, v, m)
+                return b / b
+            return _pow0
+        if n == 2:
+            def _pow2(q, t, p, pl, v, m, _f=inner):
+                b = _f(q, t, p, pl, v, m)
+                return b * b
+            return _pow2
+        if n == -1:
+            return lambda q, t, p, pl, v, m, _f=inner: 1.0 / _f(q, t, p, pl, v, m)
+        if n == -2:
+            def _powm2(q, t, p, pl, v, m, _f=inner):
+                b = _f(q, t, p, pl, v, m)
+                return 1.0 / (b * b)
+            return _powm2
+        reps = abs(n) - 1
+        neg_n = n < 0
+
+        def _pown(q, t, p, pl, v, m, _f=inner, _r=reps, _neg=neg_n):
+            b = _f(q, t, p, pl, v, m)
+            out = b
+            for _ in range(_r):
+                out = out * b
+            return 1.0 / out if _neg else out
+        return _pown
+    if "part" in tree:
+        inner = _compile_tree(tree["part"], context)
+        idx = tree["i"]
+        return lambda q, t, p, pl, v, m, _f=inner, _i=idx: _f(q, t, p, pl, v, m)[_i]
+    if "vec" in tree:
+        fns = tuple(_compile_tree(c, context) for c in tree["vec"])
+        return lambda q, t, p, pl, v, m, _fs=fns: numbers.vector(*(_f(q, t, p, pl, v, m) for _f in _fs))
+    if "op" in tree:
+        fa = _compile_tree(tree["a"], context)
+        fb = _compile_tree(tree["b"], context)
+        op = tree["op"]
+        if op == "+":
+            return lambda q, t, p, pl, v, m, _a=fa, _b=fb: _a(q, t, p, pl, v, m) + _b(q, t, p, pl, v, m)
+        if op == "-":
+            return lambda q, t, p, pl, v, m, _a=fa, _b=fb: _a(q, t, p, pl, v, m) - _b(q, t, p, pl, v, m)
+        if op == "*":
+            vec_types = (Vector, numbers.Arrow)
+
+            def _mul(q, t, p, pl, v, m, _a=fa, _b=fb, _vt=vec_types):
+                va = _a(q, t, p, pl, v, m)
+                vb = _b(q, t, p, pl, v, m)
+                return vb * va if isinstance(vb, _vt) and not isinstance(va, _vt) else va * vb
+            return _mul
+        return lambda q, t, p, pl, v, m, _a=fa, _b=fb: _a(q, t, p, pl, v, m) / _b(q, t, p, pl, v, m)
+    if "call" in tree:
+        fns = tuple(_compile_tree(a, context) for a in tree["args"])
+        name = tree["call"]
+        if name == "distance":
+            f0, f1 = fns[0], fns[1]
+            return lambda q, t, p, pl, v, m, _0=f0, _1=f1: numbers.length(_0(q, t, p, pl, v, m) - _1(q, t, p, pl, v, m))
+        if name == "norm":
+            f0 = fns[0]
+            return lambda q, t, p, pl, v, m, _0=f0: numbers.length(_0(q, t, p, pl, v, m))
+        if name == "dot":
+            f0, f1 = fns[0], fns[1]
+            return lambda q, t, p, pl, v, m, _0=f0, _1=f1: _0(q, t, p, pl, v, m).dot(_1(q, t, p, pl, v, m))
+        if name in ("larger", "smaller"):
+            pick = max if name == "larger" else min
+            return lambda q, t, p, pl, v, m, _fs=fns, _pk=pick: _pk((_f(q, t, p, pl, v, m) for _f in _fs), key=_number)
+        num_fn = getattr(numbers, name)
+        f0 = fns[0]
+        return lambda q, t, p, pl, v, m, _nf=num_fn, _0=f0: _nf(_0(q, t, p, pl, v, m))
+    raise ValueError(f"not an expression tree of the action: {tree!r}")
 
 
 def evaluate(tree, env):

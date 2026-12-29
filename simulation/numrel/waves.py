@@ -19,6 +19,7 @@ from simulation.numrel import diagnostics
 
 
 def factorial(n):
+    """Exact integer factorial n! for spin-weighted spherical-harmonic normalization."""
     return math.factorial(n)
 
 

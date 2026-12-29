@@ -51,10 +51,12 @@ INTEGRATORS = ("rk4", "forward-euler", "implicit-midpoint", "backward-euler")  #
 
 
 def value_symbol(f):
+    """Canonical symbolic name for the undifferentiated field component `f`."""
     return f
 
 
 def rate_symbol(f):
+    """Canonical symbolic name `dt_<f>` for the time derivative of field component `f`."""
     return FT.velocity(f)
 
 

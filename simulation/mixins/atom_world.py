@@ -108,6 +108,8 @@ def finite_nucleus_dive(rms_radius_fm=PROTON_RMS_RADIUS_FM):
 
 
 class Atom:
+    """Stationary hydrogen-like Dirac atom subsystem of nuclear charge Z and shell count `n_max` (A16b.4)."""
+
     kind = "atom"
 
     def __init__(self, world, name, z, n_max):

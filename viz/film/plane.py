@@ -536,6 +536,26 @@ def _sidebar(painter, scene, context, view, palette, clock, states):
         painter.setPen(palette.dim)
         painter.setFont(theme.sans(19 * s))
         painter.drawText(QPointF(x, y), f"and {len(states) - len(shown)} more")
+        y += row
+    energy = film_readings.plane_energy(scene, clock)
+    if energy is not None and y + 4 * row < 0.84 * height:
+        ke, pe, tot = energy
+        painter.setPen(QPen(palette.grid, 1.4 * s))
+        painter.drawLine(QPointF(x, y - 4 * s), QPointF(right, y - 4 * s))
+        y += 26 * s
+        painter.setPen(palette.dim)
+        painter.setFont(theme.sans(17 * s, QFont.Weight.Medium))
+        painter.drawText(QPointF(x, y), "ENERGY")
+        y += row
+        painter.setFont(theme.readout_font(19 * s))
+        for label, val in (("T", ke), ("U", pe), ("E", tot)):
+            painter.setPen(palette.dim)
+            painter.drawText(QPointF(x + 12 * s, y), f"{label:<5}")
+            painter.setPen(palette.ink)
+            text = rounded(val, 3)
+            value_x = right - QFontMetricsF(painter.font()).horizontalAdvance(f"{text} J  ")
+            painter.drawText(QPointF(value_x, y), f"{text} J")
+            y += row
     painter.setPen(palette.dim)
     painter.setFont(theme.sans(15 * s))
     painter.drawText(QPointF(x, 0.875 * height), "Readings of the simulation, rounded for display.")

@@ -240,6 +240,8 @@ def _invert(m):
 
 
 class Body:
+    """Point particle of mass `mass` (kg) with position `place` (m) and `velocity` (m/s) coupled to a `FieldWorld`."""
+
     def __init__(self, name, mass, place, velocity):
         self.name, self.mass = name, float(mass)
         self.place, self.velocity = [float(c) for c in place], [float(c) for c in velocity]

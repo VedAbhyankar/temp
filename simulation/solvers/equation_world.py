@@ -32,6 +32,8 @@ RTOL = 1e-11  # A10.41: the relative error a step keeps in each component
 
 
 class EquationWorldError(ValueError):
+    """Refusal raised when an `EquationWorld` system violates a solver or well-posedness assumption (A10.41)."""
+
     def __init__(self, code, message):
         super().__init__(f"{message} ({code})")
         self.assumption_ids = (code,)
@@ -60,6 +62,8 @@ def _sym(name):
 
 
 class Variable:
+    """One scalar unknown or swept coordinate of an `EquationWorld`: name, initial value, dimension, and stop bounds."""
+
     def __init__(self, name, start, dimension, until=None, end=None):
         self.name, self.start, self.dimension, self.until, self.end = name, start, dimension, until, end
 
@@ -347,6 +351,7 @@ def build(text):
 
 
 def attach(world, step):
+    """Initialize the solution trace on an `EquationWorld` before attaching it to a scene clock."""
     world.trace = [(world.s, list(world.y), list(world.z))]
     return world
 

@@ -17,6 +17,7 @@ TIER = (16, "c")  # the tier that introduced this module
 import math
 
 from mathematics.core.quantity import DIMENSIONLESS, Quantity, sqrt
+from mathematics.linalg.linear import transpose as _linear_transpose
 from physics.assumptions.tier16c import LORENTZ_TOLERANCE
 
 ETA_DIAGONAL = (1.0, -1.0, -1.0, -1.0)
@@ -54,7 +55,8 @@ def matmul(a, b):
 
 
 def transpose(a):
-    return tuple(tuple(row[j] for row in a) for j in range(len(a[0])))
+    """The transpose A^T of a matrix of quantities, returned as an immutable tuple of tuples."""
+    return tuple(tuple(row) for row in _linear_transpose(a))
 
 
 def _scale(matrix):

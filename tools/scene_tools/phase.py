@@ -41,34 +41,81 @@ def run(argv) -> int:
         print(f"phase: {args.file}: no such file.", file=sys.stderr)
         return 2
     text = path.read_text(encoding="utf-8")
-    checked = pipeline.check(text, file=args.file, folder=path.parent)
-    if checked.errors:
-        print(errors.format_report(checked.errors, checked.sources))
-        return 1
-    if checked.form is None:
-        print(f"phase: {args.file}: not lowered yet: {checked.lowering}.", file=sys.stderr)
-        return 2
-    result = R.run(checked.form, scene_factory=phase_diagram.figure_scene)
-    if not result.ok:
-        print(errors.format_report(result.errors, {args.file: tuple(text.split("\n"))}))
-        return 1
-    title = checked.form.header["title"].text if "title" in checked.form.header else path.stem
-    try:
-        found, drawing = draw(result.scene, result.names, f"{path.stem}: {title}", path.stem, args.pairs)
-    except KeyError as missing:
-        print(f"phase: {missing.args[0]}.", file=sys.stderr)
-        return 2
-    if not found:
-        print(f"phase: {args.file}: the run has no moving body and no coordinate to draw.", file=sys.stderr)
-        return 2
     out = Path(args.out) if args.out else path.with_name(f"{path.stem}_phase.svg")
-    write(drawing, out)
-    for p in found:
+    res = phase_svg_for_source(text, file=args.file, folder=path.parent, pairs=args.pairs)
+    if res["svg"]:
+        write(res["svg"], out)
+    if not res["ok"]:
+        if res["errors"]:
+            print(res["errors"])
+        print(f"wrote {out} (diagnostic fault phase diagram at stage {res['stage']})")
+        return 1
+    for p in res["panel_data"]:
         flow = f"{len(p['field'])} flow arrows" if p["field"] else f"no flow: {p['note']}"
         fixed = ", ".join(f"{kind} at {q:.4g}" for q, _, kind in p["fixed"]) or "no fixed point"
         print(f"{p['name']}: {flow}; {fixed}; {len(p['separatrix'])} separatrix curves; {len(p['marks'])} watch marks")
     print(f"wrote {out}")
     return 0
+
+
+def phase_svg_for_source(
+    text: str,
+    *,
+    file: str = "<inline>.scene",
+    folder: Path | None = None,
+    pairs=None,
+) -> dict:
+    """Always generate a phase-space SVG for `text`, including diagnostic fault SVGs when compile or run fails.
+
+    Returns `{ok, stage, svg, panel_data, errors}`.
+    """
+    stem = Path(file).stem
+    sources = {file: tuple(text.split("\n"))}
+    checked = pipeline.check(text, file=file, folder=folder)
+    if checked.errors:
+        report = errors.format_report(checked.errors, checked.sources or sources)
+        first_code = getattr(checked.errors[0], "code", "ERR")
+        stage = "lex" if first_code.startswith("E1") else "parse" if first_code.startswith("E2") else "link" if first_code.startswith("E3") else "check"
+        svg = diagnostic_figure(f"{stem}: fault at {stage}", stage, report.splitlines())
+        return {"ok": False, "stage": stage, "svg": svg, "panel_data": [], "errors": report}
+    if checked.form is None:
+        msg = f"not lowered yet: {checked.lowering}"
+        svg = diagnostic_figure(f"{stem}: fault at lower", "lower", [msg])
+        return {"ok": False, "stage": "lower", "svg": svg, "panel_data": [], "errors": msg}
+
+    title = checked.form.header["title"].text if "title" in checked.form.header else stem
+    result = R.run(checked.form, scene_factory=phase_diagram.figure_scene)
+    if not result.ok:
+        report = errors.format_report(result.errors, sources)
+        partial = []
+        fault_clock = None
+        if getattr(result, "scene", None) is not None:
+            fault_clock = float(result.scene.time.value)
+            try:
+                bare = phase_diagram.panels(result.scene, getattr(result, "names", None), flow=False)
+                partial = phase_diagram.most_moving(bare)
+            except Exception:
+                partial = []
+        svg = diagnostic_figure(
+            f"{stem}: runtime fault at t = {fault_clock:.4g} s" if fault_clock is not None else f"{stem}: runtime fault",
+            "run",
+            report.splitlines(),
+            partial_panels=partial,
+            fault_clock=fault_clock,
+        )
+        return {"ok": False, "stage": "run", "svg": svg, "panel_data": partial, "errors": report}
+
+    try:
+        found, drawing = draw(result.scene, result.names, f"{stem}: {title}", stem, pairs)
+    except KeyError as missing:
+        msg = str(missing.args[0])
+        svg = diagnostic_figure(f"{stem}: panel selection error", "phase", [msg])
+        return {"ok": False, "stage": "phase", "svg": svg, "panel_data": [], "errors": msg}
+    if not found or drawing is None:
+        msg = "No moving body, coordinate, ODE variable, or field snapshot found in this run."
+        svg = diagnostic_figure(f"{stem}: {title}", "phase", [msg])
+        return {"ok": True, "stage": "phase", "svg": svg, "panel_data": [], "errors": ""}
+    return {"ok": True, "stage": "run", "svg": drawing, "panel_data": found, "errors": ""}
 
 
 def draw(scene, names, title, stem, pairs=None):
@@ -288,3 +335,87 @@ def figure(found, title):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" '
             f'height="{height}" role="img" aria-label="{html.escape(title)}" '
             'style="font-family:Menlo, Consolas, monospace">' + "".join(parts) + "</svg>\n")
+
+
+def diagnostic_figure(title, stage, error_lines, partial_panels=None, fault_clock=None):
+    """Diagnostic phase-space SVG emitted even when a program faults at compile time or mid-run.
+
+    If `partial_panels` contains trajectory data before a runtime crash/refusal, plots the partial
+    phase trajectory with a red fault cross at the last reached state plus the error banner below.
+    Otherwise renders empty dashed phase axes overlaid with the exact stage fault diagnostic.
+    """
+    fault_col = "#b91c1c"
+    fault_bg = "#fef2f2"
+    wrapped_lines = []
+    for raw in error_lines:
+        clean = raw.rstrip()
+        if not clean:
+            continue
+        while len(clean) > 86:
+            wrapped_lines.append(clean[:86])
+            clean = "  " + clean[86:]
+        wrapped_lines.append(clean)
+    shown_lines = wrapped_lines[:14]
+    diag_h = 44 + 16 * max(2, len(shown_lines))
+
+    if partial_panels:
+        cols = 1 if len(partial_panels) == 1 else 2 if len(partial_panels) <= 4 else 3
+        rows = math.ceil(len(partial_panels) / cols)
+        width = max(680, cols * W)
+        head = 52
+        body_h = rows * (H + NOTE)
+        height = head + body_h + diag_h + 18
+        parts = [
+            f'<rect width="{width}" height="{height}" style="fill:#fff"/>',
+            f'<rect x="0" y="0" width="{width}" height="{head - 6}" style="fill:{fault_bg}"/>',
+            _text(14, 22, f"DIAGNOSTIC PHASE DIAGRAM — {title[:85]}", "start", 13, fault_col, "700"),
+            _text(14, 39, f"Stage: {stage.upper()} · Partial trajectory plotted up to fault marker (✕)", "start", 10.5, FAINT),
+        ]
+        for n, p in enumerate(partial_panels):
+            dx, dy = (n % cols) * W, head + (n // cols) * (H + NOTE)
+            q0, q1, p0, p1 = p["box"]
+            fw, fh = W - LEFT - RIGHT, H - TOP - BOTTOM
+            sx, sy = fw / (q1 - q0), fh / (p1 - p0)
+            _, qf, pf = p["path"][-1]
+            fx, fy = LEFT + (qf - q0) * sx, TOP + (p1 - pf) * sy
+            marker = (
+                f'<line x1="{fx - 7:.1f}" y1="{fy - 7:.1f}" x2="{fx + 7:.1f}" y2="{fy + 7:.1f}" style="stroke:{fault_col};stroke-width:2.6"/>'
+                f'<line x1="{fx - 7:.1f}" y1="{fy + 7:.1f}" x2="{fx + 7:.1f}" y2="{fy - 7:.1f}" style="stroke:{fault_col};stroke-width:2.6"/>'
+                + _text(fx + 9, fy - 6, f"FAULT t={fault_clock:.4g}s" if fault_clock is not None else "FAULT", "start", 10, fault_col, "700", True)
+            )
+            parts.append(f'<g transform="translate({dx},{dy})">{panel_svg(p, n)}{marker}</g>')
+        dy_box = head + body_h + 6
+    else:
+        width = 720
+        head = 52
+        plot_h = 190
+        height = head + plot_h + diag_h + 24
+        fw, fh = width - 110, plot_h - 46
+        parts = [
+            f'<rect width="{width}" height="{height}" style="fill:#fff"/>',
+            f'<rect x="0" y="0" width="{width}" height="{head - 6}" style="fill:{fault_bg}"/>',
+            _text(14, 22, f"DIAGNOSTIC PHASE DIAGRAM — {title[:85]}", "start", 13, fault_col, "700"),
+            _text(14, 39, f"Halted at stage: {stage.upper()} · No trajectory produced; inspect error details below", "start", 10.5, FAINT),
+            f'<rect x="74" y="{head + 16}" width="{fw}" height="{fh}" style="fill:#fafafa;stroke:{fault_col};stroke-width:1.2;stroke-dasharray:6 4"/>',
+            f'<line x1="74" y1="{head + 16 + fh / 2:.1f}" x2="{74 + fw}" y2="{head + 16 + fh / 2:.1f}" style="stroke:#e5e7eb"/>',
+            f'<line x1="{74 + fw / 2:.1f}" y1="{head + 16}" x2="{74 + fw / 2:.1f}" y2="{head + 16 + fh}" style="stroke:#e5e7eb"/>',
+            _text(74 + fw / 2, head + 16 + fh / 2 - 4, f"✕ Halted in `{stage}` before phase-space integration", "middle", 12, fault_col, "700"),
+            _text(74 + fw / 2, head + 16 + fh / 2 + 16, "Fix the highlighted diagnostic below and re-run `world phase`.", "middle", 10.5, FAINT),
+            _text(74 + fw / 2, head + 16 + fh + 18, "q (generalized coordinate)", "middle", 10.5, FAINT),
+            _text(64, head + 16 + fh / 2, "p", "end", 11, FAINT),
+        ]
+        dy_box = head + plot_h + 6
+
+    parts.append(
+        f'<rect x="14" y="{dy_box}" width="{width - 28}" height="{diag_h}" rx="6" '
+        f'style="fill:{fault_bg};stroke:{fault_col};stroke-width:1.2"/>'
+    )
+    parts.append(_text(26, dy_box + 20, f"Compiler / Runtime Diagnostic ({stage.upper()}):", "start", 11, fault_col, "700"))
+    for idx, line in enumerate(shown_lines):
+        parts.append(_text(26, dy_box + 38 + 16 * idx, line, "start", 10, INK))
+
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" '
+        f'height="{height}" role="img" aria-label="{html.escape(title)}" '
+        'style="font-family:Menlo, Consolas, monospace">' + "".join(parts) + "</svg>\n"
+    )

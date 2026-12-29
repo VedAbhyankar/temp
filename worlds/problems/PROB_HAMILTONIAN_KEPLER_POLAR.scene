@@ -11,9 +11,9 @@ theory newtonian
 anchor Star
   place (0 m, 0 m)
 
-coordinate u
-  start 1.0
-  rate 0 1/s
+coordinate r
+  start 1.0 m
+  rate 0 m/s
 
 coordinate phi
   start 0 rad
@@ -21,11 +21,12 @@ coordinate phi
 
 body Planet
   mass 1 kg
-  place = (1 m * u * cos(phi), 1 m * u * sin(phi))
+  place = (r * cos(phi), r * sin(phi))
 
-hamiltonian polar_kinetic = p(u)^2 / (2 * 1 kg * 1 m^2) + p(phi)^2 / (2 * 1 kg * 1 m^2 * u^2)
-potential central_gravity = -1 J / u
+hamiltonian polar_kinetic = p(r)^2 / (2 * 1 kg) + p(phi)^2 / (2 * 1 kg * r^2)
+potential central_gravity = -1 N m^2 / r
 
 stop at 6.0 s
 
 ask initial_angular_momentum = 1 kg * (1 m)^2 * 1.25 rad/s
+ask simulated_x = Planet.x

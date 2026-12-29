@@ -53,16 +53,20 @@ PAIRS = [(0, 0), (0, 1), (0, 2), (1, 1), (1, 2), (2, 2)]
 
 
 class FieldTheoryError(ArithmeticError):
+    """An inadmissible 3+1 field-theory Lagrangian, carrying an error code (FT1 to FT6) and message."""
+
     def __init__(self, code, message):
         super().__init__(f"{code}: {message}")
         self.code = code
 
 
 def pair(i, j):
+    """Canonical symmetric spatial-index suffix (such as `xy`) for tensor indices `i`, `j` in 0..2."""
     return AXES[min(i, j)] + AXES[max(i, j)]
 
 
 def v(name):
+    """Shorthand constructor returning the symbolic variable expression for `name`."""
     return S.variable(name)
 
 

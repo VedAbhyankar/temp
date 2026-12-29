@@ -281,16 +281,7 @@ def step(state, dt):
     )
 
 
-def rate(old, new, dt):
-    """The largest rate of change of a face velocity from old to new over dt, in m/s^2 (A13a.3.1)."""
-    worst = 0.0
-    for i in range(new.nx + 1):
-        for j in range(new.ny):
-            worst = max(worst, abs(new.u[i][j] - old.u[i][j]))
-    for i in range(new.nx):
-        for j in range(new.ny + 1):
-            worst = max(worst, abs(new.v[i][j] - old.v[i][j]))
-    return worst / dt
+rate = channel.rate  # shared face-velocity rate of change (A13a.3.1)
 
 
 def start(nx, ny, nu, g, height=1.0, diameter=0.0, centre=None):

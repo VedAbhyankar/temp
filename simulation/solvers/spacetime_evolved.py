@@ -39,6 +39,8 @@ _FLUID_PRIMS = ("rho", "vx", "vy", "vz", "p", "eps")
 
 
 class EvolvedError(ValueError):
+    """Refusal raised when an evolved-spacetime world cannot be constructed or budgeted, carrying an error code."""
+
     def __init__(self, code, message):
         super().__init__(message)
         self.code = code
@@ -67,6 +69,8 @@ def _triple(value, default=(0.0, 0.0, 0.0)):
 
 
 class Evolved:
+    """Full 3+1 BSSN evolved-spacetime backend coupling puncture black holes and test bodies in geometric units."""
+
     def __init__(self, sources, bodies, t_end=None):
         """sources: dicts with mass (kg), place (m), spin_vector (kg m^2/s, 3), charge (C), radius (m); bodies:
         dicts with name, place (m), velocity (m/s, timelike) or direction (null), null (bool); t_end: s."""

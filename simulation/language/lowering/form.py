@@ -66,32 +66,44 @@ class QuantityValue:
 
 @dataclass(frozen=True)
 class Text:
+    """Lowered string literal value (I4)."""
+
     text: str
 
 
 @dataclass(frozen=True)
 class Count:
+    """Lowered integer count value (I4)."""
+
     n: int
 
 
 @dataclass(frozen=True)
 class Switch:
+    """Lowered boolean on/off switch value (I4)."""
+
     on: bool
 
 
 @dataclass(frozen=True)
 class Word:
+    """Lowered enumerated keyword translated through the engine column of the language table (I4)."""
+
     word: str  # the Scene's string, through the table's engine column, e.g. "velocity verlet" (note 161)
 
 
 @dataclass(frozen=True)
 class Reference:
+    """Lowered symbolic reference `(kind, name)` resolved to a `Scene` identifier at run time (I4)."""
+
     kind: str  # the kind of the named thing, e.g. "body"
     name: str  # the program's name; the lowering turns it into the Scene's id when it makes the call
 
 
 @dataclass(frozen=True)
 class Vector:
+    """Lowered spatial vector holding a tuple of `QuantityValue` components (I4)."""
+
     components: tuple  # QuantityValue each
 
 
@@ -277,11 +289,13 @@ def _decode_arg(a):
 
 
 def encode_call(c):
+    """Serialize a lowered `Call` record into its canonical JSON-compatible dictionary (I2, I5)."""
     return {"method": c.method, "phase": c.phase, "word": c.word, "span": c.span,
             "args": {name: _encode_arg(a) for name, a in c.args.items()}}
 
 
 def decode_call(obj):
+    """Deserialize and validate a `Call` record from its canonical JSON dictionary (I2, I5)."""
     method, phase, word, span, args = _keys(obj, ("method", "phase", "word", "span", "args"), "a call")
     return Call(method, phase, word, span, {name: _decode_arg(a) for name, a in args.items()})
 
@@ -334,6 +348,8 @@ class Param:
 
 @dataclass(frozen=True)
 class Watch:
+    """Lowered watch binding pairing a program label with the call index that installs it (I1)."""
+
     label: str
     call: int  # the index of the call that made it (I1)
 

@@ -149,3 +149,52 @@ def test_textbook_problem_suite_compiles():
     for path in problems:
         res = compile_scene(path.read_text(encoding="utf-8"), file=str(path), folder=path.parent)
         assert res.ok, f"{path.name} failed: {res.diagnostics}"
+
+
+def test_dimensional_hamiltonian_and_mandatory_phase_diagrams():
+    import sys
+
+    from simulation.api.sdk import run_scene
+    from simulation.observables import film_readings
+
+    # Dimensional Cartesian Hamiltonian without explicit tier line
+    src = (
+        'scene "Cartesian Hamiltonian"\n'
+        '  no_evidence "unit test"\n\n'
+        "axes 2\n"
+        "step 0.01 s\n"
+        "theory newtonian\n\n"
+        "coordinate x\n"
+        "  start 1.5 m\n"
+        "  rate 0 m/s\n\n"
+        "body Block\n"
+        "  mass 1 kg\n"
+        "  place = (x, 0 m)\n\n"
+        "hamiltonian kinetic = p(x)^2 / (2 * 1 kg)\n"
+        "potential spring = 1 / 2 * 4 N/m * x^2\n\n"
+        "stop at 3.14159 s\n"
+    )
+    res = run_scene(src)
+    assert res.ok, res.diagnostics
+    energy = film_readings.plane_energy(res._run.scene, 1.0)
+    assert energy is not None and abs(energy[2] - 4.5) < 1e-2
+    assert film_readings.plane_end_report_lines(res._run.scene)
+
+    # Mandatory phase-space SVG across ODEs, fields, and faulty programs
+    tools_dir = str(Path("tools").resolve())
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    from scene_tools import phase as phase_cmd
+
+    rlc = Path("worlds/problems/PROB_RLC_SERIES_CIRCUIT.scene")
+    r_ode = phase_cmd.phase_svg_for_source(rlc.read_text(), file=str(rlc), folder=rlc.parent)
+    assert r_ode["ok"] and len(r_ode["panel_data"]) >= 1 and "<svg" in r_ode["svg"]
+
+    pipe = Path("worlds/fields/ACOUSTIC_PIPE_MODES.scene")
+    r_fld = phase_cmd.phase_svg_for_source(pipe.read_text(), file=str(pipe), folder=pipe.parent)
+    assert r_fld["ok"] and len(r_fld["panel_data"]) >= 1 and "<svg" in r_fld["svg"]
+
+    bad = 'scene "Bad"\n  no_evidence "fault"\naxes 2\nstep 0.01 s\nbody B\n  mass 1 kg\n  place (1 s, 0 m)\nstop at 1 s\n'
+    r_bad = phase_cmd.phase_svg_for_source(bad, file="BAD.scene")
+    assert not r_bad["ok"] and r_bad["stage"] == "check"
+    assert "<svg" in r_bad["svg"] and "DIAGNOSTIC PHASE DIAGRAM" in r_bad["svg"]

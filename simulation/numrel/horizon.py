@@ -50,12 +50,16 @@ def real_ylm(l, m, theta, phi):
 
 
 class Horizon:
+    """Apparent-horizon surface summary: centre, mean radius, irreducible mass M_irr, area A, max expansion, and modes."""
+
     def __init__(self, center, radius, mass_irr, area, theta_max, coeffs, tail):
         self.center, self.radius, self.mass_irr, self.area = center, radius, mass_irr, area
         self.theta_max, self.coeffs, self.tail = theta_max, coeffs, tail
 
 
 class HorizonFinder:
+    """Spectral apparent-horizon finder solving expansion Theta(h) = 0 in real spherical harmonics up to `lmax`."""
+
     def __init__(self, st, lmax=6, axisymmetric=None, n_theta=None, n_phi=None):
         self.st = st
         self.axi = st.axisymmetric if axisymmetric is None else axisymmetric

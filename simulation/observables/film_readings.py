@@ -586,3 +586,69 @@ def plane_links(scene) -> list[tuple[str, str]]:
             elif len(bodies) >= 2:
                 out.append((bodies[0], bodies[1]))
     return out
+
+
+def plane_energy(scene, clock: float | None = None) -> tuple[float, float, float] | None:
+    """Return `(kinetic_J, potential_J, total_J)` at `clock` for Tier 10 action worlds, or None."""
+    lag = getattr(scene, "_lagrangian", None)
+    records = getattr(lag, "records", None) if lag is not None else None
+    if not records:
+        return None
+    target = float(scene.time.value if clock is None else clock)
+    tot_ke = 0.0
+    tot_pe = 0.0
+    found = False
+    for rec in records.values():
+        hist = getattr(rec, "history", None)
+        if not hist:
+            continue
+        # Binary search nearest recorded sample to `target`
+        lo, hi = 0, len(hist) - 1
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if float(hist[mid][0]) < target:
+                lo = mid + 1
+            else:
+                hi = mid
+        idx = lo
+        if idx > 0 and abs(float(hist[idx - 1][0]) - target) < abs(float(hist[idx][0]) - target):
+            idx -= 1
+        t_i, phase, _ = hist[idx]
+        sys_obj = rec.system
+        try:
+            state = sys_obj.to_state(phase)
+            ke = _float_of(sys_obj.kinetic_energy(state.q, state.q_dot, float(t_i)))
+            pe = _float_of(sys_obj.potential_energy(state.q, float(t_i)))
+            if math.isfinite(ke) and math.isfinite(pe):
+                tot_ke += ke
+                tot_pe += pe
+                found = True
+        except Exception:
+            continue
+    if not found:
+        return None
+    return (tot_ke, tot_pe, tot_ke + tot_pe)
+
+
+def plane_end_report_lines(scene) -> list[str]:
+    """Plain-float end-of-run summary lines for Tier 10 action bodies and energies."""
+    traces = plane_traces(scene)
+    if not traces:
+        return []
+    axes = int(getattr(scene, "axes", 2))
+    axis_names = ("x", "y", "z", "w")
+    lines: list[str] = []
+    for name, tr in traces:
+        if not tr.time:
+            continue
+        coords = ", ".join(
+            f"{axis_names[a] if a < 4 else f'x{a}'} = {tr.column('x', a)[-1]:.6g} m"
+            for a in range(axes)
+        )
+        speed = math.sqrt(sum(tr.column("v", a)[-1] ** 2 for a in range(axes)))
+        lines.append(f"{name}: {coords}, speed = {speed:.6g} m/s")
+    energy = plane_energy(scene, scene.time.value)
+    if energy is not None:
+        ke, pe, tot = energy
+        lines.append(f"energy: T = {ke:.6g} J, U = {pe:.6g} J, E = {tot:.6g} J")
+    return lines

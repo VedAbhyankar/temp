@@ -2550,7 +2550,10 @@ class _Rows:
                 value = self.form_value(self.value(start)) if start else None
                 return (0, 0, 0, 0, 0) if value is None else tuple(_qdim(value))
             if "mom" in x:
-                return ACTION
+                start = self.coordinates.get(x["mom"], (None, {}))[1].get("start", ())
+                value = self.form_value(self.value(start)) if start else None
+                qdim = (0, 0, 0, 0, 0) if value is None else tuple(_qdim(value))
+                return tuple(a - d for a, d in zip(ACTION, qdim))
             if "at" in x:
                 return (1, 0, 0, 0, 0)
             if "plaquette" in x:  # A10.44: a normalized trace, of no unit

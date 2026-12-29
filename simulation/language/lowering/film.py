@@ -225,6 +225,7 @@ class _Line:
 
 
 def kind_words(kind):
+    """Human-readable noun phrase describing a film-shot value kind (length, angle, time, place, action, number)."""
     return {"length": "a length", "angle": "an angle", "time": "a time", "place": "a vector of lengths",
             "action": "an action (J s)", "number": "a number"}.get(kind, kind)
 

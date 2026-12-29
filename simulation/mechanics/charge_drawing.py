@@ -205,6 +205,7 @@ def _lines_of_e(scene, rows, low, high, half, lines, budget):
 
 
 def half_of(low, high):
+    """Half the largest axis span of the bounding box `[low, high]`, defaulting to 1.0 when degenerate."""
     return 0.5 * max(b - a for a, b in zip(low, high)) or 1.0
 
 

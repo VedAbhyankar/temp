@@ -113,6 +113,7 @@ def multiply(a, b):
 
 
 def transpose(a):
+    """The transpose A^T of a rectangular matrix `a`, returned as a list of row lists."""
     return [list(row) for row in zip(*a)]
 
 

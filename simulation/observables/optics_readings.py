@@ -83,6 +83,7 @@ def front(path, elapsed):
 
 
 def path_row(table, path, wavelength, elapsed):
+    """Plain-data dictionary of a traced optical ray or wave path at `elapsed` time (s) for views and reports."""
     row = {
         "wavelength": wavelength.value,
         "points": [[c.value for c in p] for p in path.points],

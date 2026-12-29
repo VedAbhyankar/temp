@@ -48,10 +48,12 @@ class FieldTheoryError(ArithmeticError):
 
 
 def velocity(f):
+    """Canonical symbolic name `dt_<f>` for the time derivative d_t f of field component `f`."""
     return "dt_" + f
 
 
 def gradient(f, k):
+    """Canonical symbolic name `d<axis>_<f>` for the spatial derivative d_k f along axis `k` (0..2)."""
     return f"d{AXES[k]}_" + f
 
 

@@ -87,6 +87,7 @@ def lu_solve(factors, right):
 
 
 def solve(matrix, right):
+    """Solution vector x of the dense linear system A x = right via partial-pivoting LU factorization."""
     return lu_solve(lu(matrix), right)
 
 

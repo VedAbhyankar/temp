@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import array
 import math
+from operator import mul
 from typing import Callable
 
 from simulation.solvers.field_grid import FieldWorldError
@@ -28,38 +29,67 @@ def _py_apply_neg_laplacian(
 ) -> list[float]:
     """Apply the symmetric positive semi-definite -Laplacian operator on cell centers."""
     out = [0.0] * (nx * ny)
+    diag_both = 2.0 * (inv_dx2 + inv_dy2)
+    nx_m1 = nx - 1
+    ny_m1 = ny - 1
     if boundary == _BOUNDARY_PERIODIC:
-        nx_m1 = nx - 1
-        ny_m1 = ny - 1
         for j in range(ny):
             row = j * nx
             row_m = (ny_m1 if j == 0 else j - 1) * nx
             row_p = (0 if j == ny_m1 else j + 1) * nx
-            for i in range(nx):
-                im = nx_m1 if i == 0 else i - 1
-                ip = 0 if i == nx_m1 else i + 1
-                c = x[row + i]
-                out[row + i] = (
-                    (2.0 * c - x[row + im] - x[row + ip]) * inv_dx2
-                    + (2.0 * c - x[row_m + i] - x[row_p + i]) * inv_dy2
+            # Left edge i = 0
+            out[row] = (
+                diag_both * x[row]
+                - (x[row + nx_m1] + x[row + 1]) * inv_dx2
+                - (x[row_m] + x[row_p]) * inv_dy2
+            )
+            # Interior i = 1 .. nx - 2 (zero branches)
+            for i in range(1, nx_m1):
+                k = row + i
+                out[k] = (
+                    diag_both * x[k]
+                    - (x[k - 1] + x[k + 1]) * inv_dx2
+                    - (x[row_m + i] + x[row_p + i]) * inv_dy2
                 )
+            # Right edge i = nx - 1
+            k = row + nx_m1
+            out[k] = (
+                diag_both * x[k]
+                - (x[k - 1] + x[row]) * inv_dx2
+                - (x[row_m + nx_m1] + x[row_p + nx_m1]) * inv_dy2
+            )
     else:
         for j in range(ny):
             row = j * nx
             has_jm = j > 0
-            has_jp = j + 1 < ny
-            for i in range(nx):
-                c = x[row + i]
-                acc = 0.0
-                if i > 0:
-                    acc += (c - x[row + i - 1]) * inv_dx2
-                if i + 1 < nx:
-                    acc += (c - x[row + i + 1]) * inv_dx2
-                if has_jm:
-                    acc += (c - x[row - nx + i]) * inv_dy2
-                if has_jp:
-                    acc += (c - x[row + nx + i]) * inv_dy2
-                out[row + i] = acc
+            has_jp = j < ny_m1
+            if has_jm and has_jp:
+                row_m = row - nx
+                row_p = row + nx
+                out[row] = (x[row] - x[row + 1]) * inv_dx2 + (2.0 * x[row] - x[row_m] - x[row_p]) * inv_dy2
+                for i in range(1, nx_m1):
+                    k = row + i
+                    out[k] = (
+                        diag_both * x[k]
+                        - (x[k - 1] + x[k + 1]) * inv_dx2
+                        - (x[row_m + i] + x[row_p + i]) * inv_dy2
+                    )
+                k = row + nx_m1
+                out[k] = (x[k] - x[k - 1]) * inv_dx2 + (2.0 * x[k] - x[row_m + nx_m1] - x[row_p + nx_m1]) * inv_dy2
+            else:
+                for i in range(nx):
+                    k = row + i
+                    c = x[k]
+                    acc = 0.0
+                    if i > 0:
+                        acc += (c - x[k - 1]) * inv_dx2
+                    if i < nx_m1:
+                        acc += (c - x[k + 1]) * inv_dx2
+                    if has_jm:
+                        acc += (c - x[k - nx]) * inv_dy2
+                    if has_jp:
+                        acc += (c - x[k + nx]) * inv_dy2
+                    out[k] = acc
     return out
 
 
@@ -76,40 +106,42 @@ def _py_cg_poisson(
 ) -> list[float]:
     """Pure-Python Jacobi-preconditioned Conjugate Gradient Poisson solver."""
     n = nx * ny
+    inv_n = 1.0 / n
     inv_dx2 = 1.0 / (dx * dx)
     inv_dy2 = 1.0 / (dy * dy)
 
-    mean_b = math.fsum(rhs) / n
+    mean_b = sum(rhs) * inv_n
     b = [val - mean_b for val in rhs]
-    b_inf = max((abs(val) for val in b), default=0.0)
+    b_inf = max(map(abs, b), default=0.0)
     p = [0.0] * n
     if b_inf == 0.0:
         return p
 
-    if boundary == _BOUNDARY_PERIODIC:
-        inv_diag = [1.0 / (2.0 * (inv_dx2 + inv_dy2))] * n
+    is_periodic = boundary == _BOUNDARY_PERIODIC
+    if is_periodic:
+        inv_d_scalar = 1.0 / (2.0 * (inv_dx2 + inv_dy2))
+        inv_diag = None
     else:
+        inv_d_scalar = 0.0
         inv_diag = [0.0] * n
+        nx_m1 = nx - 1
+        ny_m1 = ny - 1
         for j in range(ny):
             row = j * nx
+            dy_term = (inv_dy2 if j > 0 else 0.0) + (inv_dy2 if j < ny_m1 else 0.0)
             for i in range(nx):
-                diag = 0.0
-                if i > 0:
-                    diag += inv_dx2
-                if i + 1 < nx:
-                    diag += inv_dx2
-                if j > 0:
-                    diag += inv_dy2
-                if j + 1 < ny:
-                    diag += inv_dy2
+                diag = dy_term + (inv_dx2 if i > 0 else 0.0) + (inv_dx2 if i < nx_m1 else 0.0)
                 inv_diag[row + i] = (1.0 / diag) if diag > 0.0 else 0.0
 
     r = list(b)
-    z = [inv_diag[k] * r[k] for k in range(n)]
-    z_mean = math.fsum(z) / n
+    if is_periodic:
+        z = [inv_d_scalar * rk for rk in r]
+    else:
+        z = list(map(mul, inv_diag, r))
+    z_mean = sum(z) * inv_n
     z = [val - z_mean for val in z]
     d = list(z)
-    rz = math.fsum(rk * zk for rk, zk in zip(r, z))
+    rz = sum(map(mul, r, z))
 
     res_target = tol * (1.0 + b_inf)
     div_target = (tol / scale_div) if scale_div > 0.0 else tol
@@ -117,31 +149,32 @@ def _py_cg_poisson(
         res_target = div_target
 
     for _ in range(max_iter):
-        r_inf = max(abs(val) for val in r)
-        if r_inf <= res_target:
+        if max(map(abs, r)) <= res_target:
             break
         ad = _py_apply_neg_laplacian(boundary, nx, ny, inv_dx2, inv_dy2, d)
-        dad = math.fsum(dk * adk for dk, adk in zip(d, ad))
+        dad = sum(map(mul, d, ad))
         if dad <= 0.0:
             break
         alpha = rz / dad
         for k in range(n):
             p[k] += alpha * d[k]
             r[k] -= alpha * ad[k]
-        z = [id_k * r_k for id_k, r_k in zip(inv_diag, r)]
-        z_mean = math.fsum(z) / n
-        for k in range(n):
-            z[k] -= z_mean
-        rz_new = math.fsum(rk * zk for rk, zk in zip(r, z))
+        if is_periodic:
+            z_mean = sum(r) * inv_n * inv_d_scalar
+            z = [inv_d_scalar * rk - z_mean for rk in r]
+        else:
+            z = list(map(mul, inv_diag, r))
+            z_mean = sum(z) * inv_n
+            z = [val - z_mean for val in z]
+        rz_new = sum(map(mul, r, z))
         if rz == 0.0:
             break
         beta = rz_new / rz
-        for k in range(n):
-            d[k] = z[k] + beta * d[k]
+        d = [zk + beta * dk for zk, dk in zip(z, d)]
         rz = rz_new
 
-    if boundary == _BOUNDARY_PERIODIC:
-        mean_p = math.fsum(p) / n
+    if is_periodic:
+        mean_p = sum(p) * inv_n
         return [val - mean_p for val in p]
     p0 = p[0]
     return [val - p0 for val in p]

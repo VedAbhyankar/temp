@@ -246,6 +246,7 @@ def sidereal_period(moon):
 
 
 def jupiter_year():
+    """Jupiter's sidereal orbital period in seconds (Julian years times `JULIAN_YEAR`)."""
     return decimal(JUPITER_YEAR_YEARS, DIMENSIONLESS) * JULIAN_YEAR
 
 
@@ -280,6 +281,7 @@ def moon_gm(moon):
 
 
 def jupiter_radius():
+    """Jupiter's equatorial radius in metres, widened by three standard uncertainties (A0.40)."""
     value, sigma = JUPITER_RADIUS_KM
     radius = decimal(value, DIMENSIONLESS) * KILOMETRE
     return radius.widened_by(Quantity(3.0 * float(sigma) * 1000.0, METRE))

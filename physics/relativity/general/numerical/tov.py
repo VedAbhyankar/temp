@@ -25,6 +25,11 @@ import math
 
 
 class Star:
+    """Solved polytropic TOV neutron-star profile (p = K rho^gamma) tabulated in isotropic radius rbar.
+
+    Stores gravitational mass M, areal radius R, isotropic surface radius rbar_R, and sorted profile rows
+    (rbar, rho, p, psi, alpha) in geometric units G = c = 1."""
+
     def __init__(self, K, gamma, rho_c, rows, M, R, rbar_R):
         self.K, self.gamma, self.rho_c = K, gamma, rho_c
         self.rows, self.M, self.R, self.rbar_R = rows, M, R, rbar_R   # rows: (rbar, rho, p, psi, alpha), increasing

@@ -39,6 +39,8 @@ NG = 4   # ghost points per face: the fields' second derivatives are D1 applied 
 
 
 class NumericalRelativityError(ArithmeticError):
+    """Numerical-relativity setup or runtime refusal carrying an error code and diagnostic message."""
+
     def __init__(self, code, message):
         super().__init__(f"{code}: {message}")
         self.code = code
@@ -100,6 +102,8 @@ def _doubles(n, values=None):
 
 
 class BlackHole:
+    """Puncture black-hole record holding bare mass, position, momentum, spin, charge, and coordinate track."""
+
     def __init__(self, mass, position, momentum, spin, charge=0.0):
         self.mass, self.position, self.charge = float(mass), tuple(map(float, position)), float(charge)
         self.momentum, self.spin = tuple(map(float, momentum)), tuple(map(float, spin))
@@ -107,6 +111,8 @@ class BlackHole:
 
 
 class Spacetime:
+    """3+1 BSSN spacetime grid evolving metric fields, puncture black holes, matter fields, particles, and fluid."""
+
     def __init__(self, h_in=1 / 16, r_fine=4.0, h_out=1.0, extent=48.0, planes="", eta=1.0, ko=0.3, courant=0.25,
                  axisymmetric=False,
                  width=None, threads=None, allow_unsolved_momentum=False, gravity=True, center=(0.0, 0.0, 0.0),

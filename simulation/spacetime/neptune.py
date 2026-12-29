@@ -97,6 +97,7 @@ def printed_elements(name):
 
 
 def sun_gm():
+    """Nominal solar gravitational parameter G M_Sun from JPL Horizons, in m^3/s^2."""
     return horizons.gm("Sun").value
 
 

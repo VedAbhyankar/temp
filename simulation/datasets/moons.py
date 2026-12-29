@@ -124,10 +124,12 @@ def _distance(moon):
 
 
 def fact_sheet_axis(moon):
+    """NASA Jovian Satellite Fact Sheet semimajor axis for `moon`, in metres."""
     return decimal(FACT_SHEET_AXES_KM[moon], DIMENSIONLESS) * KILOMETRE
 
 
 def fact_sheet_period(moon):
+    """NASA Jovian Satellite Fact Sheet sidereal orbital period for `moon`, in seconds."""
     return decimal(FACT_SHEET_PERIODS[moon], DIMENSIONLESS) * DAY
 
 

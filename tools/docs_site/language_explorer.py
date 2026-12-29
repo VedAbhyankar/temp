@@ -21,7 +21,7 @@ if str(ROOT) not in sys.path:
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-from scene_tools import run as run_cmd, show, stage as stage_cmd
+from scene_tools import phase as phase_cmd, run as run_cmd, show, stage as stage_cmd
 from simulation.language import pipeline
 from simulation.language.codegen import emit as emit_mod
 from simulation.language.lowering import action_view, lower as lower_mod
@@ -164,6 +164,21 @@ STAGES_META: list[dict[str, Any]] = [
             "simulation/epistemic/data.py",
         ],
         "cli": "python3 tools/world.py run {file}",
+    },
+    {
+        "id": "phase",
+        "num": "9",
+        "name": "Phase Space",
+        "short": "Mandatory SVG",
+        "input": "Executed trajectory (or compiler/runtime fault report)",
+        "output": "Mandatory directed `(q, p)` phase-space portrait SVG with flow arrows, fixed points, and watch marks — or a diagnostic fault SVG showing exactly where and why the program halted",
+        "guarantees": "ALWAYS emits a visual phase-space diagnostic artifact for every program (bodies, actions, Hamiltonians, ODEs, fields, AND faulty worlds).",
+        "codes": "Diagnostic SVG emitted on E1xx–E8xx faults",
+        "files": [
+            "simulation/epistemic/phase_diagram.py",
+            "tools/scene_tools/phase.py",
+        ],
+        "cli": "python3 tools/world.py phase {file}",
     },
 ]
 
@@ -375,6 +390,14 @@ def _run_example_stages(spec: dict[str, Any]) -> dict[str, Any]:
                 "meta": "Skipped — earlier compiler stage reported errors",
                 "output": f"{label} is never invoked on an ill-typed or unlinked program.\nSee the highlighted diagnostic in the failed stage above (or toggle 'Show Repaired Source' in Stage 0).",
             }
+        # Mandatory Phase-Space Diagnostic SVG even on faulty programs!
+        ph = phase_cmd.phase_svg_for_source(text, file=rel, folder=folder)
+        stages["phase"] = {
+            "status": "error",
+            "meta": f"Mandatory diagnostic fault phase-space SVG (halted at {ph['stage']})",
+            "output": ph["errors"],
+            "svg": ph["svg"],
+        }
         return {
             "id": spec["id"],
             "title": spec["title"],
@@ -462,6 +485,15 @@ def _run_example_stages(spec: dict[str, Any]) -> dict[str, Any]:
             "meta": f"Runtime refusal (exit {outcome.status})",
             "output": outcome.text,
         }
+
+    # 9. Mandatory Phase-Space Diagram (generated for every world: particles, actions, ODEs, fields, faults)
+    ph = phase_cmd.phase_svg_for_source(text, file=rel, folder=folder)
+    stages["phase"] = {
+        "status": "ok" if ph["ok"] else "error",
+        "meta": f"{len(ph['panel_data'])} phase-space panel(s) generated" if ph["ok"] else f"Diagnostic fault SVG ({ph['stage']})",
+        "output": ph["errors"] if not ph["ok"] else f"Rendered {len(ph['panel_data'])} directed phase-space panel(s) inline above.",
+        "svg": ph["svg"],
+    }
 
     return {
         "id": spec["id"],
@@ -721,6 +753,10 @@ LANG_EXPLORER_JS = r"""
       extraControls += `<button class="mini-btn ${showRepaired?'on':''}" data-act="toggle-repaired">${showRepaired?'Showing Repaired Source':'Compare Repaired Source'}</button>`;
     }
 
+    const svgBlock = res.svg
+      ? `<div style="padding:14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;text-align:center">${res.svg}</div>`
+      : '';
+
     return `
       <div class="stage-panel">
         <div class="stage-contract">
@@ -736,6 +772,7 @@ LANG_EXPLORER_JS = r"""
             <button class="mini-btn" data-copy="1">Copy Output</button>
           </div>
         </div>
+        ${svgBlock}
         <pre class="stage-out-pre"><code>${esc(displayText)}</code></pre>
       </div>
     `;

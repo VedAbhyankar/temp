@@ -19,6 +19,8 @@ from simulation.numrel.spacetime import NG, Spacetime
 
 
 class Hierarchy:
+    """Fixed nested-box Berger-Oliger mesh-refinement hierarchy of BSSN `Spacetime` levels."""
+
     def __init__(self, h0, boxes, planes="", axisymmetric=False, courant=0.25, eta=1.0, ko=0.3, gravity=True):
         """h0: the coarsest spacing; boxes: one (center, half-widths) per level, coarsest first (for a half axis the
         half-width is the extent from the plane)."""

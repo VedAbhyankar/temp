@@ -22,6 +22,8 @@ TABLE = Path(__file__).resolve().parents[1] / "tables" / "spelling.toml"
 
 @dataclasses.dataclass(frozen=True)
 class Spelling:
+    """Bidirectional lookup tables mapping scene-language construct and slot words to engine keys."""
+
     rows: dict  # word -> key
     row_words: dict  # key -> word
     slots: dict  # (owner key, word, defines) -> key
@@ -32,6 +34,7 @@ class Spelling:
 
 @functools.lru_cache(maxsize=1)
 def load(path: Path = TABLE) -> Spelling:
+    """Load and cache the `Spelling` table from `tables/spelling.toml`."""
     data = tomllib.loads(Path(path).read_text())
     rows, row_words, slots, slot_words, context, constants = {}, {}, {}, {}, {}, {}
     for row in data.get("row", []):

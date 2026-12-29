@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from simulation import presets  # noqa: E402
-from simulation.observables import readings, system_readings
+from simulation.observables import film_readings, readings, system_readings
 from simulation.scene import Scene  # noqa: E402
 from viz.film import plane, recorder  # noqa: E402
 from viz.film.layouts import LAYOUT_NOTES  # noqa: E402
@@ -155,6 +155,9 @@ def readme_text(script_name, command, film, result, scene, preset, scene_text=No
     ]
     for layout in layouts:
         lines += [f"- {note}" for note in LAYOUT_NOTES[layout]]
+    report_rows = system_readings.report_lines(scene)
+    if not report_rows:
+        report_rows = film_readings.plane_end_report_lines(scene)
     lines += [
         "- The numbers in the readouts and the axes are the simulation's readings, with their units.",
         "",
@@ -162,7 +165,7 @@ def readme_text(script_name, command, film, result, scene, preset, scene_text=No
         "",
         "```",
         f"t = {scene.time.value:.9g} s",
-        *system_readings.report_lines(scene),
+        *report_rows,
         "```",
         "",
         "## Assumptions in force",

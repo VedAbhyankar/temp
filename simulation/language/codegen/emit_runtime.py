@@ -52,6 +52,7 @@ _check_half_pi()
 
 
 def isqr(lo, hi):
+    """Outward-rounded interval enclosure of x^2 over [lo, hi] (A0.7)."""
     if lo >= 0.0:
         return nx(lo * lo, NI), nx(hi * hi, PI_)
     if hi <= 0.0:
@@ -60,6 +61,7 @@ def isqr(lo, hi):
 
 
 def isqrt(lo, hi):
+    """Outward-rounded interval enclosure of sqrt(x) over [lo, hi], refusing intervals below zero (A0.7)."""
     if lo < 0.0:
         if hi < 0.0:
             raise ArithmeticError(f"the square root of [{lo!r}, {hi!r}], below zero")
@@ -201,10 +203,12 @@ def _trig(lo, hi, sine):
 
 
 def isin(lo, hi):
+    """Outward-rounded interval enclosure of sin(x) over [lo, hi] via reduced Horner series (A0.7)."""
     return _trig(lo, hi, True)
 
 
 def icos(lo, hi):
+    """Outward-rounded interval enclosure of cos(x) over [lo, hi] via reduced Horner series (A0.7)."""
     return _trig(lo, hi, False)
 
 

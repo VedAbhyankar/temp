@@ -21,10 +21,15 @@ import math
 from typing import Callable, Sequence
 
 
-def _fft_radix2(buf: Sequence[complex], inverse: bool = False) -> list[complex]:
-    """Iterative radix-2 Cooley-Tukey FFT over plain Python complex floats."""
-    n = len(buf)
-    a = list(buf)
+_FFT_PLAN_CACHE: dict[tuple[int, bool], tuple[tuple[int, ...], list[tuple[int, tuple[complex, ...]]]]] = {}
+
+
+def _fft_plan(n: int, inverse: bool):
+    key = (n, inverse)
+    plan = _FFT_PLAN_CACHE.get(key)
+    if plan is not None:
+        return plan
+    perm = list(range(n))
     j = 0
     for i in range(1, n):
         bit = n >> 1
@@ -33,22 +38,35 @@ def _fft_radix2(buf: Sequence[complex], inverse: bool = False) -> list[complex]:
             bit >>= 1
         j ^= bit
         if i < j:
-            a[i], a[j] = a[j], a[i]
+            perm[i], perm[j] = perm[j], perm[i]
     sign = 1.0 if inverse else -1.0
+    stages: list[tuple[int, tuple[complex, ...]]] = []
     length = 2
     while length <= n:
         half = length >> 1
         ang = sign * (2.0 * math.pi / length)
-        w_step = complex(math.cos(ang), math.sin(ang))
-        for start in range(0, n, length):
-            w = 1.0 + 0.0j
-            for k in range(half):
-                u = a[start + k]
-                t = w * a[start + k + half]
-                a[start + k] = u + t
-                a[start + k + half] = u - t
-                w *= w_step
+        twiddles = tuple(complex(math.cos(ang * k), math.sin(ang * k)) for k in range(half))
+        stages.append((length, twiddles))
         length <<= 1
+    plan = (tuple(perm), stages)
+    _FFT_PLAN_CACHE[key] = plan
+    return plan
+
+
+def _fft_radix2(buf: Sequence[complex], inverse: bool = False) -> list[complex]:
+    """Iterative radix-2 Cooley-Tukey FFT using cached bit-reversal and twiddle plans."""
+    n = len(buf)
+    perm, stages = _fft_plan(n, inverse)
+    a = [buf[i] for i in perm]
+    for length, twiddles in stages:
+        half = length >> 1
+        for start in range(0, n, length):
+            for k in range(half):
+                idx = start + k
+                u = a[idx]
+                t = twiddles[k] * a[idx + half]
+                a[idx] = u + t
+                a[idx + half] = u - t
     if inverse:
         inv_n = 1.0 / float(n)
         return [z * inv_n for z in a]
@@ -189,19 +207,27 @@ class DiracWave1D:
                 prop_b.append(complex(0.0, -si * cp))
                 prop_d.append(complex(co, si * mc2))
 
-        for _ in range(int(steps)):
-            p1 = [a * ph for a, ph in zip(self.psi1, half_v)]
-            p2 = [b * ph for b, ph in zip(self.psi2, half_v)]
+        n_steps = int(steps)
+        if n_steps <= 0:
+            return
+        full_v = [h * h for h in half_v]
+        # FSAL Strang splitting: merge adjacent interior half-potential kicks
+        p1 = [a * ph for a, ph in zip(self.psi1, half_v)]
+        p2 = [b * ph for b, ph in zip(self.psi2, half_v)]
+        for s_idx in range(n_steps):
             k1 = _fft_radix2(p1, inverse=False)
             k2 = _fft_radix2(p2, inverse=False)
             nk1 = [a * x + b * y for a, b, x, y in zip(prop_a, prop_b, k1, k2)]
             nk2 = [b * x + d * y for b, d, x, y in zip(prop_b, prop_d, k1, k2)]
             r1 = _fft_radix2(nk1, inverse=True)
             r2 = _fft_radix2(nk2, inverse=True)
-            self.psi1 = [a * ph for a, ph in zip(r1, half_v)]
-            self.psi2 = [b * ph for b, ph in zip(r2, half_v)]
+            kick = full_v if s_idx + 1 < n_steps else half_v
+            p1 = [a * ph for a, ph in zip(r1, kick)]
+            p2 = [b * ph for b, ph in zip(r2, kick)]
             self.t += dt
             self.steps += 1
+        self.psi1 = p1
+        self.psi2 = p2
 
 
 class PauliSpinSolver:

@@ -397,6 +397,7 @@ def rational_inverse(matrix):
 
 
 def constant_matrix(rows, what):
+    """Extract an exact rational matrix from symbolic `rows`, raising `NotEmitted` when any entry varies with state."""
     out = []
     for row in rows:
         if not all(S.is_number(e) for e in row):
@@ -424,6 +425,7 @@ class Equations:
 
 
 def equations(model):
+    """Derive symbolic `Equations` (forces, drift, accelerations, or Hamiltonian flow) for an emitted action `model`."""
     n = len(model.names)
     q = [f"q{i}" for i in range(n)]
     eq = Equations()
@@ -695,6 +697,7 @@ def emit_form(form, name="the world"):
 
 
 def emit_rows(model, h, name):
+    """Compile an action-rows `model` at step size `h` (s) into straight-line `Emitted` init, step, and observe programs."""
     eq = equations(model)
     n = len(model.names)
     hr = S.from_float(h)

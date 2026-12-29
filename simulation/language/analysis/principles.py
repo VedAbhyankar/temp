@@ -1964,6 +1964,7 @@ _SCENE = {}
 
 
 def system_record(groups):
+    """Return the cached action-world run record stored during the current principles evaluation, or None."""
     return _RECORD.get("world")
 
 
@@ -2191,6 +2192,7 @@ def _assumptions(world, groups=(), scene=None):
 
 
 def text(sections) -> str:
+    """Format `(title, lines)` principle report sections as plain indented text."""
     out = []
     for title, lines in sections:
         out.append(title)

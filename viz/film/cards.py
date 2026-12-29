@@ -79,7 +79,7 @@ def draw_title(painter, size, title, subtitle, alpha=1.0):
 
 def draw_end(painter, size, scene, title, shot, alpha=1.0):
     """The end card: the title, the scene's clock, what stopped it, and a table of each body's last place and speed."""
-    from simulation.observables import readings
+    from simulation.observables import film_readings, readings
 
     palette = theme.PAPER
     width, height = size
@@ -96,7 +96,12 @@ def draw_end(painter, size, scene, title, shot, alpha=1.0):
     clock = min(scene.time.value, shot["clock"][1])  # the film's end: the firing, inside the last step
     painter.setFont(theme.sans(30 * s))
     painter.setPen(palette.dim)
-    painter.drawText(QPointF(left, 0.395 * height), f"Stopped {readings.stop_label(scene)}, at t = {clock:.6g} s.")
+    energy = film_readings.plane_energy(scene, clock)
+    stop_lbl = readings.stop_label(scene)
+    stop_line = f"Stopped {stop_lbl}." if stop_lbl.startswith("at t =") else f"Stopped {stop_lbl}, at t = {clock:.6g} s."
+    if energy is not None:
+        stop_line += f"   E = {energy[2]:.4g} J  (T = {energy[0]:.4g} J, U = {energy[1]:.4g} J)"
+    painter.drawText(QPointF(left, 0.395 * height), stop_line)
     view = plane.View(scene, shot, size)
     axes = min(scene.axes, 3)
     names = plane.AXIS_NAMES + tuple(f"x{k}" for k in range(4, 40))
@@ -118,12 +123,14 @@ def draw_end(painter, size, scene, title, shot, alpha=1.0):
     for occurrence in scene.occurrences():  # not at the step that noticed it: equal ranges then print equal
         for object_id, (place, _) in (occurrence.calculator_states or {}).items():
             landed[object_id] = [float(c.value) for c in place.components]
-    for index, obj in enumerate(scene.objects()[:8]):
-        place, velocity = plane.sample(scene.trace(obj.id), scene.axes, clock)
-        if obj.id in proven:  # the reading the stop watch proves at its firing: the calculator's, within its radius
-            place, velocity = ([float(c.value) for c in part.components] for part in proven[obj.id])
-        elif obj.id in landed:
-            place = landed[obj.id]
+    obj_by_name = {obj.name: obj.id for obj in scene.objects()}
+    for index, (body_name, trace) in enumerate(film_readings.plane_traces(scene)[:8]):
+        place, velocity = plane.sample(trace, scene.axes, clock)
+        obj_id = obj_by_name.get(body_name)
+        if obj_id is not None and obj_id in proven:
+            place, velocity = ([float(c.value) for c in part.components] for part in proven[obj_id])
+        elif obj_id is not None and obj_id in landed:
+            place = landed[obj_id]
         colour = palette.series[index % len(palette.series)]
         y += 52 * s
         painter.setPen(Qt.PenStyle.NoPen)
@@ -131,7 +138,7 @@ def draw_end(painter, size, scene, title, shot, alpha=1.0):
         painter.drawEllipse(QPointF(left + 9 * s, y - 9 * s), 9 * s, 9 * s)
         painter.setPen(palette.ink)
         painter.setFont(theme.sans(28 * s, QFont.Weight.Medium))
-        painter.drawText(QPointF(left + 36 * s, y), obj.name)
+        painter.drawText(QPointF(left + 36 * s, y), body_name)
         painter.setFont(theme.readout_font(26 * s))
         metrics = QFontMetricsF(painter.font())
         for k, (_, axis) in enumerate(columns):
