@@ -1,2 +1,2 @@
-E443_no_place.scene:5:1-8: error E443: the particle Bob needs a place or a place_by, one of them.
-  help: write `place (x, y) m` and `velocity`, or `place_by (...)` of the coordinates and t.
+E443_no_place.scene:5:1-4: error E443: the particle Bob needs its place at t = 0 or its place for all t, one of them (rule 6.4.2).
+  help: write `place (x, y) m` and `velocity`, or `place = (...)` of the coordinates and t.

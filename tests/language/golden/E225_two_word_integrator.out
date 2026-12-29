@@ -1,2 +1,2 @@
-E225_two_word_integrator.scene:2:12-26: error E225: integrator takes velocity_verlet as one word; found velocity verlet.
+E225_two_word_integrator.scene:2:12-26: error E225: integrator takes velocity_verlet as one word; found velocity verlet (rule 6.2.3).
   help: write integrator velocity_verlet

@@ -588,48 +588,48 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="kept">
   <h2><span class="sec">§6</span>Kept, within ranges</h2>
   <p>The formulas keep momentum exactly, as algebra. Worked in the engine's arithmetic, every product and quotient rounds, so the momentum after is a range that must overlap the momentum before. In a scene every collision is logged with its bodies' velocities, total momentum and total kinetic energy before and after; momentum must be kept, and kinetic energy too if the collision is elastic, or the step fails <a class="aid" href="correctness.html#assumption-A4.10">A4.10</a> <a class="aid" href="correctness.html#assumption-A4.3">A4.3</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Collision</span><span class="code-where">simulation/scene.py · lines 352–393</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="352" data-last="393"><span class="ln" data-n="352"><span class="t-k">class</span> <span class="t-f">Collision</span>:</span>
-<span class="ln" data-n="353">    <span class="t-d">"""Two bodies that collided at the end of a step: when, which, how, and</span></span>
-<span class="ln" data-n="354"><span class="t-d">    their velocities, total momentum and total kinetic energy before and after,</span></span>
-<span class="ln" data-n="355"><span class="t-d">    with whether each was kept (A4.10)."""</span></span>
-<span class="ln" data-n="356"></span>
-<span class="ln" data-n="357">    __slots__ = (</span>
-<span class="ln" data-n="358">        <span class="t-s">"time"</span>, <span class="t-s">"object_ids"</span>, <span class="t-s">"kind"</span>, <span class="t-s">"velocities_before"</span>, <span class="t-s">"velocities_after"</span>,</span>
-<span class="ln" data-n="359">        <span class="t-s">"momentum_before"</span>, <span class="t-s">"momentum_after"</span>, <span class="t-s">"kinetic_before"</span>, <span class="t-s">"kinetic_after"</span>,</span>
-<span class="ln" data-n="360">        <span class="t-s">"momentum_kept"</span>, <span class="t-s">"energy_kept"</span>, <span class="t-s">"impulses"</span>, <span class="t-s">"reaction"</span>, <span class="t-s">"reaction_kept"</span>, <span class="t-s">"plan"</span>, <span class="t-s">"moment"</span>,</span>
-<span class="ln" data-n="361">        <span class="t-s">"places"</span>,</span>
-<span class="ln" data-n="362">    )  <span class="t-c"># fmt: skip</span></span>
-<span class="ln" data-n="363"></span>
-<span class="ln" data-n="364">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, time, object_ids, kind, before, after, masses, reaction=two_bodies.PAIR,</span>
-<span class="ln" data-n="365">                 signs=dynamics.POSITIVE, norm=<span class="t-k">None</span>, energy_states=<span class="t-k">None</span>):  <span class="t-c"># fmt: skip</span></span>
-<span class="ln" data-n="366">        self.time, self.object_ids, self.kind = time, <span class="t-b">tuple</span>(object_ids), kind</span>
-<span class="ln" data-n="367">        self.velocities_before, self.velocities_after = before, after</span>
-<span class="ln" data-n="368">        <span class="t-c"># A4.4 (item 108): how the contact was decided, and its moment's range (earliest, latest)</span></span>
-<span class="ln" data-n="369">        self.plan, self.moment = <span class="t-s">"decided"</span>, <span class="t-k">None</span></span>
-<span class="ln" data-n="370">        self.places = <span class="t-k">None</span>  <span class="t-c"># A4.9: each body's place at the moment of contact, with its range</span></span>
-<span class="ln" data-n="371">        self.impulses = <span class="t-b">tuple</span>(</span>
-<span class="ln" data-n="372">            momenta.of(m, v1 - v0, signs) <span class="t-k">for</span> m, v0, v1 <span class="t-k">in</span> <span class="t-b">zip</span>(masses, before, after)</span>
-<span class="ln" data-n="373">        )  <span class="t-c"># A2.18: what each body was given, m (v' - v), one end of a pair each</span></span>
-<span class="ln" data-n="374">        self.momentum_before = momenta.total_momentum(<span class="t-b">zip</span>(masses, before), signs)  <span class="t-c"># A2.2</span></span>
-<span class="ln" data-n="375">        self.momentum_after = momenta.total_momentum(<span class="t-b">zip</span>(masses, after), signs)  <span class="t-c"># A2.2</span></span>
-<span class="ln" data-n="376">        <span class="t-c"># A4.6 is checked at the contact (audit section 4.4): energy_states are the velocities</span></span>
-<span class="ln" data-n="377">        <span class="t-c"># there, (before, after), where momentum is checked at the step's end (A4.10)</span></span>
-<span class="ln" data-n="378">        kinetic_before, kinetic_after = energy_states <span class="t-k">if</span> energy_states <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span> <span class="t-k">else</span> (before, after)</span>
-<span class="ln" data-n="379">        <span class="t-c"># A1.26: each K is ½ m |v|² by the universe's norm, Euclid's when `norm` is None</span></span>
-<span class="ln" data-n="380">        self.kinetic_before = _sum_of(</span>
-<span class="ln" data-n="381">            energies.kinetic(m, v, signs, norm) <span class="t-k">for</span> m, v <span class="t-k">in</span> <span class="t-b">zip</span>(masses, kinetic_before)</span>
-<span class="ln" data-n="382">        )  <span class="t-c"># A2.2, as the universe has it</span></span>
-<span class="ln" data-n="383">        self.kinetic_after = _sum_of(</span>
-<span class="ln" data-n="384">            energies.kinetic(m, v, signs, norm) <span class="t-k">for</span> m, v <span class="t-k">in</span> <span class="t-b">zip</span>(masses, kinetic_after)</span>
-<span class="ln" data-n="385">        )  <span class="t-c"># A2.2, as the universe has it</span></span>
-<span class="ln" data-n="386">        self.momentum_kept = agrees(self.momentum_before, self.momentum_after)</span>
-<span class="ln" data-n="387">        self.energy_kept = agrees(self.kinetic_before, self.kinetic_after)</span>
-<span class="ln" data-n="388">        <span class="t-c"># A4.3 as the universe has it: the first body's impulse is -λ times the second's</span></span>
-<span class="ln" data-n="389">        self.reaction = reaction</span>
-<span class="ln" data-n="390">        self.reaction_kept = agrees(self.impulses[<span class="t-n">0</span>], self.impulses[<span class="t-n">1</span>] * (-<span class="t-n">1.0</span> * reaction))</span>
-<span class="ln" data-n="391"></span>
-<span class="ln" data-n="392">    <span class="t-k">def</span> <span class="t-f">__repr__</span>(self):</span>
-<span class="ln" data-n="393">        <span class="t-k">return</span> <span class="t-s">f"Collision({self.object_ids}, {self.kind}, at {self.time})"</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Collision</span><span class="code-where">simulation/scene.py · lines 340–381</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="340" data-last="381"><span class="ln" data-n="340"><span class="t-k">class</span> <span class="t-f">Collision</span>:</span>
+<span class="ln" data-n="341">    <span class="t-d">"""Two bodies that collided at the end of a step: when, which, how, and</span></span>
+<span class="ln" data-n="342"><span class="t-d">    their velocities, total momentum and total kinetic energy before and after,</span></span>
+<span class="ln" data-n="343"><span class="t-d">    with whether each was kept (A4.10)."""</span></span>
+<span class="ln" data-n="344"></span>
+<span class="ln" data-n="345">    __slots__ = (</span>
+<span class="ln" data-n="346">        <span class="t-s">"time"</span>, <span class="t-s">"object_ids"</span>, <span class="t-s">"kind"</span>, <span class="t-s">"velocities_before"</span>, <span class="t-s">"velocities_after"</span>,</span>
+<span class="ln" data-n="347">        <span class="t-s">"momentum_before"</span>, <span class="t-s">"momentum_after"</span>, <span class="t-s">"kinetic_before"</span>, <span class="t-s">"kinetic_after"</span>,</span>
+<span class="ln" data-n="348">        <span class="t-s">"momentum_kept"</span>, <span class="t-s">"energy_kept"</span>, <span class="t-s">"impulses"</span>, <span class="t-s">"reaction"</span>, <span class="t-s">"reaction_kept"</span>, <span class="t-s">"plan"</span>, <span class="t-s">"moment"</span>,</span>
+<span class="ln" data-n="349">        <span class="t-s">"places"</span>,</span>
+<span class="ln" data-n="350">    )  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="351"></span>
+<span class="ln" data-n="352">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, time, object_ids, kind, before, after, masses, reaction=two_bodies.PAIR,</span>
+<span class="ln" data-n="353">                 signs=dynamics.POSITIVE, norm=<span class="t-k">None</span>, energy_states=<span class="t-k">None</span>):  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="354">        self.time, self.object_ids, self.kind = time, <span class="t-b">tuple</span>(object_ids), kind</span>
+<span class="ln" data-n="355">        self.velocities_before, self.velocities_after = before, after</span>
+<span class="ln" data-n="356">        <span class="t-c"># A4.4 (item 108): how the contact was decided, and its moment's range (earliest, latest)</span></span>
+<span class="ln" data-n="357">        self.plan, self.moment = <span class="t-s">"decided"</span>, <span class="t-k">None</span></span>
+<span class="ln" data-n="358">        self.places = <span class="t-k">None</span>  <span class="t-c"># A4.9: each body's place at the moment of contact, with its range</span></span>
+<span class="ln" data-n="359">        self.impulses = <span class="t-b">tuple</span>(</span>
+<span class="ln" data-n="360">            momenta.of(m, v1 - v0, signs) <span class="t-k">for</span> m, v0, v1 <span class="t-k">in</span> <span class="t-b">zip</span>(masses, before, after)</span>
+<span class="ln" data-n="361">        )  <span class="t-c"># A2.18: what each body was given, m (v' - v), one end of a pair each</span></span>
+<span class="ln" data-n="362">        self.momentum_before = momenta.total_momentum(<span class="t-b">zip</span>(masses, before), signs)  <span class="t-c"># A2.2</span></span>
+<span class="ln" data-n="363">        self.momentum_after = momenta.total_momentum(<span class="t-b">zip</span>(masses, after), signs)  <span class="t-c"># A2.2</span></span>
+<span class="ln" data-n="364">        <span class="t-c"># A4.6 is checked at the contact (audit section 4.4): energy_states are the velocities</span></span>
+<span class="ln" data-n="365">        <span class="t-c"># there, (before, after), where momentum is checked at the step's end (A4.10)</span></span>
+<span class="ln" data-n="366">        kinetic_before, kinetic_after = energy_states <span class="t-k">if</span> energy_states <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span> <span class="t-k">else</span> (before, after)</span>
+<span class="ln" data-n="367">        <span class="t-c"># A1.26: each K is ½ m |v|² by the universe's norm, Euclid's when `norm` is None</span></span>
+<span class="ln" data-n="368">        self.kinetic_before = _sum_of(</span>
+<span class="ln" data-n="369">            energies.kinetic(m, v, signs, norm) <span class="t-k">for</span> m, v <span class="t-k">in</span> <span class="t-b">zip</span>(masses, kinetic_before)</span>
+<span class="ln" data-n="370">        )  <span class="t-c"># A2.2, as the universe has it</span></span>
+<span class="ln" data-n="371">        self.kinetic_after = _sum_of(</span>
+<span class="ln" data-n="372">            energies.kinetic(m, v, signs, norm) <span class="t-k">for</span> m, v <span class="t-k">in</span> <span class="t-b">zip</span>(masses, kinetic_after)</span>
+<span class="ln" data-n="373">        )  <span class="t-c"># A2.2, as the universe has it</span></span>
+<span class="ln" data-n="374">        self.momentum_kept = agrees(self.momentum_before, self.momentum_after)</span>
+<span class="ln" data-n="375">        self.energy_kept = agrees(self.kinetic_before, self.kinetic_after)</span>
+<span class="ln" data-n="376">        <span class="t-c"># A4.3 as the universe has it: the first body's impulse is -λ times the second's</span></span>
+<span class="ln" data-n="377">        self.reaction = reaction</span>
+<span class="ln" data-n="378">        self.reaction_kept = agrees(self.impulses[<span class="t-n">0</span>], self.impulses[<span class="t-n">1</span>] * (-<span class="t-n">1.0</span> * reaction))</span>
+<span class="ln" data-n="379"></span>
+<span class="ln" data-n="380">    <span class="t-k">def</span> <span class="t-f">__repr__</span>(self):</span>
+<span class="ln" data-n="381">        <span class="t-k">return</span> <span class="t-s">f"Collision({self.object_ids}, {self.kind}, at {self.time})"</span></span></code></pre></div></figure>
   <p>Ranges in the positions carry through. A ball moving in a field has Euler's declared error in its place; a place known to half a millimetre gives a line of centres known to about a hundredth of a radian, and the velocities after carry that:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; blurred = Vector2(Quantity(0.0342, METRE, 0.0005), Quantity(0.0456, METRE, 0.0005))</span>
 <span class="in">&gt;&gt;&gt; cue_after, struck_after = collisions.elastic(m, here, moving("2"), m, blurred, still)</span>

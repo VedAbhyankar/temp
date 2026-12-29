@@ -1,2 +1,2 @@
-E447_a_sample.scene:11:36-45: error E447: a potential holds no sample of the run.
+E447_a_sample.scene:11:38-47: error E447: a potential holds no sample of the run (rule 6.3.7).
   help: write the place directly.

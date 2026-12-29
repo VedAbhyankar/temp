@@ -27,20 +27,22 @@ Core simulation modules are separated by responsibility into explicit subdirecto
 import cycles inside `simulation/solvers/`, `simulation/api/`, `simulation/numrel/`, and
 `simulation/mixins/`:
 
-- `simulation/solvers/` (13 files, 7,385 LOC, 0 cycles):
+- `simulation/solvers/` (15 files, 0 cycles):
   - `action_ir.py`: pure-data `Particle`, `Anchor`, `Part`, `ActionWorld` dataclasses and lossless binary64 JSON codecs (`encode`, `decode`).
   - `codegen.py`: centralized C99 and WebAssembly (`wasm32`) builder and `.cache/codegen/` content-hash cache supporting strict IEEE 754 `INTERVAL_FLAGS` (`-frounding-math -fno-fast-math -ffp-contract=off`), `FLOAT_FLAGS`, and automatic OpenMP detection.
   - `field_grid.py`: shared leaf `Grid`, `FieldWorldError`, B-spline weights, and symbolic derivative helpers.
-  - `state.py`: unified `WorldState`, `WorldRunner` (Lie-Trotter and Strang operator splitting), `PES1` binary frame codec (`to_binary`, `from_binary`), `regime_check()`, and all 7 `Term` adapters.
+  - `state.py`: unified `WorldState`, `WorldRunner` (Lie-Trotter and Strang operator splitting), `PES1` binary frame codec (`to_binary`, `from_binary`), `regime_check()`, and all 8 `Term` adapters (`ActionTerm`, `FieldTerm`, `FieldEquationTerm`, `EquationTerm`, `EnsembleTerm`, `FluidProjectionTerm`, `SpacetimeTerm`, `CouplingTerm`).
   - `action_world.py`: Lagrangian, Hamiltonian, Rayleigh, and holonomic/unilateral constraint solver.
   - `field_world.py`: variational PDE densities and two-way B-spline PIC bodies (C99).
   - `field_equation.py`: method-of-lines PDEs with von Neumann stability check, explicit RK4/Euler, and compiled C99 matrix-free restarted Newton-GMRES implicit midpoint (Crank-Nicolson) and backward Euler steppers.
+  - `fluid_projection.py`: compiled C99 2D incompressible Navier-Stokes Chorin fractional-step / Jacobi-CG Poisson projection solver on periodic and lid-driven cavity domains.
+  - `quantum_c99.py`: compiled C99 unitary 1D (Thomas / Sherman-Morrison) and 2D (symmetric ADI) Crank-Nicolson Schrodinger wavepacket solvers with outward-rounded `Quantity` expectation bounds.
   - `equation_world.py`: stiff index-1 ODE/DAE, free-energy minimization, and discrete level sums (Radau IIA).
-  - `field_ensemble.py` and `gauge_ensemble.py`: C99 scalar Euclidean Metropolis and lattice gauge (`u1`, `zN` heat-bath, `su2` Metropolis) samplers.
-  - `spacetime_evolved.py` and `handover.py`: 3+1 BSSN spacetime bridge and `theory adaptive` canonical handover driver.
-- `simulation/api/` (4 files, 1,540 LOC, 0 cycles): public Python SDK (`sdk.py`), standalone `world` CLI (`cli.py`), and zero-dependency JSON-RPC 2.0 MCP stdio server (`mcp_server.py`).
-- `simulation/numrel/` (14 files, 4,020 LOC, 0 cycles): OpenMP C99 BSSN, AMR (`Forest.save`/`load`), punctures, horizons, GRHD, and symbolic matter fields.
-- `simulation/language/` (41 files, 23,409 LOC): `.scene` compiler, straight-line C99/Python/WASM interval emitter (including rotating frames, `exp`/`log`, and block-by-block mass matrices), symbolic principles, and regime inference.
+  - `field_ensemble.py` and `gauge_ensemble.py`: C99 scalar Euclidean Metropolis, lattice gauge (`u1`, `zN` heat-bath, `su2`, `su3` Cabibbo-Marinari), and coupled `GaugeHiggsEnsemble` samplers.
+  - `spacetime_evolved.py` and `handover.py`: 3+1 BSSN spacetime, AMR (`EvolvedAMR`), GRHD/scalar matter (`EvolvedMatter`) bridges, and `theory adaptive` canonical handover driver.
+- `simulation/api/` (5 files, 0 cycles): public Python SDK (`sdk.py`), standalone `world` CLI (`cli.py`), zero-dependency JSON-RPC 2.0 MCP stdio server (`mcp_server.py`), and single-threaded local HTTP workbench + `PES1` binary trajectory server (`server.py`, paired with `web/workbench/index.html`).
+- `simulation/numrel/` (14 files, 0 cycles): OpenMP C99 BSSN, AMR (`Forest.save`/`load`), punctures, horizons, GRHD, and symbolic matter fields.
+- `simulation/language/` (46 files, 0 cycles): `.scene` compiler, straight-line C99/Python/WASM interval emitter (including `tan`/`atan`/`atan2`/`sinh`/`cosh`/`tanh`/`exp`/`log`, rotating frames, and arbitrary $N$-DOF moving mass matrices via verified Rump interval linear solves), symbolic principles, and regime inference.
 - `simulation/mixins/` (28 files, 7,554 LOC, 0 cycles): legacy `Scene` domain mixins isolated from the general solver core.
 - `simulation/presets/` (113 files, 16,418 LOC): pedagogical presets decoupled from `simulation/language/` and `simulation/solvers/` via `simulation/bends.py`.
 - `simulation/datasets/` (104 files, 10,971 LOC): primary-source empirical measurements with citations and standard uncertainties.
@@ -95,7 +97,16 @@ Full setup guide: `docs/guides/mcp-and-sdk.md`.
 ### CLI (`world` / `python3 -m simulation.api.cli`)
 
 Subcommands: `check`, `run`, `emit` (`--target c|python|wasm`), `principles`, `theory`,
-`assumptions`, `datasets`, `tree`, `worlds`, and `mcp`. Every subcommand supports `--json`.
+`assumptions`, `datasets`, `tree`, `worlds`, `mcp`, and `serve` (`--host`, `--port`). Every query
+subcommand supports `--json`.
+
+### Local Web Workbench (`world serve` / `simulation/api/server.py`)
+
+Single-threaded standard-library `HTTPServer` (`A0.49` compliant) serving `web/workbench/index.html`
+alongside REST endpoints (`/api/health`, `/api/worlds`, `/api/world`, `/api/check`, `/api/run`,
+`/api/run.pes1`, `/api/emit`, `/api/principles`, `/api/theory`, `/api/tree`, `/api/assumptions`,
+`/api/datasets`). Trajectories stream as length-prefixed `PES1` binary frames decoded in browser
+JavaScript via `DataView`.
 
 ### MCP Stdio Server (`physics-mcp` / `python3 -m simulation.api.mcp_server`)
 

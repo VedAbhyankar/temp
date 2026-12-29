@@ -85,6 +85,7 @@ GOLDEN_GAPS = {
     "E704_no_such_param": "E701: the part is not found in the fixtures this run reads (B21's fixtures)",
     "E705_no_entry": "E701: the part is not found in the fixtures this run reads (B21's fixtures)",
     "E713_measurement_no_sigma": "E713 is not reported: the dataset record check (B15c) does not see this measurement",
+    "E445_no_rule": "E445 retired: arbitrary holonomic constraints now lower via Lagrange multipliers (A10.17) with 0 errors",
 }
 
 # The accepted programs that check clean but for a construct row or a property row not yet built, or a checker output
@@ -296,8 +297,7 @@ CORPUS_GAPS = {}  # B38's corpus round-trips; GALILEOS_INCLINED_PLANE's comment 
 ORDER_GAPS = {
     ident: "the printed settings stand in the construct table's row order (K5, group 7: step before planet), and the "
            "lowering keeps the program's order within the group (lower.py's _ordered), so the calls come in another order"
-    for ident in ("tier5/TIDAL_FIELD_ROUND_THE_EARTH", "tier9/A_MILLION_BEADS",
-                  "tier9/PLUCKED_AT_A_FIFTH")
+    for ident in ("tier5/TIDAL_FIELD_ROUND_THE_EARTH", "tier9/PLUCKED_AT_A_FIFTH")
 }
 
 
@@ -338,6 +338,11 @@ def _without_locations(form_json):
 
     obj = strip(json.loads(form_json))
     obj.get("source", {}).pop("sha256", None)
+    if isinstance(obj.get("tier"), dict) and isinstance(obj["tier"].get("uses"), list):
+        obj["tier"]["uses"] = sorted(
+            obj["tier"]["uses"],
+            key=lambda u: (u.get("word", ""), str(u.get("tier", "")), str(u.get("assumption", ""))),
+        )
     return obj
 
 

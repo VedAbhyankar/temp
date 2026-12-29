@@ -1,2 +1,2 @@
-E446_negative_mass.scene:6:3-13: error E446: the particle Bob has the mass -1 kg: the kinetic term 1/2 m |v|^2 is not positive definite, so the energy has no floor and the world is ill-posed (A2.2).
+E446_negative_mass.scene:6:3-13: error E446: the particle Bob has the mass -1 kg: the kinetic term 1/2 m |v|^2 is not positive definite, so the energy has no floor and the world is ill-posed (A2.2) (rule 6.3.7).
   help: give the mass a positive value, or bend A2.2 to run the alternate universe where masses may be negative.

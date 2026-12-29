@@ -1537,8 +1537,8 @@ body Ball
 ```
 
 ```
-ball.scene:5:3-3: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields (rule 6.2.3).
-  help: leave the acceleration out and write a force, or leave the mass out; a body without a mass takes an a.
+ball.scene:5:3-14: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields (rule 6.2.3).
+  help: leave the acceleration out and write a force, or leave the mass out; a body without a mass takes an acceleration.
 ```
 
 S33. A `bend` names an assumption the Scene may bend (`simulation.universe.BENDS`, each tier's bends registered with

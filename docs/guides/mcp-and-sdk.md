@@ -62,6 +62,7 @@ world datasets --json
 world tree --json
 world worlds --category book --json
 world mcp
+world serve --host 127.0.0.1 --port 8765
 ```
 
 Every subcommand accepts `--json` for machine-readable output.
@@ -89,7 +90,18 @@ Configure an MCP client with the installed executable:
 To run without installing into `PATH`, set `"command"` to the Python interpreter and `"args"` to
 `["-m", "simulation.api.mcp_server"]` with working directory set to the repository root.
 
-## Binary frame stream
+## Local Web Workbench and PES1 Binary Stream
 
 `WorldState.to_binary()` and `WorldState.from_binary()` in `simulation/solvers/state.py` serialize
 outward-rounded body states and field snapshots into `PES1` binary frames for external renderers.
+
+Run the zero-dependency local browser workbench (single-threaded stdlib HTTP server, `A0.49`
+compliant):
+
+```bash
+world serve --host 127.0.0.1 --port 8765
+```
+
+Open `http://127.0.0.1:8765/` to browse all `.scene` worlds, run reference or C99 emitted
+simulations, inspect proven interval bounds, Noether principles, theory-tree placement, C99/WASM
+emitted code, and scrub live `PES1` binary trajectories decoded directly in browser JavaScript.
