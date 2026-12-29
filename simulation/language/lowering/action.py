@@ -1599,8 +1599,14 @@ DENSITY = (-1, -2, 1, 0, 0)  # J/m^3, a Lagrangian density's (annex C)
 FIELD_STEPS = ("t", "x", "y", "z")  # a field's rate and its derivatives along the axes, in a density
 # rule 6.3.8: the settings a world of laws holds beside its rows; any other construct would be dropped (E452)
 ACTION_SETTINGS = ("axes", "step", "start", "planet", "gravity", "gravitation", "speed_of_light", "frame")
-INTEGRATORS = {"rk4": "rk4", "forward_euler": "forward-euler", "stormer_verlet": "stormer-verlet",
-               "implicit_midpoint": "implicit-midpoint"}  # decision A9.1: the `theory` row's integrator, by its word
+INTEGRATORS = {
+    "rk4": "rk4",
+    "rk45": "rk45",
+    "forward_euler": "forward-euler",
+    "stormer_verlet": "stormer-verlet",
+    "yoshida4": "yoshida4",
+    "implicit_midpoint": "implicit-midpoint",
+}  # decision A9.1: the `theory` row's integrator, by its word
 FUNCTIONS = ("distance", "dot", "norm", "sin", "cos", "sqrt", "exp", "log", "larger", "smaller")
 ENERGY = (2, -2, 1, 0, 0)  # J, as a form value's five exponents (length, time, mass, temperature, current)
 POWER = (2, -3, 1, 0, 0)  # W, a Rayleigh function's

@@ -5,6 +5,9 @@ logs/
 .DS_Store
 .cache/
 *.world
+build/
+dist/
+*.egg-info/
 
 # sources the project may not publish (owner note 129)
 docs/sources/library/

@@ -1717,14 +1717,15 @@ def phase_space(world, groups, scene=None):
     # size of its own error (A10.19): c* = c_N + (c_N - c_N/2) / 3, its error |c*_N - c*_N/2|
     c = [end.invariant(k) - cloud.invariant(k) for k in (1, 2, 4)]
     fine, coarse = c[0] + (c[0] - c[1]) / 3.0, c[1] + (c[1] - c[2]) / 3.0
-    allowed = abs(fine - coarse) + count * 16.0 * EPS * abs(a0)
+    stage_eps = 64 if record.method == "yoshida4" else 16
+    allowed = abs(fine - coarse) + count * float(stage_eps) * EPS * abs(a0)
     verdict = ("kept within the bound (Liouville)" if abs(fine) <= allowed else
-               "falls: the Rayleigh force contracts phase space" if fine < 0 and record.method == "rk4" else
+               "falls: the Rayleigh force contracts phase space" if fine < 0 and record.method in ("rk4", "rk45") else
                "NOT kept within the bound")
     lines += table.keys([("Liouville", f"loop of {CLOUD_POINTS} states about the start in (q1, p1), {count} steps: "
                                        f"area {_shown(a0)} -> {_shown(a1)} J s; Richardson change "
                                        f"{table.num(fine / abs(a0))} of it, bound {table.num(allowed / abs(a0))} "
-                                       f"(rule's error + {count} x 16 EPS, estimate): {verdict}")])
+                                       f"(rule's error + {count} x {stage_eps} EPS, estimate): {verdict}")])
     return lines
 
 
@@ -1950,7 +1951,9 @@ def _regime(world, groups, scene=None, names=None):
     else:
         method, _ids = integrator(world, groups, None)
         why = {"rk4": "RK4 (non-variational): a variational step drops the Rayleigh force or needs a positive M",
+               "rk45": "RK45 Dormand-Prince 5(4) adaptive: error-controlled step (non-symplectic)",
                "stormer-verlet": "Stormer-Verlet, variational (Marsden and West 2001): H = T(p) + U(q), M constant",
+               "yoshida4": "Yoshida4, fourth-order symplectic triple-jump (Yoshida 1990): H = T(p) + U(q), M constant",
                "implicit-midpoint": "implicit midpoint, variational (Marsden and West 2001): M depends on q"}
         pairs.append(("steps", f"{why.get(method, method)}; Richardson's estimate in the Systems panel"))
     return table.keys(pairs) + walk
@@ -2094,8 +2097,9 @@ def integrator(world, groups, scene):
             method = "rk4" if system.rayleigh is not None or system.indefinite else \
                 lagrangian_systems.default_method(system)
         method = method or "stormer-verlet"
-        return method, {"stormer-verlet": ("A10.9", "A10.7"), "implicit-midpoint": ("A10.8", "A10.7"),
-                        "rk4": ("A10.10",), "forward-euler": ("A10.10",)}.get(method, ())
+        return method, {"stormer-verlet": ("A10.9", "A10.7"), "yoshida4": ("A10.9", "A10.7"),
+                        "implicit-midpoint": ("A10.8", "A10.7"),
+                        "rk4": ("A10.10",), "rk45": ("A10.10",), "forward-euler": ("A10.10",)}.get(method, ())
     massive = any(p.mass is not None for p in world.free)
     if action.charged_names(world):  # decision A9.2: Boris steps the charges
         return BORIS, ("A11.12", "A5.6")

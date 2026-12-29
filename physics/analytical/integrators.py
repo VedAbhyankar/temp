@@ -22,10 +22,37 @@ from mathematics.linalg import linear
 from physics.analytical.coordinates import PhaseState, State
 from mathematics.core.numbers import is_proven, new_tag, seeded, slope
 
-LAGRANGE = ("forward-euler", "rk4")  # steps of (q, q_dot)
-HAMILTON = ("stormer-verlet", "implicit-midpoint")  # steps of (q, p)
-ORDERS = {"forward-euler": 1, "rk4": 4, "stormer-verlet": 2, "implicit-midpoint": 2}
+LAGRANGE = ("forward-euler", "rk4", "rk45")  # steps of (q, q_dot)
+HAMILTON = ("stormer-verlet", "yoshida4", "implicit-midpoint")  # steps of (q, p)
+ORDERS = {
+    "forward-euler": 1,
+    "rk4": 4,
+    "rk45": 5,
+    "stormer-verlet": 2,
+    "yoshida4": 4,
+    "implicit-midpoint": 2,
+}
 NEWTON_LIMIT = 40  # iterations before an implicit step is refused (A10.8)
+
+# Fourth-order triple-jump Yoshida symplectic composition weights (Yoshida 1990):
+# w1 = 1 / (2 - 2^(1/3)), w0 = 1 - 2 w1 so 2 w1 + w0 = 1 identically.
+_YOSHIDA_W1 = 1.0 / (2.0 - 2.0 ** (1.0 / 3.0))
+_YOSHIDA_W0 = 1.0 - 2.0 * _YOSHIDA_W1
+
+# Dormand-Prince 5(4) Butcher tableau coefficients (Dormand and Prince 1980).
+_DP_A21 = 1.0 / 5.0
+_DP_A31, _DP_A32 = 3.0 / 40.0, 9.0 / 40.0
+_DP_A41, _DP_A42, _DP_A43 = 44.0 / 45.0, -56.0 / 15.0, 32.0 / 9.0
+_DP_A51, _DP_A52, _DP_A53, _DP_A54 = 19372.0 / 6561.0, -25360.0 / 2187.0, 64448.0 / 6561.0, -212.0 / 729.0
+_DP_A61, _DP_A62, _DP_A63, _DP_A64, _DP_A65 = (
+    9017.0 / 3168.0, -355.0 / 33.0, 46732.0 / 5247.0, 49.0 / 176.0, -5103.0 / 18656.0
+)
+_DP_B1, _DP_B3, _DP_B4, _DP_B5, _DP_B6 = (
+    35.0 / 384.0, 500.0 / 1113.0, 125.0 / 192.0, -2187.0 / 6784.0, 11.0 / 84.0
+)
+_DP_E1, _DP_E3, _DP_E4, _DP_E5, _DP_E6, _DP_E7 = (
+    71.0 / 57600.0, -71.0 / 16695.0, 71.0 / 1920.0, -17253.0 / 339200.0, 22.0 / 525.0, -1.0 / 40.0
+)
 
 
 class NotSeparableError(ValueError):
@@ -66,6 +93,114 @@ def rk4(system, state, dt):
         x + sixth * (k1 + 2.0 * k2 + 2.0 * k3 + k4) for x, k1, k2, k3, k4 in zip(v, a1, a2, a3, a4)
     ]
     return State(q1, v1, t + dt)
+
+
+def _dp5_stage(system, q, v, t, h, a1=None):
+    """One Dormand-Prince 5(4) trial step of size `h`: returns (q5, v5, a7, err_q, err_v)."""
+    if a1 is None:
+        a1 = system.accelerations(q, v, t)
+    k1q, k1v = v, a1
+    q2 = [x + h * _DP_A21 * d for x, d in zip(q, k1q)]
+    v2 = [x + h * _DP_A21 * d for x, d in zip(v, k1v)]
+    k2q, k2v = v2, system.accelerations(q2, v2, t + 0.2 * h)
+    q3 = [x + h * (_DP_A31 * d1 + _DP_A32 * d2) for x, d1, d2 in zip(q, k1q, k2q)]
+    v3 = [x + h * (_DP_A31 * d1 + _DP_A32 * d2) for x, d1, d2 in zip(v, k1v, k2v)]
+    k3q, k3v = v3, system.accelerations(q3, v3, t + 0.3 * h)
+    q4 = [x + h * (_DP_A41 * d1 + _DP_A42 * d2 + _DP_A43 * d3) for x, d1, d2, d3 in zip(q, k1q, k2q, k3q)]
+    v4 = [x + h * (_DP_A41 * d1 + _DP_A42 * d2 + _DP_A43 * d3) for x, d1, d2, d3 in zip(v, k1v, k2v, k3v)]
+    k4q, k4v = v4, system.accelerations(q4, v4, t + 0.8 * h)
+    q5s = [
+        x + h * (_DP_A51 * d1 + _DP_A52 * d2 + _DP_A53 * d3 + _DP_A54 * d4)
+        for x, d1, d2, d3, d4 in zip(q, k1q, k2q, k3q, k4q)
+    ]
+    v5s = [
+        x + h * (_DP_A51 * d1 + _DP_A52 * d2 + _DP_A53 * d3 + _DP_A54 * d4)
+        for x, d1, d2, d3, d4 in zip(v, k1v, k2v, k3v, k4v)
+    ]
+    k5q, k5v = v5s, system.accelerations(q5s, v5s, t + (8.0 / 9.0) * h)
+    q6 = [
+        x + h * (_DP_A61 * d1 + _DP_A62 * d2 + _DP_A63 * d3 + _DP_A64 * d4 + _DP_A65 * d5)
+        for x, d1, d2, d3, d4, d5 in zip(q, k1q, k2q, k3q, k4q, k5q)
+    ]
+    v6 = [
+        x + h * (_DP_A61 * d1 + _DP_A62 * d2 + _DP_A63 * d3 + _DP_A64 * d4 + _DP_A65 * d5)
+        for x, d1, d2, d3, d4, d5 in zip(v, k1v, k2v, k3v, k4v, k5v)
+    ]
+    k6q, k6v = v6, system.accelerations(q6, v6, t + h)
+    q_end = [
+        x + h * (_DP_B1 * d1 + _DP_B3 * d3 + _DP_B4 * d4 + _DP_B5 * d5 + _DP_B6 * d6)
+        for x, d1, d3, d4, d5, d6 in zip(q, k1q, k3q, k4q, k5q, k6q)
+    ]
+    v_end = [
+        x + h * (_DP_B1 * d1 + _DP_B3 * d3 + _DP_B4 * d4 + _DP_B5 * d5 + _DP_B6 * d6)
+        for x, d1, d3, d4, d5, d6 in zip(v, k1v, k3v, k4v, k5v, k6v)
+    ]
+    k7q, k7v = v_end, system.accelerations(q_end, v_end, t + h)
+    err_q = [
+        h * (_DP_E1 * d1 + _DP_E3 * d3 + _DP_E4 * d4 + _DP_E5 * d5 + _DP_E6 * d6 + _DP_E7 * d7)
+        for d1, d3, d4, d5, d6, d7 in zip(k1q, k3q, k4q, k5q, k6q, k7q)
+    ]
+    err_v = [
+        h * (_DP_E1 * d1 + _DP_E3 * d3 + _DP_E4 * d4 + _DP_E5 * d5 + _DP_E6 * d6 + _DP_E7 * d7)
+        for d1, d3, d4, d5, d6, d7 in zip(k1v, k3v, k4v, k5v, k6v, k7v)
+    ]
+    return q_end, v_end, k7v, err_q, err_v
+
+
+def rk45(system, state, dt, rtol=1e-9, atol=1e-12, max_substeps=2000):
+    """Adaptive embedded Dormand-Prince 5(4) step on (q, q_dot) across `dt` with FSAL reuse.
+
+    In float arithmetic, adapts internal substep size h to keep the local 5th-minus-4th error
+    within `atol + rtol * max(|y0|, |y1|)`; in proven or dual arithmetic, evaluates a single
+    fifth-order Dormand-Prince step across `dt` so dual derivatives stay branch-free (A10.7)."""
+    q, v, t = list(state.q), list(state.q_dot), state.t
+    if is_proven(q) or any(hasattr(x, "tag") for x in q):
+        q1, v1, _, _, _ = _dp5_stage(system, q, v, t, dt)
+        return State(q1, v1, t + dt)
+    t_end = t + dt
+    if dt == 0.0:
+        return State(q, v, t)
+    direction = 1.0 if dt > 0.0 else -1.0
+    h = dt
+    a_cached = None
+    substeps = 0
+    while direction * (t_end - t) > 1e-15 * max(1.0, abs(t_end)):
+        if substeps >= max_substeps:
+            raise UnsolvedStepError(
+                f"adaptive rk45 step of {system.name} exceeded {max_substeps} substeps (A10.8)"
+            )
+        if direction * (t + h - t_end) > 0.0:
+            h = t_end - t
+        q1, v1, a_next, err_q, err_v = _dp5_stage(system, q, v, t, h, a_cached)
+        err = 0.0
+        for y0, y1, e in zip(q + v, q1 + v1, err_q + err_v):
+            scale = atol + rtol * max(abs(y0), abs(y1))
+            ratio = abs(e) / scale
+            if ratio > err:
+                err = ratio
+        if err <= 1.0 or abs(h) <= 1e-14 * max(1.0, abs(dt)):
+            t = t + h
+            q, v, a_cached = q1, v1, a_next
+            substeps += 1
+            factor = 5.0 if err == 0.0 else min(5.0, max(0.2, 0.9 * (err ** -0.2)))
+            h = h * factor
+        else:
+            factor = max(0.1, min(0.5, 0.9 * (err ** -0.25)))
+            h = h * factor
+    return State(q, v, t_end)
+
+
+def yoshida4(system, phase, dt, mass=None):
+    """Fourth-order symplectic triple-jump Yoshida composition of Stormer-Verlet (Yoshida 1990).
+
+    Strictly symplectic and time-reversible for any step size h on separable Hamiltonians with
+    constant mass matrix M (A10.7, A10.9)."""
+    if mass is None:
+        mass = separable_mass(system, phase.q, phase.t)  # A10.9
+    step1 = stormer_verlet(system, phase, _YOSHIDA_W1 * dt, mass)
+    step2 = stormer_verlet(system, step1, _YOSHIDA_W0 * dt, mass)
+    step3 = stormer_verlet(system, step2, _YOSHIDA_W1 * dt, mass)
+    return PhaseState(step3.q, step3.p, phase.t + dt)
 
 
 def separable_mass(system, q, t):
@@ -209,7 +344,9 @@ def _bottom(x):
 STEPS = {
     "forward-euler": forward_euler,
     "rk4": rk4,
+    "rk45": rk45,
     "stormer-verlet": stormer_verlet,
+    "yoshida4": yoshida4,
     "implicit-midpoint": implicit_midpoint,
 }
 
@@ -218,6 +355,8 @@ def phase_step(system, method, dt, mass=None):
     """The step as a map of phase points (q, p) -> (q, p), whatever form it steps in."""
     if method == "stormer-verlet":
         return lambda phase: stormer_verlet(system, phase, dt, mass)
+    if method == "yoshida4":
+        return lambda phase: yoshida4(system, phase, dt, mass)
     if method == "implicit-midpoint":
         return lambda phase: implicit_midpoint(system, phase, dt)
     step = STEPS[method]

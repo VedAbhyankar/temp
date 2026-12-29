@@ -37,7 +37,7 @@ from simulation.mechanics import subsystems
 READS_METRIC = ("central power",)  # A1.3: the kinds whose pull measures by the universe's metric
 UNIVERSE_KEYS = {"metric": "A1.3", "exponent": "A5.3"}  # a central pull's laws, as bent (A0.43)
 ON_TURNING_GROUND = ("foucault pendulum", "eastward fall")  # A5.30: their places turn
-METHODS = ("implicit-midpoint", "stormer-verlet", "rk4", "forward-euler")
+METHODS = ("implicit-midpoint", "stormer-verlet", "yoshida4", "rk4", "rk45", "forward-euler")
 SYMPLECTIC_EVERY = 100  # steps between checks of a step's Jacobian (A10.7, question Q5)
 KEPT_SHARE = 1e-9  # a kept quantity's drift from rounding, as a share of its scale (A10.18)
 
@@ -71,7 +71,7 @@ class Record:
         variants = getattr(self.system, "variants", None)
         if variants:  # A4: an adaptive world starts in the theory its start lies in (simulation/handover.py)
             self.system = variants[self.system.start_theory]
-            if self.system.method is None and self.method in ("stormer-verlet", "implicit-midpoint"):
+            if self.system.method is None and self.method in ("stormer-verlet", "yoshida4", "implicit-midpoint"):
                 self.method = default_method(self.system)
         self.validity, self.handovers = [], []  # A4: (t, theory, margin) each step; each handover's log
         self.phase = self.system.to_phase(State(q, q_dot, 0.0))
@@ -79,7 +79,7 @@ class Record:
         self.spans = None  # a world of the action's rows: each run's substep states over the last step (A10.10)
         self.ledger = subsystems.Ledger() if getattr(self.system, "parts", ()) else None  # A19.8: the energy taken
         self.mass = None
-        if self.method == "stormer-verlet":  # A10.9: M checked constant once, then kept
+        if self.method in ("stormer-verlet", "yoshida4"):  # A10.9: M checked constant once, then kept
             self.mass = integrators.separable_mass(self.system, list(q), 0.0)
         self.history = [(0.0, self.phase, self.hamiltonian(self.phase))]
         self.symplectic, self.steps = None, 0
@@ -99,7 +99,7 @@ class Record:
         """A4: after a handover, the integrator the new theory's H admits (A10.9) and its mass matrix."""
         self.method = self.system.method or default_method(self.system)
         self.mass = None
-        if self.method == "stormer-verlet":
+        if self.method in ("stormer-verlet", "yoshida4"):
             self.mass = integrators.separable_mass(self.system, list(self.system.to_state(self.phase).q), 0.0)
         # A4.8: each theory keeps its own H; the kept quantities are judged from the crossing on, and H's jump there,
         # the edge's model error, is logged with the handover (simulation/handover.py) and shown in the map
@@ -215,7 +215,7 @@ class Systems:
         if method not in METHODS:
             raise ValueError(f"an integrator is one of {', '.join(METHODS)}, not {method!r}")
         record = self.get(name)
-        if method == "stormer-verlet":  # A10.9: Verlet only where H is separable
+        if method in ("stormer-verlet", "yoshida4"):  # A10.9: Verlet/Yoshida only where H is separable
             try:
                 integrators.separable_mass(record.system, list(record.phase.q), record.phase.t)
             except integrators.NotSeparableError as reason:
@@ -413,6 +413,8 @@ class Systems:
             mass = integrators.separable_mass(system, q, t)  # A10.9
 
             def step(z):
+                if record.method == "yoshida4":
+                    return integrators.yoshida4(system, z, dt, mass)
                 return integrators.stormer_verlet(system, z, dt, mass)
 
             jacobian = integrators.step_jacobian(step, PhaseState(q, p, t))
@@ -665,6 +667,8 @@ def _one(record, phase, h):
     system, method = record.system, record.method
     if method == "stormer-verlet":
         return integrators.stormer_verlet(system, phase, h, record.mass)
+    if method == "yoshida4":
+        return integrators.yoshida4(system, phase, h, record.mass)
     if method == "implicit-midpoint":
         return integrators.implicit_midpoint(system, phase, h)
     step = integrators.STEPS[method]

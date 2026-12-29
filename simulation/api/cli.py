@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-from simulation.api import sdk
+from simulation.api import sdk, sweep as sweep_mod, verifier as verifier_mod
 
 
 def _read_source(target: str) -> tuple[str, str, Path | None]:
@@ -83,6 +83,25 @@ def main(argv: list[str] | None = None) -> int:
     p_serve = sub.add_parser("serve", help="Run the local HTTP workbench and PES1 trajectory server.")
     p_serve.add_argument("--host", default="127.0.0.1", help="Bind address (default 127.0.0.1).")
     p_serve.add_argument("--port", type=int, default=8765, help="TCP port (default 8765).")
+
+    p_sweep = sub.add_parser("sweep", help="Sweep a parameter or step size across values and report convergence.")
+    p_sweep.add_argument("file", help="Path to a .scene file or '-' for stdin.")
+    p_sweep.add_argument("--param", required=True, help="Parameter name ('step', 'let' name, or '{name}').")
+    p_sweep.add_argument("--values", required=True, help="Comma-separated values (e.g. '0.04 s,0.02 s,0.01 s').")
+    p_sweep.add_argument("--backend", choices=("reference", "emitted-c", "emitted-py"), default="reference")
+    p_sweep.add_argument("--csv", dest="csv_path", default=None, help="Optional path to export sweep CSV.")
+    p_sweep.add_argument("--json", action="store_true", help="Emit JSON output.")
+
+    p_verify = sub.add_parser("verify", help="Score a candidate .scene file on [0.0, 1.0] with repair feedback.")
+    p_verify.add_argument("file", help="Path to a .scene file or '-' for stdin.")
+    p_verify.add_argument("--backend", choices=("reference", "emitted-c", "emitted-py"), default="reference")
+    p_verify.add_argument("--keywords", default="", help="Comma-separated required keywords.")
+    p_verify.add_argument("--dataset", default=None, help="Required dataset key.")
+    p_verify.add_argument("--principles", action="store_true", help="Require symbolic principles analysis.")
+    p_verify.add_argument("--conservation", action="store_true", help="Require conservation check.")
+    p_verify.add_argument("--emittable", action="store_true", help="Require C99/WASM interval emission.")
+    p_verify.add_argument("--no-run", action="store_true", help="Skip execution stage.")
+    p_verify.add_argument("--json", action="store_true", help="Emit JSON output.")
 
     args = parser.parse_args(argv)
 
@@ -221,6 +240,48 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(res.text, file=sys.stderr)
         return 0 if res.ok else 1
+
+    if args.cmd == "sweep":
+        vals = [v.strip() for v in args.values.split(",") if v.strip()]
+        try:
+            rep = sweep_mod.sweep_scene(source, args.param, vals, backend=args.backend, file=filename, folder=folder)
+        except ValueError as err:
+            print(str(err), file=sys.stderr)
+            return 2
+        if args.csv_path:
+            rep.to_csv(args.csv_path)
+        if args.json:
+            _print_json(rep.to_dict())
+        else:
+            order = rep.convergence_order()
+            ord_str = f"{order:.3f}" if order is not None else "n/a"
+            print(f"{filename} sweep {args.param} [{args.backend}]: ok={rep.ok} order={ord_str}")
+            for pt in rep.points:
+                val = pt.answer_scalar(0)
+                print(f"  {args.param}={pt.parameter_value:14s} ok={pt.ok} steps={pt.steps} answer0={val}")
+        return 0 if rep.ok else 1
+
+    if args.cmd == "verify":
+        kws = [k.strip() for k in args.keywords.split(",") if k.strip()]
+        score = verifier_mod.score_scene_candidate(
+            source,
+            file=filename,
+            folder=folder,
+            backend=args.backend,
+            expected_keywords=kws,
+            expected_dataset=args.dataset,
+            require_run=not args.no_run,
+            require_principles=args.principles,
+            require_conservation=args.conservation,
+            require_emittable=args.emittable,
+        )
+        if args.json:
+            print(score.to_json())
+        else:
+            print(f"{filename}: {score.summary} | stages={score.stages}")
+            for item in score.repair_feedback:
+                print(f"  [{item['stage']}:{item['code']}] line {item['line']}: {item['message']}")
+        return 0 if score.ok else 1
 
     return 2
 

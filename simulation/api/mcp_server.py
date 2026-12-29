@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from simulation.api import sdk
+from simulation.api import sdk, sweep as sweep_mod, verifier as verifier_mod
 
 SERVER_NAME = "physics-engine"
 SERVER_VERSION = "0.2.0"
@@ -149,6 +149,74 @@ TOOLS: list[dict[str, Any]] = [
         ),
         "inputSchema": {"type": "object", "properties": {}},
     },
+    {
+        "name": "physics_sweep",
+        "description": (
+            "Run a parameter or step-size sweep over a .scene program, reporting answers, proven "
+            "interval radii, and empirical Richardson convergence order across values."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string", "description": "Full .scene program text."},
+                "parameter": {
+                    "type": "string",
+                    "description": "Parameter to vary ('step', a 'let <name>' binding, or '{name}' placeholder).",
+                },
+                "values": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Ordered sequence of replacement values (e.g. ['0.04 s', '0.02 s', '0.01 s']).",
+                },
+                "backend": {
+                    "type": "string",
+                    "enum": ["reference", "emitted-c", "emitted-py"],
+                    "default": "reference",
+                },
+                "file": {"type": "string", "description": "Optional path for diagnostics."},
+            },
+            "required": ["source", "parameter", "values"],
+        },
+    },
+    {
+        "name": "physics_verify_candidate",
+        "description": (
+            "Grade a candidate .scene program on [0.0, 1.0] across lex/parse, dimensional/unit/tier "
+            "checks, numerical execution, and physical checks (evidence, principles, conservation), "
+            "returning structured repair_feedback for RLVR reward calculation or multi-turn self-repair."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string", "description": "Candidate .scene program text."},
+                "file": {"type": "string", "description": "Optional virtual path for diagnostics."},
+                "backend": {
+                    "type": "string",
+                    "enum": ["reference", "emitted-c", "emitted-py"],
+                    "default": "reference",
+                },
+                "expected_keywords": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Required constructs or symbols that must appear in the program.",
+                },
+                "expected_assumptions": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Required registered assumption IDs (e.g. ['A10.1']).",
+                },
+                "expected_dataset": {
+                    "type": "string",
+                    "description": "Optional primary-source dataset key that evidence must cite.",
+                },
+                "require_run": {"type": "boolean", "default": True},
+                "require_principles": {"type": "boolean", "default": False},
+                "require_conservation": {"type": "boolean", "default": False},
+                "require_emittable": {"type": "boolean", "default": False},
+            },
+            "required": ["source"],
+        },
+    },
 ]
 
 RESOURCES: list[dict[str, Any]] = [
@@ -257,6 +325,29 @@ class MCPServer:
             return self._tool_payload({"count": len(rows), "datasets": rows})
         if name == "physics_theory_tree":
             return self._tool_payload(sdk.theory_tree())
+        if name == "physics_sweep":
+            rep = sweep_mod.sweep_scene(
+                args["source"],
+                args["parameter"],
+                args["values"],
+                backend=args.get("backend", "reference"),
+                file=args.get("file", "<sweep>.scene"),
+            )
+            return self._tool_payload(rep.to_dict(), is_error=not rep.ok)
+        if name == "physics_verify_candidate":
+            score = verifier_mod.score_scene_candidate(
+                args["source"],
+                file=args.get("file", "<candidate>.scene"),
+                backend=args.get("backend", "reference"),
+                expected_keywords=args.get("expected_keywords") or (),
+                expected_assumptions=args.get("expected_assumptions") or (),
+                expected_dataset=args.get("expected_dataset"),
+                require_run=bool(args.get("require_run", True)),
+                require_principles=bool(args.get("require_principles", False)),
+                require_conservation=bool(args.get("require_conservation", False)),
+                require_emittable=bool(args.get("require_emittable", False)),
+            )
+            return self._tool_payload(score.to_dict(), is_error=False)
         raise ValueError(f"unknown tool: {name!r}")
 
     def _read_resource(self, uri: str) -> dict[str, Any]:
