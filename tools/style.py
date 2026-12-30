@@ -50,7 +50,6 @@ BACKREF = re.compile(r"\b(say|says|said|note|notes|noted|do|does|did) (it )?so\b
 TEXT = (".py", ".md", ".txt", ".toml")
 SKIP = (
     "docs/book/",  # graduate physics book prose uses natural scholarly voice (docs/book/STYLE.md)
-    "Physics Engine From Scratch — Tiered Build Specification.md",  # the spec, quoted as written
     "docs/lab/guide/",  # built from the code and the registries, which are scanned at their source
     "tools/style.py",  # the rule itself, which names every phrase it bans
     "docs/project/reference/",  # the owner's reference style guides, quoted verbatim

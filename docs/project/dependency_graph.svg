@@ -8,7 +8,7 @@
   </marker>
 </defs>
 <text x="60" y="42" font-size="24" font-weight="600" fill="#111827">Physics Engine — Repository File Dependency Graph (A → B iff B imports A)</text>
-<text x="60" y="70" font-size="13" fill="#4b5563">1253 files across 58 circled module subgraphs | 5218 directed file-to-file import edges | 1 import cycles (0 in mathematics/, physics/, simulation/solvers/)</text>
+<text x="60" y="70" font-size="13" fill="#4b5563">1254 files across 58 circled module subgraphs | 5219 directed file-to-file import edges | 1 import cycles (0 in mathematics/, physics/, simulation/solvers/)</text>
 <text x="60" y="98" font-size="14" font-weight="600" fill="#1f2937">LAYER 0: mathematics/</text>
 <text x="720" y="98" font-size="14" font-weight="600" fill="#1f2937">LAYER 1: physics/ (TIER DAG)</text>
 <text x="1620" y="98" font-size="14" font-weight="600" fill="#1f2937">LAYER 2: simulation/ (solvers/, numrel/, api/, language/, mixins/, datasets/, presets/)</text>
@@ -128,8 +128,8 @@
   <text x="2754" y="2404.0" font-size="12" font-weight="600" fill="#525252">tools/figlib (8)</text>
   <rect x="2740" y="2505.0" width="820" height="98" rx="16" ry="16" fill="#f7f7f7" stroke="#525252" stroke-width="1.2" stroke-dasharray="5,3"/>
   <text x="2754" y="2524.0" font-size="12" font-weight="600" fill="#525252">tools/numrel (7)</text>
-  <rect x="2740" y="2625.0" width="820" height="76" rx="16" ry="16" fill="#f7f7f7" stroke="#525252" stroke-width="1.2" stroke-dasharray="5,3"/>
-  <text x="2754" y="2644.0" font-size="12" font-weight="600" fill="#525252">tools/docs_site (5)</text>
+  <rect x="2740" y="2625.0" width="820" height="98" rx="16" ry="16" fill="#f7f7f7" stroke="#525252" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="2754" y="2644.0" font-size="12" font-weight="600" fill="#525252">tools/docs_site (6)</text>
 </g>
 <g id="file-edges" fill="none">
   <path data-src="figures/lib/__init__.py" data-dst="figures/forces_add/make.py" d="M2824.0,1132.0 Q2824.0,1143.0 2824.0,1176.0" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
@@ -4918,7 +4918,8 @@
   <path data-src="tools/docs_site/codebase_explorer.py" data-dst="tools/build_docs.py" d="M2956.0,2662.0 C3106.5,2662.0 3201.5,1974.0 3352.0,1974.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="tools/docs_site/interactive_labs.py" data-dst="tools/docs_site/codebase_explorer.py" d="M3088.0,2662.0 Q3022.0,2644.0 2956.0,2662.0" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
   <path data-src="tools/docs_site/language_explorer.py" data-dst="tools/build_docs.py" d="M3220.0,2662.0 C3270.2,2662.0 3301.8,1974.0 3352.0,1974.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
-  <path data-src="tools/docs_site/project_atlas.py" data-dst="tools/docs_site/codebase_explorer.py" d="M3352.0,2662.0 Q3154.0,2644.0 2956.0,2662.0" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
+  <path data-src="tools/docs_site/product_tour.py" data-dst="tools/build_docs.py" d="M3352.0,2662.0 C3352.0,2662.0 3352.0,1974.0 3352.0,1974.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
+  <path data-src="tools/docs_site/project_atlas.py" data-dst="tools/docs_site/codebase_explorer.py" d="M2824.0,2684.0 Q2890.0,2655.0 2956.0,2662.0" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
   <path data-src="tools/figures_cli/__init__.py" data-dst="tools/book_figures/ch0_marks.py" d="M2824.0,2138.0 C3032.6,2138.0 3164.4,1282.5 3373.0,1282.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="tools/figures_cli/__init__.py" data-dst="tools/figlib/_draw.py" d="M2824.0,2138.0 C2874.2,2138.0 2905.8,2422.0 2956.0,2422.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="tools/figures_cli/__init__.py" data-dst="tools/scene_tools/render.py" d="M2824.0,2138.0 C2924.3,2138.0 2987.7,1690.0 3088.0,1690.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
@@ -5391,6 +5392,7 @@
   <path d="M2640,693.0 C2668,693.0 2668,1308.0 2640,1308.0" stroke="#334155" stroke-opacity="0.34" stroke-width="1.90" marker-end="url(#arr)"/>
   <path d="M2640,162.5 C2668,162.5 2668,693.0 2640,693.0" stroke="#334155" stroke-opacity="0.34" stroke-width="1.90" marker-end="url(#arr)"/>
   <path d="M2640,918.0 C2668,918.0 2668,1816.0 2640,1816.0" stroke="#334155" stroke-opacity="0.34" stroke-width="1.90" marker-end="url(#arr)"/>
+  <path d="M3560,2674.0 C3588,2674.0 3588,2008.0 3560,2008.0" stroke="#334155" stroke-opacity="0.34" stroke-width="1.90" marker-end="url(#arr)"/>
   <path d="M3560,893.0 C3588,893.0 3588,1844.0 3560,1844.0" stroke="#334155" stroke-opacity="0.34" stroke-width="1.90" marker-end="url(#arr)"/>
   <path d="M3560,594.5 C3588,594.5 3588,1024.0 3560,1024.0" stroke="#334155" stroke-opacity="0.34" stroke-width="1.90" marker-end="url(#arr)"/>
   <path d="M3560,171.0 C3588,171.0 3588,2161.0 3560,2161.0" stroke="#334155" stroke-opacity="0.34" stroke-width="1.90" marker-end="url(#arr)"/>
@@ -5465,7 +5467,7 @@
   <path d="M1520.0,728.0 C1565.0,728.0 1575.0,693.0 1620.0,693.0" stroke="#334155" stroke-opacity="0.34" stroke-width="2.34" marker-end="url(#arr)"/>
   <path d="M2640.0,693.0 C2685.0,693.0 2695.0,893.0 2740.0,893.0" stroke="#334155" stroke-opacity="0.34" stroke-width="2.34" marker-end="url(#arr)"/>
   <path d="M2640,1165.0 C2668,1165.0 2668,693.0 2640,693.0" stroke="#334155" stroke-opacity="0.34" stroke-width="2.34" marker-end="url(#arr)"/>
-  <path d="M2640.0,555.0 C2685.0,555.0 2695.0,2663.0 2740.0,2663.0" stroke="#334155" stroke-opacity="0.34" stroke-width="2.34" marker-end="url(#arr)"/>
+  <path d="M2640.0,555.0 C2685.0,555.0 2695.0,2674.0 2740.0,2674.0" stroke="#334155" stroke-opacity="0.34" stroke-width="2.34" marker-end="url(#arr)"/>
   <path d="M2640,1308.0 C2668,1308.0 2668,1165.0 2640,1165.0" stroke="#334155" stroke-opacity="0.34" stroke-width="2.34" marker-end="url(#arr)"/>
   <path d="M2640,1308.0 C2668,1308.0 2668,1816.0 2640,1816.0" stroke="#334155" stroke-opacity="0.34" stroke-width="2.34" marker-end="url(#arr)"/>
   <path d="M2640.0,1030.5 C2685.0,1030.5 2695.0,459.0 2740.0,459.0" stroke="#334155" stroke-opacity="0.34" stroke-width="2.34" marker-end="url(#arr)"/>
@@ -6777,7 +6779,7 @@
   <g class="node" data-id="tools/book_figures/tier5.py"><circle cx="3291.0" cy="1425.5" r="2.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/book_figures/tier5.py | provides to 0 files | imports 3 files</title></circle><text x="3295.9" y="1427.4" font-size="5.8" fill="#1e293b">tier5</text></g>
   <g class="node" data-id="tools/book_latex.py"><circle cx="3088.0" cy="1974.0" r="2.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/book_latex.py | provides to 0 files | imports 0 files</title></circle><text x="3092.9" y="1976.8" font-size="8.5" fill="#1e293b">book_latex</text></g>
   <g class="node" data-id="tools/build_book.py"><circle cx="3220.0" cy="1974.0" r="2.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/build_book.py | provides to 0 files | imports 8 files</title></circle><text x="3224.9" y="1976.8" font-size="8.5" fill="#1e293b">build_book</text></g>
-  <g class="node" data-id="tools/build_docs.py"><circle cx="3352.0" cy="1974.0" r="2.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/build_docs.py | provides to 0 files | imports 6 files</title></circle><text x="3356.9" y="1976.8" font-size="8.5" fill="#1e293b">build_docs</text></g>
+  <g class="node" data-id="tools/build_docs.py"><circle cx="3352.0" cy="1974.0" r="2.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/build_docs.py | provides to 0 files | imports 7 files</title></circle><text x="3356.9" y="1976.8" font-size="8.5" fill="#1e293b">build_docs</text></g>
   <g class="node" data-id="tools/build_guide.py"><circle cx="2824.0" cy="1996.0" r="2.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/build_guide.py | provides to 0 files | imports 2 files</title></circle><text x="2828.9" y="1998.8" font-size="8.5" fill="#1e293b">build_guide</text></g>
   <g class="node" data-id="tools/build_wasm_app.py"><circle cx="2956.0" cy="1996.0" r="2.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/build_wasm_app.py | provides to 0 files | imports 0 files</title></circle><text x="2960.9" y="1998.8" font-size="8.5" fill="#1e293b">build_wasm_app</text></g>
   <g class="node" data-id="tools/dep_graph.py"><circle cx="3088.0" cy="1996.0" r="2.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/dep_graph.py | provides to 0 files | imports 0 files</title></circle><text x="3092.9" y="1998.8" font-size="8.5" fill="#1e293b">dep_graph</text></g>
@@ -6785,7 +6787,8 @@
   <g class="node" data-id="tools/docs_site/codebase_explorer.py"><circle cx="2956.0" cy="2662.0" r="3.0" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/docs_site/codebase_explorer.py | provides to 1 files | imports 3 files</title></circle><text x="2961.5" y="2664.8" font-size="8.5" fill="#1e293b">codebase_explor…</text></g>
   <g class="node" data-id="tools/docs_site/interactive_labs.py"><circle cx="3088.0" cy="2662.0" r="3.0" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/docs_site/interactive_labs.py | provides to 1 files | imports 0 files</title></circle><text x="3093.5" y="2664.8" font-size="8.5" fill="#1e293b">interactive_labs</text></g>
   <g class="node" data-id="tools/docs_site/language_explorer.py"><circle cx="3220.0" cy="2662.0" r="3.0" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/docs_site/language_explorer.py | provides to 1 files | imports 7 files</title></circle><text x="3225.5" y="2664.8" font-size="8.5" fill="#1e293b">language_explor…</text></g>
-  <g class="node" data-id="tools/docs_site/project_atlas.py"><circle cx="3352.0" cy="2662.0" r="3.0" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/docs_site/project_atlas.py | provides to 1 files | imports 0 files</title></circle><text x="3357.5" y="2664.8" font-size="8.5" fill="#1e293b">project_atlas</text></g>
+  <g class="node" data-id="tools/docs_site/product_tour.py"><circle cx="3352.0" cy="2662.0" r="3.0" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/docs_site/product_tour.py | provides to 1 files | imports 0 files</title></circle><text x="3357.5" y="2664.8" font-size="8.5" fill="#1e293b">product_tour</text></g>
+  <g class="node" data-id="tools/docs_site/project_atlas.py"><circle cx="2824.0" cy="2684.0" r="3.0" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/docs_site/project_atlas.py | provides to 1 files | imports 0 files</title></circle><text x="2829.5" y="2686.8" font-size="8.5" fill="#1e293b">project_atlas</text></g>
   <g class="node" data-id="tools/figlib/__init__.py"><circle cx="2824.0" cy="2422.0" r="2.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/figlib/__init__.py | provides to 0 files | imports 0 files</title></circle><text x="2828.9" y="2424.8" font-size="8.5" fill="#1e293b">__init__</text></g>
   <g class="node" data-id="tools/figlib/_draw.py"><circle cx="2956.0" cy="2422.0" r="2.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/figlib/_draw.py | provides to 0 files | imports 2 files</title></circle><text x="2960.9" y="2424.8" font-size="8.5" fill="#1e293b">_draw</text></g>
   <g class="node" data-id="tools/figlib/check.py"><circle cx="3088.0" cy="2422.0" r="2.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/figlib/check.py | provides to 0 files | imports 0 files</title></circle><text x="3092.9" y="2424.8" font-size="8.5" fill="#1e293b">check</text></g>

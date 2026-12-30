@@ -463,7 +463,7 @@ SPLIT_OLD = "engine/tier5_gravitation/integrators.py"
 LAWS_NEW, WORLD_NEW = "physics/gravitation/laws.py", "simulation/world.py"
 WORLD_NAMES = {"World"}
 # the files whose paths record the past: the plan that lists the old places, the owner's notes
-KEEP_PATHS = {"docs/project/plans/architecture.md", "Physics Engine From Scratch — Tiered Build Specification.md"}
+KEEP_PATHS = {"docs/project/plans/architecture.md", "docs/project/reference/tiered_build_spec.md"}
 KEEP_PREFIXES = ("docs/project/plans/owner_notes_", "logs/")
 TEXT_SUFFIXES = {".py", ".md", ".html", ".json", ".txt", ".yml", ".yaml", ".toml", ".sh", ".scene", ".js", ".css", ".svg", ".tsv", ".cfg"}
 PACKAGE_DOCS = {

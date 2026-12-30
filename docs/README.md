@@ -1,23 +1,23 @@
 # docs
 
-The sitemap of `docs/`. Seven folders hold the project documentation, organized by reader.
+Single router for all documentation inside `docs/`.
 
-- `site/`: graphical HTML documentation portal built by `tools/build_docs.py` (`site/index.html`,
-  `site/mathematics.html`, `site/physics.html`, `site/simulation.html`, `site/language.html`,
-  `site/simulation-and-ai.html`).
-- `language/`: the `.scene` language tutorial (`tutorial/`), formal specification (`specification.md`),
-  generated reference tables (`reference/`), and interactive 8-stage pipeline (`pipeline.html`).
-- `project/`: governing `GOAL.md`, `ARCHITECTURE.md`, `STATUS.md`, `DECISIONS.md`, `mathematics_map.md`,
-  `dependency_graph.html`, `plans/`, `reviews/`, and `sources/`.
-- `guides/`: binding project guides (`project-style.md`, `data.md`, `mcp-and-sdk.md`, `agent-operations.md`,
-  `agent-delegation.md`, `research-guide.md`, `style-guide.md`). Index: `guides/README.md`.
-- `lab/`: interactive lab guides (`guide/index.html`), sandbox guide (`sandbox.md`), walkthroughs, and benchmarks.
-- `notes/`: engineering record (`tier_notes/tier0.md` to `tier19.md`), generated assumption tables (`assumptions/`),
-  and rigor audits (`rigor/`).
-- `book/`: Volume I graduate monograph (`index.html`, `00-front.html` to `37-*.html`, `latex/volume1.tex`,
-  `applets/`, `dossiers/`, `STYLE.md`).
+## Start Here
 
-Reading order: `site/index.html`, then `project/GOAL.md`, then `language/specification.md`, then `book/index.html`.
+- [site/tour.html](site/tour.html) — Interactive Product Tour (Scratch-style block anatomy, live gravity-bending Canvas, 4-persona walkthrough, architecture map).
+- [site/index.html](site/index.html) — Graphical HTML portal (`site/codebase.html#tab=labs` hosts 7 offline interactive engine labs).
+- [book/index.html](book/index.html) — Self-contained 42-chapter graduate physics monograph (Volume I HTML + `latex/volume1.tex`).
 
-Generated pages come from scripts in `tools/`, and each script provides a `--check` gate that exits 1 when any
-output is stale.
+## Directory Map
+
+- `site/` — Generated 10-page HTML portal built by `tools/build_docs.py`.
+- `book/` — Main 42-chapter monograph (source in `book/src/`, Applets in `book/applets/`).
+- `book_qm/` — Companion Quantum Mechanics booklet (source in `book_qm/src/`).
+- `language/` — `.scene` tutorial, formal specification (`specification.md`), reference tables, and pipeline diagram.
+- `project/` — Governing `GOAL.md`, `ARCHITECTURE.md`, `STATUS.md`, `DECISIONS.md`, `dependency_graph.html`, `reference/tiered_build_spec.md`, and `plans/` (unreferenced historical drafts live in `plans/archive/`).
+- `guides/` — Binding operational guides (`project-style.md`, `data.md`, `mcp-and-sdk.md`, `agent-operations.md`).
+- `lab/` — Sandbox guide (`sandbox.md`), walkthroughs, coverage reports, and benchmarks.
+- `notes/` — Tier engineering record (`tier_notes/`), generated assumption tables (`assumptions/`), and rigor audits (`rigor/`).
+- `assets/` — Generated phase-space SVG gallery (`assets/phase/`).
+
+Generated outputs rebuild cleanly via `python3 tools/build_docs.py`, `python3 tools/build_book.py`, and `python3 tools/dep_graph.py`. Each supports `--check`.

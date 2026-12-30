@@ -24,13 +24,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from simulation.api import assumptions_explorer, sdk
-from tools.docs_site import codebase_explorer, language_explorer
+from tools.docs_site import codebase_explorer, language_explorer, product_tour
 
 OUT_DIR = ROOT / "docs" / "site"
 TABLES_DIR = ROOT / "simulation" / "language" / "tables"
 
 NAV_ITEMS = (
     ("index.html", "Overview"),
+    ("tour.html", "Product Tour"),
     ("codebase.html", "Project Explorer"),
     ("mathematics.html", "Mathematics"),
     ("physics.html", "Physics"),
@@ -1923,6 +1924,11 @@ def _build_gallery_page() -> str:
     return _page_shell("Live Gallery", "gallery.html", body)
 
 
+def _build_tour_page() -> str:
+    body, extra_script = product_tour.build_tour_page()
+    return _page_shell("Interactive Product Tour", "tour.html", body, extra_script=extra_script)
+
+
 def _build_codebase_page() -> str:
     body, extra_script = codebase_explorer.build_codebase_body()
     return _page_shell("Codebase Explorer", "codebase.html", body, extra_script=extra_script)
@@ -1933,6 +1939,7 @@ def render_all() -> dict[Path, str]:
     metrics = _collect_metrics(tables)
     return {
         OUT_DIR / "index.html": _build_index(metrics),
+        OUT_DIR / "tour.html": _build_tour_page(),
         OUT_DIR / "codebase.html": _build_codebase_page(),
         OUT_DIR / "mathematics.html": _build_mathematics(metrics),
         OUT_DIR / "physics.html": _build_physics(metrics),
