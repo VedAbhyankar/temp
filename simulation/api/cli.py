@@ -16,6 +16,7 @@ from simulation.api import (
     assumptions_explorer as explorer_mod,
     engineering as eng_mod,
     exec_bundle as bundle_mod,
+    exporters as exporters_mod,
     fitting as fitting_mod,
     sdk,
     sweep as sweep_mod,
@@ -167,22 +168,32 @@ def main(argv: list[str] | None = None) -> int:
     p_opt.add_argument("--max-evals", type=int, default=36)
     p_opt.add_argument("--json", action="store_true")
 
-    p_uq = sub.add_parser("uq", help="Run Latin Hypercube uncertainty quantification and sensitivity analysis.")
+    p_uq = sub.add_parser("uq", help="Run LHS or Sobol uncertainty quantification and sensitivity analysis.")
     p_uq.add_argument("file", help="Path to a .scene file or '-' for stdin.")
     p_uq.add_argument("--uncertain", action="append", required=True, help="name=mean:sigma (repeatable).")
     p_uq.add_argument("--samples", type=int, default=24)
+    p_uq.add_argument("--method", choices=("lhs", "sobol"), default="lhs")
     p_uq.add_argument("--seed", type=int, default=42)
     p_uq.add_argument("--json", action="store_true")
 
     p_cert = sub.add_parser("certify", help="Generate an auditable V&V verification certificate.")
     p_cert.add_argument("file", help="Path to a .scene file or '-' for stdin.")
     p_cert.add_argument("--out", default=None, help="Optional JSON output path.")
+    p_cert.add_argument("--report", default=None, help="Optional HTML audit report output path.")
     p_cert.add_argument("--json", action="store_true")
 
-    p_grade = sub.add_parser("grade", help="Auto-grade a student .scene submission against a JSON rubric.")
-    p_grade.add_argument("file", help="Path to submission .scene file.")
+    p_grade = sub.add_parser("grade", help="Auto-grade student .scene submission(s) against a JSON rubric.")
+    p_grade.add_argument("file", help="Path to submission .scene file (or directory when --batch is set).")
     p_grade.add_argument("--rubric", required=True, help="Path to rubric JSON file.")
+    p_grade.add_argument("--batch", action="store_true", help="Grade every *.scene inside directory.")
+    p_grade.add_argument("--csv", dest="csv_out", default=None, help="Optional Canvas/Moodle CSV gradebook path.")
     p_grade.add_argument("--json", action="store_true")
+
+    p_fmu = sub.add_parser("fmu", help="Export an FMI 2.0 Co-Simulation skeleton bundle.")
+    p_fmu.add_argument("file", help="Path to a .scene file.")
+    p_fmu.add_argument("--out", required=True, help="Output directory for FMU bundle.")
+    p_fmu.add_argument("--name", default="PhysicsEngineModel", help="FMI modelName identifier.")
+    p_fmu.add_argument("--json", action="store_true")
 
     p_ask = sub.add_parser(
         "ask",
@@ -302,6 +313,15 @@ def main(argv: list[str] | None = None) -> int:
         else:
             for row in rows:
                 print(f"{row['path']:48s}  {row['header']}")
+        return 0
+
+    if args.cmd == "grade" and args.batch:
+        rubric = json.loads(Path(args.rubric).read_text(encoding="utf-8"))
+        rep = eng_mod.grade_batch(args.file, rubric, csv_out=args.csv_out)
+        if args.json:
+            _print_json(rep)
+        else:
+            print(f"grade batch {args.file}: {rep['passed']}/{rep['submissions']} passed, mean={rep['mean_score']}")
         return 0
 
     try:
@@ -520,17 +540,20 @@ def main(argv: list[str] | None = None) -> int:
             nm, _, rhs = spec.partition("=")
             mu_s, _, sig_s = rhs.partition(":")
             u_map[nm.strip()] = (float(mu_s), float(sig_s or 0.0))
-        res = eng_mod.uq_scene(source, uncertain_params=u_map, samples=args.samples, seed=args.seed, file=filename, folder=folder)
+        res = eng_mod.uq_scene(
+            source, uncertain_params=u_map, samples=args.samples, seed=args.seed,
+            method=args.method, file=filename, folder=folder,
+        )
         if args.json:
             _print_json(res)
         else:
-            print(f"uq {filename}: {res['samples_succeeded']}/{res['samples_requested']} samples ok")
+            print(f"uq [{res['method']}] {filename}: {res['samples_succeeded']}/{res['samples_requested']} samples ok")
             for k, v in res["answers"].items():
                 print(f"  {k}: mean={v['mean']:.6g} std={v['std']:.4g} p05..p95=[{v['p05']:.4g}, {v['p95']:.4g}] sens={v['sensitivity_r2']}")
         return 0 if res["ok"] else 1
 
     if args.cmd == "certify":
-        cert = eng_mod.certify_scene(source, file=filename, folder=folder)
+        cert = eng_mod.certify_scene(source, file=filename, folder=folder, report_path=args.report)
         if args.out:
             Path(args.out).write_text(json.dumps(cert, indent=2, ensure_ascii=False), encoding="utf-8")
         if args.json:
@@ -538,6 +561,16 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(f"certify {filename}: {cert['verdict']} sha256={cert['source_sha256'][:12]} order={cert['observed_convergence_order']}")
         return 0 if cert["verdict"] == "CERTIFIED" else 1
+
+    if args.cmd == "fmu":
+        res = exporters_mod.export_fmu_bundle(source, args.out, model_name=args.name, file=filename)
+        if args.json:
+            _print_json(res)
+        elif res["ok"]:
+            print(f"fmu {filename} -> {args.out} (modelName={res['model_name']})")
+        else:
+            print(f"fmu failed: {res.get('reason')}", file=sys.stderr)
+        return 0 if res["ok"] else 1
 
     if args.cmd == "grade":
         rubric = json.loads(Path(args.rubric).read_text(encoding="utf-8"))

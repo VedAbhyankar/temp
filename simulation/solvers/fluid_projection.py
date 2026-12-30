@@ -443,11 +443,56 @@ class FluidProjection2D:
         self._fx1 = array.array("d", [0.0] * n_u)
         self._fy1 = array.array("d", [0.0] * n_v)
         self.backend = "python"
+        self.solid: list[bool] | None = None
 
         self.u: list[float] = [0.0] * n_p
         self.v: list[float] = [0.0] * n_p
         self.p: list[float] = [0.0] * n_p
         self._sync_cell_arrays()
+
+    def apply_sdf(self, sdf, z_slice: float = 0.0) -> int:
+        """Rasterize a CSG/SDF obstacle as a no-slip solid cell mask and return solid cell count."""
+        from simulation.solvers.geometry import voxelize_sdf_2d
+
+        mask = voxelize_sdf_2d(sdf, self.nx, self.ny, self.Lx, self.Ly, z_slice=z_slice)
+        self.solid = mask
+        self._enforce_solid_faces(self._uf, self._vf)
+        self._sync_cell_arrays()
+        return sum(1 for flag in mask if flag)
+
+    def _enforce_solid_faces(self, uf: array.array, vf: array.array) -> None:
+        """Zero staggered face velocities bordering any solid cell (immersed-boundary no-slip)."""
+        mask = self.solid
+        if mask is None:
+            return
+        nx, ny = self.nx, self.ny
+        if self._bcode == _BOUNDARY_PERIODIC:
+            for j in range(ny):
+                row = j * nx
+                row_m = ((j - 1) % ny) * nx
+                for i in range(nx):
+                    k = row + i
+                    if mask[k]:
+                        uf[k] = 0.0
+                        uf[row + ((i + 1) % nx)] = 0.0
+                        vf[k] = 0.0
+                        vf[((j + 1) % ny) * nx + i] = 0.0
+                    else:
+                        if mask[row + ((i - 1) % nx)]:
+                            uf[k] = 0.0
+                        if mask[row_m + i]:
+                            vf[k] = 0.0
+        else:
+            u_stride = nx + 1
+            for j in range(ny):
+                row = j * nx
+                urow = j * u_stride
+                for i in range(nx):
+                    if mask[row + i]:
+                        uf[urow + i] = 0.0
+                        uf[urow + i + 1] = 0.0
+                        vf[row + i] = 0.0
+                        vf[row + nx + i] = 0.0
 
     def _init_u_from_cells(self, u: list[float]) -> None:
         if len(u) != self.nx * self.ny:
@@ -505,6 +550,11 @@ class FluidProjection2D:
                     u_out[row + i] = 0.5 * (uf[urow + i] + uf[urow + i + 1])
                     v_out[row + i] = 0.5 * (vf[row + i] + vf[row + nx + i])
         self.p[:] = self._p
+        if self.solid is not None:
+            for k, is_solid in enumerate(self.solid):
+                if is_solid:
+                    u_out[k] = 0.0
+                    v_out[k] = 0.0
 
     @property
     def u_face(self) -> list[float]:
@@ -658,10 +708,14 @@ class FluidProjection2D:
         )
         u1 = array.array("d", (self._uf[k] + dt * ru1[k] for k in range(len(self._uf))))
         v1 = array.array("d", (self._vf[k] + dt * rv1[k] for k in range(len(self._vf))))
+        if self.solid is not None:
+            self._enforce_solid_faces(u1, v1)
         p1 = _py_project(
             self._bcode, self.nx, self.ny, self.dx, self.dy, dt, self.rho,
             self.poisson_tol, self.max_cg_iter, u1, v1,
         )
+        if self.solid is not None:
+            self._enforce_solid_faces(u1, v1)
 
         ru2, rv2 = _py_compute_rhs(
             self._bcode, self.nx, self.ny, self.dx, self.dy, self.nu, self.lid_velocity,
@@ -671,10 +725,14 @@ class FluidProjection2D:
             self._uf[k] = 0.5 * (self._uf[k] + u1[k] + dt * ru2[k])
         for k in range(len(self._vf)):
             self._vf[k] = 0.5 * (self._vf[k] + v1[k] + dt * rv2[k])
+        if self.solid is not None:
+            self._enforce_solid_faces(self._uf, self._vf)
         p2 = _py_project(
             self._bcode, self.nx, self.ny, self.dx, self.dy, dt, self.rho,
             self.poisson_tol, self.max_cg_iter, self._uf, self._vf,
         )
+        if self.solid is not None:
+            self._enforce_solid_faces(self._uf, self._vf)
         for k in range(len(self._p)):
             val = 0.5 * p1[k] + p2[k]
             if not math.isfinite(val):  # A10.38

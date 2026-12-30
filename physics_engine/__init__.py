@@ -12,9 +12,24 @@ relativity, and composite Lie-Trotter/Strang WorldRunner), scientific exporters 
 from __future__ import annotations
 
 from simulation.api.assumptions_explorer import assumption_space_graph, compare_universes
-from simulation.api.engineering import certify_scene, grade_submission, optimize_scene, uq_scene
+from simulation.api.engineering import (
+    PhysicsGymEnv,
+    certify_scene,
+    generate_student_variant,
+    grade_batch,
+    grade_submission,
+    optimize_scene,
+    uq_scene,
+)
 from simulation.api.exec_bundle import phase_svg, solve_and_bundle
-from simulation.api.exporters import export_csv, export_npy, export_vtk_structured_points, load_npy
+from simulation.api.exporters import (
+    export_csv,
+    export_fmu_bundle,
+    export_npy,
+    export_vtk_structured_points,
+    load_npy,
+)
+from simulation.datasets.materials import MATERIALS, get_material, list_materials
 from simulation.api.fitting import FitResult, fit_scene
 from simulation.api.sdk import (
     compare_with_dataset,
@@ -121,7 +136,14 @@ __all__ = [
     "optimize_scene",
     "uq_scene",
     "certify_scene",
+    "generate_student_variant",
     "grade_submission",
+    "grade_batch",
+    "PhysicsGymEnv",
+    "export_fmu_bundle",
+    "MATERIALS",
+    "get_material",
+    "list_materials",
     "SDF",
     "BoxSDF",
     "CircleSDF",

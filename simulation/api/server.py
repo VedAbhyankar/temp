@@ -397,6 +397,11 @@ def dispatch_request(method: str, raw_path: str, body_bytes: bytes = b"") -> tup
                 return _json_response(200, {"ok": True, "datasets": sdk.list_datasets(query=query)})
             except KeyError as err:
                 return _json_response(404, {"ok": False, "error": str(err)})
+        if path == "/api/materials":
+            from simulation.datasets import materials as mat_mod
+
+            cat = qs.get("category", [None])[0]
+            return _json_response(200, {"ok": True, "materials": mat_mod.list_materials(category=cat)})
         return _json_response(404, {"ok": False, "error": f"unknown endpoint: {path}"})
 
     if method == "POST":
@@ -464,6 +469,53 @@ def dispatch_request(method: str, raw_path: str, body_bytes: bytes = b"") -> tup
             except ValueError as err:
                 return _json_response(400, {"ok": False, "error": str(err)})
             return _json_response(200, res.to_dict())
+        if path == "/api/optimize":
+            from simulation.api import engineering as eng_mod
+
+            raw_params = body.get("params") or {}
+            p_map = {k: (float(v[0]), float(v[1]), float(v[2])) for k, v in raw_params.items()}
+            try:
+                res = eng_mod.optimize_scene(
+                    source,
+                    params=p_map,
+                    target_answer=str(body.get("target_answer", "")),
+                    objective=str(body.get("objective", "minimize")),
+                    target_value=float(body["target_value"]) if body.get("target_value") is not None else None,
+                    max_evals=int(body.get("max_evals", 24)),
+                    file=file_hint,
+                    folder=folder,
+                )
+            except ValueError as err:
+                return _json_response(400, {"ok": False, "error": str(err)})
+            return _json_response(200, res)
+        if path == "/api/uq":
+            from simulation.api import engineering as eng_mod
+
+            raw_u = body.get("uncertain_params") or {}
+            u_map = {k: (float(v[0]), float(v[1])) for k, v in raw_u.items()}
+            try:
+                res = eng_mod.uq_scene(
+                    source,
+                    uncertain_params=u_map,
+                    samples=int(body.get("samples", 12)),
+                    seed=int(body.get("seed", 42)),
+                    method=str(body.get("method", "lhs")),
+                    file=file_hint,
+                    folder=folder,
+                )
+            except ValueError as err:
+                return _json_response(400, {"ok": False, "error": str(err)})
+            return _json_response(200, res)
+        if path == "/api/certify":
+            from simulation.api import engineering as eng_mod
+
+            return _json_response(200, eng_mod.certify_scene(source, file=file_hint, folder=folder))
+        if path == "/api/grade":
+            from simulation.api import engineering as eng_mod
+
+            return _json_response(
+                200, eng_mod.grade_submission(source, body.get("rubric") or {}, file=file_hint, folder=folder)
+            )
         if path == "/api/phase":
             from simulation.language.frontend import errors as lang_errors
 

@@ -69,6 +69,7 @@ class MaxwellFDTD2D:
         self.jz_ext = array.array("d", [0.0] * n)
         self.t = 0.0
         self.steps = 0
+        self.pec_mask: list[bool] | None = None
         self._sponge: list[tuple[int, float]] = []
         if boundary == "absorbing":
             pad = max(2, min(4, min(self.nx, self.ny) // 4))
@@ -78,6 +79,18 @@ class MaxwellFDTD2D:
                     if d < pad:
                         frac = (pad - d) / float(pad)
                         self._sponge.append((j * self.nx + i, math.exp(-0.22 * frac * frac)))
+
+    def apply_sdf(self, sdf, z_slice: float = 0.0) -> int:
+        """Rasterize a CSG/SDF shape as a perfect electric conductor (PEC) mask and return cell count."""
+        from simulation.solvers.geometry import voxelize_sdf_2d
+
+        mask = voxelize_sdf_2d(sdf, self.nx, self.ny, self.lx, self.ly, z_slice=z_slice)
+        self.pec_mask = mask
+        for k, is_pec in enumerate(mask):
+            if is_pec:
+                self.ez[k] = 0.0
+                self.jp[k] = 0.0
+        return sum(1 for flag in mask if flag)
 
     def set_gaussian_pulse(
         self,
@@ -173,6 +186,9 @@ class MaxwellFDTD2D:
                     if pec and (i == 0 or i == nx - 1 or j == 0 or j == ny - 1):
                         ez[k] = 0.0
                         continue
+                    if self.pec_mask is not None and self.pec_mask[k]:
+                        ez[k] = 0.0
+                        continue
                     dhy_dx = (hy[k] - (hy[row + ((i - 1) % nx)] if (i > 0 or periodic) else 0.0)) * inv_dx
                     dhx_dy = (hx[k] - (hx[jm_row + i] if (j > 0 or periodic) else 0.0)) * inv_dy
                     curl_h = dhy_dx - dhx_dy
@@ -245,6 +261,7 @@ class MaxwellFDTD3D:
         self.jpz = array.array("d", [0.0] * n)
         self.t = 0.0
         self.steps = 0
+        self.pec_mask: list[bool] | None = None
         self._sponge: list[tuple[int, float]] = []
         if boundary == "absorbing":
             pad = max(1, min(2, min(self.nx, self.ny, self.nz) // 4))

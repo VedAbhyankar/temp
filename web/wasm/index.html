@@ -60,6 +60,11 @@
   th { color:var(--muted); font-weight:600; }
   pre#log { margin:0; background:#050911; padding:9px; border-radius:8px; font-size:11.5px; color:#cbd5e1; max-height:130px; overflow:auto; white-space:pre-wrap; }
   .hint { font-size:11px; color:var(--muted); }
+  .live-strip { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:7px 9px; background:#091224; border:1px solid var(--border); border-radius:8px; font-size:11.5px; }
+  .live-strip label { display:flex; align-items:center; gap:5px; color:#cbd5e1; }
+  .live-strip input[type=range] { width:92px; accent-color:var(--accent); }
+  .bend-btn { font-size:11px; padding:4px 8px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#e2e8f0; cursor:pointer; }
+  .bend-btn.on { background:#7c2d12; border-color:#fb923c; color:#ffedd5; font-weight:600; }
 </style>
 </head>
 <body>
@@ -103,6 +108,13 @@
         <div id="blocksArea" style="margin-top:8px;"></div>
       </div>
       <textarea id="editor" spellcheck="false" aria-label=".scene source code editor"></textarea>
+      <div id="liveSliders" class="live-strip hidden" aria-label="Live parameter sliders"></div>
+      <div class="live-strip" aria-label="One-click assumption bend toggles">
+        <span style="color:#93c5fd;font-weight:700;">Universe:</span>
+        <button class="bend-btn on" id="btnBendNone" type="button">Our Universe (default)</button>
+        <button class="bend-btn" id="btnBendInvCube" type="button" title="Toggle inverse-cube gravity (bend A5.3=3)">bend A5.3=3 (1/r³)</button>
+        <span id="bendHint" class="hint"></span>
+      </div>
       <div class="hint">100% pure Python stdlib in WebAssembly (zero server). Shortcuts: <code>Ctrl/Cmd+Enter</code> run, <code>Space</code> play/pause.</div>
     </div>
 
@@ -180,7 +192,77 @@ const scrub = document.getElementById("scrub"), clockLbl = document.getElementBy
 const cmapSelect = document.getElementById("cmapSelect");
 const audioWrap = document.getElementById("audioWrap"), micAudio = document.getElementById("micAudio");
 const composerWrap = document.getElementById("composerWrap"), blocksArea = document.getElementById("blocksArea");
+const liveSliders = document.getElementById("liveSliders"), bendHint = document.getElementById("bendHint");
+const btnBendNone = document.getElementById("btnBendNone"), btnBendInvCube = document.getElementById("btnBendInvCube");
 const PAL = ["#38bdf8","#f472b6","#34d399","#fbbf24","#a78bfa","#fb7185","#22d3ee"];
+const BEGINNER_HINTS = {
+  E201: "Check indentation and block headers (each block property goes on its own indented line).",
+  E303: "That name is reserved as an SI unit symbol (like 'm', 's', or 'N'). Rename it, e.g. 'mass0' or 'len0'.",
+  E401: "Units on the two sides do not match. Check that lengths use m, masses use kg, times use s, and springs use N/m.",
+  E405: "Check your expression syntax and make sure every coordinate or variable is declared above.",
+  E419: "This layout needs 3 axes ('axes 3') for a 3D orbit camera.",
+  E604: "Add a stopping condition such as 'stop at 5 s' so the simulation knows when to finish.",
+};
+let slideTimer = null;
+
+function syncLiveSliders() {
+  const src = editorEl.value;
+  const re = /^([ \t]*let[ \t]+([A-Za-z_]\w*)[ \t]*=[ \t]*)([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)([ \t]*[^\n#]*)$/gm;
+  const items = [];
+  let m;
+  while ((m = re.exec(src)) !== null && items.length < 6) {
+    const val = parseFloat(m[3]);
+    if (Number.isFinite(val)) items.push({ name: m[2], val, unit: m[4].trim() });
+  }
+  if (!items.length) { liveSliders.classList.add("hidden"); return; }
+  liveSliders.classList.remove("hidden");
+  liveSliders.innerHTML = '<span style="color:#86efac;font-weight:700;">Live Params:</span>';
+  for (const it of items) {
+    const lo = it.val > 0 ? +(it.val * 0.25).toPrecision(3) : (it.val < 0 ? +(it.val * 2.0).toPrecision(3) : -5);
+    const hi = it.val > 0 ? +(it.val * 2.5).toPrecision(3) : (it.val < 0 ? +(it.val * 0.25).toPrecision(3) : 5);
+    const st = +(Math.max(1e-6, (hi - lo) / 80)).toPrecision(3);
+    const lbl = document.createElement("label");
+    const valSpan = document.createElement("code"); valSpan.textContent = `${it.val}${it.unit ? " " + it.unit : ""}`;
+    const rng = document.createElement("input");
+    rng.type = "range"; rng.min = String(lo); rng.max = String(hi); rng.step = String(st); rng.value = String(it.val);
+    rng.oninput = () => {
+      const nv = parseFloat(rng.value);
+      valSpan.textContent = `${nv}${it.unit ? " " + it.unit : ""}`;
+      const rx = new RegExp(`^([ \\t]*let[ \\t]+${it.name}[ \\t]*=[ \\t]*)[-+]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][-+]?\\d+)?`, "m");
+      editorEl.value = editorEl.value.replace(rx, `$1${nv}`);
+      if (pyodide && !btnRun.disabled) {
+        clearTimeout(slideTimer);
+        slideTimer = setTimeout(() => btnRun.click(), 380);
+      }
+    };
+    lbl.append(document.createTextNode(it.name + ": "), rng, valSpan);
+    liveSliders.appendChild(lbl);
+  }
+}
+
+function updateBendButtons() {
+  const hasInvCube = /^\s*bend\s+A5\.3\s*=\s*3\b/m.test(editorEl.value);
+  btnBendNone.classList.toggle("on", !hasInvCube);
+  btnBendInvCube.classList.toggle("on", hasInvCube);
+  bendHint.textContent = hasInvCube ? "Inverse-cube gravity active — orbits precess or escape." : "";
+}
+btnBendNone.onclick = () => {
+  editorEl.value = editorEl.value.replace(/^\s*bend\s+A5\.3\s*=\s*3[^\n]*\n?/gm, "");
+  updateBendButtons();
+  if (pyodide && !btnRun.disabled) btnRun.click();
+};
+btnBendInvCube.onclick = () => {
+  if (!/^\s*bend\s+A5\.3\s*=\s*3\b/m.test(editorEl.value)) {
+    const lines = editorEl.value.split("\n");
+    const idx = lines.findIndex(l => /^stop\s+at\b/.test(l.trim()));
+    if (idx >= 0) lines.splice(idx, 0, "bend A5.3 = 3");
+    else lines.push("bend A5.3 = 3");
+    editorEl.value = lines.join("\n");
+  }
+  updateBendButtons();
+  if (pyodide && !btnRun.disabled) btnRun.click();
+};
+editorEl.addEventListener("input", () => { syncLiveSliders(); updateBendButtons(); });
 
 // ---- Scratch-Style Visual Block State & Bidirectional Code Emitter ----
 let blocks = [
@@ -466,10 +548,24 @@ async function loadExamples() {
     selectEl.onchange = () => {
       editorEl.value = list[parseInt(selectEl.value, 10)].source;
       setMode("code");
+      syncLiveSliders();
+      updateBendButtons();
     };
-    editorEl.value = blocksToScene(blocks);
+    const want = new URLSearchParams(window.location.search).get("example");
+    const matchIdx = want ? list.findIndex(ex => (ex.label || "").toLowerCase().includes(want.toLowerCase())) : -1;
+    if (matchIdx >= 0) {
+      selectEl.value = String(matchIdx);
+      editorEl.value = list[matchIdx].source;
+      setMode("code");
+    } else {
+      editorEl.value = blocksToScene(blocks);
+    }
+    syncLiveSliders();
+    updateBendButtons();
   } catch (e) {
     editorEl.value = blocksToScene(blocks);
+    syncLiveSliders();
+    updateBendButtons();
     logEl.textContent = "Ready with visual blocks (" + e.message + ")";
   }
 }
@@ -579,7 +675,10 @@ btnRun.onclick = async () => {
     const diags = (res.run && res.run.diagnostics) || [];
     logEl.textContent = res.ok
       ? `SOLVED (${animLength()} frames, ${answers.length} answers, ${res.phase.panels} phase panels).`
-      : diags.map(d => `[${d.code}] line ${d.line}: ${d.message}`).join("\n") || res.phase.error || "Fault.";
+      : diags.map(d => {
+          const hint = BEGINNER_HINTS[d.code] ? `\n  Tip: ${BEGINNER_HINTS[d.code]}` : "";
+          return `[${d.code}] line ${d.line}: ${d.message}${hint}`;
+        }).join("\n") || res.phase.error || "Fault.";
     anim = res.anim || { bodies: [], times: [], series: {}, field_anim: null, bloch_anim: null, bridge_anim: null };
     frameIdx = 0;
     const total = animLength();
