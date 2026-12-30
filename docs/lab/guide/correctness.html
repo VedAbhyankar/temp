@@ -1769,180 +1769,180 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="536">    <span class="t-k">if</span> difference.upper &lt; <span class="t-n">0.0</span>:</span>
 <span class="ln" data-n="537">        <span class="t-k">return</span> -<span class="t-n">1</span></span>
 <span class="ln" data-n="538">    <span class="t-k">return</span> <span class="t-n">0</span></span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Scene._watch_step</span><span class="code-where">simulation/scene.py · lines 3822–3858</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="3822" data-last="3858"><span class="ln" data-n="3822">    <span class="t-k">def</span> <span class="t-f">_watch_step</span>(self, before):</span>
-<span class="ln" data-n="3823">        <span class="t-d">"""A0.27: the events crossed in the step just taken, noticed at its end;</span></span>
-<span class="ln" data-n="3824"><span class="t-d">        and the calculator's moments in the same interval."""</span></span>
-<span class="ln" data-n="3825">        noticed = []</span>
-<span class="ln" data-n="3826">        <span class="t-k">for</span> watch <span class="t-k">in</span> self._watches:</span>
-<span class="ln" data-n="3827">            tracker = self._trackers[watch]</span>
-<span class="ln" data-n="3828">            <span class="t-k">if</span> tracker.roots <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> self._relativity.on:  <span class="t-c"># A13.7: found step by step</span></span>
-<span class="ln" data-n="3829">                tracker.roots = self._calculator_roots(watch, before)</span>
-<span class="ln" data-n="3830">            <span class="t-k">for</span> root <span class="t-k">in</span> tracker.roots:</span>
-<span class="ln" data-n="3831">                <span class="t-k">if</span> (self._time.value &lt;= root.value &lt; before.value) <span class="t-k">if</span> self._runs_backward() \</span>
-<span class="ln" data-n="3832">                        <span class="t-k">else</span> (before.value &lt; root.value &lt;= self._time.value):</span>
-<span class="ln" data-n="3833">                    states = self._calculator_states(watch, root)</span>
-<span class="ln" data-n="3834">                    vertex = root</span>
-<span class="ln" data-n="3835">                    <span class="t-k">try</span>:</span>
-<span class="ln" data-n="3836">                        root = self._root_widened(watch, root, states)  <span class="t-c"># A5.28</span></span>
-<span class="ln" data-n="3837">                    <span class="t-k">except</span> IndeterminateError <span class="t-k">as</span> reason:  <span class="t-c"># A0.11: no moment where it cannot tell</span></span>
-<span class="ln" data-n="3838">                        logger.warning(<span class="t-s">"the calculator's moment for %s: %s"</span>, watch, reason)</span>
-<span class="ln" data-n="3839">                        <span class="t-k">continue</span></span>
-<span class="ln" data-n="3840">                    self._calculator_moments[watch].append((root, states))</span>
-<span class="ln" data-n="3841">                    <span class="t-k">if</span> _extremum_reading(watch) == <span class="t-s">"position"</span>:  <span class="t-c"># B6: the vertex, in this step</span></span>
-<span class="ln" data-n="3842">                        noticed.append(self._extremum_event(watch, vertex, root))</span>
-<span class="ln" data-n="3843">            difference = self._difference(watch)</span>
-<span class="ln" data-n="3844">            came_from = _sign(tracker.previous.value)</span>
-<span class="ln" data-n="3845">            located = _extremum_reading(watch) == <span class="t-s">"position"</span>  <span class="t-c"># noticed at its vertex above</span></span>
-<span class="ln" data-n="3846">            crossed = came_from <span class="t-k">and</span> _sign(difference.value) != came_from  <span class="t-c"># or reached zero</span></span>
-<span class="ln" data-n="3847">            <span class="t-k">if</span> crossed <span class="t-k">and</span> <span class="t-k">not</span> located <span class="t-k">and</span> _turns_toward(watch, came_from):</span>
-<span class="ln" data-n="3848">                states = {</span>
-<span class="ln" data-n="3849">                    i: (self._objects[i].particle.x, self._objects[i].particle.v)</span>
-<span class="ln" data-n="3850">                    <span class="t-k">for</span> i <span class="t-k">in</span> watch.object_ids</span>
-<span class="ln" data-n="3851">                }</span>
-<span class="ln" data-n="3852">                number = <span class="t-b">len</span>(self._occurrences[watch]) + <span class="t-n">1</span></span>
-<span class="ln" data-n="3853">                occurrence = Occurrence(watch, number, self._time, states, came_from)</span>
-<span class="ln" data-n="3854">                occurrence.window_start = tracker.last_sure.get(came_from, tracker.began)</span>
-<span class="ln" data-n="3855">                self._occurrences[watch].append(occurrence)</span>
-<span class="ln" data-n="3856">                noticed.append(occurrence)</span>
-<span class="ln" data-n="3857">            tracker.observe(difference, self._time)</span>
-<span class="ln" data-n="3858">        <span class="t-k">return</span> noticed</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Scene._watch_step</span><span class="code-where">simulation/scene.py · lines 3903–3939</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="3903" data-last="3939"><span class="ln" data-n="3903">    <span class="t-k">def</span> <span class="t-f">_watch_step</span>(self, before):</span>
+<span class="ln" data-n="3904">        <span class="t-d">"""A0.27: the events crossed in the step just taken, noticed at its end;</span></span>
+<span class="ln" data-n="3905"><span class="t-d">        and the calculator's moments in the same interval."""</span></span>
+<span class="ln" data-n="3906">        noticed = []</span>
+<span class="ln" data-n="3907">        <span class="t-k">for</span> watch <span class="t-k">in</span> self._watches:</span>
+<span class="ln" data-n="3908">            tracker = self._trackers[watch]</span>
+<span class="ln" data-n="3909">            <span class="t-k">if</span> tracker.roots <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> self._relativity.on:  <span class="t-c"># A13.7: found step by step</span></span>
+<span class="ln" data-n="3910">                tracker.roots = self._calculator_roots(watch, before)</span>
+<span class="ln" data-n="3911">            <span class="t-k">for</span> root <span class="t-k">in</span> tracker.roots:</span>
+<span class="ln" data-n="3912">                <span class="t-k">if</span> (self._time.value &lt;= root.value &lt; before.value) <span class="t-k">if</span> self._runs_backward() \</span>
+<span class="ln" data-n="3913">                        <span class="t-k">else</span> (before.value &lt; root.value &lt;= self._time.value):</span>
+<span class="ln" data-n="3914">                    states = self._calculator_states(watch, root)</span>
+<span class="ln" data-n="3915">                    vertex = root</span>
+<span class="ln" data-n="3916">                    <span class="t-k">try</span>:</span>
+<span class="ln" data-n="3917">                        root = self._root_widened(watch, root, states)  <span class="t-c"># A5.28</span></span>
+<span class="ln" data-n="3918">                    <span class="t-k">except</span> IndeterminateError <span class="t-k">as</span> reason:  <span class="t-c"># A0.11: no moment where it cannot tell</span></span>
+<span class="ln" data-n="3919">                        logger.warning(<span class="t-s">"the calculator's moment for %s: %s"</span>, watch, reason)</span>
+<span class="ln" data-n="3920">                        <span class="t-k">continue</span></span>
+<span class="ln" data-n="3921">                    self._calculator_moments[watch].append((root, states))</span>
+<span class="ln" data-n="3922">                    <span class="t-k">if</span> _extremum_reading(watch) == <span class="t-s">"position"</span>:  <span class="t-c"># B6: the vertex, in this step</span></span>
+<span class="ln" data-n="3923">                        noticed.append(self._extremum_event(watch, vertex, root))</span>
+<span class="ln" data-n="3924">            difference = self._difference(watch)</span>
+<span class="ln" data-n="3925">            came_from = _sign(tracker.previous.value)</span>
+<span class="ln" data-n="3926">            located = _extremum_reading(watch) == <span class="t-s">"position"</span>  <span class="t-c"># noticed at its vertex above</span></span>
+<span class="ln" data-n="3927">            crossed = came_from <span class="t-k">and</span> _sign(difference.value) != came_from  <span class="t-c"># or reached zero</span></span>
+<span class="ln" data-n="3928">            <span class="t-k">if</span> crossed <span class="t-k">and</span> <span class="t-k">not</span> located <span class="t-k">and</span> _turns_toward(watch, came_from):</span>
+<span class="ln" data-n="3929">                states = {</span>
+<span class="ln" data-n="3930">                    i: (self._objects[i].particle.x, self._objects[i].particle.v)</span>
+<span class="ln" data-n="3931">                    <span class="t-k">for</span> i <span class="t-k">in</span> watch.object_ids</span>
+<span class="ln" data-n="3932">                }</span>
+<span class="ln" data-n="3933">                number = <span class="t-b">len</span>(self._occurrences[watch]) + <span class="t-n">1</span></span>
+<span class="ln" data-n="3934">                occurrence = Occurrence(watch, number, self._time, states, came_from)</span>
+<span class="ln" data-n="3935">                occurrence.window_start = tracker.last_sure.get(came_from, tracker.began)</span>
+<span class="ln" data-n="3936">                self._occurrences[watch].append(occurrence)</span>
+<span class="ln" data-n="3937">                noticed.append(occurrence)</span>
+<span class="ln" data-n="3938">            tracker.observe(difference, self._time)</span>
+<span class="ln" data-n="3939">        <span class="t-k">return</span> noticed</span></code></pre></div></figure>
   <p>The argument is continuity <a class="aid" href="#assumption-A0.21">A0.21</a>. If the watched difference is surely above zero at one boundary, its whole range above, and surely below zero at a later one, the exact motion crossed zero in between. So the window starts at the last boundary where the difference was surely on the side it came from, and ends at the first where it is surely on the other side. That second boundary may lie ahead; a copy of the scene runs on to find it, and the scene itself does not move <a class="aid" href="#assumption-A0.28">A0.28</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">Scene._finish</span><span class="code-where">simulation/scene.py · lines 3893–3931</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="3893" data-last="3931"><span class="ln" data-n="3893">    <span class="t-k">def</span> <span class="t-f">_finish</span>(self, occurrence):</span>
-<span class="ln" data-n="3894">        <span class="t-d">"""A0.28: prove the event's window, from the last boundary surely on the</span></span>
-<span class="ln" data-n="3895"><span class="t-d">        side it came from to the first surely on the other, running a copy ahead</span></span>
-<span class="ln" data-n="3896"><span class="t-d">        if that lies in the future; then A0.30: validate it against the</span></span>
-<span class="ln" data-n="3897"><span class="t-d">        calculator."""</span></span>
-<span class="ln" data-n="3898">        <span class="t-k">if</span> occurrence.window <span class="t-k">is</span> <span class="t-k">None</span>:  <span class="t-c"># a crossing: the lookahead proves its window (A0.28)</span></span>
-<span class="ln" data-n="3899">            end_time, future, calculator = self._run_ahead(occurrence)</span>
-<span class="ln" data-n="3900">            <span class="t-k">if</span> end_time <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="3901">                occurrence.window = between(occurrence.window_start, end_time)</span>
-<span class="ln" data-n="3902">                occurrence.state_windows = self._state_windows(occurrence, future)</span>
-<span class="ln" data-n="3903">            <span class="t-k">if</span> calculator <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="3904">                occurrence.calculator, occurrence.calculator_states = calculator</span>
-<span class="ln" data-n="3905">        <span class="t-k">if</span> _extremum_reading(occurrence.watch) == <span class="t-s">"velocity"</span> <span class="t-k">and</span> occurrence.window <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="3906">            <span class="t-c"># B6: a velocity's value is its hull over the window; no calculator moment exists (A0.15)</span></span>
-<span class="ln" data-n="3907">            (object_id,) = occurrence.watch.object_ids</span>
-<span class="ln" data-n="3908">            occurrence.value = _parts(occurrence.state_windows[object_id][<span class="t-n">1</span>])[occurrence.watch.axis <span class="t-k">or</span> <span class="t-n">0</span>]  <span class="t-c"># fmt: skip</span></span>
-<span class="ln" data-n="3909">            occurrence.validated = <span class="t-k">None</span></span>
-<span class="ln" data-n="3910">            occurrence.reason = <span class="t-s">"a velocity's extremum has no calculator moment: a changes sign between steps (A0.15)"</span>  <span class="t-c"># fmt: skip</span></span>
-<span class="ln" data-n="3911">        <span class="t-k">else</span>:</span>
-<span class="ln" data-n="3912">            occurrence.validated, occurrence.reason = self._verdict(occurrence)</span>
-<span class="ln" data-n="3913">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">all</span>(self._calculated(self._objects[i]) <span class="t-k">for</span> i <span class="t-k">in</span> occurrence.watch.object_ids):</span>
-<span class="ln" data-n="3914">            occurrence.validated = <span class="t-k">None</span>  <span class="t-c"># A5.9</span></span>
-<span class="ln" data-n="3915">            occurrence.reason = <span class="t-s">"no closed form: bodies pulling one another have none"</span></span>
-<span class="ln" data-n="3916">            <span class="t-k">if</span> <span class="t-b">any</span>(self._oscillation.holds(i) <span class="t-k">for</span> i <span class="t-k">in</span> occurrence.watch.object_ids):  <span class="t-c"># A9.25</span></span>
-<span class="ln" data-n="3917">                occurrence.reason = (</span>
-<span class="ln" data-n="3918">                    <span class="t-s">"no closed-form moment for a body on springs; a body alone on its line is "</span></span>
-<span class="ln" data-n="3919">                    <span class="t-s">"held to the oscillator's closed form at every step (A9.25)"</span></span>
-<span class="ln" data-n="3920">                )</span>
-<span class="ln" data-n="3921">            <span class="t-k">if</span> <span class="t-b">any</span>(i <span class="t-k">in</span> self._oscillation.airs <span class="t-k">for</span> i <span class="t-k">in</span> occurrence.watch.object_ids):  <span class="t-c"># A9.28</span></span>
-<span class="ln" data-n="3922">                occurrence.reason = (</span>
-<span class="ln" data-n="3923">                    <span class="t-s">"no closed-form moment is checked here for a body under air drag; its fall "</span></span>
-<span class="ln" data-n="3924">                    <span class="t-s">"from rest is set beside v_t tanh(s) in air_drag_reading (A9.28)"</span></span>
-<span class="ln" data-n="3925">                )</span>
-<span class="ln" data-n="3926">        logger.info(</span>
-<span class="ln" data-n="3927">            <span class="t-s">"%s #%d noticed at t = %s; window %s; calculator %s; validated %s%s"</span>,</span>
-<span class="ln" data-n="3928">            occurrence.watch, occurrence.number, occurrence.noticed, occurrence.window,</span>
-<span class="ln" data-n="3929">            occurrence.calculator, occurrence.validated,</span>
-<span class="ln" data-n="3930">            <span class="t-s">f" ({occurrence.reason})"</span> <span class="t-k">if</span> occurrence.reason <span class="t-k">else</span> <span class="t-s">""</span>,</span>
-<span class="ln" data-n="3931">        )  <span class="t-c"># fmt: skip</span></span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Scene._run_ahead</span><span class="code-where">simulation/scene.py · lines 3933–3960</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="3933" data-last="3960"><span class="ln" data-n="3933">    <span class="t-k">def</span> <span class="t-f">_run_ahead</span>(self, occurrence):</span>
-<span class="ln" data-n="3934">        <span class="t-d">"""A copy of the scene, stepped on until the watched difference is surely</span></span>
-<span class="ln" data-n="3935"><span class="t-d">        on the other side from the one the event came from, and the calculator</span></span>
-<span class="ln" data-n="3936"><span class="t-d">        has its moment for the event. Returns (that boundary's time or None, the</span></span>
-<span class="ln" data-n="3937"><span class="t-d">        watched bodies' states on the way, the calculator's moment or None). The</span></span>
-<span class="ln" data-n="3938"><span class="t-d">        scene itself does not move (A0.28). The k-th event noticed is paired with</span></span>
-<span class="ln" data-n="3939"><span class="t-d">        the calculator's k-th moment (A0.38)."""</span></span>
-<span class="ln" data-n="3940">        watch, toward, number = occurrence.watch, -occurrence.came_from, occurrence.number</span>
-<span class="ln" data-n="3941">        ahead = self._lookahead_copy()</span>
-<span class="ln" data-n="3942">        twin = ahead._watches[self._watches.index(watch)]</span>
-<span class="ln" data-n="3943">        moments = ahead._calculator_moments[twin]</span>
-<span class="ln" data-n="3944">        future = {i: [] <span class="t-k">for</span> i <span class="t-k">in</span> watch.object_ids}</span>
-<span class="ln" data-n="3945">        end_time = self._time <span class="t-k">if</span> _side(self._difference(watch)) == toward <span class="t-k">else</span> <span class="t-k">None</span></span>
-<span class="ln" data-n="3946">        calculated = <span class="t-b">all</span>(self._calculated(self._objects[i]) <span class="t-k">for</span> i <span class="t-k">in</span> watch.object_ids)</span>
-<span class="ln" data-n="3947">        <span class="t-k">if</span> _extremum_reading(watch) == <span class="t-s">"velocity"</span>:  <span class="t-c"># B6: no calculator moment, as A5.9 has none</span></span>
-<span class="ln" data-n="3948">            calculated = <span class="t-k">False</span></span>
-<span class="ln" data-n="3949">        <span class="t-k">for</span> _ <span class="t-k">in</span> <span class="t-b">range</span>(LOOKAHEAD_STEP_LIMIT):</span>
-<span class="ln" data-n="3950">            <span class="t-k">if</span> end_time <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span> <span class="t-k">and</span> (<span class="t-b">len</span>(moments) &gt;= number <span class="t-k">or</span> <span class="t-k">not</span> calculated):</span>
-<span class="ln" data-n="3951">                <span class="t-k">break</span>  <span class="t-c"># A5.9: a body with no closed form gives the calculator no moment</span></span>
-<span class="ln" data-n="3952">            ahead.step()</span>
-<span class="ln" data-n="3953">            <span class="t-k">if</span> end_time <span class="t-k">is</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="3954">                <span class="t-k">for</span> i <span class="t-k">in</span> watch.object_ids:</span>
-<span class="ln" data-n="3955">                    p = ahead._objects[i].particle</span>
-<span class="ln" data-n="3956">                    future[i].append((p.x, p.v, p.a))</span>
-<span class="ln" data-n="3957">                <span class="t-k">if</span> _side(ahead._difference(twin)) == toward:</span>
-<span class="ln" data-n="3958">                    end_time = ahead._time</span>
-<span class="ln" data-n="3959">        calculator = moments[number - <span class="t-n">1</span>] <span class="t-k">if</span> <span class="t-b">len</span>(moments) &gt;= number <span class="t-k">else</span> <span class="t-k">None</span></span>
-<span class="ln" data-n="3960">        <span class="t-k">return</span> end_time, future, calculator</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Scene._finish</span><span class="code-where">simulation/scene.py · lines 3974–4012</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="3974" data-last="4012"><span class="ln" data-n="3974">    <span class="t-k">def</span> <span class="t-f">_finish</span>(self, occurrence):</span>
+<span class="ln" data-n="3975">        <span class="t-d">"""A0.28: prove the event's window, from the last boundary surely on the</span></span>
+<span class="ln" data-n="3976"><span class="t-d">        side it came from to the first surely on the other, running a copy ahead</span></span>
+<span class="ln" data-n="3977"><span class="t-d">        if that lies in the future; then A0.30: validate it against the</span></span>
+<span class="ln" data-n="3978"><span class="t-d">        calculator."""</span></span>
+<span class="ln" data-n="3979">        <span class="t-k">if</span> occurrence.window <span class="t-k">is</span> <span class="t-k">None</span>:  <span class="t-c"># a crossing: the lookahead proves its window (A0.28)</span></span>
+<span class="ln" data-n="3980">            end_time, future, calculator = self._run_ahead(occurrence)</span>
+<span class="ln" data-n="3981">            <span class="t-k">if</span> end_time <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="3982">                occurrence.window = between(occurrence.window_start, end_time)</span>
+<span class="ln" data-n="3983">                occurrence.state_windows = self._state_windows(occurrence, future)</span>
+<span class="ln" data-n="3984">            <span class="t-k">if</span> calculator <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="3985">                occurrence.calculator, occurrence.calculator_states = calculator</span>
+<span class="ln" data-n="3986">        <span class="t-k">if</span> _extremum_reading(occurrence.watch) == <span class="t-s">"velocity"</span> <span class="t-k">and</span> occurrence.window <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="3987">            <span class="t-c"># B6: a velocity's value is its hull over the window; no calculator moment exists (A0.15)</span></span>
+<span class="ln" data-n="3988">            (object_id,) = occurrence.watch.object_ids</span>
+<span class="ln" data-n="3989">            occurrence.value = _parts(occurrence.state_windows[object_id][<span class="t-n">1</span>])[occurrence.watch.axis <span class="t-k">or</span> <span class="t-n">0</span>]  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="3990">            occurrence.validated = <span class="t-k">None</span></span>
+<span class="ln" data-n="3991">            occurrence.reason = <span class="t-s">"a velocity's extremum has no calculator moment: a changes sign between steps (A0.15)"</span>  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="3992">        <span class="t-k">else</span>:</span>
+<span class="ln" data-n="3993">            occurrence.validated, occurrence.reason = self._verdict(occurrence)</span>
+<span class="ln" data-n="3994">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">all</span>(self._calculated(self._objects[i]) <span class="t-k">for</span> i <span class="t-k">in</span> occurrence.watch.object_ids):</span>
+<span class="ln" data-n="3995">            occurrence.validated = <span class="t-k">None</span>  <span class="t-c"># A5.9</span></span>
+<span class="ln" data-n="3996">            occurrence.reason = <span class="t-s">"no closed form: bodies pulling one another have none"</span></span>
+<span class="ln" data-n="3997">            <span class="t-k">if</span> <span class="t-b">any</span>(self._oscillation.holds(i) <span class="t-k">for</span> i <span class="t-k">in</span> occurrence.watch.object_ids):  <span class="t-c"># A9.25</span></span>
+<span class="ln" data-n="3998">                occurrence.reason = (</span>
+<span class="ln" data-n="3999">                    <span class="t-s">"no closed-form moment for a body on springs; a body alone on its line is "</span></span>
+<span class="ln" data-n="4000">                    <span class="t-s">"held to the oscillator's closed form at every step (A9.25)"</span></span>
+<span class="ln" data-n="4001">                )</span>
+<span class="ln" data-n="4002">            <span class="t-k">if</span> <span class="t-b">any</span>(i <span class="t-k">in</span> self._oscillation.airs <span class="t-k">for</span> i <span class="t-k">in</span> occurrence.watch.object_ids):  <span class="t-c"># A9.28</span></span>
+<span class="ln" data-n="4003">                occurrence.reason = (</span>
+<span class="ln" data-n="4004">                    <span class="t-s">"no closed-form moment is checked here for a body under air drag; its fall "</span></span>
+<span class="ln" data-n="4005">                    <span class="t-s">"from rest is set beside v_t tanh(s) in air_drag_reading (A9.28)"</span></span>
+<span class="ln" data-n="4006">                )</span>
+<span class="ln" data-n="4007">        logger.info(</span>
+<span class="ln" data-n="4008">            <span class="t-s">"%s #%d noticed at t = %s; window %s; calculator %s; validated %s%s"</span>,</span>
+<span class="ln" data-n="4009">            occurrence.watch, occurrence.number, occurrence.noticed, occurrence.window,</span>
+<span class="ln" data-n="4010">            occurrence.calculator, occurrence.validated,</span>
+<span class="ln" data-n="4011">            <span class="t-s">f" ({occurrence.reason})"</span> <span class="t-k">if</span> occurrence.reason <span class="t-k">else</span> <span class="t-s">""</span>,</span>
+<span class="ln" data-n="4012">        )  <span class="t-c"># fmt: skip</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Scene._run_ahead</span><span class="code-where">simulation/scene.py · lines 4014–4041</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="4014" data-last="4041"><span class="ln" data-n="4014">    <span class="t-k">def</span> <span class="t-f">_run_ahead</span>(self, occurrence):</span>
+<span class="ln" data-n="4015">        <span class="t-d">"""A copy of the scene, stepped on until the watched difference is surely</span></span>
+<span class="ln" data-n="4016"><span class="t-d">        on the other side from the one the event came from, and the calculator</span></span>
+<span class="ln" data-n="4017"><span class="t-d">        has its moment for the event. Returns (that boundary's time or None, the</span></span>
+<span class="ln" data-n="4018"><span class="t-d">        watched bodies' states on the way, the calculator's moment or None). The</span></span>
+<span class="ln" data-n="4019"><span class="t-d">        scene itself does not move (A0.28). The k-th event noticed is paired with</span></span>
+<span class="ln" data-n="4020"><span class="t-d">        the calculator's k-th moment (A0.38)."""</span></span>
+<span class="ln" data-n="4021">        watch, toward, number = occurrence.watch, -occurrence.came_from, occurrence.number</span>
+<span class="ln" data-n="4022">        ahead = self._lookahead_copy()</span>
+<span class="ln" data-n="4023">        twin = ahead._watches[self._watches.index(watch)]</span>
+<span class="ln" data-n="4024">        moments = ahead._calculator_moments[twin]</span>
+<span class="ln" data-n="4025">        future = {i: [] <span class="t-k">for</span> i <span class="t-k">in</span> watch.object_ids}</span>
+<span class="ln" data-n="4026">        end_time = self._time <span class="t-k">if</span> _side(self._difference(watch)) == toward <span class="t-k">else</span> <span class="t-k">None</span></span>
+<span class="ln" data-n="4027">        calculated = <span class="t-b">all</span>(self._calculated(self._objects[i]) <span class="t-k">for</span> i <span class="t-k">in</span> watch.object_ids)</span>
+<span class="ln" data-n="4028">        <span class="t-k">if</span> _extremum_reading(watch) == <span class="t-s">"velocity"</span>:  <span class="t-c"># B6: no calculator moment, as A5.9 has none</span></span>
+<span class="ln" data-n="4029">            calculated = <span class="t-k">False</span></span>
+<span class="ln" data-n="4030">        <span class="t-k">for</span> _ <span class="t-k">in</span> <span class="t-b">range</span>(LOOKAHEAD_STEP_LIMIT):</span>
+<span class="ln" data-n="4031">            <span class="t-k">if</span> end_time <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span> <span class="t-k">and</span> (<span class="t-b">len</span>(moments) &gt;= number <span class="t-k">or</span> <span class="t-k">not</span> calculated):</span>
+<span class="ln" data-n="4032">                <span class="t-k">break</span>  <span class="t-c"># A5.9: a body with no closed form gives the calculator no moment</span></span>
+<span class="ln" data-n="4033">            ahead.step()</span>
+<span class="ln" data-n="4034">            <span class="t-k">if</span> end_time <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="4035">                <span class="t-k">for</span> i <span class="t-k">in</span> watch.object_ids:</span>
+<span class="ln" data-n="4036">                    p = ahead._objects[i].particle</span>
+<span class="ln" data-n="4037">                    future[i].append((p.x, p.v, p.a))</span>
+<span class="ln" data-n="4038">                <span class="t-k">if</span> _side(ahead._difference(twin)) == toward:</span>
+<span class="ln" data-n="4039">                    end_time = ahead._time</span>
+<span class="ln" data-n="4040">        calculator = moments[number - <span class="t-n">1</span>] <span class="t-k">if</span> <span class="t-b">len</span>(moments) &gt;= number <span class="t-k">else</span> <span class="t-k">None</span></span>
+<span class="ln" data-n="4041">        <span class="t-k">return</span> end_time, future, calculator</span></code></pre></div></figure>
 
   <h3>The bulge</h3>
   <p>The calculator's state at its moment must also lie inside the body's ranges over the window. The velocity is linear within a step, so the hull of its ranges at the boundaries holds it. The position is a parabola within a step, and a parabola bows out past the chord between its ends. Over a step from <var>t</var><sub>0</sub> to <var>t</var><sub>1</sub> = <var>t</var><sub>0</sub> + <var>dt</var>, the position less its chord is</p>
   <p class="formula">½<var>a</var>(<var>t</var> − <var>t</var><sub>0</sub>)(<var>t</var> − <var>t</var><sub>1</sub>),   largest at the midpoint:  ½|<var>a</var>|(<var>dt</var>/2)² = |<var>a</var>|<var>dt</var>²/8</p>
   <p>So the position's hull is widened by |<var>a</var>|<var>dt</var>²/8, using the largest |<var>a</var>| over the window.</p>
-  <figure class="code"><figcaption><span class="code-name">Scene._state_windows</span><span class="code-where">simulation/scene.py · lines 3970–3988</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="3970" data-last="3988"><span class="ln" data-n="3970">    <span class="t-k">def</span> <span class="t-f">_state_windows</span>(self, occurrence, future):</span>
-<span class="ln" data-n="3971">        <span class="t-d">"""Each watched body's (x, v) ranges over the window, axis by axis (A1.17):</span></span>
-<span class="ln" data-n="3972"><span class="t-d">        over its states recorded since the window began, then those `future`</span></span>
-<span class="ln" data-n="3973"><span class="t-d">        holds. v is linear within a step, so its range is the hull of its</span></span>
-<span class="ln" data-n="3974"><span class="t-d">        boundary ranges; x may bulge between boundaries by up to |a|*dt**2/8,</span></span>
-<span class="ln" data-n="3975"><span class="t-d">        so its hull is widened by that."""</span></span>
-<span class="ln" data-n="3976">        windows = {}</span>
-<span class="ln" data-n="3977">        <span class="t-k">for</span> object_id <span class="t-k">in</span> occurrence.watch.object_ids:</span>
-<span class="ln" data-n="3978">            states = self._states_since(object_id, occurrence.window_start) + future[object_id]</span>
-<span class="ln" data-n="3979">            x_parts, v_parts = [], []</span>
-<span class="ln" data-n="3980">            <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(self._axes):</span>
-<span class="ln" data-n="3981">                steepest = _hull([<span class="t-b">abs</span>(_parts(a)[axis]) <span class="t-k">for</span> _, _, a <span class="t-k">in</span> states]).upper</span>
-<span class="ln" data-n="3982">                bulge = (</span>
-<span class="ln" data-n="3983">                    steepest * METRE_PER_SECOND_SQUARED * self._step_size * self._step_size / <span class="t-n">8.0</span></span>
-<span class="ln" data-n="3984">                )</span>
-<span class="ln" data-n="3985">                x_parts.append(_hull([_parts(x)[axis] <span class="t-k">for</span> x, _, _ <span class="t-k">in</span> states]).widened_by(bulge))</span>
-<span class="ln" data-n="3986">                v_parts.append(_hull([_parts(v)[axis] <span class="t-k">for</span> _, v, _ <span class="t-k">in</span> states]))</span>
-<span class="ln" data-n="3987">            windows[object_id] = (_whole(x_parts, self._axes), _whole(v_parts, self._axes))</span>
-<span class="ln" data-n="3988">        <span class="t-k">return</span> windows</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Scene._state_windows</span><span class="code-where">simulation/scene.py · lines 4051–4069</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="4051" data-last="4069"><span class="ln" data-n="4051">    <span class="t-k">def</span> <span class="t-f">_state_windows</span>(self, occurrence, future):</span>
+<span class="ln" data-n="4052">        <span class="t-d">"""Each watched body's (x, v) ranges over the window, axis by axis (A1.17):</span></span>
+<span class="ln" data-n="4053"><span class="t-d">        over its states recorded since the window began, then those `future`</span></span>
+<span class="ln" data-n="4054"><span class="t-d">        holds. v is linear within a step, so its range is the hull of its</span></span>
+<span class="ln" data-n="4055"><span class="t-d">        boundary ranges; x may bulge between boundaries by up to |a|*dt**2/8,</span></span>
+<span class="ln" data-n="4056"><span class="t-d">        so its hull is widened by that."""</span></span>
+<span class="ln" data-n="4057">        windows = {}</span>
+<span class="ln" data-n="4058">        <span class="t-k">for</span> object_id <span class="t-k">in</span> occurrence.watch.object_ids:</span>
+<span class="ln" data-n="4059">            states = self._states_since(object_id, occurrence.window_start) + future[object_id]</span>
+<span class="ln" data-n="4060">            x_parts, v_parts = [], []</span>
+<span class="ln" data-n="4061">            <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(self._axes):</span>
+<span class="ln" data-n="4062">                steepest = _hull([<span class="t-b">abs</span>(_parts(a)[axis]) <span class="t-k">for</span> _, _, a <span class="t-k">in</span> states]).upper</span>
+<span class="ln" data-n="4063">                bulge = (</span>
+<span class="ln" data-n="4064">                    steepest * METRE_PER_SECOND_SQUARED * self._step_size * self._step_size / <span class="t-n">8.0</span></span>
+<span class="ln" data-n="4065">                )</span>
+<span class="ln" data-n="4066">                x_parts.append(_hull([_parts(x)[axis] <span class="t-k">for</span> x, _, _ <span class="t-k">in</span> states]).widened_by(bulge))</span>
+<span class="ln" data-n="4067">                v_parts.append(_hull([_parts(v)[axis] <span class="t-k">for</span> _, v, _ <span class="t-k">in</span> states]))</span>
+<span class="ln" data-n="4068">            windows[object_id] = (_whole(x_parts, self._axes), _whole(v_parts, self._axes))</span>
+<span class="ln" data-n="4069">        <span class="t-k">return</span> windows</span></code></pre></div></figure>
   <p>The verdict needs both: the window holds the calculator's moment, and each body's ranges hold the calculator's state <a class="aid" href="#assumption-A0.30">A0.30</a>. Separately, every step of every run is checked against the calculator, and a break raises <code>ValidationError</code> <a class="aid" href="#assumption-A0.29">A0.29</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">Scene._verdict</span><span class="code-where">simulation/scene.py · lines 4012–4028</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="4012" data-last="4028"><span class="ln" data-n="4012">    @<span class="t-b">staticmethod</span></span>
-<span class="ln" data-n="4013">    <span class="t-k">def</span> <span class="t-f">_verdict</span>(occurrence):</span>
-<span class="ln" data-n="4014">        <span class="t-d">"""A0.30: validated when the window holds the calculator's moment and every</span></span>
-<span class="ln" data-n="4015"><span class="t-d">        body's ranges hold the calculator's states; undetermined without both."""</span></span>
-<span class="ln" data-n="4016">        <span class="t-k">if</span> occurrence.window <span class="t-k">is</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="4017">            <span class="t-k">return</span> <span class="t-k">None</span>, <span class="t-s">"the window did not close within the lookahead"</span></span>
-<span class="ln" data-n="4018">        <span class="t-k">if</span> occurrence.calculator <span class="t-k">is</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="4019">            <span class="t-k">return</span> <span class="t-k">False</span>, <span class="t-s">"the calculator has no such moment"</span></span>
-<span class="ln" data-n="4020">        <span class="t-k">if</span> <span class="t-k">not</span> agrees(occurrence.window, occurrence.calculator):</span>
-<span class="ln" data-n="4021">            <span class="t-k">return</span> <span class="t-k">False</span>, <span class="t-s">"the calculator's moment lies outside the proven window"</span></span>
-<span class="ln" data-n="4022">        <span class="t-k">for</span> object_id, (x, v) <span class="t-k">in</span> occurrence.calculator_states.items():</span>
-<span class="ln" data-n="4023">            x_window, v_window = occurrence.state_windows[object_id]</span>
-<span class="ln" data-n="4024">            <span class="t-k">if</span> <span class="t-k">not</span> agrees(x_window, x):</span>
-<span class="ln" data-n="4025">                <span class="t-k">return</span> <span class="t-k">False</span>, <span class="t-s">f"{object_id}'s position lies outside its range"</span></span>
-<span class="ln" data-n="4026">            <span class="t-k">if</span> <span class="t-k">not</span> agrees(v_window, v):</span>
-<span class="ln" data-n="4027">                <span class="t-k">return</span> <span class="t-k">False</span>, <span class="t-s">f"{object_id}'s velocity lies outside its range"</span></span>
-<span class="ln" data-n="4028">        <span class="t-k">return</span> <span class="t-k">True</span>, <span class="t-s">""</span></span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Scene._validate</span><span class="code-where">simulation/scene.py · lines 3794–3820</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="3794" data-last="3820"><span class="ln" data-n="3794">    <span class="t-k">def</span> <span class="t-f">_validate</span>(self):</span>
-<span class="ln" data-n="3795">        <span class="t-d">"""A0.29: every body's ranges overlap the calculator's, on every axis (A1.16),</span></span>
-<span class="ln" data-n="3796"><span class="t-d">        or the step fails; a body on springs alone on a line, the oscillator's (A9.25)."""</span></span>
-<span class="ln" data-n="3797">        self._oscillation.check(self)</span>
-<span class="ln" data-n="3798">        <span class="t-k">if</span> self._relativity.on <span class="t-k">and</span> (late := self._relativity.validate(self)):  <span class="t-c"># A13.10</span></span>
-<span class="ln" data-n="3799">            <span class="t-k">raise</span> ValidationError(<span class="t-s">f"at t = {self._time}: {late}"</span>)</span>
-<span class="ln" data-n="3800">        <span class="t-k">for</span> obj <span class="t-k">in</span> self._objects.values():</span>
-<span class="ln" data-n="3801">            <span class="t-k">if</span> <span class="t-k">not</span> self._calculated(obj):  <span class="t-c"># A5.9: no closed form to check against</span></span>
-<span class="ln" data-n="3802">                <span class="t-k">continue</span></span>
-<span class="ln" data-n="3803">            particle, (x, v) = obj.particle, obj.phases[-<span class="t-n">1</span>].state(self._time)</span>
-<span class="ln" data-n="3804">            <span class="t-k">if</span> <span class="t-k">not</span> (agrees(particle.x, x) <span class="t-k">and</span> agrees(particle.v, v)):  <span class="t-c"># A0.29, A0.9: ranges overlap</span></span>
-<span class="ln" data-n="3805">                <span class="t-k">raise</span> ValidationError(</span>
-<span class="ln" data-n="3806">                    <span class="t-s">f"{obj.name} at t = {self._time}: "</span></span>
-<span class="ln" data-n="3807">                    <span class="t-s">f"simulated x = {particle.x!r}, v = {particle.v!r}; "</span></span>
-<span class="ln" data-n="3808">                    <span class="t-s">f"calculator x = {x!r}, v = {v!r}: the declared error ranges do not overlap"</span></span>
-<span class="ln" data-n="3809">                )</span>
-<span class="ln" data-n="3810">            <span class="t-k">if</span> obj.shape <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:  <span class="t-c"># A6.11: its turning, against the turning calculator</span></span>
-<span class="ln" data-n="3811">                theta, omega = obj.spins[-<span class="t-n">1</span>].state(self._time)</span>
-<span class="ln" data-n="3812">                <span class="t-k">if</span> <span class="t-k">not</span> (</span>
-<span class="ln" data-n="3813">                    quantities_agree(particle.orientation, theta)</span>
-<span class="ln" data-n="3814">                    <span class="t-k">and</span> quantities_agree(particle.omega, omega)</span>
-<span class="ln" data-n="3815">                ):</span>
-<span class="ln" data-n="3816">                    <span class="t-k">raise</span> ValidationError(</span>
-<span class="ln" data-n="3817">                        <span class="t-s">f"{obj.name} at t = {self._time}: simulated angle "</span></span>
-<span class="ln" data-n="3818">                        <span class="t-s">f"{particle.orientation}, spin {particle.omega}; calculator {theta}, "</span></span>
-<span class="ln" data-n="3819">                        <span class="t-s">f"{omega}: the declared error ranges do not overlap"</span></span>
-<span class="ln" data-n="3820">                    )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Scene._verdict</span><span class="code-where">simulation/scene.py · lines 4093–4109</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="4093" data-last="4109"><span class="ln" data-n="4093">    @<span class="t-b">staticmethod</span></span>
+<span class="ln" data-n="4094">    <span class="t-k">def</span> <span class="t-f">_verdict</span>(occurrence):</span>
+<span class="ln" data-n="4095">        <span class="t-d">"""A0.30: validated when the window holds the calculator's moment and every</span></span>
+<span class="ln" data-n="4096"><span class="t-d">        body's ranges hold the calculator's states; undetermined without both."""</span></span>
+<span class="ln" data-n="4097">        <span class="t-k">if</span> occurrence.window <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="4098">            <span class="t-k">return</span> <span class="t-k">None</span>, <span class="t-s">"the window did not close within the lookahead"</span></span>
+<span class="ln" data-n="4099">        <span class="t-k">if</span> occurrence.calculator <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="4100">            <span class="t-k">return</span> <span class="t-k">False</span>, <span class="t-s">"the calculator has no such moment"</span></span>
+<span class="ln" data-n="4101">        <span class="t-k">if</span> <span class="t-k">not</span> agrees(occurrence.window, occurrence.calculator):</span>
+<span class="ln" data-n="4102">            <span class="t-k">return</span> <span class="t-k">False</span>, <span class="t-s">"the calculator's moment lies outside the proven window"</span></span>
+<span class="ln" data-n="4103">        <span class="t-k">for</span> object_id, (x, v) <span class="t-k">in</span> occurrence.calculator_states.items():</span>
+<span class="ln" data-n="4104">            x_window, v_window = occurrence.state_windows[object_id]</span>
+<span class="ln" data-n="4105">            <span class="t-k">if</span> <span class="t-k">not</span> agrees(x_window, x):</span>
+<span class="ln" data-n="4106">                <span class="t-k">return</span> <span class="t-k">False</span>, <span class="t-s">f"{object_id}'s position lies outside its range"</span></span>
+<span class="ln" data-n="4107">            <span class="t-k">if</span> <span class="t-k">not</span> agrees(v_window, v):</span>
+<span class="ln" data-n="4108">                <span class="t-k">return</span> <span class="t-k">False</span>, <span class="t-s">f"{object_id}'s velocity lies outside its range"</span></span>
+<span class="ln" data-n="4109">        <span class="t-k">return</span> <span class="t-k">True</span>, <span class="t-s">""</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Scene._validate</span><span class="code-where">simulation/scene.py · lines 3875–3901</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="3875" data-last="3901"><span class="ln" data-n="3875">    <span class="t-k">def</span> <span class="t-f">_validate</span>(self):</span>
+<span class="ln" data-n="3876">        <span class="t-d">"""A0.29: every body's ranges overlap the calculator's, on every axis (A1.16),</span></span>
+<span class="ln" data-n="3877"><span class="t-d">        or the step fails; a body on springs alone on a line, the oscillator's (A9.25)."""</span></span>
+<span class="ln" data-n="3878">        self._oscillation.check(self)</span>
+<span class="ln" data-n="3879">        <span class="t-k">if</span> self._relativity.on <span class="t-k">and</span> (late := self._relativity.validate(self)):  <span class="t-c"># A13.10</span></span>
+<span class="ln" data-n="3880">            <span class="t-k">raise</span> ValidationError(<span class="t-s">f"at t = {self._time}: {late}"</span>)</span>
+<span class="ln" data-n="3881">        <span class="t-k">for</span> obj <span class="t-k">in</span> self._objects.values():</span>
+<span class="ln" data-n="3882">            <span class="t-k">if</span> <span class="t-k">not</span> self._calculated(obj):  <span class="t-c"># A5.9: no closed form to check against</span></span>
+<span class="ln" data-n="3883">                <span class="t-k">continue</span></span>
+<span class="ln" data-n="3884">            particle, (x, v) = obj.particle, obj.phases[-<span class="t-n">1</span>].state(self._time)</span>
+<span class="ln" data-n="3885">            <span class="t-k">if</span> <span class="t-k">not</span> (agrees(particle.x, x) <span class="t-k">and</span> agrees(particle.v, v)):  <span class="t-c"># A0.29, A0.9: ranges overlap</span></span>
+<span class="ln" data-n="3886">                <span class="t-k">raise</span> ValidationError(</span>
+<span class="ln" data-n="3887">                    <span class="t-s">f"{obj.name} at t = {self._time}: "</span></span>
+<span class="ln" data-n="3888">                    <span class="t-s">f"simulated x = {particle.x!r}, v = {particle.v!r}; "</span></span>
+<span class="ln" data-n="3889">                    <span class="t-s">f"calculator x = {x!r}, v = {v!r}: the declared error ranges do not overlap"</span></span>
+<span class="ln" data-n="3890">                )</span>
+<span class="ln" data-n="3891">            <span class="t-k">if</span> obj.shape <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:  <span class="t-c"># A6.11: its turning, against the turning calculator</span></span>
+<span class="ln" data-n="3892">                theta, omega = obj.spins[-<span class="t-n">1</span>].state(self._time)</span>
+<span class="ln" data-n="3893">                <span class="t-k">if</span> <span class="t-k">not</span> (</span>
+<span class="ln" data-n="3894">                    quantities_agree(particle.orientation, theta)</span>
+<span class="ln" data-n="3895">                    <span class="t-k">and</span> quantities_agree(particle.omega, omega)</span>
+<span class="ln" data-n="3896">                ):</span>
+<span class="ln" data-n="3897">                    <span class="t-k">raise</span> ValidationError(</span>
+<span class="ln" data-n="3898">                        <span class="t-s">f"{obj.name} at t = {self._time}: simulated angle "</span></span>
+<span class="ln" data-n="3899">                        <span class="t-s">f"{particle.orientation}, spin {particle.omega}; calculator {theta}, "</span></span>
+<span class="ln" data-n="3900">                        <span class="t-s">f"{omega}: the declared error ranges do not overlap"</span></span>
+<span class="ln" data-n="3901">                    )</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from simulation.scene import Scene</span>
 <span class="in">&gt;&gt;&gt; scene = Scene(step_size=decimal("0.001", SECOND))</span>
 <span class="in">&gt;&gt;&gt; ball = scene.add_object("Ball", x=decimal("20", METRE), v=0.0 * METRE_PER_SECOND, a=fall)</span>

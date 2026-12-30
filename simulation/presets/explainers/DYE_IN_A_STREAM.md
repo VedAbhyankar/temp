@@ -38,7 +38,7 @@ Splitting the two effects into one advection step and one diffusion step is a fi
 from mathematics.core.quantity import Quantity
 from physics.thermodynamics.units import KILOGRAM_PER_CUBIC_METRE
 from physics.continuum import diffusion
-from simulation.grid_field import SQUARE_METRE_PER_SECOND
+from simulation.mixins.grid_field import SQUARE_METRE_PER_SECOND
 
 D = 4.25e-10
 RELEASE = 50.0

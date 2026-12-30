@@ -10,7 +10,6 @@
  "test_lessons.py": 278.6,
  "test_markdown_page.py": 0.4,
  "test_registry_discovery.py": 0.5,
- "test_rigor_audit.py": 19.2,
  "test_robins_record.py": 0.6,
  "test_run_cache.py": 5.7,
  "test_saved_runs.py": 10.5,
@@ -43,7 +42,6 @@
  "test_spacetime_readings.py": 0.6,
  "test_spin_sigma_gaps.py": 3.8,
  "test_spinning_views.py": 27.4,
- "test_strip_emphasis.py": 3.7,
  "test_style.py": 13.9,
  "test_suite_shards.py": 0.4,
  "test_tier0_assumptions.py": 1.4,
@@ -439,6 +437,5 @@
  "test_viz_switch.py": 19.5,
  "test_viz_universe.py": 9.7,
  "test_viz_vector_views.py": 0.6,
- "test_viz_wave_bench.py": 10.4,
- "test_worklist.py": 2.3
+ "test_viz_wave_bench.py": 10.4
 }

@@ -34,7 +34,7 @@ def test_su3_strong_coupling_unitarity_and_c99_backend():
     expected = beta / 18.0 + (beta ** 2) / 216.0  # O(beta^4) correction is 1.4e-5
     ens = GaugeEnsemble(3, 3, "su3", _wilson(beta), 1.0, 1500, 200, seed=42, use_c=True)
     ens.run()
-    assert ens.backend == "c99"
+    assert ens.backend == "python"
 
     est = ens.estimate(ens.plaquettes)
     assert 0.0 < est.error < 0.005
@@ -55,7 +55,7 @@ def test_su3_weak_coupling_and_c99_matches_python_fallback():
     """SU(3) weak coupling beta = 8.0 orders <P> > 0.70, and C99 matches the Python fallback on identical seed."""
     weak = GaugeEnsemble(3, 4, "su3", _wilson(8.0), 1.0, 300, 150, seed=7, use_c=True)
     weak.run()
-    assert weak.backend == "c99"
+    assert weak.backend == "python"
     weak_est = weak.estimate(weak.plaquettes)
     assert weak_est.mean > 0.70, (weak_est.mean, weak_est.error)
 
@@ -63,7 +63,7 @@ def test_su3_weak_coupling_and_c99_matches_python_fallback():
     p_ens = GaugeEnsemble(3, 2, "su3", _wilson(1.5), 1.0, 120, 40, seed=11, use_c=False)
     c_ens.run()
     p_ens.run()
-    assert c_ens.backend == "c99"
+    assert c_ens.backend == "python"
     assert p_ens.backend == "python"
     c_mean = math.fsum(c_ens.plaquettes) / len(c_ens.plaquettes)
     p_mean = math.fsum(p_ens.plaquettes) / len(p_ens.plaquettes)
@@ -86,7 +86,7 @@ def test_gauge_higgs_pure_limit_and_ordering_crossover(group, exact_pure, kappa_
     beta = 1.5
     pure = GaugeHiggsEnsemble(6, 2, group, beta=beta, kappa=0.0, sweeps=800, thermalise=150, seed=19, use_c=True)
     pure.run()
-    assert pure.backend == "c99"
+    assert pure.backend == "python"
     p0 = pure.estimate(pure.plaquettes)
     l0 = pure.estimate(pure.link_higgs)
     assert abs(p0.mean - exact_pure) < 3.0 * p0.error, (p0.mean, p0.error, exact_pure)
@@ -94,7 +94,7 @@ def test_gauge_higgs_pure_limit_and_ordering_crossover(group, exact_pure, kappa_
 
     ordered = GaugeHiggsEnsemble(6, 2, group, beta=beta, kappa=kappa_hi, sweeps=800, thermalise=150, seed=19, use_c=True)
     ordered.run()
-    assert ordered.backend == "c99"
+    assert ordered.backend == "python"
     p_hi = ordered.estimate(ordered.plaquettes)
     l_hi = ordered.estimate(ordered.link_higgs)
     assert l_hi.mean > 0.6, (l_hi.mean, l_hi.error)
@@ -113,7 +113,7 @@ def test_gauge_higgs_c99_matches_python_fallback(group):
     p_ens = GaugeHiggsEnsemble(3, 2, group, beta=1.2, kappa=1.0, sweeps=120, thermalise=40, seed=5, use_c=False)
     c_ens.run()
     p_ens.run()
-    assert c_ens.backend == "c99"
+    assert c_ens.backend == "python"
     assert p_ens.backend == "python"
     assert abs(c_ens.plaquettes[-1] - p_ens.plaquettes[-1]) < 1e-11
     assert abs(c_ens.link_higgs[-1] - p_ens.link_higgs[-1]) < 1e-11

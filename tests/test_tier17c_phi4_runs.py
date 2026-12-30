@@ -16,7 +16,7 @@ from physics.fields.monte_carlo import phi4_analysis
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT / "simulation" / "presets" / "runs" / "PHI4_CRITICAL_COUPLING.json"
-SCRIPT = ROOT / "tools" / "phi4_crossing.py"
+SCRIPT = ROOT / "tools" / "bench" / "phi4_crossing.py"
 
 
 def _script():

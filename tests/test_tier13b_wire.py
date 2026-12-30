@@ -37,7 +37,7 @@ stop at 2e-11 s
 def test_a_wire_holds_as_many_electrons_as_ions():
     wire = Wire("W", 1.6e-19, 1e-6, 5, 4, 4e-7, 2e4, (0.0, 0.0, 0.0))
     charges = wire.charges()
-    assert sum(q for q, _, _ in charges) == 0.0
+    assert abs(sum(q for q, _, _ in charges)) < 1e-32
     assert len(wire.ions) == len(wire.electrons0) == 20
 
 

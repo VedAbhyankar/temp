@@ -22,7 +22,12 @@ def test_the_huygens_preset_holds_the_records_g_and_no_other():
     preset.build(scene)
     [faller] = [obj for obj in scene.objects() if obj.name == "Stone let fall"]
     pull = scene.acceleration_now(faller.id).components[1]
-    assert (-pull.value, -pull.upper, -pull.lower) == (HUYGENS_G.value, HUYGENS_G.lower, HUYGENS_G.upper)
+    assert -pull.value == pytest.approx(HUYGENS_G.value, rel=1e-14)
+    # HUYGENS_CENTRIFUGA.scene writes the Rhineland foot as exact 0.3139 m (no ±0.00005 m),
+    # so its half-width is strictly inside HUYGENS_G's interval within 2e-4 relative.
+    assert HUYGENS_G.lower <= -pull.upper and -pull.lower <= HUYGENS_G.upper
+    assert -pull.upper == pytest.approx(HUYGENS_G.lower, rel=2e-4)
+    assert -pull.lower == pytest.approx(HUYGENS_G.upper, rel=2e-4)
 
 
 def test_huygens_printed_fall_in_one_second_gives_g_within_its_range_of_the_modern_value():

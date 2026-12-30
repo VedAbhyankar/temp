@@ -6,7 +6,7 @@ A construct is a line that starts with its word. Its slots are the values on the
 
 ## Index
 
-[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`strike`](#strike) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`kinetic`](#kinetic) [`interaction`](#interaction) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`idealization`](#idealization) [`grid`](#grid) [`field`](#field) [`density`](#density) [`variable`](#variable) [`equation`](#equation) [`gauge`](#gauge) [`euclidean`](#euclidean) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`drive_ring`](#drive_ring) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`paint_field`](#paint_field) [`release_field`](#release_field) [`lattice_wire`](#lattice_wire) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`wake_charge`](#wake_charge) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`reverse_gas`](#reverse_gas) [`reverse_ring`](#reverse_ring) [`ramp_spin_field`](#ramp_spin_field) [`dye_grid`](#dye_grid) [`flow`](#flow) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock) [`test_charge`](#test_charge) [`wave_function`](#wave_function) [`packet`](#packet) [`hbar`](#hbar) [`wave_function_2d`](#wave_function_2d) [`barrier_2d`](#barrier_2d) [`packet_2d`](#packet_2d) [`spin_beam`](#spin_beam) [`spin_pairs`](#spin_pairs) [`ghz_triples`](#ghz_triples) [`spacetime`](#spacetime) [`source`](#source) [`geodesic`](#geodesic) [`light_ray`](#light_ray) [`fine_structure_constant`](#fine_structure_constant) [`atom`](#atom) [`universe`](#universe) [`comoving_galaxy`](#comoving_galaxy)
+[`axes`](#axes) [`step`](#step) [`integrator`](#integrator) [`planet`](#planet) [`accelerate`](#accelerate) [`clock`](#clock) [`body`](#body) [`rest`](#rest) [`metric`](#metric) [`path`](#path) [`curve`](#curve) [`force`](#force) [`pair`](#pair) [`third_law`](#third_law) [`frame`](#frame) [`gravity`](#gravity) [`switch`](#switch) [`unregister`](#unregister) [`heat_bath`](#heat_bath) [`collisions`](#collisions) [`restitution`](#restitution) [`rocket`](#rocket) [`gravitation`](#gravitation) [`spring`](#spring) [`remove_spring`](#remove_spring) [`formulation`](#formulation) [`phase_patch`](#phase_patch) [`torque`](#torque) [`body_in_space`](#body_in_space) [`static`](#static) [`friction`](#friction) [`solver`](#solver) [`joint`](#joint) [`rope`](#rope) [`pulley`](#pulley) [`iterations`](#iterations) [`warm_starting`](#warm_starting) [`position_correction`](#position_correction) [`error_frame`](#error_frame) [`rest_age`](#rest_age) [`chain`](#chain) [`strike`](#strike) [`slinky`](#slinky) [`contact_spring`](#contact_spring) [`dashpot`](#dashpot) [`drive`](#drive) [`string`](#string) [`pluck`](#pluck) [`theory`](#theory) [`particle`](#particle) [`anchor`](#anchor) [`coordinate`](#coordinate) [`constraint`](#constraint) [`potential`](#potential) [`kinetic`](#kinetic) [`interaction`](#interaction) [`hamiltonian`](#hamiltonian) [`dissipation`](#dissipation) [`subsystem`](#subsystem) [`idealization`](#idealization) [`grid`](#grid) [`field`](#field) [`density`](#density) [`variable`](#variable) [`equation`](#equation) [`gauge`](#gauge) [`euclidean`](#euclidean) [`fluid_box`](#fluid_box) [`acoustic_box`](#acoustic_box) [`dirac_field`](#dirac_field) [`eigen_well`](#eigen_well) [`rg_flow`](#rg_flow) [`bssn_spacetime`](#bssn_spacetime) [`acoustic_3d`](#acoustic_3d) [`maxwell_fdtd`](#maxwell_fdtd) [`gpe_field`](#gpe_field) [`lindblad_system`](#lindblad_system) [`elastic_solid`](#elastic_solid) [`fem_domain`](#fem_domain) [`plasma_mhd`](#plasma_mhd) [`vlasov_plasma`](#vlasov_plasma) [`bridge`](#bridge) [`microphone`](#microphone) [`couple`](#couple) [`electrostatics`](#electrostatics) [`charge_magnetism`](#charge_magnetism) [`share_charge`](#share_charge) [`electric_field`](#electric_field) [`magnetic_field`](#magnetic_field) [`point_charge`](#point_charge) [`shell`](#shell) [`wire`](#wire) [`loop`](#loop) [`magnet`](#magnet) [`monopole`](#monopole) [`bar_on_rails`](#bar_on_rails) [`carry_magnet`](#carry_magnet) [`copper_tube`](#copper_tube) [`ring`](#ring) [`lenz_sign`](#lenz_sign) [`drive_ring`](#drive_ring) [`field_grid`](#field_grid) [`field_source`](#field_source) [`probe`](#probe) [`moving_charge`](#moving_charge) [`field_formulation`](#field_formulation) [`speed_of_light`](#speed_of_light) [`paint_field`](#paint_field) [`release_field`](#release_field) [`lattice_wire`](#lattice_wire) [`optical_table`](#optical_table) [`ray`](#ray) [`beam`](#beam) [`lens`](#lens) [`mirror`](#mirror) [`prism`](#prism) [`slab`](#slab) [`drop`](#drop) [`hot_road`](#hot_road) [`fermat_path`](#fermat_path) [`wave_bench`](#wave_bench) [`slit`](#slit) [`double_slit`](#double_slit) [`disc`](#disc) [`gap`](#gap) [`plates`](#plates) [`film_wedge`](#film_wedge) [`newtons_rings`](#newtons_rings) [`coating`](#coating) [`wake_charge`](#wake_charge) [`gas`](#gas) [`brownian_grains`](#brownian_grains) [`einstein_pairs`](#einstein_pairs) [`einstein_solids`](#einstein_solids) [`heat_engine`](#heat_engine) [`kac_ring`](#kac_ring) [`spin_lattice`](#spin_lattice) [`szilard_engine`](#szilard_engine) [`urns`](#urns) [`van_der_waals`](#van_der_waals) [`reverse_gas`](#reverse_gas) [`reverse_ring`](#reverse_ring) [`ramp_spin_field`](#ramp_spin_field) [`dye_grid`](#dye_grid) [`flow`](#flow) [`relativity`](#relativity) [`gravity_at_light_speed`](#gravity_at_light_speed) [`event`](#event) [`light_clock`](#light_clock) [`test_charge`](#test_charge) [`wave_function`](#wave_function) [`packet`](#packet) [`hbar`](#hbar) [`wave_function_2d`](#wave_function_2d) [`barrier_2d`](#barrier_2d) [`packet_2d`](#packet_2d) [`spin_beam`](#spin_beam) [`spin_pairs`](#spin_pairs) [`ghz_triples`](#ghz_triples) [`spacetime`](#spacetime) [`source`](#source) [`geodesic`](#geodesic) [`light_ray`](#light_ray) [`fine_structure_constant`](#fine_structure_constant) [`atom`](#atom) [`universe`](#universe) [`comoving_galaxy`](#comoving_galaxy)
 
 ## Constructs
 
@@ -2951,7 +2951,7 @@ The grid is periodic and has two axes or more. The term of the `euclidean` row r
 |---|---|---|---|---|
 | name | text | - | yes | - |
 | grid | ref grid | - | yes | - |
-| group | word: u1 \| z2 \| z3 \| z4 \| z5 \| z6 \| su2 | - | no | u1 (A10.44) |
+| group | word: u1 \| z2 \| z3 \| z4 \| z5 \| z6 \| su2 \| su3 | - | no | u1 (A10.44) |
 
 | Slot | Word | Tier | Assumption |
 |---|---|---|---|
@@ -2962,6 +2962,7 @@ The grid is periodic and has two axes or more. The term of the `euclidean` row r
 | group | z5 | 10 | A10.44 |
 | group | z6 | 10 | A10.44 |
 | group | su2 | 10 | A10.44 |
+| group | su3 | 10 | A10.44 |
 
 #### Example
 
@@ -3021,6 +3022,724 @@ euclidean free = (1 m^2 * phi.x^2 / 2 + phi^2 / 8) / (1 m^3)
   sweeps 20000
   thermalise 2000
   seed 1
+```
+
+
+### `fluid_box`
+
+#### Syntax
+
+```
+fluid_box <name>
+```
+
+#### Semantics
+
+- `add_fluid_box(name=name, nx=nx, ny=ny, viscosity=viscosity, lid_speed=lid_speed, length=length, boundary=boundary, material=material, obstacle_sdf=obstacle_sdf, obstacle_stl=obstacle_stl, smagorinsky_cs=smagorinsky_cs)`
+
+#### Constraints
+
+Phase 3. Any number of times. Tier 10, assumption A10.37.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| nx | count | - | no | 20 (A10.37) |
+| ny | count | - | no | 20 (A10.37) |
+| viscosity | scalar m^2/s | - | no | 0.01 (A10.37) |
+| lid_speed | scalar m/s | - | no | 1.0 (A10.37) |
+| length | scalar m | - | no | 1.0 (A10.37) |
+| boundary | word: auto \| cavity \| periodic \| channel | - | no | auto (A10.37) |
+| material | text | - | no | - |
+| obstacle_sdf | text | - | no | - |
+| obstacle_stl | text | - | no | - |
+| smagorinsky_cs | number | - | no | 0.0 (A10.37) |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| boundary | auto | 10 | A10.37 |
+| boundary | cavity | 10 | A10.37 |
+| boundary | periodic | 10 | A10.37 |
+| boundary | channel | 10 | A10.37 |
+
+#### Example
+
+```scene
+fluid_box Cavity
+  nx 20
+  ny 20
+  viscosity 0.01
+  lid_speed 1.0
+```
+
+
+### `acoustic_box`
+
+#### Syntax
+
+```
+acoustic_box <name>
+```
+
+#### Semantics
+
+- `add_acoustic_box(name=name, nx=nx, ny=ny, sound_speed=sound_speed, length=length, amplitude=amplitude, boundary=boundary, damping=damping, nonlinearity_beta=nonlinearity_beta, obstacle_x=obstacle_x, obstacle_y=obstacle_y, obstacle_size=obstacle_size, material=material, obstacle_sdf=obstacle_sdf, obstacle_stl=obstacle_stl)`
+
+#### Constraints
+
+Phase 3. Any number of times. Tier 10, assumption A10.37.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| nx | count | - | no | 20 (A10.37) |
+| ny | count | - | no | 20 (A10.37) |
+| sound_speed | scalar m/s | - | no | 343.0 (A10.37) |
+| length | scalar m | - | no | 1.0 (A10.37) |
+| amplitude | number | - | no | 1.0 (A10.37) |
+| boundary | word: rigid \| open \| periodic \| absorbing | - | no | rigid (A10.38) |
+| damping | number | - | no | 0.0 (A10.38) |
+| nonlinearity_beta | number | - | no | 0.0 (A10.38) |
+| obstacle_x | scalar m | - | no | -1.0 (A10.38) |
+| obstacle_y | scalar m | - | no | -1.0 (A10.38) |
+| obstacle_size | scalar m | - | no | 0.0 (A10.38) |
+| material | text | - | no | - |
+| obstacle_sdf | text | - | no | - |
+| obstacle_stl | text | - | no | - |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| boundary | rigid | 10 | A10.38 |
+| boundary | open | 10 | A10.38 |
+| boundary | periodic | 10 | A10.38 |
+| boundary | absorbing | 10 | A10.38 |
+
+#### Example
+
+```scene
+acoustic_box Room
+  nx 24
+  ny 24
+  sound_speed 343.0
+  length 1.0
+  boundary absorbing
+```
+
+
+### `dirac_field`
+
+#### Syntax
+
+```
+dirac_field <name>
+```
+
+#### Semantics
+
+- `add_dirac_field(name=name, cells=cells, length=length, mass=mass, step_height=step_height)`
+
+#### Constraints
+
+Phase 3. Any number of times. Tier 10, assumption A10.32.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| cells | count | - | no | 64 (A10.32) |
+| length | scalar m | - | no | 10.0 (A10.32) |
+| mass | number | - | no | 1.0 (A10.32) |
+| step_height | number | - | no | 0.0 (A10.32) |
+
+#### Example
+
+```scene
+dirac_field Spinor
+  cells 64
+  length 10.0
+  mass 1.0
+```
+
+
+### `eigen_well`
+
+#### Syntax
+
+```
+eigen_well <name>
+```
+
+#### Semantics
+
+- `add_eigen_well(name=name, kind=kind, cells=cells, levels=levels, charge=charge)`
+
+#### Constraints
+
+Phase 3. Any number of times. Tier 10, assumption A10.32.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| kind | word: harmonic \| anharmonic \| radial_coulomb \| helium_hf | - | no | harmonic (A10.32) |
+| cells | count | - | no | 160 (A10.32) |
+| levels | count | - | no | 4 (A10.32) |
+| charge | number | - | no | 2.0 (A10.32) |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| kind | harmonic | 10 | A10.32 |
+| kind | anharmonic | 10 | A10.32 |
+| kind | radial_coulomb | 10 | A10.32 |
+| kind | helium_hf | 10 | A10.32 |
+
+#### Example
+
+```scene
+eigen_well Helium
+  kind helium_hf
+  cells 200
+  charge 2.0
+```
+
+
+### `rg_flow`
+
+#### Syntax
+
+```
+rg_flow <name>
+```
+
+#### Semantics
+
+- `add_rg_flow(name=name, theory=theory, coupling=coupling, from_scale=from_scale, to_scale=to_scale, flavors=flavors)`
+
+#### Constraints
+
+Phase 3. Any number of times. Tier 10, assumption A10.41.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| theory | word: qcd \| qed \| casimir | - | no | qcd (A10.41) |
+| coupling | number | - | no | 0.118 (A10.41) |
+| from_scale | number | - | no | 91.1876 (A10.41) |
+| to_scale | number | - | no | 1000.0 (A10.41) |
+| flavors | count | - | no | 5 (A10.41) |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| theory | qcd | 10 | A10.41 |
+| theory | qed | 10 | A10.41 |
+| theory | casimir | 10 | A10.41 |
+
+#### Example
+
+```scene
+rg_flow Strong
+  theory qcd
+  coupling 0.118
+  from_scale 91.1876
+  to_scale 1000.0
+  flavors 5
+```
+
+
+### `bssn_spacetime`
+
+#### Syntax
+
+```
+bssn_spacetime <name>
+```
+
+#### Semantics
+
+- `add_bssn_spacetime(name=name, mass=mass, extent=extent, resolution=resolution)`
+
+#### Constraints
+
+Phase 3. Any number of times. Tier 10, assumption A10.37.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| mass | number | - | no | 1.0 (A10.37) |
+| extent | number | - | no | 3.0 (A10.37) |
+| resolution | number | - | no | 0.5 (A10.37) |
+
+#### Example
+
+```scene
+bssn_spacetime Puncture
+  mass 1.0
+  extent 3.0
+  resolution 0.5
+```
+
+
+### `acoustic_3d`
+
+#### Syntax
+
+```
+acoustic_3d <name>
+```
+
+#### Semantics
+
+- `add_acoustic_3d(name=name, nx=nx, ny=ny, nz=nz, sound_speed=sound_speed, length=length, amplitude=amplitude, boundary=boundary, damping=damping, nonlinearity_beta=nonlinearity_beta, obstacle_sdf=obstacle_sdf)`
+
+#### Constraints
+
+Phase 3. Any number of times. Tier 10, assumption A10.38.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| nx | count | - | no | 10 (A10.38) |
+| ny | count | - | no | 10 (A10.38) |
+| nz | count | - | no | 10 (A10.38) |
+| sound_speed | scalar m/s | - | no | 343.0 (A10.38) |
+| length | scalar m | - | no | 1.0 (A10.38) |
+| amplitude | number | - | no | 1.0 (A10.38) |
+| boundary | word: rigid \| open \| periodic \| absorbing | - | no | rigid (A10.38) |
+| damping | number | - | no | 0.0 (A10.38) |
+| nonlinearity_beta | number | - | no | 0.0 (A10.38) |
+| obstacle_sdf | text | - | no | - |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| boundary | rigid | 10 | A10.38 |
+| boundary | open | 10 | A10.38 |
+| boundary | periodic | 10 | A10.38 |
+| boundary | absorbing | 10 | A10.38 |
+
+#### Example
+
+```scene
+acoustic_3d Hall
+  nx 10
+  ny 10
+  nz 10
+  sound_speed 343.0
+  length 1.0
+```
+
+
+### `maxwell_fdtd`
+
+#### Syntax
+
+```
+maxwell_fdtd <name>
+```
+
+#### Semantics
+
+- `add_maxwell_fdtd(name=name, nx=nx, ny=ny, nz=nz, length=length, eps_r=eps_r, sigma=sigma, omega_p=omega_p, gamma_d=gamma_d, boundary=boundary, amplitude=amplitude, material=material, obstacle_sdf=obstacle_sdf, obstacle_stl=obstacle_stl)`
+
+#### Constraints
+
+Phase 3. Any number of times. Tier 10, assumption A10.38.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| nx | count | - | no | 20 (A10.38) |
+| ny | count | - | no | 20 (A10.38) |
+| nz | count | - | no | 1 (A10.38) |
+| length | scalar m | - | no | 1.0 (A10.38) |
+| eps_r | number | - | no | 1.0 (A10.38) |
+| sigma | number | - | no | 0.0 (A10.38) |
+| omega_p | scalar rad/s | - | no | 0.0 (A10.38) |
+| gamma_d | scalar rad/s | - | no | 0.0 (A10.38) |
+| boundary | word: absorbing \| periodic \| pec | - | no | absorbing (A10.38) |
+| amplitude | number | - | no | 1.0 (A10.38) |
+| material | text | - | no | - |
+| obstacle_sdf | text | - | no | - |
+| obstacle_stl | text | - | no | - |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| boundary | absorbing | 10 | A10.38 |
+| boundary | periodic | 10 | A10.38 |
+| boundary | pec | 10 | A10.38 |
+
+#### Example
+
+```scene
+maxwell_fdtd CavityEM
+  nx 20
+  ny 20
+  nz 1
+  eps_r 2.25
+  omega_p 1.5
+```
+
+
+### `gpe_field`
+
+#### Syntax
+
+```
+gpe_field <name>
+```
+
+#### Semantics
+
+- `add_gpe_field(name=name, nx=nx, ny=ny, nz=nz, length=length, g=g, trap=trap, momentum=momentum)`
+
+#### Constraints
+
+Phase 3. Any number of times. Tier 10, assumption A10.32.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| nx | count | - | no | 48 (A10.32) |
+| ny | count | - | no | 1 (A10.32) |
+| nz | count | - | no | 1 (A10.32) |
+| length | scalar m | - | no | 10.0 (A10.32) |
+| g | number | - | no | 1.0 (A10.32) |
+| trap | number | - | no | 0.5 (A10.32) |
+| momentum | number | - | no | 0.0 (A10.32) |
+
+#### Example
+
+```scene
+gpe_field Condensate
+  nx 48
+  length 10.0
+  g 1.5
+  trap 0.5
+```
+
+
+### `lindblad_system`
+
+#### Syntax
+
+```
+lindblad_system <name>
+```
+
+#### Semantics
+
+- `add_lindblad_system(name=name, omega=omega, drive=drive, gamma_relax=gamma_relax, gamma_dephase=gamma_dephase)`
+
+#### Constraints
+
+Phase 3. Any number of times. Tier 10, assumption A10.41.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| omega | scalar rad/s | - | no | 1.0 (A10.41) |
+| drive | scalar rad/s | - | no | 0.0 (A10.41) |
+| gamma_relax | scalar rad/s | - | no | 0.1 (A10.41) |
+| gamma_dephase | scalar rad/s | - | no | 0.05 (A10.41) |
+
+#### Example
+
+```scene
+lindblad_system Qubit
+  omega 2.0
+  drive 0.5
+  gamma_relax 0.1
+  gamma_dephase 0.05
+```
+
+
+### `elastic_solid`
+
+#### Syntax
+
+```
+elastic_solid <name>
+```
+
+#### Semantics
+
+- `add_elastic_solid(name=name, nx=nx, ny=ny, length=length, density=density, lame_lambda=lame_lambda, lame_mu=lame_mu, boundary=boundary, shear_ratio=shear_ratio, material=material, obstacle_sdf=obstacle_sdf)`
+
+#### Constraints
+
+Phase 3. Any number of times. Tier 10, assumption A10.38.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| nx | count | - | no | 20 (A10.38) |
+| ny | count | - | no | 20 (A10.38) |
+| length | scalar m | - | no | 1.0 (A10.38) |
+| density | scalar kg/m^3 | - | no | 2700.0 (A10.38) |
+| lame_lambda | scalar Pa | - | no | 5.0e10 (A10.38) |
+| lame_mu | scalar Pa | - | no | 2.6e10 (A10.38) |
+| boundary | word: free \| fixed \| periodic \| absorbing | - | no | free (A10.38) |
+| shear_ratio | number | - | no | 0.25 (A10.38) |
+| material | text | - | no | - |
+| obstacle_sdf | text | - | no | - |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| boundary | free | 10 | A10.38 |
+| boundary | fixed | 10 | A10.38 |
+| boundary | periodic | 10 | A10.38 |
+| boundary | absorbing | 10 | A10.38 |
+
+#### Example
+
+```scene
+elastic_solid Slab
+  nx 20
+  ny 20
+  density 2700.0
+  lame_lambda 5.0e10
+  lame_mu 2.6e10
+```
+
+
+### `fem_domain`
+
+#### Syntax
+
+```
+fem_domain <name>
+```
+
+#### Semantics
+
+- `add_fem_domain(name=name, nx=nx, ny=ny, length=length, diffusivity=diffusivity, mode=mode, obstacle_sdf=obstacle_sdf)`
+
+#### Constraints
+
+Phase 3. Any number of times. Tier 10, assumption A10.37.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| nx | count | - | no | 10 (A10.37) |
+| ny | count | - | no | 10 (A10.37) |
+| length | scalar m | - | no | 1.0 (A10.37) |
+| diffusivity | number | - | no | 1.0 (A10.37) |
+| mode | word: poisson \| heat | - | no | poisson (A10.37) |
+| obstacle_sdf | text | - | no | - |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| mode | poisson | 10 | A10.37 |
+| mode | heat | 10 | A10.37 |
+
+#### Example
+
+```scene
+fem_domain Plate
+  nx 10
+  ny 10
+  length 1.0
+  diffusivity 1.0
+  mode poisson
+```
+
+
+### `plasma_mhd`
+
+#### Syntax
+
+```
+plasma_mhd <name>
+```
+
+#### Semantics
+
+- `add_plasma_mhd(name=name, cells=cells, length=length, mode=mode, bx=bx, eta=eta)`
+
+#### Constraints
+
+Phase 3. Any number of times. Tier 10, assumption A10.38.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| cells | count | - | no | 48 (A10.38) |
+| length | scalar m | - | no | 1.0 (A10.38) |
+| mode | word: alfven \| brio_wu | - | no | alfven (A10.38) |
+| bx | number | - | no | 0.75 (A10.38) |
+| eta | number | - | no | 0.0 (A10.38) |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| mode | alfven | 10 | A10.38 |
+| mode | brio_wu | 10 | A10.38 |
+
+#### Example
+
+```scene
+plasma_mhd Alfven
+  cells 48
+  mode alfven
+  bx 0.75
+```
+
+
+### `vlasov_plasma`
+
+#### Syntax
+
+```
+vlasov_plasma <name>
+```
+
+#### Semantics
+
+- `add_vlasov_plasma(name=name, nx=nx, nv=nv, length=length, mode=mode)`
+
+#### Constraints
+
+Phase 3. Any number of times. Tier 10, assumption A10.38.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| nx | count | - | no | 24 (A10.38) |
+| nv | count | - | no | 24 (A10.38) |
+| length | scalar m | - | no | 12.566370614359172 (A10.38) |
+| mode | word: landau \| two_stream | - | no | landau (A10.38) |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| mode | landau | 10 | A10.38 |
+| mode | two_stream | 10 | A10.38 |
+
+#### Example
+
+```scene
+vlasov_plasma Landau
+  nx 24
+  nv 24
+  mode landau
+```
+
+
+### `bridge`
+
+#### Syntax
+
+```
+bridge <name>
+```
+
+#### Semantics
+
+- `add_bridge(name=name, kind=kind, n_discrete=n_discrete, length=length, mode=mode, coupling_mode=coupling_mode)`
+
+#### Constraints
+
+Phase 3. Any number of times. Tier 10, assumption A10.38.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| kind | word: spring_wave \| gas_fluid \| lattice_field \| charge_pic | - | no | spring_wave (A10.38) |
+| n_discrete | count | - | no | 24 (A10.38) |
+| length | scalar m | - | no | 1.0 (A10.38) |
+| mode | count | - | no | 3 (A10.38) |
+| coupling_mode | word: two_way \| one_way | - | no | two_way (A10.38) |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| kind | spring_wave | 10 | A10.38 |
+| kind | gas_fluid | 10 | A10.38 |
+| kind | lattice_field | 10 | A10.38 |
+| kind | charge_pic | 10 | A10.38 |
+| coupling_mode | two_way | 10 | A10.38 |
+| coupling_mode | one_way | 10 | A10.38 |
+
+#### Example
+
+```scene
+bridge ChainVsWave
+  kind spring_wave
+  n_discrete 24
+  mode 3
+```
+
+
+### `microphone`
+
+#### Syntax
+
+```
+microphone <name>
+```
+
+#### Semantics
+
+- `add_microphone(name=name, target=target, x=x, y=y, z=z, sample_rate=sample_rate)`
+
+#### Constraints
+
+Phase 4. Any number of times. Tier 10, assumption A10.38.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| target | text | - | yes | - |
+| x | scalar m | - | no | 0.65 (A10.38) |
+| y | scalar m | - | no | 0.5 (A10.38) |
+| z | scalar m | - | no | 0.5 (A10.38) |
+| sample_rate | count | - | no | 44100 (A10.38) |
+
+#### Example
+
+```scene
+microphone Mic1
+  target Room
+  x 0.7
+  y 0.5
+  sample_rate 44100
+```
+
+
+### `couple`
+
+#### Syntax
+
+```
+couple <name>
+```
+
+#### Semantics
+
+- `add_coupling(name=name, source=source, target=target, mode=mode, strength=strength, limit_name=limit_name, model_error=model_error)`
+
+#### Constraints
+
+Phase 4. Any number of times. Tier 10, assumption A10.33.
+
+| Slot | Type | Dimension | Required | Default |
+|---|---|---|---|---|
+| name | text | - | yes | - |
+| source | text | - | yes | - |
+| target | text | - | yes | - |
+| mode | word: two_way \| one_way | - | no | two_way (A10.33) |
+| strength | number | - | no | 0.05 (A10.33) |
+| limit_name | text | - | no | - |
+| model_error | number | - | no | 0.0 (A10.33) |
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| mode | two_way | 10 | A10.33 |
+| mode | one_way | 10 | A10.33 |
+
+#### Example
+
+```scene
+couple VibroAcoustic
+  source Slab
+  target Room
+  mode two_way
+  strength 0.05
 ```
 
 
@@ -5591,13 +6310,13 @@ flow <name>
 
 #### Constraints
 
-Phase 3. Any number of times. Tier 13a, assumption A13a.2.
+Phase 3. Any number of times. Tier 13a, assumption A13a.2.1.
 
 | Slot | Type | Dimension | Required | Default |
 |---|---|---|---|---|
 | name | text | - | yes | - |
-| kind | word: taylor_green \| cavity \| channel \| cylinder | - | no | taylor_green (A13a.2) |
-| places | count | - | no | 32 (A13a.2) |
+| kind | word: taylor_green \| cavity \| channel \| cylinder | - | no | taylor_green (A13a.2.1) |
+| places | count | - | no | 32 (A13a.2.1) |
 | reynolds | number | - | no | - |
 | lid | quantity m/s | L T^-1 | no | - |
 | tick | quantity s | T | no | - |

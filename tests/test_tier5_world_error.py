@@ -527,7 +527,7 @@ def test_the_flag_rises_at_or_before_every_miss_on_the_ellipses(method, eccentri
 
 def turn_radius_tool():
     """tools/figures_cli/turn_radius.py, loaded by its path: tools/ is not a package."""
-    path = Path(__file__).resolve().parent.parent / "tools" / "turn_radius.py"
+    path = Path(__file__).resolve().parent.parent / "tools" / "figures_cli" / "turn_radius.py"
     spec = importlib.util.spec_from_file_location("turn_radius", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

@@ -10,8 +10,8 @@ let density = 1e20 1/m^3
 
 variable critical
   start 300e-9 K
-# n lambda^3 = zeta(3/2) at T_c, lambda^2 = 2 pi hbar^2 / (m k T), squared on both sides; zeta(3/2) Gamma(3/2) is the
-# integral of sqrt(x) / (e^x - 1) over x, here over u = sqrt(x)
+  # n lambda^3 = zeta(3/2) at T_c, lambda^2 = 2 pi hbar^2 / (m k T), squared on both sides; zeta(3/2) Gamma(3/2) is the
+  # integral of sqrt(x) / (e^x - 1) over x, here over u = sqrt(x)
 equation count density^2 * (2 * pi * hbar^2 / (mass * kB * critical))^3 = (2 / sqrt(pi) * integral(2 * u^2 / (exp(u^2) - 1), u, 0, 8))^2
 
 stop at 1 s

@@ -34,7 +34,7 @@ A grid at one spread per place loses both its mass and its peak. The loss is not
 from mathematics.core.quantity import METRE, SECOND, decimal
 from physics.continuum import diffusion
 from simulation.presets.tier13a_diffusion import drop, GRID_STEP, INTERVAL
-from simulation.grid_field import SQUARE_METRE_PER_SECOND
+from simulation.mixins.grid_field import SQUARE_METRE_PER_SECOND
 
 dx = decimal("5e-4", METRE)
 scene.set_axes(1)

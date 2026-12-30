@@ -124,7 +124,7 @@ axes = false
 dimension = { time = -1 }
 angle = 0
 tier = "10"
-source = "simulation/field_world.py:spectrum (the angular frequencies of the peaks of the windowed Fourier transform of the field's autocorrelation over the run)"
+source = "simulation/solvers/field_world.py:spectrum (the angular frequencies of the peaks of the windowed Fourier transform of the field's autocorrelation over the run)"
 
 [[reading]]
 owner = "field"
@@ -134,7 +134,7 @@ axes = false
 dimension = { mass = 1, length = 2, time = -2 }
 angle = 0
 tier = "10"
-source = "simulation/field_world.py:FieldWorld.energy (the Noether charge of time translation of the discrete action, at the stop)"
+source = "simulation/solvers/field_world.py:FieldWorld.energy (the Noether charge of time translation of the discrete action, at the stop)"
 
 [[reading]]
 owner = "field"
@@ -144,7 +144,7 @@ axes = false
 dimension = { length = 3 }
 angle = 0
 tier = "10"
-source = "simulation/field_equation.py:FieldEquations.reading (the integral of the field over the domain times the section at the stop, sum_i w_i f_i, the trapezoidal rule at a fixed end; in the field's unit times m^3 (the dimension listed is that factor); a world of field equations, A10.37)"
+source = "simulation/solvers/field_equation.py:FieldEquations.reading (the integral of the field over the domain times the section at the stop, sum_i w_i f_i, the trapezoidal rule at a fixed end; in the field's unit times m^3 (the dimension listed is that factor); a world of field equations, A10.37)"
 
 [[reading]]
 owner = "field"
@@ -154,7 +154,7 @@ axes = false
 dimension = {}
 angle = 0
 tier = "10"
-source = "simulation/field_equation.py:FieldEquations.reading (the field's largest value at a node at the stop, in the field's unit (the dimension listed is that of a dimensionless field); a world of field equations, A10.37)"
+source = "simulation/solvers/field_equation.py:FieldEquations.reading (the field's largest value at a node at the stop, in the field's unit (the dimension listed is that of a dimensionless field); a world of field equations, A10.37)"
 
 [[reading]]
 owner = "field"
@@ -164,7 +164,7 @@ axes = false
 dimension = { length = 1 }
 angle = 0
 tier = "10"
-source = "simulation/field_equation.py:FieldEquations.reading (the place of the field's mean at the stop, sum_i w_i x_i f_i / total, one per axis of the domain; a world of field equations, A10.37)"
+source = "simulation/solvers/field_equation.py:FieldEquations.reading (the place of the field's mean at the stop, sum_i w_i x_i f_i / total, one per axis of the domain; a world of field equations, A10.37)"
 
 [[reading]]
 owner = "field"
@@ -174,7 +174,7 @@ axes = false
 dimension = { length = 1 }
 angle = 0
 tier = "10"
-source = "simulation/field_equation.py:FieldEquations.reading (the standard deviation of the field about its centre at the stop, averaged over the axes of the domain; a world of field equations, A10.37)"
+source = "simulation/solvers/field_equation.py:FieldEquations.reading (the standard deviation of the field about its centre at the stop, averaged over the axes of the domain; a world of field equations, A10.37)"
 
 [[reading]]
 owner = "field"
@@ -184,7 +184,7 @@ axes = false
 dimension = {}
 angle = 0
 tier = "10"
-source = "simulation/field_ensemble.py:FieldEnsemble.reading (the mean of S_E over the measured sweeps, with its statistical error (a world of a Euclidean action, A10.40))"
+source = "simulation/solvers/field_ensemble.py:FieldEnsemble.reading (the mean of S_E over the measured sweeps, with its statistical error (a world of a Euclidean action, A10.40))"
 
 [[reading]]
 owner = "field"
@@ -194,7 +194,7 @@ axes = false
 dimension = {}
 angle = 0
 tier = "10"
-source = "simulation/field_ensemble.py:FieldEnsemble.reading (the mean over the measured sweeps of the site average of the field, in the field's unit, with its statistical error (A10.40; the dimension listed is that of a dimensionless field))"
+source = "simulation/solvers/field_ensemble.py:FieldEnsemble.reading (the mean over the measured sweeps of the site average of the field, in the field's unit, with its statistical error (A10.40; the dimension listed is that of a dimensionless field))"
 
 [[reading]]
 owner = "field"
@@ -204,7 +204,7 @@ axes = false
 dimension = {}
 angle = 0
 tier = "10"
-source = "simulation/field_ensemble.py:FieldEnsemble.reading (the mean over the measured sweeps of the site average of the field's square, in the unit squared, with its statistical error (A10.40; the dimension listed is that of a dimensionless field))"
+source = "simulation/solvers/field_ensemble.py:FieldEnsemble.reading (the mean over the measured sweeps of the site average of the field's square, in the unit squared, with its statistical error (A10.40; the dimension listed is that of a dimensionless field))"
 
 [[reading]]
 owner = "field"
@@ -214,7 +214,7 @@ axes = false
 dimension = {}
 angle = 0
 tier = "10"
-source = "simulation/field_ensemble.py:FieldEnsemble.reading (the two-point function G(r) = < f(x) f(x + r e_k) > over the sites and axes, r = 0 to cells / 2, each with its statistical error, in the unit squared (A10.40; the dimension listed is that of a dimensionless field))"
+source = "simulation/solvers/field_ensemble.py:FieldEnsemble.reading (the two-point function G(r) = < f(x) f(x + r e_k) > over the sites and axes, r = 0 to cells / 2, each with its statistical error, in the unit squared (A10.40; the dimension listed is that of a dimensionless field))"
 
 # ---- a variable of the equation row (annex C): its value at the stop, or at the end of an equilibrium ---------------
 
@@ -226,7 +226,7 @@ axes = false
 dimension = {}
 angle = 0
 tier = "10"
-source = "simulation/equation_world.py:EquationWorld.quantity (the variable at the stop, in the unit of its start; for an equilibrium system, at its end)"
+source = "simulation/solvers/equation_world.py:EquationWorld.quantity (the variable at the stop, in the unit of its start; for an equilibrium system, at its end)"
 
 # ---- a gauge field of a lattice gauge action (annex C.6): the mean plaquette of the ensemble -------------------------
 
@@ -238,7 +238,7 @@ axes = false
 dimension = {}
 angle = 0
 tier = "10"
-source = "simulation/gauge_ensemble.py:GaugeEnsemble.reading (the mean of Re tr U_p / n over the plaquettes and the measured sweeps, with its statistical error, A10.40)"
+source = "simulation/solvers/gauge_ensemble.py:GaugeEnsemble.reading (the mean of Re tr U_p / n over the plaquettes and the measured sweeps, with its statistical error, A10.40)"
 
 # ---- general pure-Python solver adapters (fluid, acoustics, dirac, eigen, rg, bssn) ----------------------------------
 

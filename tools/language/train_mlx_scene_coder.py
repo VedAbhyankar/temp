@@ -94,15 +94,28 @@ def sanitize_mlx_dataset(model_id: str, mlx_dir: Path, *, max_seq_len: int = 204
     return report
 
 
+_PROSE_STOP_RE = re.compile(
+    r"^(?:This |Here |The above |Note:|Explanation:|I (?:fixed|updated|corrected)|Changes?:|Output:|```)",
+    re.I,
+)
+
+
 def extract_scene_code(text: str) -> str:
-    """Extract a `.scene` program from fenced Markdown or raw model output."""
+    """Extract a `.scene` program from fenced Markdown or raw model output without trailing prose."""
     m = _FENCE_RE.search(text)
     if m:
-        return m.group(1).strip() + "\n"
+        body = m.group(1).strip()
+        return body + "\n"
     idx = text.find('scene "')
-    if idx >= 0:
-        return text[idx:].strip() + "\n"
-    return text.strip() + "\n"
+    if idx < 0:
+        return text.strip() + "\n"
+    lines: list[str] = []
+    for raw_ln in text[idx:].splitlines():
+        st = raw_ln.strip()
+        if lines and _PROSE_STOP_RE.match(st):
+            break
+        lines.append(raw_ln)
+    return "\n".join(lines).strip() + "\n"
 
 
 def prepare_mlx_dataset(corpus_dir: Path, mlx_dir: Path, *, seed: int = 42) -> dict[str, int]:
@@ -221,20 +234,22 @@ def run_generation_eval(
             phase_ok_count += 1
 
         cand2 = cand1
+        best_s = s1
         raw2 = ""
         if self_repair and not s1.ran_ok and s1.repair_feedback:
             fb_lines = "\n".join(
                 f"[{fb.get('code')}] line {fb.get('line')}: {fb.get('message')} ({fb.get('help', '')})"
                 for fb in s1.repair_feedback[:6]
             )
-            repair_msgs = msgs + [
-                {"role": "assistant", "content": cand1},
+            repair_msgs = [
+                {"role": "system", "content": COMPACT_SYSTEM_PROMPT},
                 {
                     "role": "user",
                     "content": (
-                        "The `.scene` compiler reported these diagnostics:\n"
-                        f"{fb_lines}\n"
-                        "Fix every diagnostic and output only the corrected `.scene` program."
+                        f"Fix this broken `.scene` program for '{row.get('id', 'world')}'.\n\n"
+                        f"Broken program:\n```scene\n{cand1.strip()}\n```\n\n"
+                        f"Compiler diagnostics:\n{fb_lines}\n\n"
+                        "Output a single ```scene ... ``` block with the corrected program."
                     ),
                 },
             ]
@@ -248,7 +263,19 @@ def run_generation_eval(
                 logits_processors=logits_processors,
                 verbose=False,
             )
-            cand2 = extract_scene_code(raw2)
+            cand_try = extract_scene_code(raw2)
+            s_try = score_scene_candidate(
+                cand_try,
+                file=f"<{row.get('id', 'cand')}>.scene",
+                expected_keywords=vargs.get("expected_keywords") or (),
+                expected_dataset=vargs.get("expected_dataset"),
+                require_run=bool(vargs.get("require_run", True)),
+                timeout_s=10.0,
+            )
+            # Keep repair monotonically: never overwrite a better Turn-1 draft with a worse Turn-2 output.
+            if s_try.reward > best_s.reward:
+                cand2 = cand_try
+                best_s = s_try
 
         rec = dict(row)
         rec["raw_output"] = raw
@@ -383,8 +410,15 @@ def train_qlora(
     return subprocess.run(cmd).returncode
 
 
-def write_model_card(hf_dir: Path, corpus_dir: Path, adapter_dir: Path, rlvr_dir: Path | None) -> None:
-    """Write an honest Hugging Face README.md model card with checksums and measured metrics."""
+def write_model_card(
+    hf_dir: Path,
+    corpus_dir: Path,
+    sft_dir: Path,
+    rlvr_dir: Path | None = None,
+    *,
+    selected_adapter: str = "",
+) -> None:
+    """Write an honest Hugging Face README.md model card with checksums and all 3 eval rows."""
     corpus_rep = {}
     crep_p = corpus_dir / "CORPUS_REPORT.json"
     if crep_p.is_file():
@@ -393,8 +427,8 @@ def write_model_card(hf_dir: Path, corpus_dir: Path, adapter_dir: Path, rlvr_dir
     def _load_eval(p: Path) -> dict[str, Any]:
         return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
 
-    eb = _load_eval(adapter_dir / "eval_base.json")
-    es = _load_eval(adapter_dir / "eval_sft.json")
+    eb = _load_eval(sft_dir / "eval_base.json")
+    es = _load_eval(sft_dir / "eval_sft.json")
     er = _load_eval(rlvr_dir / "eval_rlvr.json") if rlvr_dir else {}
 
     def _row(name: str, ev: dict[str, Any]) -> str:
@@ -406,6 +440,7 @@ def write_model_card(hf_dir: Path, corpus_dir: Path, adapter_dir: Path, rlvr_dir
             f"| {ev.get('mean_reward', 0.0):.3f} |"
         )
 
+    sel_line = f"- Selected & fused checkpoint: `{selected_adapter}`\n" if selected_adapter else ""
     card = f"""---
 base_model: {DEFAULT_MODEL}
 tags:
@@ -423,7 +458,7 @@ Standalone dequantized Hugging Face `.safetensors` checkpoint fine-tuned from
 `Qwen2.5-Coder-3B-Instruct` via masked-prompt QLoRA SFT and compiler-verified GRPO/RLVR
 to emit runnable, physics-consistent `.scene` programs for **Physics Engine From Scratch**.
 
-## Corpus Metadata (`CORPUS_REPORT.json`)
+{sel_line}## Corpus Metadata (`CORPUS_REPORT.json`)
 
 - Live-consistent seeds: {corpus_rep.get('seeds_live_consistent', 'unknown')}
 - General / Granular SFT split: {corpus_rep.get('general_ratio_sft', 'unknown')} / {corpus_rep.get('granular_ratio_sft', 'unknown')}
@@ -441,20 +476,46 @@ to emit runnable, physics-consistent `.scene` programs for **Physics Engine From
     (hf_dir / "README.md").write_text(card, encoding="utf-8")
 
 
-def fuse_to_hf(model_id: str, adapter_dir: Path, hf_dir: Path, corpus_dir: Path, rlvr_dir: Path | None = None) -> int:
-    """Fuse adapter weights into a standalone dequantized Hugging Face `.safetensors` directory."""
+def select_best_adapter(sft_dir: Path, rlvr_dir: Path) -> Path:
+    """Pick the higher-scoring adapter between SFT and RLVR using `(run_at_1, mean_reward)`."""
+    def _score(ev_path: Path) -> tuple[float, float]:
+        if not ev_path.is_file():
+            return (-1.0, -1.0)
+        ev = json.loads(ev_path.read_text(encoding="utf-8"))
+        return (float(ev.get("run_at_1", 0.0)), float(ev.get("mean_reward", 0.0)))
+
+    has_sft = (sft_dir / "adapters.safetensors").is_file()
+    has_rlvr = (rlvr_dir / "adapters.safetensors").is_file()
+    if has_sft and has_rlvr:
+        sft_sc = _score(sft_dir / "eval_sft.json")
+        rlvr_sc = _score(rlvr_dir / "eval_rlvr.json")
+        return rlvr_dir if rlvr_sc > sft_sc else sft_dir
+    if has_rlvr:
+        return rlvr_dir
+    return sft_dir
+
+
+def fuse_to_hf(
+    model_id: str,
+    selected_dir: Path,
+    hf_dir: Path,
+    corpus_dir: Path,
+    sft_dir: Path,
+    rlvr_dir: Path | None = None,
+) -> int:
+    """Fuse selected adapter weights into a standalone dequantized Hugging Face `.safetensors` directory."""
     hf_dir.mkdir(parents=True, exist_ok=True)
     cmd = [
         sys.executable, "-m", "mlx_lm", "fuse",
         "--model", model_id,
-        "--adapter-path", str(adapter_dir),
+        "--adapter-path", str(selected_dir),
         "--save-path", str(hf_dir),
         "--dequantize",
     ]
     print("Fusing standalone Transformers .safetensors model:", " ".join(cmd), flush=True)
     rc = subprocess.run(cmd).returncode
     if rc == 0:
-        write_model_card(hf_dir, corpus_dir, adapter_dir, rlvr_dir)
+        write_model_card(hf_dir, corpus_dir, sft_dir, rlvr_dir, selected_adapter=selected_dir.name)
     return rc
 
 
@@ -503,12 +564,14 @@ def main(argv: list[str] | None = None) -> int:
             adapter_path=adapter_dir, limit=args.eval_limit, label="SFT",
         )
     if args.stage in ("fuse-hf", "all"):
-        target_adapter = Path(args.fuse_adapter) if args.fuse_adapter else (
-            rlvr_dir if (rlvr_dir / "adapters.safetensors").is_file() else adapter_dir
-        )
-        if not target_adapter.is_absolute():
-            target_adapter = ROOT / target_adapter
-        return fuse_to_hf(args.model, target_adapter, ROOT / args.hf_out, corpus_dir, rlvr_dir)
+        if args.fuse_adapter:
+            target_adapter = Path(args.fuse_adapter)
+            if not target_adapter.is_absolute():
+                target_adapter = ROOT / target_adapter
+        else:
+            target_adapter = select_best_adapter(adapter_dir, rlvr_dir)
+        print(f"[FUSE] Selected winning adapter: {target_adapter}", flush=True)
+        return fuse_to_hf(args.model, target_adapter, ROOT / args.hf_out, corpus_dir, adapter_dir, rlvr_dir)
     return 0
 
 

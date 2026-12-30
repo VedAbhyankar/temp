@@ -34,7 +34,7 @@ The walkers and the grid describe the same spreading law, and the mean square of
 from mathematics.core.quantity import Quantity
 from physics.thermodynamics.units import KILOGRAM_PER_CUBIC_METRE
 from physics.continuum import diffusion
-from simulation.grid_field import SQUARE_METRE_PER_SECOND
+from simulation.mixins.grid_field import SQUARE_METRE_PER_SECOND
 
 D = 4.25e-10
 RELEASE = 50.0

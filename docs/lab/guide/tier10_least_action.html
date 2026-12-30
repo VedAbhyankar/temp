@@ -455,7 +455,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; still, _ = action(pendulum, times, rest)</span>
 <span class="in">&gt;&gt;&gt; moved, estimate = action(pendulum, times, wiggled(rest, 0, 0.01, 0.0, 1.5))</span>
 <span class="in">&gt;&gt;&gt; moved - still, estimate</span>
-<span class="out">(-0.00020376284079404172, 1.1842378929335003e-16)</span>
+<span class="out">(-0.00020376284079759444, 3.552713678800501e-16)</span>
 <span class="in">&gt;&gt;&gt; 1e-4 * 1.5 / 4 * (math.pi ** 2 / 1.5 ** 2 - 3.986004418e14 * 6371008.8 / 6371007.8 ** 3)</span>
 <span class="out">-0.0002037651426657843</span></code></pre></div></div>
   <p class="note">Over 1.5 s, past half the pendulum's period of 2.005 s, the wiggled path has less action than the true one: the true path is a saddle of <var>S</var>. The principle is one of stationary action; "least" holds for short spans only (Jacobi). The formula's ω² holds the pull's slant across the swing, <var>G M R</var>/(ℓ(<var>R</var> − ℓ)³); the quartic term of the cosine, 2.3 × 10⁻⁹ J s, is the rest of the difference.</p>
@@ -464,17 +464,17 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="duals">
   <h2><span class="sec">§2</span>The equations from L, by dual numbers</h2>
   <p>The Euler–Lagrange equations, d/d<var>t</var> ∂<var>L</var>/∂<var>q̇</var> = ∂<var>L</var>/∂<var>q</var>, need derivatives of <var>L</var>. A dual number <var>a</var> + <var>b</var>ε with ε² = 0 carries its slope <var>b</var> exactly through every operation, so one evaluation of the places at a seeded state gives every velocity: <var>x</var>(<var>q</var> + <var>s q̇</var>, <var>t</var> + <var>s</var>) has slope ẋ in <var>s</var> <a class="aid" href="correctness.html#assumption-A10.2">A10.2</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">LagrangianSystem._motion</span><span class="code-where">physics/analytical/lagrangian.py · lines 113–123</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/analytical/lagrangian.py" data-first="113" data-last="123"><span class="ln" data-n="113">    <span class="t-k">def</span> <span class="t-f">_motion</span>(self, q, q_dot, t, proven):</span>
-<span class="ln" data-n="114">        <span class="t-d">"""Each mass's velocity and each body's turning rate, by one seed along (q_dot, 1):</span></span>
-<span class="ln" data-n="115"><span class="t-d">        x(q + s q_dot, t + s), whose slope in s is x_dot."""</span></span>
-<span class="ln" data-n="116">        tag = new_tag(proven)</span>
-<span class="ln" data-n="117">        qs = [seeded(x, v, tag) <span class="t-k">for</span> x, v <span class="t-k">in</span> <span class="t-b">zip</span>(q, q_dot)]</span>
-<span class="ln" data-n="118">        ts = seeded(t, _ONE <span class="t-k">if</span> proven <span class="t-k">else</span> <span class="t-n">1.0</span>, tag)</span>
-<span class="ln" data-n="119">        p = self.p(proven)</span>
-<span class="ln" data-n="120">        per = SECOND <span class="t-k">if</span> proven <span class="t-k">else</span> <span class="t-k">None</span></span>
-<span class="ln" data-n="121">        velocities = [slope(x, tag, per) <span class="t-k">for</span> x <span class="t-k">in</span> self.places_of(qs, ts, p)]</span>
-<span class="ln" data-n="122">        turns = self.turns_of(qs, ts, p) <span class="t-k">if</span> self.turns_of <span class="t-k">else</span> []</span>
-<span class="ln" data-n="123">        <span class="t-k">return</span> velocities, [slope(a, tag, per) <span class="t-k">for</span> a <span class="t-k">in</span> turns]</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">LagrangianSystem._motion</span><span class="code-where">physics/analytical/lagrangian.py · lines 122–132</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/analytical/lagrangian.py" data-first="122" data-last="132"><span class="ln" data-n="122">    <span class="t-k">def</span> <span class="t-f">_motion</span>(self, q, q_dot, t, proven):</span>
+<span class="ln" data-n="123">        <span class="t-d">"""Each mass's velocity and each body's turning rate, by one seed along (q_dot, 1):</span></span>
+<span class="ln" data-n="124"><span class="t-d">        x(q + s q_dot, t + s), whose slope in s is x_dot."""</span></span>
+<span class="ln" data-n="125">        tag = new_tag(proven)</span>
+<span class="ln" data-n="126">        qs = [seeded(x, v, tag) <span class="t-k">for</span> x, v <span class="t-k">in</span> <span class="t-b">zip</span>(q, q_dot)]</span>
+<span class="ln" data-n="127">        ts = seeded(t, _ONE <span class="t-k">if</span> proven <span class="t-k">else</span> <span class="t-n">1.0</span>, tag)</span>
+<span class="ln" data-n="128">        p = self.p(proven)</span>
+<span class="ln" data-n="129">        per = SECOND <span class="t-k">if</span> proven <span class="t-k">else</span> <span class="t-k">None</span></span>
+<span class="ln" data-n="130">        velocities = [slope(x, tag, per) <span class="t-k">for</span> x <span class="t-k">in</span> self.places_of(qs, ts, p)]</span>
+<span class="ln" data-n="131">        turns = self.turns_of(qs, ts, p) <span class="t-k">if</span> self.turns_of <span class="t-k">else</span> []</span>
+<span class="ln" data-n="132">        <span class="t-k">return</span> velocities, [slope(a, tag, per) <span class="t-k">for</span> a <span class="t-k">in</span> turns]</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; double = catalog.double_pendulum()</span>
 <span class="in">&gt;&gt;&gt; double.accelerations([math.radians(120.0), math.radians(120.0)], [0.0, 0.0], 0.0)</span>
 <span class="out">[-8.504560891048243, 2.002326986882963e-06]</span>

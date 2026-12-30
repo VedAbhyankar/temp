@@ -31,7 +31,7 @@ Ten times D brings the same drop to its spreading in a tenth of the time, and th
 ```python
 from mathematics.core.quantity import SECOND, decimal
 from simulation.presets.tier13a_diffusion import drop, DX, GRID_STEP
-from simulation.grid_field import SQUARE_METRE_PER_SECOND
+from simulation.mixins.grid_field import SQUARE_METRE_PER_SECOND
 
 scene.set_axes(1)
 scene.set_step_size(decimal("25", SECOND))

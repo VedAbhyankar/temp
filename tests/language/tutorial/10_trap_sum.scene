@@ -9,8 +9,8 @@ let trap = 2 * pi * 100 1/s
 
 variable critical
   start 200e-9 K
-# a level of n quanta above the ground state holds (n + 1)(n + 2) / 2 states; Bose's count of the atoms above the
-# ground state, at its chemical potential, holds every atom at T_c
+  # a level of n quanta above the ground state holds (n + 1)(n + 2) / 2 states; Bose's count of the atoms above the
+  # ground state, at its chemical potential, holds every atom at T_c
 equation levels sum((n + 1) * (n + 2) / 2 / (exp(n * hbar * trap / (kB * critical)) - 1), n, 1) = atoms
 
 stop at 1 s

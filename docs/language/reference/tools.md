@@ -18,3 +18,5 @@ Run each command from the root of the repository: `python tools/world.py COMMAND
 | `world.py theory FILE` | the theory of the tree the run fits |
 | `world.py principles FILE` | the principles report of the world's action |
 | `world.py phase FILE [--out PATH] [--pairs NAME ...]` | the directed phase diagram: a (q, p) panel for each degree of freedom |
+| `world.py exec FILE [--out DIR] [--no-video] [--audio]` | compile, solve, and write solution.json, CSV, phase.svg, player.html, and MP4 |
+| `world.py ask PROMPT [--backend mlx\|hf] [--out DIR] [--exec]` | invoke the .scene AI model with compiler self-repair |

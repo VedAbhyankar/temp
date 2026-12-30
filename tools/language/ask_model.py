@@ -63,15 +63,69 @@ _FIELD_KV_RE = re.compile(r"^(\s*)(step|stop at|tier|axes|mass|length|boundary|s
 _LET_KV_RE = re.compile(r"^(\s*let\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*)([^\n#]+)$", re.M)
 
 
+_PROSE_STOP_RE = re.compile(
+    r"^(?:This |Here |The above |Note:|Explanation:|I (?:fixed|updated|corrected)|Changes?:|Output:|```)",
+    re.I,
+)
+_BARE_C_RE = re.compile(r"(\d+(?:\.\d+)?)\s+c\b(?!\s*[a-zA-Z_/])")
+_INCLUDE_RE = re.compile(r"^\s*include\s+([A-Za-z0-9_./-]+)\s*$")
+
+
 def extract_scene_code(text: str) -> str:
-    """Pull a `.scene` program out of fenced Markdown or raw model output."""
+    """Pull a `.scene` program out of fenced Markdown or raw output without trailing prose."""
     m = _FENCE_RE.search(text)
     if m:
         return m.group(1).strip() + "\n"
     idx = text.find('scene "')
-    if idx >= 0:
-        return text[idx:].strip() + "\n"
-    return text.strip() + "\n"
+    if idx < 0:
+        return text.strip() + "\n"
+    lines: list[str] = []
+    for raw_ln in text[idx:].splitlines():
+        st = raw_ln.strip()
+        if lines and _PROSE_STOP_RE.match(st):
+            break
+        lines.append(raw_ln)
+    return "\n".join(lines).strip() + "\n"
+
+
+def normalize_scene_candidate(code: str, *, folder: Path | None = None) -> str:
+    """Apply deterministic pre-repair cleanup: strip missing `include` lines and bare `0.3 c`."""
+    out_lines: list[str] = []
+    parts_dirs = [WORLDS_DIR / "parts", WORLDS_DIR / "parts" / "ideal"]
+    if folder is not None:
+        parts_dirs.insert(0, folder)
+    for ln in code.splitlines():
+        m_inc = _INCLUDE_RE.match(ln)
+        if m_inc:
+            target = m_inc.group(1).strip()
+            exists = any(
+                (d / target).is_file() or (d / f"{target}.scene").is_file()
+                for d in parts_dirs
+            )
+            if not exists:
+                continue
+        ln = _BARE_C_RE.sub(r"\1 * c", ln)
+        out_lines.append(ln)
+    return "\n".join(out_lines).strip() + "\n"
+
+
+def _select_best_mlx_adapter() -> Path | None:
+    """Select the higher-scoring local MLX adapter between SFT and RLVR eval JSONs."""
+    def _sc(ev_path: Path) -> tuple[float, float]:
+        if not ev_path.is_file():
+            return (-1.0, -1.0)
+        ev = json.loads(ev_path.read_text(encoding="utf-8"))
+        return (float(ev.get("run_at_1", 0.0)), float(ev.get("mean_reward", 0.0)))
+
+    has_sft = (DEFAULT_MLX_ADAPTER / "adapters.safetensors").is_file()
+    has_rlvr = (DEFAULT_MLX_RLVR / "adapters.safetensors").is_file()
+    if has_sft and has_rlvr:
+        return DEFAULT_MLX_RLVR if _sc(DEFAULT_MLX_RLVR / "eval_rlvr.json") > _sc(DEFAULT_MLX_ADAPTER / "eval_sft.json") else DEFAULT_MLX_ADAPTER
+    if has_sft:
+        return DEFAULT_MLX_ADAPTER
+    if has_rlvr:
+        return DEFAULT_MLX_RLVR
+    return None
 
 
 def _slug_dir(prompt: str) -> Path:
@@ -175,12 +229,15 @@ def load_system_prompt() -> str:
 
 
 def retrieve_exemplars(prompt: str, k: int = 2) -> list[tuple[str, str]]:
-    """Retrieve the `k` closest verified `.scene` examples from `worlds/` for syntax grounding."""
-    q_tokens = {w for w in _WORD_RE.findall(prompt.lower()) if len(w) > 2 and w not in _STOPWORDS}
+    """Retrieve the `k` closest verified `.scene` worlds via pure-stdlib TF-IDF similarity."""
+    import math
+
+    q_tokens = [w for w in _WORD_RE.findall(prompt.lower()) if len(w) > 2 and w not in _STOPWORDS]
     if not q_tokens:
         return []
-    scored: list[tuple[float, str, str]] = []
+    docs: list[tuple[str, str, set[str]]] = []
     search_dirs = ("frontier", "qm_series", "library", "action", "equations", "fields", "problems", "examples")
+    df: dict[str, int] = {}
     for dname in search_dirs:
         dpath = WORLDS_DIR / dname
         if not dpath.is_dir():
@@ -192,12 +249,23 @@ def retrieve_exemplars(prompt: str, k: int = 2) -> list[tuple[str, str]]:
                 continue
             if len(text) > 2200 or not text.lstrip().startswith('scene "'):
                 continue
-            head = (p.stem.replace("_", " ") + " " + " ".join(text.splitlines()[:8])).lower()
-            doc_tokens = set(_WORD_RE.findall(head))
-            overlap = len(q_tokens & doc_tokens)
-            if overlap > 0:
-                score = overlap / (1.0 + 0.05 * len(text.splitlines()))
-                scored.append((score, str(p.relative_to(ROOT)), text.strip()))
+            if re.search(r"^\s*include\s+", text, re.M):
+                continue
+            head = (p.stem.replace("_", " ") + " " + " ".join(text.splitlines()[:10])).lower()
+            dtoks = set(_WORD_RE.findall(head))
+            docs.append((str(p.relative_to(ROOT)), text.strip(), dtoks))
+            for tok in dtoks:
+                df[tok] = df.get(tok, 0) + 1
+    n_docs = max(1, len(docs))
+    q_set = set(q_tokens)
+    scored: list[tuple[float, str, str]] = []
+    for rel, text, dtoks in docs:
+        common = q_set & dtoks
+        if not common:
+            continue
+        tfidf = sum(math.log((n_docs + 1.0) / (df.get(tok, 0) + 1.0)) + 1.0 for tok in common)
+        score = tfidf / (1.0 + 0.03 * len(text.splitlines()))
+        scored.append((score, rel, text))
     scored.sort(key=lambda item: (-item[0], item[1]))
     return [(rel, src) for _, rel, src in scored[:k]]
 
@@ -357,12 +425,12 @@ def generate_verified_scene(
     else:
         if model_path:
             gen = _MLXGenerator(model_path, adapter_path=adapter_path, constrained=constrained)
-        elif (DEFAULT_MLX_RLVR / "adapters.safetensors").is_file():
-            gen = _MLXGenerator(DEFAULT_MLX_BASE, adapter_path=str(DEFAULT_MLX_RLVR), constrained=constrained)
-        elif (DEFAULT_MLX_ADAPTER / "adapters.safetensors").is_file():
-            gen = _MLXGenerator(DEFAULT_MLX_BASE, adapter_path=str(DEFAULT_MLX_ADAPTER), constrained=constrained)
         else:
-            gen = _MLXGenerator(str(DEFAULT_HF_MODEL), constrained=constrained)
+            best_adapter = _select_best_mlx_adapter()
+            if best_adapter is not None:
+                gen = _MLXGenerator(DEFAULT_MLX_BASE, adapter_path=str(best_adapter), constrained=constrained)
+            else:
+                gen = _MLXGenerator(str(DEFAULT_HF_MODEL), constrained=constrained)
 
     exemplars = retrieve_exemplars(prompt, k=2) if use_exemplars else []
     user_content = prompt
@@ -370,11 +438,12 @@ def generate_verified_scene(
         ex_blocks = "\n\n".join(f"Reference verified world ({rel}):\n```scene\n{src}\n```" for rel, src in exemplars)
         user_content = (
             f"Follow the exact `.scene` syntax shown in these verified reference worlds:\n\n{ex_blocks}\n\n"
-            f"Now write a complete, runnable `.scene` program for this request (output ONLY the `.scene` code):\n{prompt}"
+            f"Now write a complete, runnable `.scene` program for this request (output a single ```scene ... ``` block):\n{prompt}"
         )
 
+    sys_prompt = load_system_prompt()
     messages = [
-        {"role": "system", "content": load_system_prompt()},
+        {"role": "system", "content": sys_prompt},
         {"role": "user", "content": user_content},
     ]
 
@@ -383,10 +452,10 @@ def generate_verified_scene(
     best_score: Any = None
 
     for attempt in range(1, max_repairs + 2):
-        temp = 0.0 if attempt == 1 else min(0.5, 0.2 * (attempt - 1))
+        temp = 0.0 if attempt == 1 else min(0.4, 0.15 * (attempt - 1))
         raw = gen.complete(messages, max_tokens=max_tokens, temp=temp)
-        code = extract_scene_code(raw)
-        score = score_scene_candidate(code, file="<model_generated>.scene", require_run=True)
+        code = normalize_scene_candidate(extract_scene_code(raw))
+        score = score_scene_candidate(code, file="<model_generated>.scene", require_run=True, timeout_s=10.0)
         history.append(
             {
                 "attempt": attempt,
@@ -399,35 +468,27 @@ def generate_verified_scene(
         if best_score is None or score.reward > best_score.reward:
             best_score = score
             best_code = code
-        if score.ran_ok:
+        if score.ran_ok and score.ok:
             break
         if attempt <= max_repairs:
             target_code = best_code or code
             target_score = best_score or score
             fb_lines = "\n".join(
-                f"- [{fb.get('code')}] {fb.get('message')} (hint: {fb.get('help', '')})"
+                f"[{fb.get('code')}] line {fb.get('line')}: {fb.get('message')} ({fb.get('help', '')})"
                 for fb in (
                     target_score.repair_feedback[:6]
-                    or [{"code": "RUN", "message": "program did not finish execution", "help": "check units, step, and stop"}]
+                    or [{"code": "RUN", "line": 1, "message": "program did not finish execution", "help": "check units, step, and stop"}]
                 )
             )
-            ex_hint = f"\nReference valid syntax:\n```scene\n{exemplars[0][1]}\n```\n" if exemplars else ""
             messages = [
-                {
-                    "role": "system",
-                    "content": (
-                        "You repair `.scene` physics programs. Keep every existing valid line, "
-                        "do not replace `body` with `particle`, fix ONLY the reported compiler diagnostics, "
-                        "and output ONLY the complete corrected `.scene` program."
-                    ),
-                },
+                {"role": "system", "content": sys_prompt},
                 {
                     "role": "user",
                     "content": (
-                        f"{ex_hint}"
-                        f"Program to fix:\n```scene\n{target_code.strip()}\n```\n\n"
+                        f"Fix this broken `.scene` program for '{prompt[:80]}'.\n\n"
+                        f"Broken program:\n```scene\n{target_code.strip()}\n```\n\n"
                         f"Compiler diagnostics:\n{fb_lines}\n\n"
-                        "Output ONLY the corrected complete `.scene` program:"
+                        "Output a single ```scene ... ``` block with the corrected program."
                     ),
                 },
             ]
