@@ -417,6 +417,7 @@ def write_model_card(
     rlvr_dir: Path | None = None,
     *,
     selected_adapter: str = "",
+    model_id: str = DEFAULT_MODEL,
 ) -> None:
     """Write an honest Hugging Face README.md model card with checksums and all 3 eval rows."""
     corpus_rep = {}
@@ -429,7 +430,11 @@ def write_model_card(
 
     eb = _load_eval(sft_dir / "eval_base.json")
     es = _load_eval(sft_dir / "eval_sft.json")
-    er = _load_eval(rlvr_dir / "eval_rlvr.json") if rlvr_dir else {}
+    er = (
+        (_load_eval(rlvr_dir / "eval_rsft.json") or _load_eval(rlvr_dir / "eval_rlvr.json"))
+        if rlvr_dir
+        else {}
+    )
 
     def _row(name: str, ev: dict[str, Any]) -> str:
         if not ev:
@@ -442,20 +447,19 @@ def write_model_card(
 
     sel_line = f"- Selected & fused checkpoint: `{selected_adapter}`\n" if selected_adapter else ""
     card = f"""---
-base_model: {DEFAULT_MODEL}
+base_model: {model_id}
 tags:
 - physics
 - scene-language
 - code-generation
 - qlora
-- rlvr
-- grpo
+- rsft
 ---
 
-# scene-coder-3b-hf
+# {hf_dir.name}
 
 Standalone dequantized Hugging Face `.safetensors` checkpoint fine-tuned from
-`Qwen2.5-Coder-3B-Instruct` via masked-prompt QLoRA SFT and compiler-verified GRPO/RLVR
+`{model_id}` via masked-prompt QLoRA SFT and compiler-verified Rejection-Sampled Expert Iteration
 to emit runnable, physics-consistent `.scene` programs for **Physics Engine From Scratch**.
 
 {sel_line}## Corpus Metadata (`CORPUS_REPORT.json`)
@@ -488,7 +492,10 @@ def select_best_adapter(sft_dir: Path, rlvr_dir: Path) -> Path:
     has_rlvr = (rlvr_dir / "adapters.safetensors").is_file()
     if has_sft and has_rlvr:
         sft_sc = _score(sft_dir / "eval_sft.json")
-        rlvr_sc = _score(rlvr_dir / "eval_rlvr.json")
+        ev2 = rlvr_dir / "eval_rsft.json"
+        if not ev2.is_file():
+            ev2 = rlvr_dir / "eval_rlvr.json"
+        rlvr_sc = _score(ev2)
         return rlvr_dir if rlvr_sc > sft_sc else sft_dir
     if has_rlvr:
         return rlvr_dir
@@ -515,7 +522,9 @@ def fuse_to_hf(
     print("Fusing standalone Transformers .safetensors model:", " ".join(cmd), flush=True)
     rc = subprocess.run(cmd).returncode
     if rc == 0:
-        write_model_card(hf_dir, corpus_dir, sft_dir, rlvr_dir, selected_adapter=selected_dir.name)
+        write_model_card(
+            hf_dir, corpus_dir, sft_dir, rlvr_dir, selected_adapter=selected_dir.name, model_id=model_id
+        )
     return rc
 
 

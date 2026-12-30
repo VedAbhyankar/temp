@@ -65,6 +65,9 @@
   .live-strip input[type=range] { width:92px; accent-color:var(--accent); }
   .bend-btn { font-size:11px; padding:4px 8px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#e2e8f0; cursor:pointer; }
   .bend-btn.on { background:#7c2d12; border-color:#fb923c; color:#ffedd5; font-weight:600; }
+  .tour-bar { margin:10px 18px 0; padding:10px 14px; border-radius:10px; background:linear-gradient(90deg,#0f1e38,#111d32); border:1px solid #2b456d; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:12.5px; }
+  .tour-step { color:#7dd3fc; font-weight:700; margin-right:6px; }
+  .tour-actions { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
 </style>
 </head>
 <body>
@@ -74,6 +77,7 @@
     <span class="pill" id="wasmStatus" role="status">Booting Pyodide WASM...</span>
   </div>
   <div class="toolbar">
+    <button id="btnTourToggle" class="tab" type="button" title="5-Step Interactive Walkthrough">Guided Tour</button>
     <select id="exampleSelect" aria-label="Curated .scene examples"><option>Loading examples...</option></select>
     <button id="btnRun" class="primary" disabled title="Shortcut: Cmd/Ctrl + Enter">Compile &amp; Solve</button>
     <button id="btnDlJson" disabled>JSON</button>
@@ -81,6 +85,15 @@
     <button id="btnDlSvg" disabled>SVG</button>
   </div>
 </header>
+<div id="tourBar" class="tour-bar hidden" role="region" aria-label="Interactive 5-step guided walkthrough">
+  <div><span class="tour-step" id="tourTitle">Step 1 / 5:</span><span id="tourBody"></span></div>
+  <div class="tour-actions">
+    <button id="tourPrev" type="button">Prev</button>
+    <button id="tourTry" class="primary" type="button">Try Example</button>
+    <button id="tourNext" type="button">Next</button>
+    <button id="tourClose" type="button">Hide</button>
+  </div>
+</div>
 <main>
   <div class="col">
     <div class="card">
@@ -769,6 +782,34 @@ loadExamples();
 bootPyodide();
 drawStage(0);
 loop();
+
+const TOUR_STEPS = [
+  { title: "Step 1 / 5 — Visual Blocks & Live Solve", body: "Snap blocks or edit SI-unit .scene code, then press Compile & Solve to run 100% pure Python in WebAssembly.", match: "Mass-Spring" },
+  { title: "Step 2 / 5 — Bend a Law of Nature", body: "Click 'bend A5.3=3 (1/r³)' to change the exponent of gravity mid-analysis and watch orbits diverge in phase space.", match: "Mid-Run Bend" },
+  { title: "Step 3 / 5 — Two-Way Multi-Physics & Audio", body: "Load a vibro-acoustic cavity to see coupled P/S solid waves radiate into air with calibrated dual-microphone PCM audio.", match: "Vibro-Acoustics" },
+  { title: "Step 4 / 5 — Emergent Non-Integrable Chaos", body: "Explore general coupled PDEs and fields with zero closed-form solution: Maxwell-Drude photonic cavities, Turing rings, and two-field chaos.", match: "Maxwell-Drude Photonic" },
+  { title: "Step 5 / 5 — Compiler Stages & Euler-Lagrange", body: "Scroll down to inspect tokens, AST, SI units, derived Euler-Lagrange equations, emitted C99/Python, and phase portraits.", match: "Gray-Scott" },
+];
+let tourIdx = 0;
+const tourBar = document.getElementById("tourBar");
+function renderTour() {
+  const s = TOUR_STEPS[tourIdx];
+  document.getElementById("tourTitle").textContent = s.title + ": ";
+  document.getElementById("tourBody").textContent = s.body;
+  document.getElementById("tourPrev").disabled = tourIdx === 0;
+  document.getElementById("tourNext").disabled = tourIdx === TOUR_STEPS.length - 1;
+}
+document.getElementById("btnTourToggle").onclick = () => { tourBar.classList.toggle("hidden"); renderTour(); };
+document.getElementById("tourClose").onclick = () => tourBar.classList.add("hidden");
+document.getElementById("tourPrev").onclick = () => { if (tourIdx > 0) { tourIdx--; renderTour(); } };
+document.getElementById("tourNext").onclick = () => { if (tourIdx < TOUR_STEPS.length - 1) { tourIdx++; renderTour(); } };
+document.getElementById("tourTry").onclick = () => {
+  const needle = TOUR_STEPS[tourIdx].match.toLowerCase();
+  const opts = Array.from(selectEl.options);
+  const hit = opts.find(o => o.textContent.toLowerCase().includes(needle));
+  if (hit) { selectEl.value = hit.value; selectEl.dispatchEvent(new Event("change")); }
+  if (!btnRun.disabled) btnRun.click();
+};
 </script>
 </body>
 </html>

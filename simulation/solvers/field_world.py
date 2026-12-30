@@ -872,7 +872,7 @@ class FieldBody:
 
 
 def _start_recording(world):
-    world.times, world.states, world.correlation = [], [], []
+    world.times, world.states, world.correlation, world.field_frames = [], [], [], []
     world.f0 = array.array("d", world.f)
     if world.theory.order == "first":
         nc, N = world.nc, world.N
@@ -888,6 +888,14 @@ def _start_recording(world):
 def _record(world):
     world.times.append(world.t)
     world.states.append((list(world.X), list(world.V)))
+    if world.N <= 2500:
+        frames = getattr(world, "field_frames", None)
+        if frames is not None:
+            nc, N = world.nc, world.N
+            snap = [list(world.f[a * N : (a + 1) * N]) for a in range(nc)]
+            frames.append((float(world.t), snap))
+            if len(frames) > 120:
+                world.field_frames = frames[::2]
     w, f0, f = world.grid.weight, world.f0, world.f
     re = w * sum(a * b for a, b in zip(f0, f))
     if world.theory.order == "first":

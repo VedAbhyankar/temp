@@ -27,6 +27,8 @@ CURATED_EXAMPLES = [
     ("Frontier: Gray-Scott Turing Morphogenesis 2D", "worlds/frontier/EMERGENT_GRAY_SCOTT_TURING_2D.scene"),
     ("Frontier: Phi-4 Kink-Antikink & Probe Bodies", "worlds/frontier/EMERGENT_NONLINEAR_KINK_BREATHER_SCATTERING.scene"),
     ("Frontier: Vibro-Elastic Acoustic Cavity + Mics", "worlds/frontier/EMERGENT_VIBRO_ELASTIC_ACOUSTIC_CAVITY.scene"),
+    ("Frontier: Maxwell-Drude Photonic Resonator 2D", "worlds/frontier/EMERGENT_MAXWELL_DRUDE_PHOTONIC_RESONATOR.scene"),
+    ("Frontier: Three-Body Gravitational Choreography", "worlds/frontier/EMERGENT_THREE_BODY_GRAVITATIONAL_CHOREOGRAPHY.scene"),
     ("Frontier: Henon-Heiles Hamiltonian Chaos", "worlds/frontier/FRONTIER_HENON_HEILES_CHAOS.scene"),
     ("Frontier: Kapitza Inverted Pendulum", "worlds/frontier/FRONTIER_KAPITZA_INVERTED_PENDULUM.scene"),
     ("Frontier: Lorenz 1963 Strange Attractor", "worlds/frontier/FRONTIER_LORENZ_ATTRACTOR.scene"),

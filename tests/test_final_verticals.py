@@ -465,12 +465,14 @@ ask pk = Mic.peak_pressure
     assert (tmp_path / "fluid_b" / "film.mp4").is_file()
     assert (tmp_path / "fluid_b" / "film.mp4").stat().st_size > 1000
 
-    # All 4 EMERGENT_*.scene worlds compile, run, pass phase_svg and inspect_principles
+    # All 6 EMERGENT_*.scene worlds compile, run, pass phase_svg and inspect_principles
     for wpath in (
         "worlds/frontier/EMERGENT_TWO_FIELD_THREE_BODY_CHAOS.scene",
         "worlds/frontier/EMERGENT_GRAY_SCOTT_TURING_2D.scene",
         "worlds/frontier/EMERGENT_NONLINEAR_KINK_BREATHER_SCATTERING.scene",
         "worlds/frontier/EMERGENT_VIBRO_ELASTIC_ACOUSTIC_CAVITY.scene",
+        "worlds/frontier/EMERGENT_MAXWELL_DRUDE_PHOTONIC_RESONATOR.scene",
+        "worlds/frontier/EMERGENT_THREE_BODY_GRAVITATIONAL_CHOREOGRAPHY.scene",
     ):
         p = Path(wpath)
         wsrc = p.read_text(encoding="utf-8")
@@ -480,4 +482,63 @@ ask pk = Mic.peak_pressure
         assert len(princ_w.assumptions) >= 3
         ph = pe.phase_svg(wsrc, file=str(p), folder=p.parent)
         assert ph["ok"] and ph["panels"] >= 1, (wpath, ph)
+
+
+def test_acoustic_rigid_eigenmode_and_c99_step_parity() -> None:
+    import math
+    import shutil
+
+    from simulation.api import sdk
+    from simulation.language.codegen import pde_c_emitter
+    from simulation.solvers.acoustics import AcousticWave2D
+
+    # 1. Exact step count matches Scene loop without round-down off-by-one drift
+    assert pde_c_emitter.exact_step_count(0.005, 1.5e-5) == 334
+
+    # 2. Rigid-wall 24x24 (1,0) cavity eigenfrequency agrees to < 1% (0.057% measured)
+    w = AcousticWave2D(24, 24, 1.0, 1.0, sound_speed=343.0, boundary="rigid", damping=0.0)
+    for j in range(w.ny):
+        for i in range(w.nx):
+            w.p[j * w.nx + i] = math.cos(math.pi * (i + 0.5) / w.nx)
+    w.add_probe("m", 0.05, 0.5)
+    dt = 0.45 * w.dx / 343.0
+    w.step(dt, steps=int(0.025 / dt))
+    ts, ps = w.probe_history("m")
+    zcs = [
+        ts[k] + (ts[k + 1] - ts[k]) * abs(ps[k]) / (abs(ps[k]) + abs(ps[k + 1]))
+        for k in range(len(ps) - 1)
+        if ps[k] * ps[k + 1] < 0
+    ]
+    assert len(zcs) >= 4
+    f_num = 1.0 / (2.0 * (zcs[-1] - zcs[0]) / (len(zcs) - 1))
+    f_exact = 343.0 / 2.0
+    assert abs(f_num - f_exact) / f_exact < 0.01
+
+    # 3. sdk.run_scene(..., backend="c99") matches reference to < 1e-11 on acoustic_box
+    if shutil.which("cc") or shutil.which("clang") or shutil.which("gcc"):
+        sc = """
+scene "Acoustic C99 Parity"
+tier 10
+axes 2
+step 1.5e-5 s
+stop at 0.005 s
+acoustic_box Room
+  nx 32
+  ny 32
+  length 1.0
+  sound_speed 343.0
+  boundary rigid
+  damping 10.0
+  obstacle_sdf "baffle 0.5 0.0 0.5 0.6 0.05"
+ask e = Room.energy
+"""
+        r_ref = sdk.run_scene(sc, backend="reference")
+        r_c = sdk.run_scene(sc, backend="c99")
+        assert r_ref.ok and r_c.ok
+        assert r_ref.steps == r_c.steps == 334
+        e_ref = r_ref.answers[0]["value"]
+        if isinstance(e_ref, dict):
+            e_ref = e_ref["value"]
+        e_c = r_c.observables["energy"]["value"]
+        assert abs(e_ref - e_c) / max(1e-12, abs(e_ref)) < 1e-11
 

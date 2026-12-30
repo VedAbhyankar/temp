@@ -284,6 +284,11 @@ w1     2.0185 s  2.0180  2.0190  proven
 
 verdict  prediction  record  σ      sep/σ  model  combined  evidence
 agrees   2.0         1.992   0.059  0.093  0.062  0.086     Law of fall: height fallen as t^2 from rest
+
+bundle          artifacts/runs/BALL_DROP
+phase.svg       artifacts/runs/BALL_DROP/phase.svg (1 panels)
+08_solution     artifacts/runs/BALL_DROP/08_solution.json
+video_input     artifacts/runs/BALL_DROP/video_input.json (360 frames)
 ```
 
 ## 8. lint

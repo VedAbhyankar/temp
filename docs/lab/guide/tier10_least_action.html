@@ -455,7 +455,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; still, _ = action(pendulum, times, rest)</span>
 <span class="in">&gt;&gt;&gt; moved, estimate = action(pendulum, times, wiggled(rest, 0, 0.01, 0.0, 1.5))</span>
 <span class="in">&gt;&gt;&gt; moved - still, estimate</span>
-<span class="out">(-0.00020376284079759444, 3.552713678800501e-16)</span>
+<span class="out">(-0.00020376284079404172, 1.1842378929335003e-16)</span>
 <span class="in">&gt;&gt;&gt; 1e-4 * 1.5 / 4 * (math.pi ** 2 / 1.5 ** 2 - 3.986004418e14 * 6371008.8 / 6371007.8 ** 3)</span>
 <span class="out">-0.0002037651426657843</span></code></pre></div></div>
   <p class="note">Over 1.5 s, past half the pendulum's period of 2.005 s, the wiggled path has less action than the true one: the true path is a saddle of <var>S</var>. The principle is one of stationary action; "least" holds for short spans only (Jacobi). The formula's ω² holds the pull's slant across the swing, <var>G M R</var>/(ℓ(<var>R</var> − ℓ)³); the quartic term of the cosine, 2.3 × 10⁻⁹ J s, is the rest of the difference.</p>

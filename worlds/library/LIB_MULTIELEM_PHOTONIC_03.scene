@@ -1,0 +1,23 @@
+scene "2D Maxwell-Drude Photonic Crystal Resonator #3 (eps_r=1.8)"
+  description "2D Yee FDTD electromagnetic wave with Drude plasma dispersion resonating inside a 4-pillar photonic crystal waveguide carved by CSG/SDF union obstacles."
+  no_evidence "multi-element dispersive photonic crystal cavity benchmark"
+
+tier 10
+axes 2
+step 0.01 s
+stop at 0.45 s
+
+maxwell_fdtd Photonic
+  nx 28
+  ny 28
+  nz 1
+  length 1.0
+  eps_r 1.8
+  omega_p 1.2
+  gamma_d 0.08
+  boundary absorbing
+  amplitude 1.5
+  obstacle_sdf "circle 0.35 0.32 0.08; circle 0.35 0.68 0.08; circle 0.65 0.32 0.08; circle 0.65 0.68 0.08; baffle 0.18 0.16 0.82 0.16 0.04; baffle 0.18 0.84 0.82 0.84 0.04"
+
+ask em_energy = Photonic.energy
+ask wave_speed = Photonic.max_speed

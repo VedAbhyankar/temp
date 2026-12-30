@@ -53,23 +53,127 @@ def _is_alive(pid: int) -> bool:
         return False
 
 
-def _read_state() -> dict[str, Any]:
-    if STATE_FILE.is_file():
+def _tag_paths(tag: str) -> dict[str, Any]:
+    if tag == "7b":
+        return {
+            "model_id": "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit",
+            "sft_dir": MODELS_DIR / "scene-coder-7b-lora",
+            "rsft_dir": MODELS_DIR / "scene-coder-7b-rsft",
+            "hf_dir": MODELS_DIR / "scene-coder-7b-hf",
+            "pid_file": MODELS_DIR / "training_v2.pid",
+            "state_file": MODELS_DIR / "training_v2_state.json",
+            "log_file": MODELS_DIR / "training_v2.log",
+            "lr": "6.0e-5",
+            "use_rsft": True,
+        }
+    return {
+        "model_id": "mlx-community/Qwen2.5-Coder-3B-Instruct-4bit",
+        "sft_dir": MODELS_DIR / "scene-coder-3b-lora",
+        "rsft_dir": MODELS_DIR / "scene-coder-3b-rlvr",
+        "hf_dir": MODELS_DIR / "scene-coder-3b-hf",
+        "pid_file": PID_FILE,
+        "state_file": STATE_FILE,
+        "log_file": LOG_FILE,
+        "lr": "8.0e-5",
+        "use_rsft": False,
+    }
+
+
+def _read_state(state_file: Path = STATE_FILE) -> dict[str, Any]:
+    if state_file.is_file():
         try:
-            return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+            return json.loads(state_file.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             pass
     return {"completed_stages": [], "current_stage": None, "status": "idle", "history": []}
 
 
-def _write_state(st: dict[str, Any]) -> None:
+def _write_state(st: dict[str, Any], state_file: Path = STATE_FILE) -> None:
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     st["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
-    STATE_FILE.write_text(json.dumps(st, indent=2), encoding="utf-8")
+    state_file.write_text(json.dumps(st, indent=2), encoding="utf-8")
 
 
-def _pipeline_stages(sft_iters: int, grpo_steps: int, eval_limit: int) -> list[tuple[str, list[str]]]:
+def _pipeline_stages(
+    sft_iters: int, grpo_steps: int, eval_limit: int, *, tag: str = "3b", model_override: str | None = None
+) -> list[tuple[str, list[str]]]:
     py = str(VENV_PYTHON if VENV_PYTHON.is_file() else Path(sys.executable))
+    cfg = _tag_paths(tag)
+    model_id = model_override or cfg["model_id"]
+    sft_rel = str(cfg["sft_dir"].relative_to(ROOT))
+    rsft_rel = str(cfg["rsft_dir"].relative_to(ROOT))
+    hf_rel = str(cfg["hf_dir"].relative_to(ROOT))
+    if cfg["use_rsft"]:
+        return [
+            (
+                "eval-base",
+                [
+                    py, "tools/language/train_mlx_scene_coder.py", "eval-base",
+                    "--model", model_id, "--adapter", sft_rel, "--rlvr-adapter", rsft_rel,
+                    "--hf-out", hf_rel, "--eval-limit", str(eval_limit),
+                ],
+            ),
+            (
+                "sft",
+                [
+                    py, "tools/language/train_mlx_scene_coder.py", "train",
+                    "--model", model_id, "--adapter", sft_rel, "--rlvr-adapter", rsft_rel,
+                    "--hf-out", hf_rel, "--iters", str(sft_iters),
+                    "--rank", "24", "--num-layers", "24", "--save-every", "150",
+                ],
+            ),
+            (
+                "eval-sft",
+                [
+                    py, "tools/language/train_mlx_scene_coder.py", "eval-sft",
+                    "--model", model_id, "--adapter", sft_rel, "--rlvr-adapter", rsft_rel,
+                    "--hf-out", hf_rel, "--eval-limit", str(eval_limit),
+                ],
+            ),
+            (
+                "rsft-expert-iter",
+                [
+                    py, "tools/language/train_rsft_expert_iter.py",
+                    "--model", model_id, "--adapter-path", sft_rel,
+                    "--out-dir", rsft_rel, "--max-tasks", "120", "--k", "3",
+                    "--iters", "350", "--lr", "2.5e-5",
+                ],
+            ),
+            (
+                "eval-rsft",
+                [
+                    py, "-c",
+                    (
+                        "import sys; sys.path.insert(0, '.'); from pathlib import Path; "
+                        "from tools.language.train_mlx_scene_coder import run_generation_eval; "
+                        f"run_generation_eval({model_id!r}, Path('artifacts/training_corpus'), "
+                        f"Path({rsft_rel!r})/'preds_rsft.jsonl', Path({rsft_rel!r})/'eval_rsft.json', "
+                        f"adapter_path=Path({rsft_rel!r}), limit={eval_limit}, label='RSFT')"
+                    ),
+                ],
+            ),
+            (
+                "fuse-hf",
+                [
+                    py, "tools/language/train_mlx_scene_coder.py", "fuse-hf",
+                    "--model", model_id, "--adapter", sft_rel,
+                    "--rlvr-adapter", rsft_rel, "--hf-out", hf_rel,
+                ],
+            ),
+            (
+                "verify-hf",
+                [
+                    py, "-c",
+                    (
+                        f"from pathlib import Path; d = Path({hf_rel!r}); "
+                        "shards = sorted(d.glob('*.safetensors')); "
+                        "assert shards and (d / 'config.json').is_file() and (d / 'tokenizer.json').is_file(); "
+                        "print('VERIFIED HF CHECKPOINT:', [s.name for s in shards], "
+                        "f'total_mb={sum(s.stat().st_size for s in shards)/1e6:.1f}')"
+                    ),
+                ],
+            ),
+        ]
     return [
         (
             "eval-base",
@@ -128,23 +232,27 @@ def _pipeline_stages(sft_iters: int, grpo_steps: int, eval_limit: int) -> list[t
     ]
 
 
-def _run_worker(sft_iters: int, grpo_steps: int, eval_limit: int) -> int:
-    st = _read_state()
+def _run_worker(sft_iters: int, grpo_steps: int, eval_limit: int, tag: str = "3b", model_override: str | None = None) -> int:
+    cfg = _tag_paths(tag)
+    state_file = cfg["state_file"]
+    st = _read_state(state_file)
     completed = set(st.get("completed_stages", []))
     st["status"] = "running"
     st["pid"] = os.getpid()
+    st["tag"] = tag
+    st["model_id"] = model_override or cfg["model_id"]
     st["sft_iters"] = sft_iters
     st["grpo_steps"] = grpo_steps
     st["eval_limit"] = eval_limit
-    _write_state(st)
+    _write_state(st, state_file)
 
-    stages = _pipeline_stages(sft_iters, grpo_steps, eval_limit)
+    stages = _pipeline_stages(sft_iters, grpo_steps, eval_limit, tag=tag, model_override=model_override)
     for name, cmd in stages:
         if name in completed:
             print(f"[LAUNCHER] Skipping completed stage: {name}", flush=True)
             continue
         st["current_stage"] = name
-        _write_state(st)
+        _write_state(st, state_file)
         t0 = time.perf_counter()
         print(f"\n=== [LAUNCHER] Starting stage '{name}' at {time.strftime('%Y-%m-%d %H:%M:%S')} ===", flush=True)
         rc = subprocess.run(cmd, cwd=str(ROOT)).returncode
@@ -152,18 +260,18 @@ def _run_worker(sft_iters: int, grpo_steps: int, eval_limit: int) -> int:
         st["history"].append({"stage": name, "rc": rc, "elapsed_s": dt})
         if rc != 0:
             st["status"] = f"failed:{name}"
-            _write_state(st)
+            _write_state(st, state_file)
             print(f"=== [LAUNCHER] Stage '{name}' FAILED (rc={rc}) after {dt}s ===", flush=True)
             return rc
         completed.add(name)
         st["completed_stages"] = sorted(completed)
         st["current_stage"] = None
-        _write_state(st)
+        _write_state(st, state_file)
         print(f"=== [LAUNCHER] Stage '{name}' DONE in {dt}s ===", flush=True)
 
     st["status"] = "completed"
     st["current_stage"] = None
-    _write_state(st)
+    _write_state(st, state_file)
     print("\n=== [LAUNCHER] FULL DETACHED TRAINING PIPELINE COMPLETED ===", flush=True)
     return 0
 
@@ -171,6 +279,8 @@ def _run_worker(sft_iters: int, grpo_steps: int, eval_limit: int) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Detached resumable launcher for .scene AI training.")
     parser.add_argument("action", choices=("start", "status", "logs", "stop", "_worker"))
+    parser.add_argument("--tag", choices=("3b", "7b"), default="3b")
+    parser.add_argument("--model", default=None)
     parser.add_argument("--sft-iters", type=int, default=1500)
     parser.add_argument("--grpo-steps", type=int, default=120)
     parser.add_argument("--eval-limit", type=int, default=120)
@@ -179,30 +289,36 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    cfg = _tag_paths(args.tag)
+    pid_file, state_file, log_file = cfg["pid_file"], cfg["state_file"], cfg["log_file"]
 
     if args.action == "_worker":
-        return _run_worker(args.sft_iters, args.grpo_steps, args.eval_limit)
+        return _run_worker(args.sft_iters, args.grpo_steps, args.eval_limit, tag=args.tag, model_override=args.model)
 
     if args.action == "start":
-        if PID_FILE.is_file():
+        if pid_file.is_file():
             try:
-                old_pid = int(PID_FILE.read_text(encoding="utf-8").strip())
+                old_pid = int(pid_file.read_text(encoding="utf-8").strip())
                 if _is_alive(old_pid):
                     print(f"Warning: training already running with PID {old_pid}. Use `status` or `stop` first.")
                     return 0
             except ValueError:
                 pass
-        if args.reset_state and STATE_FILE.is_file():
-            STATE_FILE.unlink()
+        if args.reset_state and state_file.is_file():
+            state_file.unlink()
         py = str(VENV_PYTHON if VENV_PYTHON.is_file() else Path(sys.executable))
-        log_fh = LOG_FILE.open("a", encoding="utf-8")
+        log_fh = log_file.open("a", encoding="utf-8")
+        worker_cmd = [
+            py, str(Path(__file__).resolve()), "_worker",
+            "--tag", args.tag,
+            "--sft-iters", str(args.sft_iters),
+            "--grpo-steps", str(args.grpo_steps),
+            "--eval-limit", str(args.eval_limit),
+        ]
+        if args.model:
+            worker_cmd.extend(["--model", args.model])
         proc = subprocess.Popen(
-            [
-                py, str(Path(__file__).resolve()), "_worker",
-                "--sft-iters", str(args.sft_iters),
-                "--grpo-steps", str(args.grpo_steps),
-                "--eval-limit", str(args.eval_limit),
-            ],
+            worker_cmd,
             cwd=str(ROOT),
             stdin=subprocess.DEVNULL,
             stdout=log_fh,
@@ -210,20 +326,21 @@ def main(argv: list[str] | None = None) -> int:
             start_new_session=True,
             close_fds=True,
         )
-        PID_FILE.write_text(f"{proc.pid}\n", encoding="utf-8")
-        print(f"Launched detached training pipeline (PID={proc.pid})")
-        print(f"  log:   {LOG_FILE}")
-        print(f"  state: {STATE_FILE}")
-        print("  monitor: python3 tools/language/launch_detached_training.py status")
+        pid_file.write_text(f"{proc.pid}\n", encoding="utf-8")
+        print(f"Launched detached training pipeline [{args.tag}] (PID={proc.pid})")
+        print(f"  model: {args.model or cfg['model_id']}")
+        print(f"  log:   {log_file}")
+        print(f"  state: {state_file}")
+        print(f"  monitor: python3 tools/language/launch_detached_training.py status --tag {args.tag}")
         return 0
 
     if args.action == "status":
-        st = _read_state()
+        st = _read_state(state_file)
         pid = None
         alive = False
-        if PID_FILE.is_file():
+        if pid_file.is_file():
             try:
-                pid = int(PID_FILE.read_text(encoding="utf-8").strip())
+                pid = int(pid_file.read_text(encoding="utf-8").strip())
                 alive = _is_alive(pid)
             except ValueError:
                 pass
@@ -231,6 +348,8 @@ def main(argv: list[str] | None = None) -> int:
             int(st.get("sft_iters", args.sft_iters)),
             int(st.get("grpo_steps", args.grpo_steps)),
             int(st.get("eval_limit", args.eval_limit)),
+            tag=args.tag,
+            model_override=args.model,
         )]
         done_set = set(st.get("completed_stages", []))
         current = st.get("current_stage")
@@ -241,14 +360,14 @@ def main(argv: list[str] | None = None) -> int:
         live_progress: dict[str, Any] = {}
         recent_log: list[str] = []
         log_updated_at = None
-        if LOG_FILE.is_file():
-            log_updated_at = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(LOG_FILE.stat().st_mtime))
-            raw_lines = LOG_FILE.read_text(encoding="utf-8", errors="replace").splitlines()
+        if log_file.is_file():
+            log_updated_at = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(log_file.stat().st_mtime))
+            raw_lines = log_file.read_text(encoding="utf-8", errors="replace").splitlines()
             ansi_re = re.compile(r"\x1b\[[0-9;]*m")
             non_empty = [ansi_re.sub("", ln).strip() for ln in raw_lines if ln.strip() and "Fetching " not in ln]
             recent_log = non_empty[-6:]
             for ln in reversed(non_empty):
-                m_eval = re.search(r"\[(BASE|SFT|RLVR)\s+(\d+)/(\d+)\]\s+p1_reward=([\d.]+)\s+phase_hits=(\d+)\s+\(([\d.]+)s\)", ln)
+                m_eval = re.search(r"\[(BASE|SFT|RLVR|RSFT)\s+(\d+)/(\d+)\]\s+p1_reward=([\d.]+)\s+phase_hits=(\d+)\s+\(([\d.]+)s\)", ln)
                 if m_eval:
                     done_n, total_n = int(m_eval.group(2)), int(m_eval.group(3))
                     elapsed_s = float(m_eval.group(6))
@@ -334,18 +453,18 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.action == "logs":
-        if not LOG_FILE.is_file():
-            print(f"No log file yet at {LOG_FILE}")
+        if not log_file.is_file():
+            print(f"No log file yet at {log_file}")
             return 0
-        lines = LOG_FILE.read_text(encoding="utf-8", errors="replace").splitlines()
+        lines = log_file.read_text(encoding="utf-8", errors="replace").splitlines()
         print("\n".join(lines[-args.tail :]))
         return 0
 
     if args.action == "stop":
-        if not PID_FILE.is_file():
+        if not pid_file.is_file():
             print("No PID file found.")
             return 0
-        pid = int(PID_FILE.read_text(encoding="utf-8").strip())
+        pid = int(pid_file.read_text(encoding="utf-8").strip())
         if _is_alive(pid):
             try:
                 os.killpg(os.getpgid(pid), signal.SIGTERM)

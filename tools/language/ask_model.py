@@ -46,6 +46,10 @@ if str(ROOT) not in sys.path:
 from simulation.api import exec_bundle, fitting
 from simulation.api.verifier import score_scene_candidate
 
+DEFAULT_HF_MODEL_7B = ROOT / "artifacts" / "models" / "scene-coder-7b-hf"
+DEFAULT_MLX_BASE_7B = "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit"
+DEFAULT_MLX_RSFT_7B = ROOT / "artifacts" / "models" / "scene-coder-7b-rsft"
+DEFAULT_MLX_ADAPTER_7B = ROOT / "artifacts" / "models" / "scene-coder-7b-lora"
 DEFAULT_HF_MODEL = ROOT / "artifacts" / "models" / "scene-coder-3b-hf"
 DEFAULT_MLX_BASE = "mlx-community/Qwen2.5-Coder-3B-Instruct-4bit"
 DEFAULT_MLX_RLVR = ROOT / "artifacts" / "models" / "scene-coder-3b-rlvr"
@@ -107,6 +111,32 @@ def normalize_scene_candidate(code: str, *, folder: Path | None = None) -> str:
         ln = _BARE_C_RE.sub(r"\1 * c", ln)
         out_lines.append(ln)
     return "\n".join(out_lines).strip() + "\n"
+
+
+def _select_best_mlx_model_and_adapter() -> tuple[str, Path | None]:
+    """Auto-prefer verified 7B v2 checkpoints when present, falling back to 3B."""
+    def _sc(ev_path: Path) -> tuple[float, float]:
+        if not ev_path.is_file():
+            return (-1.0, -1.0)
+        ev = json.loads(ev_path.read_text(encoding="utf-8"))
+        return (float(ev.get("run_at_1", 0.0)), float(ev.get("mean_reward", 0.0)))
+
+    if (DEFAULT_HF_MODEL_7B / "config.json").is_file() and any(DEFAULT_HF_MODEL_7B.glob("*.safetensors")):
+        return (str(DEFAULT_HF_MODEL_7B), None)
+    has_7b_sft = (DEFAULT_MLX_ADAPTER_7B / "adapters.safetensors").is_file()
+    has_7b_rsft = (DEFAULT_MLX_RSFT_7B / "adapters.safetensors").is_file()
+    if has_7b_sft and has_7b_rsft:
+        pick = DEFAULT_MLX_RSFT_7B if _sc(DEFAULT_MLX_RSFT_7B / "eval_rsft.json") > _sc(DEFAULT_MLX_ADAPTER_7B / "eval_sft.json") else DEFAULT_MLX_ADAPTER_7B
+        return (DEFAULT_MLX_BASE_7B, pick)
+    if has_7b_rsft:
+        return (DEFAULT_MLX_BASE_7B, DEFAULT_MLX_RSFT_7B)
+    if has_7b_sft:
+        return (DEFAULT_MLX_BASE_7B, DEFAULT_MLX_ADAPTER_7B)
+
+    best_3b = _select_best_mlx_adapter()
+    if best_3b is not None:
+        return (DEFAULT_MLX_BASE, best_3b)
+    return (str(DEFAULT_HF_MODEL), None)
 
 
 def _select_best_mlx_adapter() -> Path | None:
@@ -418,7 +448,8 @@ def generate_verified_scene(
     """Generate a `.scene` program from `prompt` and self-repair with the compiler oracle."""
     t0 = time.perf_counter()
     if backend == "hf":
-        resolved = model_path or str(DEFAULT_HF_MODEL)
+        default_hf = DEFAULT_HF_MODEL_7B if (DEFAULT_HF_MODEL_7B / "config.json").is_file() else DEFAULT_HF_MODEL
+        resolved = model_path or str(default_hf)
         gen: Any = _HFGenerator(resolved, constrained=constrained)
     elif backend == "api":
         gen = _APIGenerator(base_url=api_base, model=api_model)
@@ -426,11 +457,8 @@ def generate_verified_scene(
         if model_path:
             gen = _MLXGenerator(model_path, adapter_path=adapter_path, constrained=constrained)
         else:
-            best_adapter = _select_best_mlx_adapter()
-            if best_adapter is not None:
-                gen = _MLXGenerator(DEFAULT_MLX_BASE, adapter_path=str(best_adapter), constrained=constrained)
-            else:
-                gen = _MLXGenerator(str(DEFAULT_HF_MODEL), constrained=constrained)
+            sel_base, sel_adapter = _select_best_mlx_model_and_adapter()
+            gen = _MLXGenerator(sel_base, adapter_path=str(sel_adapter) if sel_adapter else None, constrained=constrained)
 
     exemplars = retrieve_exemplars(prompt, k=2) if use_exemplars else []
     user_content = prompt

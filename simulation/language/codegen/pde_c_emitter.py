@@ -80,6 +80,11 @@ def _c_array_f64(name: str, values: list[float]) -> str:
     return f"static const double {name}[{len(values)}] = {{\n{body}\n}};\n"
 
 
+def exact_step_count(stop_t: float, dt: float) -> int:
+    """Match Scene's step loop (`t >= stop_t - eps`), avoiding round-down off-by-one drift."""
+    return max(1, int(math.ceil(float(stop_t) / float(dt) - 1e-12)))
+
+
 def _extract_step_and_stop(form: F.Form, scene: Any = None) -> tuple[float, float]:
     dt = float(scene.step_size.value) if (scene is not None and hasattr(scene, "step_size")) else 0.01
     stop_t = None
@@ -108,7 +113,7 @@ def _emit_acoustic_c(
     omp = ext.omp_for(openmp)
     nx, ny = int(sol.nx), int(sol.ny)
     n = nx * ny
-    steps = max(1, int(round(stop_t / dt)))
+    steps = exact_step_count(stop_t, dt)
     bc_code = int(sol._bc_code)
     dx, dy = float(sol.dx), float(sol.dy)
     rho0 = float(sol.rho[0])
@@ -328,7 +333,7 @@ def _emit_fluid_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = Fals
     omp = ext.omp_for(openmp)
     nx, ny = int(sol.nx), int(sol.ny)
     n = nx * ny
-    steps = max(1, int(round(stop_t / dt)))
+    steps = exact_step_count(stop_t, dt)
     bc_str = str(sol.boundary)
     is_periodic = 1 if bc_str in ("periodic", "channel") else 0
     is_channel = 1 if bc_str == "channel" else 0
@@ -438,10 +443,10 @@ static void step_once(double *u, double *v, double *p, double *us, double *vs, d
       if (HAS_SOLID && SOLID[k]) {{ us[k] = 0.0; vs[k] = 0.0; continue; }}
       double uk = u[k], vk = v[k];
       int ip = idx(i + 1, j), im = idx(i - 1, j), jp = idx(i, j + 1), jm = idx(i, j - 1);
-      double dudx = (uk >= 0.0) ? (uk - u[im]) * inv_dx : (u[ip] - uk) * inv_dx;
-      double dudy = (vk >= 0.0) ? (uk - u[jm]) * inv_dy : (u[jp] - uk) * inv_dy;
-      double dvdx = (uk >= 0.0) ? (vk - v[im]) * inv_dx : (v[ip] - vk) * inv_dx;
-      double dvdy = (vk >= 0.0) ? (vk - v[jm]) * inv_dy : (v[jp] - vk) * inv_dy;
+      double dudx = 0.5 * (u[ip] - u[im]) * inv_dx;
+      double dudy = 0.5 * (u[jp] - u[jm]) * inv_dy;
+      double dvdx = 0.5 * (v[ip] - v[im]) * inv_dx;
+      double dvdy = 0.5 * (v[jp] - v[jm]) * inv_dy;
       double lap_u = (u[ip] - 2.0 * uk + u[im]) * inv_dx2 + (u[jp] - 2.0 * uk + u[jm]) * inv_dy2;
       double lap_v = (v[ip] - 2.0 * vk + v[im]) * inv_dx2 + (v[jp] - 2.0 * vk + v[jm]) * inv_dy2;
       double nu_eff = NU;
@@ -474,7 +479,7 @@ static void step_once(double *u, double *v, double *p, double *us, double *vs, d
   for (int k = 0; k < NCELLS; ++k) rhs[k] -= mean_rhs;
 
   /* 3. Red-Black SOR Poisson projection */
-  int max_it = (NCELLS <= 1024) ? 140 : 90;
+  int max_it = (NCELLS <= 1024) ? 240 : 220;
   for (int it = 0; it < max_it; ++it) {{
     for (int color = 0; color < 2; ++color) {{
       for (int j = 0; j < NY; ++j) {{
@@ -582,7 +587,7 @@ def _emit_maxwell_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = Fa
         raise ValueError("2D Maxwell C99 emitter supports nz=1")
     nx, ny = int(sol.nx), int(sol.ny)
     n = nx * ny
-    steps = max(1, int(round(stop_t / dt)))
+    steps = exact_step_count(stop_t, dt)
     bc_code = 2 if sol.boundary == "periodic" else (1 if sol.boundary == "pec" else 0)
     dx, dy = float(sol.dx), float(sol.dy)
     eps0 = float(sol.eps0)
@@ -734,7 +739,7 @@ def _emit_gpe_c(adapter: Any, dt: float, stop_t: float) -> EmittedPDEC:
         raise ValueError("GPE C99 emitter currently handles 1D grids (ny=1, nz=1)")
     sol = adapter.solver
     n = nx
-    steps = max(1, int(round(stop_t / dt)))
+    steps = exact_step_count(stop_t, dt)
     dx = float(sol.dx)
     g_val = float(getattr(sol, "g", 0.0))
     lin = getattr(sol, "_linear", sol)
@@ -870,7 +875,7 @@ def _emit_fem_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False)
     mesh = adapter.mesh
     n = int(fem.n)
     is_heat = adapter.mode == "heat"
-    steps = max(1, int(round(stop_t / dt))) if is_heat else 1
+    steps = exact_step_count(stop_t, dt) if is_heat else 1
     fixed_set = set(mesh.boundary_nodes)
     is_fixed = [1 if i in fixed_set else 0 for i in range(n)]
     m_lumped = [float(v) for v in fem._m_lumped]

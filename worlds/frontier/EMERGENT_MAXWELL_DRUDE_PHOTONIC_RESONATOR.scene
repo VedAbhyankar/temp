@@ -1,0 +1,23 @@
+scene "Emergent 2D Maxwell-Drude Photonic Crystal Resonator"
+  description "2D Yee FDTD electromagnetic field with dispersive Drude plasma response scattering through a multi-pillar photonic crystal waveguide and resonant cavity carved via CSG/SDF union obstacles."
+  no_evidence "first-principles dispersive photonic crystal resonator simulation"
+
+tier 10
+axes 2
+step 0.008 s
+stop at 0.80 s
+
+maxwell_fdtd PhotonicCavity
+  nx 36
+  ny 36
+  nz 1
+  length 1.0
+  eps_r 2.25
+  omega_p 1.8
+  gamma_d 0.12
+  boundary absorbing
+  amplitude 1.5
+  obstacle_sdf "circle 0.35 0.32 0.07; circle 0.35 0.68 0.07; circle 0.65 0.32 0.07; circle 0.65 0.68 0.07; baffle 0.18 0.16 0.82 0.16 0.04; baffle 0.18 0.84 0.82 0.84 0.04"
+
+ask em_energy = PhotonicCavity.energy
+ask wave_speed = PhotonicCavity.max_speed

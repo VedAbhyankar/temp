@@ -560,6 +560,154 @@ ask final_x = Probe.x at 2.5 s
 ask final_y = Probe.y at 2.5 s
 '''
 
+    # 9. Multi-Element Complex Compositional Worlds (CSG Silencers, Photonic Cavities, Perforated FEM, 3-Body Chaos) (24)
+    for idx, (b_y1, b_y2, damp, c_snd) in enumerate([
+        (0.58, 0.42, 12.0, 343.0), (0.64, 0.36, 20.0, 343.0), (0.55, 0.45, 8.0, 343.0),
+        (0.68, 0.32, 35.0, 343.0), (0.60, 0.40, 18.0, 330.0), (0.62, 0.38, 28.0, 355.0),
+    ], 1):
+        catalog[f"LIB_MULTIELEM_SILENCER_{idx:02d}.scene"] = f'''scene "Multi-Baffle Acoustic Silencer Duct #{idx} (damp={damp})"
+  description "2D staggered-baffle inline acoustic silencer carved with CSG/SDF union obstacles and dual upstream/downstream virtual microphones measuring insertion loss."
+  no_evidence "multi-element CSG acoustic silencer engineering benchmark"
+
+tier 10
+axes 2
+step 1.5e-5 s
+stop at 0.0045 s
+
+acoustic_box Duct
+  nx 32
+  ny 32
+  sound_speed {c_snd}
+  length 1.0
+  amplitude 2.0
+  boundary rigid
+  damping {damp}
+  obstacle_sdf "baffle 0.38 0.0 0.38 {b_y1} 0.05; baffle 0.62 {b_y2} 0.62 1.0 0.05"
+
+microphone MicUpstream
+  target Duct
+  x 0.18
+  y 0.50
+  sample_rate 44100
+
+microphone MicDownstream
+  target Duct
+  x 0.84
+  y 0.50
+  sample_rate 44100
+
+ask duct_energy = Duct.energy
+ask up_rms = MicUpstream.rms_pressure
+ask down_rms = MicDownstream.rms_pressure
+'''
+
+    for idx, (er, wp, gd, rad) in enumerate([
+        (2.25, 1.8, 0.12, 0.07), (3.0, 2.2, 0.20, 0.06), (1.8, 1.2, 0.08, 0.08),
+        (4.0, 1.5, 0.15, 0.065), (2.5, 2.8, 0.30, 0.07), (1.5, 0.9, 0.05, 0.075),
+    ], 1):
+        catalog[f"LIB_MULTIELEM_PHOTONIC_{idx:02d}.scene"] = f'''scene "2D Maxwell-Drude Photonic Crystal Resonator #{idx} (eps_r={er})"
+  description "2D Yee FDTD electromagnetic wave with Drude plasma dispersion resonating inside a 4-pillar photonic crystal waveguide carved by CSG/SDF union obstacles."
+  no_evidence "multi-element dispersive photonic crystal cavity benchmark"
+
+tier 10
+axes 2
+step 0.01 s
+stop at 0.45 s
+
+maxwell_fdtd Photonic
+  nx 28
+  ny 28
+  nz 1
+  length 1.0
+  eps_r {er}
+  omega_p {wp}
+  gamma_d {gd}
+  boundary absorbing
+  amplitude 1.5
+  obstacle_sdf "circle 0.35 0.32 {rad}; circle 0.35 0.68 {rad}; circle 0.65 0.32 {rad}; circle 0.65 0.68 {rad}; baffle 0.18 0.16 0.82 0.16 0.04; baffle 0.18 0.84 0.82 0.84 0.04"
+
+ask em_energy = Photonic.energy
+ask wave_speed = Photonic.max_speed
+'''
+
+    for idx, (mode, diff, hole_spec) in enumerate([
+        ("poisson", 1.0, "circle 0.50 0.50 0.16"),
+        ("poisson", 2.5, "circle 0.35 0.50 0.12; circle 0.65 0.50 0.12"),
+        ("poisson", 0.5, "box 0.40 0.40 0.60 0.60"),
+        ("heat", 0.02, "circle 0.50 0.50 0.15"),
+        ("heat", 0.04, "box 0.42 0.42 0.58 0.58"),
+        ("heat", 0.015, "circle 0.36 0.50 0.10; circle 0.64 0.50 0.10"),
+    ], 1):
+        stop_t = "0.8 s" if mode == "heat" else "0.02 s"
+        dt_s = "0.04 s" if mode == "heat" else "0.01 s"
+        catalog[f"LIB_MULTIELEM_FEM_{mode.upper()}_{idx:02d}.scene"] = f'''scene "Perforated Plate P1 FEM {mode.title()} #{idx}"
+  description "Unstructured Bowyer-Watson Delaunay P1 Galerkin finite-element {mode} solve on a perforated square plate with internal SDF cutouts."
+  no_evidence "multi-element perforated plate FEM benchmark"
+
+tier 10
+axes 2
+step {dt_s}
+stop at {stop_t}
+
+fem_domain Plate
+  mode {mode}
+  resolution 14
+  length 1.0
+  diffusivity {diff}
+  obstacle_sdf "{hole_spec}"
+
+ask plate_peak = Plate.peak
+ask plate_energy = Plate.energy
+'''
+
+    for idx, (m1, m2, m3, vy1, vy2, vy3) in enumerate([
+        (3.0, 2.0, 1.5, 0.85, -0.65, -0.55), (4.0, 2.5, 1.2, 0.95, -0.70, -0.45),
+        (2.5, 2.5, 2.0, 0.72, -0.60, -0.50), (3.5, 1.8, 1.4, 0.88, -0.82, -0.35),
+        (5.0, 2.2, 1.1, 1.05, -0.75, -0.48), (2.8, 2.1, 1.6, 0.80, -0.58, -0.62),
+    ], 1):
+        catalog[f"LIB_MULTIELEM_3BODY_{idx:02d}.scene"] = f'''scene "Three-Body Softened Gravitational Scattering #{idx}"
+  description "Non-integrable planar three-body mutual softened gravitational system (m={m1}, {m2}, {m3} kg) evolved with 4th-order symplectic Yoshida integration."
+  no_evidence "non-integrable three-body chaotic scattering benchmark"
+
+tier 10
+
+let G_eff = 1.0 m^3/(kg s^2)
+let eps2 = 0.08 m^2
+let m1 = {m1} kg
+let m2 = {m2} kg
+let m3 = {m3} kg
+
+axes 2
+step 0.005 s
+theory newtonian
+  integrator yoshida4
+
+body Alpha
+  mass m1
+  place (-1.4 m, 0.25 m)
+  velocity (0.30 m/s, {vy1} m/s)
+
+body Beta
+  mass m2
+  place (1.1 m, -0.55 m)
+  velocity (-0.38 m/s, {vy2} m/s)
+
+body Gamma
+  mass m3
+  place (0.25 m, 1.30 m)
+  velocity (0.16 m/s, {vy3} m/s)
+
+potential grav_ab = -G_eff * m1 * m2 / sqrt(distance(Alpha, Beta)^2 + eps2)
+potential grav_bc = -G_eff * m2 * m3 / sqrt(distance(Beta, Gamma)^2 + eps2)
+potential grav_ca = -G_eff * m3 * m1 / sqrt(distance(Gamma, Alpha)^2 + eps2)
+
+stop at 2.4 s
+
+ask alpha_speed = sqrt(Alpha.v.x^2 + Alpha.v.y^2)
+ask beta_speed = sqrt(Beta.v.x^2 + Beta.v.y^2)
+ask gamma_speed = sqrt(Gamma.v.x^2 + Gamma.v.y^2)
+'''
+
     written = 0
     for fname, src in catalog.items():
         target = LIB_DIR / fname
@@ -812,12 +960,67 @@ def _qm_context_for(rel_str: str) -> dict[str, Any] | None:
     return _QM_CONTEXT_CACHE.get(m.group(1))
 
 
+_INCLUDE_LINE_RE = re.compile(r"^\s*include\s+([A-Za-z0-9_./-]+)(?:\s+with\s+(.+))?\s*$")
+_PARAM_LINE_RE = re.compile(r"^(\s*)param\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+?)(?:\s+between\s+.*)?$")
+
+
+def _inline_includes(source: str, folder: Path | None, _depth: int = 0) -> str:
+    """Recursively expand `include <name> [with k = v, ...]` into standalone self-contained `.scene` source."""
+    if _depth > 6:
+        return source
+    search_dirs = [WORLDS_DIR / "parts", WORLDS_DIR / "parts" / "ideal"]
+    if folder is not None:
+        search_dirs.insert(0, folder)
+    out_lines: list[str] = []
+    for raw_ln in source.splitlines():
+        m = _INCLUDE_LINE_RE.match(raw_ln)
+        if not m:
+            out_lines.append(raw_ln)
+            continue
+        name = m.group(1).strip()
+        if name.endswith(".scene"):
+            name = name[:-6]
+        bindings: dict[str, str] = {}
+        if m.group(2):
+            for pair in m.group(2).split(","):
+                if "=" in pair:
+                    k_b, v_b = pair.split("=", 1)
+                    bindings[k_b.strip()] = v_b.strip()
+        found: Path | None = None
+        for d in search_dirs:
+            cand = d / f"{name}.scene"
+            if cand.is_file():
+                found = cand
+                break
+        if found is None:
+            out_lines.append(raw_ln)
+            continue
+        part_src = _inline_includes(found.read_text(encoding="utf-8"), found.parent, _depth + 1)
+        part_lines: list[str] = []
+        for p_ln in part_src.splitlines():
+            st = p_ln.strip()
+            if st.startswith('scene "') or st.startswith("part "):
+                continue
+            mp = _PARAM_LINE_RE.match(p_ln)
+            if mp:
+                indent, pname, pdefault = mp.group(1), mp.group(2), mp.group(3).strip()
+                pval = bindings.get(pname, pdefault)
+                part_lines.append(f"{indent}let {pname} = {pval}")
+            else:
+                part_lines.append(p_ln)
+        out_lines.extend(part_lines)
+    return "\n".join(out_lines) + "\n"
+
+
 def _process_one_seed(rel_str: str, sys_prompt: str, max_muts: int, seed_num: int, timeout_s: int = 0) -> dict[str, Any]:
     path = ROOT / rel_str
-    source = path.read_text(encoding="utf-8")
+    raw_source = path.read_text(encoding="utf-8")
+    source = _inline_includes(raw_source, path.parent)
+    if re.search(r"^\s*include\s+", source, re.M):
+        return {"ok": False, "path": rel_str, "info": "unresolved_include", "elapsed_s": 0.0}
     meta = _extract_metadata(path, source)
     t_seed0 = time.perf_counter()
-    ok, info = _verify_live_consistent(source, rel_str, path.parent, timeout_s=timeout_s)
+    ok, info = _verify_live_consistent(source, rel_str, None, timeout_s=timeout_s)
     seed_elapsed = time.perf_counter() - t_seed0
     if not ok:
         return {"ok": False, "path": rel_str, "info": info, "elapsed_s": round(seed_elapsed, 2)}

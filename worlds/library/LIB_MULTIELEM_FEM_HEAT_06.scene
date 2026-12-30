@@ -1,0 +1,18 @@
+scene "Perforated Plate P1 FEM Heat #6"
+  description "Unstructured Bowyer-Watson Delaunay P1 Galerkin finite-element heat solve on a perforated square plate with internal SDF cutouts."
+  no_evidence "multi-element perforated plate FEM benchmark"
+
+tier 10
+axes 2
+step 0.04 s
+stop at 0.8 s
+
+fem_domain Plate
+  mode heat
+  resolution 14
+  length 1.0
+  diffusivity 0.015
+  obstacle_sdf "circle 0.36 0.50 0.10; circle 0.64 0.50 0.10"
+
+ask plate_peak = Plate.peak
+ask plate_energy = Plate.energy

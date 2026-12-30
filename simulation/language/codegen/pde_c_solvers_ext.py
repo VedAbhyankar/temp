@@ -22,6 +22,11 @@ import math
 from typing import Any
 
 
+def exact_step_count(stop_t: float, dt: float) -> int:
+    """Match Scene's step loop (`t >= stop_t - eps`), avoiding round-down off-by-one drift."""
+    return max(1, int(math.ceil(float(stop_t) / float(dt) - 1e-12)))
+
+
 def omp_for(openmp: bool) -> str:
     """Return a guarded OpenMP parallel-for directive when `openmp=True`, else empty string."""
     if not openmp:
@@ -64,7 +69,7 @@ def emit_elastic_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = Fal
     sol = adapter.solver
     nx, ny = int(sol.nx), int(sol.ny)
     n = nx * ny
-    steps = max(1, int(round(stop_t / dt)))
+    steps = exact_step_count(stop_t, dt)
     bc_map = {"free": 0, "fixed": 1, "periodic": 2, "absorbing": 3}
     bc_code = bc_map.get(sol.boundary, 0)
     solid = [1 if flag else 0 for flag in (sol.solid_mask or ())]
@@ -226,7 +231,7 @@ def emit_dirac_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False
     """Emit standalone ISO C99 for 1+1D unitary Strang split-step `DiracWave1D`."""
     sol = adapter.solver
     n = int(sol.n)
-    steps = max(1, int(round(stop_t / dt)))
+    steps = exact_step_count(stop_t, dt)
     p1r = [float(z.real) for z in sol.psi1]
     p1i = [float(z.imag) for z in sol.psi1]
     p2r = [float(z.real) for z in sol.psi2]
@@ -360,7 +365,7 @@ def emit_lindblad_c(adapter: Any, dt: float, stop_t: float) -> tuple[str, str, i
     sol = adapter.solver
     d = int(sol.dim)
     n2 = d * d
-    steps = max(1, int(round(stop_t / dt)))
+    steps = exact_step_count(stop_t, dt)
     hr = [float(sol.h[i][j].real) for i in range(d) for j in range(d)]
     hi = [float(sol.h[i][j].imag) for i in range(d) for j in range(d)]
     rr = [float(sol.rho[i][j].real) for i in range(d) for j in range(d)]
@@ -472,7 +477,7 @@ def emit_mhd_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) 
     """Emit standalone ISO C99 for 1D conservative Rusanov `MHD1D`."""
     sol = adapter.solver
     n = int(sol.n)
-    steps = max(1, int(round(stop_t / dt)))
+    steps = exact_step_count(stop_t, dt)
     periodic = 1 if sol.boundary == "periodic" else 0
     omp = omp_for(openmp)
 
@@ -574,7 +579,7 @@ def emit_vlasov_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = Fals
     """Emit standalone ISO C99 for 1D1V Cheng-Knorr `VlasovPoisson1D`."""
     sol = adapter.solver
     nx, nv = int(sol.nx), int(sol.nv)
-    steps = max(1, int(round(stop_t / dt)))
+    steps = exact_step_count(stop_t, dt)
     omp = omp_for(openmp)
 
     code = f"""/* Standalone ISO C99 1D1V Cheng-Knorr Semi-Lagrangian Vlasov-Poisson kernel for {adapter.name} ({nx}x{nv}) */
@@ -696,7 +701,7 @@ def emit_acoustic_3d_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool =
     sol = adapter.solver
     nx, ny, nz = int(sol.nx), int(sol.ny), int(sol.nz)
     n = nx * ny * nz
-    steps = max(1, int(round(stop_t / dt)))
+    steps = exact_step_count(stop_t, dt)
     bc_code = int(sol._bc_code)
     solid = [1 if sol.solid_mask[k] else 0 for k in range(n)]
     sponge_idx = [int(k) for k, _ in (sol._sponge or ())]
@@ -816,7 +821,7 @@ def emit_maxwell_3d_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = 
     sol = adapter.solver
     nx, ny, nz = int(sol.nx), int(sol.ny), int(sol.nz)
     n = nx * ny * nz
-    steps = max(1, int(round(stop_t / dt)))
+    steps = exact_step_count(stop_t, dt)
     bc_map = {"pec": 0, "periodic": 1, "absorbing": 2}
     bc_code = bc_map.get(sol.boundary, 0)
     pec_mask = [1 if flag else 0 for flag in (sol.pec_mask or ())]
@@ -948,7 +953,7 @@ def emit_bridge_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = Fals
     """Emit standalone ISO C99 for Discrete <-> Continuous `bridge` adapters (`spring_wave` + `gas_fluid` + `charge_pic`)."""
     bkind = str(getattr(adapter, "bridge_kind", "spring_wave"))
     sol = adapter.solver
-    steps = max(1, int(round(stop_t / dt)))
+    steps = exact_step_count(stop_t, dt)
     omp = omp_for(openmp)
 
     if bkind == "spring_wave":
@@ -1082,7 +1087,7 @@ def emit_coupled_elastic_acoustic_c(
     anx, any_ = int(ac.nx), int(ac.ny)
     en_n = enx * eny
     an_n = anx * any_
-    steps = max(1, int(round(stop_t / dt)))
+    steps = exact_step_count(stop_t, dt)
     two_way = 1 if couple.two_way else 0
     strength = float(couple.strength)
     omp = omp_for(openmp)

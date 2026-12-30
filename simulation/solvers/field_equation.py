@@ -545,8 +545,13 @@ class FieldEquations:
             if self.N <= 2500:
                 if not hasattr(self, "field_frames"):
                     self.field_frames = []
-                if len(self.field_frames) < 48:
-                    self.field_frames.append((float(self.t), [float(v) for v in self.y[:self.N]]))
+                if len(self.field_frames) < 64:
+                    pick_b = 0
+                    for _bi, (_bk, _bn) in enumerate(getattr(self, "blocks", ()) or ()):
+                        if _bk == "value":
+                            pick_b = _bi
+                    off_b = pick_b * self.N
+                    self.field_frames.append((float(self.t), [float(v) for v in self.y[off_b : off_b + self.N]]))
 
     def step(self, dt):
         self.run_steps(dt, 1)

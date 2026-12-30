@@ -187,8 +187,8 @@ class AcousticWave2D:
             raise ValueError(f"backend must be 'auto' or 'python' (got {backend!r})")
         self.nx, self.ny = int(nx), int(ny)
         self.lx, self.ly = float(lx), float(ly)
-        self.dx = self.lx / (self.nx - 1 if boundary != "periodic" else self.nx)
-        self.dy = self.ly / (self.ny - 1 if boundary != "periodic" else self.ny)
+        self.dx = self.lx / (self.nx - 1 if boundary == "open" else self.nx)
+        self.dy = self.ly / (self.ny - 1 if boundary == "open" else self.ny)
         self.boundary = boundary
         self._bc_code = _BC_MAP[boundary]
         self.damping = float(damping)
@@ -457,9 +457,9 @@ class AcousticWave3D:
             raise FieldWorldError("A10.38", f"boundary must be one of {sorted(_BC_MAP)}, got {boundary!r}")
         self.nx, self.ny, self.nz = int(nx), int(ny), int(nz)
         self.lx, self.ly, self.lz = float(lx), float(ly), float(lz)
-        self.dx = self.lx / (self.nx if boundary == "periodic" else self.nx - 1)
-        self.dy = self.ly / (self.ny if boundary == "periodic" else self.ny - 1)
-        self.dz = self.lz / (self.nz if boundary == "periodic" else self.nz - 1)
+        self.dx = self.lx / (self.nx - 1 if boundary == "open" else self.nx)
+        self.dy = self.ly / (self.ny - 1 if boundary == "open" else self.ny)
+        self.dz = self.lz / (self.nz - 1 if boundary == "open" else self.nz)
         self.boundary = boundary
         self._bc_code = _BC_MAP[boundary]
         self.c0 = float(sound_speed)

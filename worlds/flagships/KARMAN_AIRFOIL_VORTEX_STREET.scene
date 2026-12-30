@@ -4,7 +4,7 @@ scene "Karman Airfoil Vortex Street (128x128 CFD)"
 
 tier 10
 axes 3
-step 0.002 s
+step 0.001 s
 stop at 2.4 s
 
 fluid_box WindTunnel

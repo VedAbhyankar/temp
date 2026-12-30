@@ -465,36 +465,70 @@ def _frames_to_js_payload(frames: list[Any], scene: Any = None) -> dict[str, Any
                         comp_name = str(fw.components[0])
                         arr = [float(x) for x in fw.f[:n_pts]]
                     elif hasattr(fw, "y") and hasattr(fw, "blocks") and fw.blocks:
+                        pick = None
                         for bi, (bkind, cname) in enumerate(fw.blocks):
                             if bkind == "value":
-                                comp_name = str(cname)
-                                arr = [float(x) for x in fw.y[bi * n_pts : (bi + 1) * n_pts]]
-                                break
+                                pick = (bi, str(cname))
+                        if pick is not None:
+                            bi, comp_name = pick
+                            arr = [float(x) for x in fw.y[bi * n_pts : (bi + 1) * n_pts]]
                     if arr:
                         ff_fw = getattr(fw, "field_frames", None)
+                        extra_frames: list[list[list[float]]] = []
+                        extra_labels: list[str] = []
                         if ff_fw:
-                            stride = max(1, len(ff_fw) // 48)
+                            stride = max(1, len(ff_fw) // 64)
                             sub_fw = list(ff_fw[::stride])
                             if sub_fw[-1] is not ff_fw[-1]:
                                 sub_fw.append(ff_fw[-1])
                             fw_times = [round(float(t_f), 6) for t_f, _ in sub_fw]
-                            fw_frames = [[round(float(v), 5) for v in fr[: nx * ny]] for _, fr in sub_fw]
+                            first_pay = sub_fw[0][1]
+                            if first_pay and isinstance(first_pay[0], (list, tuple)):
+                                fw_frames = [
+                                    [round(float(v), 5) for v in fr[0][: nx * ny]] for _, fr in sub_fw
+                                ]
+                                n_comps = len(first_pay)
+                                comps_all = [str(c) for c in (getattr(fw, "components", ()) or ())]
+                                for ci in range(1, n_comps):
+                                    extra_frames.append(
+                                        [
+                                            [round(float(v), 5) for v in fr[ci][: nx * ny]]
+                                            for _, fr in sub_fw
+                                        ]
+                                    )
+                                    extra_labels.append(
+                                        comps_all[ci] if ci < len(comps_all) else f"field_{ci}"
+                                    )
+                            else:
+                                fw_frames = [
+                                    [round(float(v), 5) for v in fr[: nx * ny]] for _, fr in sub_fw
+                                ]
                         else:
                             raw_t = getattr(fw, "t", getattr(scene, "_time", 0.0))
                             t_now = float(raw_t.value) if hasattr(raw_t, "value") else (float(raw_t) if raw_t is not None else 0.0)
                             fw_times = [round(t_now, 6)]
                             fw_frames = [[round(v, 5) for v in arr[: nx * ny]]]
+                        domain_lo_hi = (
+                            [float(grid.lo[0]), float(grid.hi[0])]
+                            if grid is not None and getattr(grid, "lo", None) is not None and getattr(grid, "hi", None) is not None
+                            else [-1.0, 1.0]
+                        )
+                        has_neg = any(v < -1e-9 for fr in fw_frames for v in fr)
                         field_anim = {
                             "name": f"{fname}.{comp_name}" if comp_name else str(fname),
                             "kind": "field_world",
                             "field_label": comp_name or "field amplitude",
-                            "diverging": True,
+                            "diverging": bool(has_neg),
                             "nx": nx,
                             "ny": ny,
+                            "domain": domain_lo_hi,
                             "solid_mask": None,
                             "times": fw_times,
                             "frames": fw_frames,
                         }
+                        if extra_frames:
+                            field_anim["extra_frames"] = extra_frames
+                            field_anim["extra_labels"] = extra_labels
                         break
                 if field_anim is not None:
                     break
@@ -774,13 +808,16 @@ _ASINH_5 = math.asinh(5.0)
 
 
 def _fmt_ans_short(val: Any) -> str:
-    if isinstance(val, dict) and "value" in val and isinstance(val["value"], (int, float)):
-        v = float(val["value"])
-        if v == 0.0:
-            return "0"
-        if abs(v) >= 1e4 or abs(v) < 1e-2:
-            return f"{v:.3E}"
-        return f"{v:.5g}"
+    if isinstance(val, dict):
+        if val.get("kind") == "series" and isinstance(val.get("v_end"), (int, float)):
+            return _fmt_ans_short({"value": val["v_end"]})
+        if "value" in val and isinstance(val["value"], (int, float)):
+            v = float(val["value"])
+            if v == 0.0:
+                return "0"
+            if abs(v) >= 1e4 or abs(v) < 1e-2:
+                return f"{v:.3E}"
+            return f"{v:.5g}"
     return str(val)[:14]
 
 
@@ -1187,33 +1224,144 @@ def _render_hd_dashboard_mp4(
                 if not _emit_frame(buf):
                     break
         else:
-            # 1D field / Bloch / multi-body HD fallback with full dashboard chrome
-            palette = [(56, 189, 248), (244, 114, 182), (52, 211, 153), (251, 191, 36), (167, 139, 250)]
+            # 1D multi-component field (with optional coupled bodies) or multi-body orbital HD renderer
+            palette = [(56, 189, 248), (251, 191, 36), (244, 114, 182), (52, 211, 153), (167, 139, 250)]
             xs = [pt[0] for b in bodies for pt in series.get(b, ())]
             ys = [pt[1] for b in bodies for pt in series.get(b, ())]
             min_x, max_x = (min(xs), max(xs)) if xs else (-1.0, 1.0)
             min_y, max_y = (min(ys), max(ys)) if ys else (-1.0, 1.0)
             span = max(max_x - min_x, max_y - min_y, 1e-6)
             cx_w, cy_w = 0.5 * (min_x + max_x), 0.5 * (min_y + max_y)
-            sc = (vside - 64) / (1.15 * span)
+            sc = (vside - 76) / (1.18 * span)
             nt = max(1, len(times) - 1)
-            for k in range(n_total):
-                frac = k / max(1, n_total - 1)
-                idx = min(nt, int(round(frac * nt)))
-                buf = bytearray(static_bg)
-                if fa and fa.get("frames"):
-                    arr = fa["frames"][min(len(fa["frames"]) - 1, int(round(frac * (len(fa["frames"]) - 1))))]
-                    pk = max((abs(v) for fr in fa["frames"] for v in fr), default=1e-9) or 1e-9
-                    mid_y = vy + vside // 2
-                    _draw_line(buf, w, h, vx + 16, mid_y, vx + vside - 16, mid_y, (45, 58, 82))
+            # Precompute subtle coordinate grid on viewport for crisp spatial scale
+            for gi in range(1, 6):
+                gx_l = vx + (vside * gi) // 6
+                gy_l = vy + (vside * gi) // 6
+                _fill_rect(static_bg, w, h, gx_l, vy, gx_l + 1, vy + vside, (18, 26, 42))
+                _fill_rect(static_bg, w, h, vx, gy_l, vx + vside, gy_l + 1, (18, 26, 42))
+
+            if fa and fa.get("frames"):
+                f_frames = fa["frames"]
+                ex_frames = fa.get("extra_frames") or []
+                ex_labels = fa.get("extra_labels") or []
+                dom = fa.get("domain") or [-1.0, 1.0]
+                dom_lo, dom_hi = float(dom[0]), float(dom[1])
+                dom_span = max(1e-9, dom_hi - dom_lo)
+                all_vals = [abs(v) for fr in f_frames for v in fr]
+                for ef in ex_frames:
+                    all_vals.extend(abs(v) for fr in ef for v in fr)
+                pk = max(all_vals, default=1e-9) or 1e-9
+                mid_y = vy + vside // 2
+                f_peaks = [max((abs(v) for v in fr), default=0.0) for fr in f_frames]
+                fp_max = max(f_peaks) or 1.0
+                # Legend for fields & coupled bodies (below card header ending at y=318)
+                _draw_text(static_bg, w, h, rx0 + 18, 323, f"PRIMARY: {str(fa.get('field_label', 'PHI')).upper()[:12]}", palette[0], scale=1)
+                if ex_frames:
+                    _draw_text(static_bg, w, h, rx0 + 210, 323, f"COUPLED: {str(ex_labels[0] if ex_labels else 'PSI').upper()[:12]}", palette[1], scale=1)
+                # Body y-extent scaling for overlay
+                b_ymax = max((abs(v) for b in bodies for _, v in series.get(b, ())), default=1.0) or 1.0
+                for k in range(n_total):
+                    frac = k / max(1, n_total - 1)
+                    fi = min(len(f_frames) - 1, int(round(frac * (len(f_frames) - 1))))
+                    arr = f_frames[fi]
+                    buf = bytearray(static_bg)
+                    # Horizontal baseline
+                    _fill_rect(buf, w, h, vx + 14, mid_y, vx + vside - 14, mid_y + 1, (54, 72, 102))
+                    # Soft translucent-look filled area under primary wave
+                    for i_a in range(0, len(arr)):
+                        px_a = vx + 18 + int((i_a / max(1, len(arr) - 1)) * (vside - 36))
+                        py_a = mid_y - int((arr[i_a] / pk) * (vside * 0.36))
+                        y_lo_f, y_hi_f = (py_a, mid_y) if py_a < mid_y else (mid_y, py_a)
+                        for py_f in range(max(vy + 4, y_lo_f), min(vy + vside - 4, y_hi_f), 2):
+                            _set_px(buf, w, h, px_a, py_f, (18, 62, 98))
+                    # Thick primary wave line
                     prev_pt = None
                     for i_a, v_a in enumerate(arr):
-                        px_a = vx + 16 + int((i_a / max(1, len(arr) - 1)) * (vside - 32))
-                        py_a = mid_y - int((v_a / pk) * (vside * 0.40))
+                        px_a = vx + 18 + int((i_a / max(1, len(arr) - 1)) * (vside - 36))
+                        py_a = mid_y - int((v_a / pk) * (vside * 0.36))
                         if prev_pt is not None:
-                            _draw_line(buf, w, h, prev_pt[0], prev_pt[1], px_a, py_a, (56, 189, 248))
+                            _draw_line(buf, w, h, prev_pt[0], prev_pt[1], px_a, py_a, palette[0])
+                            _draw_line(buf, w, h, prev_pt[0], prev_pt[1] + 1, px_a, py_a + 1, palette[0])
                         prev_pt = (px_a, py_a)
-                else:
+                    # Secondary coupled field waveform(s)
+                    for ei, ef in enumerate(ex_frames[:2]):
+                        ef_arr = ef[min(len(ef) - 1, fi)]
+                        ecol = palette[(ei + 1) % len(palette)]
+                        prev_e = None
+                        for i_e, v_e in enumerate(ef_arr):
+                            px_e = vx + 18 + int((i_e / max(1, len(ef_arr) - 1)) * (vside - 36))
+                            py_e = mid_y - int((v_e / pk) * (vside * 0.36))
+                            if prev_e is not None:
+                                _draw_line(buf, w, h, prev_e[0], prev_e[1], px_e, py_e, ecol)
+                                _draw_line(buf, w, h, prev_e[0], prev_e[1] + 1, px_e, py_e + 1, ecol)
+                            prev_e = (px_e, py_e)
+                    # Overlay coupled bodies directly on the wavefield domain
+                    if bodies and times:
+                        bidx = min(nt, int(round(frac * nt)))
+                        for bi, b in enumerate(bodies):
+                            pts = series.get(b, ())
+                            if not pts:
+                                continue
+                            bcol = palette[(bi + 2) % len(palette)]
+                            prev_bp = None
+                            for j_b in range(max(0, bidx - 28), min(bidx + 1, len(pts))):
+                                bx_n = (pts[j_b][0] - dom_lo) / dom_span
+                                px_b = vx + 18 + int(max(0.0, min(1.0, bx_n)) * (vside - 36))
+                                py_b = mid_y - int((pts[j_b][1] / b_ymax) * (vside * 0.34))
+                                if prev_bp is not None:
+                                    _draw_line(buf, w, h, prev_bp[0], prev_bp[1], px_b, py_b, bcol)
+                                prev_bp = (px_b, py_b)
+                            if prev_bp is not None:
+                                _draw_circle_ring(buf, w, h, prev_bp[0], prev_bp[1], 8, bcol, thick=2)
+                                _fill_rect(buf, w, h, prev_bp[0] - 4, prev_bp[1] - 4, prev_bp[0] + 5, prev_bp[1] + 5, (248, 250, 252))
+                                _draw_text(buf, w, h, prev_bp[0] + 10, prev_bp[1] - 4, str(b)[:6].upper(), bcol, scale=1)
+                    # Card 1 oscilloscope: body y(t) traces if bodies exist, else field peak envelope
+                    if bodies and times:
+                        for bi, b in enumerate(bodies[:3]):
+                            pts = series.get(b, ())
+                            bcol = palette[(bi + 2) % len(palette)]
+                            prev_o = None
+                            for j_o in range(len(pts)):
+                                px_o = ox0 + int((j_o / max(1, len(pts) - 1)) * (ow - 1))
+                                py_o = oy0 + oh // 2 - int((pts[j_o][1] / b_ymax) * (oh * 0.42))
+                                if prev_o is not None:
+                                    _draw_line(buf, w, h, prev_o[0], prev_o[1], px_o, py_o, bcol)
+                                prev_o = (px_o, py_o)
+                    else:
+                        prev_o = None
+                        for j_f, fpv in enumerate(f_peaks):
+                            px_o = ox0 + int((j_f / max(1, len(f_peaks) - 1)) * (ow - 1))
+                            py_o = oy0 + oh - 8 - int((fpv / fp_max) * (oh - 20))
+                            if prev_o is not None:
+                                _draw_line(buf, w, h, prev_o[0], prev_o[1], px_o, py_o, palette[0])
+                            prev_o = (px_o, py_o)
+                    ph_x = ox0 + int(frac * (ow - 1))
+                    _fill_rect(buf, w, h, ph_x, oy0, ph_x + 2, oy0 + oh, (248, 250, 252))
+                    # Card 2 live peak bar gauges
+                    cur_pk1 = max((abs(v) for v in arr), default=0.0)
+                    _draw_text(buf, w, h, rx0 + 18, 344, f"FIELD PEAK: {cur_pk1:.4G} / {pk:.4G}", palette[0], scale=1)
+                    _fill_rect(buf, w, h, rx0 + 18, 358, rx0 + 520, 372, (24, 34, 54))
+                    _fill_rect(buf, w, h, rx0 + 18, 358, rx0 + 18 + int(502 * max(0.02, min(1.0, cur_pk1 / pk))), 372, palette[0])
+                    if ex_frames:
+                        cur_pk2 = max((abs(v) for v in ex_frames[0][min(len(ex_frames[0]) - 1, fi)]), default=0.0)
+                        _draw_text(buf, w, h, rx0 + 18, 386, f"COUPLED PK: {cur_pk2:.4G} / {pk:.4G}", palette[1], scale=1)
+                        _fill_rect(buf, w, h, rx0 + 18, 400, rx0 + 520, 414, (24, 34, 54))
+                        _fill_rect(buf, w, h, rx0 + 18, 400, rx0 + 18 + int(502 * max(0.02, min(1.0, cur_pk2 / pk))), 414, palette[1])
+                    if bodies:
+                        _draw_text(buf, w, h, rx0 + 18, 428, f"TWO-WAY BODIES: {len(bodies)} COUPLED", (52, 211, 153), scale=1)
+                    t_cur = frac * t_end
+                    clk_txt = f"T = {t_cur * 1000.0:.2f} MS" if t_end < 0.5 else f"T = {t_cur:.3f} S"
+                    _draw_text(buf, w, h, 1244 - len(clk_txt) * 12, 20, clk_txt, (248, 250, 252), scale=2)
+                    _fill_rect(buf, w, h, 38, 674, 38 + int(1204 * frac), 680, (56, 189, 248))
+                    if not _emit_frame(buf):
+                        break
+            else:
+                b_coord_max = max((abs(v) for b in bodies for pt in series.get(b, ()) for v in pt), default=1.0) or 1.0
+                for k in range(n_total):
+                    frac = k / max(1, n_total - 1)
+                    idx = min(nt, int(round(frac * nt)))
+                    buf = bytearray(static_bg)
                     for bi, b in enumerate(bodies):
                         col = palette[bi % len(palette)]
                         pts = series.get(b, ())
@@ -1223,15 +1371,38 @@ def _render_hd_dashboard_mp4(
                             py_b = vy + vside // 2 - int((pts[j][1] - cy_w) * sc)
                             if prev_pt is not None:
                                 _draw_line(buf, w, h, prev_pt[0], prev_pt[1], px_b, py_b, col)
+                                _draw_line(buf, w, h, prev_pt[0] + 1, prev_pt[1], px_b + 1, py_b, col)
                             prev_pt = (px_b, py_b)
                         if prev_pt is not None:
-                            _fill_rect(buf, w, h, prev_pt[0] - 4, prev_pt[1] - 4, prev_pt[0] + 5, prev_pt[1] + 5, col)
-                t_cur = frac * t_end
-                clk_txt = f"T = {t_cur * 1000.0:.2f} MS" if t_end < 0.5 else f"T = {t_cur:.3f} S"
-                _draw_text(buf, w, h, 1244 - len(clk_txt) * 12, 20, clk_txt, (248, 250, 252), scale=2)
-                _fill_rect(buf, w, h, 38, 674, 38 + int(1204 * frac), 680, (56, 189, 248))
-                if not _emit_frame(buf):
-                    break
+                            _draw_circle_ring(buf, w, h, prev_pt[0], prev_pt[1], 10, col, thick=2)
+                            _fill_rect(buf, w, h, prev_pt[0] - 4, prev_pt[1] - 4, prev_pt[0] + 5, prev_pt[1] + 5, (248, 250, 252))
+                            _draw_text(buf, w, h, prev_pt[0] + 12, prev_pt[1] - 4, str(b)[:8].upper(), col, scale=1)
+                        # Card 1: x(t) coordinate oscilloscope trace
+                        prev_o = None
+                        stride_o = max(1, len(pts) // 240)
+                        pts_s = pts[::stride_o]
+                        for j_o, pt_o in enumerate(pts_s):
+                            px_o = ox0 + int((j_o / max(1, len(pts_s) - 1)) * (ow - 1))
+                            py_o = oy0 + oh // 2 - int((pt_o[0] / b_coord_max) * (oh * 0.42))
+                            if prev_o is not None:
+                                _draw_line(buf, w, h, prev_o[0], prev_o[1], px_o, py_o, col)
+                            prev_o = (px_o, py_o)
+                        # Card 2: live radial distance from origin bar
+                        if pts and idx < len(pts):
+                            r_cur = math.hypot(pts[idx][0], pts[idx][1])
+                            by_m = 330 + bi * 38
+                            if by_m < 446:
+                                _draw_text(buf, w, h, rx0 + 18, by_m, f"{str(b).upper()[:10]} R={r_cur:.3F} M", col, scale=1)
+                                _fill_rect(buf, w, h, rx0 + 18, by_m + 12, rx0 + 520, by_m + 24, (24, 34, 54))
+                                _fill_rect(buf, w, h, rx0 + 18, by_m + 12, rx0 + 18 + int(502 * max(0.02, min(1.0, r_cur / (1.5 * b_coord_max)))), by_m + 24, col)
+                    ph_x = ox0 + int(frac * (ow - 1))
+                    _fill_rect(buf, w, h, ph_x, oy0, ph_x + 2, oy0 + oh, (248, 250, 252))
+                    t_cur = frac * t_end
+                    clk_txt = f"T = {t_cur * 1000.0:.2f} MS" if t_end < 0.5 else f"T = {t_cur:.3f} S"
+                    _draw_text(buf, w, h, 1244 - len(clk_txt) * 12, 20, clk_txt, (248, 250, 252), scale=2)
+                    _fill_rect(buf, w, h, 38, 674, 38 + int(1204 * frac), 680, (56, 189, 248))
+                    if not _emit_frame(buf):
+                        break
 
         proc.stdin.close()
         proc.stdin = None

@@ -1,0 +1,41 @@
+scene "Emergent Three-Body Gravitational Scattering Choreography"
+  description "Non-integrable planar three-body mutual softened gravitational scattering system (zero closed-form solution) exhibiting close hyperbolic encounters, momentum transfer, and chaotic orbital choreography evolved via 4th-order symplectic Yoshida integrator."
+  no_evidence "first-principles non-integrable three-body gravitational scattering experiment"
+
+tier 10
+
+let G_eff = 1.0 m^3/(kg s^2)
+let eps2 = 0.06 m^2
+let m1 = 3.2 kg
+let m2 = 2.1 kg
+let m3 = 1.4 kg
+
+axes 2
+step 0.004 s
+theory newtonian
+  integrator yoshida4
+
+body Alpha
+  mass m1
+  place (-1.4 m, 0.25 m)
+  velocity (0.35 m/s, 0.92 m/s)
+
+body Beta
+  mass m2
+  place (1.1 m, -0.55 m)
+  velocity (-0.42 m/s, -0.68 m/s)
+
+body Gamma
+  mass m3
+  place (0.25 m, 1.35 m)
+  velocity (0.18 m/s, -0.58 m/s)
+
+potential grav_ab = -G_eff * m1 * m2 / sqrt(distance(Alpha, Beta)^2 + eps2)
+potential grav_bc = -G_eff * m2 * m3 / sqrt(distance(Beta, Gamma)^2 + eps2)
+potential grav_ca = -G_eff * m3 * m1 / sqrt(distance(Gamma, Alpha)^2 + eps2)
+
+stop at 3.2 s
+
+ask alpha_speed = sqrt(Alpha.v.x^2 + Alpha.v.y^2)
+ask beta_speed = sqrt(Beta.v.x^2 + Beta.v.y^2)
+ask gamma_speed = sqrt(Gamma.v.x^2 + Gamma.v.y^2)

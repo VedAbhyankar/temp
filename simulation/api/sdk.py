@@ -612,9 +612,11 @@ def run_scene(
     folder: str | Path | None = None,
     backend: str = "reference",
 ) -> RunResult:
-    """Compile and run a `.scene` program on `reference` or `emitted-py`."""
-    if backend not in ("reference", "emitted-py"):
-        raise ValueError(f"backend must be 'reference' or 'emitted-py', got {backend!r}")
+    """Compile and run a `.scene` program on `reference`, `emitted-py`, `c99`, or `c99-omp`."""
+    if backend not in ("reference", "emitted-py", "c99", "c99-omp"):
+        raise ValueError(
+            f"backend must be 'reference', 'emitted-py', 'c99', or 'c99-omp', got {backend!r}"
+        )
     compiled = compile_scene(source, file=file, folder=folder)
     if not compiled.ok:
         return RunResult(
@@ -625,6 +627,77 @@ def run_scene(
             report=compiled.report or compiled.lowering_reason,
         )
     form = compiled._checked.form
+    if backend in ("c99", "c99-omp"):
+        import re as _re
+        import shutil as _shutil
+        import subprocess as _subprocess
+
+        em = emit_scene(source, file=file, folder=folder, target=backend)
+        if not em.ok or not em.source_code:
+            return RunResult(
+                ok=False,
+                file=file,
+                backend=backend,
+                report=f"c99 emission failed: {em.reason}",
+            )
+        cc = _shutil.which("cc") or _shutil.which("clang") or _shutil.which("gcc")
+        if not cc:
+            return RunResult(
+                ok=False,
+                file=file,
+                backend=backend,
+                report="no C99 compiler (cc/clang/gcc) found on PATH",
+            )
+        with tempfile.TemporaryDirectory(prefix="pes_c99_") as tmp:
+            src_c = Path(tmp) / "kernel.c"
+            bin_p = Path(tmp) / "kernel"
+            src_c.write_text(em.source_code, encoding="utf-8")
+            cmd = [cc, "-O3", "-std=c99", str(src_c), "-o", str(bin_p), "-lm"]
+            if backend == "c99-omp":
+                cmd.insert(2, "-fopenmp")
+            comp = _subprocess.run(cmd, capture_output=True, text=True)
+            if comp.returncode != 0 and backend == "c99-omp":
+                cmd_no_omp = [cc, "-O3", "-std=c99", str(src_c), "-o", str(bin_p), "-lm"]
+                comp = _subprocess.run(cmd_no_omp, capture_output=True, text=True)
+            if comp.returncode != 0:
+                return RunResult(
+                    ok=False,
+                    file=file,
+                    backend=backend,
+                    report=f"C99 compile failed: {(comp.stderr or comp.stdout)[:500]}",
+                )
+            run_p = _subprocess.run([str(bin_p)], capture_output=True, text=True, timeout=60)
+            if run_p.returncode != 0:
+                return RunResult(
+                    ok=False,
+                    file=file,
+                    backend=backend,
+                    report=f"C99 run failed (rc={run_p.returncode}): {run_p.stderr[:400]}",
+                )
+            out_txt = (run_p.stdout or "").strip()
+            m_kv = dict(_re.findall(r"([a-zA-Z_][a-zA-Z0-9_]*)=([^\s]+)", out_txt))
+            steps_val = int(m_kv.get("steps", em.instruction_count))
+            t_val = float(m_kv.get("t", 0.0))
+            observables: dict[str, dict[str, Any]] = {}
+            ans_rows: list[dict[str, Any]] = []
+            for key_n in ("energy", "metric"):
+                if key_n in m_kv:
+                    val_f = float(m_kv[key_n])
+                    observables[key_n] = {"value": val_f, "label": "native-c99"}
+                    ans_rows.append(
+                        {"name": key_n, "ok": True, "label": "native-c99", "value": val_f}
+                    )
+            return RunResult(
+                ok=True,
+                file=file,
+                backend=backend,
+                stopped=True,
+                stop=f"stop at {t_val:.10g} s",
+                steps=steps_val,
+                answers=ans_rows,
+                observables=observables,
+                report=out_txt,
+            )
     if backend == "emitted-py":
         try:
             made = language_emit.emit_form(form, Path(file).stem or "world")
