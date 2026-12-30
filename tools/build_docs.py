@@ -611,7 +611,12 @@ def _build_index(metrics: dict[str, Any]) -> str:
         <div class="card">
           <div class="meta">docs/book/</div>
           <h3>Volume I Graduate Monograph</h3>
-          <p>Self-contained graduate textbook (<a href="../book/index.html">45 HTML chapters</a> and <code>docs/book/latex/volume1.tex</code>) with formal proofs, worked numerical examples, interactive applets, and problems.</p>
+          <p>Self-contained graduate textbook (<a href="../book/index.html">42-chapter monograph</a> and <code>docs/book/latex/volume1.tex</code>) with formal proofs, worked numerical examples, interactive applets, and problems.</p>
+        </div>
+        <div class="card" style="border-color:var(--accent);background:var(--accent-soft);">
+          <div class="meta">Interactive Learning</div>
+          <h3>Engine Labs &amp; Visual Block Studio</h3>
+          <p>Explore 7 hands-on <a href="codebase.html#tab=labs"><strong>Interactive Engine Labs</strong></a> (intervals, Euler&ndash;Lagrange, Yoshida-4 vs RK4, MAC projection, Yee CFL, quantum tunneling) or build worlds visually in the <a href="../../web/wasm/index.html"><strong>Scratch-Style WebAssembly Studio</strong></a>.</p>
         </div>
         <div class="card">
           <div class="meta">docs/lab/guide/</div>

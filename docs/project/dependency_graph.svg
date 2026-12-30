@@ -8,7 +8,7 @@
   </marker>
 </defs>
 <text x="60" y="42" font-size="24" font-weight="600" fill="#111827">Physics Engine — Repository File Dependency Graph (A → B iff B imports A)</text>
-<text x="60" y="70" font-size="13" fill="#4b5563">1249 files across 58 circled module subgraphs | 5194 directed file-to-file import edges | 1 import cycles (0 in mathematics/, physics/, simulation/solvers/)</text>
+<text x="60" y="70" font-size="13" fill="#4b5563">1250 files across 58 circled module subgraphs | 5195 directed file-to-file import edges | 1 import cycles (0 in mathematics/, physics/, simulation/solvers/)</text>
 <text x="60" y="98" font-size="14" font-weight="600" fill="#1f2937">LAYER 0: mathematics/</text>
 <text x="720" y="98" font-size="14" font-weight="600" fill="#1f2937">LAYER 1: physics/ (TIER DAG)</text>
 <text x="1620" y="98" font-size="14" font-weight="600" fill="#1f2937">LAYER 2: simulation/ (solvers/, numrel/, api/, language/, mixins/, datasets/, presets/)</text>
@@ -129,7 +129,7 @@
   <rect x="2740" y="2505.0" width="820" height="98" rx="16" ry="16" fill="#f7f7f7" stroke="#525252" stroke-width="1.2" stroke-dasharray="5,3"/>
   <text x="2754" y="2524.0" font-size="12" font-weight="600" fill="#525252">tools/numrel (7)</text>
   <rect x="2740" y="2625.0" width="820" height="76" rx="16" ry="16" fill="#f7f7f7" stroke="#525252" stroke-width="1.2" stroke-dasharray="5,3"/>
-  <text x="2754" y="2644.0" font-size="12" font-weight="600" fill="#525252">tools/docs_site (4)</text>
+  <text x="2754" y="2644.0" font-size="12" font-weight="600" fill="#525252">tools/docs_site (5)</text>
 </g>
 <g id="file-edges" fill="none">
   <path data-src="figures/lib/__init__.py" data-dst="figures/forces_add/make.py" d="M2824.0,1132.0 Q2824.0,1143.0 2824.0,1176.0" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
@@ -3544,7 +3544,7 @@
   <path data-src="simulation/language/__init__.py" data-dst="tools/bench/migrate.py" d="M1797.0,511.5 C2287.6,511.5 2597.4,1832.0 3088.0,1832.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/__init__.py" data-dst="tools/book/book_checks.py" d="M1797.0,511.5 C2337.7,511.5 2679.3,2280.0 3220.0,2280.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/__init__.py" data-dst="tools/book_figures/emitted_runs.py" d="M1797.0,511.5 C2427.0,511.5 2825.0,1334.5 3455.0,1334.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
-  <path data-src="simulation/language/__init__.py" data-dst="tools/docs_site/language_explorer.py" d="M1797.0,511.5 C2287.6,511.5 2597.4,2662.0 3088.0,2662.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
+  <path data-src="simulation/language/__init__.py" data-dst="tools/docs_site/language_explorer.py" d="M1797.0,511.5 C2337.7,511.5 2679.3,2662.0 3220.0,2662.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/__init__.py" data-dst="tools/figures_cli/phase_gallery.py" d="M1797.0,511.5 C2287.6,511.5 2597.4,2160.0 3088.0,2160.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/__init__.py" data-dst="tools/language/augment_training_data.py" d="M1797.0,511.5 C2383.7,511.5 2754.3,1516.5 3341.0,1516.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/__init__.py" data-dst="tools/language/build_master_corpus.py" d="M1797.0,511.5 C2424.0,511.5 2820.0,1516.5 3447.0,1516.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
@@ -3710,7 +3710,7 @@
   <path data-src="simulation/language/codegen/__init__.py" data-dst="simulation/language/codegen/emit_targets.py" d="M2115.0,528.5 Q1956.0,527.5 1797.0,562.5" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
   <path data-src="simulation/language/codegen/__init__.py" data-dst="simulation/language/pipeline.py" d="M2115.0,528.5 Q2062.0,502.0 2009.0,511.5" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
   <path data-src="simulation/language/codegen/__init__.py" data-dst="tools/book_figures/emitted_runs.py" d="M2115.0,528.5 C2624.2,528.5 2945.8,1334.5 3455.0,1334.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
-  <path data-src="simulation/language/codegen/__init__.py" data-dst="tools/docs_site/language_explorer.py" d="M2115.0,528.5 C2484.7,528.5 2718.3,2662.0 3088.0,2662.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
+  <path data-src="simulation/language/codegen/__init__.py" data-dst="tools/docs_site/language_explorer.py" d="M2115.0,528.5 C2534.9,528.5 2800.1,2662.0 3220.0,2662.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/codegen/__init__.py" data-dst="tools/language/emit_check.py" d="M2115.0,528.5 C2419.8,528.5 2612.2,1533.5 2917.0,1533.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/codegen/__init__.py" data-dst="tools/language/judge_scenes.py" d="M2115.0,528.5 C2500.3,528.5 2743.7,1533.5 3129.0,1533.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/codegen/__init__.py" data-dst="tools/language/verify_all_stages.py" d="M2115.0,528.5 C2540.6,528.5 2809.4,1550.5 3235.0,1550.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
@@ -3720,7 +3720,7 @@
   <path data-src="simulation/language/codegen/emit.py" data-dst="simulation/language/pipeline.py" d="M2221.0,528.5 Q2115.0,502.0 2009.0,511.5" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
   <path data-src="simulation/language/codegen/emit.py" data-dst="simulation/spacetime/black_hole_image.py" d="M2221.0,528.5 C2225.2,528.5 2227.8,917.0 2232.0,917.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/codegen/emit.py" data-dst="tools/book_figures/emitted_runs.py" d="M2221.0,528.5 C2689.9,528.5 2986.1,1334.5 3455.0,1334.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
-  <path data-src="simulation/language/codegen/emit.py" data-dst="tools/docs_site/language_explorer.py" d="M2221.0,528.5 C2550.5,528.5 2758.5,2662.0 3088.0,2662.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
+  <path data-src="simulation/language/codegen/emit.py" data-dst="tools/docs_site/language_explorer.py" d="M2221.0,528.5 C2600.6,528.5 2840.4,2662.0 3220.0,2662.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/codegen/emit.py" data-dst="tools/language/emit_check.py" d="M2221.0,528.5 C2485.5,528.5 2652.5,1533.5 2917.0,1533.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/codegen/emit.py" data-dst="tools/language/judge_scenes.py" d="M2221.0,528.5 C2566.0,528.5 2784.0,1533.5 3129.0,1533.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/codegen/emit.py" data-dst="tools/language/verify_all_stages.py" d="M2221.0,528.5 C2606.3,528.5 2849.7,1550.5 3235.0,1550.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
@@ -3913,7 +3913,7 @@
   <path data-src="simulation/language/lowering/__init__.py" data-dst="simulation/language/stages.py" d="M2221.0,511.5 Q2380.0,527.5 2539.0,579.5" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
   <path data-src="simulation/language/lowering/__init__.py" data-dst="simulation/solvers/action_ir.py" d="M2221.0,511.5 C2140.4,511.5 2089.6,144.5 2009.0,144.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/lowering/__init__.py" data-dst="tools/bench/migrate.py" d="M2221.0,511.5 C2550.5,511.5 2758.5,1832.0 3088.0,1832.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
-  <path data-src="simulation/language/lowering/__init__.py" data-dst="tools/docs_site/language_explorer.py" d="M2221.0,511.5 C2550.5,511.5 2758.5,2662.0 3088.0,2662.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
+  <path data-src="simulation/language/lowering/__init__.py" data-dst="tools/docs_site/language_explorer.py" d="M2221.0,511.5 C2600.6,511.5 2840.4,2662.0 3220.0,2662.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/lowering/__init__.py" data-dst="tools/language/language_parity.py" d="M2221.0,511.5 C2566.0,511.5 2784.0,1516.5 3129.0,1516.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/lowering/__init__.py" data-dst="tools/language/verify_all_stages.py" d="M2221.0,511.5 C2606.3,511.5 2849.7,1550.5 3235.0,1550.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/lowering/__init__.py" data-dst="tools/scene_tools/build.py" d="M2221.0,511.5 C2600.6,511.5 2840.4,1646.0 3220.0,1646.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
@@ -3938,7 +3938,7 @@
   <path data-src="simulation/language/lowering/action.py" data-dst="simulation/language/pipeline.py" d="M1903.0,528.5 Q1956.0,502.0 2009.0,511.5" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
   <path data-src="simulation/language/lowering/action.py" data-dst="tools/language/language_parity.py" d="M1903.0,528.5 C2368.9,528.5 2663.1,1516.5 3129.0,1516.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/lowering/action.py" data-dst="tools/language/verify_all_stages.py" d="M1903.0,528.5 C2409.2,528.5 2728.8,1550.5 3235.0,1550.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
-  <path data-src="simulation/language/lowering/action_view.py" data-dst="tools/docs_site/language_explorer.py" d="M2327.0,579.5 C2616.2,579.5 2798.8,2662.0 3088.0,2662.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
+  <path data-src="simulation/language/lowering/action_view.py" data-dst="tools/docs_site/language_explorer.py" d="M2327.0,579.5 C2666.3,579.5 2880.7,2662.0 3220.0,2662.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/lowering/action_view.py" data-dst="tools/scene_tools/stage.py" d="M2327.0,579.5 C2515.9,579.5 2635.1,1712.0 2824.0,1712.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/lowering/engine_values.py" data-dst="tools/bench/migrate.py" d="M2115.0,596.5 C2484.7,596.5 2718.3,1832.0 3088.0,1832.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/lowering/film.py" data-dst="simulation/language/checker/statements.py" d="M2115.0,545.5 Q2115.0,554.0 2115.0,579.5" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
@@ -3962,7 +3962,7 @@
   <path data-src="simulation/language/lowering/form.py" data-dst="tools/scene_tools/show.py" d="M1797.0,528.5 C2387.9,528.5 2761.1,1690.0 3352.0,1690.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/lowering/handover.py" data-dst="simulation/language/pipeline.py" d="M2221.0,596.5 Q2115.0,536.0 2009.0,511.5" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
   <path data-src="simulation/language/lowering/lower.py" data-dst="simulation/language/pipeline.py" d="M2009.0,562.5 Q2009.0,524.2 2009.0,511.5" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
-  <path data-src="simulation/language/lowering/lower.py" data-dst="tools/docs_site/language_explorer.py" d="M2009.0,562.5 C2419.0,562.5 2678.0,2662.0 3088.0,2662.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
+  <path data-src="simulation/language/lowering/lower.py" data-dst="tools/docs_site/language_explorer.py" d="M2009.0,562.5 C2469.2,562.5 2759.8,2662.0 3220.0,2662.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/lowering/lower.py" data-dst="tools/language/language_parity.py" d="M2009.0,562.5 C2434.6,562.5 2703.4,1516.5 3129.0,1516.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/lowering/lower.py" data-dst="tools/scene_tools/stage.py" d="M2009.0,562.5 C2318.7,562.5 2514.3,1712.0 2824.0,1712.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/lowering/toolchain.py" data-dst="tools/scene_tools/build.py" d="M2115.0,562.5 C2534.9,562.5 2800.1,1646.0 3220.0,1646.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
@@ -3984,7 +3984,7 @@
   <path data-src="simulation/language/pipeline.py" data-dst="tools/bench/migrate.py" d="M2009.0,511.5 C2419.0,511.5 2678.0,1832.0 3088.0,1832.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/pipeline.py" data-dst="tools/book/book_checks.py" d="M2009.0,511.5 C2469.2,511.5 2759.8,2280.0 3220.0,2280.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/pipeline.py" data-dst="tools/book_figures/emitted_runs.py" d="M2009.0,511.5 C2558.5,511.5 2905.5,1334.5 3455.0,1334.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
-  <path data-src="simulation/language/pipeline.py" data-dst="tools/docs_site/language_explorer.py" d="M2009.0,511.5 C2419.0,511.5 2678.0,2662.0 3088.0,2662.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
+  <path data-src="simulation/language/pipeline.py" data-dst="tools/docs_site/language_explorer.py" d="M2009.0,511.5 C2469.2,511.5 2759.8,2662.0 3220.0,2662.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/pipeline.py" data-dst="tools/figures_cli/phase_gallery.py" d="M2009.0,511.5 C2419.0,511.5 2678.0,2160.0 3088.0,2160.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/pipeline.py" data-dst="tools/language/augment_training_data.py" d="M2009.0,511.5 C2515.2,511.5 2834.8,1516.5 3341.0,1516.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="simulation/language/pipeline.py" data-dst="tools/language/build_master_corpus.py" d="M2009.0,511.5 C2555.4,511.5 2900.6,1516.5 3447.0,1516.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
@@ -4893,8 +4893,9 @@
   <path data-src="tools/docs_site/__init__.py" data-dst="tools/build_docs.py" d="M2824.0,2662.0 C3024.6,2662.0 3151.4,1974.0 3352.0,1974.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="tools/docs_site/__init__.py" data-dst="tools/docs_site/codebase_explorer.py" d="M2824.0,2662.0 Q2890.0,2644.0 2956.0,2662.0" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
   <path data-src="tools/docs_site/codebase_explorer.py" data-dst="tools/build_docs.py" d="M2956.0,2662.0 C3106.5,2662.0 3201.5,1974.0 3352.0,1974.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
-  <path data-src="tools/docs_site/language_explorer.py" data-dst="tools/build_docs.py" d="M3088.0,2662.0 C3188.3,2662.0 3251.7,1974.0 3352.0,1974.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
-  <path data-src="tools/docs_site/project_atlas.py" data-dst="tools/docs_site/codebase_explorer.py" d="M3220.0,2662.0 Q3088.0,2644.0 2956.0,2662.0" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
+  <path data-src="tools/docs_site/interactive_labs.py" data-dst="tools/docs_site/codebase_explorer.py" d="M3088.0,2662.0 Q3022.0,2644.0 2956.0,2662.0" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
+  <path data-src="tools/docs_site/language_explorer.py" data-dst="tools/build_docs.py" d="M3220.0,2662.0 C3270.2,2662.0 3301.8,1974.0 3352.0,1974.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
+  <path data-src="tools/docs_site/project_atlas.py" data-dst="tools/docs_site/codebase_explorer.py" d="M3352.0,2662.0 Q3154.0,2644.0 2956.0,2662.0" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.9"/>
   <path data-src="tools/figures_cli/__init__.py" data-dst="tools/book_figures/ch0_marks.py" d="M2824.0,2138.0 C3032.6,2138.0 3164.4,1282.5 3373.0,1282.5" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="tools/figures_cli/__init__.py" data-dst="tools/figlib/_draw.py" d="M2824.0,2138.0 C2874.2,2138.0 2905.8,2422.0 2956.0,2422.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
   <path data-src="tools/figures_cli/__init__.py" data-dst="tools/scene_tools/render.py" d="M2824.0,2138.0 C2924.3,2138.0 2987.7,1690.0 3088.0,1690.0" stroke="#64748b" stroke-opacity="0.065" stroke-width="0.9"/>
@@ -6755,9 +6756,10 @@
   <g class="node" data-id="tools/build_wasm_app.py"><circle cx="2956.0" cy="1996.0" r="2.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/build_wasm_app.py | provides to 0 files | imports 0 files</title></circle><text x="2960.9" y="1998.8" font-size="8.5" fill="#1e293b">build_wasm_app</text></g>
   <g class="node" data-id="tools/dep_graph.py"><circle cx="3088.0" cy="1996.0" r="2.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/dep_graph.py | provides to 0 files | imports 0 files</title></circle><text x="3092.9" y="1998.8" font-size="8.5" fill="#1e293b">dep_graph</text></g>
   <g class="node" data-id="tools/docs_site/__init__.py"><circle cx="2824.0" cy="2662.0" r="3.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/docs_site/__init__.py | provides to 2 files | imports 0 files</title></circle><text x="2829.9" y="2664.8" font-size="8.5" fill="#1e293b">__init__</text></g>
-  <g class="node" data-id="tools/docs_site/codebase_explorer.py"><circle cx="2956.0" cy="2662.0" r="3.0" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/docs_site/codebase_explorer.py | provides to 1 files | imports 2 files</title></circle><text x="2961.5" y="2664.8" font-size="8.5" fill="#1e293b">codebase_explor…</text></g>
-  <g class="node" data-id="tools/docs_site/language_explorer.py"><circle cx="3088.0" cy="2662.0" r="3.0" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/docs_site/language_explorer.py | provides to 1 files | imports 7 files</title></circle><text x="3093.5" y="2664.8" font-size="8.5" fill="#1e293b">language_explor…</text></g>
-  <g class="node" data-id="tools/docs_site/project_atlas.py"><circle cx="3220.0" cy="2662.0" r="3.0" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/docs_site/project_atlas.py | provides to 1 files | imports 0 files</title></circle><text x="3225.5" y="2664.8" font-size="8.5" fill="#1e293b">project_atlas</text></g>
+  <g class="node" data-id="tools/docs_site/codebase_explorer.py"><circle cx="2956.0" cy="2662.0" r="3.0" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/docs_site/codebase_explorer.py | provides to 1 files | imports 3 files</title></circle><text x="2961.5" y="2664.8" font-size="8.5" fill="#1e293b">codebase_explor…</text></g>
+  <g class="node" data-id="tools/docs_site/interactive_labs.py"><circle cx="3088.0" cy="2662.0" r="3.0" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/docs_site/interactive_labs.py | provides to 1 files | imports 0 files</title></circle><text x="3093.5" y="2664.8" font-size="8.5" fill="#1e293b">interactive_labs</text></g>
+  <g class="node" data-id="tools/docs_site/language_explorer.py"><circle cx="3220.0" cy="2662.0" r="3.0" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/docs_site/language_explorer.py | provides to 1 files | imports 7 files</title></circle><text x="3225.5" y="2664.8" font-size="8.5" fill="#1e293b">language_explor…</text></g>
+  <g class="node" data-id="tools/docs_site/project_atlas.py"><circle cx="3352.0" cy="2662.0" r="3.0" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/docs_site/project_atlas.py | provides to 1 files | imports 0 files</title></circle><text x="3357.5" y="2664.8" font-size="8.5" fill="#1e293b">project_atlas</text></g>
   <g class="node" data-id="tools/figlib/__init__.py"><circle cx="2824.0" cy="2422.0" r="2.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/figlib/__init__.py | provides to 0 files | imports 0 files</title></circle><text x="2828.9" y="2424.8" font-size="8.5" fill="#1e293b">__init__</text></g>
   <g class="node" data-id="tools/figlib/_draw.py"><circle cx="2956.0" cy="2422.0" r="2.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/figlib/_draw.py | provides to 0 files | imports 2 files</title></circle><text x="2960.9" y="2424.8" font-size="8.5" fill="#1e293b">_draw</text></g>
   <g class="node" data-id="tools/figlib/check.py"><circle cx="3088.0" cy="2422.0" r="2.4" fill="#404040" stroke="#ffffff" stroke-width="0.7"><title>tools/figlib/check.py | provides to 0 files | imports 0 files</title></circle><text x="3092.9" y="2424.8" font-size="8.5" fill="#1e293b">check</text></g>

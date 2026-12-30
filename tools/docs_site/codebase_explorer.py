@@ -18,7 +18,7 @@ from pathlib import Path
 import re
 from typing import Any
 
-from tools.docs_site import project_atlas
+from tools.docs_site import interactive_labs, project_atlas
 
 ROOT = Path(__file__).resolve().parents[2]
 SCAN_PKGS = ("mathematics", "physics", "simulation", "physics_engine", "viz", "figures", "tools")
@@ -1442,6 +1442,7 @@ def build_codebase_body() -> tuple[str, str]:
       <button class="tab-btn" data-tab="worlds">3. Worlds &amp; Stage Judge ({len(atlas['worlds'])})</button>
       <button class="tab-btn" data-tab="model">4. AI Model &amp; Training Lab</button>
       <button class="tab-btn" data-tab="films">5. Films, Book &amp; Datasets ({len(atlas['videos'])})</button>
+      <button class="tab-btn" data-tab="labs">6. Interactive Engine Labs (7)</button>
     </div>
 
     <div id="tab-atlas" class="tab-panel active">
@@ -1533,9 +1534,13 @@ def build_codebase_body() -> tuple[str, str]:
         <div id="films-tab-body"></div>
       </section>
     </div>
+
+    <div id="tab-labs" class="tab-panel">
+      {interactive_labs.labs_html()}
+    </div>
 """
     extra_script = (
         f"<script>window.__CODEBASE_DATA__ = {payload};\n"
-        f"window.__ATLAS_DATA__ = {atlas_payload};</script>\n{EXPLORER_JS}"
+        f"window.__ATLAS_DATA__ = {atlas_payload};</script>\n{EXPLORER_JS}\n{interactive_labs.labs_js()}"
     )
     return body, extra_script
