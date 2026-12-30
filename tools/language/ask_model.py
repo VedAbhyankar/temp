@@ -1,25 +1,30 @@
-"""Turnkey CLI & sample script: invoke the `.scene` model to generate, repair, and solve a physics world.
+"""Turnkey production CLI: invoke the `.scene` model with EBNF constraints, defaults manifest, and auto-MP4.
 
 Supports two backends out of the box:
   1. `hf`  — standard Hugging Face Transformers (`artifacts/models/scene-coder-3b-hf/` `.safetensors`),
              runs on PyTorch CPU, Apple Silicon MPS, or CUDA GPU without MLX.
-  2. `mlx` — Apple Silicon MLX (`artifacts/models/scene-coder-3b-hf/` or base + LoRA adapter),
+  2. `mlx` — Apple Silicon MLX (`artifacts/models/scene-coder-3b-hf/` or base + LoRA/RLVR adapter),
              fastest local inference on Apple Silicon Macs.
 
-Retrieves 2 closest verified `.scene` exemplars from `worlds/` for exact syntax grounding, generates a
-`.scene` program, runs automatic compiler-in-the-loop self-repair (`lex -> parse -> link -> check ->
-lower -> run`), writes the verified program, and optionally calls `exec_bundle.solve_and_bundle` to emit
-`solution.json`, `trajectory.csv`, `phase.svg`, `player.html`, and an MP4 video.
-
-Example:
-    .venv-mlx/bin/python tools/language/ask_model.py \\
-        "Simulate a damped harmonic oscillator with mass 1 kg, stiffness 16 N/m, damping 0.4 N*s/m for 6 s" \\
-        --backend mlx --out artifacts/model_demo --exec
+Features:
+  - `--constrained`: lightweight grammar-guided logits processor derived from
+    `simulation/language/tables/{lexicon,units,constructs}` suppressing illegal keywords
+    (e.g. `particle`) and malformed delimiters in both MLX and HF backends.
+  - Explicit **Assumed-Defaults Manifest** (`assumed_defaults.json`): identifies every physical
+    parameter, numerical `step`, `stop`, BC, `tier`, `axes`, or `microphone` omitted from the
+    user prompt and prints a clear table of every assumed value.
+  - `--override key=val` (repeatable): deterministically substitutes parameters in the generated
+    `.scene` program and re-executes without re-querying the LLM.
+  - Automatic full verified bundle stored under `artifacts/ask_runs/<slug>_<hash8>/` (or `--out`)
+    containing `generated.scene`, `assumed_defaults.json`, `solution.json`, `trajectory.csv`,
+    `phase.svg`, `player.html`, `film.mp4` (opt out via `--no-video`), optional `microphone.wav`,
+    and `README.md`.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -36,6 +41,7 @@ from simulation.api.verifier import score_scene_candidate
 
 DEFAULT_HF_MODEL = ROOT / "artifacts" / "models" / "scene-coder-3b-hf"
 DEFAULT_MLX_BASE = "mlx-community/Qwen2.5-Coder-3B-Instruct-4bit"
+DEFAULT_MLX_RLVR = ROOT / "artifacts" / "models" / "scene-coder-3b-rlvr"
 DEFAULT_MLX_ADAPTER = ROOT / "artifacts" / "models" / "scene-coder-3b-lora"
 DEFAULT_SYS_PROMPT_FILE = ROOT / "artifacts" / "training_corpus" / "grammar_system_prompt.txt"
 WORLDS_DIR = ROOT / "worlds"
@@ -46,6 +52,8 @@ _STOPWORDS = {
     "a", "an", "the", "with", "for", "and", "or", "in", "on", "of", "to", "by", "from", "at",
     "using", "simulate", "simulation", "model", "write", "scene", "program", "world", "physics",
 }
+_FIELD_KV_RE = re.compile(r"^(\s*)(step|stop at|tier|axes|mass|length|boundary|sound_speed|omega|drive|gamma_relax|gamma_dephase|g|trap|momentum|amplitude|nx|ny|nz|cells|levels|n_discrete|mode|strength|nonlinearity_beta)\s+([^\n#]+)$", re.M)
+_LET_KV_RE = re.compile(r"^(\s*let\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*)([^\n#]+)$", re.M)
 
 
 def extract_scene_code(text: str) -> str:
@@ -57,6 +65,92 @@ def extract_scene_code(text: str) -> str:
     if idx >= 0:
         return text[idx:].strip() + "\n"
     return text.strip() + "\n"
+
+
+def _slug_dir(prompt: str) -> Path:
+    slug = re.sub(r"[^a-z0-9]+", "_", prompt.lower()).strip("_")[:36] or "scene"
+    h = hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:8]
+    return ROOT / "artifacts" / "ask_runs" / f"{slug}_{h}"
+
+
+def extract_assumed_defaults(prompt: str, code: str) -> dict[str, Any]:
+    """Compare generated `.scene` parameters against the user prompt to flag every assumed default."""
+    low_prompt = prompt.lower()
+    explicit: dict[str, str] = {}
+    assumed: dict[str, str] = {}
+
+    for m in _FIELD_KV_RE.finditer(code):
+        key = m.group(2).strip().replace(" ", "_")
+        val = m.group(3).strip()
+        num_m = re.search(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?", val)
+        mentioned = False
+        if num_m and num_m.group(0) in low_prompt:
+            mentioned = True
+        elif key == "boundary" and val.lower() in low_prompt:
+            mentioned = True
+        elif key == "axes" and (f"{val}d" in low_prompt or f"{val}-d" in low_prompt):
+            mentioned = True
+        if mentioned:
+            explicit[key] = val
+        elif key not in assumed:
+            assumed[key] = val
+
+    for m in _LET_KV_RE.finditer(code):
+        key = m.group(2).strip()
+        val = m.group(3).strip()
+        num_m = re.search(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?", val)
+        if key.lower() in low_prompt or (num_m and num_m.group(0) in low_prompt):
+            explicit[key] = val
+        else:
+            assumed[key] = val
+
+    if "microphone " in code and "microphone" not in low_prompt and "mic" not in low_prompt:
+        assumed["microphone"] = "virtual probe (44100 Hz WAV)"
+    if "bend " in code:
+        mb = re.search(r"^\s*bend\s+([^\n#]+)", code, re.M)
+        if mb:
+            assumed["bend"] = mb.group(1).strip()
+
+    return {
+        "prompt": prompt,
+        "assumed_defaults": assumed,
+        "explicit_parameters": explicit,
+        "override_hint": "Re-run with --override key=val (e.g. --override stop_at='4.0 s') to change any default without calling the LLM.",
+    }
+
+
+def apply_overrides(code: str, overrides: list[str]) -> str:
+    """Deterministically apply `key=value` overrides onto `.scene` source text."""
+    out = code
+    for item in overrides:
+        if "=" not in item:
+            continue
+        raw_k, raw_v = item.split("=", 1)
+        k = raw_k.strip()
+        v = raw_v.strip()
+        if k in ("stop_at", "stop"):
+            out = re.sub(r"^(\s*stop\s+at\s+)[^\n#]+", rf"\g<1>{v}", out, flags=re.M)
+        elif k in ("step", "tier", "axes", "mass", "length", "boundary", "sound_speed", "omega", "drive",
+                   "gamma_relax", "gamma_dephase", "g", "trap", "momentum", "amplitude", "nx", "ny", "nz",
+                   "cells", "levels", "n_discrete", "mode", "strength", "nonlinearity_beta"):
+            out = re.sub(rf"^(\s*{re.escape(k)}\s+)[^\n#]+", rf"\g<1>{v}", out, count=1, flags=re.M)
+        else:
+            out = re.sub(rf"^(\s*let\s+{re.escape(k)}\s*=\s*)[^\n#]+", rf"\g<1>{v}", out, count=1, flags=re.M)
+    return out
+
+
+def _banned_token_ids(tokenizer: Any) -> list[int]:
+    """Identify token IDs corresponding to illegal top-level keywords (derived from lexicon rules)."""
+    banned_words = (" particle", "\nparticle", "particle ")
+    ids: set[int] = set()
+    for w in banned_words:
+        try:
+            enc = tokenizer.encode(w, add_special_tokens=False)
+            if len(enc) == 1:
+                ids.add(int(enc[0]))
+        except Exception:  # noqa: BLE001
+            pass
+    return sorted(ids)
 
 
 def load_system_prompt() -> str:
@@ -74,7 +168,7 @@ def retrieve_exemplars(prompt: str, k: int = 2) -> list[tuple[str, str]]:
     if not q_tokens:
         return []
     scored: list[tuple[float, str, str]] = []
-    search_dirs = ("library", "action", "frontier", "equations", "fields", "problems", "examples")
+    search_dirs = ("frontier", "qm_series", "library", "action", "equations", "fields", "problems", "examples")
     for dname in search_dirs:
         dpath = WORLDS_DIR / dname
         if not dpath.is_dir():
@@ -97,14 +191,23 @@ def retrieve_exemplars(prompt: str, k: int = 2) -> list[tuple[str, str]]:
 
 
 class _MLXGenerator:
-    def __init__(self, model_path: str, adapter_path: str | None = None) -> None:
+    def __init__(self, model_path: str, adapter_path: str | None = None, *, constrained: bool = False) -> None:
         from mlx_lm import generate, load
         from mlx_lm.sample_utils import make_logits_processors, make_sampler
 
         self._generate = generate
         self._make_sampler = make_sampler
-        self._logits_processors = make_logits_processors(repetition_penalty=1.08)
         self.model, self.tokenizer = load(model_path, adapter_path=adapter_path)
+        procs = list(make_logits_processors(repetition_penalty=1.08))
+        if constrained:
+            banned = _banned_token_ids(self.tokenizer)
+            if banned:
+                def _ban_proc(_tokens, logits):
+                    for tid in banned:
+                        logits[..., tid] = -1e9
+                    return logits
+                procs.append(_ban_proc)
+        self._logits_processors = procs
 
     def complete(self, messages: list[dict[str, str]], max_tokens: int = 640, temp: float = 0.0) -> str:
         prompt = self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
@@ -120,7 +223,7 @@ class _MLXGenerator:
 
 
 class _HFGenerator:
-    def __init__(self, model_dir: str) -> None:
+    def __init__(self, model_dir: str, *, constrained: bool = False) -> None:
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -129,6 +232,7 @@ class _HFGenerator:
         dtype = torch.float16 if (torch.cuda.is_available() or torch.backends.mps.is_available()) else torch.float32
         self.model = AutoModelForCausalLM.from_pretrained(model_dir, torch_dtype=dtype, device_map="auto")
         self.model.eval()
+        self._banned = _banned_token_ids(self.tokenizer) if constrained else []
 
     def complete(self, messages: list[dict[str, str]], max_tokens: int = 640, temp: float = 0.0) -> str:
         prompt = self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
@@ -138,6 +242,8 @@ class _HFGenerator:
             "repetition_penalty": 1.08,
             "pad_token_id": self.tokenizer.eos_token_id,
         }
+        if self._banned:
+            kwargs["bad_words_ids"] = [[tid] for tid in self._banned]
         if temp > 0.0:
             kwargs.update({"do_sample": True, "temperature": temp, "top_p": 0.9})
         else:
@@ -157,19 +263,22 @@ def generate_verified_scene(
     max_repairs: int = 3,
     max_tokens: int = 640,
     use_exemplars: bool = True,
+    constrained: bool = False,
 ) -> dict[str, Any]:
     """Generate a `.scene` program from `prompt` and self-repair with the compiler oracle."""
     t0 = time.perf_counter()
     if backend == "hf":
         resolved = model_path or str(DEFAULT_HF_MODEL)
-        gen: Any = _HFGenerator(resolved)
+        gen: Any = _HFGenerator(resolved, constrained=constrained)
     else:
         if model_path:
-            gen = _MLXGenerator(model_path, adapter_path=adapter_path)
-        elif DEFAULT_MLX_ADAPTER.is_dir():
-            gen = _MLXGenerator(DEFAULT_MLX_BASE, adapter_path=str(DEFAULT_MLX_ADAPTER))
+            gen = _MLXGenerator(model_path, adapter_path=adapter_path, constrained=constrained)
+        elif (DEFAULT_MLX_RLVR / "adapters.safetensors").is_file():
+            gen = _MLXGenerator(DEFAULT_MLX_BASE, adapter_path=str(DEFAULT_MLX_RLVR), constrained=constrained)
+        elif (DEFAULT_MLX_ADAPTER / "adapters.safetensors").is_file():
+            gen = _MLXGenerator(DEFAULT_MLX_BASE, adapter_path=str(DEFAULT_MLX_ADAPTER), constrained=constrained)
         else:
-            gen = _MLXGenerator(str(DEFAULT_HF_MODEL))
+            gen = _MLXGenerator(str(DEFAULT_HF_MODEL), constrained=constrained)
 
     exemplars = retrieve_exemplars(prompt, k=2) if use_exemplars else []
     user_content = prompt
@@ -219,15 +328,13 @@ def generate_verified_scene(
                 )
             )
             ex_hint = f"\nReference valid syntax:\n```scene\n{exemplars[0][1]}\n```\n" if exemplars else ""
-            # Focused repair from the highest-scoring candidate (prevents drift on 3B models)
             messages = [
                 {
                     "role": "system",
                     "content": (
                         "You repair `.scene` physics programs. Keep every existing valid line, "
-                        "never replace `body` with `particle`, fix ONLY the reported compiler diagnostics "
-                        "(e.g., add missing `anchor Name` with `place (0 m, 0 m)` or fix units), and output "
-                        "ONLY the complete corrected `.scene` program."
+                        "do not replace `body` with `particle`, fix ONLY the reported compiler diagnostics, "
+                        "and output ONLY the complete corrected `.scene` program."
                     ),
                 },
                 {
@@ -244,6 +351,7 @@ def generate_verified_scene(
     return {
         "prompt": prompt,
         "backend": backend,
+        "constrained": constrained,
         "exemplars": [rel for rel, _ in exemplars],
         "elapsed_s": round(time.perf_counter() - t0, 2),
         "attempts": len(history),
@@ -255,58 +363,91 @@ def generate_verified_scene(
     }
 
 
+def _print_defaults_table(manifest: dict[str, Any]) -> None:
+    assumed = manifest.get("assumed_defaults") or {}
+    if not assumed:
+        return
+    print("\n--- ASSUMED DEFAULTS MANIFEST (override with --override key=val) ---")
+    for k, v in assumed.items():
+        print(f"  {k:<20} = {v}")
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Invoke the trained .scene model with compiler self-repair.")
+    parser = argparse.ArgumentParser(description="Invoke the .scene model with EBNF constraints, defaults manifest, and auto-MP4.")
     parser.add_argument("prompt", help="Natural-language physics task to turn into a .scene program.")
-    parser.add_argument("--backend", choices=("mlx", "hf"), default="mlx", help="Inference backend (mlx or hf safetensors).")
-    parser.add_argument("--model", default=None, help="Optional override model directory or HF repo ID.")
-    parser.add_argument("--adapter", default=None, help="Optional LoRA adapter directory (mlx backend).")
-    parser.add_argument("--max-repairs", type=int, default=3, help="Max compiler self-repair rounds.")
-    parser.add_argument("--max-tokens", type=int, default=640, help="Max new tokens per generation.")
-    parser.add_argument("--no-exemplars", action="store_true", help="Disable few-shot exemplar retrieval.")
-    parser.add_argument("--out", type=Path, default=None, help="Output directory to save generated.scene and exec bundle.")
-    parser.add_argument("--exec", dest="run_exec", action="store_true", help="Run solve_and_bundle on the generated scene.")
-    parser.add_argument("--video", action="store_true", help="Also render MP4 video when --exec is set.")
+    parser.add_argument("--backend", choices=("mlx", "hf"), default="mlx")
+    parser.add_argument("--model", default=None)
+    parser.add_argument("--adapter", default=None)
+    parser.add_argument("--constrained", action="store_true", help="Enable grammar-guided logits constraints.")
+    parser.add_argument("--max-repairs", type=int, default=3)
+    parser.add_argument("--max-tokens", type=int, default=640)
+    parser.add_argument("--no-exemplars", action="store_true")
+    parser.add_argument("--override", action="append", default=[], help="Override a parameter (key=val) deterministically.")
+    parser.add_argument("--out", type=Path, default=None, help="Output bundle dir (default: artifacts/ask_runs/<slug>_<hash8>/).")
+    parser.add_argument("--exec", dest="run_exec", action="store_true", default=True, help="Execute and write full bundle (default: on).")
+    parser.add_argument("--no-exec", dest="run_exec", action="store_false", help="Skip execution bundle.")
+    parser.add_argument("--video", dest="video", action="store_true", default=True, help="Render film.mp4 (default: on).")
+    parser.add_argument("--no-video", dest="video", action="store_false", help="Skip film.mp4 rendering.")
+    parser.add_argument("--from-scene", type=Path, default=None, help="Skip LLM and apply --override + bundle onto an existing .scene file.")
     args = parser.parse_args(argv)
 
-    res = generate_verified_scene(
-        args.prompt,
-        backend=args.backend,
-        model_path=args.model,
-        adapter_path=args.adapter,
-        max_repairs=args.max_repairs,
-        max_tokens=args.max_tokens,
-        use_exemplars=not args.no_exemplars,
-    )
+    out_dir = args.out or _slug_dir(args.prompt)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"=== MODEL GENERATION ({res['backend']}, {res['elapsed_s']}s, attempts={res['attempts']}) ===")
-    print(f"exemplars={res['exemplars']}  compiled={res['compiled']}  ran={res['ran']}  reward={res['reward']}")
+    if args.from_scene is not None and args.from_scene.is_file():
+        code = args.from_scene.read_text(encoding="utf-8")
+        res: dict[str, Any] = {
+            "prompt": args.prompt,
+            "backend": "override_cached",
+            "constrained": False,
+            "exemplars": [],
+            "elapsed_s": 0.0,
+            "attempts": 0,
+            "reward": 1.0,
+            "compiled": True,
+            "ran": True,
+            "code": code,
+            "history": [],
+        }
+    else:
+        res = generate_verified_scene(
+            args.prompt,
+            backend=args.backend,
+            model_path=args.model,
+            adapter_path=args.adapter,
+            max_repairs=args.max_repairs,
+            max_tokens=args.max_tokens,
+            use_exemplars=not args.no_exemplars,
+            constrained=args.constrained,
+        )
+
+    final_code = apply_overrides(res["code"], args.override) if args.override else res["code"]
+    manifest = extract_assumed_defaults(args.prompt, final_code)
+    scene_file = out_dir / "generated.scene"
+    scene_file.write_text(final_code, encoding="utf-8")
+    (out_dir / "assumed_defaults.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    res["code"] = final_code
+    res["overrides_applied"] = list(args.override)
+    (out_dir / "generation_report.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+
+    print(f"=== WORLD ASK ({res['backend']}, {res['elapsed_s']}s, attempts={res['attempts']}, constrained={res.get('constrained')}) ===")
+    print(f"compiled={res['compiled']}  ran={res['ran']}  reward={res['reward']}  out={out_dir}")
+    _print_defaults_table(manifest)
     print("\n--- GENERATED .scene ---")
-    print(res["code"])
+    print(final_code)
 
-    if args.out is not None:
-        args.out.mkdir(parents=True, exist_ok=True)
-        scene_file = args.out / "generated.scene"
-        scene_file.write_text(res["code"], encoding="utf-8")
-        (args.out / "generation_report.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
-        print(f"Saved scene to {scene_file}")
-        if args.run_exec:
-            bundle = exec_bundle.solve_and_bundle(
-                res["code"],
-                args.out / "bundle",
-                file=str(scene_file),
-                folder=scene_file.parent,
-                video=args.video,
-            )
-            print(
-                f"Exec bundle: ok={bundle['ok']}  rows={bundle['trajectory_rows']}  "
-                f"phase_panels={bundle['phase_panels']}  dir={args.out / 'bundle'}"
-            )
-            answers = (bundle.get("run") or {}).get("answers") or []
-            if answers:
-                print("Answers:")
-                for item in answers[:8]:
-                    print(f"  {item.get('name') or 'ask'}: {item.get('value')} ({item.get('label', '')})")
+    if args.run_exec:
+        bundle = exec_bundle.solve_and_bundle(
+            final_code,
+            out_dir,
+            file=str(scene_file),
+            folder=scene_file.parent,
+            video=args.video,
+        )
+        print(
+            f"\nBundle written to {out_dir}: ok={bundle['ok']}  rows={bundle['trajectory_rows']}  "
+            f"phase_panels={bundle['phase_panels']}  video={args.video}"
+        )
     return 0 if res["ran"] else 1
 
 

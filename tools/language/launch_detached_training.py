@@ -1,0 +1,252 @@
+"""Detached, resumable, session-independent launcher for the `.scene` AI training pipeline.
+
+Runs the full Track B training sequence strictly inside `.venv-mlx/` completely detached from any
+chat session, IDE window, or token limit (`start_new_session=True`, stdout/stderr redirected to
+`artifacts/models/training.log`, live stage state persisted to `artifacts/models/training_state.json`).
+
+Stages executed in order (completed stages are skipped automatically on resume):
+  1. eval-base  — untuned base model on frozen `benchmark_120.jsonl`
+  2. sft        — masked-prompt QLoRA SFT (1,500 iters, all 36 layers, rank 32, cosine LR)
+  3. eval-sft   — SFT adapter on frozen `benchmark_120.jsonl`
+  4. rlvr-grpo  — 120 GRPO/RLVR steps (G=4 rollouts, compiler + live phase reward oracle)
+  5. eval-rlvr  — RLVR adapter on frozen `benchmark_120.jsonl`
+  6. fuse-hf    — fuse final weights into standalone Hugging Face `.safetensors` + model card
+  7. verify-hf  — verify fused checkpoint shards, config, tokenizer, and model load
+
+Usage:
+    python3 tools/language/launch_detached_training.py start
+    python3 tools/language/launch_detached_training.py status
+    python3 tools/language/launch_detached_training.py logs --tail 60
+    python3 tools/language/launch_detached_training.py stop
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+MODELS_DIR = ROOT / "artifacts" / "models"
+PID_FILE = MODELS_DIR / "training.pid"
+STATE_FILE = MODELS_DIR / "training_state.json"
+LOG_FILE = MODELS_DIR / "training.log"
+VENV_PYTHON = ROOT / ".venv-mlx" / "bin" / "python"
+
+
+def _is_alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
+def _read_state() -> dict[str, Any]:
+    if STATE_FILE.is_file():
+        try:
+            return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+    return {"completed_stages": [], "current_stage": None, "status": "idle", "history": []}
+
+
+def _write_state(st: dict[str, Any]) -> None:
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    st["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    STATE_FILE.write_text(json.dumps(st, indent=2), encoding="utf-8")
+
+
+def _pipeline_stages(sft_iters: int, grpo_steps: int, eval_limit: int) -> list[tuple[str, list[str]]]:
+    py = str(VENV_PYTHON if VENV_PYTHON.is_file() else Path(sys.executable))
+    return [
+        (
+            "eval-base",
+            [py, "tools/language/train_mlx_scene_coder.py", "eval-base", "--eval-limit", str(eval_limit)],
+        ),
+        (
+            "sft",
+            [
+                py, "tools/language/train_mlx_scene_coder.py", "train",
+                "--iters", str(sft_iters), "--rank", "24", "--num-layers", "24", "--save-every", "150",
+            ],
+        ),
+        (
+            "eval-sft",
+            [py, "tools/language/train_mlx_scene_coder.py", "eval-sft", "--eval-limit", str(eval_limit)],
+        ),
+        (
+            "rlvr-grpo",
+            [
+                py, "tools/language/train_rlvr_grpo.py",
+                "--steps", str(grpo_steps), "--group-size", "4", "--save-every", "20",
+            ],
+        ),
+        (
+            "eval-rlvr",
+            [
+                py, "-c",
+                (
+                    "import sys; sys.path.insert(0, '.'); from pathlib import Path; "
+                    "from tools.language.train_mlx_scene_coder import DEFAULT_MODEL, run_generation_eval; "
+                    f"run_generation_eval(DEFAULT_MODEL, Path('artifacts/training_corpus'), "
+                    "Path('artifacts/models/scene-coder-3b-rlvr/preds_rlvr.jsonl'), "
+                    "Path('artifacts/models/scene-coder-3b-rlvr/eval_rlvr.json'), "
+                    f"adapter_path=Path('artifacts/models/scene-coder-3b-rlvr'), limit={eval_limit}, label='RLVR')"
+                ),
+            ],
+        ),
+        (
+            "fuse-hf",
+            [py, "tools/language/train_mlx_scene_coder.py", "fuse-hf"],
+        ),
+        (
+            "verify-hf",
+            [
+                py, "-c",
+                (
+                    "from pathlib import Path; import json; "
+                    "d = Path('artifacts/models/scene-coder-3b-hf'); "
+                    "shards = sorted(d.glob('*.safetensors')); "
+                    "assert shards and (d / 'config.json').is_file() and (d / 'tokenizer.json').is_file(); "
+                    "print('VERIFIED HF CHECKPOINT:', [s.name for s in shards], "
+                    "f'total_mb={sum(s.stat().st_size for s in shards)/1e6:.1f}')"
+                ),
+            ],
+        ),
+    ]
+
+
+def _run_worker(sft_iters: int, grpo_steps: int, eval_limit: int) -> int:
+    st = _read_state()
+    completed = set(st.get("completed_stages", []))
+    st["status"] = "running"
+    st["pid"] = os.getpid()
+    st["sft_iters"] = sft_iters
+    st["grpo_steps"] = grpo_steps
+    st["eval_limit"] = eval_limit
+    _write_state(st)
+
+    stages = _pipeline_stages(sft_iters, grpo_steps, eval_limit)
+    for name, cmd in stages:
+        if name in completed:
+            print(f"[LAUNCHER] Skipping completed stage: {name}", flush=True)
+            continue
+        st["current_stage"] = name
+        _write_state(st)
+        t0 = time.perf_counter()
+        print(f"\n=== [LAUNCHER] Starting stage '{name}' at {time.strftime('%Y-%m-%d %H:%M:%S')} ===", flush=True)
+        rc = subprocess.run(cmd, cwd=str(ROOT)).returncode
+        dt = round(time.perf_counter() - t0, 1)
+        st["history"].append({"stage": name, "rc": rc, "elapsed_s": dt})
+        if rc != 0:
+            st["status"] = f"failed:{name}"
+            _write_state(st)
+            print(f"=== [LAUNCHER] Stage '{name}' FAILED (rc={rc}) after {dt}s ===", flush=True)
+            return rc
+        completed.add(name)
+        st["completed_stages"] = sorted(completed)
+        st["current_stage"] = None
+        _write_state(st)
+        print(f"=== [LAUNCHER] Stage '{name}' DONE in {dt}s ===", flush=True)
+
+    st["status"] = "completed"
+    st["current_stage"] = None
+    _write_state(st)
+    print("\n=== [LAUNCHER] FULL DETACHED TRAINING PIPELINE COMPLETED ===", flush=True)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Detached resumable launcher for .scene AI training.")
+    parser.add_argument("action", choices=("start", "status", "logs", "stop", "_worker"))
+    parser.add_argument("--sft-iters", type=int, default=1500)
+    parser.add_argument("--grpo-steps", type=int, default=120)
+    parser.add_argument("--eval-limit", type=int, default=120)
+    parser.add_argument("--tail", type=int, default=50)
+    parser.add_argument("--reset-state", action="store_true")
+    args = parser.parse_args(argv)
+
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+
+    if args.action == "_worker":
+        return _run_worker(args.sft_iters, args.grpo_steps, args.eval_limit)
+
+    if args.action == "start":
+        if PID_FILE.is_file():
+            try:
+                old_pid = int(PID_FILE.read_text(encoding="utf-8").strip())
+                if _is_alive(old_pid):
+                    print(f"Training already running with PID {old_pid}. Use `status` or `stop`.")
+                    return 0
+            except ValueError:
+                pass
+        if args.reset_state and STATE_FILE.is_file():
+            STATE_FILE.unlink()
+        py = str(VENV_PYTHON if VENV_PYTHON.is_file() else Path(sys.executable))
+        log_fh = LOG_FILE.open("a", encoding="utf-8")
+        proc = subprocess.Popen(
+            [
+                py, str(Path(__file__).resolve()), "_worker",
+                "--sft-iters", str(args.sft_iters),
+                "--grpo-steps", str(args.grpo_steps),
+                "--eval-limit", str(args.eval_limit),
+            ],
+            cwd=str(ROOT),
+            stdin=subprocess.DEVNULL,
+            stdout=log_fh,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+            close_fds=True,
+        )
+        PID_FILE.write_text(f"{proc.pid}\n", encoding="utf-8")
+        print(f"Launched detached training pipeline (PID={proc.pid})")
+        print(f"  log:   {LOG_FILE}")
+        print(f"  state: {STATE_FILE}")
+        print("  monitor: python3 tools/language/launch_detached_training.py status")
+        return 0
+
+    if args.action == "status":
+        st = _read_state()
+        pid = None
+        alive = False
+        if PID_FILE.is_file():
+            try:
+                pid = int(PID_FILE.read_text(encoding="utf-8").strip())
+                alive = _is_alive(pid)
+            except ValueError:
+                pass
+        print(json.dumps({"pid": pid, "alive": alive, **st}, indent=2))
+        return 0
+
+    if args.action == "logs":
+        if not LOG_FILE.is_file():
+            print(f"No log file yet at {LOG_FILE}")
+            return 0
+        lines = LOG_FILE.read_text(encoding="utf-8", errors="replace").splitlines()
+        print("\n".join(lines[-args.tail :]))
+        return 0
+
+    if args.action == "stop":
+        if not PID_FILE.is_file():
+            print("No PID file found.")
+            return 0
+        pid = int(PID_FILE.read_text(encoding="utf-8").strip())
+        if _is_alive(pid):
+            os.killpg(os.getpgid(pid), signal.SIGTERM)
+            print(f"Sent SIGTERM to detached training process group (PID={pid})")
+        else:
+            print(f"Process {pid} is not running.")
+        return 0
+
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

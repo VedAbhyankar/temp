@@ -247,7 +247,9 @@ def render_form(form, out, *, program=None, command="render", seconds=None, fps=
         (out / "soundtrack.wav").unlink()
     name = Path(program).name if program else Path(form.source.path).name
     if program and Path(program).exists():
-        shutil.copyfile(program, out / name)  # the program first: the folder says what it holds
+        dst = out / name
+        if Path(program).resolve() != dst.resolve():
+            shutil.copyfile(program, dst)  # the program first: the folder says what it holds
     log_file = open(out / "run.log", "w", encoding="utf-8")
 
     def log(text):

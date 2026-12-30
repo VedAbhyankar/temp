@@ -102,7 +102,13 @@ cp -r editors/vscode-scene ~/.vscode/extensions/physics-engine-scene-0.2.0
 Requires PySide6 and `ffmpeg` (uses `/opt/anaconda3/envs/physics-engine/bin/python` on this machine).
 
 ```bash
-# Render any `.scene` film (2D plane, 3D OpenGL space, or Dirac levels)
+# Render the 4-act 1080p HDR OpenGL 4.1 Frontier Opus showcase film (with real physical WAV audio in Act II)
+QT_QPA_PLATFORM=offscreen python3 tools/scene_tools/render_frontier_opus.py --out artifacts/films/FRONTIER_FOUR_SCALES_OPUS
+
+# Render all 6 signature 1080p Quantum Mechanics Volume II companion films
+QT_QPA_PLATFORM=offscreen python3 tools/scene_tools/render_qm_films.py --out artifacts/films/qm_series
+
+# Render any `.scene` film (2D plane, field_cinema, 3D OpenGL space/field3d, or Dirac levels)
 python3 tools/world.py render worlds/films/CINEMA_3D_SOLAR_GRAVITY_WELL.scene \
   --out artifacts/films/cinema/SOLAR --size 1280x720 --fps 30
 
@@ -141,49 +147,43 @@ tools/test.sh tests/test_architecture.py tests/test_style.py tests/test_exec_and
 python3 tools/style.py scan
 python3 tools/dep_graph.py --check
 
-# Exhaustive 7-stage compiler, numerical output, phase-space SVG, and MP4 video judge (all 778 worlds + 17 MP4s)
-python3 tools/language/judge_scenes.py --timeout 8 --workers 8 --out artifacts/judge_report.json
+# Exhaustive 7-stage compiler, numerical output, phase-space SVG, and MP4 video judge (no artificial timeout!)
+python3 tools/language/judge_scenes.py --timeout 0 --workers 8 --out artifacts/judge_report.json
 
-# Rebuild and check 53-page HTML monograph + LaTeX Volume I + 9-page docs portal (incl. 5-tab Project Explorer)
+# Rebuild and check Volume I (61 HTML pages), Volume II QM monograph (25 HTML pages), and 9-page docs portal
 python3 tools/build_book.py --jobs 8 --cache
 python3 tools/build_book.py --check --jobs 8 --cache
+python3 tools/build_book.py --src docs/book_qm/src --out docs/book_qm --jobs 1
+python3 tools/build_book.py --src docs/book_qm/src --out docs/book_qm --check --jobs 1
 python3 tools/book_latex.py
 python3 tools/build_docs.py
 python3 tools/build_docs.py --check
 ```
 
-## 9. Domain AI Model Pipeline (Invoke, Corpus, MLX QLoRA & Hugging Face Transformers)
+## 9. Domain AI Model Pipeline (Production `world ask`, Frozen Corpus & Detached MLX SFT + RLVR/GRPO)
 
 Model training and inference run in an isolated gitignored `.venv-mlx` (or any PyTorch `transformers` environment) so the core engine keeps zero third-party numeric deps.
 
 ```bash
-# 0. Turnkey sample: ask the fused .safetensors model to generate, repair, and solve a .scene world
+# 0. Turnkey production `world ask`: grammar constraints, explicit Assumed-Defaults Manifest, and auto film.mp4!
 .venv-mlx/bin/python tools/language/ask_model.py \
-  "Simulate a 1D underdamped harmonic oscillator with coordinate x, mass 1 kg, stiffness 16 N/m, damping 0.4 kg/s, initial displacement 1 m for 4 s" \
-  --backend mlx --model artifacts/models/scene-coder-3b-hf \
-  --out artifacts/model_demo --exec
+  "Simulate a 2D elastic plate coupled to an acoustic room with a microphone" \
+  --backend mlx --constrained
 
-# Same via standard PyTorch Hugging Face Transformers (.safetensors, CPU / MPS / CUDA)
-python3 tools/language/ask_model.py "Simulate a simple pendulum..." \
-  --backend hf --model artifacts/models/scene-coder-3b-hf \
-  --out artifacts/hf_demo --exec
+# Deterministically override any assumed default without re-querying the LLM
+.venv-mlx/bin/python tools/language/ask_model.py \
+  "Simulate a coupled elastic plate and acoustic room" \
+  --from-scene artifacts/ask_runs/<slug>/generated.scene \
+  --override stop_at="2.0e-3 s" --out artifacts/ask_runs/custom_run
 
-# 1. Regenerate 220+ synthetic library worlds and build compiler-verified SFT + self-repair + RLVR corpus
-python3 tools/language/generate_massive_scenes.py
-python3 tools/language/augment_training_data.py --out artifacts/training_corpus --mutations 3
-python3 tools/language/train_mlx_scene_coder.py prepare
+# 1. Build & freeze the live-verified 70/30 master corpus (incl. QM lecture pairs & 120-task benchmark)
+python3 tools/language/build_master_corpus.py --out artifacts/training_corpus --workers 8 --mutations 2
 
-# 2. Install MLX into isolated .venv-mlx (Apple Silicon GPU)
-uv venv .venv-mlx
-uv pip install --python .venv-mlx/bin/python mlx-lm
-
-# 3. Evaluate untuned baseline -> Train QLoRA -> Evaluate pass@1 + 2-turn compiler self-repair
-.venv-mlx/bin/python tools/language/train_mlx_scene_coder.py eval-base --eval-limit 12
-.venv-mlx/bin/python tools/language/train_mlx_scene_coder.py train --iters 300
-.venv-mlx/bin/python tools/language/train_mlx_scene_coder.py eval-tuned --eval-limit 12
-
-# 4. Fuse adapter into a standalone standard Hugging Face Transformers `.safetensors` model
-.venv-mlx/bin/python tools/language/train_mlx_scene_coder.py fuse-hf
+# 2. Launch completely detached, session-independent training (1500 SFT iters -> 120 GRPO/RLVR -> fuse .safetensors)
+python3 tools/language/launch_detached_training.py start
+python3 tools/language/launch_detached_training.py status
+python3 tools/language/launch_detached_training.py logs --tail 60
+python3 tools/language/launch_detached_training.py stop
 ```
 
 Load the fused `.safetensors` model directly from standard Hugging Face `transformers`:

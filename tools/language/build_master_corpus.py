@@ -731,13 +731,58 @@ def _mutate_and_verify(source: str, file: str, folder: Path, rng: random.Random,
     return out
 
 
-def _process_one_seed(rel_str: str, sys_prompt: str, max_muts: int, seed_num: int) -> dict[str, Any]:
+def _load_qm_lecture_prompts() -> dict[str, str]:
+    """Map QM episode numbers ('01'..'38') to clean conceptual lecture prompts stripped of sponsor text."""
+    dossier_dir = ROOT / "artifacts" / "qm_dossiers"
+    if not dossier_dir.is_dir():
+        return {}
+    out: dict[str, str] = {}
+    sponsor_pat = re.compile(
+        r"(?:Secure your privacy|Take back your personal data|To try everything Brilliant|"
+        r"Buy AI-powered UPDF|\[Members only\]|Become a member|Support the channel|"
+        r"Get the free notes|\[Relevant videos\]|\[Related videos\]|\[Erratum\]).*?(?=(?:Presentation of|Detailed presentation|Story of|How does|In this |Before Heisenberg|Development of|Details of|I share |Addendum |This episode |In 1915|In 1921|In 1862|In 1924|In 1925|$))",
+        re.S | re.I,
+    )
+    url_pat = re.compile(r"https?://\S+")
+    for ep_p in sorted(dossier_dir.glob("ep*.json")):
+        try:
+            obj = json.loads(ep_p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        ep_num = f"{int(obj.get('episode', 0)):02d}"
+        title = str(obj.get("title", "")).strip()
+        summary = sponsor_pat.sub("", str(obj.get("summary", "")))
+        summary = url_pat.sub("", summary)
+        summary = re.sub(r"\s+", " ", summary).strip()
+        if title and summary:
+            out[ep_num] = f"From the Quantum Mechanics lecture '{title}': {summary[:380]}"
+        elif title:
+            out[ep_num] = f"From the Quantum Mechanics lecture '{title}': model this physical system in `.scene`."
+    return out
+
+
+_QM_PROMPTS_CACHE: dict[str, str] | None = None
+
+
+def _qm_prompt_for(rel_str: str) -> str | None:
+    global _QM_PROMPTS_CACHE
+    if _QM_PROMPTS_CACHE is None:
+        _QM_PROMPTS_CACHE = _load_qm_lecture_prompts()
+    m = re.search(r"QM_(\d{2})_", Path(rel_str).name)
+    if not m:
+        return None
+    return _QM_PROMPTS_CACHE.get(m.group(1))
+
+
+def _process_one_seed(rel_str: str, sys_prompt: str, max_muts: int, seed_num: int, timeout_s: int = 0) -> dict[str, Any]:
     path = ROOT / rel_str
     source = path.read_text(encoding="utf-8")
     meta = _extract_metadata(path, source)
-    ok, info = _verify_live_consistent(source, rel_str, path.parent)
+    t_seed0 = time.perf_counter()
+    ok, info = _verify_live_consistent(source, rel_str, path.parent, timeout_s=timeout_s)
+    seed_elapsed = time.perf_counter() - t_seed0
     if not ok:
-        return {"ok": False, "path": rel_str, "info": info}
+        return {"ok": False, "path": rel_str, "info": info, "elapsed_s": round(seed_elapsed, 2)}
 
     rng = random.Random(seed_num)
     question = _extract_explainer_question(meta["stem"])
@@ -749,6 +794,22 @@ def _process_one_seed(rel_str: str, sys_prompt: str, max_muts: int, seed_num: in
 
     sft_rows: list[dict[str, Any]] = []
     repair_rows: list[dict[str, Any]] = []
+
+    # 0. Pedagogical QM lecture-to-.scene pair (when seed belongs to worlds/qm_series/)
+    qm_lec_prompt = _qm_prompt_for(rel_str)
+    if qm_lec_prompt:
+        p_lec = f"{qm_lec_prompt} Write a complete runnable `.scene` program using explicit SI units."
+        sft_rows.append({
+            "kind": "sft_lecture_qm",
+            "general": True,
+            "seed": rel_str,
+            "category": meta["category"],
+            "messages": [
+                {"role": "system", "content": sys_prompt},
+                {"role": "user", "content": p_lec},
+                {"role": "assistant", "content": f"```scene\n{source.strip()}\n```"},
+            ],
+        })
 
     # 1. Formal specification prompt
     p_formal = (
@@ -810,8 +871,9 @@ def _process_one_seed(rel_str: str, sys_prompt: str, max_muts: int, seed_num: in
         ],
     })
 
-    # 4. Live-verified parametric mutations
-    for m_src, m_note in _mutate_and_verify(source, rel_str, path.parent, rng, max_muts=max_muts):
+    # 4. Live-verified parametric mutations (skip mutation expansion only on slow >4s seeds)
+    eff_muts = max_muts if seed_elapsed < 4.0 else 0
+    for m_src, m_note in _mutate_and_verify(source, rel_str, path.parent, rng, max_muts=eff_muts):
         p_mut = f"Write a runnable `.scene` program for '{title}' (tier {info['tier']}, {info['axes']}D). {m_note}{ds_note}"
         sft_rows.append({
             "kind": "sft_mutated",
@@ -892,6 +954,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=ROOT / "artifacts" / "training_corpus")
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--mutations", type=int, default=2)
+    parser.add_argument("--timeout", type=int, default=0, help="Optional per-seed timeout in seconds (0 = unlimited).")
     parser.add_argument("--skip-generate", action="store_true")
     args = parser.parse_args(argv)
 
@@ -919,7 +982,7 @@ def main(argv: list[str] | None = None) -> int:
 
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         futs = {
-            pool.submit(_process_one_seed, s, sys_prompt, args.mutations, 1000 + i): s
+            pool.submit(_process_one_seed, s, sys_prompt, args.mutations, 1000 + i, args.timeout): s
             for i, s in enumerate(seeds)
         }
         for i, fut in enumerate(as_completed(futs), 1):
@@ -928,7 +991,7 @@ def main(argv: list[str] | None = None) -> int:
                 accepted.append(res)
             else:
                 rejected.append(res)
-            if i % 50 == 0 or i == len(seeds):
+            if i % 25 == 0 or i == len(seeds):
                 print(
                     f"  progress: {i}/{len(seeds)} accepted={len(accepted)} rejected={len(rejected)} ({time.perf_counter()-t0:.1f}s)",
                     flush=True,

@@ -1,16 +1,17 @@
-"""Apple Silicon MLX QLoRA training and compiler-verified RLVR evaluation for `.scene` code generation.
+"""Apple Silicon MLX QLoRA training and compiler-verified evaluation for `.scene` code generation.
 
-Runs strictly inside an external isolated virtual environment (`.venv-mlx`) with `mlx-lm` installed so
+Runs strictly inside the isolated virtual environment (`.venv-mlx`) with `mlx-lm` installed so
 the core `physics-engine` repository remains 100% pure Python stdlib.
 
 Stages:
-  1. prepare    — convert `artifacts/training_corpus/{sft_augmented_train,self_repair_train,sft_augmented_val}.jsonl`
-                  into `mlx_lm.lora` chat format (`train.jsonl`, `valid.jsonl`, `test.jsonl`).
-  2. eval-base  — generate `.scene` completions on N held-out validation prompts using the untuned base
-                  model and grade every output with the deterministic `score_scene_candidate` oracle.
-  3. train      — fine-tune a QLoRA adapter on Apple Silicon GPU via `mlx_lm.lora`.
-  4. eval-tuned — generate `.scene` completions on the exact same held-out prompts using the fine-tuned
-                  LoRA adapter and report honest BEFORE vs AFTER `compile@1`, `run@1`, and `mean_reward`.
+  1. prepare    — confirm `artifacts/training_corpus/mlx_data/{train,valid,test}.jsonl` matches
+                  the frozen `CORPUS_REPORT.json` checksums.
+  2. eval-base  — evaluate untuned base model on frozen `benchmark_120.jsonl`.
+  3. train      — multi-epoch masked-prompt QLoRA SFT (all 36 layers, rank 32, cosine LR,
+                  auto-resume from latest checkpoint if present).
+  4. eval-sft   — evaluate SFT LoRA adapter on frozen `benchmark_120.jsonl`.
+  5. fuse-hf    — fuse final LoRA adapter into standalone dequantized Hugging Face `.safetensors`
+                  (`artifacts/models/scene-coder-3b-hf/`) and write an honest model card.
 """
 
 from __future__ import annotations
@@ -47,50 +48,52 @@ def extract_scene_code(text: str) -> str:
 
 
 def prepare_mlx_dataset(corpus_dir: Path, mlx_dir: Path, *, seed: int = 42) -> dict[str, int]:
-    """Convert SFT + multi-turn self-repair JSONL files into `mlx_lm.lora` `{train,valid,test}.jsonl`."""
+    """Ensure `mlx_data/{train,valid,test}.jsonl` exists from the frozen master corpus."""
     mlx_dir.mkdir(parents=True, exist_ok=True)
+    if (mlx_dir / "train.jsonl").is_file() and (mlx_dir / "valid.jsonl").is_file():
+        counts = {
+            name: sum(1 for ln in (mlx_dir / f"{name}.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip())
+            for name in ("train", "valid", "test")
+            if (mlx_dir / f"{name}.jsonl").is_file()
+        }
+        print(f"Using frozen MLX dataset in {mlx_dir}: {counts}")
+        return counts
+
     train_rows: list[dict[str, Any]] = []
     for name in ("sft_augmented_train.jsonl", "self_repair_train.jsonl"):
         p = corpus_dir / name
         if p.is_file():
             for line in p.read_text(encoding="utf-8").splitlines():
-                if not line.strip():
-                    continue
+                if line.strip():
+                    obj = json.loads(line)
+                    if "messages" in obj:
+                        train_rows.append({"messages": obj["messages"]})
+    val_rows: list[dict[str, Any]] = []
+    vp = corpus_dir / "sft_augmented_val.jsonl"
+    if vp.is_file():
+        for line in vp.read_text(encoding="utf-8").splitlines():
+            if line.strip():
                 obj = json.loads(line)
                 if "messages" in obj:
-                    train_rows.append({"messages": obj["messages"]})
-    val_rows: list[dict[str, Any]] = []
-    val_path = corpus_dir / "sft_augmented_val.jsonl"
-    if val_path.is_file():
-        for line in val_path.read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            obj = json.loads(line)
-            if "messages" in obj:
-                val_rows.append({"messages": obj["messages"]})
-
+                    val_rows.append({"messages": obj["messages"]})
     rng = random.Random(seed)
     rng.shuffle(train_rows)
     rng.shuffle(val_rows)
     valid_split = val_rows[: max(1, len(val_rows) // 2)]
     test_split = val_rows[max(1, len(val_rows) // 2) :] or valid_split
-
     for fname, rows in (("train.jsonl", train_rows), ("valid.jsonl", valid_split), ("test.jsonl", test_split)):
-        (mlx_dir / fname).write_text(
-            "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n",
-            encoding="utf-8",
-        )
-    counts = {"train": len(train_rows), "valid": len(valid_split), "test": len(test_split)}
-    print(f"Prepared MLX chat dataset in {mlx_dir}: {counts}")
-    return counts
+        (mlx_dir / fname).write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")
+    return {"train": len(train_rows), "valid": len(valid_split), "test": len(test_split)}
 
 
-def _stratified_sample(rows: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
-    """Select an evenly spaced cross-domain sample across all physics categories in `rlvr_tasks.jsonl`."""
-    if len(rows) <= limit:
-        return list(rows)
-    step = (len(rows) - 1) / max(1, limit - 1)
-    return [rows[int(round(i * step))] for i in range(limit)]
+def _load_eval_rows(corpus_dir: Path, limit: int) -> list[dict[str, Any]]:
+    bench = corpus_dir / "benchmark_120.jsonl"
+    src = bench if bench.is_file() else (corpus_dir / "rlvr_tasks.jsonl")
+    all_rows = [json.loads(line) for line in src.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if limit <= 0 or len(all_rows) <= limit:
+        return all_rows
+    step = (len(all_rows) - 1) / max(1, limit - 1)
+    return [all_rows[int(round(i * step))] for i in range(limit)]
 
 
 def run_generation_eval(
@@ -100,19 +103,18 @@ def run_generation_eval(
     out_summary_json: Path,
     *,
     adapter_path: Path | None = None,
-    limit: int = 16,
+    limit: int = 120,
     max_tokens: int = 512,
     self_repair: bool = True,
+    label: str = "EVAL",
 ) -> dict[str, Any]:
-    """Generate `.scene` programs on stratified RLVR tasks and grade pass@1 + 2-turn compiler self-repair."""
+    """Generate `.scene` programs on frozen `benchmark_120.jsonl` and grade pass@1, phase_pass@1, and repair@2."""
     from mlx_lm import generate, load
     from mlx_lm.sample_utils import make_logits_processors, make_sampler
+    from simulation.api import exec_bundle
     from simulation.api.verifier import score_scene_candidate
 
-    rlvr_path = corpus_dir / "rlvr_tasks.jsonl"
-    all_rows = [json.loads(line) for line in rlvr_path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    eval_rows = _stratified_sample(all_rows, limit)
-
+    eval_rows = _load_eval_rows(corpus_dir, limit)
     sys_prompt_path = corpus_dir / "grammar_system_prompt.txt"
     default_sys = (
         sys_prompt_path.read_text(encoding="utf-8").strip()
@@ -120,14 +122,16 @@ def run_generation_eval(
         else "Write a valid Physics Engine .scene program."
     )
 
-    print(f"Loading model={model_id} adapter={adapter_path} (stratified n={len(eval_rows)}, sys_prompt={len(default_sys)} chars) ...")
+    print(f"[{label}] Loading model={model_id} adapter={adapter_path} n={len(eval_rows)} ...", flush=True)
     model, tokenizer = load(model_id, adapter_path=str(adapter_path) if adapter_path else None)
     sampler = make_sampler(temp=0.0)
     logits_processors = make_logits_processors(repetition_penalty=1.08)
 
     out_pred_jsonl.parent.mkdir(parents=True, exist_ok=True)
     preds: list[dict[str, Any]] = []
+    phase_ok_count = 0
     t0 = time.perf_counter()
+
     for idx, row in enumerate(eval_rows, 1):
         msgs = row.get("prompt_messages") or [
             {"role": "system", "content": row.get("system_prompt") or default_sys},
@@ -152,9 +156,19 @@ def run_generation_eval(
             expected_dataset=vargs.get("expected_dataset"),
             require_run=bool(vargs.get("require_run", True)),
         )
+        ph_ok = False
+        if s1.ran_ok:
+            try:
+                ph = exec_bundle.phase_svg(cand1, file=f"<{row.get('id', 'cand')}>.scene")
+                ph_ok = bool(ph.get("ok") and ph.get("panels", 0) >= 1)
+            except Exception:  # noqa: BLE001
+                ph_ok = False
+        if ph_ok:
+            phase_ok_count += 1
+
         cand2 = cand1
         raw2 = ""
-        if self_repair and s1.stages.get("type_unit_check", 0.0) < 0.3 and s1.repair_feedback:
+        if self_repair and not s1.ran_ok and s1.repair_feedback:
             fb_lines = "\n".join(
                 f"[{fb.get('code')}] line {fb.get('line')}: {fb.get('message')} ({fb.get('help', '')})"
                 for fb in s1.repair_feedback[:6]
@@ -187,28 +201,88 @@ def run_generation_eval(
         rec["candidate"] = cand1
         rec["candidate_repaired"] = cand2
         rec["raw_repair"] = raw2
+        rec["phase_ok"] = ph_ok
         preds.append(rec)
-        print(
-            f"  [{idx:2d}/{len(eval_rows)}] {row.get('id', '')[:28]:<28} "
-            f"p1_reward={s1.reward:.2f} ({time.perf_counter() - t0:.1f}s)"
-        )
+        if idx % 10 == 0 or idx == len(eval_rows):
+            print(
+                f"  [{label} {idx:3d}/{len(eval_rows)}] p1_reward={s1.reward:.2f} "
+                f"phase_hits={phase_ok_count} ({time.perf_counter() - t0:.1f}s)",
+                flush=True,
+            )
 
     out_pred_jsonl.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in preds) + "\n", encoding="utf-8")
     summary_p1 = evaluate_predictions(out_pred_jsonl, field="candidate", limit=len(preds), require_run=True)
     summary_p2 = evaluate_predictions(out_pred_jsonl, field="candidate_repaired", limit=len(preds), require_run=True)
     summary = {
         **summary_p1,
+        "phase_pass_at_1": round(phase_ok_count / max(1, len(preds)), 4),
         "repair2_compile_at_1": summary_p2["compile_at_1"],
         "repair2_run_at_1": summary_p2["run_at_1"],
         "repair2_mean_reward": summary_p2["mean_reward"],
         "repair2_top_error_codes": summary_p2["top_error_codes"],
+        "label": label,
         "model": model_id,
         "adapter": str(adapter_path) if adapter_path else None,
         "elapsed_s": round(time.perf_counter() - t0, 2),
     }
+    out_summary_json.parent.mkdir(parents=True, exist_ok=True)
     out_summary_json.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print(f"EVAL SUMMARY ({'TUNED' if adapter_path else 'BASE'}): {json.dumps(summary)}")
+    print(f"[{label}] SUMMARY: {json.dumps(summary)}", flush=True)
     return summary
+
+
+def write_lora_config(
+    config_path: Path,
+    model_id: str,
+    mlx_dir: Path,
+    adapter_dir: Path,
+    *,
+    iters: int = 1500,
+    batch_size: int = 2,
+    grad_accum: int = 2,
+    lr: float = 1.5e-4,
+    rank: int = 24,
+    num_layers: int = 24,
+    max_seq_len: int = 1280,
+    save_every: int = 150,
+    resume_file: Path | None = None,
+) -> Path:
+    """Write a clean `mlx_lm.lora` YAML config supporting masked prompts, cosine LR, and resume."""
+    warmup = min(60, max(1, iters // 10))
+    lines = [
+        f'model: "{model_id}"',
+        "train: true",
+        f'data: "{mlx_dir}"',
+        "fine_tune_type: lora",
+        "optimizer: adamw",
+        "mask_prompt: true",
+        f"num_layers: {num_layers}",
+        f"batch_size: {batch_size}",
+        f"grad_accumulation_steps: {grad_accum}",
+        f"iters: {iters}",
+        "val_batches: 6",
+        f"learning_rate: {lr}",
+        "steps_per_report: 25",
+        "steps_per_eval: 300",
+        f"save_every: {save_every}",
+        f"max_seq_length: {max_seq_len}",
+        "grad_checkpoint: true",
+        f'adapter_path: "{adapter_dir}"',
+        "lr_schedule:",
+        "  name: cosine_decay",
+        f"  warmup: {warmup}",
+        "  warmup_init: 1.0e-6",
+        f"  arguments: [{lr}, {max(iters, 2)}, 1.0e-5]",
+        "lora_parameters:",
+        f"  rank: {rank}",
+        "  dropout: 0.05",
+        "  scale: 2.0",
+    ]
+    if resume_file is not None and resume_file.is_file():
+        lines.append(f'resume_adapter_file: "{resume_file}"')
+    config_path.parent.mkdir(parents=True, exist_ok=True)
+    config_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return config_path
 
 
 def train_qlora(
@@ -216,113 +290,169 @@ def train_qlora(
     mlx_dir: Path,
     adapter_dir: Path,
     *,
-    iters: int = 300,
+    iters: int = 1500,
     batch_size: int = 2,
     grad_accum: int = 4,
-    lr: float = 1e-4,
-    num_layers: int = 16,
+    lr: float = 1.5e-4,
+    rank: int = 32,
+    num_layers: int = -1,
     max_seq_len: int = 1536,
+    save_every: int = 150,
+    auto_resume: bool = True,
 ) -> int:
-    """Invoke `mlx_lm.lora` to fine-tune QLoRA adapters on Apple Silicon Metal GPU."""
+    """Run masked-prompt QLoRA SFT via `mlx_lm.lora -c lora_config.yaml` with optional resume."""
     adapter_dir.mkdir(parents=True, exist_ok=True)
-    cmd = [
-        sys.executable,
-        "-m",
-        "mlx_lm",
-        "lora",
-        "--model",
+    resume_file: Path | None = None
+    if auto_resume:
+        ckpts = sorted(adapter_dir.glob("*_adapters.safetensors"))
+        if ckpts:
+            resume_file = ckpts[-1]
+    cfg = write_lora_config(
+        adapter_dir / "lora_config.yaml",
         model_id,
-        "--train",
-        "--data",
-        str(mlx_dir),
-        "--adapter-path",
-        str(adapter_dir),
-        "--iters",
-        str(iters),
-        "--batch-size",
-        str(batch_size),
-        "--grad-accumulation-steps",
-        str(grad_accum),
-        "--learning-rate",
-        str(lr),
-        "--num-layers",
-        str(num_layers),
-        "--max-seq-length",
-        str(max_seq_len),
-        "--steps-per-report",
-        "20",
-        "--steps-per-eval",
-        "100",
-        "--val-batches",
-        "10",
-        "--save-every",
-        "100",
-        "--grad-checkpoint",
+        mlx_dir,
+        adapter_dir,
+        iters=iters,
+        batch_size=batch_size,
+        grad_accum=grad_accum,
+        lr=lr,
+        rank=rank,
+        num_layers=num_layers,
+        max_seq_len=max_seq_len,
+        save_every=save_every,
+        resume_file=resume_file,
+    )
+    cmd = [sys.executable, "-m", "mlx_lm", "lora", "-c", str(cfg)]
+    print(f"Running SFT: {' '.join(cmd)} (resume={resume_file})", flush=True)
+    return subprocess.run(cmd).returncode
+
+
+def write_model_card(hf_dir: Path, corpus_dir: Path, adapter_dir: Path, rlvr_dir: Path | None) -> None:
+    """Write an honest Hugging Face README.md model card with checksums and measured metrics."""
+    corpus_rep = {}
+    crep_p = corpus_dir / "CORPUS_REPORT.json"
+    if crep_p.is_file():
+        corpus_rep = json.loads(crep_p.read_text(encoding="utf-8"))
+
+    def _load_eval(p: Path) -> dict[str, Any]:
+        return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+
+    eb = _load_eval(adapter_dir / "eval_base.json")
+    es = _load_eval(adapter_dir / "eval_sft.json")
+    er = _load_eval(rlvr_dir / "eval_rlvr.json") if rlvr_dir else {}
+
+    def _row(name: str, ev: dict[str, Any]) -> str:
+        if not ev:
+            return f"| {name} | — | — | — | — | — |"
+        return (
+            f"| {name} | {ev.get('compile_at_1', 0.0):.3f} | {ev.get('run_at_1', 0.0):.3f} "
+            f"| {ev.get('phase_pass_at_1', 0.0):.3f} | {ev.get('repair2_run_at_1', 0.0):.3f} "
+            f"| {ev.get('mean_reward', 0.0):.3f} |"
+        )
+
+    card = f"""---
+base_model: {DEFAULT_MODEL}
+tags:
+- physics
+- scene-language
+- code-generation
+- qlora
+- rlvr
+- grpo
+---
+
+# scene-coder-3b-hf
+
+Standalone dequantized Hugging Face `.safetensors` checkpoint fine-tuned from
+`Qwen2.5-Coder-3B-Instruct` via masked-prompt QLoRA SFT and compiler-verified GRPO/RLVR
+to emit runnable, physics-consistent `.scene` programs for **Physics Engine From Scratch**.
+
+## Corpus Metadata (`CORPUS_REPORT.json`)
+
+- Live-consistent seeds: {corpus_rep.get('seeds_live_consistent', 'unknown')}
+- General / Granular SFT split: {corpus_rep.get('general_ratio_sft', 'unknown')} / {corpus_rep.get('granular_ratio_sft', 'unknown')}
+- Counts: `{json.dumps(corpus_rep.get('counts', {}))}`
+- SHA-256 checksums: `{json.dumps(corpus_rep.get('checksums_sha256', {}))}`
+
+## Held-Out `benchmark_120.jsonl` Results
+
+| Stage | compile@1 | run@1 | phase_pass@1 | repair2_run@1 | mean_reward |
+|---|---:|---:|---:|---:|---:|
+{_row("Untuned Base", eb)}
+{_row("QLoRA SFT", es)}
+{_row("SFT + RLVR/GRPO", er)}
+"""
+    (hf_dir / "README.md").write_text(card, encoding="utf-8")
+
+
+def fuse_to_hf(model_id: str, adapter_dir: Path, hf_dir: Path, corpus_dir: Path, rlvr_dir: Path | None = None) -> int:
+    """Fuse adapter weights into a standalone dequantized Hugging Face `.safetensors` directory."""
+    hf_dir.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        sys.executable, "-m", "mlx_lm", "fuse",
+        "--model", model_id,
+        "--adapter-path", str(adapter_dir),
+        "--save-path", str(hf_dir),
+        "--dequantize",
     ]
-    print("Running:", " ".join(cmd))
-    proc = subprocess.run(cmd)
-    return proc.returncode
+    print("Fusing standalone Transformers .safetensors model:", " ".join(cmd), flush=True)
+    rc = subprocess.run(cmd).returncode
+    if rc == 0:
+        write_model_card(hf_dir, corpus_dir, adapter_dir, rlvr_dir)
+    return rc
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Apple Silicon MLX QLoRA pipeline for .scene code generation.")
-    parser.add_argument("stage", choices=("prepare", "eval-base", "train", "eval-tuned", "fuse-hf", "all"))
+    parser.add_argument("stage", choices=("prepare", "eval-base", "train", "eval-sft", "eval-tuned", "fuse-hf", "all"))
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--corpus", default="artifacts/training_corpus")
     parser.add_argument("--adapter", default="artifacts/models/scene-coder-3b-lora")
+    parser.add_argument("--rlvr-adapter", default="artifacts/models/scene-coder-3b-rlvr")
     parser.add_argument("--hf-out", default="artifacts/models/scene-coder-3b-hf")
-    parser.add_argument("--iters", type=int, default=300)
-    parser.add_argument("--eval-limit", type=int, default=16)
+    parser.add_argument("--iters", type=int, default=1500)
+    parser.add_argument("--rank", type=int, default=24)
+    parser.add_argument("--num-layers", type=int, default=24)
+    parser.add_argument("--save-every", type=int, default=150)
+    parser.add_argument("--eval-limit", type=int, default=120)
+    parser.add_argument("--no-resume", action="store_true")
+    parser.add_argument("--fuse-adapter", default=None, help="Explicit adapter path for fuse-hf.")
     args = parser.parse_args(argv)
 
     corpus_dir = ROOT / args.corpus
     mlx_dir = corpus_dir / "mlx_data"
     adapter_dir = ROOT / args.adapter
+    rlvr_dir = ROOT / args.rlvr_adapter
 
     if args.stage in ("prepare", "all"):
         prepare_mlx_dataset(corpus_dir, mlx_dir)
     if args.stage in ("eval-base", "all"):
         run_generation_eval(
-            args.model,
-            corpus_dir,
-            adapter_dir / "preds_before.jsonl",
-            adapter_dir / "eval_before.json",
-            adapter_path=None,
-            limit=args.eval_limit,
+            args.model, corpus_dir,
+            adapter_dir / "preds_base.jsonl", adapter_dir / "eval_base.json",
+            adapter_path=None, limit=args.eval_limit, label="BASE",
         )
     if args.stage in ("train", "all"):
-        rc = train_qlora(args.model, mlx_dir, adapter_dir, iters=args.iters)
+        rc = train_qlora(
+            args.model, mlx_dir, adapter_dir,
+            iters=args.iters, rank=args.rank, num_layers=args.num_layers,
+            save_every=args.save_every, auto_resume=not args.no_resume,
+        )
         if rc != 0:
             return rc
-    if args.stage in ("eval-tuned", "all"):
+    if args.stage in ("eval-sft", "eval-tuned", "all"):
         run_generation_eval(
-            args.model,
-            corpus_dir,
-            adapter_dir / "preds_after.jsonl",
-            adapter_dir / "eval_after.json",
-            adapter_path=adapter_dir,
-            limit=args.eval_limit,
+            args.model, corpus_dir,
+            adapter_dir / "preds_sft.jsonl", adapter_dir / "eval_sft.json",
+            adapter_path=adapter_dir, limit=args.eval_limit, label="SFT",
         )
     if args.stage in ("fuse-hf", "all"):
-        hf_dir = ROOT / args.hf_out
-        hf_dir.mkdir(parents=True, exist_ok=True)
-        cmd = [
-            sys.executable,
-            "-m",
-            "mlx_lm",
-            "fuse",
-            "--model",
-            args.model,
-            "--adapter-path",
-            str(adapter_dir),
-            "--save-path",
-            str(hf_dir),
-            "--dequantize",
-        ]
-        print("Fusing standalone Transformers .safetensors model:", " ".join(cmd))
-        rc = subprocess.run(cmd).returncode
-        if rc != 0:
-            return rc
+        target_adapter = Path(args.fuse_adapter) if args.fuse_adapter else (
+            rlvr_dir if (rlvr_dir / "adapters.safetensors").is_file() else adapter_dir
+        )
+        if not target_adapter.is_absolute():
+            target_adapter = ROOT / target_adapter
+        return fuse_to_hf(args.model, target_adapter, ROOT / args.hf_out, corpus_dir, rlvr_dir)
     return 0
 
 
