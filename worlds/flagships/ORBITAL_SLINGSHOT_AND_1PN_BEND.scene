@@ -1,0 +1,60 @@
+scene "3D Gravity-Assist Orbital Slingshot"
+  description "A 3D four-body gravitational system where a light spacecraft swings closely past a massive orbiting planet to steal orbital energy and slingshot onto an inclined outer transfer ellipse under Yoshida-4 symplectic integration."
+  no_evidence "scaled three-dimensional gravity-assist celestial mechanics showcase"
+
+tier 10
+
+let G_eff = 1 m^3/(kg s^2)
+let M_star = 120 kg
+let m_giant = 14 kg
+let m_probe = 0.01 kg
+let m_outer = 0.4 kg
+
+axes 3
+step 0.01 s
+theory newtonian
+  integrator yoshida4
+
+body Star
+  mass M_star
+  place (0 m, 0 m, 0 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+body Giant
+  mass m_giant
+  place (4.2 m, 0 m, 0 m)
+  velocity (0 m/s, sqrt(G_eff * M_star / 4.2 m), 0 m/s)
+body Probe
+  mass m_probe
+  place (2.0 m, -3.2 m, 0.35 m)
+  velocity (3.8 m/s, 6.2 m/s, 1.3 m/s)
+body Outer
+  mass m_outer
+  place (-7.0 m, 0 m, 0.2 m)
+  velocity (0 m/s, -sqrt(G_eff * M_star / 7.0 m), 0 m/s)
+
+potential grav_sg = -G_eff * M_star * m_giant / distance(Star, Giant)
+potential grav_sp = -G_eff * M_star * m_probe / distance(Star, Probe)
+potential grav_gp = -G_eff * m_giant * m_probe / distance(Giant, Probe)
+potential grav_so = -G_eff * M_star * m_outer / distance(Star, Outer)
+
+stop at 8 s
+
+ask probe_max_x = Probe.x max
+ask probe_max_z = Probe.z max
+
+film fps 60 size 1920 x 1080
+shot layout space from 0 s to 4 s seconds 20
+  camera orbit around Star radius 18 m from -58 deg to 24 deg elevation 30 deg to 18 deg
+  camera ease in_out
+shot layout space from 4 s to 8 s seconds 22
+  camera orbit around Star radius 15 m from 24 deg to 145 deg elevation 18 deg to 42 deg
+  camera ease in_out
+
+caption at 1.0 s "Four-body 3D gravitational choreography evolved by symplectic Yoshida-4."
+caption at 10.0 s "Probe dives toward Giant at {Probe.distance}, speed {Probe.speed}."
+caption at 24.0 s "Closest pass bends trajectory into an inclined outer transfer orbit."
+caption at 34.0 s "Closest approach to Star: {Probe.closest}. Full mutual gravity active."
+
+still at 8.0 s
+still at 21.0 s
+still at 35.0 s

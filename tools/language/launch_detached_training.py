@@ -26,6 +26,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import signal
 import subprocess
 import sys
@@ -226,7 +227,92 @@ def main(argv: list[str] | None = None) -> int:
                 alive = _is_alive(pid)
             except ValueError:
                 pass
-        print(json.dumps({"pid": pid, "alive": alive, **st}, indent=2))
+        stage_names = [name for name, _ in _pipeline_stages(
+            int(st.get("sft_iters", args.sft_iters)),
+            int(st.get("grpo_steps", args.grpo_steps)),
+            int(st.get("eval_limit", args.eval_limit)),
+        )]
+        done_set = set(st.get("completed_stages", []))
+        current = st.get("current_stage")
+        checklist = [
+            {"stage": name, "status": "done" if name in done_set else ("running" if name == current else "pending")}
+            for name in stage_names
+        ]
+        live_progress: dict[str, Any] = {}
+        recent_log: list[str] = []
+        log_updated_at = None
+        if LOG_FILE.is_file():
+            log_updated_at = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(LOG_FILE.stat().st_mtime))
+            raw_lines = LOG_FILE.read_text(encoding="utf-8", errors="replace").splitlines()
+            ansi_re = re.compile(r"\x1b\[[0-9;]*m")
+            non_empty = [ansi_re.sub("", ln).strip() for ln in raw_lines if ln.strip() and "Fetching " not in ln]
+            recent_log = non_empty[-6:]
+            for ln in reversed(non_empty):
+                m_eval = re.search(r"\[(BASE|SFT|RLVR)\s+(\d+)/(\d+)\]\s+p1_reward=([\d.]+)\s+phase_hits=(\d+)\s+\(([\d.]+)s\)", ln)
+                if m_eval:
+                    done_n, total_n = int(m_eval.group(2)), int(m_eval.group(3))
+                    elapsed_s = float(m_eval.group(6))
+                    rate = elapsed_s / max(1, done_n)
+                    live_progress = {
+                        "kind": f"eval_{m_eval.group(1).lower()}",
+                        "done": done_n,
+                        "total": total_n,
+                        "pct": round(100.0 * done_n / max(1, total_n), 1),
+                        "last_reward": float(m_eval.group(4)),
+                        "phase_hits": int(m_eval.group(5)),
+                        "elapsed_s": elapsed_s,
+                        "eta_s": round(rate * max(0, total_n - done_n), 1),
+                    }
+                    break
+                m_grpo = re.search(r"\[GRPO\s+(\d+)/(\d+)\]\s+r=([-\d.±]+).*?loss=([+\-\d.]+)\s+\(([\d.]+)s\)", ln)
+                if m_grpo:
+                    done_n, total_n = int(m_grpo.group(1)), int(m_grpo.group(2))
+                    elapsed_s = float(m_grpo.group(5))
+                    rate = elapsed_s / max(1, done_n)
+                    live_progress = {
+                        "kind": "rlvr_grpo",
+                        "done": done_n,
+                        "total": total_n,
+                        "pct": round(100.0 * done_n / max(1, total_n), 1),
+                        "reward": m_grpo.group(3),
+                        "loss": float(m_grpo.group(4)),
+                        "elapsed_s": elapsed_s,
+                        "eta_s": round(rate * max(0, total_n - done_n), 1),
+                    }
+                    break
+                m_sft_tbl = re.search(r"^(\d+)\s+(train|val)\s+([\d.]+)", ln)
+                if m_sft_tbl:
+                    done_n = int(m_sft_tbl.group(1))
+                    total_n = int(st.get("sft_iters", args.sft_iters))
+                    live_progress = {
+                        "kind": "sft_train",
+                        "done": done_n,
+                        "total": total_n,
+                        "pct": round(100.0 * done_n / max(1, total_n), 1),
+                        f"{m_sft_tbl.group(2)}_loss": float(m_sft_tbl.group(3)),
+                    }
+                    break
+                m_sft = re.search(r"Iter\s+(\d+):\s+Train loss\s+([\d.]+)", ln)
+                if m_sft:
+                    done_n = int(m_sft.group(1))
+                    total_n = int(st.get("sft_iters", args.sft_iters))
+                    live_progress = {
+                        "kind": "sft_train",
+                        "done": done_n,
+                        "total": total_n,
+                        "pct": round(100.0 * done_n / max(1, total_n), 1),
+                        "train_loss": float(m_sft.group(2)),
+                    }
+                    break
+        print(json.dumps({
+            "pid": pid,
+            "alive": alive,
+            "log_updated_at": log_updated_at,
+            "live_progress": live_progress,
+            "stages_checklist": checklist,
+            "recent_log": recent_log,
+            **st,
+        }, indent=2))
         return 0
 
     if args.action == "logs":

@@ -198,12 +198,12 @@ def build_atlas_data() -> dict[str, Any]:
         },
         {
             "group": "Films & Visualization",
-            "name": "Frontier Four Scales Opus (1080p HDR OpenGL 4.1)",
-            "path": "artifacts/films/FRONTIER_FOUR_SCALES_OPUS/film.mp4  |  viz/film/mesh_cinema.py",
-            "summary": "56-second 1920x1080@30fps 4-act showcase solving 2D GPE + Lindblad qubit, two-way vibro-acoustic cavity with real physical WAV microphone track (0.000 s drift), discrete<->continuous spring-wave bridge over Vlasov plasma, and 3D mid-run A5.3 gravity bend.",
-            "stats": "1920x1080@30fps (34.96 MB, judge PASS)",
-            "scripts": ["tools/scene_tools/render_frontier_opus.py", "viz/film/mesh_cinema.py"],
-            "cmd": "QT_QPA_PLATFORM=offscreen /opt/anaconda3/envs/physics-engine/bin/python tools/scene_tools/render_frontier_opus.py",
+            "name": "Long-Form 3D OpenGL Flagship Cinema (1080p60 HDR)",
+            "path": "worlds/flagships/  |  artifacts/films/flagships/  |  viz/film/mesh_cinema.py",
+            "summary": "Declarative `.scene`-driven 3D OpenGL 4.1 HDR cinema rendered straight from compiled Scene objects via `world render` (`layout field3d` / `layout space`): vibro-acoustics with real muxed PCM WAV audio, Navier-Stokes vorticity cavity, split-world skyscraper TMD, 3D orbital slingshot, 3D Drude Maxwell FDTD, 2D GPE + Lindblad Bloch qubit, discrete-continuum lattice bridge, seismic P/S waves, and 3+1 BSSN black-hole lapse collapse.",
+            "stats": "1920x1080@60fps (36-45 s each, zero one-off scripts)",
+            "scripts": ["tools/world.py", "viz/film/mesh_cinema.py"],
+            "cmd": "QT_QPA_PLATFORM=offscreen /opt/anaconda3/envs/physics-engine/bin/python tools/world.py render worlds/flagships/CONCERT_HALL_ACOUSTIC_BAFFLES.scene --out artifacts/films/flagships/CONCERT_HALL_ACOUSTIC_BAFFLES",
         },
         {
             "group": "AI Model & Training",

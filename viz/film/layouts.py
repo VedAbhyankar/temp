@@ -42,14 +42,15 @@ SPACE_NOTES = (
     "A shot in a rest frame draws each charge at that frame's time (the Lorentz transformation re-times every event); "
     "the numbers on screen are the run's, the frame check's with proven ranges.",
 )
-LAYOUTS = {"plane": plane.draw, "clock": _clock, "field_cinema": field_cinema.draw, "field3d": mesh_cinema.draw, "heat engine": heat_engine.draw, "gas blast": gas_blast.draw,
-           "light": light.draw, "reversed gas": reversed_gas.draw, "slinky": slinky.draw,
-           "slinky weight": slinky_weight.draw, "space": _space, "levels": _levels}
+LAYOUTS = {"plane": plane.draw, "clock": _clock, "field cinema": field_cinema.draw, "field3d": mesh_cinema.draw,
+           "heat engine": heat_engine.draw, "gas blast": gas_blast.draw, "light": light.draw,
+           "reversed gas": reversed_gas.draw, "slinky": slinky.draw, "slinky weight": slinky_weight.draw,
+           "space": _space, "levels": _levels}
 LAYOUT_NOTES = {
     "space": SPACE_NOTES,
     "levels": LEVELS_NOTES,
     "plane": plane.NOTES,
-    "field_cinema": field_cinema.NOTES,
+    "field cinema": field_cinema.NOTES,
     "field3d": mesh_cinema.NOTES,
     "clock": ("The clock layout shows the scene's clock and nothing else.",),
     "heat engine": heat_engine.NOTES,

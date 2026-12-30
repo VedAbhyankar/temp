@@ -1,0 +1,38 @@
+scene "3D Photonic Drude Dispersive Waveguide Cavity"
+  description "3D Yee staggered-grid Maxwell FDTD electromagnetic pulse propagating inside a dispersive Drude plasma cavity with perfect electric conductor walls, capturing reflections, phase lag, and Poynting energy balance."
+  no_evidence "3D Yee FDTD Drude dispersive electromagnetic cavity benchmark"
+
+tier 10
+axes 3
+step 0.025 s
+stop at 2.0 s
+
+maxwell_fdtd WaveguideEM
+  nx 12
+  ny 12
+  nz 8
+  length 1.0
+  eps_r 2.25
+  omega_p 2.0
+  gamma_d 0.15
+  boundary pec
+  amplitude 1.2
+
+ask em_energy = WaveguideEM.energy
+ask wave_speed = WaveguideEM.max_speed
+
+film fps 60 size 1920 x 1080
+shot layout field3d from 0 s to 1.0 s seconds 18
+  camera orbit around (0, 0, 0) m radius 21.5 m from -46 deg to 32 deg elevation 34 deg to 24 deg
+  camera ease in_out
+shot layout field3d from 1.0 s to 2.0 s seconds 18
+  camera orbit around (0, 0, 0) m radius 19 m from 32 deg to 128 deg elevation 24 deg to 38 deg
+  camera ease in_out
+
+caption at 1.0 s "3D Yee staggered-grid Maxwell FDTD pulse inside a dispersive Drude cavity."
+caption at 12.0 s "Perfect electric conductor walls reflect the E_z midplane into standing interference."
+caption at 25.0 s "Drude damping gamma_d = 0.15 steadily dissipates electromagnetic energy."
+
+still at 6.0 s
+still at 18.0 s
+still at 30.0 s

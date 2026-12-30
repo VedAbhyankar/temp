@@ -1,0 +1,44 @@
+scene "Superfluid BEC Condensate and Open Qubit Decoherence"
+  description "2D nonlinear Gross-Pitaevskii Bose-Einstein condensate evolving inside a harmonic trap (height = |psi|^2, cyclic color = quantum phase) paired with a driven GKSL Lindblad open qubit losing purity on the Bloch sphere."
+  no_evidence "coupled 2D Gross-Pitaevskii and GKSL Lindblad quantum showcase"
+
+tier 10
+axes 3
+step 0.02 s
+stop at 2.4 s
+
+gpe_field Condensate
+  nx 24
+  ny 24
+  nz 1
+  length 10.0
+  g 4.0
+  trap 0.35
+  momentum 0.9
+
+lindblad_system OpenQubit
+  omega 2.8
+  drive 0.9
+  gamma_relax 0.12
+  gamma_dephase 0.22
+
+ask bec_norm = Condensate.norm
+ask bec_energy = Condensate.energy
+ask qubit_purity = OpenQubit.purity
+ask qubit_entropy = OpenQubit.entropy
+
+film fps 60 size 1920 x 1080
+shot layout field3d from 0 s to 1.2 s seconds 20
+  camera orbit around (0, 0, 0) m radius 22 m from -44 deg to 30 deg elevation 34 deg to 24 deg
+  camera ease in_out
+shot layout field3d from 1.2 s to 2.4 s seconds 20
+  camera orbit around (0, 0, 0) m radius 19.5 m from 30 deg to 126 deg elevation 24 deg to 38 deg
+  camera ease in_out
+
+caption at 1.0 s "2D Gross-Pitaevskii condensate: surface height shows |psi|^2, color tracks phase arg(psi)."
+caption at 13.0 s "Split-step Fourier propagation preserves condensate norm to machine precision."
+caption at 25.0 s "Inset Bloch sphere shows a driven open qubit relaxing and dephasing under GKSL dynamics."
+
+still at 6.0 s
+still at 20.0 s
+still at 35.0 s

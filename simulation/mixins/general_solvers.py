@@ -942,7 +942,13 @@ class _BSSNSpacetimeAdapter:
 
     def _sample(self) -> tuple[float, float, float]:
         scan = self.spacetime.scan()
-        lapse_min = float(scan.get("alpha_min", 1.0)) if isinstance(scan, dict) else 1.0
+        if isinstance(scan, dict) and "alpha" in scan:
+            av = scan["alpha"]
+            lapse_min = float(av[0]) if isinstance(av, (tuple, list)) else float(av)
+        elif isinstance(scan, dict) and "alpha_min" in scan:
+            lapse_min = float(scan["alpha_min"])
+        else:
+            lapse_min = float(self.spacetime.value("alpha", 0.0, 0.0, 0.0)) if hasattr(self.spacetime, "value") else 1.0
         cn = self.spacetime.constraint_norm()
         ham_l2 = float(cn[0]) if isinstance(cn, (tuple, list)) and cn else float(cn or 0.0)
         return (float(self.spacetime.t), lapse_min, ham_l2)

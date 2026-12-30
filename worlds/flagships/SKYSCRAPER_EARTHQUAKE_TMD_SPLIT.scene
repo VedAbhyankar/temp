@@ -1,0 +1,50 @@
+scene "Skyscraper Earthquake: Undamped vs Tuned Mass Damper"
+  description "Synchronized side-by-side comparison of identical high-rise buildings under resonant 3 rad/s seismic forcing: undamped catastrophic resonance (left) versus a Den Hartog 5 percent tuned mass damper (right)."
+  no_evidence "side-by-side structural engineering demonstration comparing damping designs"
+
+tier 10
+let M_struct = 1000 kg
+let m_tmd = 50 kg
+let k_struct = 9000 N/m
+let k_tmd = 408 N/m
+let c_tmd = 60 N s/m
+let F_quake = 400 N
+let w_quake = 3 rad/s
+
+axes 2
+step 0.01 s
+theory newtonian
+
+coordinate x_s
+  start 0 m
+  rate 0 m/s
+coordinate x_d
+  start 0 m
+  rate 0 m/s
+
+body Building
+  mass M_struct
+  place = (x_s, 0 m)
+body Damper
+  mass m_tmd
+  place = (x_d, 1.2 m)
+
+potential elastic = 1 / 2 * k_struct * x_s^2 + 1 / 2 * k_tmd * (x_d - x_s)^2 - F_quake * sin(w_quake * t) * x_s
+dissipation dashpot = 1 / 2 * c_tmd * (Damper.v.x - Building.v.x)^2
+
+stop at 18 s
+
+ask peak_sway = Building.x max
+
+film fps 60 size 1920 x 1080
+shot layout space from 0 s to 18 s seconds 36
+  split world "SKYSCRAPER_EARTHQUAKE_UNDAMPED.scene" | world "SKYSCRAPER_EARTHQUAKE_DAMPED.scene"
+  camera orbit around Building radius 12 m from 0 deg to 0 deg elevation 18 deg to 18 deg
+
+caption at 1.0 s "Left: undamped 1000 kg skyscraper driven at exact resonance (3 rad/s)."
+caption at 12.0 s "Right: 50 kg Tuned Mass Damper (5% mass ratio) drains seismic energy into its dashpot."
+caption at 25.0 s "Notice the undamped sway growing linearly without bound while the TMD stabilizes."
+
+still at 8.0 s
+still at 18.0 s
+still at 30.0 s

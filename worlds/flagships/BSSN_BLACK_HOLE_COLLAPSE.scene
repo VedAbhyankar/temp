@@ -1,0 +1,32 @@
+scene "3+1 BSSN Black-Hole Moving-Puncture Lapse Collapse"
+  description "3+1 Baumgarte-Shapiro-Shibata-Nakamura numerical relativity evolution of a Schwarzschild black-hole puncture, visualizing the 1+log lapse funnel collapse and live Hamiltonian constraint L2 norm."
+  no_evidence "3+1 BSSN single Schwarzschild puncture moving-puncture gauge benchmark"
+
+tier 10
+axes 3
+step 0.1 s
+stop at 0.8 s
+
+bssn_spacetime Puncture
+  mass 1.0
+  extent 3.0
+  resolution 0.5
+
+ask lapse_min = Puncture.lapse_min
+ask ham_l2 = Puncture.hamiltonian_l2
+
+film fps 60 size 1920 x 1080
+shot layout field3d from 0 s to 0.4 s seconds 18
+  camera orbit around (0, 0, 0) m radius 22 m from -42 deg to 34 deg elevation 32 deg to 22 deg
+  camera ease in_out
+shot layout field3d from 0.4 s to 0.8 s seconds 18
+  camera orbit around (0, 0, 0) m radius 19.5 m from 34 deg to 128 deg elevation 22 deg to 36 deg
+  camera ease in_out
+
+caption at 1.0 s "Initial isotropic Schwarzschild puncture slice evolved under 3+1 BSSN equations."
+caption at 12.0 s "1+log slicing drives the lapse alpha smoothly toward zero at the black-hole throat."
+caption at 25.0 s "Live Hamiltonian constraint L2 norm monitors numerical relativity accuracy."
+
+still at 6.0 s
+still at 18.0 s
+still at 30.0 s

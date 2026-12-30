@@ -1,0 +1,38 @@
+scene "High-Rise Earthquake with Tuned Mass Damper"
+  description "Identical 40-story primary structure paired with a Den Hartog 5 percent tuned mass damper and viscous dashpot suppressing resonant seismic sway."
+  no_evidence "Den Hartog tuned mass damper structural engineering benchmark"
+
+tier 10
+let M_struct = 1000 kg
+let m_tmd = 50 kg
+let k_struct = 9000 N/m
+let k_tmd = 408 N/m
+let c_tmd = 60 N s/m
+let F_quake = 400 N
+let w_quake = 3 rad/s
+
+axes 2
+step 0.01 s
+theory newtonian
+
+coordinate x_s
+  start 0 m
+  rate 0 m/s
+coordinate x_d
+  start 0 m
+  rate 0 m/s
+
+body Building
+  mass M_struct
+  place = (x_s, 0 m)
+body Damper
+  mass m_tmd
+  place = (x_d, 1.2 m)
+
+potential elastic = 1 / 2 * k_struct * x_s^2 + 1 / 2 * k_tmd * (x_d - x_s)^2 - F_quake * sin(w_quake * t) * x_s
+dissipation dashpot = 1 / 2 * c_tmd * (Damper.v.x - Building.v.x)^2
+
+stop at 18 s
+
+ask peak_sway = Building.x max
+ask damper_stroke = Damper.x - Building.x

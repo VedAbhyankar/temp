@@ -91,7 +91,40 @@ def test_the_default_film_is_one_plane_shot_over_the_run():
     form = _check(BODY).form
     film = film_module.film_dict(form, 2.882)
     assert film["fps"] == 60 and film["size"] == (1920, 1080)  # DEFAULTS: 60 fps since the films moved to it
-    assert film["shots"] == [{"layout": "plane", "clock": (0.0, 2.882), "seconds": 10.0}]
+    assert film["shots"] == [{"layout": "plane", "clock": (0.0, 2.882), "seconds": 24.0}]
+
+
+def test_field3d_layout_checks_lowers_roundtrips_and_formats():
+    field_scene = """scene "A 3D cavity, filmed"
+
+tier 10
+
+axes 3
+step 0.01 s
+stop at 1.5 s
+
+fluid_box Cavity
+  nx 12
+  ny 12
+  viscosity 0.02
+  lid_speed 1.0
+  length 1.0
+
+film fps 30 size 1280 x 720
+shot layout field3d from 0 s to 1.5 s seconds 30
+  camera orbit around (0, 0, 0) m radius 20 m from -40 deg to 60 deg elevation 32 deg to 24 deg
+  camera ease in_out
+caption at 0 s "3D field surface."
+still at 10 s
+"""
+    checked = _check(field_scene)
+    assert not checked.errors, checked.errors
+    form = checked.form
+    assert [s.layout for s in form.film.shots] == ["field3d"]
+    assert form.film.shots[0].seconds == "30.0"
+    assert F.form_from_json(F.form_to_json(form)) == form
+    formatted = pipeline.format_text(field_scene, "film.scene")
+    assert pipeline.format_text(formatted, "film.scene") == formatted
 
 
 def test_a_program_renders_a_film_and_its_stills(tmp_path):

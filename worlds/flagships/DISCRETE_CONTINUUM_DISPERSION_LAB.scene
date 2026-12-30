@@ -1,0 +1,34 @@
+scene "Discrete Crystal Lattice vs Continuum Wave PDE Bridge"
+  description "Side-by-side discrete-to-continuous physics bridge comparing a 40-mass atomic spring chain directly against its macroscopic continuum wave PDE limit, exposing lattice dispersion discrepancy in real time."
+  no_evidence "discrete harmonic lattice to continuum wave PDE dispersion benchmark"
+
+tier 10
+axes 3
+step 0.0025 s
+stop at 0.5 s
+
+bridge CrystalBridge
+  kind spring_wave
+  n_discrete 40
+  length 1.0
+  mode 5
+  coupling_mode two_way
+
+ask bridge_err = CrystalBridge.discrepancy
+ask disp_err = CrystalBridge.dispersion_error
+
+film fps 60 size 1920 x 1080
+shot layout field3d from 0 s to 0.25 s seconds 18
+  camera orbit around (0, 0, 0) m radius 21 m from -36 deg to 22 deg elevation 26 deg to 20 deg
+  camera ease in_out
+shot layout field3d from 0.25 s to 0.5 s seconds 18
+  camera orbit around (0, 0, 0) m radius 19 m from 22 deg to 82 deg elevation 20 deg to 32 deg
+  camera ease in_out
+
+caption at 1.0 s "Gold spheres: 40 discrete atomic masses. Cyan surface: continuum wave PDE limit."
+caption at 13.0 s "At mode n = 5, discrete Brillouin-zone curvature slows the atomic chain slightly."
+caption at 25.0 s "Live L2 discrepancy curve quantifies exactly when the continuum approximation bends."
+
+still at 6.0 s
+still at 18.0 s
+still at 30.0 s

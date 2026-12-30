@@ -515,3 +515,704 @@ def draw(painter, scene, shot, context):
     from viz.film import field_cinema
 
     field_cinema.draw(painter, scene, shot, context)
+
+
+# --- Declarative `.scene`-driven 3D OpenGL 4.1 HDR cinema recorder --------------------------------------------------
+
+TITLE_SECONDS = 2.0
+END_SECONDS = 2.5
+_FADE_SECONDS = 0.55
+
+
+def _lerp_list(a: list[float], b: list[float], w: float) -> list[float]:
+    if not a or len(a) != len(b):
+        return a if w < 0.5 else b
+    om = 1.0 - w
+    return [om * x + w * y for x, y in zip(a, b)]
+
+
+def _interp_snapshots(snaps: list[tuple[float, dict]], t: float) -> tuple[dict, dict, float]:
+    """Return `(snap_a, snap_b, frac)` bracketing clock time `t`."""
+    if len(snaps) == 1 or t <= snaps[0][0]:
+        return snaps[0][1], snaps[0][1], 0.0
+    if t >= snaps[-1][0]:
+        return snaps[-1][1], snaps[-1][1], 0.0
+    lo, hi = 0, len(snaps) - 1
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if snaps[mid][0] <= t:
+            lo = mid
+        else:
+            hi = mid
+    t0, s0 = snaps[lo]
+    t1, s1 = snaps[hi]
+    span = t1 - t0
+    w = (t - t0) / span if span > 1e-15 else 0.0
+    return s0, s1, max(0.0, min(1.0, w))
+
+
+def _camera_from_shot(shot: dict, u: float) -> tuple[float, float, float, tuple[float, float, float]]:
+    """Compute `(radius, azimuth_deg, elevation_deg, target)` from a shot's `view.camera` orbit or smooth default."""
+    view = shot.get("view") or {}
+    ease_kind = view.get("ease") or "in_out"
+    if ease_kind == "in_out":
+        ue = smooth(u)
+    elif ease_kind == "in":
+        ue = u * u
+    elif ease_kind == "out":
+        ue = 1.0 - (1.0 - u) * (1.0 - u)
+    else:
+        ue = u
+    cams = view.get("camera") or []
+    for entry in cams:
+        if entry.get("move") == "orbit":
+            rad = float(entry.get("radius") or 22.0)
+            a0 = math.degrees(float(entry.get("from", -0.7)))
+            a1 = math.degrees(float(entry.get("to", 0.85)))
+            elev = entry.get("elevation")
+            if elev and len(elev) == 2:
+                e0, e1 = math.degrees(float(elev[0])), math.degrees(float(elev[1]))
+            else:
+                e0, e1 = 32.0, 26.0
+            around = entry.get("around") or {}
+            pt = around.get("point")
+            tgt = (float(pt[0]), float(pt[1]), float(pt[2])) if (pt and len(pt) == 3) else (0.0, 0.25, 0.0)
+            return rad * 1.24, a0 + (a1 - a0) * ue, (e0 + 4.0) + (e1 - e0) * ue, (tgt[0], tgt[1] - 0.35, tgt[2])
+    return 27.5 - 3.0 * math.sin(math.pi * ue), -42.0 + 92.0 * ue, 36.0 - 6.0 * math.sin(math.pi * ue), (0.0, -0.35, 0.0)
+
+
+def _draw_dark_title_card(size: tuple[int, int], title: str, subtitle: str | None, alpha: float) -> QImage:
+    width, height = size
+    s = height / 1080.0
+    img = theme.blank(width, height, theme.NIGHT)
+    p = QPainter(img)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+    # Subtle deep navy radial/linear studio backdrop
+    grad = QLinearGradient(0.0, 0.0, 0.0, float(height))
+    grad.setColorAt(0.0, QColor(12, 20, 42))
+    grad.setColorAt(0.55, QColor(6, 10, 20))
+    grad.setColorAt(1.0, QColor(3, 5, 11))
+    p.fillRect(QRectF(0, 0, width, height), grad)
+    p.setOpacity(max(0.0, min(1.0, alpha)))
+    left = 0.095 * width
+    pill = QRectF(left, 0.34 * height, 280 * s, 32 * s)
+    p.setPen(QPen(QColor(56, 189, 248, 220), 1.5 * s))
+    p.setBrush(QColor(14, 116, 144, 80))
+    p.drawRoundedRect(pill, 16 * s, 16 * s)
+    p.setPen(QColor(186, 230, 253))
+    p.setFont(_font(14 * s, mono=True))
+    p.drawText(pill, Qt.AlignmentFlag.AlignCenter, "PHYSICS ENGINE  /  3D")
+    p.setBrush(Qt.BrushStyle.NoBrush)
+    p.setPen(QColor(244, 247, 252))
+    p.setFont(theme.sans(68 * s, weight=theme.QFont.Weight.DemiBold))
+    p.drawText(QRectF(left, 0.40 * height, 0.81 * width, 160 * s), Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap, title)
+    p.setPen(QPen(QColor(56, 189, 248), 5 * s, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    p.drawLine(QPointF(left, 0.56 * height), QPointF(left + 150 * s, 0.56 * height))
+    if subtitle:
+        p.setPen(QColor(175, 190, 212))
+        p.setFont(theme.sans(28 * s))
+        p.drawText(QRectF(left, 0.60 * height, 0.72 * width, 120 * s), Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap, subtitle)
+    p.end()
+    return img
+
+
+def _draw_dark_end_card(size: tuple[int, int], title: str, t_end: float, metrics: list[tuple[str, str]], alpha: float) -> QImage:
+    width, height = size
+    s = height / 1080.0
+    img = theme.blank(width, height, theme.NIGHT)
+    p = QPainter(img)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    p.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+    grad = QLinearGradient(0.0, 0.0, 0.0, float(height))
+    grad.setColorAt(0.0, QColor(10, 16, 34))
+    grad.setColorAt(1.0, QColor(3, 5, 10))
+    p.fillRect(QRectF(0, 0, width, height), grad)
+    p.setOpacity(max(0.0, min(1.0, alpha)))
+    left = 0.095 * width
+    p.setPen(QColor(56, 189, 248))
+    p.setFont(_font(18 * s, mono=True))
+    p.drawText(QPointF(left, 0.25 * height), f"END OF VERIFIED RUN   |   t = {t_end:.5g} s")
+    p.setPen(QColor(244, 247, 252))
+    p.setFont(theme.sans(50 * s, weight=theme.QFont.Weight.DemiBold))
+    p.drawText(QRectF(left, 0.30 * height, 0.81 * width, 100 * s), Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap, title)
+    p.setPen(QPen(QColor(148, 163, 184, 90), 1.5 * s))
+    p.drawLine(QPointF(left, 0.43 * height), QPointF(width - left, 0.43 * height))
+    p.setFont(_font(22 * s, mono=True))
+    for idx, (k, v) in enumerate(metrics[:6]):
+        y = 0.49 * height + idx * 50 * s
+        p.setPen(QColor(148, 163, 184))
+        p.drawText(QRectF(left, y, 360 * s, 36 * s), Qt.AlignmentFlag.AlignLeft, k)
+        p.setPen(QColor(248, 250, 252))
+        p.drawText(QRectF(left + 380 * s, y, 420 * s, 36 * s), Qt.AlignmentFlag.AlignLeft, v)
+    p.end()
+    return img
+
+
+def _capture_bssn_slice(spacetime, nx: int = 24, ny: int = 24, extent: float = 3.0) -> list[float]:
+    """Sample the live 3+1 BSSN lapse field `alpha(x, y, 0)` on a uniform slice."""
+    vals: list[float] = []
+    span = max(0.5, float(extent))
+    sampler = getattr(spacetime, "value", None) or getattr(spacetime, "field_value", None)
+    for j in range(ny):
+        y = -span + 2.0 * span * j / max(1, ny - 1)
+        for i in range(nx):
+            x = -span + 2.0 * span * i / max(1, nx - 1)
+            try:
+                v = float(sampler("alpha", x, y, 0.0)) if sampler is not None else 1.0
+            except Exception:  # noqa: BLE001
+                v = 1.0
+            vals.append(v if math.isfinite(v) else 1.0)
+    return vals
+
+
+def _capture_snapshot(scene) -> dict:
+    """Capture one compact plain-float snapshot from all live general/field solvers on `scene`."""
+    gs_map = getattr(scene, "_general_solvers", None) or {}
+    snap: dict = {"t": float(getattr(getattr(scene, "time", 0.0), "value", 0.0)), "solvers": {}}
+    for name, gs in gs_map.items():
+        kind = getattr(gs, "kind", "")
+        sol = getattr(gs, "solver", None)
+        entry: dict = {"kind": kind}
+        if hasattr(gs, "trace") and gs.trace:
+            entry["trace_last"] = list(gs.trace[-1])
+        if kind == "acoustic_box":
+            entry["grid"] = list(sol.pressure_field())
+            entry["nx"], entry["ny"] = int(sol.nx), int(sol.ny)
+            entry["lx"], entry["ly"] = float(sol.lx), float(sol.ly)
+            entry["solid"] = list(sol.solid_mask) if hasattr(sol, "solid_mask") else None
+        elif kind == "acoustic_3d":
+            entry["grid"] = list(sol.midplane_pressure())
+            entry["nx"], entry["ny"] = int(sol.nx), int(sol.ny)
+            entry["lx"], entry["ly"] = float(sol.lx), float(sol.ly)
+        elif kind == "fluid_box":
+            entry["grid"] = [float(v) for v in sol.vorticity()]
+            entry["nx"], entry["ny"] = int(sol.nx), int(sol.ny)
+            entry["div"] = float(sol.max_divergence()) if hasattr(sol, "max_divergence") else 0.0
+        elif kind == "maxwell_fdtd":
+            entry["grid"] = [float(v) for v in gs._slice()]
+            entry["nx"], entry["ny"] = int(sol.nx), int(sol.ny)
+            entry["c0"] = float(getattr(sol, "c0", 1.0))
+        elif kind == "gpe_field":
+            entry["dens"] = [float(v) for v in gs._dens()]
+            entry["nx"], entry["ny"], entry["nz"] = int(gs.nx), int(gs.ny), int(gs.nz)
+            raw_psi = getattr(getattr(sol, "_linear", sol), "psi", None)
+            if raw_psi is not None and len(raw_psi) >= entry["nx"] * max(1, entry["ny"]):
+                n_s = entry["nx"] * max(1, entry["ny"])
+                entry["phase"] = [math.atan2(z.imag, z.real) for z in list(raw_psi)[:n_s]]
+            entry["norm"] = float(sol.norm().value) if hasattr(sol.norm(), "value") else float(sol.norm())
+        elif kind == "lindblad_system":
+            sx, sy, sz = sol.bloch()
+            entry["bloch"] = [float(sx), float(sy), float(sz)]
+            entry["purity"] = float(sol.purity())
+            entry["entropy"] = float(sol.entropy())
+        elif kind == "elastic_solid":
+            entry["grid"] = [float(v) for v in sol.speed_field()]
+            entry["nx"], entry["ny"] = int(sol.nx), int(sol.ny)
+            entry["c_p"], entry["c_s"] = float(sol.c_p), float(sol.c_s)
+        elif kind == "plasma_mhd":
+            entry["by"] = [float(v) for v in sol.by]
+            entry["rho"] = [float(v) for v in sol.rho]
+        elif kind == "vlasov_plasma":
+            entry["grid"] = [float(v) for v in sol.f]
+            entry["nx"], entry["ny"] = int(sol.nx), int(sol.nv)
+        elif kind == "dirac_field":
+            entry["up"] = [abs(z) ** 2 for z in sol.psi1]
+            entry["dn"] = [abs(z) ** 2 for z in sol.psi2]
+        elif kind == "bridge":
+            bk = getattr(gs, "bridge_kind", "spring_wave")
+            entry["bridge_kind"] = bk
+            if bk == "spring_wave":
+                entry["disc"] = [float(v) for v in sol.u_disc]
+                entry["cont"] = [float(v) for v in sol.u_cont]
+                entry["err"] = float(sol.discrepancy_l2())
+                entry["disp"] = float(getattr(sol, "dispersion_error", 0.0))
+            elif bk == "gas_fluid":
+                entry["u"] = [float(v) for v in sol.coarse_grained_velocity()[0]]
+                entry["nx"], entry["ny"] = int(sol.nx), int(sol.ny)
+                entry["kn"] = float(getattr(sol, "knudsen", 0.0))
+            elif bk == "lattice_field":
+                entry["grid"] = [float(v) for v in sol.spins]
+                entry["nx"] = entry["ny"] = int(sol.size)
+                entry["mag"] = float(sol.mean_magnetization())
+            elif bk == "charge_pic":
+                entry["grid"] = [float(v) for v in sol.field.ez]
+                entry["nx"], entry["ny"] = int(sol.field.nx), int(sol.field.ny)
+                entry["pos"] = [float(sol.x), float(sol.y)]
+        elif kind == "microphone":
+            _, ps = gs.history()
+            entry["mic"] = [float(v) for v in ps[-240:]]
+            entry["x"], entry["y"] = float(gs.x), float(gs.y)
+        elif kind == "bssn_spacetime":
+            st = gs.spacetime
+            nx = ny = 22
+            ext = float(getattr(st, "extent", 3.0) or 3.0)
+            entry["grid"] = _capture_bssn_slice(st, nx, ny, min(ext, 3.0))
+            entry["nx"], entry["ny"] = nx, ny
+            if gs.trace:
+                entry["lapse_min"] = float(gs.trace[-1][1])
+                entry["ham_l2"] = float(gs.trace[-1][2])
+        snap["solvers"][name] = entry
+    return snap
+
+
+def _pick_primary(snaps_a: dict) -> tuple[str, dict] | tuple[None, None]:
+    solvers = snaps_a.get("solvers") or {}
+    preferred = (
+        "acoustic_box", "acoustic_3d", "fluid_box", "maxwell_fdtd", "gpe_field",
+        "elastic_solid", "bssn_spacetime", "bridge", "vlasov_plasma", "plasma_mhd",
+        "dirac_field", "lindblad_system",
+    )
+    for kind in preferred:
+        for name, s in solvers.items():
+            if s.get("kind") == kind:
+                return name, s
+    for name, s in solvers.items():
+        if s.get("kind") not in ("microphone", "couple"):
+            return name, s
+    return None, None
+
+
+def _compose_3d_scene(
+    snaps: list[tuple[float, dict]],
+    snap_idx_t: float,
+    full_traces: dict[str, list[tuple[float, float, float]]],
+    bloch_full: list[tuple[float, float, float]],
+    purity_full: list[float],
+    mic_full: list[float],
+    peak_scale: dict[str, float],
+):
+    """Build `(mesh, spheres, ribbons, act_tag, title, subtitle, telemetry, inset_spec)` at clock `snap_idx_t`."""
+    sa, sb, w = _interp_snapshots(snaps, snap_idx_t)
+    name, pa = _pick_primary(sa)
+    if name is None or pa is None:
+        return None, [], [], "FIELD 3D", "Physics Engine", "", [("t", f"{snap_idx_t:.4g} s")], None
+    pb = sb["solvers"].get(name, pa)
+    kind = pa["kind"]
+    progress_frac = 0.0
+    if snaps[-1][0] > snaps[0][0]:
+        progress_frac = max(0.0, min(1.0, (snap_idx_t - snaps[0][0]) / (snaps[-1][0] - snaps[0][0])))
+
+    def _trace_slice(key: str, col: int) -> list[float]:
+        tr = full_traces.get(key) or []
+        if not tr:
+            return []
+        end_i = max(2, int(round(progress_frac * (len(tr) - 1))) + 1)
+        return [row[col] for row in tr[:end_i]]
+
+    spheres: list[tuple[float, ...]] = []
+    ribbons = []
+    mesh = None
+    act_tag = kind.upper().replace("_", " ")
+    title = name
+    subtitle = ""
+    telemetry: list[tuple[str, str]] = [("t (sim)", f"{snap_idx_t:.4g} s")]
+    inset: dict | None = None
+
+    if kind in ("acoustic_box", "acoustic_3d"):
+        ga, gb = pa.get("grid") or [], pb.get("grid") or []
+        vals = _lerp_list(ga, gb, w)
+        nx, ny = pa["nx"], pa["ny"]
+        sc = peak_scale.get(name, max((abs(v) for v in vals), default=1.0) or 1.0)
+        solid = pa.get("solid")
+        heights = [0.0 if (solid and k < len(solid) and solid[k]) else 4.2 * (v / sc) for k, v in enumerate(vals)]
+        colors = [
+            (0.28, 0.32, 0.40) if (solid and k < len(solid) and solid[k]) else diverging_rgb01(v / sc)
+            for k, v in enumerate(vals)
+        ]
+        glows = [0.08 if (solid and k < len(solid) and solid[k]) else (0.14 + 0.55 * min(1.0, abs(v) / sc)) for k, v in enumerate(vals)]
+        mesh = heightfield_mesh(nx, ny, heights, colors, x_span=16.0, z_span=16.0, y_offset=-0.8, glows=glows, upsample=2)
+        ribbons = wireframe_ribbons(nx, ny, heights, x_span=16.0, z_span=16.0, y_offset=-0.76, stride=max(2, nx // 7), width=0.025, alpha=0.14)
+        # Render solid baffle obstacle as elevated steel spheres + glowing mic beacon
+        if solid:
+            lx, ly = pa.get("lx", 1.0), pa.get("ly", 1.0)
+            for j in range(0, ny, max(1, ny // 12)):
+                for i in range(0, nx, max(1, nx // 12)):
+                    if solid[j * nx + i]:
+                        wx = -8.0 + 16.0 * (i + 0.5) / nx
+                        wz = -8.0 + 16.0 * (j + 0.5) / ny
+                        spheres.append((wx, 0.25, wz, 0.42, 0.52, 0.58, 0.68, 0.35))
+        for mname, ms in sa["solvers"].items():
+            if ms.get("kind") == "microphone":
+                lx, ly = pa.get("lx", 1.0), pa.get("ly", 1.0)
+                mx = -8.0 + 16.0 * (ms.get("x", 0.65) / max(1e-6, lx))
+                mz = -8.0 + 16.0 * (ms.get("y", 0.5) / max(1e-6, ly))
+                spheres.append((mx, 1.4, mz, 0.34, 0.98, 0.78, 0.22, 1.9))
+                ribbons.append([((mx, -0.7, mz), 0.04, (0.98, 0.78, 0.22, 0.75)), ((mx, 1.4, mz), 0.04, (0.98, 0.78, 0.22, 0.9))])
+        act_tag = "ACOUSTICS 3D" if kind == "acoustic_3d" else "VIBRO-ACOUSTICS"
+        subtitle = "3D FDTD pressure wavefield p(x,y,t)  |  Solid obstacles  |  Live virtual microphone audio"
+        e_series = _trace_slice(name, 2)
+        if e_series:
+            telemetry.append(("Energy", f"{e_series[-1]:.4g} J"))
+        p_series = _trace_slice(name, 1)
+        if p_series:
+            telemetry.append(("Probe p", f"{p_series[-1]:+.4g} Pa"))
+        if mic_full:
+            end_m = max(2, int(round(progress_frac * (len(mic_full) - 1))) + 1)
+            inset = {"kind": "curve", "title": "VIRTUAL MICROPHONE p(t)  [PCM WAV]", "series": [("p(t)", mic_full[:end_m][-260:], QColor(251, 191, 36))], "ylabel": "audio waveform"}
+        elif p_series:
+            inset = {"kind": "curve", "title": "ACOUSTIC PROBE PRESSURE", "series": [("p(t)", p_series, QColor(56, 189, 248))], "ylabel": "Pa"}
+
+    elif kind == "fluid_box":
+        vals = _lerp_list(pa.get("grid") or [], pb.get("grid") or [], w)
+        nx, ny = pa["nx"], pa["ny"]
+        sc = peak_scale.get(name, max((abs(v) for v in vals), default=1.0) or 1.0)
+        heights = [4.0 * (v / sc) for v in vals]
+        colors = [diverging_rgb01(v / sc) for v in vals]
+        glows = [0.16 + 0.58 * min(1.0, abs(v) / sc) for v in vals]
+        mesh = heightfield_mesh(nx, ny, heights, colors, x_span=16.0, z_span=16.0, y_offset=-0.8, glows=glows, upsample=2)
+        ribbons = wireframe_ribbons(nx, ny, heights, x_span=16.0, z_span=16.0, y_offset=-0.76, stride=max(2, nx // 7), width=0.025, colour=(0.42, 0.86, 1.0), alpha=0.18)
+        act_tag = "NAVIER-STOKES 2D"
+        subtitle = "Staggered MAC Chorin projection  |  Height & color = vorticity omega(x,y,t)"
+        ke = _trace_slice(name, 1)
+        ens = _trace_slice(name, 2)
+        if ke:
+            telemetry.append(("Kinetic E", f"{ke[-1]:.4g} J"))
+        if ens:
+            telemetry.append(("Enstrophy", f"{ens[-1]:.4g} 1/s^2"))
+        telemetry.append(("Max |div u|", f"{pa.get('div', 0.0):.2e}"))
+        inset = {"kind": "curve", "title": "FLOW INVARIANTS (KE & ENSTROPHY)", "series": [("KE", ke, QColor(56, 189, 248)), ("Ens", ens, QColor(251, 146, 60))], "ylabel": "MAC-PCG"}
+
+    elif kind == "maxwell_fdtd":
+        vals = _lerp_list(pa.get("grid") or [], pb.get("grid") or [], w)
+        nx, ny = pa["nx"], pa["ny"]
+        sc = peak_scale.get(name, max((abs(v) for v in vals), default=1.0) or 1.0)
+        heights = [4.4 * (v / sc) for v in vals]
+        colors = [diverging_rgb01(v / sc) for v in vals]
+        glows = [0.16 + 0.72 * min(1.0, abs(v) / sc) for v in vals]
+        mesh = heightfield_mesh(nx, ny, heights, colors, x_span=16.0, z_span=16.0, y_offset=-0.8, glows=glows, upsample=2)
+        ribbons = wireframe_ribbons(nx, ny, heights, x_span=16.0, z_span=16.0, y_offset=-0.76, stride=max(2, nx // 7), width=0.025, colour=(0.56, 0.92, 1.0), alpha=0.18)
+        act_tag = "MAXWELL FDTD 3D"
+        subtitle = "Yee staggered-grid electromagnetic pulse  |  Drude dispersion & Poynting balance"
+        em_e = _trace_slice(name, 2)
+        if em_e:
+            telemetry.append(("EM Energy", f"{em_e[-1]:.4g} J"))
+        telemetry.append(("Wave speed", f"{pa.get('c0', 1.0):.4g} m/s"))
+        inset = {"kind": "curve", "title": "ELECTROMAGNETIC FIELD ENERGY", "series": [("U_em", em_e, QColor(52, 211, 153))], "ylabel": "J"}
+
+    elif kind == "gpe_field":
+        dens = _lerp_list(pa.get("dens") or [], pb.get("dens") or [], w)
+        nx, ny = pa["nx"], max(1, pa["ny"])
+        sc = peak_scale.get(name, max(dens, default=1.0) or 1.0)
+        if ny > 1:
+            phases = pa.get("phase") or [0.0] * len(dens)
+            heights = [5.0 * max(0.0, d / sc) for d in dens]
+            colors = [phase_rgb01(ph, max(0.0, min(1.0, d / sc))) for d, ph in zip(dens, phases)]
+            glows = [0.16 + 0.80 * (max(0.0, min(1.0, d / sc)) ** 1.1) for d in dens]
+            mesh = heightfield_mesh(nx, ny, heights, colors, x_span=16.0, z_span=16.0, y_offset=-1.2, glows=glows, upsample=2)
+            ribbons = wireframe_ribbons(nx, ny, heights, x_span=16.0, z_span=16.0, y_offset=-1.16, stride=max(2, nx // 6), width=0.024, alpha=0.15)
+        else:
+            # Extrude 1D wavepacket across z as a luminous 3D ribbon curtain
+            nz_ext = 12
+            h_2d = []
+            c_2d = []
+            for j in range(nz_ext):
+                fade_z = math.sin(math.pi * (j + 0.5) / nz_ext)
+                for i, d in enumerate(dens):
+                    m01 = max(0.0, min(1.0, d / sc))
+                    h_2d.append(4.6 * m01 * fade_z)
+                    c_2d.append(phase_rgb01(2.2 * (i / max(1, nx)), m01))
+            mesh = heightfield_mesh(nx, nz_ext, h_2d, c_2d, x_span=17.0, z_span=8.0, y_offset=-1.0, upsample=1)
+        act_tag = "QUANTUM GPE"
+        subtitle = "Height = |psi(x,y,t)|^2  |  Color = cyclic quantum phase arg(psi)"
+        telemetry.append(("Norm ||psi||^2", f"{pa.get('norm', 1.0):.5f}"))
+        if bloch_full:
+            end_b = max(1, int(round(progress_frac * (len(bloch_full) - 1))) + 1)
+            telemetry.append(("Qubit Purity", f"{purity_full[min(end_b - 1, len(purity_full) - 1)]:.4f}"))
+            inset = {"kind": "bloch", "history": bloch_full[:end_b], "purity": purity_full[:end_b]}
+        else:
+            pk = _trace_slice(name, 1)
+            inset = {"kind": "curve", "title": "CONDENSATE PEAK |psi|^2", "series": [("peak", pk, QColor(56, 189, 248))], "ylabel": "1/m^d"}
+
+    elif kind == "elastic_solid":
+        vals = _lerp_list(pa.get("grid") or [], pb.get("grid") or [], w)
+        nx, ny = pa["nx"], pa["ny"]
+        sc = peak_scale.get(name, max((abs(v) for v in vals), default=1.0) or 1.0)
+        heights = [4.6 * max(0.0, v / sc) for v in vals]
+        colors = [phase_rgb01(4.2 * (1.0 - max(0.0, min(1.0, v / sc))), max(0.0, min(1.0, v / sc))) for v in vals]
+        glows = [0.16 + 0.72 * max(0.0, min(1.0, v / sc)) for v in vals]
+        mesh = heightfield_mesh(nx, ny, heights, colors, x_span=16.0, z_span=16.0, y_offset=-1.0, glows=glows, upsample=2)
+        ribbons = wireframe_ribbons(nx, ny, heights, x_span=16.0, z_span=16.0, y_offset=-0.96, stride=max(2, nx // 7), width=0.024, alpha=0.16)
+        act_tag = "SEISMIC ELASTODYNAMICS"
+        subtitle = "2D Navier-Cauchy Lame stress-velocity wavefield  |  Fast P-wave & shear S-wave fronts"
+        telemetry.append(("c_P (long.)", f"{pa.get('c_p', 0.0):.0f} m/s"))
+        telemetry.append(("c_S (shear)", f"{pa.get('c_s', 0.0):.0f} m/s"))
+        ee = _trace_slice(name, 2)
+        if ee:
+            telemetry.append(("Elastic E", f"{ee[-1]:.4g} J"))
+        inset = {"kind": "curve", "title": "ELASTIC ENERGY CONSERVATION", "series": [("E", ee, QColor(251, 146, 60))], "ylabel": "J"}
+
+    elif kind == "bssn_spacetime":
+        vals = _lerp_list(pa.get("grid") or [], pb.get("grid") or [], w)
+        nx, ny = pa["nx"], pa["ny"]
+        heights = [-6.2 * max(0.0, 1.0 - min(1.2, v)) for v in vals]
+        colors = [diverging_rgb01(-max(0.0, min(1.0, 1.4 * (1.0 - v)))) for v in vals]
+        glows = [0.18 + 0.65 * max(0.0, min(1.0, 1.2 * (1.0 - v))) for v in vals]
+        mesh = heightfield_mesh(nx, ny, heights, colors, x_span=16.0, z_span=16.0, y_offset=2.2, glows=glows, upsample=2)
+        ribbons = wireframe_ribbons(nx, ny, heights, x_span=16.0, z_span=16.0, y_offset=2.24, stride=max(2, nx // 7), width=0.028, colour=(0.65, 0.78, 1.0), alpha=0.22)
+        spheres.append((0.0, -1.6, 0.0, 1.15, 0.03, 0.04, 0.08, 0.0))
+        act_tag = "3+1 BSSN RELATIVITY"
+        subtitle = "Moving-puncture Schwarzschild 1+log lapse funnel  |  Hamiltonian constraint audit"
+        lmin = _trace_slice(name, 1)
+        ham = _trace_slice(name, 2)
+        if lmin:
+            telemetry.append(("lapse min", f"{lmin[-1]:.4f}"))
+        if ham:
+            telemetry.append(("Ham L2", f"{ham[-1]:.3e}"))
+        inset = {"kind": "curve", "title": "HAMILTONIAN CONSTRAINT L2 NORM", "series": [("||H||_2", ham, QColor(244, 114, 182))], "ylabel": "BSSN"}
+
+    elif kind == "bridge":
+        bk = pa.get("bridge_kind", "spring_wave")
+        act_tag = "DISCRETE <-> CONTINUOUS"
+        if bk == "spring_wave":
+            disc = _lerp_list(pa.get("disc") or [], pb.get("disc") or [], w)
+            cont = _lerp_list(pa.get("cont") or [], pb.get("cont") or [], w)
+            sc = peak_scale.get(name, max((abs(v) for v in disc + cont), default=1.0) or 1.0)
+            n = max(2, len(disc))
+            # Continuum translucent wave ribbon surface at z in [-3.5, 3.5]
+            h_2d = []
+            c_2d = []
+            for j in range(8):
+                for i, v in enumerate(cont):
+                    nv = v / sc
+                    h_2d.append(3.2 * nv)
+                    c_2d.append((0.12, 0.45 + 0.35 * abs(nv), 0.92))
+            mesh = heightfield_mesh(n, 8, h_2d, c_2d, x_span=17.0, z_span=5.0, y_offset=0.0, upsample=1)
+            # Discrete glowing lattice masses riding in front along z = 3.2
+            pts_line = []
+            for i, v in enumerate(disc):
+                wx = -8.5 + 17.0 * i / max(1, n - 1)
+                wy = 3.2 * (v / sc)
+                spheres.append((wx, wy, 3.2, 0.24, 0.98, 0.72, 0.18, 1.35))
+                pts_line.append(((wx, wy, 3.2), 0.055, (0.98, 0.78, 0.24, 0.85)))
+            ribbons.append(pts_line)
+            subtitle = "Gold spheres = discrete N-mass atomic lattice  |  Cyan surface = continuum wave PDE"
+            telemetry.append(("Dispersion err", f"{pa.get('disp', 0.0):.4e}"))
+            err_s = _trace_slice(name, 1)
+            if err_s:
+                telemetry.append(("L2 discrepancy", f"{err_s[-1]:.4e}"))
+            inset = {"kind": "curve", "title": "MICRO vs MACRO L2 DISCREPANCY", "series": [("||u_d - u_c||", err_s, QColor(251, 191, 36))], "ylabel": "m"}
+        else:
+            vals = _lerp_list(pa.get("grid") or pa.get("u") or [], pb.get("grid") or pb.get("u") or [], w)
+            nx, ny = pa.get("nx", 1), pa.get("ny", 1)
+            if nx >= 2 and ny >= 2 and len(vals) >= nx * ny:
+                sc = peak_scale.get(name, max((abs(v) for v in vals), default=1.0) or 1.0)
+                heights = [3.6 * (v / sc) for v in vals]
+                colors = [diverging_rgb01(v / sc) for v in vals]
+                mesh = heightfield_mesh(nx, ny, heights, colors, x_span=16.0, z_span=16.0, y_offset=-0.8, upsample=2)
+            subtitle = f"Bridge mode: {bk} — microscopic vs continuum comparison"
+            tr_s = _trace_slice(name, 1)
+            inset = {"kind": "curve", "title": "BRIDGE DISCREPANCY TRACE", "series": [("delta", tr_s, QColor(56, 189, 248))], "ylabel": bk}
+
+    elif kind == "lindblad_system" and bloch_full:
+        end_b = max(1, int(round(progress_frac * (len(bloch_full) - 1))) + 1)
+        act_tag = "LINDBLAD OPEN QUANTUM"
+        subtitle = "GKSL master equation decoherence & driven Rabi precession"
+        telemetry.append(("Purity", f"{purity_full[min(end_b - 1, len(purity_full) - 1)]:.4f}"))
+        bx, by, bz = bloch_full[min(end_b - 1, len(bloch_full) - 1)]
+        spheres.append((0.0, 0.0, 0.0, 3.8, 0.14, 0.25, 0.45, 0.12))
+        spheres.append((bx * 4.0, bz * 4.0, by * 4.0, 0.42, 0.98, 0.78, 0.22, 1.8))
+        ribbons.append([((x * 4.0, z * 4.0, y * 4.0), 0.06, (0.35, 0.78, 1.0, 0.9)) for x, y, z in bloch_full[:end_b]])
+        inset = {"kind": "bloch", "history": bloch_full[:end_b], "purity": purity_full[:end_b]}
+
+    else:
+        tr_s = _trace_slice(name, 1)
+        inset = {"kind": "curve", "title": f"{name.upper()} EVOLUTION", "series": [("value", tr_s, QColor(56, 189, 248))], "ylabel": kind}
+
+    return mesh, spheres, ribbons, act_tag, title, subtitle, telemetry, inset
+
+
+def record(make_scene, film, out, log=print):
+    """Run the compiled `Scene` once to gather exact solver snapshots, then render smooth 3D OpenGL 4.1 HDR MP4.
+
+    Falls back cleanly to `viz.film.recorder.record` with the 2D `'field cinema'` layout if OpenGL
+    context creation fails (e.g., headless environments without GL drivers).
+    """
+    import subprocess
+    from pathlib import Path
+
+    from PySide6.QtGui import QGuiApplication
+
+    from viz.film import recorder, wire_film
+
+    wire_film._platform()
+    if not QGuiApplication.instance():
+        QGuiApplication([])
+
+    out = Path(out)
+    (out / "stills").mkdir(parents=True, exist_ok=True)
+    fps = int(film["fps"])
+    width, height = tuple(film["size"])
+    title = film.get("title") or "Physics Engine Simulation"
+    subtitle = film.get("subtitle")
+    audio_path = film.get("audio")
+
+    try:
+        renderer = render3d.Renderer(width, height)
+    except Exception as exc:  # noqa: BLE001
+        log(f"field3d: OpenGL unavailable ({exc}); falling back to 2D 'field cinema'")
+        fb_film = dict(film)
+        fb_film["shots"] = [{**sh, "layout": "field cinema"} for sh in film["shots"]]
+        return recorder.record(make_scene, fb_film, out, log=log)
+
+    # Run the compiled Scene forward once, recording exact pure-Python solver snapshots
+    scene = make_scene()
+    end_clock = max(float(sh["clock"][1]) for sh in film["shots"])
+    snaps: list[tuple[float, dict]] = [(0.0, _capture_snapshot(scene))]
+    steps = 0
+    while scene.time.value < end_clock - 1e-15 * max(end_clock, 1e-300) and not scene.stopped:
+        scene.step()
+        steps += 1
+        if len(snaps) < 220:
+            snaps.append((float(scene.time.value), _capture_snapshot(scene)))
+    if snaps[-1][0] < float(scene.time.value) - 1e-15:
+        snaps.append((float(scene.time.value), _capture_snapshot(scene)))
+
+    # Precompute full traces and global color normalization scales so waves never flicker
+    gs_map = getattr(scene, "_general_solvers", None) or {}
+    full_traces = {k: list(getattr(v, "trace", ())) for k, v in gs_map.items()}
+    bloch_full: list[tuple[float, float, float]] = []
+    purity_full: list[float] = []
+    mic_full: list[float] = []
+    for k, v in gs_map.items():
+        if getattr(v, "kind", "") == "lindblad_system":
+            bh = getattr(v, "bloch_history", ())
+            bloch_full = [(float(r[1]), float(r[2]), float(r[3])) for r in bh]
+            purity_full = [float(r[4]) for r in bh]
+        elif getattr(v, "kind", "") == "microphone" and not mic_full:
+            _, ps = v.history()
+            mic_full = [float(x) for x in ps]
+    if not mic_full:
+        for v in gs_map.values():
+            if getattr(v, "kind", "") in ("acoustic_box", "acoustic_3d") and hasattr(v.solver, "probe_history"):
+                try:
+                    _, ps = v.solver.probe_history("_default")
+                    mic_full = [float(x) for x in ps]
+                    if mic_full:
+                        break
+                except Exception:  # noqa: BLE001
+                    pass
+    peak_scale: dict[str, float] = {}
+    for _, sn in snaps:
+        for sname, sdata in sn["solvers"].items():
+            arr = sdata.get("grid") or sdata.get("dens") or sdata.get("disc") or sdata.get("u") or ()
+            if arr:
+                pk = max((abs(float(x)) for x in arr), default=0.0)
+                if pk > peak_scale.get(sname, 0.0):
+                    peak_scale[sname] = pk
+
+    # Open ffmpeg H.264 encoder (with optional muxed PCM microphone audio)
+    mp4_path = out / "film.mp4"
+    audio_args = (
+        ["-i", str(audio_path), "-af", "apad", "-c:a", "aac", "-b:a", "192k", "-shortest"]
+        if audio_path is not None and Path(audio_path).is_file()
+        else ["-an"]
+    )
+    cmd = [
+        recorder.FFMPEG, "-y", "-loglevel", "error",
+        "-f", "rawvideo", "-pix_fmt", recorder.FRAME_FORMAT,
+        "-s", f"{width}x{height}", "-r", str(fps), "-i", "-",
+        *audio_args,
+        "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-profile:v", "high",
+        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+        "-movflags", "+faststart", str(mp4_path),
+    ]
+    pipe = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert pipe.stdin is not None
+    written = 0
+    frame = 0
+    stills = []
+    marks = {round(float(t) * fps): float(t) for t in film.get("stills", [])}
+    s_scale = height / 1080.0
+    captions = sorted(film.get("captions", []))
+    total_shot_frames = sum(round(float(sh["seconds"]) * fps) for sh in film["shots"])
+    fade_n = max(1, round(_FADE_SECONDS * fps))
+    last_telemetry: list[tuple[str, str]] = []
+
+    def write_img(img: QImage) -> None:
+        nonlocal written
+        if img.format() != QImage.Format.Format_RGB32 and img.format() != QImage.Format.Format_ARGB32:
+            img = img.convertToFormat(QImage.Format.Format_RGB32)
+        pipe.stdin.write(bytes(img.constBits()))
+        written += 1
+
+    try:
+        if film.get("title"):
+            n_title = round(TITLE_SECONDS * fps)
+            log(f"field3d title card: {n_title} frames")
+            for k in range(n_title):
+                a = min(1.0, (k + 1) / max(1, round(0.45 * fps)), (n_title - k) / max(1, round(0.45 * fps)))
+                write_img(_draw_dark_title_card((width, height), title, subtitle, a))
+
+        for idx, shot in enumerate(film["shots"]):
+            c0, c1 = float(shot["clock"][0]), float(shot["clock"][1])
+            n_frames = max(1, round(float(shot["seconds"]) * fps))
+            log(f"field3d shot {idx}: clock {c0:g} -> {c1:g} s, {n_frames} frames ({width}x{height}@{fps})")
+            for k in range(n_frames):
+                u = k / max(1, n_frames - 1)
+                clock = c0 + (c1 - c0) * u
+                t_film = frame / fps
+                rad, az, el, tgt = _camera_from_shot(shot, u)
+                mesh, spheres, ribbons, act_tag, p_title, p_sub, telemetry, inset = _compose_3d_scene(
+                    snaps, clock, full_traces, bloch_full, purity_full, mic_full, peak_scale
+                )
+                last_telemetry = telemetry
+                fade = 1.0
+                if film.get("title"):
+                    fade = min(1.0, (frame + 1) / fade_n, (total_shot_frames - frame) / fade_n)
+                img, _, _ = render_field3d_frame(
+                    renderer,
+                    width=width,
+                    height=height,
+                    cam_target=tgt,
+                    cam_radius=rad,
+                    cam_az=az,
+                    cam_el=el,
+                    mesh=mesh,
+                    spheres=spheres,
+                    ribbons=ribbons,
+                    sky=((0.016, 0.025, 0.062), (0.004, 0.007, 0.018)),
+                    exposure=1.24,
+                    bloom=0.72,
+                    vignette=0.45,
+                    fade=max(0.0, fade),
+                )
+                painter = QPainter(img)
+                painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+                painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+                draw_hud_header(painter, width, height, act_tag, title, p_sub, telemetry, alpha=max(0.0, fade))
+                if inset is not None:
+                    ir = QRectF(48 * s_scale, height - 415 * s_scale, 395 * s_scale, 255 * s_scale)
+                    if inset["kind"] == "bloch":
+                        draw_bloch_inset(painter, ir, inset["history"], inset["purity"], s_scale)
+                    elif inset["kind"] == "curve":
+                        draw_curve_inset(painter, ir, inset["title"], inset["series"], s_scale, ylabel=inset.get("ylabel", ""))
+                cap_text = recorder.caption_at(captions, t_film)
+                if cap_text:
+                    cap_age = recorder.caption_age(captions, t_film)
+                    caption(painter, width, height, cap_text, min(1.0, cap_age / 0.35) * max(0.0, fade))
+                painter.end()
+                write_img(img)
+                if frame in marks:
+                    sp = out / "stills" / f"still_{marks[frame]:06.2f}s.png"
+                    img.save(str(sp), "PNG")
+                    stills.append((marks[frame], str(sp), clock))
+                if frame % 120 == 0:
+                    log(f"field3d frame {frame}/{total_shot_frames}: film {t_film:.2f}s, clock {clock:.4g}s")
+                frame += 1
+
+        if film.get("title"):
+            n_end = round(END_SECONDS * fps)
+            log(f"field3d end card: {n_end} frames")
+            for k in range(n_end):
+                a = min(1.0, (k + 1) / max(1, round(0.45 * fps)), (n_end - k) / max(1, round(0.45 * fps)))
+                write_img(_draw_dark_end_card((width, height), title, float(scene.time.value), last_telemetry, a))
+    finally:
+        pipe.stdin.close()
+        err = pipe.stderr.read().decode(errors="replace")
+        code = pipe.wait()
+    if code != 0:
+        raise RuntimeError(f"ffmpeg failed ({code}): {err}")
+    log(f"field3d film: {written} frames at {fps} fps, {written / fps:.2f} s, {steps} solver steps")
+    return {"frames": written, "steps": steps, "clock": scene.time.value, "stills": stills, "seconds": written / fps, "scene": scene}

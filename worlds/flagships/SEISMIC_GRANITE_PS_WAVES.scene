@@ -1,0 +1,38 @@
+scene "Seismic Granite P-Wave and S-Wave Separation"
+  description "2D Navier-Cauchy continuum elastodynamics in solid granite showing fast longitudinal pressure (P) waves separating cleanly from slower transverse shear (S) waves with live elastic energy tracking."
+  no_evidence "isotropic granite Navier-Cauchy P and S wave speed verification"
+
+tier 10
+axes 3
+step 3.5e-6 s
+stop at 3.0e-4 s
+
+elastic_solid GraniteSlab
+  nx 24
+  ny 24
+  length 1.0
+  density 2700.0
+  lame_lambda 5.0e10
+  lame_mu 2.6e10
+  boundary periodic
+  shear_ratio 0.45
+
+ask p_speed = GraniteSlab.p_speed
+ask s_speed = GraniteSlab.s_speed
+ask elastic_energy = GraniteSlab.energy
+
+film fps 60 size 1920 x 1080
+shot layout field3d from 0 s to 1.5e-4 s seconds 18
+  camera orbit around (0, 0, 0) m radius 21.5 m from -45 deg to 28 deg elevation 36 deg to 24 deg
+  camera ease in_out
+shot layout field3d from 1.5e-4 s to 3.0e-4 s seconds 18
+  camera orbit around (0, 0, 0) m radius 19.5 m from 28 deg to 122 deg elevation 24 deg to 38 deg
+  camera ease in_out
+
+caption at 1.0 s "Explosive plus shear stress impulse in solid granite (rho = 2700 kg/m^3)."
+caption at 12.0 s "Fast longitudinal P-wave outruns the slower transverse S-wave front."
+caption at 25.0 s "Periodic wave fronts collide and interfere while conserving total elastic energy."
+
+still at 6.0 s
+still at 18.0 s
+still at 30.0 s

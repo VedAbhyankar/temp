@@ -73,12 +73,12 @@ def _film_of(form):
         has_bodies = bool(getattr(scene, "_bodies", None)) or has_lag
         if has_field_or_gen and not has_bodies:
             for sh in film["shots"]:
-                sh["layout"] = "field_cinema"
+                sh["layout"] = "field cinema"
         else:
             plane.fit_scene(scene, film)  # the run that found the stop holds every path
     else:
         film = film_module.film_dict(form, 0.0)
-        if not _is_space(film):  # a space film's back end frames its own views (viz/film/space.py)
+        if not _is_space(film) and not _is_field3d(film):  # 3D back ends frame their own views
             plane.fit(lambda: _scene_of(form), film)
     if form.film is None or form.film.fps is None:
         film["fps"] = FPS
@@ -91,6 +91,11 @@ def _film_of(form):
 def _is_space(film):
     """Whether the film's shots are of the space layout, which the 3D back end (viz/film/space.py) executes."""
     return any(shot["layout"] in (film_module.SPACE, film_module.LEVELS) for shot in film["shots"])
+
+
+def _is_field3d(film):
+    """Whether the film's shots use the 3D OpenGL field-surface renderer (viz/film/mesh_cinema.py)."""
+    return any(shot["layout"] == film_module.FIELD3D for shot in film["shots"])
 
 
 def _with_overrides(form, film, seconds=None, fps=None, size=None):
@@ -113,6 +118,10 @@ def _back_end(form, film):
     """The module that renders the film of `form`: its record(make_scene, film, out, log) writes film.mp4."""
     from viz.film import recorder
 
+    if _is_field3d(film):
+        from viz.film import mesh_cinema
+
+        return mesh_cinema
     if not _is_space(film):
         return recorder
     from viz.film import bodies_space, lattice_space, levels, space, table_space
@@ -215,13 +224,17 @@ def render_form(form, out, *, program=None, command="render", seconds=None, fps=
         for gs in (getattr(pre_scene, "_general_solvers", None) or {}).values()
     )
     if audio or has_mic:
-        from viz.film import recorder as rec_mod
+        from viz.film import mesh_cinema as mc_mod, recorder as rec_mod
 
         end_clock = max(float(shot["clock"][1]) for shot in film["shots"])
         while pre_scene.time.value < end_clock - 1e-15 * max(end_clock, 1e-300) and not pre_scene.stopped:
             pre_scene.step()
-        lead_s = float(rec_mod.TITLE_SECONDS) if film.get("title") else 0.0
-        tail_s = float(rec_mod.END_SECONDS) if film.get("title") else 0.0
+        if _is_field3d(film):
+            lead_s = float(mc_mod.TITLE_SECONDS) if film.get("title") else 0.0
+            tail_s = float(mc_mod.END_SECONDS) if film.get("title") else 0.0
+        else:
+            lead_s = float(rec_mod.TITLE_SECONDS) if film.get("title") else 0.0
+            tail_s = float(rec_mod.END_SECONDS) if film.get("title") else 0.0
         shot_dur = sum(float(sh["seconds"]) for sh in film["shots"])
         wav_path = None
         if has_mic:

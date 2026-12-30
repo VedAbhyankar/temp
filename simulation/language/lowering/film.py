@@ -23,13 +23,14 @@ from __future__ import annotations
 
 import re
 
-LAYOUTS = ("plane", "clock", "heat_engine", "gas_blast", "light", "reversed_gas", "slinky", "slinky_weight",
-           "space", "levels")
+LAYOUTS = ("plane", "clock", "field_cinema", "field3d", "heat_engine", "gas_blast", "light", "reversed_gas",
+           "slinky", "slinky_weight", "space", "levels")
 SPACE = "space"  # the 3D layout: its shots take view lines
 LEVELS = "levels"  # the energy ladder of an atom as a constant of nature is swept (viz/film/levels.py): view lines too
-VIEW_LAYOUTS = (SPACE, LEVELS)  # the layouts whose shots take view lines
+FIELD3D = "field3d"  # the 3D OpenGL field-surface layout (viz/film/mesh_cinema.py): view lines supported
+VIEW_LAYOUTS = (SPACE, LEVELS, FIELD3D)  # the layouts whose shots take view lines
 DEFAULTS = {"fps": 60, "size": (1920, 1080)}
-DEFAULT_SECONDS = 10.0
+DEFAULT_SECONDS = 24.0
 
 
 def layout_name(word: str) -> str:

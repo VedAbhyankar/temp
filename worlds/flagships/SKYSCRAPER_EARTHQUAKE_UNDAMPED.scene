@@ -1,0 +1,27 @@
+scene "High-Rise Earthquake Resonance (Undamped)"
+  description "Baseline 40-story primary structural oscillator driven at its exact 3 rad/s resonant frequency by harmonic seismic excitation with zero tuned mass damper."
+  no_evidence "baseline undamped structural resonance comparison twin"
+
+tier 10
+let M_struct = 1000 kg
+let k_struct = 9000 N/m
+let F_quake = 400 N
+let w_quake = 3 rad/s
+
+axes 2
+step 0.01 s
+theory newtonian
+
+coordinate x_s
+  start 0 m
+  rate 0 m/s
+
+body Building
+  mass M_struct
+  place = (x_s, 0 m)
+
+potential elastic = 1 / 2 * k_struct * x_s^2 - F_quake * sin(w_quake * t) * x_s
+
+stop at 18 s
+
+ask peak_sway = Building.x max

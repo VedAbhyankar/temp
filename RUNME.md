@@ -102,8 +102,9 @@ cp -r editors/vscode-scene ~/.vscode/extensions/physics-engine-scene-0.2.0
 Requires PySide6 and `ffmpeg` (uses `/opt/anaconda3/envs/physics-engine/bin/python` on this machine).
 
 ```bash
-# Render the 4-act 1080p HDR OpenGL 4.1 Frontier Opus showcase film (with real physical WAV audio in Act II)
-QT_QPA_PLATFORM=offscreen python3 tools/scene_tools/render_frontier_opus.py --out artifacts/films/FRONTIER_FOUR_SCALES_OPUS
+# Render any declarative `.scene` flagship film (3D OpenGL `field3d`, `space`, `split world`, or `field cinema`)
+QT_QPA_PLATFORM=offscreen python3 tools/world.py render worlds/flagships/CONCERT_HALL_ACOUSTIC_BAFFLES.scene \
+  --out artifacts/films/flagships/CONCERT_HALL_ACOUSTIC_BAFFLES
 
 # Render all 6 signature 1080p Quantum Mechanics Volume II companion films
 QT_QPA_PLATFORM=offscreen python3 tools/scene_tools/render_qm_films.py --out artifacts/films/qm_series
