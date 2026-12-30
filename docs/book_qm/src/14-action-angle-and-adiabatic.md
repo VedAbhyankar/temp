@@ -38,6 +38,9 @@ Execute `worlds/qm_series/QM_27_ACTION_ANGLE_THREE_BODY.scene`:
 `python3 tools/world.py exec worlds/qm_series/QM_27_ACTION_ANGLE_THREE_BODY.scene --out artifacts/qm14 --no-video`
 :::
 
+
+Non-integrable resonances doomed classical action–angle quantization on anything richer than hydrogen. Chapter 15 follows Dirac’s algebraic shortcut from classical Poisson brackets straight to quantum commutators.
+
 ## Problems
 
 1. *(★, derivation)* Evaluate J = ∮ p dq for a particle bouncing elastically in a 1D infinite box of width L and show E_n = J² / (8 m L²) = n² h² / (8 m L²).

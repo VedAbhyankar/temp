@@ -468,6 +468,8 @@ With one unit of speed gained per beat, the gains are ½, 3/2, 5/2, 7/2, … and
 `ch05.odd_steps` in `tools/book_figures/part1_fall.py` follows the recipe in exact fractions and returns the distances ½, 2, 9/2, 8, 25/2, 18, 49/2 and 32 for the first eight beats, half the squares with no rounding. The worlds of this chapter are stepped by the integrators of the language's compiler, which add in the same way in small steps of time; Interlude A shows what changes when the additions are made in a machine's numbers.
 :::
 
+Galileo's odd numbers give the law of a body falling along one straight line. Yet as soon as those additions are performed on a finite computer rather than in exact fractions, every sum drops a trailing tail of bits. Before turning sideways to thrown stones and two-dimensional space in Chapter 6, Interlude A pauses to ask how a machine holds a real number, how it bounds what every rounding loses, and why a stepped fall still encloses the truth.
+
 ## Problems
 
 ::: problem folio-signs conceptual

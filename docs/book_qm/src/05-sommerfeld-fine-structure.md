@@ -40,6 +40,9 @@ Execute `worlds/qm_series/QM_10_SOMMERFELD_PRECESSION.scene` (uses live assumpti
 `python3 tools/world.py exec worlds/qm_series/QM_10_SOMMERFELD_PRECESSION.scene --out artifacts/qm05 --no-video`
 :::
 
+
+Sommerfeld’s fine-structure formula hit the doublet spacing precisely, yet it still left space quantization untested in a real magnetic field. Chapter 6 puts neutral silver atoms through an inhomogeneous magnet.
+
 ## Problems
 
 1. *(★, derivation)* Expand (5.3) to order (Z α)⁴ step by step and verify both the −1/k and +3/(4n) coefficients.

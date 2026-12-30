@@ -38,6 +38,9 @@ Run `worlds/qm_series/QM_08_CORRESPONDENCE_HIGH_N.scene` and `worlds/qm_series/Q
 `python3 tools/world.py exec worlds/qm_series/QM_08_CORRESPONDENCE_HIGH_N.scene --out artifacts/qm04 --no-video`
 :::
 
+
+Direct electron-impact thresholds confirmed stationary states, while high-resolution spectrographs split single Balmer lines into close doublets. Chapter 5 generalizes Bohr’s circles to relativistic ellipses.
+
 ## Problems
 
 1. *(★, derivation)* Show that for a particle in a 1D infinite box of width L, the quantum transition frequency between n and n − 1 approaches the classical bounce frequency v / (2L) as n → ∞.

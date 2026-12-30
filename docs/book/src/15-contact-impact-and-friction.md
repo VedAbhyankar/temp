@@ -72,11 +72,11 @@ Although R is not differentiable at the origin 𝐯_t = 0, its *convex subdiffer
 ∂R(𝐯_t) = {𝛏 ∈ ℝ² : R(𝐰) − R(𝐯_t) ≥ 𝛏 · (𝐰 − 𝐯_t)   for all 𝐰 ∈ ℝ²}.
 
 ::: proof Equivalence of Coulomb friction and the subdifferential inclusion
-1. At 𝐯_t = 0: the inequality μ N |𝐰| ≥ 𝛏 · 𝐰 holds for every 𝐰 ∈ ℝ² if and only if |𝛏| ≤ μ N (by Cauchy–Schwarz, setting 𝐰 = 𝛏). Thus ∂R(0) = B̄_{μ N}(0), the closed static friction disc!
+1. At 𝐯_t = 0: the inequality μ N |𝐰| ≥ 𝛏 · 𝐰 holds for every 𝐰 ∈ ℝ² if and only if |𝛏| ≤ μ N (by Cauchy–Schwarz, setting 𝐰 = 𝛏). Thus ∂R(0) = B̄_{μ N}(0), the closed static friction disc.
 2. At 𝐯_t ≠ 0: R is Fréchet-differentiable with unique gradient ∇R(𝐯_t) = μ N 𝐯_t/|𝐯_t|, so ∂R(𝐯_t) is the singleton {μ N 𝐯_t/|𝐯_t|}.
 3. Therefore, the single convex variational inclusion
    −𝐟_t ∈ ∂R(𝐯_t)
-   is algebraically identical to equation {{num:eq:coulomb}} across both sticking and sliding regimes!
+   is algebraically identical to equation {{num:eq:coulomb}} across both sticking and sliding regimes.
 4. Equivalently, by Fenchel–Legendre duality, letting I_C(−𝐟_t) be the indicator function of the closed disc C = B̄_{μ N}(0) (0 on C, +∞ outside), the dual inclusion reads 𝐯_t ∈ N_C(−𝐟_t) (the normal cone to C): whenever −𝐟_t lies strictly inside C, N_C = {0} forcing 𝐯_t = 0 (stick); whenever 𝐯_t ≠ 0, −𝐟_t must lie on the boundary |𝐟_t| = μ N maximizing the dissipative power −𝐟_t · 𝐯_t over all admissible forces in C (Hill's principle of maximum plastic dissipation).
 :::
 
@@ -154,9 +154,9 @@ Three distinct definitions of the restitution coefficient e ∈ [0, 1] exist in 
 - *Stronge's energetic law* (1990): W_{rest} = −e_*² W_{comp}, where W_{comp} = ∫_0^{P_c} v_n dP < 0 is the work absorbed by normal compression and W_{rest} = ∫_{P_c}^{P_f} v_n dP ≥ 0 is the elastic work released during restitution.
 :::
 
-For collinear or central impacts (where normal and tangential motions decouple), all three laws are identical: e_N = e_P = e_*. For an *eccentric* rough impact—a tilted slender rod striking a rough table at one end—normal and tangential contact velocities couple through the off-diagonal inverse mass matrix (Delassus matrix). In 1984 Thomas Kane demonstrated a devastating pathology: if slip reverses direction during a rough eccentric impact, applying Newton's kinematic law (and in certain eccentric geometries even Poisson's impulse law) with e ≤ 1 can *increase total kinetic energy* (ΔK > 0), violating the second law of thermodynamics!
+For collinear or central impacts (where normal and tangential motions decouple), all three laws are identical: e_N = e_P = e_*. For an *eccentric* rough impact—a tilted slender rod striking a rough table at one end—normal and tangential contact velocities couple through the off-diagonal inverse mass matrix (Delassus matrix). In 1984 Thomas Kane demonstrated a devastating pathology: if slip reverses direction during a rough eccentric impact, applying Newton's kinematic law (and in certain eccentric geometries even Poisson's impulse law) with e ≤ 1 can *increase total kinetic energy* (ΔK > 0), violating the second law of thermodynamics.
 
-Why does Stronge's energetic law resolve the paradox completely? During an impact with Coulomb friction, the change in kinetic energy equals the sum of tangential frictional work W_t ≤ 0 and normal work W_n = W_{comp} + W_{rest}. By Stronge's definition, W_n = (1 − e_*²) W_{comp} ≤ 0 identically for every e_* ∈ [0, 1], regardless of how many times tangential slip sticks or reverses during the blow! Consequently,
+Why does Stronge's energetic law resolve the paradox completely? During an impact with Coulomb friction, the change in kinetic energy equals the sum of tangential frictional work W_t ≤ 0 and normal work W_n = W_{comp} + W_{rest}. By Stronge's definition, W_n = (1 − e_*²) W_{comp} ≤ 0 identically for every e_* ∈ [0, 1], regardless of how many times tangential slip sticks or reverses during the blow. Consequently,
 
 ΔK = W_t + (1 − e_*²) W_{comp} ≤ 0
 
@@ -213,7 +213,7 @@ Whenever contact is active (g = 0 and ġ = 0), persistence of contact requires t
 
 g̈ = A λ + b ≥ 0,   λ ≥ 0,   λ g̈ = 0.
 
-Because the frictionless Delassus matrix A is symmetric positive definite (even for m simultaneous contacts!), this LCP is strictly equivalent to minimizing the strictly convex quadratic functional ½ 𝛌ᵀ A 𝛌 + 𝐛ᵀ 𝛌 over the positive orthant 𝛌 ≥ 0—a classic theorem of convex optimization guaranteeing existence and uniqueness of the frictionless contact forces 𝛌 at every instant!
+Because the frictionless Delassus matrix A is symmetric positive definite (even for m simultaneous contacts.), this LCP is strictly equivalent to minimizing the strictly convex quadratic functional ½ 𝛌ᵀ A 𝛌 + 𝐛ᵀ 𝛌 over the positive orthant 𝛌 ≥ 0—a classic theorem of convex optimization guaranteeing existence and uniqueness of the frictionless contact forces 𝛌 at every instant.
 
 A sliding ladder illustrates the exact free-boundary detachment instant where λ(t) drops continuously to zero.
 
@@ -249,7 +249,7 @@ Differentiating y_A = y_G − l sin θ twice gives ÿ_A = ÿ_G − l cos θ θ̈
 
 ÿ_A = (N/m) (1 + 3 cos² θ − 3 μ sin θ cos θ) − g + l ω² sin θ = (p/m) N + b,  {#eq:painleve}
 
-where p(θ, μ) = 1 + 3 cos² θ − 3 μ sin θ cos θ is the effective normal inverse mass (now rendered *asymmetric* by rotational coupling through friction!) and b = l ω² sin θ − g is the free normal acceleration.
+where p(θ, μ) = 1 + 3 cos² θ − 3 μ sin θ cos θ is the effective normal inverse mass (now rendered *asymmetric* by rotational coupling through friction.) and b = l ω² sin θ − g is the free normal acceleration.
 
 Notice that the floor's upward push and rightward friction exert opposing torques about G; when μ is sufficiently large, the clockwise frictional torque overwhelms the counterclockwise normal torque so violently that *pushing up harder on tip A accelerates tip A downward into the floor* (p < 0)! Minimizing the threshold μ > (1 + 3 cos² θ)/(3 sin θ cos θ) = (tan² θ + 4)/(3 tan θ) over θ ∈ (0, π/2) yields the exact Painlevé critical friction
 
@@ -257,7 +257,7 @@ Notice that the floor's upward push and rightward friction exert opposing torque
 
 Whenever (θ, μ) lies in the Painlevé region p < 0 ({{ref:fig:painleve}}), the complementarity conditions N ≥ 0, ÿ_A ≥ 0, N ÿ_A = 0 suffer catastrophic breakdown:
 
-- *Non-existence (b < 0, e.g. slow spin ω = 0)*: lift-off (N = 0) yields ÿ_A = b < 0 (penetration into the floor), while sustained contact (ÿ_A = 0) demands N = −m b/p < 0 (an inadmissible adhesive pull). No finite normal force solves the rigid-body equations!
+- *Non-existence (b < 0, e.g. slow spin ω = 0)*: lift-off (N = 0) yields ÿ_A = b < 0 (penetration into the floor), while sustained contact (ÿ_A = 0) demands N = −m b/p < 0 (an inadmissible adhesive pull). No finite normal force solves the rigid-body equations.
 - *Non-uniqueness (b > 0, rapid spin)*: both free lift-off (N = 0, ÿ_A = b > 0) and sustained sliding (N = −m b/p > 0, ÿ_A = 0) satisfy every rigid-body equation and complementarity constraint simultaneously.
 
 ::: figure painleve
@@ -376,9 +376,9 @@ With v_T = P/β and τ = M/β, x(t) = v_T[t − τ(1 − e^{−t/τ})]. Because 
 :::
 
 ::: problem stronge-paradox derivation
-★★★ Consider a planar rigid slender rod of mass m, length 2l, and centroidal inertia I = m l²/3 falling without rotation (v_x = 0, v_y = −v₀ < 0, ω = 0) at inclination θ onto a rough horizontal floor (friction μ). Form the 2 × 2 contact Delassus matrix relating normal and tangential contact velocity increments (Δv_n, Δv_t) to contact impulses (P, J). Assuming continuous sliding during the blow (J = −μ P) with Newton's kinematic restitution e_N = 1, show that for suitable (θ, μ) the post-impact kinetic energy K_f strictly exceeds the initial energy K₀ = ½ m v₀², whereas Stronge's energetic law e_* = 1 guarantees K_f ≤ K₀ identically!
+★★★ Consider a planar rigid slender rod of mass m, length 2l, and centroidal inertia I = m l²/3 falling without rotation (v_x = 0, v_y = −v₀ < 0, ω = 0) at inclination θ onto a rough horizontal floor (friction μ). Form the 2 × 2 contact Delassus matrix relating normal and tangential contact velocity increments (Δv_n, Δv_t) to contact impulses (P, J). Assuming continuous sliding during the blow (J = −μ P) with Newton's kinematic restitution e_N = 1, show that for suitable (θ, μ) the post-impact kinetic energy K_f strictly exceeds the initial energy K₀ = ½ m v₀², whereas Stronge's energetic law e_* = 1 guarantees K_f ≤ K₀ identically.
 ::: shows
-The contact inverse mass matrix has diagonal entries W_{nn} = (1 + 3 cos² θ)/m, W_{tt} = (1 + 3 sin² θ)/m, and off-diagonal coupling W_{nt} = −(3 sin θ cos θ)/m. During unidirectional slip with dJ = −μ dP, dv_n/dP = W_{nn} − μ W_{nt} = [1 + 3 cos² θ + 3 μ sin θ cos θ]/m; if slip reverses mid-impact (crossing s = 0 during restitution when μ exceeds the reversal threshold), dv_n/dP jumps *downward* during restitution, forcing Newton's v_n(P_f) = −v_n(0) to deliver a larger restitution impulse P_r > P_c whose positive normal work ∫_{P_c}^{P_f} v_n dP exceeds |W_{comp}| + |W_t| and injects net kinetic energy! Under Stronge's law W_{rest} = −e_*² W_{comp}, ΔK = W_t + (1 − e_*²) W_{comp} ≤ 0 holds unconditionally.
+The contact inverse mass matrix has diagonal entries W_{nn} = (1 + 3 cos² θ)/m, W_{tt} = (1 + 3 sin² θ)/m, and off-diagonal coupling W_{nt} = −(3 sin θ cos θ)/m. During unidirectional slip with dJ = −μ dP, dv_n/dP = W_{nn} − μ W_{nt} = [1 + 3 cos² θ + 3 μ sin θ cos θ]/m; if slip reverses mid-impact (crossing s = 0 during restitution when μ exceeds the reversal threshold), dv_n/dP jumps *downward* during restitution, forcing Newton's v_n(P_f) = −v_n(0) to deliver a larger restitution impulse P_r > P_c whose positive normal work ∫_{P_c}^{P_f} v_n dP exceeds |W_{comp}| + |W_t| and injects net kinetic energy. Under Stronge's law W_{rest} = −e_*² W_{comp}, ΔK = W_t + (1 − e_*²) W_{comp} ≤ 0 holds unconditionally.
 :::
 
 ::: problem bounce-total computational

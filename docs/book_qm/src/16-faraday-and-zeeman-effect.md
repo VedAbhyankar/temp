@@ -34,6 +34,9 @@ Run `worlds/qm_series/QM_29_FARADAY_LAST_EXPERIMENT.scene`, `QM_30_SOLAR_ZEEMAN_
 `python3 tools/world.py exec worlds/qm_series/QM_31_ANOMALOUS_ZEEMAN.scene --out artifacts/qm16 --no-video`
 :::
 
+
+Magnetic splitting split spectral theory cleanly into normal triplets and baffling anomalous patterns. Chapter 17 turns from magnetic to electric fields and the Stark effect.
+
 ## Problems
 
 1. *(★, derivation)* Evaluate (16.2) for all three levels ²S₁/₂, ²P₁/₂, and ²P₃/₂ and list every allowed π (Δm_j = 0) and σ (Δm_j = ±1) transition of the sodium D₁ line.

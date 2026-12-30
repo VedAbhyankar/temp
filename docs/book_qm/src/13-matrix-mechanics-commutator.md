@@ -34,6 +34,9 @@ Execute `worlds/qm_series/QM_26_MATRIX_MECHANICS_GPE.scene`:
 `python3 tools/world.py exec worlds/qm_series/QM_26_MATRIX_MECHANICS_GPE.scene --out artifacts/qm13 --no-video`
 :::
 
+
+With the canonical commutator established, physics needed to understand why old Bohr–Sommerfeld rules worked where they did and collapsed on multi-electron atoms. Chapter 14 revisits action–angle variables and chaos.
+
 ## Problems
 
 1. *(★, derivation)* From (13.1) and [A, B C] = [A, B] C + B [A, C], prove [q, pⁿ] = iħ n pⁿ⁻¹ by induction.

@@ -46,6 +46,9 @@ Run `worlds/qm_series/QM_06_BOHR_HYDROGEN_ORBIT.scene` and `worlds/qm_series/QM_
 `python3 tools/world.py exec worlds/qm_series/QM_07_PICKERING_HELIUM_REDUCED_MASS.scene --out artifacts/qm03 --no-video`
 :::
 
+
+Bohr’s integer orbits and reduced-mass rescue explained hydrogen and Zeta Puppis alike, yet they offered no clue to how discrete jumps recover classical radiation at large scales. Chapter 4 takes up the correspondence principle and Franck–Hertz collisions.
+
 ## Problems
 
 1. *(★, derivation)* Derive the Bohr speed ratio v₁ / c = Z α, where α = e² / (4π ε₀ ħ c) ≈ 1 / 137.036 is the fine-structure constant.

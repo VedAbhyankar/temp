@@ -31,6 +31,9 @@ Run `worlds/qm_series/QM_18_PRE_SCHRODINGER_DIRAC_WAVE.scene` and `worlds/qm_ser
 `python3 tools/world.py exec worlds/qm_series/QM_19_EINSTEIN_AB_RATES.scene --out artifacts/qm09 --no-video`
 :::
 
+
+Einstein’s transition rates and de Broglie’s relativistic phase equations pointed straight toward a systematic atomic mechanics. Chapter 10 follows the spectral-dispersion clues that led directly to Heisenberg’s matrices.
+
 ## Problems
 
 1. *(★, derivation)* Generalize (9.3) to energy levels with statistical degeneracies g₁ and g₂, proving g₁ B₁₂ = g₂ B₂₁.

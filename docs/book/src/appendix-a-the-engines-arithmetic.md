@@ -100,6 +100,8 @@ The radius after 10 000 additions is 1.8 × 10⁻¹⁰ s, and the double held is
 The engine's arithmetic in your browser, on its port to JavaScript, which gives the engine's own bits. Enter two numbers with their units, as decimals meant exactly or as measurements good to half their last digit, and combine them. The result carries the radius of {{ref:eq:sum-radius}} to {{ref:eq:root-radius}}, rounded up by {{ref:eq:round-up}}; a sum of a length and a time, or a quotient by a range that holds zero, is refused.
 :::
 
+Every number computed anywhere in this book inherits those four guarantees: outward rounding encloses the true result, unit mismatches refuse before arithmetic runs, zero-crossing denominators stop division explicitly, and identical inputs reproduce identical bits across platforms.
+
 ## Problems
 
 ::: problem equality conceptual

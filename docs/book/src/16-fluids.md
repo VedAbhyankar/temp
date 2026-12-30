@@ -402,9 +402,13 @@ Gaussian dye pulse advected 1 m at U = 1 m/s on a 200-cell periodic domain: exac
 | 0.50 | 0.447 | 0.079 057 m | 0.079 057 m |
 | 0.80 | 0.620 | 0.057 009 m | 0.057 009 m |
 | exact | 1.000 | 0.035 355 m | — |
+:::
 
+::: sim
 At C = 1.05, the frozen-coefficient von Neumann check (A10.38) refuses the build with E801: "{{eval:__import__('book_figures.part2_fluids', fromlist=['runs']).runs()['ADVECTION']['refused']['upwind_C1.05'].split(': ', 1)[1]}}" Likewise `CENTRED_PULSE.scene` is refused under forward Euler at C = 0.5 and C = 0.05, while running stably under RK4 at C = 0.5.
 :::
+
+Fluids close Part II's extension of Newton's equation across point masses, rigid solids, contacts, and continuous streams. Notice the accumulating friction in the method itself: every new constraint—hinged rods, sliding contacts, incompressible walls—demands its own clutter of reaction forces and boundary bookkeeping before motion can even be written down. Part III steps back to ask whether mechanics hides a single scalar principle that drops constraint forces automatically and turns every conservation law into a symmetry.
 
 ## Problems
 

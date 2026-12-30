@@ -433,6 +433,8 @@ Step-halving convergence of forward Euler on the 45° resisted sphere. Left: lan
 `worlds/book/EULER_STEP_HALVING.scene` specifies `integrator forward_euler` explicitly under `theory newtonian`; without it, dissipative worlds default to fourth-order Runge–Kutta (A10.9). `tools/book_figures/part2_motion_runs.py` executes the three Euler steps and the 0.001 s RK4 reference.
 :::
 
+Euler's differential equation converts any force law in three dimensions into a computable step, and halving the step confirms that the computed landing point moves linearly toward the exact curve. What it does not yet reveal is *how big* the global error remains when thousands of steps accumulate, or why one rule shrinks its error twice as fast as another while a third blows up completely. Interlude B opens the hood on numerical stepping before returning to energy and rigid rotation.
+
 ## Problems
 
 ::: problem picard-contraction derivation

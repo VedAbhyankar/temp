@@ -36,6 +36,9 @@ Execute `worlds/qm_series/QM_28_DIRAC_Q_NUMBERS.scene`:
 `python3 tools/world.py exec worlds/qm_series/QM_28_DIRAC_Q_NUMBERS.scene --out artifacts/qm15 --no-video`
 :::
 
+
+Dirac’s q-number algebra completed the formal scaffolding of quantum mechanics. The final three chapters test that framework against the real spectroscopic puzzles of external fields—beginning with Faraday’s search and the Zeeman effect in Chapter 16.
+
 ## Problems
 
 1. *(★, derivation)* Show directly from (15.3) that squaring H_D = c 𝛂 · 𝐩 + β m c² yields H_D² = c² p² + m² c⁴.

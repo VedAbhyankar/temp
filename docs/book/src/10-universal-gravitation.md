@@ -558,9 +558,11 @@ Insert Cavendish's representative apparatus dimensions (using his stiffer second
 
    κ = 4π² (1.265 kg m²) / (420 s)² = 2.83 × 10⁻⁴ N m/rad,
 
-   yielding single-sided twist θ = 2.83 × 10⁻⁷ / 2.83 × 10⁻⁴ = 1.00 × 10⁻³ rad (or on Cavendish's actual scale at radius 38.3 in., a linear deflection of 0.97 mm each side, doubled to ~2 mm on reversal; with his softer initial wire at T ≈ 880 s, θ ≈ 4.4 mrad and reversed linear shift ≈ 8.5 mm, matching his reported 6 to 14 scale divisions of 1/20 inch!).
+   yielding single-sided twist θ = 2.83 × 10⁻⁷ / 2.83 × 10⁻⁴ = 1.00 × 10⁻³ rad (or on Cavendish's actual scale at radius 38.3 in., a linear deflection of 0.97 mm each side, doubled to ~2 mm on reversal; with his softer initial wire at T ≈ 880 s, θ ≈ 4.4 mrad and reversed linear shift ≈ 8.5 mm, matching his reported 6 to 14 scale divisions of 1/20 inch).
 4. Across his 29 determinations, Cavendish reported a mean Earth density of 5.448 ± 0.033 g/cm³ (his printed summary read 5.48 by a well-known arithmetic slip on one trial; corrected by Baily in 1843 to 5.448), corresponding to G = 6.75 × 10⁻¹¹ m³/(kg s²)—within 1.2% of the modern value ρ_E = 5.514 g/cm³ and G = 6.674 30(15) × 10⁻¹¹ m³/(kg s²).
 :::
+
+Part I ends where Tycho's sighting began: with a single universal law joining the falling apple, the Moon's month, Kepler's ellipses, and the twist of Cavendish's torsion wire inside a darkened shed. Every proof in Part I still leaned on geometric diagrams, chord ratios, and vanishing triangles tailored case by case to each problem. To handle arbitrary forces, three-dimensional spins, continuous fluids, and interacting bodies systematically, mechanics needed a general algebra of change—the calculus that opens Part II.
 
 ## Problems
 

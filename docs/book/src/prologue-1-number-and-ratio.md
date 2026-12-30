@@ -304,6 +304,8 @@ W₁ x₁ + W₂ x₂ + W₃ x₃ + W₄ x₄ = 0.
 Computing the net moment of the first three weights gives 4(−0.60) + 3(0.20) + 5(0.50) = −2.40 + 0.60 + 2.50 = +0.70 N m. To balance at x₄ = −0.35 m requires W₄ = 0.70/0.35 = 2.00 N. If the pivot itself is shifted right by δ = +0.01 m, every arm shifts by −δ and the net moment changes by −(W₁ + W₂ + W₃ + W₄) δ = −(14.0 N)(0.01 m) = −0.14 N m: a finite-mass balance is neutrally sensitive to pivot shift if and only if total weight vanishes, whereas a small pivot displacement produces a restoring or destabilizing moment proportional to the total suspended weight.
 :::
 
+Number, proportion, enclosure, and equilibrium now stand on exact ground. A scribe wrote √2 to six places; a geometer proved no fraction reaches it; Eudoxus defined equal ratio without a common measure; Archimedes trapped π between 3 10/71 and 3 1/7; and the lever reduced static balance to weighted distance. Yet every physical length and weight read off a beam or a ruler brings a finite precision that exact arithmetic never faces alone. Prologue 2 turns from exact ratios to measured numbers and the intervals that keep them honest.
+
 ## Problems
 
 ::: problem archimedean-cut derivation

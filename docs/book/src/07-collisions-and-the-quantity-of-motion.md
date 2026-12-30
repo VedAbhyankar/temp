@@ -285,8 +285,10 @@ Let two bodies of masses m₁, m₂ collide along a line with initial velocities
 
 v_m = 2 u + u = 3 u,
 
-reaching nine times the drop height (h_max = (3 u)²/(2 g) = 9 h)! Stacking N balls with masses decreasing steeply (m₁ ≫ m₂ ≫ ⋯ ≫ m_N) amplifies the top speed at each bounce as v_k = 2 v_{k−1} + u, yielding v_N = (2^N − 1) u—a dramatic demonstration of how energy transfers preferentially from heavy to light bodies in elastic collisions while keeping total momentum and total Σ m_i v_i² exact.
+reaching nine times the drop height (h_max = (3 u)²/(2 g) = 9 h). Stacking N balls with masses decreasing steeply (m₁ ≫ m₂ ≫ ⋯ ≫ m_N) amplifies the top speed at each bounce as v_k = 2 v_{k−1} + u, yielding v_N = (2^N − 1) u—showing how energy transfers preferentially from heavy to light bodies in elastic collisions while keeping total vector momentum and total Σ m_i v_i² exact.
 :::
+
+Huygens's boat established that one impact leaves two quantities intact: the signed quantity of motion Σ m_i v_i in every impact, and the sum Σ m_i v_i² whenever bodies rebound elastically. All of those motions still ran along straight lines. Chapter 8 bends the trajectory around a circle and asks what inward pull holds a stone on a sling, a bob on a cycloid, and the air above a turning Earth.
 
 ## Problems
 

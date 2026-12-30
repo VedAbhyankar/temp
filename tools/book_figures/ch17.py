@@ -13,6 +13,7 @@ simulation.charge_readings from the engine's fields.
 
 import math
 
+from book_figures.part3_action import brachistochrone_curves, liouville_phase_area  # noqa: F401
 from book_figures.ch0_marks import (
     Frame,
     arrow,

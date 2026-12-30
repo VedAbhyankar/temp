@@ -34,6 +34,9 @@ Run `worlds/qm_series/QM_13_DUALITY_MAXWELL_WAVE.scene` and `worlds/qm_series/QM
 `python3 tools/world.py exec worlds/qm_series/QM_13_DUALITY_MAXWELL_WAVE.scene --out artifacts/qm07 --no-video`
 :::
 
+
+Fluctuations and double-slit contrast showed that light refuses to be strictly particle or strictly wave. Chapter 8 asks what follows if massive particles carry the same dual character.
+
 ## Problems
 
 1. *(★, derivation)* Show that ⟨(Δn)²⟩ = ⟨n⟩ (1 + ⟨n⟩) for Bose–Einstein cavity modes by dividing (7.2) by (hν)².

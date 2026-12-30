@@ -38,6 +38,9 @@ Run `worlds/qm_series/QM_35_HELIUM_THREE_BODY.scene`, `QM_36_LANDE_HALF_INTEGER_
 `python3 tools/world.py exec worlds/qm_series/QM_38_ELECTRON_SPIN_DECOHERENCE.scene --out artifacts/qm18 --no-video`
 :::
 
+
+From Planck’s entropy trick to electron spin, every crisis forced theory closer to the experimental record. Together these eighteen chapters trace the exact chain of anomalies and calculations that turned old quantum rules into modern quantum mechanics.
+
 ## Problems
 
 1. *(★, derivation)* Verify (18.2) numerically using α ≈ 1 / 137.036.

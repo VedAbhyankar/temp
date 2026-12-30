@@ -14,8 +14,6 @@ You will need the algebra and geometry taught at school, with enough trigonometr
 
 The book was written alongside a physics engine, a program that computes the worlds the chapters describe. Wherever the engine supplies a number, a closed box headed "In the simulation" explains how it was computed and gives the command that opens that world on your own computer. Nothing in the text depends on those boxes, and you can read the whole book without opening one.
 
-A separate companion monograph, *The Genesis of Quantum Mechanics* (`../book_qm/index.html`), expands the historical foundations of Part IX into eighteen dedicated chapters distilled from thirty-eight historical-mathematical lectures. Chapters 31 through 34 and 36 cross-reference that companion volume and share its general-solver `.scene` experiments.
-
 ## Prologue. Number and measure
 
 Number as the scribes and the geometers knew it, ratio without a common measure, a number caught between proven bounds, and what a measurement can and cannot say.
@@ -52,75 +50,72 @@ The calculus of Newton, Leibniz and the Bernoullis, and the equation of motion E
 
 ## Part III. The principle of least action
 
-Mechanics rewritten from one principle, and what it says about the long run.
+Mechanics rewritten from one scalar functional, its symmetries and conservation laws, its Hamiltonian flow on phase space, and why numerical stepping must respect that geometry.
 
+- Chapter 17. The principle of least action
 - Interlude D. Geometry of numerical integration
 
 ## Part IV. Fields
 
 Charges, currents and light, and the end of action at a distance.
 
-- Chapter 17. Charges at rest and in motion
-- Chapter 18. Induction
-- Chapter 19. Maxwell's equations and light
-- Chapter 20. Optics
+- Chapter 18. Charges at rest and in motion
+- Chapter 19. Induction
+- Chapter 20. Maxwell's equations and light
+- Chapter 21. Optics
 - Interlude E. Fields on a grid
 
 ## Part V. Many bodies
 
 Temperature, pressure and the arrow of time from bodies too many to follow one by one.
 
-- Chapter 21. Temperature and pressure
-- Chapter 22. Entropy and time's arrow
+- Chapter 22. Temperature and pressure
+- Chapter 23. Entropy and time's arrow
 
 ## Part VI. Relativity
 
 One speed for every observer, and mechanics rebuilt on it.
 
-- Chapter 23. The same speed for everyone
-- Chapter 24. Spacetime dynamics
+- Chapter 24. The same speed for everyone
+- Chapter 25. Spacetime dynamics
 
 ## Part VII. Gravitation as geometry
 
 Clocks that run at different rates at different heights, orbits that turn, light that bends and is delayed, and waves that carry gravity at the speed of light.
 
-- Chapter 25. Clocks in gravity
-- Chapter 26. Orbits in curved spacetime
-- Chapter 27. Light past the Sun
-- Chapter 28. Gravitational waves
+- Chapter 26. Clocks in gravity
+- Chapter 27. Orbits in curved spacetime
+- Chapter 28. Light past the Sun
+- Chapter 29. Gravitational waves
 - Interlude F. Curvature
 
 ## Part VIII. Continua and waves
 
-Matter as a field: diffusion, sound, and elastic waves.
+Matter as a continuous field: diffusion, sound, seismic waves, and solid–fluid coupling.
 
-- Chapter 29. Diffusion
-- Chapter 30. Sound and elastic waves
+- Chapter 30. Diffusion
+- Chapter 31. Sound and elastic waves
 
 ## Part IX. The quanta, fields, and the cosmos
 
-Light that comes in quanta, matter that comes as waves, atoms, spin, nuclei, relativistic quantum fields, and the stars and expanding universe they build.
+Light that comes in quanta, matter that comes as waves, atoms, spin, nuclei, relativistic gauge fields, and the stars and expanding universe they build.
 
-- Chapter 31. The black body
-- Chapter 32. Waves of matter
-- Chapter 33. The hydrogen atom
-- Chapter 34. Spin, entanglement, and quantum statistics
-- Chapter 35. The nucleus
-- Chapter 36. Relativistic electrons and quantum fields
-- Chapter 37. The expanding universe and the stars
+- Chapter 32. The black body
+- Chapter 33. Waves of matter
+- Chapter 34. The hydrogen atom
+- Chapter 35. Spin, entanglement, and quantum statistics
+- Chapter 36. The nucleus
+- Chapter 37. Relativistic electrons and quantum fields
+- Chapter 38. The expanding universe and the stars
 
-## Part X. Continua, condensed matter, gauge fields, and the frontier
+## Part X. Collective matter, horizons, and the frontier
 
-Solids and seismic waves, plasmas and magnetohydrodynamics, phonons and electronic bands, statistical field theory and renormalization, open quantum dynamics, non-Abelian gauge theory, black-hole thermodynamics and numerical relativity, and precision cosmology.
+Ionized plasmas and magnetohydrodynamics, crystalline bands and critical phenomena under the renormalization group, open quantum systems and decoherence, and black-hole thermodynamics alongside numerical relativity.
 
-- Chapter 38. Continuum elasticity and seismic waves
-- Chapter 39. Plasma physics and magnetohydrodynamics
-- Chapter 40. Condensed matter and solid-state physics
-- Chapter 41. Statistical field theory and renormalization
-- Chapter 42. Open quantum systems and quantum information
-- Chapter 43. Non-Abelian gauge theory and electroweak unification
-- Chapter 44. Black-hole thermodynamics and numerical relativity
-- Chapter 45. Modern precision cosmology
+- Chapter 39. Plasmas and magnetohydrodynamics
+- Chapter 40. Condensed matter, phase transitions, and renormalization
+- Chapter 41. Open quantum systems and decoherence
+- Chapter 42. Black-hole thermodynamics and numerical relativity
 
 ## Epilogue
 

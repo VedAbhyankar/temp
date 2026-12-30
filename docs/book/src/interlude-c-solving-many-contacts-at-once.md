@@ -332,6 +332,8 @@ The fallen dominoes of the stiff run lean at 1.304 02 rad, the closed form to it
 `worlds/book/DOMINO_ROW.scene`, `DOMINO_ROW_STIFF.scene` and `DOMINO_ROW_FRICTION.scene` are written by `tools/book_figures/intc_worlds.py`, since the language has no sum over a list of bodies. Each domino has one coordinate, its angle about its front foot, and two points that carry its mass, centre and moment of inertia exactly: its top corner with a quarter of the mass, and a point with three quarters a third of the way from the centre away from that corner. The foot that does not slip is a labelled idealization, van Leeuwen's own. Each top corner presses on the next domino's back face through the potential ½ k x² of the overlap x, softened over 1 μm, and a Rayleigh function ½ c ẋ² on its rate, with k = 2 × 10⁴ N/m and c = 15 kg/s (and k = 2 × 10⁵ N/m, c = 47.4 kg/s for the stiff row); each rear foot and top corner presses on the table. Friction is the Rayleigh function μ k x |vₜ|, |vₜ| softened below 0.1 mm/s. The Earth pulls every point from its centre. The emitted fourth-order Runge–Kutta step, at 20 μs (5 μs for the stiff row), ran each world for 1.4 s on doubles in 38 to 63 s this session, twice, the same to the last bit; `intc_runs.py` reads the moment each domino turns through 1 mrad and fits the speed.
 :::
 
+Stiff penalty contacts and projected Gauss–Seidel passes let a machine step dozens of simultaneous collisions without dropping a constraint or losing repeatability to the last bit. Solids that bump and slide close the discrete side of Part II; Chapter 16 replaces individual bodies with a continuous medium—water and air—whose pressure and velocity live at every point of space at once.
+
 ## Problems
 
 ::: problem jacobi-column derivation

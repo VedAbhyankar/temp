@@ -55,6 +55,9 @@ Execute `worlds/qm_series/QM_03_MILLIKAN_OIL_DROP.scene`, `QM_02_EINSTEIN_PHOTOE
 `python3 tools/world.py exec worlds/qm_series/QM_05_COMPTON_RECOIL.scene --out artifacts/qm02 --no-video`
 :::
 
+
+Millikan fixed the unit of charge and the linear stopping potential; Compton measured the photon recoil directly. With energy and momentum quantized in light, Chapter 3 turns to the same discreteness inside the atom.
+
 ## Problems
 
 1. *(★, derivation)* Show that the fractional photon energy loss in Compton scattering equals (λ_C / λ)(1 − cos θ) / (1 + (λ_C / λ)(1 − cos θ)).

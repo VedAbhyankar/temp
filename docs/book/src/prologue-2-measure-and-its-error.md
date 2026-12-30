@@ -279,8 +279,10 @@ The ancient results meet the same test by enclosures. Aristarchus' enclosure [18
 
 κ(θ) = |θ R′(θ)/R(θ)| = θ tan θ.
 
-At Aristarchus's assumed angle θ = 87° = 1.518 rad, tan 87° = 19.08, giving κ(87°) ≈ 29.0: a 1 % error in θ (0.87°) shifts R by nearly 30 %. At the true mean angle θ = 89.85° = 1.568 rad, tan 89.85° ≈ 382, giving κ(89.85°) ≈ 599! To determine the Sun's distance to 10 % by Aristarchus's triangle alone requires timing quadrature to δθ ≈ 0.015° ≈ 0.9′, which corresponds to discerning the exact lunar terminator to within 20 seconds of time—impossible for the naked eye because lunar mountains cast jagged shadows across the terminator.
+At Aristarchus's assumed angle θ = 87° = 1.518 rad, tan 87° = 19.08, giving κ(87°) ≈ 29.0: a 1 % error in θ (0.87°) shifts R by nearly 30 %. At the true mean angle θ = 89.85° = 1.568 rad, tan 89.85° ≈ 382, giving κ(89.85°) ≈ 599. To determine the Sun's distance to 10 % by Aristarchus's triangle alone requires timing quadrature to δθ ≈ 0.015° ≈ 0.9′, which corresponds to discerning the exact lunar terminator to within 20 seconds of time—impossible for the naked eye because lunar mountains cast jagged shadows across the terminator.
 :::
+
+That discipline completes the prologue. Every physical number from this point forward carries a unit, a least count or standard uncertainty, a rule for pushing that uncertainty through every formula, and a clear verdict rule: agreement within 3σ, disagreement beyond 5σ, and honest suspension in between. Armed with exact proportion and bounded measurement, Part I turns upward to the oldest dataset in science—the wandering positions of the planets against the stars.
 
 ## Problems
 

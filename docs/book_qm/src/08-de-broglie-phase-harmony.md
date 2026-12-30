@@ -38,6 +38,9 @@ Run `worlds/qm_series/QM_15_DE_BROGLIE_PHASE_WAVE.scene`, `QM_16_DE_BROGLIE_BOHR
 `python3 tools/world.py exec worlds/qm_series/QM_16_DE_BROGLIE_BOHR_RING.scene --out artifacts/qm08 --no-video`
 :::
 
+
+Phase harmony unified Fermat’s optical rays with Maupertuis’s mechanical paths and turned Bohr’s orbits into standing waves. Chapter 9 traces the radiation balance and relativistic wave equations that bridged de Broglie to modern quantum mechanics.
+
 ## Problems
 
 1. *(★, derivation)* Verify v_p · v_g = c² for a massive relativistic particle directly from E² = p² c² + m₀² c⁴.

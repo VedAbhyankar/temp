@@ -1,45 +1,90 @@
-# Plasma physics and magnetohydrodynamics
+# Plasmas and magnetohydrodynamics
 
-When a gas is heated until thermal collisions strip electrons from atoms, long-range Coulomb interactions replace short-range binary impacts. Every charge simultaneously interacts with thousands of neighbors, and moving currents generate magnetic fields that steer the charges in return. Two complementary descriptions govern this fourth state of matter: kinetic theory (the Vlasov–Poisson equation in six-dimensional phase space), which captures wave–particle resonance and collisionless damping, and magnetohydrodynamics (MHD), which treats the conducting fluid and magnetic field as one coupled continuum.
+In June 1908, George Ellery Hale aimed the sixty-foot tower telescope on Mount Wilson at a dark sunspot crossing the solar disk and placed a polarizing prism in front of his spectrograph. The spectral lines of iron split cleanly into doublets and triplets whose polarization flipped between right- and left-circular across opposite sides of the spot—the exact Zeeman signature Pieter Zeeman had observed in Leiden twelve years earlier. Hale had detected magnetic fields of several thousand gauss arching out of incandescent solar gas. Nearly twenty years later, inside glass mercury-arc discharge tubes at General Electric, Irving Langmuir and Lewi Tonks watched ionized vapor oscillate coherently at gigahertz frequencies far too fast for neutral-gas sound waves, coining the word *plasma* for matter whose free charges move collectively under long-range electromagnetic fields.
 
-## Debye shielding and the plasma frequency {#sec:debye}
+Unlike the neutral gases of Chapter 22—where billiard-ball collisions last instants and leave particles straight-line ballistic in between—a plasma places every charge inside the simultaneous Coulomb reach of thousands of neighbors. Two complementary frameworks govern this collective medium, each born of a striking clash between calculation and experiment. At short scales and fast frequencies, kinetic theory follows the distribution function f(𝐱, 𝐯, t) in phase space and predicts Landau's astonishing collisionless damping, argued over for eighteen years before laboratory verification. At macroscopic lengths and slow times, magnetohydrodynamics (MHD) welds fluid mechanics to Faraday's and Ampère's laws, revealing Hannes Alfvén's magnetic waves and the sharp shock structures that carve solar storms and interstellar clouds.
 
-Place a test charge +Q inside a quasineutral electron–ion plasma of mean number density n₀ and electron temperature T. In thermal equilibrium the mobile electrons follow a Boltzmann distribution n_e(𝐫) = n₀ exp(+e φ(𝐫) / (k_B T)), while heavier ions remain nearly uniform at n₀. Expanding the exponential for e|φ| ≪ k_B T and substituting into Poisson's equation ∇²φ = −(e/ε₀)(n₀ − n_e) − (Q/ε₀) δ³(𝐫) yields the screened Helmholtz equation
+## Debye shielding, quasineutrality, and the plasma frequency {#sec:debye}
+
+A neutral gas admits arbitrary local density ripples without generating long-range restoring forces. Place a single positive test charge +Q inside a hot, quasineutral electron–ion plasma of mean density n₀ and electron temperature T, and the mobile electrons immediately crowd around +Q while ions drift only negligibly on electron timescales. In thermal equilibrium at temperature T, the electron density follows the Boltzmann weight n_e(𝐫) = n₀ exp(+e φ(𝐫) / (k_B T)). Writing Poisson's equation with fixed background ions n₀ and the point charge +Q gives
+
+∇²φ = −(ρ_charge / ε₀) = −(e / ε₀) [n₀ − n₀ exp(+e φ / (k_B T))] − (Q / ε₀) δ³(𝐫).
+
+In the weak-coupling regime where thermal energy dominates electrostatic potential energy (e |φ| ≪ k_B T), Taylor-expanding exp(u) ≈ 1 + u cancels the background density n₀ and produces the screened Helmholtz equation
 
 (∇² − λ_D⁻²) φ(𝐫) = −(Q / ε₀) δ³(𝐫),   λ_D = √(ε₀ k_B T / (n₀ e²)).  {#eq:debye}
 
-Its spherically symmetric decaying solution is the Yukawa-screened potential φ(r) = (Q / (4π ε₀ r)) exp(−r / λ_D). Beyond one *Debye length* λ_D, the surrounding electron cloud neutralizes the test charge. Collective plasma behavior requires many particles inside one Debye sphere, N_D = (4π/3) n₀ λ_D³ ≫ 1.
+Its spherically symmetric decaying solution is the Yukawa-screened potential
 
-If a slab of electrons is displaced rigidly by a small distance ξ relative to the fixed ion background, a restoring surface charge density σ = ±n₀ e ξ creates an electric field E = n₀ e ξ / ε₀. Newton's second law m_e d²ξ/dt² = −e E = −(n₀ e² / ε₀) ξ gives harmonic oscillations at the *electron plasma frequency*
+φ(r) = (Q / (4π ε₀ r)) exp(−r / λ_D).  {#eq:yukawa-plasma}
 
-ω_p = √(n₀ e² / (ε₀ m_e)),  {#eq:plasma-freq}
+Beyond a few *Debye lengths* λ_D, the surrounding cloud cancels the test charge exponentially. Notice that this statistical derivation works only when the cloud contains many electrons rather than a fraction of one—that is, when the plasma parameter
 
-related to the electron thermal speed v_th = √(k_B T / m_e) by the exact identity v_th = ω_p λ_D.
+N_D = (4π / 3) n₀ λ_D³ ≫ 1.
+
+When N_D ≫ 1, the plasma is weakly coupled, collective mean fields dominate discrete binary scattering, and charge neutrality holds automatically on every scale L ≫ λ_D. (By contrast, inside white-dwarf interiors or dense laser-compressed pellets where N_D ≤ 1, discrete Coulomb correlations return.)
+
+Now test what happens when quasineutrality is momentarily broken. Imagine shifting an entire slab of electrons rigidly by a small distance ξ along x relative to the heavier, momentarily frozen ions. A thin sheet of uncompensated surface charge σ = +n₀ e ξ appears on one face and −n₀ e ξ on the opposite face, generating a uniform restoring electric field E_x = n₀ e ξ / ε₀ inside the slab. Every electron experiences the linear Hooke-like force −e E_x = −(n₀ e² / ε₀) ξ, so Newton's second law m_e d²ξ/dt² = −(n₀ e² / ε₀) ξ yields exact harmonic oscillation at the *electron plasma frequency*
+
+ω_p = √(n₀ e² / (ε₀ m_e)).  {#eq:plasma-freq}
+
+Notice the exact structural bridge linking space, time, and temperature: multiplying ω_p by the Debye length λ_D cancels n₀, e, and ε₀ identically, leaving the electron thermal speed:
+
+ω_p λ_D = √(n₀ e² / (ε₀ m_e)) · √(ε₀ k_B T / (n₀ e²)) = √(k_B T / m_e) = v_th.  {#eq:vth-identity}
+
+The Debye length is simply the distance a thermal electron travels during one radian of a plasma oscillation.
+
+::: example ch39-ex1 Characteristic scales from the ionosphere to a tokamak core
+Evaluate λ_D, f_p = ω_p / (2π), and N_D across three distinct cosmic and laboratory plasmas using ε₀ = 8.854 × 10⁻¹² F/m, e = 1.602 × 10⁻¹⁹ C, m_e = 9.109 × 10⁻³¹ kg, and k_B = 1.381 × 10⁻²³ J/K:
+
+1. Earth's ionosphere (n₀ = 10¹² m⁻³, T = 1000 K):
+   λ_D = √(8.854 × 10⁻¹² × 1.381 × 10⁻²⁰ / (10¹² × 2.567 × 10⁻³⁸)) = 2.18 mm.
+   f_p = 8.98 √(n₀ / m⁻³) Hz = 8.98 MHz (explaining why AM radio bounces off the ionosphere while FM passes straight into space).
+   N_D = (4π / 3) (10¹²) (2.18 × 10⁻³)³ ≈ 4.3 × 10⁴ ≫ 1.
+2. Solar corona (n₀ = 10¹⁵ m⁻³, T = 10⁶ K):
+   λ_D = 2.18 mm, f_p = 284 MHz, N_D ≈ 4.3 × 10⁷.
+3. Fusion tokamak core (n₀ = 10²⁰ m⁻³, T = 10⁸ K ≈ 8.6 keV):
+   λ_D = 69 μm, f_p = 89.8 GHz, N_D ≈ 1.4 × 10⁸.
+
+In all three regimes N_D spans 10⁴ to 10⁸, validating the collisionless mean-field approximation to high precision.
+:::
 
 ## The Vlasov–Poisson equation and Landau damping {#sec:vlasov}
 
-When N_D ≫ 1, binary collisions occur on a slow timescale compared to ω_p⁻¹, and the one-particle electron distribution function f(x, v, t) satisfies the collisionless *Vlasov–Poisson system* (in 1D1V with immobile neutralizing ion background n₀):
+When N_D ≫ 1, the ratio of the binary collision frequency ν_ei to the plasma oscillation frequency ω_p scales as (ln N_D) / N_D ≪ 1. Ignoring binary collisions entirely leaves particles gliding smoothly through 6D phase space (𝐱, 𝐯) under the self-consistent electric field generated by all particles together. By Liouville's theorem (Chapter 17), the phase-space density f(𝐱, 𝐯, t) stays constant along particle trajectories, yielding the collisionless *Vlasov–Poisson system* (written here in 1D1V with an immobile neutralizing ion background n₀):
 
-∂_t f + v ∂_x f − (e / m_e) E(x, t) ∂_v f = 0,   ∂_x E = (e / ε₀) (n₀ − ∫ f(x, v, t) dv).  {#eq:vlasov}
+∂_t f + v ∂_x f − (e / m_e) E(x, t) ∂_v f = 0,   ∂_x E = (e / ε₀) (n₀ − ∫_{−∞}^{∞} f(x, v, t) dv).  {#eq:vlasov}
 
-Although {{num:eq:vlasov}} is strictly time-reversible and conserves both total energy and the fine-grained entropy −∫ f ln f dx dv, Lev Landau proved in 1946 that a macroscopic electrostatic wave E(x, t) decays exponentially even with zero collisions!
+In 1938 Anatoly Vlasov linearized {{num:eq:vlasov}} for electrostatic waves proportional to exp(i(k x − ω t)) and encountered an awkward singularity at the resonant velocity v = ω / k where electrons surf steadily alongside the wave crest. Vlasov simply took the Cauchy principal value and concluded that plasma waves oscillate without damping.
 
-::: proof Linear dispersion relation and collisionless Landau damping
-Perturb a spatially uniform equilibrium f₀(v) by f(x, v, t) = f₀(v) + δf(v) exp(i(k x − ω t)) and E(x, t) = E₁ exp(i(k x − ω t)). Linearizing {{num:eq:vlasov}} drops the quadratic term E₁ ∂_v δf and gives
+Eight years later, Lev Landau pointed out that a principal value ignores the initial-value problem. Treating {{num:eq:vlasov}} strictly as a causal Laplace transform in time—never guessing exp(−i ω t) directly—forced the complex integration contour to detour beneath the pole v = ω / k. Out dropped a strictly negative imaginary frequency γ < 0: electrostatic waves decay exponentially even in a completely frictionless, time-reversible plasma. Many plasma physicists doubted the mathematical reality of "damping without collisions" until 1964, when John Malmberg and Charles Wharton launched electrostatic waves down a magnetized cylindrical plasma column in San Diego and measured exponential damping rates matching Landau's formula across two orders of magnitude.
 
-−i(ω − k v) δf = (e / m_e) E₁ f₀'(v)   ⇒   δf(v) = (i e / m_e) E₁ f₀'(v) / (ω − k v).
+::: proof Causal Laplace derivation of Bohm–Gross frequency and Landau damping
+Perturb a spatially uniform equilibrium f₀(v) with a small Fourier mode f(x, v, t) = f₀(v) + δf(v, t) exp(i k x) and E(x, t) = δE(t) exp(i k x). Drop the quadratic term δE ∂_v δf and take the Laplace transform g̃(s) = ∫_0^∞ e^{−s t} g(t) dt (valid for Re s > 0, setting s = −i ω so Im ω > 0 initially):
 
-Substitute δf into Poisson's equation i k E₁ = −(e / ε₀) ∫ δf dv and cancel E₁ to obtain the kinetic dielectric function ε(k, ω) = 0:
+(s + i k v) δf̃(v, s) = δf(v, 0) + (e / m_e) δẼ(s) f₀'(v).
 
-1 + (e² / (ε₀ m_e k)) ∫_{−∞}^{∞} [f₀'(v) / (ω − k v)] dv = 0.  {#eq:landau-disp}
+Divide by s + i k v = i k (v − ω / k) and substitute into the Laplace-transformed Poisson equation i k δẼ(s) = −(e / ε₀) ∫ δf̃(v, s) dv. Collecting δẼ(s) on the left yields
 
-Evaluating the initial-value Laplace transform moves the integration contour below the resonant pole v = ω / k (the Landau prescription). For weak damping |γ| ≪ ω_r, the Sokhotski–Plemelj identity 1/(ω − k v) = P.V.(1/(ω − k v)) − i π δ(ω − k v) separates real and imaginary parts. For a Maxwellian f₀(v) = n₀ (2π v_th²)⁻¹/² exp(−v² / (2 v_th²)) at long wavelengths k λ_D ≪ 1:
-- Expanding the principal-value integral in powers of k v / ω gives the Bohm–Gross frequency ω_r² ≈ ω_p² (1 + 3 k² λ_D²).
-- Setting Im ε(k, ω_r + i γ) = 0 gives the damping rate
+ε(k, ω) δẼ(ω) = [i e / (ε₀ k)] ∫_{−∞}^{∞} [δf(v, 0) / (s + i k v)] dv,
 
-γ = −√(π / 8) [ω_p / (k λ_D)³] exp(−1 / (2 k² λ_D²) − 3/2) < 0.  {#eq:landau-gamma}
+where the kinetic dielectric function is
 
-Because f₀'(v) < 0 at the phase velocity v_φ = ω_r / k, slightly more electrons move slower than the wave (gaining energy from E) than faster than the wave (losing energy to E). Electrostatic energy transfers irreversibly into fine-scale filamentation of f(x, v, t) in velocity space. When f₀(v) instead has two counter-streaming beams (f₀' > 0 between peaks), γ switches sign and drives the *two-stream instability*.
+ε(k, ω) = 1 − (e² / (ε₀ m_e k²)) ∫_C [f₀'(v) / (v − ω / k)] dv.  {#eq:landau-disp}
+
+Because the transform was defined for Im ω > 0, the pole v_p = ω / k starts in the upper half-plane. Analytic continuation into the lower half-plane (Im ω < 0) drags the integration contour C underneath the pole (the Landau contour). For weak damping |γ| ≪ ω_r (ω = ω_r + i γ), evaluate the real axis integral using the Sokhotski–Plemelj identity:
+
+∫_C [f₀'(v) / (v − v_φ)] dv = P.V. ∫_{−∞}^{∞} [f₀'(v) / (v − v_φ)] dv + i π f₀'(v_φ).
+
+Take a Maxwellian equilibrium f₀(v) = n₀ (2π v_th²)⁻¹/² exp(−v² / (2 v_th²)) at long wavelengths (v_φ ≫ v_th, equivalently k λ_D ≪ 1). Expand (v − v_φ)⁻¹ = −v_φ⁻¹ [1 + v/v_φ + (v/v_φ)² + (v/v_φ)³ + …], integrate by parts once on the principal value to turn f₀'(v) into f₀(v) / (v − v_φ)², and keep moments ⟨1⟩ = 1, ⟨v⟩ = 0, ⟨v²⟩ = v_th²:
+
+Re ε(k, ω_r) ≈ 1 − (ω_p² / ω_r²) (1 + 3 k² v_th² / ω_r²) = 0   ⇒   ω_r² ≈ ω_p² (1 + 3 k² λ_D²),
+
+the *Bohm–Gross* thermal dispersion relation. Setting Im ε(k, ω_r + i γ) ≈ γ (∂ Re ε / ∂ω_r) + Im ε(k, ω_r) = 0 with ∂ Re ε / ∂ω_r ≈ 2 / ω_p and Im ε = −π (ω_p² / k²) (f₀'(v_φ) / n₀) yields
+
+γ = −√(π / 8) [ω_p / (k λ_D)³] exp(−1 / (2 k² λ_D²) − 3/2).  {#eq:landau-gamma}
+
+For any monotonically decreasing Maxwellian tail, f₀'(v_φ) < 0, so γ < 0: slightly more electrons travel just below the wave's phase speed v_φ (receiving a net forward push from E) than just above it (giving energy to E). Total energy is strictly conserved—the lost field energy passes into ever-finer velocity-space filaments of δf(x, v, t), preserving the Casimir invariant ∫ f² dx dv identically. Conversely, when two counter-streaming beams produce a local minimum with f₀'(v_φ) > 0, the sign flips to γ > 0 and drives the explosive *two-stream instability*.
 :::
 
 ::: figure vlasov-landau-decay
@@ -47,33 +92,94 @@ Because f₀'(v) < 0 at the phase velocity v_φ = ω_r / k, slightly more electr
 Logarithmic electrostatic energy log₁₀ E_elec(t) computed directly by the 1D1V Cheng–Knorr Strang-split semi-Lagrangian Vlasov–Poisson solver, showing damped Langmuir oscillations at ω ≈ ω_p.
 :::
 
+How does exact time reversibility square with exponential damping? In 1968, Malmberg, Wharton, Gould, and O'Neil proved experimentally that the information never vanished: launching a second wave pulse at a different wavenumber *re-phased* the buried velocity-space filaments, causing a spontaneous *plasma-wave echo* to rise out of noise long after both original waves had damped away.
+
 ## Ideal and resistive magnetohydrodynamics (MHD) {#sec:mhd}
 
-On macroscopic scales L ≫ λ_D and slow timescales ω ≪ ω_p, summing the electron and ion fluid momentum equations produces *single-fluid MHD*. Combining mass continuity, momentum balance with the Lorentz force 𝐉 × 𝐁, Faraday's law ∂_t 𝐁 = −∇ × 𝐄, Ampère's law without displacement current ∇ × 𝐁 = μ₀ 𝐉, and resistive Ohm's law 𝐄 + 𝐯 × 𝐁 = η 𝐉 yields the coupled conservative MHD system:
+On astrophysical and fusion scales where lengths vastly exceed λ_D and timescales vastly exceed ω_p⁻¹, tracking individual electron and ion velocities yields diminishing returns. Summing the two-fluid momentum and continuity equations eliminates the fast plasma oscillation and produces single-fluid *magnetohydrodynamics (MHD)*. Neglecting the displacement current in Ampère's law (valid for non-relativistic bulk flows v ≪ c) gives ∇ × 𝐁 = μ₀ 𝐉; pairing the momentum equation (driven by gas pressure gradient −∇p and Lorentz force 𝐉 × 𝐁) with Faraday's law ∂_t 𝐁 = −∇ × 𝐄 and resistive Ohm's law 𝐄 + 𝐯 × 𝐁 = η 𝐉 produces the conservative MHD system:
 
 ∂_t ρ + ∇ · (ρ 𝐯) = 0,
 
-∂_t (ρ 𝐯) + ∇ · [ρ 𝐯 𝐯 + (p + B²/(2μ₀)) I − 𝐁 𝐁 / μ₀] = 0,
+∂_t (ρ 𝐯) + ∇ · [ρ 𝐯 𝐯 + (p + B² / (2 μ₀)) I − 𝐁 𝐁 / μ₀] = 0,
 
 ∂_t 𝐁 = ∇ × (𝐯 × 𝐁) + (η / μ₀) ∇²𝐁,   ∇ · 𝐁 = 0.  {#eq:mhd}
 
-In the ideal limit (η → 0), Alfvén's theorem guarantees that magnetic flux Φ_B = ∫_S 𝐁 · d𝐒 through any surface moving with the fluid is frozen in time: magnetic field lines behave like elastic strings of tension B²/μ₀ embedded in a fluid of density ρ. Perturbing a uniform field 𝐁₀ = B₀ 𝐱̂ transversely produces incompressible *Alfvén waves* propagating along 𝐁₀ at the exact phase speed
+The magnetic stress tensor inside {{num:eq:mhd}} splits cleanly into two intuitive mechanical forces: an isotropic *magnetic pressure* B² / (2 μ₀) pushing perpendicular to field lines, and a *magnetic tension* B² / μ₀ pulling along curved field lines like stretched elastic cords.
 
-v_A = B₀ / √(μ₀ ρ₀).  {#eq:alfven}
+::: proof Alfvén's frozen-in flux theorem and transverse MHD wave speed
+Compute the rate of change of magnetic flux Φ_B = ∫_{S(t)} 𝐁 · d𝐒 through any material surface S(t) carried along with the plasma velocity 𝐯. By Reynolds's transport theorem (combining local ∂_t 𝐁 with flux swept across the moving boundary curve ∂S(t) using ∇ · 𝐁 = 0 and Stokes's theorem):
 
-Coupling magnetic pressure B²/(2μ₀) with gas compressibility c_s² = γ p₀ / ρ₀ splits magnetosonic waves into fast and slow branches with speeds v_{f,s}² = ½ [c_s² + v_A² ± √((c_s² + v_A²)² − 4 c_s² v_A² cos²θ)].
+dΦ_B / dt = ∫_{S(t)} [∂_t 𝐁 − ∇ × (𝐯 × 𝐁)] · d𝐒.
+
+Substitute the induction equation from {{num:eq:mhd}}:
+
+dΦ_B / dt = (η / μ₀) ∫_{S(t)} (∇²𝐁) · d𝐒.
+
+In the ideal limit (η → 0, or high magnetic Reynolds number R_m = μ₀ v L / η ≫ 1), dΦ_B / dt = 0 identically for every moving surface: magnetic field lines are *frozen into* the conducting fluid and dragged wherever the plasma flows.
+
+Now perturb a uniform static magnetized plasma (ρ₀, p₀, 𝐁₀ = B₀ 𝐱̂, 𝐯₀ = 0) by a small incompressible transverse shear displacement δ𝐯 = v_y(x, t) ŷ and δ𝐁 = b_y(x, t) ŷ (with δρ = δp = 0 and ∇ · δ𝐁 = 0 identically). Linearizing {{num:eq:mhd}} at η = 0 gives
+
+ρ₀ ∂_t v_y = (B₀ / μ₀) ∂_x b_y,   ∂_t b_y = B₀ ∂_x v_y.
+
+Differentiate the first equation in time and substitute the second:
+
+∂_t² v_y = v_A² ∂_x² v_y,   v_A = B₀ / √(μ₀ ρ₀).  {#eq:alfven}
+
+The exact wave speed v_A is identical to the speed √(T / μ) of a plucked violin string with tension T = B₀² / μ₀ and linear mass density ρ₀.
+:::
+
+When Hannes Alfvén announced these magnetic waves in *Nature* in 1942, leading authorities dismissed them because Maxwell's vacuum equations hold no such low-frequency mode; eight years later, Lundquist (1949) observed them in liquid mercury, and spacecraft later measured them coursing continuously through the solar wind—earning Alfvén the 1970 Nobel Prize.
+
+In a compressible plasma with sound speed c_s = √(γ p₀ / ρ₀), magnetic pressure and gas pressure cooperate and compete, splitting wave propagation at angle θ to 𝐁₀ into fast and slow *magnetosonic* branches:
+
+v_{f,s}² = ½ [c_s² + v_A² ± √((c_s² + v_A²)² − 4 c_s² v_A² cos² θ)].  {#eq:magnetosonic}
+
+Because wave speed depends on local density and field strength, steep finite-amplitude MHD pulses break into shock discontinuities far richer than ordinary gas dynamics (Chapter 16)—including compound shocks where the transverse magnetic field flips sign across a contact layer, as captured by the classic Brio–Wu Riemann problem.
 
 ::: figure mhd-brio-wu
 {{svg:ch39.mhd_brio_wu_shock}}
 1D Brio–Wu magnetohydrodynamic shock tube solved by the conservative Rusanov finite-volume MHD solver (`MHD1D`), resolving the fast rarefaction, compound slow shock, contact discontinuity, and transverse magnetic field reversal Bᵧ(x).
 :::
 
+## Collective plasma behavior in context {#sec:plasma-close}
+
 ::: sim
-Pure-Python plasma solvers `MHD1D` and `VlasovPoisson1D` live in `simulation/solvers/plasma.py`. Run `worlds/frontier/FRONTIER_PLASMA_MHD_ALFVEN.scene` to verify Alfvén wave energy conservation and resistive decay, and `worlds/frontier/FRONTIER_VLASOV_LANDAU_DAMPING.scene` for kinetic Landau damping in 1D1V phase space.
+Pure-Python plasma solvers `MHD1D` and `VlasovPoisson1D` live in `simulation/solvers/plasma.py`. Run `worlds/frontier/FRONTIER_PLASMA_MHD_ALFVEN.scene` to verify Alfvén wave energy conservation and resistive decay, `worlds/frontier/FRONTIER_PLASMA_MHD_BRIO_WU.scene` for the conservative Riemann shock tube, and `worlds/frontier/FRONTIER_VLASOV_LANDAU_DAMPING.scene` for kinetic Landau damping in 1D1V phase space.
 :::
+
+From Hale's sunspot doublets to Malmberg's plasma echoes and Alfvén's magnetic waves, ionized matter demonstrates a recurring theme of modern physics: microscopic laws remain simple and reversible, yet long-range coupling across millions of bodies breeds collective modes, effective damping, and sharp shocks invisible to any single-particle trajectory. When the same collective question moves from a tenuous gas to a dense, cold crystal—where 10²³ atoms sit in periodic order and electrons obey Pauli exclusion—emergent laws grow sharper still, forcing physics to confront how macroscopic phases change abruptly at critical points. Chapter 40 takes up that crystalline and statistical frontier.
 
 ## Problems
 
-1. *(Estimate)* Compute λ_D, ω_p, and N_D for the solar corona (n₀ = 10¹⁵ m⁻³, T = 10⁶ K) and for a tokamak core (n₀ = 10²⁰ m⁻³, T = 10⁸ K).
-2. *(Derivation)* Linearize the ideal MHD equations {{num:eq:mhd}} (η = 0) around uniform (ρ₀, p₀, 𝐁₀ = B₀ 𝐱̂, 𝐯₀ = 0) for a plane wave exp(i(k x − ω t)) and derive both the transverse Alfvén mode ω² = k² v_A² and the acoustic mode ω² = k² c_s².
-3. *(Computational)* Switch `mode two_stream` in `VlasovPoisson1D` and measure the exponential growth rate of `electric_energy()` before nonlinear vortex trapping saturates the instability.
+::: problem ch39-p1 estimate
+Compute the Debye length λ_D, plasma frequency f_p = ω_p / (2π), and Debye sphere count N_D for the solar wind at 1 AU (n₀ = 5 × 10⁶ m⁻³, T = 10⁵ K) and for an inertial-confinement fusion pellet (n₀ = 10³⁰ m⁻³, T = 5 × 10⁷ K). In which regime is the weakly coupled Vlasov approximation better satisfied?
+::: shows
+For the solar wind, λ_D ≈ 9.8 m, f_p ≈ 20 kHz, and N_D ≈ 2 × 10¹⁰ ≫ 1 (deeply weakly coupled). For the ICF pellet, λ_D ≈ 4.9 × 10⁻¹⁰ m, f_p ≈ 9.0 PHz, and N_D ≈ 5 × 10² (still > 1, though Coulomb collisions become frequent).
+:::
+
+::: problem ch39-p2 derivation
+Verify that the nonlinear Vlasov–Poisson system {{num:eq:vlasov}} conserves both total particle count ∫ f dx dv, total kinetic plus electrostatic energy ∫ ½ m_e v² f dx dv + ½ ε₀ ∫ E² dx, and every Casimir functional ∫ C(f) dx dv (such as fine-grained entropy −∫ f ln f dx dv) for periodic boundary conditions in x and decaying tails in v.
+::: shows
+Because the phase-space flow (v, −e E / m_e) is divergence-free (∂_x v + ∂_v (−e E / m_e) = 0), integrating ∂_t C(f) = −∇_{x,v} · (u C(f)) over the domain vanishes identically by the divergence theorem. Energy balance follows by multiplying {{num:eq:vlasov}} by ½ m_e v², integrating by parts in v, and eliminating J = −e ∫ v f dv via Ampère's law ε₀ ∂_t E = −J.
+:::
+
+::: problem ch39-p3 derivation
+Linearize the ideal MHD equations {{num:eq:mhd}} (η = 0) with adiabatic closure p / ρ^γ = const about a uniform equilibrium (ρ₀, p₀, 𝐁₀ = B₀ 𝐱̂, 𝐯₀ = 0) for a plane wave propagating at angle θ to 𝐁₀ in the x–y plane, and verify that the eigenvalue problem splits into the pure transverse Alfvén mode ω² = k² v_A² cos² θ and the fast/slow magnetosonic quadratic yielding {{num:eq:magnetosonic}}.
+::: shows
+The z-component decouples directly into ω² = k² v_A² cos² θ. Eliminating δρ, δp, and δ𝐁 in the x–y plane gives a 2 × 2 symmetric matrix whose determinant (ω² − k² c_s²)(ω² − k² v_A²) − k⁴ c_s² v_A² sin² θ = 0 yields {{num:eq:magnetosonic}} via the quadratic formula.
+:::
+
+::: problem ch39-p4 computational
+Run `VlasovPoisson1D` in `mode two_stream` and measure the exponential growth rate of `electric_energy()` during the linear phase before vortex trapping saturates the field amplitude.
+::: shows
+With `nx=24, nv=24, length=12.56637`, the two-stream mode grows exponentially across t ≈ 2–12 (slope of ln E_elec equals 2 γ) before rolling over into phase-space BGK holes.
+:::
+
+## Notes and references
+
+- G. E. Hale, "On the Probable Existence of a Magnetic Field in Sun-Spots", *Astrophys. J.* 28, 315–343 (1908).
+- L. Tonks and I. Langmuir, "Oscillations in Ionized Gases", *Phys. Rev.* 33, 195–210 (1929).
+- H. Alfvén, "Existence of Electromagnetic-Hydrodynamic Waves", *Nature* 150, 405–406 (1942).
+- L. D. Landau, "On the Vibrations of the Electronic Plasma", *J. Phys. (USSR)* 10, 25–34 (1946).
+- J. H. Malmberg and C. B. Wharton, "Collisionless Damping of Electrostatic Plasma Waves", *Phys. Rev. Lett.* 13, 184–186 (1964).
+- M. Brio and C. C. Wu, "An Upwind Differencing Scheme for the Equations of Ideal Magnetohydrodynamics", *J. Comput. Phys.* 75, 400–422 (1988).

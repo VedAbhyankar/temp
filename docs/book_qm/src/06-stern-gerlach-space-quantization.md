@@ -34,6 +34,9 @@ Run `worlds/qm_series/QM_11_STERN_GERLACH_UP.scene` and `worlds/qm_series/QM_12_
 `python3 tools/world.py exec worlds/qm_series/QM_12_STERN_GERLACH_SPLIT.scene --out artifacts/qm06 --no-video`
 :::
 
+
+Two clean silver spots proved space quantization while exposing a puzzling even multiplicity. Before unraveling intrinsic spin, Chapter 7 returns to radiation itself to examine wave–particle duality.
+
 ## Problems
 
 1. *(★, derivation)* Show why a uniform magnetic field (∂B_z / ∂z = 0) produces torque and Larmor precession without translating a neutral silver atom.

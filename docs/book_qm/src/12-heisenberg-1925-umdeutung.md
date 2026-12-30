@@ -34,6 +34,9 @@ Execute `worlds/qm_series/QM_25_HEISENBERG_ANHARMONIC.scene`:
 `python3 tools/world.py exec worlds/qm_series/QM_25_HEISENBERG_ANHARMONIC.scene --out artifacts/qm12 --no-video`
 :::
 
+
+Replacing unobservable orbits with transition amplitudes yielded the zero-point floor and a non-commuting product rule. Chapter 13 shows how Born, Jordan, and Heisenberg forged that rule into matrix mechanics.
+
 ## Problems
 
 1. *(★, derivation)* Substitute the harmonic ansatz x(n, n−1) = √(n ħ / (2 m ω₀)) into the matrix equation ẍ + ω₀² x = 0 and verify that every entry vanishes identically.

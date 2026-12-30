@@ -58,6 +58,9 @@ Open `worlds/qm_series/QM_01_PLANCK_BLACKBODY_MODES.scene` to solve the discrete
 `python3 tools/world.py exec worlds/qm_series/QM_01_PLANCK_BLACKBODY_MODES.scene --out artifacts/qm01 --no-video`
 :::
 
+
+Discretizing oscillator energy saved the furnace spectrum, yet it left open whether the radiation field itself consists of localized quanta. Chapter 2 turns to the photoelectric threshold and Compton recoil to settle that question directly.
+
 ## Problems
 
 1. *(★, derivation)* Show that u_λ(λ, T) = u_ν(c/λ, T) · c/λ² reaches its maximum at λ_max T = b, where x = hc / (λ_max k_B T) solves (5 − x) eˣ = 5, giving x ≈ 4.9651 and Wien's constant b ≈ 2.8978 × 10⁻³ m·K.

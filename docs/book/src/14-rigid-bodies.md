@@ -424,6 +424,8 @@ In January 1958, the first United States satellite, Explorer 1—a slender cylin
 Across the three runs of {{ref:fig:three-spins}}, `part2_rigid_runs.py` verifies Poinsot's invariable-plane height directly from the four point masses: 𝛚 · 𝐋/|𝐋| remains between 6.283 656 530 and 6.283 656 536 rad/s (within 6 × 10⁻⁹ rad/s of 2K/|𝐋| = 6.283 656 536 rad/s), while 𝐋 holds its spatial direction to 4 × 10⁻¹⁰.
 :::
 
+Poinsot's rolling ellipsoid completes the dynamics of a single rigid body spinning freely or under torque in empty space. Explorer 1 proved that even minuscule internal dissipation destroys that ideal permanence, shifting kinetic energy downward while angular momentum stays locked. Next, Chapter 15 drops the assumption that bodies glide past one another untouched: real solids meet, press, slide, jam, and rebound through abrupt unilateral constraints.
+
 ## Problems
 
 ::: problem parallel-axis derivation

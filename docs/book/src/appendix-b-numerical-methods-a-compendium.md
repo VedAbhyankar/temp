@@ -87,7 +87,7 @@ In Tier 5's variables, with a = F/m, the same step is x₁ = x + v h + ½ a(x) h
 | Keeps | phase-space area; time reversal; on a linear oscillator the shadow energy H̃ exactly, equation {{num:eq:shadow}}; the total momentum of pairs |
 | Declared error | zero under a uniform field, proven; elsewhere Richardson's table to its second column in Tier 5's World (A5.6), \|run − shadow\| × 4/3 from a shadow at half the step in Tier 6 (A6.8), plus one gap in Tier 9 (A9.6); a proven band on H for a linear oscillator (A10.10) |
 | Code | `World._advance`, `"velocity verlet"` (Tier 5); `Tumbling._verlet` (Tier 6, the angle stepped beside the place); `SpringWorld.advance` (Tier 9); `integrators.stormer_verlet` (Tier 10); `graded.verlet_ray` (Tier 11d, a ray in τ with ds = n dτ); `magnet_and_ring.AxialRun.step` (Tier 11b) |
-| Developed in | the oscillators, Hamilton's mechanics, {{ref:ch:20}} |
+| Developed in | the oscillators, Hamilton's mechanics, {{ref:ch:21}} |
 | History | Störmer{{index:Störmer, Carl}}, 1907, for charged particles in the Earth's magnetic field; Verlet{{index:Verlet, Loup}}, 1967, in molecular dynamics; Hairer, Lubich and Wanner find the scheme in Newton{{index:Newton, Isaac}}'s *Principia* of 1687[@hairer2003geometric, §1.3; @verlet1967computer]{{chronology:stormer1907}}{{chronology:verlet1967}} |
 
 Three variants are the engine's own. Tier 10 refuses the step where H is not separable with a constant mass matrix, since its kicks would miss forces that depend on the velocities (A10.9). Tier 9 meets forces that do depend on the velocity, a dashpot or drag, and takes the end's force at a predicted velocity, corrected once (`stepping.py`). And for a linear oscillator H = p²/(2m) + ½ k q², one step keeps exactly
@@ -113,7 +113,7 @@ The equation is solved for z₁ by Newton's method, its matrix I − (h/2) ∂X/
 | Keeps | phase-space area for every H, separable or not; every quadratic invariant, so a circuit's field energy ½ Iᵀ L I + ½ qᵀ C⁻¹ q where nothing resists or drives |
 | Declared error | Richardson's estimate from a half-step shadow (A10.10); each step's equation proven to have exactly one solution in a box by Krawczyk's test ({{ref:sec:equations}}, A10.8); a step Newton's method fails to solve in 40 iterations is refused (A10.8) |
 | Code | `integrators.implicit_midpoint`, `krawczyk.proven_midpoint`, `krawczyk.midpoint_jacobian` (Tier 10); `network.CoupledCircuits.step`, with the circuits' linear step solved directly (Tier 11b, A11.23) |
-| Developed in | Hamilton's mechanics, {{ref:ch:18}}, {{ref:ch:ID}} |
+| Developed in | Hamilton's mechanics, {{ref:ch:19}}, {{ref:ch:ID}} |
 | History | untraced here |
 
 ### Leapfrog on a grid
@@ -147,7 +147,7 @@ each curl taken across one cell (A11.35). A plane wave e^{i(k · x − ω t)} on
 | Keeps | a discrete energy, in vacuum and between conducting walls, which an electric loss only lowers; Gauss's law for a field painted from a potential (A11.39, A11.42) |
 | Declared error | each plane wave's phase error exactly, from the relation above; a proven bound only for a Gaussian released from rest on a periodic grid in vacuum; elsewhere estimated by refinement, half the cell and half the step, the gap times 4/3, with the order the runs show checked (A11.38); the rounding bounded through the discrete energy (A11.39) |
 | Code | `yee.YeeGrid.half_step`, `YeeGrid.__init__`, `yee.courant_limit`; `dispersion.phase_error`, `dispersion.pulse_error_bound`; `refinement.estimate`, `refinement.observed_order`; `grid_rounding.GridRounding` (Tier 11c) |
-| Developed in | {{ref:ch:19}} |
+| Developed in | {{ref:ch:20}} |
 | History | untraced here |
 
 ## Steps exact for a held force {#sec:exact}
@@ -160,11 +160,11 @@ L dI/dt + R I = EMF with the EMF held at its value at the step's start, τ = L/R
 
 I(t + h) = I(t) e^{−h/τ} + (EMF/R)(1 − e^{−h/τ}).  {#eq:ring}
 
-The EMF's change within the step moves the current by at most max|dEMF/dt| · min(h²/(2L), h/R), declared in the current's range (A11.24). Stable at every step, since e^{−h/τ} < 1. Code: `Ring.step` (Tier 11b). Developed in {{ref:ch:18}}.
+The EMF's change within the step moves the current by at most max|dEMF/dt| · min(h²/(2L), h/R), declared in the current's range (A11.24). Stable at every step, since e^{−h/τ} < 1. Code: `Ring.step` (Tier 11b). Developed in {{ref:ch:19}}.
 
 ### A body under a constant force, at any speed
 
-Tier 13b carries a body's proper velocity u = γ v. A force held through the step gives a constant proper acceleration α = F/m, so u grows linearly, u(t) = u₀ + α t, and the place follows in closed form, a hyperbola along α and a catenary across it, arranged so that no two nearly equal numbers are subtracted (A13.5, A13.7). The step adds rounding alone; the change of the force within the step is the scene's to bound. Code: `RelativisticParticle.step` and `closed_form.ConstantForce` (Tier 13b). Developed in {{ref:ch:24}}.
+Tier 13b carries a body's proper velocity u = γ v. A force held through the step gives a constant proper acceleration α = F/m, so u grows linearly, u(t) = u₀ + α t, and the place follows in closed form, a hyperbola along α and a catenary across it, arranged so that no two nearly equal numbers are subtracted (A13.5, A13.7). The step adds rounding alone; the change of the force within the step is the scene's to bound. Code: `RelativisticParticle.step` and `closed_form.ConstantForce` (Tier 13b). Developed in {{ref:ch:25}}.
 
 ### A gas stepped from collision to collision
 
@@ -172,7 +172,7 @@ Between events a hard disc flies in a straight line, x + (t − t₀) v, exactly
 
 Δt = c / (√D − b),  b = Δx · Δv,  c = |Δx|² − σ²,  D = b² − |Δv|² c,  {#eq:meeting}
 
-the root written so that two positive numbers are added where the textbook's (−b − √D)/|Δv|² subtracts nearly equal ones (A12.3). Each event waits in a binary heap, and each disc keeps its earliest. While a disc's place is proven it carries ranges, and each decision is taken only where the ranges decide it; at its first undecided event it runs on in binary64 (A12.4, A12.27). Code: `meeting.discs_meet`, `gas.py`, `heap.py` (Tier 12). Developed in {{ref:ch:21}}. Alder and Wainwright set out the method for hard spheres in 1959.[@alder1959studies]{{chronology:alder1959-dynamics}}
+the root written so that two positive numbers are added where the textbook's (−b − √D)/|Δv|² subtracts nearly equal ones (A12.3). Each event waits in a binary heap, and each disc keeps its earliest. While a disc's place is proven it carries ranges, and each decision is taken only where the ranges decide it; at its first undecided event it runs on in binary64 (A12.4, A12.27). Code: `meeting.discs_meet`, `gas.py`, `heap.py` (Tier 12). Developed in {{ref:ch:22}}. Alder and Wainwright set out the method for hard spheres in 1959.[@alder1959studies]{{chronology:alder1959-dynamics}}
 
 ## A particle pusher: Boris's step {#sec:boris}
 
@@ -189,7 +189,7 @@ The two cross products turn v⁻ through the angle 2 atan(Ω h/2), Ω = q B/m, a
 | Keeps | the speed in a magnetic field: the magnetic force does no work, and the step does none (A11.6) |
 | Declared error | proven: the orbit in a uniform B is a regular polygon on a circle known in closed form, so its errors in phase and radius are closed forms (`boris_orbit`, A11.12) |
 | Code | `lorentz.boris_velocity`, `lorentz.boris_step`, `lorentz.boris_orbit`, `lorentz.boris_phase_error`, `lorentz.boris_radius_factor` (Tier 11a); `charged_world.ChargedWorld.step` |
-| Developed in | {{ref:sec:17/cyclotron}} |
+| Developed in | {{ref:sec:18/cyclotron}} |
 | History | Boris{{index:Boris, Jay P.}}'s paper of 1970 on relativistic plasma simulation, as later bibliographies cite it; the paper is unread here[@boris1970]{{chronology:boris1970}} |
 
 ## Error estimation and extrapolation {#sec:estimation}
@@ -296,7 +296,7 @@ the second with c₀ = k and a tail at most twice the next term, since c_{n+1} =
 | Keeps | the bracket b_n ≤ M ≤ a_n at every step |
 | Declared error | the last bracket, proven (A8.11, A9.23, A11.10); E's tail bounded; the slopes dK/dm and dE/dm from K and E themselves, or from their series near m = 0 |
 | Code | `elliptic.arithmetic_geometric_mean`, `complete_elliptic_k` (Tiers 8 and 9); `elliptic.k_integral`, `e_integral` (Tier 11a), used by `magnetic.Loop` and `flux.mutual_inductance_of_rings`; `pendulum.simple_period` (Tier 8); `elliptic.period_ratio` (Tier 9); `exponential` (Tier 12, for Onsager's energy) |
-| Developed in | the oscillators, {{ref:ch:17}} |
+| Developed in | the oscillators, {{ref:ch:18}} |
 | History | Gauss{{index:Gauss, Carl Friedrich}}'s diary, 30 May 1799: the mean of 1 and √2 is π/ϖ "to the eleventh decimal place"; the relation K = π/(2M) published in 1818 in a paper on secular perturbations, his only published article on the mean[@cox1984arithmetic, 281]{{chronology:gauss1799-agm}}{{chronology:gauss1818-agm}} |
 
 ## Quadrature {#sec:quadrature}
@@ -308,7 +308,7 @@ the second with c₀ = k and a tail at most twice the next term, since c_{n+1} =
 | midpoint, along a moving conductor | Σ (v × B) · Δl at each piece's middle | of order 2 in the piece's length | `motional.motional_emf` (Tier 11b) |
 | Gauss–Legendre panels | 8 points on each panel a tenth of a fringe wide | exact for polynomials of degree 15 on a panel; estimated by the gap to twice the panels (A11.70) | `diffraction.integrated` (Tier 11d) |
 
-Developed in Hamilton's mechanics, {{ref:ch:18}} and {{ref:ch:20}}. The histories of these rules are untraced here.
+Developed in Hamilton's mechanics, {{ref:ch:19}} and {{ref:ch:21}}. The histories of these rules are untraced here.
 
 ## Equations and linear systems {#sec:equations}
 
@@ -372,7 +372,7 @@ These estimate; none proves. Each result carries a standard error, and a verdict
 | χ² test | Σ (O − E)²/E over bins of at least five expected counts; its tail in closed form for even degrees of freedom | a verdict on a distribution of speeds (A12.7, A12.8) | `statistics.chi_squared`, `chi_squared_tail` |
 | Benettin's twins | step a twin δ₀ away, record ln(δ_k/δ₀) every τ, pull it back to δ₀ | the largest Lyapunov exponent, λ ≈ (1/(N τ)) Σ ln(δ_k/δ₀), and its spread over windows (A10.11) | `chaos.benettin`, `lyapunov_estimate` (Tier 10) |
 
-Every sum of a mean is `math.fsum`'s, correctly rounded, so a mean's rounding is half a unit in the last place, far below its statistical error (A12.62). Developed in Hamilton's mechanics and {{ref:ch:22}}. The sources, each a paper whose year and title are read in Crossref's record: Metropolis, Rosenbluth, Rosenbluth, Teller and Teller, 1953;[@metropolis1953equation]{{chronology:metropolis1953-montecarlo}} Wolff, 1989;[@wolff1989collective]{{chronology:wolff1989-cluster}} Flyvbjerg and Petersen, 1989;[@flyvbjerg1989error]{{chronology:flyvbjerg1989-blocking}} Benettin, Galgani, Giorgilli and Strelcyn, 1980.[@benettin1980lyapunov]{{chronology:benettin1980-lyapunov}}
+Every sum of a mean is `math.fsum`'s, correctly rounded, so a mean's rounding is half a unit in the last place, far below its statistical error (A12.62). Developed in Hamilton's mechanics and {{ref:ch:23}}. The sources, each a paper whose year and title are read in Crossref's record: Metropolis, Rosenbluth, Rosenbluth, Teller and Teller, 1953;[@metropolis1953equation]{{chronology:metropolis1953-montecarlo}} Wolff, 1989;[@wolff1989collective]{{chronology:wolff1989-cluster}} Flyvbjerg and Petersen, 1989;[@flyvbjerg1989error]{{chronology:flyvbjerg1989-blocking}} Benettin, Galgani, Giorgilli and Strelcyn, 1980.[@benettin1980lyapunov]{{chronology:benettin1980-lyapunov}}
 
 ## The methods side by side {#sec:table}
 

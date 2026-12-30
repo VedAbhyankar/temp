@@ -33,6 +33,9 @@ Run `worlds/qm_series/QM_32_STARK_DISCOVERY.scene` and `worlds/qm_series/QM_33_S
 `python3 tools/world.py exec worlds/qm_series/QM_32_STARK_DISCOVERY.scene --out artifacts/qm17 --no-video`
 :::
 
+
+Parabolic quantization conquered the linear Stark effect in hydrogen, yet the two-electron helium atom and the anomalous Zeeman effect still defied explanation. Chapter 18 closes the historical arc with helium’s breakdown, Landé’s g-factor, and electron spin.
+
 ## Problems
 
 1. *(★, derivation)* Diagonalize the 2 × 2 perturbation matrix H′ = e E z in the {|2s⟩, |2p_z⟩} basis using ⟨2s | z | 2p_z⟩ = −3 a₀, recovering ΔE = ±3 e a₀ E directly.

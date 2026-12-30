@@ -326,7 +326,7 @@ so ω = 𝐅_{vortex} · d𝐫 is strictly closed everywhere on Ω (its curl van
 
 ∮_{S¹} 𝐅_{vortex} · d𝐫 = (Γ/(2π)) ∫_0^{2π} (−sin φ(−sin φ) + cos φ(cos φ)) dφ = Γ ≠ 0.
 
-No single-valued potential U can exist on ℝ² \ {0}: locally U = −(Γ/(2π)) θ, which jumps by −Γ upon each circuit around the missing origin. The obstruction is purely topological—the non-trivial first de Rham cohomology class [dθ] ∈ H¹_{dR}(ℝ² \ {0}) ≅ ℝ—and reappears later in physics as the Aharonov–Bohm vector potential outside a shielded solenoid ({{ref:ch:18}}) and quantized circulation around superfluid vortices.
+No single-valued potential U can exist on ℝ² \ {0}: locally U = −(Γ/(2π)) θ, which jumps by −Γ upon each circuit around the missing origin. The obstruction is purely topological—the non-trivial first de Rham cohomology class [dθ] ∈ H¹_{dR}(ℝ² \ {0}) ≅ ℝ—and reappears later in physics as the Aharonov–Bohm vector potential outside a shielded solenoid ({{ref:ch:19}}) and quantized circulation around superfluid vortices.
 
 ::: example whirl Testing conservative and non-conservative fields
 Contrast the planar inverse-square pull 𝐅_G = −G M m (x, y)/r³ with the rigid rotational shear field 𝐅_R = c (−y, x).
@@ -405,7 +405,7 @@ Suppose 𝐪_* is a strict local minimum of U: there exists r₀ > 0 such that U
 
 The converse is famously subtle. If 𝐪_* is a non-degenerate saddle or maximum (where the Hessian D²U(𝐪_*) has a strictly negative eigenvalue), instability follows cleanly by Chetaev's theorem or linearization. For degenerate C^∞ potentials, however, Painlevé and Wintner constructed smooth functions—such as U(x) = −e^{−1/x²} cos(1/x) with U(0) = 0—that have infinitely many concentric potential wells accumulating at x = 0 so that x = 0 is *not* a local minimum yet remains Lyapunov stable because arbitrarily small wells trap nearby motions! Only for real-analytic potentials is the necessity of a local minimum expected (still a celebrated open problem in dimension n ≥ 3).
 
-Where mechanical energy is not conserved—as in the clay trays and viscous air drag—the missing work is not destroyed. Mechanics stops at the boundary of the macroscopic coordinates; the missing joules reappear as thermal agitation of the clay and air, quantified by Joule's paddle-wheel experiments in the 1840s ({{ref:ch:21}}).
+Where mechanical energy is not conserved—as in the clay trays and viscous air drag—the missing work is not destroyed. Mechanics stops at the boundary of the macroscopic coordinates; the missing joules reappear as thermal agitation of the clay and air, quantified by Joule's paddle-wheel experiments in the 1840s ({{ref:ch:22}}).
 
 ## Problems
 

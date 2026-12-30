@@ -32,6 +32,9 @@ Run `worlds/qm_series/QM_23_BKS_ENERGY_DRIFT.scene` and `worlds/qm_series/QM_24_
 `python3 tools/world.py exec worlds/qm_series/QM_24_ZERO_POINT_ENERGY.scene --out artifacts/qm11 --no-video`
 :::
 
+
+The refutation of BKS restored strict energy conservation in every single collision while sharpening the puzzle of zero-point energy. Chapter 12 follows Heisenberg to Helgoland and his 1925 reinterpretation of kinematics.
+
 ## Problems
 
 1. *(★, derivation)* Verify that (11.1) approaches k_B T + (hν)² / (12 k_B T) as k_B T ≫ hν.

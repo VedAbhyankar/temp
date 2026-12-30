@@ -203,6 +203,8 @@ Left: two steps $𝐚$ = (4, 1) m and $𝐛$ = (1, 3) m from one start, the para
 `worlds/tier1/TWO_NORMS_AT_ONCE.scene` bends the measure of length to the taxicab rule with one line, `bend A1.26 manhattan`, and moves two bodies 50 m apart, one at 6 m/s along $x$ and one at 8 m/s along $y$. The run proves that both reach (30, 0) m at 5.000 s, as they do under Pythagoras: the motions add by components, and the length does not enter them. The readings that do consult it change: the gap between the bodies at the start is 70 m by the taxicab rule against 50 m, and their relative speed reads 14 m/s against 10 m/s.
 :::
 
+Component-by-component motion closes the geometry of a single isolated body moving in empty space. Every real experiment, however, ends when one body strikes another—balls colliding along a groove, pendulums meeting at their lowest point, ships trading blows. Chapter 7 asks what survives the instant of impact when two velocities change abruptly together.
+
 ## Problems
 
 ::: problem predict-828 computational

@@ -32,6 +32,9 @@ Run `worlds/qm_series/QM_20_CLASSICAL_DISPERSION_DRUDE.scene`, `QM_21_LADENBURG_
 `python3 tools/world.py exec worlds/qm_series/QM_22_VIRTUAL_ORCHESTRA_OSCILLATORS.scene --out artifacts/qm10 --no-video`
 :::
 
+
+Ladenburg and Kramers replaced classical bound electrons with a virtual orchestra tied to atomic transitions. Chapter 11 examines the conservation crisis that tested that picture before matrix mechanics broke through.
+
 ## Problems
 
 1. *(★, derivation)* Show that for ω ≫ ω_k in (10.1), the refractive index reduces to the plasma relation n²(ω) ≈ 1 − ω_p² / ω² with ω_p² = N e² / (ε₀ m).
