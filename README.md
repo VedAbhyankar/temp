@@ -17,10 +17,26 @@ Every scalar carries an SI dimension and an outward-rounded binary64 interval (`
 
 ```bash
 pip install -e .
+world run worlds/frontier/FRONTIER_HENON_HEILES_CHAOS.scene
 world exec worlds/frontier/FRONTIER_HENON_HEILES_CHAOS.scene --out out/henon --no-video
 ```
 
-`world exec` writes `solution.json`, `trajectory.csv`, `phase.svg` (including diagnostic fault diagrams on failure), `principles.txt`, `player.html` (Canvas playback plus WebM export), and `film.mp4` when PySide6 and `ffmpeg` are present.
+Every `world run`, `world exec`, `tools/world.py run`, and `tools/world.py render` writes one unified verbose-by-default bundle (`00_source.scene` through `08_solution.json`, `phase.svg` including fault diagrams, `trajectory.csv`, `video_input.json`, `player.html`, `manifest.json`, and `film.mp4` when rendered) in a single directory so outputs, phase space, compiler stages, and video inputs always stay together. Pass `--quiet` to omit intermediate `01..07` stage files.
+
+## How It Works (8 Compiler Stages + Video + Packaging)
+
+Explore the full interactive walkthrough with live `ROD_PENDULUM.scene` stage outputs, cinema pipeline breakdown, and deployment matrix in the [Interactive Product Tour](docs/site/tour.html).
+
+1. Compiler pipeline: `1. Lexer` -> `2. Parser` -> `3. Linker` -> `4. SI Dimension & Assumption Checker` -> `5. Symbolic Euler-Lagrange / Noether` -> `6. Lowering IR` -> `7. Codegen (Python / C99 / WGSL / Binary / FMU)` -> `8. Execution, Unified Bundle & Mandatory Phase SVG`.
+2. Cinema pipeline: declarative `.scene` `film` / `shot field3d` / `shot field cinema` blocks -> solver snapshots (`video_input.json`) -> OpenGL 4.1 HDR mesh or 2D heatmap/Bloch/bridge renderer -> dark cinema cards & HUD -> virtual microphone PCM WAV -> `ffmpeg` H.264/AAC MP4 -> automated contrast, motion & audio-sync audit (`tools/language/judge_scenes.py`).
+3. Packaging one-liners (6 deployment modes: WASM browser studio, native C99 binary, single-file `.pyz` app, pure-Python wheel, air-gapped Docker container, and `physics-mcp` server):
+
+```bash
+world compile worlds/action/ROD_PENDULUM.scene -o out/rod_native     # standalone Mach-O/ELF binary (~78x faster, zero Python)
+world bundle-app worlds/flagships/NAVIER_STOKES_VORTEX_CAVITY.scene -o out/cavity.pyz && python3 out/cavity.pyz
+world materials && world benchmark                                   # 10 cited SI materials & solver throughput suite
+docker compose up --build                                            # air-gapped workbench + CLI container
+```
 
 ## Where Everything Lives (Canonical Map)
 

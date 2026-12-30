@@ -12,13 +12,19 @@ python3 -m pip wheel --no-deps --no-build-isolation -w dist/ .
 
 ## 2. Core `.scene` CLI (`world`)
 
+Every `world run`, `world exec`, `tools/world.py run`, and `tools/world.py render` writes one unified verbose-by-default bundle (`00_source.scene` .. `08_solution.json`, `phase.svg`, `trajectory.csv`, `video_input.json`, `player.html`, `manifest.json`, and `film.mp4` when rendered) into a single folder (`artifacts/runs/<stem>/` by default for `world run`). Pass `--quiet` to skip `01..07` stage dumps.
+
 ```bash
+world run worlds/action/ROD_PENDULUM.scene --out out/rod_run
 world exec worlds/frontier/FRONTIER_HENON_HEILES_CHAOS.scene --out out/henon --no-video
 world check worlds/flagships/CONCERT_HALL_ACOUSTIC_BAFFLES.scene
-world run worlds/action/ROD_PENDULUM.scene --backend emitted-py
 world phase worlds/frontier/FRONTIER_LORENZ_ATTRACTOR.scene --out out/lorenz_phase.svg
 world principles worlds/action/KEPLER_ORBIT.scene
 world emit worlds/action/ROD_PENDULUM.scene --target python   # or: c | wgsl
+world compile worlds/action/ROD_PENDULUM.scene -o out/rod_native
+world bundle-app worlds/flagships/NAVIER_STOKES_VORTEX_CAVITY.scene -o out/cavity.pyz
+world materials --category metal
+world benchmark
 world fmu worlds/action/ROD_PENDULUM.scene --out out/rod_fmu --name RodPendulum
 ```
 
