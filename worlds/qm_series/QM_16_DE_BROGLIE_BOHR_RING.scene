@@ -1,0 +1,19 @@
+scene "Ep 16: de Broglie 2D Standing Matter Wave in Confining Trap"
+  description "2D Gross-Pitaevskii / Schrodinger matter wave forming standing interference nodes in a harmonic confining trap."
+  no_evidence "2D TDSE standing-wave model of de Broglie's Bohr quantization condition"
+
+tier 10
+axes 2
+step 0.025 s
+stop at 0.4 s
+
+gpe_field DeBroglie2D
+  nx 16
+  ny 16
+  nz 1
+  length 8.0
+  g 0.0
+  trap 0.8
+  momentum 1.2
+
+ask norm_end = DeBroglie2D.norm

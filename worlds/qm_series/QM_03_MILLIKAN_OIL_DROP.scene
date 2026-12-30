@@ -1,0 +1,21 @@
+scene "Ep 03: Millikan-Fletcher Oil Drop Viscous Balance"
+  description "Charged microscopic oil droplet falling under gravity and Rayleigh viscous drag in a uniform electric field, reproducing terminal equilibrium velocity."
+  no_evidence "idealized Millikan droplet force-balance trajectory"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 0.8 s
+
+body Droplet
+  mass 1.0 kg
+  place (0 m, 0.2 m)
+  velocity (0 m/s, 0 m/s)
+
+anchor Origin
+  place (0 m, 0 m)
+
+potential grav = 9.81 m/s^2 * 1.0 kg * Droplet.y
+dissipation stokes = 0.5 * 8.0 kg/s * dot(Droplet.v, Droplet.v)
+
+ask final_y = Droplet.y at 0.8 s

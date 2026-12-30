@@ -1,0 +1,20 @@
+scene "Ep 26: Born-Jordan-Heisenberg Canonical Dynamics"
+  description "Nonlinear quantum oscillator evolved in time, displaying exact norm preservation and discrete phase rotation."
+  no_evidence "general unitary quantum evolution illustrating Born-Jordan-Heisenberg"
+
+tier 10
+axes 1
+step 0.02 s
+stop at 0.5 s
+
+gpe_field MatrixPsi
+  nx 64
+  ny 1
+  nz 1
+  length 10.0
+  g 1.5
+  trap 1.0
+  momentum 0.8
+
+ask q_norm = MatrixPsi.norm
+ask q_pos = MatrixPsi.position

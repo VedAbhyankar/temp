@@ -1,0 +1,20 @@
+scene "Ep 15: de Broglie Matter-Wave Propagation (Free Wavepacket)"
+  description "Relativistic phase-harmony inspired 1D dispersive matter wavepacket spreading smoothly as its group velocity tracks p/m."
+  no_evidence "general free TDSE matter-wave packet propagation"
+
+tier 10
+axes 1
+step 0.02 s
+stop at 0.5 s
+
+gpe_field MatterWave
+  nx 64
+  ny 1
+  nz 1
+  length 14.0
+  g 0.0
+  trap 0.0
+  momentum 2.2
+
+ask norm_val = MatterWave.norm
+ask pos_val = MatterWave.position

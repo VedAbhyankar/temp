@@ -1,0 +1,28 @@
+scene "Ep 27: Action-Angle Variables & Chaotic Three-Body Limit"
+  description "Three-body gravitational system illustrating non-integrable Poincare resonances that broke Bohr-Sommerfeld action-angle quantization."
+  no_evidence "scaled planar three-body gravitational figure-eight / resonance run"
+
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.005 s
+stop at 2.2 s
+
+body BodyA
+  mass 1.0e10 kg
+  place (-1.0 m, 0 m)
+  velocity (0.3 m/s, 0.5 m/s)
+
+body BodyB
+  mass 1.0e10 kg
+  place (1.0 m, 0 m)
+  velocity (0.3 m/s, 0.5 m/s)
+
+body BodyC
+  mass 1.0e10 kg
+  place (0 m, 0 m)
+  velocity (-0.6 m/s, -1.0 m/s)
+
+ask ax = BodyA.x at 2.2 s
+ask cx = BodyC.x at 2.2 s

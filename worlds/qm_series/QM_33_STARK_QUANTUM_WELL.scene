@@ -1,0 +1,16 @@
+scene "Ep 33: Quantum Theory of the Stark Effect (Perturbed Spectrum)"
+  description "Sturm-Liouville eigen-spectrum of a perturbed confining well illustrating energy-level shifting under a static electric field."
+  no_evidence "general eigen-solver illustrating perturbed Stark level splitting"
+
+tier 10
+axes 2
+step 0.05 s
+stop at 0.5 s
+
+eigen_well StarkWell
+  kind anharmonic
+  cells 120
+  levels 6
+
+ask e0 = StarkWell.ground
+ask e1 = StarkWell.first

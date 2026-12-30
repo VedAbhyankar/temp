@@ -1,0 +1,20 @@
+scene "Ep 04: Millikan Photoelectric High-Momentum Wavepacket"
+  description "Higher-momentum photo-electron wavepacket testing Einstein's linear stopping-potential relation against a harmonic retarding trap."
+  no_evidence "TDSE stopping-potential test for Millikan 1916 photoelectric confirmation"
+
+tier 10
+axes 1
+step 0.02 s
+stop at 0.4 s
+
+gpe_field PhotoElectron
+  nx 64
+  ny 1
+  nz 1
+  length 12.0
+  g 0.0
+  trap 0.45
+  momentum 3.4
+
+ask q_norm = PhotoElectron.norm
+ask q_pos = PhotoElectron.position

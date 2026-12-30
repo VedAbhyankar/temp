@@ -1,0 +1,25 @@
+scene "Ep 10: Sommerfeld 1916 Relativistic Rosette & Fine Structure"
+  description "Central orbit with relativistic perihelion advance simulated via a modified 1/r^3 perturbation bend (A5.3=3), reproducing Sommerfeld's precessing rosette."
+  no_evidence "central-force precession proxy illustrating Sommerfeld relativistic fine structure"
+
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.008 s
+stop at 3.2 s
+
+bend A5.3 3
+
+body Nucleus
+  mass 1.1e11 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body Electron
+  mass 1.0 kg
+  place (10 m, 0 m)
+  velocity (0 m/s, 0.90 m/s)
+
+ask fx = Electron.x at 3.2 s
+ask fy = Electron.y at 3.2 s

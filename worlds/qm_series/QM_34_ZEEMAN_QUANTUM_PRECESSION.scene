@@ -1,0 +1,17 @@
+scene "Ep 34: Quantum Zeeman Effect (Strong-Field Larmor Coherence)"
+  description "Exact GKSL quantum spin dynamics under a strong Zeeman Hamiltonian with minimal dissipation."
+  no_evidence "exact Lindblad Zeeman precession dynamics"
+
+tier 10
+axes 2
+step 0.04 s
+stop at 1.8 s
+
+lindblad_system ZeemanSpin
+  omega 4.5
+  drive 0.5
+  gamma_relax 0.02
+  gamma_dephase 0.04
+
+ask energy = ZeemanSpin.energy
+ask sz = ZeemanSpin.bloch_z

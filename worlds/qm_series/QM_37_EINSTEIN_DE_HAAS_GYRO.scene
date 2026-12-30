@@ -1,0 +1,17 @@
+scene "Ep 37: Einstein-de Haas Gyromagnetic Anomaly (g = 2 Spin Flip)"
+  description "Rapidly driven spin flip modeling angular momentum conservation during magnetization reversal (gyromagnetic ratio g = 2)."
+  no_evidence "GKSL driven spin-reversal model illustrating Einstein-de Haas g=2 anomaly"
+
+tier 10
+axes 2
+step 0.04 s
+stop at 1.8 s
+
+lindblad_system GyroSpin
+  omega 2.0
+  drive 2.4
+  gamma_relax 0.1
+  gamma_dephase 0.08
+
+ask sz = GyroSpin.bloch_z
+ask purity = GyroSpin.purity

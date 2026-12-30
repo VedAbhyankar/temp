@@ -1,0 +1,24 @@
+scene "Ep 12: Stern-Gerlach Beam Splitting (Two Spin Branches)"
+  description "Pair of neutral silver atoms deflected upward and downward symmetrically by opposite effective magnetic dipole moments in a gradient."
+  no_evidence "scaled symmetric gradient deflection demonstrating binary Stern-Gerlach spots"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 1.5 s
+
+body SilverUp
+  mass 1.0 kg
+  place (0 m, 0.05 m)
+  velocity (4.0 m/s, 0 m/s)
+
+body SilverDown
+  mass 1.0 kg
+  place (0 m, -0.05 m)
+  velocity (4.0 m/s, 0 m/s)
+
+potential grad_up = -1.8 kg m/s^2 * SilverUp.y
+potential grad_down = 1.8 kg m/s^2 * SilverDown.y
+
+ask up_y = SilverUp.y at 1.5 s
+ask down_y = SilverDown.y at 1.5 s

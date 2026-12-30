@@ -1,0 +1,17 @@
+scene "Ep 28: Dirac Quantum Mechanics & Spinor Commutator Dynamics"
+  description "Relativistic 1D Dirac spinor evolution showcasing non-commuting alpha/beta matrix dynamics in pure Python."
+  no_evidence "general 1D Dirac matrix spinor solver honoring Dirac 1925"
+
+tier 10
+axes 1
+step 0.02 s
+stop at 0.36 s
+
+dirac_field DiracQ
+  cells 64
+  length 16.0
+  mass 1.0
+  step_height 2.5
+
+ask norm_end = DiracQ.norm
+ask pos_end = DiracQ.position

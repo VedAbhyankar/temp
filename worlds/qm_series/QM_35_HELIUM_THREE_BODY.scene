@@ -1,0 +1,30 @@
+scene "Ep 35: Helium Three-Body Coulomb Crisis (Old Quantum Theory)"
+  description "Two interacting electrons around a charge-+2 nucleus illustrating why Bohr's coplanar ring helium atom fails classically."
+  no_evidence "scaled helium three-body Coulomb trajectory"
+
+tier 10
+axes 2
+step 0.004 s
+stop at 1.2 s
+
+body Nucleus
+  mass 20.0 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body Elec1
+  mass 1.0 kg
+  place (2.5 m, 0 m)
+  velocity (0 m/s, 2.2 m/s)
+
+body Elec2
+  mass 1.0 kg
+  place (-2.5 m, 0 m)
+  velocity (0 m/s, -2.0 m/s)
+
+potential ne1 = -16.0 kg m^3/s^2 / distance(Nucleus, Elec1)
+potential ne2 = -16.0 kg m^3/s^2 / distance(Nucleus, Elec2)
+potential ee = 8.0 kg m^3/s^2 / distance(Elec1, Elec2)
+
+ask e1_x = Elec1.x at 1.2 s
+ask e2_x = Elec2.x at 1.2 s

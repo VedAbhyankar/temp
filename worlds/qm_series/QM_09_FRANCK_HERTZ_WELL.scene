@@ -1,0 +1,16 @@
+scene "Ep 09: Franck-Hertz Discrete Excitation Levels"
+  description "Sturm-Liouville finite-well bound states showing the discrete 4.9 eV-style excitation threshold spacing observed in mercury vapor collisions."
+  no_evidence "general finite-well eigen-solver illustrating Franck-Hertz discrete energy levels"
+
+tier 10
+axes 2
+step 0.05 s
+stop at 0.5 s
+
+eigen_well MercuryWell
+  kind radial_coulomb
+  cells 120
+  levels 5
+
+ask e0 = MercuryWell.ground
+ask e1 = MercuryWell.first

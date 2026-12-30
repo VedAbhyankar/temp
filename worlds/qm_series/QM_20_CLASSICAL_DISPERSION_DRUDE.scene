@@ -1,0 +1,22 @@
+scene "Ep 20: Classical Optical Dispersion in a Drude Plasma Medium"
+  description "2D Maxwell FDTD wave interacting with a dispersive Drude medium characterized by plasma frequency omega_p and damping gamma_d."
+  no_evidence "2D Maxwell FDTD dispersive Drude optical medium benchmark"
+
+tier 10
+axes 2
+step 0.02 s
+stop at 0.28 s
+
+maxwell_fdtd GlassEM
+  nx 18
+  ny 18
+  nz 1
+  length 1.0
+  eps_r 2.25
+  omega_p 2.0
+  gamma_d 0.25
+  boundary periodic
+  amplitude 1.0
+
+ask em_energy = GlassEM.energy
+ask max_c = GlassEM.max_speed

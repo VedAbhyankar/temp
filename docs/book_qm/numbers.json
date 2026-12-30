@@ -1,0 +1,98 @@
+{
+ "1": {
+  "ex:Numerical": "1.1",
+  "fig:qm01-bb": "1.1",
+  "sec:qm01-boltzmann": "1.3",
+  "sec:qm01-modes": "1.1",
+  "sec:qm01-planck": "1.2"
+ },
+ "2": {
+  "ex:Recoil": "2.1",
+  "fig:qm02-compton-fig": "2.1",
+  "sec:qm02-compton": "2.3",
+  "sec:qm02-millikan": "2.1",
+  "sec:qm02-photo": "2.2"
+ },
+ "3": {
+  "fig:qm03-bohr": "3.1",
+  "sec:qm03-bohr": "3.1",
+  "sec:qm03-pickering": "3.2"
+ },
+ "4": {
+  "fig:qm04-fh": "4.1",
+  "sec:qm04-corresp": "4.1",
+  "sec:qm04-fh": "4.2"
+ },
+ "5": {
+  "fig:qm05-rosette": "5.1",
+  "sec:qm05-bs": "5.1",
+  "sec:qm05-rel": "5.2"
+ },
+ "6": {
+  "fig:qm06-sg": "6.1",
+  "sec:qm06-force": "6.1",
+  "sec:qm06-two": "6.2"
+ },
+ "7": {
+  "fig:qm07-two-slit": "7.1",
+  "sec:qm07-fluct": "7.1",
+  "sec:qm07-interf": "7.2"
+ },
+ "8": {
+  "fig:qm08-packet": "8.1",
+  "sec:qm08-bohr-ring": "8.2",
+  "sec:qm08-harmony": "8.1"
+ },
+ "9": {
+  "fig:qm09-ab": "9.1",
+  "sec:qm09-ab": "9.2",
+  "sec:qm09-kg": "9.1"
+ },
+ "10": {
+  "fig:qm10-disp": "10.1",
+  "sec:qm10-kramers": "10.2",
+  "sec:qm10-lorentz": "10.1"
+ },
+ "11": {
+  "fig:qm11-zpe": "11.1",
+  "sec:qm11-bks": "11.1",
+  "sec:qm11-zpe": "11.2"
+ },
+ "12": {
+  "fig:qm12-phase": "12.1",
+  "sec:qm12-mult": "12.2",
+  "sec:qm12-umdeut": "12.1"
+ },
+ "13": {
+  "fig:qm13-levels": "13.1",
+  "sec:qm13-comm": "13.1",
+  "sec:qm13-heis": "13.2"
+ },
+ "14": {
+  "fig:qm14-adiab": "14.1",
+  "sec:qm14-aa": "14.1",
+  "sec:qm14-chaos": "14.3",
+  "sec:qm14-ehren": "14.2"
+ },
+ "15": {
+  "fig:qm15-dirac": "15.1",
+  "sec:qm15-pb": "15.1",
+  "sec:qm15-spinor": "15.2"
+ },
+ "16": {
+  "fig:qm16-zeeman": "16.1",
+  "sec:qm16-anom": "16.2",
+  "sec:qm16-normal": "16.1"
+ },
+ "17": {
+  "fig:qm17-stark": "17.1",
+  "sec:qm17-disc": "17.1",
+  "sec:qm17-parabolic": "17.2"
+ },
+ "18": {
+  "fig:qm18-spin": "18.1",
+  "sec:qm18-edh": "18.2",
+  "sec:qm18-he": "18.1",
+  "sec:qm18-synth": "18.3"
+ }
+}

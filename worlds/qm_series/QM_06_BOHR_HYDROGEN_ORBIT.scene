@@ -1,0 +1,23 @@
+scene "Ep 06: Bohr 1913 Hydrogen Atom Central Coulomb Orbit"
+  description "Classical Coulomb central orbit at the Bohr scale demonstrating why classical electrodynamics demands angular momentum quantization."
+  no_evidence "scaled Coulomb central orbit representing Bohr 1913 hydrogen model"
+
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.01 s
+stop at 3.0 s
+
+body Proton
+  mass 1.0e11 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body Electron
+  mass 1.0 kg
+  place (10 m, 0 m)
+  velocity (0 m/s, 0.817 m/s)
+
+ask final_x = Electron.x at 3.0 s
+ask final_y = Electron.y at 3.0 s

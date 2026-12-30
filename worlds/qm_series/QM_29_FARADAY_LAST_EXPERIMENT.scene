@@ -1,0 +1,17 @@
+scene "Ep 29: Faraday 1862 Flame-in-Magnet (Larmor Precession Proxy)"
+  description "Weak-field spin precession driven by a transverse magnetic field illustrating the splitting Faraday sought in 1862."
+  no_evidence "weak-field qubit Larmor precession illustrating Faraday 1862"
+
+tier 10
+axes 2
+step 0.05 s
+stop at 1.5 s
+
+lindblad_system FlameSpin
+  omega 0.8
+  drive 0.1
+  gamma_relax 0.02
+  gamma_dephase 0.02
+
+ask sz = FlameSpin.bloch_z
+ask energy = FlameSpin.energy

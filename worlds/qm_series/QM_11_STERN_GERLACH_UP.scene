@@ -1,0 +1,17 @@
+scene "Ep 11: Stern-Gerlach Space Quantization (Spin-Up Branch)"
+  description "Two-level spin system evolving in an inhomogeneous magnetic field gradient separating spin projections."
+  no_evidence "two-level Lindblad spin model for Stern-Gerlach spatial quantization"
+
+tier 10
+axes 2
+step 0.04 s
+stop at 1.6 s
+
+lindblad_system SilverSpin
+  omega 3.0
+  drive 0.6
+  gamma_relax 0.05
+  gamma_dephase 0.15
+
+ask purity = SilverSpin.purity
+ask sz = SilverSpin.bloch_z

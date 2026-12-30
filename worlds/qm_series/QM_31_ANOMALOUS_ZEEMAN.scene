@@ -1,0 +1,17 @@
+scene "Ep 31: Preston 1898 Anomalous Zeeman Splitting"
+  description "Driven open quantum doublet with strong precession and dephasing modeling anomalous Zeeman splitting ratios beyond Lorentz triplets."
+  no_evidence "GKSL two-level doublet model for anomalous Zeeman splitting"
+
+tier 10
+axes 2
+step 0.04 s
+stop at 1.6 s
+
+lindblad_system AnomalousDoublet
+  omega 3.6
+  drive 1.1
+  gamma_relax 0.08
+  gamma_dephase 0.12
+
+ask purity = AnomalousDoublet.purity
+ask sz = AnomalousDoublet.bloch_z

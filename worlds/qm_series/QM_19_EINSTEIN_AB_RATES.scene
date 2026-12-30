@@ -1,0 +1,17 @@
+scene "Ep 19: Einstein A/B Emission & Open Two-Level Atom"
+  description "Driven two-level atom under spontaneous emission (Einstein A) and coherent driving (stimulated B) evolved by the exact GKSL Lindblad equation."
+  no_evidence "open two-level atom Lindblad realization of Einstein A/B radiation balance"
+
+tier 10
+axes 2
+step 0.04 s
+stop at 1.8 s
+
+lindblad_system TwoLevel
+  omega 2.0
+  drive 1.4
+  gamma_relax 0.35
+  gamma_dephase 0.05
+
+ask sz = TwoLevel.bloch_z
+ask energy = TwoLevel.energy

@@ -1,0 +1,18 @@
+scene "Ep 38: Uhlenbeck-Goudsmit Electron Spin & Relaxation"
+  description "Full GKSL open-system spin qubit capturing coherent Larmor precession, radiative relaxation (T1), and pure dephasing (T2)."
+  no_evidence "canonical GKSL electron spin dynamics honoring Uhlenbeck-Goudsmit 1925"
+
+tier 10
+axes 2
+step 0.04 s
+stop at 2.0 s
+
+lindblad_system ElectronSpin
+  omega 3.2
+  drive 1.0
+  gamma_relax 0.18
+  gamma_dephase 0.25
+
+ask purity_end = ElectronSpin.purity
+ask entropy_end = ElectronSpin.entropy
+ask sz_end = ElectronSpin.bloch_z

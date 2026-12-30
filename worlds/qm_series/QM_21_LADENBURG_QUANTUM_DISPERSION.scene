@@ -1,0 +1,21 @@
+scene "Ep 21: Ladenburg Quantum Dispersion (High-Frequency Drude)"
+  description "Dispersive electromagnetic medium with strong resonance shift modelling Ladenburg's replacement of electron count by transition probabilities."
+  no_evidence "dispersive FDTD wave illustrating Ladenburg 1921 quantum dispersion"
+
+tier 10
+axes 2
+step 0.02 s
+stop at 0.28 s
+
+maxwell_fdtd LadenburgEM
+  nx 18
+  ny 18
+  nz 1
+  length 1.0
+  eps_r 1.6
+  omega_p 3.2
+  gamma_d 0.15
+  boundary absorbing
+  amplitude 1.0
+
+ask em_energy = LadenburgEM.energy

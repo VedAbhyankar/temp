@@ -1,0 +1,17 @@
+scene "Ep 17: Maupertuis-Fermat Optical-Mechanical Wave Bridge"
+  description "Discrete-to-continuous wave bridge linking ray-like discrete degrees of freedom to continuum phase velocity dispersion."
+  no_evidence "spring-lattice to wave PDE dispersion bridge illustrating Maupertuis-Fermat duality"
+
+tier 10
+axes 1
+step 0.001 s
+stop at 0.06 s
+
+bridge RayWave
+  kind spring_wave
+  n_discrete 24
+  length 1.0
+  mode 4
+
+ask l2_err = RayWave.discrepancy
+ask disp = RayWave.dispersion_error

@@ -1,0 +1,21 @@
+scene "Ep 32: Stark 1913 Canal-Ray Electric Field Splitting"
+  description "Charged oscillator displaced in a uniform static electric field, demonstrating the linear shift in equilibrium that splits Balmer lines."
+  no_evidence "classical Stark oscillator analog illustrating equilibrium displacement"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 1.6 s
+
+body BoundE
+  mass 1.0 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0.4 m/s)
+
+anchor Core
+  place (0 m, 0 m)
+
+potential bind = 0.5 * 14.0 N/m * distance(BoundE, Core)^2
+potential e_field = -3.5 kg m/s^2 * BoundE.x
+
+ask shift_x = BoundE.x at 1.6 s

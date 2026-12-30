@@ -1,0 +1,22 @@
+scene "Ep 13: Wave-Particle Duality (2D Maxwell Cavity Interference)"
+  description "2D Yee staggered-grid electromagnetic cavity exhibiting classical interference fringes alongside discrete cavity mode energy."
+  no_evidence "2D Maxwell FDTD interference benchmark for wave-particle duality"
+
+tier 10
+axes 2
+step 0.02 s
+stop at 0.3 s
+
+maxwell_fdtd CavityEM
+  nx 20
+  ny 20
+  nz 1
+  length 1.0
+  eps_r 1.0
+  omega_p 0.0
+  gamma_d 0.0
+  boundary pec
+  amplitude 1.0
+
+ask em_e = CavityEM.energy
+ask c_max = CavityEM.max_speed

@@ -1,0 +1,16 @@
+scene "Ep 24: Zero-Point Energy of the Quantum Harmonic Oscillator"
+  description "Computes the exact non-zero ground-state energy E0 = hbar*omega/2 and level spacing of the 1D quantum harmonic oscillator."
+  no_evidence "general Sturm-Liouville eigen-solver verifying zero-point energy"
+
+tier 10
+axes 2
+step 0.05 s
+stop at 0.5 s
+
+eigen_well ZeroPointQHO
+  kind harmonic
+  cells 120
+  levels 6
+
+ask e0 = ZeroPointQHO.ground
+ask e1 = ZeroPointQHO.first

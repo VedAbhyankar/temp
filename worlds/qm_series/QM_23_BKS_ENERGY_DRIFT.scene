@@ -1,0 +1,21 @@
+scene "Ep 23: BKS Non-Conservation Thought Experiment (Damped Mode)"
+  description "Illustrates how Bohr-Kramers-Slater virtual radiation relaxed strict microscopic energy conservation via dissipative loss before Bothe-Geiger refuted it."
+  no_evidence "dissipative oscillator illustrating BKS energy non-conservation"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 2.0 s
+
+body VirtualAtom
+  mass 1.0 kg
+  place (0.6 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+anchor Center
+  place (0 m, 0 m)
+
+potential trap = 0.5 * 16.0 N/m * distance(VirtualAtom, Center)^2
+dissipation bks_loss = 0.5 * 0.8 kg/s * dot(VirtualAtom.v, VirtualAtom.v)
+
+ask x_end = VirtualAtom.x at 2.0 s

@@ -99,7 +99,7 @@ AID = re.compile(r"\bA(\d+)\.(\d+)\b")
 REF = re.compile(
     "\x01(ref|num):(fig|eq|sec|ex|prob|ch|part):(?:([0-9]+|[A-Z][A-Za-z0-9]?)/)?([A-Za-z0-9_-]+)\x01"
 )
-MODULES = r"ch\d\d|pro\d|int[a-f]|app[a-e]|epilogue|preface|tier\d+"
+MODULES = r"ch\d\d|qm\d\d|pro\d|int[a-f]|app[a-e]|epilogue|preface|tier\d+"
 APPLET_DEFINED = re.compile(rf"""\.define\(\s*["']((?:{MODULES})\.\w+)["']""")
 MODULE = re.compile(MODULES)
 NOTE_NAME = re.compile(r"tier(\d+)\.md")
@@ -1464,7 +1464,7 @@ def render_all(jobs=None, cache=None, budget=None, only=None):
 
     jobs = int(os.environ.get("BOOK_JOBS", "1")) if jobs is None else jobs
     cache = os.environ.get("BOOK_CACHE") == "1" if cache is None else cache
-    plan = Plan()
+    plan = Plan(PLAN, SRC)
     rows = assumption_rows()
     apparatus = Apparatus()
     documents, bodies = {}, {}
@@ -1514,7 +1514,8 @@ def render_all(jobs=None, cache=None, budget=None, only=None):
     built[EXPERIMENTS] = experiments_page(plan, documents, apparatus, words)
     built[GENERAL_INDEX] = general_index_page(plan, documents, apparatus)
     built[NUMBERS] = json.dumps(numbers, indent=1, ensure_ascii=False) + "\n"
-    built[LESSON_NUMBERS] = json.dumps(lesson_numbers(), indent=1, ensure_ascii=False) + "\n"
+    if BOOK == ROOT / "docs" / "book":
+        built[LESSON_NUMBERS] = json.dumps(lesson_numbers(), indent=1, ensure_ascii=False) + "\n"
     for path, text in built.items():
         left = re.search(r"\{\{[a-z/]|[\x01\x02]", text)
         if left:
@@ -1578,8 +1579,30 @@ def stale_pages(built):
     return sorted(path for path in BOOK.glob("*.html") if path not in built)
 
 
+def configure_book_paths(src: Path | None = None, out: Path | None = None) -> None:
+    """Optionally retarget the shared book compiler to a companion monograph (e.g. docs/book_qm/)."""
+    global BOOK, SRC, PLAN, INDEX, FIGURES, BIBLIOGRAPHY, GLOSSARY, CHRONOLOGY, EXPERIMENTS, GENERAL_INDEX, NUMBERS
+    if out is not None:
+        BOOK = out.resolve()
+    if src is not None:
+        SRC = src.resolve()
+    elif out is not None:
+        SRC = BOOK / "src"
+    PLAN = SRC / "book.md"
+    INDEX = BOOK / "index.html"
+    FIGURES = BOOK / "figures.html"
+    BIBLIOGRAPHY = BOOK / "bibliography.html"
+    GLOSSARY = BOOK / "glossary.html"
+    CHRONOLOGY = BOOK / "chronology.html"
+    EXPERIMENTS = BOOK / "experiments.html"
+    GENERAL_INDEX = BOOK / "general-index.html"
+    NUMBERS = BOOK / "numbers.json"
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--src", type=Path, help="optional source directory (default: docs/book/src)")
+    parser.add_argument("--out", type=Path, help="optional output directory (default: docs/book)")
     parser.add_argument("--check", action="store_true", help="fail if a page on disk is stale")
     parser.add_argument("--jobs", type=int, help="render the documents in this many processes")
     parser.add_argument(
@@ -1591,6 +1614,9 @@ def main(argv=None):
     )
     parser.add_argument("--only", nargs="+", help="build only these documents' pages, by key (P1 3 IA)")
     arguments = parser.parse_args(argv)
+    if arguments.src is not None or arguments.out is not None:
+        configure_book_paths(arguments.src, arguments.out)
+        BOOK.mkdir(parents=True, exist_ok=True)
     if arguments.math:
         try:
             check_math({path: path.read_text(encoding="utf-8") for path in sorted(BOOK.glob("*.html"))})

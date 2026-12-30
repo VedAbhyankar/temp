@@ -1,0 +1,20 @@
+scene "Ep 08: Bohr Correspondence Principle (Semiclassical Wavepacket)"
+  description "Coherent harmonic-oscillator wavepacket oscillating inside a quadratic potential well, tracking classical centroid motion as required by the correspondence principle."
+  no_evidence "general TDSE harmonic coherent state illustrating correspondence principle"
+
+tier 10
+axes 1
+step 0.02 s
+stop at 0.6 s
+
+gpe_field CoherentPsi
+  nx 64
+  ny 1
+  nz 1
+  length 12.0
+  g 0.0
+  trap 1.0
+  momentum 2.0
+
+ask norm_end = CoherentPsi.norm
+ask centroid = CoherentPsi.position

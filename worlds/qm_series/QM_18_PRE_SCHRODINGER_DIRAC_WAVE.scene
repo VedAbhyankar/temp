@@ -1,0 +1,17 @@
+scene "Ep 18: Relativistic Spinor Wave Equation (1D Dirac Solver)"
+  description "Unitary 1D Dirac spinor evolution displaying relativistic dispersion and Zitterbewegung interference between positive and negative energy branches."
+  no_evidence "general 1D Dirac spinor evolution beyond de Broglie's relativistic wave equation"
+
+tier 10
+axes 1
+step 0.02 s
+stop at 0.36 s
+
+dirac_field RelWave
+  cells 64
+  length 16.0
+  mass 1.0
+  step_height 1.5
+
+ask norm_end = RelWave.norm
+ask pos_end = RelWave.position

@@ -1,0 +1,25 @@
+scene "Counterfactual QM: Bohr Atom with 1/r^3 Gravity/Force Bend (A5.3=3)"
+  description "Alternate-universe atomic orbit where the central force switches mid-run from 1/r^2 to 1/r^3 (A5.3=3), breaking stable closed shells."
+  no_evidence "counterfactual bent-universe central force law test"
+
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.01 s
+stop at 2.5 s
+
+body Nucleus
+  mass 1.0e11 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body Electron
+  mass 1.0 kg
+  place (10 m, 0 m)
+  velocity (0 m/s, 0.82 m/s)
+
+bend A5.3 3 at 1.0 s
+
+ask fx = Electron.x at 2.5 s
+ask fy = Electron.y at 2.5 s

@@ -1,0 +1,19 @@
+scene "Counterfactual QM: Strongly Attractive Nonlinear GPE Condensate"
+  description "2D Gross-Pitaevskii condensate with strong attractive nonlinearity (g = -4.0) forming a self-focusing bright soliton pulse."
+  no_evidence "counterfactual strongly attractive 2D GPE wavepacket"
+
+tier 10
+axes 2
+step 0.025 s
+stop at 0.35 s
+
+gpe_field BrightBEC
+  nx 16
+  ny 16
+  nz 1
+  length 8.0
+  g -4.0
+  trap 0.6
+  momentum 0.4
+
+ask q_norm = BrightBEC.norm

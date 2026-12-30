@@ -1,0 +1,23 @@
+scene "Ep 07: Pickering Series Ionized Helium Reduced-Mass Shift"
+  description "Two-body Coulomb orbit with finite nuclear mass (1:4 proxy) showing center-of-mass recoil that shifts the Rydberg constant between H and He+."
+  no_evidence "finite-nuclear-mass two-body orbit demonstrating Bohr's Pickering rescue"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 2.5 s
+
+body NucleusHe
+  mass 16.0 kg
+  place (-0.2 m, 0 m)
+  velocity (0 m/s, -0.15 m/s)
+
+body Electron
+  mass 1.0 kg
+  place (3.2 m, 0 m)
+  velocity (0 m/s, 2.4 m/s)
+
+potential coulomb = -20.0 kg m^3/s^2 / distance(NucleusHe, Electron)
+
+ask nuc_y = NucleusHe.y at 2.5 s
+ask el_x = Electron.x at 2.5 s

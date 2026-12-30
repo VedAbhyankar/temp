@@ -1,0 +1,21 @@
+scene "Ep 25: Heisenberg 1925 Umdeutung (Anharmonic Quartic Oscillator)"
+  description "Quartic anharmonic oscillator x'' + omega^2 x + lambda x^3 = 0 whose nonlinear harmonics motivated Heisenberg's matrix multiplication rule."
+  no_evidence "general variational anharmonic oscillator matching Heisenberg 1925"
+
+tier 10
+axes 2
+step 0.004 s
+stop at 2.4 s
+
+body OscX
+  mass 1.0 kg
+  place (1.1 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+anchor Origin
+  place (0 m, 0 m)
+
+potential quad = 0.5 * 9.0 N/m * OscX.x^2
+potential quart = 0.25 * 4.0 kg/(m^2 s^2) * OscX.x^4
+
+ask x_final = OscX.x at 2.4 s

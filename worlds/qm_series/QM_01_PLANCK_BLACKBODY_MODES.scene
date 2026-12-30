@@ -1,0 +1,17 @@
+scene "Ep 01: Planck Cavity Mode Quantization & UV Cutoff"
+  description "Standing electromagnetic modes in a 1D cavity with discrete eigenenergies demonstrating how energy quantization suppresses the Rayleigh-Jeans ultraviolet catastrophe."
+  no_evidence "general cavity mode eigen-solver illustrating Planck 1900 quantization"
+
+tier 10
+axes 2
+step 0.05 s
+stop at 0.5 s
+
+eigen_well CavityModes
+  kind harmonic
+  cells 120
+  levels 6
+
+ask e_ground = CavityModes.ground
+ask e_first = CavityModes.first
+ask e_second = CavityModes.second
