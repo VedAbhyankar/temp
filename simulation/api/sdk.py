@@ -492,17 +492,20 @@ def emit_scene(
     folder: str | Path | None = None,
     target: str = "python",
 ) -> EmitResult:
-    """Compile a `.scene` program to straight-line code (`python`, `c`, or `wgsl` text target)."""
+    """Compile a `.scene` program to straight-line code (`python`, `c`, `c-omp`, or `wgsl` text target)."""
     aliases = {
         "python": "emitted-py",
         "emitted-py": "emitted-py",
         "c": "c99",
         "c99": "c99",
+        "c-omp": "c99-omp",
+        "c99-omp": "c99-omp",
         "wgsl": "wgsl",
     }
     backend_key = aliases.get(target)
     if backend_key is None:
-        raise ValueError(f"target must be 'python', 'c', or 'wgsl', got {target!r}")
+        raise ValueError(f"target must be 'python', 'c', 'c-omp', or 'wgsl', got {target!r}")
+    use_openmp = backend_key == "c99-omp"
     compiled = compile_scene(source, file=file, folder=folder)
     if not compiled.ok:
         return EmitResult(
@@ -515,16 +518,16 @@ def emit_scene(
     try:
         made = language_emit.emit_form(compiled._checked.form, Path(file).stem or "world")
     except language_emit.NotEmitted as waiting:
-        if backend_key == "c99":
+        if backend_key in ("c99", "c99-omp"):
             from simulation.language.codegen import pde_c_emitter
 
-            pde_c = pde_c_emitter.emit_pde_c_from_form(compiled._checked.form)
+            pde_c = pde_c_emitter.emit_pde_c_from_form(compiled._checked.form, openmp=use_openmp)
             if pde_c is not None:
                 return EmitResult(
                     ok=True,
                     file=file,
-                    backend="c99",
-                    method=pde_c.method,
+                    backend=backend_key,
+                    method=f"{pde_c.method}+omp" if use_openmp else pde_c.method,
                     step_size_s=float(pde_c.dt),
                     state_names=[f"{pde_c.name}({pde_c.nx}x{pde_c.ny})"],
                     observable_names=["energy", "metric"],
@@ -532,7 +535,7 @@ def emit_scene(
                     source_code=pde_c.source_code,
                 )
         return EmitResult(ok=False, file=file, backend=backend_key, reason=str(waiting))
-    if backend_key == "c99":
+    if backend_key in ("c99", "c99-omp"):
         src_text = language_emit_targets.c_source(made)
     elif backend_key == "wgsl":
         src_text = language_emit_targets.wgsl_source(made)
@@ -1004,3 +1007,123 @@ def list_worlds(*, category: str | None = None) -> list[dict[str, Any]]:
         first_line = p.read_text(encoding="utf-8", errors="replace").splitlines()[0] if p.stat().st_size else ""
         out.append({"path": p.relative_to(ROOT).as_posix(), "category": cat, "header": first_line.strip()})
     return out
+
+
+def stream_scene(
+    source: str,
+    *,
+    chunk_s: float = 0.5,
+    max_chunks: int = 4,
+    ignore_stop: bool = False,
+    file: str = "<inline>.scene",
+    folder: str | Path | None = None,
+):
+    """Stream a `.scene` simulation in bounded-memory chunks yielding `WorldState` + SHA-256 checkpoints.
+
+    Designed as the foundation for long-running or infinite/regenerative worlds: trims unbounded
+    history buffers after each chunk while emitting exact `WorldState` snapshots and deterministic
+    checkpoint hashes.
+    """
+    import hashlib
+
+    from simulation.solvers.state import FieldSlot, WorldState
+
+    if chunk_s <= 0.0:
+        raise ValueError(f"chunk_s must be positive, got {chunk_s!r}")
+    if max_chunks < 1:
+        raise ValueError(f"max_chunks must be >= 1, got {max_chunks!r}")
+    checked = language_pipeline.check(source, file=file, folder=folder)
+    if checked.errors or checked.form is None:
+        raise ValueError(language_pipeline.report_text(checked) or "failed to check scene for streaming")
+    made = language_run.make_calls(checked.form)
+    if made.failed is not None or made.scene is None:
+        raise ValueError(str(made.failed or "failed to instantiate scene for streaming"))
+
+    scene = made.scene
+    if ignore_stop:
+        if hasattr(scene, "_stop"):
+            scene._stop = None
+        if hasattr(scene, "_stop_conditions"):
+            scene._stop_conditions = []
+        if hasattr(scene, "_stopped"):
+            scene._stopped = False
+    total_steps = 0
+
+    for chunk_idx in range(int(max_chunks)):
+        t_start = float(scene.time.value)
+        t_target = t_start + float(chunk_s)
+        chunk_steps = 0
+        while float(scene.time.value) < t_target - 1e-12 * max(1.0, abs(t_target)):
+            if scene.stopped and not ignore_stop:
+                break
+            scene.step()
+            chunk_steps += 1
+            total_steps += 1
+
+        # Build clean WorldState snapshot from current bodies + general solvers
+        coords_map: dict[str, list[float]] = {}
+        vels_map: dict[str, list[float]] = {}
+        masses_map: dict[str, float] = {}
+        for body in getattr(scene, "_bodies", ()) or ():
+            bname = str(body.name)
+            coords_map[bname] = [float(c.value) for c in body.position] if getattr(body, "position", None) is not None else []
+            vels_map[bname] = [float(c.value) for c in body.velocity] if getattr(body, "velocity", None) is not None else []
+            if getattr(body, "mass", None) is not None:
+                masses_map[bname] = float(body.mass.value)
+
+        fields_state: dict[str, FieldSlot] = {}
+        gs_map = getattr(scene, "_general_solvers", None) or {}
+        for sname, gs in gs_map.items():
+            sol = getattr(gs, "solver", None)
+            comps: dict[str, list[float]] = {}
+            grid_meta: dict[str, Any] = {"kind": getattr(gs, "kind", "")}
+            if sol is not None:
+                if hasattr(sol, "p") and hasattr(sol, "nx") and hasattr(sol, "ny"):
+                    comps["p"] = [float(x) for x in sol.p]
+                    grid_meta["shape"] = [int(sol.ny), int(sol.nx)]
+                elif hasattr(sol, "vorticity"):
+                    comps["vorticity"] = [float(x) for x in sol.vorticity()]
+                    grid_meta["shape"] = [int(sol.ny), int(sol.nx)]
+                elif hasattr(sol, "ez"):
+                    comps["ez"] = [float(x) for x in sol.ez]
+                    grid_meta["shape"] = [int(sol.ny), int(sol.nx)]
+                elif hasattr(sol, "speed_field"):
+                    comps["speed"] = [float(x) for x in sol.speed_field()]
+                    grid_meta["shape"] = [int(sol.ny), int(sol.nx)]
+            fields_state[str(sname)] = FieldSlot(grid=grid_meta, components=comps)
+            # Trim unbounded history logs on adapter to keep RAM strictly O(1) across infinite chunks
+            if hasattr(gs, "field_frames") and len(gs.field_frames) > 2:
+                gs.field_frames = gs.field_frames[-2:]
+            if hasattr(gs, "trace") and len(gs.trace) > 4:
+                gs.trace = gs.trace[-4:]
+
+        ws = WorldState(
+            t=float(scene.time.value),
+            coords=coords_map,
+            velocities=vels_map,
+            masses=masses_map,
+            fields=fields_state,
+        )
+        h = hashlib.sha256()
+        h.update(f"{ws.t:.15g}|".encode("utf-8"))
+        for bname in sorted(coords_map):
+            h.update(f"{bname}:{coords_map[bname]}:{vels_map[bname]}|".encode("utf-8"))
+        for fname in sorted(fields_state):
+            fs = fields_state[fname]
+            for cname in sorted(fs.components):
+                vals = fs.components[cname]
+                sample = vals[:: max(1, len(vals) // 32)] if vals else []
+                h.update(f"{fname}.{cname}:{[round(v, 10) for v in sample]}|".encode("utf-8"))
+
+        yield {
+            "chunk_index": chunk_idx,
+            "t_start": t_start,
+            "t_end": float(scene.time.value),
+            "steps": chunk_steps,
+            "total_steps": total_steps,
+            "stopped": bool(scene.stopped),
+            "checkpoint_sha256": h.hexdigest(),
+            "world_state": ws,
+        }
+        if scene.stopped and not ignore_stop:
+            break

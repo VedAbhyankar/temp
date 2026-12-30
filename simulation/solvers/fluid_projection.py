@@ -192,12 +192,14 @@ def _py_compute_rhs(
     vf: array.array,
     fx_u: array.array | None,
     fy_v: array.array | None,
+    smagorinsky_cs: float = 0.0,
 ) -> tuple[list[float], list[float]]:
-    """Compute convective plus viscous plus forcing face accelerations in pure Python."""
+    """Compute convective plus viscous (with optional Smagorinsky-Lilly LES) plus forcing accelerations."""
     inv_dx = 1.0 / dx
     inv_dy = 1.0 / dy
     inv_dx2 = inv_dx * inv_dx
     inv_dy2 = inv_dy * inv_dy
+    cs_h2 = (smagorinsky_cs * math.sqrt(dx * dy)) ** 2 if smagorinsky_cs > 0.0 else 0.0
     ru = [0.0] * len(uf)
     rv = [0.0] * len(vf)
 
@@ -223,7 +225,16 @@ def _py_compute_rhs(
                     (uf[row + ip] - 2.0 * uc + uf[row + im]) * inv_dx2
                     + (uf[row_p + i] - 2.0 * uc + uf[row_m + i]) * inv_dy2
                 )
-                ru[row + i] = conv + nu * lap + (fx_u[row + i] if fx_u is not None else 0.0)
+                nu_u = nu
+                if cs_h2 > 0.0:
+                    dudx = 0.5 * (uf[row + ip] - uf[row + im]) * inv_dx
+                    dudy = 0.5 * (uf[row_p + i] - uf[row_m + i]) * inv_dy
+                    dvdy = (vn - vs) * inv_dy
+                    dvdx = (0.5 * (vf[row_p + i] + vf[row + i]) - 0.5 * (vf[row_p + im] + vf[row + im])) * inv_dx
+                    sxy = 0.5 * (dudy + dvdx)
+                    s_mag = math.sqrt(2.0 * (dudx * dudx + dvdy * dvdy) + 4.0 * sxy * sxy)
+                    nu_u = nu + cs_h2 * s_mag
+                ru[row + i] = conv + nu_u * lap + (fx_u[row + i] if fx_u is not None else 0.0)
 
                 vc = vf[row + i]
                 v_n = 0.5 * (vc + vf[row_p + i])
@@ -237,7 +248,16 @@ def _py_compute_rhs(
                     (vf[row + ip] - 2.0 * vc + vf[row + im]) * inv_dx2
                     + (vf[row_p + i] - 2.0 * vc + vf[row_m + i]) * inv_dy2
                 )
-                rv[row + i] = conv_v + nu * lap_v + (fy_v[row + i] if fy_v is not None else 0.0)
+                nu_v = nu
+                if cs_h2 > 0.0:
+                    dvdx = 0.5 * (vf[row + ip] - vf[row + im]) * inv_dx
+                    dvdy = 0.5 * (vf[row_p + i] - vf[row_m + i]) * inv_dy
+                    dudx = (u_e - u_w) * inv_dx
+                    dudy = (0.5 * (uf[row + ip] + uf[row + i]) - 0.5 * (uf[row_m + ip] + uf[row_m + i])) * inv_dy
+                    sxy = 0.5 * (dudy + dvdx)
+                    s_mag = math.sqrt(2.0 * (dudx * dudx + dvdy * dvdy) + 4.0 * sxy * sxy)
+                    nu_v = nu + cs_h2 * s_mag
+                rv[row + i] = conv_v + nu_v * lap_v + (fy_v[row + i] if fy_v is not None else 0.0)
     else:
         u_stride = nx + 1
         for j in range(ny):
@@ -259,7 +279,16 @@ def _py_compute_rhs(
                     (u_right - 2.0 * uc + u_left) * inv_dx2
                     + (u_up - 2.0 * uc + u_down) * inv_dy2
                 )
-                ru[urow + i] = conv + nu * lap + (fx_u[urow + i] if fx_u is not None else 0.0)
+                nu_u = nu
+                if cs_h2 > 0.0:
+                    dudx = 0.5 * (u_right - u_left) * inv_dx
+                    dudy = 0.5 * (u_up - u_down) * inv_dy
+                    dvdy = (vn - vs) * inv_dy
+                    dvdx = (0.5 * (vf[(j + 1) * nx + i] + vf[j * nx + i]) - 0.5 * (vf[(j + 1) * nx + i - 1] + vf[j * nx + i - 1])) * inv_dx
+                    sxy = 0.5 * (dudy + dvdx)
+                    s_mag = math.sqrt(2.0 * (dudx * dudx + dvdy * dvdy) + 4.0 * sxy * sxy)
+                    nu_u = nu + cs_h2 * s_mag
+                ru[urow + i] = conv + nu_u * lap + (fx_u[urow + i] if fx_u is not None else 0.0)
 
         for j in range(1, ny):
             vrow = j * nx
@@ -280,7 +309,16 @@ def _py_compute_rhs(
                     (v_right - 2.0 * vc + v_left) * inv_dx2
                     + (v_up - 2.0 * vc + v_down) * inv_dy2
                 )
-                rv[vrow + i] = conv_v + nu * lap_v + (fy_v[vrow + i] if fy_v is not None else 0.0)
+                nu_v = nu
+                if cs_h2 > 0.0:
+                    dvdx = 0.5 * (v_right - v_left) * inv_dx
+                    dvdy = 0.5 * (v_up - v_down) * inv_dy
+                    dudx = (u_e - u_w) * inv_dx
+                    dudy = (0.5 * (uf[j * u_stride + i + 1] + uf[j * u_stride + i]) - 0.5 * (uf[(j - 1) * u_stride + i + 1] + uf[(j - 1) * u_stride + i])) * inv_dy
+                    sxy = 0.5 * (dudy + dvdx)
+                    s_mag = math.sqrt(2.0 * (dudx * dudx + dvdy * dvdy) + 4.0 * sxy * sxy)
+                    nu_v = nu + cs_h2 * s_mag
+                rv[vrow + i] = conv_v + nu_v * lap_v + (fy_v[vrow + i] if fy_v is not None else 0.0)
 
     return ru, rv
 
@@ -378,6 +416,7 @@ class FluidProjection2D:
         poisson_tol: float = 1e-13,
         max_cg_iter: int | None = None,
         backend: str = "python",
+        smagorinsky_cs: float = 0.0,
     ):
         if nx < 4 or ny < 4:
             raise FieldWorldError("A10.30", f"fluid grid requires at least 4 cells per axis (got {nx} x {ny})")
@@ -395,6 +434,7 @@ class FluidProjection2D:
         self.dx = self.Lx / self.nx
         self.dy = self.Ly / self.ny
         self.nu = float(nu)
+        self.smagorinsky_cs = max(0.0, float(smagorinsky_cs))
         self.rho = float(rho)
         self.boundary = boundary
         self._bcode = _BOUNDARY_PERIODIC if boundary in ("periodic", "channel") else _BOUNDARY_WALLS
@@ -722,7 +762,7 @@ class FluidProjection2D:
 
         ru1, rv1 = _py_compute_rhs(
             self._bcode, self.nx, self.ny, self.dx, self.dy, self.nu, self.lid_velocity,
-            self._uf, self._vf, fx0, fy0,
+            self._uf, self._vf, fx0, fy0, self.smagorinsky_cs,
         )
         u1 = array.array("d", (self._uf[k] + dt * ru1[k] for k in range(len(self._uf))))
         v1 = array.array("d", (self._vf[k] + dt * rv1[k] for k in range(len(self._vf))))
@@ -737,7 +777,7 @@ class FluidProjection2D:
 
         ru2, rv2 = _py_compute_rhs(
             self._bcode, self.nx, self.ny, self.dx, self.dy, self.nu, self.lid_velocity,
-            u1, v1, fx1, fy1,
+            u1, v1, fx1, fy1, self.smagorinsky_cs,
         )
         for k in range(len(self._uf)):
             self._uf[k] = 0.5 * (self._uf[k] + u1[k] + dt * ru2[k])

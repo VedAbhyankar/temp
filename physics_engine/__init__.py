@@ -51,11 +51,13 @@ from simulation.api.sdk import (
     list_worlds,
     run_file,
     run_scene,
+    stream_scene,
     theory_tree,
 )
 from simulation.api.server import decode_pes1_stream, encode_pes1_stream
 from simulation.api.sweep import SweepPoint, SweepReport, sweep_scene
 from simulation.api.verifier import CandidateScore, score_scene_candidate
+from simulation.api.video_conditioning import export_video_conditioning
 from simulation.observables.audio import resample_signal, sonify_probe, sonify_scene, write_wav
 from simulation.solvers.acoustics import (
     AcousticTerm,
@@ -191,6 +193,8 @@ __all__ = [
     "export_csv",
     "export_npy",
     "load_npy",
+    "export_video_conditioning",
+    "stream_scene",
     "export_vtk",
     "export_vtk_structured_points",
     "AcousticTerm",

@@ -748,11 +748,12 @@ def compile_to_binary(
     opt_level: int = 3,
     cc: str | None = None,
     keep_c: bool = False,
+    openmp: bool = False,
     file: str = "<inline>.scene",
     folder: Path | None = None,
 ) -> dict[str, Any]:
-    """Emit straight-line interval C99 for a `.scene` program and compile it to a native executable."""
-    emitted = sdk.emit_scene(source, file=file, folder=folder, target="c")
+    """Emit straight-line C99 (+ optional OpenMP) for a `.scene` program and compile to a native executable."""
+    emitted = sdk.emit_scene(source, file=file, folder=folder, target="c-omp" if openmp else "c")
     out_path = Path(out_binary).expanduser().resolve()
     if not emitted.ok:
         return {
@@ -771,13 +772,22 @@ def compile_to_binary(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
     c_saved: str | None = None
+    openmp_enabled = False
     with tempfile.TemporaryDirectory(prefix="pe_c99_") as td:
         c_path = (out_path.parent / f"{out_path.name}.c") if keep_c else (Path(td) / "kernel.c")
         c_path.write_text(emitted.source_code, encoding="utf-8")
         if keep_c:
             c_saved = str(c_path)
-        cmd = [compiler, f"-O{opt}", "-std=c99", str(c_path), "-lm", "-o", str(out_path)]
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        proc = None
+        if openmp:
+            cmd_omp = [compiler, f"-O{opt}", "-std=c99", "-fopenmp", str(c_path), "-lm", "-o", str(out_path)]
+            proc_omp = subprocess.run(cmd_omp, capture_output=True, text=True, timeout=60)
+            if proc_omp.returncode == 0:
+                proc = proc_omp
+                openmp_enabled = True
+        if proc is None:
+            cmd = [compiler, f"-O{opt}", "-std=c99", str(c_path), "-lm", "-o", str(out_path)]
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     if proc.returncode != 0:
         return {
@@ -793,6 +803,8 @@ def compile_to_binary(
         "binary_bytes": out_path.stat().st_size,
         "compiler": compiler,
         "opt_level": opt,
+        "openmp_requested": bool(openmp),
+        "openmp_enabled": openmp_enabled,
         "compile_ms": elapsed_ms,
         "method": emitted.method,
         "c_path": c_saved,
@@ -981,6 +993,7 @@ def compare_python_vs_c(
     *,
     opt_level: int = 3,
     cc: str | None = None,
+    openmp: bool = False,
     file: str = "<inline>.scene",
     folder: Path | None = None,
 ) -> dict[str, Any]:
@@ -993,7 +1006,9 @@ def compare_python_vs_c(
 
     with tempfile.TemporaryDirectory(prefix="pe_cmp_c99_") as td:
         bin_path = Path(td) / "sim_native"
-        comp = compile_to_binary(source, bin_path, opt_level=opt_level, cc=cc, file=file, folder=folder)
+        comp = compile_to_binary(
+            source, bin_path, opt_level=opt_level, cc=cc, openmp=openmp, file=file, folder=folder
+        )
         if not comp.get("ok"):
             return {"ok": False, "reason": comp.get("reason", "C99 compile failed")}
         # Warmup once to avoid macOS AMFI first-launch skew
@@ -1027,8 +1042,23 @@ def compare_python_vs_c(
             if getattr(gs, "kind", "") == kind:
                 if kind == "gpe_field":
                     py_val = float(gs.solver.norm().value)
+                elif kind == "dirac_field":
+                    py_val = float(gs.solver.norm())
                 elif kind == "fluid_box":
                     py_val = float(gs.solver.kinetic_energy())
+                elif kind == "bridge":
+                    if getattr(gs, "bridge_kind", "") == "spring_wave":
+                        py_val = float(gs.solver.energy_discrete())
+                    elif getattr(gs, "bridge_kind", "") == "gas_fluid":
+                        py_val = float(0.5 * sum(vx * vx + vy * vy for vx, vy in zip(gs.solver.vx, gs.solver.vy)))
+                    else:
+                        py_val = float(gs.trace[-1][2]) if gs.trace else 0.0
+                elif kind == "couple":
+                    dst_gs = gs_map.get(getattr(gs, "target", ""))
+                    if dst_gs is not None and hasattr(dst_gs.solver, "energy"):
+                        py_val = float(dst_gs.solver.energy())
+                    else:
+                        py_val = float(getattr(gs, "measured_back_reaction", 0.0))
                 else:
                     py_val = float(gs.solver.energy())
                 break
@@ -1036,11 +1066,12 @@ def compare_python_vs_c(
             py_val = _scalar_answer(py_res) or 0.0
         abs_diff = abs(py_val - c_energy)
         rel_diff = abs_diff / max(1e-12, abs(py_val))
-        tol = 0.20 if kind == "fluid_box" else 1e-4
+        tol = 0.20 if kind in ("fluid_box", "couple") else 1e-4
         return {
             "ok": True,
             "kind": kind,
             "method": comp["method"],
+            "openmp_enabled": comp.get("openmp_enabled", False),
             "python_value": py_val,
             "c_value": c_energy,
             "c_metric": c_metric,

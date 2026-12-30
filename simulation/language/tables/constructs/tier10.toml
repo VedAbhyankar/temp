@@ -370,13 +370,14 @@ slots.boundary = { type = "word: auto | cavity | periodic | channel", required =
 slots.material = { type = "text", required = false, assumption = "A0.40" }
 slots.obstacle_sdf = { type = "text", required = false, assumption = "A10.37" }
 slots.obstacle_stl = { type = "text", required = false, assumption = "A10.37" }
+slots.smagorinsky_cs = { type = "number", required = false, default = "0.0", assumption = "A10.37" }
 phase = 3
 once = false
 tier = "10"
 assumption = "A10.37"
 declares = "field"
 calls = [
-  { method = "add_fluid_box", args = { name = "name", nx = "nx", ny = "ny", viscosity = "viscosity", lid_speed = "lid_speed", length = "length", boundary = "boundary", material = "material", obstacle_sdf = "obstacle_sdf", obstacle_stl = "obstacle_stl" } },
+  { method = "add_fluid_box", args = { name = "name", nx = "nx", ny = "ny", viscosity = "viscosity", lid_speed = "lid_speed", length = "length", boundary = "boundary", material = "material", obstacle_sdf = "obstacle_sdf", obstacle_stl = "obstacle_stl", smagorinsky_cs = "smagorinsky_cs" } },
 ]
 example = "fluid_box Cavity\n  nx 20\n  ny 20\n  viscosity 0.01\n  lid_speed 1.0"
 

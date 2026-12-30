@@ -77,17 +77,18 @@ def main(argv: list[str] | None = None) -> int:
     p_exec.add_argument("--size", default="1280x720", help="Video frame size WxH (default 1280x720).")
     p_exec.add_argument("--json", action="store_true", help="Emit JSON manifest.")
 
-    p_emit = sub.add_parser("emit", help="Emit straight-line interval code (python, c, or wgsl).")
+    p_emit = sub.add_parser("emit", help="Emit straight-line code (python, c, c-omp, or wgsl).")
     p_emit.add_argument("file", help="Path to a .scene file or '-' for stdin.")
-    p_emit.add_argument("--target", choices=("python", "c", "wgsl"), default="python")
+    p_emit.add_argument("--target", choices=("python", "c", "c-omp", "wgsl"), default="python")
     p_emit.add_argument("--json", action="store_true", help="Emit JSON metadata and source.")
 
-    p_compile = sub.add_parser("compile", help="Compile a .scene file (ODE or 2D PDE) to a standalone native C99 executable binary.")
+    p_compile = sub.add_parser("compile", help="Compile a .scene file (ODE or general PDE) to a standalone native C99 executable binary.")
     p_compile.add_argument("file", help="Path to a .scene file or '-' for stdin.")
     p_compile.add_argument("-o", "--out", required=True, help="Output native executable binary path.")
     p_compile.add_argument("--opt", type=int, default=3, choices=(0, 1, 2, 3), help="Compiler optimization level.")
     p_compile.add_argument("--cc", default=None, help="Optional C99 compiler executable (default: cc/clang/gcc).")
     p_compile.add_argument("--keep-c", action="store_true", help="Keep the intermediate C99 source next to the binary.")
+    p_compile.add_argument("--openmp", action="store_true", help="Emit OpenMP parallel loops and compile with -fopenmp if supported.")
     p_compile.add_argument("--compare", action="store_true", help="Run Python vs C99 numerical parity & speedup comparison.")
     p_compile.add_argument("--json", action="store_true", help="Emit JSON metadata.")
 
@@ -95,7 +96,17 @@ def main(argv: list[str] | None = None) -> int:
     p_cmpc.add_argument("file", help="Path to a .scene file or '-' for stdin.")
     p_cmpc.add_argument("--opt", type=int, default=3, choices=(0, 1, 2, 3))
     p_cmpc.add_argument("--cc", default=None)
+    p_cmpc.add_argument("--openmp", action="store_true")
     p_cmpc.add_argument("--json", action="store_true")
+
+    p_cond = sub.add_parser(
+        "export-conditioning",
+        help="Export physics-locked G-buffers (depth/normals/optical_flow/masks .npy + camera_extrinsics.json + audio.wav).",
+    )
+    p_cond.add_argument("file", help="Path to a .scene file or '-' for stdin.")
+    p_cond.add_argument("--out", required=True, help="Output directory for conditioning tensors.")
+    p_cond.add_argument("--frames", type=int, default=32, help="Target number of frames (default 32).")
+    p_cond.add_argument("--json", action="store_true", help="Emit JSON summary.")
 
     p_bundle = sub.add_parser("bundle-app", help="Package any .scene world into a single-file runnable .pyz app.")
     p_bundle.add_argument("file", help="Path to a .scene file or '-' for stdin.")
@@ -443,19 +454,20 @@ def main(argv: list[str] | None = None) -> int:
             opt_level=args.opt,
             cc=args.cc,
             keep_c=args.keep_c,
+            openmp=args.openmp,
             file=filename,
             folder=folder,
         )
         if res["ok"] and args.compare:
             res["comparison"] = eng_mod.compare_python_vs_c(
-                source, opt_level=args.opt, cc=args.cc, file=filename, folder=folder
+                source, opt_level=args.opt, cc=args.cc, openmp=args.openmp, file=filename, folder=folder
             )
         if args.json:
             _print_json(res)
         elif res["ok"]:
             print(
                 f"compiled {filename} -> {res['out_binary']} "
-                f"({res['binary_bytes']} bytes, -O{res['opt_level']}, {res['compile_ms']} ms)"
+                f"({res['binary_bytes']} bytes, -O{res['opt_level']}, openmp={res['openmp_enabled']}, {res['compile_ms']} ms)"
             )
             if "comparison" in res and res["comparison"].get("ok"):
                 cmp_r = res["comparison"]
@@ -470,7 +482,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "compare-c":
         cmp_r = eng_mod.compare_python_vs_c(
-            source, opt_level=args.opt, cc=args.cc, file=filename, folder=folder
+            source, opt_level=args.opt, cc=args.cc, openmp=args.openmp, file=filename, folder=folder
         )
         if args.json:
             _print_json(cmp_r)
@@ -483,6 +495,23 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(f"compare-c failed: {cmp_r.get('reason')}", file=sys.stderr)
         return 0 if (cmp_r.get("ok") and cmp_r.get("parity_ok")) else 1
+
+    if args.cmd == "export-conditioning":
+        from simulation.api.video_conditioning import export_video_conditioning
+
+        res = export_video_conditioning(
+            source, args.out, file=filename, folder=folder, target_frames=args.frames
+        )
+        if args.json:
+            _print_json(res)
+        elif res["ok"]:
+            print(
+                f"export-conditioning {filename} -> {res['out_dir']} "
+                f"({res['frames']} frames, {res['width']}x{res['height']}, solver={res['solver_kind']})"
+            )
+        else:
+            print(f"export-conditioning failed: {res.get('errors')}", file=sys.stderr)
+        return 0 if res["ok"] else 1
 
     if args.cmd == "bundle-app":
         res = eng_mod.bundle_scene_app(source, args.out, file=filename, folder=folder)

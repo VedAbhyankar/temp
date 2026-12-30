@@ -100,6 +100,7 @@ class _FluidBoxAdapter:
         material: str = "",
         obstacle_sdf: str = "",
         obstacle_stl: str = "",
+        smagorinsky_cs: float = 0.0,
     ):
         self.name = name
         self.kind = "fluid_box"
@@ -121,7 +122,7 @@ class _FluidBoxAdapter:
             v_init = [0.02 * u_in * math.sin(2.0 * math.pi * ((j + 0.5) / ny)) for j in range(ny) for _ in range(nx)]
             self.solver = fluid_mod.FluidProjection2D(
                 nx=nx, ny=ny, Lx=length, Ly=length, nu=viscosity, boundary="channel",
-                lid_velocity=u_in, u=u_init, v=v_init,
+                lid_velocity=u_in, u=u_init, v=v_init, smagorinsky_cs=smagorinsky_cs,
             )
         elif bc_mode == "periodic":
             u_init, v_init = [], []
@@ -132,11 +133,13 @@ class _FluidBoxAdapter:
                     u_init.append(math.sin(2.0 * math.pi * x / length) * math.cos(2.0 * math.pi * y / length))
                     v_init.append(-math.cos(2.0 * math.pi * x / length) * math.sin(2.0 * math.pi * y / length))
             self.solver = fluid_mod.FluidProjection2D(
-                nx=nx, ny=ny, Lx=length, Ly=length, nu=viscosity, boundary="periodic", u=u_init, v=v_init
+                nx=nx, ny=ny, Lx=length, Ly=length, nu=viscosity, boundary="periodic",
+                u=u_init, v=v_init, smagorinsky_cs=smagorinsky_cs,
             )
         else:
             self.solver = fluid_mod.FluidProjection2D(
-                nx=nx, ny=ny, Lx=length, Ly=length, nu=viscosity, boundary="cavity", lid_velocity=lid_speed
+                nx=nx, ny=ny, Lx=length, Ly=length, nu=viscosity, boundary="cavity",
+                lid_velocity=lid_speed, smagorinsky_cs=smagorinsky_cs,
             )
         self.obstacle_cells = 0
         if self.obstacle_sdf_spec:
@@ -1114,6 +1117,7 @@ class GeneralSolversMixin:
         material: str = "",
         obstacle_sdf: str = "",
         obstacle_stl: str = "",
+        smagorinsky_cs: Any = 0.0,
     ):
         """Attach a 2D incompressible Navier-Stokes Chorin-projection fluid box (`FluidProjection2D`)."""
         adapter = _FluidBoxAdapter(
@@ -1127,6 +1131,7 @@ class GeneralSolversMixin:
             material=str(material or ""),
             obstacle_sdf=str(obstacle_sdf or ""),
             obstacle_stl=str(obstacle_stl or ""),
+            smagorinsky_cs=_num(smagorinsky_cs, 0.0),
         )
         self._general_solvers[name] = adapter
         return adapter

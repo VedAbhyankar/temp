@@ -22,6 +22,7 @@ import math
 from typing import Any
 
 from simulation.language.analysis import run as lang_run
+from simulation.language.codegen import pde_c_solvers_ext as ext
 from simulation.language.lowering import form as F
 
 SUPPORTED_PDE_METHODS = frozenset({
@@ -29,6 +30,14 @@ SUPPORTED_PDE_METHODS = frozenset({
     "add_fluid_box",
     "add_maxwell_fdtd",
     "add_gpe_field",
+    "add_elastic_solid",
+    "add_dirac_field",
+    "add_lindblad_system",
+    "add_plasma_mhd",
+    "add_vlasov_plasma",
+    "add_acoustic_3d",
+    "add_bridge",
+    "add_coupling",
 })
 
 
@@ -91,8 +100,11 @@ def _extract_step_and_stop(form: F.Form, scene: Any = None) -> tuple[float, floa
     return max(1e-12, dt), max(dt, stop_t)
 
 
-def _emit_acoustic_c(adapter: Any, dt: float, stop_t: float, mic_xy: tuple[float, float] | None) -> EmittedPDEC:
+def _emit_acoustic_c(
+    adapter: Any, dt: float, stop_t: float, mic_xy: tuple[float, float] | None, *, openmp: bool = False
+) -> EmittedPDEC:
     sol = adapter.solver
+    omp = ext.omp_for(openmp)
     nx, ny = int(sol.nx), int(sol.ny)
     n = nx * ny
     steps = max(1, int(round(stop_t / dt)))
@@ -169,7 +181,7 @@ static void step_once(double *p, double *vx, double *vy) {{
   const int ny_m1 = NY - 1;
   const int last_row = ny_m1 * NX;
 
-  for (int j = 0; j < NY; ++j) {{
+  {omp}for (int j = 0; j < NY; ++j) {{
     int row = j * NX;
     for (int i = 0; i < nx_m1; ++i) {{
       int k = row + i;
@@ -182,7 +194,7 @@ static void step_once(double *p, double *vx, double *vy) {{
       vx[end_k] = 0.0;
     }}
   }}
-  for (int j = 0; j < ny_m1; ++j) {{
+  {omp}for (int j = 0; j < ny_m1; ++j) {{
     int row = j * NX;
     int rowp = row + NX;
     for (int i = 0; i < NX; ++i) {{
@@ -310,8 +322,9 @@ int main(int argc, char **argv) {{
     return EmittedPDEC("acoustic_box", adapter.name, "fdtd-leapfrog-c99", nx, ny, steps, dt, stop_t, code)
 
 
-def _emit_fluid_c(adapter: Any, dt: float, stop_t: float) -> EmittedPDEC:
+def _emit_fluid_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) -> EmittedPDEC:
     sol = adapter.solver
+    omp = ext.omp_for(openmp)
     nx, ny = int(sol.nx), int(sol.ny)
     n = nx * ny
     steps = max(1, int(round(stop_t / dt)))
@@ -320,6 +333,8 @@ def _emit_fluid_c(adapter: Any, dt: float, stop_t: float) -> EmittedPDEC:
     is_channel = 1 if bc_str == "channel" else 0
     dx, dy = float(sol.dx), float(sol.dy)
     nu = float(sol.nu)
+    smag_cs = float(getattr(sol, "smagorinsky_cs", 0.0))
+    smag_cs_h2 = (smag_cs * math.sqrt(dx * dy)) ** 2 if smag_cs > 0.0 else 0.0
     u_lid = float(sol.lid_velocity)
     u_in = float(getattr(sol, "inflow_velocity", u_lid))
     solid = [1 if (sol.solid and sol.solid[k]) else 0 for k in range(n)]
@@ -344,6 +359,7 @@ static const double DT = {dt:.17g};
 static const double DX = {dx:.17g};
 static const double DY = {dy:.17g};
 static const double NU = {nu:.17g};
+static const double SMAG_CS_H2 = {smag_cs_h2:.17g};
 static const double U_LID = {u_lid:.17g};
 static const double U_IN = {u_in:.17g};
 {_c_array_u8("SOLID", solid)}{_c_array_f64("U_INIT", u_init)}{_c_array_f64("V_INIT", v_init)}
@@ -414,8 +430,8 @@ static void step_once(double *u, double *v, double *p, double *us, double *vs, d
   double diag = 2.0 * (inv_dx2 + inv_dy2);
   double omega = 1.72;
 
-  /* 1. Upwind advection + viscous diffusion */
-  for (int j = 0; j < NY; ++j) {{
+  /* 1. Upwind advection + viscous diffusion (+ optional Smagorinsky-Lilly LES) */
+  {omp}for (int j = 0; j < NY; ++j) {{
     for (int i = 0; i < NX; ++i) {{
       int k = j * NX + i;
       if (HAS_SOLID && SOLID[k]) {{ us[k] = 0.0; vs[k] = 0.0; continue; }}
@@ -427,8 +443,16 @@ static void step_once(double *u, double *v, double *p, double *us, double *vs, d
       double dvdy = (vk >= 0.0) ? (vk - v[jm]) * inv_dy : (v[jp] - vk) * inv_dy;
       double lap_u = (u[ip] - 2.0 * uk + u[im]) * inv_dx2 + (u[jp] - 2.0 * uk + u[jm]) * inv_dy2;
       double lap_v = (v[ip] - 2.0 * vk + v[im]) * inv_dx2 + (v[jp] - 2.0 * vk + v[jm]) * inv_dy2;
-      us[k] = uk + DT * (-(uk * dudx + vk * dudy) + NU * lap_u);
-      vs[k] = vk + DT * (-(uk * dvdx + vk * dvdy) + NU * lap_v);
+      double nu_eff = NU;
+      if (SMAG_CS_H2 > 0.0) {{
+        double sxx = 0.5 * (u[ip] - u[im]) * inv_dx;
+        double syy = 0.5 * (v[jp] - v[jm]) * inv_dy;
+        double sxy = 0.25 * ((u[jp] - u[jm]) * inv_dy + (v[ip] - v[im]) * inv_dx);
+        double smag = sqrt(2.0 * (sxx * sxx + syy * syy) + 4.0 * sxy * sxy);
+        nu_eff = NU + SMAG_CS_H2 * smag;
+      }}
+      us[k] = uk + DT * (-(uk * dudx + vk * dudy) + nu_eff * lap_u);
+      vs[k] = vk + DT * (-(uk * dvdx + vk * dvdy) + nu_eff * lap_v);
     }}
   }}
   enforce_bc(us, vs);
@@ -550,8 +574,9 @@ int main(int argc, char **argv) {{
     return EmittedPDEC("fluid_box", adapter.name, "chorin-projection-c99", nx, ny, steps, dt, stop_t, code)
 
 
-def _emit_maxwell_c(adapter: Any, dt: float, stop_t: float) -> EmittedPDEC:
+def _emit_maxwell_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) -> EmittedPDEC:
     sol = adapter.solver
+    omp = ext.omp_for(openmp)
     if hasattr(sol, "nz"):
         raise ValueError("2D Maxwell C99 emitter supports nz=1")
     nx, ny = int(sol.nx), int(sol.ny)
@@ -614,7 +639,7 @@ static void step_once(double *ez, double *hx, double *hy, double *jp) {{
   double ea = (1.0 - sig_term) / (1.0 + sig_term);
   double eb = (DT / EPSV) / (1.0 + sig_term);
 
-  for (int j = 0; j < NY; ++j) {{
+  {omp}for (int j = 0; j < NY; ++j) {{
     int row = j * NX, jp_row = ((j + 1) % NY) * NX;
     for (int i = 0; i < NX; ++i) {{
       int k = row + i;
@@ -625,7 +650,7 @@ static void step_once(double *ez, double *hx, double *hy, double *jp) {{
   if (use_drude) {{
     for (int k = 0; k < NCELLS; ++k) jp[k] = drude_a * jp[k] + drude_b * ez[k];
   }}
-  for (int j = 0; j < NY; ++j) {{
+  {omp}for (int j = 0; j < NY; ++j) {{
     int row = j * NX, jm_row = ((j - 1 + NY) % NY) * NX;
     for (int i = 0; i < NX; ++i) {{
       int k = row + i;
@@ -838,8 +863,8 @@ int main(int argc, char **argv) {{
     return EmittedPDEC("gpe_field", adapter.name, "gpe-crank-nicolson-c99", n, 1, steps, dt, stop_t, code)
 
 
-def emit_pde_c_from_form(form: F.Form) -> EmittedPDEC | None:
-    """Build the scene from `form` (without stepping) and emit standalone ISO C99 for the first supported PDE."""
+def emit_pde_c_from_form(form: F.Form, *, openmp: bool = False) -> EmittedPDEC | None:
+    """Build the scene from `form` (without stepping) and emit standalone ISO C99 (+ optional OpenMP)."""
     if not any(call.method in SUPPORTED_PDE_METHODS for call in form.calls):
         return None
     made = lang_run.make_calls(form)
@@ -855,14 +880,49 @@ def emit_pde_c_from_form(form: F.Form) -> EmittedPDEC | None:
             mic_xy = (float(gs.x), float(gs.y))
             break
 
+    # Prioritize explicit two-way coupled multi-physics systems (elastic_solid <-> acoustic_box)
+    for gs in gs_map.values():
+        if getattr(gs, "kind", "") == "couple":
+            src_gs = gs_map.get(getattr(gs, "source", ""))
+            dst_gs = gs_map.get(getattr(gs, "target", ""))
+            if getattr(src_gs, "kind", "") == "elastic_solid" and getattr(dst_gs, "kind", "") == "acoustic_box":
+                method, code, nx, ny, steps = ext.emit_coupled_elastic_acoustic_c(
+                    gs, src_gs, dst_gs, dt, stop_t, openmp=openmp
+                )
+                return EmittedPDEC("couple", gs.name, method, nx, ny, steps, dt, stop_t, code)
+
     for gs in gs_map.values():
         kind = getattr(gs, "kind", "")
         if kind == "acoustic_box":
-            return _emit_acoustic_c(gs, dt, stop_t, mic_xy)
+            return _emit_acoustic_c(gs, dt, stop_t, mic_xy, openmp=openmp)
         if kind == "fluid_box":
-            return _emit_fluid_c(gs, dt, stop_t)
-        if kind == "maxwell_fdtd" and not hasattr(gs.solver, "nz"):
-            return _emit_maxwell_c(gs, dt, stop_t)
+            return _emit_fluid_c(gs, dt, stop_t, openmp=openmp)
+        if kind == "maxwell_fdtd":
+            if hasattr(gs.solver, "nz"):
+                method, code, nx, ny, steps = ext.emit_maxwell_3d_c(gs, dt, stop_t, openmp=openmp)
+                return EmittedPDEC("maxwell_fdtd", gs.name, method, nx, ny, steps, dt, stop_t, code)
+            return _emit_maxwell_c(gs, dt, stop_t, openmp=openmp)
         if kind == "gpe_field" and int(getattr(gs, "ny", 1)) == 1 and int(getattr(gs, "nz", 1)) == 1:
             return _emit_gpe_c(gs, dt, stop_t)
+        if kind == "elastic_solid":
+            method, code, nx, ny, steps = ext.emit_elastic_c(gs, dt, stop_t, openmp=openmp)
+            return EmittedPDEC("elastic_solid", gs.name, method, nx, ny, steps, dt, stop_t, code)
+        if kind == "dirac_field":
+            method, code, nx, ny, steps = ext.emit_dirac_c(gs, dt, stop_t, openmp=openmp)
+            return EmittedPDEC("dirac_field", gs.name, method, nx, ny, steps, dt, stop_t, code)
+        if kind == "lindblad_system":
+            method, code, nx, ny, steps = ext.emit_lindblad_c(gs, dt, stop_t)
+            return EmittedPDEC("lindblad_system", gs.name, method, nx, ny, steps, dt, stop_t, code)
+        if kind == "plasma_mhd":
+            method, code, nx, ny, steps = ext.emit_mhd_c(gs, dt, stop_t, openmp=openmp)
+            return EmittedPDEC("plasma_mhd", gs.name, method, nx, ny, steps, dt, stop_t, code)
+        if kind == "vlasov_plasma":
+            method, code, nx, ny, steps = ext.emit_vlasov_c(gs, dt, stop_t, openmp=openmp)
+            return EmittedPDEC("vlasov_plasma", gs.name, method, nx, ny, steps, dt, stop_t, code)
+        if kind == "acoustic_3d":
+            method, code, nx, ny, steps = ext.emit_acoustic_3d_c(gs, dt, stop_t, openmp=openmp)
+            return EmittedPDEC("acoustic_3d", gs.name, method, nx, ny, steps, dt, stop_t, code)
+        if kind == "bridge":
+            method, code, nx, ny, steps = ext.emit_bridge_c(gs, dt, stop_t, openmp=openmp)
+            return EmittedPDEC("bridge", gs.name, method, nx, ny, steps, dt, stop_t, code)
     return None
