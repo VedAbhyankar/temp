@@ -1,0 +1,19 @@
+scene "3D Quantum / Gross-Pitaevskii Wavepacket (g=0.0, trap=0.25)"
+  description "Unitary Crank-Nicolson / split-step 3D quantum evolution with interaction g=0.0, harmonic trap 0.25, and initial momentum 0.4."
+  no_evidence "general 3D TDSE / Gross-Pitaevskii benchmark"
+
+tier 10
+axes 3
+step 0.04 s
+stop at 0.2 s
+
+gpe_field Psi
+  nx 8
+  ny 8
+  nz 8
+  length 8.0
+  g 0.0
+  trap 0.25
+  momentum 0.4
+
+ask q_norm = Psi.norm

@@ -1,0 +1,22 @@
+scene "Maxwell 2D FDTD (periodic, eps_r=1.8, omega_p=0.5)"
+  description "Yee staggered-grid 2D electromagnetic wave with eps_r=1.8, Drude plasma frequency 0.5, damping 0.05, and periodic boundaries."
+  no_evidence "general 2D Maxwell FDTD dispersive wave benchmark"
+
+tier 10
+axes 2
+step 0.02 s
+stop at 0.24 s
+
+maxwell_fdtd FieldEM
+  nx 16
+  ny 16
+  nz 1
+  length 1.0
+  eps_r 1.8
+  omega_p 0.5
+  gamma_d 0.05
+  boundary periodic
+  amplitude 1.0
+
+ask em_energy = FieldEM.energy
+ask wave_speed = FieldEM.max_speed

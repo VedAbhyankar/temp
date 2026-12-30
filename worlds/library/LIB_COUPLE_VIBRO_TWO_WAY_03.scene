@@ -1,0 +1,42 @@
+scene "Coupled Elastic-Acoustic Cavity (two_way, strength=0.2)"
+  description "Multi-physics elastic plate coupled to 2D acoustic cavity in two_way mode with virtual microphone and explicit model error audit."
+  no_evidence "multi-physics two_way vibro-acoustic coupling benchmark"
+
+tier 10
+axes 2
+step 5.0e-5 s
+stop at 1.2e-3 s
+
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.0
+  density 2700.0
+  lame_lambda 4.0e7
+  lame_mu 2.0e7
+  boundary periodic
+  shear_ratio 0.2
+
+acoustic_box Air
+  nx 20
+  ny 20
+  sound_speed 343.0
+  length 1.0
+  amplitude 1.2
+  boundary rigid
+
+couple PlateAir
+  source Plate
+  target Air
+  mode two_way
+  strength 0.2
+
+microphone MicOut
+  target Air
+  x 0.72
+  y 0.5
+  sample_rate 44100
+
+ask air_energy = Air.energy
+ask mic_rms = MicOut.rms_pressure
+ask coupling_err = PlateAir.model_error

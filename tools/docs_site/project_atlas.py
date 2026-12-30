@@ -15,6 +15,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 JUDGE_REPORT_PATH = ROOT / "artifacts" / "judge_report.json"
+CORPUS_REPORT_PATH = ROOT / "artifacts" / "training_corpus" / "CORPUS_REPORT.json"
 CORPUS_SUMMARY_PATH = ROOT / "artifacts" / "training_corpus" / "corpus_summary.json"
 EVAL_BEFORE_PATH = ROOT / "artifacts" / "models" / "scene-coder-3b-lora" / "eval_before.json"
 EVAL_AFTER_PATH = ROOT / "artifacts" / "models" / "scene-coder-3b-lora" / "eval_after.json"
@@ -91,7 +92,7 @@ def build_atlas_data() -> dict[str, Any]:
             "group": "Worlds & Experiments",
             "name": "Declarative .scene World Library",
             "path": "worlds/",
-            "summary": "778 standalone executable worlds (+20 part libraries): library/ (220 cross-domain), frontier/ (43), films/ (16 flagships), tier0..tier7 (238), book/ (102), action/ (26), equations/ (17), fields/ (10), problems/ (18), ideal/ (18), showcase/ (9), examples/ (15).",
+            "summary": "925 standalone executable worlds (+20 part libraries): library/ (354 cross-domain incl. 3D Maxwell, GPE, Lindblad, elasticity, MHD/Vlasov, vibro-acoustics, bridges, mid-run bends), frontier/ (56), films/ (16), tier0..tier7 (238), book/ (102), action/ (26), equations/ (17), fields/ (10), problems/ (18), ideal/ (18), showcase/ (9), examples/ (15).",
             "stats": f"{_count_files(ROOT / 'worlds', '*.scene')} .scene files",
             "scripts": ["tools/language/judge_scenes.py", "tools/language/generate_massive_scenes.py", "tools/world.py"],
             "cmd": "python3 tools/language/judge_scenes.py --timeout 8 --workers 8",
@@ -127,10 +128,10 @@ def build_atlas_data() -> dict[str, Any]:
             "group": "AI Model & Training",
             "name": "Verified SFT + Self-Repair + RLVR Corpus",
             "path": "artifacts/training_corpus/",
-            "summary": "Compiler-verified dataset built from 772 compiled worlds: 3,900 SFT train, 372 SFT val, 1,956 mutated parameter variants, 2,314 compiler diagnostic self-repair trajectories, and 772 RLVR tasks (6,214 MLX train split).",
-            "stats": f"{_dir_size_mb(ROOT / 'artifacts' / 'training_corpus')} MB (7,358 records)",
-            "scripts": ["tools/language/augment_training_data.py", "tools/language/train_mlx_scene_coder.py"],
-            "cmd": "python3 tools/language/augment_training_data.py --out artifacts/training_corpus --all && .venv-mlx/bin/python tools/language/train_mlx_scene_coder.py prepare",
+            "summary": "Live-verified, physics-consistent + phase-graded frozen corpus (784 live-consistent seeds, exact 70/30 general/granular split, formal/assumed-defaults/stage-scaffold/mutated SFT + 12-class compiler self-repair + 664 RLVR tasks + leakage-free 120-task benchmark, SHA-256 locked in CORPUS_REPORT.json).",
+            "stats": f"{_dir_size_mb(ROOT / 'artifacts' / 'training_corpus')} MB (frozen CORPUS_REPORT.json)",
+            "scripts": ["tools/language/build_master_corpus.py", "tools/language/train_mlx_scene_coder.py"],
+            "cmd": "python3 tools/language/build_master_corpus.py --out artifacts/training_corpus --workers 8 --mutations 2",
         },
         {
             "group": "Films & Visualization",
@@ -249,7 +250,7 @@ def build_atlas_data() -> dict[str, Any]:
     videos = judge.get("videos", [])
 
     # Model & corpus metadata
-    corpus = _read_json_safe(CORPUS_SUMMARY_PATH)
+    corpus = _read_json_safe(CORPUS_REPORT_PATH) or _read_json_safe(CORPUS_SUMMARY_PATH)
     eval_before = _read_json_safe(EVAL_BEFORE_PATH)
     eval_after = _read_json_safe(EVAL_AFTER_PATH)
     model_info = {

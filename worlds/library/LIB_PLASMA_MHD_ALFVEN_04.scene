@@ -1,0 +1,18 @@
+scene "1D Magnetohydrodynamics alfven (Bx=1.5, eta=0.002)"
+  description "Conservative 1D ideal/resistive MHD Rusanov simulation in alfven configuration with Bx=1.5 and resistivity eta=0.002."
+  no_evidence "1D plasma MHD finite-volume benchmark"
+
+tier 10
+axes 1
+step 0.004 s
+stop at 0.16 s
+
+plasma_mhd Plasma
+  cells 40
+  length 1.0
+  mode alfven
+  bx 1.5
+  eta 0.002
+
+ask tot_energy = Plasma.energy
+ask mag_energy = Plasma.magnetic_energy

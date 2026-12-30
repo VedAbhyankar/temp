@@ -1,0 +1,22 @@
+scene "2D Navier-Cauchy Elastodynamics in Glass (periodic boundary)"
+  description "Isotropic continuum elastic P- and S-wave propagation in Glass (rho=2500.0, lam=24000000000.0, mu=28000000000.0) with periodic boundaries."
+  no_evidence "continuum elastodynamics benchmark for Glass"
+
+tier 10
+axes 2
+step 2.73e-06 s
+stop at 4.37e-05 s
+
+elastic_solid Slab
+  nx 16
+  ny 16
+  length 1.0
+  density 2500.0
+  lame_lambda 24000000000.0
+  lame_mu 28000000000.0
+  boundary periodic
+  shear_ratio 0.45
+
+ask c_p = Slab.p_speed
+ask c_s = Slab.s_speed
+ask elastic_energy = Slab.energy

@@ -1,0 +1,17 @@
+scene "Discrete Charge to Maxwell FDTD PIC Bridge (two_way)"
+  description "Moving point charge coupled to 2D Yee Maxwell FDTD in two_way mode, auditing current back-reaction model error."
+  no_evidence "discrete charge to continuum Maxwell PIC bridge"
+
+tier 10
+axes 2
+step 0.02 s
+stop at 0.24 s
+
+bridge PicEM
+  kind charge_pic
+  n_discrete 16
+  length 2.0
+  coupling_mode two_way
+
+ask pic_energy = PicEM.energy
+ask pic_err = PicEM.model_error

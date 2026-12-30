@@ -1,0 +1,22 @@
+scene "2D Navier-Cauchy Elastodynamics in Steel (free boundary)"
+  description "Isotropic continuum elastic P- and S-wave propagation in Steel (rho=7850.0, lam=115000000000.0, mu=79000000000.0) with free boundaries."
+  no_evidence "continuum elastodynamics benchmark for Steel"
+
+tier 10
+axes 2
+step 2.62e-06 s
+stop at 4.19e-05 s
+
+elastic_solid Slab
+  nx 16
+  ny 16
+  length 1.0
+  density 7850.0
+  lame_lambda 115000000000.0
+  lame_mu 79000000000.0
+  boundary free
+  shear_ratio 0.4
+
+ask c_p = Slab.p_speed
+ask c_s = Slab.s_speed
+ask elastic_energy = Slab.energy

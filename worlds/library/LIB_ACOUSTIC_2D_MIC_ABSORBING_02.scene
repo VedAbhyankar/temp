@@ -1,0 +1,30 @@
+scene "2D Acoustic Cavity with Virtual Microphone (absorbing, c=343.0 m/s, beta=0.0)"
+  description "2D FDTD acoustic cavity (c=343.0 m/s, absorbing BC, nonlinearity=0.0) with calibrated virtual microphone probe for WAV export."
+  no_evidence "2D vibro-acoustic microphone probe benchmark"
+
+tier 10
+axes 2
+step 3.61e-05 s
+stop at 0.000903 s
+
+acoustic_box Room
+  nx 20
+  ny 20
+  sound_speed 343.0
+  length 1.0
+  amplitude 1.5
+  boundary absorbing
+  nonlinearity_beta 0.0
+  obstacle_x 0.35
+  obstacle_y 0.5
+  obstacle_size 0.18
+
+microphone MicA
+  target Room
+  x 0.75
+  y 0.5
+  sample_rate 44100
+
+ask room_energy = Room.energy
+ask mic_peak = MicA.peak_pressure
+ask mic_rms = MicA.rms_pressure

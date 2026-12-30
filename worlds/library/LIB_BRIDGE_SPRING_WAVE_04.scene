@@ -1,0 +1,18 @@
+scene "Discrete 32-Mass Chain vs Wave PDE Bridge (mode 6)"
+  description "Co-evolves a 32-mass harmonic spring lattice alongside its continuum wave PDE limit, measuring L2 and Brillouin dispersion discrepancy."
+  no_evidence "discrete-to-continuous phonon dispersion bridge"
+
+tier 10
+axes 1
+step 0.001 s
+stop at 0.04 s
+
+bridge LatticeWave
+  kind spring_wave
+  n_discrete 32
+  length 1.0
+  mode 6
+
+ask disc_l2 = LatticeWave.discrepancy
+ask disp_err = LatticeWave.dispersion_error
+ask chain_energy = LatticeWave.energy

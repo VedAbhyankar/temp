@@ -1,0 +1,25 @@
+scene "Mid-Run Gravity Exponent Bend to 1/r^3 at t=1.5 s"
+  description "Orbital probe starting under inverse-square gravity (r0=8.0 m, v0=0.92 m/s) and switching mid-run at t=1.5 s to 1/r^3 (A5.3)."
+  no_evidence "alternate-universe mid-run assumption bend (consistent bent dynamics)"
+
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.01 s
+stop at 2.5 s
+
+body Star
+  mass 1.0e11 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body Probe
+  mass 1.0 kg
+  place (8.0 m, 0 m)
+  velocity (0 m/s, 0.92 m/s)
+
+bend A5.3 3 at 1.5 s
+
+ask final_x = Probe.x at 2.5 s
+ask final_y = Probe.y at 2.5 s

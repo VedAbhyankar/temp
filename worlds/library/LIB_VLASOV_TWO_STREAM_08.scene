@@ -1,0 +1,17 @@
+scene "1D1V Vlasov-Poisson Kinetic Plasma (two_stream, 18x18)"
+  description "Semi-Lagrangian Cheng-Knorr Vlasov-Poisson kinetic plasma simulation in two_stream regime on a 18x18 phase-space grid."
+  no_evidence "collisionless kinetic plasma benchmark"
+
+tier 10
+axes 2
+step 0.1 s
+stop at 1.4 s
+
+vlasov_plasma Kinetic
+  nx 18
+  nv 18
+  length 15.70796
+  mode two_stream
+
+ask elec_energy = Kinetic.electric_energy
+ask kin_energy = Kinetic.kinetic_energy

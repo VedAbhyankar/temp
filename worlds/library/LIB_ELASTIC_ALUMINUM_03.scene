@@ -1,0 +1,22 @@
+scene "2D Navier-Cauchy Elastodynamics in Aluminum (absorbing boundary)"
+  description "Isotropic continuum elastic P- and S-wave propagation in Aluminum (rho=2700.0, lam=58000000000.0, mu=26000000000.0) with absorbing boundaries."
+  no_evidence "continuum elastodynamics benchmark for Aluminum"
+
+tier 10
+axes 2
+step 2.42e-06 s
+stop at 3.87e-05 s
+
+elastic_solid Slab
+  nx 16
+  ny 16
+  length 1.0
+  density 2700.0
+  lame_lambda 58000000000.0
+  lame_mu 26000000000.0
+  boundary absorbing
+  shear_ratio 0.25
+
+ask c_p = Slab.p_speed
+ask c_s = Slab.s_speed
+ask elastic_energy = Slab.energy

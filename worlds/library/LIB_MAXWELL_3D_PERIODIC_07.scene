@@ -1,0 +1,22 @@
+scene "Maxwell 3D FDTD (periodic, eps_r=1.0, omega_p=0.0)"
+  description "Yee staggered-grid 3D electromagnetic wave with eps_r=1.0, Drude plasma frequency 0.0, damping 0.0, and periodic boundaries."
+  no_evidence "general 3D Maxwell FDTD dispersive wave benchmark"
+
+tier 10
+axes 3
+step 0.03 s
+stop at 0.24 s
+
+maxwell_fdtd FieldEM
+  nx 8
+  ny 8
+  nz 8
+  length 1.0
+  eps_r 1.0
+  omega_p 0.0
+  gamma_d 0.0
+  boundary periodic
+  amplitude 1.0
+
+ask em_energy = FieldEM.energy
+ask wave_speed = FieldEM.max_speed

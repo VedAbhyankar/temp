@@ -1,0 +1,27 @@
+scene "2D Acoustic Cavity with Virtual Microphone (rigid, c=420.0 m/s, beta=1.0)"
+  description "2D FDTD acoustic cavity (c=420.0 m/s, rigid BC, nonlinearity=1.0) with calibrated virtual microphone probe for WAV export."
+  no_evidence "2D vibro-acoustic microphone probe benchmark"
+
+tier 10
+axes 2
+step 2.95e-05 s
+stop at 0.000737 s
+
+acoustic_box Room
+  nx 20
+  ny 20
+  sound_speed 420.0
+  length 1.0
+  amplitude 1.5
+  boundary rigid
+  nonlinearity_beta 1.0
+
+microphone MicA
+  target Room
+  x 0.66
+  y 0.52
+  sample_rate 44100
+
+ask room_energy = Room.energy
+ask mic_peak = MicA.peak_pressure
+ask mic_rms = MicA.rms_pressure

@@ -1,0 +1,22 @@
+scene "2D Navier-Cauchy Elastodynamics in Polymer (absorbing boundary)"
+  description "Isotropic continuum elastic P- and S-wave propagation in Polymer (rho=1200.0, lam=3200000000.0, mu=1100000000.0) with absorbing boundaries."
+  no_evidence "continuum elastodynamics benchmark for Polymer"
+
+tier 10
+axes 2
+step 7.29e-06 s
+stop at 0.000117 s
+
+elastic_solid Slab
+  nx 16
+  ny 16
+  length 1.0
+  density 1200.0
+  lame_lambda 3200000000.0
+  lame_mu 1100000000.0
+  boundary absorbing
+  shear_ratio 0.5
+
+ask c_p = Slab.p_speed
+ask c_s = Slab.s_speed
+ask elastic_energy = Slab.energy

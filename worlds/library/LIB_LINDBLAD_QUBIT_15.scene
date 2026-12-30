@@ -1,0 +1,19 @@
+scene "Open Quantum Qubit Lindblad Dynamics (omega=1.4, T1_rate=0.22, dephase=0.18)"
+  description "GKSL Lindblad master equation for a driven qubit with frequency 1.4, drive 1.1, relaxation 0.22, and pure dephasing 0.18."
+  no_evidence "open quantum system GKSL decoherence benchmark"
+
+tier 10
+axes 2
+step 0.05 s
+stop at 1.5 s
+
+lindblad_system Qubit
+  omega 1.4
+  drive 1.1
+  gamma_relax 0.22
+  gamma_dephase 0.18
+
+ask purity_end = Qubit.purity
+ask entropy_end = Qubit.entropy
+ask sz_end = Qubit.bloch_z
+ask energy_end = Qubit.energy

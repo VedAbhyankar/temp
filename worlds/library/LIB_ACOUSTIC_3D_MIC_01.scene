@@ -1,0 +1,28 @@
+scene "3D Acoustic Hall with Virtual Microphone (rigid, c=343.0 m/s)"
+  description "3D staggered-grid FDTD acoustic pressure wave in a rigid hall (c=343.0 m/s, beta=0.0) recorded by a 3D virtual microphone."
+  no_evidence "3D acoustic hall microphone benchmark"
+
+tier 10
+axes 3
+step 6.73e-05 s
+stop at 0.00108 s
+
+acoustic_3d Hall
+  nx 8
+  ny 8
+  nz 8
+  sound_speed 343.0
+  length 1.0
+  amplitude 2.0
+  boundary rigid
+  nonlinearity_beta 0.0
+
+microphone Mic3D
+  target Hall
+  x 0.65
+  y 0.5
+  z 0.5
+  sample_rate 44100
+
+ask hall_energy = Hall.energy
+ask mic_peak = Mic3D.peak_pressure

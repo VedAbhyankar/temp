@@ -1,0 +1,18 @@
+scene "1D Magnetohydrodynamics brio_wu (Bx=0.75, eta=0.0)"
+  description "Conservative 1D ideal/resistive MHD Rusanov simulation in brio_wu configuration with Bx=0.75 and resistivity eta=0.0."
+  no_evidence "1D plasma MHD finite-volume benchmark"
+
+tier 10
+axes 1
+step 0.0025 s
+stop at 0.08 s
+
+plasma_mhd Plasma
+  cells 48
+  length 1.0
+  mode brio_wu
+  bx 0.75
+  eta 0.0
+
+ask tot_energy = Plasma.energy
+ask mag_energy = Plasma.magnetic_energy

@@ -1,0 +1,22 @@
+scene "2D Navier-Cauchy Elastodynamics in Crust (absorbing boundary)"
+  description "Isotropic continuum elastic P- and S-wave propagation in Crust (rho=2800.0, lam=38000000000.0, mu=29000000000.0) with absorbing boundaries."
+  no_evidence "continuum elastodynamics benchmark for Crust"
+
+tier 10
+axes 2
+step 2.64e-06 s
+stop at 4.22e-05 s
+
+elastic_solid Slab
+  nx 16
+  ny 16
+  length 1.0
+  density 2800.0
+  lame_lambda 38000000000.0
+  lame_mu 29000000000.0
+  boundary absorbing
+  shear_ratio 0.4
+
+ask c_p = Slab.p_speed
+ask c_s = Slab.s_speed
+ask elastic_energy = Slab.energy

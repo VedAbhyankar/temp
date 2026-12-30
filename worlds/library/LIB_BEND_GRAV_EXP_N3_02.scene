@@ -1,0 +1,25 @@
+scene "Bent Universe Gravity Law 1/r^3 Orbit (r0=12.0 m)"
+  description "Probe orbiting a 1e11 kg star in an alternate universe with 1/r^3 gravity (A5.3=3), testing Bertrand's theorem."
+  no_evidence "bent-universe Bertrand theorem experiment (A5.3=3)"
+
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.01 s
+stop at 2.5 s
+
+bend A5.3 3
+
+body Star
+  mass 1.0e11 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body Probe
+  mass 1.0 kg
+  place (12.0 m, 0 m)
+  velocity (0 m/s, 0.75 m/s)
+
+ask final_x = Probe.x at 2.5 s
+ask final_y = Probe.y at 2.5 s

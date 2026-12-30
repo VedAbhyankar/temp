@@ -1,0 +1,15 @@
+scene "Discrete 8x8 Ising Lattice vs Onsager Continuum Bridge"
+  description "Metropolis Monte Carlo on a 8x8 spin lattice compared directly against Onsager's thermodynamic continuum limit."
+  no_evidence "discrete-to-continuous statistical field bridge"
+
+tier 10
+axes 2
+step 0.05 s
+stop at 0.4 s
+
+bridge SpinField
+  kind lattice_field
+  n_discrete 8
+  length 1.0
+
+ask mag_disc = SpinField.discrepancy

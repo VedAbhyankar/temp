@@ -1,0 +1,17 @@
+scene "1D1V Vlasov-Poisson Kinetic Plasma (landau, 18x18)"
+  description "Semi-Lagrangian Cheng-Knorr Vlasov-Poisson kinetic plasma simulation in landau regime on a 18x18 phase-space grid."
+  no_evidence "collisionless kinetic plasma benchmark"
+
+tier 10
+axes 2
+step 0.1 s
+stop at 1.4 s
+
+vlasov_plasma Kinetic
+  nx 18
+  nv 18
+  length 18.84955
+  mode landau
+
+ask elec_energy = Kinetic.electric_energy
+ask kin_energy = Kinetic.kinetic_energy

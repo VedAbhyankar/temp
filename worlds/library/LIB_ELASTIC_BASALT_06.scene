@@ -1,0 +1,22 @@
+scene "2D Navier-Cauchy Elastodynamics in Basalt (absorbing boundary)"
+  description "Isotropic continuum elastic P- and S-wave propagation in Basalt (rho=2900.0, lam=45000000000.0, mu=30000000000.0) with absorbing boundaries."
+  no_evidence "continuum elastodynamics benchmark for Basalt"
+
+tier 10
+axes 2
+step 2.57e-06 s
+stop at 4.11e-05 s
+
+elastic_solid Slab
+  nx 16
+  ny 16
+  length 1.0
+  density 2900.0
+  lame_lambda 45000000000.0
+  lame_mu 30000000000.0
+  boundary absorbing
+  shear_ratio 0.35
+
+ask c_p = Slab.p_speed
+ask c_s = Slab.s_speed
+ask elastic_energy = Slab.energy

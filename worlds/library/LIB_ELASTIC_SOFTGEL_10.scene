@@ -1,0 +1,22 @@
+scene "2D Navier-Cauchy Elastodynamics in SoftGel (periodic boundary)"
+  description "Isotropic continuum elastic P- and S-wave propagation in SoftGel (rho=1050.0, lam=20000000.0, mu=5000000.0) with periodic boundaries."
+  no_evidence "continuum elastodynamics benchmark for SoftGel"
+
+tier 10
+axes 2
+step 9.15e-05 s
+stop at 0.00146 s
+
+elastic_solid Slab
+  nx 16
+  ny 16
+  length 1.0
+  density 1050.0
+  lame_lambda 20000000.0
+  lame_mu 5000000.0
+  boundary periodic
+  shear_ratio 0.25
+
+ask c_p = Slab.p_speed
+ask c_s = Slab.s_speed
+ask elastic_energy = Slab.energy

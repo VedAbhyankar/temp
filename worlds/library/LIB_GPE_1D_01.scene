@@ -1,0 +1,20 @@
+scene "1D Quantum / Gross-Pitaevskii Wavepacket (g=0.0, trap=0.5)"
+  description "Unitary Crank-Nicolson / split-step 1D quantum evolution with interaction g=0.0, harmonic trap 0.5, and initial momentum 0.5."
+  no_evidence "general 1D TDSE / Gross-Pitaevskii benchmark"
+
+tier 10
+axes 1
+step 0.025 s
+stop at 0.3 s
+
+gpe_field Psi
+  nx 40
+  ny 1
+  nz 1
+  length 8.0
+  g 0.0
+  trap 0.5
+  momentum 0.5
+
+ask q_norm = Psi.norm
+ask centroid = Psi.position
