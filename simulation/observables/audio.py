@@ -110,26 +110,73 @@ def sonify_probe(
 
 
 def _extract_scene_speeds(scene) -> tuple[list[float], list[float]]:
-    """Extract a unified `(times, rms_speed)` series across standard traces and Tier 10 action worlds."""
+    """Extract a unified `(times, drive_signal)` series across traces, action worlds, general solvers, and FieldWorlds."""
     from simulation.observables import film_readings
 
     traces = film_readings.plane_traces(scene)
-    if not traces:
-        return [], []
-    first = traces[0][1]
-    ts = [float(x) for x in first.time]
-    n = len(ts)
-    axes = int(getattr(scene, "axes", 2))
-    speeds: list[float] = []
-    for k in range(n):
-        v2 = 0.0
-        for _, tr in traces:
-            if k < len(tr.time):
-                for a in range(axes):
-                    vc = float(tr.column("v", a)[k])
-                    v2 += vc * vc
-        speeds.append(math.sqrt(v2))
-    return ts, speeds
+    if traces:
+        first = traces[0][1]
+        ts = [float(x) for x in first.time]
+        n = len(ts)
+        axes = int(getattr(scene, "axes", 2))
+        speeds: list[float] = []
+        for k in range(n):
+            v2 = 0.0
+            for _, tr in traces:
+                if k < len(tr.time):
+                    for a in range(axes):
+                        vc = float(tr.column("v", a)[k])
+                        v2 += vc * vc
+            speeds.append(math.sqrt(v2))
+        if len(ts) >= 2 and ts[-1] > ts[0]:
+            return ts, speeds
+
+    # General PDE / multi-physics solver adapters (`scene._general_solvers`)
+    gs_map = getattr(scene, "_general_solvers", None) or {}
+    priority = (
+        "elastic_solid",
+        "fluid_box",
+        "bridge",
+        "acoustic_box",
+        "acoustic_3d",
+        "maxwell_fdtd",
+        "gpe_field",
+        "plasma_mhd",
+        "vlasov_plasma",
+        "fem_domain",
+    )
+    candidates = sorted(
+        gs_map.values(),
+        key=lambda g: priority.index(getattr(g, "kind", "")) if getattr(g, "kind", "") in priority else 99,
+    )
+    for gs in candidates:
+        tr = list(getattr(gs, "trace", None) or ())
+        if len(tr) >= 2 and float(tr[-1][0]) > float(tr[0][0]):
+            ts = [float(row[0]) for row in tr]
+            qs = [float(row[1]) for row in tr if math.isfinite(float(row[1]))]
+            ps = [float(row[2]) for row in tr if len(row) >= 3 and math.isfinite(float(row[2]))]
+            q_max = max((abs(v) for v in qs), default=1.0) or 1.0
+            p_max = max((abs(v) for v in ps), default=1.0) or 1.0
+            sig = [
+                abs(float(row[1])) / q_max + 0.5 * (abs(float(row[2])) / p_max if len(row) >= 3 else 0.0)
+                for row in tr
+            ]
+            return ts, sig
+
+    # Variational FieldWorld coupled body speeds (`scene._field_worlds`)
+    fw_map = getattr(scene, "_field_worlds", None) or {}
+    for fw in fw_map.values():
+        fw_ts = [float(t) for t in (getattr(fw, "times", None) or ())]
+        fw_st = list(getattr(fw, "states", None) or ())
+        if len(fw_ts) >= 2 and len(fw_st) == len(fw_ts) and fw_ts[-1] > fw_ts[0]:
+            sig = [
+                math.sqrt(sum(float(v) * float(v) for v in st[1])) if st[1] else 0.0
+                for st in fw_st
+            ]
+            if max(sig, default=0.0) > 0.0:
+                return fw_ts, sig
+
+    return [], []
 
 
 def _synthesize_window(

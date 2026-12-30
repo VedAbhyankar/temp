@@ -158,7 +158,12 @@ def test_all_cli_subcommands_end_to_end():
         for bdir in (out_run, out_exec):
             for fname in expected_bundle_files:
                 assert (bdir / fname).is_file(), f"missing {fname} in {bdir}"
-            assert (bdir / "07_emitted.py").is_file() or (bdir / "07_emitted_note.txt").is_file()
+            assert (
+                (bdir / "07_emitted.py").is_file()
+                or (bdir / "07_emitted.c").is_file()
+                or (bdir / "07_emitted_ir.txt").is_file()
+            )
+            assert not (bdir / "07_emitted_note.txt").exists()
 
         assert out_phase.is_file() and "<svg" in out_phase.read_text(encoding="utf-8")
         assert out_csv.is_file()

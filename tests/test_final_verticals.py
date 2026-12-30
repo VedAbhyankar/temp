@@ -306,3 +306,72 @@ ask pk = Plate.peak
     c_file = out_fem / "07_emitted.c"
     assert c_file.is_file()
     assert "PES_C99 kind=fem_domain" in c_file.read_text(encoding="utf-8")
+
+
+def test_scaled_lbfgs_optimize_and_general_solver_sonify(tmp_path: Path) -> None:
+    import math
+    import struct
+    import wave
+
+    from simulation.language import pipeline as lang_pipeline
+    from simulation.language.analysis import run as lang_run
+
+    # 1. Scaled [0, 1]^d L-BFGS moves meaningfully on wide-range damping [10, 600]
+    muffler_src = """
+scene "Scaled Acoustic Optimization"
+tier 10
+axes 2
+step 5.0e-5 s
+stop at 0.0025 s
+let damp = 120.0
+acoustic_box Duct
+  nx 20
+  ny 14
+  length 1.0
+  sound_speed 343.0
+  amplitude 1.0
+  boundary absorbing
+  damping damp
+microphone Mic
+  target Duct
+  x 0.72
+  y 0.50
+  sample_rate 44100
+ask peak_p = Mic.peak_pressure
+"""
+    opt = pe.optimize_scene(
+        muffler_src,
+        params={"damp": (120.0, 10.0, 600.0)},
+        target_answer="peak_p",
+        objective="minimize",
+        method="bfgs",
+        max_evals=16,
+    )
+    assert opt["ok"], opt
+    assert opt["best_value"] < opt["initial_value"] * 0.90, opt
+    assert opt["best_params"]["damp"] > 200.0, opt
+
+    # 2. sonify_scene produces non-silent WAV audio for general PDE solver (elastic_solid)
+    el_src = """
+scene "Elastic Sonification"
+tier 10
+axes 2
+step 4e-6 s
+stop at 4e-5 s
+elastic_solid Granite
+  nx 16
+  ny 16
+  density 2700.0
+  lame_lambda 3.0e10
+  lame_mu 2.5e10
+"""
+    ck = lang_pipeline.check(el_src, file="el_sonify.scene")
+    ran = lang_run.run(ck.form)
+    assert ran.ok
+    wav_path = tmp_path / "elastic.wav"
+    pe.sonify_scene(ran.scene, wav_path, duration=0.5, sample_rate=44100, base_freq=110.0)
+    with wave.open(str(wav_path), "rb") as wf:
+        raw = wf.readframes(wf.getnframes())
+    samples = struct.unpack(f"<{len(raw) // 2}h", raw)
+    rms = math.sqrt(sum((s / 32767.0) ** 2 for s in samples) / max(1, len(samples)))
+    assert rms > 0.05, rms

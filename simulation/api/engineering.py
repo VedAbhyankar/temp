@@ -104,44 +104,56 @@ def optimize_scene(
 
     if method == "bfgs":
         dim = len(names)
-        x = list(best_vec)
+        spans = [max(1e-12, hi - lo) for lo, hi in bounds]
+
+        def _to_u(vec: list[float]) -> list[float]:
+            return [(v - lo) / sp for v, (lo, _), sp in zip(vec, bounds, spans)]
+
+        def _from_u(uvec: list[float]) -> list[float]:
+            return [lo + max(0.0, min(1.0, u)) * sp for u, (lo, _), sp in zip(uvec, bounds, spans)]
+
+        u = _to_u(best_vec)
         fx = best_c
         s_hist: list[list[float]] = []
         y_hist: list[list[float]] = []
         m_mem = 6
 
-        def _grad(xv: list[float]) -> list[float]:
+        def _grad_u(uv: list[float]) -> list[float]:
             g = [0.0] * dim
             for i in range(dim):
                 if evals + 2 > max_evals:
                     break
-                span = max(1e-3, bounds[i][1] - bounds[i][0])
-                h = max(1e-5, 1e-3 * max(abs(xv[i]), span * 0.1))
-                xp = list(xv)
-                xm = list(xv)
-                xp[i] = min(bounds[i][1], xv[i] + h)
-                xm[i] = max(bounds[i][0], xv[i] - h)
-                denom = xp[i] - xm[i]
+                h_u = 0.02
+                up = list(uv)
+                um = list(uv)
+                up[i] = min(1.0, uv[i] + h_u)
+                um[i] = max(0.0, uv[i] - h_u)
+                denom = up[i] - um[i]
                 if denom <= 1e-12:
                     continue
-                cp, _ = _cost(xp)
-                cm, _ = _cost(xm)
+                cp, cvp = _cost(_from_u(up))
+                cm, cvm = _cost(_from_u(um))
+                nonlocal best_c, best_v, best_vec
+                if cp < best_c:
+                    best_c, best_v, best_vec = cp, cvp, _from_u(up)
+                if cm < best_c:
+                    best_c, best_v, best_vec = cm, cvm, _from_u(um)
                 if math.isfinite(cp) and math.isfinite(cm):
                     g[i] = (cp - cm) / denom
             return g
 
-        g = _grad(x)
+        g = _grad_u(u)
         while evals < max_evals:
             gnorm = math.sqrt(sum(gi * gi for gi in g))
-            if gnorm < 1e-9:
+            if gnorm < 1e-15:
                 break
-            # Two-loop L-BFGS recursion
+            # Two-loop L-BFGS recursion in normalized [0, 1]^d coordinates
             q = list(g)
             alphas: list[float] = []
             rhos: list[float] = []
             for sk, yk in zip(reversed(s_hist), reversed(y_hist)):
                 sy = sum(a * b for a, b in zip(sk, yk))
-                rho = 1.0 / sy if abs(sy) > 1e-15 else 0.0
+                rho = 1.0 / sy if abs(sy) > 1e-18 else 0.0
                 rhos.append(rho)
                 a_i = rho * sum(a * b for a, b in zip(sk, q))
                 alphas.append(a_i)
@@ -149,33 +161,43 @@ def optimize_scene(
             if s_hist:
                 sy = sum(a * b for a, b in zip(s_hist[-1], y_hist[-1]))
                 yy = sum(b * b for b in y_hist[-1])
-                gamma = (sy / yy) if yy > 1e-15 else 1.0
+                gamma = (sy / yy) if yy > 1e-18 else (0.25 / gnorm)
+                r = [gamma * qi for qi in q]
+                for sk, yk, rho, a_i in zip(s_hist, y_hist, reversed(rhos), reversed(alphas)):
+                    beta = rho * sum(a * b for a, b in zip(yk, r))
+                    r = [ri + sk_i * (a_i - beta) for ri, sk_i in zip(r, sk)]
+                direction = [-ri for ri in r]
             else:
-                gamma = min(1.0, 0.25 / max(1.0, gnorm))
-            r = [gamma * qi for qi in q]
-            for sk, yk, rho, a_i in zip(s_hist, y_hist, reversed(rhos), reversed(alphas)):
-                beta = rho * sum(a * b for a, b in zip(yk, r))
-                r = [ri + sk_i * (a_i - beta) for ri, sk_i in zip(r, sk)]
-            direction = [-ri for ri in r]
+                direction = [-(gi / gnorm) * 0.25 for gi in g]
             if sum(d * gi for d, gi in zip(direction, g)) >= 0.0:
-                direction = [-gi / max(1.0, gnorm) for gi in g]
-            # Armijo backtracking line search
+                direction = [-(gi / gnorm) * 0.25 for gi in g]
+            # Clamp max normalized step so a single trial stays well within [0, 1]^d
+            d_inf = max((abs(d) for d in direction), default=0.0)
+            if d_inf > 0.6:
+                scale_d = 0.6 / d_inf
+                direction = [d * scale_d for d in direction]
+            # Armijo backtracking line search in normalized [0, 1]^d space
             step_len = 1.0
             accepted = False
+            dir_deriv = abs(sum(d * gi for d, gi in zip(direction, g)))
             for _ in range(5):
                 if evals >= max_evals:
                     break
-                cand = _clamp([xi + step_len * di for xi, di in zip(x, direction)])
-                cc, cv = _cost(cand)
+                u_cand = [max(0.0, min(1.0, ui + step_len * di)) for ui, di in zip(u, direction)]
+                if all(abs(uc - ui) < 1e-9 for uc, ui in zip(u_cand, u)):
+                    step_len *= 0.5
+                    continue
+                x_cand = _from_u(u_cand)
+                cc, cv = _cost(x_cand)
                 if cc < best_c:
-                    best_c, best_v, best_vec = cc, cv, list(cand)
-                if cc < fx - 1e-4 * step_len * abs(sum(d * gi for d, gi in zip(direction, g))):
-                    s_new = [ci - xi for ci, xi in zip(cand, x)]
-                    x, fx = cand, cc
+                    best_c, best_v, best_vec = cc, cv, list(x_cand)
+                if cc < fx - 1e-4 * step_len * dir_deriv:
+                    s_new = [uc - ui for uc, ui in zip(u_cand, u)]
+                    u, fx = u_cand, cc
                     if evals + 2 * dim <= max_evals:
-                        g_new = _grad(x)
+                        g_new = _grad_u(u)
                         y_new = [gn - go for gn, go in zip(g_new, g)]
-                        if sum(a * b for a, b in zip(s_new, y_new)) > 1e-14:
+                        if sum(a * b for a, b in zip(s_new, y_new)) > 1e-18:
                             s_hist.append(s_new)
                             y_hist.append(y_new)
                             if len(s_hist) > m_mem:
@@ -184,7 +206,7 @@ def optimize_scene(
                         g = g_new
                     accepted = True
                     break
-                step_len *= 0.45
+                step_len *= 0.5
             if not accepted:
                 break
     else:
