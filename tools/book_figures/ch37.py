@@ -47,3 +47,55 @@ def friedmann_scale_factors() -> str:
         x_bounds=(0.0, 1.6),
         y_bounds=(0.0, 2.0),
     )
+
+
+def _integrate_lane_emden(n_idx: float, dxi: float = 0.01, xi_max: float = 7.2) -> list[tuple[float, float]]:
+    """Integrate (1/xi^2) d/dxi (xi^2 theta') + theta^n = 0 from xi = 0 using RK4."""
+    xi = 1.0e-4
+    th = 1.0 - (xi * xi) / 6.0
+    dth = -xi / 3.0
+    pts = [(0.0, 1.0), (xi, th)]
+    while xi < xi_max and th > 0.0:
+        def f_rhs(x: float, y: float, yp: float) -> tuple[float, float]:
+            if y <= 0.0:
+                return yp, -2.0 * yp / max(x, 1e-8)
+            return yp, -(y ** n_idx) - 2.0 * yp / max(x, 1e-8)
+
+        k1_y, k1_p = f_rhs(xi, th, dth)
+        k2_y, k2_p = f_rhs(xi + 0.5 * dxi, th + 0.5 * dxi * k1_y, dth + 0.5 * dxi * k1_p)
+        k3_y, k3_p = f_rhs(xi + 0.5 * dxi, th + 0.5 * dxi * k2_y, dth + 0.5 * dxi * k2_p)
+        k4_y, k4_p = f_rhs(xi + dxi, th + dxi * k3_y, dth + dxi * k3_p)
+        th_next = th + (dxi / 6.0) * (k1_y + 2.0 * k2_y + 2.0 * k3_y + k4_y)
+        dth_next = dth + (dxi / 6.0) * (k1_p + 2.0 * k2_p + 2.0 * k3_p + k4_p)
+        xi_next = xi + dxi
+        if th_next <= 0.0:
+            # Linear interpolation to exact zero crossing
+            frac = th / max(th - th_next, 1e-12)
+            pts.append((xi + frac * dxi, 0.0))
+            break
+        xi, th, dth = xi_next, th_next, dth_next
+        pts.append((xi, th))
+    return pts
+
+
+@functools.lru_cache(maxsize=None)
+def lane_emden_polytropes() -> str:
+    """Plot RK4 Lane-Emden stellar polytrope profiles theta(xi) for n = 0, 1, 1.5, and 3."""
+    c0 = _integrate_lane_emden(0.0)
+    c1 = _integrate_lane_emden(1.0)
+    c15 = _integrate_lane_emden(1.5)
+    c3 = _integrate_lane_emden(3.0)
+    return plot_curves(
+        "ch37-lane-emden",
+        "Lane–Emden stellar polytropes θ(ξ) for n = 0, 1, 1.5 (white dwarf), and 3 (Chandrasekhar)",
+        "dimensionless radius ξ = r / α",
+        "polytropic density variable θ(ξ)",
+        [
+            ("n = 0 (uniform sphere, ξ₁ = √6 = 2.449)", c0, SERIES[6], "4 3"),
+            ("n = 1 (sin ξ / ξ, ξ₁ = π = 3.142)", c1, SERIES[2], "2 2"),
+            ("n = 1.5 (non-rel. degenerate, ξ₁ = 3.654)", c15, SERIES[0], None),
+            ("n = 3 (relativistic limit, ξ₁ = 6.897)", c3, SERIES[1], None),
+        ],
+        x_bounds=(0.0, 7.2),
+        y_bounds=(0.0, 1.05),
+    )

@@ -384,6 +384,55 @@ Perrin's count did what the kinetic theory had not done before: it made the numb
 `physics/thermodynamics/brownian.py` holds Stokes's drag (A12.85), Einstein's relation and the count read back (A12.86), and refuses an interval whose walk departs from Newton's law for the grain by more than 10⁻³ (A12.87); `Scene.add_brownian_grains` draws each interval's Gaussian step by Box and Muller's transformation from the seeded stream (A12.18, A12.89). [Perrin's grains, marked every 30 s](preset:PERRINS_RINGS) gives the green point of {{ref:fig:perrin}}, ⟨x²⟩ = 35.63 ± 0.52 μm² beside 2Dt = 35.10 μm² and N_A = 5.934 ± 0.086 × 10²³, and its evidence rows set Perrin's series VII (4.77σ, in tension) and the mean of the seven (2.95σ, agrees) from the dataset BROWNIAN, `simulation/datasets/brownian.py`. [Chaudesaigues's grains on one axis](preset:CHAUDESAIGUES_ON_A_LINE) sets Einstein's 54.68 μm² beside Chaudesaigues's 50.2 μm² at 30 s: 0.93σ. [Grains no molecule kicks](preset:GRAINS_NO_MOLECULE_KICKS) bends A12.90: grains that keep their thermal velocity fly 12 cm an axis in 30 s, and the same reading counts 1.3 × 10¹⁵ atoms in a mole.
 :::
 
+## Canonical and grand-canonical ensembles, equipartition, and the Gibbs paradox {#sec:partition-gibbs}
+
+Microcanonical state counting Ω(E, V, N) works cleanly for isolated systems, yet most real experiments hold a sample in contact with a large thermal bath at temperature T (and, in chemistry or quantum gases, a particle reservoir at chemical potential μ). Consider a small system S with discrete microstate energies {E_r} exchanging energy with a much larger reservoir R of total energy E_tot = E_r + E_R (E_r ≪ E_tot). Expanding the reservoir's entropy S_R(E_tot − E_r) = k ln Ω_R(E_tot − E_r) to first order in E_r using ∂S_R/∂E_R = 1/T gives
+
+Ω_R(E_tot − E_r) = Ω_R(E_tot) exp(−β E_r),   β = 1 / (k T).
+
+Normalizing over all microstates of S yields the *canonical Boltzmann distribution* and *canonical partition function*
+
+p_r = e^{−β E_r} / Z,   Z(β, V, N) = ∑_r e^{−β E_r}.  {#eq:canonical-z}
+
+Every equilibrium thermodynamic observable drops out as a derivative of the *Helmholtz free energy* F = −k T ln Z:
+- Mean energy: ⟨E⟩ = (1/Z) ∑_r E_r e^{−β E_r} = −∂(ln Z)/∂β.
+- Energy variance and heat capacity: differentiating ⟨E⟩ once more gives
+
+  ⟨(E − ⟨E⟩)²⟩ = ∂²(ln Z)/∂β² = −∂⟨E⟩/∂β = k T² C_V,  {#eq:fluct-cv}
+
+  directly linking microscopic energy fluctuations to macroscopic heat capacity C_V = (∂⟨E⟩/∂T)_V.
+- Allowing both energy and particle number N_r to exchange with a reservoir at chemical potential μ adds +β μ N_r to the reservoir expansion, yielding the *grand-canonical partition function*
+
+  Ξ(β, V, μ) = ∑_{N=0}^∞ e^{β μ N} Z(β, V, N),   ⟨N⟩ = (1/β) ∂(ln Ξ)/∂μ,   P V = k T ln Ξ.  {#eq:grand-z}
+
+In classical continuous phase space (q₁, …, q_f, p₁, …, p_f), the canonical partition function becomes a phase-space integral Z = C ∫ exp(−β H(q, p)) d^f q d^f p, yielding the general *classical equipartition theorem* in three lines of integration by parts.
+
+::: proof General classical equipartition theorem and virial identity
+Let x_i and x_j be any two canonical phase-space coordinates (position q_a or momentum p_a) such that H(x) → +∞ at the boundaries of the integration domain. Integrate by parts in x_j:
+
+⟨x_i ∂H/∂x_j⟩ = (1/Z) ∫ x_i (−β⁻¹ ∂/∂x_j e^{−β H}) dΓ = [−(x_i e^{−β H}) / (β Z)]_{boundary} + (1 / (β Z)) ∫ (∂x_i/∂x_j) e^{−β H} dΓ.
+
+The boundary term vanishes because e^{−β H} → 0 at the limits, and ∂x_i/∂x_j = δ_{ij}, leaving
+
+⟨x_i ∂H/∂x_j⟩ = δ_{ij} k T.  {#eq:general-equipartition}
+
+In particular, for every independent quadratic term c x_i² in H (whether translational p_x²/(2 m), rotational L_z²/(2 I), or harmonic potential ½ κ q²), x_i ∂H/∂x_i = 2 c x_i², proving ⟨c x_i²⟩ = ½ k T identically—the exact foundation for the ideal-gas heat capacity of Chapter 22 and the classical Rayleigh–Jeans paradox of Chapter 32.
+:::
+
+Now evaluate Z for N non-interacting monatomic ideal-gas atoms of mass m inside a box of volume V, with phase-space cell size h^{3N} (fixed later by quantum mechanics in Chapter 32, where each state occupies volume h³). Each of the 3 N momentum integrals evaluates to ∫_{−∞}^∞ exp(−β p²/(2 m)) dp = √(2π m k T), and each of the N spatial integrals gives V. Dividing by the *thermal de Broglie wavelength* λ_th = h / √(2π m k T) yields
+
+Z_dist = V^N / λ_th^{3N}.
+
+Compute the entropy S = −(∂F/∂T)_V = k ln Z + (3/2) N k:
+
+S_dist = N k [ln(V / λ_th³) + 3/2].
+
+Test this formula against *extensivity*—the Gibbs paradox (1875). Double the system by removing a partition separating two identical boxes of the same gas at identical (T, P), so N → 2 N and V → 2 V. Physically, nothing irreversible happened (reinserting the partition restores the original state), so the entropy must simply double: S(2 N, 2 V) = 2 S(N, V). Yet S_dist jumps spuriously by ΔS_mix = 2 N k ln 2 > 0! Why? Because Z_dist treated the N identical atoms as *distinguishable* labelled balls, overcounting every physical microstate by all N! permutations of identical particles. Dividing Z by N! (Gibbs's indistinguishability factor, grounded fundamentally in quantum exchange symmetry in Chapter 35) and applying Stirling's approximation ln(N!) ≈ N ln N − N yields the exact *Sackur–Tetrode equation* (1912):
+
+Z = (1 / N!) (V / λ_th³)^N   ⟹   S = N k [ln((V / N) (2π m k T / h²)^{3/2}) + 5/2].  {#eq:sackur-tetrode}
+
+Because V / N is strictly intensive, S(λ N, λ V, T) = λ S(N, V, T) holds identically, ΔS_mix vanishes for identical gases (while remaining 2 N k ln 2 for two *distinct* gases like argon and neon), and precision calorimetric measurements of monatomic argon and mercury vapour agree with {{num:eq:sackur-tetrode}} to better than 0.2 per cent—giving a macroscopic thermodynamic measurement of Planck's constant h straight from vapour-pressure curves!
+
 ## What entropy establishes {#sec:conclusion}
 
 Carnot's bound on engines needs a function of state, and Clausius named it entropy: dS = dQ/T along a reversible path, and ΔS ≥ 0 for an isolated system. Boltzmann identified it with a count, S = k ln W, and the identification is exact where the count can be made: two Einstein solids drift to the share of quanta with the most arrangements, and the temperature defined by 1/T = dS/dU is the one that becomes equal. The second law is a tendency of the count, with fluctuations of relative size 1/√N, visible for ten balls and for a grain in water, invisible for a mole. Every state of a bounded system returns, after a time that for a hundred balls and a tick a nanosecond is 4 × 10¹³ years. The laws of motion run backwards, and a model whose arithmetic is exact, Kac's ring, runs back to its start; a gas of discs runs back only while its arithmetic holds its places, a horizon of about five collisions in binary64, each collision multiplying the miss by about a thousand. Maxwell's demon is defeated by the cost of forgetting, k T ln 2 a bit. And the wandering of a grain, which the second law in Clausius's form forbids and in Boltzmann's requires, counted the molecules to within the errors of Perrin's radii and viscosities.

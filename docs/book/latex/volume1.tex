@@ -8471,6 +8471,55 @@ Suppose $\mathbf{q}$\_\emph{ is a strict local minimum of U: there exists r₀ >
 
 The converse is famously subtle. If $\mathbf{q}$\_\emph{ is a non-degenerate saddle or maximum (where the Hessian D²U(𝐪\_}) has a strictly negative eigenvalue), instability follows cleanly by Chetaev's theorem or linearization. For degenerate C\textasciicircum{}$\infty$ potentials, however, Painlevé and Wintner constructed smooth functions---such as U(x) = $-$e\textasciicircum{}\{$-$1/x$^{2}$\} cos(1/x) with U(0) = 0---that have infinitely many concentric potential wells accumulating at x = 0 so that x = 0 is \emph{not} a local minimum yet remains Lyapunov stable because arbitrarily small wells trap nearby motions! Only for real-analytic potentials is the necessity of a local minimum expected (still a celebrated open problem in dimension n $\ge$ 3).
 
+\subsection{Small oscillations and normal-mode orthogonalization}
+\label{sec:13:normal-modes}
+
+Lagrange--Dirichlet guarantees that trajectories remain near a strict local minimum $\mathbf{q}$\_\emph{ of U; expanding the kinetic and potential energies to quadratic order around 𝐪\_} reveals the exact geometry of those nearby motions. Shift coordinates to displacements $\eta$ = $\mathbf{q}$ $-$ $\mathbf{q}$\_\emph{ (so ∇U(𝐪\_}) = 0 and U($\mathbf{q}$\_\emph{) = 0). Retaining leading non-zero terms yields two symmetric positive-definite n × n matrices—the constant mass matrix M\_\{ij\} = M\_\{ij\}(𝐪\_}) and the stiffness (Hessian) matrix K\_\{ij\} = $\partial$$^{2}$U / ($\partial$q\_i $\partial$q\_j) evaluated at $\mathbf{q}$\_*:
+
+\[
+  K_kin \approx  \tfrac{1}{2}  \dot{\eta}^{T} M \dot{\eta},   U \approx  \tfrac{1}{2}  \eta ^{T} K \eta .
+\]
+
+Balancing kinetic and potential rates of change gives the linearized coupled equation of motion
+
+\begin{equation}
+  M \ddot{\eta} + K \eta  = 0.
+  \label{eq:13:coupled-osc}
+\end{equation}
+
+Seeking synchronous harmonic solutions $\eta$(t) = $\mathbf{a}$ cos($\omega$ t + $\varphi$) turns (\ref{eq:13:coupled-osc}) into the generalized symmetric eigenvalue problem
+
+\begin{equation}
+  (K - \omega ^{2} M) \mathbf{a} = 0   ⟹   det(K - \omega ^{2} M) = 0,
+  \label{eq:13:secular}
+\end{equation}
+
+whose n real positive roots $\omega$$_{1}$$^{2}$, \ldots{}, $\omega$\_n$^{2}$ are the squared \emph{normal-mode frequencies}.
+
+\begin{proof}[Real frequencies and M-orthogonality of normal modes]
+\[
+  Let (\omega _\alpha ^{2}, \mathbf{a}_\alpha ) and (\omega _\beta ^{2}, \mathbf{a}_\beta ) solve K \mathbf{a}_\alpha  = \omega _\alpha ^{2} M \mathbf{a}_\alpha  and K \mathbf{a}_\beta  = \omega _\beta ^{2} M \mathbf{a}_\beta .
+\]
+
+\begin{enumerate}
+  \item \emph{Reality and positivity:} Take the Hermitian inner product of K $\mathbf{a}$\_$\alpha$ = $\omega$\_$\alpha$$^{2}$ M $\mathbf{a}$\_$\alpha$ with $\mathbf{a}$\_$\alpha$†: since M and K are real symmetric and positive definite, both $\mathbf{a}$\_$\alpha$† K $\mathbf{a}$\_$\alpha$ > 0 and $\mathbf{a}$\_$\alpha$† M $\mathbf{a}$\_$\alpha$ > 0 are strictly positive reals, forcing $\omega$\_$\alpha$$^{2}$ = ($\mathbf{a}$\_$\alpha$† K $\mathbf{a}$\_$\alpha$)/($\mathbf{a}$\_$\alpha$† M $\mathbf{a}$\_$\alpha$) > 0. Every eigenvector $\mathbf{a}$\_$\alpha$ may therefore be chosen purely real.
+  \item \emph{M-orthogonality:} Take the dot product of K $\mathbf{a}$\_$\alpha$ = $\omega$\_$\alpha$$^{2}$ M $\mathbf{a}$\_$\alpha$ with $\mathbf{a}$\_$\beta$$^{T}$, and subtract the transpose of $\mathbf{a}$\_$\alpha$$^{T}$ (K $\mathbf{a}$\_$\beta$ = $\omega$\_$\beta$$^{2}$ M $\mathbf{a}$\_$\beta$). Symmetry (K$^{T}$ = K, M$^{T}$ = M) makes $\mathbf{a}$\_$\beta$$^{T}$ K $\mathbf{a}$\_$\alpha$ $-$ $\mathbf{a}$\_$\alpha$$^{T}$ K $\mathbf{a}$\_$\beta$ = 0 identically, leaving
+\end{enumerate}
+
+\[
+  (\omega _\alpha ^{2} - \omega _\beta ^{2}) (\mathbf{a}_\beta ^{T} M \mathbf{a}_\alpha ) = 0.
+\]
+
+Whenever $\omega$\_$\alpha$$^{2}$ $\ne$ $\omega$\_$\beta$$^{2}$ (and by Gram--Schmidt inside degenerate subspaces), $\mathbf{a}$\_$\beta$$^{T}$ M $\mathbf{a}$\_$\alpha$ = 0 and $\mathbf{a}$\_$\beta$$^{T}$ K $\mathbf{a}$\_$\alpha$ = 0. Normalizing each eigenvector so $\mathbf{a}$\_$\alpha$$^{T}$ M $\mathbf{a}$\_$\beta$ = $\delta$\_\{$\alpha$$\beta$\} and expanding $\eta$(t) = $\sum$\_$\alpha$ Q\_$\alpha$(t) $\mathbf{a}$\_$\alpha$ diagonalizes kinetic and potential energy simultaneously:
+
+\[
+  K_kin = \tfrac{1}{2}  \sum _{\alpha =1}^n \dot{Q}_\alpha ^{2},   U = \tfrac{1}{2}  \sum _{\alpha =1}^n \omega _\alpha ^{2} Q_\alpha ^{2}.
+\]
+
+Every coupled conservative system near equilibrium therefore decomposes into n completely independent harmonic oscillators Q̈\_$\alpha$ + $\omega$\_$\alpha$$^{2}$ Q\_$\alpha$ = 0---the algebraic backbone behind double pendulums (Chapter 17), crystal phonon branches (Chapters 31 and 40), and molecular infrared spectra.
+
+\end{proof}
+
 Where mechanical energy is not conserved---as in the clay trays and viscous air drag---the missing work is not destroyed. Mechanics stops at the boundary of the macroscopic coordinates; the missing joules reappear as thermal agitation of the clay and air, quantified by Joule's paddle-wheel experiments in the 1840s (Chapter~\ref{ch:22}).
 
 \section{Problems}
@@ -10998,8 +11047,35 @@ When a viscous incompressible stream of uniform speed U encounters a curved soli
 
 where L\_$\perp$ is the cross-stream projected width of the obstacle (L\_$\perp$ = D for a cylinder, or c sin $\alpha$ for a tilted foil). Computing such flows on a Cartesian staggered MAC grid without distorting the mesh uses an \emph{immersed signed-distance boundary}: the obstacle surface is defined implicitly by $\varphi$(x, y) = 0 (negative inside solid), velocity faces inside $\varphi$ $\le$ 0 are clamped to zero, and Chorin's discrete pressure projection enforces $\nabla$\_h $\cdot$ $\mathbf{v}$\textasciicircum{}\{n+1\} = 0 throughout the fluid exterior.
 
+\subsection{Turbulence, the Kolmogorov cascade, and Smagorinsky--Lilly LES}
+\label{sec:16:smagorinsky-les}
+
+As the Reynolds number Re = U L / $\nu$ climbs past 10$^{3}$, smooth vortex streets shatter into three-dimensional unsteady turbulence spanning a vast hierarchy of eddy sizes. In 1941 Andrei Kolmogorov deduced by dimensional scaling that kinetic energy injected at large integral scale L cascades nonlinearly without viscous loss through an \emph{inertial subrange} at constant dissipation rate $\varepsilon$ (units m$^{2}$/s$^{3}$) down to the tiny Kolmogorov dissipation length $\eta$\_K = ($\nu$$^{3}$ / $\varepsilon$)\textasciicircum{}\{1/4\} ∼ L Re\textasciicircum{}\{$-$3/4\}, producing the universal energy spectrum
+
+\begin{equation}
+  E(k) = C_K \varepsilon ^{2/3} k^{-5/3}   (L^{-1} \ll  k \ll  \eta _K^{-1}).
+  \label{eq:16:kolmogorov}
+\end{equation}
+
+Resolving every eddy down to $\eta$\_K in three dimensions (Direct Numerical Simulation, DNS) demands N \textasciitilde{} (L / $\eta$\_K)$^{3}$ ∼ Re\textasciicircum{}\{9/4\} grid cells---already exceeding 10$^{13}$ cells for a commercial aircraft wing. \emph{Large-Eddy Simulation (LES)} resolves the large energy-carrying eddies directly on a coarse grid of spacing $\Delta$ $\gg$ $\eta$\_K by spatially filtering Navier--Stokes, which introduces an unclosed subgrid-scale (SGS) stress tensor $\tau$\_\{ij\}\textasciicircum{}\{SGS\} = ū\_i ū\_j $-$ $\langle$u\_i u\_j$\rangle$\_$\Delta$ draining energy from resolved modes into unresolved scales. In 1963 Joseph Smagorinsky---extended by Douglas Lilly (1967)---closed $\tau$\_\{ij\}\textasciicircum{}\{SGS\} via an eddy-viscosity model governed by the local resolved strain-rate tensor S\_\{ij\} = $\tfrac{1}{2}$ ($\partial$ū\_i/$\partial$x\_j + $\partial$ū\_j/$\partial$x\_i) and its magnitude |S| = $\sqrt$(2 S\_\{ij\} S\_\{ij\}):
+
+\begin{equation}
+  \tau _{ij}^{SGS} - \tfrac{1}{3}  \delta _{ij} \tau _{kk}^{SGS} = -2 \nu _t S_{ij},   \nu _eff = \nu  + \nu _t = \nu  + (C_s \Delta )^{2} |S|,
+  \label{eq:16:smagorinsky}
+\end{equation}
+
+where the dimensionless Smagorinsky constant sits near C\_s $\approx$ 0.16--0.18 for homogeneous isotropic turbulence. Notice how cleanly (\ref{eq:16:smagorinsky}) respects physics: in smooth laminar flow or as the grid is refined ($\Delta$ $\to$ 0), $\nu$\_t = (C\_s $\Delta$)$^{2}$ |S| vanishes quadratically and exact Navier--Stokes returns; in high-Re shear layers where gradients steepen at the grid cutoff k\_$\Delta$ = $\pi$ / $\Delta$, $\nu$\_t rises locally just enough to dissipate the energy flux $\varepsilon$ arriving down the k\textasciicircum{}\{$-$5/3\} cascade without triggering numerical checkerboard blow-up (Figure~\ref{fig:16:smagorinsky-les}).
+
+\begin{figure}[htbp]
+  \centering
+  % SVG figure reference: ch16.smagorinsky_les_cascade
+  \fbox{\parbox{0.85\textwidth}{\centering\small Figure asset: \texttt{ch16.smagorinsky\_les\_cascade}}}
+  \caption{Kolmogorov k\textasciicircum{}\{$-$5/3\} inertial energy cascade (dashed) comparing fully resolved DNS dissipation at the molecular Kolmogorov wavenumber k\_$\eta$ against Smagorinsky--Lilly LES effective viscosity $\nu$\_eff = $\nu$ + (C\_s $\Delta$)$^{2}$ |S| truncating the cascade cleanly at the grid filter scale k\_$\Delta$ = $\pi$ / $\Delta$.}
+  \label{fig:16:smagorinsky-les}
+\end{figure}
+
 \begin{simnote}
-Curved signed-distance obstacles (\texttt{NacaAirfoilSDF}, \texttt{CircleSDF}, \texttt{STLMeshSDF} in \texttt{simulation/solvers/geometry.py}) couple directly to the 2D MAC Navier--Stokes projection solver (\texttt{simulation/solvers/fluid\_projection.py}). \texttt{worlds/flagships/KARMAN\_AIRFOIL\_VORTEX\_STREET.scene} evolves a 128 $\times$ 128 channel flow past a NACA 0016 airfoil tilted at 14$^\circ$ (Re $\approx$ 373), tracking total kinetic energy, enstrophy $\tfrac{1}{2}$ $\int$ $\omega$$^{2}$ dA, and discrete divergence $\|$$\nabla$\_h $\cdot$ $\mathbf{v}$$\|$\_$\infty$, alongside the lid-driven benchmark \texttt{worlds/flagships/NAVIER\_STOKES\_VORTEX\_CAVITY.scene}.
+Curved signed-distance obstacles (\texttt{NacaAirfoilSDF}, \texttt{CircleSDF}, \texttt{STLMeshSDF} in \texttt{simulation/solvers/geometry.py}) and optional Smagorinsky--Lilly LES subgrid eddy viscosity couple directly to the 2D MAC Navier--Stokes projection solver (\texttt{simulation/solvers/fluid\_projection.py}). \texttt{worlds/flagships/KARMAN\_AIRFOIL\_VORTEX\_STREET.scene} evolves a 128 $\times$ 128 channel flow past a NACA 0016 airfoil tilted at 14$^\circ$ (Re $\approx$ 373), tracking total kinetic energy, enstrophy $\tfrac{1}{2}$ $\int$ $\omega$$^{2}$ dA, and discrete divergence $\|$$\nabla$\_h $\cdot$ $\mathbf{v}$$\|$\_$\infty$, alongside the lid-driven benchmark \texttt{worlds/flagships/NAVIER\_STOKES\_VORTEX\_CAVITY.scene}.
 
 \end{simnote}
 

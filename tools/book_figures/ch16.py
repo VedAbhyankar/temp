@@ -367,3 +367,39 @@ from book_figures.part2_fluids import (  # noqa: E402
     fluids_tank_jets,
     fluids_upwind_pulses,
 )
+
+
+@functools.lru_cache(maxsize=None)
+def smagorinsky_les_cascade() -> str:
+    """Plot Kolmogorov k^(-5/3) inertial cascade vs molecular viscous and Smagorinsky-Lilly LES dissipation."""
+    from book_figures._late_plots import SERIES, plot_curves
+
+    # Dimensionless log10(k / k_0) from 0 to 3.2; Kolmogorov k_eta = 10^2.8, LES grid cutoff k_Delta = 10^1.8
+    k_eta = 10.0 ** 2.8
+    k_les = 10.0 ** 1.8
+    pts_kolm, pts_dns, pts_les = [], [], []
+    for i in range(160):
+        lk = 3.2 * i / 159.0
+        k = 10.0 ** lk
+        e_kolm = k ** (-5.0 / 3.0)
+        # Pao exponential dissipation spectrum for DNS and Smagorinsky-filtered LES
+        e_dns = e_kolm * math.exp(-1.5 * ((k / k_eta) ** (4.0 / 3.0)))
+        e_les = e_kolm * math.exp(-1.5 * ((k / k_les) ** (4.0 / 3.0)))
+        if e_dns > 1e-9:
+            pts_dns.append((lk, math.log10(e_dns)))
+        if e_les > 1e-9:
+            pts_les.append((lk, math.log10(e_les)))
+        pts_kolm.append((lk, math.log10(e_kolm)))
+    return plot_curves(
+        "ch16-smagorinsky-les",
+        "Kolmogorov k^(−5/3) cascade: DNS molecular cutoff vs Smagorinsky–Lilly LES cutoff",
+        "log₁₀(wavenumber k / k₀)",
+        "log₁₀ E(k) (arb. units)",
+        [
+            ("Inertial scaling E(k) ∝ k^(−5/3)", pts_kolm, SERIES[6], "4 3"),
+            ("Resolved DNS (molecular ν, k_η = 630)", pts_dns, SERIES[0], None),
+            ("Smagorinsky LES (ν_eff = ν + (C_s Δ)²|S|, k_Δ = 63)", pts_les, SERIES[1], None),
+        ],
+        x_bounds=(0.0, 3.2),
+        y_bounds=(-7.5, 0.5),
+    )

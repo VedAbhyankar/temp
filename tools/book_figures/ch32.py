@@ -57,3 +57,42 @@ def harmonic_eigenfunctions() -> str:
             (f"n = 2 (E = {evals[2]:.3f})", c2, SERIES[2], None),
         ],
     )
+
+
+@functools.lru_cache(maxsize=None)
+def barrier_transmission_resonances() -> str:
+    """Plot exact 1D square-barrier transmission T(E/V0) vs WKB below V0 and resonant peaks above V0."""
+    # Dimensionless barrier strength beta = a * sqrt(2 m V0) / hbar
+    def exact_t(eps: float, beta: float) -> float:
+        if eps <= 1e-6:
+            return 0.0
+        if abs(eps - 1.0) < 1e-6:
+            return 1.0 / (1.0 + 0.25 * beta * beta)
+        if eps < 1.0:
+            ka = beta * math.sqrt(1.0 - eps)
+            sh = math.sinh(min(ka, 50.0))
+            return 1.0 / (1.0 + (sh * sh) / (4.0 * eps * (1.0 - eps)))
+        qa = beta * math.sqrt(eps - 1.0)
+        sn = math.sin(qa)
+        return 1.0 / (1.0 + (sn * sn) / (4.0 * eps * (eps - 1.0)))
+
+    pts_b3, pts_b5, pts_wkb = [], [], []
+    for i in range(1, 220):
+        eps = 3.0 * i / 219.0
+        pts_b3.append((eps, exact_t(eps, 3.5)))
+        pts_b5.append((eps, exact_t(eps, 6.0)))
+        if eps < 0.995:
+            pts_wkb.append((eps, math.exp(-2.0 * 3.5 * math.sqrt(1.0 - eps))))
+    return plot_curves(
+        "ch32-barrier-resonances",
+        "1D square barrier transmission T(E/V₀): tunneling (E < V₀) and Ramsauer peaks (E > V₀)",
+        "incident energy ratio E / V₀",
+        "transmission probability T(E)",
+        [
+            ("Exact T(E), κ₀ a = 3.5", pts_b3, SERIES[0], None),
+            ("Exact T(E), κ₀ a = 6.0", pts_b5, SERIES[2], "4 3"),
+            ("WKB exp(−2 κ a), κ₀ a = 3.5", pts_wkb, SERIES[1], "2 2"),
+        ],
+        x_bounds=(0.0, 3.0),
+        y_bounds=(0.0, 1.05),
+    )

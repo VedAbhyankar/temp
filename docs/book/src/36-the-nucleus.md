@@ -250,6 +250,11 @@ The numbers reveal why a factor-of-two shift in Q_α transforms microseconds int
 
 The ratio of transmission probabilities is exp(87.98 − 32.29) = exp(55.69) = 1.53 × 10²⁴, matching the 10²⁴ ratio between the half-lives of ²³⁸U (4.47 × 10⁹ yr = 1.41 × 10¹⁷ s) and ²¹²Po (2.99 × 10⁻⁷ s) directly from first-principles quantum mechanics.
 
+::: figure gamow-geiger-nuttall-fig
+{{svg:ch35.gamow_geiger_nuttall}}
+Exact WKB Gamow tunneling curve log₁₀(t_{1/2} / s) versus the Coulomb parameter Z_d / √(Q_α / MeV) from {{num:eq:gamow-exact}} (blue line, evaluated at Z_d = 88, r₀ = 1.20 fm) overlaid with six measured alpha emitters spanning 24 orders of magnitude from ²¹²Po (0.30 μs) to ²³²Th (1.4 × 10¹⁰ yr).
+:::
+
 ## Radioactive decay chains and Bateman's rate equations {#sec:bateman}
 
 Because quantum tunnelling is a memoryless Poisson process, each radioactive nucleus of species k decays during an infinitesimal interval dt with constant probability λ_k dt, where λ_k = ln(2) / t_{1/2,k} is the *decay constant*. When a parent population N₁(t) decays into a daughter N₂(t), which itself decays into N₃(t) and onward down a serial chain, the populations obey the coupled linear first-order differential equations

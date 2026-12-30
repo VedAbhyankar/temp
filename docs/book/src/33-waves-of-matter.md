@@ -455,6 +455,11 @@ Three immediate checks confirm {{num:eq:tunnel}}:
    Even above the barrier (E > V₀), quantum reflection R = 1 − T is nonzero EXCEPT at the exact Fabry–Pérot half-wavelength resonances k' a = n π (n = 1, 2, ...), where sin(k' a) = 0 and T = 1 identically (the Ramsauer–Townsend transparency effect).
 :::
 
+::: figure barrier-resonances-fig
+{{svg:ch32.barrier_transmission_resonances}}
+Exact rectangular-barrier transmission probability T(E / V₀) from {{num:eq:tunnel}} for barrier strengths κ₀ a = 3.5 (blue) and κ₀ a = 6.0 (green dashed) contrasted with the WKB tunneling factor exp(−2 κ a) (red dotted). Below E = V₀, tunneling drops exponentially with √(1 − E/V₀); above E = V₀, quantum interference creates partial reflection interrupted by exact Ramsauer–Townsend transparency peaks (T = 1) whenever k' a = n π.
+:::
+
 ### The WKB semiclassical approximation and Gamow α-decay
 
 Real potential barriers — such as the Coulomb barrier confining an α-particle inside a uranium nucleus — are rarely rectangular. When V(x) varies slowly compared to the local de Broglie wavelength λ(x) = h / p(x), where p(x) = √(2 m (E − V(x))), we can solve {{num:eq:tise}} systematically in powers of ħ using the Wentzel–Kramers–Brillouin (WKB) method.

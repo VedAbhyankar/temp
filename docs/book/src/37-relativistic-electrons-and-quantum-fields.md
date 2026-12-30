@@ -183,11 +183,63 @@ E' φ = [(𝐩̂ − q 𝐀)² / (2 m) + q Φ − (q ħ / (2 m)) (𝛔 · 𝐁)]
 Comparing the magnetic interaction term −(q ħ / (2 m)) (𝛔 · 𝐁) = −2 (q / (2 m)) (𝐒̂ · 𝐁) against the general dipole energy −g (q / (2 m)) (𝐒̂ · 𝐁) establishes g = 2 directly from Lorentz invariance and minimal gauge coupling, without a single fitted constant.
 :::
 
+::: proof Manifest Lorentz covariance of the Dirac equation and conserved 4-current
+Multiply {{num:eq:dirac}} on the left by β / c and define the four Dirac gamma matrices γ⁰ = β and γ^k = β α_k (k = 1, 2, 3), which obey the covariant Clifford anticommutation algebra {γ^μ, γ^ν} = 2 η^{μν} I₄ with Minkowski metric η = diag(+1, −1, −1, −1). The Dirac equation condenses into the manifestly covariant form
+
+(i ħ γ^μ ∂_μ − m c) ψ(x) = 0.  {#eq:dirac-covariant}
+
+Under an infinitesimal proper Lorentz transformation x'^μ = Λ^μ_ν x^ν = (δ^μ_ν + ω^μ_ν) x^ν (with antisymmetric parameters ω_{μν} = −ω_{νμ}), the spinor transforms as ψ'(x') = S(Λ) ψ(x). Requiring (i ħ γ^μ ∂'_μ − m c) ψ'(x') = 0 for every solution of {{num:eq:dirac-covariant}} forces S(Λ) to satisfy the intertwining condition
+
+S(Λ)⁻¹ γ^μ S(Λ) = Λ^μ_ν γ^ν.
+
+Define the six spinor Lorentz generators Σ^{μν} = (i / 4) [γ^μ, γ^ν] and set S(Λ) = exp(−(i / 2) ω_{ρσ} Σ^{ρσ}) = I − (i / 2) ω_{ρσ} Σ^{ρσ} + O(ω²). Expand S⁻¹ γ^μ S to first order in ω:
+
+S⁻¹ γ^μ S = γ^μ + (i / 2) ω_{ρσ} [Σ^{ρσ}, γ^μ] + O(ω²).
+
+Using the Clifford algebra {γ^α, γ^β} = 2 η^{αβ} directly gives the commutator [γ^ρ γ^σ, γ^μ] = 2 η^{σμ} γ^ρ − 2 η^{ρμ} γ^σ, hence
+
+[Σ^{ρσ}, γ^μ] = i (η^{σμ} γ^ρ − η^{ρμ} γ^σ).
+
+Contracting with (i / 2) ω_{ρσ} (using ω_{ρσ} = −ω_{σρ}) produces
+
+S⁻¹ γ^μ S = γ^μ + ½ ω_{ρσ} (η^{ρμ} γ^σ − η^{σμ} γ^ρ) = γ^μ + ω^μ_ν γ^ν = Λ^μ_ν γ^ν,
+
+proving that {{num:eq:dirac-covariant}} is strictly Lorentz invariant in every inertial frame! Finally, define the Dirac adjoint ψ̄ = ψ† γ⁰ (which transforms as ψ̄' = ψ̄ S⁻¹ because γ⁰ (Σ^{μν})† γ⁰ = Σ^{μν}). Taking the Hermitian conjugate of {{num:eq:dirac-covariant}} yields ψ̄ (i ħ ∂_μ^{←} γ^μ + m c) = 0; subtracting it from {{num:eq:dirac-covariant}} multiplied on the left by ψ̄ eliminates m c and proves exact conservation of the Lorentz four-current j^μ = c ψ̄ γ^μ ψ:
+
+∂_μ (ψ̄ γ^μ ψ) = (∂_μ ψ̄) γ^μ ψ + ψ̄ γ^μ (∂_μ ψ) = (i m c / ħ) ψ̄ ψ − (i m c / ħ) ψ̄ ψ = 0.
+:::
+
 What of the negative-energy solutions E = −√(p² c² + m² c⁴) that still inhabit the lower two components of the four-spinor? Dirac initially pictured all negative-energy states as filled (the "Dirac sea"), so that a hole left behind when a negative-energy electron is promoted to positive energy behaves as a particle of identical mass m_e and opposite charge +e—the *positron*, discovered by Carl Anderson in cloud-chamber cosmic-ray tracks in 1932. Even before multiparticle creation enters, a sharp relativistic barrier exposes the breakdown of single-particle mechanics: when a positive-energy Dirac electron of energy E > m c² hits a one-dimensional electrostatic step V₀ > E + m c², its kinetic energy inside the barrier satisfies E − V₀ < −m c², matching directly onto propagating negative-energy states instead of decaying exponentially—*Klein tunnelling*, the wave-equation signature of electron–positron pair production in supercritical electric fields.
 
 ## Vacuum fluctuations: Casimir energy and the Lamb shift {#sec:vacuum}
 
 Both the indefinite Klein–Gordon density and Klein pair creation reveal that relativistic quantum mechanics is intrinsically a many-particle theory: fields, rather than single particles, are the primary dynamical variables. Quantizing a free electromagnetic or scalar field turns every independent spatial normal mode 𝐤 into a quantum harmonic oscillator of angular frequency ω_k = c |𝐤| with energy eigenvalues E_{k,n} = ħ ω_k (n_k + ½). Even in the vacuum state |0⟩ where every occupation number n_k = 0, every mode retains a non-zero zero-point energy ½ ħ ω_k.
+
+::: proof Canonical quantization of the free scalar Klein–Gordon field
+Take the real scalar Klein–Gordon Lagrangian density L = ½ (c⁻² (∂_t φ)² − |∇φ|² − (m c / ħ)² φ²) with conjugate field momentum π(𝐱, t) = ∂L / ∂(∂_t φ) = c⁻² ∂_t φ and Hamiltonian
+
+H = ∫ [½ c² π² + ½ |∇φ|² + ½ (m c / ħ)² φ²] d³x.
+
+Promote φ(𝐱, t) and π(𝐱, t) to Hermitian operators obeying the equal-time canonical commutation relations
+
+[φ̂(𝐱, t), π̂(𝐲, t)] = i ħ δ³(𝐱 − 𝐲),   [φ̂(𝐱, t), φ̂(𝐲, t)] = [π̂(𝐱, t), π̂(𝐲, t)] = 0.
+
+Expand both fields in plane-wave Fourier modes with dispersion ω_k = √(c² k² + (m c² / ħ)²):
+
+φ̂(𝐱, t) = ∫ [d³k / (2π)^{3/2}] √(ħ c² / (2 ω_k)) [a(𝐤) e^{i(𝐤·𝐱 − ω_k t)} + a†(𝐤) e^{−i(𝐤·𝐱 − ω_k t)}],
+
+π̂(𝐱, t) = (−i / c²) ∫ [d³k / (2π)^{3/2}] √(ħ c² ω_k / 2) [a(𝐤) e^{i(𝐤·𝐱 − ω_k t)} − a†(𝐤) e^{−i(𝐤·𝐱 − ω_k t)}].
+
+Inverting the Fourier integrals shows that the equal-time commutators are equivalent to the bosonic creation/annihilation algebra
+
+[a(𝐤), a†(𝐤')] = δ³(𝐤 − 𝐤'),   [a(𝐤), a(𝐤')] = [a†(𝐤), a†(𝐤')] = 0.
+
+Substituting the mode expansions into H and using ∫ e^{i(𝐤 + 𝐤')·𝐱} d³x = (2π)³ δ³(𝐤 + 𝐤') cancels all oscillating terms e^{±2 i ω_k t} identically, leaving
+
+Ĥ = ∫ d³k ħ ω_k [½ (a†(𝐤) a(𝐤) + a(𝐤) a†(𝐤))] = ∫ d³k ħ ω_k [a†(𝐤) a(𝐤) + ½ δ³(0)],
+
+where each discrete mode inside a box of volume V carries occupation number N(𝐤) = a†(𝐤) a(𝐤) (creating indistinguishable spin-0 quanta of energy ħ ω_k and momentum ħ 𝐤) plus the unavoidable vacuum zero-point energy ½ ħ ω_k!
+:::
 
 Summing ½ ħ ω_k over all modes in unbounded space diverges to infinity. In 1948, Hendrik Casimir asked a sharp operational question: what happens to the *difference* in zero-point energy when two parallel uncharged conducting plates are brought to a finite separation L inside a large cavity of total length D ≫ L? Conducting boundaries quantize the allowed standing-wave modes between the plates, shifting the discrete mode sum relative to the continuous unconfined spectrum. Although both bare sums diverge, their difference is finite, measurable, and completely independent of the high-frequency cutoff at which real metals turn transparent.
 
@@ -357,7 +409,30 @@ What unites QED, QCD, and the weak interaction into a single geometric principle
 
 [D_μ, D_ν] ψ = −i g F_{μν} ψ   ⇒   F_{μν}^a = ∂_μ A_ν^a − ∂_ν A_μ^a + g f^{abc} A_μ^b A_ν^c,  {#eq:ym-curvature}
 
-giving the Yang–Mills Lagrangian density L_YM = −¼ F_{μν}^a F^{a μν} + ψ̄ (i γ^μ D_μ − m) ψ. Unlike Maxwell's linear vacuum (where f^{abc} = 0), the cubic and quartic gluon self-couplings inside F_{μν}^a F^{a μν} drive the antiscreening behind asymptotic freedom.
+giving the Yang–Mills Lagrangian density L_YM = −¼ F_{μν}^a F^{a μν} + ψ̄ (i γ^μ D_μ − m) ψ.
+
+::: proof Explicit derivation of the Yang–Mills field strength and gauge transformation
+Apply D_μ = ∂_μ − i g A_μ twice to a smooth matter multiplet ψ(x) (with matrix A_μ = A_μ^a T^a):
+
+D_μ (D_ν ψ) = (∂_μ − i g A_μ)(∂_ν ψ − i g A_ν ψ)
+= ∂_μ ∂_ν ψ − i g (∂_μ A_ν) ψ − i g A_ν ∂_μ ψ − i g A_μ ∂_ν ψ − g² A_μ A_ν ψ.
+
+Subtract the swapped expression D_ν (D_μ ψ). The symmetric terms ∂_μ ∂_ν ψ and −i g (A_ν ∂_μ ψ + A_μ ∂_ν ψ) cancel identically, leaving a purely multiplicative matrix operator (no derivatives acting on ψ!):
+
+[D_μ, D_ν] ψ = [−i g (∂_μ A_ν − ∂_ν A_μ) − g² [A_μ, A_ν]] ψ.
+
+Expand the matrix commutator using [T^b, T^c] = i f^{bca} T^a = i f^{abc} T^a (totally antisymmetric structure constants):
+
+−g² [A_μ, A_ν] = −g² A_μ^b A_ν^c [T^b, T^c] = −i g² f^{abc} A_μ^b A_ν^c T^a.
+
+Factor out −i g T^a to read off the exact non-Abelian curvature tensor {{num:eq:ym-curvature}}:
+
+F_{μν}^a = ∂_μ A_ν^a − ∂_ν A_μ^a + g f^{abc} A_μ^b A_ν^c.
+
+Under a local gauge rotation ψ(x) ↦ U(x) ψ(x) with U(x) ∈ G, demanding D_μ (U ψ) ↦ U (D_μ ψ) fixes the connection transformation A_μ ↦ U A_μ U⁻¹ + (i / g) U ∂_μ U⁻¹, under which the curvature transforms *covariantly* as F_{μν} ↦ U F_{μν} U⁻¹ so that the trace tr(F_{μν} F^{μν}) = ½ F_{μν}^a F^{a μν} is strictly gauge-invariant!
+:::
+
+Unlike Maxwell's linear vacuum (where f^{abc} = 0), the cubic and quartic gluon self-couplings inside F_{μν}^a F^{a μν} drive the antiscreening behind asymptotic freedom.
 
 ::: proof Electroweak gauge-boson masses from spontaneous symmetry breaking
 Couple a complex scalar Higgs doublet Φ (hypercharge Y = ½) to an SU(2)_L × U(1)_Y gauge field (W_μ^a, B_μ) via D_μ Φ = (∂_μ − i g W_μ^a τ^a / 2 − i g' Y B_μ) Φ and potential V(Φ) = −μ_H² Φ† Φ + λ_H (Φ† Φ)². Minimizing V sets Φ† Φ = v² / 2 with v = √(μ_H² / λ_H) ≈ 246.22 GeV (determined from the Fermi muon-decay constant G_F = (√2 v²)⁻¹). Choosing unitary gauge Φ(x) = (0, (v + h(x)) / √2)ᵀ and evaluating |D_μ Φ|² at the vacuum expectation value Φ₀ = (0, v / √2)ᵀ yields

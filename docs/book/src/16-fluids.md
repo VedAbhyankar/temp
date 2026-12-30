@@ -416,8 +416,25 @@ St = f L_⊥ / U ≈ 0.20,  {#eq:strouhal}
 
 where L_⊥ is the cross-stream projected width of the obstacle (L_⊥ = D for a cylinder, or c sin α for a tilted foil). Computing such flows on a Cartesian staggered MAC grid without distorting the mesh uses an *immersed signed-distance boundary*: the obstacle surface is defined implicitly by φ(x, y) = 0 (negative inside solid), velocity faces inside φ ≤ 0 are clamped to zero, and Chorin's discrete pressure projection enforces ∇_h · 𝐯^{n+1} = 0 throughout the fluid exterior.
 
+### Turbulence, the Kolmogorov cascade, and Smagorinsky–Lilly LES {#sec:smagorinsky-les}
+
+As the Reynolds number Re = U L / ν climbs past 10³, smooth vortex streets shatter into three-dimensional unsteady turbulence spanning a vast hierarchy of eddy sizes. In 1941 Andrei Kolmogorov deduced by dimensional scaling that kinetic energy injected at large integral scale L cascades nonlinearly without viscous loss through an *inertial subrange* at constant dissipation rate ε (units m²/s³) down to the tiny Kolmogorov dissipation length η_K = (ν³ / ε)^{1/4} ∼ L Re^{−3/4}, producing the universal energy spectrum
+
+E(k) = C_K ε^{2/3} k^{−5/3}   (L⁻¹ ≪ k ≪ η_K⁻¹).  {#eq:kolmogorov}
+
+Resolving every eddy down to η_K in three dimensions (Direct Numerical Simulation, DNS) demands N ~ (L / η_K)³ ∼ Re^{9/4} grid cells—already exceeding 10¹³ cells for a commercial aircraft wing. *Large-Eddy Simulation (LES)* resolves the large energy-carrying eddies directly on a coarse grid of spacing Δ ≫ η_K by spatially filtering Navier–Stokes, which introduces an unclosed subgrid-scale (SGS) stress tensor τ_{ij}^{SGS} = ū_i ū_j − ⟨u_i u_j⟩_Δ draining energy from resolved modes into unresolved scales. In 1963 Joseph Smagorinsky—extended by Douglas Lilly (1967)—closed τ_{ij}^{SGS} via an eddy-viscosity model governed by the local resolved strain-rate tensor S_{ij} = ½ (∂ū_i/∂x_j + ∂ū_j/∂x_i) and its magnitude |S| = √(2 S_{ij} S_{ij}):
+
+τ_{ij}^{SGS} − ⅓ δ_{ij} τ_{kk}^{SGS} = −2 ν_t S_{ij},   ν_eff = ν + ν_t = ν + (C_s Δ)² |S|,  {#eq:smagorinsky}
+
+where the dimensionless Smagorinsky constant sits near C_s ≈ 0.16–0.18 for homogeneous isotropic turbulence. Notice how cleanly {{num:eq:smagorinsky}} respects physics: in smooth laminar flow or as the grid is refined (Δ → 0), ν_t = (C_s Δ)² |S| vanishes quadratically and exact Navier–Stokes returns; in high-Re shear layers where gradients steepen at the grid cutoff k_Δ = π / Δ, ν_t rises locally just enough to dissipate the energy flux ε arriving down the k^{−5/3} cascade without triggering numerical checkerboard blow-up ({{ref:fig:smagorinsky-les}}).
+
+::: figure smagorinsky-les
+{{svg:ch16.smagorinsky_les_cascade}}
+Kolmogorov k^{−5/3} inertial energy cascade (dashed) comparing fully resolved DNS dissipation at the molecular Kolmogorov wavenumber k_η against Smagorinsky–Lilly LES effective viscosity ν_eff = ν + (C_s Δ)² |S| truncating the cascade cleanly at the grid filter scale k_Δ = π / Δ.
+:::
+
 ::: sim
-Curved signed-distance obstacles (`NacaAirfoilSDF`, `CircleSDF`, `STLMeshSDF` in `simulation/solvers/geometry.py`) couple directly to the 2D MAC Navier–Stokes projection solver (`simulation/solvers/fluid_projection.py`). `worlds/flagships/KARMAN_AIRFOIL_VORTEX_STREET.scene` evolves a 128 × 128 channel flow past a NACA 0016 airfoil tilted at 14° (Re ≈ 373), tracking total kinetic energy, enstrophy ½ ∫ ω² dA, and discrete divergence ‖∇_h · 𝐯‖_∞, alongside the lid-driven benchmark `worlds/flagships/NAVIER_STOKES_VORTEX_CAVITY.scene`.
+Curved signed-distance obstacles (`NacaAirfoilSDF`, `CircleSDF`, `STLMeshSDF` in `simulation/solvers/geometry.py`) and optional Smagorinsky–Lilly LES subgrid eddy viscosity couple directly to the 2D MAC Navier–Stokes projection solver (`simulation/solvers/fluid_projection.py`). `worlds/flagships/KARMAN_AIRFOIL_VORTEX_STREET.scene` evolves a 128 × 128 channel flow past a NACA 0016 airfoil tilted at 14° (Re ≈ 373), tracking total kinetic energy, enstrophy ½ ∫ ω² dA, and discrete divergence ‖∇_h · 𝐯‖_∞, alongside the lid-driven benchmark `worlds/flagships/NAVIER_STOKES_VORTEX_CAVITY.scene`.
 :::
 
 Fluids close Part II's extension of Newton's equation across point masses, rigid solids, contacts, and continuous streams. Notice the accumulating friction in the method itself: every new constraint—hinged rods, sliding contacts, incompressible walls—demands its own clutter of reaction forces and boundary bookkeeping before motion can even be written down. Part III steps back to ask whether mechanics hides a single scalar principle that drops constraint forces automatically and turns every conservation law into a symmetry.

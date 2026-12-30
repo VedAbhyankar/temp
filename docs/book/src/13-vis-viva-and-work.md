@@ -405,6 +405,36 @@ Suppose 𝐪_* is a strict local minimum of U: there exists r₀ > 0 such that U
 
 The converse is famously subtle. If 𝐪_* is a non-degenerate saddle or maximum (where the Hessian D²U(𝐪_*) has a strictly negative eigenvalue), instability follows cleanly by Chetaev's theorem or linearization. For degenerate C^∞ potentials, however, Painlevé and Wintner constructed smooth functions—such as U(x) = −e^{−1/x²} cos(1/x) with U(0) = 0—that have infinitely many concentric potential wells accumulating at x = 0 so that x = 0 is *not* a local minimum yet remains Lyapunov stable because arbitrarily small wells trap nearby motions! Only for real-analytic potentials is the necessity of a local minimum expected (still a celebrated open problem in dimension n ≥ 3).
 
+### Small oscillations and normal-mode orthogonalization {#sec:normal-modes}
+
+Lagrange–Dirichlet guarantees that trajectories remain near a strict local minimum 𝐪_* of U; expanding the kinetic and potential energies to quadratic order around 𝐪_* reveals the exact geometry of those nearby motions. Shift coordinates to displacements η = 𝐪 − 𝐪_* (so ∇U(𝐪_*) = 0 and U(𝐪_*) = 0). Retaining leading non-zero terms yields two symmetric positive-definite n × n matrices—the constant mass matrix M_{ij} = M_{ij}(𝐪_*) and the stiffness (Hessian) matrix K_{ij} = ∂²U / (∂q_i ∂q_j) evaluated at 𝐪_*:
+
+K_kin ≈ ½ η̇ᵀ M η̇,   U ≈ ½ ηᵀ K η.
+
+Balancing kinetic and potential rates of change gives the linearized coupled equation of motion
+
+M η̈ + K η = 0.  {#eq:coupled-osc}
+
+Seeking synchronous harmonic solutions η(t) = 𝐚 cos(ω t + φ) turns {{num:eq:coupled-osc}} into the generalized symmetric eigenvalue problem
+
+(K − ω² M) 𝐚 = 0   ⟹   det(K − ω² M) = 0,  {#eq:secular}
+
+whose n real positive roots ω₁², …, ω_n² are the squared *normal-mode frequencies*.
+
+::: proof Real frequencies and M-orthogonality of normal modes
+Let (ω_α², 𝐚_α) and (ω_β², 𝐚_β) solve K 𝐚_α = ω_α² M 𝐚_α and K 𝐚_β = ω_β² M 𝐚_β.
+1. *Reality and positivity:* Take the Hermitian inner product of K 𝐚_α = ω_α² M 𝐚_α with 𝐚_α†: since M and K are real symmetric and positive definite, both 𝐚_α† K 𝐚_α > 0 and 𝐚_α† M 𝐚_α > 0 are strictly positive reals, forcing ω_α² = (𝐚_α† K 𝐚_α)/(𝐚_α† M 𝐚_α) > 0. Every eigenvector 𝐚_α may therefore be chosen purely real.
+2. *M-orthogonality:* Take the dot product of K 𝐚_α = ω_α² M 𝐚_α with 𝐚_βᵀ, and subtract the transpose of 𝐚_αᵀ (K 𝐚_β = ω_β² M 𝐚_β). Symmetry (Kᵀ = K, Mᵀ = M) makes 𝐚_βᵀ K 𝐚_α − 𝐚_αᵀ K 𝐚_β = 0 identically, leaving
+
+(ω_α² − ω_β²) (𝐚_βᵀ M 𝐚_α) = 0.
+
+Whenever ω_α² ≠ ω_β² (and by Gram–Schmidt inside degenerate subspaces), 𝐚_βᵀ M 𝐚_α = 0 and 𝐚_βᵀ K 𝐚_α = 0. Normalizing each eigenvector so 𝐚_αᵀ M 𝐚_β = δ_{αβ} and expanding η(t) = ∑_α Q_α(t) 𝐚_α diagonalizes kinetic and potential energy simultaneously:
+
+K_kin = ½ ∑_{α=1}^n Q̇_α²,   U = ½ ∑_{α=1}^n ω_α² Q_α².
+
+Every coupled conservative system near equilibrium therefore decomposes into n completely independent harmonic oscillators Q̈_α + ω_α² Q_α = 0—the algebraic backbone behind double pendulums (Chapter 17), crystal phonon branches (Chapters 31 and 40), and molecular infrared spectra.
+:::
+
 Where mechanical energy is not conserved—as in the clay trays and viscous air drag—the missing work is not destroyed. Mechanics stops at the boundary of the macroscopic coordinates; the missing joules reappear as thermal agitation of the clay and air, quantified by Joule's paddle-wheel experiments in the 1840s ({{ref:ch:22}}).
 
 ## Problems

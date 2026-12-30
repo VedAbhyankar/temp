@@ -257,6 +257,30 @@ g = ε₀ E × B = S/c².  {#eq:field-momentum}
 
 A field of light carries momentum along its direction of travel, its energy over c, and pushes what absorbs it.
 
+::: proof The Maxwell stress tensor and electromagnetic radiation pressure
+Begin with the Lorentz force density acting on charges and currents inside a volume: 𝐟 = ρ 𝐄 + 𝐉 × 𝐁. Eliminate the sources ρ and 𝐉 completely in favor of the fields using Gauss's law ρ = ε₀ (∇ · 𝐄) and the Ampère–Maxwell law 𝐉 = (1/μ₀) (∇ × 𝐁) − ε₀ ∂_t 𝐄:
+
+𝐟 = ε₀ (∇ · 𝐄) 𝐄 + (1 / μ₀) (∇ × 𝐁) × 𝐁 − ε₀ (∂_t 𝐄) × 𝐁.
+
+Apply the product rule to the field momentum density 𝐠 = ε₀ 𝐄 × 𝐁: ∂_t 𝐠 = ε₀ (∂_t 𝐄) × 𝐁 + ε₀ 𝐄 × (∂_t 𝐁). Substituting Faraday's law ∂_t 𝐁 = −∇ × 𝐄 turns −ε₀ (∂_t 𝐄) × 𝐁 into −∂_t 𝐠 − ε₀ 𝐄 × (∇ × 𝐄) = −∂_t 𝐠 + ε₀ (∇ × 𝐄) × 𝐄. Adding the vanishing term (1/μ₀) (∇ · 𝐁) 𝐁 = 0 renders the identity perfectly symmetric between 𝐄 and 𝐁:
+
+𝐟 + ∂_t 𝐠 = ε₀ [(∇ · 𝐄) 𝐄 + (∇ × 𝐄) × 𝐄] + (1 / μ₀) [(∇ · 𝐁) 𝐁 + (∇ × 𝐁) × 𝐁].
+
+Verify component by component using (∇ × 𝐕) × 𝐕 = (𝐕 · ∇) 𝐕 − ½ ∇(V²) that for any smooth vector field 𝐕,
+
+[(∇ · 𝐕) 𝐕 + (∇ × 𝐕) × 𝐕]_i = ∂_j (V_i V_j − ½ δ_{ij} V²).
+
+Therefore local momentum conservation takes the exact divergence form f_i + ∂g_i/∂t = ∂_j T_{ij}, where the symmetric *Maxwell stress tensor* is
+
+T_{ij} = ε₀ [E_i E_j + c² B_i B_j − ½ δ_{ij} (E² + c² B²)].  {#eq:maxwell-stress}
+
+Evaluate T_{xx} for a linearly polarized plane wave travelling along +x (E_y = c B_z, E_x = B_x = 0):
+
+T_{xx} = −½ ε₀ (E_y² + c² B_z²) = −u = −S / c.
+
+Integrating over a black absorbing surface at x = 0 (where fields vanish behind the wall) gives a steady inward *radiation pressure* P_rad = −⟨T_{xx}⟩ = ⟨S⟩ / c = I / c; for a perfect mirror reversing the wave's momentum completely, P_rad = 2 I / c. At Earth's orbit (solar irradiance I ≈ 1361 W/m²), sunlight exerts 4.54 μPa on a black plate and 9.08 μPa on a mirror—tiny on a desktop, yet measured directly with delicate torsion vanes in vacuum by Pyotr Lebedev (1901) and Ernest Nichols and Gordon Hull (1903), and strong enough to deflect comet dust tails away from the Sun and drive solar sails across interplanetary space.
+:::
+
 {{ref:ch:18}} found two slow charges whose magnetic forces were neither equal nor opposite, and promised the missing momentum to this chapter. [The third law fails and the field pays](preset:THIRD_LAW_FAILS_AND_THE_FIELD_PAYS) drives two charges of 1 μC at c/2 at right angles: q₂ at the origin moving along y, q₁ at (−1, 0) m moving along x, toward q₂. With F₀ = k q²/(1 m)² = 8.98755 mN, Heaviside's field, equation {{num:eq:heaviside}}, and B = v × E/c² give the forces. At q₁, which lies across q₂'s motion (ψ = 90°), q₂ pushes with γ F₀ = 10.3779 mN along −x, and q₂'s magnetic field there, crossed with q₁'s velocity, adds β² γ F₀ = 2.5945 mN along −y. At q₂, which lies ahead on q₁'s line of motion (ψ = 0), q₁ pushes with (1 − β²) F₀ = 6.7407 mN along +x, and q₁'s magnetic field is zero on that line. The scene reads the forces from the full retarded fields:
 
 | | On q₁, mN | On q₂, mN |

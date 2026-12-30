@@ -263,11 +263,24 @@ M_Ch = [ω₃ √(3 π) / 2] (ħ c / G)^{3/2} (μ_e m_u)^{−2}.  {#eq:chandra-e
 With ω₃ = 2.018 236 and μ_e = 2 (carbon–oxygen white dwarf), ω₃ √(3 π) / 2 = 3.0979, giving M_Ch = 1.456 M_⊙ (reduced slightly to ~1.40–1.44 M_⊙ by electrostatic lattice corrections and inverse beta decay).
 :::
 
-No electron-degenerate star heavier than M_Ch can support itself against self-gravity. When an accreting white dwarf approaches M_Ch, runaway carbon ignition detonates it as a Type Ia supernova—the standardized candle underlying cosmic distance-ladder measurements—or core collapse crushes electrons into protons via p + e⁻ → n + ν_e to form a neutron star supported by neutron degeneracy and repulsive nuclear forces, or beyond the Tolman–Oppenheimer–Volkoff ceiling (~2.2 M_⊙), a black hole. Hubble Space Telescope astrometry of the nearest white dwarf, Sirius B, measures M = 1.018 ± 0.011 M_⊙ (Bond et al. 2017), resting comfortably below M_Ch.
+No electron-degenerate star heavier than M_Ch can support itself against self-gravity.
+
+::: figure lane-emden-polytropes-fig
+{{svg:ch37.lane_emden_polytropes}}
+Numerical RK4 solutions of the Lane–Emden equation {{num:eq:lane-emden}} across polytropic indices n = 0 (uniform incompressible sphere, ξ₁ = √6), n = 1 (sin ξ / ξ, ξ₁ = π), n = 1.5 (non-relativistic degenerate white dwarf, ξ₁ = 3.654), and n = 3 (ultra-relativistic Chandrasekhar limit, ξ₁ = 6.897, ω₃ = 2.0182). Higher n produces steeper central concentration ρ_c / ρ̄ = ξ₁³ / (3 ω_n).
+:::
+
+Inside a neutron star, where the compactness parameter 2 G M / (R c²) reaches 0.3 to 0.5 and internal pressure P becomes comparable to rest energy density ρ c², Newtonian hydrostatic equilibrium {{num:eq:hydrostatic-star}} breaks down. Solving Einstein's field equations for a static, spherically symmetric interior metric ds² = −e^{2 Φ(r)} c² dt² + (1 − 2 G m(r)/(r c²))⁻¹ dr² + r² dΩ² yields the *Tolman–Oppenheimer–Volkoff (TOV) equation* (1939):
+
+dP/dr = −[G m(r) ρ(r) / r²] · [1 + P / (ρ c²)] · [1 + 4π r³ P / (m c²)] · [1 − 2 G m / (r c²)]⁻¹.  {#eq:tov}
+
+Look at all three relativistic correction factors multiplying Newton's −G m ρ / r²: every single one exceeds unity and points strictly *inward*! Pressure itself carries inertia (1 + P/(ρ c²)), pressure acts as an active source of gravity (1 + 4π r³ P/(m c²)), and spatial curvature amplifies the radial gradient (1 − 2 G m/(r c²))⁻¹. Consequently, raising central pressure to fight collapse eventually *increases* gravitational attraction faster than it resists compression—imposing an inescapable relativistic maximum mass M_TOV ≈ 2.1–2.3 M_⊙ above which even nuclear repulsion fails and collapse to a black hole becomes inevitable.
+
+When an accreting white dwarf approaches M_Ch, runaway carbon ignition detonates it as a Type Ia supernova—the standardized candle underlying cosmic distance-ladder measurements—or core collapse crushes electrons into protons via p + e⁻ → n + ν_e to form a neutron star supported by neutron degeneracy and repulsive nuclear forces, or beyond the Tolman–Oppenheimer–Volkoff ceiling (~2.2 M_⊙), a black hole. Hubble Space Telescope astrometry of the nearest white dwarf, Sirius B, measures M = 1.018 ± 0.011 M_⊙ (Bond et al. 2017), resting comfortably below M_Ch.
 
 ## Black hole shadows, multi-messenger mergers, and 3 + 1 spacetime evolution {#sec:compact}
 
-Beyond the neutron-star limit, matter disappears inside an event horizon and only curved vacuum spacetime remains. In the Schwarzschild geometry of Chapters 27 and 27, null geodesics (photons) with energy E and angular momentum L obey the radial orbit equation
+Beyond the neutron-star limit, matter disappears inside an event horizon and only curved vacuum spacetime remains. In the Schwarzschild geometry of Chapters 27 and 28, null geodesics (photons) with energy E and angular momentum L obey the radial orbit equation
 
 (dr/dλ)² + V_eff(r) = 1 / b²,   V_eff(r) = (1 − 2 G M / (r c²)) / r²,
 

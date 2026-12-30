@@ -79,6 +79,36 @@ The weak-field Zeeman shift is therefore ΔE = m_J g_J μ_B B₀. Evaluate {{num
 Electric dipole selection rules (Δm_J = 0, ±1) immediately produce 4 distinct lines for D₁ (²P_½ → ²S_½) and 6 distinct lines for D₂ (²P_3/2 → ²S_½)—matching Thomas Preston's anomalous Zeeman observations completely.
 :::
 
+### Spin–orbit coupling and Thomas precession's factor of ½ {#sec:spin-orbit-thomas}
+
+Even in zero external magnetic field, atomic energy levels split into fine-structure doublets (such as sodium's 589.0 / 589.6 nm yellow D lines and hydrogen's 2P_{3/2}–2P_{1/2} splitting) because the electron orbits inside the nucleus's static radial electric field 𝐄(𝐫) = −(1/e)(dV/dr) 𝐫̂. Transforming to the electron's instantaneous rest frame turns a pure electric field into a motional magnetic field that couples directly to the electron's spin magnetic moment 𝛍_s.
+
+::: proof Spin–orbit Hamiltonian and Thomas's relativistic factor of ½
+1. *Motional magnetic field in the electron's instantaneous rest frame:* By the Lorentz transformation of electromagnetic fields (Chapter 20 and Chapter 24), an observer moving at velocity 𝐯 (v ≪ c) through a static electric field 𝐄 sees an effective magnetic field 𝐁' = −(𝐯 × 𝐄) / c². Substituting the central-field force −e 𝐄 = −(dV/dr) 𝐫̂ (so 𝐄 = +(1 / (e r)) (dV/dr) 𝐫) and orbital angular momentum 𝐋 = 𝐫 × (m_e 𝐯) gives
+
+𝐁' = −[1 / (e m_e c² r)] (dV/dr) (m_e 𝐯 × 𝐫) = +[1 / (e m_e c² r)] (dV/dr) 𝐋.
+
+2. *Naive rest-frame dipole energy (too large by a factor of 2):* Coupling 𝛍_s = −(e / m_e) 𝐒 (with g_s = 2) to 𝐁' gives the interaction energy
+
+H_SO^{naive} = −𝛍_s · 𝐁' = +[1 / (m_e² c² r)] (dV/dr) (𝐋 · 𝐒).
+
+In late 1925, Goudsmit and Uhlenbeck realized to their dismay that H_SO^{naive} predicted *twice* the measured fine-structure splitting of hydrogen and alkali doublets!
+
+3. *Thomas precession (1926):* Llewellyn Thomas noticed the hidden relativistic trap: the electron's rest frame is *accelerating* (𝐚 ≠ 0), not inertial. As shown in special relativity, two consecutive non-collinear Lorentz boosts (from laboratory frame to velocity 𝐯, then to 𝐯 + 𝐚 dt) do *not* equal a single pure boost—their commutator produces a pure spatial Wigner rotation of the electron's rest axes relative to the laboratory frame at the *Thomas precession angular velocity*
+
+𝛚_T = −(γ − 1) (𝐯 × 𝐚) / v² ≈ −½ (𝐯 × 𝐚) / c²   (v ≪ c).
+
+This kinematic counter-rotation adds an inertial precession term 𝛚_T · 𝐒 to the laboratory Hamiltonian! Substituting Newton's law m_e 𝐚 = −(dV/dr) (𝐫 / r) gives
+
+𝛚_T · 𝐒 = −[1 / (2 m_e c²)] [𝐯 × (−(1 / (m_e r)) (dV/dr) 𝐫)] · 𝐒 = −[1 / (2 m_e² c² r)] (dV/dr) (𝐋 · 𝐒),
+
+cancelling *exactly half* of H_SO^{naive}! Adding both contributions yields the exact *spin–orbit Hamiltonian*:
+
+H_SO = H_SO^{naive} + 𝛚_T · 𝐒 = [1 / (2 m_e² c² r)] (dV/dr) (𝐋 · 𝐒).  {#eq:spin-orbit}
+
+Writing 𝐋 · 𝐒 = ½ (𝐉² − 𝐋² − 𝐒²) gives eigenvalue ½ ħ² [j(j + 1) − l(l + 1) − ¾] = +½ ħ² l for j = l + ½ and −½ ħ² (l + 1) for j = l − ½. For hydrogen's 2P doublet (V = −e²/(4π ε₀ r), radial expectation ⟨r⁻³⟩ = 1/(24 a₀³) in the 2p state), {{num:eq:spin-orbit}} yields ΔE(2P_{3/2} − 2P_{1/2}) = (α⁴ m_e c²) / 32 = 4.53 × 10⁻⁵ eV (10.95 GHz)—matching Sommerfeld's formula and precision spectroscopy exactly, and re-emerging automatically in Chapter 37 from the Foldy–Wouthuysen reduction of the Dirac equation!
+:::
+
 ::: figure zeeman-lande-fig
 {{svg:qm16.zeeman_splitting}}
 Normal Lorentz triplet (g_J = 1) contrasted with anomalous ²P_3/2 Zeeman splitting (g_J = 4/3), driven by the electron's g_s = 2 spin magnetic moment.

@@ -144,6 +144,30 @@ A function whose Laplacian is zero has no minimum in empty space: if the potenti
 A charge at the centre of a square of like charges sits at a saddle: held in the plane, pushed out across it. The probe's potential energy q φ, less its value at the centre, along x (blue), along the diagonal (green, dashed) and along z (pink), for +1 nC among four +1 μC charges at (±0.1, ±0.1, 0) m, from the engine's potentials summed (A11.4). In the plane the curves along x and along the diagonal nearly coincide near the centre, as the square's symmetry requires; at 1 cm the energy has risen 0.315 μJ in the plane and fallen 0.633 μJ across it.
 :::
 
+### The electrostatic multipole expansion {#sec:multipole}
+
+Viewed from a distance r much larger than the physical extent R of a localized charge distribution ρ(𝐫') (r ≫ R), the detailed geometry of the charges organizes cleanly into a descending hierarchy of inverse powers of r—monopole (1/r), dipole (1/r²), quadrupole (1/r³), and beyond.
+
+::: proof Derivation of the monopole, dipole, and traceless quadrupole potential
+Start from Coulomb's integral φ(𝐫) = (4π ε₀)⁻¹ ∫ [ρ(𝐫') / |𝐫 − 𝐫'|] d³r' and write r̂ = 𝐫 / r, u = r' / r ≪ 1, and cos γ = 𝐫̂ · 𝐫̂'. Factor out r from the denominator:
+
+1 / |𝐫 − 𝐫'| = (1 / r) (1 − 2 u cos γ + u²)^{−1/2}.
+
+Expand (1 + ε)^{−1/2} = 1 − ½ ε + ⅜ ε² + O(ε³) with ε = −2 u cos γ + u², collecting terms systematically through order u²:
+
+(1 − 2 u cos γ + u²)^{−1/2} = 1 + u cos γ + ½ u² (3 cos² γ − 1) + O(u³) = ∑_{ℓ=0}^∞ u^ℓ P_ℓ(cos γ),
+
+where P₀(x) = 1, P₁(x) = x, and P₂(x) = ½ (3 x² − 1) are the Legendre polynomials. Rewriting r' cos γ = 𝐫̂ · 𝐫' and r'² (3 cos² γ − 1) = ∑_{i,j} r̂_i r̂_j (3 x'_i x'_j − r'² δ_{ij}) and integrating term by term yields the *electrostatic multipole expansion*:
+
+φ(𝐫) = (1 / (4π ε₀)) [Q / r + (𝐩 · 𝐫̂) / r² + ½ ∑_{i,j} (Q_{ij} r̂_i r̂_j) / r³ + O(R³/r⁴)],  {#eq:multipole}
+
+where the total charge (monopole), electric dipole moment, and symmetric traceless quadrupole tensor are
+
+Q = ∫ ρ(𝐫') d³r',   𝐩 = ∫ 𝐫' ρ(𝐫') d³r',   Q_{ij} = ∫ (3 x'_i x'_j − r'² δ_{ij}) ρ(𝐫') d³r'.
+
+For an electrically neutral molecule (Q = 0, such as H₂O), the leading long-range potential is dipolar (φ ∝ 1/r², E ∝ 1/r³); for a symmetric linear molecule like CO₂ (Q = 0 and 𝐩 = 0), the leading interaction is quadrupolar (φ ∝ 1/r³, E ∝ 1/r⁴). Notice too that shifting the origin by 𝐚 shifts 𝐩 → 𝐩 − Q 𝐚, so the dipole moment is independent of origin if and only if the net charge Q vanishes.
+:::
+
 ## Currents and the magnetic field {#sec:currents}
 
 Hans Christian Ørsted's{{index:Ørsted, Hans Christian}} report of the effect is dated at Copenhagen on 21 July 1820. A wire joining the two ends of a battery, held straight and parallel above a compass needle, turned it: "If the distance of the uniting wire does not exceed three-quarters of an inch from the needle, the declination of the needle makes an angle of about 45°. If the distance is increased, the angle diminishes proportionally."[@oersted1820experiments, 274, 276] Within months the effect had numbers. André-Marie Ampère{{index:Ampère, André-Marie}} made two wires carrying currents act on each other in September 1820, and Jean-Baptiste Biot{{index:Biot, Jean-Baptiste}}, who had made the first measurements with Félix Savart{{index:Savart, Félix}}, laid a memoir on them before the Academy of Sciences on 30 October and 18 December 1820.[@ampere1826theorie, 84, 88, 141] Biot's textbook gave the result: the push of a long straight wire on a pole of the needle is "reciprocal to the distance", and Pierre-Simon Laplace{{index:Laplace, Pierre-Simon}} deduced from it that each slice of the wire acts as the inverse square of its distance.[Biot, Précis élémentaire de physique, 2nd ed., vol. 2, 122–123, as quoted in @ampere1826theorie, 84–85] Their history is {{ref:ch:19}}'s; this chapter needs only their result, in modern form, the {{define:Biot–Savart law}}: a short piece dl of a wire carrying the current I makes, at the offset r̂ r from it, the field
