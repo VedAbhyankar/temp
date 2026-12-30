@@ -1,0 +1,50 @@
+scene "Emergent Nonlinear Phi-4 Kink-Antikink Collision with Two-Way Probe Bodies"
+  description "Non-integrable relativistic 1+1D double-well phi^4 scalar field initialized as a colliding kink-antikink pair (built from exact smooth exponential domain walls) that radiates breathers and exchanges energy two ways with two anharmonic massive probe bodies via quadratic B-spline field sampling and velocity coupling."
+  no_evidence "first-principles non-integrable topological soliton-matter collision experiment"
+
+tier 17a
+
+let c0 = 8.0 m/s
+let k_f = 1.0 J/m
+let lam = 3.2 J/m^3
+let g_coup = 1.4 N
+let g_rad = 0.5 N s
+let k_p = 8.0 N/m
+
+axes 2
+step 0.004 s
+
+grid domain
+  domain from -5 m to 5 m
+  cells 96
+  boundary periodic
+  section 1 m^2
+
+field phi on domain
+  start ((exp(2.0 * (x + 1.5 m) / 0.65 m) - 1.0) / (exp(2.0 * (x + 1.5 m) / 0.65 m) + 1.0)) - ((exp(2.0 * (x - 1.5 m) / 0.65 m) - 1.0) / (exp(2.0 * (x - 1.5 m) / 0.65 m) + 1.0)) - 1.0
+  rate 1.6 1/s * exp(-((x + 1.5 m) / 0.65 m)^2) + 1.6 1/s * exp(-((x - 1.5 m) / 0.65 m)^2)
+
+density phi4_kink = 1/2 * k_f * (phi.t^2 / c0^2 - phi.x^2) - 1/4 * lam * (phi^2 - 1)^2
+
+body ProbeLeft
+  mass 0.9 kg
+  place (-1.4 m, 0.35 m)
+  velocity (0.3 m/s, -0.5 m/s)
+body ProbeRight
+  mass 1.1 kg
+  place (1.4 m, -0.25 m)
+  velocity (-0.25 m/s, 0.4 m/s)
+
+potential well_l = 1/2 * k_p * ProbeLeft.y^2
+potential well_r = 1/2 * k_p * ProbeRight.y^2
+potential pair_lk = 1/2 * 2.5 N/m * (ProbeLeft.y - ProbeRight.y)^2
+potential field_l = g_coup * ProbeLeft.y * phi(ProbeLeft)
+potential field_r = g_coup * ProbeRight.y * phi(ProbeRight)
+interaction rad_l = g_rad * ProbeLeft.v.y * phi(ProbeLeft)
+interaction rad_r = g_rad * ProbeRight.v.y * phi(ProbeRight)
+
+stop at 0.8 s
+
+ask e_total = phi.energy
+ask left_y = ProbeLeft.y at 0.8 s
+ask right_y = ProbeRight.y at 0.8 s

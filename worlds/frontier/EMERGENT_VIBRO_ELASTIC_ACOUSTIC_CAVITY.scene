@@ -1,0 +1,50 @@
+scene "Emergent Three-Way Vibro-Elastic Acoustic Cavity with Dual Microphones"
+  description "Multi-physics coupled PDE world combining a 2D Navier-Cauchy elastodynamic aluminum plate vibrating with coupled P and S waves, bidirectional vibro-acoustic coupling into a 2D FDTD acoustic room carved with an internal SDF Helmholtz resonator baffle, and two spatially separated virtual microphone probes recording calibrated differential pressure waveforms."
+  no_evidence "first-principles three-way multi-physics elastodynamic-acoustic-microphone coupling experiment"
+
+tier 10
+axes 2
+step 5.0e-6 s
+stop at 1.0e-3 s
+
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 1.0
+  material aluminum
+  boundary free
+  shear_ratio 0.45
+
+acoustic_box ResonatorHall
+  nx 24
+  ny 24
+  sound_speed 343.0
+  length 1.0
+  amplitude 2.0
+  boundary rigid
+  damping 1.5
+  obstacle_sdf "baffle 0.5 0.25 0.5 0.75 0.06"
+
+couple PlateToAir
+  source Plate
+  target ResonatorHall
+  mode two_way
+  strength 0.08
+
+microphone MicNear
+  target ResonatorHall
+  x 0.32
+  y 0.5
+  sample_rate 44100
+
+microphone MicFar
+  target ResonatorHall
+  x 0.76
+  y 0.5
+  sample_rate 44100
+
+ask plate_energy = Plate.energy
+ask hall_energy = ResonatorHall.energy
+ask near_peak = MicNear.peak_pressure
+ask far_rms = MicFar.rms_pressure
+ask couple_back = PlateToAir.energy

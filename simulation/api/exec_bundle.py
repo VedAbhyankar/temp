@@ -24,6 +24,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from typing import Any
@@ -313,6 +314,29 @@ def _write_trajectory_csv(frames: list[Any], out_path: Path) -> int:
     return len(frames)
 
 
+_FIELD_LABELS = {
+    "fluid_box": ("vorticity (1/s)", True),
+    "acoustic_box": ("pressure (Pa)", True),
+    "acoustic_3d": ("pressure midplane (Pa)", True),
+    "maxwell_fdtd": ("Ez (V/m)", True),
+    "elastic_solid": ("speed (m/s)", False),
+    "gpe_field": ("|psi|^2 density", False),
+    "plasma_mhd": ("By (T)", True),
+    "vlasov_plasma": ("f(x, v)", False),
+    "field_world": ("field amplitude", True),
+}
+
+
+def _extract_solid_mask(sol: Any, nx: int, ny: int) -> list[int] | None:
+    n = nx * max(1, ny)
+    for attr in ("solid_mask", "solid", "pec_mask"):
+        raw = getattr(sol, attr, None)
+        if raw is not None and len(raw) == n:
+            mask = [1 if bool(v) else 0 for v in raw]
+            return mask if any(mask) else None
+    return None
+
+
 def _frames_to_js_payload(frames: list[Any], scene: Any = None) -> dict[str, Any]:
     bodies: list[str] = []
     for fr in frames:
@@ -331,12 +355,42 @@ def _frames_to_js_payload(frames: list[Any], scene: Any = None) -> dict[str, Any
             else:
                 series[b].append([0.0, 0.0])
     field_anim: dict[str, Any] | None = None
+    fem_mesh: dict[str, Any] | None = None
     bloch_anim: dict[str, Any] | None = None
     bridge_anim: dict[str, Any] | None = None
-    if scene is not None and not bodies:
+    probes: list[list[Any]] = []
+    if scene is not None:
         gs_map = getattr(scene, "_general_solvers", None) or {}
         for gname, gs in gs_map.items():
             kind = getattr(gs, "kind", "field")
+            if kind == "microphone":
+                target_gs = gs_map.get(getattr(gs, "target", ""))
+                sol_t = getattr(target_gs, "solver", None) if target_gs is not None else None
+                lx = float(getattr(sol_t, "lx", getattr(target_gs, "length", 1.0)) or 1.0)
+                ly = float(getattr(sol_t, "ly", getattr(target_gs, "length", 1.0)) or 1.0)
+                probes.append([
+                    str(gname),
+                    round(float(getattr(gs, "x", 0.5)) / max(lx, 1e-12), 4),
+                    round(float(getattr(gs, "y", 0.5)) / max(ly, 1e-12), 4),
+                ])
+                continue
+            if kind == "fem_domain" and getattr(gs, "mesh", None) is not None and fem_mesh is None:
+                ff = getattr(gs, "field_frames", None) or [(0.0, list(getattr(gs, "u", ())))]
+                stride = max(1, len(ff) // 80)
+                sub = list(ff[::stride])
+                if ff and sub[-1] is not ff[-1]:
+                    sub.append(ff[-1])
+                fem_mesh = {
+                    "name": gname,
+                    "mode": str(getattr(gs, "mode", "poisson")),
+                    "length": float(getattr(gs, "length", 1.0)),
+                    "nodes": [[round(float(x), 5), round(float(y), 5)] for x, y in gs.mesh.nodes],
+                    "triangles": [[int(a), int(b), int(c)] for a, b, c in gs.mesh.triangles],
+                    "boundary_nodes": sorted(int(b) for b in gs.mesh.boundary_nodes),
+                    "times": [round(float(t), 6) for t, _ in sub],
+                    "frames": [[round(float(v), 6) for v in arr] for _, arr in sub],
+                }
+                continue
             if kind == "lindblad_system" and getattr(gs, "bloch_history", None) and bloch_anim is None:
                 bh = gs.bloch_history
                 bloch_anim = {
@@ -345,7 +399,8 @@ def _frames_to_js_payload(frames: list[Any], scene: Any = None) -> dict[str, Any
                     "bloch": [[round(float(r[1]), 4), round(float(r[2]), 4), round(float(r[3]), 4)] for r in bh],
                     "purity": [round(float(r[4]), 5) for r in bh],
                 }
-            elif kind == "bridge" and getattr(gs, "bridge_frames", None) and bridge_anim is None:
+                continue
+            if kind == "bridge" and getattr(gs, "bridge_frames", None) and bridge_anim is None:
                 bf = gs.bridge_frames
                 stride = max(1, len(bf) // 80)
                 sub = bf[::stride]
@@ -354,29 +409,432 @@ def _frames_to_js_payload(frames: list[Any], scene: Any = None) -> dict[str, Any
                     "bridge_kind": getattr(gs, "bridge_kind", "spring_wave"),
                     "frames": sub,
                 }
+                continue
             ff = getattr(gs, "field_frames", None)
             if ff and field_anim is None:
                 sol = getattr(gs, "solver", None)
                 nx = int(getattr(sol, "nx", getattr(gs, "nx", len(ff[0][1]))))
                 ny = int(getattr(sol, "ny", getattr(sol, "nv", getattr(gs, "ny", 1))))
                 stride = max(1, len(ff) // 80)
-                sub = ff[::stride]
+                sub = list(ff[::stride])
+                if sub[-1] is not ff[-1]:
+                    sub.append(ff[-1])
+                flabel, diverging = _FIELD_LABELS.get(kind, (kind, True))
                 field_anim = {
                     "name": gname,
                     "kind": kind,
+                    "field_label": flabel,
+                    "diverging": bool(diverging),
                     "nx": nx,
                     "ny": ny,
+                    "solid_mask": _extract_solid_mask(sol, nx, ny),
                     "times": [round(float(t), 6) for t, _ in sub],
                     "frames": [[round(float(v), 5) for v in arr[: nx * max(1, ny)]] for _, arr in sub],
                 }
+        if field_anim is None and fem_mesh is None:
+            for src_map in (getattr(scene, "_field_worlds", None) or {}, getattr(scene, "_equation_worlds", None) or {}):
+                for fname, fw in src_map.items():
+                    grid = getattr(fw, "grid", None)
+                    shape = list(getattr(grid, "shape", ()) or ()) if grid is not None else []
+                    n_pts = int(getattr(fw, "N", 0) or 0)
+                    if not shape or n_pts <= 0:
+                        continue
+                    nx = int(shape[0])
+                    ny = int(shape[1]) if len(shape) >= 2 else 1
+                    arr: list[float] = []
+                    comp_name = ""
+                    if hasattr(fw, "f") and hasattr(fw, "components") and fw.components:
+                        comp_name = str(fw.components[0])
+                        arr = [float(x) for x in fw.f[:n_pts]]
+                    elif hasattr(fw, "y") and hasattr(fw, "blocks") and fw.blocks:
+                        for bi, (bkind, cname) in enumerate(fw.blocks):
+                            if bkind == "value":
+                                comp_name = str(cname)
+                                arr = [float(x) for x in fw.y[bi * n_pts : (bi + 1) * n_pts]]
+                                break
+                    if arr:
+                        ff_fw = getattr(fw, "field_frames", None)
+                        if ff_fw:
+                            stride = max(1, len(ff_fw) // 48)
+                            sub_fw = list(ff_fw[::stride])
+                            if sub_fw[-1] is not ff_fw[-1]:
+                                sub_fw.append(ff_fw[-1])
+                            fw_times = [round(float(t_f), 6) for t_f, _ in sub_fw]
+                            fw_frames = [[round(float(v), 5) for v in fr[: nx * ny]] for _, fr in sub_fw]
+                        else:
+                            t_now = float(getattr(fw, "t", getattr(scene, "_time", 0.0)) or 0.0)
+                            fw_times = [round(t_now, 6)]
+                            fw_frames = [[round(v, 5) for v in arr[: nx * ny]]]
+                        field_anim = {
+                            "name": f"{fname}.{comp_name}" if comp_name else str(fname),
+                            "kind": "field_world",
+                            "field_label": comp_name or "field amplitude",
+                            "diverging": True,
+                            "nx": nx,
+                            "ny": ny,
+                            "solid_mask": None,
+                            "times": fw_times,
+                            "frames": fw_frames,
+                        }
+                        break
+                if field_anim is not None:
+                    break
+        if field_anim is not None and probes:
+            field_anim["probes"] = probes
     return {
         "bodies": bodies,
         "times": times,
         "series": series,
         "field_anim": field_anim,
+        "fem_mesh": fem_mesh,
         "bloch_anim": bloch_anim,
         "bridge_anim": bridge_anim,
     }
+
+
+def _color_thermal(t: float) -> tuple[int, int, int]:
+    """Perceptually clear thermal ramp: deep navy -> blue -> cyan -> amber -> pale gold."""
+    x = max(0.0, min(1.0, t))
+    stops = (
+        (0.00, (13, 18, 36)),
+        (0.28, (29, 78, 216)),
+        (0.55, (6, 182, 212)),
+        (0.80, (245, 158, 11)),
+        (1.00, (254, 240, 138)),
+    )
+    for k in range(len(stops) - 1):
+        t0, c0 = stops[k]
+        t1, c1 = stops[k + 1]
+        if x <= t1:
+            u = (x - t0) / max(1e-9, t1 - t0)
+            return (
+                int(c0[0] + u * (c1[0] - c0[0])),
+                int(c0[1] + u * (c1[1] - c0[1])),
+                int(c0[2] + u * (c1[2] - c0[2])),
+            )
+    return stops[-1][1]
+
+
+def _color_diverging(v: float) -> tuple[int, int, int]:
+    """Diverging ramp for signed fields: cyan-blue (-1) -> dark slate (0) -> amber-gold (+1)."""
+    x = max(-1.0, min(1.0, v))
+    if x >= 0.0:
+        return (int(18 + 237 * x), int(24 + 146 * x), int(40 + 18 * (1.0 - x)))
+    a = -x
+    return (int(18 + 38 * a), int(24 + 168 * a), int(40 + 215 * a))
+
+
+def _set_px(buf: bytearray, w: int, h: int, x: int, y: int, rgb: tuple[int, int, int]) -> None:
+    if 0 <= x < w and 0 <= y < h:
+        idx = (y * w + x) * 3
+        buf[idx] = rgb[0]
+        buf[idx + 1] = rgb[1]
+        buf[idx + 2] = rgb[2]
+
+
+def _draw_line(
+    buf: bytearray, w: int, h: int, x0: int, y0: int, x1: int, y1: int, rgb: tuple[int, int, int]
+) -> None:
+    dx = abs(x1 - x0)
+    dy = -abs(y1 - y0)
+    sx = 1 if x0 < x1 else -1
+    sy = 1 if y0 < y1 else -1
+    err = dx + dy
+    while True:
+        _set_px(buf, w, h, x0, y0, rgb)
+        if x0 == x1 and y0 == y1:
+            break
+        e2 = 2 * err
+        if e2 >= dy:
+            err += dy
+            x0 += sx
+        if e2 <= dx:
+            err += dx
+            y0 += sy
+
+
+def _fill_rect(
+    buf: bytearray, w: int, h: int, x0: int, y0: int, x1: int, y1: int, rgb: tuple[int, int, int]
+) -> None:
+    xa, xb = max(0, x0), min(w, x1)
+    ya, yb = max(0, y0), min(h, y1)
+    if xa >= xb or ya >= yb:
+        return
+    row_bytes = bytes(rgb) * (xb - xa)
+    for y in range(ya, yb):
+        start = (y * w + xa) * 3
+        buf[start : start + len(row_bytes)] = row_bytes
+
+
+def _draw_colorbar(buf: bytearray, w: int, h: int, x0: int, y0: int, bw: int, bh: int, diverging: bool) -> None:
+    for r in range(bh):
+        frac = 1.0 - r / max(1, bh - 1)
+        col = _color_diverging(2.0 * frac - 1.0) if diverging else _color_thermal(frac)
+        _fill_rect(buf, w, h, x0, y0 + r, x0 + bw, y0 + r + 1, col)
+
+
+def _draw_progress(buf: bytearray, w: int, h: int, frac: float) -> None:
+    _fill_rect(buf, w, h, 0, h - 4, w, h, (20, 28, 44))
+    _fill_rect(buf, w, h, 0, h - 4, int(w * max(0.0, min(1.0, frac))), h, (56, 189, 248))
+
+
+def _render_standalone_mp4(
+    frames_payload: dict[str, Any],
+    out_mp4: Path,
+    *,
+    fps: int = 24,
+    size: str = "640x360",
+    wav_path: Path | None = None,
+) -> tuple[bool, str]:
+    """Pure-Python RGB24 -> ffmpeg H.264 renderer (works identically from standalone pip wheel)."""
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        return False, "ffmpeg not found on PATH; use player.html for interactive playback + WebM recording"
+    try:
+        sw_s, sh_s = str(size).lower().split("x", 1)
+        out_w, out_h = int(sw_s), int(sh_s)
+    except Exception:  # noqa: BLE001
+        out_w, out_h = 640, 360
+    out_w = max(320, min(1280, out_w - (out_w % 2)))
+    out_h = max(180, min(720, out_h - (out_h % 2)))
+    # Rasterize internally at crisp compact resolution and upscale cleanly via ffmpeg bilinear filter
+    rw, rh = 320, 180
+    fps_use = max(12, min(30, int(fps)))
+
+    fem = frames_payload.get("fem_mesh")
+    fa = frames_payload.get("field_anim")
+    ba = frames_payload.get("bloch_anim")
+    br = frames_payload.get("bridge_anim")
+    bodies = frames_payload.get("bodies") or []
+    series = frames_payload.get("series") or {}
+    times = frames_payload.get("times") or []
+
+    if fem and fem.get("frames"):
+        raw_frames = fem["frames"]
+        n_total = max(72, len(raw_frames))
+    elif fa and fa.get("frames"):
+        raw_frames = fa["frames"]
+        n_total = max(72, min(120, len(raw_frames) * 2 if len(raw_frames) < 48 else len(raw_frames)))
+    elif ba and ba.get("bloch"):
+        n_total = max(72, min(120, len(ba["bloch"])))
+    elif br and br.get("frames"):
+        n_total = max(72, min(120, len(br["frames"])))
+    elif bodies and times:
+        n_total = max(72, min(120, len(times)))
+    else:
+        return False, "no renderable trajectory or field frames found"
+
+    cmd = [
+        ffmpeg, "-y",
+        "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{rw}x{rh}", "-r", str(fps_use), "-i", "pipe:0",
+    ]
+    has_audio = wav_path is not None and wav_path.is_file() and wav_path.stat().st_size > 44
+    if has_audio:
+        cmd.extend(["-i", str(wav_path)])
+    cmd.extend([
+        "-vf", f"scale={out_w}:{out_h}:flags=bilinear",
+        "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",
+    ])
+    if has_audio:
+        cmd.extend(["-af", "apad", "-c:a", "aac", "-b:a", "128k", "-shortest"])
+    cmd.extend(["-movflags", "+faststart", str(out_mp4)])
+
+    bg = bytes((6, 10, 20)) * (rw * rh)
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert proc.stdin is not None
+    def _emit_frame(frame_buf: bytearray) -> bool:
+        try:
+            proc.stdin.write(frame_buf)
+            return True
+        except BrokenPipeError:
+            return False
+    try:
+        if fem and fem.get("frames"):
+            nodes = fem["nodes"]
+            tris = fem["triangles"]
+            f_frames = fem["frames"]
+            length = max(1e-9, float(fem.get("length", 1.0)))
+            peak = max((abs(v) for fr in f_frames for v in fr), default=1e-9) or 1e-9
+            side = min(rw - 72, rh - 24)
+            ox = (rw - 24 - side) // 2
+            oy = (rh - 8 - side) // 2
+            sx_n = [ox + int(round((x / length) * side)) for x, _ in nodes]
+            sy_n = [oy + side - int(round((y / length) * side)) for _, y in nodes]
+            is_steady = len(f_frames) == 1
+            for k in range(n_total):
+                frac = k / max(1, n_total - 1)
+                f_idx = min(len(f_frames) - 1, int(round(frac * (len(f_frames) - 1))))
+                vals = f_frames[f_idx]
+                buf = bytearray(bg)
+                reveal_hi = (0.15 + 0.85 * frac) if is_steady else 1.0
+                for a, b, c in tris:
+                    ax, ay = sx_n[a], sy_n[a]
+                    bx, by = sx_n[b], sy_n[b]
+                    cx, cy = sx_n[c], sy_n[c]
+                    denom = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+                    if abs(denom) < 1e-9:
+                        continue
+                    va, vb, vc = vals[a], vals[b], vals[c]
+                    inv_d = 1.0 / denom
+                    xmin, xmax = max(0, min(ax, bx, cx)), min(rw - 1, max(ax, bx, cx))
+                    ymin, ymax = max(0, min(ay, by, cy)), min(rh - 1, max(ay, by, cy))
+                    for py in range(ymin, ymax + 1):
+                        for px in range(xmin, xmax + 1):
+                            l1 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) * inv_d
+                            l2 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) * inv_d
+                            l3 = 1.0 - l1 - l2
+                            if l1 >= -1e-4 and l2 >= -1e-4 and l3 >= -1e-4:
+                                u_val = (l1 * va + l2 * vb + l3 * vc) / peak
+                                if is_steady and abs(u_val) > reveal_hi:
+                                    rgb = (24, 34, 56)
+                                else:
+                                    rgb = _color_thermal(max(0.0, u_val))
+                                # Highlight subtle iso-contour bands
+                                if abs((abs(u_val) * 8.0) - round(abs(u_val) * 8.0)) < 0.045 and abs(u_val) > 0.04:
+                                    rgb = (min(255, rgb[0] + 55), min(255, rgb[1] + 55), min(255, rgb[2] + 55))
+                                _set_px(buf, rw, rh, px, py, rgb)
+                    _draw_line(buf, rw, rh, ax, ay, bx, by, (28, 38, 58))
+                    _draw_line(buf, rw, rh, bx, by, cx, cy, (28, 38, 58))
+                    _draw_line(buf, rw, rh, cx, cy, ax, ay, (28, 38, 58))
+                _draw_colorbar(buf, rw, rh, ox + side + 14, oy, 10, side, False)
+                _draw_progress(buf, rw, rh, frac)
+                if not _emit_frame(buf):
+                    break
+        elif fa and fa.get("frames"):
+            f_frames = fa["frames"]
+            nx = int(fa["nx"])
+            ny = int(fa["ny"])
+            diverging = bool(fa.get("diverging", True))
+            smask = fa.get("solid_mask")
+            probes = fa.get("probes") or []
+            peak = max((abs(v) for fr in f_frames for v in fr), default=1e-9) or 1e-9
+            inv_peak = 1.0 / peak
+            if ny > 1:
+                side = min(rw - 72, rh - 20)
+                ox = (rw - 24 - side) // 2
+                oy = (rh - 6 - side) // 2
+                for k in range(n_total):
+                    frac = k / max(1, n_total - 1)
+                    pos = frac * (len(f_frames) - 1)
+                    i0 = int(pos)
+                    i1 = min(len(f_frames) - 1, i0 + 1)
+                    alpha = pos - i0
+                    f0, f1 = f_frames[i0], f_frames[i1]
+                    buf = bytearray(bg)
+                    for py in range(side):
+                        gy_f = (1.0 - (py + 0.5) / side) * (ny - 1)
+                        j0 = max(0, min(ny - 1, int(gy_f)))
+                        j1 = min(ny - 1, j0 + 1)
+                        ty = gy_f - j0
+                        j_near = max(0, min(ny - 1, int(round(gy_f))))
+                        for px in range(side):
+                            gx_f = ((px + 0.5) / side) * (nx - 1)
+                            i_0 = max(0, min(nx - 1, int(gx_f)))
+                            i_1 = min(nx - 1, i_0 + 1)
+                            tx = gx_f - i_0
+                            i_near = max(0, min(nx - 1, int(round(gx_f))))
+                            if smask and smask[j_near * nx + i_near]:
+                                rgb = (71, 85, 105)
+                            else:
+                                c00 = f0[j0 * nx + i_0] * (1.0 - alpha) + f1[j0 * nx + i_0] * alpha
+                                c10 = f0[j0 * nx + i_1] * (1.0 - alpha) + f1[j0 * nx + i_1] * alpha
+                                c01 = f0[j1 * nx + i_0] * (1.0 - alpha) + f1[j1 * nx + i_0] * alpha
+                                c11 = f0[j1 * nx + i_1] * (1.0 - alpha) + f1[j1 * nx + i_1] * alpha
+                                val = (c00 * (1.0 - tx) + c10 * tx) * (1.0 - ty) + (c01 * (1.0 - tx) + c11 * tx) * ty
+                                norm_v = val * inv_peak
+                                rgb = _color_diverging(norm_v) if diverging else _color_thermal(max(0.0, norm_v))
+                            _set_px(buf, rw, rh, ox + px, oy + py, rgb)
+                    for _pname, px_n, py_n in probes:
+                        mx = ox + int(round(max(0.0, min(1.0, float(px_n))) * (side - 1)))
+                        my = oy + side - 1 - int(round(max(0.0, min(1.0, float(py_n))) * (side - 1)))
+                        _fill_rect(buf, rw, rh, mx - 2, my - 2, mx + 3, my + 3, (52, 211, 153))
+                    _draw_colorbar(buf, rw, rh, ox + side + 14, oy, 10, side, diverging)
+                    _draw_progress(buf, rw, rh, frac)
+                    if not _emit_frame(buf):
+                        break
+            else:
+                for k in range(n_total):
+                    frac = k / max(1, n_total - 1)
+                    f_idx = min(len(f_frames) - 1, int(round(frac * (len(f_frames) - 1))))
+                    arr = f_frames[f_idx]
+                    buf = bytearray(bg)
+                    mid_y = rh // 2
+                    _draw_line(buf, rw, rh, 20, mid_y, rw - 20, mid_y, (45, 58, 82))
+                    prev_pt = None
+                    for i, v in enumerate(arr):
+                        px = 20 + int(round((i / max(1, len(arr) - 1)) * (rw - 40)))
+                        py = mid_y - int(round((v * inv_peak) * (rh * 0.38)))
+                        if prev_pt is not None:
+                            _draw_line(buf, rw, rh, prev_pt[0], prev_pt[1], px, py, (96, 165, 250))
+                        prev_pt = (px, py)
+                    _draw_progress(buf, rw, rh, frac)
+                    if not _emit_frame(buf):
+                        break
+        elif ba and ba.get("bloch"):
+            bloch = ba["bloch"]
+            cx, cy, rad = rw // 2, rh // 2, 64
+            for k in range(n_total):
+                frac = k / max(1, n_total - 1)
+                idx = min(len(bloch) - 1, int(round(frac * (len(bloch) - 1))))
+                buf = bytearray(bg)
+                for ang_i in range(180):
+                    th = 2.0 * math.pi * ang_i / 180.0
+                    _set_px(buf, rw, rh, cx + int(rad * math.cos(th)), cy + int(rad * math.sin(th)), (51, 65, 85))
+                prev = None
+                for j in range(idx + 1):
+                    bx, _by, bz = bloch[j]
+                    pt = (cx + int(bx * rad), cy - int(bz * rad))
+                    if prev is not None:
+                        _draw_line(buf, rw, rh, prev[0], prev[1], pt[0], pt[1], (56, 189, 248))
+                    prev = pt
+                if prev is not None:
+                    _fill_rect(buf, rw, rh, prev[0] - 2, prev[1] - 2, prev[0] + 3, prev[1] + 3, (251, 191, 36))
+                _draw_progress(buf, rw, rh, frac)
+                if not _emit_frame(buf):
+                    break
+        else:
+            palette = [(96, 165, 250), (244, 114, 182), (52, 211, 153), (251, 191, 36), (167, 139, 250)]
+            xs = [pt[0] for b in bodies for pt in series.get(b, ())]
+            ys = [pt[1] for b in bodies for pt in series.get(b, ())]
+            min_x, max_x = (min(xs), max(xs)) if xs else (-1.0, 1.0)
+            min_y, max_y = (min(ys), max(ys)) if ys else (-1.0, 1.0)
+            span = max(max_x - min_x, max_y - min_y, 1e-6)
+            cx_w, cy_w = 0.5 * (min_x + max_x), 0.5 * (min_y + max_y)
+            sc = min(rw - 48, rh - 36) / (1.15 * span)
+            nt = max(1, len(times) - 1)
+            for k in range(n_total):
+                frac = k / max(1, n_total - 1)
+                idx = min(nt, int(round(frac * nt)))
+                buf = bytearray(bg)
+                for bi, b in enumerate(bodies):
+                    col = palette[bi % len(palette)]
+                    pts = series.get(b, ())
+                    prev = None
+                    for j in range(min(idx + 1, len(pts))):
+                        px = rw // 2 + int(round((pts[j][0] - cx_w) * sc))
+                        py = rh // 2 - int(round((pts[j][1] - cy_w) * sc))
+                        if prev is not None:
+                            _draw_line(buf, rw, rh, prev[0], prev[1], px, py, col)
+                        prev = (px, py)
+                    if prev is not None:
+                        _fill_rect(buf, rw, rh, prev[0] - 2, prev[1] - 2, prev[0] + 3, prev[1] + 3, col)
+                _draw_progress(buf, rw, rh, frac)
+                if not _emit_frame(buf):
+                    break
+        proc.stdin.close()
+        proc.stdin = None
+        _out, err = proc.communicate(timeout=60)
+    except Exception as exc:  # noqa: BLE001
+        try:
+            proc.kill()
+        except Exception:  # noqa: BLE001
+            pass
+        return False, f"standalone MP4 render failed: {exc}"
+    if proc.returncode == 0 and out_mp4.is_file() and out_mp4.stat().st_size > 0:
+        tag = " + audio" if has_audio else ""
+        return True, f"rendered {out_mp4.name} ({out_mp4.stat().st_size} bytes, pure-Python ffmpeg{tag})"
+    tail = (err.decode("utf-8", errors="replace") if err else "").strip().splitlines()
+    return False, f"ffmpeg failed: {tail[-1] if tail else proc.returncode}"
 
 
 def _build_player_html(
@@ -492,10 +950,19 @@ const DATA = {data_json};
 const PAL = ["#60a5fa","#f472b6","#34d399","#fbbf24","#a78bfa","#fb7185","#22d3ee"];
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 const scrub = document.getElementById("scrub"), clockLbl = document.getElementById("clockLbl");
+const FEM = DATA.fem_mesh || null;
 const FA = DATA.field_anim || null;
-const nFrames = FA ? FA.times.length : DATA.times.length;
+const BA = DATA.bloch_anim || null;
+const BR = DATA.bridge_anim || null;
+const nFrames = FEM ? FEM.times.length : (FA ? FA.times.length : (BA ? BA.times.length : (BR ? BR.frames.length : DATA.times.length)));
 scrub.max = Math.max(0, nFrames - 1);
 let idx = 0, playing = nFrames > 1;
+let globalPeak = 1e-9;
+if (FEM) {{
+  for (const fr of FEM.frames) for (let i = 0; i < fr.length; i++) if (Math.abs(fr[i]) > globalPeak) globalPeak = Math.abs(fr[i]);
+}} else if (FA) {{
+  for (const fr of FA.frames) for (let i = 0; i < fr.length; i++) if (Math.abs(fr[i]) > globalPeak) globalPeak = Math.abs(fr[i]);
+}}
 let minX=1e9, maxX=-1e9, minY=1e9, maxY=-1e9;
 for (const b of DATA.bodies) {{
   for (const pt of DATA.series[b]) {{
@@ -510,41 +977,129 @@ const pad = 64, scale = Math.min(cv.width - 2*pad, cv.height - 2*pad) / (1.15 * 
 const toX = x => cv.width*0.5 + (x - cx)*scale;
 const toY = y => cv.height*0.5 - (y - cy)*scale;
 
+function thermalRGB(t) {{
+  const x = Math.max(0, Math.min(1, t));
+  const stops = [[0,[13,18,36]],[0.28,[29,78,216]],[0.55,[6,182,212]],[0.8,[245,158,11]],[1,[254,240,138]]];
+  for (let i = 0; i < stops.length - 1; i++) {{
+    if (x <= stops[i+1][0]) {{
+      const u = (x - stops[i][0]) / (stops[i+1][0] - stops[i][0]);
+      const c0 = stops[i][1], c1 = stops[i+1][1];
+      return "rgb(" + Math.round(c0[0]+u*(c1[0]-c0[0])) + "," + Math.round(c0[1]+u*(c1[1]-c0[1])) + "," + Math.round(c0[2]+u*(c1[2]-c0[2])) + ")";
+    }}
+  }}
+  return "rgb(254,240,138)";
+}}
+
+function divRGB(v) {{
+  const x = Math.max(-1, Math.min(1, v));
+  if (x >= 0) return "rgb(" + Math.round(18+237*x) + "," + Math.round(24+146*x) + "," + Math.round(40+18*(1-x)) + ")";
+  const a = -x;
+  return "rgb(" + Math.round(18+38*a) + "," + Math.round(24+168*a) + "," + Math.round(40+215*a) + ")";
+}}
+
+function drawColorbar(x, y, bw, bh, diverging, peakLabel) {{
+  for (let r = 0; r < bh; r++) {{
+    const frac = 1 - r / Math.max(1, bh - 1);
+    ctx.fillStyle = diverging ? divRGB(2*frac - 1) : thermalRGB(frac);
+    ctx.fillRect(x, y + r, bw, 2);
+  }}
+  ctx.strokeStyle = "#475569"; ctx.lineWidth = 1; ctx.strokeRect(x, y, bw, bh);
+  ctx.fillStyle = "#cbd5e1"; ctx.font = "11px monospace";
+  ctx.fillText(peakLabel, x + bw + 8, y + 10);
+  ctx.fillText(diverging ? "0" : "0", x + bw + 8, y + bh * 0.5 + 4);
+  ctx.fillText(diverging ? "-" + peakLabel : "0", x + bw + 8, y + bh);
+}}
+
+function drawFemMesh(k) {{
+  const vals = FEM.frames[Math.min(k, FEM.frames.length - 1)] || [];
+  const side = Math.min(cv.width - 190, cv.height - 84);
+  const ox = (cv.width - side - 90) * 0.5, oy = (cv.height - side) * 0.5 + 10;
+  const L = Math.max(1e-9, FEM.length || 1);
+  const sx = x => ox + (x / L) * side;
+  const sy = y => oy + side - (y / L) * side;
+  ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 0.7;
+  for (const tri of FEM.triangles) {{
+    const [a, b, c] = tri;
+    const meanU = (vals[a] + vals[b] + vals[c]) / 3.0;
+    ctx.fillStyle = thermalRGB(meanU / globalPeak);
+    ctx.beginPath();
+    ctx.moveTo(sx(FEM.nodes[a][0]), sy(FEM.nodes[a][1]));
+    ctx.lineTo(sx(FEM.nodes[b][0]), sy(FEM.nodes[b][1]));
+    ctx.lineTo(sx(FEM.nodes[c][0]), sy(FEM.nodes[c][1]));
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }}
+  ctx.fillStyle = "#e2e8f0"; ctx.font = "13px monospace";
+  ctx.fillText(FEM.name + " (P1 FEM " + FEM.mode + ") V=" + FEM.nodes.length + " T=" + FEM.triangles.length, ox, oy - 12);
+  drawColorbar(ox + side + 20, oy, 16, side, false, globalPeak.toExponential(2));
+  const t = FEM.times[Math.min(k, FEM.times.length - 1)] || 0;
+  clockLbl.textContent = "t = " + t.toFixed(5) + " s";
+  scrub.value = k;
+}}
+
 function drawFieldFrame(k) {{
   const arr = FA.frames[Math.min(k, FA.frames.length - 1)] || [];
-  let peak = 1e-9;
-  for (let i = 0; i < arr.length; i++) if (Math.abs(arr[i]) > peak) peak = Math.abs(arr[i]);
+  const div = FA.diverging !== false;
   if (FA.ny > 1 && arr.length >= FA.nx * FA.ny) {{
-    const side = Math.min(cv.width - 120, cv.height - 80);
-    const ox = 0.5 * (cv.width - side), oy = 0.5 * (cv.height - side);
+    const side = Math.min(cv.width - 190, cv.height - 84);
+    const ox = (cv.width - side - 90) * 0.5, oy = (cv.height - side) * 0.5 + 10;
     const cw = side / FA.nx, ch = side / FA.ny;
+    const sm = FA.solid_mask || null;
     for (let j = 0; j < FA.ny; j++) {{
       for (let i = 0; i < FA.nx; i++) {{
-        const v = arr[j * FA.nx + i] / peak;
-        let r, g, b;
-        if (v >= 0) {{ r = Math.round(14 + 241 * v); g = Math.round(20 + 165 * v); b = Math.round(38 + 40 * (1 - v)); }}
-        else {{ const a = -v; r = Math.round(14 + 45 * a); g = Math.round(20 + 175 * a); b = Math.round(38 + 217 * a); }}
-        ctx.fillStyle = "rgb(" + r + "," + g + "," + b + ")";
-        ctx.fillRect(ox + i * cw, oy + (FA.ny - 1 - j) * ch, Math.ceil(cw), Math.ceil(ch));
+        const idxC = j * FA.nx + i;
+        if (sm && sm[idxC]) {{
+          ctx.fillStyle = "#475569";
+        }} else {{
+          const v = arr[idxC] / globalPeak;
+          ctx.fillStyle = div ? divRGB(v) : thermalRGB(Math.max(0, v));
+        }}
+        ctx.fillRect(ox + i * cw, oy + (FA.ny - 1 - j) * ch, Math.ceil(cw) + 0.5, Math.ceil(ch) + 0.5);
+      }}
+    }}
+    if (FA.probes) {{
+      for (const pr of FA.probes) {{
+        const px = ox + pr[1] * side, py = oy + (1 - pr[2]) * side;
+        ctx.fillStyle = "#34d399"; ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#f8fafc"; ctx.font = "11px monospace"; ctx.fillText(pr[0], px + 7, py - 5);
       }}
     }}
     ctx.strokeStyle = "#64748b"; ctx.strokeRect(ox, oy, side, side);
     ctx.fillStyle = "#e2e8f0"; ctx.font = "13px monospace";
-    ctx.fillText(FA.name + " (" + FA.kind + ") " + FA.nx + "x" + FA.ny, ox, oy - 10);
+    ctx.fillText(FA.name + " — " + (FA.field_label || FA.kind) + " (" + FA.nx + "x" + FA.ny + ")", ox, oy - 12);
+    drawColorbar(ox + side + 20, oy, 16, side, div, globalPeak.toExponential(2));
   }} else if (arr.length >= 2) {{
     const ox = 56, oy = 46, pw = cv.width - 112, ph = cv.height - 92;
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ox, oy+ph*0.5); ctx.lineTo(ox+pw, oy+ph*0.5); ctx.stroke();
     ctx.strokeStyle = "#60a5fa"; ctx.lineWidth = 2.4; ctx.beginPath();
     for (let i = 0; i < arr.length; i++) {{
       const px = ox + (i / (arr.length - 1)) * pw;
-      const py = oy + ph * 0.5 - (arr[i] / peak) * (ph * 0.42);
+      const py = oy + ph * 0.5 - (arr[i] / globalPeak) * (ph * 0.42);
       if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }}
     ctx.stroke();
     ctx.fillStyle = "#e2e8f0"; ctx.font = "13px monospace";
-    ctx.fillText(FA.name + " (" + FA.kind + ")", ox, oy - 10);
+    ctx.fillText(FA.name + " — " + (FA.field_label || FA.kind), ox, oy - 10);
   }}
   const t = FA.times[Math.min(k, FA.times.length - 1)] || 0;
   clockLbl.textContent = "t = " + t.toFixed(5) + " s";
+  scrub.value = k;
+}}
+
+function drawBlochFrame(k) {{
+  const cxB = cv.width * 0.36, cyB = cv.height * 0.52, rB = 160;
+  ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cxB, cyB, rB, 0, Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.2; ctx.beginPath();
+  for (let i = 0; i <= k && i < BA.bloch.length; i++) {{
+    const [bx, _by, bz] = BA.bloch[i];
+    const px = cxB + bx * rB, py = cyB - bz * rB;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }}
+  ctx.stroke();
+  const cur = BA.bloch[Math.min(k, BA.bloch.length - 1)];
+  ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(cxB + cur[0]*rB, cyB - cur[2]*rB, 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#e2e8f0"; ctx.font = "13px monospace";
+  ctx.fillText(BA.name + " Bloch (x, z)  purity=" + (BA.purity[Math.min(k, BA.purity.length-1)]||0).toFixed(4), 32, 34);
+  clockLbl.textContent = "t = " + (BA.times[Math.min(k, BA.times.length - 1)] || 0).toFixed(4) + " s";
   scrub.value = k;
 }}
 
@@ -553,7 +1108,9 @@ function drawFrame(k) {{
   ctx.strokeStyle = "#142038"; ctx.lineWidth = 1;
   for (let gx = 60; gx < cv.width; gx += 60) {{ ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, cv.height); ctx.stroke(); }}
   for (let gy = 60; gy < cv.height; gy += 60) {{ ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cv.width, gy); ctx.stroke(); }}
+  if (FEM) {{ drawFemMesh(k); return; }}
   if (FA) {{ drawFieldFrame(k); return; }}
+  if (BA) {{ drawBlochFrame(k); return; }}
   if (nFrames === 0) {{
     ctx.fillStyle = "#94a3b8"; ctx.font = "16px sans-serif";
     ctx.fillText("No 2D coordinate trajectory recorded (see Phase-Space Portrait & Solved Answers).", 40, cv.height/2);
@@ -973,13 +1530,13 @@ def solve_and_bundle(
     video_input_path = out / "video_input.json"
     video_input_path.write_text(json.dumps(video_input_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # Optional MP4 video via repo `tools/world.py render` when PySide6 + tools exist
+    # Optional MP4 video: prefer repo Qt renderer when film block exists, else pure-Python ffmpeg renderer
     film_path: Path | None = None
     existing_mp4 = out / "film.mp4"
     video_note = "skipped (--no-video)"
     if video and run_res.ok:
         repo_world_cli = Path(__file__).resolve().parents[2] / "tools" / "world.py"
-        if repo_world_cli.is_file():
+        if repo_world_cli.is_file() and film_meta["has_film_block"]:
             cmd = [
                 sys.executable,
                 str(repo_world_cli),
@@ -1000,11 +1557,19 @@ def solve_and_bundle(
             if proc.returncode == 0 and existing_mp4.is_file():
                 film_path = existing_mp4
                 video_note = f"rendered {existing_mp4.name} ({existing_mp4.stat().st_size} bytes)"
-            else:
-                tail = (proc.stderr or proc.stdout or "").strip().splitlines()
-                video_note = f"MP4 renderer unavailable ({tail[-1] if tail else 'no PySide6'}); use player.html for interactive playback + WebM recording"
-        else:
-            video_note = "standalone wheel install (no Qt renderer); use player.html for interactive playback + WebM recording"
+        if film_path is None:
+            ok_mp4, note_mp4 = _render_standalone_mp4(
+                frames_payload,
+                existing_mp4,
+                fps=fps,
+                size=size,
+                wav_path=wav_path if (wav_path is not None and wav_path.is_file()) else (
+                    (out / "soundtrack.wav") if (out / "soundtrack.wav").is_file() else None
+                ),
+            )
+            if ok_mp4 and existing_mp4.is_file():
+                film_path = existing_mp4
+            video_note = note_mp4
     elif existing_mp4.is_file():
         film_path = existing_mp4
         video_note = f"present {existing_mp4.name} ({existing_mp4.stat().st_size} bytes)"

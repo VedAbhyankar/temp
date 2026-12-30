@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import tempfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -286,6 +287,7 @@ class PrinciplesResult:
     text: str = ""
     reason: str = ""
     diagnostics: list[DiagnosticRecord] = field(default_factory=list)
+    assumptions: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return _json_clean(asdict(self))
@@ -750,13 +752,293 @@ def _with_temp_scene(source: str, file: str, folder: str | Path | None, fn):
         return fn(temp_path)
 
 
+_ASSUMPTION_ID_RE = re.compile(r"\bA\d+[a-z]?\.\d+\b")
+
+
+def _collect_registered_assumptions(form: Any, extra_ids: tuple[str, ...] | list[str] = ()) -> list[dict[str, Any]]:
+    """Collect deduplicated valid registered `A<tier>.<n>` entries from form defaults and extra IDs."""
+    by_id = {entry.id: entry for entry in assumption_registry.ASSUMPTIONS}
+    ordered: list[str] = []
+    seen: set[str] = set()
+
+    def _add(raw_id: Any) -> None:
+        if not raw_id:
+            return
+        for match in _ASSUMPTION_ID_RE.findall(str(raw_id)):
+            if match in by_id and match not in seen:
+                seen.add(match)
+                ordered.append(match)
+
+    for d in getattr(form, "defaults", ()) or ():
+        _add(getattr(d, "assumption", ""))
+    for eid in extra_ids:
+        _add(eid)
+    return [
+        {
+            "id": by_id[aid].id,
+            "title": str(by_id[aid].title),
+            "kind": str(by_id[aid].kind),
+            "statement": str(by_id[aid].statement),
+        }
+        for aid in ordered
+    ]
+
+
+def _general_principles_sections(form: Any, ran: Any) -> tuple[list[tuple[str, list[str]]], list[str]]:
+    """Build symbolic governing-equation, conservation, and assumption sections for non-ActionWorld programs."""
+    scene = getattr(ran, "scene", None)
+    gov_lines: list[str] = []
+    cons_lines: list[str] = []
+    extra_ids: list[str] = ["A0.7", "A0.11", "A0.49"]
+
+    fworlds = getattr(scene, "_field_worlds", None) or {}
+    for fname, fw in fworlds.items():
+        if hasattr(fw, "theory") and hasattr(fw, "grid"):
+            grid = fw.grid
+            comps = ", ".join(str(c) for c in getattr(fw, "components", ()))
+            lag_expr = str(getattr(fw.theory, "L", ""))
+            order = str(getattr(fw.theory, "order", "second"))
+            bodies = [getattr(b, "name", str(b)) for b in getattr(fw, "bodies", ())]
+            terms = getattr(fw, "terms", ()) or ()
+            method = str(getattr(fw, "method", "midpoint"))
+            gov_lines.append(f"{fname} (FieldWorld variational continuum):")
+            gov_lines.append(f"  Lagrangian density L = {lag_expr}")
+            gov_lines.append(f"  fields: [{comps}] (order in time: {order})")
+            gov_lines.append(
+                f"  grid: axes={grid.axes}, shape={list(grid.shape)}, boundary={grid.boundary}, "
+                f"domain={list(grid.lo)}..{list(grid.hi)}"
+            )
+            if bodies:
+                gov_lines.append(f"  coupled bodies ({len(bodies)}): {', '.join(bodies)} with {len(terms)} coupling/potential term(s)")
+            gov_lines.append(f"  variational integrator: {method} (quadratic B-spline deposit, two-way Euler-Lagrange)")
+            extra_ids.extend(["A10.1", "A10.33", "A10.34", "A10.35"])
+            try:
+                e_fin = float(fw.energy())
+                cons_lines.append(f"{fname}: final discrete Hamiltonian E = {e_fin:.8g}")
+            except Exception:  # noqa: BLE001
+                pass
+            if order == "first":
+                try:
+                    cons_lines.append(f"{fname}: final L2 norm = {float(fw.norm()):.8g}")
+                except Exception:  # noqa: BLE001
+                    pass
+        elif hasattr(fw, "equations") and hasattr(fw, "grid"):
+            grid = fw.grid
+            gov_lines.append(f"{fname} (FieldEquations method-of-lines PDE system):")
+            gov_lines.append(
+                f"  grid: axes={grid.axes}, shape={list(grid.shape)}, boundary={grid.boundary}, "
+                f"domain={list(grid.lo)}..{list(grid.hi)}"
+            )
+            for field_name, (ord_t, expr) in fw.equations.items():
+                lhs = f"{field_name}.tt" if ord_t == 2 else f"{field_name}.t"
+                gov_lines.append(f"  {lhs} = {expr}")
+            gov_lines.append(f"  integrator: {getattr(fw, 'method', 'rk4')} (Fornberg central differences)")
+            extra_ids.extend(["A10.37", "A10.38"])
+            largest = getattr(fw, "largest", None)
+            if largest is not None:
+                cons_lines.append(f"{fname}: von Neumann max |dt*lambda| = {float(largest):.4g}")
+            for field_name in fw.equations:
+                try:
+                    cons_lines.append(f"{fname}.{field_name}: final total = {float(fw.total(field_name)):.8g}, peak = {float(fw.peak(field_name)):.8g}")
+                except Exception:  # noqa: BLE001
+                    pass
+
+    eworlds = getattr(scene, "_equation_worlds", None) or {}
+    for ename, ew in eworlds.items():
+        if hasattr(ew, "equations") and hasattr(ew, "grid"):
+            grid = ew.grid
+            gov_lines.append(f"{ename} (FieldEquations method-of-lines PDE system):")
+            gov_lines.append(
+                f"  grid: axes={grid.axes}, shape={list(grid.shape)}, boundary={grid.boundary}, "
+                f"domain={list(grid.lo)}..{list(grid.hi)}"
+            )
+            for field_name, (ord_t, expr) in ew.equations.items():
+                lhs = f"{field_name}.tt" if ord_t == 2 else f"{field_name}.t"
+                gov_lines.append(f"  {lhs} = {expr}")
+            gov_lines.append(f"  integrator: {getattr(ew, 'method', 'rk4')} (Fornberg central differences)")
+            extra_ids.extend(["A10.37", "A10.38"])
+            largest = getattr(ew, "largest", None)
+            if largest is not None:
+                cons_lines.append(f"{ename}: von Neumann max |dt*lambda| = {float(largest):.4g}")
+            for field_name in ew.equations:
+                try:
+                    cons_lines.append(f"{ename}.{field_name}: final total = {float(ew.total(field_name)):.8g}, peak = {float(ew.peak(field_name)):.8g}")
+                except Exception:  # noqa: BLE001
+                    pass
+        else:
+            ind = str(getattr(ew, "independent", "time"))
+            diff_names = list(getattr(ew, "diff", ()) or ())
+            alg_names = list(getattr(ew, "alg", ()) or ())
+            gov_lines.append(f"{ename} (EquationWorld DAE/ODE system, independent={ind}):")
+            gov_lines.append(f"  differential variables ({len(diff_names)}): {', '.join(diff_names) or 'none'}")
+            if alg_names:
+                gov_lines.append(f"  algebraic variables ({len(alg_names)}): {', '.join(alg_names)}")
+            gov_lines.append("  integrator: Radau IIA implicit Runge-Kutta with symbolic Jacobian")
+            extra_ids.extend(["A10.41", "A10.42"])
+            trace = getattr(ew, "trace", ()) or ()
+            if trace:
+                cons_lines.append(f"{ename}: recorded {len(trace)} samples from s={trace[0][0]:.4g} to s={trace[-1][0]:.4g}")
+
+    gs_map = getattr(scene, "_general_solvers", None) or {}
+    for gname, gs in gs_map.items():
+        kind = str(getattr(gs, "kind", "general"))
+        sol = getattr(gs, "solver", None)
+        trace = getattr(gs, "trace", ()) or ()
+        if kind == "fem_domain":
+            mode = str(getattr(gs, "mode", "poisson"))
+            mesh = getattr(gs, "mesh", None)
+            nv = len(mesh.nodes) if mesh is not None else 0
+            nt = len(mesh.triangles) if mesh is not None else 0
+            nb = len(mesh.boundary_nodes) if mesh is not None else 0
+            kappa = float(getattr(gs, "diffusivity", 1.0))
+            if mode == "heat":
+                eq_txt = f"du/dt = div({kappa:g} grad u) with backward-Euler time stepping and Dirichlet BC u=0"
+            else:
+                eq_txt = f"min_u int (1/2 * {kappa:g} |grad u|^2 - f u) dOmega  =>  -div({kappa:g} grad u) = f, u=0 on boundary"
+            gov_lines.append(f"{gname} (fem_domain — P1 Galerkin Finite Elements):")
+            gov_lines.append(f"  weak form: {eq_txt}")
+            gov_lines.append(f"  mesh: Bowyer-Watson Delaunay, vertices={nv}, triangles={nt}, boundary_nodes={nb}, L={getattr(gs, 'length', 1.0):g} m")
+            if getattr(gs, "obstacle_sdf_spec", ""):
+                gov_lines.append(f"  SDF cutout: {gs.obstacle_sdf_spec}")
+            gov_lines.append("  linear solver: pure-Python Jacobi-preconditioned Conjugate Gradient")
+            extra_ids.extend(["A10.1", "A10.38"])
+            if trace:
+                cons_lines.append(f"{gname}: peak(u)={trace[-1][1]:.8g}, discrete L2 energy={trace[-1][2]:.8g}")
+        elif kind == "fluid_box":
+            nx = getattr(sol, "nx", "?")
+            ny = getattr(sol, "ny", "?")
+            nu = float(getattr(sol, "nu", 0.0))
+            bc = str(getattr(sol, "boundary", "cavity"))
+            cs = float(getattr(sol, "smagorinsky_cs", 0.0))
+            obs = int(getattr(gs, "obstacle_cells", 0))
+            gov_lines.append(f"{gname} (fluid_box — Incompressible Navier-Stokes Chorin Projection):")
+            gov_lines.append("  PDE: du/dt + (u . grad) u = -(1/rho) grad p + (nu + nu_t) lap(u),  div(u) = 0")
+            gov_lines.append("  variational note: Arnold volume-preserving geodesic + Rayleigh viscous density (rho*nu/2)|grad u|^2")
+            gov_lines.append(f"  discretization: MAC staggered grid {nx}x{ny}, boundary={bc}, nu={nu:g} m^2/s, Smagorinsky Cs={cs:g}, obstacle_cells={obs}")
+            if getattr(gs, "material", ""):
+                gov_lines.append(f"  material provenance: {gs.material}")
+            if getattr(gs, "obstacle_sdf_spec", ""):
+                gov_lines.append(f"  SDF obstacle: {gs.obstacle_sdf_spec}")
+            extra_ids.extend(["A10.38"])
+            if sol is not None and trace:
+                cons_lines.append(
+                    f"{gname}: KE {trace[0][1]:.6g} -> {trace[-1][1]:.6g} J, "
+                    f"enstrophy={trace[-1][2]:.6g} 1/s^2, max |div u|={float(sol.max_divergence()):.3e} 1/s"
+                )
+        elif kind in ("acoustic_box", "acoustic_3d"):
+            nx = getattr(sol, "nx", "?")
+            ny = getattr(sol, "ny", "?")
+            nz = getattr(sol, "nz", 1)
+            cmax = float(getattr(sol, "c_max", 343.0))
+            bc = str(getattr(sol, "boundary", "rigid"))
+            beta = float(getattr(sol, "nonlinearity_beta", 0.0))
+            obs = int(getattr(gs, "obstacle_cells", 0))
+            dim_s = f"{nx}x{ny}x{nz}" if kind == "acoustic_3d" else f"{nx}x{ny}"
+            gov_lines.append(f"{gname} ({kind} — First-Order Acoustic Pressure-Velocity FDTD):")
+            gov_lines.append("  PDE: rho dv/dt = -grad p,  dp/dt = -kappa div(v)  (action L = 1/2 rho |v|^2 - p^2/(2 kappa))")
+            gov_lines.append(f"  grid: {dim_s}, boundary={bc}, c_max={cmax:g} m/s, nonlinearity_beta={beta:g}, obstacle_cells={obs}")
+            if getattr(gs, "material", ""):
+                gov_lines.append(f"  material provenance: {gs.material}")
+            if getattr(gs, "obstacle_sdf_spec", ""):
+                gov_lines.append(f"  SDF obstacle: {gs.obstacle_sdf_spec}")
+            extra_ids.extend(["A10.38"])
+            if trace:
+                cons_lines.append(f"{gname}: acoustic energy {trace[0][2]:.6g} -> {trace[-1][2]:.6g} J, final probe p={trace[-1][1]:.6g} Pa")
+        elif kind == "maxwell_fdtd":
+            nx = getattr(sol, "nx", "?")
+            ny = getattr(sol, "ny", "?")
+            nz = getattr(sol, "nz", 1)
+            gov_lines.append(f"{gname} (maxwell_fdtd — Yee FDTD Maxwell Equations with optional Drude dispersion):")
+            gov_lines.append("  PDE: eps dE/dt = curl H - sigma E - J_p,  mu dH/dt = -curl E")
+            gov_lines.append(f"  grid: {nx}x{ny}x{nz}, boundary={getattr(sol, 'boundary', '?')}, obstacle_cells={int(getattr(gs, 'obstacle_cells', 0))}")
+            extra_ids.extend(["A10.38"])
+            if trace:
+                cons_lines.append(f"{gname}: EM energy {trace[0][2]:.6g} -> {trace[-1][2]:.6g} J")
+        elif kind == "elastic_solid":
+            gov_lines.append(f"{gname} (elastic_solid — 2D Navier-Cauchy Linear Elastodynamics):")
+            gov_lines.append("  PDE: rho dv/dt = div(sigma),  dsigma/dt = lambda (div v) I + mu (grad v + grad v^T)")
+            if sol is not None:
+                gov_lines.append(f"  grid: {sol.nx}x{sol.ny}, c_p={sol.c_p:.4g} m/s, c_s={sol.c_s:.4g} m/s")
+            extra_ids.extend(["A10.38"])
+            if trace:
+                cons_lines.append(f"{gname}: elastic energy {trace[0][2]:.6g} -> {trace[-1][2]:.6g} J")
+        elif kind == "gpe_field":
+            gov_lines.append(f"{gname} (gpe_field — Gross-Pitaevskii / TDSE Nonlinear Schrodinger Field):")
+            gov_lines.append("  PDE: i hbar psi_t = [-(hbar^2/2m) laplacian + V(x) + g |psi|^2] psi")
+            extra_ids.extend(["A10.38"])
+            if trace:
+                cons_lines.append(f"{gname}: norm {trace[0][2]:.8g} -> {trace[-1][2]:.8g}")
+        elif kind == "lindblad_system":
+            gov_lines.append(f"{gname} (lindblad_system — GKSL Open Quantum Master Equation):")
+            gov_lines.append("  equation: drho/dt = -i[H, rho] + sum_k (L_k rho L_k^dagger - 1/2 {L_k^dagger L_k, rho})")
+            if sol is not None:
+                cons_lines.append(f"{gname}: final purity={sol.purity():.6g}, von Neumann entropy={sol.entropy():.6g}")
+        elif kind == "plasma_mhd":
+            gov_lines.append(f"{gname} (plasma_mhd — 1D Conservative Ideal/Resistive MHD):")
+            gov_lines.append("  PDE: conservation of mass, momentum, magnetic induction, and total energy with div(B) = 0")
+            if trace:
+                cons_lines.append(f"{gname}: total energy {trace[0][2]:.6g} -> {trace[-1][2]:.6g} J")
+        elif kind == "vlasov_plasma":
+            gov_lines.append(f"{gname} (vlasov_plasma — 1D1V Semi-Lagrangian Vlasov-Poisson):")
+            gov_lines.append("  PDE: df/dt + v df/dx + (q/m) E df/dv = 0,  dE/dx = rho / eps_0")
+            if trace:
+                cons_lines.append(f"{gname}: E_field={trace[-1][1]:.6g} J, KE={trace[-1][2]:.6g} J")
+        elif kind == "dirac_field":
+            gov_lines.append(f"{gname} (dirac_field — 1+1D Relativistic Dirac Spinor Equation):")
+            gov_lines.append("  PDE: i hbar dpsi/dt = (-i hbar c alpha_x d/dx + beta m c^2 + V) psi")
+            if trace:
+                cons_lines.append(f"{gname}: spinor norm {trace[0][2]:.8g} -> {trace[-1][2]:.8g}")
+        elif kind == "eigen_well":
+            gov_lines.append(f"{gname} (eigen_well — Sturm-Liouville / Hartree-Fock Eigenproblem: {getattr(gs, 'well_kind', '')}):")
+            gov_lines.append("  equation: H psi_n = E_n psi_n")
+            if getattr(gs, "energies", None):
+                cons_lines.append(f"{gname}: eigenvalues = {[round(float(v), 6) for v in gs.energies[:4]]}")
+        elif kind == "rg_flow":
+            gov_lines.append(f"{gname} (rg_flow — Renormalization Group Beta-Function Flow: {getattr(gs, 'theory', '')}):")
+            gov_lines.append("  equation: d alpha / d ln(mu) = beta(alpha)")
+            cons_lines.append(f"{gname}: final coupling={getattr(gs, 'final_coupling', 0.0):.8g}, beta={getattr(gs, 'final_beta', 0.0):.6g}")
+        elif kind == "bssn_spacetime":
+            gov_lines.append(f"{gname} (bssn_spacetime — 3+1 ADM/BSSN Numerical Relativity Puncture Evolution)")
+            if trace:
+                cons_lines.append(f"{gname}: lapse_min={trace[-1][1]:.6g}, Hamiltonian constraint L2={trace[-1][2]:.6g}")
+        elif kind == "bridge":
+            gov_lines.append(f"{gname} (bridge — Discrete <-> Continuous Limit Comparison: {getattr(gs, 'bridge_kind', '')})")
+            if trace:
+                cons_lines.append(f"{gname}: final {gs.labels[0]}={trace[-1][1]:.6g}, {gs.labels[1]}={trace[-1][2]:.6g}")
+        elif kind == "microphone":
+            gov_lines.append(f"{gname} (microphone — Virtual Acoustic Probe on {getattr(gs, 'target', '?')} at ({getattr(gs, 'x', 0):.3g}, {getattr(gs, 'y', 0):.3g}, {getattr(gs, 'z', 0):.3g}) m, {getattr(gs, 'sample_rate', 44100)} Hz)")
+        elif kind == "couple":
+            mode_txt = "two-way bidirectional" if getattr(gs, "two_way", True) else f"opt-in one-way limit ({getattr(gs, 'limit_name', '')})"
+            gov_lines.append(f"{gname} (couple — {getattr(gs, 'source', '?')} <-> {getattr(gs, 'target', '?')}, {mode_txt}, strength={getattr(gs, 'strength', 0.0):g})")
+            cons_lines.append(f"{gname}: max measured back-reaction = {float(getattr(gs, 'measured_back_reaction', 0.0)):.6g}")
+        else:
+            gov_lines.append(f"{gname} ({kind})")
+
+    if not gov_lines:
+        methods = list(dict.fromkeys(c.method for c in getattr(form, "calls", ()) or ()))
+        tier_obj = getattr(form, "tier", None)
+        tier_str = getattr(tier_obj, "needed", None) or getattr(tier_obj, "stated", None) or "general"
+        gov_lines.append(f"Tier {tier_str} Scene simulation lowered to {len(getattr(form, 'calls', ()) or ())} call(s):")
+        if methods:
+            gov_lines.append("  calls: " + ", ".join(methods[:24]))
+
+    assumptions = _collect_registered_assumptions(form, extra_ids)
+    assump_lines = [f"{a['id']:<8} {a['kind']:<14} {a['title']}" for a in assumptions]
+    sections: list[tuple[str, list[str]]] = [("governing formulation", gov_lines)]
+    if cons_lines:
+        sections.append(("conservation and stability", cons_lines))
+    if assump_lines:
+        sections.append(("assumptions", assump_lines))
+    return sections, extra_ids
+
+
 def inspect_principles(
     source: str,
     *,
     file: str = "<inline>.scene",
     folder: str | Path | None = None,
 ) -> PrinciplesResult:
-    """Derive action principles, Noether symmetries, conservation drift, and active assumptions."""
+    """Derive action principles, governing PDE/weak forms, Noether checks, and active assumptions."""
     compiled = compile_scene(source, file=file, folder=folder)
     if not compiled.ok:
         return PrinciplesResult(
@@ -769,23 +1051,31 @@ def inspect_principles(
     form, world = language_action.through(form)
     if isinstance(world, str):
         world = language_principles._rows_world(form)
-    if world is None:
-        return PrinciplesResult(
-            ok=False,
-            file=file,
-            reason="the action IR holds no variational or equation representation for this program",
-        )
     ran = language_run.run(form)
     if not ran.ok:
         diags = [DiagnosticRecord.from_error(e) for e in ran.errors]
         return PrinciplesResult(ok=False, file=file, reason=diags[0].message if diags else "run failed", diagnostics=diags)
+    if world is None:
+        sections, extra_ids = _general_principles_sections(form, ran)
+        rendered = language_principles.text(sections)
+        assumptions = _collect_registered_assumptions(form, extra_ids)
+        return PrinciplesResult(
+            ok=True,
+            file=file,
+            sections={title: list(lines) for title, lines in sections},
+            text=rendered,
+            assumptions=assumptions,
+        )
     sections = language_principles.report(world, ran.scene, ran.names)
     rendered = language_principles.text(sections)
+    extra_ids = ["A0.7", "A0.11", "A0.49"] + _ASSUMPTION_ID_RE.findall(rendered)
+    assumptions = _collect_registered_assumptions(form, extra_ids)
     return PrinciplesResult(
         ok=True,
         file=file,
         sections={title: list(lines) for title, lines in sections},
         text=rendered,
+        assumptions=assumptions,
     )
 
 

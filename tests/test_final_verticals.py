@@ -375,3 +375,109 @@ elastic_solid Granite
     samples = struct.unpack(f"<{len(raw) // 2}h", raw)
     rms = math.sqrt(sum((s / 32767.0) ** 2 for s in samples) / max(1, len(samples)))
     assert rms > 0.05, rms
+
+
+def test_principles_all_solvers_and_emergent_worlds(tmp_path: Path) -> None:
+    fem_src = """
+scene "FEM Poisson Principles"
+tier 10
+axes 2
+step 0.05 s
+stop at 0.05 s
+fem_domain Plate
+  nx 6
+  ny 6
+  length 1.0
+  diffusivity 1.0
+  mode poisson
+  obstacle_sdf "circle 0.5 0.5 0.14"
+ask pk = Plate.peak
+"""
+    fluid_src = """
+scene "Fluid Principles"
+tier 10
+axes 2
+step 0.01 s
+stop at 0.05 s
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.02
+  lid_speed 1.0
+  obstacle_sdf "circle 0.5 0.5 0.12"
+ask ke = Cavity.energy
+"""
+    acoustic_src = """
+scene "Acoustic Principles"
+tier 10
+axes 2
+step 5.0e-5 s
+stop at 1.0e-3 s
+acoustic_box Hall
+  nx 18
+  ny 18
+  sound_speed 343.0
+  length 1.0
+  amplitude 1.5
+  boundary rigid
+microphone Mic
+  target Hall
+  x 0.65
+  y 0.5
+  sample_rate 44100
+ask pk = Mic.peak_pressure
+"""
+    for label, src in (
+        ("fem.scene", fem_src),
+        ("fluid.scene", fluid_src),
+        ("acoustic.scene", acoustic_src),
+    ):
+        princ = pe.inspect_principles(src, file=label)
+        assert princ.ok, (label, princ.reason)
+        assert "holds no variational" not in princ.text
+        assert len(princ.assumptions) >= 3, (label, princ.assumptions)
+
+    # V&V certificate HTML includes real registered assumptions & clean convergence note
+    cert_html = tmp_path / "vv20.html"
+    cert = pe.certify_scene(acoustic_src, file="acoustic.scene", report_path=cert_html)
+    assert cert["verdict"] == "CERTIFIED", cert
+    assert len(cert["assumptions"]) >= 3
+    html_txt = cert_html.read_text(encoding="utf-8")
+    assert "None logged" not in html_txt
+    assert "Governing Formulation" in html_txt
+
+    # Bundle video_input.json contains fem_mesh / field_anim with solid_mask + real MP4
+    fb = pe.solve_and_bundle(fem_src, tmp_path / "fem_b", file="fem.scene", video=True, fps=12, size="320x180")
+    assert fb["ok"], fb
+    import json
+    vin_fem = json.loads((tmp_path / "fem_b" / "video_input.json").read_text(encoding="utf-8"))
+    assert vin_fem["fem_mesh"] is not None
+    assert len(vin_fem["fem_mesh"]["triangles"]) > 10
+    assert (tmp_path / "fem_b" / "film.mp4").is_file()
+    assert (tmp_path / "fem_b" / "film.mp4").stat().st_size > 1000
+
+    flb = pe.solve_and_bundle(fluid_src, tmp_path / "fluid_b", file="fluid.scene", video=True, fps=12, size="320x180")
+    assert flb["ok"], flb
+    vin_fl = json.loads((tmp_path / "fluid_b" / "video_input.json").read_text(encoding="utf-8"))
+    assert vin_fl["field_anim"] is not None
+    assert vin_fl["field_anim"]["solid_mask"] is not None
+    assert sum(vin_fl["field_anim"]["solid_mask"]) > 0
+    assert (tmp_path / "fluid_b" / "film.mp4").is_file()
+    assert (tmp_path / "fluid_b" / "film.mp4").stat().st_size > 1000
+
+    # All 4 EMERGENT_*.scene worlds compile, run, pass phase_svg and inspect_principles
+    for wpath in (
+        "worlds/frontier/EMERGENT_TWO_FIELD_THREE_BODY_CHAOS.scene",
+        "worlds/frontier/EMERGENT_GRAY_SCOTT_TURING_2D.scene",
+        "worlds/frontier/EMERGENT_NONLINEAR_KINK_BREATHER_SCATTERING.scene",
+        "worlds/frontier/EMERGENT_VIBRO_ELASTIC_ACOUSTIC_CAVITY.scene",
+    ):
+        p = Path(wpath)
+        wsrc = p.read_text(encoding="utf-8")
+        princ_w = pe.inspect_principles(wsrc, file=str(p), folder=p.parent)
+        assert princ_w.ok, (wpath, princ_w.reason)
+        assert "holds no variational" not in princ_w.text
+        assert len(princ_w.assumptions) >= 3
+        ph = pe.phase_svg(wsrc, file=str(p), folder=p.parent)
+        assert ph["ok"] and ph["panels"] >= 1, (wpath, ph)
+

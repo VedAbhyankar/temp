@@ -1,0 +1,36 @@
+scene "Emergent 2D Gray-Scott Reaction-Diffusion Turing Morphogenesis"
+  description "Non-integrable coupled 2D nonlinear reaction-diffusion PDE system (zero closed-form solution) evolving autocatalytic activator-inhibitor chemistry u_t = Du lap(u) - k_r u v^2 + F(1 - u), v_t = Dv lap(v) + k_r u v^2 - (F + k) v from an asymmetric multi-seed perturbation on a periodic plate via method of lines."
+  no_evidence "first-principles nonlinear reaction-diffusion pattern formation experiment"
+
+tier 13b
+
+let Du = 2.0e-5 m^2/s
+let Dv = 1.0e-5 m^2/s
+let k_rxn = 1.0 1/s
+let feed = 0.038 1/s
+let kill = 0.060 1/s
+let depth = 1.0 m
+
+axes 2
+step 0.05 s
+
+grid plate
+  domain from (-0.15 m, -0.15 m) to (0.15 m, 0.15 m)
+  cells 24
+  boundary periodic
+  section depth
+
+field u on plate
+  start 1.0 - 0.50 * exp(-((x - 0.01 m)^2 + (y + 0.01 m)^2) / (2 * (0.025 m)^2)) - 0.35 * exp(-((x + 0.04 m)^2 + (y - 0.03 m)^2) / (2 * (0.022 m)^2))
+field v on plate
+  start 0.25 * exp(-((x - 0.01 m)^2 + (y + 0.01 m)^2) / (2 * (0.025 m)^2)) + 0.20 * exp(-((x + 0.04 m)^2 + (y - 0.03 m)^2) / (2 * (0.022 m)^2))
+
+equation rxn_u u.t = Du * (u.x.x + u.y.y) - k_rxn * u * v^2 + feed * (1 - u)
+equation rxn_v v.t = Dv * (v.x.x + v.y.y) + k_rxn * u * v^2 - (feed + kill) * v
+
+stop at 4.0 s
+
+ask u_total = u.total
+ask v_total = v.total
+ask u_peak = u.peak
+ask v_peak = v.peak

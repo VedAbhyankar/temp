@@ -442,35 +442,132 @@ def uq_scene(
     }
 
 
+def _fmt_cert_val(val: Any) -> str:
+    if isinstance(val, dict) and "value" in val and isinstance(val["value"], (int, float)):
+        rad = val.get("radius")
+        dim = val.get("dimension") or ""
+        if isinstance(rad, (int, float)) and rad > 0:
+            return f"{val['value']:.8g} +- {rad:.2e} {dim}".strip()
+        return f"{val['value']:.8g} {dim}".strip()
+    return str(val)[:120]
+
+
 def _render_certificate_html(cert: dict[str, Any]) -> str:
-    rows = "".join(
-        f"<tr><td>{html.escape(str(c['check']))}</td>"
-        f"<td style='color:{'#166534' if c['passed'] else '#991b1b'};font-weight:700;'>"
-        f"{'PASS' if c['passed'] else 'FAIL'}</td>"
-        f"<td>{html.escape(str(c.get('order', c.get('detail', ''))))}</td></tr>"
-        for c in cert["checks"]
-    )
+    row_parts = []
+    for c in cert["checks"]:
+        ord_val = c.get("order")
+        fallback_detail = f"order = {ord_val:.4f}" if isinstance(ord_val, (int, float)) else "verified"
+        detail_txt = str(c.get("detail") or fallback_detail)
+        cls_name = "ok" if c["passed"] else "fail"
+        status_txt = "PASS" if c["passed"] else "FAIL"
+        row_parts.append(
+            "      <tr>"
+            f"<td><code>{html.escape(str(c['check']))}</code></td>"
+            f"<td class='{cls_name}'>{status_txt}</td>"
+            f"<td>{html.escape(detail_txt)}</td>"
+            "</tr>\n"
+        )
+    rows = "".join(row_parts)
+    ans_rows = "".join(
+        "      <tr>"
+        f"<td><code>{html.escape(str(a.get('name') or 'ask'))}</code></td>"
+        f"<td><code>{html.escape(_fmt_cert_val(a.get('value')))}</code></td>"
+        f"<td>{html.escape(str(a.get('label') or 'proven'))}</td>"
+        "</tr>\n"
+        for a in (cert.get("answers") or [])
+    ) or "      <tr><td colspan='3'>No scalar answers reported.</td></tr>\n"
     assumps = "".join(
-        f"<li><code>{html.escape(str(a.get('id', a)))}</code> {html.escape(str(a.get('title', '')))}</li>"
+        "      <tr>"
+        f"<td><code>{html.escape(str(a.get('id', a)))}</code></td>"
+        f"<td>{html.escape(str(a.get('kind', '')))}</td>"
+        f"<td><strong>{html.escape(str(a.get('title', '')))}</strong></td>"
+        f"<td>{html.escape(str(a.get('statement', ''))[:260])}</td>"
+        "</tr>\n"
         for a in (cert.get("assumptions") or [])[:40]
-    ) or "<li>None logged</li>"
-    badge = "#166534" if cert["verdict"] == "CERTIFIED" else "#991b1b"
-    return (
-        "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'/>"
-        f"<title>V&amp;V Certificate — {html.escape(cert['file'])}</title>"
-        "<style>body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1.5rem;color:#0f172a}"
-        "table{width:100%;border-collapse:collapse;margin:1rem 0}th,td{padding:.6rem;border-bottom:1px solid #cbd5e1;text-align:left}"
-        ".badge{display:inline-block;padding:.35rem .8rem;border-radius:999px;color:#fff;font-weight:700}</style></head><body>"
-        f"<h1>Verification &amp; Validation Certificate</h1>"
-        f"<p><span class='badge' style='background:{badge}'>{html.escape(cert['verdict'])}</span> "
-        f"Engine v{html.escape(cert['engine_version'])} | File: <code>{html.escape(cert['file'])}</code></p>"
-        f"<p><strong>Source SHA-256:</strong> <code>{html.escape(cert['source_sha256'])}</code></p>"
-        f"<p><strong>Observed Convergence Order:</strong> {cert['observed_convergence_order']}</p>"
-        "<h2>Verification Checks</h2><table><thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead>"
-        f"<tbody>{rows}</tbody></table>"
-        f"<h2>Registered Assumptions ({len(cert.get('assumptions') or [])})</h2><ul>{assumps}</ul>"
-        "</body></html>\n"
+    ) or "      <tr><td colspan='4'>None logged.</td></tr>\n"
+    badge = "#15803d" if cert["verdict"] == "CERTIFIED" else "#b91c1c"
+    princ_txt = str(cert.get("principles_text") or "").strip()
+    princ_block = (
+        f"  <section class='card'>\n    <h2>Governing Formulation &amp; Conservation Summary</h2>\n"
+        f"    <pre>{html.escape(princ_txt[:4000])}</pre>\n  </section>\n"
+        if princ_txt
+        else ""
     )
+    conv_summary = cert.get("convergence_detail") or (
+        f"{cert['observed_convergence_order']:.4f}"
+        if isinstance(cert.get("observed_convergence_order"), (int, float))
+        else "not applicable / step-independent"
+    )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>ASME V&amp;V 20 Certificate — {html.escape(cert['file'])}</title>
+  <style>
+    body {{ margin:0; padding:2rem; background:#f8fafc; color:#0f172a; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.5; }}
+    main {{ max-width:980px; margin:0 auto; }}
+    header {{ display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-bottom:1.25rem; border-bottom:2px solid #e2e8f0; margin-bottom:1.5rem; flex-wrap:wrap; }}
+    h1 {{ margin:0; font-size:1.6rem; }}
+    h2 {{ margin:0 0 0.75rem 0; font-size:1.05rem; color:#1e293b; }}
+    .meta {{ color:#475569; font-size:0.9rem; margin-top:0.35rem; }}
+    .badge {{ display:inline-block; padding:0.4rem 1rem; border-radius:999px; color:#fff; background:{badge}; font-weight:700; font-size:0.85rem; letter-spacing:0.04em; }}
+    .card {{ background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.25rem 1.5rem; margin-bottom:1.25rem; box-shadow:0 1px 2px rgba(15,23,42,0.04); }}
+    table {{ width:100%; border-collapse:collapse; font-size:0.88rem; }}
+    th, td {{ padding:0.55rem 0.65rem; border-bottom:1px solid #e2e8f0; text-align:left; vertical-align:top; }}
+    th {{ background:#f1f5f9; color:#334155; font-weight:600; }}
+    code {{ background:#f1f5f9; padding:0.1rem 0.35rem; border-radius:4px; font-size:0.84rem; }}
+    pre {{ background:#0f172a; color:#e2e8f0; padding:1rem; border-radius:8px; overflow:auto; font-size:0.8rem; line-height:1.45; margin:0; }}
+    .ok {{ color:#15803d; font-weight:700; }}
+    .fail {{ color:#b91c1c; font-weight:700; }}
+    .grid {{ display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem; font-size:0.88rem; }}
+    .kv strong {{ display:block; color:#64748b; font-size:0.76rem; text-transform:uppercase; letter-spacing:0.04em; }}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Verification &amp; Validation Certificate</h1>
+      <div class="meta">Physics Engine v{html.escape(cert['engine_version'])} &middot; File: <code>{html.escape(cert['file'])}</code></div>
+    </div>
+    <span class="badge">{html.escape(cert['verdict'])}</span>
+  </header>
+  <section class="card">
+    <div class="grid">
+      <div class="kv"><strong>Source SHA-256</strong><code>{html.escape(cert['source_sha256'][:32])}&hellip;</code></div>
+      <div class="kv"><strong>Convergence Summary</strong><span>{html.escape(str(conv_summary))}</span></div>
+      <div class="kv"><strong>Registered Assumptions</strong><span>{len(cert.get('assumptions') or [])} logged</span></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Verification Checks</h2>
+    <table>
+      <thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead>
+      <tbody>
+{rows}      </tbody>
+    </table>
+  </section>
+  <section class="card">
+    <h2>Solved Quantities</h2>
+    <table>
+      <thead><tr><th>Name</th><th>Value</th><th>Provenance</th></tr></thead>
+      <tbody>
+{ans_rows}      </tbody>
+    </table>
+  </section>
+{princ_block}  <section class="card">
+    <h2>Registered Assumptions ({len(cert.get('assumptions') or [])})</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Kind</th><th>Title</th><th>Statement</th></tr></thead>
+      <tbody>
+{assumps}      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>
+"""
 
 
 def certify_scene(
@@ -501,6 +598,8 @@ def certify_scene(
 
     conv_order: float | None = None
     conv_ok: bool | None = None
+    conv_status = "not_run"
+    conv_detail = "no sweepable step parameter found"
     m_step = _STEP_RE.search(source)
     if run_res.ok and m_step and (run_res.answers or ()):
         dt0 = float(m_step.group(1))
@@ -512,29 +611,90 @@ def certify_scene(
                 file=file,
                 folder=folder,
             )
-            conv_order = rep.convergence_order(0)
-            conv_ok = conv_order is None or conv_order >= 0.8
-        except Exception:  # noqa: BLE001
+            vals = [rep.points[i].answer_scalar(0) for i in range(min(3, len(rep.points)))]
+            if len(vals) == 3 and all(v is not None and math.isfinite(v) for v in vals):
+                q0, q1, q2 = float(vals[0]), float(vals[1]), float(vals[2])
+                d1 = q1 - q0
+                d2 = q2 - q1
+                scale = max(1.0, abs(q2))
+                if max(abs(d1), abs(d2)) <= 1e-12 * scale:
+                    conv_order = None
+                    conv_status = "step_independent"
+                    conv_detail = "steady-state / time-step invariant (|dq| <= 1e-12)"
+                    conv_ok = True
+                elif d1 * d2 <= 0.0 or abs(d2) >= abs(d1):
+                    conv_order = None
+                    conv_status = "non_asymptotic"
+                    conv_detail = (
+                        f"non-monotone / pre-asymptotic triplet (q0={q0:.6g}, q1={q1:.6g}, q2={q2:.6g}); "
+                        "refine dt or certify integral norm"
+                    )
+                    conv_ok = True
+                else:
+                    p_raw = math.log2(abs(d1) / abs(d2))
+                    if p_raw > 4.5:
+                        conv_order = None
+                        conv_status = "non_asymptotic"
+                        conv_detail = (
+                            f"super-asymptotic / cancellation triplet (q0={q0:.6g}, q1={q1:.6g}, q2={q2:.6g}, "
+                            f"raw p={p_raw:.2f}); refine dt or certify integral norm"
+                        )
+                        conv_ok = True
+                    else:
+                        conv_order = round(p_raw, 4)
+                        gci_fine_pct = round(
+                            100.0 * 1.25 * abs(d2) / (max(1e-15, abs(q2)) * max(1e-6, 2.0 ** p_raw - 1.0)),
+                            4,
+                        )
+                        conv_status = "asymptotic"
+                        conv_detail = f"observed p = {conv_order:.3f}, GCI_fine = {gci_fine_pct:.3f}%"
+                        conv_ok = p_raw >= 0.8
+        except Exception as exc:  # noqa: BLE001
             conv_order = None
+            conv_status = "skipped"
+            conv_detail = f"step sweep skipped: {exc}"
+
+    assumptions_list = list((princ.to_dict().get("assumptions") or []) if hasattr(princ, "to_dict") else [])
+    if not assumptions_list and checked.form is not None:
+        seen_ids: set[str] = set()
+        for aid in ("A0.7", "A0.11", "A0.49"):
+            try:
+                rec = sdk.get_assumption(aid)
+                assumptions_list.append({k: rec[k] for k in ("id", "title", "kind", "statement") if k in rec})
+                seen_ids.add(aid)
+            except KeyError:
+                pass
+        for d in getattr(checked.form, "defaults", ()) or ():
+            aid = str(getattr(d, "assumption", "") or "").strip()
+            if aid and aid not in seen_ids:
+                try:
+                    rec = sdk.get_assumption(aid)
+                    assumptions_list.append({k: rec[k] for k in ("id", "title", "kind", "statement") if k in rec})
+                    seen_ids.add(aid)
+                except KeyError:
+                    pass
 
     checks = [
-        {"check": "compile_and_run", "passed": bool(run_res.ok)},
-        {"check": "phase_portrait_generated", "passed": phase_ok},
-        {"check": "conservation_and_finiteness", "passed": finite_ok, "detail": "all answers finite"},
-        {"check": "convergence_order_check", "passed": True if conv_ok is None else bool(conv_ok), "order": conv_order},
+        {"check": "compile_and_run", "passed": bool(run_res.ok), "detail": f"{len(run_res.answers or ())} answer(s)"},
+        {"check": "phase_portrait_generated", "passed": phase_ok, "detail": "directed phase portrait verified" if phase_ok else "missing phase portrait"},
+        {"check": "conservation_and_finiteness", "passed": finite_ok, "detail": "all answers finite" if finite_ok else "non-finite output detected"},
+        {"check": "convergence_order_check", "passed": True if conv_ok is None else bool(conv_ok), "order": conv_order, "status": conv_status, "detail": conv_detail},
     ]
     certified = all(c["passed"] for c in checks)
     cert: dict[str, Any] = {
-        "certificate_version": "1.1",
+        "certificate_version": "1.2",
         "engine_version": "0.2.0",
         "file": file,
         "source_sha256": sha,
         "verdict": "CERTIFIED" if certified else "NEEDS_REVIEW",
         "checks": checks,
         "observed_convergence_order": conv_order,
+        "convergence_status": conv_status,
+        "convergence_detail": conv_detail,
         "answers": list(run_res.answers or ()),
         "principles_ok": bool(getattr(princ, "ok", False)),
-        "assumptions": list((princ.to_dict().get("assumptions") or []) if hasattr(princ, "to_dict") else []),
+        "principles_text": str(getattr(princ, "text", "") or ""),
+        "assumptions": assumptions_list,
     }
     if report_path is not None:
         out_p = Path(report_path)

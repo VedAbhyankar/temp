@@ -542,6 +542,11 @@ class FieldEquations:
             done += chunk
             self.steps += chunk
             self.t += chunk * dt
+            if self.N <= 2500:
+                if not hasattr(self, "field_frames"):
+                    self.field_frames = []
+                if len(self.field_frames) < 48:
+                    self.field_frames.append((float(self.t), [float(v) for v in self.y[:self.N]]))
 
     def step(self, dt):
         self.run_steps(dt, 1)
