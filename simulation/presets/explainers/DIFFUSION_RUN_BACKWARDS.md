@@ -49,7 +49,7 @@ Bend A13a.0.2 back to positive: the same grid is refused at the call, naming A13
 ### Build it yourself
 
 ```python
-from mathematics.quantity import SECOND, decimal
+from mathematics.core.quantity import SECOND, decimal
 from simulation.grid_field import SQUARE_METRE_PER_SECOND
 from simulation.presets.tier13a_diffusion import DX, drop
 

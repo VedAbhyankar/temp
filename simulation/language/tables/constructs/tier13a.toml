@@ -43,8 +43,8 @@ dye_grid "Fluorescein grid"
 word = "flow"
 forms = ["flow <name>"]
 slots.name = { type = "text", required = true }
-slots.kind = { type = "word: taylor_green | cavity | channel | cylinder", required = false, default = "taylor_green", assumption = "A13a.2", words = { taylor_green = { tier = "13a", assumption = "A13a.2.1", engine = "taylor_green" }, cavity = { tier = "13a", assumption = "A13a.2.2", engine = "cavity" }, channel = { tier = "13a", assumption = "A13a.3.1", engine = "channel" }, cylinder = { tier = "13a", assumption = "A13a.5.1", engine = "cylinder" } } }
-slots.places = { type = "count", required = false, default = "32", assumption = "A13a.2" }
+slots.kind = { type = "word: taylor_green | cavity | channel | cylinder", required = false, default = "taylor_green", assumption = "A13a.2.1", words = { taylor_green = { tier = "13a", assumption = "A13a.2.1", engine = "taylor_green" }, cavity = { tier = "13a", assumption = "A13a.2.2", engine = "cavity" }, channel = { tier = "13a", assumption = "A13a.3.1", engine = "channel" }, cylinder = { tier = "13a", assumption = "A13a.5.1", engine = "cylinder" } } }
+slots.places = { type = "count", required = false, default = "32", assumption = "A13a.2.1" }
 slots.reynolds = { type = "number", required = false, assumption = "A13a.2.2" }
 slots.lid = { type = "quantity m/s", required = false, assumption = "A13a.2.2" }
 slots.tick = { type = "quantity s", required = false, assumption = "A13a.1.1" }
@@ -54,7 +54,7 @@ slots.tolerance = { type = "number", required = false, assumption = "A13a.2.1" }
 phase = 3
 once = false
 tier = "13a"
-assumption = "A13a.2"
+assumption = "A13a.2.1"
 calls = [
   { method = "add_flow", args = { name = "name", kind = "kind", n = "places", Re = "reynolds", lid = "lid", dt = "tick", nu = "viscosity", diameter = "diameter", tolerance = "tolerance" } },
 ]

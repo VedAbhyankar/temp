@@ -33,7 +33,7 @@ Move the mirror to 10 m: the round trip falls to 66.73 ns, and the same 0.598 pe
 ### Build it yourself
 
 ```python
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 from simulation.presets.tier11d import at, colours, heading
 
 scene.set_step_size(decimal("1e-9", SECOND))

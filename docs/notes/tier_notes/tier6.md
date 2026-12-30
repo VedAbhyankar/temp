@@ -424,8 +424,8 @@ $E = \frac{1}{2} \omega  \cdot  I \omega$.
 
 Three angles meet a singularity where two of their axes line up. A unit quaternion $q = (s, u)$ has none. It turns a
 vector of the body's frame into the scene's as v + 2 s (u × v) + 2 u × (u × v), and it changes as
-$\dot{q} = \frac{1}{2} q (0, \omega)$ (A6.17). A$ step of Runge and Kutta leaves $|q|^2
-a$ little off 1: each step checks the drift is within $10^{-9}$ and divides q by its length. The racket's flip needs 1 ms steps. Its spin reaches 16.4 rad/s, (12.49, 0, −10.60) rad/s where the spin about the strings' axis passes zero, and at 5 ms the drift passes $10^{-9}$
+$\dot{q} = \frac{1}{2} q (0, \omega)$ (A6.17). A step of Runge and Kutta leaves $|q|^2$
+a little off 1: each step checks the drift is within $10^{-9}$ and divides q by its length. The racket's flip needs 1 ms steps. Its spin reaches 16.4 rad/s, (12.49, 0, −10.60) rad/s where the spin about the strings' axis passes zero, and at 5 ms the drift passes $10^{-9}$
 within 4 s.
 
 #### The step and its error

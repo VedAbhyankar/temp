@@ -29,7 +29,7 @@ Cool the road to 40 °C: the index rises half as much, the boundary angle falls 
 ### Build it yourself
 
 ```python
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 from simulation.presets.tier11d import at
 
 scene.set_step_size(decimal("1e-8", SECOND))

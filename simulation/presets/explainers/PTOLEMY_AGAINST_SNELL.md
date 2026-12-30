@@ -29,7 +29,7 @@ Read his table for glass, also in the dataset (Table V.2: 7, 13½, 19½, 25, 30,
 ### Build it yourself
 
 ```python
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 from mathematics import trigonometric as functions
 
 scene.set_step_size(decimal("1e-11", SECOND))

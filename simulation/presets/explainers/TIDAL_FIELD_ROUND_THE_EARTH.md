@@ -33,9 +33,9 @@ Put the drops at 45° as well. At 45° the first term is (G M R / d³)(3 cos 45�
 ### Build it yourself
 
 ```python
-from mathematics.angles import PI, polar
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.special.angles import PI, polar
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation import tides
 from physics.gravitation.units import EARTH_RADIUS, MOON_GM
 

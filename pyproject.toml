@@ -30,3 +30,12 @@ include = ["physics_engine*", "mathematics*", "physics*", "simulation*"]
 [tool.black]
 line-length = 100
 target-version = ["py311"]
+
+[tool.pytest.ini_options]
+markers = [
+    "slow: long-running sweeps and preset checks run by night",
+    "e2e: full end-to-end interface verification (CLI, wheel, HTTP, MCP, C99, FMU, Qt, static)",
+    "viz: PySide6 desktop sandbox GUI tests",
+    "worlds: standalone .scene world corpus verification",
+    "book: monograph build and parity checks",
+]

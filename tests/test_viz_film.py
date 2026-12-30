@@ -15,7 +15,7 @@ needs_ffmpeg = pytest.mark.skipif(not Path(FFMPEG).exists(), reason="no ffmpeg o
 
 
 def _tool():
-    spec = importlib.util.spec_from_file_location("film_tool", ROOT / "tools" / "film.py")
+    spec = importlib.util.spec_from_file_location("film_tool", ROOT / "tools" / "figures_cli" / "film.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

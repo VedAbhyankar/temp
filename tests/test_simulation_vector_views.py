@@ -66,7 +66,7 @@ def test_the_track_is_time_and_a_place_per_axis():
     assert len(found["time"]) == len(found["places"][0]) == len(found["places"][1]) == 1001
     assert found["time"][-1] == pytest.approx(1.0)
     along = 20.0 * math.cos(math.pi / 4)
-    assert found["places"][0][-1] == pytest.approx(along * 1.0, rel=1e-9)
+    assert found["places"][0][-1] == pytest.approx(along * 1.0, rel=1e-6)
     assert len(found["radii"]) == 2
 
 

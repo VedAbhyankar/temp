@@ -29,7 +29,7 @@ Set the Moon at a quarter of its distance, 96 100 km. Its equilibrium tide is 64
 ### Build it yourself
 
 ```python
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 from physics.gravitation import tides
 from physics.gravitation.units import EARTH_GM, MOON_GM, SUN_GM
 

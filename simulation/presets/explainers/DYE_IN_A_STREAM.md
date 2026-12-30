@@ -35,7 +35,7 @@ Splitting the two effects into one advection step and one diffusion step is a fi
 ### Build it yourself
 
 ```python
-from mathematics.quantity import Quantity
+from mathematics.core.quantity import Quantity
 from physics.thermodynamics.units import KILOGRAM_PER_CUBIC_METRE
 from physics.continuum import diffusion
 from simulation.grid_field import SQUARE_METRE_PER_SECOND

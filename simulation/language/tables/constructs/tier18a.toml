@@ -1,4 +1,4 @@
-# The construct rows of Tier 18a: one flat universe and its comoving galaxies (A18.1, decision A12.10).
+# The construct rows of Tier 18a: one flat universe and its comoving galaxies (A18.1, design decision 12.10).
 # A row lives in the file of the earliest tier it needs (D28): every row here is Tier 18a.
 #  - the universe's H0 is in km/s/Mpc and its densities are shares of the critical density, plain numbers as the Scene
 #    takes them (simulation/expansion.py): slot type "number".

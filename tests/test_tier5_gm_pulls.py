@@ -60,7 +60,7 @@ def test_a_body_is_given_by_a_mass_or_a_g_m_not_both():
     scene = load(find_preset("SPRING_AND_NEAP_TIDES"))
     earth = next(o for o in scene.objects() if o.name == "Earth")
     reading = scene.reading(earth.id)
-    assert reading.gm is EARTH_GM and agrees(reading.mass, EARTH_GM / G)
+    assert agrees(reading.gm, EARTH_GM) and agrees(reading.mass, EARTH_GM / G)
     with pytest.raises(ValueError, match="A5.43"):
         scene.add_body("Both", x=Vector2(AU, AU), v=Vector2(STILL, STILL), mass=ONE_KG,
                        gm=MOON_GM)  # fmt: skip

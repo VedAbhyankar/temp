@@ -34,7 +34,7 @@ Lower the orbit to 400 km: n and (a_E/a)² grow, and the tilt that keeps pace fa
 
 ```python
 from mathematics import angles
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.units_dynamics import KILOGRAM
 from mathematics import calculus
 from physics.gravitation import oblate
 from physics.gravitation.fields import PlanetField

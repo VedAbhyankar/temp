@@ -39,9 +39,9 @@ Change `LATTICE_SPACING` in `simulation/casimir_readings.py` to 1 μm. The energ
 ### Build it yourself
 
 ```python
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_oscillation import STIFFNESS
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.core.units_oscillation import STIFFNESS
 
 scene.set_axes(2)
 scene.set_step_size(decimal("1e-3", SECOND))

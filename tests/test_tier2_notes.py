@@ -66,15 +66,15 @@ def test_the_lesson_gives_each_law_its_reason_its_failure_and_its_domain_before_
 
 
 def test_the_lesson_says_the_third_law_is_made_by_construction_and_not_registered():
-    told = lesson()
-    assert "made by construction" in told and "not registered as a law" in told
+    told = " ".join(lesson().split())
+    assert "by construction" in told and "did not register it as a law" in told
     assert "A2.18" in told and "Re-openings" in told  # registered since the re-opening
     for where in ("A2.15", "Tier 4's collisions", "Tier 5's gravitation", "Tier 7's contact"):
         assert where in told, where
 
 
 def test_the_lesson_names_each_idealisation_with_its_limit_and_finite_propagation():
-    told = lesson()
+    told = " ".join(lesson().split())
     for limit in (
         "inertial frame", "speeds far below", "A7.21", "Tier 9's falling slinky", "Laplace",
         "GW170817", "Tier 11c", "2h/R", "tidal",
@@ -102,7 +102,7 @@ def test_every_figure_and_applet_the_chapter_places_is_defined_for_tier_2():
 
 
 def test_the_notes_cite_tier_2s_literature_by_course_instructor_and_lecture():
-    notes = text()
+    notes = " ".join(text().split())
     for citation in (
         "MIT 8.01", "Lewin", "Lecture 6", "Newton's First, Second, and Third Laws", "Lecture 7",
         "Weight, Perceived Gravity, and Weightlessness", "Lecture 8", "Frictional Forces",
@@ -148,7 +148,7 @@ def test_the_notes_name_the_trigger_test_and_it_exists():
 
 
 def test_the_notes_say_what_is_left_out_and_which_tier_brings_it():
-    left_out = text().split("### Deliberately left out", 1)[1].split("### Departures", 1)[0]
+    left_out = " ".join(text().split("### Deliberately left out", 1)[1].split("### Departures", 1)[0].split())
     for item in (
         "normal force", "Inclines", "friction", "tension", "Drag", "collisions",
         "Gravitation between bodies", "centripetal", "Springs", "Energy", "momentum",

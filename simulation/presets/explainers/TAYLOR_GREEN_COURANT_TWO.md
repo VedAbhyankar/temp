@@ -31,7 +31,7 @@ Set the step to 0.19 s: C = 0.97, the step is taken. [The base case at C = 0.5](
 ### Build it yourself
 
 ```python
-from mathematics.quantity import SECOND, decimal
+from mathematics.core.quantity import SECOND, decimal
 
 scene.add_flow("Taylor-Green vortex, Courant two", kind="taylor_green", n=32, dt=decimal("0.4", SECOND))  # refused: C = 2.04 > 1 (A13a.1.1)
 ```

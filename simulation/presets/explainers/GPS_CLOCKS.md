@@ -42,9 +42,9 @@ Load [Pound and Rebka's tower](preset:POUND_REBKA_1960), the same weak field at 
 ### Build it yourself
 
 ```python
-from mathematics.quantity import sqrt
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import sqrt
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 
 ORBIT = decimal("26561750", METRE)

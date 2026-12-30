@@ -34,7 +34,7 @@ Turn the bulge off (`set_oblateness(0)`): the node stays where it was. Tilt the 
 
 ```python
 from mathematics import angles
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.units_dynamics import KILOGRAM
 from mathematics import calculus
 from physics.gravitation.fields import PlanetField
 

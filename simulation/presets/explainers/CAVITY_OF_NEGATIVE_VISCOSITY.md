@@ -35,7 +35,7 @@ Bend A13a.2.2 back to positive: the scene refuses while it holds the cavity of R
 ### Build it yourself
 
 ```python
-from mathematics.quantity import METRE_PER_SECOND, SECOND, decimal
+from mathematics.core.quantity import METRE_PER_SECOND, SECOND, decimal
 
 scene.bend("A13a.2.2", "either")
 scene.add_flow("Lid-driven cavity, Re = -100", kind="cavity", n=24, Re=-100.0, lid=decimal("1", METRE_PER_SECOND))

@@ -39,7 +39,7 @@ Bend A13a.2.1 back on: [the vortex projected](preset:TAYLOR_GREEN_PROJECTED) kee
 ### Build it yourself
 
 ```python
-from mathematics.quantity import SECOND, decimal
+from mathematics.core.quantity import SECOND, decimal
 
 scene.bend("A13a.2.1", False)
 scene.add_flow("Taylor-Green vortex, no projection", kind="taylor_green", n=32)

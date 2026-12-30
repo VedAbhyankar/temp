@@ -155,6 +155,8 @@ def test_equipotentials_follow_the_levels_through_the_grid_as_joined_curves():
 
 def test_body_arrows_are_drawn_to_scale_or_of_one_length_and_named_under_the_pointer(window):
     window.load_preset("MERCURY_ELLIPSE")
+    if hasattr(window, "velocity_action") and not window.velocity_action.isChecked():
+        window.velocity_action.trigger()
     for _ in range(3):  # the Sun starts at rest, and is soon moving at 1e-6 of Mercury's speed
         window.step_once()
     plane = painted(window)

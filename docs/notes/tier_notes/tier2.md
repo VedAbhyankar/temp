@@ -629,9 +629,7 @@ $g = \pi^2 L/(1 \mathrm{s})^2 = 9.81437 \mathrm{m}/\mathrm{s}^2$ at Königsberg,
 was the instrument for g from Huygens to the twentieth century. Kater's reversible pendulum (1818) removed the unknown
 centre of oscillation by swinging one bar from two knife-edges until the periods agreed. Today an absolute gravimeter
 drops a corner-cube mirror in a vacuum. It follows its fall with a laser interferometer against an atomic clock, and
-finds g at a site to about $2 \times  10^{-8} \mathrm{m}/\mathrm{s}^2 (T.
-
-M$. Niebauer and others, [*Metrologia* 32, 159, 1995](https://doi.org/10.1088/0026-1394/32/3/004)): Tier 0's $x = x_0 +
+finds g at a site to about $2 \times  10^{-8} \mathrm{m}/\mathrm{s}^2$ (T. M. Niebauer and others, [*Metrologia* 32, 159, 1995](https://doi.org/10.1088/0026-1394/32/3/004)): Tier 0's $x = x_0 +
 v_0t + \frac{1}{2} g
 t^2$, fitted to hundreds of places along one fall. The engine's Earth is a sphere that does not turn, given by its $G M
 = 3.986 004 418(8) \times  10^{14}

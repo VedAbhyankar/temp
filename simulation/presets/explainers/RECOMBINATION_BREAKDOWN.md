@@ -29,9 +29,9 @@ Move the Saha epoch over the 3 σ box of its inputs: the gap stays above 195 in 
 ### Build it yourself
 
 ```python
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.cosmology.expansion.units import MEGAPARSEC_M
 from simulation.datasets.cosmology import PLANCK_H0
 

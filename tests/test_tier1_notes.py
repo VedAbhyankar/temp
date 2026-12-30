@@ -46,7 +46,7 @@ def test_the_notes_have_their_sections_in_order():
 
 
 def test_the_notes_cite_tier_1s_literature_by_course_instructor_and_lecture():
-    text = NOTES.read_text(encoding="utf-8")
+    text = " ".join(NOTES.read_text(encoding="utf-8").split())
     for citation in (
         "MIT 8.01", "Lewin", "Lecture 3", "Lecture 4", "Two New Sciences", "Third Day",
         "Theorem VI, Proposition VI", "Fourth Day", "Proposition VIII",

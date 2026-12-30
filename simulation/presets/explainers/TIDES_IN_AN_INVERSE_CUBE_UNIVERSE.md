@@ -33,7 +33,7 @@ Bend the power to 4 in place of 3. The range is (5/2)(M / M_E) R⁶ / d⁵: `tid
 ### Build it yourself
 
 ```python
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 from physics.gravitation import tides
 from physics.gravitation.units import EARTH_GM, MOON_GM, SUN_GM
 

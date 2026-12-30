@@ -31,7 +31,7 @@ The refusal is the breakdown. The scheme does not return a wrong profile at C = 
 ### Build it yourself
 
 ```python
-from mathematics.quantity import SECOND, decimal
+from mathematics.core.quantity import SECOND, decimal
 from simulation.presets.tier13a_diffusion import _dye_in_a_stream
 
 _dye_in_a_stream(scene, decimal("0.04", SECOND))  # refused: C = 2 > 1 (A13a.1.1)

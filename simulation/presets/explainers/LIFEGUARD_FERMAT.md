@@ -35,7 +35,7 @@ Drag the lifeguard or the swimmer on the table: the path bends again and the rat
 ### Build it yourself
 
 ```python
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 from simulation.presets.tier11d_bench import at, d, m
 
 scene.set_step_size(decimal("1e-3", SECOND))

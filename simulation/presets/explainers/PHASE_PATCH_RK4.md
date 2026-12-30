@@ -29,9 +29,9 @@ Choose *Leapfrog* in the view's chooser: the area is the start's to the rounding
 ### Build it yourself
 
 ```python
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
-from mathematics.units_oscillation import CUBIC_STIFFNESS, STIFFNESS
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
+from mathematics.core.units_oscillation import CUBIC_STIFFNESS, STIFFNESS
 
 scene.set_axes(2)
 scene.set_step_size(decimal("0.001", SECOND))

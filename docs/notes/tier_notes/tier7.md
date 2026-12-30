@@ -734,7 +734,7 @@ from the scatter about a power law with a free power, six degrees of freedom. A 
 The law of squares is in tension at $3.9\sigma$. The tension rests on the first entry alone: read as 33, as Drake reads
 it (unread here), the power is $2.0024 \pm  0.0034, 0.7\sigma$ from 2.
 
-Without the first entry it is $2.0076 \pm  0.0048, 1.6\sigma . A rule of a speed in proportion to the distance run,
+Without the first entry it is $2.0076 \pm  0.0048, 1.6\sigma$. A rule of a speed in proportion to the distance run,
 which Galileo first held. It gives no power law at all, since from rest it never starts.
 
 The bounce's coefficient of restitution. [A ball bounces back to its height](preset:BALL_BOUNCES_BACK),

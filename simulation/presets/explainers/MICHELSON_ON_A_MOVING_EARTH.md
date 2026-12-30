@@ -31,7 +31,7 @@ Read the readings' travel times: each arm's light takes 2L n/c and the two agree
 ### Build it yourself
 
 ```python
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 from simulation.presets.tier11d import at, colours, heading
 
 scene.set_step_size(decimal("1e-9", SECOND))

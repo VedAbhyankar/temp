@@ -27,9 +27,9 @@ Each input moves the redshift of half-ionisation by its own amount: Ω_b h² up 
 ### Build it yourself
 
 ```python
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity
-from mathematics.vector import Vector2
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity
+from mathematics.geometry.vector import Vector2
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.cosmology.expansion.units import MEGAPARSEC_M
 from simulation.datasets.cosmology import PLANCK_H0
 

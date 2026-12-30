@@ -31,7 +31,7 @@ Add a charge of another name at 0.5 c: n β is exactly 1, the threshold, and the
 ### Build it yourself
 
 ```python
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 from simulation.optics import LIGHT_SPEED
 from simulation.presets.tier11d_bench import d, m
 

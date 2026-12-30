@@ -55,7 +55,12 @@ def tier_of(note):
 
 
 NOTES = sorted(
-    (ROOT / "docs" / "notes" / "tier_notes").glob("tier*.md"), key=lambda note: tier_order(tier_of(note))
+    [
+        p
+        for p in (ROOT / "docs" / "notes" / "tier_notes").glob("tier*.md")
+        if re.fullmatch(r"tier(\d+[a-z]?)\.md", p.name)
+    ],
+    key=lambda note: tier_order(tier_of(note)),
 )
 
 

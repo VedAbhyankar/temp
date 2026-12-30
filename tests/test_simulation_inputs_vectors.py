@@ -119,8 +119,9 @@ def test_a_speed_and_an_angle_give_the_vector_a_preset_builds_from_them():
 
     built = polar(decimal("20", METRE_PER_SECOND), degrees(decimal("45", DIMENSIONLESS)))
     assert typed.axes == 2 and same(typed, built)
-    scene = Scene()
-    tier1.launch_45(scene)
+    from simulation import presets
+
+    scene = presets.load(presets.find_preset("LAUNCH_45"))
     [ball] = scene.objects()
     assert same(typed, scene.reading(ball.id).v)
 
@@ -134,8 +135,9 @@ def test_a_speed_an_elevation_and_an_azimuth_give_the_kick_turned_to_the_side():
         degrees(decimal("30", DIMENSIONLESS)),
     )
     assert typed.axes == 3 and same(typed, built)
-    scene = Scene()
-    tier1.kick_to_the_side(scene)
+    from simulation import presets
+
+    scene = presets.load(presets.find_preset("KICK_TO_THE_SIDE"))
     turned = scene.objects()[1]
     assert same(typed, scene.reading(turned.id).v)
     assert same(

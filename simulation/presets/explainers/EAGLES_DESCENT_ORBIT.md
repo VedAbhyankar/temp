@@ -31,7 +31,7 @@ Double the Δv: the pericynthion falls below the surface. Set the burn to zero: 
 ### Build it yourself
 
 ```python
-from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.core.units_dynamics import KILOGRAM, NEWTON
 from physics.gravitation.units import MOON_RADIUS
 
 height = decimal("56.4", DIMENSIONLESS) * decimal("1852", METRE)

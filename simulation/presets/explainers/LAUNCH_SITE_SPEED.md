@@ -34,7 +34,7 @@ Stop the Earth turning (`set_planet("earth", centred=True)`): the pad has no spe
 import math
 
 from mathematics import angles
-from mathematics.units_dynamics import KILOGRAM
+from mathematics.core.units_dynamics import KILOGRAM
 from physics.gravitation.units import EARTH_RADIUS
 
 a, b = 6378137.0, 6378137.0 * (1.0 - 1.0 / 298.257223563)  # WGS 84

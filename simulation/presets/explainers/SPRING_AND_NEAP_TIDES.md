@@ -58,7 +58,7 @@ Load [The Moon at half the distance](preset:TIDES_WITH_THE_MOON_AT_HALF_THE_DIST
 ### Build it yourself
 
 ```python
-from mathematics.vector import Vector2
+from mathematics.geometry.vector import Vector2
 from physics.gravitation import tides
 from physics.gravitation.units import EARTH_GM, MOON_GM, SUN_GM
 

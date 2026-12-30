@@ -29,7 +29,7 @@ Halving the Courant number makes the grid spread about twelve times faster than 
 ### Build it yourself
 
 ```python
-from mathematics.quantity import SECOND, decimal
+from mathematics.core.quantity import SECOND, decimal
 from simulation.presets.tier13a_diffusion import _dye_in_a_stream
 
 _dye_in_a_stream(scene, decimal("0.01", SECOND))  # C = u dt / dx = 1e-3 * 0.01 / 2e-5 = 0.5

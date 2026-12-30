@@ -853,9 +853,9 @@ The engine halves each box whose bound falls short of 0.7591, along E or e, unti
 boxes, after 70 792 cuts, in 1.1 s of processor time on 2026-10-08, the least box bound 0.759100. The proof runs once,
 offline, and as a test (`test_the_turn_bound_is_proven_on_every_served_ellipse_and_the_limit_sits_under_half_of_it`).
 The World's check is the constant it yields. A bound of 0.7592 cannot be proven: $\kappa  \rho$ falls to 0.75913 as
-$e \to  1$, at $E = 2.419$. The proof stops there, within $3 \times  10^{-13}$ of $e = 1.
+$e \to  1$, at $E = 2.419$. The proof stops there, within $3 \times  10^{-13}$ of $e = 1$.
 
-A$ second test draws 2000 boxes at random and finds each box's bound under $\kappa  \rho$ read at its corners and 50
+A second test draws 2000 boxes at random and finds each box's bound under $\kappa  \rho$ read at its corners and 50
 places inside.
 
 The corner left out is a near-radial orbit a moment from its collision. As $e \to  1$ and $E \to  0$ together, s and M

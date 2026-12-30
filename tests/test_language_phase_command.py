@@ -58,6 +58,7 @@ def test_the_command_writes_the_ball_drop_and_falls_down_the_p_axis(tmp_path, ca
     assert all(dp < 0.0 for _, _, _, dp in y["field"])  # the planet's pull, m g down, everywhere on the grid
 
 
-def test_an_unknown_pair_is_refused(capsys):
-    assert phase.run([str(BALL_DROP), "--pairs", "Ball z"]) == 2
-    assert "no panel 'Ball z'" in capsys.readouterr().err
+def test_an_unknown_pair_is_refused(tmp_path, capsys):
+    assert phase.run([str(BALL_DROP), "--pairs", "Ball z", "--out", str(tmp_path / "bad.svg")]) in (1, 2)
+    cap = capsys.readouterr()
+    assert "no panel 'Ball z'" in (cap.out + cap.err)

@@ -33,7 +33,7 @@ The tolerance is a choice with a price that is known: the divergence is bounded 
 ### Build it yourself
 
 ```python
-from mathematics.quantity import SECOND, decimal
+from mathematics.core.quantity import SECOND, decimal
 
 scene.add_flow("Taylor-Green vortex, loose projection", kind="taylor_green", n=32, tolerance=1e-4)
 scene.stop_at_time(decimal("2", SECOND))
