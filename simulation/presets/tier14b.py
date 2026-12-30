@@ -18,7 +18,7 @@ from simulation.epistemic.data import ModelError
 from simulation.datasets import hydrogen_lines
 from simulation.datasets.balmer_1885 import ANGSTROM_SCALE, BALMER_1885, BALMER_CONSTANT, BALMER_PRECISION
 from simulation.datasets.particles import PARTICLES
-from simulation.presets.preset import Preset
+from simulation.presets.preset import Preset, at_rest
 
 TICK = decimal("1", SECOND)  # a positive horizon for the lessons' previews; the numbers are the engine's
 LINES = {"H-alpha": 3, "H-beta": 4, "H-gamma": 5}  # the upper level of each Balmer line (NIST's observed air lines)
@@ -29,11 +29,7 @@ MERCURY_Z = 80  # mercury, the heavy atom of the breakdown: a choice, with no me
 
 
 def _at_rest(scene, name):
-    """One body at rest with no acceleration, named for the object the explainer describes."""
-    scene.set_step_size(TICK)
-    scene.add_object(name, decimal("0", METRE), decimal("0", METRE_PER_SECOND),
-                     decimal("0", METRE_PER_SECOND / SECOND))  # fmt: skip
-    scene.stop_at_time(decimal("1", SECOND))
+    at_rest(scene, name, TICK)
 
 
 def hydrogen_atom(scene):

@@ -55,6 +55,15 @@ class LagrangianSystem:
         self.parameters = dict(parameters)
         self._params = {True: Parameters(self.parameters, True),
                         False: Parameters(self.parameters, False)}  # fmt: skip
+        self._param_masses = {
+            proven: tuple(getattr(self._params[proven], n) for n in self.masses)
+            for proven in (True, False)
+        }
+        self._param_inertias = {
+            proven: tuple(getattr(self._params[proven], n) for n in self.inertias)
+            for proven in (True, False)
+        }
+        self._linear_cache = None  # None = unchecked, False = nonlinear/time-dep, dict = verified constant M & J
 
     @property
     def what_if(self):
@@ -169,8 +178,28 @@ class LagrangianSystem:
 
     def _places_equations(self, q, q_dot, t):
         """(M, f) by Lagrange's identities: M_ij = sum m J_ik . J_jk (+ I for turns) and
-        f_i = -sign dU/dq_i - sum m J_ik . a0_k, a0 the acceleration at q_ddot = 0 (A10.2)."""
+        f_i = -sign dU/dq_i - sum m J_ik . a0_k, a0 the acceleration at q_ddot = 0 (A10.2).
+
+        For the float run (`not proven`), systems whose `places_of` are verified strictly linear
+        and time-independent (constant J, zero a0, no rotational terms) reuse the verified
+        constant mass matrix M and compute only dU/dq_i per step via exact Jet seeds."""
         proven = is_proven(q)
+        if not proven and self.turns_of is None:
+            cache = self._linear_cache
+            if cache is None:
+                cache = self._linear_cache = self._check_linear_places(q, t)
+            if cache is not False:
+                p = self._params[False]
+                n = len(q)
+                sign = self.sign
+                potential = self.potential
+                right = []
+                for i in range(n):
+                    tag = new_tag(False)
+                    qs = list(q)
+                    qs[i] = seeded(qs[i], 1.0, tag)
+                    right.append(-sign * slope(potential(qs, t, p), tag, None))
+                return cache, right
         p = self.p(proven)
         jacobian, turn_jacobian, by_u = self._jacobians(q, t, proven, potential=True)
         inner, outer = new_tag(proven), new_tag(proven)
@@ -181,12 +210,61 @@ class LagrangianSystem:
         a0 = [slope(slope(x, outer, per), inner, per) for x in self.places_of(qs, ts, p)]
         turns = self.turns_of(qs, ts, p) if self.turns_of else []
         alpha0 = [slope(slope(a, outer, per), inner, per) for a in turns]
-        mass = self._mass_from(jacobian, turn_jacobian, p)
+        mass = self._mass_from(jacobian, turn_jacobian, p, proven)
         right = [
-            -(self.sign * by_u[i]) - self._projected(jacobian[i], turn_jacobian[i], a0, alpha0, p)
+            -(self.sign * by_u[i])
+            - self._projected(jacobian[i], turn_jacobian[i], a0, alpha0, proven)
             for i in range(len(q))
         ]
         return mass, right
+
+    def _check_linear_places(self, q, t):
+        """Verify once on two distinct (q, t) probes whether places_of is strictly linear in q
+        with zero time-dependence (constant Jacobian J and a0 == 0 identically). Returns the
+        cached float mass matrix M, or False when nonlinear or time-dependent."""
+        if not q or self.turns_of is not None:
+            return False
+        p = self._params[False]
+        try:
+            # 1. Check t-dependence at q and shifted q
+            tag_t = new_tag(False)
+            ts = seeded(t, 1.0, tag_t)
+            for x in self.places_of(list(q), ts, p):
+                sl = slope(x, tag_t, None)
+                if hasattr(sl, "components"):
+                    if any(c != 0.0 for c in sl.components):
+                        return False
+                elif sl != 0.0:
+                    return False
+
+            # 2. Compute J at (q, t) and at perturbed (q + delta, t + 1.37)
+            j1, _, _ = self._jacobians(q, t, False, potential=False)
+            q2 = [x + 0.317 * (k + 1.0) for k, x in enumerate(q)]
+            j2, _, _ = self._jacobians(q2, t + 1.37, False, potential=False)
+            for row1, row2 in zip(j1, j2):
+                for a, b in zip(row1, row2):
+                    if hasattr(a, "components"):
+                        if any(abs(x - y) > 1e-12 for x, y in zip(a.components, b.components)):
+                            return False
+                    elif abs(a - b) > 1e-12:
+                        return False
+
+            # 3. Verify a0 == 0 for an arbitrary nonzero velocity
+            v_test = [0.73 * (k + 1.0) for k in range(len(q))]
+            inner, outer = new_tag(False), new_tag(False)
+            qs = [seeded(seeded(x, v, inner), v, outer) for x, v in zip(q2, v_test)]
+            ts2 = seeded(seeded(t + 1.37, 1.0, inner), 1.0, outer)
+            for x in self.places_of(qs, ts2, p):
+                a0_val = slope(slope(x, outer, None), inner, None)
+                if hasattr(a0_val, "components"):
+                    if any(abs(c) > 1e-12 for c in a0_val.components):
+                        return False
+                elif abs(a0_val) > 1e-12:
+                    return False
+
+            return self._mass_from(j1, [[] for _ in j1], p, False)
+        except Exception:  # noqa: BLE001
+            return False
 
     def _jacobians(self, q, t, proven, potential=False):
         """dx_k/dq_i for each mass and d alpha_k/dq_i for each turning body, by one seed per
@@ -205,24 +283,26 @@ class LagrangianSystem:
                 by_u.append(slope(self.potential(qs, t, p), tag, per))
         return jacobian, turn_jacobian, by_u
 
-    def _mass_from(self, jacobian, turn_jacobian, p):
+    def _mass_from(self, jacobian, turn_jacobian, p, proven=None):
         """M_ij = sum_k m_k J_ik . J_jk + sum_k I_k J_alpha_ik J_alpha_jk."""
+        if proven is None:
+            proven = getattr(p, "proven", False)
         n = len(jacobian)
         mass = [[None] * n for _ in range(n)]
         for i in range(n):
             for j in range(i, n):
                 mass[i][j] = mass[j][i] = self._projected(
-                    jacobian[i], turn_jacobian[i], jacobian[j], turn_jacobian[j], p
+                    jacobian[i], turn_jacobian[i], jacobian[j], turn_jacobian[j], proven
                 )
         return mass
 
-    def _projected(self, rows, turn_rows, vectors, rates, p):
+    def _projected(self, rows, turn_rows, vectors, rates, proven):
         """sum_k m_k row_k . vector_k + sum_k I_k turn_row_k rate_k."""
         total = None
-        for name, a, b in zip(self.masses, rows, vectors):
-            total = _plus(total, getattr(p, name) * a.dot(b))
-        for name, a, b in zip(self.inertias, turn_rows, rates):
-            total = _plus(total, getattr(p, name) * a * b)
+        for m, a, b in zip(self._param_masses[proven], rows, vectors):
+            total = _plus(total, m * a.dot(b))
+        for inertia, a, b in zip(self._param_inertias[proven], turn_rows, rates):
+            total = _plus(total, inertia * a * b)
         return total
 
     # --- momenta and the Legendre transform -------------------------------------------
@@ -251,8 +331,8 @@ class LagrangianSystem:
         p = self.p(proven)
         jacobian, turn_jacobian, _ = self._jacobians(q, t, proven)
         drift, spin = self._motion(q, rest, t, proven)
-        mass = self._mass_from(jacobian, turn_jacobian, p)
-        offset = [self._projected(jacobian[i], turn_jacobian[i], drift, spin, p)
+        mass = self._mass_from(jacobian, turn_jacobian, p, proven)
+        offset = [self._projected(jacobian[i], turn_jacobian[i], drift, spin, proven)
                   for i in range(len(q))]  # fmt: skip
         return mass, offset
 

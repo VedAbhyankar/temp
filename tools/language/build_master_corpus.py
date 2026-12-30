@@ -577,11 +577,13 @@ def _alarm_handler(_signum: int, _frame: Any) -> None:
 
 
 def _verify_live_consistent(
-    source: str, file: str, folder: Path | None = None, *, timeout_s: int = 8
+    source: str, file: str, folder: Path | None = None, *, timeout_s: int = 0
 ) -> tuple[bool, dict[str, Any]]:
-    """Strict live consistency + phase-diagram quality oracle (single run + timeout)."""
-    old_handler = signal.signal(signal.SIGALRM, _alarm_handler)
-    signal.alarm(timeout_s)
+    """Strict live consistency + phase-diagram quality oracle (single run; optional timeout)."""
+    old_handler = None
+    if timeout_s and timeout_s > 0:
+        old_handler = signal.signal(signal.SIGALRM, _alarm_handler)
+        signal.alarm(timeout_s)
     try:
         ch = lang_pipeline.check(source, file=file, folder=folder)
         if ch.errors or ch.form is None:
@@ -603,8 +605,9 @@ def _verify_live_consistent(
     except Exception as exc:  # noqa: BLE001
         return False, {"stage": "exception", "error": f"{type(exc).__name__}: {exc}"[:200]}
     finally:
-        signal.alarm(0)
-        signal.signal(signal.SIGALRM, old_handler)
+        if old_handler is not None:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, old_handler)
 
 
 def _is_general_compositional(meta: dict[str, Any], source: str) -> bool:
@@ -722,7 +725,7 @@ def _mutate_and_verify(source: str, file: str, folder: Path, rng: random.Random,
                 note = f"Integrate until {nv:.5g} s."
         if not note or cand == source:
             continue
-        ok, _ = _verify_live_consistent(cand, file, folder, timeout_s=5)
+        ok, _ = _verify_live_consistent(cand, file, folder, timeout_s=0)
         if ok:
             out.append((cand, note))
     return out

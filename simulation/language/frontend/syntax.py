@@ -43,16 +43,32 @@ def text(lines, span: Span) -> str:
     return lines[span.start_line - 1][span.start_col - 1 : span.end_col]
 
 
+_NODE_FIELDS: dict[type, tuple[str, ...] | None] = {}
+
+
 def walk(value, skip=()):
     """Every node under value, depth first, the value first. Tuples and lists are opened; a node of a class in `skip`
     is left out with all the nodes under it."""
-    if isinstance(value, (tuple, list)):
+    kind = type(value)
+    if kind is tuple or kind is list:
         for item in value:
             yield from walk(item, skip)
-    elif is_dataclass(value) and not isinstance(value, type) and not isinstance(value, skip):
-        yield value
-        for f in fields(value):
-            yield from walk(getattr(value, f.name), skip)
+        return
+    fnames = _NODE_FIELDS.get(kind)
+    if fnames is None:
+        if kind in _NODE_FIELDS:
+            return
+        if is_dataclass(value) and not isinstance(value, type):
+            fnames = tuple(f.name for f in fields(value))
+            _NODE_FIELDS[kind] = fnames
+        else:
+            _NODE_FIELDS[kind] = None
+            return
+    if skip and isinstance(value, skip):
+        return
+    yield value
+    for fname in fnames:
+        yield from walk(getattr(value, fname), skip)
 
 
 class TokenKind(Enum):

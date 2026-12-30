@@ -15,7 +15,7 @@ from physics.electromagnetism.charge.units import SPEED_OF_LIGHT
 from physics.quantum.waves.constants import ELECTRON_MASS, HBAR
 from physics.quantum.relativistic import dirac, klein, klein_gordon
 from simulation.datasets.particles import PARTICLES
-from simulation.presets.preset import Preset
+from simulation.presets.preset import Preset, at_rest
 
 TICK = decimal("1", SECOND)  # a positive horizon for the lessons' previews; the numbers are the engine's
 C = SPEED_OF_LIGHT.value  # m/s
@@ -43,11 +43,7 @@ KG_RATIOS = (0.2, 1.0, 2.0, 3.0)  # k dx values for the lattice's group velocity
 
 
 def _at_rest(scene, name):
-    """One body at rest with no acceleration, named for the object the explainer describes."""
-    scene.set_step_size(TICK)
-    scene.add_object(name, decimal("0", METRE), decimal("0", METRE_PER_SECOND),
-                     decimal("0", METRE_PER_SECOND / SECOND))  # fmt: skip
-    scene.stop_at_time(decimal("1", SECOND))
+    at_rest(scene, name, TICK)
 
 
 def zitterbewegung(scene):

@@ -138,28 +138,67 @@ class Arrow:
         return iter(self.components)
 
     def __add__(self, other):
-        return Arrow(*[a + b for a, b in zip(self.components, other.components)])
+        a = self.components
+        b = other.components
+        n = len(a)
+        if n == 2:
+            return Arrow(a[0] + b[0], a[1] + b[1])
+        if n == 3:
+            return Arrow(a[0] + b[0], a[1] + b[1], a[2] + b[2])
+        return Arrow(*[x + y for x, y in zip(a, b)])
 
     def __sub__(self, other):
-        return Arrow(*[a - b for a, b in zip(self.components, other.components)])
+        a = self.components
+        b = other.components
+        n = len(a)
+        if n == 2:
+            return Arrow(a[0] - b[0], a[1] - b[1])
+        if n == 3:
+            return Arrow(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+        return Arrow(*[x - y for x, y in zip(a, b)])
 
     def __neg__(self):
-        return Arrow(*(-a for a in self.components))
+        a = self.components
+        n = len(a)
+        if n == 2:
+            return Arrow(-a[0], -a[1])
+        if n == 3:
+            return Arrow(-a[0], -a[1], -a[2])
+        return Arrow(*(-x for x in a))
 
     def __mul__(self, scale):
-        if isinstance(scale, Arrow):
+        if type(scale) is Arrow:
             return NotImplemented
-        return Arrow(*[a * scale for a in self.components])
+        a = self.components
+        n = len(a)
+        if n == 2:
+            return Arrow(a[0] * scale, a[1] * scale)
+        if n == 3:
+            return Arrow(a[0] * scale, a[1] * scale, a[2] * scale)
+        return Arrow(*[x * scale for x in a])
 
     __rmul__ = __mul__
 
     def __truediv__(self, scale):
-        return Arrow(*(a / scale for a in self.components))
+        a = self.components
+        n = len(a)
+        if n == 2:
+            return Arrow(a[0] / scale, a[1] / scale)
+        if n == 3:
+            return Arrow(a[0] / scale, a[1] / scale, a[2] / scale)
+        return Arrow(*(x / scale for x in a))
 
     def dot(self, other):
+        a = self.components
+        b = other.components
+        n = len(a)
+        if n == 2:
+            return a[0] * b[0] + a[1] * b[1]
+        if n == 3:
+            return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
         total = 0.0
-        for a, b in zip(self.components, other.components):
-            total = total + a * b
+        for x, y in zip(a, b):
+            total = total + x * y
         return total
 
     def cross(self, other):
@@ -395,6 +434,9 @@ def new_tag(proven):
 
 def seeded(value, slope, tag):
     """value + slope e along the seed `tag`: a Dual for a quantity, a Jet for a float."""
+    kind = type(value)
+    if kind is float or kind is Jet or kind is int:
+        return Jet(value, slope, tag)
     if isinstance(value, Quantity):
         if not isinstance(slope, Quantity):
             slope = Quantity(float(slope), DIMENSIONLESS)

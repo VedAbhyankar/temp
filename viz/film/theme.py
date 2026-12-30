@@ -97,6 +97,14 @@ def readout_font(pixels):
     return font
 
 
+def draw_text(painter, rect, text, pixels, colour=DIM, align=Qt.AlignmentFlag.AlignLeft):
+    """Paint single-line readout text inside `rect` with no active fill brush."""
+    painter.setPen(colour)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.setFont(readout_font(pixels))
+    painter.drawText(rect, align | Qt.AlignmentFlag.AlignVCenter, text)
+
+
 def bloom(image, scales=((4, 0.55), (16, 0.45))):
     """Add the glow of `image` onto itself, at each (shrink factor, weight): the frame shrunk
     by the factor, enlarged again and added with its weight. Every shrunk copy is taken before

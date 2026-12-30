@@ -1523,12 +1523,7 @@ def _middle(x):
     return float(x)
 
 
-def _acts(t, start, until):
-    """Whether a scheduled field acts at t (A0.26): from its moment on, until its end if it has one."""
-    now = _middle(t)
-    if now < _middle(start):
-        return False
-    return until is None or now < _middle(until)
+from simulation.solvers.action_world import _acts
 
 
 # ---- the equations checked against the Scene ---------------------------------------------------------------------------

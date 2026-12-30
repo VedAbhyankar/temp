@@ -333,3 +333,13 @@ def _y_scale(items):
     if not value > 0.0:
         raise ValueError("a header's scale is above zero")
     return float(value)
+
+
+def at_rest(scene, name, tick):
+    """One body at rest with no acceleration, named for the object the explainer describes."""
+    from mathematics.core.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+
+    scene.set_step_size(tick)
+    scene.add_object(name, decimal("0", METRE), decimal("0", METRE_PER_SECOND),
+                     decimal("0", METRE_PER_SECOND / SECOND))  # fmt: skip
+    scene.stop_at_time(decimal("1", SECOND))

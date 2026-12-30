@@ -27,7 +27,7 @@ from physics.fields.qed.constants import (
 )
 from simulation.epistemic.data import ModelError
 from simulation.datasets.kusch_foley import KUSCH_FOLEY_1948, KUSCH_FOLEY_ANOMALY
-from simulation.presets.preset import Preset
+from simulation.presets.preset import Preset, at_rest
 
 TICK = decimal("1", SECOND)  # a positive horizon for the lessons' previews; the numbers are the engine's
 MEASURED_ANOMALY = records.G_FACTOR_ANOMALY  # Fan et al. 2023, a_e = 0.00115965218059 +- 1.3e-13 (records.py)
@@ -38,11 +38,7 @@ BREAKDOWN_MEV = 0.5  # MeV: a photon of the electron rest energy's size, where T
 
 
 def _at_rest(scene, name):
-    """One body at rest with no acceleration, named for the object the explainer describes."""
-    scene.set_step_size(TICK)
-    scene.add_object(name, decimal("0", METRE), decimal("0", METRE_PER_SECOND),
-                     decimal("0", METRE_PER_SECOND / SECOND))  # fmt: skip
-    scene.stop_at_time(decimal("1", SECOND))
+    at_rest(scene, name, TICK)
 
 
 def electron_anomaly(scene):

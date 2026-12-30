@@ -37,11 +37,7 @@ def _box(rect, key):
                   (y1 - y0) * rect.height())  # fmt: skip
 
 
-def _text(painter, rect, text, pixels, colour=theme.DIM, align=Qt.AlignmentFlag.AlignLeft):
-    painter.setPen(colour)
-    painter.setBrush(Qt.BrushStyle.NoBrush)
-    painter.setFont(theme.readout_font(pixels))
-    painter.drawText(rect, align | Qt.AlignmentFlag.AlignVCenter, text)
+_text = theme.draw_text
 
 
 def _first_gas(scene):

@@ -57,11 +57,7 @@ def _plain(painter, pen=None, brush=None):
     painter.setBrush(brush if brush is not None else Qt.BrushStyle.NoBrush)
 
 
-def _text(painter, rect, text, pixels, colour=theme.DIM, align=Qt.AlignmentFlag.AlignLeft):
-    painter.setPen(colour)
-    painter.setBrush(Qt.BrushStyle.NoBrush)
-    painter.setFont(theme.readout_font(pixels))
-    painter.drawText(rect, align | Qt.AlignmentFlag.AlignVCenter, text)
+_text = theme.draw_text
 
 
 def draw(painter, scene, shot, context):

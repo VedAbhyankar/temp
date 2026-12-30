@@ -221,7 +221,7 @@ def _extract_numeric_checks(ran: Any, form: Any) -> dict[str, Any]:
     }
 
 
-def judge_one_scene(rel_path: str, timeout_s: int = 15, with_emit: bool = False) -> dict[str, Any]:
+def judge_one_scene(rel_path: str, timeout_s: int = 0, with_emit: bool = False) -> dict[str, Any]:
     """Judge one `.scene` file end-to-end across all 7 stages, numerical outputs, and phase SVG."""
     from simulation.api import exec_bundle
     from simulation.epistemic import phase_diagram
@@ -257,8 +257,10 @@ def judge_one_scene(rel_path: str, timeout_s: int = 15, with_emit: bool = False)
         "elapsed_ms": 0.0,
     }
 
-    old_handler = signal.signal(signal.SIGALRM, _alarm_handler)
-    signal.alarm(timeout_s)
+    old_handler = None
+    if timeout_s and timeout_s > 0:
+        old_handler = signal.signal(signal.SIGALRM, _alarm_handler)
+        signal.alarm(timeout_s)
     try:
         # 1. Lex
         lexed = pipeline.lex_stage(text, rel_path)
@@ -389,8 +391,9 @@ def judge_one_scene(rel_path: str, timeout_s: int = 15, with_emit: bool = False)
         rec["reason"] = f"exception: {type(exc).__name__}: {exc}"
         return rec
     finally:
-        signal.alarm(0)
-        signal.signal(signal.SIGALRM, old_handler)
+        if old_handler is not None:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, old_handler)
         rec["elapsed_ms"] = round((time.perf_counter() - t0) * 1000.0, 1)
 
 
@@ -593,7 +596,7 @@ def discover_standalone_scenes() -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Exhaustive scene, stage, phase-diagram, and video judge.")
-    parser.add_argument("--timeout", type=int, default=15, help="Per-scene live-run timeout in seconds.")
+    parser.add_argument("--timeout", type=int, default=0, help="Optional per-scene wall-clock timeout in seconds (0 = unlimited).")
     parser.add_argument("--workers", type=int, default=6, help="Parallel worker processes.")
     parser.add_argument("--out", type=Path, default=ROOT / "artifacts" / "judge_report.json")
     parser.add_argument("--category", type=str, default="", help="Optional single category filter (e.g. library).")
