@@ -108,6 +108,11 @@ GKSL Lindblad time evolution of a driven damped qubit (`LindbladSolver`), showin
 Direct comparison of longitudinal population decay ½(⟨σ_z⟩ + 1) (rate γ₁ = 1/T₁) against transverse coherence |s_⊥(t)| from initial state |+⟩ with zero pure dephasing (decaying at ½ γ₁, confirming the fundamental bound T₂ = 2 T₁) and with added pure dephasing γ_φ = 0.5 (rate ½ γ₁ + γ_φ).
 :::
 
+::: figure bloch-applet
+{{applet:ch41.bloch}}
+Interactive Bloch-sphere Lindblad simulator. Adjust relaxation time T₁, pure dephasing rate γ_φ, Rabi drive Ω, and initial state to watch the Bloch vector spiral inward from the pure unit sphere (|s| = 1) into the mixed interior while population inversion s_z(t), transverse coherence |s_⊥(t)|, purity Tr(ρ²), and von Neumann entropy S(ρ) evolve in real time under the exact bound T₂ ≤ 2 T₁.
+:::
+
 What happens when the same master equation acts on a *mesoscopic* superposition rather than a single qubit? In a damped harmonic oscillator of damping rate κ (jump operator L = â, γ = κ) prepared in a Schrödinger-cat superposition |ψ_cat⟩ ∝ |+α⟩ + |−α⟩ of two coherent states separated by distance Δx ∝ 2 |α| (with mean photon number n̄ = |α|²), a single photon leaking out into the environment reveals which branch the cavity held. Evaluating the dissipator on the off-diagonal interference term |+α⟩⟨−α| gives an effective decoherence rate
 
 Γ_dec = 2 n̄ κ.  {#eq:cat-dec}

@@ -1423,6 +1423,35 @@ The area law and the ellipse together give the time at which the planet reaches 
 
 The left side is the mean anomaly $M$, the angle a uniformly moving planet would have turned through. Kepler wrote the rule from the aphelion, with a plus sign, and called $e$ sin $E$, expressed in degrees, the physical part of the equation: for Mars its greatest value is 0.0926 radian, 5$^\circ$ 18′. Given $E$, equation (\ref{eq:04:kepler}) gives the time at once. Given the time, finding $E$ is another matter, and Kepler said he could not do it except by trial: "Whoever shows me my error, will be for me the great Apollonius."\cite{donahue1992newastronomy} Figure~\ref{fig:04:equal-areas} shows the orbit of Mars cut into twelve sectors of equal time by this rule.
 
+\begin{proof}[Orbital speed from Kepler's first two laws alone]
+Because the ellipse coordinates x = a(cos E $-$ e), y = b sin E (with b$^{2}$ = a$^{2}$(1 $-$ e$^{2}$)) and the distance r = a(1 $-$ e cos E) are parameterized by the eccentric anomaly E, differentiating Kepler's equation 2$\pi$ t / T = E $-$ e sin E with respect to t yields
+
+\[
+  (1 - e cos E) dE/dt = 2\pi  / T   \Rightarrow    dE/dt = (2\pi  a / T) / r.
+\]
+
+Now differentiate x and y with respect to t and sum their squares to obtain the squared orbital speed v$^{2}$ = (dx/dt)$^{2}$ + (dy/dt)$^{2}$:
+
+\[
+  v^{2} = [a^{2} sin^{2}E + a^{2}(1 - e^{2}) cos^{2}E] (dE/dt)^{2} = a^{2} (1 - e^{2} cos^{2}E) (2\pi  / T)^{2} / (1 - e cos E)^{2}.
+\]
+
+Factor the numerator 1 $-$ e$^{2}$ cos$^{2}$E = (1 $-$ e cos E)(1 + e cos E) and cancel one factor of (1 $-$ e cos E) with the denominator:
+
+\[
+  v^{2} = (2\pi  a / T)^{2} (1 + e cos E) / (1 - e cos E).
+\]
+
+Finally, note from r/a = 1 $-$ e cos E that 1 + e cos E = 2 $-$ r/a, so
+
+\[
+  v^{2} = (2\pi  a / T)^{2} (2a/r - 1).
+\]
+
+Purely from Kepler's kinematic laws---before any law of gravitation or dynamics is assumed---the planet's speed depends solely on its distance r from the Sun. Evaluating at perihelion r\_p = a(1 $-$ e) and aphelion r\_a = a(1 + e) gives v\_p = (2$\pi$ a / T) $\sqrt$((1 + e)/(1 $-$ e)) and v\_a = (2$\pi$ a / T) $\sqrt$((1 $-$ e)/(1 + e)), confirming r\_p v\_p = r\_a v\_a = 2$\pi$ a b / T = 2 dA/dt identically.
+
+\end{proof}
+
 \begin{figure}[htbp]
   \centering
   % SVG figure reference: ch04.area_construction
@@ -2887,7 +2916,7 @@ fourth second ÷ first &  & [, ] \\
 \end{tabular}
 \end{center}
 
-Each enclosure of a quotient holds the value of equation (\ref{eq:interlude:quotients}): ,  and . The first-second distance of equation (\ref{eq:interlude:fall-growing}), $\tfrac{1}{2}$ g$_{0}$ (1 + k) =  m, lies inside the first enclosure. The quotients exceed 3, 5 and 7 by the growing pull and by nothing else the enclosures can see. The enclosure of the distance at 1 s is  m wide, against 5 $\times$ 10$^{-13}$ m for the enclosure of the recipe's arithmetic at the same moment: the rest is the error the method of stepping declares for itself, which Interlude B takes up. The run takes  s.
+Each enclosure of a quotient holds the value of equation (\ref{eq:interlude:quotients}): ,  and . The first-second distance of equation (\ref{eq:interlude:fall-growing}), $\tfrac{1}{2}$ g$_{0}$ (1 + k) =  m, lies inside the first enclosure. The quotients exceed 3, 5 and 7 by the growing pull and by nothing else the enclosures can see. The enclosure of the distance at 1 s is  m wide, against 5 $\times$ 10$^{-13}$ m for the enclosure of the recipe's arithmetic at the same moment: the rest is the error the method of stepping declares for itself, which Interlude B takes up. The run takes  s. Where long multi-body runs require native speed without surrendering enclosures, \texttt{simulation/language/codegen/emit\_targets.py} compiles the identical TwoSum/TwoProduct midpoint--radius rules into standalone zero-dependency ISO C99 (\texttt{-std=c99}), verified differentially against pure Python by \texttt{compare\_python\_vs\_c} in \texttt{simulation/api/engineering.py}.
 
 \end{simnote}
 
@@ -8021,6 +8050,11 @@ model error (a uniform pull for the planet's, a constant drag coefficient) & the
 
 The first two rows are proven: no run can leave them. The third is the weak one. Richardson's estimate is right where the order shows in the runs and falls short where it does not, as Euler's method on the ellipse showed at 100 steps an orbit. A range built from it is labelled as estimated, and trusted when the three runs show the rule's order. The rule that follows for every run of the book is the one the Kepler sweep makes plain: the step is taken small enough that the estimated truncation is below the last figure printed, and the order read from the runs is the order of the rule.
 
+\begin{simnote}
+In the general solver, lowered \texttt{.scene} actions and force laws avoid finite-difference cancellation altogether by evaluating exact derivatives through forward-mode dual numbers (\texttt{mathematics/analysis/duals.py}) and symbolic Euler--Lagrange differentiation (\texttt{simulation/language/lowering/}). Both pure-Python reference runs and compiled ISO C99 + OpenMP native binaries (\texttt{simulation/api/engineering.py}) step identical equations, verified by \texttt{compare\_python\_vs\_c} and convergence-order checks (\texttt{asme\_vv20\_gci}).
+
+\end{simnote}
+
 \section{Problems}
 
 \begin{problem}
@@ -10612,7 +10646,7 @@ The leaning chain behind the front is a resting contact, and its angle has a clo
 The fallen dominoes of the stiff run lean at 1.304 02 rad, the closed form to its five figures; those of the softer runs lean 9 $\times$ 10$^{-5}$ rad further, by the compression of their contacts under the leaning row. Van Leeuwen compared his speeds with the measurements of MacLachlan and others, for the same d/h, and found that "Their values seem to correspond best with the friction coefficient $\mu$ = 0.3"; he had estimated $\mu$ = 0.2 for real dominoes from the angle at which one slides on a tilted table.\cite{vanleeuwen2008domino} Ron Larham, timing waves of ordinary dominoes, found speeds between about 1 and 1.6 $\sqrt$(g H).\cite{larham2008validation}
 
 \begin{simnote}
-\texttt{worlds/book/DOMINO\_ROW.scene}, \texttt{DOMINO\_ROW\_STIFF.scene} and \texttt{DOMINO\_ROW\_FRICTION.scene} are written by \texttt{tools/book\_figures/intc\_worlds.py}, since the language has no sum over a list of bodies. Each domino has one coordinate, its angle about its front foot, and two points that carry its mass, centre and moment of inertia exactly: its top corner with a quarter of the mass, and a point with three quarters a third of the way from the centre away from that corner. The foot that does not slip is a labelled idealization, van Leeuwen's own. Each top corner presses on the next domino's back face through the potential $\tfrac{1}{2}$ k x$^{2}$ of the overlap x, softened over 1 $\mu$m, and a Rayleigh function $\tfrac{1}{2}$ c ẋ$^{2}$ on its rate, with k = 2 $\times$ 10$^{4}$ N/m and c = 15 kg/s (and k = 2 $\times$ 10$^{5}$ N/m, c = 47.4 kg/s for the stiff row); each rear foot and top corner presses on the table. Friction is the Rayleigh function $\mu$ k x |v$_{t}$|, |v$_{t}$| softened below 0.1 mm/s. The Earth pulls every point from its centre. The emitted fourth-order Runge--Kutta step, at 20 $\mu$s (5 $\mu$s for the stiff row), ran each world for 1.4 s on doubles in 38 to 63 s this session, twice, the same to the last bit; \texttt{intc\_runs.py} reads the moment each domino turns through 1 mrad and fits the speed.
+\texttt{worlds/book/DOMINO\_ROW.scene}, \texttt{DOMINO\_ROW\_STIFF.scene} and \texttt{DOMINO\_ROW\_FRICTION.scene} are written by \texttt{tools/book\_figures/intc\_worlds.py}, since the language has no sum over a list of bodies. Each domino has one coordinate, its angle about its front foot, and two points that carry its mass, centre and moment of inertia exactly: its top corner with a quarter of the mass, and a point with three quarters a third of the way from the centre away from that corner. The foot that does not slip is a labelled idealization, van Leeuwen's own. Each top corner presses on the next domino's back face through the potential $\tfrac{1}{2}$ k x$^{2}$ of the overlap x, softened over 1 $\mu$m, and a Rayleigh function $\tfrac{1}{2}$ c ẋ$^{2}$ on its rate, with k = 2 $\times$ 10$^{4}$ N/m and c = 15 kg/s (and k = 2 $\times$ 10$^{5}$ N/m, c = 47.4 kg/s for the stiff row); each rear foot and top corner presses on the table. Friction is the Rayleigh function $\mu$ k x |v$_{t}$|, |v$_{t}$| softened below 0.1 mm/s. The Earth pulls every point from its centre. The emitted fourth-order Runge--Kutta step, at 20 $\mu$s (5 $\mu$s for the stiff row), ran each world for 1.4 s on doubles in 38 to 63 s this session, twice, the same to the last bit; \texttt{intc\_runs.py} reads the moment each domino turns through 1 mrad and fits the speed. For curved rigid obstacles beyond flat planes and domino corners, \texttt{simulation/solvers/geometry.py} provides analytic CSG/SDF primitives and arbitrary triangulated STL mesh distance fields so contact normals and gap functions generalize cleanly to arbitrary obstacle shapes.
 
 \end{simnote}
 

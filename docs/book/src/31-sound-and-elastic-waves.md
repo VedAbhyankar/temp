@@ -501,6 +501,11 @@ Equivalently, Taylor-expanding u(x ± a, t) in {{num:eq:lattice-eom}} recovers t
 Exact monatomic lattice dispersion ω(k) = 2 ω₀ sin(k a / 2) (blue) and group velocity v_g / c_s = cos(k a / 2) (red dashed) compared against the non-dispersive continuum wave PDE ω = c_s k (grey dashed) across the first Brillouin zone k a ∈ [0, π]. Near k a → 0 both curves coincide to O((k a)²/24); toward the zone edge k a = π, lattice discreteness bends ω(k) flat and brings energy transport v_g to zero.
 :::
 
+::: figure dispersion-applet
+{{applet:ch31.dispersion}}
+Interactive discrete-to-continuum dispersion explorer. Drag the dimensionless wavenumber k a / π across the first Brillouin zone [0, 1] and watch the monatomic lattice wave (blue atoms) fall behind the non-dispersive continuum wave (pink curve) as phase speed v_p and group velocity v_g = c_s cos(k a / 2) bend downward, stopping completely into a standing alternating mode at the zone boundary k a = π.
+:::
+
 ## Coupled vibro-acoustics and curved acoustic reflectors {#sec:vibro-acoustics}
 
 When a vibrating elastic solid meets a compressible acoustic medium (density ρ_a, sound speed c_a) along an interface Γ with unit normal 𝐧, two boundary conditions couple both continua in both directions:

@@ -322,6 +322,10 @@ A computed number is printed with a range, and each of the errors met here enter
 
 The first two rows are proven: no run can leave them. The third is the weak one. Richardson's estimate is right where the order shows in the runs and falls short where it does not, as Euler's method on the ellipse showed at 100 steps an orbit. A range built from it is labelled as estimated, and trusted when the three runs show the rule's order. The rule that follows for every run of the book is the one the Kepler sweep makes plain: the step is taken small enough that the estimated truncation is below the last figure printed, and the order read from the runs is the order of the rule.
 
+::: sim
+In the general solver, lowered `.scene` actions and force laws avoid finite-difference cancellation altogether by evaluating exact derivatives through forward-mode dual numbers (`mathematics/analysis/duals.py`) and symbolic Euler–Lagrange differentiation (`simulation/language/lowering/`). Both pure-Python reference runs and compiled ISO C99 + OpenMP native binaries (`simulation/api/engineering.py`) step identical equations, verified by `compare_python_vs_c` and convergence-order checks (`asme_vv20_gci`).
+:::
+
 ## Problems
 
 ::: problem central-quotient derivation

@@ -95,6 +95,26 @@ The area law and the ellipse together give the time at which the planet reaches 
 
 The left side is the mean anomaly $M$, the angle a uniformly moving planet would have turned through. Kepler wrote the rule from the aphelion, with a plus sign, and called $e$ sin $E$, expressed in degrees, the physical part of the equation: for Mars its greatest value is 0.0926 radian, 5° 18′. Given $E$, equation {{num:eq:kepler}} gives the time at once. Given the time, finding $E$ is another matter, and Kepler said he could not do it except by trial: "Whoever shows me my error, will be for me the great Apollonius."[@donahue1992newastronomy, chap. 60] {{ref:fig:equal-areas}} shows the orbit of Mars cut into twelve sectors of equal time by this rule.
 
+::: proof Orbital speed from Kepler's first two laws alone
+Because the ellipse coordinates x = a(cos E − e), y = b sin E (with b² = a²(1 − e²)) and the distance r = a(1 − e cos E) are parameterized by the eccentric anomaly E, differentiating Kepler's equation 2π t / T = E − e sin E with respect to t yields
+
+(1 − e cos E) dE/dt = 2π / T   ⇒   dE/dt = (2π a / T) / r.
+
+Now differentiate x and y with respect to t and sum their squares to obtain the squared orbital speed v² = (dx/dt)² + (dy/dt)²:
+
+v² = [a² sin²E + a²(1 − e²) cos²E] (dE/dt)² = a² (1 − e² cos²E) (2π / T)² / (1 − e cos E)².
+
+Factor the numerator 1 − e² cos²E = (1 − e cos E)(1 + e cos E) and cancel one factor of (1 − e cos E) with the denominator:
+
+v² = (2π a / T)² (1 + e cos E) / (1 − e cos E).
+
+Finally, note from r/a = 1 − e cos E that 1 + e cos E = 2 − r/a, so
+
+v² = (2π a / T)² (2a/r − 1).
+
+Purely from Kepler's kinematic laws—before any law of gravitation or dynamics is assumed—the planet's speed depends solely on its distance r from the Sun. Evaluating at perihelion r_p = a(1 − e) and aphelion r_a = a(1 + e) gives v_p = (2π a / T) √((1 + e)/(1 − e)) and v_a = (2π a / T) √((1 − e)/(1 + e)), confirming r_p v_p = r_a v_a = 2π a b / T = 2 dA/dt identically.
+:::
+
 ::: figure area-sector
 {{svg:ch04.area_construction}}
 Kepler's sector, drawn for $e$ = 0.5 so that the parts can be told apart (Mars's $e$ is 0.093). The ordinate HP of the ellipse is $b/a$ of the ordinate HQ of the circle at every point, so the pink area SAP is $b/a$ of the blue area SAQ, and SAQ is the sector CAQ less the triangle CSQ.
