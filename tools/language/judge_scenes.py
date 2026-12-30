@@ -363,8 +363,12 @@ def judge_one_scene(rel_path: str, timeout_s: int = 15, with_emit: bool = False)
             rec["verdict"] = "WARN_DEGENERATE"
             rec["reason"] = f"non-finite numbers detected ({out_info['non_finite']})"
         elif not has_any_output:
-            rec["verdict"] = "WARN_DEGENERATE"
-            rec["reason"] = "no answers, trajectory frames, or phase panels recorded"
+            if "split world" in text or "lattice_wire" in text:
+                rec["verdict"] = "INTENTIONAL_WRAP"
+                rec["reason"] = "multi-world split or retarded 3D space-film wrapper (rendered via world render)"
+            else:
+                rec["verdict"] = "WARN_DEGENERATE"
+                rec["reason"] = "no answers, trajectory frames, or phase panels recorded"
         elif phase_status == "OK":
             rec["verdict"] = "PASS"
             rec["reason"] = "all stages + finite outputs + non-degenerate phase diagram"
@@ -392,7 +396,8 @@ def judge_one_scene(rel_path: str, timeout_s: int = 15, with_emit: bool = False)
 
 def judge_one_video(mp4_path: Path) -> dict[str, Any]:
     """Judge one rendered MP4 film for resolution, fps, audio sync, contrast, content, and motion."""
-    rel = str(mp4_path.relative_to(ROOT))
+    mp4_path = Path(mp4_path).resolve()
+    rel = str(mp4_path.relative_to(ROOT)) if mp4_path.is_relative_to(ROOT) else str(mp4_path)
     out: dict[str, Any] = {
         "path": rel,
         "name": mp4_path.parent.name,
@@ -427,6 +432,37 @@ def judge_one_video(mp4_path: Path) -> dict[str, Any]:
     dur_a = float(a_stream.get("duration") or 0.0) if a_stream else None
     audio_sync_delta = round(abs(dur_a - dur_v), 3) if dur_a is not None else None
 
+    # Check audio stream energy (non-silence) when an audio track is present
+    audio_rms = None
+    if a_stream is not None:
+        aproc = subprocess.run(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-i",
+                str(mp4_path),
+                "-vn",
+                "-ac",
+                "1",
+                "-ar",
+                "16000",
+                "-f",
+                "s16le",
+                "pipe:1",
+            ],
+            capture_output=True,
+            check=False,
+        )
+        if aproc.returncode == 0 and len(aproc.stdout) >= 4:
+            import struct
+
+            n_samp = len(aproc.stdout) // 2
+            vals = struct.unpack(f"<{n_samp}h", aproc.stdout[: n_samp * 2])
+            sq = sum(v * v for v in vals[::4])
+            cnt = max(1, len(vals[::4]))
+            audio_rms = round(math.sqrt(sq / cnt) / 32768.0, 5)
+
     out.update(
         {
             "width": w,
@@ -436,6 +472,7 @@ def judge_one_video(mp4_path: Path) -> dict[str, Any]:
             "has_audio": a_stream is not None,
             "audio_duration_s": round(dur_a, 2) if dur_a is not None else None,
             "audio_sync_delta_s": audio_sync_delta,
+            "audio_rms": audio_rms,
         }
     )
 
@@ -530,9 +567,16 @@ def judge_one_video(mp4_path: Path) -> dict[str, Any]:
     elif audio_sync_delta is not None and audio_sync_delta > 0.4:
         out["verdict"] = "WARN_AUDIO_SYNC"
         out["reason"] = f"audio/video duration drift {audio_sync_delta}s"
+    elif a_stream is not None and audio_rms is not None and audio_rms < 1e-4:
+        out["verdict"] = "WARN_SILENT_AUDIO"
+        out["reason"] = f"audio stream present but silent (rms={audio_rms})"
     else:
         out["verdict"] = "PASS"
-        out["reason"] = "sharp contrast, active visual motion, clean encoding"
+        out["reason"] = (
+            f"sharp contrast, active visual motion, clean synced audio (rms={audio_rms})"
+            if a_stream is not None
+            else "sharp contrast, active visual motion, clean encoding"
+        )
     return out
 
 

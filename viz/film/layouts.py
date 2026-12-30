@@ -7,7 +7,7 @@ context: {"size": (width, height), "fps", "clock_end" (seconds, the furthest any
 
 from PySide6.QtCore import QRectF, Qt
 
-from viz.film import gas_blast, heat_engine, light, plane, reversed_gas, slinky, slinky_weight, theme
+from viz.film import field_cinema, gas_blast, heat_engine, light, plane, reversed_gas, slinky, slinky_weight, theme
 
 
 def _clock(painter, scene, shot, context):
@@ -42,13 +42,14 @@ SPACE_NOTES = (
     "A shot in a rest frame draws each charge at that frame's time (the Lorentz transformation re-times every event); "
     "the numbers on screen are the run's, the frame check's with proven ranges.",
 )
-LAYOUTS = {"plane": plane.draw, "clock": _clock, "heat engine": heat_engine.draw, "gas blast": gas_blast.draw,
+LAYOUTS = {"plane": plane.draw, "clock": _clock, "field_cinema": field_cinema.draw, "heat engine": heat_engine.draw, "gas blast": gas_blast.draw,
            "light": light.draw, "reversed gas": reversed_gas.draw, "slinky": slinky.draw,
            "slinky weight": slinky_weight.draw, "space": _space, "levels": _levels}
 LAYOUT_NOTES = {
     "space": SPACE_NOTES,
     "levels": LEVELS_NOTES,
     "plane": plane.NOTES,
+    "field_cinema": field_cinema.NOTES,
     "clock": ("The clock layout shows the scene's clock and nothing else.",),
     "heat engine": heat_engine.NOTES,
     "gas blast": gas_blast.NOTES,

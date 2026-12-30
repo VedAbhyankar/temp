@@ -32,6 +32,7 @@ from simulation.epistemic import phase_diagram
 from simulation.language import pipeline as lang_pipeline
 from simulation.language.analysis import run as lang_run
 from simulation.language.frontend import errors as lang_errors
+from simulation.observables import audio as audio_mod
 
 _W, _H = 440, 330
 _LEFT, _TOP, _RIGHT, _BOTTOM, _NOTE = 66, 34, 16, 50, 30
@@ -308,7 +309,7 @@ def _write_trajectory_csv(frames: list[Any], out_path: Path) -> int:
     return len(frames)
 
 
-def _frames_to_js_payload(frames: list[Any]) -> dict[str, Any]:
+def _frames_to_js_payload(frames: list[Any], scene: Any = None) -> dict[str, Any]:
     bodies: list[str] = []
     for fr in frames:
         for b in fr.coords:
@@ -325,7 +326,27 @@ def _frames_to_js_payload(frames: list[Any]) -> dict[str, Any]:
                 series[b].append([float(v[0]), 0.0])
             else:
                 series[b].append([0.0, 0.0])
-    return {"bodies": bodies, "times": times, "series": series}
+    field_anim: dict[str, Any] | None = None
+    if scene is not None and not bodies:
+        gs_map = getattr(scene, "_general_solvers", None) or {}
+        for gname, gs in gs_map.items():
+            ff = getattr(gs, "field_frames", None)
+            if ff:
+                sol = getattr(gs, "solver", None)
+                nx = int(getattr(sol, "nx", getattr(gs, "nx", len(ff[0][1]))))
+                ny = int(getattr(sol, "ny", getattr(sol, "nv", getattr(gs, "ny", 1))))
+                stride = max(1, len(ff) // 80)
+                sub = ff[::stride]
+                field_anim = {
+                    "name": gname,
+                    "kind": getattr(gs, "kind", "field"),
+                    "nx": nx,
+                    "ny": ny,
+                    "times": [round(float(t), 6) for t, _ in sub],
+                    "frames": [[round(float(v), 5) for v in arr[: nx * max(1, ny)]] for _, arr in sub],
+                }
+                break
+    return {"bodies": bodies, "times": times, "series": series, "field_anim": field_anim}
 
 
 def _build_player_html(
@@ -335,6 +356,7 @@ def _build_player_html(
     svg_text: str,
     source: str,
     ok: bool,
+    wav_filename: str | None = None,
 ) -> str:
     data_json = json.dumps(frames_payload)
     def _fmt_ans(val: Any) -> str:
@@ -356,6 +378,11 @@ def _build_player_html(
         '<span style="background:#16a34a;color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;">SOLVED</span>'
         if ok
         else '<span style="background:#dc2626;color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;">FAULT</span>'
+    )
+    audio_block = (
+        f'<div style="margin-top:10px;"><audio controls src="{html.escape(wav_filename)}" style="width:100%;"></audio></div>'
+        if wav_filename
+        else ""
     )
     return f"""<!doctype html>
 <html lang="en">
@@ -397,6 +424,7 @@ def _build_player_html(
       <input id="scrub" type="range" min="0" max="1" value="0"/>
       <span id="clockLbl" style="font-family:monospace;font-size:13px;color:#93c5fd;">t = 0.000 s</span>
     </div>
+    {audio_block}
   </div>
   <div class="card">
     <h2>Mandatory Phase-Space Portrait</h2>
@@ -416,7 +444,8 @@ const DATA = {data_json};
 const PAL = ["#60a5fa","#f472b6","#34d399","#fbbf24","#a78bfa","#fb7185","#22d3ee"];
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 const scrub = document.getElementById("scrub"), clockLbl = document.getElementById("clockLbl");
-const nFrames = DATA.times.length;
+const FA = DATA.field_anim || null;
+const nFrames = FA ? FA.times.length : DATA.times.length;
 scrub.max = Math.max(0, nFrames - 1);
 let idx = 0, playing = nFrames > 1;
 let minX=1e9, maxX=-1e9, minY=1e9, maxY=-1e9;
@@ -433,11 +462,50 @@ const pad = 64, scale = Math.min(cv.width - 2*pad, cv.height - 2*pad) / (1.15 * 
 const toX = x => cv.width*0.5 + (x - cx)*scale;
 const toY = y => cv.height*0.5 - (y - cy)*scale;
 
+function drawFieldFrame(k) {{
+  const arr = FA.frames[Math.min(k, FA.frames.length - 1)] || [];
+  let peak = 1e-9;
+  for (let i = 0; i < arr.length; i++) if (Math.abs(arr[i]) > peak) peak = Math.abs(arr[i]);
+  if (FA.ny > 1 && arr.length >= FA.nx * FA.ny) {{
+    const side = Math.min(cv.width - 120, cv.height - 80);
+    const ox = 0.5 * (cv.width - side), oy = 0.5 * (cv.height - side);
+    const cw = side / FA.nx, ch = side / FA.ny;
+    for (let j = 0; j < FA.ny; j++) {{
+      for (let i = 0; i < FA.nx; i++) {{
+        const v = arr[j * FA.nx + i] / peak;
+        let r, g, b;
+        if (v >= 0) {{ r = Math.round(14 + 241 * v); g = Math.round(20 + 165 * v); b = Math.round(38 + 40 * (1 - v)); }}
+        else {{ const a = -v; r = Math.round(14 + 45 * a); g = Math.round(20 + 175 * a); b = Math.round(38 + 217 * a); }}
+        ctx.fillStyle = "rgb(" + r + "," + g + "," + b + ")";
+        ctx.fillRect(ox + i * cw, oy + (FA.ny - 1 - j) * ch, Math.ceil(cw), Math.ceil(ch));
+      }}
+    }}
+    ctx.strokeStyle = "#64748b"; ctx.strokeRect(ox, oy, side, side);
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "13px monospace";
+    ctx.fillText(FA.name + " (" + FA.kind + ") " + FA.nx + "x" + FA.ny, ox, oy - 10);
+  }} else if (arr.length >= 2) {{
+    const ox = 56, oy = 46, pw = cv.width - 112, ph = cv.height - 92;
+    ctx.strokeStyle = "#60a5fa"; ctx.lineWidth = 2.4; ctx.beginPath();
+    for (let i = 0; i < arr.length; i++) {{
+      const px = ox + (i / (arr.length - 1)) * pw;
+      const py = oy + ph * 0.5 - (arr[i] / peak) * (ph * 0.42);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }}
+    ctx.stroke();
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "13px monospace";
+    ctx.fillText(FA.name + " (" + FA.kind + ")", ox, oy - 10);
+  }}
+  const t = FA.times[Math.min(k, FA.times.length - 1)] || 0;
+  clockLbl.textContent = "t = " + t.toFixed(5) + " s";
+  scrub.value = k;
+}}
+
 function drawFrame(k) {{
   ctx.fillStyle = "#050811"; ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.strokeStyle = "#142038"; ctx.lineWidth = 1;
   for (let gx = 60; gx < cv.width; gx += 60) {{ ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, cv.height); ctx.stroke(); }}
   for (let gy = 60; gy < cv.height; gy += 60) {{ ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cv.width, gy); ctx.stroke(); }}
+  if (FA) {{ drawFieldFrame(k); return; }}
   if (nFrames === 0) {{
     ctx.fillStyle = "#94a3b8"; ctx.font = "16px sans-serif";
     ctx.fillText("No 2D coordinate trajectory recorded (see Phase-Space Portrait & Solved Answers).", 40, cv.height/2);
@@ -512,14 +580,18 @@ def solve_and_bundle(
     phase_res = phase_svg(source, file=file, folder=folder)
     princ_res = sdk.inspect_principles(source, file=file, folder=folder)
 
-    # Extract trajectory frames via the checked/ran reference scene when ok
+    # Extract trajectory frames and optional virtual microphone WAV via the checked/ran reference scene when ok
     frames: list[Any] = []
+    ran_scene: Any = None
+    wav_path: Path | None = None
     if run_res.ok:
         checked = lang_pipeline.check(source, file=file, folder=folder)
         if checked.form is not None:
             ran = lang_run.run(checked.form)
             if ran.ok and getattr(ran, "scene", None) is not None:
+                ran_scene = ran.scene
                 frames = _extract_from_reference(ran, max_frames=max_frames)
+                wav_path = audio_mod.export_scene_microphone_wav(ran_scene, out / "microphone.wav", duration=2.0)
 
     # 1. phase.svg (ALWAYS written, even on fault)
     phase_path = out / "phase.svg"
@@ -540,11 +612,12 @@ def solve_and_bundle(
     player_path = out / "player.html"
     player_html = _build_player_html(
         title=stem,
-        frames_payload=_frames_to_js_payload(frames),
+        frames_payload=_frames_to_js_payload(frames, scene=ran_scene),
         answers=list(run_res.answers or []),
         svg_text=phase_res["svg"],
         source=source,
         ok=run_res.ok,
+        wav_filename=wav_path.name if wav_path is not None else None,
     )
     player_path.write_text(player_html, encoding="utf-8")
 
@@ -594,6 +667,7 @@ def solve_and_bundle(
             "phase_svg": str(phase_path),
             "principles_txt": str(princ_path),
             "player_html": str(player_path),
+            "microphone_wav": str(wav_path) if wav_path is not None else None,
             "film_mp4": str(film_path) if film_path is not None else None,
         },
         "trajectory_rows": n_rows,

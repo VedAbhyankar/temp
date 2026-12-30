@@ -63,7 +63,19 @@ def _film_of(form):
         scene = _scene_of(form)
         scene.run()
         film = film_module.film_dict(form, _firing_clock(scene))
-        plane.fit_scene(scene, film)  # the run that found the stop holds every path
+        has_field_or_gen = bool(
+            getattr(scene, "_general_solvers", None)
+            or getattr(scene, "_field_worlds", None)
+            or getattr(scene, "_equation_worlds", None)
+        )
+        lag_comp = scene.lagrangian_component() if hasattr(scene, "lagrangian_component") else None
+        has_lag = bool(getattr(lag_comp, "records", None)) if lag_comp is not None else False
+        has_bodies = bool(getattr(scene, "_bodies", None)) or has_lag
+        if has_field_or_gen and not has_bodies:
+            for sh in film["shots"]:
+                sh["layout"] = "field_cinema"
+        else:
+            plane.fit_scene(scene, film)  # the run that found the stop holds every path
     else:
         film = film_module.film_dict(form, 0.0)
         if not _is_space(film):  # a space film's back end frames its own views (viz/film/space.py)
@@ -196,24 +208,41 @@ def render_form(form, out, *, program=None, command="render", seconds=None, fps=
     if (out / "stills").exists():
         shutil.rmtree(out / "stills")
     film = _with_overrides(form, _film_of(form), seconds, fps, size)
-    if audio:
+    # Automatically export & mux exact physical acoustic microphone WAV when present, or sonify on --audio
+    pre_scene = _scene_of(form)
+    has_mic = any(
+        getattr(gs, "kind", "") in ("microphone", "acoustic_box", "acoustic_3d")
+        for gs in (getattr(pre_scene, "_general_solvers", None) or {}).values()
+    )
+    if audio or has_mic:
         from viz.film import recorder as rec_mod
 
-        pre_scene = _scene_of(form)
         end_clock = max(float(shot["clock"][1]) for shot in film["shots"])
         while pre_scene.time.value < end_clock - 1e-15 * max(end_clock, 1e-300) and not pre_scene.stopped:
             pre_scene.step()
         lead_s = float(rec_mod.TITLE_SECONDS) if film.get("title") else 0.0
         tail_s = float(rec_mod.END_SECONDS) if film.get("title") else 0.0
-        wav_path = audio_mod.sonify_shots(
-            pre_scene,
-            film["shots"],
-            out / "soundtrack.wav",
-            fps=int(film["fps"]),
-            lead_silence=lead_s,
-            tail_silence=tail_s,
-        )
-        film["audio"] = str(wav_path)
+        shot_dur = sum(float(sh["seconds"]) for sh in film["shots"])
+        wav_path = None
+        if has_mic:
+            wav_path = audio_mod.export_scene_microphone_wav(
+                pre_scene,
+                out / "soundtrack.wav",
+                duration=shot_dur,
+                lead_silence=lead_s,
+                tail_silence=tail_s,
+            )
+        if wav_path is None and audio:
+            wav_path = audio_mod.sonify_shots(
+                pre_scene,
+                film["shots"],
+                out / "soundtrack.wav",
+                fps=int(film["fps"]),
+                lead_silence=lead_s,
+                tail_silence=tail_s,
+            )
+        if wav_path is not None:
+            film["audio"] = str(wav_path)
     elif (out / "soundtrack.wav").exists():
         (out / "soundtrack.wav").unlink()
     name = Path(program).name if program else Path(form.source.path).name

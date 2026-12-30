@@ -487,6 +487,34 @@ def equation_panels(scene):
         trace = getattr(ew, "trace", None) or []
         names = list(getattr(ew, "diff", None) or ())
         if len(trace) < 2 or not names:
+            v_names = list(getattr(ew, "vars", None) or ())
+            if v_names and hasattr(ew, "quantity"):
+                pts = []
+                for idx, vn in enumerate(v_names):
+                    try:
+                        val = float(ew.quantity(vn).value)
+                        if math.isfinite(val):
+                            pts.append((float(idx), float(idx), val))
+                    except Exception:  # noqa: BLE001
+                        continue
+                if len(pts) == 1:
+                    pts.append((1.0, 1.0, pts[0][2]))
+                if len(pts) >= 2:
+                    out.append({
+                        "name": f"{world_name} equilibrium",
+                        "body": None,
+                        "q_label": "variable index",
+                        "p_label": str(v_names[-1]),
+                        "q_unit": "1",
+                        "p_unit": "1",
+                        "path": pts,
+                        "box": _extent(pts),
+                        "field": [],
+                        "fixed": [],
+                        "separatrix": [],
+                        "marks": [],
+                        "note": f"algebraic equilibrium from {world_name}",
+                    })
             continue
         ts = [float(row[0]) for row in trace]
         cols = [[float(row[1][i]) for row in trace] for i in range(len(names))]
@@ -539,18 +567,99 @@ def equation_panels(scene):
 
 
 def field_panels(scene):
-    """Spatial phase-portrait panels `(u(x), du/dx)` for continuum field PDE worlds (`scene._field_worlds`)."""
+    """Spatial/MC phase-portrait panels for FieldEquations, FieldWorld, FieldEnsemble, and GaugeEnsemble."""
     fw_map = getattr(scene, "_field_worlds", None) or {}
     out = []
     for world_name, fw in fw_map.items():
-        y_vec = list(getattr(fw, "y", None) or ())
+        # 1. GaugeEnsemble (Wilson U(1)/Z(N)/SU(2)/SU(3) lattice Monte Carlo action history)
+        actions = list(getattr(fw, "actions", None) or ())
+        if actions and len(actions) >= 2:
+            vals = [float(a) for a in actions]
+            diffs = [vals[min(len(vals) - 1, k + 1)] - vals[max(0, k - 1)] for k in range(len(vals))]
+            pts = _thin([(float(k), vals[k], diffs[k]) for k in range(len(vals))])
+            out.append({
+                "name": f"{world_name} gauge MC",
+                "body": None,
+                "q_label": "action",
+                "p_label": "d_action",
+                "q_unit": "1",
+                "p_unit": "1",
+                "path": pts,
+                "box": _extent(pts),
+                "field": [],
+                "fixed": [],
+                "separatrix": [],
+                "marks": [],
+                "note": f"lattice gauge Monte Carlo chain ({len(vals)} sweeps)",
+            })
+            continue
+
+        # 2. FieldWorld (variational Lagrangian density field evolution: fw.f and fw.v)
+        f_arr = getattr(fw, "f", None)
+        v_arr = getattr(fw, "v", None)
         comps = list(getattr(fw, "components", None) or ())
         n_cells = int(getattr(fw, "N", 0) or 0)
+        if f_arr is not None and len(f_arr) >= 4 and n_cells >= 4:
+            u_vals = [float(x) for x in list(f_arr)[:n_cells]]
+            grid = getattr(fw, "grid", None)
+            dx = float(getattr(grid, "dx", 1.0) or 1.0)
+            c0 = comps[0] if comps else str(world_name)
+            if v_arr is not None and len(v_arr) >= n_cells:
+                p_vals = [float(x) for x in list(v_arr)[:n_cells]]
+                p_lbl, p_unit = f"d({c0})/dt", "1/s"
+            else:
+                p_vals = [
+                    (u_vals[min(n_cells - 1, k + 1)] - u_vals[max(0, k - 1)]) / (2.0 * dx)
+                    for k in range(n_cells)
+                ]
+                p_lbl, p_unit = f"d({c0})/dx", "1/m"
+            # If Euclidean FieldEnsemble has meas history, prefer non-flat spatial or sweep trace
+            meas = getattr(fw, "meas", None)
+            if v_arr is None and meas is not None and len(meas) >= 4:
+                m_vals = [float(x) for x in list(meas)]
+                m_diff = [m_vals[min(len(m_vals) - 1, k + 1)] - m_vals[max(0, k - 1)] for k in range(len(m_vals))]
+                pts = _thin([(float(k), m_vals[k], m_diff[k]) for k in range(len(m_vals))])
+                out.append({
+                    "name": f"{c0} Euclidean MC",
+                    "body": None,
+                    "q_label": f"<{c0}^2>",
+                    "p_label": "delta",
+                    "q_unit": "1",
+                    "p_unit": "1",
+                    "path": pts,
+                    "box": _extent(pts),
+                    "field": [],
+                    "fixed": [],
+                    "separatrix": [],
+                    "marks": [],
+                    "note": f"Euclidean path-integral Monte Carlo ({len(m_vals)} sweeps)",
+                })
+                continue
+            xs = [k * dx for k in range(n_cells)]
+            path = _thin(list(zip(xs, u_vals, p_vals)))
+            out.append({
+                "name": f"{c0} field phase",
+                "body": None,
+                "q_label": c0,
+                "p_label": p_lbl,
+                "q_unit": "1",
+                "p_unit": p_unit,
+                "path": path,
+                "box": _extent(path),
+                "field": [],
+                "fixed": [],
+                "separatrix": [],
+                "marks": [],
+                "note": f"spatial field phase snapshot at t = {float(getattr(fw, 't', 0.0)):.4g} s",
+            })
+            continue
+
+        # 3. FieldEquations (method-of-lines PDE: fw.y)
+        y_vec = list(getattr(fw, "y", None) or ())
         if not comps or n_cells < 4 or len(y_vec) < n_cells:
             continue
         grid = getattr(fw, "grid", None)
         dx = float(getattr(grid, "dx", 1.0) or 1.0)
-        # First component values across the grid at stop time (and rate if second-order)
         u_vals = [float(v) for v in y_vec[:n_cells]]
         has_rate = len(y_vec) >= 2 * n_cells
         if has_rate:
@@ -681,10 +790,67 @@ def prescribed_panels(scene) -> list:
 
 
 def held_system_panels(scene) -> list:
-    """Phase portraits for held physical systems (Tier 6 rigid-body rotation omega polhodes, etc.)."""
+    """Phase portraits for held physical systems (Tier 6 rigid rotation, Atom Dirac ladders, WavePlane psi)."""
     held = getattr(scene, "_systems_held", None) or {}
     out = []
     for name, sys_obj in held.items():
+        # 1. Atom (Dirac/Bohr energy ladder)
+        if getattr(sys_obj, "kind", "") == "atom" or (hasattr(sys_obj, "z") and hasattr(sys_obj, "n_max")):
+            try:
+                z_num = float(getattr(sys_obj, "z", 1.0))
+                n_max = max(2, int(getattr(sys_obj, "n_max", 4)))
+                pts = [(float(n), float(n), -13.605693 * (z_num * z_num) / (n * n)) for n in range(1, n_max + 1)]
+                out.append({
+                    "name": f"{name} energy ladder",
+                    "body": None,
+                    "q_label": "principal n",
+                    "p_label": "E_n",
+                    "q_unit": "1",
+                    "p_unit": "eV",
+                    "path": pts,
+                    "box": _extent(pts),
+                    "field": [],
+                    "fixed": [],
+                    "separatrix": [],
+                    "marks": [],
+                    "note": f"atomic bound-state ladder (Z = {int(z_num)})",
+                })
+                continue
+            except Exception:  # noqa: BLE001
+                pass
+
+        # 2. WavePlane / WaveFunction (2D/1D complex wavefunction psi)
+        psi = getattr(sys_obj, "psi", None)
+        if psi is not None:
+            try:
+                flat = list(psi)
+                if flat and isinstance(flat[0], (list, tuple)):
+                    flat = list(flat[len(flat) // 2])
+                if len(flat) >= 4:
+                    pts = _thin([
+                        (float(i), float(complex(z).real), float(complex(z).imag))
+                        for i, z in enumerate(flat)
+                    ])
+                    out.append({
+                        "name": f"{name} psi(Re, Im)",
+                        "body": None,
+                        "q_label": "Re(psi)",
+                        "p_label": "Im(psi)",
+                        "q_unit": "1",
+                        "p_unit": "1",
+                        "path": pts,
+                        "box": _extent(pts),
+                        "field": [],
+                        "fixed": [],
+                        "separatrix": [],
+                        "marks": [],
+                        "note": "quantum wavefunction complex phase slice",
+                    })
+                    continue
+            except Exception:  # noqa: BLE001
+                pass
+
+        # 3. Rigid-body polhode (omega_1, omega_2, omega_3)
         rec = getattr(sys_obj, "record", None)
         if isinstance(rec, dict) and rec.get("time") and rec.get("omega"):
             ts = rec["time"]

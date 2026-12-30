@@ -259,3 +259,47 @@ def sonify_shots(
     if len(out) < 2:
         out = [0.0, 0.0]
     return write_wav(path, out, sample_rate=sample_rate)
+
+
+def extract_microphone_signal(scene) -> tuple[str, list[float], list[float], int] | None:
+    """Return `(name, times, pressures, sample_rate)` from a scene's virtual microphone or acoustic probe."""
+    gs_map = getattr(scene, "_general_solvers", None) or {}
+    for gname, gs in gs_map.items():
+        if getattr(gs, "kind", "") == "microphone":
+            ts, ps = gs.history()
+            if len(ts) >= 2 and ts[-1] > ts[0]:
+                return gname, ts, ps, int(getattr(gs, "sample_rate", 44100))
+    for gname, gs in gs_map.items():
+        if getattr(gs, "kind", "") in ("acoustic_box", "acoustic_3d"):
+            sol = getattr(gs, "solver", None)
+            if sol is not None and hasattr(sol, "probe_history"):
+                try:
+                    ts, ps = sol.probe_history("_default")
+                    if len(ts) >= 2 and ts[-1] > ts[0]:
+                        return gname, ts, ps, 44100
+                except Exception:  # noqa: BLE001
+                    pass
+    return None
+
+
+def export_scene_microphone_wav(
+    scene,
+    path: str | Path,
+    *,
+    duration: float | None = None,
+    sample_rate: int | None = None,
+    lead_silence: float = 0.0,
+    tail_silence: float = 0.0,
+) -> Path | None:
+    """Write calibrated PCM `.wav` directly from a scene's solved acoustic pressure microphone probe."""
+    found = extract_microphone_signal(scene)
+    if found is None:
+        return None
+    _name, ts, ps, sr_default = found
+    sr = int(sample_rate) if sample_rate is not None else sr_default
+    dur = float(duration) if duration is not None else max(0.5, float(ts[-1] - ts[0]))
+    core = resample_signal(ts, ps, sample_rate=sr, duration=dur, fade_s=min(0.02, 0.1 * dur))
+    lead_n = max(0, int(round(lead_silence * sr)))
+    tail_n = max(0, int(round(tail_silence * sr)))
+    full = ([0.0] * lead_n) + core + ([0.0] * tail_n)
+    return write_wav(path, full, sample_rate=sr)
