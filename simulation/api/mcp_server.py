@@ -17,6 +17,7 @@ from typing import Any
 
 from simulation.api import (
     assumptions_explorer as explorer_mod,
+    engineering as eng_mod,
     exec_bundle as bundle_mod,
     fitting as fitting_mod,
     sdk,
@@ -102,6 +103,35 @@ TOOLS: list[dict[str, Any]] = [
                 "adaptive_map": {"type": "boolean", "default": False, "description": "Return adaptive handover map."},
             },
             "required": ["source"],
+        },
+    },
+    {
+        "name": "physics_certify",
+        "description": "Generate an auditable V&V certificate (SHA-256 hash, convergence order, assumptions, phase check).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string", "description": "Full .scene program text."},
+                "file": {"type": "string"},
+            },
+            "required": ["source"],
+        },
+    },
+    {
+        "name": "physics_uq",
+        "description": "Run Latin Hypercube uncertainty quantification and first-order sensitivity indices on named `let` parameters.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string"},
+                "uncertain_params": {
+                    "type": "object",
+                    "description": "Map of param name to [mean, sigma] pair.",
+                },
+                "samples": {"type": "integer", "default": 24},
+                "file": {"type": "string"},
+            },
+            "required": ["source", "uncertain_params"],
         },
     },
     {
@@ -404,6 +434,18 @@ class MCPServer:
                 adaptive_map=bool(args.get("adaptive_map", False)),
             )
             return self._tool_payload(res.to_dict(), is_error=not res.ok)
+        if name == "physics_certify":
+            cert = eng_mod.certify_scene(args["source"], file=args.get("file", "<inline>.scene"))
+            return self._tool_payload(cert, is_error=cert["verdict"] != "CERTIFIED")
+        if name == "physics_uq":
+            u_map = {str(k): (float(v[0]), float(v[1])) for k, v in (args.get("uncertain_params") or {}).items()}
+            res = eng_mod.uq_scene(
+                args["source"],
+                uncertain_params=u_map,
+                samples=int(args.get("samples", 24)),
+                file=args.get("file", "<uq>.scene"),
+            )
+            return self._tool_payload(res, is_error=not res.get("ok"))
         if name == "physics_emit":
             res = sdk.emit_scene(
                 args["source"],

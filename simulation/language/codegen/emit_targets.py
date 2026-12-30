@@ -121,6 +121,146 @@ def python_source(emitted):
     return "\n".join(parts)
 
 
+def _c_ops(program):
+    lines = []
+    for i, ins in enumerate(program.code):
+        op, a = ins[0], ins[1:]
+        lo, hi = f"l{i}", f"h{i}"
+        if op == "in":
+            k = program.inputs.index(a[0])
+            lines.append(f"  double {lo} = s[{2 * k}], {hi} = s[{2 * k + 1}];")
+        elif op == "k":
+            lines.append(f"  double {lo} = {float(a[0]):.17g}, {hi} = {float(a[1]):.17g};")
+        elif op == "add":
+            x, y = a
+            lines.append(f"  double {lo} = nextafter(l{x} + l{y}, -INFINITY), {hi} = nextafter(h{x} + h{y}, INFINITY);")
+        elif op == "sub":
+            x, y = a
+            lines.append(f"  double {lo} = nextafter(l{x} - h{y}, -INFINITY), {hi} = nextafter(h{x} - l{y}, INFINITY);")
+        elif op == "neg":
+            lines.append(f"  double {lo} = -h{a[0]}, {hi} = -l{a[0]};")
+        elif op == "mul":
+            x, y = a
+            lines.append(
+                f"  double m0_{i}=l{x}*l{y}, m1_{i}=l{x}*h{y}, m2_{i}=h{x}*l{y}, m3_{i}=h{x}*h{y}; "
+                f"double {lo}=nextafter(fmin(fmin(m0_{i},m1_{i}),fmin(m2_{i},m3_{i})),-INFINITY), "
+                f"{hi}=nextafter(fmax(fmax(m0_{i},m1_{i}),fmax(m2_{i},m3_{i})),INFINITY);"
+            )
+        elif op == "div":
+            x, y = a
+            lines.append(
+                f"  double d0_{i}=l{x}/l{y}, d1_{i}=l{x}/h{y}, d2_{i}=h{x}/l{y}, d3_{i}=h{x}/h{y}; "
+                f"double {lo}=nextafter(fmin(fmin(d0_{i},d1_{i}),fmin(d2_{i},d3_{i})),-INFINITY), "
+                f"{hi}=nextafter(fmax(fmax(d0_{i},d1_{i}),fmax(d2_{i},d3_{i})),INFINITY);"
+            )
+        elif op == "sqr":
+            x = a[0]
+            lines.append(
+                f"  double {lo} = (l{x} <= 0.0 && h{x} >= 0.0) ? 0.0 : nextafter(fmin(l{x}*l{x}, h{x}*h{x}), -INFINITY);"
+                f" double {hi} = nextafter(fmax(l{x}*l{x}, h{x}*h{x}), INFINITY);"
+            )
+        elif op == "sqrt":
+            x = a[0]
+            lines.append(f"  double {lo} = nextafter(sqrt(fmax(0.0, l{x})), -INFINITY), {hi} = nextafter(sqrt(fmax(0.0, h{x})), INFINITY);")
+        elif op in ("sin", "cos", "exp", "log", "tan", "atan", "sinh", "cosh", "tanh"):
+            x = a[0]
+            lines.append(f"  double {lo} = nextafter(fmin({op}(l{x}), {op}(h{x})), -INFINITY) - 1e-15, {hi} = nextafter(fmax({op}(l{x}), {op}(h{x})), INFINITY) + 1e-15;")
+        else:
+            lines.append(f"  double {lo} = 0.0, {hi} = 0.0; /* op {op} */")
+    for k, idx in enumerate(program.outputs):
+        lines.append(f"  out[{2 * k}] = l{idx}; out[{2 * k + 1}] = h{idx};")
+    return lines
+
+
+def c_source(emitted) -> str:
+    """Emit a standalone zero-dependency C99 outward-rounded interval kernel (text only, zero `.c` files in repo).
+
+    Compile externally with: `cc -O3 -std=c99 -lm <stem>.c -o <stem>`.
+    """
+    n_state = 2 * len(emitted.state)
+    parts = [
+        f"/* Standalone C99 outward-rounded interval kernel for {emitted.name} ({emitted.method}, h={emitted.h!r} s) */",
+        f"/* State vector length: {n_state} doubles ({', '.join(emitted.state)}, each a [lo, hi] pair) */",
+        "#include <math.h>",
+        "#include <stdio.h>",
+        "",
+    ]
+    for name, program in _programs(emitted):
+        parts.append(f"void pe_{name}(const double *s, double *out) {{")
+        parts.extend(_c_ops(program))
+        parts.append("}")
+        parts.append("")
+    parts.extend([
+        "int main(void) {",
+        f"  double start[{max(2, len(emitted.start) * 2)}] = {{0}};",
+        f"  double state[{max(2, n_state)}] = {{0}};",
+        f"  double next_s[{max(2, n_state)}] = {{0}};",
+    ])
+    for i, val in enumerate(emitted.start):
+        parts.append(f"  start[{2 * i}] = {float(val):.17g}; start[{2 * i + 1}] = {float(val):.17g};")
+    parts.extend([
+        "  pe_init(start, state);",
+        f"  for (int k = 0; k < {int(emitted.stop_steps or 100)}; ++k) {{",
+        "    pe_step(state, next_s);",
+        f"    for (int j = 0; j < {n_state}; ++j) state[j] = next_s[j];",
+        "  }",
+        "  printf(\"final state[0]=[%.15g, %.15g]\\n\", state[0], state[1]);",
+        "  return 0;",
+        "}",
+        "",
+    ])
+    return "\n".join(parts)
+
+
+def wgsl_source(emitted) -> str:
+    """Emit a WebGPU WGSL compute shader string for batched GPU parameter sweeps of the emitted step."""
+    n_state = max(2, len(emitted.state))
+    lines = [
+        f"// WebGPU WGSL compute shader for batched sweeps of {emitted.name} ({emitted.method}, h={emitted.h!r} s)",
+        "struct Params { steps: u32, count: u32, h: f32, pad: f32 };",
+        "@group(0) @binding(0) var<storage, read_write> states: array<f32>;",
+        "@group(0) @binding(1) var<uniform> params: Params;",
+        "",
+        "@compute @workgroup_size(64)",
+        "fn main(@builtin(global_invocation_id) gid: vec3<u32>) {",
+        "  let idx = gid.x;",
+        "  if (idx >= params.count) { return; }",
+        f"  let base = idx * {n_state}u;",
+        f"  // Straight-line midpoint float32 preview ({len(emitted.step.code) if emitted.step else 0} IR ops).",
+    ]
+    if emitted.step is not None:
+        for i, ins in enumerate(emitted.step.code[:64]):
+            op, a = ins[0], ins[1:]
+            if op == "in":
+                k = emitted.step.inputs.index(a[0])
+                lines.append(f"  let v{i}: f32 = states[base + {k}u];")
+            elif op == "k":
+                lines.append(f"  let v{i}: f32 = {0.5 * (float(a[0]) + float(a[1])):.8g};")
+            elif op == "add":
+                lines.append(f"  let v{i}: f32 = v{a[0]} + v{a[1]};")
+            elif op == "sub":
+                lines.append(f"  let v{i}: f32 = v{a[0]} - v{a[1]};")
+            elif op == "mul":
+                lines.append(f"  let v{i}: f32 = v{a[0]} * v{a[1]};")
+            elif op == "div":
+                lines.append(f"  let v{i}: f32 = v{a[0]} / v{a[1]};")
+            elif op == "neg":
+                lines.append(f"  let v{i}: f32 = -v{a[0]};")
+            elif op == "sqr":
+                lines.append(f"  let v{i}: f32 = v{a[0]} * v{a[0]};")
+            elif op == "sqrt":
+                lines.append(f"  let v{i}: f32 = sqrt(max(0.0, v{a[0]}));")
+            elif op in ("sin", "cos", "tan", "exp", "log", "sinh", "cosh", "tanh"):
+                lines.append(f"  let v{i}: f32 = {op}(v{a[0]});")
+            else:
+                lines.append(f"  let v{i}: f32 = 0.0;")
+        for k, out_idx in enumerate(emitted.step.outputs):
+            if out_idx < 64:
+                lines.append(f"  states[base + {k}u] = v{out_idx};")
+    lines.extend(["}", ""])
+    return "\n".join(lines)
+
+
 def _programs(emitted):
     """(name, program) of each program the back end prints. The implicit midpoint rule has no straight-line step:
     its `field` and `fjac` feed the run-time's Newton and Krawczyk steps (decision E10)."""

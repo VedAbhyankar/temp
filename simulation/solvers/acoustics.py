@@ -264,6 +264,18 @@ class AcousticWave2D:
                         count += 1
         return count
 
+    def apply_sdf(self, sdf, z_slice: float = 0.0) -> int:
+        """Apply a CSG/SDF obstacle mask (`simulation.solvers.geometry.SDF`) onto this 2D acoustic grid."""
+        from simulation.solvers.geometry import voxelize_sdf_2d
+
+        mask = voxelize_sdf_2d(sdf, self.nx, self.ny, self.lx, self.ly, z_slice=z_slice)
+        count = 0
+        for k, flag in enumerate(mask):
+            if flag:
+                self.solid_mask[k] = 1
+                count += 1
+        return count
+
     def add_absorber_box(self, x0: float, y0: float, x1: float, y1: float, attenuation: float = 0.92) -> int:
         """Mark an internal acoustic absorber region with per-step damping factor in (0, 1]."""
         att = max(0.1, min(1.0, float(attenuation)))

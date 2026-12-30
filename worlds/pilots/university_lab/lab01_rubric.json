@@ -1,0 +1,12 @@
+{
+  "assignment": "Lab 01 - Simple Harmonic Oscillator",
+  "pass_threshold_pct": 70.0,
+  "required_keywords": ["coordinate", "body", "potential", "ask"],
+  "forbidden_bends": ["A5.3"],
+  "targets": {
+    "x_half_period": {
+      "value": -1.0,
+      "tol": 0.08
+    }
+  }
+}

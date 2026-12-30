@@ -1,0 +1,259 @@
+"""Pure-Python Constructive Solid Geometry (CSG), Signed Distance Fields (SDF), and STL voxelization.
+
+Enables arbitrary curved and industrial engineering geometries (NACA airfoils, angled acoustic
+baffles, circular/cylindrical obstacles, CSG unions/subtractions, and ASCII or binary STL meshes)
+directly on uniform FDTD/MAC grids with zero third-party dependencies (`A0.49`).
+"""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+import struct
+from typing import Sequence
+
+TIER = (10, "")
+
+
+class SDF:
+    """Base Signed Distance Field: negative inside solid, positive outside, zero on the boundary."""
+
+    def distance(self, x: float, y: float, z: float = 0.0) -> float:
+        raise NotImplementedError
+
+    def contains(self, x: float, y: float, z: float = 0.0) -> bool:
+        return self.distance(x, y, z) <= 0.0
+
+    def __or__(self, other: "SDF") -> "UnionSDF":
+        return UnionSDF(self, other)
+
+    def __and__(self, other: "SDF") -> "IntersectSDF":
+        return IntersectSDF(self, other)
+
+    def __sub__(self, other: "SDF") -> "SubtractSDF":
+        return SubtractSDF(self, other)
+
+
+class BoxSDF(SDF):
+    """Axis-aligned 2D/3D solid box."""
+
+    def __init__(self, x0: float, y0: float, x1: float, y1: float, z0: float = -1e9, z1: float = 1e9):
+        self.cx = 0.5 * (x0 + x1)
+        self.cy = 0.5 * (y0 + y1)
+        self.cz = 0.5 * (z0 + z1)
+        self.hx = 0.5 * abs(x1 - x0)
+        self.hy = 0.5 * abs(y1 - y0)
+        self.hz = 0.5 * abs(z1 - z0)
+
+    def distance(self, x: float, y: float, z: float = 0.0) -> float:
+        qx = abs(x - self.cx) - self.hx
+        qy = abs(y - self.cy) - self.hy
+        qz = abs(z - self.cz) - self.hz
+        out = math.sqrt(max(qx, 0.0) ** 2 + max(qy, 0.0) ** 2 + max(qz, 0.0) ** 2)
+        inside = min(max(qx, qy, qz), 0.0)
+        return out + inside
+
+
+class CircleSDF(SDF):
+    """2D circular obstacle (infinite cylinder along z)."""
+
+    def __init__(self, cx: float, cy: float, radius: float):
+        self.cx, self.cy, self.radius = float(cx), float(cy), max(1e-12, float(radius))
+
+    def distance(self, x: float, y: float, z: float = 0.0) -> float:
+        return math.hypot(x - self.cx, y - self.cy) - self.radius
+
+
+class SphereSDF(SDF):
+    """3D solid sphere."""
+
+    def __init__(self, cx: float, cy: float, cz: float, radius: float):
+        self.cx, self.cy, self.cz, self.radius = float(cx), float(cy), float(cz), max(1e-12, float(radius))
+
+    def distance(self, x: float, y: float, z: float = 0.0) -> float:
+        return math.sqrt((x - self.cx) ** 2 + (y - self.cy) ** 2 + (z - self.cz) ** 2) - self.radius
+
+
+class BaffleSDF(SDF):
+    """Oriented capsule/slab acoustic baffle or flow deflector connecting `(x0, y0)` to `(x1, y1)`."""
+
+    def __init__(self, x0: float, y0: float, x1: float, y1: float, thickness: float = 0.04):
+        self.x0, self.y0 = float(x0), float(y0)
+        self.x1, self.y1 = float(x1), float(y1)
+        self.half_t = 0.5 * max(1e-9, float(thickness))
+
+    def distance(self, x: float, y: float, z: float = 0.0) -> float:
+        vx, vy = self.x1 - self.x0, self.y1 - self.y0
+        wx, wy = x - self.x0, y - self.y0
+        vv = vx * vx + vy * vy
+        t = 0.0 if vv < 1e-18 else max(0.0, min(1.0, (wx * vx + wy * vy) / vv))
+        px, py = self.x0 + t * vx, self.y0 + t * vy
+        return math.hypot(x - px, y - py) - self.half_t
+
+
+class AirfoilSDF(SDF):
+    """Symmetric NACA 00xx 2D airfoil with leading edge at `(x0, y0)`, chord, thickness ratio, and angle of attack."""
+
+    def __init__(self, x0: float, y0: float, chord: float, thickness: float = 0.12, angle_deg: float = 0.0):
+        self.x0, self.y0 = float(x0), float(y0)
+        self.chord = max(1e-9, float(chord))
+        self.thickness = max(0.01, float(thickness))
+        rad = math.radians(float(angle_deg))
+        self.cos_a, self.sin_a = math.cos(rad), math.sin(rad)
+
+    def _half_thick(self, u: float) -> float:
+        t = self.thickness
+        return 5.0 * t * self.chord * (
+            0.2969 * math.sqrt(max(0.0, u))
+            - 0.1260 * u
+            - 0.3516 * u * u
+            + 0.2843 * u * u * u
+            - 0.1015 * u * u * u * u
+        )
+
+    def distance(self, x: float, y: float, z: float = 0.0) -> float:
+        dx, dy = x - self.x0, y - self.y0
+        lx = dx * self.cos_a + dy * self.sin_a
+        ly = -dx * self.sin_a + dy * self.cos_a
+        u = lx / self.chord
+        if 0.0 <= u <= 1.0:
+            ht = self._half_thick(u)
+            return abs(ly) - ht
+        cx = 0.0 if u < 0.0 else self.chord
+        return math.hypot(lx - cx, ly)
+
+
+class UnionSDF(SDF):
+    """Boolean CSG union of one or more SDF shapes."""
+
+    def __init__(self, *shapes: SDF):
+        if not shapes:
+            raise ValueError("UnionSDF requires at least one shape")
+        self.shapes = shapes
+
+    def distance(self, x: float, y: float, z: float = 0.0) -> float:
+        return min(s.distance(x, y, z) for s in self.shapes)
+
+
+class IntersectSDF(SDF):
+    """Boolean CSG intersection of one or more SDF shapes."""
+
+    def __init__(self, *shapes: SDF):
+        if not shapes:
+            raise ValueError("IntersectSDF requires at least one shape")
+        self.shapes = shapes
+
+    def distance(self, x: float, y: float, z: float = 0.0) -> float:
+        return max(s.distance(x, y, z) for s in self.shapes)
+
+
+class SubtractSDF(SDF):
+    """Boolean CSG subtraction (`base \\ cut`)."""
+
+    def __init__(self, base: SDF, cut: SDF):
+        self.base = base
+        self.cut = cut
+
+    def distance(self, x: float, y: float, z: float = 0.0) -> float:
+        return max(self.base.distance(x, y, z), -self.cut.distance(x, y, z))
+
+
+def voxelize_sdf_2d(sdf: SDF, nx: int, ny: int, lx: float, ly: float, z_slice: float = 0.0) -> list[int]:
+    """Sample a 2D solid mask (`1` inside solid, `0` outside) on an `nx x ny` uniform grid."""
+    dx = lx / max(1, nx)
+    dy = ly / max(1, ny)
+    out = [0] * (nx * ny)
+    for j in range(ny):
+        y = (j + 0.5) * dy
+        row = j * nx
+        for i in range(nx):
+            x = (i + 0.5) * dx
+            if sdf.contains(x, y, z_slice):
+                out[row + i] = 1
+    return out
+
+
+def sdf_normals_2d(sdf: SDF, nx: int, ny: int, lx: float, ly: float, z_slice: float = 0.0) -> list[tuple[float, float]]:
+    """Compute unit outward surface normals `(nx, ny)` across an `nx x ny` grid via central differences."""
+    dx = lx / max(1, nx)
+    dy = ly / max(1, ny)
+    eps = 0.25 * min(dx, dy)
+    out: list[tuple[float, float]] = []
+    for j in range(ny):
+        y = (j + 0.5) * dy
+        for i in range(nx):
+            x = (i + 0.5) * dx
+            gx = sdf.distance(x + eps, y, z_slice) - sdf.distance(x - eps, y, z_slice)
+            gy = sdf.distance(x, y + eps, z_slice) - sdf.distance(x, y - eps, z_slice)
+            mag = math.hypot(gx, gy)
+            out.append((gx / mag, gy / mag) if mag > 1e-12 else (0.0, 0.0))
+    return out
+
+
+def load_stl_triangles(source: str | Path | bytes) -> list[tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]]:
+    """Load triangles from an ASCII or binary STL file or raw bytes (pure stdlib `struct`)."""
+    raw = source if isinstance(source, (bytes, bytearray)) else Path(source).read_bytes()
+    if len(raw) >= 84:
+        n_tris = struct.unpack_from("<I", raw, 80)[0]
+        if 84 + 50 * n_tris == len(raw):
+            tris = []
+            off = 84
+            for _ in range(n_tris):
+                vals = struct.unpack_from("<12fH", raw, off)
+                off += 50
+                tris.append(((vals[3], vals[4], vals[5]), (vals[6], vals[7], vals[8]), (vals[9], vals[10], vals[11])))
+            return tris
+    # Fallback: ASCII STL
+    text = raw.decode("utf-8", errors="ignore")
+    tris = []
+    verts: list[tuple[float, float, float]] = []
+    for line in text.splitlines():
+        parts = line.strip().split()
+        if len(parts) == 4 and parts[0].lower() == "vertex":
+            verts.append((float(parts[1]), float(parts[2]), float(parts[3])))
+            if len(verts) == 3:
+                tris.append((verts[0], verts[1], verts[2]))
+                verts = []
+    return tris
+
+
+def _point_in_tri_2d(px: float, py: float, a: tuple[float, float], b: tuple[float, float], c: tuple[float, float]) -> bool:
+    d1 = (px - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (py - b[1])
+    d2 = (px - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (py - c[1])
+    d3 = (px - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (py - a[1])
+    has_neg = (d1 < 0) or (d2 < 0) or (d3 < 0)
+    has_pos = (d1 > 0) or (d2 > 0) or (d3 > 0)
+    return not (has_neg and has_pos)
+
+
+def voxelize_stl_2d(
+    tris: Sequence[tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]],
+    nx: int,
+    ny: int,
+    lx: float,
+    ly: float,
+    z_slice: float | None = None,
+) -> list[int]:
+    """Rasterize STL triangle footprints (optionally sliced at `z_slice`) onto an `nx x ny` solid mask."""
+    dx = lx / max(1, nx)
+    dy = ly / max(1, ny)
+    out = [0] * (nx * ny)
+    for a, b, c in tris:
+        if z_slice is not None:
+            zmin, zmax = min(a[2], b[2], c[2]), max(a[2], b[2], c[2])
+            if not (zmin <= z_slice <= zmax):
+                continue
+        i0 = max(0, int(min(a[0], b[0], c[0]) / dx))
+        i1 = min(nx - 1, int(max(a[0], b[0], c[0]) / dx))
+        j0 = max(0, int(min(a[1], b[1], c[1]) / dy))
+        j1 = min(ny - 1, int(max(a[1], b[1], c[1]) / dy))
+        a2, b2, c2 = (a[0], a[1]), (b[0], b[1]), (c[0], c[1])
+        for j in range(j0, j1 + 1):
+            y = (j + 0.5) * dy
+            row = j * nx
+            for i in range(i0, i1 + 1):
+                if out[row + i]:
+                    continue
+                if _point_in_tri_2d((i + 0.5) * dx, y, a2, b2, c2):
+                    out[row + i] = 1
+    return out

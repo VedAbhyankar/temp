@@ -14,6 +14,7 @@ from pathlib import Path
 
 from simulation.api import (
     assumptions_explorer as explorer_mod,
+    engineering as eng_mod,
     exec_bundle as bundle_mod,
     fitting as fitting_mod,
     sdk,
@@ -69,9 +70,9 @@ def main(argv: list[str] | None = None) -> int:
     p_exec.add_argument("--size", default="1280x720", help="Video frame size WxH (default 1280x720).")
     p_exec.add_argument("--json", action="store_true", help="Emit JSON manifest.")
 
-    p_emit = sub.add_parser("emit", help="Emit straight-line outward-rounded Python interval code.")
+    p_emit = sub.add_parser("emit", help="Emit straight-line interval code (python, c, or wgsl).")
     p_emit.add_argument("file", help="Path to a .scene file or '-' for stdin.")
-    p_emit.add_argument("--target", choices=("python",), default="python")
+    p_emit.add_argument("--target", choices=("python", "c", "wgsl"), default="python")
     p_emit.add_argument("--json", action="store_true", help="Emit JSON metadata and source.")
 
     p_princ = sub.add_parser("principles", help="Derive Euler-Lagrange/Noether principles and assumptions.")
@@ -155,6 +156,33 @@ def main(argv: list[str] | None = None) -> int:
     p_fit.add_argument("--backend", choices=("reference", "emitted-py"), default="reference")
     p_fit.add_argument("--max-evals", type=int, default=60)
     p_fit.add_argument("--json", action="store_true", help="Emit JSON output.")
+
+    p_opt = sub.add_parser("optimize", help="Optimize named `let` parameters to minimize/maximize/match an `ask`.")
+    p_opt.add_argument("file", help="Path to a .scene file or '-' for stdin.")
+    p_opt.add_argument("--param", action="append", required=True, help="name=start:lo:hi (repeatable).")
+    p_opt.add_argument("--target", required=True, help="Name of target `ask` readout.")
+    p_opt.add_argument("--minimize", action="store_true", help="Minimize target answer (default).")
+    p_opt.add_argument("--maximize", action="store_true", help="Maximize target answer.")
+    p_opt.add_argument("--match", type=float, default=None, help="Match exact target value.")
+    p_opt.add_argument("--max-evals", type=int, default=36)
+    p_opt.add_argument("--json", action="store_true")
+
+    p_uq = sub.add_parser("uq", help="Run Latin Hypercube uncertainty quantification and sensitivity analysis.")
+    p_uq.add_argument("file", help="Path to a .scene file or '-' for stdin.")
+    p_uq.add_argument("--uncertain", action="append", required=True, help="name=mean:sigma (repeatable).")
+    p_uq.add_argument("--samples", type=int, default=24)
+    p_uq.add_argument("--seed", type=int, default=42)
+    p_uq.add_argument("--json", action="store_true")
+
+    p_cert = sub.add_parser("certify", help="Generate an auditable V&V verification certificate.")
+    p_cert.add_argument("file", help="Path to a .scene file or '-' for stdin.")
+    p_cert.add_argument("--out", default=None, help="Optional JSON output path.")
+    p_cert.add_argument("--json", action="store_true")
+
+    p_grade = sub.add_parser("grade", help="Auto-grade a student .scene submission against a JSON rubric.")
+    p_grade.add_argument("file", help="Path to submission .scene file.")
+    p_grade.add_argument("--rubric", required=True, help="Path to rubric JSON file.")
+    p_grade.add_argument("--json", action="store_true")
 
     p_ask = sub.add_parser(
         "ask",
@@ -465,6 +493,62 @@ def main(argv: list[str] | None = None) -> int:
             kind = f"{res['panels']} panels" if res["ok"] else f"diagnostic fault at {res['stage']}"
             print(f"wrote {out_path} ({kind})")
         return 0 if res["ok"] else 1
+
+    if args.cmd == "optimize":
+        p_map = {}
+        for spec in args.param:
+            nm, _, rhs = spec.partition("=")
+            parts = rhs.split(":")
+            x0 = float(parts[0])
+            lo = float(parts[1]) if len(parts) >= 2 else 0.5 * x0
+            hi = float(parts[2]) if len(parts) >= 3 else 1.5 * x0
+            p_map[nm.strip()] = (x0, lo, hi)
+        obj = "match" if args.match is not None else ("maximize" if args.maximize else "minimize")
+        res = eng_mod.optimize_scene(
+            source, params=p_map, target_answer=args.target, objective=obj,
+            target_value=args.match, max_evals=args.max_evals, file=filename, folder=folder,
+        )
+        if args.json:
+            _print_json(res)
+        else:
+            print(f"optimize {filename}: ok={res['ok']} {res['initial_value']} -> {res['best_value']} ({res['improvement_pct']}%) params={res['best_params']}")
+        return 0 if res["ok"] else 1
+
+    if args.cmd == "uq":
+        u_map = {}
+        for spec in args.uncertain:
+            nm, _, rhs = spec.partition("=")
+            mu_s, _, sig_s = rhs.partition(":")
+            u_map[nm.strip()] = (float(mu_s), float(sig_s or 0.0))
+        res = eng_mod.uq_scene(source, uncertain_params=u_map, samples=args.samples, seed=args.seed, file=filename, folder=folder)
+        if args.json:
+            _print_json(res)
+        else:
+            print(f"uq {filename}: {res['samples_succeeded']}/{res['samples_requested']} samples ok")
+            for k, v in res["answers"].items():
+                print(f"  {k}: mean={v['mean']:.6g} std={v['std']:.4g} p05..p95=[{v['p05']:.4g}, {v['p95']:.4g}] sens={v['sensitivity_r2']}")
+        return 0 if res["ok"] else 1
+
+    if args.cmd == "certify":
+        cert = eng_mod.certify_scene(source, file=filename, folder=folder)
+        if args.out:
+            Path(args.out).write_text(json.dumps(cert, indent=2, ensure_ascii=False), encoding="utf-8")
+        if args.json:
+            _print_json(cert)
+        else:
+            print(f"certify {filename}: {cert['verdict']} sha256={cert['source_sha256'][:12]} order={cert['observed_convergence_order']}")
+        return 0 if cert["verdict"] == "CERTIFIED" else 1
+
+    if args.cmd == "grade":
+        rubric = json.loads(Path(args.rubric).read_text(encoding="utf-8"))
+        rep = eng_mod.grade_submission(source, rubric, file=filename, folder=folder)
+        if args.json:
+            _print_json(rep)
+        else:
+            print(f"grade {filename}: {rep['score']}/{rep['max_score']} ({rep['pct']}%) passed={rep['passed']}")
+            for fb in rep["feedback"]:
+                print(f"  - {fb}")
+        return 0 if rep["passed"] else 1
 
     if args.cmd == "exec":
         out_dir = Path(args.out) if args.out else Path(f"{Path(filename).stem}_out")

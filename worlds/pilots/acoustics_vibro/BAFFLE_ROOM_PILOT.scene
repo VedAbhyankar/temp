@@ -1,0 +1,28 @@
+scene "Pilot: Acoustic Room with Solid Baffle and Virtual Microphone"
+  description "Compact industrial acoustic room verification pilot using SI units, a rigid diffusing baffle, and a virtual microphone probe."
+  no_evidence "industrial acoustics design-partner pilot"
+
+tier 10
+axes 2
+step 5.0e-5 s
+stop at 2.0e-3 s
+
+acoustic_box Room
+  nx 20
+  ny 20
+  sound_speed 343 m/s
+  length 1.0 m
+  amplitude 1.5
+  boundary rigid
+  obstacle_x 0.35 m
+  obstacle_y 0.50 m
+  obstacle_size 0.16 m
+
+microphone Mic
+  target Room
+  x 0.72 m
+  y 0.50 m
+  sample_rate 44100
+
+ask room_energy = Room.energy
+ask mic_peak = Mic.peak_pressure

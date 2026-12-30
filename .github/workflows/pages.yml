@@ -1,0 +1,39 @@
+name: Publish GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build pure-Python wheel & assemble static Pages bundle
+        run: |
+          python -m pip install --upgrade pip build
+          python -m pip wheel --no-deps --no-build-isolation -w dist/ .
+          python3 tools/build_wasm_app.py
+          python3 tools/build_docs.py
+          mkdir -p _site/site _site/book _site/wasm
+          cp -r docs/site/* _site/site/
+          cp -r docs/book/* _site/book/
+          cp -r web/wasm/* _site/wasm/
+          printf '<!doctype html><meta http-equiv="refresh" content="0; url=site/index.html"><a href="site/index.html">Physics Engine Docs</a>\n' > _site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

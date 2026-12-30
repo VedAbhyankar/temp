@@ -12,6 +12,7 @@ relativity, and composite Lie-Trotter/Strang WorldRunner), scientific exporters 
 from __future__ import annotations
 
 from simulation.api.assumptions_explorer import assumption_space_graph, compare_universes
+from simulation.api.engineering import certify_scene, grade_submission, optimize_scene, uq_scene
 from simulation.api.exec_bundle import phase_svg, solve_and_bundle
 from simulation.api.exporters import export_csv, export_npy, export_vtk_structured_points, load_npy
 from simulation.api.fitting import FitResult, fit_scene
@@ -53,6 +54,21 @@ from simulation.solvers.eigen_solver import EigenSolver1D, helium_hartree_fock, 
 from simulation.solvers.elasticity import ElasticSolid2D, ElasticSolidTerm
 from simulation.solvers.field_equation import FieldEquations
 from simulation.solvers.fluid_projection import FluidProjection2D
+from simulation.solvers.geometry import (
+    AirfoilSDF,
+    BaffleSDF,
+    BoxSDF,
+    CircleSDF,
+    IntersectSDF,
+    SDF,
+    SphereSDF,
+    SubtractSDF,
+    UnionSDF,
+    load_stl_triangles,
+    sdf_normals_2d,
+    voxelize_sdf_2d,
+    voxelize_stl_2d,
+)
 from simulation.solvers.gauge_ensemble import GaugeEnsemble, GaugeHiggsEnsemble
 from simulation.solvers.lindblad import LindbladSolver, LindbladTerm, qubit_lindblad
 from simulation.solvers.maxwell_fdtd import MaxwellFDTD2D, MaxwellFDTD3D, MaxwellFDTDTerm
@@ -102,6 +118,23 @@ __all__ = [
     "SweepReport",
     "fit_scene",
     "FitResult",
+    "optimize_scene",
+    "uq_scene",
+    "certify_scene",
+    "grade_submission",
+    "SDF",
+    "BoxSDF",
+    "CircleSDF",
+    "SphereSDF",
+    "BaffleSDF",
+    "AirfoilSDF",
+    "UnionSDF",
+    "IntersectSDF",
+    "SubtractSDF",
+    "voxelize_sdf_2d",
+    "sdf_normals_2d",
+    "load_stl_triangles",
+    "voxelize_stl_2d",
     "assumption_space_graph",
     "compare_universes",
     "CandidateScore",

@@ -492,14 +492,17 @@ def emit_scene(
     folder: str | Path | None = None,
     target: str = "python",
 ) -> EmitResult:
-    """Compile a `.scene` program to straight-line outward-rounded Python interval code (`python` or `emitted-py`)."""
+    """Compile a `.scene` program to straight-line code (`python`, `c`, or `wgsl` text target)."""
     aliases = {
         "python": "emitted-py",
         "emitted-py": "emitted-py",
+        "c": "c99",
+        "c99": "c99",
+        "wgsl": "wgsl",
     }
     backend_key = aliases.get(target)
-    if backend_key is None or backend_key not in language_emit_targets.BACKENDS:
-        raise ValueError(f"target must be 'python' or 'emitted-py', got {target!r}")
+    if backend_key is None:
+        raise ValueError(f"target must be 'python', 'c', or 'wgsl', got {target!r}")
     compiled = compile_scene(source, file=file, folder=folder)
     if not compiled.ok:
         return EmitResult(
@@ -513,8 +516,13 @@ def emit_scene(
         made = language_emit.emit_form(compiled._checked.form, Path(file).stem or "world")
     except language_emit.NotEmitted as waiting:
         return EmitResult(ok=False, file=file, backend=backend_key, reason=str(waiting))
-    source_fn, _runner_cls = language_emit_targets.BACKENDS[backend_key]
-    src_text = source_fn(made)
+    if backend_key == "c99":
+        src_text = language_emit_targets.c_source(made)
+    elif backend_key == "wgsl":
+        src_text = language_emit_targets.wgsl_source(made)
+    else:
+        source_fn, _runner_cls = language_emit_targets.BACKENDS[backend_key]
+        src_text = source_fn(made)
     prog = made.step if made.step is not None else made.field
     op_count = len(prog.code) if prog is not None else 0
     return EmitResult(
