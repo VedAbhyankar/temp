@@ -20,11 +20,12 @@ world exec worlds/frontier/FRONTIER_HENON_HEILES_CHAOS.scene --out out/henon --n
 world check worlds/flagships/CONCERT_HALL_ACOUSTIC_BAFFLES.scene
 world phase worlds/frontier/FRONTIER_LORENZ_ATTRACTOR.scene --out out/lorenz_phase.svg
 world principles worlds/action/KEPLER_ORBIT.scene
-world emit worlds/action/ROD_PENDULUM.scene --target python   # or: c | wgsl
-world compile worlds/action/ROD_PENDULUM.scene -o out/rod_native
+world emit worlds/action/ROD_PENDULUM.scene --target python   # or: c | c-omp | wgsl | metal | cuda
+world compile worlds/action/ROD_PENDULUM.scene -o out/rod_native --compare
 world bundle-app worlds/flagships/NAVIER_STOKES_VORTEX_CAVITY.scene -o out/cavity.pyz
+world export-conditioning worlds/flagships/KARMAN_AIRFOIL_VORTEX_STREET.scene --out out/cond
 world materials --category metal
-world benchmark
+world benchmark --vv20
 world fmu worlds/action/ROD_PENDULUM.scene --out out/rod_fmu --name RodPendulum
 ```
 
@@ -69,9 +70,10 @@ cp -r editors/vscode-scene ~/.vscode/extensions/physics-engine-scene-0.2.0
 ## 5. Cinema Rendering
 
 ```bash
-QT_QPA_PLATFORM=offscreen python3 tools/world.py render worlds/flagships/CONCERT_HALL_ACOUSTIC_BAFFLES.scene \
-  --out artifacts/films/flagships/CONCERT_HALL_ACOUSTIC_BAFFLES
-QT_QPA_PLATFORM=offscreen python3 tools/scene_tools/render_qm_films.py --out artifacts/films/qm_series
+QT_QPA_PLATFORM=offscreen python3 tools/world.py render worlds/flagships/KARMAN_AIRFOIL_VORTEX_STREET.scene \
+  --out artifacts/films/flagships/KARMAN_AIRFOIL_VORTEX_STREET
+QT_QPA_PLATFORM=offscreen python3 tools/world.py render worlds/flagships/PARABOLIC_ACOUSTIC_BEAMFORMER.scene \
+  --out artifacts/films/flagships/PARABOLIC_ACOUSTIC_BEAMFORMER
 ```
 
 ## 6. Test Suite Profiles & Verification Gates

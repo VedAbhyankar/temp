@@ -123,8 +123,9 @@ def main(argv: list[str] | None = None) -> int:
 
     tasks_path = corpus_dir / "rlvr_tasks.jsonl"
     tasks = [json.loads(ln) for ln in tasks_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    sys_prompt_p = corpus_dir / "grammar_system_prompt.txt"
-    default_sys = sys_prompt_p.read_text(encoding="utf-8").strip() if sys_prompt_p.is_file() else "Write a valid .scene program."
+    from tools.language.train_mlx_scene_coder import COMPACT_SYSTEM_PROMPT
+
+    default_sys = COMPACT_SYSTEM_PROMPT
 
     # Resume state
     start_step = 0

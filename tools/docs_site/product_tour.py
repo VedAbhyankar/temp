@@ -311,7 +311,7 @@ def build_tour_page() -> tuple[str, str]:
   <div class="orbit-wrap">
     <div class="orbit-controls">
       <button class="obtn active" id="modeNewton" type="button">Our Universe (1/r&sup2;)</button>
-      <button class="obtn bend" id="modeCube" type="button">bend A5.3 = 3 (1/r&sup3;)</button>
+      <button class="obtn bend" id="modeCube" type="button">bend A5.3 3 (1/r&sup3;)</button>
       <button class="obtn" id="modeDrag" type="button">Add Linear Drag</button>
       <button class="obtn" id="modeReset" type="button">Reset Orbit</button>
       <span id="orbitStats" style="margin-left:auto;font-family:monospace;font-size:12px;color:#93c5fd;"></span>
@@ -453,7 +453,7 @@ def build_tour_page() -> tuple[str, str]:
       chips: ["Strang Splitting", "Two-Way Default", "Dispersion Audit"],
       eq: "Phi(dt/2, A) o Phi(dt, B) o Phi(dt/2, A)",
       link: "../../web/wasm/index.html" },
-    { id: "bend", cls: "c-bend", code: "bend A5.3 = 3   (or bend ... at 2 s)", tag: "Universe Bend",
+    { id: "bend", cls: "c-bend", code: "bend A5.3 3   (or bend ... at 2 s)", tag: "Universe Bend",
       title: "Explicit Counterfactual Assumption Bending",
       plain: "Every physical simplification is registered with an ID. Bend gravity from 1/r^2 to 1/r^3 before or mid-run, and compare Our Universe against the Bent Universe with exact deltas.",
       chips: ["500+ Assumptions", "Mid-Run Bends", "Audit Ledger"],

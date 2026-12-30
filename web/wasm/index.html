@@ -251,22 +251,22 @@ function syncLiveSliders() {
 }
 
 function updateBendButtons() {
-  const hasInvCube = /^\s*bend\s+A5\.3\s*=\s*3\b/m.test(editorEl.value);
+  const hasInvCube = /^\s*bend\s+A5\.3\s+(?:=\s*)?3\b/m.test(editorEl.value);
   btnBendNone.classList.toggle("on", !hasInvCube);
   btnBendInvCube.classList.toggle("on", hasInvCube);
   bendHint.textContent = hasInvCube ? "Inverse-cube gravity active — orbits precess or escape." : "";
 }
 btnBendNone.onclick = () => {
-  editorEl.value = editorEl.value.replace(/^\s*bend\s+A5\.3\s*=\s*3[^\n]*\n?/gm, "");
+  editorEl.value = editorEl.value.replace(/^\s*bend\s+A5\.3\s+(?:=\s*)?3[^\n]*\n?/gm, "");
   updateBendButtons();
   if (pyodide && !btnRun.disabled) btnRun.click();
 };
 btnBendInvCube.onclick = () => {
-  if (!/^\s*bend\s+A5\.3\s*=\s*3\b/m.test(editorEl.value)) {
+  if (!/^\s*bend\s+A5\.3\s+(?:=\s*)?3\b/m.test(editorEl.value)) {
     const lines = editorEl.value.split("\n");
     const idx = lines.findIndex(l => /^stop\s+at\b/.test(l.trim()));
-    if (idx >= 0) lines.splice(idx, 0, "bend A5.3 = 3");
-    else lines.push("bend A5.3 = 3");
+    if (idx >= 0) lines.splice(idx, 0, "bend A5.3 3");
+    else lines.push("bend A5.3 3");
     editorEl.value = lines.join("\n");
   }
   updateBendButtons();

@@ -75,6 +75,7 @@ from simulation.solvers.bridges import (
 from simulation.solvers.dirac import DiracWave1D, PauliSpinSolver
 from simulation.solvers.eigen_solver import EigenSolver1D, helium_hartree_fock, radial_bound_states
 from simulation.solvers.elasticity import ElasticSolid2D, ElasticSolidTerm
+from simulation.solvers.fem2d import DelaunayMesh2D, FEMSolver2D
 from simulation.solvers.field_equation import FieldEquations
 from simulation.solvers.fluid_projection import FluidProjection2D
 from simulation.solvers.geometry import (
@@ -214,6 +215,8 @@ __all__ = [
     "qubit_lindblad",
     "ElasticSolid2D",
     "ElasticSolidTerm",
+    "DelaunayMesh2D",
+    "FEMSolver2D",
     "MHD1D",
     "VlasovPoisson1D",
     "PlasmaTerm",

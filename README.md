@@ -27,7 +27,7 @@ Every `world run`, `world exec`, `tools/world.py run`, and `tools/world.py rende
 
 Explore the full interactive walkthrough with live `ROD_PENDULUM.scene` stage outputs, cinema pipeline breakdown, and deployment matrix in the [Interactive Product Tour](docs/site/tour.html).
 
-1. Compiler pipeline: `1. Lexer` -> `2. Parser` -> `3. Linker` -> `4. SI Dimension & Assumption Checker` -> `5. Symbolic Euler-Lagrange / Noether` -> `6. Lowering IR` -> `7. Codegen (Python / C99 / WGSL / Binary / FMU)` -> `8. Execution, Unified Bundle & Mandatory Phase SVG`.
+1. Compiler pipeline: `1. Lexer` -> `2. Parser` -> `3. Linker` -> `4. SI Dimension & Assumption Checker` -> `5. Symbolic Euler-Lagrange / Noether` -> `6. Lowering IR` -> `7. Codegen (Python / C99 / OpenMP / WGSL / Metal / CUDA / Binary / FMU)` -> `8. Execution, Unified Bundle & Mandatory Phase SVG`.
 2. Cinema pipeline: declarative `.scene` `film` / `shot field3d` / `shot field cinema` blocks -> solver snapshots (`video_input.json`) -> OpenGL 4.1 HDR mesh or 2D heatmap/Bloch/bridge renderer -> dark cinema cards & HUD -> virtual microphone PCM WAV -> `ffmpeg` H.264/AAC MP4 -> automated contrast, motion & audio-sync audit (`tools/language/judge_scenes.py`).
 3. Packaging one-liners (6 deployment modes: WASM browser studio, native C99 binary, single-file `.pyz` app, pure-Python wheel, air-gapped Docker container, and `physics-mcp` server):
 
@@ -42,7 +42,7 @@ docker compose up --build                                            # air-gappe
 
 | Folder | Role | Key Entry Points |
 |---|---|---|
-| `physics_engine/` | Installable pure-Python SDK facade | `run_scene`, `optimize_scene`, `uq_scene`, `certify_scene`, `grade_batch`, `PhysicsGymEnv`, `export_fmu_bundle`, `get_material`, SDF/STL geometry |
+| `physics_engine/` | Installable pure-Python SDK facade | `run_scene`, `stream_scene`, `optimize_scene`, `uq_scene`, `certify_scene`, `grade_batch`, `PhysicsGymEnv`, `export_fmu_bundle`, `export_video_conditioning`, `DelaunayMesh2D`, `FEMSolver2D`, `get_material`, SDF/STL geometry |
 | `mathematics/` | Pure math kernel (intervals, SI units, AD, ODEs, FFT) | Imports `math` and itself only |
 | `physics/` | Physical laws (Tiers 0–19), theory tree, assumptions | Imports `math`, `mathematics`, and itself only |
 | `simulation/` | `.scene` compiler, 23 general solvers, datasets, materials, CLI, HTTP & MCP servers | `api/cli.py`, `api/engineering.py`, `api/server.py`, `api/mcp_server.py`, `datasets/materials.py`, `solvers/geometry.py` |

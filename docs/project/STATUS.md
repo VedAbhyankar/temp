@@ -1,28 +1,29 @@
 # Project Status
 
-Snapshot date: 2026-12-29 (100% pure-Python baseline, acoustics/audio, mid-run assumptions, new solvers & datasets, and M4-M5 portal). Governing plan: `docs/project/PLAN.md`, `docs/project/DECISIONS.md`, and `docs/project/GOAL.md`. Pre-revamp backup branch: `backup/pre-revamp-2026-12-28` (`adb702300`).
+Snapshot date: 2026-12-30 (Release `v0.2.0` Commercial Launch Candidate). Governing plan: `docs/project/GOAL.md`, `docs/project/ARCHITECTURE.md`, and `docs/project/DECISIONS.md`.
 
-## Solver Capability Matrix
+## Shipped Platform Matrix
 
-| Domain | General Solver Path | Current Status and Next Steps |
+| Domain | Modules & Surfaces | Status |
 | --- | --- | --- |
-| Unified pure-Python stdlib base | Zero third-party numeric packages (`numpy`/`scipy`) and zero `.c`/`.h`/`ctypes` extensions across `mathematics/`, `physics/`, `simulation/`, and `physics_engine/` (enforced by AST gate in `tests/test_architecture.py`) | Complete across every solver, emitter, and numerical relativity kernel; ready for holistic pure-Python optimization pass (M3) |
-| Unified multi-physics state | `simulation/solvers/state.py` (`WorldState`, `Term` adapters including `FluidProjectionTerm` and `AcousticTerm`, Lie-Trotter and Strang splitting, `PES1` binary frame codec, `regime_check`) | Complete across all general solvers with 0 import cycles |
-| Analytical mechanics and interval emit | `simulation/solvers/action_world.py`, `physics/analytical/` (`yoshida4`, `rk45`, `stormer_verlet`, `implicit_midpoint`, `rk4`), `simulation/language/codegen/emit_targets.py` (`emitted-py` outward-rounded `math.nextafter` intervals + Rump `ilsolve`) | General $N \ge 4$ moving mass-matrix worlds plus `.scene` `integrator yoshida4` and `integrator rk45` verified in pure Python |
-| Acoustics, fluids, and audio | `physics/continuum/acoustics.py`, `simulation/solvers/acoustics.py` (`AcousticWave1D`/`2D`), `simulation/solvers/fluid_projection.py` (`FluidProjection2D` Chorin + PCG Poisson), `simulation/observables/audio.py` (pure-stdlib PCM `.wav` + `ffmpeg` AAC soundtrack muxing) | Verified on standing pipe modes, moving supersonic source, Taylor-Green ($O(h^2)$, `div < 1e-15`), `Re = 100` cavity, and `film.mp4` audio muxing |
-| Quantum, Dirac, eigensolver, and QFT RG | `simulation/solvers/quantum.py` (1D/2D Crank-Nicolson/ADI), `simulation/solvers/dirac.py` (1+1D split-step Dirac & Pauli spin), `simulation/solvers/eigen_solver.py` (Sturm-Liouville & Helium Hartree-Fock SCF), `simulation/solvers/qft_rg.py` (2-loop QED/QCD RG & Casimir Abel sum) | Verified on harmonic oscillator, Hydrogen radial states, Helium HF (`-2.856 Ha`), Dirac Klein tunneling, Pauli Larmor, QCD asymptotic freedom, and Casimir |
-| Method-of-lines PDEs and ODE/DAE | `simulation/solvers/field_equation.py` (explicit RK4/Euler + matrix-free Newton-GMRES `implicit-midpoint` and `backward-euler`), `simulation/solvers/equation_world.py`, `simulation/api/fitting.py` (`fit_scene`) | Stiff implicit PDEs verified at 41x CFL (`< 1e-10`); pure-Python `fit_scene` recovers parameters and analytical Fisher uncertainties |
-| Euclidean and lattice gauge samplers | `simulation/solvers/field_ensemble.py`, `simulation/solvers/gauge_ensemble.py` (`u1`, `zN` heat-bath, `su2`, `su3` Cabibbo-Marinari + Gram-Schmidt, `GaugeHiggsEnsemble`) | Verified against exact 2D Bessel plaquettes, `SU(3)` strong-coupling expansion, weak-coupling ordering, and gauge-Higgs crossover |
-| 3+1 Numerical relativity | `simulation/numrel/` (`bssn_core.py`, `punctures.py`, `diagnostics.py`, `hydro.py`, `particles.py`, `boxes.py`, `refine.py`, `spacetime.py`), bridged via `simulation/solvers/spacetime_evolved.py` | 100% pure Python across vacuum BSSN, moving-mesh AMR, puncture binaries, GRHD, and charged bodies |
-| Assumptions, lifting, and mid-run bending | `simulation/epistemic/ledger.py` (`AssumptionLedger`), `simulation/epistemic/late_bends.py`, `simulation/api/assumptions_explorer.py` (`assumption_space_graph`, `compare_universes`) | 500/500 engine assumptions cited in code; 663 total assumptions, 42 registered bends, 41 mid-run bendable, 8 continuous at-any-moment, 202 dependency edges |
-| Packageable facade, CLI, MCP, Workbench & Docs Portal | `pyproject.toml`, `physics_engine/__init__.py`, `simulation/api/{sdk,cli,mcp_server,server,sweep,fitting,assumptions_explorer,exporters,verifier}.py`, `web/workbench/index.html`, `docs/site/*.html` (8 pages), `.github/workflows/ci.yml` | 13 MCP tools, browser workbench with Phase Space + 2D field heatmaps + Assumption-Space Explorer, and 8-page graphical portal (`--check` verified) |
+| Pure-Python stdlib core | `mathematics/`, `physics/`, `simulation/`, `physics_engine/`, `viz/`, `figures/`, `tests/` | Zero `numpy`/`scipy`/`ctypes` and zero `.c`/`.h`/`.metal`/`.cu` files stored in core (AST-enforced in `tests/test_architecture.py`) |
+| Uniform C99 / OpenMP / GPU codegen | `emit_targets.py`, `pde_c_emitter.py`, `pde_c_solvers_ext.py`, `pde_gpu_emitter.py` | `--target python\|c\|c-omp\|wgsl\|metal\|cuda` across ODEs and all 14 general solver families; `world compile --compare` measured `4.2x–102.9x` speedups (`0.00` to `1.2e-3` rel diff) |
+| Industrial geometry, materials & FEM | `solvers/geometry.py`, `datasets/materials.py`, `solvers/fem2d.py` | 2D/3D CSG/SDF/STL (`obstacle_sdf`, `obstacle_stl`, `ParabolicDishSDF`, `AirfoilSDF`), 10 cited SI materials, Bowyer–Watson `DelaunayMesh2D`, and P1 Galerkin `FEMSolver2D` ($O(h^2)$ verified) |
+| Turbulence, optimization, UQ & V&V | `solvers/fluid_projection.py`, `api/engineering.py`, `api/fitting.py`, `api/exporters.py` | Smagorinsky–Lilly LES (`smagorinsky_cs`), Nelder–Mead `fit`, coordinate & L-BFGS `optimize`, LHS + Saltelli Sobol `uq`, HTML `certify`, ASME V&V 20 `benchmark --vv20`, FMI 2.0 `fmu` |
+| Infinite streaming & video conditioning | `api/sdk.py` (`stream_scene`), `api/video_conditioning.py` | Bounded-memory chunked streaming with SHA-256 checkpoints; multi-pass `depth.npy`, `normals.npy`, `optical_flow.npy`, `masks.npy`, `camera_extrinsics.json`, `audio.wav` |
+| Cinema & unified verbose bundles | `viz/film/render3d.py`, `viz/film/mesh_cinema.py`, `api/exec_bundle.py` | OpenGL 4.1 HDR `field3d` + C99 snapshots; 32/32 `.scene` film dirs carry `00..08`, `phase.svg`, `trajectory.csv`, `video_input.json`, `player.html` beside `film.mp4` |
+| Web, desktop, Docker & MCP | `web/wasm/`, `web/workbench/`, `viz/`, `Dockerfile`, `api/server.py`, `api/mcp_server.py`, `editors/vscode-scene/` | Pyodide WASM Studio (61 worlds, live sliders, bend toggles), HTTP Workbench (`PHYSICS_API_TOKEN` + `PHYSICS_AUDIT_LOG`), PySide6 sandbox, stdio MCP server, VS Code extension |
+| Graduate monograph & docs portal | `docs/book/`, `docs/site/` | 42-chapter self-contained monograph (59 HTML pages, `volume1.tex` 1,042 KB, 282 SVGs with 0 overlaps, 29 deno-clean applets, 0 subsidiary refs) + 10-page interactive portal (`tour.html`) |
+| Domain AI model (`scene-coder-3b`) | `tools/language/train_mlx_scene_coder.py`, `train_rlvr_grpo.py`, `ask_model.py` | SFT 1500/1500 done (`train_loss=0.086`, `val_loss=0.710`); prompt-alignment fix lifted smoke pass@1 from `0.000` to `1.000` (2/2); post-SFT `eval-sft` -> `rlvr-grpo` -> `fuse-hf` running detached |
 
-## Repository Metrics
+## Verified Repository Metrics
 
-| Measure | Value | Notes |
-| --- | ---: | --- |
-| Tracked source graph (`tools/dep_graph.py`) | 1,184 files, 5,047 `A -> B` edges, 57 circled modules, 0 SCCs | 100% strictly acyclic directed graph across all 6 packages |
-| Word style gate (`tools/style.py scan`) | 0 hits | All tracked code, docstrings, comments, tests, and guides comply with `docs/guides/project-style.md` |
-| Worlds under `worlds/` | 484+ `.scene` worlds + 20 pinned parts | Includes 14 new equation/field worlds spanning Tiers 14b–17d and new primary-source datasets |
-| Epistemic and empirical registries | 663 `A`-IDs, 42 bends, 122 datasets, 592 presets | Includes EHT M87*/Sgr A*, Muon g-2 2023, GW170817, Higgs LHC, Quantum Hall, He-4 lambda, Rb-87 BEC, Stern-Gerlach, FLAG QCD 2024, and Bezginov 2019 Lamb shift |
-| Graduate+ monograph (`docs/book/`) | Volume I complete (45 HTML pages, 0 math faults, `volume1.tex` 0 TeX faults) | Volume II chronological completion and dual-check book preset gate queued in M7 |
+| Measure | Value |
+| --- | --- |
+| Tracked source graph (`tools/dep_graph.py`) | 1,259 files, 5,264 `A -> B` edges, 58 circled modules, 1 SCC |
+| Word style gate (`tools/style.py scan`) | 0 hits |
+| Monograph SVG audit (`_labelcheck`) | 0 overlaps / 0 viewBox escapes across 282 SVGs |
+| Monograph applets (`deno check`) | 29 / 29 pass |
+| Standalone `.scene` worlds (`judge_scenes.py`) | 1,079 worlds, 0 errors (931 PASS, 22 PASS_STATIC, 9 INTENTIONAL_WRAP, 117 SLOW at 15s cap) |
+| Rendered MP4 videos | 35 MP4s total (32 `.scene` unified bundles + 3 script films); 2 new 1080p60 HDR flagships visually verified |
+| Pure-Python wheel (`dist/`) | `physics_engine-0.2.0-py3-none-any.whl` (6.83 MB) |

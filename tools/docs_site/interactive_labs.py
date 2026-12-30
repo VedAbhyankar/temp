@@ -35,7 +35,7 @@ LABS_CSS = """
 .el-step { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; background: var(--bg); transition: border-color .15s, background .15s; }
 .el-step.active { border-color: var(--accent); background: var(--accent-soft); }
 .el-step .sn { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
-.el-step pre { margin: 6px 0 0; font-size: 12px; white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); }
+.el-step pre { margin: 6px 0 0; padding: 0; border: none; background: transparent; font-size: 12px; white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); }
 .pipe-flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 .pipe-blk { border: none; border-radius: 8px; padding: 8px 13px; color: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; display: inline-flex; flex-direction: column; text-align: left; }
 .pipe-blk small { font-weight: 400; opacity: 0.88; font-size: 10.5px; }

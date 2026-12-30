@@ -173,12 +173,7 @@ def run_generation_eval(
     from simulation.api.verifier import score_scene_candidate
 
     eval_rows = _load_eval_rows(corpus_dir, limit)
-    sys_prompt_path = corpus_dir / "grammar_system_prompt.txt"
-    default_sys = (
-        sys_prompt_path.read_text(encoding="utf-8").strip()
-        if sys_prompt_path.is_file()
-        else "Write a valid Physics Engine .scene program."
-    )
+    default_sys = COMPACT_SYSTEM_PROMPT
 
     print(f"[{label}] Loading model={model_id} adapter={adapter_path} n={len(eval_rows)} ...", flush=True)
     model, tokenizer = load(model_id, adapter_path=str(adapter_path) if adapter_path else None)

@@ -492,7 +492,7 @@ def emit_scene(
     folder: str | Path | None = None,
     target: str = "python",
 ) -> EmitResult:
-    """Compile a `.scene` program to straight-line code (`python`, `c`, `c-omp`, or `wgsl` text target)."""
+    """Compile a `.scene` program to straight-line code (`python`, `c`, `c-omp`, `wgsl`, `metal`, or `cuda`)."""
     aliases = {
         "python": "emitted-py",
         "emitted-py": "emitted-py",
@@ -501,10 +501,12 @@ def emit_scene(
         "c-omp": "c99-omp",
         "c99-omp": "c99-omp",
         "wgsl": "wgsl",
+        "metal": "metal",
+        "cuda": "cuda",
     }
     backend_key = aliases.get(target)
     if backend_key is None:
-        raise ValueError(f"target must be 'python', 'c', 'c-omp', or 'wgsl', got {target!r}")
+        raise ValueError(f"target must be 'python', 'c', 'c-omp', 'wgsl', 'metal', or 'cuda', got {target!r}")
     use_openmp = backend_key == "c99-omp"
     compiled = compile_scene(source, file=file, folder=folder)
     if not compiled.ok:
@@ -514,6 +516,27 @@ def emit_scene(
             backend=backend_key,
             reason=compiled.report or compiled.lowering_reason,
             diagnostics=compiled.diagnostics,
+        )
+    if backend_key in ("metal", "cuda"):
+        from simulation.language.codegen import pde_gpu_emitter
+
+        gpu = pde_gpu_emitter.emit_pde_gpu_from_form(compiled._checked.form, target=backend_key)
+        if gpu is not None:
+            return EmitResult(
+                ok=True,
+                file=file,
+                backend=backend_key,
+                method=gpu.method,
+                step_size_s=float(gpu.dt),
+                state_names=[f"{gpu.name}({gpu.nx}x{gpu.ny})"],
+                observable_names=["field_a", "field_b"],
+                source_code=gpu.source_code,
+            )
+        return EmitResult(
+            ok=False,
+            file=file,
+            backend=backend_key,
+            reason=f"no supported PDE block for --target {backend_key}",
         )
     try:
         made = language_emit.emit_form(compiled._checked.form, Path(file).stem or "world")

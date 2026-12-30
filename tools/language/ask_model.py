@@ -161,12 +161,17 @@ def _banned_token_ids(tokenizer: Any) -> list[int]:
 
 
 def load_system_prompt() -> str:
-    if DEFAULT_SYS_PROMPT_FILE.is_file():
-        return DEFAULT_SYS_PROMPT_FILE.read_text(encoding="utf-8").strip()
-    return (
-        "You are an expert physicist writing executable `.scene` programs for Physics Engine From Scratch. "
-        "Output ONLY a valid `.scene` program starting with `scene \"...\"` and explicit SI units."
-    )
+    try:
+        from tools.language.train_mlx_scene_coder import COMPACT_SYSTEM_PROMPT
+
+        return COMPACT_SYSTEM_PROMPT
+    except Exception:  # noqa: BLE001
+        if DEFAULT_SYS_PROMPT_FILE.is_file():
+            return DEFAULT_SYS_PROMPT_FILE.read_text(encoding="utf-8").strip()
+        return (
+            "You are an expert physicist writing executable `.scene` programs for Physics Engine From Scratch. "
+            "Output ONLY a valid `.scene` program starting with `scene \"...\"` and explicit SI units."
+        )
 
 
 def retrieve_exemplars(prompt: str, k: int = 2) -> list[tuple[str, str]]:
