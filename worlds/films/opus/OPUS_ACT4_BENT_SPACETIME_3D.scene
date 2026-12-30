@@ -1,0 +1,30 @@
+scene "Opus Act IV: 3D Orbital Choreography Under Live Mid-Run Gravity Bend"
+  description "A three-dimensional general-action star, planet, and inclined comet evolving under inverse-square gravity before bending mid-run to 1/r^3 (A5.3), shattering Bertrand's theorem."
+  no_evidence "bent-universe mid-run gravity law experiment demonstrating live assumption switching in 3D"
+
+tier 5
+axes 3
+planet none
+gravitation on
+step 0.02 s
+stop at 14.0 s
+
+body Star
+  mass 1.2e12 kg
+  place (0 m, 0 m, 0 m)
+  velocity (0 m/s, 0 m/s, 0 m/s)
+
+body Planet
+  mass 1.0 kg
+  place (10 m, 0 m, 0 m)
+  velocity (0 m/s, 2.83 m/s, 0 m/s)
+
+body Comet
+  mass 0.5 kg
+  place (0 m, 11.5 m, 3.5 m)
+  velocity (-2.35 m/s, 0 m/s, -0.70 m/s)
+
+bend A5.3 3 at 6.5 s
+
+ask planet_x = Planet.x at 14.0 s
+ask comet_z = Comet.z at 14.0 s

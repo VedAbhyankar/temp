@@ -1,0 +1,27 @@
+scene "Opus Act I: 2D Gross-Pitaevskii Quantum Condensate & Lindblad Decoherence"
+  description "Two-dimensional nonlinear Gross-Pitaevskii quantum condensate evolving beside an open-system GKSL Lindblad qubit with live purity and Bloch-sphere decoherence."
+  no_evidence "frontier multi-physics quantum showcase combining unitary GPE and open-system Lindblad dynamics"
+
+tier 10
+axes 2
+step 0.025 s
+stop at 2.5 s
+
+gpe_field Condensate
+  nx 28
+  ny 28
+  nz 1
+  length 10.0
+  g 3.5
+  trap 0.45
+  momentum 1.15
+
+lindblad_system Qubit
+  omega 2.8
+  drive 0.9
+  gamma_relax 0.22
+  gamma_dephase 0.35
+
+ask norm_end = Condensate.norm
+ask purity_end = Qubit.purity
+ask entropy_end = Qubit.entropy

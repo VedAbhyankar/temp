@@ -1,0 +1,46 @@
+scene "Opus Act II: Two-Way Vibro-Acoustic Cavity & Dispersive Maxwell Wave"
+  description "Two-way coupled elastic plate and 2D acoustic pressure chamber with a rigid obstacle and virtual microphone exporting calibrated physical WAV audio, co-evolved with a 2D Drude Maxwell wave."
+  no_evidence "frontier multi-physics coupled vibro-acoustic and electromagnetic showcase with physical audio probe"
+
+tier 10
+axes 2
+step 5.0e-5 s
+stop at 4.0e-3 s
+
+elastic_solid Plate
+  nx 22
+  ny 22
+  length 1.0
+  density 2700.0
+  lame_lambda 3.5e7
+  lame_mu 1.8e7
+  boundary periodic
+  shear_ratio 0.35
+
+acoustic_box Hall
+  nx 32
+  ny 32
+  sound_speed 343.0
+  length 1.0
+  amplitude 2.4
+  boundary rigid
+  obstacle_x 0.38
+  obstacle_y 0.50
+  obstacle_size 0.14
+
+couple PlateHall
+  source Plate
+  target Hall
+  mode two_way
+  strength 0.14
+
+microphone StudioMic
+  target Hall
+  x 0.72
+  y 0.52
+  sample_rate 44100
+
+ask hall_energy = Hall.energy
+ask mic_peak = StudioMic.peak_pressure
+ask mic_rms = StudioMic.rms_pressure
+ask coupling_err = PlateHall.model_error
