@@ -222,13 +222,16 @@ def _failed(scene, names, returned, call, failure, passed, form, where=None) -> 
     ids = readings.assumptions_behind(failure)
     message = str(failure) or repr(failure)
     key = failure.args[0] if isinstance(failure, KeyError) and failure.args else None
-    if isinstance(key, tuple) and len(key) == 2 and all(isinstance(k, str) for k in key):
+    missing_name = isinstance(key, tuple) and len(key) == 2 and all(isinstance(k, str) for k in key)
+    if missing_name:
         message = f"the run holds no {key[0]} named {key[1]}, so this line cannot reach it."
     own = getattr(failure, "code", None)
     if isinstance(own, str) and own in errors.CODES:
         error = errors.Error(own, span, message, errors.CODES[own]["help"])
     elif ids:
         error = errors.Error("E801", span, message, _help(ids))
+    elif missing_name:
+        error = errors.Error("E801", span, message, f"name a {key[0]} that the run declares")
     else:
         error = errors.Error(
             "E901",

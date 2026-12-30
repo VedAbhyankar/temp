@@ -1,3 +1,3 @@
-HUYGENS_SECOND.scene:1:1-1: error E706: the part worlds/parts/moon.scene was compiled at cdcd...cdcd, and worlds/scene.lock holds abab...abab.
+HUYGENS_SECOND.scene:1:1-1: error E706: the part worlds/parts/moon.scene was compiled at cdcd...cdcd, and worlds/scene.lock holds abab...abab (rule 6.1.4).
   help: compile the program again, or `world.py pin` the part
 HUYGENS_SECOND.scene: 1 errors.

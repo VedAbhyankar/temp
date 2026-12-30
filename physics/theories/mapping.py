@@ -118,6 +118,23 @@ PLACES = {
     "A10.14": (METHOD, "a section's crossing within its window"),
     "A10.15": _SLOW,  # interactions at once: retardation enters at first post-Newtonian order
     "A10.16": (PRINCIPLE, "the inverse square of three axes (Gauss's law); other powers another universe"),
+    "A10.30": (METHOD, "a field on a grid of equal cells, uniform across a reduced section"),
+    "A10.31": (METHOD, "a field's initial value and rate given as expressions of place"),
+    "A10.32": (METHOD, "a first-order local density discretized with forward differences"),
+    "A10.33": (METHOD, "field-body coupling by quadratic B-spline weights sharing one discrete action"),
+    "A10.34": (METHOD, "implicit midpoint step solved by fixed-point sweeps"),
+    "A10.35": (METHOD, "leapfrog step inside its linear stability limit"),
+    "A10.36": (METHOD, "a spectrum estimated from the windowed Fourier transform of the autocorrelation"),
+    "A10.37": (METHOD, "a field equation discretized by second-order central differences"),
+    "A10.38": (METHOD, "method-of-lines step inside its von Neumann stability region"),
+    "A10.39": (METHOD, "a Euclidean action sampled by seeded single-node Metropolis updates"),
+    "A10.40": (METHOD, "an ensemble estimate with Sokal-window autocorrelation error"),
+    "A10.41": (METHOD, "rate and algebraic equations stepped by Radau IIA and damped Newton"),
+    "A10.42": (METHOD, "an equilibrium system integrated to its end or the first zero of until"),
+    "A10.43": (PRINCIPLE, "a stationary least value is a minimum (positive-definite Hessian)"),
+    "A10.44": (METHOD, "a lattice gauge field sampled from its plaquette action on a periodic grid"),
+    "A10.45": (METHOD, "an integral inside a law by adaptive Gauss-Kronrod quadrature"),
+    "A10.46": (METHOD, "a sum over whole numbers by direct summation with geometric tail estimate"),
 }
 
 FITTED_LAWS = {

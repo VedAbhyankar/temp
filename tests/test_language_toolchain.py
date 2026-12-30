@@ -123,7 +123,7 @@ def test_the_artifact_holds_the_form_the_records_and_the_stamp(tmp_path):
 def test_the_artifact_answers_what_the_source_answers(source, tmp_path, capsys):
     artifact = build(source, tmp_path)
     capsys.readouterr()
-    assert world.main(["run", str(source)]) == 0
+    assert world.main(["run", str(source), "--no-bundle"]) == 0
     from_source = capsys.readouterr().out
     assert world.main(["run", str(artifact), "--json", str(tmp_path / "out.json")]) == 0
     assert capsys.readouterr().out == from_source
@@ -135,7 +135,7 @@ def test_the_artifact_runs_with_no_source_and_with_the_datasets_closed(tmp_path,
     shutil.copyfile(HUYGENS, kept)
     assert world.main(["build", str(kept)]) == 0
     capsys.readouterr()
-    assert world.main(["run", str(kept)]) == 0
+    assert world.main(["run", str(kept), "--no-bundle"]) == 0
     expected = capsys.readouterr().out
     kept.unlink()
 
@@ -217,7 +217,7 @@ def test_the_artifact_renders_a_film_of_the_whole_clock(tmp_path):
     out = tmp_path / "film"
     assert world.main(["render", str(artifact), "--out", str(out), "--seconds", "0.5", "--size", "320x180"]) == 0
     assert (out / "film.mp4").stat().st_size > 0
-    assert len(list((out / "stills").glob("*.png"))) == 2
+    assert not (out / "stills").exists()
     assert "plane" in (out / "README.md").read_text(encoding="utf-8")
 
 
