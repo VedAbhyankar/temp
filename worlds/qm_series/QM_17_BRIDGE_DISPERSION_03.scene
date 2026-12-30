@@ -1,0 +1,17 @@
+scene "Ep 17 Sweep: Discrete-Continuous Wave Bridge (N=32, mode=6)"
+  description "Co-evolves a 32-mass lattice against the continuum wave PDE at mode 6 to quantify Brillouin dispersion error."
+  no_evidence "Maupertuis-Fermat discrete-to-continuum dispersion sweep"
+
+tier 10
+axes 1
+step 0.001 s
+stop at 0.05 s
+
+bridge WaveBridge
+  kind spring_wave
+  n_discrete 32
+  length 1.0
+  mode 6
+
+ask l2_err = WaveBridge.discrepancy
+ask disp = WaveBridge.dispersion_error

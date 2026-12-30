@@ -333,6 +333,75 @@ The integral {{ref:eq:total-integral}} can also be taken as a sum. Simpson's rul
 `photons.radiation_constant` is {{ref:eq:radiation-constant}} by the engine's Quantity arithmetic from the exact constants; `photons.planck_energy_density_by_quadrature` is the Simpson sum with Richardson's estimate; `ch31.zeta4_bounds` the enclosure of ζ(4), and `ch31.stefan_constant` a c/4.
 :::
 
+## Energy fluctuations and Compton recoil {#sec:fluctuations-compton}
+
+Two arguments turn the blackbody spectrum from a law of wall oscillators into direct evidence for localized momentum-carrying light quanta: Einstein's 1909 fluctuation variance of cavity radiation, and Arthur Compton's 1923 relativistic scattering experiment.
+
+::: proof Einstein's 1909 wave-particle energy fluctuation formula
+Consider a small sub-volume V inside an equilibrium cavity held at temperature T, exchanging energy freely with the surrounding radiation field. Within a narrow frequency band from ν to ν + dν, the mean energy in V is Ē = V dν u(ν, T). In the canonical ensemble (with β = 1/(kT)), the mean energy and energy variance are successive derivatives of the partition function Z = Σ_n e^{−β E_n}:
+
+Ē = −∂(ln Z)/∂β,   ⟨(ΔE)²⟩ = ⟨E²⟩ − Ē² = ∂²(ln Z)/∂β² = −∂Ē/∂β = k T² (∂Ē/∂T).
+
+Step 1: Write Planck's mean energy {{ref:eq:mean-energy}} in terms of a convenient mode-count factor C = 8π ν² V dν / c³:
+
+Ē = C hν / (e^{hν/(kT)} − 1).
+
+Step 2: Differentiate Ē explicitly with respect to T at fixed ν and V using the chain rule on x = hν/(kT), where ∂x/∂T = −hν/(k T²) = −x/T:
+
+∂Ē/∂T = C hν · [−eˣ / (eˣ − 1)²] · (−hν/(k T²)) = (C h² ν² / (k T²)) · eˣ / (eˣ − 1)².
+
+Step 3: Multiply by k T² and rewrite eˣ = (eˣ − 1) + 1 to separate the fraction into two terms:
+
+⟨(ΔE)²⟩ = C h² ν² · [(eˣ − 1) + 1] / (eˣ − 1)² = C h² ν² [1/(eˣ − 1) + 1/(eˣ − 1)²].
+
+Step 4: Express both terms back in terms of Ē = C hν / (eˣ − 1), noting that C h² ν² / (eˣ − 1) = hν Ē and C h² ν² / (eˣ − 1)² = Ē² / C:
+
+⟨(ΔE)²⟩ = hν Ē + (c³ / (8π ν² V dν)) Ē².  {#eq:einstein-fluct}
+
+The two terms carry distinct physical origins. In the Wien limit (hν ≫ kT), the first term hν Ē dominates: writing Ē = n̄ hν gives ⟨(Δn)²⟩ = n̄, the exact Poisson shot-noise variance of independent, localized quanta of energy hν. In the Rayleigh–Jeans limit (hν ≪ kT), the second term Ē² / C dominates: it is the exact classical-wave interference variance of superposed random-phase electromagnetic modes occupying the C = 8π ν² V dν / c³ modes of the cavity. Neither a purely continuous wave theory nor a purely independent-particle theory yields both terms together; Planck's law forces light to carry both fluctuation mechanisms simultaneously.
+:::
+
+::: figure duality-interference
+{{svg:qm07.two_slit_interference}}
+Coherent two-slit wave interference intensity |ψ₁ + ψ₂|² compared against the classical incoherent sum |ψ₁|² + |ψ₂|², illustrating the wave-interference contribution alongside discrete single-quantum detection events.
+:::
+
+While energy fluctuations remained indirect, Compton's 1923 X-ray scattering experiment off nearly free graphite electrons tested Einstein's 1917 directed momentum p = hν/c directly in a single two-body collision.
+
+::: proof Compton's 1923 relativistic wavelength shift
+Take an incoming photon of frequency ν, energy E_γ = hν, and momentum p_γ = hν/c travelling along +x, striking an electron of rest mass m_e initially at rest (E_0 = m_e c², p_0 = 0). After scattering by angle θ, the photon leaves with frequency ν' and momentum p_γ' = hν'/c, while the electron recoils with relativistic momentum p_e and total energy E_e = √(p_e² c² + m_e² c⁴).
+
+Step 1: Energy conservation isolates the recoil electron's energy:
+
+hν + m_e c² = hν' + E_e   ⟹   E_e = h(ν − ν') + m_e c².
+
+Square both sides:
+
+E_e² = p_e² c² + m_e² c⁴ = h²(ν − ν')² + 2 m_e c² h(ν − ν') + m_e² c⁴.
+
+Cancel m_e² c⁴ from both sides:
+
+p_e² c² = h² ν² − 2 h² ν ν' + h² ν'² + 2 m_e c² h(ν − ν').  {#eq:compton-e}
+
+Step 2: Two-dimensional momentum conservation gives p_e = p_γ − p_γ'. Taking the squared magnitude using the law of cosines and multiplying by c² gives
+
+p_e² c² = h² ν² + h² ν'² − 2 h² ν ν' cos θ.  {#eq:compton-p}
+
+Step 3: Subtract {{ref:eq:compton-p}} from {{ref:eq:compton-e}}. Both h² ν² and h² ν'² cancel identically:
+
+0 = −2 h² ν ν' (1 − cos θ) + 2 m_e c² h(ν − ν').
+
+Divide both sides by 2 h m_e c² ν ν' and substitute λ = c/ν, λ' = c/ν':
+
+(ν − ν')/(ν ν') = 1/ν' − 1/ν = (h / (m_e c²)) (1 − cos θ)   ⟹   λ' − λ = (h / (m_e c)) (1 − cos θ).  {#eq:compton-shift}
+
+The coefficient λ_C = h / (m_e c) = 2.426 310 238 67 × 10⁻¹² m (2.426 pm) is the electron Compton wavelength. For Molybdenum K-α X-rays (λ = 70.9 pm) scattered at θ = 90°, the shift is Δλ = λ_C = 2.426 pm (a 3.4% shift), whereas at θ = 180° (backscatter) the maximum shift is 2 λ_C = 4.853 pm. Classical Thomson scattering predicts zero wavelength shift at every angle; the observed angle-dependent shift Δλ ∝ 1 − cos θ settled the existence of directed photon momentum beyond dispute.
+:::
+
+::: sim
+Companion `.scene` runs sharing the general solver layer live in `worlds/qm_series/`: `QM_01_PLANCK_BLACKBODY_MODES.scene` (cavity eigen-modes), `QM_02_EINSTEIN_PHOTOELECTRIC_PACKET.scene` (threshold wavepacket escape), and `QM_05_COMPTON_RECOIL.scene` (two-body momentum exchange). For the full historical sequence covering Millikan's oil drops, photoelectric stopping potentials, Compton's apparatus, and Einstein's 1909 fluctuation debate, see Companion Volume II (*The Genesis of Quantum Mechanics*, `../book_qm/index.html`, Chapters 1, 2, and 7).
+:::
+
 ## Light that comes in quanta {#sec:quanta-end}
 
 The radiation of a cavity is fixed by its temperature alone. Its modes, counted, number 8πν²/c³ per unit volume and frequency, and the error of that count is a share (15/(16π³))(λ_T/L)² of the energy. Equipartition gives each mode kT and the cavity an infinite energy; the measured spectrum gives each mode hν/(e^{hν/kT} − 1), which Planck obtained by dividing a resonator's energy into elements hν, Einstein by treating light of low density as independent quanta and then by balancing emission and absorption with a stimulated term, and the count of indistinguishable quanta in cells of h³ by counting alone. The sky's microwave background follows this law at 43 frequencies, its residuals with a χ² of {{eval:number(ch31.residual_fit()[3], 4)}} for {{eval:ch31.residual_fit()[4] - 1}} degrees of freedom, at 2.72548 ± 0.00057 K. Light comes in quanta of energy hν and momentum hν/c. The next question is whether matter also behaves as a wave.

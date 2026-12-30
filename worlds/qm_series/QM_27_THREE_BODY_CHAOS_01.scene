@@ -1,0 +1,28 @@
+scene "Ep 27 Sweep: Non-Integrable Three-Body Orbit (vx=0.2, vy=0.45)"
+  description "Three mutually gravitating masses exhibiting sensitivity to initial conditions that breaks Bohr-Sommerfeld action-angle rules."
+  no_evidence "Poincare three-body non-integrability sweep"
+
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.005 s
+stop at 2.0 s
+
+body A
+  mass 1.0e10 kg
+  place (-1.1 m, 0 m)
+  velocity (0.2 m/s, 0.45 m/s)
+
+body B
+  mass 1.0e10 kg
+  place (1.1 m, 0 m)
+  velocity (0.2 m/s, 0.45 m/s)
+
+body C
+  mass 1.0e10 kg
+  place (0 m, 0 m)
+  velocity (-0.4 m/s, -0.9 m/s)
+
+ask ax = A.x at 2.0 s
+ask cx = C.x at 2.0 s

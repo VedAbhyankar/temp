@@ -32,6 +32,30 @@ v_g = dω/dk = d/dk (ħ k² / (2 m)) = ħ k / m = p / m = v.
 
 The factor of 2 from differentiating k² cancels the 1/2 in the kinetic energy identically. A localized matter-wave packet moves at the exact classical velocity p / m.
 
+::: proof de Broglie's 1923 Lorentz phase-harmony theorem and Maupertuis–Fermat unification
+Before Davisson and Germer, de Broglie reached λ = h / p by demanding consistency between Einstein's rest energy E₀ = m₀ c² and Planck's quantum relation E₀ = h ν₀ for a moving particle.
+
+Step 1: Time dilation of the particle's internal clock. In its rest frame (x', t'), assign the particle an internal periodic oscillation of frequency ν₀ = m₀ c² / h, oscillating as cos(2 π ν₀ t'). Viewed from the laboratory frame (x, t) where the particle moves at velocity v along +x, Lorentz time dilation slows the moving clock rate to
+
+ν_clock = ν₀ √(1 − v² / c²) = ν₀ / γ,   γ = (1 − v² / c²)^{−1/2}.
+
+Step 2: Lorentz boost of the rest-frame phase. Substituting the inverse Lorentz time transformation t' = γ (t − v x / c²) into the rest-frame phase 2 π ν₀ t' yields a travelling *phase wave* in the laboratory frame:
+
+cos(2 π ν₀ t') = cos(2 π (γ ν₀) (t − x / (c² / v))).
+
+Read off the wave's laboratory frequency, superluminal phase velocity, and wavelength directly:
+
+ν = γ ν₀ = γ m₀ c² / h = E / h,   v_p = c² / v > c,   λ = v_p / ν = (c² / v) / (γ m₀ c² / h) = h / (γ m₀ v) = h / p.
+
+Step 3: Phase harmony. At the particle's moving position x = v t, the phase wave's argument equals 2 π γ ν₀ (t − v² t / c²) = 2 π γ ν₀ t (1 − v² / c²) = 2 π (ν₀ / γ) t = 2 π ν_clock t: the particle's slowed internal clock stays permanently locked in phase with the surrounding phase wave! Because v_p = c² / v depends on velocity, the relativistic dispersion relation is ω² = c² k² + (m₀ c² / ħ)², whose group velocity is
+
+v_g = dω/dk = c² k / ω = c² / v_p = v.
+
+The wave carries no superluminal signal; energy and information travel with the envelope at v_g = v < c.
+
+Step 4: Unification of Maupertuis and Fermat. In a stationary field, Fermat's optical principle selects rays minimizing total phase shift δ ∫ k · dr = 0, while Maupertuis's mechanical principle selects particle trajectories satisfying δ ∫ p · dr = 0. Because p = ħ k everywhere along the path, the two variational principles become mathematically identical. On a closed circular Bohr orbit of radius r, single-valuedness of the phase wave demands an integer number of wavelengths around the circumference: 2 π r = n λ = n h / p, immediately recovering Bohr's quantization rule L = r p = n ħ.
+:::
+
 Now notice how partial derivatives act on the plane wave ψ(x, t) = A exp(i (k x − ω t)):
 
 ∂ψ/∂t = (−i ω) ψ   ⟹   i ħ ∂ψ/∂t = (ħ ω) ψ = E ψ,
@@ -471,7 +495,48 @@ Check this formula on the harmonic oscillator V(x) = ½ m ω² x²: the phase-sp
 :::
 
 ::: sim
-`worlds/fields/HARMONIC_WELL_LEVELS.scene` evolves the real and imaginary components of ψ from Schrödinger's field Lagrangian density and recovers the level spacings E_n / ħ = (n + ½) ω directly from the Fourier spectrum of the trajectory. General pure-Python unitary wavepacket evolution lives in `simulation/solvers/quantum.py` (`QuantumWave1D` Crank–Nicolson, `QuantumWave2D` Peaceman–Rachford ADI, norm drift < 10⁻¹³), and exact Sturm–Liouville eigenvalue extraction lives in `simulation/solvers/eigen_solver.py` (`EigenSolver1D`). Empirical benchmarks reside in `DAVISSON_GERMER_1927` and `TONOMURA_1989` (`simulation/datasets/electron_waves.py`).
+`worlds/fields/HARMONIC_WELL_LEVELS.scene` evolves the real and imaginary components of ψ from Schrödinger's field Lagrangian density and recovers the level spacings E_n / ħ = (n + ½) ω directly from the Fourier spectrum of the trajectory. General pure-Python unitary wavepacket evolution lives in `simulation/solvers/quantum.py` (`QuantumWave1D` Crank–Nicolson, `QuantumWave2D` Peaceman–Rachford ADI, norm drift < 10⁻¹³), and exact Sturm–Liouville eigenvalue extraction lives in `simulation/solvers/eigen_solver.py` (`EigenSolver1D`). Empirical benchmarks reside in `DAVISSON_GERMER_1927` and `TONOMURA_1989` (`simulation/datasets/electron_waves.py`). Additional companion worlds live in `worlds/qm_series/` (`QM_15_DE_BROGLIE_PHASE_WAVE.scene`, `QM_17_MAUPERTUIS_FERMAT_BRIDGE.scene`, `QM_25_HEISENBERG_ANHARMONIC.scene`). For the complete historical path through de Broglie's thesis, Kramers' optical dispersion, and matrix mechanics, see Companion Volume II (*The Genesis of Quantum Mechanics*, `../book_qm/index.html`, Chapters 8 and 10–13).
+:::
+
+## Heisenberg's 1925 reinterpretation and matrix mechanics {#sec:umdeutung}
+
+Six months before Schrödinger published his wave equation, Werner Heisenberg constructed a complete, self-consistent quantum mechanics by discarding unobservable electron orbits entirely. His guiding empirical clue was the Ritz combination principle (1908): spectral frequencies always combine by cancelling an intermediate index,
+
+ω_{nm} = ω_{nk} + ω_{km}.
+
+Classically, a periodic coordinate x(t) expands as a Fourier series x(t) = Σ_α a_α exp(i α ω t), whose product x(t) y(t) preserves the harmonic structure because α ω + β ω = (α + β) ω. When Heisenberg replaced the single-index harmonics α ω with observable two-index transition frequencies ω_{nk} and amplitudes X_{nk}, the naive component-by-component product failed to match Ritz's rule. Only by demanding that the second index of the first factor match the first index of the second factor did the frequencies add cleanly:
+
+ω_{nk} + ω_{km} = ω_{nm}   ⟹   (X Y)_{nm} = Σ_k X_{nk} Y_{km}.  {#eq:matrix-mult}
+
+As Max Born recognized within days, {{num:eq:matrix-mult}} is precisely matrix multiplication—and in general X Y ≠ Y X.
+
+::: proof Zero-point energy from Heisenberg's quantum condition alone
+To fix the overall scale of Planck's constant h in {{num:eq:matrix-mult}}, Heisenberg took the Bohr–Sommerfeld phase-space integral ∮ p dx = 2 π m ∫_0^T ẋ² dt = n h, expanded ẋ(t) = Σ_α i α ω a_α exp(i α ω t), and integrated over one period using orthogonality to get 2 π m Σ_α α ω |a_α|² = n ħ. Differentiating with respect to n and replacing the classical derivative ∂/∂n by the finite difference between adjacent stationary states (the Born–Kramers correspondence rule) yields the Thomas–Reiche–Kuhn / Heisenberg quantum condition:
+
+(2 m / ħ) Σ_k ω_{kn} |x_{kn}|² = 1   (equivalently, [x̂, p̂]_{nn} = i ħ).  {#eq:trk-rule}
+
+Apply this directly to the harmonic oscillator equation of motion ẍ + ω₀² x = 0, where −ω_{nk}² x_{nk} + ω₀² x_{nk} = 0 forces every nonzero transition amplitude to connect strictly adjacent levels (selection rule k = n ± 1) with constant spacing ω_{n+1, n} = ω₀ and ω_{n−1, n} = −ω₀. Plugging these two surviving terms into {{num:eq:trk-rule}} gives the exact recursion relation:
+
+(2 m ω₀ / ħ) (|x_{n+1, n}|² − |x_{n, n−1}|²) = 1.
+
+Assuming a lowest ground state n = 0 with no downward transition (x_{0, −1} = 0) gives |x_{1, 0}|² = ħ / (2 m ω₀), and by induction
+
+|x_{n+1, n}|² = (n + 1) ħ / (2 m ω₀).
+
+Now evaluate the diagonal energy matrix element E_n = (½ m (ẋ² + ω₀² x²))_nn using the matrix product rule {{num:eq:matrix-mult}} (where ẋ_nk = i ω_nk x_nk):
+
+(x²)_{nn} = |x_{n+1, n}|² + |x_{n, n−1}|²,   (ẋ²)_{nn} = ω₀² (|x_{n+1, n}|² + |x_{n, n−1}|²).
+
+Adding kinetic and potential terms and substituting the recursion solution yields
+
+E_n = m ω₀² (|x_{n+1, n}|² + |x_{n, n−1}|²) = m ω₀² · [((n + 1) + n) ħ / (2 m ω₀)] = (n + ½) ħ ω₀.
+
+Without a single wavefunction or differential operator, non-commuting transition amplitudes alone force the exact zero-point floor E₀ = ½ ħ ω₀ and reproduce the entire harmonic ladder. Adding a cubic or quartic term λ x⁴ turns the algebraic recursion into the full nonlinear matrix problem Heisenberg tackled in 1925.
+:::
+
+::: figure umdeutung-phase
+{{svg:qm12.anharmonic_phase}}
+Phase-space trajectory of the quartic anharmonic oscillator (λ = 6) compared with the harmonic limit (λ = 0), whose higher harmonics drove Heisenberg's 1925 reinterpretation of kinematics into matrix multiplication.
 :::
 
 ## Problems

@@ -1,0 +1,17 @@
+scene "Ep 36 Bridge: Discrete Charge to Maxwell PIC (two_way)"
+  description "Co-evolves a discrete moving charge against 2D Yee Maxwell FDTD in two_way coupling mode, auditing back-reaction model error."
+  no_evidence "discrete-charge to continuum Maxwell PIC bridge"
+
+tier 10
+axes 2
+step 0.02 s
+stop at 0.24 s
+
+bridge ChargePic
+  kind charge_pic
+  n_discrete 16
+  length 2.0
+  coupling_mode two_way
+
+ask pic_e = ChargePic.energy
+ask pic_err = ChargePic.model_error

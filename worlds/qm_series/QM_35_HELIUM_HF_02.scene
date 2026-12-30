@@ -1,0 +1,15 @@
+scene "Ep 35 Sweep: Helium Hartree-Fock Eigen-Solver (cells=160)"
+  description "Self-consistent radial Hartree-Fock ground-state solver for two-electron helium beyond Bohr's coplanar ring."
+  no_evidence "helium Hartree-Fock self-consistent field sweep"
+
+tier 10
+axes 2
+step 0.05 s
+stop at 0.5 s
+
+eigen_well HeliumSCF
+  kind helium_hf
+  cells 160
+  levels 6
+
+ask e0 = HeliumSCF.ground

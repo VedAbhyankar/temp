@@ -1,0 +1,20 @@
+scene "Ep 15 Sweep: de Broglie Packet (REPULSIVE_BEC, g=2.4, p=1.2)"
+  description "1D matter-wave propagation contrasting free spreading, bright solitons, and repulsive dispersion (g=2.4)."
+  no_evidence "de Broglie matter-wave nonlinearity and momentum sweep"
+
+tier 10
+axes 1
+step 0.02 s
+stop at 0.48 s
+
+gpe_field MatterPsi
+  nx 64
+  ny 1
+  nz 1
+  length 14.0
+  g 2.4
+  trap 0.3
+  momentum 1.2
+
+ask norm_val = MatterPsi.norm
+ask pos_val = MatterPsi.position

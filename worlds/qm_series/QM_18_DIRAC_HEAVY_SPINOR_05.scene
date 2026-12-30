@@ -1,0 +1,17 @@
+scene "Ep 18 Sweep: 1D Dirac Spinor (HEAVY_SPINOR, m=1.6, V0=4.0)"
+  description "Unitary 1D Dirac spinor hitting potential step V0=4.0 with mass m=1.6, resolving Klein tunneling vs reflection."
+  no_evidence "1D Dirac relativistic barrier and Klein paradox sweep"
+
+tier 10
+axes 1
+step 0.02 s
+stop at 0.36 s
+
+dirac_field DiracPsi
+  cells 64
+  length 16.0
+  mass 1.6
+  step_height 4.0
+
+ask norm_end = DiracPsi.norm
+ask pos_end = DiracPsi.position

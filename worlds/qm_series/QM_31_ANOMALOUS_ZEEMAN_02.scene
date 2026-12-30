@@ -1,0 +1,17 @@
+scene "Ep 31 Sweep: Anomalous Zeeman Doublet (omega=5.0, drive=1.8)"
+  description "Driven open quantum doublet resolving strong- vs weak-field Zeeman precession regimes."
+  no_evidence "Preston anomalous Zeeman field-strength sweep"
+
+tier 10
+axes 2
+step 0.04 s
+stop at 1.6 s
+
+lindblad_system Doublet
+  omega 5.0
+  drive 1.8
+  gamma_relax 0.06
+  gamma_dephase 0.10
+
+ask purity = Doublet.purity
+ask sz = Doublet.bloch_z

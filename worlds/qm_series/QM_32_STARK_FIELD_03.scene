@@ -1,0 +1,21 @@
+scene "Ep 32 Sweep: Stark Electric Field Shift (F_E=10.0 N)"
+  description "Charged bound oscillator displaced linearly by static electric field force 10.0 N."
+  no_evidence "Stark 1913 canal-ray electric-field strength sweep"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 1.5 s
+
+body BoundE
+  mass 1.0 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0.35 m/s)
+
+anchor Core
+  place (0 m, 0 m)
+
+potential bind = 0.5 * 14.0 N/m * distance(BoundE, Core)^2
+potential e_ext = -10.0 kg m/s^2 * BoundE.x
+
+ask sx = BoundE.x at 1.5 s

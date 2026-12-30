@@ -1,0 +1,23 @@
+scene "Ep 05 Sweep: Compton Scattering (BACKSCATTER, b=0.05 m)"
+  description "Two-body elastic recoil at impact parameter b=0.05 m and speed 7.0 m/s probing angle-dependent Compton momentum transfer."
+  no_evidence "Compton 1923 scattering-angle impact-parameter sweep"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 1.2 s
+
+body PhotonProxy
+  mass 0.2 kg
+  place (-4 m, 0.05 m)
+  velocity (7.0 m/s, 0 m/s)
+
+body Electron
+  mass 1.0 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+potential scatter = 2.5 kg m^3/s^2 / distance(PhotonProxy, Electron)
+
+ask ex_end = Electron.x at 1.2 s
+ask py_end = PhotonProxy.y at 1.2 s

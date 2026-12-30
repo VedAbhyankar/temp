@@ -1,0 +1,17 @@
+scene "Ep 30 Sweep: Solar Kinetic Plasma Vlasov-Poisson (landau)"
+  description "1D1V collisionless kinetic plasma simulation capturing landau wave-particle dynamics."
+  no_evidence "kinetic plasma Vlasov-Poisson companion to solar magnetism"
+
+tier 10
+axes 2
+step 0.1 s
+stop at 1.4 s
+
+vlasov_plasma SolarKin
+  nx 18
+  nv 18
+  length 12.56637
+  mode landau
+
+ask ee = SolarKin.electric_energy
+ask ke = SolarKin.kinetic_energy

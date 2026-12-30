@@ -1,0 +1,18 @@
+scene "Ep 11 Sweep: Stern-Gerlach Spin Evolution (omega=1.5, dephase=0.02)"
+  description "Two-level spin state evolving under field frequency 1.5, drive 0.2, relaxation 0.01, and dephasing 0.02."
+  no_evidence "Stern-Gerlach spin decoherence regime sweep"
+
+tier 10
+axes 2
+step 0.04 s
+stop at 1.6 s
+
+lindblad_system SpinSG
+  omega 1.5
+  drive 0.2
+  gamma_relax 0.01
+  gamma_dephase 0.02
+
+ask purity = SpinSG.purity
+ask sz = SpinSG.bloch_z
+ask entropy = SpinSG.entropy

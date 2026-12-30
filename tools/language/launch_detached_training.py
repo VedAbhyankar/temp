@@ -44,6 +44,10 @@ def _is_alive(pid: int) -> bool:
     try:
         os.kill(pid, 0)
         return True
+    except PermissionError:
+        return True
+    except ProcessLookupError:
+        return False
     except OSError:
         return False
 
@@ -183,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 old_pid = int(PID_FILE.read_text(encoding="utf-8").strip())
                 if _is_alive(old_pid):
-                    print(f"Training already running with PID {old_pid}. Use `status` or `stop`.")
+                    print(f"Warning: training already running with PID {old_pid}. Use `status` or `stop` first.")
                     return 0
             except ValueError:
                 pass
@@ -239,8 +243,14 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         pid = int(PID_FILE.read_text(encoding="utf-8").strip())
         if _is_alive(pid):
-            os.killpg(os.getpgid(pid), signal.SIGTERM)
-            print(f"Sent SIGTERM to detached training process group (PID={pid})")
+            try:
+                os.killpg(os.getpgid(pid), signal.SIGTERM)
+                print(f"Sent SIGTERM to detached training process group (PID={pid})")
+            except PermissionError:
+                print(f"Permission denied sending SIGTERM to PID={pid}; re-run outside sandbox.")
+                return 1
+            except ProcessLookupError:
+                print(f"Process {pid} already exited.")
         else:
             print(f"Process {pid} is not running.")
         return 0

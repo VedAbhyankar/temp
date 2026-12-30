@@ -1,0 +1,20 @@
+scene "Ep 02 Sweep: Photoelectric Threshold (STRONG_BIND, p=1.8, trap=0.8)"
+  description "1D TDSE wavepacket driven with momentum 1.8 against a confining barrier (trap=0.8), probing Einstein's linear threshold."
+  no_evidence "photoelectric momentum-vs-binding threshold sweep"
+
+tier 10
+axes 1
+step 0.02 s
+stop at 0.45 s
+
+gpe_field PhotoPsi
+  nx 64
+  ny 1
+  nz 1
+  length 12.0
+  g 0.0
+  trap 0.8
+  momentum 1.8
+
+ask q_norm = PhotoPsi.norm
+ask q_pos = PhotoPsi.position

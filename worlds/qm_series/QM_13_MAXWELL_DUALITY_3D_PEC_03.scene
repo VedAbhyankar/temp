@@ -1,0 +1,22 @@
+scene "Ep 13 Sweep: 3D Maxwell Cavity Interference (pec, eps_r=1.0)"
+  description "Yee FDTD 3D electromagnetic cavity with pec boundaries and dielectric permittivity eps_r=1.0."
+  no_evidence "wave-particle duality 3D Maxwell cavity sweep"
+
+tier 10
+axes 3
+step 0.025 s
+stop at 0.25 s
+
+maxwell_fdtd DualityEM
+  nx 8
+  ny 8
+  nz 8
+  length 1.0
+  eps_r 1.0
+  omega_p 0.0
+  gamma_d 0.0
+  boundary pec
+  amplitude 1.0
+
+ask em_e = DualityEM.energy
+ask c_max = DualityEM.max_speed

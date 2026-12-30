@@ -28,6 +28,38 @@ In Schrödinger's first-order equation, ρ = |ψ|² ≥ 0 is automatically non-n
 
 Whenever E = −√(p² c² + m² c⁴) < 0, the density ρ_KG is negative. Later, quantum field theory reinterpreted e ρ_KG cleanly as the *electric charge density* of a spin-0 boson field (such as charged π⁺ and π⁻ mesons), which carries opposite signs for particles and antiparticles. In 1928, however, seeking a single-particle relativistic equation for the electron with a strictly positive-definite probability density, Paul Dirac asked whether E² = p² c² + m² c⁴ could be factored into an equation first order in both time and space.
 
+::: proof Dirac's 1925 q-number Poisson-bracket theorem
+Three years before his relativistic spinor equation, Paul Dirac asked what classical structure corresponds to Heisenberg's non-commuting observables. Postulate a quantum Poisson bracket {u, v}_q that obeys the same bilinear, antisymmetric, and Leibniz product rules as the classical Poisson bracket {u, v}_PB:
+
+{u₁ u₂, v}_q = u₁ {u₂, v}_q + {u₁, v}_q u₂,   {u, v₁ v₂}_q = {u, v₁}_q v₂ + v₁ {u, v₂}_q.
+
+Evaluate the composite bracket {u₁ u₂, v₁ v₂}_q in two distinct orders.
+
+Order 1 (expand on v₁ v₂ first, then on u₁ u₂):
+
+{u₁ u₂, v₁ v₂}_q = {u₁ u₂, v₁}_q v₂ + v₁ {u₁ u₂, v₂}_q
+                 = (u₁ {u₂, v₁}_q + {u₁, v₁}_q u₂) v₂ + v₁ (u₁ {u₂, v₂}_q + {u₁, v₂}_q u₂).
+
+Order 2 (expand on u₁ u₂ first, then on v₁ v₂):
+
+{u₁ u₂, v₁ v₂}_q = u₁ {u₂, v₁ v₂}_q + {u₁, v₁ v₂}_q u₂
+                 = u₁ ({u₂, v₁}_q v₂ + v₁ {u₂, v₂}_q) + ({u₁, v₁}_q v₂ + v₁ {u₁, v₂}_q) u₂.
+
+Subtract Order 2 from Order 1. All terms containing {u₂, v₁}_q and {u₁, v₂}_q cancel identically, leaving
+
+{u₁, v₁}_q (u₂ v₂ − v₂ u₂) + (v₁ u₁ − u₁ v₁) {u₂, v₂}_q = 0,
+
+or equivalently
+
+{u₁, v₁}_q [u₂, v₂] = [u₁, v₁] {u₂, v₂}_q,
+
+where [u, v] = u v − v u is the ordinary commutator. Because (u₁, v₁) and (u₂, v₂) are arbitrary independent pairs of dynamical variables, the two sides can agree universally only when the commutator is proportional to the quantum Poisson bracket by a single constant independent of the observables:
+
+[u, v] = u v − v u = i ħ {u, v}_q,
+
+with the proportionality constant fixed to i ħ (so that [u, v] is anti-Hermitian for Hermitian u, v) by matching Heisenberg's canonical relation [q, p] = i ħ = i ħ {q, p}_PB.
+:::
+
 ## The Dirac equation, Clifford algebra, and g = 2 {#sec:dirac}
 
 ::: figure dirac-klein-step
@@ -324,7 +356,7 @@ Completing the Standard Model, the weak SU(2)_L × U(1)_Y gauge symmetry is hidd
 λ_H = m_H² / (2 v²) = (125.20)² / [2 × (246.22)²] = 0.129 28.
 
 ::: sim
-Six verified `.scene` programs and three general pure-Python solvers back this chapter: `worlds/fields/RELATIVISTIC_KG_PACKET.scene`, `worlds/fields/CASIMIR_VACUUM_MODES.scene`, `worlds/fields/U1_PLAQUETTE.scene`, `worlds/equations/QED_ALPHA_RUNNING.scene`, `worlds/equations/LAMB_SHIFT_PROTON_RADIUS.scene`, `worlds/equations/QCD_ALPHA_S_RUNNING.scene`, and `worlds/equations/ELECTROWEAK_HIGGS_COUPLING.scene`, cross-checked against `simulation/solvers/dirac.py`, `simulation/solvers/qft_rg.py`, `simulation/solvers/gauge_ensemble.py` (`u1`, `su2`, `su3`, `GaugeHiggsEnsemble`), and datasets `CASIMIR`, `BETHE_1947`, `LAMB_SHIFT_2019`, `MUON_G2_2023`, `FLAG_QCD_2024`, and `HIGGS_LHC`.
+Six verified `.scene` programs and three general pure-Python solvers back this chapter: `worlds/fields/RELATIVISTIC_KG_PACKET.scene`, `worlds/fields/CASIMIR_VACUUM_MODES.scene`, `worlds/fields/U1_PLAQUETTE.scene`, `worlds/equations/QED_ALPHA_RUNNING.scene`, `worlds/equations/LAMB_SHIFT_PROTON_RADIUS.scene`, `worlds/equations/QCD_ALPHA_S_RUNNING.scene`, and `worlds/equations/ELECTROWEAK_HIGGS_COUPLING.scene`, cross-checked against `simulation/solvers/dirac.py`, `simulation/solvers/qft_rg.py`, `simulation/solvers/gauge_ensemble.py` (`u1`, `su2`, `su3`, `GaugeHiggsEnsemble`), and datasets `CASIMIR`, `BETHE_1947`, `LAMB_SHIFT_2019`, `MUON_G2_2023`, `FLAG_QCD_2024`, and `HIGGS_LHC`. Companion Dirac spinor worlds live in `worlds/qm_series/` (`QM_18_PRE_SCHRODINGER_DIRAC_WAVE.scene`, `QM_28_DIRAC_Q_NUMBERS.scene`), paired with Companion Volume II (*The Genesis of Quantum Mechanics*, `../book_qm/index.html`, Chapter 15).
 :::
 
 ## Problems

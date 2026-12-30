@@ -14,6 +14,8 @@ You will need the algebra and geometry taught at school, with enough trigonometr
 
 The book was written alongside a physics engine, a program that computes the worlds the chapters describe. Wherever the engine supplies a number, a closed box headed "In the simulation" explains how it was computed and gives the command that opens that world on your own computer. Nothing in the text depends on those boxes, and you can read the whole book without opening one.
 
+A separate companion monograph, *The Genesis of Quantum Mechanics* (`../book_qm/index.html`), expands the historical foundations of Part IX into eighteen dedicated chapters distilled from thirty-eight historical-mathematical lectures. Chapters 31 through 34 and 36 cross-reference that companion volume and share its general-solver `.scene` experiments.
+
 ## Prologue. Number and measure
 
 Number as the scribes and the geometers knew it, ratio without a common measure, a number caught between proven bounds, and what a measurement can and cannot say.

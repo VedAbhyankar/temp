@@ -697,12 +697,20 @@ def _inject_faults(source: str) -> list[tuple[str, str]]:
     return faults
 
 
-def _mutate_and_verify(source: str, file: str, folder: Path, rng: random.Random, max_muts: int = 2) -> list[tuple[str, str]]:
+def _mutate_and_verify(
+    source: str,
+    file: str,
+    folder: Path,
+    rng: random.Random,
+    max_muts: int = 2,
+    timeout_s: int = 0,
+) -> list[tuple[str, str]]:
     """Produce live-executed, phase-consistent parameter mutations."""
     out: list[tuple[str, str]] = []
     let_matches = list(_LET_NUM_RE.finditer(source))
     stop_m = _STOP_AT_RE.search(source)
     scales = (0.8, 1.2, 1.5)
+    mut_timeout = min(timeout_s, 6) if timeout_s > 0 else 8
     attempts = 0
     while len(out) < max_muts and attempts < max_muts * 3:
         attempts += 1
@@ -725,25 +733,45 @@ def _mutate_and_verify(source: str, file: str, folder: Path, rng: random.Random,
                 note = f"Integrate until {nv:.5g} s."
         if not note or cand == source:
             continue
-        ok, _ = _verify_live_consistent(cand, file, folder, timeout_s=0)
+        ok, _ = _verify_live_consistent(cand, file, folder, timeout_s=mut_timeout)
         if ok:
             out.append((cand, note))
     return out
 
 
-def _load_qm_lecture_prompts() -> dict[str, str]:
-    """Map QM episode numbers ('01'..'38') to clean conceptual lecture prompts stripped of sponsor text."""
-    dossier_dir = ROOT / "artifacts" / "qm_dossiers"
-    if not dossier_dir.is_dir():
-        return {}
-    out: dict[str, str] = {}
+_QM_PHYSICS_TERMS = (
+    "quantum", "energy", "momentum", "frequency", "spectrum", "spectral", "spin",
+    "electron", "orbit", "wave", "matrix", "field", "radiation", "helium", "hydrogen",
+    "harmonic", "anharmonic", "dispersion", "commut", "phase", "zeeman", "stark",
+    "planck", "einstein", "bohr", "heisenberg", "dirac", "sommerfeld", "photon",
+    "probability", "interference", "amplitude", "oscillator", "magnetic", "electric",
+    "relativistic", "angular", "action", "wavelength", "absorption", "emission",
+)
+
+
+def _strip_sponsor_text(text: str) -> str:
     sponsor_pat = re.compile(
         r"(?:Secure your privacy|Take back your personal data|To try everything Brilliant|"
         r"Buy AI-powered UPDF|\[Members only\]|Become a member|Support the channel|"
-        r"Get the free notes|\[Relevant videos\]|\[Related videos\]|\[Erratum\]).*?(?=(?:Presentation of|Detailed presentation|Story of|How does|In this |Before Heisenberg|Development of|Details of|I share |Addendum |This episode |In 1915|In 1921|In 1862|In 1924|In 1925|$))",
+        r"Get the free notes|\[Relevant videos\]|\[Related videos\]|\[Affiliate links|"
+        r"\[References\]|\[Credits\]|\[Erratum\]).*?(?=(?:Presentation of|Detailed presentation|"
+        r"Story of|How does|In this |Before Heisenberg|Development of|Details of|I share |"
+        r"Addendum |This episode |In 1915|In 1921|In 1862|In 1924|In 1925|$))",
         re.S | re.I,
     )
     url_pat = re.compile(r"https?://\S+")
+    out = sponsor_pat.sub("", text)
+    out = url_pat.sub("", out)
+    out = re.sub(r"\s+", " ", out).strip()
+    return out
+
+
+def _load_qm_lecture_contexts() -> dict[str, dict[str, Any]]:
+    """Map QM episode numbers ('01'..'38') to clean summaries and top physics-rich lecture excerpts."""
+    dossier_dir = ROOT / "artifacts" / "qm_dossiers"
+    if not dossier_dir.is_dir():
+        return {}
+    out: dict[str, dict[str, Any]] = {}
     for ep_p in sorted(dossier_dir.glob("ep*.json")):
         try:
             obj = json.loads(ep_p.read_text(encoding="utf-8"))
@@ -751,27 +779,37 @@ def _load_qm_lecture_prompts() -> dict[str, str]:
             continue
         ep_num = f"{int(obj.get('episode', 0)):02d}"
         title = str(obj.get("title", "")).strip()
-        summary = sponsor_pat.sub("", str(obj.get("summary", "")))
-        summary = url_pat.sub("", summary)
-        summary = re.sub(r"\s+", " ", summary).strip()
-        if title and summary:
-            out[ep_num] = f"From the Quantum Mechanics lecture '{title}': {summary[:380]}"
-        elif title:
-            out[ep_num] = f"From the Quantum Mechanics lecture '{title}': model this physical system in `.scene`."
+        summary = _strip_sponsor_text(str(obj.get("summary", "")))
+        scored_paras: list[tuple[int, str]] = []
+        for p in obj.get("paragraphs", []):
+            txt = _strip_sponsor_text(str(p.get("text", "")))
+            if len(txt) < 160:
+                continue
+            low = txt.lower()
+            if any(bad in low for bad in ("sponsor", "coupon", "subscribe", "affiliate", "brilliant.org", "surfshark", "incogni", "updf")):
+                continue
+            score = sum(low.count(term) for term in _QM_PHYSICS_TERMS)
+            if score >= 3:
+                scored_paras.append((score, txt[:420].rsplit(" ", 1)[0]))
+        scored_paras.sort(key=lambda item: item[0], reverse=True)
+        excerpts = [t for _, t in scored_paras[:3]]
+        if summary:
+            excerpts.insert(0, summary[:380])
+        out[ep_num] = {"title": title, "excerpts": excerpts}
     return out
 
 
-_QM_PROMPTS_CACHE: dict[str, str] | None = None
+_QM_CONTEXT_CACHE: dict[str, dict[str, Any]] | None = None
 
 
-def _qm_prompt_for(rel_str: str) -> str | None:
-    global _QM_PROMPTS_CACHE
-    if _QM_PROMPTS_CACHE is None:
-        _QM_PROMPTS_CACHE = _load_qm_lecture_prompts()
+def _qm_context_for(rel_str: str) -> dict[str, Any] | None:
+    global _QM_CONTEXT_CACHE
+    if _QM_CONTEXT_CACHE is None:
+        _QM_CONTEXT_CACHE = _load_qm_lecture_contexts()
     m = re.search(r"QM_(\d{2})_", Path(rel_str).name)
     if not m:
         return None
-    return _QM_PROMPTS_CACHE.get(m.group(1))
+    return _QM_CONTEXT_CACHE.get(m.group(1))
 
 
 def _process_one_seed(rel_str: str, sys_prompt: str, max_muts: int, seed_num: int, timeout_s: int = 0) -> dict[str, Any]:
@@ -795,10 +833,19 @@ def _process_one_seed(rel_str: str, sys_prompt: str, max_muts: int, seed_num: in
     sft_rows: list[dict[str, Any]] = []
     repair_rows: list[dict[str, Any]] = []
 
-    # 0. Pedagogical QM lecture-to-.scene pair (when seed belongs to worlds/qm_series/)
-    qm_lec_prompt = _qm_prompt_for(rel_str)
-    if qm_lec_prompt:
-        p_lec = f"{qm_lec_prompt} Write a complete runnable `.scene` program using explicit SI units."
+    # 0. Pedagogical QM lecture-to-.scene & derivation-to-.scene pairs (worlds/qm_series/)
+    qm_ctx = _qm_context_for(rel_str)
+    if qm_ctx:
+        excerpts = qm_ctx.get("excerpts") or []
+        chosen = rng.choice(excerpts) if excerpts else ""
+        lec_title = qm_ctx.get("title", title)
+        if chosen:
+            p_lec = (
+                f"From the Quantum Mechanics lecture '{lec_title}': \"{chosen}...\" "
+                f"Model this physical scenario ({title}) as a complete runnable `.scene` program using explicit SI units."
+            )
+        else:
+            p_lec = f"From the Quantum Mechanics lecture '{lec_title}': model {title} in `.scene` with explicit SI units."
         sft_rows.append({
             "kind": "sft_lecture_qm",
             "general": True,
@@ -807,6 +854,42 @@ def _process_one_seed(rel_str: str, sys_prompt: str, max_muts: int, seed_num: in
             "messages": [
                 {"role": "system", "content": sys_prompt},
                 {"role": "user", "content": p_lec},
+                {"role": "assistant", "content": f"```scene\n{source.strip()}\n```"},
+            ],
+        })
+        p_deriv = (
+            f"Verify the physical mechanism behind '{title}' using a general `.scene` solver "
+            f"(no ad-hoc closed-form calculator). {desc} Report key observables with `ask`."
+        )
+        sft_rows.append({
+            "kind": "sft_derivation_qm",
+            "general": is_gen,
+            "seed": rel_str,
+            "category": meta["category"],
+            "messages": [
+                {"role": "system", "content": sys_prompt},
+                {"role": "user", "content": p_deriv},
+                {"role": "assistant", "content": f"```scene\n{source.strip()}\n```"},
+            ],
+        })
+
+    # 0b. Explicit counterfactual assumption-bend pair (consistent alternate-universe physics)
+    bend_matches = re.findall(r"^\s*(bend\s+A[0-9a-z\.]+\s+[^\n#]+)", source, re.M)
+    if bend_matches:
+        bend_str = "; ".join(b.strip() for b in bend_matches[:3])
+        p_cf = (
+            f"Construct an internally consistent alternate-universe `.scene` experiment for '{title}' "
+            f"applying the assumption bend `{bend_str}`. Keep all units consistent, trajectories finite, "
+            f"and phase evolution non-degenerate."
+        )
+        sft_rows.append({
+            "kind": "sft_counterfactual",
+            "general": False,
+            "seed": rel_str,
+            "category": meta["category"],
+            "messages": [
+                {"role": "system", "content": sys_prompt},
+                {"role": "user", "content": p_cf},
                 {"role": "assistant", "content": f"```scene\n{source.strip()}\n```"},
             ],
         })
@@ -871,9 +954,9 @@ def _process_one_seed(rel_str: str, sys_prompt: str, max_muts: int, seed_num: in
         ],
     })
 
-    # 4. Live-verified parametric mutations (skip mutation expansion only on slow >4s seeds)
-    eff_muts = max_muts if seed_elapsed < 4.0 else 0
-    for m_src, m_note in _mutate_and_verify(source, rel_str, path.parent, rng, max_muts=eff_muts):
+    # 4. Live-verified parametric mutations (skip mutation expansion only on slow >3s seeds)
+    eff_muts = max_muts if seed_elapsed < 3.0 else 0
+    for m_src, m_note in _mutate_and_verify(source, rel_str, path.parent, rng, max_muts=eff_muts, timeout_s=timeout_s):
         p_mut = f"Write a runnable `.scene` program for '{title}' (tier {info['tier']}, {info['axes']}D). {m_note}{ds_note}"
         sft_rows.append({
             "kind": "sft_mutated",

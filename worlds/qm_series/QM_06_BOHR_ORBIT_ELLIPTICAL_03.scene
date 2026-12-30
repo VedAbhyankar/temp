@@ -1,0 +1,23 @@
+scene "Ep 06 Sweep: Bohr Atom Orbit (ELLIPTICAL, r0=10.0 m)"
+  description "Central Coulomb trajectory starting at r0=10.0 m, v0=0.65 m/s contrasting circular and elliptical quantized shells."
+  no_evidence "Bohr 1913 orbital radius and eccentricity sweep"
+
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.01 s
+stop at 3.0 s
+
+body Proton
+  mass 1.0e11 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body Electron
+  mass 1.0 kg
+  place (10.0 m, 0 m)
+  velocity (0 m/s, 0.65 m/s)
+
+ask fx = Electron.x at 3.0 s
+ask fy = Electron.y at 3.0 s

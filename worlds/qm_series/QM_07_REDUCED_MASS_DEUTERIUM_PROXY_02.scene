@@ -1,0 +1,23 @@
+scene "Ep 07 Sweep: Reduced-Mass Recoil (DEUTERIUM_PROXY, M=8.0 kg)"
+  description "Finite nuclear mass 8.0 kg orbiting with an electron under coupling 20.0, capturing Bohr's Pickering reduced-mass shift."
+  no_evidence "isotopic and Z-scaled reduced-mass Coulomb orbit sweep"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 2.4 s
+
+body Nucleus
+  mass 8.0 kg
+  place (-0.15 m, 0 m)
+  velocity (0 m/s, -0.12 m/s)
+
+body Electron
+  mass 1.0 kg
+  place (3.2 m, 0 m)
+  velocity (0 m/s, 2.5 m/s)
+
+potential coulomb = -20.0 kg m^3/s^2 / distance(Nucleus, Electron)
+
+ask nuc_y = Nucleus.y at 2.4 s
+ask el_x = Electron.x at 2.4 s

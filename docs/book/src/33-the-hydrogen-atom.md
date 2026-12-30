@@ -49,6 +49,22 @@ where
 
 That tiny 0.054% reduced-mass shift immediately explains the gap between R_∞ = 1.097 373 × 10⁷ m⁻¹ and hydrogen's true R_H = (μ / m_e) R_∞ = 1.096 776 × 10⁷ m⁻¹, and it predicted the isotopic wavelength shift that led Harold Urey to discover deuterium in 1931.
 
+::: proof Pickering's Zeta Puppis crisis and Bohr's ionized-helium rescue
+In 1896 Williamina Fleming discovered peculiar spectral lines in the hot star Zeta Puppis that Edward Pickering and later Alfred Fowler (1912) fitted only by introducing forbidden *half-integer* indices into Balmer's law:
+
+1 / λ = R_H [1 / (3/2)² − 1 / (m + 1/2)²]   (and 1 / 2² − 1 / (m + 1/2)²).
+
+If those lines belonged to hydrogen, Bohr's integer angular-momentum quantization L = n ħ was broken. Bohr rescued the model in 1913 by multiplying and dividing the bracket by 4:
+
+R_H [1 / (3/2)² − 1 / (m + 1/2)²] = 4 R_H [1 / 3² − 1 / (2 m + 1)²].
+
+Setting Z = 2 in Bohr's hydrogen-like formula gives E_n = −Z² R_He⁺ h c / n² with Z² = 4: the Zeta Puppis lines were not hydrogen at all, but singly ionized helium (He⁺) ending on n₁ = 3 (odd and even k = 2m + 1, 2m + 2) and n₁ = 4! Better still, replacing the proton mass m_p by the four-times heavier helium nucleus m_He predicts a measurable shift between 4 R_H and R_He⁺:
+
+R_He⁺ / (4 R_H) = (μ_He⁺ / μ_H) = (1 + m_e / m_p) / (1 + m_e / m_He) ≈ (1 + 5.446 × 10⁻⁴) / (1 + 1.371 × 10⁻⁴) = 1.000 407 5.
+
+Fowler's high-precision laboratory discharge measurements gave 4 R_H = 438 710.4 cm⁻¹ versus R_He⁺ = 438 890.0 cm⁻¹, a ratio of 1.000 409—turning a lethal anomaly into the most dramatic early triumph of Bohr's model.
+:::
+
 ### Step 2: Separation in spherical coordinates
 
 Because V(r) = −e² / (4 π ε₀ r) depends only on distance r, we switch from Cartesian (x, y, z) to spherical coordinates (r, θ, φ), where x = r sin θ cos φ, y = r sin θ sin φ, and z = r cos θ. In spherical coordinates the Laplacian splits into a radial derivative and an angular operator:
@@ -166,6 +182,39 @@ Check the lowest exact normalized hydrogen radial wavefunctions directly from th
 - 1s state (n = 1, l = 0, n_r = 0): κ = 1, w(ρ) = c₀ (constant), so u_{10}(ρ) = 2 ρ exp(−ρ) and ψ_{100}(r) = (π a₀³)^{−1/2} exp(−r / a₀). The radial probability density P_{10}(r) = |u_{10}(r)|² = (4 r² / a₀³) exp(−2 r / a₀) peaks where d/dr (r² exp(−2 r / a₀)) = 0, i.e., at r = a₀ — Bohr's radius reappears as the *most probable* radius of a spherical probability cloud!
 - 2s state (n = 2, l = 0, n_r = 1): κ = 1/2, recurrence gives c₁ / c₀ = (2 · ½ · 1 − 2) / (1 · 2) = −½, so w(ρ) = c₀ (1 − ρ/2), giving one radial node at r = 2 a₀.
 - 2p states (n = 2, l = 1, n_r = 0): κ = 1/2, w(ρ) = c₀, so u_{21}(ρ) ∝ ρ² exp(−ρ/2) with zero radial nodes.
+
+## Sommerfeld's relativistic ellipses and fine structure {#sec:sommerfeld}
+
+Bohr's circular orbits predicted a single sharp frequency for each transition n₂ → n₁, yet high-resolution spectroscopy already resolved hydrogen's H-α line as a narrow doublet separated by roughly 0.014 nm. In 1916 Arnold Sommerfeld generalized the model to elliptical orbits with two quantum numbers (radial n_r ≥ 0 and azimuthal k ≥ 1, total n = n_r + k) and included special-relativistic mass variation.
+
+::: proof Sommerfeld's relativistic rosette and O(α⁴) fine-structure formula
+In polar coordinates (r, φ) around a nucleus of charge Z e, the relativistic energy–momentum relation is (E + Z e² / (4 π ε₀ r))² = (p_r² + L² / r²) c² + m_e² c⁴, where the canonical angular momentum L = k ħ is conserved. Solving for the radial momentum p_r yields
+
+p_r² = (1 / c²) [E + Z e² / (4 π ε₀ r)]² − m_e² c² − L² / r².
+
+Expand the square on the right and collect the 1 / r² terms together. Defining the dimensionless fine-structure constant
+
+α = e² / (4 π ε₀ ħ c) ≈ 1 / 137.035 999,
+
+the coefficient of −1 / r² becomes L² − (Z e² / (4 π ε₀ c))² = ħ² (k² − α² Z²). Relativistic inertia weakens the effective centrifugal barrier slightly, turning the closed Keplerian ellipse into a steadily precessing *rosette* whose perihelion advances per revolution by
+
+Δφ = 2 π [(1 − α² Z² / k²)^{−1/2} − 1] ≈ π α² Z² / k².
+
+Evaluating the Sommerfeld phase-space integrals ∮ p_φ dφ = k h and ∮ p_r dr = n_r h by contour integration gives the exact fine-structure energy spectrum (remarkably identical to the full 1928 Dirac spectrum when k is replaced by j + ½):
+
+E_{n, k} = m_e c² [1 + α² Z² / (n_r + √(k² − α² Z²))²]^{−1/2} − m_e c².  {#eq:sommerfeld-energy}
+
+Expand {{num:eq:sommerfeld-energy}} in powers of α² Z² using (1 + u)^{−1/2} = 1 − ½ u + ⅜ u² + … and √(k² − α² Z²) = k − α² Z² / (2 k) + … with n = n_r + k:
+
+E_{n, k} = −(m_e c² α² Z² / (2 n²)) [1 + (α² Z² / n²) (n / k − 3 / 4) + O(α⁴ Z⁴)].
+
+For hydrogen's n = 2 shell (k = 1 vs k = 2, Z = 1), the leading splitting is ΔE = (m_e c² α⁴ / 32) = 4.53 × 10⁻⁵ eV (10.95 GHz), matching the observed Balmer doublet splitting to remarkable accuracy.
+:::
+
+::: figure sommerfeld-rosette-fig
+{{svg:qm05.sommerfeld_rosette}}
+Numerical central-force integration showing relativistic perihelion advance (Bohr–Sommerfeld rosette) arising from the −α² Z² / r² shift in the effective centrifugal barrier.
+:::
 
 ## Radial moments, the virial theorem, and Hellmann–Feynman {#sec:radial-moments}
 
@@ -411,7 +460,7 @@ Iterating u → V_H → eigenvalue solve until convergence reaches the Hartree�
 :::
 
 ::: sim
-`worlds/equations/HYDROGEN_RADIAL_SHOOTING.scene` integrates the radial Schrödinger ODE {{num:eq:radial}} at E = −½ Ha, matching the exact bound state u(r) = r exp(−r) to 6 × 10⁻⁷ relative error at r = 8 a₀. Direct pure-Python radial eigenvalue shooting and self-consistent Helium Hartree–Fock live in `simulation/solvers/eigen_solver.py` (`radial_bound_states`, `helium_hartree_fock`), checked against `HYDROGEN_SERIES`, `HYDROGEN_LEVELS`, and `HELIUM_IONISATION` in `simulation/datasets/`.
+`worlds/equations/HYDROGEN_RADIAL_SHOOTING.scene` integrates the radial Schrödinger ODE {{num:eq:radial}} at E = −½ Ha, matching the exact bound state u(r) = r exp(−r) to 6 × 10⁻⁷ relative error at r = 8 a₀. Direct pure-Python radial eigenvalue shooting and self-consistent Helium Hartree–Fock live in `simulation/solvers/eigen_solver.py` (`radial_bound_states`, `helium_hartree_fock`), checked against `HYDROGEN_SERIES`, `HYDROGEN_LEVELS`, and `HELIUM_IONISATION` in `simulation/datasets/`. Additional companion worlds live in `worlds/qm_series/` (`QM_07_PICKERING_HELIUM_REDUCED_MASS.scene`, `QM_10_SOMMERFELD_PRECESSION.scene`, `QM_33_STARK_QUANTUM_WELL.scene`). For the complete historical narrative covering Pickering, Sommerfeld's ellipses, and parabolic Stark perturbation theory, see Companion Volume II (*The Genesis of Quantum Mechanics*, `../book_qm/index.html`, Chapters 3, 5, and 17).
 :::
 
 ## Problems

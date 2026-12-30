@@ -1,0 +1,17 @@
+scene "Ep 09 Sweep: Radial Atomic Excitation Levels (cells=160, levels=7)"
+  description "Radial Sturm-Liouville bound states demonstrating discrete excitation thresholds analogous to Franck-Hertz mercury vapor jumps."
+  no_evidence "Franck-Hertz discrete energy level convergence sweep"
+
+tier 10
+axes 2
+step 0.05 s
+stop at 0.5 s
+
+eigen_well AtomWell
+  kind radial_coulomb
+  cells 160
+  levels 7
+
+ask e0 = AtomWell.ground
+ask e1 = AtomWell.first
+ask e2 = AtomWell.second

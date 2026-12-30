@@ -1,0 +1,18 @@
+scene "Ep 30 Sweep: Solar Sunspot MHD (brio_wu, Bx=0.75, eta=0.0)"
+  description "1D ideal/resistive MHD simulation modeling magnetized solar plasma probed by Hale's 1908 Zeeman observations."
+  no_evidence "Hale 1908 solar sunspot MHD sweep"
+
+tier 10
+axes 1
+step 0.0025 s
+stop at 0.08 s
+
+plasma_mhd Corona
+  cells 48
+  length 1.0
+  mode brio_wu
+  bx 0.75
+  eta 0.0
+
+ask tot_e = Corona.energy
+ask mag_e = Corona.magnetic_energy

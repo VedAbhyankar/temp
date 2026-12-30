@@ -1,0 +1,18 @@
+scene "Ep 19 Sweep: Einstein A/B Balance (SATURATED_DRIVE, drive=2.8, A=0.15)"
+  description "Open two-level atom contrasting spontaneous emission rate 0.15, stimulated drive 2.8, and dephasing 0.05."
+  no_evidence "Einstein 1917 A/B steady-state inversion sweep"
+
+tier 10
+axes 2
+step 0.04 s
+stop at 1.8 s
+
+lindblad_system AtomAB
+  omega 2.2
+  drive 2.8
+  gamma_relax 0.15
+  gamma_dephase 0.05
+
+ask sz = AtomAB.bloch_z
+ask purity = AtomAB.purity
+ask energy = AtomAB.energy

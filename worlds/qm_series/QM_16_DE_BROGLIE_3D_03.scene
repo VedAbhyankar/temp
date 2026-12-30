@@ -1,0 +1,19 @@
+scene "Ep 16 Sweep: 3D Standing Matter Wave (g=0.0, trap=0.6)"
+  description "3D TDSE / Gross-Pitaevskii standing matter-wave modes inside a harmonic trap (0.6)."
+  no_evidence "de Broglie 3D standing-wave confinement sweep"
+
+tier 10
+axes 3
+step 0.04 s
+stop at 0.2 s
+
+gpe_field RingPsi
+  nx 8
+  ny 8
+  nz 8
+  length 8.0
+  g 0.0
+  trap 0.6
+  momentum 0.8
+
+ask norm_end = RingPsi.norm

@@ -1,0 +1,21 @@
+scene "Ep 23 Sweep: BKS Conservation Contrast (damping=1.8 kg/s)"
+  description "Compares exact energy conservation (damping=0) against BKS-style statistical dissipation (damping=1.8 kg/s)."
+  no_evidence "BKS energy conservation vs dissipation contrast"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 2.0 s
+
+body Mode
+  mass 1.0 kg
+  place (0.8 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+anchor Origin
+  place (0 m, 0 m)
+
+potential spring = 0.5 * 14.0 N/m * distance(Mode, Origin)^2
+dissipation loss = 0.5 * 1.8 kg/s * dot(Mode.v, Mode.v)
+
+ask x_end = Mode.x at 2.0 s

@@ -1,0 +1,25 @@
+scene "Ep 10 Sweep: Sommerfeld Rosette (ECCENTRIC_N3, 1/r^3)"
+  description "Precessing central-force rosette with bend exponent A5.3=3 and tangential speed 0.78 m/s."
+  no_evidence "Sommerfeld 1916 relativistic precession sweep"
+
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.008 s
+stop at 3.0 s
+
+bend A5.3 3
+
+body Nucleus
+  mass 1.1e11 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body Electron
+  mass 1.0 kg
+  place (10 m, 0 m)
+  velocity (0 m/s, 0.78 m/s)
+
+ask fx = Electron.x at 3.0 s
+ask fy = Electron.y at 3.0 s

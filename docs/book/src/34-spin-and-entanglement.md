@@ -44,6 +44,51 @@ In 1925, Samuel Goudsmit and George Uhlenbeck—following Wolfgang Pauli's propo
 
 so that μ_{s,z} = ∓2 (e / (2 m_e)) (ħ / 2) = ∓μ_B. Why the factor g_s = 2 takes that exact value remained a postulate until Paul Dirac's relativistic wave equation of Chapter 36; within non-relativistic quantum mechanics, the two-state algebra of spin already reveals a geometry far richer than classical three-dimensional vectors.
 
+### The gyromagnetic anomaly and Landé's g-factor
+
+Independent macroscopic evidence for g_s = 2 predated Goudsmit and Uhlenbeck by a decade. For any classical charge q of mass m circulating in a closed loop of area A with period T = 2 π r / v, the magnetic moment is μ = I A = (q / T) (π r²) = ½ q v r, while the orbital angular momentum is L = m v r. Dividing the two yields the universal classical gyromagnetic ratio
+
+μ / L = q / (2 m)   ⟹   g_orb = 1.
+
+In 1915 Albert Einstein and Wander de Haas suspended an iron cylinder inside a solenoid to measure the tiny mechanical recoil torque predicted by Owen Richardson (1908) upon magnetization reversal (conservation of total angular momentum). They published g = 1.02 ± 0.10, confirming Ampère's orbital currents—only after discarding an experimental run yielding g = 1.45 as an apparent outlier. Subsequent precision measurements by Samuel Barnett (1914–1917, via the inverse magnetization-by-rotation effect), John Stewart (1918), Emil Beck (1919), and Gustaf Arvidsson (1920) converged cleanly on g ≈ 2.0 in iron and nickel, establishing macroscopically that ferromagnetism originates from electron spin rather than orbital loops.
+
+The same factor of 2 cracked the anomalous Zeeman effect through Alfred Landé's 1921 g-factor formula.
+
+::: proof Vector-projection derivation of Landé's g-factor
+Couple orbital angular momentum 𝐋 and spin 𝐒 into total angular momentum 𝐉 = 𝐋 + 𝐒. Because spin contributes twice the magnetic moment per unit angular momentum (g_s = 2 vs g_l = 1), the total magnetic dipole moment operator is NOT parallel to 𝐉:
+
+𝛍_J = −(μ_B / ħ) (𝐋 + 2 𝐒) = −(μ_B / ħ) (𝐉 + 𝐒).
+
+In a weak external magnetic field 𝐁 = B₀ 𝐞̂_z (much weaker than the internal spin–orbit coupling 𝐋 · 𝐒), 𝐋 and 𝐒 precess rapidly about 𝐉, while 𝐉 precesses slowly about 𝐁. Components of 𝛍_J perpendicular to 𝐉 average to zero, leaving only the projection onto 𝐉̂ = 𝐉 / |𝐉|:
+
+⟨𝛍_J⟩ = −(μ_B / ħ) [1 + ⟨𝐒 · 𝐉⟩ / J(J + 1) ħ²] 𝐉.
+
+Compute 𝐒 · 𝐉 algebraically by squaring 𝐋 = 𝐉 − 𝐒:
+
+𝐋² = 𝐉² + 𝐒² − 2 𝐒 · 𝐉   ⟹   𝐒 · 𝐉 = ½ (𝐉² + 𝐒² − 𝐋²).
+
+Substituting the eigenvalues J(J + 1) ħ², S(S + 1) ħ², and L(L + 1) ħ² yields Landé's exact weak-field g-factor:
+
+g_J = 1 + [J(J + 1) + S(S + 1) − L(L + 1)] / [2 J(J + 1)].  {#eq:lande-g}
+
+The weak-field Zeeman shift is therefore ΔE = m_J g_J μ_B B₀. Evaluate {{num:eq:lande-g}} directly on sodium's yellow D doublet (S = ½):
+- ²S_½ (L = 0, J = ½): g_J = 1 + (¾ + ¾ − 0) / (2 · ¾) = 2 (m_J g_J = ±1).
+- ²P_½ (L = 1, J = ½): g_J = 1 + (¾ + ¾ − 2) / (2 · ¾) = ⅔ (m_J g_J = ±⅓).
+- ²P_3/2 (L = 1, J = 3/2): g_J = 1 + (15/4 + ¾ − 2) / (2 · 15/4) = 4/3 (m_J g_J = ±⅔, ±2).
+
+Electric dipole selection rules (Δm_J = 0, ±1) immediately produce 4 distinct lines for D₁ (²P_½ → ²S_½) and 6 distinct lines for D₂ (²P_3/2 → ²S_½)—matching Thomas Preston's anomalous Zeeman observations completely!
+:::
+
+::: figure zeeman-lande-fig
+{{svg:qm16.zeeman_splitting}}
+Normal Lorentz triplet (g_J = 1) contrasted with anomalous ²P_3/2 Zeeman splitting (g_J = 4/3), driven by the electron's g_s = 2 spin magnetic moment.
+:::
+
+::: figure spin-decoherence-fig
+{{svg:qm18.spin_decoherence}}
+GKSL Lindblad open-system evolution of a spin-½ electron (g = 2) displaying coherent Larmor precession, T₁ population relaxation, and T₂ pure dephasing.
+:::
+
 ## Pauli algebra and Bloch precession {#sec:pauli}
 
 ::: figure larmor-precession
@@ -416,7 +461,7 @@ Consider the interior of a white dwarf composed of fully ionized ¹²C and ¹⁶
 :::
 
 ::: sim
-Four verified `.scene` programs anchor this chapter: `worlds/equations/STERN_GERLACH_DEFLECTION.scene` (tested against `STERN_GERLACH_1922`), `worlds/equations/PAULI_LARMOR_PRECESSION.scene` (Bloch precession verified to 10⁻¹⁰ alongside `simulation/solvers/dirac.py:PauliSpinSolver`), `worlds/equations/QUANTUM_HALL_PLATEAUS.scene` (tested against `QUANTUM_HALL_1980`), `worlds/equations/BEC_CONDENSATE_FRACTION.scene` (`BEC_RUBIDIUM_1995`), and `worlds/equations/HE4_LAMBDA_SCALING.scene` (`SUPERFLUID_HE4_LAMBDA`). Bell correlation data lives in `BELL_TESTS`.
+Four verified `.scene` programs anchor this chapter: `worlds/equations/STERN_GERLACH_DEFLECTION.scene` (tested against `STERN_GERLACH_1922`), `worlds/equations/PAULI_LARMOR_PRECESSION.scene` (Bloch precession verified to 10⁻¹⁰ alongside `simulation/solvers/dirac.py:PauliSpinSolver`), `worlds/equations/QUANTUM_HALL_PLATEAUS.scene` (tested against `QUANTUM_HALL_1980`), `worlds/equations/BEC_CONDENSATE_FRACTION.scene` (`BEC_RUBIDIUM_1995`), and `worlds/equations/HE4_LAMBDA_SCALING.scene` (`SUPERFLUID_HE4_LAMBDA`). Bell correlation data lives in `BELL_TESTS`. Additional companion worlds live in `worlds/qm_series/` (`QM_11_STERN_GERLACH_UP.scene`, `QM_31_ANOMALOUS_ZEEMAN.scene`, `QM_37_EINSTEIN_DE_HAAS_GYRO.scene`, `QM_38_ELECTRON_SPIN_DECOHERENCE.scene`). For Faraday's 1862 magneto-optical search, Preston's anomalous Zeeman patterns, helium's breakdown, and the Einstein–de Haas gyromagnetic anomaly, see Companion Volume II (*The Genesis of Quantum Mechanics*, `../book_qm/index.html`, Chapters 6, 16, and 18).
 :::
 
 ## Problems

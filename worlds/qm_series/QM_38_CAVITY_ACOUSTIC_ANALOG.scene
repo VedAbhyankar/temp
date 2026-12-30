@@ -1,0 +1,42 @@
+scene "Ep 38 Analog: Vibro-Acoustic Standing Mode & Microphone Probe"
+  description "Two-way coupled elastic plate and 2D acoustic cavity illustrating macroscopic standing-wave mode quantization with WAV probe."
+  no_evidence "macroscopic standing-wave vibro-acoustic analog with virtual microphone"
+
+tier 10
+axes 2
+step 5.0e-5 s
+stop at 1.2e-3 s
+
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.0
+  density 2700.0
+  lame_lambda 4.0e7
+  lame_mu 2.0e7
+  boundary periodic
+  shear_ratio 0.2
+
+acoustic_box Cavity
+  nx 20
+  ny 20
+  sound_speed 343.0
+  length 1.0
+  amplitude 1.2
+  boundary rigid
+
+couple PlateCavity
+  source Plate
+  target Cavity
+  mode two_way
+  strength 0.1
+
+microphone MicMode
+  target Cavity
+  x 0.72
+  y 0.5
+  sample_rate 44100
+
+ask cav_e = Cavity.energy
+ask mic_rms = MicMode.rms_pressure
+ask err = PlateCavity.model_error

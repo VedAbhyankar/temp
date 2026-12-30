@@ -1,0 +1,21 @@
+scene "Ep 37 Sweep: Einstein-de Haas Torsional Recoil (damp=1.2, k=4.0)"
+  description "Damped torsional pendulum modeling the resonant iron cylinder suspension used by Einstein and de Haas (1915)."
+  no_evidence "Einstein-de Haas resonant torsional oscillator model"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 2.0 s
+
+body IronCylinder
+  mass 1.0 kg
+  place (0.5 m, 0 m)
+  velocity (0 m/s, 0.2 m/s)
+
+anchor Wire
+  place (0 m, 0 m)
+
+potential twist = 0.5 * 4.0 N/m * distance(IronCylinder, Wire)^2
+dissipation air = 0.5 * 1.2 kg/s * dot(IronCylinder.v, IronCylinder.v)
+
+ask x_end = IronCylinder.x at 2.0 s

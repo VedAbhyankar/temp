@@ -947,6 +947,887 @@ gpe_field BrightBEC
 
 ask q_norm = BrightBEC.norm
 '''
+
+    # ------------------------------------------------------------------
+    # Phase 3 Expansion: 96 additional lecture-guided diverse QM worlds
+    # (sweeps, classical-vs-quantum contrasts, multi-physics, bent laws)
+    # ------------------------------------------------------------------
+
+    # Arc I (Ep 01-05): Cavity eigen-modes, photoelectric sweeps, Millikan & Compton angles (20)
+    for idx, (kind, cells, levels, tag) in enumerate([
+        ("harmonic", 80, 4, "LOWRES"),
+        ("harmonic", 160, 8, "HIGHRES"),
+        ("anharmonic", 100, 6, "ANHARMONIC"),
+        ("anharmonic", 150, 8, "ANHARMONIC_HI"),
+    ], 1):
+        cat[f"QM_01_CAVITY_SWEEP_{tag}_{idx:02d}.scene"] = f'''scene "Ep 01 Sweep: Cavity Eigen-Spectrum ({kind}, cells={cells}, levels={levels})"
+  description "Sturm-Liouville cavity mode spectrum resolving discrete energy spacing under {kind} confinement ({cells} cells)."
+  no_evidence "cavity quantization resolution and potential-shape sweep"
+
+tier 10
+axes 2
+step 0.05 s
+stop at 0.5 s
+
+eigen_well Cavity_{idx}
+  kind {kind}
+  cells {cells}
+  levels {levels}
+
+ask e0 = Cavity_{idx}.ground
+ask e1 = Cavity_{idx}.first
+ask e2 = Cavity_{idx}.second
+'''
+
+    for idx, (mom, trap, label) in enumerate([
+        (0.6, 0.4, "SUBTHRESHOLD"),
+        (1.4, 0.3, "NEAR_THRESHOLD"),
+        (2.8, 0.15, "ABOVE_THRESHOLD"),
+        (4.0, 0.25, "HIGH_FREQ"),
+        (1.8, 0.8, "STRONG_BIND"),
+    ], 1):
+        cat[f"QM_02_PHOTO_THRESHOLD_{label}_{idx:02d}.scene"] = f'''scene "Ep 02 Sweep: Photoelectric Threshold ({label}, p={mom}, trap={trap})"
+  description "1D TDSE wavepacket driven with momentum {mom} against a confining barrier (trap={trap}), probing Einstein's linear threshold."
+  no_evidence "photoelectric momentum-vs-binding threshold sweep"
+
+tier 10
+axes 1
+step 0.02 s
+stop at 0.45 s
+
+gpe_field PhotoPsi
+  nx 64
+  ny 1
+  nz 1
+  length 12.0
+  g 0.0
+  trap {trap}
+  momentum {mom}
+
+ask q_norm = PhotoPsi.norm
+ask q_pos = PhotoPsi.position
+'''
+
+    for idx, (drag, e_bal, y0) in enumerate([
+        (4.0, 2.0, 0.4),
+        (10.0, 5.0, 0.6),
+        (6.0, 9.81, 0.2),
+        (12.0, 11.5, 0.1),
+    ], 1):
+        cat[f"QM_03_MILLIKAN_BALANCE_{idx:02d}.scene"] = f'''scene "Ep 03 Sweep: Millikan Oil Drop Balance (drag={drag}, F_E={e_bal})"
+  description "Charged droplet moving under gravity, opposing electric force {e_bal} N, and Stokes viscous drag {drag} kg/s."
+  no_evidence "Millikan oil-drop viscous terminal velocity sweep"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 0.8 s
+
+body Droplet
+  mass 1.0 kg
+  place (0 m, {y0} m)
+  velocity (0 m/s, 0 m/s)
+
+anchor Origin
+  place (0 m, 0 m)
+
+potential grav_net = {round(9.81 - e_bal, 4)} m/s^2 * 1.0 kg * Droplet.y
+dissipation stokes = 0.5 * {drag} kg/s * dot(Droplet.v, Droplet.v)
+
+ask y_end = Droplet.y at 0.8 s
+'''
+
+    for idx, (mom, trap) in enumerate([
+        (2.0, 0.5),
+        (3.8, 0.5),
+        (4.8, 0.6),
+    ], 1):
+        cat[f"QM_04_STOPPING_POT_{idx:02d}.scene"] = f'''scene "Ep 04 Sweep: Millikan Stopping Potential (p={mom}, trap={trap})"
+  description "Photoelectron wavepacket testing stopping-potential scaling with incident frequency proxy p={mom}."
+  no_evidence "Millikan 1916 photoelectric linear stopping-potential sweep"
+
+tier 10
+axes 1
+step 0.02 s
+stop at 0.4 s
+
+gpe_field PhotoE
+  nx 64
+  ny 1
+  nz 1
+  length 12.0
+  g 0.0
+  trap {trap}
+  momentum {mom}
+
+ask q_norm = PhotoE.norm
+ask q_pos = PhotoE.position
+'''
+
+    for idx, (b_imp, v0, m_proj, label) in enumerate([
+        (0.05, 7.0, 0.2, "BACKSCATTER"),
+        (0.35, 6.5, 0.25, "MID_ANGLE"),
+        (0.85, 6.0, 0.2, "RIGHT_ANGLE"),
+        (1.6, 5.5, 0.15, "GRAZING"),
+    ], 1):
+        cat[f"QM_05_COMPTON_{label}_{idx:02d}.scene"] = f'''scene "Ep 05 Sweep: Compton Scattering ({label}, b={b_imp} m)"
+  description "Two-body elastic recoil at impact parameter b={b_imp} m and speed {v0} m/s probing angle-dependent Compton momentum transfer."
+  no_evidence "Compton 1923 scattering-angle impact-parameter sweep"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 1.2 s
+
+body PhotonProxy
+  mass {m_proj} kg
+  place (-4 m, {b_imp} m)
+  velocity ({v0} m/s, 0 m/s)
+
+body Electron
+  mass 1.0 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+potential scatter = 2.5 kg m^3/s^2 / distance(PhotonProxy, Electron)
+
+ask ex_end = Electron.x at 1.2 s
+ask py_end = PhotonProxy.y at 1.2 s
+'''
+
+    # Arc II (Ep 06-12): Bohr orbits, Pickering isotopes, correspondence, Franck-Hertz, Sommerfeld, Stern-Gerlach (20)
+    for idx, (r0, v0, label) in enumerate([
+        (8.0, 0.91, "INNER_N1"),
+        (12.0, 0.74, "OUTER_N2"),
+        (10.0, 0.65, "ELLIPTICAL"),
+    ], 1):
+        cat[f"QM_06_BOHR_ORBIT_{label}_{idx:02d}.scene"] = f'''scene "Ep 06 Sweep: Bohr Atom Orbit ({label}, r0={r0} m)"
+  description "Central Coulomb trajectory starting at r0={r0} m, v0={v0} m/s contrasting circular and elliptical quantized shells."
+  no_evidence "Bohr 1913 orbital radius and eccentricity sweep"
+
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.01 s
+stop at 3.0 s
+
+body Proton
+  mass 1.0e11 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body Electron
+  mass 1.0 kg
+  place ({r0} m, 0 m)
+  velocity (0 m/s, {v0} m/s)
+
+ask fx = Electron.x at 3.0 s
+ask fy = Electron.y at 3.0 s
+'''
+
+    for idx, (m_nuc, z_k, label) in enumerate([
+        (4.0, 20.0, "LIGHT_HYDROGEN"),
+        (8.0, 20.0, "DEUTERIUM_PROXY"),
+        (28.0, 40.0, "LI_DOUBLE_ION"),
+    ], 1):
+        cat[f"QM_07_REDUCED_MASS_{label}_{idx:02d}.scene"] = f'''scene "Ep 07 Sweep: Reduced-Mass Recoil ({label}, M={m_nuc} kg)"
+  description "Finite nuclear mass {m_nuc} kg orbiting with an electron under coupling {z_k}, capturing Bohr's Pickering reduced-mass shift."
+  no_evidence "isotopic and Z-scaled reduced-mass Coulomb orbit sweep"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 2.4 s
+
+body Nucleus
+  mass {m_nuc} kg
+  place (-0.15 m, 0 m)
+  velocity (0 m/s, -0.12 m/s)
+
+body Electron
+  mass 1.0 kg
+  place (3.2 m, 0 m)
+  velocity (0 m/s, 2.5 m/s)
+
+potential coulomb = -{z_k} kg m^3/s^2 / distance(Nucleus, Electron)
+
+ask nuc_y = Nucleus.y at 2.4 s
+ask el_x = Electron.x at 2.4 s
+'''
+
+    for idx, (trap, mom, label) in enumerate([
+        (0.4, 1.0, "LOW_N"),
+        (1.5, 3.0, "HIGH_N_COHERENT"),
+        (2.2, 4.2, "SEMICLASSICAL"),
+    ], 1):
+        cat[f"QM_08_CORRESPONDENCE_{label}_{idx:02d}.scene"] = f'''scene "Ep 08 Sweep: Correspondence Principle ({label}, trap={trap}, p={mom})"
+  description "Coherent harmonic wavepacket oscillating with momentum {mom} in trap {trap}, demonstrating quantum-to-classical centroid tracking."
+  no_evidence "Bohr correspondence principle high-quantum-number sweep"
+
+tier 10
+axes 1
+step 0.02 s
+stop at 0.55 s
+
+gpe_field CohWave
+  nx 64
+  ny 1
+  nz 1
+  length 12.0
+  g 0.0
+  trap {trap}
+  momentum {mom}
+
+ask norm_end = CohWave.norm
+ask centroid = CohWave.position
+'''
+
+    for idx, (cells, levels) in enumerate([(80, 4), (160, 7)], 1):
+        cat[f"QM_09_FRANCK_HERTZ_COULOMB_{idx:02d}.scene"] = f'''scene "Ep 09 Sweep: Radial Atomic Excitation Levels (cells={cells}, levels={levels})"
+  description "Radial Sturm-Liouville bound states demonstrating discrete excitation thresholds analogous to Franck-Hertz mercury vapor jumps."
+  no_evidence "Franck-Hertz discrete energy level convergence sweep"
+
+tier 10
+axes 2
+step 0.05 s
+stop at 0.5 s
+
+eigen_well AtomWell
+  kind radial_coulomb
+  cells {cells}
+  levels {levels}
+
+ask e0 = AtomWell.ground
+ask e1 = AtomWell.first
+ask e2 = AtomWell.second
+'''
+
+    for idx, (pwr, v0, label) in enumerate([
+        (3, 0.78, "ECCENTRIC_N3"),
+        (3, 0.96, "HIGH_V_N3"),
+        (4, 0.85, "STRONG_REL_N4"),
+        (3, 0.88, "MIDRUN_SWITCH"),
+    ], 1):
+        bend_line = f"bend A5.3 {pwr} at 1.0 s" if label == "MIDRUN_SWITCH" else f"bend A5.3 {pwr}"
+        cat[f"QM_10_SOMMERFELD_{label}_{idx:02d}.scene"] = f'''scene "Ep 10 Sweep: Sommerfeld Rosette ({label}, 1/r^{pwr})"
+  description "Precessing central-force rosette with bend exponent A5.3={pwr} and tangential speed {v0} m/s."
+  no_evidence "Sommerfeld 1916 relativistic precession sweep"
+
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.008 s
+stop at 3.0 s
+
+{bend_line}
+
+body Nucleus
+  mass 1.1e11 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body Electron
+  mass 1.0 kg
+  place (10 m, 0 m)
+  velocity (0 m/s, {v0} m/s)
+
+ask fx = Electron.x at 3.0 s
+ask fy = Electron.y at 3.0 s
+'''
+
+    for idx, (om, drv, gr, gd) in enumerate([
+        (1.5, 0.2, 0.01, 0.02),
+        (2.8, 0.9, 0.08, 0.35),
+        (4.2, 1.5, 0.20, 0.12),
+    ], 1):
+        cat[f"QM_11_STERN_GERLACH_SPIN_{idx:02d}.scene"] = f'''scene "Ep 11 Sweep: Stern-Gerlach Spin Evolution (omega={om}, dephase={gd})"
+  description "Two-level spin state evolving under field frequency {om}, drive {drv}, relaxation {gr}, and dephasing {gd}."
+  no_evidence "Stern-Gerlach spin decoherence regime sweep"
+
+tier 10
+axes 2
+step 0.04 s
+stop at 1.6 s
+
+lindblad_system SpinSG
+  omega {om}
+  drive {drv}
+  gamma_relax {gr}
+  gamma_dephase {gd}
+
+ask purity = SpinSG.purity
+ask sz = SpinSG.bloch_z
+ask entropy = SpinSG.entropy
+'''
+
+    for idx, (grad, vx) in enumerate([(0.9, 3.5), (3.0, 5.0)], 1):
+        cat[f"QM_12_SG_BEAM_GRAD_{idx:02d}.scene"] = f'''scene "Ep 12 Sweep: Stern-Gerlach Beam Split (grad={grad}, vx={vx} m/s)"
+  description "Opposite-spin silver beam branches deflected symmetrically by magnetic gradient force {grad} N at beam speed {vx} m/s."
+  no_evidence "Stern-Gerlach gradient strength sweep"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 1.4 s
+
+body SpinUp
+  mass 1.0 kg
+  place (0 m, 0.04 m)
+  velocity ({vx} m/s, 0 m/s)
+
+body SpinDown
+  mass 1.0 kg
+  place (0 m, -0.04 m)
+  velocity ({vx} m/s, 0 m/s)
+
+potential f_up = -{grad} kg m/s^2 * SpinUp.y
+potential f_dn = {grad} kg m/s^2 * SpinDown.y
+
+ask up_y = SpinUp.y at 1.4 s
+ask dn_y = SpinDown.y at 1.4 s
+'''
+
+    # Arc III (Ep 13-18): Wave-particle duality, de Broglie 1D/2D/3D, bridges, Klein tunneling (20)
+    for idx, (nz, bc, er) in enumerate([
+        (1, "absorbing", 1.0),
+        (1, "periodic", 2.25),
+        (8, "pec", 1.0),
+        (8, "absorbing", 1.8),
+    ], 1):
+        axes = 3 if nz > 1 else 2
+        nx = 8 if nz > 1 else 18
+        cat[f"QM_13_MAXWELL_DUALITY_{axes}D_{bc.upper()}_{idx:02d}.scene"] = f'''scene "Ep 13 Sweep: {axes}D Maxwell Cavity Interference ({bc}, eps_r={er})"
+  description "Yee FDTD {axes}D electromagnetic cavity with {bc} boundaries and dielectric permittivity eps_r={er}."
+  no_evidence "wave-particle duality {axes}D Maxwell cavity sweep"
+
+tier 10
+axes {axes}
+step 0.025 s
+stop at 0.25 s
+
+maxwell_fdtd DualityEM
+  nx {nx}
+  ny {nx}
+  nz {nz}
+  length 1.0
+  eps_r {er}
+  omega_p 0.0
+  gamma_d 0.0
+  boundary {bc}
+  amplitude 1.0
+
+ask em_e = DualityEM.energy
+ask c_max = DualityEM.max_speed
+'''
+
+    for idx, (g_val, trap, mom, label) in enumerate([
+        (0.0, 0.0, 3.6, "FAST_FREE"),
+        (-1.8, 0.0, 1.5, "ATTRACTIVE_SOLITON"),
+        (2.4, 0.3, 1.2, "REPULSIVE_BEC"),
+    ], 1):
+        cat[f"QM_15_DE_BROGLIE_{label}_{idx:02d}.scene"] = f'''scene "Ep 15 Sweep: de Broglie Packet ({label}, g={g_val}, p={mom})"
+  description "1D matter-wave propagation contrasting free spreading, bright solitons, and repulsive dispersion (g={g_val})."
+  no_evidence "de Broglie matter-wave nonlinearity and momentum sweep"
+
+tier 10
+axes 1
+step 0.02 s
+stop at 0.48 s
+
+gpe_field MatterPsi
+  nx 64
+  ny 1
+  nz 1
+  length 14.0
+  g {g_val}
+  trap {trap}
+  momentum {mom}
+
+ask norm_val = MatterPsi.norm
+ask pos_val = MatterPsi.position
+'''
+
+    for idx, (nx, ny, nz, g_val, trap) in enumerate([
+        (12, 12, 1, 1.2, 0.6),
+        (12, 12, 1, -1.2, 1.0),
+        (8, 8, 8, 0.0, 0.6),
+    ], 1):
+        axes = 3 if nz > 1 else 2
+        dt = 0.04 if nz > 1 else 0.025
+        stop = 0.2 if nz > 1 else 0.35
+        cat[f"QM_16_DE_BROGLIE_{axes}D_{idx:02d}.scene"] = f'''scene "Ep 16 Sweep: {axes}D Standing Matter Wave (g={g_val}, trap={trap})"
+  description "{axes}D TDSE / Gross-Pitaevskii standing matter-wave modes inside a harmonic trap ({trap})."
+  no_evidence "de Broglie {axes}D standing-wave confinement sweep"
+
+tier 10
+axes {axes}
+step {dt} s
+stop at {stop} s
+
+gpe_field RingPsi
+  nx {nx}
+  ny {ny}
+  nz {nz}
+  length 8.0
+  g {g_val}
+  trap {trap}
+  momentum 0.8
+
+ask norm_end = RingPsi.norm
+'''
+
+    for idx, (n_disc, mode) in enumerate([(12, 2), (16, 3), (32, 6), (40, 8)], 1):
+        cat[f"QM_17_BRIDGE_DISPERSION_{idx:02d}.scene"] = f'''scene "Ep 17 Sweep: Discrete-Continuous Wave Bridge (N={n_disc}, mode={mode})"
+  description "Co-evolves a {n_disc}-mass lattice against the continuum wave PDE at mode {mode} to quantify Brillouin dispersion error."
+  no_evidence "Maupertuis-Fermat discrete-to-continuum dispersion sweep"
+
+tier 10
+axes 1
+step 0.001 s
+stop at 0.05 s
+
+bridge WaveBridge
+  kind spring_wave
+  n_discrete {n_disc}
+  length 1.0
+  mode {mode}
+
+ask l2_err = WaveBridge.discrepancy
+ask disp = WaveBridge.dispersion_error
+'''
+
+    for idx, (mass, step_h, label) in enumerate([
+        (1.0, 0.5, "SUBCRITICAL"),
+        (1.0, 2.2, "NEAR_THRESHOLD"),
+        (1.0, 4.5, "KLEIN_SUPERCRITICAL"),
+        (0.6, 3.0, "LIGHT_SPINOR"),
+        (1.6, 4.0, "HEAVY_SPINOR"),
+        (1.0, 0.0, "FREE_ZITTER"),
+    ], 1):
+        cat[f"QM_18_DIRAC_{label}_{idx:02d}.scene"] = f'''scene "Ep 18 Sweep: 1D Dirac Spinor ({label}, m={mass}, V0={step_h})"
+  description "Unitary 1D Dirac spinor hitting potential step V0={step_h} with mass m={mass}, resolving Klein tunneling vs reflection."
+  no_evidence "1D Dirac relativistic barrier and Klein paradox sweep"
+
+tier 10
+axes 1
+step 0.02 s
+stop at 0.36 s
+
+dirac_field DiracPsi
+  cells 64
+  length 16.0
+  mass {mass}
+  step_height {step_h}
+
+ask norm_end = DiracPsi.norm
+ask pos_end = DiracPsi.position
+'''
+
+    # Arc IV (Ep 19-28): Einstein A/B, Drude/Ladenburg, Kramers orchestra, BKS, Heisenberg, 3-body (18)
+    for idx, (drv, gr, gd, label) in enumerate([
+        (0.15, 0.6, 0.05, "SPONTANEOUS_DOM"),
+        (2.8, 0.15, 0.05, "SATURATED_DRIVE"),
+        (1.2, 0.25, 0.8, "STRONG_DEPHASE"),
+    ], 1):
+        cat[f"QM_19_EINSTEIN_AB_{label}_{idx:02d}.scene"] = f'''scene "Ep 19 Sweep: Einstein A/B Balance ({label}, drive={drv}, A={gr})"
+  description "Open two-level atom contrasting spontaneous emission rate {gr}, stimulated drive {drv}, and dephasing {gd}."
+  no_evidence "Einstein 1917 A/B steady-state inversion sweep"
+
+tier 10
+axes 2
+step 0.04 s
+stop at 1.8 s
+
+lindblad_system AtomAB
+  omega 2.2
+  drive {drv}
+  gamma_relax {gr}
+  gamma_dephase {gd}
+
+ask sz = AtomAB.bloch_z
+ask purity = AtomAB.purity
+ask energy = AtomAB.energy
+'''
+
+    for idx, (er, wp, gd, bc) in enumerate([
+        (1.8, 0.8, 0.1, "periodic"),
+        (2.5, 2.8, 0.4, "absorbing"),
+        (3.2, 4.0, 0.6, "pec"),
+        (1.3, 1.8, 0.05, "periodic"),
+    ], 1):
+        cat[f"QM_20_DISPERSION_DRUDE_{idx:02d}.scene"] = f'''scene "Ep 20-21 Sweep: Dispersive Drude/Ladenburg Cavity (wp={wp}, gd={gd})"
+  description "2D Maxwell FDTD wave in a dispersive medium (eps_r={er}, omega_p={wp}, gamma_d={gd}, {bc} BC)."
+  no_evidence "Drude-Lorentz / Ladenburg quantum dispersion sweep"
+
+tier 10
+axes 2
+step 0.02 s
+stop at 0.26 s
+
+maxwell_fdtd DispEM
+  nx 18
+  ny 18
+  nz 1
+  length 1.0
+  eps_r {er}
+  omega_p {wp}
+  gamma_d {gd}
+  boundary {bc}
+  amplitude 1.0
+
+ask em_energy = DispEM.energy
+ask max_c = DispEM.max_speed
+'''
+
+    for idx, (k_coup, y1) in enumerate([(1.5, 0.45), (9.0, 0.5)], 1):
+        cat[f"QM_22_VIRTUAL_ORCHESTRA_{idx:02d}.scene"] = f'''scene "Ep 22 Sweep: Kramers Virtual Orchestra (k_couple={k_coup} N/m)"
+  description "Four coupled transition-analog oscillators exchanging energy across normal modes (coupling {k_coup} N/m)."
+  no_evidence "Kramers virtual oscillator normal-mode beating sweep"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 2.2 s
+
+body M1
+  mass 1.0 kg
+  place (-2.0 m, {y1} m)
+  velocity (0 m/s, 0 m/s)
+
+body M2
+  mass 1.0 kg
+  place (-0.6 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body M3
+  mass 1.0 kg
+  place (0.6 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body M4
+  mass 1.0 kg
+  place (2.0 m, {-y1} m)
+  velocity (0 m/s, 0 m/s)
+
+potential kw1 = 0.5 * 8.0 N/m * M1.y^2
+potential kc1 = 0.5 * {k_coup} N/m * (M2.y - M1.y)^2
+potential kc2 = 0.5 * {k_coup} N/m * (M3.y - M2.y)^2
+potential kc3 = 0.5 * {k_coup} N/m * (M4.y - M3.y)^2
+potential kw2 = 0.5 * 8.0 N/m * M4.y^2
+
+ask y3_end = M3.y at 2.2 s
+'''
+
+    for idx, damp in enumerate([0.0, 0.25, 1.8], 1):
+        cat[f"QM_23_BKS_DISSIPATION_{idx:02d}.scene"] = f'''scene "Ep 23 Sweep: BKS Conservation Contrast (damping={damp} kg/s)"
+  description "Compares exact energy conservation (damping=0) against BKS-style statistical dissipation (damping={damp} kg/s)."
+  no_evidence "BKS energy conservation vs dissipation contrast"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 2.0 s
+
+body Mode
+  mass 1.0 kg
+  place (0.8 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+anchor Origin
+  place (0 m, 0 m)
+
+potential spring = 0.5 * 14.0 N/m * distance(Mode, Origin)^2
+dissipation loss = 0.5 * {damp} kg/s * dot(Mode.v, Mode.v)
+
+ask x_end = Mode.x at 2.0 s
+'''
+
+    for idx, (lam, x0, label) in enumerate([
+        (0.0, 1.0, "HARMONIC_REF"),
+        (1.5, 1.1, "WEAK_QUARTIC"),
+        (8.0, 1.2, "STRONG_QUARTIC"),
+        (16.0, 1.0, "ULTRA_NONLINEAR"),
+    ], 1):
+        cat[f"QM_25_HEISENBERG_{label}_{idx:02d}.scene"] = f'''scene "Ep 25 Sweep: Heisenberg Umdeutung ({label}, lambda={lam})"
+  description "Anharmonic quartic oscillator V = 0.5*9*x^2 + 0.25*{lam}*x^4 illustrating nonlinear overtone multiplication rules."
+  no_evidence "Heisenberg 1925 Umdeutung quartic coupling sweep"
+
+tier 10
+axes 2
+step 0.004 s
+stop at 2.2 s
+
+body OscQ
+  mass 1.0 kg
+  place ({x0} m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+anchor Origin
+  place (0 m, 0 m)
+
+potential quad = 0.5 * 9.0 N/m * OscQ.x^2
+potential quart = 0.25 * {lam} kg/(m^2 s^2) * OscQ.x^4
+
+ask xf = OscQ.x at 2.2 s
+'''
+
+    for idx, (vx, vy) in enumerate([(0.2, 0.45), (0.35, 0.55)], 1):
+        cat[f"QM_27_THREE_BODY_CHAOS_{idx:02d}.scene"] = f'''scene "Ep 27 Sweep: Non-Integrable Three-Body Orbit (vx={vx}, vy={vy})"
+  description "Three mutually gravitating masses exhibiting sensitivity to initial conditions that breaks Bohr-Sommerfeld action-angle rules."
+  no_evidence "Poincare three-body non-integrability sweep"
+
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.005 s
+stop at 2.0 s
+
+body A
+  mass 1.0e10 kg
+  place (-1.1 m, 0 m)
+  velocity ({vx} m/s, {vy} m/s)
+
+body B
+  mass 1.0e10 kg
+  place (1.1 m, 0 m)
+  velocity ({vx} m/s, {vy} m/s)
+
+body C
+  mass 1.0e10 kg
+  place (0 m, 0 m)
+  velocity ({-2.0 * vx} m/s, {-2.0 * vy} m/s)
+
+ask ax = A.x at 2.0 s
+ask cx = C.x at 2.0 s
+'''
+
+    # Arc V (Ep 29-38): Solar MHD/Vlasov, Zeeman, Stark, Helium HF, Lande, Einstein-de Haas, Vibro-acoustic cavity (18)
+    for idx, (mode, bx, eta) in enumerate([
+        ("alfven", 0.6, 0.0),
+        ("alfven", 1.8, 0.002),
+        ("brio_wu", 0.75, 0.0),
+    ], 1):
+        dt = 0.0025 if mode == "brio_wu" else 0.004
+        stop = 0.08 if mode == "brio_wu" else 0.16
+        cat[f"QM_30_SOLAR_MHD_{mode.upper()}_{idx:02d}.scene"] = f'''scene "Ep 30 Sweep: Solar Sunspot MHD ({mode}, Bx={bx}, eta={eta})"
+  description "1D ideal/resistive MHD simulation modeling magnetized solar plasma probed by Hale's 1908 Zeeman observations."
+  no_evidence "Hale 1908 solar sunspot MHD sweep"
+
+tier 10
+axes 1
+step {dt} s
+stop at {stop} s
+
+plasma_mhd Corona
+  cells 48
+  length 1.0
+  mode {mode}
+  bx {bx}
+  eta {eta}
+
+ask tot_e = Corona.energy
+ask mag_e = Corona.magnetic_energy
+'''
+
+    for idx, mode in enumerate(["landau", "two_stream"], 1):
+        cat[f"QM_30_SOLAR_VLASOV_{mode.upper()}_{idx:02d}.scene"] = f'''scene "Ep 30 Sweep: Solar Kinetic Plasma Vlasov-Poisson ({mode})"
+  description "1D1V collisionless kinetic plasma simulation capturing {mode} wave-particle dynamics."
+  no_evidence "kinetic plasma Vlasov-Poisson companion to solar magnetism"
+
+tier 10
+axes 2
+step 0.1 s
+stop at 1.4 s
+
+vlasov_plasma SolarKin
+  nx 18
+  nv 18
+  length 12.56637
+  mode {mode}
+
+ask ee = SolarKin.electric_energy
+ask ke = SolarKin.kinetic_energy
+'''
+
+    for idx, (om, drv) in enumerate([(1.2, 0.4), (5.0, 1.8)], 1):
+        cat[f"QM_31_ANOMALOUS_ZEEMAN_{idx:02d}.scene"] = f'''scene "Ep 31 Sweep: Anomalous Zeeman Doublet (omega={om}, drive={drv})"
+  description "Driven open quantum doublet resolving strong- vs weak-field Zeeman precession regimes."
+  no_evidence "Preston anomalous Zeeman field-strength sweep"
+
+tier 10
+axes 2
+step 0.04 s
+stop at 1.6 s
+
+lindblad_system Doublet
+  omega {om}
+  drive {drv}
+  gamma_relax 0.06
+  gamma_dephase 0.10
+
+ask purity = Doublet.purity
+ask sz = Doublet.bloch_z
+'''
+
+    for idx, e_str in enumerate([1.5, 6.0, 10.0], 1):
+        cat[f"QM_32_STARK_FIELD_{idx:02d}.scene"] = f'''scene "Ep 32 Sweep: Stark Electric Field Shift (F_E={e_str} N)"
+  description "Charged bound oscillator displaced linearly by static electric field force {e_str} N."
+  no_evidence "Stark 1913 canal-ray electric-field strength sweep"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 1.5 s
+
+body BoundE
+  mass 1.0 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0.35 m/s)
+
+anchor Core
+  place (0 m, 0 m)
+
+potential bind = 0.5 * 14.0 N/m * distance(BoundE, Core)^2
+potential e_ext = -{e_str} kg m/s^2 * BoundE.x
+
+ask sx = BoundE.x at 1.5 s
+'''
+
+    for idx, (cells, levels) in enumerate([(100, 4), (160, 6)], 1):
+        cat[f"QM_35_HELIUM_HF_{idx:02d}.scene"] = f'''scene "Ep 35 Sweep: Helium Hartree-Fock Eigen-Solver (cells={cells})"
+  description "Self-consistent radial Hartree-Fock ground-state solver for two-electron helium beyond Bohr's coplanar ring."
+  no_evidence "helium Hartree-Fock self-consistent field sweep"
+
+tier 10
+axes 2
+step 0.05 s
+stop at 0.5 s
+
+eigen_well HeliumSCF
+  kind helium_hf
+  cells {cells}
+  levels {levels}
+
+ask e0 = HeliumSCF.ground
+'''
+
+    for idx, (cmode, strength) in enumerate([("two_way", 0.1), ("one_way", 0.1)], 1):
+        cat[f"QM_36_PIC_CHARGE_COUPLE_{cmode.upper()}_{idx:02d}.scene"] = f'''scene "Ep 36 Bridge: Discrete Charge to Maxwell PIC ({cmode})"
+  description "Co-evolves a discrete moving charge against 2D Yee Maxwell FDTD in {cmode} coupling mode, auditing back-reaction model error."
+  no_evidence "discrete-charge to continuum Maxwell PIC bridge"
+
+tier 10
+axes 2
+step 0.02 s
+stop at 0.24 s
+
+bridge ChargePic
+  kind charge_pic
+  n_discrete 16
+  length 2.0
+  coupling_mode {cmode}
+
+ask pic_e = ChargePic.energy
+ask pic_err = ChargePic.model_error
+'''
+
+    for idx, (damp, drive_k) in enumerate([(0.3, 2.0), (1.2, 4.0)], 1):
+        cat[f"QM_37_EDH_TORSION_{idx:02d}.scene"] = f'''scene "Ep 37 Sweep: Einstein-de Haas Torsional Recoil (damp={damp}, k={drive_k})"
+  description "Damped torsional pendulum modeling the resonant iron cylinder suspension used by Einstein and de Haas (1915)."
+  no_evidence "Einstein-de Haas resonant torsional oscillator model"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 2.0 s
+
+body IronCylinder
+  mass 1.0 kg
+  place (0.5 m, 0 m)
+  velocity (0 m/s, 0.2 m/s)
+
+anchor Wire
+  place (0 m, 0 m)
+
+potential twist = 0.5 * {drive_k} N/m * distance(IronCylinder, Wire)^2
+dissipation air = 0.5 * {damp} kg/s * dot(IronCylinder.v, IronCylinder.v)
+
+ask x_end = IronCylinder.x at 2.0 s
+'''
+
+    cat["QM_38_CAVITY_ACOUSTIC_ANALOG.scene"] = '''scene "Ep 38 Analog: Vibro-Acoustic Standing Mode & Microphone Probe"
+  description "Two-way coupled elastic plate and 2D acoustic cavity illustrating macroscopic standing-wave mode quantization with WAV probe."
+  no_evidence "macroscopic standing-wave vibro-acoustic analog with virtual microphone"
+
+tier 10
+axes 2
+step 5.0e-5 s
+stop at 1.2e-3 s
+
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.0
+  density 2700.0
+  lame_lambda 4.0e7
+  lame_mu 2.0e7
+  boundary periodic
+  shear_ratio 0.2
+
+acoustic_box Cavity
+  nx 20
+  ny 20
+  sound_speed 343.0
+  length 1.0
+  amplitude 1.2
+  boundary rigid
+
+couple PlateCavity
+  source Plate
+  target Cavity
+  mode two_way
+  strength 0.1
+
+microphone MicMode
+  target Cavity
+  x 0.72
+  y 0.5
+  sample_rate 44100
+
+ask cav_e = Cavity.energy
+ask mic_rms = MicMode.rms_pressure
+ask err = PlateCavity.model_error
+'''
+
+    cat["QM_BEND_FORCE_QUARTIC_MIDRUN.scene"] = '''scene "Counterfactual QM: Mid-Run Central Force Bend to 1/r^4 at t=1.2 s"
+  description "Planetary-analog electron orbit switching mid-run from inverse-square to 1/r^4 (A5.3=4), demonstrating rapid spiral instability."
+  no_evidence "counterfactual mid-run A5.3=4 assumption bend"
+
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.01 s
+stop at 2.5 s
+
+body Nucleus
+  mass 1.0e11 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body Electron
+  mass 1.0 kg
+  place (10 m, 0 m)
+  velocity (0 m/s, 0.84 m/s)
+
+bend A5.3 4 at 1.2 s
+
+ask fx = Electron.x at 2.5 s
+ask fy = Electron.y at 2.5 s
+'''
     return cat
 
 

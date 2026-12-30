@@ -1,0 +1,21 @@
+scene "Ep 25 Sweep: Heisenberg Umdeutung (HARMONIC_REF, lambda=0.0)"
+  description "Anharmonic quartic oscillator V = 0.5*9*x^2 + 0.25*0.0*x^4 illustrating nonlinear overtone multiplication rules."
+  no_evidence "Heisenberg 1925 Umdeutung quartic coupling sweep"
+
+tier 10
+axes 2
+step 0.004 s
+stop at 2.2 s
+
+body OscQ
+  mass 1.0 kg
+  place (1.0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+anchor Origin
+  place (0 m, 0 m)
+
+potential quad = 0.5 * 9.0 N/m * OscQ.x^2
+potential quart = 0.25 * 0.0 kg/(m^2 s^2) * OscQ.x^4
+
+ask xf = OscQ.x at 2.2 s

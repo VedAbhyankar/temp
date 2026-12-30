@@ -1,0 +1,36 @@
+scene "Ep 22 Sweep: Kramers Virtual Orchestra (k_couple=9.0 N/m)"
+  description "Four coupled transition-analog oscillators exchanging energy across normal modes (coupling 9.0 N/m)."
+  no_evidence "Kramers virtual oscillator normal-mode beating sweep"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 2.2 s
+
+body M1
+  mass 1.0 kg
+  place (-2.0 m, 0.5 m)
+  velocity (0 m/s, 0 m/s)
+
+body M2
+  mass 1.0 kg
+  place (-0.6 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body M3
+  mass 1.0 kg
+  place (0.6 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body M4
+  mass 1.0 kg
+  place (2.0 m, -0.5 m)
+  velocity (0 m/s, 0 m/s)
+
+potential kw1 = 0.5 * 8.0 N/m * M1.y^2
+potential kc1 = 0.5 * 9.0 N/m * (M2.y - M1.y)^2
+potential kc2 = 0.5 * 9.0 N/m * (M3.y - M2.y)^2
+potential kc3 = 0.5 * 9.0 N/m * (M4.y - M3.y)^2
+potential kw2 = 0.5 * 8.0 N/m * M4.y^2
+
+ask y3_end = M3.y at 2.2 s

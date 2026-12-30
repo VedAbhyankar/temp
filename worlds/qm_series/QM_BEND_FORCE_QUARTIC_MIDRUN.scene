@@ -1,0 +1,25 @@
+scene "Counterfactual QM: Mid-Run Central Force Bend to 1/r^4 at t=1.2 s"
+  description "Planetary-analog electron orbit switching mid-run from inverse-square to 1/r^4 (A5.3=4), demonstrating rapid spiral instability."
+  no_evidence "counterfactual mid-run A5.3=4 assumption bend"
+
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.01 s
+stop at 2.5 s
+
+body Nucleus
+  mass 1.0e11 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body Electron
+  mass 1.0 kg
+  place (10 m, 0 m)
+  velocity (0 m/s, 0.84 m/s)
+
+bend A5.3 4 at 1.2 s
+
+ask fx = Electron.x at 2.5 s
+ask fy = Electron.y at 2.5 s

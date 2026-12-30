@@ -1,0 +1,17 @@
+scene "Ep 01 Sweep: Cavity Eigen-Spectrum (harmonic, cells=80, levels=4)"
+  description "Sturm-Liouville cavity mode spectrum resolving discrete energy spacing under harmonic confinement (80 cells)."
+  no_evidence "cavity quantization resolution and potential-shape sweep"
+
+tier 10
+axes 2
+step 0.05 s
+stop at 0.5 s
+
+eigen_well Cavity_1
+  kind harmonic
+  cells 80
+  levels 4
+
+ask e0 = Cavity_1.ground
+ask e1 = Cavity_1.first
+ask e2 = Cavity_1.second
