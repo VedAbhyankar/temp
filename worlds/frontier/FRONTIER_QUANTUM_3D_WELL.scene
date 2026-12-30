@@ -1,0 +1,16 @@
+scene "3D Unitary ADI Schrodinger Harmonic Well"
+tier 10
+axes 3
+step 0.04 s
+stop at 0.24 s
+
+gpe_field Wave3D
+  nx 8
+  ny 8
+  nz 8
+  length 6.0
+  g 0.0
+  trap 0.5
+  momentum 0.3
+
+ask q3d_norm = Wave3D.norm

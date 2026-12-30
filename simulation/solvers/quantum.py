@@ -740,3 +740,252 @@ def gaussian_packet_2d(
     return QuantumWave2D(
         xs[0], ys[0], dx, dy, nx, ny, psi, v_arr, mass=mass, hbar=hbar, boundary=boundary, backend=backend
     )
+
+
+class GrossPitaevskii1D:
+    """1D pure-Python split-step Crank-Nicolson Gross-Pitaevskii (nonlinear Schrodinger) solver.
+
+    Evolves i hbar d psi / dt = (-(hbar^2 / 2m) d^2/dx^2 + V(x) + g |psi|^2) psi via symmetric
+    Strang splitting: half nonlinear phase rotation -> full unitary Crank-Nicolson step -> half
+    nonlinear phase rotation, preserving exact L^2 norm to binary64 precision.
+    """
+
+    def __init__(
+        self,
+        x0: float,
+        dx: float,
+        psi: Sequence[complex],
+        potential: Sequence[float] | None = None,
+        *,
+        g: float = 1.0,
+        mass: float | Quantity = 1.0,
+        hbar: float | Quantity = 1.0,
+        boundary: str = "periodic",
+    ):
+        self.g = float(g)
+        self.hbar = _as_float(hbar)
+        self.mass = _as_float(mass)
+        self._linear = QuantumWave1D(
+            x0, dx, psi, potential, mass=self.mass, hbar=self.hbar, boundary=boundary
+        )
+        self.dx = self._linear.dx
+        self.n = len(psi)
+        self.t = 0.0
+        self.steps = 0
+
+    def _nonlinear_half(self, dt: float) -> None:
+        if self.g == 0.0:
+            return
+        coef = -0.5 * dt * self.g / self.hbar
+        re, im = self._linear._re, self._linear._im
+        for i in range(self.n):
+            r, m = re[i], im[i]
+            ang = coef * (r * r + m * m)
+            c, s = math.cos(ang), math.sin(ang)
+            re[i] = r * c - m * s
+            im[i] = r * s + m * c
+
+    def step(self, dt: float, steps: int = 1) -> None:
+        for _ in range(int(steps)):
+            self._nonlinear_half(dt)
+            self._linear.step(dt, 1)
+            self._nonlinear_half(dt)
+            self.t += dt
+            self.steps += 1
+
+    def norm(self) -> Quantity:
+        return self._linear.norm()
+
+    def expectation_x(self) -> Quantity:
+        return self._linear.expectation_x()
+
+    def energy(self) -> float:
+        e_lin = float(self._linear.expectation_energy().value)
+        re, im = self._linear._re, self._linear._im
+        e_int = 0.5 * self.g * self.dx * math.fsum((re[i] * re[i] + im[i] * im[i]) ** 2 for i in range(self.n))
+        return e_lin + e_int
+
+    def density(self) -> list[float]:
+        return [self._linear._re[i] ** 2 + self._linear._im[i] ** 2 for i in range(self.n)]
+
+
+class GrossPitaevskii2D:
+    """2D pure-Python split-step ADI Crank-Nicolson Gross-Pitaevskii BEC solver."""
+
+    def __init__(
+        self,
+        x0: float,
+        y0: float,
+        dx: float,
+        dy: float,
+        nx: int,
+        ny: int,
+        psi: Sequence[complex],
+        potential: Sequence[float] | None = None,
+        *,
+        g: float = 1.0,
+        mass: float | Quantity = 1.0,
+        hbar: float | Quantity = 1.0,
+        boundary: str = "periodic",
+    ):
+        self.g = float(g)
+        self.hbar = _as_float(hbar)
+        self.mass = _as_float(mass)
+        self._linear = QuantumWave2D(
+            x0, y0, dx, dy, nx, ny, psi, potential, mass=self.mass, hbar=self.hbar, boundary=boundary
+        )
+        self.nx, self.ny = nx, ny
+        self.dx, self.dy = dx, dy
+        self.t = 0.0
+        self.steps = 0
+
+    def _nonlinear_half(self, dt: float) -> None:
+        if self.g == 0.0:
+            return
+        coef = -0.5 * dt * self.g / self.hbar
+        re, im = self._linear._re, self._linear._im
+        for k in range(self.nx * self.ny):
+            r, m = re[k], im[k]
+            ang = coef * (r * r + m * m)
+            c, s = math.cos(ang), math.sin(ang)
+            re[k] = r * c - m * s
+            im[k] = r * s + m * c
+
+    def step(self, dt: float, steps: int = 1) -> None:
+        for _ in range(int(steps)):
+            self._nonlinear_half(dt)
+            self._linear.step(dt, 1)
+            self._nonlinear_half(dt)
+            self.t += dt
+            self.steps += 1
+
+    def norm(self) -> Quantity:
+        return self._linear.norm()
+
+    def energy(self) -> float:
+        e_lin = float(self._linear.expectation_energy().value)
+        re, im = self._linear._re, self._linear._im
+        e_int = 0.5 * self.g * self.dx * self.dy * math.fsum(
+            (re[k] * re[k] + im[k] * im[k]) ** 2 for k in range(self.nx * self.ny)
+        )
+        return e_lin + e_int
+
+    def density(self) -> list[float]:
+        return [self._linear._re[k] ** 2 + self._linear._im[k] ** 2 for k in range(self.nx * self.ny)]
+
+
+class QuantumWave3D:
+    """3D pure-Python symmetric ADI Crank-Nicolson Schrodinger solver (unitary to binary64)."""
+
+    def __init__(
+        self,
+        nx: int,
+        ny: int,
+        nz: int,
+        dx: float,
+        dy: float,
+        dz: float,
+        psi: Sequence[complex],
+        potential: Sequence[float] | None = None,
+        *,
+        mass: float | Quantity = 1.0,
+        hbar: float | Quantity = 1.0,
+        boundary: str = "dirichlet",
+    ):
+        n = nx * ny * nz
+        if nx < 3 or ny < 3 or nz < 3 or len(psi) != n:
+            raise ValueError("QuantumWave3D requires nx, ny, nz >= 3 and len(psi) == nx*ny*nz")
+        self.nx, self.ny, self.nz = int(nx), int(ny), int(nz)
+        self.dx, self.dy, self.dz = float(dx), float(dy), float(dz)
+        self.mass = _as_float(mass)
+        self.hbar = _as_float(hbar)
+        self._bcode = _BC_PERIODIC if boundary == "periodic" else _BC_DIRICHLET
+        self._re = array.array("d", (complex(z).real for z in psi))
+        self._im = array.array("d", (complex(z).imag for z in psi))
+        self._v = array.array("d", [0.0] * n if potential is None else (float(v) for v in potential))
+        self.t = 0.0
+        self.steps = 0
+
+    def _idx(self, i: int, j: int, k: int) -> int:
+        return (k * self.ny + j) * self.nx + i
+
+    def norm(self) -> Quantity:
+        raw = math.fsum(self._re[m] ** 2 + self._im[m] ** 2 for m in range(self.nx * self.ny * self.nz)) * self.dx * self.dy * self.dz
+        return _norm_quantity(raw, self.nx * self.ny * self.nz, self.steps)
+
+    def midplane_density(self) -> list[float]:
+        kz = self.nz // 2
+        off = kz * self.ny * self.nx
+        return [self._re[off + m] ** 2 + self._im[off + m] ** 2 for m in range(self.ny * self.nx)]
+
+    def step(self, dt: float, steps: int = 1) -> None:
+        nx, ny, nz = self.nx, self.ny, self.nz
+        kx = self.hbar * self.hbar / (2.0 * self.mass * self.dx * self.dx)
+        ky = self.hbar * self.hbar / (2.0 * self.mass * self.dy * self.dy)
+        kz = self.hbar * self.hbar / (2.0 * self.mass * self.dz * self.dz)
+        tau_half = dt / (4.0 * self.hbar)
+        tau_full = dt / (2.0 * self.hbar)
+        zero_x = [0.0] * nx
+        zero_y = [0.0] * ny
+        zero_z = [0.0] * nz
+        fx = _py_cn_line_factors(self._bcode, nx, kx, tau_half, zero_x)
+        fy = _py_cn_line_factors(self._bcode, ny, ky, tau_half, zero_y)
+        fz = _py_cn_line_factors(self._bcode, nz, kz, tau_full, zero_z)
+        re, im, v_arr = self._re, self._im, self._v
+        for _ in range(int(steps)):
+            # Half potential phase
+            c_pot = -0.5 * dt / self.hbar
+            for idx in range(nx * ny * nz):
+                ang = c_pot * v_arr[idx]
+                c, s = math.cos(ang), math.sin(ang)
+                r, m = re[idx], im[idx]
+                re[idx], im[idx] = r * c - m * s, r * s + m * c
+            # X half sweep
+            for k in range(nz):
+                for j in range(ny):
+                    off = (k * ny + j) * nx
+                    line = [complex(re[off + i], im[off + i]) for i in range(nx)]
+                    sol = _py_cn_line_apply(self._bcode, *fx, line)
+                    for i, z in enumerate(sol):
+                        re[off + i], im[off + i] = z.real, z.imag
+            # Y half sweep
+            for k in range(nz):
+                koff = k * ny * nx
+                for i in range(nx):
+                    line = [complex(re[koff + j * nx + i], im[koff + j * nx + i]) for j in range(ny)]
+                    sol = _py_cn_line_apply(self._bcode, *fy, line)
+                    for j, z in enumerate(sol):
+                        re[koff + j * nx + i], im[koff + j * nx + i] = z.real, z.imag
+            # Z full sweep
+            plane = nx * ny
+            for j in range(ny):
+                for i in range(nx):
+                    ij = j * nx + i
+                    line = [complex(re[k * plane + ij], im[k * plane + ij]) for k in range(nz)]
+                    sol = _py_cn_line_apply(self._bcode, *fz, line)
+                    for k, z in enumerate(sol):
+                        re[k * plane + ij], im[k * plane + ij] = z.real, z.imag
+            # Y half sweep
+            for k in range(nz):
+                koff = k * ny * nx
+                for i in range(nx):
+                    line = [complex(re[koff + j * nx + i], im[koff + j * nx + i]) for j in range(ny)]
+                    sol = _py_cn_line_apply(self._bcode, *fy, line)
+                    for j, z in enumerate(sol):
+                        re[koff + j * nx + i], im[koff + j * nx + i] = z.real, z.imag
+            # X half sweep
+            for k in range(nz):
+                for j in range(ny):
+                    off = (k * ny + j) * nx
+                    line = [complex(re[off + i], im[off + i]) for i in range(nx)]
+                    sol = _py_cn_line_apply(self._bcode, *fx, line)
+                    for i, z in enumerate(sol):
+                        re[off + i], im[off + i] = z.real, z.imag
+            # Half potential phase
+            for idx in range(nx * ny * nz):
+                ang = c_pot * v_arr[idx]
+                c, s = math.cos(ang), math.sin(ang)
+                r, m = re[idx], im[idx]
+                re[idx], im[idx] = r * c - m * s, r * s + m * c
+            self.t += dt
+            self.steps += 1

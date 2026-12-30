@@ -1,0 +1,16 @@
+scene "Open Quantum Qubit Lindblad Decoherence"
+tier 10
+axes 2
+step 0.05 s
+stop at 2.0 s
+
+lindblad_system Qubit
+  omega 2.0
+  drive 0.6
+  gamma_relax 0.2
+  gamma_dephase 0.1
+
+ask final_purity = Qubit.purity
+ask final_entropy = Qubit.entropy
+ask final_sz = Qubit.bloch_z
+ask final_energy = Qubit.energy

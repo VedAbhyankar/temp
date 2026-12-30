@@ -1,0 +1,18 @@
+scene "1D Gross-Pitaevskii Bose-Einstein Condensate Soliton"
+tier 10
+axes 1
+step 0.02 s
+stop at 0.6 s
+
+gpe_field Condensate
+  nx 48
+  ny 1
+  nz 1
+  length 10.0
+  g 1.5
+  trap 0.5
+  momentum 0.4
+
+ask bec_norm = Condensate.norm
+ask bec_energy = Condensate.energy
+ask bec_centroid = Condensate.position

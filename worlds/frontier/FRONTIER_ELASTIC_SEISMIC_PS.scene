@@ -1,0 +1,20 @@
+scene "2D Navier-Cauchy Continuum Elastodynamics P and S Waves"
+tier 10
+axes 2
+step 5e-6 s
+stop at 1.0e-4 s
+
+elastic_solid Granite
+  nx 18
+  ny 18
+  length 1.0
+  density 2700.0
+  lame_lambda 5.0e10
+  lame_mu 2.6e10
+  boundary periodic
+  shear_ratio 0.35
+
+ask p_wave_speed = Granite.p_speed
+ask s_wave_speed = Granite.s_speed
+ask elastic_energy = Granite.energy
+ask peak_vel = Granite.max_speed

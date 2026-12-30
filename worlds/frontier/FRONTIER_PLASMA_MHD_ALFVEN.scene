@@ -1,0 +1,15 @@
+scene "1D Ideal and Resistive MHD Alfven Wave"
+tier 10
+axes 1
+step 0.005 s
+stop at 0.2 s
+
+plasma_mhd Corona
+  cells 48
+  length 1.0
+  mode alfven
+  bx 0.75
+  eta 0.0005
+
+ask total_energy = Corona.energy
+ask mag_energy = Corona.magnetic_energy

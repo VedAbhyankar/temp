@@ -385,15 +385,21 @@ slots.ny = { type = "count", required = false, default = "20", assumption = "A10
 slots.sound_speed = { type = "number", required = false, default = "343.0", assumption = "A10.37" }
 slots.length = { type = "number", required = false, default = "1.0", assumption = "A10.37" }
 slots.amplitude = { type = "number", required = false, default = "1.0", assumption = "A10.37" }
+slots.boundary = { type = "word: rigid | open | periodic | absorbing", required = false, default = "rigid", assumption = "A10.38", words = { rigid = { tier = "10", assumption = "A10.38", engine = "rigid" }, open = { tier = "10", assumption = "A10.38", engine = "open" }, periodic = { tier = "10", assumption = "A10.38", engine = "periodic" }, absorbing = { tier = "10", assumption = "A10.38", engine = "absorbing" } } }
+slots.damping = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
+slots.nonlinearity_beta = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
+slots.obstacle_x = { type = "number", required = false, default = "-1.0", assumption = "A10.38" }
+slots.obstacle_y = { type = "number", required = false, default = "-1.0", assumption = "A10.38" }
+slots.obstacle_size = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
 phase = 3
 once = false
 tier = "10"
 assumption = "A10.37"
 declares = "field"
 calls = [
-  { method = "add_acoustic_box", args = { name = "name", nx = "nx", ny = "ny", sound_speed = "sound_speed", length = "length", amplitude = "amplitude" } },
+  { method = "add_acoustic_box", args = { name = "name", nx = "nx", ny = "ny", sound_speed = "sound_speed", length = "length", amplitude = "amplitude", boundary = "boundary", damping = "damping", nonlinearity_beta = "nonlinearity_beta", obstacle_x = "obstacle_x", obstacle_y = "obstacle_y", obstacle_size = "obstacle_size" } },
 ]
-example = "acoustic_box Room\n  nx 24\n  ny 24\n  sound_speed 343.0\n  length 1.0"
+example = "acoustic_box Room\n  nx 24\n  ny 24\n  sound_speed 343.0\n  length 1.0\n  boundary absorbing"
 
 [[construct]]
 word = "dirac_field"
@@ -466,3 +472,206 @@ calls = [
   { method = "add_bssn_spacetime", args = { name = "name", mass = "mass", extent = "extent", resolution = "resolution" } },
 ]
 example = "bssn_spacetime Puncture\n  mass 1.0\n  extent 3.0\n  resolution 0.5"
+
+[[construct]]
+word = "acoustic_3d"
+forms = ["acoustic_3d <name>"]
+slots.name = { type = "text", required = true }
+slots.nx = { type = "count", required = false, default = "10", assumption = "A10.38" }
+slots.ny = { type = "count", required = false, default = "10", assumption = "A10.38" }
+slots.nz = { type = "count", required = false, default = "10", assumption = "A10.38" }
+slots.sound_speed = { type = "number", required = false, default = "343.0", assumption = "A10.38" }
+slots.length = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
+slots.amplitude = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
+slots.boundary = { type = "word: rigid | open | periodic | absorbing", required = false, default = "rigid", assumption = "A10.38", words = { rigid = { tier = "10", assumption = "A10.38", engine = "rigid" }, open = { tier = "10", assumption = "A10.38", engine = "open" }, periodic = { tier = "10", assumption = "A10.38", engine = "periodic" }, absorbing = { tier = "10", assumption = "A10.38", engine = "absorbing" } } }
+slots.damping = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
+slots.nonlinearity_beta = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.38"
+declares = "field"
+calls = [
+  { method = "add_acoustic_3d", args = { name = "name", nx = "nx", ny = "ny", nz = "nz", sound_speed = "sound_speed", length = "length", amplitude = "amplitude", boundary = "boundary", damping = "damping", nonlinearity_beta = "nonlinearity_beta" } },
+]
+example = "acoustic_3d Hall\n  nx 10\n  ny 10\n  nz 10\n  sound_speed 343.0\n  length 1.0"
+
+[[construct]]
+word = "maxwell_fdtd"
+forms = ["maxwell_fdtd <name>"]
+slots.name = { type = "text", required = true }
+slots.nx = { type = "count", required = false, default = "20", assumption = "A10.38" }
+slots.ny = { type = "count", required = false, default = "20", assumption = "A10.38" }
+slots.nz = { type = "count", required = false, default = "1", assumption = "A10.38" }
+slots.length = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
+slots.eps_r = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
+slots.sigma = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
+slots.omega_p = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
+slots.gamma_d = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
+slots.boundary = { type = "word: absorbing | periodic | pec", required = false, default = "absorbing", assumption = "A10.38", words = { absorbing = { tier = "10", assumption = "A10.38", engine = "absorbing" }, periodic = { tier = "10", assumption = "A10.38", engine = "periodic" }, pec = { tier = "10", assumption = "A10.38", engine = "pec" } } }
+slots.amplitude = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.38"
+declares = "field"
+calls = [
+  { method = "add_maxwell_fdtd", args = { name = "name", nx = "nx", ny = "ny", nz = "nz", length = "length", eps_r = "eps_r", sigma = "sigma", omega_p = "omega_p", gamma_d = "gamma_d", boundary = "boundary", amplitude = "amplitude" } },
+]
+example = "maxwell_fdtd CavityEM\n  nx 20\n  ny 20\n  nz 1\n  eps_r 2.25\n  omega_p 1.5"
+
+[[construct]]
+word = "gpe_field"
+forms = ["gpe_field <name>"]
+slots.name = { type = "text", required = true }
+slots.nx = { type = "count", required = false, default = "48", assumption = "A10.32" }
+slots.ny = { type = "count", required = false, default = "1", assumption = "A10.32" }
+slots.nz = { type = "count", required = false, default = "1", assumption = "A10.32" }
+slots.length = { type = "number", required = false, default = "10.0", assumption = "A10.32" }
+slots.g = { type = "number", required = false, default = "1.0", assumption = "A10.32" }
+slots.trap = { type = "number", required = false, default = "0.5", assumption = "A10.32" }
+slots.momentum = { type = "number", required = false, default = "0.0", assumption = "A10.32" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.32"
+declares = "field"
+calls = [
+  { method = "add_gpe_field", args = { name = "name", nx = "nx", ny = "ny", nz = "nz", length = "length", g = "g", trap = "trap", momentum = "momentum" } },
+]
+example = "gpe_field Condensate\n  nx 48\n  length 10.0\n  g 1.5\n  trap 0.5"
+
+[[construct]]
+word = "lindblad_system"
+forms = ["lindblad_system <name>"]
+slots.name = { type = "text", required = true }
+slots.omega = { type = "number", required = false, default = "1.0", assumption = "A10.41" }
+slots.drive = { type = "number", required = false, default = "0.0", assumption = "A10.41" }
+slots.gamma_relax = { type = "number", required = false, default = "0.1", assumption = "A10.41" }
+slots.gamma_dephase = { type = "number", required = false, default = "0.05", assumption = "A10.41" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.41"
+declares = "field"
+calls = [
+  { method = "add_lindblad_system", args = { name = "name", omega = "omega", drive = "drive", gamma_relax = "gamma_relax", gamma_dephase = "gamma_dephase" } },
+]
+example = "lindblad_system Qubit\n  omega 2.0\n  drive 0.5\n  gamma_relax 0.1\n  gamma_dephase 0.05"
+
+[[construct]]
+word = "elastic_solid"
+forms = ["elastic_solid <name>"]
+slots.name = { type = "text", required = true }
+slots.nx = { type = "count", required = false, default = "20", assumption = "A10.38" }
+slots.ny = { type = "count", required = false, default = "20", assumption = "A10.38" }
+slots.length = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
+slots.density = { type = "number", required = false, default = "2700.0", assumption = "A10.38" }
+slots.lame_lambda = { type = "number", required = false, default = "5.0e10", assumption = "A10.38" }
+slots.lame_mu = { type = "number", required = false, default = "2.6e10", assumption = "A10.38" }
+slots.boundary = { type = "word: free | fixed | periodic | absorbing", required = false, default = "free", assumption = "A10.38", words = { free = { tier = "10", assumption = "A10.38", engine = "free" }, fixed = { tier = "10", assumption = "A10.38", engine = "fixed" }, periodic = { tier = "10", assumption = "A10.38", engine = "periodic" }, absorbing = { tier = "10", assumption = "A10.38", engine = "absorbing" } } }
+slots.shear_ratio = { type = "number", required = false, default = "0.25", assumption = "A10.38" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.38"
+declares = "field"
+calls = [
+  { method = "add_elastic_solid", args = { name = "name", nx = "nx", ny = "ny", length = "length", density = "density", lame_lambda = "lame_lambda", lame_mu = "lame_mu", boundary = "boundary", shear_ratio = "shear_ratio" } },
+]
+example = "elastic_solid Slab\n  nx 20\n  ny 20\n  density 2700.0\n  lame_lambda 5.0e10\n  lame_mu 2.6e10"
+
+[[construct]]
+word = "plasma_mhd"
+forms = ["plasma_mhd <name>"]
+slots.name = { type = "text", required = true }
+slots.cells = { type = "count", required = false, default = "48", assumption = "A10.38" }
+slots.length = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
+slots.mode = { type = "word: alfven | brio_wu", required = false, default = "alfven", assumption = "A10.38", words = { alfven = { tier = "10", assumption = "A10.38", engine = "alfven" }, brio_wu = { tier = "10", assumption = "A10.38", engine = "brio_wu" } } }
+slots.bx = { type = "number", required = false, default = "0.75", assumption = "A10.38" }
+slots.eta = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.38"
+declares = "field"
+calls = [
+  { method = "add_plasma_mhd", args = { name = "name", cells = "cells", length = "length", mode = "mode", bx = "bx", eta = "eta" } },
+]
+example = "plasma_mhd Alfven\n  cells 48\n  mode alfven\n  bx 0.75"
+
+[[construct]]
+word = "vlasov_plasma"
+forms = ["vlasov_plasma <name>"]
+slots.name = { type = "text", required = true }
+slots.nx = { type = "count", required = false, default = "24", assumption = "A10.38" }
+slots.nv = { type = "count", required = false, default = "24", assumption = "A10.38" }
+slots.length = { type = "number", required = false, default = "12.566370614359172", assumption = "A10.38" }
+slots.mode = { type = "word: landau | two_stream", required = false, default = "landau", assumption = "A10.38", words = { landau = { tier = "10", assumption = "A10.38", engine = "landau" }, two_stream = { tier = "10", assumption = "A10.38", engine = "two_stream" } } }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.38"
+declares = "field"
+calls = [
+  { method = "add_vlasov_plasma", args = { name = "name", nx = "nx", nv = "nv", length = "length", mode = "mode" } },
+]
+example = "vlasov_plasma Landau\n  nx 24\n  nv 24\n  mode landau"
+
+[[construct]]
+word = "bridge"
+forms = ["bridge <name>"]
+slots.name = { type = "text", required = true }
+slots.kind = { type = "word: spring_wave | gas_fluid | lattice_field | charge_pic", required = false, default = "spring_wave", assumption = "A10.38", words = { spring_wave = { tier = "10", assumption = "A10.38", engine = "spring_wave" }, gas_fluid = { tier = "10", assumption = "A10.38", engine = "gas_fluid" }, lattice_field = { tier = "10", assumption = "A10.38", engine = "lattice_field" }, charge_pic = { tier = "10", assumption = "A10.38", engine = "charge_pic" } } }
+slots.n_discrete = { type = "count", required = false, default = "24", assumption = "A10.38" }
+slots.length = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
+slots.mode = { type = "count", required = false, default = "3", assumption = "A10.38" }
+slots.coupling_mode = { type = "word: two_way | one_way", required = false, default = "two_way", assumption = "A10.38", words = { two_way = { tier = "10", assumption = "A10.38", engine = "two_way" }, one_way = { tier = "10", assumption = "A10.38", engine = "one_way" } } }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.38"
+declares = "field"
+calls = [
+  { method = "add_bridge", args = { name = "name", kind = "kind", n_discrete = "n_discrete", length = "length", mode = "mode", coupling_mode = "coupling_mode" } },
+]
+example = "bridge ChainVsWave\n  kind spring_wave\n  n_discrete 24\n  mode 3"
+
+[[construct]]
+word = "microphone"
+forms = ["microphone <name>"]
+slots.name = { type = "text", required = true }
+slots.target = { type = "text", required = true, assumption = "A10.38" }
+slots.x = { type = "number", required = false, default = "0.65", assumption = "A10.38" }
+slots.y = { type = "number", required = false, default = "0.5", assumption = "A10.38" }
+slots.z = { type = "number", required = false, default = "0.5", assumption = "A10.38" }
+slots.sample_rate = { type = "count", required = false, default = "44100", assumption = "A10.38" }
+phase = 4
+once = false
+tier = "10"
+assumption = "A10.38"
+declares = "field"
+calls = [
+  { method = "add_microphone", args = { name = "name", target = "target", x = "x", y = "y", z = "z", sample_rate = "sample_rate" } },
+]
+example = "microphone Mic1\n  target Room\n  x 0.7\n  y 0.5\n  sample_rate 44100"
+
+[[construct]]
+word = "couple"
+forms = ["couple <name>"]
+slots.name = { type = "text", required = true }
+slots.source = { type = "text", required = true, assumption = "A10.33" }
+slots.target = { type = "text", required = true, assumption = "A10.33" }
+slots.mode = { type = "word: two_way | one_way", required = false, default = "two_way", assumption = "A10.33", words = { two_way = { tier = "10", assumption = "A10.33", engine = "two_way" }, one_way = { tier = "10", assumption = "A10.33", engine = "one_way" } } }
+slots.strength = { type = "number", required = false, default = "0.05", assumption = "A10.33" }
+slots.limit_name = { type = "text", required = false, assumption = "A10.33" }
+slots.model_error = { type = "number", required = false, default = "0.0", assumption = "A10.33" }
+phase = 4
+once = false
+tier = "10"
+assumption = "A10.33"
+declares = "field"
+calls = [
+  { method = "add_coupling", args = { name = "name", source = "source", target = "target", mode = "mode", strength = "strength", limit_name = "limit_name", model_error = "model_error" } },
+]
+example = "couple VibroAcoustic\n  source Slab\n  target Room\n  mode two_way\n  strength 0.05"

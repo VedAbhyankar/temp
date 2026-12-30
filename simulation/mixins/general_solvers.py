@@ -26,10 +26,16 @@ from mathematics.core.quantity import (
 from mathematics.core.units_energy import JOULE
 from simulation.solvers import (
     acoustics as acoustics_mod,
+    bridges as bridges_mod,
     dirac as dirac_mod,
     eigen_solver as eigen_mod,
+    elasticity as elasticity_mod,
     fluid_projection as fluid_mod,
+    lindblad as lindblad_mod,
+    maxwell_fdtd as maxwell_mod,
+    plasma as plasma_mod,
     qft_rg as qft_rg_mod,
+    quantum as quantum_mod,
     spacetime_evolved as bssn_mod,
 )
 
@@ -103,14 +109,38 @@ class _FluidBoxAdapter:
 
 
 class _AcousticBoxAdapter:
-    """Adapter stepping `AcousticWave2D` with a centered Gaussian pulse and pressure probe."""
+    """Adapter stepping `AcousticWave2D` with arbitrary BCs, obstacles, nonlinearity, and virtual microphones."""
 
-    def __init__(self, name: str, nx: int, ny: int, sound_speed: float, length: float, amplitude: float):
+    def __init__(
+        self,
+        name: str,
+        nx: int,
+        ny: int,
+        sound_speed: float,
+        length: float,
+        amplitude: float,
+        boundary: str = "rigid",
+        damping: float = 0.0,
+        nonlinearity_beta: float = 0.0,
+        obstacle_x: float = -1.0,
+        obstacle_y: float = -1.0,
+        obstacle_size: float = 0.0,
+    ):
         self.name = name
         self.kind = "acoustic_box"
         self.solver = acoustics_mod.AcousticWave2D(
-            nx=nx, ny=ny, lx=length, ly=length, sound_speed=sound_speed, boundary="rigid"
+            nx=nx,
+            ny=ny,
+            lx=length,
+            ly=length,
+            sound_speed=sound_speed,
+            boundary=boundary,
+            damping=damping,
+            nonlinearity_beta=nonlinearity_beta,
         )
+        if obstacle_size > 0.0 and obstacle_x >= 0.0 and obstacle_y >= 0.0:
+            half = 0.5 * obstacle_size
+            self.solver.add_solid_box(obstacle_x - half, obstacle_y - half, obstacle_x + half, obstacle_y + half)
         cx, cy = 0.5 * length, 0.5 * length
         sig = 0.12 * length
         dx, dy = length / nx, length / ny
@@ -118,14 +148,18 @@ class _AcousticBoxAdapter:
             y = (j + 0.5) * dy
             for i in range(nx):
                 x = (i + 0.5) * dx
+                if self.solver.solid_mask[j * nx + i]:
+                    continue
                 r2 = (x - cx) ** 2 + (y - cy) ** 2
                 self.solver.p[j * nx + i] = amplitude * math.exp(-r2 / (2.0 * sig * sig))
         self.probe_idx = (ny // 2) * nx + min(nx - 1, int(0.65 * nx))
+        self.solver.add_probe("_default", 0.65 * length, 0.5 * length)
         self.t = 0.0
         self.trace: list[tuple[float, float, float]] = [
             (0.0, float(self.solver.p[self.probe_idx]), float(self.solver.energy()))
         ]
         self.labels = ("probe_pressure", "energy", "Pa", "J")
+        self.field_frames: list[tuple[float, list[float]]] = [(0.0, self.solver.pressure_field())]
 
     def advance(self, target_t: float) -> None:
         dt = target_t - self.t
@@ -134,12 +168,619 @@ class _AcousticBoxAdapter:
         self.solver.step(dt)
         self.t = target_t
         self.trace.append((self.t, float(self.solver.p[self.probe_idx]), float(self.solver.energy())))
+        if len(self.field_frames) < 180:
+            self.field_frames.append((self.t, self.solver.pressure_field()))
 
     def reading(self, _name: str, member: str) -> Quantity | None:
         if member == "energy":
             return Quantity(float(self.solver.energy()), JOULE)
         if member == "pressure":
             return Quantity(float(self.solver.p[self.probe_idx]), PASCAL)
+        return None
+
+
+class _Acoustic3DAdapter:
+    """Adapter stepping `AcousticWave3D` with 3D spherical waves, obstacles, and virtual microphones."""
+
+    def __init__(
+        self,
+        name: str,
+        nx: int,
+        ny: int,
+        nz: int,
+        sound_speed: float,
+        length: float,
+        amplitude: float,
+        boundary: str = "rigid",
+        damping: float = 0.0,
+        nonlinearity_beta: float = 0.0,
+    ):
+        self.name = name
+        self.kind = "acoustic_3d"
+        self.solver = acoustics_mod.AcousticWave3D(
+            nx=nx,
+            ny=ny,
+            nz=nz,
+            lx=length,
+            ly=length,
+            lz=length,
+            sound_speed=sound_speed,
+            boundary=boundary,
+            damping=damping,
+            nonlinearity_beta=nonlinearity_beta,
+        )
+        self.solver.set_gaussian_pulse(amplitude=amplitude)
+        self.solver.add_probe("_default", 0.65 * length, 0.5 * length, 0.5 * length)
+        self.t = 0.0
+        _, ps = self.solver.probe_history("_default")
+        self.trace: list[tuple[float, float, float]] = [(0.0, float(ps[-1]), float(self.solver.energy()))]
+        self.labels = ("probe_pressure", "energy", "Pa", "J")
+        self.field_frames: list[tuple[float, list[float]]] = [(0.0, self.solver.midplane_pressure())]
+
+    def advance(self, target_t: float) -> None:
+        dt = target_t - self.t
+        if dt <= 0.0:
+            return
+        self.solver.step(dt)
+        self.t = target_t
+        _, ps = self.solver.probe_history("_default")
+        self.trace.append((self.t, float(ps[-1]), float(self.solver.energy())))
+        if len(self.field_frames) < 120:
+            self.field_frames.append((self.t, self.solver.midplane_pressure()))
+
+    def reading(self, _name: str, member: str) -> Quantity | None:
+        _, ps = self.solver.probe_history("_default")
+        if member == "energy":
+            return Quantity(float(self.solver.energy()), JOULE)
+        if member == "pressure":
+            return Quantity(float(ps[-1]), PASCAL)
+        return None
+
+
+class _MaxwellFDTDAdapter:
+    """Adapter stepping `MaxwellFDTD2D` or `MaxwellFDTD3D` with optional Drude dispersion."""
+
+    def __init__(
+        self,
+        name: str,
+        nx: int,
+        ny: int,
+        nz: int,
+        length: float,
+        eps_r: float,
+        sigma: float,
+        omega_p: float,
+        gamma_d: float,
+        boundary: str,
+        amplitude: float,
+    ):
+        self.name = name
+        self.kind = "maxwell_fdtd"
+        if nz > 1:
+            self.solver: Any = maxwell_mod.MaxwellFDTD3D(
+                nx=nx, ny=ny, nz=nz, lx=length, ly=length, lz=length,
+                eps_r=eps_r, sigma=sigma, omega_p=omega_p, gamma_d=gamma_d, boundary=boundary,
+            )
+            self.solver.set_dipole_pulse(amplitude=amplitude)
+            self._slice = self.solver.midplane_ez
+        else:
+            self.solver = maxwell_mod.MaxwellFDTD2D(
+                nx=nx, ny=ny, lx=length, ly=length,
+                eps_r=eps_r, sigma=sigma, omega_p=omega_p, gamma_d=gamma_d, boundary=boundary,
+            )
+            self.solver.set_gaussian_pulse(amplitude=amplitude)
+            self._slice = lambda: list(self.solver.ez)
+        self.t = 0.0
+        sl = self._slice()
+        self.trace: list[tuple[float, float, float]] = [(0.0, float(sl[len(sl) // 2]), float(self.solver.energy()))]
+        self.labels = ("ez_center", "em_energy", "V/m", "J")
+        self.field_frames: list[tuple[float, list[float]]] = [(0.0, sl)]
+
+    def advance(self, target_t: float) -> None:
+        dt = target_t - self.t
+        if dt <= 0.0:
+            return
+        self.solver.step(dt)
+        self.t = target_t
+        sl = self._slice()
+        self.trace.append((self.t, float(sl[len(sl) // 2]), float(self.solver.energy())))
+        if len(self.field_frames) < 160:
+            self.field_frames.append((self.t, sl))
+
+    def reading(self, _name: str, member: str) -> Quantity | None:
+        if member == "energy":
+            return Quantity(float(self.solver.energy()), JOULE)
+        if member == "max_speed":
+            return Quantity(float(self.solver.c0), METRE_PER_SECOND)
+        return None
+
+
+class _GPEFieldAdapter:
+    """Adapter stepping `GrossPitaevskii1D`, `GrossPitaevskii2D`, or `QuantumWave3D`."""
+
+    def __init__(
+        self,
+        name: str,
+        nx: int,
+        ny: int,
+        nz: int,
+        length: float,
+        g: float,
+        trap: float,
+        momentum: float,
+    ):
+        self.name = name
+        self.kind = "gpe_field"
+        self.nx, self.ny, self.nz = nx, ny, nz
+        half = 0.5 * length
+        if nz > 1:
+            dx = length / nx
+            dy = length / ny
+            dz = length / nz
+            sig = 0.16 * length
+            psi, pot = [], []
+            for k in range(nz):
+                z = (k + 0.5) * dz - half
+                for j in range(ny):
+                    y = (j + 0.5) * dy - half
+                    for i in range(nx):
+                        x = (i + 0.5) * dx - half
+                        r2 = x * x + y * y + z * z
+                        env = math.exp(-r2 / (4.0 * sig * sig))
+                        psi.append(env * complex(math.cos(momentum * x), math.sin(momentum * x)))
+                        pot.append(0.5 * trap * r2)
+            nrm = math.sqrt(sum(abs(z) ** 2 for z in psi) * dx * dy * dz)
+            psi = [z / max(nrm, 1e-12) for z in psi]
+            self.solver: Any = quantum_mod.QuantumWave3D(nx, ny, nz, dx, dy, dz, psi, pot, mass=1.0, hbar=1.0)
+            self._dens = self.solver.midplane_density
+        elif ny > 1:
+            dx, dy = length / nx, length / ny
+            sig = 0.15 * length
+            psi, pot = [], []
+            for j in range(ny):
+                y = (j + 0.5) * dy - half
+                for i in range(nx):
+                    x = (i + 0.5) * dx - half
+                    r2 = (x + 0.15 * length) ** 2 + y * y
+                    env = math.exp(-r2 / (4.0 * sig * sig))
+                    psi.append(env * complex(math.cos(momentum * x), math.sin(momentum * x)))
+                    pot.append(0.5 * trap * (x * x + y * y))
+            nrm = math.sqrt(sum(abs(z) ** 2 for z in psi) * dx * dy)
+            psi = [z / max(nrm, 1e-12) for z in psi]
+            self.solver = quantum_mod.GrossPitaevskii2D(-half, -half, dx, dy, nx, ny, psi, pot, g=g, mass=1.0, hbar=1.0)
+            self._dens = self.solver.density
+        else:
+            dx = length / nx
+            sig = 0.12 * length
+            psi, pot = [], []
+            for i in range(nx):
+                x = (i + 0.5) * dx - half
+                env = math.exp(-((x + 0.18 * length) ** 2) / (4.0 * sig * sig))
+                psi.append(env * complex(math.cos(momentum * x), math.sin(momentum * x)))
+                pot.append(0.5 * trap * x * x)
+            nrm = math.sqrt(sum(abs(z) ** 2 for z in psi) * dx)
+            psi = [z / max(nrm, 1e-12) for z in psi]
+            self.solver = quantum_mod.GrossPitaevskii1D(-half, dx, psi, pot, g=g, mass=1.0, hbar=1.0)
+            self._dens = self.solver.density
+        self.t = 0.0
+        d0 = self._dens()
+        self.trace: list[tuple[float, float, float]] = [(0.0, float(max(d0)), float(self.solver.norm().value))]
+        self.labels = ("peak_density", "norm", "1", "1")
+        self.field_frames: list[tuple[float, list[float]]] = [(0.0, d0)]
+
+    def advance(self, target_t: float) -> None:
+        dt = target_t - self.t
+        if dt <= 0.0:
+            return
+        self.solver.step(dt)
+        self.t = target_t
+        d = self._dens()
+        self.trace.append((self.t, float(max(d)), float(self.solver.norm().value)))
+        if len(self.field_frames) < 160:
+            self.field_frames.append((self.t, d))
+
+    def reading(self, _name: str, member: str) -> Quantity | None:
+        if member == "norm":
+            return Quantity(float(self.solver.norm().value), DIMENSIONLESS)
+        if member == "energy":
+            e = self.solver.energy() if hasattr(self.solver, "energy") else 0.0
+            val = float(e.value) if hasattr(e, "value") else float(e)
+            return Quantity(val, JOULE)
+        if member == "position" and hasattr(self.solver, "expectation_x"):
+            return Quantity(float(self.solver.expectation_x().value), METRE)
+        return None
+
+
+class _LindbladAdapter:
+    """Adapter stepping `LindbladSolver` (open quantum qubit / GKSL master equation)."""
+
+    def __init__(self, name: str, omega: float, drive: float, gamma_relax: float, gamma_dephase: float):
+        self.name = name
+        self.kind = "lindblad_system"
+        self.solver = lindblad_mod.qubit_lindblad(
+            omega=omega, drive=drive, gamma_relax=gamma_relax, gamma_dephase=gamma_dephase
+        )
+        self.t = 0.0
+        sx, sy, sz = self.solver.bloch()
+        self.trace: list[tuple[float, float, float]] = [(0.0, sx, sz)]
+        self.labels = ("bloch_x", "bloch_z", "1", "1")
+        self.bloch_history: list[tuple[float, float, float, float, float]] = [
+            (0.0, sx, sy, sz, self.solver.purity())
+        ]
+
+    def advance(self, target_t: float) -> None:
+        dt = target_t - self.t
+        if dt <= 0.0:
+            return
+        self.solver.step(dt)
+        self.t = target_t
+        sx, sy, sz = self.solver.bloch()
+        self.trace.append((self.t, sx, sz))
+        self.bloch_history.append((self.t, sx, sy, sz, self.solver.purity()))
+
+    def reading(self, _name: str, member: str) -> Quantity | None:
+        sx, sy, sz = self.solver.bloch()
+        if member == "purity":
+            return Quantity(self.solver.purity(), DIMENSIONLESS)
+        if member == "entropy":
+            return Quantity(self.solver.entropy(), DIMENSIONLESS)
+        if member == "bloch_x":
+            return Quantity(sx, DIMENSIONLESS)
+        if member == "bloch_y":
+            return Quantity(sy, DIMENSIONLESS)
+        if member == "bloch_z":
+            return Quantity(sz, DIMENSIONLESS)
+        if member == "energy":
+            return Quantity(self.solver.energy(), JOULE)
+        return None
+
+
+class _ElasticSolidAdapter:
+    """Adapter stepping `ElasticSolid2D` Navier-Cauchy elastodynamics."""
+
+    def __init__(
+        self,
+        name: str,
+        nx: int,
+        ny: int,
+        length: float,
+        density: float,
+        lame_lambda: float,
+        lame_mu: float,
+        boundary: str,
+        shear_ratio: float,
+    ):
+        self.name = name
+        self.kind = "elastic_solid"
+        self.solver = elasticity_mod.ElasticSolid2D(
+            nx=nx, ny=ny, lx=length, ly=length,
+            density=density, lame_lambda=lame_lambda, lame_mu=lame_mu, boundary=boundary,
+        )
+        self.solver.set_gaussian_stress(amplitude=1.0e5, shear_ratio=shear_ratio)
+        self.t = 0.0
+        sp = self.solver.speed_field()
+        self.trace: list[tuple[float, float, float]] = [(0.0, max(sp), float(self.solver.energy()))]
+        self.labels = ("max_speed", "elastic_energy", "m/s", "J")
+        self.field_frames: list[tuple[float, list[float]]] = [(0.0, sp)]
+
+    def advance(self, target_t: float) -> None:
+        dt = target_t - self.t
+        if dt <= 0.0:
+            return
+        self.solver.step(dt)
+        self.t = target_t
+        sp = self.solver.speed_field()
+        self.trace.append((self.t, max(sp), float(self.solver.energy())))
+        if len(self.field_frames) < 160:
+            self.field_frames.append((self.t, sp))
+
+    def reading(self, _name: str, member: str) -> Quantity | None:
+        if member == "energy":
+            return Quantity(float(self.solver.energy()), JOULE)
+        if member == "p_speed":
+            return Quantity(float(self.solver.c_p), METRE_PER_SECOND)
+        if member == "s_speed":
+            return Quantity(float(self.solver.c_s), METRE_PER_SECOND)
+        if member == "max_speed":
+            return Quantity(float(max(self.solver.speed_field())), METRE_PER_SECOND)
+        return None
+
+
+class _PlasmaMHDAdapter:
+    """Adapter stepping `MHD1D` (Alfven waves or Brio-Wu shock tube)."""
+
+    def __init__(self, name: str, cells: int, length: float, mode: str, bx: float, eta: float):
+        self.name = name
+        self.kind = "plasma_mhd"
+        bc = "open" if mode == "brio_wu" else "periodic"
+        self.solver = plasma_mod.MHD1D(cells=cells, length=length, bx=bx, eta=eta, boundary=bc)
+        if mode == "brio_wu":
+            self.solver.set_brio_wu()
+        else:
+            self.solver.set_alfven_wave()
+        self.t = 0.0
+        self.trace: list[tuple[float, float, float]] = [
+            (0.0, float(self.solver.magnetic_energy()), float(self.solver.energy()))
+        ]
+        self.labels = ("magnetic_energy", "total_energy", "J", "J")
+        self.field_frames: list[tuple[float, list[float]]] = [(0.0, list(self.solver.by))]
+
+    def advance(self, target_t: float) -> None:
+        dt = target_t - self.t
+        if dt <= 0.0:
+            return
+        self.solver.step(dt)
+        self.t = target_t
+        self.trace.append((self.t, float(self.solver.magnetic_energy()), float(self.solver.energy())))
+        if len(self.field_frames) < 160:
+            self.field_frames.append((self.t, list(self.solver.by)))
+
+    def reading(self, _name: str, member: str) -> Quantity | None:
+        if member == "energy":
+            return Quantity(float(self.solver.energy()), JOULE)
+        if member == "magnetic_energy":
+            return Quantity(float(self.solver.magnetic_energy()), JOULE)
+        return None
+
+
+class _VlasovPlasmaAdapter:
+    """Adapter stepping `VlasovPoisson1D` (Landau damping or two-stream instability)."""
+
+    def __init__(self, name: str, nx: int, nv: int, length: float, mode: str):
+        self.name = name
+        self.kind = "vlasov_plasma"
+        self.solver = plasma_mod.VlasovPoisson1D(nx=nx, nv=nv, lx=length)
+        if mode == "two_stream":
+            self.solver.set_two_stream()
+        self.t = 0.0
+        self.trace: list[tuple[float, float, float]] = [
+            (0.0, float(self.solver.electric_energy()), float(self.solver.kinetic_energy()))
+        ]
+        self.labels = ("electric_energy", "kinetic_energy", "J", "J")
+        self.field_frames: list[tuple[float, list[float]]] = [(0.0, list(self.solver.f))]
+
+    def advance(self, target_t: float) -> None:
+        dt = target_t - self.t
+        if dt <= 0.0:
+            return
+        self.solver.step(dt)
+        self.t = target_t
+        self.trace.append((self.t, float(self.solver.electric_energy()), float(self.solver.kinetic_energy())))
+        if len(self.field_frames) < 140:
+            self.field_frames.append((self.t, list(self.solver.f)))
+
+    def reading(self, _name: str, member: str) -> Quantity | None:
+        if member == "energy":
+            return Quantity(float(self.solver.energy()), JOULE)
+        if member == "electric_energy":
+            return Quantity(float(self.solver.electric_energy()), JOULE)
+        if member == "kinetic_energy":
+            return Quantity(float(self.solver.kinetic_energy()), JOULE)
+        return None
+
+
+class _BridgeAdapter:
+    """Adapter stepping any of the four Discrete <-> Continuous physics bridges."""
+
+    def __init__(
+        self,
+        name: str,
+        bridge_kind: str,
+        n_discrete: int,
+        length: float,
+        mode: int,
+        two_way: bool,
+    ):
+        self.name = name
+        self.kind = "bridge"
+        self.bridge_kind = bridge_kind
+        if bridge_kind == "gas_fluid":
+            self.solver: Any = bridges_mod.GasFluidBridge(n_particles=max(16, n_discrete), length=length)
+            self.labels = ("discrepancy_l2", "knudsen", "m/s", "1")
+        elif bridge_kind == "lattice_field":
+            self.solver = bridges_mod.LatticeFieldBridge(size=max(6, n_discrete), sweeps=40)
+            self.labels = ("magnetization", "discrepancy", "1", "1")
+        elif bridge_kind == "charge_pic":
+            self.solver = bridges_mod.ChargeMaxwellPICBridge(nx=16, ny=16, length=length, two_way=two_way)
+            self.labels = ("charge_x", "total_energy", "m", "J")
+        else:
+            self.solver = bridges_mod.SpringWaveBridge(n_masses=max(8, n_discrete), length=length, mode=max(1, mode))
+            self.labels = ("discrepancy_l2", "dispersion_error", "m", "1")
+        self.t = 0.0
+        self.trace: list[tuple[float, float, float]] = [self._sample()]
+        self.bridge_frames: list[dict[str, Any]] = [self._frame()]
+
+    def _sample(self) -> tuple[float, float, float]:
+        if self.bridge_kind == "gas_fluid":
+            return (self.t, float(self.solver.discrepancy_l2()), float(self.solver.knudsen))
+        if self.bridge_kind == "lattice_field":
+            return (self.t, float(self.solver.mean_magnetization()), float(self.solver.discrepancy()))
+        if self.bridge_kind == "charge_pic":
+            return (self.t, float(self.solver.x), float(self.solver.total_energy()))
+        return (self.t, float(self.solver.discrepancy_l2()), float(self.solver.dispersion_error))
+
+    def _frame(self) -> dict[str, Any]:
+        if self.bridge_kind == "spring_wave":
+            return {"t": self.t, "discrete": list(self.solver.u_disc), "continuous": list(self.solver.u_cont)}
+        if self.bridge_kind == "gas_fluid":
+            return {"t": self.t, "px": list(self.solver.px), "py": list(self.solver.py), "u": self.solver.coarse_grained_velocity()[0]}
+        if self.bridge_kind == "lattice_field":
+            return {"t": self.t, "spins": list(self.solver.spins), "size": self.solver.size}
+        return {"t": self.t, "ez": list(self.solver.field.ez), "charge": [self.solver.x, self.solver.y]}
+
+    def advance(self, target_t: float) -> None:
+        dt = target_t - self.t
+        if dt <= 0.0:
+            return
+        if self.bridge_kind == "lattice_field":
+            self.solver.sweep(4)
+        else:
+            self.solver.step(dt)
+        self.t = target_t
+        self.trace.append(self._sample())
+        if len(self.bridge_frames) < 160:
+            self.bridge_frames.append(self._frame())
+
+    def reading(self, _name: str, member: str) -> Quantity | None:
+        if member == "discrepancy":
+            val = self.solver.discrepancy() if hasattr(self.solver, "discrepancy") else (
+                self.solver.discrepancy_l2() if hasattr(self.solver, "discrepancy_l2") else float(getattr(self.solver, "omitted_current_error", 0.0))
+            )
+            return Quantity(float(val), DIMENSIONLESS)
+        if member == "dispersion_error":
+            return Quantity(float(getattr(self.solver, "dispersion_error", 0.0)), DIMENSIONLESS)
+        if member == "knudsen":
+            return Quantity(float(getattr(self.solver, "knudsen", 0.0)), DIMENSIONLESS)
+        if member == "model_error":
+            return Quantity(float(getattr(self.solver, "omitted_current_error", getattr(self.solver, "dispersion_error", 0.0))), DIMENSIONLESS)
+        if member == "energy":
+            e = self.solver.total_energy() if hasattr(self.solver, "total_energy") else (
+                self.solver.energy_discrete() if hasattr(self.solver, "energy_discrete") else 0.0
+            )
+            return Quantity(float(e), JOULE)
+        return None
+
+
+class _MicrophoneAdapter:
+    """Virtual acoustic microphone probe attached to an acoustic solver, exporting calibrated WAV audio."""
+
+    def __init__(self, name: str, scene: Any, target: str, x: float, y: float, z: float, sample_rate: int):
+        self.name = name
+        self.kind = "microphone"
+        self.scene = scene
+        self.target = target
+        self.x, self.y, self.z = x, y, z
+        self.sample_rate = max(8000, int(sample_rate))
+        self._attached = False
+        self.t = 0.0
+        self.trace: list[tuple[float, float, float]] = []
+        self.labels = ("mic_pressure", "dp_dt", "Pa", "Pa/s")
+        self._attach_if_ready()
+
+    def _attach_if_ready(self) -> None:
+        if self._attached:
+            return
+        gs = getattr(self.scene, "_general_solvers", {}).get(self.target)
+        if gs is None or not hasattr(gs, "solver"):
+            return
+        sol = gs.solver
+        if isinstance(sol, acoustics_mod.AcousticWave3D):
+            sol.add_probe(self.name, self.x, self.y, self.z)
+            self._attached = True
+        elif isinstance(sol, acoustics_mod.AcousticWave2D):
+            sol.add_probe(self.name, self.x, self.y)
+            self._attached = True
+        elif isinstance(sol, acoustics_mod.AcousticWave1D):
+            sol.add_probe(self.name, self.x)
+            self._attached = True
+
+    def history(self) -> tuple[list[float], list[float]]:
+        self._attach_if_ready()
+        gs = getattr(self.scene, "_general_solvers", {}).get(self.target)
+        if gs is None or not self._attached:
+            return [], []
+        return gs.solver.probe_history(self.name)
+
+    def advance(self, target_t: float) -> None:
+        self._attach_if_ready()
+        self.t = target_t
+        ts, ps = self.history()
+        if len(ps) >= 2:
+            dt_p = max(1e-12, ts[-1] - ts[-2])
+            self.trace.append((ts[-1], ps[-1], (ps[-1] - ps[-2]) / dt_p))
+        elif ps:
+            self.trace.append((ts[-1], ps[-1], 0.0))
+
+    def reading(self, _name: str, member: str) -> Quantity | None:
+        _, ps = self.history()
+        if not ps:
+            return Quantity(0.0, PASCAL)
+        if member == "pressure":
+            return Quantity(float(ps[-1]), PASCAL)
+        if member == "peak_pressure":
+            return Quantity(float(max(abs(v) for v in ps)), PASCAL)
+        if member == "rms_pressure":
+            rms = math.sqrt(sum(v * v for v in ps) / len(ps))
+            return Quantity(float(rms), PASCAL)
+        return None
+
+
+class _CouplingAdapter:
+    """Two-way (default) or labelled one-way multi-physics coupling between two named subsystems."""
+
+    def __init__(
+        self,
+        name: str,
+        scene: Any,
+        source: str,
+        target: str,
+        mode: str = "two_way",
+        strength: float = 0.05,
+        limit_name: str = "",
+        model_error: float = 0.0,
+    ):
+        self.name = name
+        self.kind = "couple"
+        self.scene = scene
+        self.source = source
+        self.target = target
+        self.two_way = mode != "one_way"
+        self.strength = float(strength)
+        self.limit_name = str(limit_name)
+        self.declared_model_error = float(model_error)
+        self.measured_back_reaction = 0.0
+        self.t = 0.0
+        self.trace: list[tuple[float, float, float]] = [(0.0, 0.0, 0.0)]
+        self.labels = ("flux", "back_reaction", "1", "1")
+
+    def advance(self, target_t: float) -> None:
+        dt = target_t - self.t
+        if dt <= 0.0:
+            return
+        gs = getattr(self.scene, "_general_solvers", {})
+        src_obj = gs.get(self.source)
+        dst_obj = gs.get(self.target)
+        flux = 0.0
+        back = 0.0
+        # Two-way vibro-acoustic coupling: mechanical body <-> acoustic_box
+        body = self.scene._bodies_by_name.get(self.source) if hasattr(self.scene, "_bodies_by_name") else None
+        if body is not None and dst_obj is not None and isinstance(getattr(dst_obj, "solver", None), acoustics_mod.AcousticWave2D):
+            ac = dst_obj.solver
+            vn = float(body.velocity[0].value) if hasattr(body, "velocity") else 0.0
+            cx, cy = 0.5 * ac.lx, 0.5 * ac.ly
+            ac.inject_normal_velocity(cx, cy, self.strength * vn, dt)
+            flux = self.strength * vn
+            p_loc = ac.sample_pressure(cx, cy)
+            back = -self.strength * p_loc
+            self.measured_back_reaction = max(self.measured_back_reaction, abs(back))
+            if self.two_way and hasattr(body, "velocity") and hasattr(body, "mass"):
+                m = max(1e-12, float(body.mass.value))
+                body.velocity = body.velocity + type(body.velocity)(
+                    (Quantity((back / m) * dt, METRE_PER_SECOND),) + tuple(Quantity(0.0, METRE_PER_SECOND) for _ in range(len(body.velocity) - 1))
+                )
+        elif src_obj is not None and dst_obj is not None:
+            # General field-to-field bidirectional exchange (e.g., elastic_solid <-> acoustic_box)
+            s_sol = getattr(src_obj, "solver", None)
+            d_sol = getattr(dst_obj, "solver", None)
+            if isinstance(s_sol, elasticity_mod.ElasticSolid2D) and isinstance(d_sol, acoustics_mod.AcousticWave2D):
+                mid = (s_sol.ny // 2) * s_sol.nx + (s_sol.nx // 2)
+                vn = float(s_sol.vx[mid])
+                d_sol.inject_normal_velocity(0.5 * d_sol.lx, 0.5 * d_sol.ly, self.strength * vn, dt)
+                flux = self.strength * vn
+                p_loc = d_sol.sample_pressure(0.5 * d_sol.lx, 0.5 * d_sol.ly)
+                back = -self.strength * p_loc
+                self.measured_back_reaction = max(self.measured_back_reaction, abs(back))
+                if self.two_way:
+                    s_sol.vx[mid] += (back / max(1e-12, s_sol.rho)) * dt
+        self.t = target_t
+        self.trace.append((self.t, float(flux), float(back)))
+
+    def reading(self, _name: str, member: str) -> Quantity | None:
+        if member == "model_error":
+            err = 0.0 if self.two_way else max(self.declared_model_error, self.measured_back_reaction)
+            return Quantity(float(err), DIMENSIONLESS)
+        if member == "energy":
+            return Quantity(float(self.measured_back_reaction), JOULE)
         return None
 
 
@@ -356,8 +997,14 @@ class GeneralSolversMixin:
         sound_speed: Any = 343.0,
         length: Any = 1.0,
         amplitude: Any = 1.0,
+        boundary: str = "rigid",
+        damping: Any = 0.0,
+        nonlinearity_beta: Any = 0.0,
+        obstacle_x: Any = -1.0,
+        obstacle_y: Any = -1.0,
+        obstacle_size: Any = 0.0,
     ):
-        """Attach a 2D FDTD linear acoustic pressure-velocity cavity (`AcousticWave2D`)."""
+        """Attach a 2D FDTD acoustic cavity (`AcousticWave2D`) with optional obstacles and nonlinearity."""
         adapter = _AcousticBoxAdapter(
             name=name,
             nx=int(nx),
@@ -365,6 +1012,250 @@ class GeneralSolversMixin:
             sound_speed=_num(sound_speed, 343.0),
             length=_num(length, 1.0),
             amplitude=_num(amplitude, 1.0),
+            boundary=str(boundary),
+            damping=_num(damping, 0.0),
+            nonlinearity_beta=_num(nonlinearity_beta, 0.0),
+            obstacle_x=_num(obstacle_x, -1.0),
+            obstacle_y=_num(obstacle_y, -1.0),
+            obstacle_size=_num(obstacle_size, 0.0),
+        )
+        self._general_solvers[name] = adapter
+        return adapter
+
+    def add_acoustic_3d(
+        self,
+        name: str,
+        nx: int = 10,
+        ny: int = 10,
+        nz: int = 10,
+        sound_speed: Any = 343.0,
+        length: Any = 1.0,
+        amplitude: Any = 1.0,
+        boundary: str = "rigid",
+        damping: Any = 0.0,
+        nonlinearity_beta: Any = 0.0,
+    ):
+        """Attach a 3D FDTD acoustic pressure-velocity cavity (`AcousticWave3D`)."""
+        adapter = _Acoustic3DAdapter(
+            name=name,
+            nx=int(nx),
+            ny=int(ny),
+            nz=int(nz),
+            sound_speed=_num(sound_speed, 343.0),
+            length=_num(length, 1.0),
+            amplitude=_num(amplitude, 1.0),
+            boundary=str(boundary),
+            damping=_num(damping, 0.0),
+            nonlinearity_beta=_num(nonlinearity_beta, 0.0),
+        )
+        self._general_solvers[name] = adapter
+        return adapter
+
+    def add_maxwell_fdtd(
+        self,
+        name: str,
+        nx: int = 20,
+        ny: int = 20,
+        nz: int = 1,
+        length: Any = 1.0,
+        eps_r: Any = 1.0,
+        sigma: Any = 0.0,
+        omega_p: Any = 0.0,
+        gamma_d: Any = 0.0,
+        boundary: str = "absorbing",
+        amplitude: Any = 1.0,
+    ):
+        """Attach a 2D or 3D Yee Maxwell FDTD solver with optional Drude dispersion."""
+        adapter = _MaxwellFDTDAdapter(
+            name=name,
+            nx=int(nx),
+            ny=int(ny),
+            nz=int(nz),
+            length=_num(length, 1.0),
+            eps_r=_num(eps_r, 1.0),
+            sigma=_num(sigma, 0.0),
+            omega_p=_num(omega_p, 0.0),
+            gamma_d=_num(gamma_d, 0.0),
+            boundary=str(boundary),
+            amplitude=_num(amplitude, 1.0),
+        )
+        self._general_solvers[name] = adapter
+        return adapter
+
+    def add_gpe_field(
+        self,
+        name: str,
+        nx: int = 48,
+        ny: int = 1,
+        nz: int = 1,
+        length: Any = 10.0,
+        g: Any = 1.0,
+        trap: Any = 0.5,
+        momentum: Any = 0.0,
+    ):
+        """Attach a 1D/2D Gross-Pitaevskii BEC or 3D TDSE quantum field solver."""
+        adapter = _GPEFieldAdapter(
+            name=name,
+            nx=int(nx),
+            ny=int(ny),
+            nz=int(nz),
+            length=_num(length, 10.0),
+            g=_num(g, 1.0),
+            trap=_num(trap, 0.5),
+            momentum=_num(momentum, 0.0),
+        )
+        self._general_solvers[name] = adapter
+        return adapter
+
+    def add_lindblad_system(
+        self,
+        name: str,
+        omega: Any = 1.0,
+        drive: Any = 0.0,
+        gamma_relax: Any = 0.1,
+        gamma_dephase: Any = 0.05,
+    ):
+        """Attach a GKSL Lindblad open quantum master-equation solver (`LindbladSolver`)."""
+        adapter = _LindbladAdapter(
+            name=name,
+            omega=_num(omega, 1.0),
+            drive=_num(drive, 0.0),
+            gamma_relax=_num(gamma_relax, 0.1),
+            gamma_dephase=_num(gamma_dephase, 0.05),
+        )
+        self._general_solvers[name] = adapter
+        return adapter
+
+    def add_elastic_solid(
+        self,
+        name: str,
+        nx: int = 20,
+        ny: int = 20,
+        length: Any = 1.0,
+        density: Any = 2700.0,
+        lame_lambda: Any = 5.0e10,
+        lame_mu: Any = 2.6e10,
+        boundary: str = "free",
+        shear_ratio: Any = 0.25,
+    ):
+        """Attach a 2D Navier-Cauchy continuum elastodynamics solver (`ElasticSolid2D`)."""
+        adapter = _ElasticSolidAdapter(
+            name=name,
+            nx=int(nx),
+            ny=int(ny),
+            length=_num(length, 1.0),
+            density=_num(density, 2700.0),
+            lame_lambda=_num(lame_lambda, 5.0e10),
+            lame_mu=_num(lame_mu, 2.6e10),
+            boundary=str(boundary),
+            shear_ratio=_num(shear_ratio, 0.25),
+        )
+        self._general_solvers[name] = adapter
+        return adapter
+
+    def add_plasma_mhd(
+        self,
+        name: str,
+        cells: int = 48,
+        length: Any = 1.0,
+        mode: str = "alfven",
+        bx: Any = 0.75,
+        eta: Any = 0.0,
+    ):
+        """Attach a 1D conservative ideal/resistive MHD plasma solver (`MHD1D`)."""
+        adapter = _PlasmaMHDAdapter(
+            name=name,
+            cells=int(cells),
+            length=_num(length, 1.0),
+            mode=str(mode),
+            bx=_num(bx, 0.75),
+            eta=_num(eta, 0.0),
+        )
+        self._general_solvers[name] = adapter
+        return adapter
+
+    def add_vlasov_plasma(
+        self,
+        name: str,
+        nx: int = 24,
+        nv: int = 24,
+        length: Any = 12.566370614359172,
+        mode: str = "landau",
+    ):
+        """Attach a 1D1V semi-Lagrangian Vlasov-Poisson kinetic plasma solver (`VlasovPoisson1D`)."""
+        adapter = _VlasovPlasmaAdapter(
+            name=name,
+            nx=int(nx),
+            nv=int(nv),
+            length=_num(length, 4.0 * math.pi),
+            mode=str(mode),
+        )
+        self._general_solvers[name] = adapter
+        return adapter
+
+    def add_bridge(
+        self,
+        name: str,
+        kind: str = "spring_wave",
+        n_discrete: int = 24,
+        length: Any = 1.0,
+        mode: int = 3,
+        coupling_mode: str = "two_way",
+    ):
+        """Attach a Discrete <-> Continuous physics bridge with discrepancy & dispersion audit."""
+        adapter = _BridgeAdapter(
+            name=name,
+            bridge_kind=str(kind),
+            n_discrete=int(n_discrete),
+            length=_num(length, 1.0),
+            mode=int(mode),
+            two_way=str(coupling_mode) != "one_way",
+        )
+        self._general_solvers[name] = adapter
+        return adapter
+
+    def add_microphone(
+        self,
+        name: str,
+        target: str = "Room",
+        x: Any = 0.65,
+        y: Any = 0.5,
+        z: Any = 0.5,
+        sample_rate: int = 44100,
+    ):
+        """Attach a virtual microphone probe to an acoustic solver for calibrated PCM WAV export."""
+        adapter = _MicrophoneAdapter(
+            name=name,
+            scene=self,
+            target=str(target),
+            x=_num(x, 0.65),
+            y=_num(y, 0.5),
+            z=_num(z, 0.5),
+            sample_rate=int(sample_rate),
+        )
+        self._general_solvers[name] = adapter
+        return adapter
+
+    def add_coupling(
+        self,
+        name: str,
+        source: str = "",
+        target: str = "",
+        mode: str = "two_way",
+        strength: Any = 0.05,
+        limit_name: str = "",
+        model_error: Any = 0.0,
+    ):
+        """Attach a two-way (default) or opt-in labelled one-way multi-physics coupling."""
+        adapter = _CouplingAdapter(
+            name=name,
+            scene=self,
+            source=str(source),
+            target=str(target),
+            mode=str(mode),
+            strength=_num(strength, 0.05),
+            limit_name=str(limit_name),
+            model_error=_num(model_error, 0.0),
         )
         self._general_solvers[name] = adapter
         return adapter

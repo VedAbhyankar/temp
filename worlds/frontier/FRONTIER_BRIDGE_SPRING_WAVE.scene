@@ -1,0 +1,15 @@
+scene "Discrete Spring Lattice vs Continuum Wave PDE Bridge"
+tier 10
+axes 1
+step 0.001 s
+stop at 0.05 s
+
+bridge ChainToWave
+  kind spring_wave
+  n_discrete 24
+  length 1.0
+  mode 4
+
+ask l2_discrepancy = ChainToWave.discrepancy
+ask brillouin_error = ChainToWave.dispersion_error
+ask chain_energy = ChainToWave.energy

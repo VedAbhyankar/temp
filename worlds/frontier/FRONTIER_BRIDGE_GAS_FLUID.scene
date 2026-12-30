@@ -1,0 +1,13 @@
+scene "Discrete Molecular Gas vs Continuum Navier-Stokes Bridge"
+tier 10
+axes 2
+step 0.01 s
+stop at 0.12 s
+
+bridge GasToFluid
+  kind gas_fluid
+  n_discrete 48
+  length 1.0
+
+ask vel_discrepancy = GasToFluid.discrepancy
+ask knudsen_number = GasToFluid.knudsen

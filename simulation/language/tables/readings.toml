@@ -371,3 +371,163 @@ dimension = {}
 angle = 0
 tier = "10"
 source = "simulation/mixins/general_solvers.py:_BSSNSpacetimeAdapter.reading (BSSN Hamiltonian constraint L2 norm)"
+
+[[reading]]
+owner = "field"
+member = "purity"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_LindbladAdapter.reading (open quantum density-matrix purity Tr(rho^2))"
+
+[[reading]]
+owner = "field"
+member = "entropy"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_LindbladAdapter.reading (von Neumann entropy -Tr(rho ln rho))"
+
+[[reading]]
+owner = "field"
+member = "bloch_x"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_LindbladAdapter.reading (Bloch vector x component)"
+
+[[reading]]
+owner = "field"
+member = "bloch_y"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_LindbladAdapter.reading (Bloch vector y component)"
+
+[[reading]]
+owner = "field"
+member = "bloch_z"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_LindbladAdapter.reading (Bloch vector z component)"
+
+[[reading]]
+owner = "field"
+member = "p_speed"
+shape = "quantity"
+axes = false
+dimension = { length = 1, time = -1 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ElasticSolidAdapter.reading (compressional P-wave speed)"
+
+[[reading]]
+owner = "field"
+member = "s_speed"
+shape = "quantity"
+axes = false
+dimension = { length = 1, time = -1 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ElasticSolidAdapter.reading (shear S-wave speed)"
+
+[[reading]]
+owner = "field"
+member = "magnetic_energy"
+shape = "quantity"
+axes = false
+dimension = { mass = 1, length = 2, time = -2 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_PlasmaMHDAdapter.reading (MHD magnetic field energy)"
+
+[[reading]]
+owner = "field"
+member = "electric_energy"
+shape = "quantity"
+axes = false
+dimension = { mass = 1, length = 2, time = -2 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_VlasovPlasmaAdapter.reading (Vlasov-Poisson electrostatic field energy)"
+
+[[reading]]
+owner = "field"
+member = "kinetic_energy"
+shape = "quantity"
+axes = false
+dimension = { mass = 1, length = 2, time = -2 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_VlasovPlasmaAdapter.reading (Vlasov-Poisson particle kinetic energy)"
+
+[[reading]]
+owner = "field"
+member = "discrepancy"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_BridgeAdapter.reading (discrete vs continuous discrepancy norm)"
+
+[[reading]]
+owner = "field"
+member = "dispersion_error"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_BridgeAdapter.reading (lattice vs continuum Brillouin dispersion discrepancy)"
+
+[[reading]]
+owner = "field"
+member = "knudsen"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_BridgeAdapter.reading (molecular gas Knudsen number)"
+
+[[reading]]
+owner = "field"
+member = "model_error"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_CouplingAdapter.reading (omitted back-reaction or continuum model error)"
+
+[[reading]]
+owner = "field"
+member = "peak_pressure"
+shape = "quantity"
+axes = false
+dimension = { mass = 1, length = -1, time = -2 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_MicrophoneAdapter.reading (peak acoustic pressure at virtual microphone)"
+
+[[reading]]
+owner = "field"
+member = "rms_pressure"
+shape = "quantity"
+axes = false
+dimension = { mass = 1, length = -1, time = -2 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_MicrophoneAdapter.reading (RMS acoustic pressure at virtual microphone)"

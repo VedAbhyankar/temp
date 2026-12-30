@@ -35,12 +35,28 @@ from simulation.api.server import decode_pes1_stream, encode_pes1_stream
 from simulation.api.sweep import SweepPoint, SweepReport, sweep_scene
 from simulation.api.verifier import CandidateScore, score_scene_candidate
 from simulation.observables.audio import resample_signal, sonify_probe, sonify_scene, write_wav
-from simulation.solvers.acoustics import AcousticTerm, AcousticWave1D, AcousticWave2D
+from simulation.solvers.acoustics import (
+    AcousticTerm,
+    AcousticWave1D,
+    AcousticWave2D,
+    AcousticWave3D,
+    VibroAcousticCouplingTerm,
+)
+from simulation.solvers.bridges import (
+    ChargeMaxwellPICBridge,
+    GasFluidBridge,
+    LatticeFieldBridge,
+    SpringWaveBridge,
+)
 from simulation.solvers.dirac import DiracWave1D, PauliSpinSolver
 from simulation.solvers.eigen_solver import EigenSolver1D, helium_hartree_fock, radial_bound_states
+from simulation.solvers.elasticity import ElasticSolid2D, ElasticSolidTerm
 from simulation.solvers.field_equation import FieldEquations
 from simulation.solvers.fluid_projection import FluidProjection2D
 from simulation.solvers.gauge_ensemble import GaugeEnsemble, GaugeHiggsEnsemble
+from simulation.solvers.lindblad import LindbladSolver, LindbladTerm, qubit_lindblad
+from simulation.solvers.maxwell_fdtd import MaxwellFDTD2D, MaxwellFDTD3D, MaxwellFDTDTerm
+from simulation.solvers.plasma import MHD1D, PlasmaTerm, VlasovPoisson1D
 from simulation.solvers.qft_rg import (
     casimir_vacuum_energy,
     integrate_cross_section,
@@ -48,7 +64,13 @@ from simulation.solvers.qft_rg import (
     qed_beta,
     run_rg_flow,
 )
-from simulation.solvers.quantum import QuantumWave1D, QuantumWave2D
+from simulation.solvers.quantum import (
+    GrossPitaevskii1D,
+    GrossPitaevskii2D,
+    QuantumWave1D,
+    QuantumWave2D,
+    QuantumWave3D,
+)
 from simulation.solvers.spacetime_evolved import Evolved, EvolvedAMR, EvolvedMatter
 from simulation.solvers.state import (
     ActionTerm,
@@ -101,6 +123,23 @@ __all__ = [
     "AcousticTerm",
     "AcousticWave1D",
     "AcousticWave2D",
+    "AcousticWave3D",
+    "VibroAcousticCouplingTerm",
+    "SpringWaveBridge",
+    "GasFluidBridge",
+    "LatticeFieldBridge",
+    "ChargeMaxwellPICBridge",
+    "MaxwellFDTD2D",
+    "MaxwellFDTD3D",
+    "MaxwellFDTDTerm",
+    "LindbladSolver",
+    "LindbladTerm",
+    "qubit_lindblad",
+    "ElasticSolid2D",
+    "ElasticSolidTerm",
+    "MHD1D",
+    "VlasovPoisson1D",
+    "PlasmaTerm",
     "DiracWave1D",
     "PauliSpinSolver",
     "EigenSolver1D",
@@ -125,6 +164,9 @@ __all__ = [
     "SpacetimeTerm",
     "QuantumWave1D",
     "QuantumWave2D",
+    "QuantumWave3D",
+    "GrossPitaevskii1D",
+    "GrossPitaevskii2D",
     "FieldEquations",
     "GaugeEnsemble",
     "GaugeHiggsEnsemble",

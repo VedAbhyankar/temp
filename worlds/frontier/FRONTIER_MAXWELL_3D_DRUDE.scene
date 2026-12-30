@@ -1,0 +1,19 @@
+scene "3D Yee Maxwell FDTD with Drude Dispersion"
+tier 10
+axes 3
+step 0.03 s
+stop at 0.3 s
+
+maxwell_fdtd CavityEM
+  nx 8
+  ny 8
+  nz 8
+  length 1.0
+  eps_r 1.5
+  omega_p 1.2
+  gamma_d 0.3
+  boundary periodic
+  amplitude 1.0
+
+ask em_energy = CavityEM.energy
+ask wave_speed = CavityEM.max_speed

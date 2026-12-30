@@ -1,0 +1,14 @@
+scene "Two-Way Discrete Charge to Maxwell FDTD PIC Bridge"
+tier 10
+axes 2
+step 0.02 s
+stop at 0.3 s
+
+bridge ChargeEM
+  kind charge_pic
+  n_discrete 16
+  length 2.0
+  coupling_mode two_way
+
+ask pic_energy = ChargeEM.energy
+ask pic_model_err = ChargeEM.model_error

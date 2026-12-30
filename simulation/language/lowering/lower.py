@@ -557,7 +557,26 @@ class _Lowering:
         """Whether a name is a `field`, `gauge`, or general-solver field construct row (annex C)."""
         return any(
             self._is_row(name, w)
-            for w in ("field", "gauge", "fluid_box", "acoustic_box", "dirac_field", "eigen_well", "rg_flow", "bssn_spacetime")
+            for w in (
+                "field",
+                "gauge",
+                "fluid_box",
+                "acoustic_box",
+                "acoustic_3d",
+                "maxwell_fdtd",
+                "gpe_field",
+                "lindblad_system",
+                "elastic_solid",
+                "plasma_mhd",
+                "vlasov_plasma",
+                "dirac_field",
+                "eigen_well",
+                "rg_flow",
+                "bssn_spacetime",
+                "bridge",
+                "microphone",
+                "couple",
+            )
         )
 
     def _is_row(self, name, word) -> bool:
@@ -639,16 +658,42 @@ class _Lowering:
         if len(items) != 1:
             raise NotLowered(f"bend {alt.assumption.text}: its value is not one item")
         item = items[0]
-        if item.expression is None:
+        at_time_arg = None
+        if item.expression is not None:
+            # Support mid-run `bend A<t>.<n> <value> at <time>` where `<value> at <time>` parsed as Postfix
+            unary = item.expression.first.first if (not item.expression.rest and not item.expression.first.rest) else None
+            power = unary.operand if (unary is not None and unary.minus is None and isinstance(unary.operand, S.Power)) else None
+            pf = power.base if (power is not None and power.exponent is None and isinstance(power.base, S.Postfix)) else None
+            if pf is not None and pf.sample is not None and pf.sample.keyword.text == "at":
+                moment = pf.sample.moment
+                t_pf = S.Postfix(primary=moment.primary, reading=moment.reading, sample=None, comments=(), span=moment.span)
+                t_out = evaluate.expression(statements._as_expr(t_pf), file=self.file, sources=self.sources, env=self.env)
+                at_time_arg = F.Argument(self._value(t_out), self._slice(moment.span), self._span_text(moment.span))
+                if pf.primary.name is not None and not pf.reading.steps:
+                    word_txt = pf.primary.name.text
+                    bend = stance._bends().get(alt.assumption.text)
+                    value = F.Word(stance.choice_of(bend, word_txt) or word_txt) if (bend is not None and bend.kind == "choice") else F.Word(word_txt)
+                    cause = word_txt
+                else:
+                    val_pf = S.Postfix(primary=pf.primary, reading=pf.reading, sample=None, comments=(), span=pf.primary.span)
+                    val_out = evaluate.expression(statements._as_expr(val_pf), file=self.file, sources=self.sources, env=self.env)
+                    cause = self._slice(pf.primary.span)
+                    value = self._value(val_out, count=bool(_INTEGER.fullmatch(cause)))
+                args = {
+                    "at_time": at_time_arg,
+                    "assumption_id": F.Argument(F.Text(alt.assumption.text)),
+                    "value": F.Argument(value, cause, self._span_text(pf.primary.span)),
+                }
+                return _Pending(F.Call("schedule_bend", 2, "bend", span, args), 2, GROUP_OF_PHASE[2], index, refers=_refs(args))
+            outcome = evaluate.expression(item.expression, file=self.file, sources=self.sources, env=self.env)
+            cause = self._slice(item.span)
+            value = self._value(outcome, count=bool(_INTEGER.fullmatch(cause)))
+        else:
             value = F.Word(self._item_text(item)) if item.word is not None else F.Switch(item.connective.text == "on")
             bend = stance._bends().get(alt.assumption.text)
             if isinstance(value, F.Word) and bend is not None and bend.kind == "choice":  # decision A8.5: `_` is a space
                 value = F.Word(stance.choice_of(bend, value.word) or value.word)
             cause = None
-        else:
-            outcome = evaluate.expression(item.expression, file=self.file, sources=self.sources, env=self.env)
-            cause = self._slice(item.span)
-            value = self._value(outcome, count=bool(_INTEGER.fullmatch(cause)))
         args = {"assumption_id": F.Argument(F.Text(alt.assumption.text)),
                 "value": F.Argument(value, cause, self._span_text(item.span))}
         return self._bend_pending(alt, span, args, index)

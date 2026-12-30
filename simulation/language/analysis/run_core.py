@@ -46,10 +46,20 @@ NAMED_BY_THEIR_NAME = {
 GENERAL_SOLVER_FIELDS = (
     "add_fluid_box",
     "add_acoustic_box",
+    "add_acoustic_3d",
+    "add_maxwell_fdtd",
+    "add_gpe_field",
+    "add_lindblad_system",
+    "add_elastic_solid",
+    "add_plasma_mhd",
+    "add_vlasov_plasma",
     "add_dirac_field",
     "add_eigen_well",
     "add_rg_flow",
     "add_bssn_spacetime",
+    "add_bridge",
+    "add_microphone",
+    "add_coupling",
 )
 _SPAN = re.compile(r"^(.+):(\d+):(\d+)-(\d+)$")
 

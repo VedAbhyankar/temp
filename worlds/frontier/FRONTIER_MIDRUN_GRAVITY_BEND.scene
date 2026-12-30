@@ -1,0 +1,22 @@
+scene "Mid-Run Gravity Power-Law Bend from Inverse-Square to Inverse-Cube"
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.01 s
+stop at 3.0 s
+
+body Star
+  mass 1.0e11 kg
+  place (0 m, 0 m)
+  velocity (0 m/s, 0 m/s)
+
+body Probe
+  mass 1.0 kg
+  place (10 m, 0 m)
+  velocity (0 m/s, 0.817 m/s)
+
+bend A5.3 3 at 1.5 s
+
+ask final_x = Probe.x at 3.0 s
+ask final_y = Probe.y at 3.0 s

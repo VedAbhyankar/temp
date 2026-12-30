@@ -224,6 +224,24 @@ class Tiers:
         if bend.kind == "per axis":
             return  # undecided: the per-axis form is not read yet (see the report)
         text = _text(self.lines, statement.phrase.span)
+        # Allow optional mid-run schedule `bend A<t>.<n> <value> at <time>` (A0.43 forbids A1.14 mid-run)
+        if " at " in text:
+            val_part, time_part = text.rsplit(" at ", 1)
+            if key == "A1.14":
+                self.error(
+                    "E504", _err_span(self.file, self.lines, statement.phrase.span),
+                    "A1.14 (axes count) cannot be bent mid-run.",
+                    "set A1.14 before the run without an `at <time>` schedule.",
+                )
+                return
+            if not _QUANTITY.fullmatch(time_part.strip()):
+                self.error(
+                    "E504", _err_span(self.file, self.lines, statement.phrase.span),
+                    f"scheduled bend time must be a quantity in s; found {time_part.strip()!r}.",
+                    "write `bend A5.3 3 at 1.5 s`.",
+                )
+                return
+            text = val_part.strip()
         if not self._fits(bend, text):
             form = self._form(bend)
             self.error(

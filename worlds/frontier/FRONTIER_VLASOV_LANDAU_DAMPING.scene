@@ -1,0 +1,15 @@
+scene "1D1V Vlasov-Poisson Kinetic Landau Damping"
+tier 10
+axes 2
+step 0.1 s
+stop at 2.0 s
+
+vlasov_plasma Landau
+  nx 20
+  nv 20
+  length 12.566370614359172
+  mode landau
+
+ask elec_energy = Landau.electric_energy
+ask kin_energy = Landau.kinetic_energy
+ask tot_energy = Landau.energy
