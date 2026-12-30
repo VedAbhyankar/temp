@@ -207,12 +207,14 @@ def record(make_scene, film, out, log=print):
     length in seconds."""
     application()
     out = Path(out)
-    (out / "stills").mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     fps, size = film["fps"], tuple(film["size"])
     title = film.get("title")
     context = {"size": size, "fps": fps, "clock_end": clock_end(film), "film_seconds": film_length(film),
                "title": title}  # fmt: skip
     marks = {round(t * fps): t for t in film.get("stills", [])}
+    if marks:
+        (out / "stills").mkdir(parents=True, exist_ok=True)
     scene = make_scene()
     audio_path = film.get("audio")
     pipe = _pipe(out / "film.mp4", fps, size, audio_path=audio_path)

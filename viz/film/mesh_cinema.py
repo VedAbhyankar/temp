@@ -1040,7 +1040,9 @@ def record(make_scene, film, out, log=print):
         QGuiApplication([])
 
     out = Path(out)
-    (out / "stills").mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
+    if film.get("stills"):
+        (out / "stills").mkdir(parents=True, exist_ok=True)
     fps = int(film["fps"])
     width, height = tuple(film["size"])
     title = film.get("title") or "Physics Engine Simulation"

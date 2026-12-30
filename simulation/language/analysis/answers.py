@@ -223,6 +223,9 @@ def _value(run, question):
     if kind == "at_each":
         return [_hull(run, of, _span_of(o), o) for o in _occurrences(run, args["event"].name)], label
     if kind == "extreme":
+        body = _body_id(run, of.body)
+        if hasattr(body, "system") and hasattr(body, "coordinate") and isinstance(body.system, str):
+            label = "estimated"
         return _extreme(run, of, args["kind"].word), label
     raise TypeError(f"a question of the kind {kind!r} is not answered here (W6 to W9)")
 
@@ -632,10 +635,38 @@ def _envelope(pieces, role):
     return Quantity.from_ends(min(max(nominal, lower), upper), lower, upper, dimension)
 
 
+def _action_extreme(run, part, component, kind):
+    """The extreme (max or min) of an action-world particle or coordinate across its recorded history."""
+    record = run.scene.lagrangian_component().get(part.system)
+    system, history = record.system, record.history
+    if not history:
+        raise _Cannot("the action world has no states")
+    if part.index is not None and component.role == "a":
+        raise _Cannot("an action world's particle is read by its place and its velocity; its acceleration is not read")
+    sign = 1.0 if kind == "max" else -1.0
+    best_val = None
+    for _moment, phase, _h in history:
+        st = system.to_state(phase)
+        q = [_float(x) for x in st.q]
+        q_dot = [_float(x) for x in st.q_dot]
+        val = _action_reading(system, part, component, q, q_dot, _float(st.t))
+        if best_val is None or sign * val > sign * best_val:
+            best_val = val
+    if part.coordinate is not None:
+        dimension = system.coordinates.dimensions[part.coordinate]
+        dimension = dimension / SECOND if component.role == "v" else dimension
+    else:
+        dimension = ROLES[component.role][0]
+    return Quantity(best_val, dimension, 0.0)
+
+
 def _extreme(run, component, kind):
     """The extreme of a reading over the run: each step's extreme, then the extreme of those (W6)."""
     if kind not in ("max", "min"):
         raise ValueError(f"an extreme is max or min, not {kind!r}")
+    body = _body_id(run, component.body)
+    if hasattr(body, "system") and hasattr(body, "coordinate") and isinstance(body.system, str):
+        return _action_extreme(run, body, component, kind)
     times, rows = _samples(run, component)
     _end_of_run(run, times)
     sign = 1.0 if kind == "max" else -1.0

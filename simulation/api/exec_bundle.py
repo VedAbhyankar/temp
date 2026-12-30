@@ -220,11 +220,13 @@ def phase_svg(
     file: str = "<inline>.scene",
     folder: Path | None = None,
     pairs: list[str] | None = None,
+    pre_checked: Any = None,
+    pre_ran: Any = None,
 ) -> dict[str, Any]:
     """Always generate a Phase-Space SVG for `source`, emitting a diagnostic fault diagram on failure."""
     stem = Path(file).stem or "world"
     sources_map = {file: tuple(source.split("\n"))}
-    checked = lang_pipeline.check(source, file=file, folder=folder)
+    checked = pre_checked if pre_checked is not None else lang_pipeline.check(source, file=file, folder=folder)
     if checked.errors or checked.form is None:
         err_txt = (
             lang_errors.format_report(checked.errors, checked.sources or sources_map)
@@ -247,7 +249,7 @@ def phase_svg(
         return {"ok": False, "stage": stage, "panels": 0, "svg": svg, "error": err_txt}
 
     title = checked.form.header["title"].text if "title" in checked.form.header else stem
-    ran = lang_run.run(checked.form, scene_factory=phase_diagram.figure_scene)
+    ran = pre_ran if pre_ran is not None else lang_run.run(checked.form, scene_factory=phase_diagram.figure_scene)
     if not ran.ok:
         err_txt = lang_errors.format_report(ran.errors, sources_map)
         svg = phase_diagram.diagnostic_fault_svg(f"{stem}: runtime fault", "run", err_txt.splitlines())
@@ -879,19 +881,21 @@ def solve_and_bundle(
 
     checked_full = lang_pipeline.check(source, file=file, folder=folder)
     run_res = sdk.run_scene(source, file=file, folder=folder)
-    phase_res = phase_svg(source, file=file, folder=folder)
     princ_res = sdk.inspect_principles(source, file=file, folder=folder)
 
-    # Extract trajectory frames and optional virtual microphone WAV via the checked/ran reference scene when ok
+    # Single reference execution feeds BOTH phase_svg AND trajectory/video_input/microphone extraction
     frames: list[Any] = []
     ran_scene: Any = None
     wav_path: Path | None = None
+    ran_obj: Any = None
     if run_res.ok and checked_full.form is not None:
-        ran = lang_run.run(checked_full.form)
-        if ran.ok and getattr(ran, "scene", None) is not None:
-            ran_scene = ran.scene
-            frames = _extract_from_reference(ran, max_frames=max_frames)
+        ran_obj = lang_run.run(checked_full.form, scene_factory=phase_diagram.figure_scene)
+        if ran_obj.ok and getattr(ran_obj, "scene", None) is not None:
+            ran_scene = ran_obj.scene
+            frames = _extract_from_reference(ran_obj, max_frames=max_frames)
             wav_path = audio_mod.export_scene_microphone_wav(ran_scene, out / "microphone.wav", duration=2.0)
+
+    phase_res = phase_svg(source, file=file, folder=folder, pre_checked=checked_full, pre_ran=ran_obj)
 
     # Verbose compiler stages 01..07 (ON by default)
     stage_files: dict[str, str | None] = {}

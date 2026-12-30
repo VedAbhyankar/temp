@@ -99,8 +99,7 @@ def _is_field3d(film):
 
 
 def _with_overrides(form, film, seconds=None, fps=None, size=None):
-    """The command line's film time, frame rate and size over the film's. A program with no film statements gets
-    the default film, one plane shot over the whole run, with stills at 0.6 s, in the middle and 0.6 s before the end."""
+    """The command line's film time, frame rate and size over the film's. Stills are written only when requested."""
     if fps is not None:
         film["fps"] = fps
     if size is not None:
@@ -108,9 +107,6 @@ def _with_overrides(form, film, seconds=None, fps=None, size=None):
     default = form.film is None or not form.film.shots
     if default and seconds is not None:
         film["shots"][0]["seconds"] = float(seconds)
-    if default and not film["stills"]:
-        total = sum(shot["seconds"] for shot in film["shots"])
-        film["stills"] = [0.6, 0.5 * total, total - 0.6]  # clear of the fades at the shot's two ends
     return film
 
 
