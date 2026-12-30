@@ -78,6 +78,11 @@ Geiger and Marsden (1913) measured alpha counts across angles from 5° to 150°�
 
 ## Nuclear binding and the semi-empirical mass formula {#sec:semf}
 
+::: figure nuclear-binding-curve
+{{svg:ch35.binding_energy_curve}}
+Binding energy per nucleon B(A, Z*)/A along the valley of stability from the Bethe–Weizsäcker liquid-drop formula beside atomic-mass evaluation benchmarks, peaking near iron-56.
+:::
+
 Precision mass spectrometry (AME 2020) shows that every bound nucleus of Z protons and N = A − Z neutrons has a smaller rest mass M_nuc(Z, A) than the sum of its separated constituents. That mass defect defines the *nuclear binding energy*
 
 B(Z, A) = [Z m_p + N m_n − M_nuc(Z, A)] c² = [Z M(¹H) + N m_n − M_atom(Z, A)] c²,

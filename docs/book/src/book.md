@@ -107,6 +107,19 @@ Light that comes in quanta, matter that comes as waves, atoms, spin, nuclei, rel
 - Chapter 36. Relativistic electrons and quantum fields
 - Chapter 37. The expanding universe and the stars
 
+## Part X. Continua, condensed matter, gauge fields, and the frontier
+
+Solids and seismic waves, plasmas and magnetohydrodynamics, phonons and electronic bands, statistical field theory and renormalization, open quantum dynamics, non-Abelian gauge theory, black-hole thermodynamics and numerical relativity, and precision cosmology.
+
+- Chapter 38. Continuum elasticity and seismic waves
+- Chapter 39. Plasma physics and magnetohydrodynamics
+- Chapter 40. Condensed matter and solid-state physics
+- Chapter 41. Statistical field theory and renormalization
+- Chapter 42. Open quantum systems and quantum information
+- Chapter 43. Non-Abelian gauge theory and electroweak unification
+- Chapter 44. Black-hole thermodynamics and numerical relativity
+- Chapter 45. Modern precision cosmology
+
 ## Epilogue
 
 - Epilogue. What lies beyond

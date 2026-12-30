@@ -89,6 +89,11 @@ The extra positive term ħ² l(l + 1) / (2 μ r²) is the quantum centrifugal ba
 
 ## Exact solution of the radial Coulomb equation {#sec:hydrogen-spectrum}
 
+::: figure hydrogen-radial-densities
+{{svg:ch33.hydrogen_radial_densities}}
+Numerical radial probability densities Pₙₗ(r) = |uₙₗ(r)|² for the 1s, 2s, and 2p hydrogen bound states, showing the single radial node of 2s and centrifugal suppression of 2p near r = 0.
+:::
+
 We now solve {{num:eq:radial}} step by step using the Frobenius power-series method, showing every algebraic step that forces energy quantization and the exact n² degeneracy.
 
 ::: proof Exact discrete spectrum of hydrogen and its n² degeneracy

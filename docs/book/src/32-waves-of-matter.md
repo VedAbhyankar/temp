@@ -215,6 +215,11 @@ Look at the physical meaning of {{num:eq:spread}}: a free packet spreads at the 
 
 ## Stationary states and the harmonic oscillator {#sec:oscillator}
 
+::: figure harmonic-eigenstates
+{{svg:ch32.harmonic_eigenfunctions}}
+The lowest three harmonic oscillator eigenfunctions computed by numerical Sturm–Liouville diagonalization, offset vertically by their eigenvalues Eₙ / ħω = n + ½.
+:::
+
 When V(x) does not depend on time, we look for separable solutions ψ(x, t) = φ(x) T(t). Substituting into {{num:eq:tdse}} and dividing by φ(x) T(t) gives
 
 i ħ (T'(t) / T(t)) = [−(ħ² / (2 m)) φ''(x) + V(x) φ(x)] / φ(x).
@@ -327,6 +332,11 @@ Look at the two extreme limits of this exact identity:
 - If the detector reliably records which slit the electron took, then |χ₁⟩ and |χ₂⟩ must be orthogonal (⟨χ₁, χ₂⟩ = 0), forcing V = 0! The cross term vanishes identically, leaving the classical incoherent sum P_det(y) = |ψ₁|² + |ψ₂|² = 2 A². Interference is not erased by a clumsy mechanical "kick" alone; it disappears whenever path information becomes correlated with orthogonal states of the environment, even if no human ever reads the record.
 
 ## Potential wells, rectangular-barrier tunneling, and WKB quantization {#sec:tunneling}
+
+::: figure square-barrier-tunneling
+{{svg:ch32.barrier_tunneling}}
+A Gaussian matter wavepacket scattering from a finite square potential barrier under unitary Crank–Nicolson time evolution, dividing into reflected and transmitted components while preserving ∫|ψ|² dx = 1.
+:::
 
 In classical mechanics a particle of energy E is strictly forbidden from entering any region where V(x) > E, because kinetic energy ½ m v² = E − V(x) cannot be negative. In wave mechanics, the time-independent Schrödinger equation {{num:eq:tise}} simply flips the sign of φ''(x) / φ(x): where E > V(x), φ'' has the opposite sign to φ and the wavefunction oscillates sinusoidally; where E < V(x), φ'' has the same sign as φ and the wavefunction decays or grows exponentially. That single sign change governs every quantum dot, semiconductor heterostructure, scanning tunneling microscope, and radioactive α-decay in nature.
 

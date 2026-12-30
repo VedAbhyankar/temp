@@ -129,6 +129,11 @@ The ratio l_th / (λ/2) is 3.3 × 10⁻⁴: heat diffuses less than one three-th
 
 ## d'Alembert's solution and wave propagation {#sec:dalembert}
 
+::: figure acoustic-pulse-fdtd
+{{svg:ch30.acoustic_pulse_propagation}}
+A Gaussian pressure pulse at rest in a rigid 2 m duct splits into two counter-propagating acoustic fronts at c = 343 m/s, integrated by the pure-Python staggered FDTD solver.
+:::
+
 In one spatial dimension, the acoustic wave equation reduces to
 
 ∂²p'/∂t² − c² ∂²p'/∂x² = 0.  {#eq:wave-1d}
@@ -188,6 +193,11 @@ p'(x, t) = ½ [P₀(x − c t) + P₀(x + c t)] + (1/(2 c)) ∫_{x−ct}^{x+ct} 
 Two physical consequences leap straight out of {{num:eq:dalembert-ivp}}. First, if an initial localized pressure bump P₀(x) is released from rest (Q₀ = 0), it splits symmetrically into two half-height pulses moving in opposite directions at speed c. Second, the pressure at (x, t) depends solely on initial data inside the closed interval [x − c t, x + c t], called the *domain of dependence* of (x, t). No acoustic signal can outrun speed c, in stark contrast to the diffusion equation of {{ref:ch:29}}, whose Gaussian kernel responds instantaneously at arbitrarily large distances.
 
 ## Acoustic energy balance, impedance, and pipe modes {#sec:impedance}
+
+::: figure organ-pipe-modes
+{{svg:ch30.standing_modes_organ_pipe}}
+Normalized standing pressure profiles for closed (rigid-end, cosine) and open (zero-excess-pressure, sine) acoustic pipes.
+:::
 
 The coupled first-order system {{num:eq:ac-p}}–{{num:eq:ac-u}} obeys an exact local conservation law for mechanical energy. Take the dot product of {{num:eq:ac-u}} with u and multiply {{num:eq:ac-p}} by p' / (ρ₀ c²):
 

@@ -4,6 +4,11 @@ Gravity governed the opening chapters on planets and falling stones; it governs 
 
 ## The Friedmann–Lemaître equations and the Hubble tension {#sec:friedmann}
 
+::: figure friedmann-scale-factors
+{{svg:ch37.friedmann_scale_factors}}
+Numerical RK4 Friedmann expansion histories a(H₀ t) comparing flat Planck ΛCDM against Einstein–de Sitter matter-dominated and radiation-dominated universes.
+:::
+
 On scales above ~100 Mpc, galaxy surveys and the 2.725 K cosmic microwave background reveal a universe that is spatially homogeneous (the same at every place) and isotropic (the same in every direction). The most general spacetime metric with those symmetries is the Friedmann–Lemaître–Robertson–Walker (FLRW) line element,
 
 ds² = −c² dt² + a(t)² [dr² / (1 − k r²) + r² (dθ² + sin² θ dφ²)],  {#eq:flrw}

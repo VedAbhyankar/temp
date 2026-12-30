@@ -46,6 +46,11 @@ so that μ_{s,z} = ∓2 (e / (2 m_e)) (ħ / 2) = ∓μ_B. Why the factor g_s = 2
 
 ## Pauli algebra and Bloch precession {#sec:pauli}
 
+::: figure larmor-precession
+{{svg:ch34.larmor_spin_precession}}
+Exact unitary Larmor precession of the transverse spin expectations ⟨σₓ(t)⟩ and ⟨σᵧ(t)⟩ in a uniform field B_z, computed by the pure-Python Pauli spin integrator.
+:::
+
 Because a measurement of S_z on an electron yields only two outcomes, +ħ/2 and −ħ/2, its spin state lives in the two-dimensional complex Hilbert space ℂ². Choose an orthonormal basis of eigenstates of Ŝ_z:
 
 |↑⟩ = (1, 0)ᵀ,   |↓⟩ = (0, 1)ᵀ,
@@ -149,6 +154,11 @@ Taking the dot product with 𝐧 gives ½ d|𝐧|²/dt = 𝐧 · (𝐧 × 𝛚) 
 :::
 
 ## Entanglement and Bell's inequality {#sec:bell}
+
+::: figure chsh-bell-violation
+{{svg:ch34.chsh_bell_curve}}
+The quantum singlet CHSH parameter |S(θ)| against the classical local hidden-variable bound |S| ≤ 2, reaching the Tsirelson peak 2√2 ≈ 2.828 at θ = 45°.
+:::
 
 The state space of two spin-½ particles is the four-dimensional tensor product space ℂ² ⊗ ℂ², spanned by the four computational basis states |↑↑⟩, |↑↓⟩, |↓↑⟩, and |↓↓⟩. A *product state* has the factorized form |χ_A⟩ ⊗ |χ_B⟩, in which each particle possesses its own definite Bloch vector independent of the other. Almost all states in ℂ² ⊗ ℂ², however, cannot be written as any single tensor product; they are *entangled*.
 

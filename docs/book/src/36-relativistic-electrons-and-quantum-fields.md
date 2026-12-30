@@ -30,6 +30,11 @@ Whenever E = −√(p² c² + m² c⁴) < 0, the density ρ_KG is negative. Late
 
 ## The Dirac equation, Clifford algebra, and g = 2 {#sec:dirac}
 
+::: figure dirac-klein-step
+{{svg:ch36.dirac_klein_packet}}
+A 1 + 1D relativistic Dirac spinor wavepacket incident on a supercritical potential step V₀ = 4.5 m c² > 2 m c², demonstrating Klein transmission via negative-energy hole states.
+:::
+
 To keep the equation first order in ∂_t (so that the continuity density stays quadratic in ψ without time derivatives) while restoring Lorentz symmetry between time and space, the Hamiltonian must also be first order in the momentum operator 𝐩̂ = −i ħ ∇. Dirac postulated the linear matrix Hamiltonian
 
 i ħ ∂ψ/∂t = Ĥ_D ψ = (c 𝛂 · 𝐩̂ + β m c²) ψ = (c α₁ p̂_x + c α₂ p̂_y + c α₃ p̂_z + β m c²) ψ,  {#eq:dirac}
@@ -243,6 +248,11 @@ a_ℓ^{(1)} = α / (2 π) = 0.001 161 41.
 For the heavier muon, higher-mass virtual particles contribute more strongly through hadronic vacuum polarization and electroweak loops. The Fermilab Muon g − 2 collaboration (Aguillard et al. 2023) measured a_μ = 0.001 165 920 55 ± 2.4 × 10⁻¹⁰ (0.20 ppm), separating Schwinger's 1-loop prediction by 1.9 × 10⁴ σ and testing quantum field theory to ten significant digits.
 
 ## Renormalization-group running: QED screening, QCD asymptotic freedom, and the Higgs {#sec:rg}
+
+::: figure qcd-asymptotic-freedom
+{{svg:ch36.qcd_running_coupling}}
+Two-loop QCD running coupling αₛ(μ) integrated numerically from the Z-boson mass scale M_Z = 91.1876 GeV, showing asymptotic freedom at high energy and infrared growth toward the confinement scale.
+:::
 
 In classical electrodynamics, the elementary charge e is a fixed constant independent of the distance at which it is measured. In quantum field theory, the vacuum acts as a polarizable medium teeming with virtual particle–antiparticle pairs. Probing a bare charge at higher momentum transfer μ (shorter distance r ~ ħ / μ) penetrates closer inside its screening cloud and measures a scale-dependent *running coupling* α(μ).
 

@@ -336,8 +336,8 @@ def draw(painter, scene, shot, context):
             return
 
         if kind == "dirac_field":
-            up = [abs(z) ** 2 for z in sol.psi_up] if hasattr(sol, "psi_up") else []
-            dn = [abs(z) ** 2 for z in sol.psi_dn] if hasattr(sol, "psi_dn") else []
+            up = [abs(z) ** 2 for z in sol.psi1] if hasattr(sol, "psi1") else []
+            dn = [abs(z) ** 2 for z in sol.psi2] if hasattr(sol, "psi2") else []
             tot = [a + b for a, b in zip(up, dn)]
             rect = QRectF(side_pad, top + 24, usable_w, usable_h - 48)
             _draw_curve_panel(painter, rect, [("Total |psi|^2", tot, QColor(96, 165, 250)), ("Spinor up", up, QColor(52, 211, 153)), ("Spinor down", dn, QColor(244, 114, 182))],
