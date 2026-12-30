@@ -192,6 +192,7 @@ def main() -> int:
     ap.add_argument("--size", default="480x270", help="Standalone MP4 output resolution (WxH)")
     ap.add_argument("--no-video", action="store_true", help="Skip MP4 video rendering")
     ap.add_argument("--skip-existing", action="store_true", help="Skip worlds that already have solution.json")
+    ap.add_argument("--also-refresh-films", action="store_true", help="Also refresh artifacts/films/ bundles (preserving cinema MP4s)")
     ap.add_argument("--category", default=None, help="Optional single category under worlds/ to process")
     args = ap.parse_args()
 
@@ -223,11 +224,34 @@ def main() -> int:
     )
     t0 = time.perf_counter()
     results: list[dict[str, Any]] = []
+    prog_path = out_root / "build_progress.json"
     with ProcessPoolExecutor(max_workers=max(1, int(args.workers))) as ex:
         futs = [ex.submit(_process_one, j) for j in jobs]
         for idx, fut in enumerate(as_completed(futs), 1):
             r = fut.result()
             results.append(r)
+            if idx % 10 == 0 or idx == len(jobs):
+                elapsed = time.perf_counter() - t0
+                rate = idx / max(1e-6, elapsed)
+                eta_s = (len(jobs) - idx) / max(1e-6, rate)
+                n_ok = sum(x["ok"] for x in results)
+                n_pr = sum(x["princ_ok"] for x in results)
+                n_mp4 = sum(x["mp4_bytes"] > 1000 for x in results)
+                n_to = sum(x.get("error") == "TIMEOUT" for x in results)
+                prog_path.write_text(
+                    json.dumps({
+                        "done": idx,
+                        "total": len(jobs),
+                        "ok": n_ok,
+                        "princ_ok": n_pr,
+                        "mp4": n_mp4,
+                        "timeouts": n_to,
+                        "elapsed_s": round(elapsed, 1),
+                        "eta_s": round(eta_s, 1),
+                        "last_world": r["world"],
+                    }, indent=2) + "\n",
+                    encoding="utf-8",
+                )
             if idx % 50 == 0 or idx == len(jobs) or r["bad_princ"]:
                 n_ok = sum(x["ok"] for x in results)
                 n_mp4 = sum(x["mp4_bytes"] > 1000 for x in results)
@@ -241,6 +265,25 @@ def main() -> int:
     results.sort(key=lambda x: x["world"])
     _write_index(out_root, results, time.perf_counter() - t0)
     print(f"Wrote {out_root / 'INDEX.json'} and {out_root / 'README.md'}", flush=True)
+
+    if args.also_refresh_films:
+        film_dirs = sorted(p.parent for p in (ROOT / "artifacts" / "films").rglob("00_source.scene"))
+        print(f"Refreshing {len(film_dirs)} artifacts/films/ bundles (preserving cinema MP4s)...", flush=True)
+        from simulation.api import exec_bundle
+
+        world_by_stem = {wp.stem: wp for wp in all_scenes}
+        refreshed = 0
+        for fdir in film_dirs:
+            match = world_by_stem.get(fdir.name)
+            orig_file = str(match) if match else str(fdir / "00_source.scene")
+            orig_folder = match.parent if match else fdir
+            try:
+                src = (fdir / "00_source.scene").read_text(encoding="utf-8")
+                exec_bundle.solve_and_bundle(src, fdir, file=orig_file, folder=orig_folder, video=False, verbose=True)
+                refreshed += 1
+            except Exception as exc:  # noqa: BLE001
+                print(f"  WARN film refresh failed {fdir}: {exc}", flush=True)
+        print(f"Refreshed {refreshed}/{len(film_dirs)} artifacts/films/ bundles.", flush=True)
     return 0
 
 

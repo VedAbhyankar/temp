@@ -29,7 +29,11 @@ def _extent(points):
 
 def _body_states(scene, body_id):
     """A Scene body's samples: [(t, place, velocity, acceleration)] in floats, every sample."""
-    trace = scene.trace(body_id)
+    bid = getattr(body_id, "id", body_id)
+    try:
+        trace = scene.trace(bid)
+    except KeyError:
+        return []
     axes = trace.axes
     cols = [[trace.column(role, i) for i in range(axes)] for role in ("x", "v", "a")]
     return [
@@ -91,9 +95,14 @@ def states_of(world, scene, names, most=400):
             continue
         body_id = getattr(body, "id", body)
         samples = _body_states(scene, body_id)
+        if not samples:
+            continue
         if len(samples) > most:
             samples = [samples[round(k * (len(samples) - 1) / (most - 1))] for k in range(most)]
-        obj = scene.get_object(body_id)
+        try:
+            obj = scene.get_object(body_id)
+        except KeyError:
+            continue
         mass = _float(obj.mass) if getattr(obj, "mass", None) is not None else None
         extent = _extent([s[1] for s in samples])
         for t, x, v, _a in samples:
@@ -170,7 +179,10 @@ def precision_of(scene, names, states):
     widest = 0.0
     for key, body in (names or {}).items():
         if key[0] == "body" and not hasattr(body, "system"):
-            trace = scene.trace(getattr(body, "id", body))
+            try:
+                trace = scene.trace(getattr(body, "id", body))
+            except KeyError:
+                continue
             if len(trace.time):
                 widest = max([widest] + [trace.radii("x", i)[-1] for i in range(trace.axes)])
     if widest > 0.0:

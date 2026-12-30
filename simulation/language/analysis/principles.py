@@ -277,6 +277,15 @@ def _tube_dragged(world, system):
     return bool(carriers & names)
 
 
+def _safe_verdict(system, family, judged):
+    from mathematics.core.quantity import IndeterminateError
+
+    try:
+        return noether.verdict(system, family, judged)
+    except (IndeterminateError, ZeroDivisionError):
+        return "undecided (non-smooth)"
+
+
 def symmetries(world, system, states):
     """[(symmetry, verdict, quantity name, start, end)] for a shift in time, each translation and a turn, each judged
     at the run's states and at a generic probe beside the start."""
@@ -291,7 +300,7 @@ def symmetries(world, system, states):
             judged.append((q, v, 0.5 * (start + end)))
     scheduled = any(t.kind == "scheduled field" or _switched(t) for t in world.terms)
     moving = _places_move(system, states[0])
-    verdict = noether.BROKEN if scheduled else noether.verdict(system, noether.TimeShift(), judged)
+    verdict = noether.BROKEN if scheduled else _safe_verdict(system, noether.TimeShift(), judged)
     a, b = _drift(system, noether.TimeShift(), states)
     kept = "E" if not moving else "h (Jacobi; not E: the constraint moves)"
     if moving and _turning(world) is not None:  # decision A9.1: the axes turn, no constraint moves
@@ -314,7 +323,7 @@ def symmetries(world, system, states):
         family, any_free = _translation(system, axis, world.axes)
         if not any_free:
             continue
-        verdict = noether.verdict(system, family, judged)
+        verdict = _safe_verdict(system, family, judged)
         kept = f"p_{action.AXIS_NAMES[axis]}"
         verdict, kept = _by_rayleigh(system, states, verdict, kept, [i for i, name in enumerate(
             system.coordinates.names) if name.endswith(f".{action.AXIS_NAMES[axis]}")])
@@ -326,7 +335,7 @@ def symmetries(world, system, states):
         if dimension == METRE:
             continue  # a place's component: its translation is judged above
         shift = noether.Shift(i, f"a shift of the {'charge' if name.endswith('.Q') else 'angle'} {name}")
-        verdict = noether.verdict(system, shift, judged)
+        verdict = _safe_verdict(system, shift, judged)
         verdict, kept = _by_rayleigh(system, states, verdict, f"p_{name}", [i])
         a, b = _drift(system, shift, states)
         rows.append((shift.name, verdict, kept, a, b))
@@ -338,7 +347,7 @@ def symmetries(world, system, states):
             centre = [c.to_quantity() for c in place.components]
         family, any_pair = _turn(system, centre or [Quantity(0.0, METRE), Quantity(0.0, METRE)], bool(centre))
         if any_pair:
-            verdict = noether.verdict(system, family, judged)
+            verdict = _safe_verdict(system, family, judged)
             kept = "J (angular momentum)"
             if forced:
                 verdict, kept = _by_q(verdict, kept, system)
@@ -840,8 +849,10 @@ def wave_planes(world, scene=None):
         r = wave.reading()
         h = r.handover
         coupling = "-" if h["map"] is None else f"{h['map']}; model error {h['parameter']:.2g} (the edge)"
-        rows.append((wave.name, f"{scene.hbar_value:.4g}", f"{r.wavelength:.3g} m", f"{h['parameter']:.3g}",
-                     f"{h['share']:.2g}", h["theory"], f"{r.norm:.12f}", f"{r.drift:+.1e}", coupling))
+        share_txt = "-" if h.get("share") is None else f"{h['share']:.2g}"
+        param_txt = "-" if h.get("parameter") is None else f"{h['parameter']:.3g}"
+        rows.append((wave.name, f"{scene.hbar_value:.4g}", f"{r.wavelength:.3g} m", param_txt,
+                     share_txt, h["theory"], f"{r.norm:.12f}", f"{r.drift:+.1e}", coupling))
     if rows:
         lines += [""] + table.columns(("wave", "hbar J s", "wavelength", "hbar t/(m L^2)", "share", "theory", "norm",
                                        "<H> drift / <T>", "hand-over"), rows)

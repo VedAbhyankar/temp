@@ -156,7 +156,20 @@ def gravitation_u(xs, t, p, gravitation):
     for a, i in enumerate(members):
         for j in members[a + 1:]:
             d = xs[i] - xs[j]
-            r = numbers.sqrt(d.dot(d)) if metric.name == "euclidean" else metric.length(d)
+            if metric.name == "euclidean":
+                r = numbers.sqrt(d.dot(d))
+            elif hasattr(d, "components") and metric.name == "manhattan":
+                r = abs(d.components[0])
+                for c in d.components[1:]:
+                    r = r + abs(c)
+            elif hasattr(d, "components") and metric.name == "chebyshev":
+                r = abs(d.components[0])
+                for c in d.components[1:]:
+                    ac = abs(c)
+                    if ac > r:
+                        r = ac
+            else:
+                r = metric.length(d)
             gi, gj = getattr(p, f"gm{i}", None), getattr(p, f"gm{j}", None)
             mi = getattr(p, f"mg{i}", getattr(p, f"m{i}"))  # A5.48: gravitation reads the gravitational mass
             mj = getattr(p, f"mg{j}", getattr(p, f"m{j}"))
