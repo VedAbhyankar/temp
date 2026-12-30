@@ -40,8 +40,8 @@ def plot_curves(
     ylabel: str,
     curves: Sequence[tuple[str, Sequence[tuple[float, float]], str, str | None]],
     *,
-    width: int = 560,
-    height: int = 310,
+    width: int = 640,
+    height: int = 320,
     x_bounds: tuple[float, float] | None = None,
     y_bounds: tuple[float, float] | None = None,
     points_overlay: Sequence[tuple[str, Sequence[tuple[float, float]], str]] = (),
@@ -64,19 +64,26 @@ def plot_curves(
             pad = 0.08 * (y1 - y0)
             y0, y1 = y0 - pad, y1 + pad
 
-    left, top, right, bottom = 68, 36, 18, 46
+    left, top, right, bottom = 72, 42, 30, 46
     frame = Frame(left, top, width - left - right, height - top - bottom, (x0, x1), (y0, y1))
     f_right = frame.left + frame.width
     f_bottom = frame.top + frame.height
-    parts = [title(left, 22, panel_title, size=12)]
+    t_size = min(11.5, max(8.5, (width - 28) / (0.64 * max(len(panel_title), 1))))
+    parts = [title(14, 18, panel_title, size=round(t_size, 1))]
 
     # Grid and axes
     x_step = _nice_step(x1 - x0, 5)
     y_step = _nice_step(y1 - y0, 4)
     xt_start = math.ceil(x0 / x_step - 1e-9) * x_step
     yt_start = math.ceil(y0 / y_step - 1e-9) * y_step
-    x_ticks = ticks(xt_start, x1, x_step) if xt_start <= x1 else [(x0, f"{x0:g}"), (x1, f"{x1:g}")]
-    y_ticks = ticks(yt_start, y1, y_step) if yt_start <= y1 else [(y0, f"{y0:g}"), (y1, f"{y1:g}")]
+    x_ticks = [
+        t for t in (ticks(xt_start, x1, x_step) if xt_start <= x1 else [(x0, f"{x0:g}"), (x1, f"{x1:g}")])
+        if x0 - 1e-9 * abs(x1 - x0) <= t[0] <= x1 + 1e-9 * abs(x1 - x0)
+    ]
+    y_ticks = [
+        t for t in (ticks(yt_start, y1, y_step) if yt_start <= y1 else [(y0, f"{y0:g}"), (y1, f"{y1:g}")])
+        if y0 - 1e-9 * abs(y1 - y0) <= t[0] <= y1 + 1e-9 * abs(y1 - y0)
+    ]
 
     for xv, xlbl in x_ticks[:9]:
         px = frame.x(xv)
@@ -117,8 +124,9 @@ def plot_curves(
     parts.append(text(0.5 * (frame.left + f_right), height - 10, xlabel, anchor="middle", ink="ink", size=11))
     cy = 0.5 * (frame.top + f_bottom)
     parts.append(
+        f'<g transform="rotate(-90 16 {cy:.1f})">'
         f'<text x="16" y="{cy:.1f}" text-anchor="middle" font-size="11" '
-        f'style="fill:var(--ink, #1b1f24);" transform="rotate(-90 16 {cy:.1f})">{ylabel}</text>'
+        f'style="fill:var(--ink, #1b1f24);">{ylabel}</text></g>'
     )
 
     # Legend

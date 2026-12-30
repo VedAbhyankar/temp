@@ -46,7 +46,7 @@ ds² = R² (dθ² + sin²θ dφ²),  {#eq:sphere}
 
 the length of a step along a meridian R dθ, and along a parallel R sin θ dφ.
 
-The metrics of physics are not all positive. The interval of special relativity, ds² = −c² dt² + dx² + dy² + dz² ({{ref:part:IX}}), takes negative values for steps that a clock can make, positive ones for steps no signal can make, and zero on the path of light. A metric with one negative direction and the rest positive is called *Lorentzian*. Everything in this section holds for it except the formula for an angle, which needs positive lengths. The Schwarzschild metric of {{ref:eq:27/schwarzschild-metric}} is a Lorentzian metric with components $g_{tt} = −(1 − r_s/r) c²$, $g_{rr} = 1/(1 − r_s/r)$ and $g_{φφ} = r²$, and none off the diagonal.
+The metrics of physics are not all positive. The interval of special relativity, ds² = −c² dt² + dx² + dy² + dz² ({{ref:part:VI}}), takes negative values for steps that a clock can make, positive ones for steps no signal can make, and zero on the path of light. A metric with one negative direction and the rest positive is called *Lorentzian*. Everything in this section holds for it except the formula for an angle, which needs positive lengths. The Schwarzschild metric of {{ref:eq:27/schwarzschild-metric}} is a Lorentzian metric with components $g_{tt} = −(1 − r_s/r) c²$, $g_{rr} = 1/(1 − r_s/r)$ and $g_{φφ} = r²$, and none off the diagonal.
 
 The inverse metric $g^{ij}$ is the inverse matrix, $g^{ij} g_{jk} = δ^i_k$. It exists wherever the matrix $g_{ij}$ is not singular, which for the Schwarzschild metric fails at r = $r_s$, where $g_{rr}$ is infinite and $g_{tt}$ is zero. Whether that failure belongs to spacetime or to the coordinates is a question curvature answers, and {{ref:sec:tides}} takes it up.
 
@@ -393,7 +393,7 @@ The lecture's last part turned to physical space, and to the possibility that it
 
 > Now it seems that the empirical notions on which the metrical determinations of space are founded, the notion of a solid body and of a ray of light, cease to be valid for the infinitely small.[@riemann1873hypotheses, Part III, § 3]
 
-He left the metric of space to experiment. The experiment, when it came, was the one {{ref:ch:28}} tells: a ray of light past the Sun, bent by the curvature of spacetime that this interlude has defined.
+He left the metric of space to experiment. The tests of Part VII—gravitational redshifts in a tower, Mercury's 43″/century advance, Eddington's 1.75″ eclipse deflection, and LIGO's chirping waveforms—all answered Riemann's challenge in the affirmative, establishing spacetime curvature as an observable dynamical field. Having explored fields in vacuum and curved geometry itself, Part VIII returns to earthly matter treated as a continuous medium: irreversible molecular diffusion in {{ref:ch:30}}, and acoustic and seismic waves travelling through compressible fluids and elastic solids in Chapter 31.
 
 ## Problems
 

@@ -123,3 +123,38 @@ def liouville_phase_area() -> str:
             (f"t = 2.6 s (A = {a2:.3f})", s2 + [s2[0]], SERIES[0], None),
         ],
     )
+
+
+@functools.lru_cache(maxsize=None)
+def hamilton_jacobi_action() -> str:
+    """Plot Hamilton's principal function S(t) and reduced action W(q) for a harmonic oscillator."""
+    omega = 1.0
+    m = 1.0
+    q0 = 1.0
+    n = 160
+    t_max = 2.0 * math.pi
+    pts_s = []
+    pts_w = []
+    pts_et = []
+    for i in range(n + 1):
+        t = t_max * i / n
+        # q(t) = q0 cos(omega t), L = 1/2 m omega^2 q0^2 (sin^2 - cos^2) = -E cos(2 omega t)
+        e_val = 0.5 * m * (omega * q0) ** 2
+        s_val = -e_val * math.sin(2.0 * omega * t) / (2.0 * omega)
+        # W(t) = int p dq = E t + S(t)
+        w_val = e_val * t + s_val
+        pts_s.append((t / math.pi, s_val))
+        pts_w.append((t / math.pi, w_val))
+        pts_et.append((t / math.pi, e_val * t))
+
+    return plot_curves(
+        "ch17-hamilton-jacobi",
+        "Harmonic oscillator action S(t) = ∫ L dt, reduced action W = ∫ p dq, and E t (E = 0.5 J)",
+        "time t / π (s)",
+        "action (J·s)",
+        [
+            ("Reduced action W(t) = ∫ p dq", pts_w, SERIES[0], None),
+            ("Linear phase E t", pts_et, SERIES[6], "4 3"),
+            ("Hamilton's action S(t) = W − E t", pts_s, SERIES[1], None),
+        ],
+    )

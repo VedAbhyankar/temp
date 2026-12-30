@@ -6,7 +6,7 @@ On Monday 15 March 1819 François Arago read to the Académie des sciences the r
 
 A bright point in a shadow is a fact no ray of light can explain. A ray runs straight past the disc's rim; by rays the centre of the shadow is dark at any distance. By waves it is bright at every distance and in every colour, since the light from the ring of wavefront just outside the rim arrives at the centre in step with itself. The spot decided between two pictures of light, and it left the older picture standing as a limit: rays describe light well wherever the wavelength is small beside the things it passes, and the question this chapter ends on is how small, with a bound.
 
-{{ref:ch:20}} found that Maxwell's equations in empty space make waves that run at c, and left them there. The waves enter matter here: they slow in glass and water, turn at a surface, split into colours, add and cancel, and bend round an edge. The order is logical, each step taking up what the last left open: why light is slower in matter, and how much; the laws of reflection and refraction, derived from the ray, the wavefront and the field; interference and diffraction, read in Young's and Newton's own measurements and in Poisson's spot; rays recovered as the limit of waves, with a bound; and a charge that outruns its own light. Each historical statement is shown in its own form and mapped to the modern law where it enters. The stretch prepares two passages beyond it: the speed of light, measured here against the medium it crosses, becomes in {{ref:part:IX}} a speed measured against nothing; and the colours of light, here a matter of the electrons' oscillation, are where the quanta first show themselves.
+{{ref:ch:20}} found that Maxwell's equations in empty space make waves that run at c, and left them there. The waves enter matter here: they slow in glass and water, turn at a surface, split into colours, add and cancel, and bend round an edge. Each step takes up what the last left open: why light is slower in matter, and how much; the laws of reflection and refraction, derived from the ray, the wavefront and the field; interference and diffraction, read in Young's and Newton's own measurements and in Poisson's spot; rays recovered as the limit of waves, with a bound; and a charge that outruns its own light. Two major questions emerge at the close of optical electrodynamics: the speed of light, measured here against the medium it crosses, becomes in {{ref:part:VI}} an invariant measured against nothing at all; and the colours emitted and absorbed by matter, modelled here by classical bound electrons, point directly toward the energy quanta of {{ref:part:IX}}.
 
 ::: sim
 The computed numbers of this stretch are read as the book is built from `tools/book_figures/ch20.py`, on the optics of Tier 11d (`physics/electromagnetism/optics/`).
@@ -379,6 +379,32 @@ The cone is Huygens's envelope run backward: in refraction a front sweeping alon
 :::
 
 One experiment remains that no wave in a medium explains. In 1887 Michelson and Morley turned an interferometer whose arms held 2 × 10⁷ wavelengths of yellow light, expecting the motion of the Earth through a still ether to shift the fringes by 0.4; they saw less than a twentieth of that. The waves of this chapter have a speed fixed by the medium they move in, and the Earth's orbit should have shown it. {{ref:ch:24}} takes up what light's speed is measured against.
+
+## Problems
+
+::: problem ch21-p1 derivation
+From Fermat's principle of stationary optical path length δ ∫ n(s) ds = 0 for a ray crossing a planar boundary between refractive indices n₁ and n₂, derive Snell's law n₁ sin θ₁ = n₂ sin θ₂ and determine the critical angle θ_c for total internal reflection at a glass–air interface (n₁ = 1.52, n₂ = 1.00).
+::: shows
+Minimizing T(x) = n₁ √(x² + y₁²)/c + n₂ √((L − x)² + y₂²)/c with respect to x gives n₁ x/√(x² + y₁²) = n₂ (L − x)/√((L − x)² + y₂²), i.e., n₁ sin θ₁ = n₂ sin θ₂. Total internal reflection begins at sin θ_c = 1/1.52, giving θ_c = 41.14°.
+:::
+
+::: problem ch21-p2 derivation
+Using Fresnel's reflection amplitude for p-polarized light r_p = tan(θ_i − θ_t) / tan(θ_i + θ_t), prove that reflection vanishes completely at Brewster's angle tan θ_B = n₂ / n₁, and verify that the reflected and transmitted rays stand strictly perpendicular (θ_i + θ_t = π/2) at that angle.
+::: shows
+Setting θ_i + θ_t = π/2 makes tan(θ_i + θ_t) → ∞ so r_p = 0; Snell's law then reads n₁ sin θ_B = n₂ sin(π/2 − θ_B) = n₂ cos θ_B, giving tan θ_B = n₂/n₁.
+:::
+
+::: problem ch21-p3 estimate
+A double slit with slit separation d = 0.25 mm and individual slit width a = 0.050 mm is illuminated by helium–neon laser light (λ = 632.8 nm) onto a screen L = 2.00 m away. Compute the interference fringe spacing Δy = λ L / d, the width of the central single-slit diffraction envelope 2 λ L / a, and the number of bright interference maxima inside the central diffraction envelope.
+::: shows
+Δy = (632.8 × 10⁻⁹ × 2.00) / (2.5 × 10⁻⁴) = 5.06 mm. The first diffraction zeros sit at y = ±λ L/a = ±25.31 mm (width 50.62 mm), where the m = ±5 interference orders are missing, leaving 9 bright interference peaks (m = −4, …, +4) inside the central envelope.
+:::
+
+::: problem ch21-p4 estimate
+A high-energy muon passes through pure water (n = 1.333) and emits Cherenkov light at angle θ = 36.0° relative to its track. Compute the muon's speed β = v/c, Lorentz factor γ, and kinetic energy K = (γ − 1) m_μ c² (with m_μ c² = 105.66 MeV).
+::: shows
+From cos θ = 1/(n β), β = 1/(1.333 cos 36.0°) = 0.9273, γ = 1/√(1 − 0.9273²) = 2.671, and K = 1.671 × 105.66 = 176.6 MeV.
+:::
 
 ## Further reading
 

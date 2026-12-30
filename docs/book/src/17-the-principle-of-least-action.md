@@ -103,7 +103,21 @@ d/dt (∂T/∂q̇_i) − ∂T/∂q_i = ∑_a m_a [d/dt (𝐫̇_a · ∂𝐫_a/�
 Since δ𝐫_a = ∑_i (∂𝐫_a/∂q_i) δq_i and −∂U/∂q_i = ∑_a 𝐅_a^{ext} · ∂𝐫_a/∂q_i, equation {{num:eq:euler-lagrange}} states identically that every generalized component of {{num:eq:dalembert}} vanishes.
 :::
 
-Notice the astonishing economy of {{num:eq:euler-lagrange}}: it is strictly invariant under *any* smooth invertible change of coordinates q ↦ Q(q). Whether you parameterize a plane in Cartesian (x, y), polar (r, φ), or parabolic coordinates, you compute one scalar kinetic energy T, subtract one scalar potential energy U, and differentiate. Constraint forces never appear.
+Notice the astonishing economy of {{num:eq:euler-lagrange}}: it is strictly invariant under *any* smooth invertible change of coordinates q ↦ Q(q, t), and unchanged when a total time derivative dF(q, t)/dt is added to the Lagrangian.
+
+::: proof Fundamental lemma (du Bois–Reymond), coordinate covariance, and gauge freedom
+1. *Fundamental lemma of the calculus of variations.* Suppose g : [t₁, t₂] → ℝ is continuous and ∫_{t₁}^{t₂} g(t) η(t) dt = 0 for every smooth function η vanishing at t₁ and t₂. Suppose for contradiction that g(t_0) > 0 at some interior point t_0 ∈ (t₁, t₂). By continuity, there exists δ > 0 such that g(t) ≥ g(t_0)/2 for all t ∈ [t_0 − δ, t_0 + δ] ⊂ (t₁, t₂). Choose the smooth non-negative bump function η(t) = [(t − (t_0 − δ))((t_0 + δ) − t)]³ on [t_0 − δ, t_0 + δ] and η(t) = 0 elsewhere (which is C² and vanishes at both endpoints). Then ∫_{t₁}^{t₂} g(t) η(t) dt ≥ (g(t_0)/2) ∫_{t_0 − δ}^{t_0 + δ} η(t) dt > 0, contradicting the hypothesis. An identical argument rules out g(t_0) < 0, proving g(t) ≡ 0 on [t₁, t₂].
+
+2. *Coordinate covariance.* Under a smooth invertible change of generalized coordinates q_i = q_i(Q₁, …, Q_n, t), define L'(Q, Q̇, t) = L(q(Q, t), q̇(Q, Q̇, t), t). Because q̇_i = ∑_a (∂q_i/∂Q_a) Q̇_a + ∂q_i/∂t satisfies ∂q̇_i/∂Q̇_a = ∂q_i/∂Q_a and d/dt (∂q_i/∂Q_a) = ∂q̇_i/∂Q_a, differentiating L' directly yields
+
+d/dt (∂L'/∂Q̇_a) − ∂L'/∂Q_a = ∑_{i=1}^n (∂q_i/∂Q_a) [d/dt (∂L/∂q̇_i) − ∂L/∂q_i].
+
+Because the Jacobian matrix J_{ia} = ∂q_i/∂Q_a is invertible everywhere, the Euler–Lagrange equations hold in the Q coordinates if and only if they hold in the q coordinates—the variational operator transforms covariantly as a 1-form on configuration space.
+
+3. *Gauge freedom.* Replacing L(q, q̇, t) by L̃(q, q̇, t) = L(q, q̇, t) + dF(q, t)/dt adds the endpoint constant F(q(t₂), t₂) − F(q(t₁), t₁) to the action S[q]. Since variations hold q(t₁) and q(t₂) fixed, δ(F(q₂, t₂) − F(q₁, t₁)) = 0 identically; equivalently, direct substitution of dF/dt = ∑_i (∂F/∂q_i) q̇_i + ∂F/∂t into the Euler–Lagrange operator gives d/dt (∂F/∂q_i) − ∂(dF/dt)/∂q_i = 0 by equality of mixed partial derivatives.
+:::
+
+Whether you parameterize a plane in Cartesian (x, y), polar (r, φ), or parabolic coordinates, you compute one scalar kinetic energy T, subtract one scalar potential energy U, and differentiate. Constraint forces never appear.
 
 ::: example turning-hoop Bead on a rotating vertical hoop and the pitchfork bifurcation
 A bead of mass m slides frictionlessly along a circular wire hoop of radius R rotating about its vertical diameter at constant angular speed ω. Parameterize the bead's position from the lowest point by polar angle θ ∈ [−π, π]. The bead's speed squared combines meridional motion (R θ̇)² and azimuthal rotation (R sin θ · ω)², while its height is R (1 − cos θ). Therefore the Lagrangian is simply
@@ -150,14 +164,19 @@ Along any true physical trajectory solving the Euler–Lagrange equations {{num:
 dQ/dt = 0,   Q = ∑_{i=1}^n (∂L/∂q̇_i) δq_i − F.  {#eq:noether-charge}
 :::
 
-Three continuous symmetries of empty Euclidean space and Newtonian time generate all seven classical integrals of motion for an isolated system of interacting particles:
-- Spatial translation 𝐫_a ↦ 𝐫_a + ε 𝐧 (δ𝐫_a = 𝐧, F = 0): Q = 𝐧 · ∑_a m_a 𝐫̇_a = 𝐧 · 𝐏, conservation of linear momentum.
-- Spatial rotation 𝐫_a ↦ 𝐫_a + ε (𝐧 × 𝐫_a) (δ𝐫_a = 𝐧 × 𝐫_a, F = 0): Q = ∑_a m_a 𝐫̇_a · (𝐧 × 𝐫_a) = 𝐧 · ∑_a (𝐫_a × m_a 𝐫̇_a) = 𝐧 · 𝐋, conservation of angular momentum.
+Three continuous symmetries of empty Euclidean space and Newtonian time, together with uniform inertial boosts, generate all ten classical integrals of motion of the Galilean group for an isolated system of interacting particles (U depending only on pairwise separations |𝐫_a − 𝐫_b|):
+- Spatial translation 𝐫_a ↦ 𝐫_a + ε 𝐧 (δ𝐫_a = 𝐧, F = 0): Q = 𝐧 · ∑_a m_a 𝐫̇_a = 𝐧 · 𝐏, conservation of total linear momentum (3 integrals).
+- Spatial rotation 𝐫_a ↦ 𝐫_a + ε (𝐧 × 𝐫_a) (δ𝐫_a = 𝐧 × 𝐫_a, F = 0): Q = ∑_a m_a 𝐫̇_a · (𝐧 × 𝐫_a) = 𝐧 · ∑_a (𝐫_a × m_a 𝐫̇_a) = 𝐧 · 𝐋, conservation of total angular momentum (3 integrals).
 - Time translation t ↦ t + ε (equivalent to shifting the path q(t) ↦ q(t + ε) so δq_i = q̇_i and δL = ε dL/dt, meaning F = L when ∂L/∂t = 0):
 
 Q = ∑_{i=1}^n (∂L/∂q̇_i) q̇_i − L ≡ H = const,  {#eq:energy-noether}
 
-conservation of total energy.
+conservation of total energy (1 integral).
+- Galilean boost 𝐫_a ↦ 𝐫_a + ε t 𝐧 (δ𝐫_a = t 𝐧, δ𝐫̇_a = 𝐧). Here the potential energy U(|𝐫_a − 𝐫_b|) is strictly invariant, while the kinetic energy shifts by δT = ε ∑_a m_a 𝐫̇_a · 𝐧 = ε d/dt (∑_a m_a 𝐫_a · 𝐧), a non-zero total time derivative with F = ∑_a m_a 𝐫_a · 𝐧 = M 𝐑_cm · 𝐧. Substituting into {{num:eq:noether-charge}} gives
+
+Q = t (𝐏 · 𝐧) − M (𝐑_cm · 𝐧) = const   ⟹   𝐑_cm(t) = 𝐑_cm(0) + (𝐏 / M) t,
+
+proving that uniform centre-of-mass motion is itself a Noether conservation law—and showing why the boundary term F in {{num:eq:noether-charge}} is indispensable rather than decorative.
 
 ## Hamilton's equations and phase space {#sec:hamilton}
 
@@ -197,6 +216,47 @@ In one degree of freedom (n = 1), volume is ordinary plane area: a square patch 
 ::: figure liouville-area
 {{svg:ch17.liouville_phase_area}}
 A square patch of initial states in the nonlinear pendulum phase plane (θ, p_θ) evolved under a symplectic Verlet step at t = 0, 1.2 s, and 2.6 s. The patch stretches dramatically along the flow yet preserves its enclosed area identically.
+:::
+
+## Canonical transformations and the Hamilton–Jacobi equation {#sec:hamilton-jacobi}
+
+Because the Poisson bracket {{num:eq:poisson}} is bilinear, antisymmetric ({f, g} = −{g, f}), obeys the Leibniz product rule ({f g, h} = f {g, h} + {f, h} g), and satisfies the *Jacobi identity*
+
+{ {f, g}, h } + { {g, h}, f } + { {h, f}, g } = 0,  {#eq:jacobi}
+
+it endows the observables on phase space with the structure of a Lie algebra. One immediate reward is Poisson's theorem: if f and g are both conserved ({f, H} = {g, H} = 0), then { {f, g}, H } = −{ {g, H}, f } − { {H, f}, g } = 0, so their bracket {f, g} is automatically another conserved quantity.
+
+A coordinate transformation (q, p) ↦ (Q, P) on phase space is *canonical* (symplectic) if it preserves the fundamental brackets {Q_i, Q_j} = 0, {P_i, P_j} = 0, and {Q_i, P_j} = δ_{ij}, equivalently preserving the symplectic 2-form ∑_i dP_i ∧ dQ_i = ∑_i dp_i ∧ dq_i. Whenever a canonical transformation maps the Hamiltonian to a new Hamiltonian K(Q, P, t) ≡ 0 identically, Hamilton's equations reduce to Q̇_i = 0 and Ṗ_i = 0, solving the entire dynamical system in a single stroke.
+
+To find the generating function S(q, P, t) that effects this transformation, evaluate Hamilton's principal function S(q, t) = ∫_{t_0}^t L(q(τ), q̇(τ), τ) dτ along a *true* classical trajectory while allowing the upper endpoint (q, t) to vary.
+
+::: proof Exact derivation of the Hamilton–Jacobi equation
+Perturb a classical trajectory q(τ) ↦ q(τ) + δq(τ) holding the initial point fixed (δq(t_0) = 0) while shifting the final position by δq_i at fixed t. Integrating by parts as in the proof of {{num:eq:euler-lagrange}} keeps only the upper boundary term because the Euler–Lagrange bracket vanishes along the classical path:
+
+δS = ∑_{i=1}^n (∂L/∂q̇_i)|_t δq_i = ∑_{i=1}^n p_i δq_i   ⟹   ∂S/∂q_i = p_i.  {#eq:hj-momentum}
+
+Next, take the total time derivative of S(q(t), t) along the true path. On one hand, by the fundamental theorem of calculus, dS/dt = L(q, q̇, t). On the other hand, by the chain rule,
+
+dS/dt = ∂S/∂t + ∑_{i=1}^n (∂S/∂q_i) q̇_i = ∂S/∂t + ∑_{i=1}^n p_i q̇_i.
+
+Equating the two expressions and recalling H = ∑_i p_i q̇_i − L yields
+
+∂S/∂t = L − ∑_{i=1}^n p_i q̇_i = −H(q, p, t).
+
+Substituting p_i = ∂S/∂q_i from {{num:eq:hj-momentum}} produces the first-order nonlinear partial differential equation known as the *Hamilton–Jacobi equation*:
+
+∂S/∂t + H(q₁, …, q_n, ∂S/∂q₁, …, ∂S/∂q_n, t) = 0.  {#eq:hamilton-jacobi}
+:::
+
+When H is independent of time (conserved energy E), separating S(q, t) = W(q) − E t reduces {{num:eq:hamilton-jacobi}} to the time-independent equation H(q, ∇W) = E. For a single particle of mass m in a static potential U(𝐫), this reads
+
+|∇W(𝐫)|² = 2 m [E − U(𝐫)].  {#eq:hj-eikonal}
+
+Compare {{num:eq:hj-eikonal}} side by side with the eikonal equation of geometric optics |∇Ψ|² = n(𝐫)² developed in Chapter 21: particle trajectories with momentum 𝐩 = ∇W cut perpendicularly across the surfaces of constant action W(𝐫) = const exactly as light rays cut perpendicularly across surfaces of constant optical phase Ψ(𝐫) = const, with effective refractive index n_eff(𝐫) ∝ √(2 m (E − U(𝐫)))! Hamilton noticed this optical–mechanical duality in 1834; ninety-two years later, Erwin Schrödinger asked what wave equation has {{num:eq:hj-eikonal}} as its short-wavelength limit, and wrote down wave mechanics (Chapter 33).
+
+::: figure hamilton-jacobi
+{{svg:ch17.hamilton_jacobi_action}}
+Hamilton's principal function S(t) = ∫ L dt, reduced action W(t) = ∫ p dq, and linear energy phase E t = 0.5 t for a unit harmonic oscillator (m = 1 kg, ω = 1 rad/s, E = 0.5 J). Because S = W − E t, the secular drift E t matches the linear slope of the reduced action while S(t) oscillates with period π between kinetic and potential halves of each cycle.
 :::
 
 ## Action, phase, and the long run {#sec:action-close}

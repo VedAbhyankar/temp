@@ -47,7 +47,7 @@ Einstein reached {{ref:eq:einstein-epsilon}} by an approximation to his own equa
 
 ## The path of greatest proper time {#sec:geodesic}
 
-In {{ref:part:IX}} two twins part and meet again, and the one who stayed in an inertial frame has aged more than the one who travelled out and back. In a frame without gravity, the straight world line between two events is the one along which a clock counts the most time. The equivalence principle makes that a statement about gravity, since a body in free fall is the body that, in a small enough box, stays at rest in an inertial frame: a body that falls freely, acted on by gravity alone, follows the world line of extremal proper time between any two of its events. Such a world line is a {{define:geodesic}}.
+In {{ref:part:VI}} two twins part and meet again, and the one who stayed in an inertial frame has aged more than the one who travelled out and back. In a frame without gravity, the straight world line between two events is the one along which a clock counts the most time. The equivalence principle makes that a statement about gravity, since a body in free fall is the body that, in a small enough box, stays at rest in an inertial frame: a body that falls freely, acted on by gravity alone, follows the world line of extremal proper time between any two of its events. Such a world line is a {{define:geodesic}}.
 
 The weak metric of {{ref:ch:26}} shows what the principle means near the ground. A clock is thrown up and caught at the same place a time T later. Among all the paths it could take between the throw and the catch, which one makes it count the most time? Rising helps, since a clock higher up runs faster ({{ref:eq:26/redshift-first}}); moving costs, since a moving clock runs slow. For the family of paths z(t) = 4 h t(T − t)/T², which rise to a height h and return in the time T, the proper time of {{ref:eq:26/proper-time}} to first order in g z/c² and v²/c² is τ = T + (1/c²) ∫₀ᵀ (g z − ½ ż²) dt, with g z the rise of the potential. The two integrals are ∫₀ᵀ z dt = (2/3) h T and ∫₀ᵀ ż² dt = 16 h²/(3T), so
 
@@ -64,7 +64,7 @@ The result holds for every path and every weak field, and it gives back Newton's
 
 τ = ∫ (1 + Φ/c² − v²/(2c²)) dt = T − (1/c²) ∫ (½ v² − Φ) dt,  {#eq:tau-action}
 
-so a path makes τ greatest where it makes the integral of ½ v² − Φ least: Hamilton's action for a body of unit mass in the potential Φ, the subject of {{ref:part:VI}}. Its stationary paths obey the Euler–Lagrange equation, which comes from comparing a path x(t) with a neighbour x(t) + η(t) that has the same ends, η(t₀) = η(t₁) = 0. For the integrand L(x, v) the change of the integral to first order in η is ∫ (∂L/∂x · η + ∂L/∂v · η̇) dt; integrating the second term by parts, and using the fixed ends, makes it ∫ (∂L/∂x − d/dt ∂L/∂v) · η dt. A stationary path makes this zero for every η, which is possible only if the bracket is zero at every t: were it nonzero at some instant, an η concentrated near that instant with the bracket's sign would make the integral nonzero. With L = ½ v² − Φ, ∂L/∂v = v and ∂L/∂x = −∇Φ, and the equation reads
+so a path makes τ greatest where it makes the integral of ½ v² − Φ least: Hamilton's action for a body of unit mass in the potential Φ, the subject of {{ref:part:III}}. Its stationary paths obey the Euler–Lagrange equation, which comes from comparing a path x(t) with a neighbour x(t) + η(t) that has the same ends, η(t₀) = η(t₁) = 0. For the integrand L(x, v) the change of the integral to first order in η is ∫ (∂L/∂x · η + ∂L/∂v · η̇) dt; integrating the second term by parts, and using the fixed ends, makes it ∫ (∂L/∂x − d/dt ∂L/∂v) · η dt. A stationary path makes this zero for every η, which is possible only if the bracket is zero at every t: were it nonzero at some instant, an η concentrated near that instant with the bracket's sign would make the integral nonzero. With L = ½ v² − Φ, ∂L/∂v = v and ∂L/∂x = −∇Φ, and the equation reads
 
 dv/dt = −∇Φ.  {#eq:newton-from-geodesic}
 
@@ -84,7 +84,7 @@ The geodesics of {{ref:eq:schwarzschild-metric}} follow from the variational pri
 
 E = c² (1 − rₛ/r) dt/dτ,  L = r² dφ/dτ.  {#eq:constants}
 
-The first is the energy: far from the mass, at low speed, E ≈ c² + ½ v² − G M/r, the rest energy and Newton's orbital energy. The second is the angular momentum per unit mass, h of the chapter on universal gravitation. That a quantity is conserved because the law does not change when a coordinate is shifted is Noether's theorem of {{ref:part:VI}}: a metric unchanged under a shift of t conserves an energy, one unchanged under a turn in φ conserves an angular momentum. The symmetry of the field is what keeps them.
+The first is the energy: far from the mass, at low speed, E ≈ c² + ½ v² − G M/r, the rest energy and Newton's orbital energy. The second is the angular momentum per unit mass, h of the chapter on universal gravitation. That a quantity is conserved because the law does not change when a coordinate is shifted is Noether's theorem of {{ref:part:III}}: a metric unchanged under a shift of t conserves an energy, one unchanged under a turn in φ conserves an angular momentum. The symmetry of the field is what keeps them.
 
 A third relation comes free. The proper time is defined by ds² = −c² dτ², so dividing {{ref:eq:schwarzschild-metric}} by dτ² gives −c² = −(1 − rₛ/r) c² ṫ² + ṙ²/(1 − rₛ/r) + r² φ̇². Putting in ṫ and φ̇ from {{ref:eq:constants}} and multiplying by 1 − rₛ/r,
 
@@ -172,9 +172,73 @@ A plunge into a black hole from rest at 2.9 rₛ with λ = 2.99, the radius agai
 [A black hole's orbits](preset:BLACK_HOLE_ORBITS) holds a test body at 4 rₛ from a black hole of ten solar masses, on Newton's law in the scene; the Schwarzschild orbit beside it is `perihelion.run` at 2000 and 4000 steps a revolution. `radii.isco_proof` and `radii.photon_proof` in `physics/relativity/general/radii.py` decide the sign of dλ/dx and of the photon slope at rational points in integer arithmetic (A15b.1), and `plunge.plunge` and `plunge.horizon_proper_time` step and integrate the fall (A15b.4). At the explainer's step of 10⁻⁴ in σ the plunge reaches 1.01 rₛ at σ = {{eval:number(ch26.plunge_at_explainer_step()[0][0], 5)}} and a far clock's {{eval:number(ch26.plunge_at_explainer_step()[0][1], 4)}}, the same to the digits printed as the step of 10⁻³ in the figure, which gives {{eval:number(ch26.plunge_at_explainer_step()[1][0], 5)}} and {{eval:number(ch26.plunge_at_explainer_step()[1][1], 4)}}.
 :::
 
+::: proof Exact Schwarzschild Binet equation, perihelion advance, and the ISCO at r = 3 r_s
+1. *Orbit equation in u = 1/r.* In the equatorial plane (θ = π/2) of the Schwarzschild metric with f(r) = 1 − r_s/r (r_s = 2 G M/c²), the conserved energy per unit rest mass E = f c² dt/dτ and angular momentum h = r² dφ/dτ substituted into the normalization −c² = −f c² (dt/dτ)² + f⁻¹ (dr/dτ)² + r² (dφ/dτ)² give
+
+(dr/dτ)² + f(r) (c² + h²/r²) = E²/c².
+
+Change variable from τ to φ via dr/dτ = (dr/dφ)(h/r²) = −h du/dφ (where u = 1/r), divide by h², and expand f(r) = 1 − r_s u:
+
+(du/dφ)² + u² = (E² − c⁴)/(c² h²) + (2 G M/h²) u + r_s u³.
+
+Differentiating with respect to φ and cancelling 2 du/dφ yields the exact Schwarzschild Binet equation:
+
+d²u/dφ² + u = G M / h² + (3 G M / c²) u².  {#eq:schwarzschild-binet}
+
+2. *First-order secular perihelion advance.* Write ε = 3 (G M / (h c))² ≪ 1 and substitute the Newtonian ellipse u₀(φ) = (G M / h²)(1 + e cos φ) into the relativistic perturbation term (3 G M/c²) u₀² = (G M/h²) ε (1 + 2 e cos φ + e² cos² φ). The resonant forcing term 2 ε e (G M/h²) cos φ drives a secularly growing particular solution u_res(φ) = ε e (G M/h²) φ sin φ (since (d²/dφ² + 1)(φ sin φ) = 2 cos φ). Combining with u₀ gives
+
+u(φ) = (G M/h²) [1 + e (cos φ + ε φ sin φ) + O(ε)] ≈ (G M/h²) [1 + e cos((1 − ε) φ)],
+
+using cos((1 − ε)φ) = cos φ + ε φ sin φ + O(ε²). Perihelion returns when (1 − ε) φ = 2π, i.e., φ = 2π/(1 − ε) ≈ 2π(1 + ε), yielding the exact advance per orbit (recalling h² = G M a (1 − e²)):
+
+Δφ = 2π ε = 6π G M / [a (1 − e²) c²].  {#eq:perihelion-exact}
+
+3. *Innermost stable circular orbit (ISCO).* From the effective potential V_eff(r) = (1 − r_s/r)(1 + h²/(c² r²)), circular orbits satisfy dV_eff/dr = 0:
+
+r_s / r² − 2 h² / (c² r³) + 3 r_s h² / (c² r⁴) = 0   ⟹   h² / c² = r_s r² / (2 r − 3 r_s).
+
+Differentiating a second time and substituting h²/c² = r_s r² / (2 r − 3 r_s) into d²V_eff/dr² = −2 r_s/r³ + 6 h²/(c² r⁴) − 12 r_s h²/(c² r⁵) = 0 simplifies directly to
+
+−2 r_s (2 r − 3 r_s) + 6 r_s r − 12 r_s² = 2 r_s (r − 3 r_s) = 0   ⟹   r_ISCO = 3 r_s = 6 G M / c²,
+
+with corresponding specific angular momentum h_ISCO = √3 r_s c = 2√3 G M/c and specific binding energy 1 − √(8/9) = 5.719 per cent of m c².
+:::
+
+::: example ch27-mercury-psr Perihelion advance of Mercury and periastron advance of PSR B1913+16
+Apply {{num:eq:perihelion-exact}} to two radically different relativistic binaries:
+1. *Mercury around the Sun:* G M_⊙ = 1.3271244 × 10²⁰ m³/s², a = 5.790905 × 10¹⁰ m, e = 0.205630, orbital period T = 87.9691 days (415.205 orbits per Julian century). Equation {{num:eq:perihelion-exact}} gives Δφ = 6π (1.3271244 × 10²⁰) / [5.790905 × 10¹⁰ × (1 − 0.205630²) × (2.99792458 × 10⁸)²] = 5.0186 × 10⁻⁷ rad/orbit = 0.10352″/orbit. Over a century, 415.205 × 0.10352″ = 42.98″/century—matching Clemence's and MESSENGER's residual cleanly.
+2. *Hulse–Taylor binary pulsar PSR B1913+16:* Total mass M = m₁ + m₂ = 2.828 M_⊙, semi-major axis a = 1.950 × 10⁹ m, eccentricity e = 0.61713, period P_b = 7.7519 h (1130.8 orbits/year). Plugging into {{num:eq:perihelion-exact}} gives Δφ = 6.526 × 10⁻⁵ rad/orbit, or 1130.8 × 6.526 × 10⁻⁵ × (180/π) = 4.226° per year—more than 35 000 times faster than Mercury's advance!
+:::
+
 ## A ray past a mass {#sec:next-ray}
 
-Every orbit in this stretch was the orbit of a body with mass, moving slower than light. The metric holds light too: a ray is a geodesic along which ds² = 0, whose proper time is zero. The photon sphere at 1.5 rₛ is where such a geodesic closes on itself in a circle, and far from the mass, at the Sun's limb, {{eval:"{:,.0f}".format(round(ch26.limb_in_schwarzschild_radii(), -3)).replace(",", " ")}} Schwarzschild radii from the centre, a ray is deflected a little and passes on. How far it is deflected depends on both coefficients of the metric, the time part that the clocks of {{ref:ch:26}} measured and the share of space that no clock at rest could see. Newton's theory, treating light as a stream of fast corpuscles, gives one answer, and Einstein's two answers, of 1911 and 1915, differ from each other by a factor of two. Which one the Sun obeys was settled at a solar eclipse in 1919, and the next stretch takes it up.
+Every orbit in this chapter was the orbit of a body with mass, moving slower than light. The metric holds light too: a ray is a geodesic along which ds² = 0, whose proper time is zero. The photon sphere at 1.5 rₛ is where such a geodesic closes on itself in a circle, and far from the mass, at the Sun's limb, {{eval:"{:,.0f}".format(round(ch26.limb_in_schwarzschild_radii(), -3)).replace(",", " ")}} Schwarzschild radii from the centre, a ray is deflected a little and passes on. How far it is deflected depends on both coefficients of the metric, the time part that the clocks of {{ref:ch:26}} measured and the share of space that no clock at rest could see. Newton's theory, treating light as a stream of fast corpuscles, gives one answer, and Einstein's two answers, of 1911 and 1915, differ from each other by a factor of two. Which one the Sun obeys was settled at a solar eclipse in 1919, the subject of {{ref:ch:28}}.
+
+## Problems
+
+::: problem ch27-p1 derivation
+Verify that along a circular Schwarzschild orbit of radius r > 3 r_s/2, the coordinate angular velocity measured by a distant observer obeys Kepler's third law identically, Ω = dφ/dt = √(G M / r³), while the ratio of proper time to coordinate time is dτ/dt = √(1 − 3 G M / (r c²)).
+::: shows
+From h/c = r √(r_s / (2 r − 3 r_s)) and E/c² = (1 − r_s/r) / √(1 − 3 r_s/(2r)), computing Ω = (dφ/dτ)/(dt/dτ) = (h/r²) / (E / (c² f)) cancels all factors of (1 − 3 r_s/(2r)) to give Ω = √(r_s c² / (2 r³)) = √(G M / r³), and dt/dτ = E/(c² f) = (1 − 3 r_s/(2r))^{−1/2}.
+:::
+
+::: problem ch27-p2 derivation
+Show that for the unstable circular orbit at the photon sphere r = 3 G M / c² = 1.5 r_s, the impact parameter of an incoming photon asymptotically approaching the photon sphere is b_crit = (3√3 / 2) r_s = 3√3 G M / c². Any photon aimed inside b < b_crit is captured by the black hole.
+::: shows
+Null geodesics satisfy (dr/dλ)² = E²/c² − (1 − r_s/r) L²/r², so the peak of the photon potential (1 − r_s/r)/r² sits at r = 1.5 r_s with height 4/(27 r_s²). Setting E²/(c² L²) = 1/b_crit² = 4/(27 r_s²) yields b_crit = (3√3/2) r_s.
+:::
+
+::: problem ch27-p3 estimate
+Evaluate the maximum efficiency η_max = 1 − E_ISCO / (m c²) of converting rest mass into radiation by matter spiralling down a thin Schwarzschild accretion disc to r_ISCO = 6 G M / c², and compare it with hydrogen-to-helium nuclear fusion (η_fusion ≈ 0.007).
+::: shows
+At r = 3 r_s, E_ISCO/(m c²) = (1 − 1/3)/√(1 − 1/2) = (2/3)√2 = √(8/9) = 0.94281, so η_max = 5.719 per cent—more than eight times the energy efficiency of stellar nuclear fusion.
+:::
+
+::: problem ch27-p4 estimate
+The star S2 orbits the Galactic Centre supermassive black hole Sagittarius A* (M ≈ 4.30 × 10⁶ M_⊙) with semi-major axis a = 1031 AU and eccentricity e = 0.8846 (period 16.05 years). Compute its relativistic periastron advance per orbit in arcminutes and verify why the GRAVITY interferometer detected it cleanly in 2020.
+::: shows
+r_s = 2 G M/c² = 1.270 × 10¹⁰ m = 0.0849 AU; a(1 − e²) = 1031 × 0.2175 = 224.2 AU. Equation {{num:eq:perihelion-exact}} gives Δφ = 3π r_s / [a(1 − e²)] = 3π (0.0849 / 224.2) = 3.57 × 10⁻³ rad = 12.27 arcminutes per orbit—roughly 7000 times Mercury's shift per orbit.
+:::
 
 ## Further reading
 

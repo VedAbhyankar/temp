@@ -236,4 +236,59 @@ The preset's grid answers the chapter's question. Its largest difference from th
 
 ## A drop that does not move {#sec:still}
 
-The field and its grid describe dye in still water. They cannot carry it anywhere. Multiply the diffusion equation by x and integrate over the line: d/dt ∫ x c dx = D ∫ x ∂²c/∂x² dx, and one integration by parts leaves D [x ∂c/∂x − c] taken at the two ends of the line, which is zero for a concentration that vanishes far away. The centre of the dye, (1/M) ∫ x c dx, does not move, at any time and from any start. On the grid the same holds: the second difference is symmetric, and the step keeps the centre to rounding. A drop released into a river is carried downstream at the river's speed while it spreads, and nothing in {{ref:eq:diffusion}} carries it. The flux of Fick's law runs down a gradient; a second flux, the dye carried along with the water, is missing. What happens when the water itself moves is the next question, and it leads from a dye that rides on the water to the water that moves itself.
+The field and its grid describe dye in still water. They cannot carry it anywhere. Multiply the diffusion equation by x and integrate over the line: d/dt ∫ x c dx = D ∫ x ∂²c/∂x² dx, and one integration by parts leaves D [x ∂c/∂x − c] taken at the two ends of the line, which is zero for a concentration that vanishes far away. The centre of the dye, (1/M) ∫ x c dx, does not move, at any time and from any start. On the grid the same holds: the second difference is symmetric, and the step keeps the centre to rounding. A drop released into a river is carried downstream at the river's speed while it spreads, and nothing in {{ref:eq:diffusion}} carries it. ::: proof Exact heat kernel (Green's function) and Einstein–Smoluchowski diffusivity
+1. *Fourier-transform solution of the diffusion PDE.* Take the spatial Fourier transform ĉ(k, t) = ∫_{−∞}^{∞} c(x, t) e^{−i k x} dx of ∂c/∂t = D ∂²c/∂x² with point-source initial datum c(x, 0) = M δ(x) (so ĉ(k, 0) = M). Integrating twice by parts turns ∂²/∂x² into −k², giving the ordinary differential equation
+
+dĉ/dt = −D k² ĉ   ⟹   ĉ(k, t) = M exp(−D k² t).
+
+Invert the transform by completing the square in the exponent −D k² t + i k x = −D t (k − i x/(2 D t))² − x²/(4 D t):
+
+c(x, t) = (M / (2π)) ∫_{−∞}^{∞} exp(−D k² t + i k x) dk = (M / (2π)) exp(−x² / (4 D t)) ∫_{−∞}^{∞} exp(−D t u²) du.
+
+Using the Gaussian integral ∫_{−∞}^{∞} e^{−α u²} du = √(π / α) with α = D t immediately yields the exact one-dimensional heat kernel
+
+c(x, t) = (M / √(4π D t)) exp(−x² / (4 D t)),  {#eq:heat-kernel}
+
+with exact mean-square spread ⟨x²⟩ = (1/M) ∫ x² c(x, t) dx = 2 D t (and 2 d D t in d spatial dimensions).
+
+2. *Einstein–Smoluchowski fluctuation–dissipation relation.* Suspend colloidal spheres of radius a in a fluid of dynamic viscosity η under a weak uniform external force F_ext along x (e.g., gravity). Each sphere reaches Stokes terminal drift velocity v_d = F_ext / (6π η a), driving a downward drift flux J_drift = n v_d = n F_ext / (6π η a). In thermal equilibrium at temperature T, the equilibrium density obeys the Boltzmann barometric law n(x) = n₀ exp(F_ext x / (k_B T)), whose gradient ∂n/∂x = (F_ext / (k_B T)) n drives an opposing Fickian diffusive flux J_diff = −D ∂n/∂x. Detailed balance requires zero net flux, J_drift + J_diff = 0:
+
+n F_ext / (6π η a) − D (F_ext / (k_B T)) n = 0   ⟹   D = k_B T / (6π η a).  {#eq:einstein-stokes}
+
+A microscopic random walk's diffusivity D is fixed entirely by thermal energy k_B T divided by macroscopic Stokes drag 6π η a—the prototypical fluctuation–dissipation theorem.
+:::
+
+::: example ch30-skin-depth Thermal skin depth in soil and molecular diffusion across a cell
+1. *Seasonal thermal wave in soil:* Surface temperature oscillates sinusoidally as T(0, t) = T₀ + ΔT cos(ω t) with period P = 1 yr (ω = 2π / (3.156 × 10⁷ s) = 1.991 × 10⁻⁷ rad/s). Substituting T(x, t) = T₀ + ΔT Re[e^{i(k x − ω t)}] into ∂T/∂t = α ∂²T/∂x² gives −i ω = −α k², so k = (1 + i) / δ with *thermal skin depth* δ = √(2 α / ω). For dry soil with thermal diffusivity α ≈ 5.0 × 10⁻⁷ m²/s,
+δ = √(2 × 5.0 × 10⁻⁷ / (1.991 × 10⁻⁷)) m = 2.24 m.
+At depth x = π δ ≈ 7.0 m, the seasonal cycle flips completely out of phase (summer warmth arrives in winter) while its amplitude shrinks by e^{−π} = 0.043—why deep cellars remain cool in July and frost-free in January.
+2. *Why large organisms need circulatory systems:* Oxygen in water at 25 °C has D ≈ 2.1 × 10⁻⁹ m²/s. Across a single biological cell of radius L = 10 μm, the diffusive crossing time τ ~ L² / (2 D) ≈ (10⁻¹⁰) / (4.2 × 10⁻⁹) ≈ 0.024 s (instantaneous). Across a human torso of L = 0.15 m, the same diffusive scaling takes τ ~ 0.0225 / (4.2 × 10⁻⁹) ≈ 5.4 × 10⁶ s ≈ 62 days—proving quantitatively why quadratic t ∝ L² scaling forces macroscopic biology to invent bulk convective flow.
+:::
+
+The flux of Fick's law runs down a gradient and damps every sharp feature irreversibly: its first-order time derivative ∂c/∂t = D ∂²c/∂x² turns a sharp pulse into a broadening Gaussian whose variance grows only as 2 D t, carrying no sharp signal front and no restored momentum. When the medium resists compression or shear elastically—as air, water, and solid rock all do—inertial acceleration ρ ∂²u/∂t² balances restoring stress gradients, raising the time derivative from first order to second order and replacing irreversible smearing with travelling waves at a finite speed c_s. Chapter 31 takes up those acoustic and elastic waves.
+
+## Problems
+
+::: problem ch30-diff-p1 derivation
+Using the d-dimensional heat kernel c(𝐫, t) = M (4π D t)^{−d/2} exp(−|𝐫|² / (4 D t)), verify directly that ∫_{ℝ^d} c(𝐫, t) d^d r = M for all t > 0 and prove that the radial variance satisfies ⟨|𝐫|²⟩ = 2 d D t.
+::: shows
+The d-dimensional integral factors into the product of d identical 1D Gaussian integrals, each contributing 1 to normalization and 2 D t to ⟨x_i²⟩; summing over i = 1, …, d yields ⟨|𝐫|²⟩ = 2 d D t.
+:::
+
+::: problem ch30-diff-p2 derivation
+Show that the dimensionless similarity variable η = x / √(4 D t) reduces the 1D diffusion PDE ∂c/∂t = D ∂²c/∂x² for an initial step profile c(x, 0) = c₀ for x < 0 and 0 for x > 0 to the ODE f''(η) + 2 η f'(η) = 0, and integrate to obtain c(x, t) = (c₀ / 2) erfc(x / √(4 D t)).
+::: shows
+Using ∂η/∂t = −η/(2 t) and ∂η/∂x = 1/√(4 D t) turns the PDE into −2 η f' = f''. Integrating once gives f'(η) = A e^{−η²}; matching f(−∞) = c₀ and f(+∞) = 0 fixes A = −c₀/√π and f(η) = (c₀/2) erfc(η).
+:::
+
+::: problem ch30-diff-p3 estimate
+Perrin tracked gamboge resin spheres of radius a = 0.212 μm in water at T = 293 K (viscosity η = 1.00 mPa s) and measured mean-square 1D displacement ⟨Δx²⟩ = 6.20 × 10⁻¹¹ m² over Δt = 30 s. Use {{num:eq:einstein-stokes}} and ⟨Δx²⟩ = 2 D Δt to extract Boltzmann's constant k_B and Avogadro's number N_A = R / k_B from Perrin's numbers.
+::: shows
+D = ⟨Δx²⟩ / (2 Δt) = 1.033 × 10⁻¹² m²/s. Then k_B = 6π η a D / T = 6π (10⁻³)(2.12 × 10⁻⁷)(1.033 × 10⁻¹²) / 293 = 1.41 × 10⁻²³ J/K, yielding N_A = 8.314 / 1.41 × 10⁻²³ ≈ 5.9 × 10²³ mol⁻¹.
+:::
+
+::: problem ch30-diff-p4 derivation
+Prove that for the one-dimensional Crank–Nicolson discretization (c_j^{n+1} − c_j^n)/Δt = (D/2)(δ_x² c_j^{n+1} + δ_x² c_j^n), the von Neumann amplification factor is g(θ) = (1 − 2 r sin²(θ/2)) / (1 + 2 r sin²(θ/2)) with r = D Δt / Δx², proving unconditional stability |g(θ)| ≤ 1 for all r > 0 and showing why oscillations appear in high-frequency modes (θ = π) whenever r > ½.
+::: shows
+Substituting c_j^n = g^n e^{i j θ} replaces δ_x² by −4 sin²(θ/2)/Δx², giving (1 + 2 r s) g = 1 − 2 r s with s = sin²(θ/2) ∈ [0, 1]. Since 2 r s ≥ 0, |1 − 2 r s| ≤ 1 + 2 r s always holds; at θ = π (s = 1), g = (1 − 2 r)/(1 + 2 r) turns negative once r > ½.
+:::

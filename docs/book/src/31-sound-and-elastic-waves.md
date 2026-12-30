@@ -466,7 +466,42 @@ Triangulating distances from three stations fixes the epicentre on Earth's surfa
 Midplane velocity profiles across a 2D granite slab (ρ = 2700 kg/m³, λ = 50 GPa, μ = 26 GPa) stepped by the first-order velocity–stress FDTD Navier–Cauchy solver, showing the faster longitudinal P-wave front (c_P = 6146 m/s) separating ahead of the transverse S-wave front (c_S = 3103 m/s).
 :::
 
-## Coupled vibro-acoustics at a solid–fluid interface {#sec:vibro-acoustics}
+## From discrete atomic chains to continuum waves {#sec:discrete-continuum}
+
+Every wave equation derived so far treats a fluid or solid as an infinitely divisible continuum, predicting a constant, frequency-independent speed c_s at arbitrarily short wavelengths. Real matter is built from discrete atoms spaced by a lattice constant a (a few ångströms in a crystal). When the wavelength λ approaches a, the continuum approximation breaks down in a clean, exactly solvable way that bridges Newtonian particle mechanics directly to partial differential equations.
+
+Consider an infinite one-dimensional chain of identical masses m spaced at equilibrium by distance a, each linked to its two nearest neighbours by linear Hookean springs of stiffness κ. Writing u_n(t) for the longitudinal displacement of the n-th atom from its equilibrium position x_n = n a, Newton's second law gives the coupled discrete system
+
+m d²u_n/dt² = κ (u_{n+1} − 2 u_n + u_{n−1}).  {#eq:lattice-eom}
+
+::: proof Exact lattice dispersion relation and continuum-limit error bound
+Seek a travelling-wave normal mode u_n(t) = A exp[i (k n a − ω t)]. Differentiating twice in time brings down −ω², while the discrete second difference brings down
+
+e^{i k a} − 2 + e^{−i k a} = 2 cos(k a) − 2 = −4 sin²(k a / 2).
+
+Substituting into {{num:eq:lattice-eom}} and cancelling A exp[i(k n a − ω t)] gives ω² = (4 κ / m) sin²(k a / 2), hence the exact monatomic dispersion relation
+
+ω(k) = 2 √(κ / m) |sin(k a / 2)|.  {#eq:lattice-dispersion}
+
+Because adding 2π / a to k shifts exp(i k n a) by exp(i 2π n) = 1 identically for every integer n, all physically distinct vibrational modes lie inside the *first Brillouin zone* k ∈ (−π/a, π/a]. At the zone edge k = π/a, neighbouring atoms oscillate strictly out of phase (u_{n+1} = −u_n) at the maximum cutoff frequency ω_max = 2 √(κ / m), and the group velocity
+
+v_g(k) = dω/dk = a √(κ / m) cos(k a / 2) = c_s cos(k a / 2)
+
+vanishes identically: shortest-wavelength lattice vibrations form standing waves that transport zero energy.
+
+In the long-wavelength continuum limit k a ≪ 1 (λ ≫ a), expand sin(k a / 2) = (k a / 2) − (k a / 2)³/6 + O((k a)⁵). Defining linear mass density ρ_L = m / a, elastic modulus E_1D = κ a, and continuum sound speed c_s = √(E_1D / ρ_L) = a √(κ / m) gives
+
+ω(k) = c_s k [1 − (k a)² / 24 + O((k a)⁴)].  {#eq:continuum-error}
+
+Equivalently, Taylor-expanding u(x ± a, t) in {{num:eq:lattice-eom}} recovers the continuum wave PDE ∂²u/∂t² = c_s² ∂²u/∂x² + (c_s² a² / 12) ∂⁴u/∂x⁴ + …, proving that the continuum wave equation is strictly a long-wavelength asymptotic limit whose fractional frequency error is bounded by (k a)² / 24 = (π² / 6)(a / λ)². For an audible 1 kHz sound wave in copper (λ ≈ 4 m, a ≈ 0.36 nm), (a/λ)² ≈ 10⁻²⁰ and the continuum PDE is exact to twenty digits; for a 5 THz thermal phonon (λ ≈ 1 nm), lattice curvature slows the wave markedly—a dispersion that returns in Chapter 40 when phonons govern the heat capacity of crystals.
+:::
+
+::: figure discrete-continuum
+{{svg:ch38.discrete_continuum_dispersion}}
+Exact monatomic lattice dispersion ω(k) = 2 ω₀ sin(k a / 2) (blue) and group velocity v_g / c_s = cos(k a / 2) (red dashed) compared against the non-dispersive continuum wave PDE ω = c_s k (grey dashed) across the first Brillouin zone k a ∈ [0, π]. Near k a → 0 both curves coincide to O((k a)²/24); toward the zone edge k a = π, lattice discreteness bends ω(k) flat and brings energy transport v_g to zero.
+:::
+
+## Coupled vibro-acoustics and curved acoustic reflectors {#sec:vibro-acoustics}
 
 When a vibrating elastic solid meets a compressible acoustic medium (density ρ_a, sound speed c_a) along an interface Γ with unit normal 𝐧, two boundary conditions couple both continua in both directions:
 1. Kinematic continuity: the normal particle velocity of the fluid matches the solid surface, 𝐯_a · 𝐧 = ∂𝐮/∂t · 𝐧.
@@ -474,12 +509,19 @@ When a vibrating elastic solid meets a compressible acoustic medium (density ρ_
 
 Neglecting the fluid's back-reaction pressure on the solid defines the one-way radiation limit, whose relative model error scales with the fluid-loading ratio ρ_a c_a / (ρ_s c_s). For steel in air this ratio is roughly 10⁻⁵, so a one-way calculation suffices for a tuning fork; for a thin hull plate in water it approaches order unity, and only the full two-way coupled system preserves total mechanical energy across the interface.
 
+In room acoustics and sonar engineering, rigid curved surfaces—parabolic reflectors, elliptical whispering galleries, and angled concert-hall baffles—enforce the hard-wall normal boundary condition 𝐯_a · 𝐧 = 0 along curved geometries. A parabolic dish of focal length f reflects incident wavefronts parallel to its axis so that every ray travels the identical path length to the focus, piling up acoustic energy into a high-amplitude focal *caustic* while off-axis positions receive only weak diffracted tails ({{ref:fig:parabolic-caustic}}). Recording the time-resolved pressure p(𝐱_m, t) at virtual microphone coordinates directly yields the impulse response and calibrated audio waveform of the acoustic chamber.
+
+::: figure parabolic-caustic
+{{svg:ch38.parabolic_acoustic_caustic}}
+Two-dimensional staggered-grid FDTD acoustic pressure histories recorded inside a 1.0 m × 1.0 m chamber containing a curved parabolic SDF dish (focal length f = 0.26 m, sound speed c = 343 m/s). After the initial outgoing pulse passes both probes, the reflected wavefront converges coherently onto the focal microphone at (0.44, 0.50) m (blue), producing a sharp focused pressure return absent from the off-axis microphone at (0.44, 0.74) m (red dashed).
+:::
+
 ::: example ch30-ex3 Granite P- and S-wave speeds and single-station ranging
 Take continental granite with ρ = 2700 kg/m³, λ = 5.0 × 10¹⁰ Pa, and μ = 2.6 × 10¹⁰ Pa. Then λ + 2 μ = 1.02 × 10¹¹ Pa, yielding c_P = √(1.02 × 10¹¹ / 2700) = 6146.4 m/s and c_S = √(2.6 × 10¹⁰ / 2700) = 3103.2 m/s, with Poisson's ratio ν = λ / (2(λ + μ)) = 0.329. Each 100 km of epicentral distance opens an S−P arrival lag of Δt = 10⁵ (1/c_S − 1/c_P) = 15.96 s, fixing the source radius from a single three-component seismogram.
 :::
 
 ::: sim
-`worlds/fields/ACOUSTIC_PIPE_MODES.scene` evolves the 1D acoustic wave equation from its field Lagrangian density on a periodic grid, verifying c_air = 331.24 m/s against Wong's 1986 standard-air measurement `SOUND` (331.29 ± 0.07 m/s, within 0.02%). The general staggered leapfrog FDTD solver `simulation/solvers/acoustics.py` (`AcousticWave1D`, `AcousticWave2D`, `AcousticTerm`) evolves arbitrary 1D/2D boundary conditions (rigid, open, Mur absorbing, supersonic moving sources) and connects directly to PCM WAV sonification (`simulation/observables/audio.py`) and film soundtrack muxing (`tools/world.py render --audio`). Two-dimensional elastodynamics (`ElasticSolid2D` in `simulation/solvers/elasticity.py`) backs `worlds/frontier/FRONTIER_ELASTIC_SEISMIC_PS.scene` and two-way solid-to-air coupling `worlds/frontier/FRONTIER_VIBRO_ACOUSTIC_TWO_WAY.scene`.
+`worlds/fields/ACOUSTIC_PIPE_MODES.scene` evolves the 1D acoustic wave equation from its field Lagrangian density on a periodic grid, verifying c_air = 331.24 m/s against Wong's 1986 standard-air measurement `SOUND` (331.29 ± 0.07 m/s, within 0.02%). The general staggered leapfrog FDTD solver `simulation/solvers/acoustics.py` (`AcousticWave1D`, `AcousticWave2D`, `AcousticTerm`) supports curved CSG/SDF/STL obstacles (`simulation/solvers/geometry.py`), weakly nonlinear acoustic steepening, virtual microphone probes, PCM WAV sonification (`simulation/observables/audio.py`), and ISO C99 emission (`simulation/language/codegen/pde_c_emitter.py`). Flagship programs include `worlds/flagships/PARABOLIC_ACOUSTIC_BEAMFORMER.scene` (160 × 160 curved parabolic dish, twin baffles, and 44.1 kHz focal microphone), `worlds/flagships/CONCERT_HALL_ACOUSTIC_BAFFLES.scene`, `worlds/flagships/DISCRETE_CONTINUUM_DISPERSION_LAB.scene` (40-mass discrete atomic chain coupled live against the continuum wave PDE), `worlds/flagships/SEISMIC_GRANITE_PS_WAVES.scene`, and `worlds/frontier/FRONTIER_VIBRO_ACOUSTIC_TWO_WAY.scene`.
 :::
 
 Diffusion, sound, and elastic waves complete the classical portrait of matter treated as a continuous field. Every equation in Part VIII treats density, temperature, pressure, and displacement as smooth functions of position and time, leaving microscopic discreteness invisible. Yet one classical continuum problem refused every refinement: the spectrum of light trapped inside a heated box. Multiplying the standing electromagnetic modes of this chapter by the equipartition theorem of Chapter 22 gave an infinite energy at every finite temperature—the contradiction that opens Part IX.

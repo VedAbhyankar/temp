@@ -198,6 +198,43 @@ one outside the ring on the source's side and one inside it on the far side of t
 `lens.einstein_radius_range` takes a star of the Sun's mass at D_l = 1 kpc with a source at D_s = 2 kpc, and gives θ_E = {{eval:number(ch27.lens_example()["theta_e"], 5)}} mas, as a Quantity whose range, {{eval:f"{ch27.lens_example()['theta_e_radius']:.1e}"}} mas, comes from the inputs' corners and the labelled rounding; the rays pass the star at D_l θ_E = {{eval:number(ch27.lens_impact_parameter(), 4)}} AU, far outside it. For a source at u = 0.5, `lens.image_angles` gives the images at {{eval:number(ch27.lens_example()["plus"], 4)}} mas and {{eval:number(ch27.lens_example()["minus"], 4)}} mas from the star, {{eval:number(ch27.lens_example()["plus"] - ch27.lens_example()["minus"], 3)}} mas apart, and `lens.magnifications` the magnifications {{eval:number(ch27.lens_example()["mu_plus"], 4)}}, {{eval:number(ch27.lens_example()["mu_minus"], 4)}} and in all {{eval:number(ch27.lens_example()["total"], 4)}}. Images four milliarcseconds apart lie far inside the diffraction disc of a single telescope, 1.22 λ/D = {{eval:number(1.22 * 5.5e-7 / 8.0 * 206264.806e3, 3)}} mas for λ = 550 nm and an aperture of 8 m; what such a lens shows to one telescope is the total, a star that brightens and fades again as the lensing star crosses the line of sight.
 :::
 
+::: proof Exact null-geodesic Binet equation and the 4 G M / (b c²) deflection
+Along an equatorial null geodesic (ds² = 0) in the Schwarzschild metric with affine parameter λ, conserved energy E = f c² dt/dλ and angular momentum L = r² dφ/dλ satisfy
+
+(dr/dλ)² + (1 − r_s/r) L²/r² = E²/c².
+
+Changing variable to u = 1/r with dr/dλ = −L du/dφ and setting impact parameter b = c L / E gives
+
+(du/dφ)² + u² = 1/b² + r_s u³.
+
+Differentiating with respect to φ and cancelling 2 du/dφ yields the exact null Binet equation (identical to {{ref:eq:27/schwarzschild-binet}} with the Newtonian term G M/h² → 0):
+
+d²u/dφ² + u = (3/2) r_s u² = (3 G M / c²) u².  {#eq:null-binet}
+
+For weak deflection (r_s / b ≪ 1), the zeroth-order straight ray is u₀(φ) = (sin φ) / b, running from φ = 0 to φ = π. Substituting u₀ into the right-hand side gives
+
+d²u₁/dφ² + u₁ = (3 r_s / (2 b²)) sin² φ = (3 r_s / (2 b²)) (1 − cos² φ).
+
+Verify directly by differentiation that the exact particular solution is u₁(φ) = (r_s / (2 b²)) (1 + cos² φ) (since d²(cos² φ)/dφ² = −2 cos(2φ) = 2 − 4 cos² φ, so (d²/dφ² + 1)(1 + cos² φ) = 3 − 3 cos² φ = 3 sin² φ). Thus, to first order in r_s / b,
+
+u(φ) = (sin φ) / b + (r_s / (2 b²)) (1 + cos² φ).
+
+The ray escapes to r → ∞ (u = 0) at small exterior angles φ = −δ₁ near 0 and φ = π + δ₂ near π. Setting u(−δ₁) = 0 with sin(−δ₁) ≈ −δ₁ and cos(−δ₁) ≈ 1 gives −δ₁/b + r_s/b² = 0, so δ₁ = r_s/b; by symmetry δ₂ = r_s/b. The total deflection angle is therefore
+
+Δθ = δ₁ + δ₂ = 2 r_s / b = 4 G M / (b c²),
+
+exactly twice the Newtonian or pure-time-dilation value 2 G M / (b c²).
+:::
+
+::: example ch28-eddington-cassini Eddington's solar limb deflection and Cassini's Shapiro echo
+1. *Solar limb grazing ray (1919 eclipse):* Take G M_⊙ = 1.3271244 × 10²⁰ m³/s² (r_s = 2 G M_⊙ / c² = 2953.25 m) and solar radius b = R_⊙ = 6.9570 × 10⁸ m. Then
+Δθ = 2 r_s / R_⊙ = (2 × 2953.25) / (6.9570 × 10⁸) rad = 8.4900 × 10⁻⁶ rad = 1.7512 arcseconds,
+twice the Newtonian 0.8756″.
+2. *Round-trip Shapiro delay at solar conjunction:* With Earth at r_E = 1.00 AU = 1.496 × 10¹¹ m, Cassini at r_P = 8.43 AU = 1.261 × 10¹² m, and impact parameter b = 1.6 R_⊙ = 1.113 × 10⁹ m, we have 4 r_E r_P / b² = 6.09 × 10⁵ and ln(6.09 × 10⁵) = 13.32. With γ = 1 and 2 G M_⊙ / c³ = 9.851 μs, {{num:eq:shapiro-delay}} yields
+Δt = 2 × (9.851 μs) × 13.32 = 262.4 μs,
+a quarter-millisecond lag that alters the spacecraft's apparent round-trip range by nearly 40 km as the radio beam grazes the Sun.
+:::
+
 ## The field that does not change {#sec:next-waves}
 
 Every effect of this chapter, the deflection, the delay, the lens, belongs to a field that holds still: the Sun's mass sits at the centre of a static metric, and the ray samples it as it passes. The three measure the same γ in different ways, and they agree on it, from a tenth of the effect in 1919 to two parts in a hundred thousand in 2002. None of them asks how the field learns that its source has moved. A body that orbits another moves its share of the metric, and if the field is a geometry with a speed of light in it, the change should travel outward at that speed, where Newton's force is felt everywhere at once. A pair of stars orbiting each other would send out ripples of the metric and lose energy to them, and the next chapter measures that loss.

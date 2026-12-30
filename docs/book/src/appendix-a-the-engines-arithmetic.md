@@ -100,6 +100,19 @@ The radius after 10 000 additions is 1.8 × 10⁻¹⁰ s, and the double held is
 The engine's arithmetic in your browser, on its port to JavaScript, which gives the engine's own bits. Enter two numbers with their units, as decimals meant exactly or as measurements good to half their last digit, and combine them. The result carries the radius of {{ref:eq:sum-radius}} to {{ref:eq:root-radius}}, rounded up by {{ref:eq:round-up}}; a sum of a length and a time, or a quotient by a range that holds zero, is refused.
 :::
 
+## Compiling outward-rounded intervals to ISO C99 {#sec:c99-intervals}
+
+Pure-Python execution guarantees zero third-party dependencies and complete auditability, yet long multi-body trajectories and high-resolution PDE stencils benefit dramatically from native machine speed. Rather than embedding opaque C extensions inside the core solver—which would violate portability and complicate proofs—the compiler translates straight-line interval expressions and PDE stencils from lowered `.scene` forms into standalone, zero-dependency ISO C99 (`-std=c99`) source files.
+
+Each elementary operation in the emitted C99 code preserves the exact midpoint–radius enclosure rules {{ref:eq:sum-radius}} through {{ref:eq:round-up}}:
+1. TwoSum and Dekker's TwoProduct (or hardware IEEE-754 fused multiply–add `fma`) capture exact rounding remainders without switching processor rounding modes mid-loop, avoiding pipeline flushes while guaranteeing portability across x86-64 and ARM64.
+2. Every emitted radius passes through the same multiplicative inflation factor `1.0 + 0x1p-50` and `nextafter(..., INFINITY)` (or explicit `FE_UPWARD` guard) as {{ref:eq:round-up}}, ensuring that the compiled C99 enclosure is mathematically valid even under optimizing compilers (`-O2 -fno-fast-math`).
+3. Differential verification (`compare_python_vs_c` in `simulation/api/engineering.py`) executes both the pure-Python reference solver and the compiled C99 binary on identical initial conditions, asserting that every reported scalar observable and energy invariant agrees within binary64 roundoff (and that every C99 interval encloses the reference midpoint).
+
+::: sim
+Straight-line interval emitters for ODE/action worlds live in `simulation/language/codegen/emit_targets.py`, standalone 2D PDE ISO C99 emission lives in `simulation/language/codegen/pde_c_emitter.py`, and native compilation plus differential Python-vs-C verification live in `simulation/api/engineering.py` (`compile_to_binary`, `compare_python_vs_c`, `run_pde_c99_snapshots`).
+:::
+
 Every number computed anywhere in this book inherits those four guarantees: outward rounding encloses the true result, unit mismatches refuse before arithmetic runs, zero-crossing denominators stop division explicitly, and identical inputs reproduce identical bits across platforms.
 
 ## Problems

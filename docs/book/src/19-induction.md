@@ -273,6 +273,18 @@ In [the bar on rails](preset:BAR_ON_RAILS), predict from equation {{num:eq:bar}}
 The distance v₀ τ = 0.2 m; with 0.02 Ω, τ = 0.2 s and the distance 0.4 m; the run's position at five time constants within e⁻⁵ of the limit.
 :::
 
+::: example ch19-energy-conservation Exact energy balance in a sliding conducting bar on rails
+A conducting bar of mass m = 0.050 kg and length ℓ = 0.40 m slides frictionlessly along parallel horizontal rails connected across a resistor R = 0.25 Ω in a uniform vertical magnetic field B = 0.50 T. Released with initial speed v₀ = 2.0 m/s, its motional emf is 𝓔 = B ℓ v, driving current I = B ℓ v / R and braking force F = −I ℓ B = −(B² ℓ² / R) v. Solving m dv/dt = −(B² ℓ² / R) v gives v(t) = v₀ exp(−t / τ) with braking time constant
+
+τ = m R / (B² ℓ²) = (0.050 × 0.25) / (0.25 × 0.16) s = 0.3125 s.
+
+Integrate the total Joule heat dissipated in the resistor from t = 0 to ∞:
+
+Q = ∫_0^∞ I(t)² R dt = (B² ℓ² v₀² / R) ∫_0^∞ e^{−2 t / τ} dt = (B² ℓ² v₀² / R) (τ / 2) = ½ m v₀² = 0.100 J.
+
+Every joule of the bar's initial kinetic energy converts cleanly into ohmic heat in the resistor—illustrating why Lenz's minus sign is demanded directly by conservation of energy.
+:::
+
 ## Further reading
 
 - M. Faraday, *Experimental Researches in Electricity*, vol. 1 (London, 1839), the First Series, paragraphs 1 to 139: the ring, the magnets and the rule of the cutting of magnetic curves, as he wrote them.

@@ -192,6 +192,30 @@ Raymond Birge{{index:Birge, Raymond T.}} carried the method to the constants of 
 
 The rules this appendix follows date from 1977, when the International Committee for Weights and Measures (CIPM), "recognizing the lack of international consensus on the expression of uncertainty in measurement", asked the BIPM to address the problem. The BIPM sent a questionnaire to 32 national laboratories, of which 21 replied by early 1979, and convened a working group of experts from 11 of them in October 1980. Its Recommendation INC-1 (1980) set out the method in five paragraphs: components of Type A and Type B, both characterized by variances, combined by "the usual method for the combination of variances", expressed as standard deviations, and any multiplying factor "always" stated.[@jcgm2008gum, Foreword, 0.7, A.1]{{chronology:inc1-1980}} The CIPM approved it in 1981 and reaffirmed it in 1986. The detailed guide was referred to the International Organization for Standardization, and its working group produced the GUM, published in 1993 and corrected and reprinted in 1995;[@jcgm2012vim, Introduction]{{chronology:gum1993}} JCGM 100:2008 is that text with corrections to ten subclauses.[@jcgm2008gum, Foreword] The VIM of 2008, reissued with minor corrections as JCGM 200:2012, gives the vocabulary this appendix uses.
 
+## Global uncertainty quantification: Sobol sequences and ANOVA sensitivity {#sec:sobol-uq}
+
+The first-order propagation rule of {{ref:sec:propagation}} works cleanly when input uncertainties are small and the physical model f(X₁, …, X_d) is smooth and nearly linear across the input box. When parameters vary over wide engineering tolerances, cross nonlinear thresholds (such as a bifurcation, resonance, or shock), or interact multiplicatively, local partial derivatives ∂f/∂X_i at the nominal point miss both curvature and cross-coupling.
+
+*Global Uncertainty Quantification (UQ)* treats the uncertain parameters X = (X₁, …, X_d) as independent random variables drawn across their joint probability domain and propagates the full nonlinear model Y = f(X). Rather than drawing pseudo-random Monte Carlo samples—whose quadrature error shrinks slowly as O(N^{−1/2})—*Quasi-Monte Carlo (QMC)* samples low-discrepancy *Sobol sequences* in [0, 1]^d (mapped to Gaussian or uniform parameter distributions via the inverse CDF), filling high-dimensional parameter space evenly so integration error shrinks near O((ln N)^d / N).
+
+To identify *which* uncertain input parameter drives the variance of an output observable Y = f(X), Sobol (1993) proved that any square-integrable function on [0, 1]^d admits a unique orthogonal *Hoeffding–Sobol ANOVA decomposition*
+
+f(X) = f₀ + ∑_{i=1}^d f_i(X_i) + ∑_{1 ≤ i < j ≤ d} f_{ij}(X_i, X_j) + … + f_{1…d}(X₁, …, X_d),  {#eq:anova-decomp}
+
+where f₀ = E[Y] and every higher-order term has zero mean over each of its arguments: ∫₀¹ f_{i₁…i_s} dX_{i_k} = 0. Because distinct terms are mutually orthogonal in L², squaring and integrating decomposes the total output variance cleanly into non-negative partial variances:
+
+Var(Y) = ∑_{i=1}^d V_i + ∑_{1 ≤ i < j ≤ d} V_{ij} + … + V_{1…d},
+
+where V_i = Var(E[Y | X_i]) is the variance over X_i of the conditional expectation averaged over all other inputs X_{−i}. Dividing by total variance Var(Y) defines two complementary global sensitivity metrics for every input parameter X_i:
+- *First-order (main-effect) Sobol index:* S_i = V_i / Var(Y), measuring the fraction of output variance explained by X_i acting alone.
+- *Total-effect Sobol index:* S_{Ti} = 1 − Var(E[Y | X_{−i}]) / Var(Y), measuring the total variance contribution of X_i together with *all* of its nonlinear interactions with other inputs.
+
+Always 0 ≤ S_i ≤ S_{Ti} ≤ 1, with ∑_i S_i ≤ 1 (equality holds if and only if the model is strictly additive with zero cross-interactions). The difference S_{Ti} − S_i quantifies interaction strength directly, while any parameter with S_{Ti} ≪ 1 can safely be fixed at its nominal value without affecting the predictive error budget.
+
+::: sim
+Pure-Python Quasi-Monte Carlo Sobol sampling, percentile credible intervals (5th/50th/95th), and Saltelli first-order and total-effect Sobol indices live in `simulation/api/engineering.py` (`uq_scene`, `sensitivity_analysis`) alongside low-discrepancy generators in `mathematics/spectral/montecarlo.py`.
+:::
+
 ## Conclusion {-}
 
 A measured number carries a standard uncertainty, a standard deviation of the values that could reasonably be attributed to the measurand, found by Type A from the scatter of readings or by Type B from what a source states. The law of propagation carries it through a computation to first order, and the coverage factor k = 3 turns it into the engine's measured range, which holds 99.73 % of a normal distribution. A comparison of a prediction with a measurement counts their separation in standard uncertainties, agreement within 3 and disagreement beyond 5, and is labelled statistical. On the book's data the rules give Cavendish's{{index:Cavendish, Henry}} density a σ of 0.041 and agreement with Newton's law at 1.6σ, and give folio 107v a verdict on the law of squares that turns on one punto. A computed range is a proven bound and a measured range a statement about probability; the engine keeps the two apart wherever a measured constant enters a computation.

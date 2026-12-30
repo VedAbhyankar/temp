@@ -258,6 +258,70 @@ A GPS clock's rate against a clock on the ground, in microseconds a day, in Ashb
 [A GPS clock loses 7.2 μs a day to its speed](preset:GPS_CLOCK) runs a satellite clock for a day of 86 400 s and reads its lag behind the scene's clock as {{eval:number(ch24.gps_run().value * 1e6, 5)}} ± {{eval:number(ch24.gps_run().radius * 1e6, 2)}} μs, a range that holds the speed's loss, {{eval:number(ch24.gps_loss()[1].value * 1e6, 5)}} μs. The height's part is general relativity's, outside Tier 13b, and the scene names it as left out (A13.29); its evidence rows set NTS-2's rate beside the speed alone, beside the speed with the height's part for a sphere added ({{eval:number(ch24.nts2()[2], 4)}} parts in 10¹²), and beside Ashby's quoted prediction. Hafele and Keating's figures and Ashby's are records of `simulation/datasets/relativity.py`.
 :::
 
+::: proof Relativistic work–energy theorem and four-momentum norm
+Define the four-velocity u^μ = dx^μ / dτ = (γ c, γ 𝐯) and four-momentum p^μ = m u^μ = (E/c, 𝐩) with E = γ m c² and 𝐩 = γ m 𝐯. Computing the Minkowski inner product immediately yields the invariant mass-shell relation:
+
+p_μ p^μ = −(E/c)² + |𝐩|² = γ² m² (−c² + v²) = −m² c²   ⟹   E² = (p c)² + (m c²)².
+
+To verify directly that F = d𝐩/dt = d(γ m 𝐯)/dt integrates to the relativistic kinetic energy K = (γ − 1) m c², take the dot product of F with 𝐯 along a one-dimensional trajectory starting from rest:
+
+dK/dt = 𝐯 · d(γ m 𝐯)/dt = m [γ v dv/dt + v² (dγ/dv) dv/dt].
+
+Differentiating γ = (1 − v²/c²)^{−1/2} gives dγ/dv = γ³ (v/c²). Substituting yields
+
+dK/dt = m γ v (dv/dt) [1 + γ² v²/c²] = m γ³ v (dv/dt) = m c² dγ/dt,
+
+where we used 1 + γ² β² = γ² (1 − β² + β²) = γ². Integrating from v = 0 (γ = 1) to final speed v gives K = (γ − 1) m c² identically, and taking dE/dp = p c² / E = v recovers Hamilton's canonical velocity relation immediately.
+:::
+
+::: example ch25-antiproton-threshold Antiproton production threshold via invariant Mandelstam mass
+In 1955 Owen Chamberlain, Emilio Segrè, Clyde Wiegand, and Thomas Ypsilantis discovered the antiproton at the Berkeley Bevatron by smashing accelerated protons into a stationary copper target via p + p → p + p + p + p̄. What is the minimum laboratory kinetic energy K_min of the incident proton?
+
+In the centre-of-momentum (CM) frame, the threshold occurs when all four final nucleons are produced at rest, giving total invariant energy E_CM = 4 m_p c², so the squared invariant mass of the two-body system is s = −P_μ P^μ c² = (4 m_p c²)² = 16 m_p² c⁴.
+
+Evaluate the same Lorentz invariant s in the laboratory frame where proton 1 has four-momentum (E₁/c, 𝐩₁) and target proton 2 sits at rest with (m_p c, 𝟎):
+
+s = −(p₁ + p₂)² c² = (E₁ + m_p c²)² − p₁² c² = (E₁² − p₁² c²) + 2 m_p c² E₁ + m_p² c⁴ = 2 m_p² c⁴ + 2 m_p c² E₁.
+
+Equating the two frames gives 2 m_p² c⁴ + 2 m_p c² E₁ = 16 m_p² c⁴, hence E₁ = 7 m_p c² and
+
+K_min = E₁ − m_p c² = 6 m_p c² = 6 × 938.272 MeV = 5.630 GeV.
+
+Notice the relativistic penalty: creating one proton–antiproton pair costs only 2 m_p c² = 1.88 GeV in rest energy, yet fixed-target momentum conservation forces three times that energy (5.63 GeV) because the final four-nucleon cluster must still carry the beam's forward momentum! That is precisely why the Bevatron was engineered to reach 6.2 GeV—and why modern colliders steer opposing beams head-on so CM energy grows linearly with beam energy rather than as √E_lab.
+:::
+
+## Problems
+
+::: problem ch25-p1 derivation
+Starting from the relativistic Lagrangian L = −m c² √(1 − v²/c²) − U(𝐫), compute the canonical momentum 𝐩 = ∂L/∂𝐯 and the Hamiltonian H = 𝐩 · 𝐯 − L, proving that H = √((p c)² + (m c²)²) + U(𝐫).
+::: shows
+Differentiating gives ∂L/∂𝐯 = m 𝐯 / √(1 − v²/c²) = γ m 𝐯 = 𝐩, and 𝐩 · 𝐯 − L = γ m v² + m c²/γ + U = γ m c² (β² + 1 − β²) + U = γ m c² + U = √((p c)² + (m c²)²) + U.
+:::
+
+::: problem ch25-p2 derivation
+A particle of rest mass M decays at rest into two daughter particles of rest masses m₁ and m₂. Using four-momentum conservation P^μ = p₁^μ + p₂^μ, prove that the exact energies of the two daughters in the parent rest frame are E₁ = (M² + m₁² − m₂²) c² / (2 M) and E₂ = (M² + m₂² − m₁²) c² / (2 M).
+::: shows
+Rearrange p₂ = P − p₁ and square both sides: −m₂² c² = −M² c² − m₁² c² + 2 M E₁, solving directly for E₁; exchanging 1 ↔ 2 gives E₂.
+:::
+
+::: problem ch25-p3 estimate
+A charged pion (m_π = 139.57 MeV/c²) decays at rest via π⁺ → μ⁺ + ν_μ into a muon (m_μ = 105.66 MeV/c²) and an essentially massless neutrino (m_ν ≈ 0). Compute the exact kinetic energy and speed β of the outgoing muon using the two-body decay formula.
+::: shows
+E_μ = (139.57² + 105.66²) / (2 × 139.57) = 109.78 MeV, so K_μ = 4.12 MeV, γ_μ = 1.0390, and β_μ = √(1 − γ_μ⁻²) = 0.2714 c.
+:::
+
+::: problem ch25-p4 derivation
+Show that under a uniform electric field E along the x axis, the relativistic equation of motion dp/dt = q E for a particle starting from rest at x = 0 yields the hyperbolic world line x(t) = (m c² / (q E)) [√(1 + (q E t / (m c))²) − 1], and verify that its velocity v(t) = dx/dt approaches c asymptotically while its proper acceleration stays constant at q E / m.
+::: shows
+Integrating dp/dt = q E gives p(t) = q E t, hence v(t) = p c / √(p² + m² c²) = (q E t / m) / √(1 + (q E t/(m c))²); integrating v(t) dt produces the stated square-root hyperbola.
+:::
+
+::: problem ch25-p5 derivation
+Prove that the electromagnetic field tensor F^{μν} transforms the Lorentz force into the manifestly covariant four-force equation dp^μ/dτ = q F^{μν} u_ν, and verify that its time component (μ = 0) reproduces the power law dE/dt = q 𝐯 · 𝐄 while its spatial components reproduce d𝐩/dt = q (𝐄 + 𝐯 × 𝐁).
+::: shows
+With u_ν = (−γ c, γ 𝐯) and F^{0i} = E_i/c, F^{ij} = ε_{ijk} B_k, the μ = 0 component gives (γ/c) dE/dt = q (γ/c) 𝐄 · 𝐯, and the μ = i component gives γ dp_i/dt = q γ (E_i + (𝐯 × 𝐁)_i); cancelling γ recovers both equations identically.
+:::
+
 Nothing in the clocks and rulers of {{ref:ch:24}}, which concern frames in steady motion, says why height should change the rate of a clock. The equality of the two masses that the chapter on force and mass measured, the inertial mass of {{ref:sec:momentum}} and the gravitational mass of the chapter on universal gravitation, makes a freely falling frame one in which gravitation cannot be felt; Einstein took that equality, in 1907, as the clue that gravitation acts on time.[@einstein1907] How a clock's rate depends on where it stands in a gravitational field, and what that dependence does to the shape of spacetime, is the question that opens the next part.
 
 ## Further reading

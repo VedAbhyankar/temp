@@ -103,9 +103,20 @@ Even when elastic dephasing vanishes completely (γ_φ = 0), spontaneous emissio
 GKSL Lindblad time evolution of a driven damped qubit (`LindbladSolver`), showing the monotonic drop in purity Tr(ρ²) below 1, corresponding growth in von Neumann entropy S(ρ), and damped Rabi oscillation of ⟨σ_z⟩.
 :::
 
+::: figure bloch-t1-t2-fig
+{{svg:ch42.bloch_t1_t2_spiral}}
+Direct comparison of longitudinal population decay ½(⟨σ_z⟩ + 1) (rate γ₁ = 1/T₁) against transverse coherence |s_⊥(t)| from initial state |+⟩ with zero pure dephasing (decaying at ½ γ₁, confirming the fundamental bound T₂ = 2 T₁) and with added pure dephasing γ_φ = 0.5 (rate ½ γ₁ + γ_φ).
+:::
+
 What happens when the same master equation acts on a *mesoscopic* superposition rather than a single qubit? In a damped harmonic oscillator of damping rate κ (jump operator L = â, γ = κ) prepared in a Schrödinger-cat superposition |ψ_cat⟩ ∝ |+α⟩ + |−α⟩ of two coherent states separated by distance Δx ∝ 2 |α| (with mean photon number n̄ = |α|²), a single photon leaking out into the environment reveals which branch the cavity held. Evaluating the dissipator on the off-diagonal interference term |+α⟩⟨−α| gives an effective decoherence rate
 
 Γ_dec = 2 n̄ κ.  {#eq:cat-dec}
+
+The identical quadratic scaling governs a free particle of mass m moving through a dilute gas or black-body radiation bath (Joos–Zeh / Caldeira–Leggett collisional decoherence). Expanding the Lindblad jump operator for momentum kicks 𝐪 (L_𝐪 = e^{i 𝐪 · 𝐱̂ / ħ}) in the small-recoil limit |𝐪 · (𝐱 − 𝐱')| ≪ ħ gives e^{i 𝐪 · (𝐱 − 𝐱')/ħ} − 1 ≈ i 𝐪 · (𝐱 − 𝐱')/ħ − ½ (𝐪 · (𝐱 − 𝐱')/ħ)². Averaging isotropically over incident bath particles kills the linear term and leaves the exact position-space master equation
+
+∂_t ρ(x, x', t) = −(i / ħ) ⟨x| [Ĥ, ρ] |x'⟩ − Λ (x − x')² ρ(x, x', t),  {#eq:collisional-dec}
+
+where the localization rate Λ = (k_eff² / 3) Γ_scat combines the total scattering rate Γ_scat with the squared momentum transfer k_eff². Off-diagonal spatial coherence between two wavepacket branches separated by Δx = |x − x'| collapses exponentially as exp(−Λ (Δx)² t). For a 10 μm dust grain at room temperature (300 K) sitting even in empty intergalactic space bathed only by the 2.725 K cosmic microwave background, Λ ≈ 10⁶ m⁻² s⁻¹ destroys a 10 μm superposition in milliseconds; in ordinary laboratory air, Λ ≈ 10³⁶ m⁻² s⁻¹ erases the same superposition in 10⁻²⁶ s.
 
 In 1996, Serge Haroche, Michel Brune, and Jean-Michel Raimond prepared exactly such mesoscopic microwave cats inside a high-Q niobium resonator in Paris and sent pairs of Rydberg rubidium atoms through the cavity to probe interference contrast versus delay time. As n̄ grew from 0 to 10 photons, coherence vanished faster and faster in exact agreement with {{num:eq:cat-dec}}—demonstrating quantitatively why an everyday dust grain (n̄ ∼ 10²⁰) loses all quantum interference faster than light can cross an atomic nucleus.
 

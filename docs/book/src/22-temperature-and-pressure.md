@@ -4,7 +4,7 @@ Robert Boyle{{index:Boyle, Robert}} and an assistant poured mercury, a little at
 
 The table poses the chapter's three questions. What is the push of a gas, which Boyle called the spring of the air, made of, so that halving the room doubles it? What does warming a gas do to the things it is made of, so that the push also grows with the temperature? And how closely, with what scatter and with what departures, does nature follow the law that answers both, P V = N k T? The answers come from Newton's mechanics applied to very many bodies at once. Pressure is the momentum the molecules deliver to a wall per unit time and area. Temperature is the mean kinetic energy of a molecule's motion, ½ k T for each axis it moves along. The law follows when the molecules are small and far apart, and departs from it when they are crowded. The speeds themselves are spread by a law that Maxwell found in 1860, and a beam of thallium atoms measured in 1955 shows that spread, weighted by the way a beam is made.
 
-Every body this text has followed so far moved alone or with a few others: a ball, a planet and its moon, a chain of masses, a charge in its field. A gas in Boyle's tube holds some 10²² molecules, too many to follow one by one, and the questions above ask what Newton's mechanics says of them together. The answers follow the history where it carries the argument, from Boyle's table to Daniel Bernoulli's piston of 1738, Clausius's pressure of 1857 and Maxwell's distribution of 1860, and the logic in the derivations, each general first (any distribution of velocities, any number of axes) and then particular. Every verdict on the way is statistical, a measured distribution set against a predicted one in standard uncertainties. The stretch prepares two passages beyond it: the arrow of time, which the next stretch takes up, and the heat capacities that the equal share of ½ k T per axis predicts and that cold gases and solids refuse, where the quanta enter. {{ref:fig:chronology}} sets them out.
+Every body this text has followed so far moved alone or with a few others: a ball, a planet and its moon, a chain of masses, a charge in its field. A gas in Boyle's tube holds some 10²² molecules, too many to follow one by one, and the questions above ask what Newton's mechanics says of them together. The argument moves from Boyle's table to Daniel Bernoulli's piston of 1738, Clausius's pressure of 1857 and Maxwell's distribution of 1860, deriving each kinetic relation in general first—for an arbitrary velocity distribution in any dimension—before specializing to a dilute ideal gas. Every verdict on the way is statistical, comparing a measured distribution against a theoretical curve in standard uncertainties. Two unresolved questions carry directly beyond this chapter: the macroscopic arrow of time taken up in {{ref:ch:23}}, and the freezing-out of specific heats below ½ k T per degree of freedom at low temperatures, where quantum discreteness first breaks classical equipartition. {{ref:fig:chronology}} sets out the chronology.
 
 ::: sim
 The computed numbers of this stretch are read as the book is built from `tools/book_figures/ch21.py`, on the gas of Tier 12 (`physics/thermodynamics/`) and the runs of its presets.
@@ -355,6 +355,32 @@ The result signifies that Bernoulli's correction, first order in the ratio of di
 :::
 
 One direction of time has run through all of this without being asked for: collisions carry a single speed to Maxwell's spread, and no run gathers the spread back to a single speed, though each collision obeys laws that run as well backwards. What kind of law that tendency is, and why it points the way it does, is the question of {{ref:ch:23}}.
+
+## Problems
+
+::: problem ch22-p1 derivation
+From the 3D Maxwell–Boltzmann speed distribution f(v) = 4π (m / (2π k_B T))^{3/2} v² exp(−m v² / (2 k_B T)), derive exact formulas for the most probable speed v_p, mean speed ⟨v⟩, and root-mean-square speed v_rms, verifying their exact ratios v_p : ⟨v⟩ : v_rms = 1 : 2/√π : √(3/2).
+::: shows
+Setting df/dv = 0 gives v_p = √(2 k_B T / m). Integrating ∫_0^∞ v³ e^{−α v²} dv = 1/(2 α²) gives ⟨v⟩ = √(8 k_B T / (π m)), and ∫_0^∞ v⁴ e^{−α v²} dv = 3√π/(8 α^{5/2}) gives v_rms = √(3 k_B T / m).
+:::
+
+::: problem ch22-p2 derivation
+Show that the effusion flux of an ideal gas escaping through a tiny pinhole of area A into vacuum obeys Graham's law Φ = ¼ n ⟨v⟩ A, and prove that the mean kinetic energy of the effusing beam molecules is 2 k_B T rather than (3/2) k_B T because faster molecules strike the orifice more frequently.
+::: shows
+Integrating n v cos θ f(v) over the forward hemisphere (0 ≤ θ ≤ π/2) gives a factor ¼ ∫ v f(v) dv = ¼ ⟨v⟩. Weighting ½ m v² by v f(v) evaluates ⟨v³⟩ / ⟨v⟩ = (4 k_B T / m), giving mean beam kinetic energy ½ m (4 k_B T / m) = 2 k_B T.
+:::
+
+::: problem ch22-p3 derivation
+Locate the critical point (P_c, V_c, T_c) of the van der Waals equation of state {{num:eq:vdw}} by solving (∂P/∂V)_T = 0 and (∂²P/∂V²)_T = 0 simultaneously, and prove that the critical compressibility factor Z_c = P_c V_c / (N k_B T_c) = 3/8 is strictly independent of the molecular parameters a and b.
+::: shows
+Differentiating P = N k_B T/(V − N b) − a N²/V² twice and eliminating T yields V_c = 3 N b, k_B T_c = 8 a/(27 b), and P_c = a/(27 b²), so P_c V_c / (N k_B T_c) = (3/27)/(8/27) = 3/8.
+:::
+
+::: problem ch22-p4 estimate
+Compute the mean free path ℓ = 1 / (√2 π d² n) and mean collision frequency ν = ⟨v⟩ / ℓ of nitrogen molecules (d = 0.37 nm, molar mass 28.0 g/mol) at T = 300 K and P = 1.013 × 10⁵ Pa. Compare ℓ with the average intermolecular spacing n^{−1/3}.
+::: shows
+n = P/(k_B T) = 2.446 × 10²⁵ m⁻³, so n^{−1/3} = 3.44 nm, while ℓ = 1 / (√2 π (3.7 × 10⁻¹⁰)² × 2.446 × 10²⁵) = 67.2 nm (nearly 20 times the mean spacing). With ⟨v⟩ = 476 m/s, ν = 7.1 × 10⁹ s⁻¹.
+:::
 
 ## Further reading
 

@@ -134,6 +134,44 @@ In a compressible plasma with sound speed c_s = √(γ p₀ / ρ₀), magnetic p
 
 v_{f,s}² = ½ [c_s² + v_A² ± √((c_s² + v_A²)² − 4 c_s² v_A² cos² θ)].  {#eq:magnetosonic}
 
+::: proof Exact derivation of the three ideal MHD wave branches
+Perturb the uniform equilibrium (ρ₀, p₀, 𝐁₀ = B₀ 𝐳̂, 𝐯₀ = 0) by a plane wave proportional to exp(i(𝐤 · 𝐱 − ω t)) with wavevector 𝐤 = (k sin θ, 0, k cos θ) lying in the x–z plane. Linearizing continuity, adiabatic state δp = c_s² δρ, induction ∂_t δ𝐁 = ∇ × (δ𝐯 × 𝐁₀), and momentum ρ₀ ∂_t δ𝐯 = −∇δp + (∇ × δ𝐁) × 𝐁₀ / μ₀ yields
+
+ω δρ = ρ₀ (𝐤 · δ𝐯),   ω δ𝐁 = −𝐤 × (δ𝐯 × 𝐁₀) = B₀ [(𝐤 · δ𝐯) 𝐳̂ − k_z δ𝐯].
+
+(Here we used the vector triple product 𝐚 × (𝐛 × 𝐜) = (𝐚 · 𝐜) 𝐛 − (𝐚 · 𝐛) 𝐜, with 𝐤 · 𝐁₀ = k_z B₀.)
+
+Substituting δp = c_s² (ρ₀/ω)(𝐤 · δ𝐯) and δ𝐁 into the momentum equation ω ρ₀ δ𝐯 = 𝐤 δp − (1/μ₀) [𝐤 × δ𝐁] × 𝐁₀ eliminates δρ, δp, and δ𝐁 cleanly into a single 3 × 3 symmetric eigenvalue system for δ𝐯 = (δv_x, δv_y, δv_z):
+
+- *y-component (perpendicular to both 𝐤 and 𝐁₀):* Because k_y = 0 and B_{0y} = 0, pressure and compression drop out completely, leaving
+
+  (ω² − k² v_A² cos² θ) δv_y = 0,
+
+  the pure incompressible shear Alfvén mode propagating at phase speed v_φ = v_A |cos θ|.
+
+- *x–z coupled block:* Eliminating terms yields the 2 × 2 matrix equation
+
+  [ω² − k² (c_s² sin² θ + v_A²)] δv_x − (k² c_s² sin θ cos θ) δv_z = 0,
+
+  −(k² c_s² sin θ cos θ) δv_x + (ω² − k² c_s² cos² θ) δv_z = 0.
+
+Setting the 2 × 2 determinant to zero expands directly to
+
+ω⁴ − k² (c_s² + v_A²) ω² + k⁴ c_s² v_A² cos² θ = 0,
+
+whose two roots v_{f,s}² = (ω/k)² yield {{num:eq:magnetosonic}} identically. Notice that for propagation perpendicular to the field (θ = π/2), the slow mode stalls (v_s = 0) while the fast mode combines gas and magnetic pressures in quadrature: v_f = √(c_s² + v_A²).
+:::
+
+::: example ch39-ex2 Solar corona Alfvén speed, plasma beta, and frozen-in magnetic Reynolds number
+In a typical active solar coronal loop, hydrogen proton density is n₀ = 10¹⁵ m⁻³ (mass density ρ₀ = n₀ m_p = 1.673 × 10⁻¹² kg/m³), temperature is T = 2 × 10⁶ K (two-species thermal pressure p₀ = 2 n₀ k_B T = 5.52 × 10⁻² Pa, sound speed c_s = √(γ p₀ / ρ₀) = 235 km/s for γ = 5/3), and magnetic field strength is B₀ = 5 × 10⁻³ T (50 gauss).
+
+1. *Alfvén speed:* v_A = B₀ / √(μ₀ ρ₀) = 5 × 10⁻³ / √(1.257 × 10⁻⁶ × 1.673 × 10⁻¹²) = 3450 km/s—nearly fifteen times faster than the acoustic speed!
+2. *Plasma beta (ratio of gas pressure to magnetic pressure):*
+   β_p = p₀ / (B₀² / (2 μ₀)) = 2 μ₀ p₀ / B₀² = (2 × 1.257 × 10⁻⁶ × 5.52 × 10⁻²) / (2.5 × 10⁻⁵) = 5.55 × 10⁻³ ≪ 1.
+   Magnetic pressure overwhelms gas pressure by nearly two hundredfold, forcing coronal plasma to trace the rigid magnetic archways seen in extreme-ultraviolet solar images.
+3. *Magnetic Reynolds number:* Spitzer resistivity at 2 × 10⁶ K is η ≈ 2 × 10⁻⁷ Ω·m; across a loop of scale L = 10⁷ m moving at v = 10⁵ m/s, R_m = μ₀ v L / η ≈ 6 × 10¹². Magnetic diffusion takes τ_diff = μ₀ L² / η ≈ 20 000 years, whereas an Alfvén wave crosses the loop in L / v_A ≈ 3 s—justifying ideal frozen-in MHD except inside razor-thin current sheets where magnetic reconnection triggers solar flares.
+:::
+
 Because wave speed depends on local density and field strength, steep finite-amplitude MHD pulses break into shock discontinuities far richer than ordinary gas dynamics (Chapter 16)—including compound shocks where the transverse magnetic field flips sign across a contact layer, as captured by the classic Brio–Wu Riemann problem.
 
 ::: figure mhd-brio-wu

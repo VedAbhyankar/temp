@@ -28,3 +28,35 @@ def hawking_planck_spectrum() -> str:
             ("spin-1/2 fermion x³/(eˣ + 1)", pts_fermion, SERIES[1], "4 3"),
         ],
     )
+
+
+@functools.lru_cache(maxsize=None)
+def bssn_trumpet_lapse() -> str:
+    """Plot Brill-Lindquist conformal factor χ(r) = ψ⁻⁴ and pre-collapsed vs Schwarzschild lapse α(r)."""
+    # Geometric units G = c = M = 1; isotropic radius r > 0, apparent horizon throat at r = 0.5 M
+    pts_chi = []
+    pts_alpha_pre = []
+    pts_alpha_schw = []
+    for k in range(1, 201):
+        r = 0.03 * k  # 0.03 M to 6.0 M
+        psi = 1.0 + 0.5 / r
+        chi = psi ** (-4.0)
+        # Pre-collapsed moving-puncture initial lapse alpha = psi^{-2} = sqrt(chi)
+        alpha_pre = psi ** (-2.0)
+        # Static isotropic Schwarzschild lapse |(1 - M/(2r)) / (1 + M/(2r))|
+        alpha_schw = abs((1.0 - 0.5 / r) / (1.0 + 0.5 / r))
+        pts_chi.append((r, chi))
+        pts_alpha_pre.append((r, alpha_pre))
+        pts_alpha_schw.append((r, alpha_schw))
+    return plot_curves(
+        "ch44-bssn-lapse",
+        "Brill–Lindquist black-hole slice (G = c = M = 1, apparent horizon r_AH = 0.5 M)",
+        "isotropic radius r / M",
+        "metric / gauge field",
+        [
+            ("Conformal factor χ = ψ⁻⁴", pts_chi, SERIES[0], None),
+            ("Pre-collapsed BSSN lapse α = ψ⁻²", pts_alpha_pre, SERIES[2], None),
+            ("Static isotropic lapse |(1 − M/2r)/(1 + M/2r)|", pts_alpha_schw, SERIES[1], "4 3"),
+        ],
+        y_bounds=(0.0, 1.05),
+    )

@@ -395,6 +395,28 @@ The cost counts evaluations of the force or the field a step; "solve" marks an e
 | arithmetic-geometric mean | quadratic | a few steps | its bracket | — | proven |
 | sequential impulses | iteration | 10 passes | momentum, angular momentum | — | proven for one point; estimated |
 
+## Verification & Validation (V&V) and Richardson Grid Convergence Index {#sec:vv-gci}
+
+A single numerical run—no matter how crisp its plot—never proves that its discretization error is small. Formal computational Verification & Validation (ASME V&V 20) separates two distinct questions: *verification* ("are we solving the equations right?", quantifying numerical truncation error) and *validation* ("are we solving the right equations?", comparing the converged prediction against empirical data with uncertainty).
+
+For verification, run the same `.scene` world on three systematically refined grids or time steps h₁ < h₂ < h₃ with constant refinement ratio r = h₂ / h₁ = h₃ / h₂ > 1 (typically r = 2), obtaining scalar observables f₁, f₂, f₃. Assuming the run lies in the asymptotic convergence range f(h) = f_exact + C h^p + O(h^{p+1}), taking differences eliminates the unknown exact value f_exact:
+
+f₃ − f₂ = C h₁^p r^p (r^p − 1),   f₂ − f₁ = C h₁^p (r^p − 1).
+
+Dividing the two differences isolates the *observed order of accuracy* p directly from the data:
+
+p = ln(|(f₃ − f₂) / (f₂ − f₁)|) / ln r.  {#eq:observed-order}
+
+Comparing p against the formal order p_formal of the method (for instance p_formal = 2 for Störmer–Verlet, Crank–Nicolson, or Yee FDTD, and p_formal = 4 for classical RK4) immediately detects bugs, boundary-condition degradation, or non-smoothness. Richardson extrapolation then yields the higher-order estimate f_ext = f₁ + (f₁ − f₂) / (r^p − 1), and Roache's *Grid Convergence Index (GCI)* converts the fractional discretization error ε_{21} = |(f₂ − f₁) / f₁| into a conservative numerical uncertainty bound with safety factor F_s = 1.25 (for three-grid studies):
+
+GCI_fine = F_s |ε_{21}| / (r^p − 1).  {#eq:gci}
+
+When combined in quadrature with parameter uncertainty u_input and experimental measurement uncertainty u_data (Appendix C), GCI_fine completes the formal validation budget u_val = √(u_num² + u_input² + u_data²), certifying whether a simulation agrees with experiment cleanly or reveals missing physics.
+
+::: sim
+Automated three-level refinement, observed-order extraction {{ref:eq:observed-order}}, Roache GCI {{ref:eq:gci}}, energy/invariant drift checks, and standalone HTML/JSON V&V certificate generation live in `simulation/api/engineering.py` (`certify_scene`, `benchmark_solvers(vv20=True)`).
+:::
+
 ## Conclusion {-}
 
 Euler's sentence of 1768 holds for every method here: the errors of the steps join and add. The engine's methods answer it in three ways. Some make the step exact for what they hold, the exponential of a ring, the hyperbola of a constant force, the straight flight of a gas between collisions, so that the truncation is what the hold leaves out and can be bounded. Some keep a structure exactly while the errors join, the area of symplectic Euler, Verlet and the implicit midpoint rule, the speed of Boris's turn, the momentum of sequential impulses, so that the errors cannot drift where the structure forbids it. And the rest bound or estimate the joined error: Richardson's estimate from a shadow at half the step, labelled estimated; the proven bound of a linear oscillator; the bracket of the arithmetic-geometric mean. Dual numbers and the series with bounded tails supply the slopes and the functions every method needs, with no truncation of their own. The appendix grows as the tiers do.

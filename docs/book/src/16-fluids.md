@@ -408,6 +408,18 @@ Gaussian dye pulse advected 1 m at U = 1 m/s on a 200-cell periodic domain: exac
 At C = 1.05, the frozen-coefficient von Neumann check (A10.38) refuses the build with E801: "{{eval:__import__('book_figures.part2_fluids', fromlist=['runs']).runs()['ADVECTION']['refused']['upwind_C1.05'].split(': ', 1)[1]}}" Likewise `CENTRED_PULSE.scene` is refused under forward Euler at C = 0.5 and C = 0.05, while running stably under RK4 at C = 0.5.
 :::
 
+### Curved obstacles, boundary-layer separation, and von Kármán vortex shedding {#sec:karman-vortex}
+
+When a viscous incompressible stream of uniform speed U encounters a curved solid body—a circular cylinder of diameter D or a tilted airfoil of chord c at angle of attack α—the no-slip boundary condition (𝐯 = 0 on the solid surface) generates thin shear layers of concentrated vorticity ω = ∂v/∂x − ∂u/∂y along the upper and lower faces. At low Reynolds number (Re = U L / ν ≲ 40) viscous diffusion holds the wake steady and symmetric behind the body. Above the critical Reynolds number Re_c ≈ 47, the twin standing eddies lose stability through a supercritical Hopf bifurcation: vorticity rolls up and detaches alternately from the top and bottom trailing edges, forming a periodic staggered double row of counter-rotating eddies—a *von Kármán vortex street* (analyzed geometrically by Theodore von Kármán in 1911). Across nearly three decades of Reynolds number (Re ~ 10² to 10⁵), the shedding frequency f obeys the dimensionless Strouhal law
+
+St = f L_⊥ / U ≈ 0.20,  {#eq:strouhal}
+
+where L_⊥ is the cross-stream projected width of the obstacle (L_⊥ = D for a cylinder, or c sin α for a tilted foil). Computing such flows on a Cartesian staggered MAC grid without distorting the mesh uses an *immersed signed-distance boundary*: the obstacle surface is defined implicitly by φ(x, y) = 0 (negative inside solid), velocity faces inside φ ≤ 0 are clamped to zero, and Chorin's discrete pressure projection enforces ∇_h · 𝐯^{n+1} = 0 throughout the fluid exterior.
+
+::: sim
+Curved signed-distance obstacles (`NacaAirfoilSDF`, `CircleSDF`, `STLMeshSDF` in `simulation/solvers/geometry.py`) couple directly to the 2D MAC Navier–Stokes projection solver (`simulation/solvers/fluid_projection.py`). `worlds/flagships/KARMAN_AIRFOIL_VORTEX_STREET.scene` evolves a 128 × 128 channel flow past a NACA 0016 airfoil tilted at 14° (Re ≈ 373), tracking total kinetic energy, enstrophy ½ ∫ ω² dA, and discrete divergence ‖∇_h · 𝐯‖_∞, alongside the lid-driven benchmark `worlds/flagships/NAVIER_STOKES_VORTEX_CAVITY.scene`.
+:::
+
 Fluids close Part II's extension of Newton's equation across point masses, rigid solids, contacts, and continuous streams. Notice the accumulating friction in the method itself: every new constraint—hinged rods, sliding contacts, incompressible walls—demands its own clutter of reaction forces and boundary bookkeeping before motion can even be written down. Part III steps back to ask whether mechanics hides a single scalar principle that drops constraint forces automatically and turns every conservation law into a symmetry.
 
 ## Problems

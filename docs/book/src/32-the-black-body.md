@@ -399,7 +399,16 @@ The coefficient λ_C = h / (m_e c) = 2.426 310 238 67 × 10⁻¹² m (2.426 pm) 
 :::
 
 ::: sim
-Companion `.scene` runs sharing the general solver layer live in `worlds/qm_series/`: `QM_01_PLANCK_BLACKBODY_MODES.scene` (cavity eigen-modes), `QM_02_EINSTEIN_PHOTOELECTRIC_PACKET.scene` (threshold wavepacket escape), and `QM_05_COMPTON_RECOIL.scene` (two-body momentum exchange).
+Standalone general-solver `.scene` runs for cavity radiation and thermal quanta live in `worlds/tier7/` and `worlds/book/` (evaluated alongside the `COBE_FIRAS` microwave background spectrum in `simulation/datasets/blackbody.py` and `tools/book_figures/ch31.py`).
+:::
+
+::: example ch32-solar-cmb Solar peak wavelength, Stefan–Boltzmann flux, and CMB photon density
+1. *Wien's displacement law for the Sun and the cosmic microwave background:* Differentiating Planck's spectral density u(λ, T) ∝ λ⁻⁵ / (e^{h c / (λ k_B T)} − 1) with respect to x = h c / (λ k_B T) yields the transcendental equation (5 − x) e^x = 5, whose unique positive root is x_* = 4.96511423, giving λ_max T = h c / (x_* k_B) = 2.897772 × 10⁻³ m·K. For the solar photosphere at T = 5772 K, λ_max = 502.0 nm (green–yellow visible light); for the COBE FIRAS cosmic microwave background at T = 2.7255 K, λ_max = 1.063 mm (microwave band, frequency peak at ν_max = 2.82144 k_B T / h = 160.2 GHz).
+2. *CMB photon number density:* Integrating n_γ = ∫_0^∞ [8π ν² / (c³ (e^{h ν / (k_B T)} − 1))] dν = (8π (k_B T / (h c))³) ∫_0^∞ [x² / (e^x − 1)] dx and using ∫_0^∞ x² / (e^x − 1) dx = 2 ζ(3) ≈ 2.40411 gives
+
+n_γ = 16π ζ(3) (k_B T / (h c))³ = 2.0287 × 10⁷ (T / K)³ m⁻³.
+
+At T = 2.7255 K, every cubic centimetre of empty intergalactic space holds n_γ ≈ 410.7 relic black-body photons—outnumbering ordinary baryons by more than a billion to one.
 :::
 
 ## Light that comes in quanta {#sec:quanta-end}

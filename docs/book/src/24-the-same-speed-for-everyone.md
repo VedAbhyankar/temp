@@ -152,7 +152,67 @@ which keeps every sum of speeds below c: 0.5 c on a train at 0.5 c gives {{eval:
 `lorentz.Boost`, `add_velocities` and `rapidity` in `physics/relativity/special/lorentz.py` carry events and velocities between frames with their ranges; the interval is `spacetime.minkowski`, of signature (−, +, +, +) (A13.2), and a Euclidean length of an event is refused. [Galileo's universe](preset:GALILEOS_UNIVERSE) keeps Galileo's rule at every speed, and its ether shift of {{eval:f'{ch23.galileo_shift()[0]:.2f}'}} fringe stands {{eval:ch23.galileo_shift()[1]}} beside Michelson and Morley's bound.
 :::
 
+::: proof Exact derivation of the Lorentz boost, interval invariance, and velocity composition
+1. *Linearity and boost matrix.* Homogeneity of space and time requires that uniform motion in S map to uniform motion in S', so the transformation (x, t) ↦ (x', t') must be linear. Taking the origin of S' at x = v t fixes x' = γ (x − v t) for a speed-dependent scale factor γ(v). By reciprocity and spatial isotropy, reversing the relative velocity gives x = γ (x' + v t') with the same even function γ(v) = γ(−v).
+2. *Invariance of light speed.* A light pulse emitted at the common origin travels along x = c t in S and x' = c t' in S'. Substituting both into the two relations yields c t' = γ (c − v) t and c t = γ (c + v) t'. Multiplying the two equations and cancelling c² t t' > 0 gives
+
+c² = γ² (c² − v²)   ⟹   γ = (1 − v²/c²)^{−1/2}.
+
+Solving x = γ (x' + v t') = γ² (x − v t) + γ v t' for t' using γ² − 1 = γ² v²/c² yields t' = γ (t − v x/c²).
+3. *Interval invariance and velocity composition.* Squaring and subtracting directly gives
+
+−(c Δt')² + (Δx')² = γ² [−(c Δt − β Δx)² + (Δx − β c Δt)²] = γ² (1 − β²) [−(c Δt)² + (Δx)²] = −(c Δt)² + (Δx)².
+
+Taking differentials dx = γ (dx' + v dt') and dt = γ (dt' + (v/c²) dx') and dividing dx/dt with u = dx'/dt' immediately produces
+
+w = dx/dt = (dx'/dt' + v) / (1 + (v/c²) dx'/dt') = (u + v) / (1 + u v/c²).
+
+Setting u/c = tanh φ₁ and v/c = tanh φ₂ turns this into tanh(φ₁ + φ₂) = (tanh φ₁ + tanh φ₂)/(1 + tanh φ₁ tanh φ₂), proving that rapidities add linearly under collinear boosts.
+:::
+
+::: example ch24-doppler-muon Longitudinal relativistic Doppler shift and cosmic-ray muons
+Suppose a receding galaxy emits the hydrogen-α line (rest wavelength λ₀ = 656.28 nm) while moving away along the line of sight at speed v = 0.60 c (β = 0.60, γ = 1.25). Wave crests are emitted at proper interval τ₀ = 1/ν₀ in the source frame. In the observer's frame, time dilation stretches the emission interval to Δt_emit = γ τ₀, and during that interval the source recedes by Δx = v Δt_emit = β c γ τ₀, adding an extra light-travel time Δt_travel = Δx/c = β γ τ₀ before the next crest reaches the telescope. The observed period is therefore
+
+T_obs = Δt_emit + Δt_travel = γ (1 + β) τ₀ = τ₀ √((1 + β)/(1 − β)),
+
+so λ_obs = λ₀ √((1 + 0.60)/(1 − 0.60)) = λ₀ √(1.60/0.40) = 2.00 λ₀ = 1312.56 nm—shifted completely out of the visible red into the near infrared (redshift z = (λ_obs − λ₀)/λ₀ = 1.00).
+
+For a cosmic-ray muon produced at altitude H = 10 km travelling straight downward at β = 0.995 (γ = 1/√(1 − 0.995²) = 10.013), the coordinate flight time is Δt = H/(β c) = 33.52 μs, whereas the muon's proper flight time is Δτ = Δt/γ = 3.348 μs—just 1.52 mean lives (τ_μ = 2.197 μs), allowing e^{−1.52} ≈ 22 per cent to reach sea level instead of the Newtonian e^{−15.26} ≈ 2.4 × 10⁻⁷.
+:::
+
 The postulates have now remade the clock, the ruler and the moment, and every measurement of them agrees. They have not yet touched the laws of motion. Newton's second law, given a steady force, still sends the electron of the opening past c, since nothing in m a = F knows of the speed of light. William Bertozzi{{index:Bertozzi, William}} timed electrons over 8.4 m in 1962 and found that thirty times the energy, 15 MeV against 0.5 MeV, raised v²/c² only from 0.752 to 1.0.[@bertozzi1964speed, 552–553] What momentum and energy must become, so that every frame agrees on their conservation and no body is pushed past c, is the question of {{ref:ch:25}}.
+
+## Problems
+
+::: problem ch24-p1 derivation
+Show that two consecutive Lorentz boosts along the x axis with rapidities φ₁ and φ₂ combine into a single boost of rapidity φ₁ + φ₂ by multiplying the two 2 × 2 matrices [[cosh φ, −sinh φ], [−sinh φ, cosh φ]] acting on (c t, x)ᵀ.
+::: shows
+Direct matrix multiplication yields cosh φ₁ cosh φ₂ + sinh φ₁ sinh φ₂ = cosh(φ₁ + φ₂) on the diagonal and −(sinh φ₁ cosh φ₂ + cosh φ₁ sinh φ₂) = −sinh(φ₁ + φ₂) off the diagonal, establishing the one-parameter hyperbolic rotation group SO⁺(1, 1).
+:::
+
+::: problem ch24-p2 derivation
+Derive the relativistic transverse Doppler shift for a source moving strictly perpendicular to the line of sight in the receiver's frame (cos θ_obs = 0), and verify that the received frequency is strictly redshifted by ν_obs = ν₀ / γ even though the radial velocity is zero.
+::: shows
+Because the source distance is stationary at closest approach, successive wavefronts travel equal distances to the receiver, so the arrival interval equals the dilated emission interval γ τ₀, giving ν_obs = ν₀ / γ = ν₀ √(1 − β²).
+:::
+
+::: problem ch24-p3 conceptual
+Two events occur at (c t₁, x₁) = (0, 0) and (c t₂, x₂) = (3 m, 5 m) in frame S. Compute the spacetime interval s² between them, find the boost velocity v/c of an inertial frame S' in which both events are simultaneous, and determine their spatial separation Δx' in S'.
+::: shows
+s² = −3² + 5² = +16 m² > 0 (spacelike). Setting Δt' = γ(Δt − v Δx/c²) = 0 gives v/c = (c Δt)/Δx = 3/5 = 0.60 c, with γ = 5/4 and Δx' = √s² = 4 m.
+:::
+
+::: problem ch24-p4 derivation
+A star lies at polar angle θ from the direction of motion of a spacecraft moving at speed β = v/c relative to the star's rest frame. Transform the null wave four-vector (ω/c, k cos θ, k sin θ, 0) to prove the relativistic aberration formula cos θ' = (cos θ − β) / (1 − β cos θ), and show that as β → 1 nearly the entire celestial sphere crowds into a narrow forward cone of half-angle ~ 1/γ (relativistic beaming).
+::: shows
+Transforming k'_x = γ(k_x − β ω/c) and ω'/c = γ(ω/c − β k_x) with ω = c k gives cos θ' = k'_x / (ω'/c) = (cos θ − β)/(1 − β cos θ). For θ = π/2 (the hemisphere boundary), cos θ' = −β gives sin θ' = 1/γ, so half the sky collapses inside opening angle ~ 1/γ.
+:::
+
+::: problem ch24-p5 estimate
+A spaceship accelerates from rest with constant proper acceleration a₀ = g = 9.81 m/s² (feeling comfortable Earth gravity on board). Show that its rapidity grows linearly with proper time as φ(τ) = a₀ τ / c, its coordinate time is t(τ) = (c/a₀) sinh(a₀ τ/c), and its distance travelled is x(τ) = (c²/a₀) [cosh(a₀ τ/c) − 1]. How far does it travel in τ = 10 years of shipboard proper time?
+::: shows
+In the instantaneous rest frame dφ = dv'/c = (a₀/c) dτ, so φ = a₀ τ/c; integrating dt = cosh φ dτ and dx = c sinh φ dτ gives the stated formulas. With c/a₀ ≈ 0.969 yr and a₀ τ/c ≈ 10.32, cosh(10.32) ≈ 15 150, yielding x ≈ 14 700 light-years!
+:::
 
 ## Further reading
 

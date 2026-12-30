@@ -20,6 +20,26 @@ Because shifting k → k + 2π / a leaves exp(i k n a) identical at every lattic
 
 At the Brillouin-zone edge k = π / a, the group velocity v_g = dω/dk = a √(K / m) cos(k a / 2) vanishes completely: Bragg reflection locks the vibration into a standing wave, imposing a strict ultraviolet cutoff ω_max = 2 √(K / m) that no continuum wave equation possesses. Quantizing each normal mode as a harmonic oscillator (energy ħ ω(k) (n_k + ½)) yields *phonons*. Below the Debye temperature Θ_D = ħ ω_D / k_B, modes with ħ ω ≫ k_B T freeze out exponentially; integrating the 3D linear acoustic branch gives Debye's celebrated T³ law, C_V = (12 π⁴ / 5) R (T / Θ_D)³, resolving Nernst's low-temperature heat-capacity puzzle to better than one per cent.
 
+::: proof Exact derivation of Debye's T³ crystal heat capacity
+In a three-dimensional crystal of volume V containing N atoms (3 N vibrational modes total across one longitudinal and two transverse acoustic polarizations, approximated with effective sound speed c_s), periodic boundary conditions place modes at density V / (2π)³ in k-space. Integrating over a spherical shell of radius k = ω / c_s gives the phonon density of states
+
+g(ω) dω = 3 · [V / (2π)³] · 4π k² dk = [3 V / (2π² c_s³)] ω² dω,   0 ≤ ω ≤ ω_D,
+
+where the Debye cutoff frequency ω_D is fixed by preserving the exact total mode count ∫_0^{ω_D} g(ω) dω = 3 N, yielding ω_D³ = 6π² (N / V) c_s³ and g(ω) = 9 N ω² / ω_D³. Weighting each mode by the Bose–Einstein thermal energy ħ ω / (e^{ħ ω / (k_B T)} − 1) gives the total vibrational energy
+
+U(T) = (9 N / ω_D³) ∫_0^{ω_D} [ħ ω³ / (e^{ħ ω / (k_B T)} − 1)] dω = 9 N k_B T (T / Θ_D)³ ∫_0^{Θ_D / T} [x³ / (e^x − 1)] dx,
+
+using the dimensionless substitution x = ħ ω / (k_B T) and Θ_D = ħ ω_D / k_B.
+- *High-temperature limit (T ≫ Θ_D):* x ≪ 1 across the interval, so x³ / (e^x − 1) ≈ x², ∫_0^{Θ_D/T} x² dx = ⅓ (Θ_D / T)³, giving U = 3 N k_B T and C_V = 3 N k_B = 3 R (Dulong–Petit).
+- *Low-temperature limit (T ≪ Θ_D):* The upper limit Θ_D / T → ∞ with exponentially small error O(e^{−Θ_D / T}). Expand (e^x − 1)⁻¹ = ∑_{m=1}^∞ e^{−m x} and integrate term by term using ∫_0^∞ x³ e^{−m x} dx = 6 / m⁴:
+
+  ∫_0^∞ [x³ / (e^x − 1)] dx = 6 ∑_{m=1}^∞ 1/m⁴ = 6 ζ(4) = 6 (π⁴ / 90) = π⁴ / 15.
+
+Therefore U(T) = (3π⁴ / 5) N k_B T⁴ / Θ_D³, and differentiating with respect to T yields Debye's exact low-temperature heat capacity:
+
+C_V = (∂U / ∂T)_V = (12 π⁴ / 5) N k_B (T / Θ_D)³.  {#eq:debye-t3}
+:::
+
 ::: figure phonon-brillouin-bridge
 {{svg:ch40.phonon_brillouin_dispersion}}
 First Brillouin zone phonon dispersion ω(k) = 2√(K/m)|sin(ka/2)| compared with the continuum wave limit ω = c k, overlaid with live mode checks from `SpringWaveBridge`.
@@ -75,6 +95,16 @@ In one dimension on a periodic ring of N sites, Z_N factors exactly into the tra
 λ_± = e^{β J} cosh(β h) ± √(e^{2 β J} sinh²(β h) + e^{−2 β J}).
 
 At zero field (h = 0), λ₊ = 2 cosh(β J) strictly exceeds λ₋ = 2 sinh(β J) at every finite temperature T > 0. The free energy per spin f = −(1 / β) ln(2 cosh(β J)) stays analytic everywhere, proving that a 1D chain with short-range forces cannot sustain a finite-temperature phase transition; its spin correlations decay exponentially over correlation length ξ = a / ln(coth(β J)).
+
+The same 1D chain furnishes the simplest exact realization of real-space *renormalization-group decimation* (Kadanoff 1966): write K = β J and sum Z = ∑ exp(K ∑_n s_n s_{n+1}) over every odd-numbered spin s_{2j+1} = ±1 while holding the even spins s_{2j}, s_{2j+2} fixed. For each odd spin,
+
+∑_{s_{2j+1} = ±1} exp[K s_{2j+1} (s_{2j} + s_{2j+2})] = 2 cosh[K (s_{2j} + s_{2j+2})] = C(K) exp(K' s_{2j} s_{2j+2}).
+
+Matching both possible cases (s_{2j} = s_{2j+2} gives 2 cosh(2 K) = C e^{K'}; s_{2j} = −s_{2j+2} gives 2 = C e^{−K'}) and dividing eliminates C immediately:
+
+e^{2 K'} = cosh(2 K)   ⟹   K' = ½ ln cosh(2 K),   tanh K' = tanh² K.  {#eq:ising-1d-rg}
+
+Doubling the lattice spacing (b = 2) maps every finite coupling 0 < K < ∞ strictly downward (since tanh² K < tanh K < 1) toward the high-temperature disordered fixed point K* = 0; only the zero-temperature ordered state K* = ∞ is an unstable fixed point, confirming dynamically why 1D Ising spins order only at T = 0.
 
 In two dimensions, physicists long assumed mean-field theory would fix the magnetization exponent at β_MF = ½. In 1944, Lars Onsager stunned statistical mechanics by solving the 2D zero-field Ising model analytically, pinpointing the exact critical coupling sinh(2 β_c J) = 1 (β_c J = ½ ln(1 + √2) ≈ 0.440 687) and establishing the spontaneous magnetization law
 

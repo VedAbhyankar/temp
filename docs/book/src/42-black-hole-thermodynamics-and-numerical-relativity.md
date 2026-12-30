@@ -14,6 +14,24 @@ The proportionality factor κ is the *surface gravity*, representing the gravita
 
 κ = c⁴ / (4 G M) = c² / (2 r_s).  {#eq:surface-gravity}
 
+::: proof Exact computation of Schwarzschild surface gravity κ in regular coordinates
+Because Schwarzschild time t blows up at r = r_s, pass to ingoing Eddington–Finkelstein time v = t + (r + r_s ln|r / r_s − 1|) / c, so c dv = c dt + (1 − r_s / r)⁻¹ dr. Substituting c dt = c dv − f⁻¹ dr (with f(r) = 1 − r_s / r) into the Schwarzschild line element cancels the singular f⁻¹ dr² term identically:
+
+ds² = −c² f(r) dv² + 2 c dv dr + r² dΩ².
+
+The metric is strictly regular across r = r_s, with g_{vv} = −c² f(r), g_{vr} = g_{rv} = c, and g_{rr} = 0. The stationary time-translation Killing vector is ξ = ∂_v, with components ξ^μ = (1, 0, 0, 0) and covariant components ξ_μ = g_{μν} ξ^ν = (−c² f(r), c, 0, 0). Its squared norm is ξ^ν ξ_ν = −c² f(r), vanishing smoothly on the horizon r = r_s.
+
+Using Killing's equation ∇_μ ξ_ν + ∇_ν ξ_μ = 0, compute the gradient of the squared norm along the horizon:
+
+∇_μ (ξ^ν ξ_ν) = 2 ξ^ν ∇_μ ξ_ν = −2 ξ^ν ∇_ν ξ_μ = −2 (κ / c) ξ_μ   (in SI acceleration units κ = [m/s²], since ξ^ν ∇_ν ξ^μ = (κ/c) ξ^μ when ξ = ∂_v).
+
+Evaluate the radial component (μ = r) of both sides directly at r = r_s (where f'(r_s) = r_s / r_s² = 1 / r_s):
+
+∂_r (−c² f(r))|_{r=r_s} = −c² / r_s,   −2 (κ / c) ξ_r = −2 (κ / c) c = −2 κ.
+
+Equating both sides yields κ = c² / (2 r_s) = c⁴ / (4 G M) identically, free of any coordinate singularity.
+:::
+
 In 1973, James Bardeen, Brandon Carter, and Stephen Hawking established four exact geometric theorems governing stationary black holes that mirror the four laws of classical thermodynamics term by term:
 - Zeroth law: κ is strictly constant over the entire event horizon of any stationary black hole (mirroring uniform temperature T in thermal equilibrium).
 - First law: varying the Kerr–Newman mass M, area A, angular momentum J, and electric charge Q satisfies
@@ -101,6 +119,11 @@ where s^i is the outward unit spatial normal to S and D_i is the covariant deriv
 d/dr [r (1 + M / (2 r))²] = 0   ⇒   1 − M² / (4 r²) = 0   ⇒   r_AH = M / 2.
 
 Evaluating A(r_AH) = 4π (M / 2)² (1 + 1)⁴ = 16π M² recovers the exact Schwarzschild horizon area without ever touching the singular coordinate r = 0.
+
+::: figure bssn-lapse-fig
+{{svg:ch44.bssn_trumpet_lapse}}
+Brill–Lindquist initial data for a Schwarzschild black hole in isotropic coordinates (G = c = M = 1, apparent horizon throat at r_AH = 0.5 M): conformal factor χ = ψ⁻⁴ = (1 + M/(2 r))⁻⁴ (blue), moving-puncture pre-collapsed lapse α = ψ⁻² (green, remaining strictly positive and smooth across the horizon while collapsing cleanly to zero at the puncture r = 0), and the static Schwarzschild lapse |(1 − M/(2r))/(1 + M/(2r))| (red dashed, vanishing sharply at the horizon).
+:::
 
 ::: example ch42-ex2 Verifying Hawking's area theorem on GW150914
 In September 2015, LIGO observed the merger of two black holes with initial masses M₁ ≈ 35.6 M_⊙ (dimensionless spin χ₁ ≈ 0.3) and M₂ ≈ 30.6 M_⊙ (χ₂ ≈ −0.4), leaving a remnant Kerr black hole of final mass M_f ≈ 63.1 M_⊙ and dimensionless spin χ_f = c J_f / (G M_f²) ≈ 0.69. Approximately ΔM = (35.6 + 30.6 − 63.1) M_⊙ = 3.1 M_⊙ radiated away as gravitational waves in under 0.2 s—briefly outshining the combined electromagnetic luminosity of all stars in the observable universe.

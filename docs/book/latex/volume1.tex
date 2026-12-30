@@ -438,6 +438,8 @@ Computing the net moment of the first three weights gives 4($-$0.60) + 3(0.20) +
 
 \end{workedexample}
 
+Number, proportion, enclosure, and equilibrium now stand on exact ground. A scribe wrote $\sqrt$2 to six places; a geometer proved no fraction reaches it; Eudoxus defined equal ratio without a common measure; Archimedes trapped $\pi$ between 3 10/71 and 3 1/7; and the lever reduced static balance to weighted distance. Yet every physical length and weight read off a beam or a ruler brings a finite precision that exact arithmetic never faces alone. Prologue 2 turns from exact ratios to measured numbers and the intervals that keep them honest.
+
 \section{Problems}
 
 \begin{problem}
@@ -856,9 +858,11 @@ The ancient results meet the same test by enclosures. Aristarchus' enclosure [18
   \kappa (\theta ) = |\theta  R'(\theta )/R(\theta )| = \theta  tan \theta .
 \]
 
-At Aristarchus's assumed angle $\theta$ = 87$^\circ$ = 1.518 rad, tan 87$^\circ$ = 19.08, giving $\kappa$(87$^\circ$) $\approx$ 29.0: a 1 \% error in $\theta$ (0.87$^\circ$) shifts R by nearly 30 \%. At the true mean angle $\theta$ = 89.85$^\circ$ = 1.568 rad, tan 89.85$^\circ$ $\approx$ 382, giving $\kappa$(89.85$^\circ$) $\approx$ 599! To determine the Sun's distance to 10 \% by Aristarchus's triangle alone requires timing quadrature to $\delta$$\theta$ $\approx$ 0.015$^\circ$ $\approx$ 0.9′, which corresponds to discerning the exact lunar terminator to within 20 seconds of time---impossible for the naked eye because lunar mountains cast jagged shadows across the terminator.
+At Aristarchus's assumed angle $\theta$ = 87$^\circ$ = 1.518 rad, tan 87$^\circ$ = 19.08, giving $\kappa$(87$^\circ$) $\approx$ 29.0: a 1 \% error in $\theta$ (0.87$^\circ$) shifts R by nearly 30 \%. At the true mean angle $\theta$ = 89.85$^\circ$ = 1.568 rad, tan 89.85$^\circ$ $\approx$ 382, giving $\kappa$(89.85$^\circ$) $\approx$ 599. To determine the Sun's distance to 10 \% by Aristarchus's triangle alone requires timing quadrature to $\delta$$\theta$ $\approx$ 0.015$^\circ$ $\approx$ 0.9′, which corresponds to discerning the exact lunar terminator to within 20 seconds of time---impossible for the naked eye because lunar mountains cast jagged shadows across the terminator.
 
 \end{workedexample}
+
+That discipline completes the prologue. Every physical number from this point forward carries a unit, a least count or standard uncertainty, a rule for pushing that uncertainty through every formula, and a clear verdict rule: agreement within 3$\sigma$, disagreement beyond 5$\sigma$, and honest suspension in between. Armed with exact proportion and bounded measurement, Part I turns upward to the oldest dataset in science---the wandering positions of the planets against the stars.
 
 \section{Problems}
 
@@ -2320,6 +2324,8 @@ With one unit of speed gained per beat, the gains are $\tfrac{1}{2}$, 3/2, 5/2, 
 
 \end{simnote}
 
+Galileo's odd numbers give the law of a body falling along one straight line. Yet as soon as those additions are performed on a finite computer rather than in exact fractions, every sum drops a trailing tail of bits. Before turning sideways to thrown stones and two-dimensional space in Chapter 6, Interlude A pauses to ask how a machine holds a real number, how it bounds what every rounding loses, and why a stepped fall still encloses the truth.
+
 \section{Problems}
 
 \begin{problem}
@@ -3211,6 +3217,8 @@ The length of a step is a further choice. By Pythagoras the step (x, y) has the 
 
 \end{simnote}
 
+Component-by-component motion closes the geometry of a single isolated body moving in empty space. Every real experiment, however, ends when one body strikes another---balls colliding along a groove, pendulums meeting at their lowest point, ships trading blows. Chapter 7 asks what survives the instant of impact when two velocities change abruptly together.
+
 \section{Problems}
 
 \begin{problem}
@@ -3645,9 +3653,11 @@ Thus Huygens's Rule 6 (conservation of $\Sigma$ m\_i v\_i$^{2}$) holds for arbit
   v_m = 2 u + u = 3 u,
 \]
 
-reaching nine times the drop height (h\_max = (3 u)$^{2}$/(2 g) = 9 h)! Stacking N balls with masses decreasing steeply (m$_{1}$ $\gg$ m$_{2}$ $\gg$ ⋯ $\gg$ m\_N) amplifies the top speed at each bounce as v\_k = 2 v\_\{k$-$1\} + u, yielding v\_N = (2\textasciicircum{}N $-$ 1) u---a dramatic demonstration of how energy transfers preferentially from heavy to light bodies in elastic collisions while keeping total momentum and total $\Sigma$ m\_i v\_i$^{2}$ exact.
+reaching nine times the drop height (h\_max = (3 u)$^{2}$/(2 g) = 9 h). Stacking N balls with masses decreasing steeply (m$_{1}$ $\gg$ m$_{2}$ $\gg$ ⋯ $\gg$ m\_N) amplifies the top speed at each bounce as v\_k = 2 v\_\{k$-$1\} + u, yielding v\_N = (2\textasciicircum{}N $-$ 1) u---showing how energy transfers preferentially from heavy to light bodies in elastic collisions while keeping total vector momentum and total $\Sigma$ m\_i v\_i$^{2}$ exact.
 
 \end{workedexample}
+
+Huygens's boat established that one impact leaves two quantities intact: the signed quantity of motion $\Sigma$ m\_i v\_i in every impact, and the sum $\Sigma$ m\_i v\_i$^{2}$ whenever bodies rebound elastically. All of those motions still ran along straight lines. Chapter 8 bends the trajectory around a circle and asks what inward pull holds a stone on a sling, a bob on a cycloid, and the air above a turning Earth.
 
 \section{Problems}
 
@@ -4017,6 +4027,8 @@ Huygens gave this explanation in 1690. It falls short of Richer's line and a qua
 Four worlds, \texttt{worlds/book/SECONDS\_PENDULUM\_\{PARIS,CAYENNE\}\_\{SPHERE,OBLATE\}.scene}, each hold one bob on a thread of Huygens's length 0.99369 m, at rest on the turning Earth at Paris (48.84 degrees) or at Cayenne (4.94 degrees). The worlds are written in the frame of the stars: the point of suspension is carried round the Earth's axis once a sidereal day, 7.292115 $\times$ 10$^{-5}$ rad/s, and nothing in them names a centrifugal force. The bob's two coordinates are its displacements on the turning ground; its place among the stars follows from them and the time. The round Earth's potential energy is $-$GM m/r with the engine's GM; the flattened Earth's adds the second zonal term, with J$_{2}$ = 1.0826359 $\times$ 10$^{-3}$ and the equatorial radius 6378.1366 km, and puts the bob at its distance from the centre on the ellipsoid. Each bob is let go 2 cm from the vertical and stepped by the fourth-order Runge--Kutta rule at 1 ms for 4.2 s. \texttt{tools/book\_figures/part1\_motion\_runs.py} reads the half periods, removes the 2.5 $\times$ 10$^{-5}$ by which a swing of 1.15 degrees outlasts a narrow one, and gives the length that would beat seconds. On the round Earth the lengths are 0.993511 m at Paris and 0.991590 m at Cayenne, a difference of 1.921 mm, 0.852 line, within 0.001 line of the closed form of the spin alone above. On the flattened Earth they are 0.993930 and 0.990989 m, a difference of 2.940 mm, 1.303 line, against 1.300 line from the normal gravity of 1980. Richer's 1.25 $\pm$ 0.07 line agrees with the flattened run to 0.7 of its uncertainty. Each run's Hamiltonian, the energy reckoned on the turning ground, which the steady turning leaves constant, is kept to 6 $\times$ 10$^{-8}$ J in 6.3 $\times$ 10$^{7}$ J.
 
 \end{simnote}
+
+Jean Richer's shortened pendulum in Cayenne turned Huygens's geometric formula v$^{2}$/r from a curiosity into a probe of the planet's shape. Fall, projectiles, collisions, and circular swings now stood in separate chapters, each with its own exact law. It remained for Newton to gather all four under three short axioms and a single definition of force---the synthesis of Chapter 9.
 
 \section{Problems}
 
@@ -5752,13 +5764,15 @@ Insert Cavendish's representative apparatus dimensions (using his stiffer second
   \kappa  = 4\pi ^{2} (1.265 kg m^{2}) / (420 s)^{2} = 2.83 \times  10^{-4} N m/rad,
 \]
 
-yielding single-sided twist $\theta$ = 2.83 $\times$ 10$^{-7}$ / 2.83 $\times$ 10$^{-4}$ = 1.00 $\times$ 10$^{-3}$ rad (or on Cavendish's actual scale at radius 38.3 in., a linear deflection of 0.97 mm each side, doubled to \textasciitilde{}2 mm on reversal; with his softer initial wire at T $\approx$ 880 s, $\theta$ $\approx$ 4.4 mrad and reversed linear shift $\approx$ 8.5 mm, matching his reported 6 to 14 scale divisions of 1/20 inch!).
+yielding single-sided twist $\theta$ = 2.83 $\times$ 10$^{-7}$ / 2.83 $\times$ 10$^{-4}$ = 1.00 $\times$ 10$^{-3}$ rad (or on Cavendish's actual scale at radius 38.3 in., a linear deflection of 0.97 mm each side, doubled to \textasciitilde{}2 mm on reversal; with his softer initial wire at T $\approx$ 880 s, $\theta$ $\approx$ 4.4 mrad and reversed linear shift $\approx$ 8.5 mm, matching his reported 6 to 14 scale divisions of 1/20 inch).
 
 \begin{enumerate}
   \item Across his 29 determinations, Cavendish reported a mean Earth density of 5.448 $\pm$ 0.033 g/cm$^{3}$ (his printed summary read 5.48 by a well-known arithmetic slip on one trial; corrected by Baily in 1843 to 5.448), corresponding to G = 6.75 $\times$ 10$^{-11}$ m$^{3}$/(kg s$^{2}$)---within 1.2\% of the modern value $\rho$\_E = 5.514 g/cm$^{3}$ and G = 6.674 30(15) $\times$ 10$^{-11}$ m$^{3}$/(kg s$^{2}$).
 \end{enumerate}
 
 \end{workedexample}
+
+Part I ends where Tycho's sighting began: with a single universal law joining the falling apple, the Moon's month, Kepler's ellipses, and the twist of Cavendish's torsion wire inside a darkened shed. Every proof in Part I still leaned on geometric diagrams, chord ratios, and vanishing triangles tailored case by case to each problem. To handle arbitrary forces, three-dimensional spins, continuous fluids, and interacting bodies systematically, mechanics needed a general algebra of change---the calculus that opens Part II.
 
 \section{Problems}
 
@@ -7295,6 +7309,8 @@ For the 45$^\circ$ resisted lead sphere above, Euler's method yields ranges of 4
 
 \end{simnote}
 
+Euler's differential equation converts any force law in three dimensions into a computable step, and halving the step confirms that the computed landing point moves linearly toward the exact curve. What it does not yet reveal is \emph{how big} the global error remains when thousands of steps accumulate, or why one rule shrinks its error twice as fast as another while a third blows up completely. Interlude B opens the hood on numerical stepping before returning to energy and rigid rotation.
+
 \section{Problems}
 
 \begin{problem}
@@ -8346,7 +8362,7 @@ so $\omega$ = $\mathbf{F}$\_\{vortex\} $\cdot$ d$\mathbf{r}$ is strictly closed 
   \oint _{S^{1}} \mathbf{F}_{vortex} \cdot  d\mathbf{r} = (\Gamma /(2\pi )) \int _0^{2\pi } (-sin \varphi (-sin \varphi ) + cos \varphi (cos \varphi )) d\varphi  = \Gamma  \ne  0.
 \]
 
-No single-valued potential U can exist on $\mathbb{R}$$^{2}$ \textbackslash\{\} \{0\}: locally U = $-$($\Gamma$/(2$\pi$)) $\theta$, which jumps by $-$$\Gamma$ upon each circuit around the missing origin. The obstruction is purely topological---the non-trivial first de Rham cohomology class [d$\theta$] $\in$ H$^{1}$\_\{dR\}($\mathbb{R}$$^{2}$ \textbackslash\{\} \{0\}) ≅ $\mathbb{R}$---and reappears later in physics as the Aharonov--Bohm vector potential outside a shielded solenoid (Chapter~\ref{ch:18}) and quantized circulation around superfluid vortices.
+No single-valued potential U can exist on $\mathbb{R}$$^{2}$ \textbackslash\{\} \{0\}: locally U = $-$($\Gamma$/(2$\pi$)) $\theta$, which jumps by $-$$\Gamma$ upon each circuit around the missing origin. The obstruction is purely topological---the non-trivial first de Rham cohomology class [d$\theta$] $\in$ H$^{1}$\_\{dR\}($\mathbb{R}$$^{2}$ \textbackslash\{\} \{0\}) ≅ $\mathbb{R}$---and reappears later in physics as the Aharonov--Bohm vector potential outside a shielded solenoid (Chapter~\ref{ch:19}) and quantized circulation around superfluid vortices.
 
 \begin{workedexample}[Testing conservative and non-conservative fields]
 Contrast the planar inverse-square pull $\mathbf{F}$\_G = $-$G M m (x, y)/r$^{3}$ with the rigid rotational shear field $\mathbf{F}$\_R = c ($-$y, x).
@@ -8455,7 +8471,7 @@ Suppose $\mathbf{q}$\_\emph{ is a strict local minimum of U: there exists r₀ >
 
 The converse is famously subtle. If $\mathbf{q}$\_\emph{ is a non-degenerate saddle or maximum (where the Hessian D²U(𝐪\_}) has a strictly negative eigenvalue), instability follows cleanly by Chetaev's theorem or linearization. For degenerate C\textasciicircum{}$\infty$ potentials, however, Painlevé and Wintner constructed smooth functions---such as U(x) = $-$e\textasciicircum{}\{$-$1/x$^{2}$\} cos(1/x) with U(0) = 0---that have infinitely many concentric potential wells accumulating at x = 0 so that x = 0 is \emph{not} a local minimum yet remains Lyapunov stable because arbitrarily small wells trap nearby motions! Only for real-analytic potentials is the necessity of a local minimum expected (still a celebrated open problem in dimension n $\ge$ 3).
 
-Where mechanical energy is not conserved---as in the clay trays and viscous air drag---the missing work is not destroyed. Mechanics stops at the boundary of the macroscopic coordinates; the missing joules reappear as thermal agitation of the clay and air, quantified by Joule's paddle-wheel experiments in the 1840s (Chapter~\ref{ch:21}).
+Where mechanical energy is not conserved---as in the clay trays and viscous air drag---the missing work is not destroyed. Mechanics stops at the boundary of the macroscopic coordinates; the missing joules reappear as thermal agitation of the clay and air, quantified by Joule's paddle-wheel experiments in the 1840s (Chapter~\ref{ch:22}).
 
 \section{Problems}
 
@@ -9170,6 +9186,8 @@ Across the three runs of Figure~\ref{fig:14:three-spins}, \texttt{part2\_rigid\_
 
 \end{simnote}
 
+Poinsot's rolling ellipsoid completes the dynamics of a single rigid body spinning freely or under torque in empty space. Explorer 1 proved that even minuscule internal dissipation destroys that ideal permanence, shifting kinetic energy downward while angular momentum stays locked. Next, Chapter 15 drops the assumption that bodies glide past one another untouched: real solids meet, press, slide, jam, and rebound through abrupt unilateral constraints.
+
 \section{Problems}
 
 \begin{problem}
@@ -9345,13 +9363,13 @@ Although R is not differentiable at the origin $\mathbf{v}$\_t = 0, its \emph{co
 
 \begin{proof}[Equivalence of Coulomb friction and the subdifferential inclusion]
 \begin{enumerate}
-  \item At $\mathbf{v}$\_t = 0: the inequality $\mu$ N |$\mathbf{w}$| $\ge$ $\boldsymbol{\xi}$ $\cdot$ $\mathbf{w}$ holds for every $\mathbf{w}$ $\in$ $\mathbb{R}$$^{2}$ if and only if |$\boldsymbol{\xi}$| $\le$ $\mu$ N (by Cauchy--Schwarz, setting $\mathbf{w}$ = $\boldsymbol{\xi}$). Thus $\partial$R(0) = B̄\_\{$\mu$ N\}(0), the closed static friction disc!
+  \item At $\mathbf{v}$\_t = 0: the inequality $\mu$ N |$\mathbf{w}$| $\ge$ $\boldsymbol{\xi}$ $\cdot$ $\mathbf{w}$ holds for every $\mathbf{w}$ $\in$ $\mathbb{R}$$^{2}$ if and only if |$\boldsymbol{\xi}$| $\le$ $\mu$ N (by Cauchy--Schwarz, setting $\mathbf{w}$ = $\boldsymbol{\xi}$). Thus $\partial$R(0) = B̄\_\{$\mu$ N\}(0), the closed static friction disc.
   \item At $\mathbf{v}$\_t $\ne$ 0: R is Fréchet-differentiable with unique gradient $\nabla$R($\mathbf{v}$\_t) = $\mu$ N $\mathbf{v}$\_t/|$\mathbf{v}$\_t|, so $\partial$R($\mathbf{v}$\_t) is the singleton \{$\mu$ N $\mathbf{v}$\_t/|$\mathbf{v}$\_t|\}.
   \item Therefore, the single convex variational inclusion
 \end{enumerate}
 
 $-$$\mathbf{f}$\_t $\in$ $\partial$R($\mathbf{v}$\_t)
-   is algebraically identical to equation (\ref{eq:15:coulomb}) across both sticking and sliding regimes!
+   is algebraically identical to equation (\ref{eq:15:coulomb}) across both sticking and sliding regimes.
 
 \begin{enumerate}
   \item Equivalently, by Fenchel--Legendre duality, letting I\_C($-$$\mathbf{f}$\_t) be the indicator function of the closed disc C = B̄\_\{$\mu$ N\}(0) (0 on C, +$\infty$ outside), the dual inclusion reads $\mathbf{v}$\_t $\in$ N\_C($-$$\mathbf{f}$\_t) (the normal cone to C): whenever $-$$\mathbf{f}$\_t lies strictly inside C, N\_C = \{0\} forcing $\mathbf{v}$\_t = 0 (stick); whenever $\mathbf{v}$\_t $\ne$ 0, $-$$\mathbf{f}$\_t must lie on the boundary |$\mathbf{f}$\_t| = $\mu$ N maximizing the dissipative power $-$$\mathbf{f}$\_t $\cdot$ $\mathbf{v}$\_t over all admissible forces in C (Hill's principle of maximum plastic dissipation).
@@ -9463,9 +9481,9 @@ Three distinct definitions of the restitution coefficient e $\in$ [0, 1] exist i
 
 \end{sourcebox}
 
-For collinear or central impacts (where normal and tangential motions decouple), all three laws are identical: e\_N = e\_P = e\_\emph{. For an }eccentric\emph{ rough impact—a tilted slender rod striking a rough table at one end—normal and tangential contact velocities couple through the off-diagonal inverse mass matrix (Delassus matrix). In 1984 Thomas Kane demonstrated a devastating pathology: if slip reverses direction during a rough eccentric impact, applying Newton's kinematic law (and in certain eccentric geometries even Poisson's impulse law) with e ≤ 1 can }increase total kinetic energy* ($\Delta$K > 0), violating the second law of thermodynamics!
+For collinear or central impacts (where normal and tangential motions decouple), all three laws are identical: e\_N = e\_P = e\_\emph{. For an }eccentric\emph{ rough impact—a tilted slender rod striking a rough table at one end—normal and tangential contact velocities couple through the off-diagonal inverse mass matrix (Delassus matrix). In 1984 Thomas Kane demonstrated a devastating pathology: if slip reverses direction during a rough eccentric impact, applying Newton's kinematic law (and in certain eccentric geometries even Poisson's impulse law) with e ≤ 1 can }increase total kinetic energy* ($\Delta$K > 0), violating the second law of thermodynamics.
 
-Why does Stronge's energetic law resolve the paradox completely? During an impact with Coulomb friction, the change in kinetic energy equals the sum of tangential frictional work W\_t $\le$ 0 and normal work W\_n = W\_\{comp\} + W\_\{rest\}. By Stronge's definition, W\_n = (1 $-$ e\_\emph{²) W\_\{comp\} ≤ 0 identically for every e\_} $\in$ [0, 1], regardless of how many times tangential slip sticks or reverses during the blow! Consequently,
+Why does Stronge's energetic law resolve the paradox completely? During an impact with Coulomb friction, the change in kinetic energy equals the sum of tangential frictional work W\_t $\le$ 0 and normal work W\_n = W\_\{comp\} + W\_\{rest\}. By Stronge's definition, W\_n = (1 $-$ e\_\emph{²) W\_\{comp\} ≤ 0 identically for every e\_} $\in$ [0, 1], regardless of how many times tangential slip sticks or reverses during the blow. Consequently,
 
 \[
   \Delta K = W_t + (1 - e_*^{2}) W_{comp} \le  0
@@ -9544,7 +9562,7 @@ Whenever contact is active (g = 0 and ġ = 0), persistence of contact requires t
   \ddot{g} = A \lambda  + b \ge  0,   \lambda  \ge  0,   \lambda  \ddot{g} = 0.
 \]
 
-Because the frictionless Delassus matrix A is symmetric positive definite (even for m simultaneous contacts!), this LCP is strictly equivalent to minimizing the strictly convex quadratic functional $\tfrac{1}{2}$ 𝛌$^{T}$ A 𝛌 + $\mathbf{b}$$^{T}$ 𝛌 over the positive orthant 𝛌 $\ge$ 0---a classic theorem of convex optimization guaranteeing existence and uniqueness of the frictionless contact forces 𝛌 at every instant!
+Because the frictionless Delassus matrix A is symmetric positive definite (even for m simultaneous contacts.), this LCP is strictly equivalent to minimizing the strictly convex quadratic functional $\tfrac{1}{2}$ 𝛌$^{T}$ A 𝛌 + $\mathbf{b}$$^{T}$ 𝛌 over the positive orthant 𝛌 $\ge$ 0---a classic theorem of convex optimization guaranteeing existence and uniqueness of the frictionless contact forces 𝛌 at every instant.
 
 A sliding ladder illustrates the exact free-boundary detachment instant where $\lambda$(t) drops continuously to zero.
 
@@ -9598,7 +9616,7 @@ Differentiating y\_A = y\_G $-$ l sin $\theta$ twice gives ÿ\_A = ÿ\_G $-$ l c
   \label{eq:15:painleve}
 \end{equation}
 
-where p($\theta$, $\mu$) = 1 + 3 cos$^{2}$ $\theta$ $-$ 3 $\mu$ sin $\theta$ cos $\theta$ is the effective normal inverse mass (now rendered \emph{asymmetric} by rotational coupling through friction!) and b = l $\omega$$^{2}$ sin $\theta$ $-$ g is the free normal acceleration.
+where p($\theta$, $\mu$) = 1 + 3 cos$^{2}$ $\theta$ $-$ 3 $\mu$ sin $\theta$ cos $\theta$ is the effective normal inverse mass (now rendered \emph{asymmetric} by rotational coupling through friction.) and b = l $\omega$$^{2}$ sin $\theta$ $-$ g is the free normal acceleration.
 
 Notice that the floor's upward push and rightward friction exert opposing torques about G; when $\mu$ is sufficiently large, the clockwise frictional torque overwhelms the counterclockwise normal torque so violently that \emph{pushing up harder on tip A accelerates tip A downward into the floor} (p < 0)! Minimizing the threshold $\mu$ > (1 + 3 cos$^{2}$ $\theta$)/(3 sin $\theta$ cos $\theta$) = (tan$^{2}$ $\theta$ + 4)/(3 tan $\theta$) over $\theta$ $\in$ (0, $\pi$/2) yields the exact Painlevé critical friction
 
@@ -9609,7 +9627,7 @@ Notice that the floor's upward push and rightward friction exert opposing torque
 Whenever ($\theta$, $\mu$) lies in the Painlevé region p < 0 (Figure~\ref{fig:15:painleve}), the complementarity conditions N $\ge$ 0, ÿ\_A $\ge$ 0, N ÿ\_A = 0 suffer catastrophic breakdown:
 
 \begin{itemize}
-  \item \emph{Non-existence (b < 0, e.g. slow spin ω = 0)}: lift-off (N = 0) yields ÿ\_A = b < 0 (penetration into the floor), while sustained contact (ÿ\_A = 0) demands N = $-$m b/p < 0 (an inadmissible adhesive pull). No finite normal force solves the rigid-body equations!
+  \item \emph{Non-existence (b < 0, e.g. slow spin ω = 0)}: lift-off (N = 0) yields ÿ\_A = b < 0 (penetration into the floor), while sustained contact (ÿ\_A = 0) demands N = $-$m b/p < 0 (an inadmissible adhesive pull). No finite normal force solves the rigid-body equations.
   \item \emph{Non-uniqueness (b > 0, rapid spin)}: both free lift-off (N = 0, ÿ\_A = b > 0) and sustained sliding (N = $-$m b/p > 0, ÿ\_A = 0) satisfy every rigid-body equation and complementarity constraint simultaneously.
 \end{itemize}
 
@@ -9781,10 +9799,10 @@ With v\_T = P/$\beta$ and $\tau$ = M/$\beta$, x(t) = v\_T[t $-$ $\tau$(1 $-$ e\t
 \end{problem}
 
 \begin{problem}
-★★★ Consider a planar rigid slender rod of mass m, length 2l, and centroidal inertia I = m l$^{2}$/3 falling without rotation (v\_x = 0, v\_y = $-$v$_{0}$ < 0, $\omega$ = 0) at inclination $\theta$ onto a rough horizontal floor (friction $\mu$). Form the 2 $\times$ 2 contact Delassus matrix relating normal and tangential contact velocity increments ($\Delta$v\_n, $\Delta$v\_t) to contact impulses (P, J). Assuming continuous sliding during the blow (J = $-$$\mu$ P) with Newton's kinematic restitution e\_N = 1, show that for suitable ($\theta$, $\mu$) the post-impact kinetic energy K\_f strictly exceeds the initial energy K$_{0}$ = $\tfrac{1}{2}$ m v$_{0}$$^{2}$, whereas Stronge's energetic law e\_* = 1 guarantees K\_f $\le$ K$_{0}$ identically!
+★★★ Consider a planar rigid slender rod of mass m, length 2l, and centroidal inertia I = m l$^{2}$/3 falling without rotation (v\_x = 0, v\_y = $-$v$_{0}$ < 0, $\omega$ = 0) at inclination $\theta$ onto a rough horizontal floor (friction $\mu$). Form the 2 $\times$ 2 contact Delassus matrix relating normal and tangential contact velocity increments ($\Delta$v\_n, $\Delta$v\_t) to contact impulses (P, J). Assuming continuous sliding during the blow (J = $-$$\mu$ P) with Newton's kinematic restitution e\_N = 1, show that for suitable ($\theta$, $\mu$) the post-impact kinetic energy K\_f strictly exceeds the initial energy K$_{0}$ = $\tfrac{1}{2}$ m v$_{0}$$^{2}$, whereas Stronge's energetic law e\_* = 1 guarantees K\_f $\le$ K$_{0}$ identically.
 
 \par\smallskip\noindent\textit{Key check.}\quad 
-The contact inverse mass matrix has diagonal entries W\_\{nn\} = (1 + 3 cos$^{2}$ $\theta$)/m, W\_\{tt\} = (1 + 3 sin$^{2}$ $\theta$)/m, and off-diagonal coupling W\_\{nt\} = $-$(3 sin $\theta$ cos $\theta$)/m. During unidirectional slip with dJ = $-$$\mu$ dP, dv\_n/dP = W\_\{nn\} $-$ $\mu$ W\_\{nt\} = [1 + 3 cos$^{2}$ $\theta$ + 3 $\mu$ sin $\theta$ cos $\theta$]/m; if slip reverses mid-impact (crossing s = 0 during restitution when $\mu$ exceeds the reversal threshold), dv\_n/dP jumps \emph{downward} during restitution, forcing Newton's v\_n(P\_f) = $-$v\_n(0) to deliver a larger restitution impulse P\_r > P\_c whose positive normal work $\int$\_\{P\_c\}\textasciicircum{}\{P\_f\} v\_n dP exceeds |W\_\{comp\}| + |W\_t| and injects net kinetic energy! Under Stronge's law W\_\{rest\} = $-$e\_\emph{² W\_\{comp\}, ΔK = W\_t + (1 − e\_}$^{2}$) W\_\{comp\} $\le$ 0 holds unconditionally.
+The contact inverse mass matrix has diagonal entries W\_\{nn\} = (1 + 3 cos$^{2}$ $\theta$)/m, W\_\{tt\} = (1 + 3 sin$^{2}$ $\theta$)/m, and off-diagonal coupling W\_\{nt\} = $-$(3 sin $\theta$ cos $\theta$)/m. During unidirectional slip with dJ = $-$$\mu$ dP, dv\_n/dP = W\_\{nn\} $-$ $\mu$ W\_\{nt\} = [1 + 3 cos$^{2}$ $\theta$ + 3 $\mu$ sin $\theta$ cos $\theta$]/m; if slip reverses mid-impact (crossing s = 0 during restitution when $\mu$ exceeds the reversal threshold), dv\_n/dP jumps \emph{downward} during restitution, forcing Newton's v\_n(P\_f) = $-$v\_n(0) to deliver a larger restitution impulse P\_r > P\_c whose positive normal work $\int$\_\{P\_c\}\textasciicircum{}\{P\_f\} v\_n dP exceeds |W\_\{comp\}| + |W\_t| and injects net kinetic energy. Under Stronge's law W\_\{rest\} = $-$e\_\emph{² W\_\{comp\}, ΔK = W\_t + (1 − e\_}$^{2}$) W\_\{comp\} $\le$ 0 holds unconditionally.
 
 \end{problem}
 
@@ -10291,6 +10309,8 @@ The fallen dominoes of the stiff run lean at 1.304 02 rad, the closed form to it
 \texttt{worlds/book/DOMINO\_ROW.scene}, \texttt{DOMINO\_ROW\_STIFF.scene} and \texttt{DOMINO\_ROW\_FRICTION.scene} are written by \texttt{tools/book\_figures/intc\_worlds.py}, since the language has no sum over a list of bodies. Each domino has one coordinate, its angle about its front foot, and two points that carry its mass, centre and moment of inertia exactly: its top corner with a quarter of the mass, and a point with three quarters a third of the way from the centre away from that corner. The foot that does not slip is a labelled idealization, van Leeuwen's own. Each top corner presses on the next domino's back face through the potential $\tfrac{1}{2}$ k x$^{2}$ of the overlap x, softened over 1 $\mu$m, and a Rayleigh function $\tfrac{1}{2}$ c ẋ$^{2}$ on its rate, with k = 2 $\times$ 10$^{4}$ N/m and c = 15 kg/s (and k = 2 $\times$ 10$^{5}$ N/m, c = 47.4 kg/s for the stiff row); each rear foot and top corner presses on the table. Friction is the Rayleigh function $\mu$ k x |v$_{t}$|, |v$_{t}$| softened below 0.1 mm/s. The Earth pulls every point from its centre. The emitted fourth-order Runge--Kutta step, at 20 $\mu$s (5 $\mu$s for the stiff row), ran each world for 1.4 s on doubles in 38 to 63 s this session, twice, the same to the last bit; \texttt{intc\_runs.py} reads the moment each domino turns through 1 mrad and fits the speed.
 
 \end{simnote}
+
+Stiff penalty contacts and projected Gauss--Seidel passes let a machine step dozens of simultaneous collisions without dropping a constraint or losing repeatability to the last bit. Solids that bump and slide close the discrete side of Part II; Chapter 16 replaces individual bodies with a continuous medium---water and air---whose pressure and velocity live at every point of space at once.
 
 \section{Problems}
 
@@ -10959,9 +10979,31 @@ exact & 1.000 & 0.035 355 m & --- \\
 \end{tabular}
 \end{center}
 
+\end{simnote}
+
+\begin{simnote}
 At C = 1.05, the frozen-coefficient von Neumann check (A10.38) refuses the build with E801: "" Likewise \texttt{CENTRED\_PULSE.scene} is refused under forward Euler at C = 0.5 and C = 0.05, while running stably under RK4 at C = 0.5.
 
 \end{simnote}
+
+\subsection{Curved obstacles, boundary-layer separation, and von Kármán vortex shedding}
+\label{sec:16:karman-vortex}
+
+When a viscous incompressible stream of uniform speed U encounters a curved solid body---a circular cylinder of diameter D or a tilted airfoil of chord c at angle of attack $\alpha$---the no-slip boundary condition ($\mathbf{v}$ = 0 on the solid surface) generates thin shear layers of concentrated vorticity $\omega$ = $\partial$v/$\partial$x $-$ $\partial$u/$\partial$y along the upper and lower faces. At low Reynolds number (Re = U L / $\nu$ ≲ 40) viscous diffusion holds the wake steady and symmetric behind the body. Above the critical Reynolds number Re\_c $\approx$ 47, the twin standing eddies lose stability through a supercritical Hopf bifurcation: vorticity rolls up and detaches alternately from the top and bottom trailing edges, forming a periodic staggered double row of counter-rotating eddies---a \emph{von Kármán vortex street} (analyzed geometrically by Theodore von Kármán in 1911). Across nearly three decades of Reynolds number (Re \textasciitilde{} 10$^{2}$ to 10$^{5}$), the shedding frequency f obeys the dimensionless Strouhal law
+
+\begin{equation}
+  St = f L_\perp  / U \approx  0.20,
+  \label{eq:16:strouhal}
+\end{equation}
+
+where L\_$\perp$ is the cross-stream projected width of the obstacle (L\_$\perp$ = D for a cylinder, or c sin $\alpha$ for a tilted foil). Computing such flows on a Cartesian staggered MAC grid without distorting the mesh uses an \emph{immersed signed-distance boundary}: the obstacle surface is defined implicitly by $\varphi$(x, y) = 0 (negative inside solid), velocity faces inside $\varphi$ $\le$ 0 are clamped to zero, and Chorin's discrete pressure projection enforces $\nabla$\_h $\cdot$ $\mathbf{v}$\textasciicircum{}\{n+1\} = 0 throughout the fluid exterior.
+
+\begin{simnote}
+Curved signed-distance obstacles (\texttt{NacaAirfoilSDF}, \texttt{CircleSDF}, \texttt{STLMeshSDF} in \texttt{simulation/solvers/geometry.py}) couple directly to the 2D MAC Navier--Stokes projection solver (\texttt{simulation/solvers/fluid\_projection.py}). \texttt{worlds/flagships/KARMAN\_AIRFOIL\_VORTEX\_STREET.scene} evolves a 128 $\times$ 128 channel flow past a NACA 0016 airfoil tilted at 14$^\circ$ (Re $\approx$ 373), tracking total kinetic energy, enstrophy $\tfrac{1}{2}$ $\int$ $\omega$$^{2}$ dA, and discrete divergence $\|$$\nabla$\_h $\cdot$ $\mathbf{v}$$\|$\_$\infty$, alongside the lid-driven benchmark \texttt{worlds/flagships/NAVIER\_STOKES\_VORTEX\_CAVITY.scene}.
+
+\end{simnote}
+
+Fluids close Part II's extension of Newton's equation across point masses, rigid solids, contacts, and continuous streams. Notice the accumulating friction in the method itself: every new constraint---hinged rods, sliding contacts, incompressible walls---demands its own clutter of reaction forces and boundary bookkeeping before motion can even be written down. Part III steps back to ask whether mechanics hides a single scalar principle that drops constraint forces automatically and turns every conservation law into a symmetry.
 
 \section{Problems}
 

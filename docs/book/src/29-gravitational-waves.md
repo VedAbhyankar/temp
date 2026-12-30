@@ -287,6 +287,34 @@ Post-Newtonian theory, to the orders derived in this book, cannot describe GW150
 `physics/relativity/general/waveform.py` holds the sweep through 1.5PN, {{ref:eq:chirp-1pn}}, and refuses each order above its limit (A15d.4, by A15d.3's criterion of a tenth); `order_limit_frequency` gives {{eval:", ".join(f"{f:.2f}" for f in ch28.gw_limits())}} Hz for GW150914's detector-frame masses. [GW150914's frequency track: leading, 1PN and 1.5PN, and where each holds](preset:GW150914_TRACK) shows the three tracks and their bands. [GW150914's chirp: the signal from 35 Hz to coalescence](preset:GW150914_CHIRP) runs the binary's circular orbit at 35 Hz and sets the leading order's τ, {{eval:f"{ch28.gw_tau_range()[0]:.3f}"}} s with a range of ± {{eval:f"{ch28.gw_tau_range()[1]:.3f}"}} s from the masses and redshift alone, beside the printed rise; its verdict is undecided. The leading-order amplitude times the distance at 35 Hz is hD = {{eval:f"{ch28.gw_hd() / 1e3:.2f}"}} km.
 :::
 
+::: proof Exact circular inspiral chirp rate and time to coalescence
+For two point masses m₁, m₂ (total mass M = m₁ + m₂, reduced mass μ = m₁ m₂ / M) in a circular orbit of separation r and angular frequency ω = √(G M / r³), the orbital energy is
+
+E = −G M μ / (2 r) = −½ μ (G M ω)^{2/3}.
+
+Differentiating with respect to ω gives dE/dω = −⅓ μ (G M)^{2/3} ω^{−1/3}. Meanwhile, the trace-free quadrupole components in the orbital plane oscillate as Q_{xx} = −Q_{yy} = ½ μ r² cos(2 ω t) and Q_{xy} = ½ μ r² sin(2 ω t) (plus a constant Q_{zz} = −⅓ μ r² whose derivatives vanish). Taking three time derivatives brings down a factor (2 ω)³ = 8 ω³ on each oscillating component:
+
+d³Q_{xx}/dt³ = 4 μ r² ω³ sin(2 ω t),   d³Q_{yy}/dt³ = −4 μ r² ω³ sin(2 ω t),   d³Q_{xy}/dt³ = d³Q_{yx}/dt³ = −4 μ r² ω³ cos(2 ω t).
+
+Summing squares gives ∑_{i,j} (d³Q_{ij}/dt³)² = (d³Q_{xx}/dt³)² + (d³Q_{yy}/dt³)² + 2 (d³Q_{xy}/dt³)² = 32 μ² r⁴ ω⁶ (constant at every instant of the circular orbit). Substituting into the quadrupole power formula P = (G / (5 c⁵)) ⟨∑_{i,j} (d³Q_{ij}/dt³)²⟩ and eliminating r⁴ = (G M / ω²)^{4/3} gives
+
+P = (32 / 5) (G / c⁵) μ² (G M)^{4/3} ω^{10/3}.
+
+Equating −dE/dt = P, dividing by −dE/dω, and substituting f = ω / π (dω/dt = π df/dt) together with the chirp mass 𝓜 = μ^{3/5} M^{2/5} (so μ M^{2/3} = 𝓜^{5/3}) yields
+
+df/dt = (1/π) [P / (−dE/dω)] = (96 / 5) π^{8/3} (G 𝓜 / c³)^{5/3} f^{11/3}.
+
+Separating variables dt = df / (df/dt) and integrating from f to ∞ with ∫_f^∞ u^{−11/3} du = (3/8) f^{−8/3} gives τ(f) = (5/256) (G 𝓜 / c³)^{−5/3} (π f)^{−8/3} identically.
+:::
+
+::: example ch29-gw150914-estimate Chirp mass and peak luminosity of GW150914
+Read the frequency sweep of GW150914 directly from the waveform: between t = 0.25 s and t = 0.42 s the gravitational-wave frequency climbs from f₁ = 35 Hz to f₂ = 150 Hz in Δt ≈ 0.17 s. Using {{num:eq:tau}}, the difference τ(35 Hz) − τ(150 Hz) ≈ τ(35 Hz) [1 − (35/150)^{8/3}] = 0.979 τ(35 Hz) ≈ 0.17 s gives τ(35 Hz) ≈ 0.174 s. Solving {{num:eq:tau}} for the gravitational time scale G 𝓜 / c³:
+
+(G 𝓜 / c³)^{5/3} = (5 / 256) (π × 35 s⁻¹)^{−8/3} (0.174 s)⁻¹ = 4.02 × 10⁻⁷ s^{5/3}   ⟹   G 𝓜 / c³ ≈ 1.48 × 10⁻⁴ s.
+
+Dividing by G M_⊙ / c³ = 4.9255 × 10⁻⁶ s yields a detector-frame chirp mass 𝓜 ≈ 30.0 M_⊙ directly from a ruler measurement of two frequencies and one duration! At the 150 Hz amplitude peak (orbital velocity v/c ≈ (π G M f / c³)^{1/3} ≈ 0.55 for equal-mass M ≈ 70 M_⊙), the quadrupole luminosity P ≈ (32/5)(c⁵/G) η² (v/c)¹⁰ with Planck luminosity c⁵/G = 3.63 × 10⁵² W and η = 1/4 reaches P ≈ (32/5)(3.63 × 10⁵²)(1/16)(0.55)¹⁰ ≈ 3.7 × 10⁴⁹ W—briefly outshining the combined electromagnetic light of every star in the observable universe.
+:::
+
 ## A field with its own equation {#sec:next-curvature}
 
 The waves of this chapter travel at c, the speed {{ref:ch:25}} measured for them with GW170817 to a few parts in 10¹⁵, and they carry energy and angular momentum out of a binary at the rates the pulsar's orbit records. With them gravitation has its finite speed, the question the chapter on universal gravitation left open when it set Newton's pull to act at once: a binary's orbit decays at the rate of {{ref:eq:pdot}}, and a pull aimed at a retarded place without the waves' compensating terms would have widened the pulsar's orbit by a part in fifty each orbit.
