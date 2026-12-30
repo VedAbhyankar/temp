@@ -51,6 +51,7 @@ GENERAL_SOLVER_FIELDS = (
     "add_gpe_field",
     "add_lindblad_system",
     "add_elastic_solid",
+    "add_fem_domain",
     "add_plasma_mhd",
     "add_vlasov_plasma",
     "add_dirac_field",

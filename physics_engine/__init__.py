@@ -32,6 +32,8 @@ from simulation.api.exporters import (
     export_csv,
     export_fmu_bundle,
     export_npy,
+    export_obj_mesh,
+    export_usda_scene,
     export_vtk_structured_points,
     load_npy,
 )
@@ -57,7 +59,7 @@ from simulation.api.sdk import (
 from simulation.api.server import decode_pes1_stream, encode_pes1_stream
 from simulation.api.sweep import SweepPoint, SweepReport, sweep_scene
 from simulation.api.verifier import CandidateScore, score_scene_candidate
-from simulation.api.video_conditioning import export_video_conditioning
+from simulation.api.video_conditioning import export_video_conditioning, verify_video_physics
 from simulation.observables.audio import resample_signal, sonify_probe, sonify_scene, write_wav
 from simulation.solvers.acoustics import (
     AcousticTerm,
@@ -193,8 +195,11 @@ __all__ = [
     "list_worlds",
     "export_csv",
     "export_npy",
+    "export_obj_mesh",
+    "export_usda_scene",
     "load_npy",
     "export_video_conditioning",
+    "verify_video_physics",
     "stream_scene",
     "export_vtk",
     "export_vtk_structured_points",

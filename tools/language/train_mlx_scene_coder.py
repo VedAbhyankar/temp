@@ -208,6 +208,7 @@ def run_generation_eval(
             expected_keywords=vargs.get("expected_keywords") or (),
             expected_dataset=vargs.get("expected_dataset"),
             require_run=bool(vargs.get("require_run", True)),
+            timeout_s=10.0,
         )
         ph_ok = False
         if s1.ran_ok:

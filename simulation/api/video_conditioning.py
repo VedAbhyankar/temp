@@ -501,3 +501,145 @@ def export_video_conditioning(
             "audio_wav": str(audio_path) if audio_path is not None else None,
         },
     }
+
+
+def verify_video_physics(
+    conditioning_dir: str | Path,
+    *,
+    mp4_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Closed-loop physics critic verifying exported G-buffers, optical flow, masks, and optional MP4.
+
+    Returns a deterministic `physics_obedience_score` in `[0.0, 1.0]` combining:
+      - `finite_ok` (0.25): zero NaN/Inf across depth, normals, optical_flow, and masks
+      - `normals_unit_ok` (0.20): max | ||n|| - 1 | < 1e-3
+      - `depth_positive_ok` (0.15): strictly positive metric camera depths
+      - `flow_obstacle_ok` (0.20): obstacle mask pixels (class 2) have zero optical flow
+      - `masks_valid_ok` (0.10): semantic mask labels strictly in {0, 1, 2, 3}
+      - `mp4_ok` (0.10): optional rendered MP4 exists, is non-empty, and passes ffprobe if available
+    """
+    import shutil
+    import subprocess
+    from simulation.api.exporters import load_npy
+
+    cdir = Path(conditioning_dir)
+    cam_path = cdir / "camera_extrinsics.json"
+    if not cam_path.is_file():
+        return {"ok": False, "physics_obedience_score": 0.0, "reason": f"missing {cam_path}"}
+    meta = json.loads(cam_path.read_text(encoding="utf-8"))
+
+    required = ("depth.npy", "normals.npy", "optical_flow.npy", "masks.npy")
+    loaded: dict[str, tuple[tuple[int, ...], list[float]]] = {}
+    for fname in required:
+        fp = cdir / fname
+        if not fp.is_file():
+            return {"ok": False, "physics_obedience_score": 0.0, "reason": f"missing {fp}"}
+        loaded[fname] = load_npy(fp)
+
+    d_shape, depth = loaded["depth.npy"]
+    n_shape, normals = loaded["normals.npy"]
+    f_shape, flow = loaded["optical_flow.npy"]
+    m_shape, masks = loaded["masks.npy"]
+
+    # 1. Finite check
+    all_finite = all(
+        all(math.isfinite(v) for v in buf)
+        for buf in (depth, normals, flow, masks)
+    )
+
+    # 2. Normal unit-length check
+    max_norm_err = 0.0
+    n_pixels = len(depth)
+    if len(normals) == 3 * n_pixels and n_pixels > 0:
+        for k in range(n_pixels):
+            nx_v = normals[3 * k]
+            ny_v = normals[3 * k + 1]
+            nz_v = normals[3 * k + 2]
+            err = abs(math.sqrt(nx_v * nx_v + ny_v * ny_v + nz_v * nz_v) - 1.0)
+            if err > max_norm_err:
+                max_norm_err = err
+        normals_unit_ok = max_norm_err < 1e-3
+    else:
+        max_norm_err = 1.0
+        normals_unit_ok = False
+
+    # 3. Depth positivity check
+    min_depth = min(depth) if depth else 0.0
+    max_depth = max(depth) if depth else 0.0
+    depth_positive_ok = bool(depth) and min_depth > 0.0
+
+    # 4. Optical flow consistency vs obstacle mask (class 2 must be stationary)
+    max_obs_flow = 0.0
+    max_flow_mag = 0.0
+    if len(flow) == 2 * n_pixels and len(masks) == n_pixels:
+        for k in range(n_pixels):
+            mag = math.hypot(flow[2 * k], flow[2 * k + 1])
+            if mag > max_flow_mag:
+                max_flow_mag = mag
+            if abs(masks[k] - 2.0) < 0.1 and mag > max_obs_flow:
+                max_obs_flow = mag
+        flow_obstacle_ok = max_obs_flow <= 1e-9
+    else:
+        flow_obstacle_ok = False
+
+    # 5. Semantic mask label validity
+    valid_labels = {0, 1, 2, 3}
+    masks_valid_ok = all(abs(v - round(v)) < 1e-9 and int(round(v)) in valid_labels for v in masks)
+
+    # 6. Optional MP4 check
+    mp4_checked = mp4_path is not None
+    mp4_ok = True
+    mp4_info: dict[str, Any] = {}
+    if mp4_path is not None:
+        mp = Path(mp4_path)
+        if not mp.is_file() or mp.stat().st_size == 0:
+            mp4_ok = False
+            mp4_info = {"exists": mp.is_file(), "bytes": mp.stat().st_size if mp.is_file() else 0}
+        else:
+            mp4_info = {"exists": True, "bytes": mp.stat().st_size}
+            ffprobe = shutil.which("ffprobe")
+            if ffprobe:
+                proc = subprocess.run(
+                    [ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(mp)],
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                )
+                if proc.returncode == 0 and proc.stdout.strip():
+                    dur = float(proc.stdout.strip())
+                    mp4_info["duration_s"] = round(dur, 3)
+                    mp4_ok = dur > 0.0
+                else:
+                    mp4_ok = False
+
+    weights = [
+        ("finite_ok", all_finite, 0.25),
+        ("normals_unit_ok", normals_unit_ok, 0.20),
+        ("depth_positive_ok", depth_positive_ok, 0.15),
+        ("flow_obstacle_ok", flow_obstacle_ok, 0.20),
+        ("masks_valid_ok", masks_valid_ok, 0.10),
+        ("mp4_ok", mp4_ok, 0.10),
+    ]
+    score = round(sum(w for _, passed, w in weights if passed), 6)
+    checks = {name: bool(passed) for name, passed, _ in weights}
+    all_ok = all(checks.values())
+    return {
+        "ok": all_ok,
+        "physics_obedience_score": score,
+        "checks": checks,
+        "shapes": {
+            "depth": list(d_shape),
+            "normals": list(n_shape),
+            "optical_flow": list(f_shape),
+            "masks": list(m_shape),
+        },
+        "metrics": {
+            "max_normal_unit_err": max_norm_err,
+            "depth_range": [min_depth, max_depth],
+            "max_flow_px": max_flow_mag,
+            "max_obstacle_flow_px": max_obs_flow,
+            "camera_frames": len(meta.get("camera_frames") or ()),
+        },
+        "mp4_checked": mp4_checked,
+        "mp4_info": mp4_info,
+    }

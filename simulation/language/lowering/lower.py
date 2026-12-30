@@ -567,6 +567,7 @@ class _Lowering:
                 "gpe_field",
                 "lindblad_system",
                 "elastic_solid",
+                "fem_domain",
                 "plasma_mhd",
                 "vlasov_plasma",
                 "dirac_field",

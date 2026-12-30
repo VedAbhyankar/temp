@@ -238,3 +238,295 @@ def export_fmu_bundle(
     c_path = src_dir / "model.c"
     c_path.write_text(wrapper, encoding="utf-8")
     return {"ok": True, "model_name": safe_name, "xml": str(xml_path), "c_source": str(c_path), "guid": guid}
+
+
+def export_obj_mesh(
+    nodes: Sequence[tuple[float, float]],
+    triangles: Sequence[tuple[int, int, int]],
+    out_path: str | Path,
+    *,
+    z_values: Sequence[float] | None = None,
+    title: str = "physics-engine mesh",
+) -> Path:
+    """Write a 2D/2.5D triangular mesh to Wavefront OBJ format (1-indexed faces, pure stdlib)."""
+    target = Path(out_path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if z_values is not None and len(z_values) != len(nodes):
+        raise ValueError(f"z_values length {len(z_values)} does not match nodes length {len(nodes)}")
+    lines = [f"# {title.replace(chr(10), ' ')}"]
+    for idx, (x, y) in enumerate(nodes):
+        z = float(z_values[idx]) if z_values is not None else 0.0
+        lines.append(f"v {float(x):.10g} {float(y):.10g} {z:.10g}")
+    for a, b, c in triangles:
+        lines.append(f"f {int(a) + 1} {int(b) + 1} {int(c) + 1}")
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
+
+
+def _safe_usd_name(name: str, fallback: str = "Item") -> str:
+    cleaned = "".join(ch if (ch.isalnum() or ch == "_") else "_" for ch in str(name))
+    if not cleaned:
+        return fallback
+    if cleaned[0].isdigit():
+        return f"_{cleaned}"
+    return cleaned
+
+
+def _usd_points_tuple(pts: Sequence[tuple[float, float, float]]) -> str:
+    return "[" + ", ".join(f"({x:.7g}, {y:.7g}, {z:.7g})" for x, y, z in pts) + "]"
+
+
+def _downsample_indices(n_total: int, max_frames: int) -> list[int]:
+    if n_total <= 0:
+        return []
+    cap = max(2, int(max_frames))
+    if n_total <= cap:
+        return list(range(n_total))
+    step = (n_total - 1) / (cap - 1)
+    indices = [int(round(i * step)) for i in range(cap)]
+    indices[-1] = n_total - 1
+    return indices
+
+
+def _pad3(vals: Sequence[Any]) -> tuple[float, float, float]:
+    out = [float(v.value if hasattr(v, "value") else v) for v in vals[:3]]
+    while len(out) < 3:
+        out.append(0.0)
+    return (out[0], out[1], out[2])
+
+
+def export_usda_scene(
+    source: str,
+    out_path: str | Path,
+    *,
+    max_frames: int = 120,
+    file: str = "<inline>.scene",
+    folder: str | Path | None = None,
+) -> dict[str, Any]:
+    """Export any `.scene` simulation to pure-ASCII OpenUSD (`#usda 1.0`) for Blender/Unreal/Houdini.
+
+    Writes animated `Xform` `xformOp:translate.timeSamples` for bodies and animated `Mesh`
+    (`points`, `faceVertexCounts`, `faceVertexIndices`, `points.timeSamples`) for FEM/PDE grids.
+    """
+    from simulation.epistemic import phase_diagram
+    from simulation.language import pipeline as lang_pipeline
+    from simulation.language.analysis import run as lang_run
+
+    checked = lang_pipeline.check(source, file=file, folder=folder)
+    if checked.errors or checked.form is None:
+        return {
+            "ok": False,
+            "reason": "; ".join(str(e) for e in checked.errors) or checked.lowering or "compile failed",
+        }
+    ran = lang_run.run(checked.form, scene_factory=phase_diagram.figure_scene)
+    if not ran.ok or getattr(ran, "scene", None) is None:
+        return {
+            "ok": False,
+            "reason": "; ".join(str(e) for e in (ran.errors or ())) or "scene run failed",
+        }
+
+    scene = ran.scene
+    cap = max(2, int(max_frames))
+    gs_map = getattr(scene, "_general_solvers", None) or {}
+    body_tracks: dict[str, list[tuple[float, tuple[float, float, float]]]] = {}
+
+    # 1. Direct body traces on `Scene._traces`
+    traces = getattr(scene, "_traces", None) or {}
+    if traces:
+        id_to_name: dict[str, str] = {}
+        for (kind, label), obj in getattr(ran, "names", {}).items():
+            if kind == "body" and isinstance(obj, str):
+                id_to_name[obj] = label
+        for obj_id, obj in getattr(scene, "_objects", {}).items():
+            id_to_name.setdefault(obj_id, getattr(obj, "name", obj_id))
+        first_trace = next(iter(traces.values()))
+        indices = _downsample_indices(len(first_trace.time), cap)
+        for oid, tr in traces.items():
+            nm = _safe_usd_name(id_to_name.get(oid, oid), "Body")
+            axes = int(tr.axes)
+            track: list[tuple[float, tuple[float, float, float]]] = []
+            for k in indices:
+                if k >= len(tr.time):
+                    continue
+                t_val = float(tr.time[k])
+                coords = [float(tr.column("x", a)[k]) for a in range(axes)]
+                track.append((t_val, _pad3(coords)))
+            if track:
+                body_tracks[nm] = track
+
+    # 2. Action / Lagrangian systems on `Scene._lagrangian.records`
+    if not body_tracks:
+        lagr = getattr(scene, "_lagrangian", None)
+        records = getattr(lagr, "records", None) or {}
+        for rname, rec in records.items():
+            hist = getattr(rec, "history", ()) or ()
+            if not hist:
+                continue
+            indices = _downsample_indices(len(hist), cap)
+            sys_obj = rec.system
+            if not hasattr(sys_obj, "places"):
+                continue
+            names_list = [
+                p.name for p in getattr(getattr(sys_obj, "world", None), "particles", ())
+            ]
+            if not names_list:
+                names_list = [
+                    label
+                    for (kind, label), obj in getattr(ran, "names", {}).items()
+                    if kind == "body" and getattr(obj, "system", None) == rname
+                ]
+            for k in indices:
+                t_i, phase, _energy = hist[k]
+                try:
+                    pts = sys_obj.places(phase.q, t_i)
+                except Exception:  # noqa: BLE001
+                    pts = ()
+                t_val = float(t_i.value if hasattr(t_i, "value") else t_i)
+                for p_idx, pt in enumerate(pts):
+                    raw_nm = names_list[p_idx] if p_idx < len(names_list) else f"{rname}_p{p_idx}"
+                    nm = _safe_usd_name(raw_nm, f"Body{p_idx}")
+                    body_tracks.setdefault(nm, []).append((t_val, _pad3(pt)))
+
+    max_gs_frames = max(
+        (len(getattr(gs, "field_frames", None) or ()) for gs in gs_map.values()),
+        default=0,
+    )
+    max_body_frames = max((len(tr) for tr in body_tracks.values()), default=0)
+    end_frame = max(1, min(cap, max(max_body_frames, max_gs_frames)) - 1)
+    lines = [
+        "#usda 1.0",
+        "(",
+        f'    doc = "Exported by physics-engine 0.2.0 from {Path(file).name}"',
+        "    metersPerUnit = 1",
+        '    upAxis = "Y"',
+        "    startTimeCode = 0",
+        f"    endTimeCode = {end_frame}",
+        "    framesPerSecond = 30",
+        ")",
+        "",
+        'def Xform "World" (',
+        '    kind = "assembly"',
+        ")",
+        "{",
+    ]
+
+    prim_count = 0
+    for nm, track in body_tracks.items():
+        prim_count += 1
+        samples = ",\n".join(
+            f"                {idx}: ({p[0]:.7g}, {p[1]:.7g}, {p[2]:.7g})" for idx, (_, p) in enumerate(track)
+        )
+        lines.extend([
+            f'    def Xform "{nm}"',
+            "    {",
+            "        double3 xformOp:translate.timeSamples = {",
+            samples,
+            "        }",
+            '        uniform token[] xformOpOrder = ["xformOp:translate"]',
+            f'        def Sphere "Marker"',
+            "        {",
+            "            double radius = 0.08",
+            "        }",
+            "    }",
+        ])
+
+    for sname, gs in gs_map.items():
+        kind = getattr(gs, "kind", "")
+        safe_nm = _safe_usd_name(sname, "Field")
+        if kind == "fem_domain":
+            prim_count += 1
+            mesh = gs.mesh
+            nodes = mesh.nodes
+            tris = mesh.triangles
+            fvc = "[" + ", ".join("3" for _ in tris) + "]"
+            fvi = "[" + ", ".join(f"{a}, {b}, {c}" for a, b, c in tris) + "]"
+            frames = getattr(gs, "field_frames", None) or [(0.0, list(gs.u))]
+            frames = frames[:cap]
+            base_pts = [(x, float(frames[0][1][i]), y) for i, (x, y) in enumerate(nodes)]
+            ts_lines = []
+            for fi, (_, vals) in enumerate(frames):
+                fpts = [(x, float(vals[i]), y) for i, (x, y) in enumerate(nodes)]
+                ts_lines.append(f"            {fi}: {_usd_points_tuple(fpts)}")
+            lines.extend([
+                f'    def Mesh "{safe_nm}"',
+                "    {",
+                f"        int[] faceVertexCounts = {fvc}",
+                f"        int[] faceVertexIndices = {fvi}",
+                f"        point3f[] points = {_usd_points_tuple(base_pts)}",
+                "        point3f[] points.timeSamples = {",
+                ",\n".join(ts_lines),
+                "        }",
+                "    }",
+            ])
+        elif kind in ("acoustic_box", "fluid_box", "maxwell_fdtd", "elastic_solid"):
+            sol = getattr(gs, "solver", None)
+            if sol is None:
+                continue
+            gnx = int(getattr(sol, "nx", 0))
+            gny = int(getattr(sol, "ny", 0))
+            if gnx < 2 or gny < 2:
+                continue
+            prim_count += 1
+            lx = float(getattr(sol, "lx", getattr(sol, "Lx", 1.0)))
+            ly = float(getattr(sol, "ly", getattr(sol, "Ly", 1.0)))
+            dx_g = lx / (gnx - 1)
+            dy_g = ly / (gny - 1)
+            # Downsample very large grids slightly so ASCII .usda remains crisp and portable
+            step_i = max(1, gnx // 24)
+            step_j = max(1, gny // 24)
+            xs_idx = list(range(0, gnx, step_i))
+            if xs_idx[-1] != gnx - 1:
+                xs_idx.append(gnx - 1)
+            ys_idx = list(range(0, gny, step_j))
+            if ys_idx[-1] != gny - 1:
+                ys_idx.append(gny - 1)
+            snx, sny = len(xs_idx), len(ys_idx)
+            quad_indices: list[int] = []
+            quad_counts: list[int] = []
+            for j in range(sny - 1):
+                for i in range(snx - 1):
+                    v0 = j * snx + i
+                    quad_indices.extend((v0, v0 + 1, v0 + snx + 1, v0 + snx))
+                    quad_counts.append(4)
+            frames = getattr(gs, "field_frames", None) or [(0.0, [0.0] * (gnx * gny))]
+            frames = frames[:cap]
+            peak = max((max((abs(v) for v in fv), default=0.0) for _, fv in frames), default=1.0) or 1.0
+            scale_h = 0.25 * min(lx, ly) / peak
+
+            def _grid_pts(fvals: Sequence[float]) -> list[tuple[float, float, float]]:
+                pts_out: list[tuple[float, float, float]] = []
+                for jj in ys_idx:
+                    yv = -0.5 * ly + jj * dy_g
+                    for ii in xs_idx:
+                        xv = -0.5 * lx + ii * dx_g
+                        val = float(fvals[jj * gnx + ii]) if (jj * gnx + ii) < len(fvals) else 0.0
+                        pts_out.append((xv, val * scale_h, yv))
+                return pts_out
+
+            base_pts = _grid_pts(frames[0][1])
+            ts_lines = [f"            {fi}: {_usd_points_tuple(_grid_pts(fv))}" for fi, (_, fv) in enumerate(frames)]
+            lines.extend([
+                f'    def Mesh "{safe_nm}"',
+                "    {",
+                f"        int[] faceVertexCounts = [{', '.join(str(c) for c in quad_counts)}]",
+                f"        int[] faceVertexIndices = [{', '.join(str(q) for q in quad_indices)}]",
+                f"        point3f[] points = {_usd_points_tuple(base_pts)}",
+                "        point3f[] points.timeSamples = {",
+                ",\n".join(ts_lines),
+                "        }",
+                "    }",
+            ])
+
+    lines.append("}")
+    target = Path(out_path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    text = "\n".join(lines) + "\n"
+    target.write_text(text, encoding="utf-8")
+    return {
+        "ok": True,
+        "out_path": str(target),
+        "bytes": len(text.encode("utf-8")),
+        "prims": prim_count,
+        "bodies": len(body_tracks),
+        "frames": end_frame + 1,
+    }

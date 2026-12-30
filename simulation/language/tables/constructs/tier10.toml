@@ -596,6 +596,26 @@ calls = [
 example = "elastic_solid Slab\n  nx 20\n  ny 20\n  density 2700.0\n  lame_lambda 5.0e10\n  lame_mu 2.6e10"
 
 [[construct]]
+word = "fem_domain"
+forms = ["fem_domain <name>"]
+slots.name = { type = "text", required = true }
+slots.nx = { type = "count", required = false, default = "10", assumption = "A10.37" }
+slots.ny = { type = "count", required = false, default = "10", assumption = "A10.37" }
+slots.length = { type = "scalar m", required = false, default = "1.0", assumption = "A10.37" }
+slots.diffusivity = { type = "number", required = false, default = "1.0", assumption = "A10.37" }
+slots.mode = { type = "word: poisson | heat", required = false, default = "poisson", assumption = "A10.37", words = { poisson = { tier = "10", assumption = "A10.37", engine = "poisson" }, heat = { tier = "10", assumption = "A10.37", engine = "heat" } } }
+slots.obstacle_sdf = { type = "text", required = false, assumption = "A10.37" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.37"
+declares = "field"
+calls = [
+  { method = "add_fem_domain", args = { name = "name", nx = "nx", ny = "ny", length = "length", diffusivity = "diffusivity", mode = "mode", obstacle_sdf = "obstacle_sdf" } },
+]
+example = "fem_domain Plate\n  nx 10\n  ny 10\n  length 1.0\n  diffusivity 1.0\n  mode poisson"
+
+[[construct]]
 word = "plasma_mhd"
 forms = ["plasma_mhd <name>"]
 slots.name = { type = "text", required = true }

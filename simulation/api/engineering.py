@@ -1059,6 +1059,8 @@ def compare_python_vs_c(
                         py_val = float(dst_gs.solver.energy())
                     else:
                         py_val = float(getattr(gs, "measured_back_reaction", 0.0))
+                elif kind == "fem_domain":
+                    py_val = float(gs.energy())
                 else:
                     py_val = float(gs.solver.energy())
                 break

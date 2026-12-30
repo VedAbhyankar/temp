@@ -531,3 +531,33 @@ dimension = { mass = 1, length = -1, time = -2 }
 angle = 0
 tier = "10"
 source = "simulation/mixins/general_solvers.py:_MicrophoneAdapter.reading (RMS acoustic pressure at virtual microphone)"
+
+[[reading]]
+owner = "field"
+member = "triangles"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_FEMDomainAdapter.reading (triangle count in Delaunay FEM mesh)"
+
+[[reading]]
+owner = "field"
+member = "vertices"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_FEMDomainAdapter.reading (vertex count in Delaunay FEM mesh)"
+
+[[reading]]
+owner = "field"
+member = "boundary_nodes"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_FEMDomainAdapter.reading (Dirichlet boundary node count in Delaunay FEM mesh)"

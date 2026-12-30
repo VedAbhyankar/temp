@@ -19,9 +19,18 @@ from dataclasses import asdict, dataclass, field
 import json
 from pathlib import Path
 import re
+import signal
 from typing import Any, Sequence
 
 from simulation.api import sdk
+
+
+class _CandidateTimeout(BaseException):
+    """Raised by SIGALRM when a candidate `.scene` evaluation exceeds `timeout_s`."""
+
+
+def _sigalrm_handler(_signum: int, _frame: Any) -> None:
+    raise _CandidateTimeout("candidate evaluation exceeded timeout_s")
 
 
 def _code_group(code: str) -> str:
@@ -66,8 +75,72 @@ def score_scene_candidate(
     require_principles: bool = False,
     require_conservation: bool = False,
     require_emittable: bool = False,
+    timeout_s: float | None = None,
 ) -> CandidateScore:
     """Grade a candidate `.scene` program through the verified compiler, solver, and physics checks."""
+    use_alarm = bool(timeout_s is not None and timeout_s > 0.0 and hasattr(signal, "SIGALRM"))
+    old_handler: Any = None
+    armed = False
+    if use_alarm:
+        try:
+            old_handler = signal.signal(signal.SIGALRM, _sigalrm_handler)
+            signal.setitimer(signal.ITIMER_REAL, float(timeout_s))
+            armed = True
+        except ValueError:
+            # Outside main interpreter thread; run without SIGALRM guard.
+            armed = False
+    try:
+        return _score_scene_candidate_inner(
+            source,
+            file=file,
+            folder=folder,
+            backend=backend,
+            expected_keywords=expected_keywords,
+            expected_assumptions=expected_assumptions,
+            expected_dataset=expected_dataset,
+            require_run=require_run,
+            require_principles=require_principles,
+            require_conservation=require_conservation,
+            require_emittable=require_emittable,
+        )
+    except _CandidateTimeout:
+        msg = f"candidate exceeded timeout_s={float(timeout_s):.2f}s"
+        return CandidateScore(
+            ok=False,
+            reward=0.0,
+            stages={"lex_parse": 0.0, "type_unit_check": 0.0, "lower_run": 0.0, "physics_checks": 0.0},
+            compiled_ok=False,
+            ran_ok=False,
+            emittable=False,
+            diagnostics=[
+                {"code": "TIMEOUT", "file": file, "line": 1, "col_start": 1, "col_end": 1, "message": msg, "help": "reduce grid size, stop time, or increase step size"}
+            ],
+            repair_feedback=[
+                {"stage": "timeout", "code": "TIMEOUT", "line": 1, "message": msg, "help": "reduce step count or ensure the stop condition is reachable"}
+            ],
+            summary=msg,
+        )
+    finally:
+        if armed:
+            signal.setitimer(signal.ITIMER_REAL, 0.0)
+            signal.signal(signal.SIGALRM, old_handler)
+
+
+def _score_scene_candidate_inner(
+    source: str,
+    *,
+    file: str = "<candidate>.scene",
+    folder: str | Path | None = None,
+    backend: str = "reference",
+    expected_keywords: Sequence[str] = (),
+    expected_assumptions: Sequence[str] = (),
+    expected_dataset: str | None = None,
+    require_run: bool = True,
+    require_principles: bool = False,
+    require_conservation: bool = False,
+    require_emittable: bool = False,
+) -> CandidateScore:
+    """Inner scoring logic run under optional SIGALRM wall-clock guard."""
     compiled = sdk.compile_scene(source, file=file, folder=folder)
     diags = [d.to_dict() for d in compiled.diagnostics]
     repair: list[dict[str, Any]] = [

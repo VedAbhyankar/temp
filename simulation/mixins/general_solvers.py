@@ -31,6 +31,7 @@ from simulation.solvers import (
     dirac as dirac_mod,
     eigen_solver as eigen_mod,
     elasticity as elasticity_mod,
+    fem2d as fem_mod,
     fluid_projection as fluid_mod,
     geometry as geometry_mod,
     lindblad as lindblad_mod,
@@ -614,6 +615,90 @@ class _ElasticSolidAdapter:
             return Quantity(float(self.solver.c_s), METRE_PER_SECOND)
         if member == "max_speed":
             return Quantity(float(max(self.solver.speed_field())), METRE_PER_SECOND)
+        return None
+
+
+class _FEMDomainAdapter:
+    """Adapter wrapping Bowyer-Watson `DelaunayMesh2D` + P1 Galerkin `FEMSolver2D`."""
+
+    def __init__(
+        self,
+        name: str,
+        nx: int,
+        ny: int,
+        length: float,
+        diffusivity: float,
+        mode: str = "poisson",
+        obstacle_sdf: str = "",
+    ):
+        self.name = name
+        self.kind = "fem_domain"
+        self.nx = max(2, int(nx))
+        self.ny = max(2, int(ny))
+        self.length = max(1e-6, float(length))
+        self.diffusivity = max(1e-9, float(diffusivity))
+        self.mode = str(mode or "poisson").strip().lower()
+        self.obstacle_sdf_spec = str(obstacle_sdf or "").strip()
+        hole_fn = None
+        if self.obstacle_sdf_spec:
+            sdf_obj = geometry_mod.parse_sdf_spec(self.obstacle_sdf_spec)
+            hole_fn = lambda x, y, _s=sdf_obj: float(_s.distance(x, y))
+        self.mesh = fem_mod.DelaunayMesh2D.rectangle(
+            self.nx, self.ny, x0=0.0, y0=0.0, lx=self.length, ly=self.length, hole_sdf=hole_fn
+        )
+        self.solver = fem_mod.FEMSolver2D(self.mesh, diffusivity=self.diffusivity)
+        if self.mode == "heat":
+            cx, cy = 0.5 * self.length, 0.5 * self.length
+            sig = 0.16 * self.length
+            inv2 = 1.0 / (2.0 * sig * sig)
+            self.u = [
+                0.0
+                if i in self.mesh.boundary_nodes
+                else math.exp(-((x - cx) ** 2 + (y - cy) ** 2) * inv2)
+                for i, (x, y) in enumerate(self.mesh.nodes)
+            ]
+        else:
+            self.u = self.solver.solve_poisson(lambda _x, _y: 1.0, 0.0)
+        self.t = 0.0
+        self.trace: list[tuple[float, float, float]] = [(0.0, self._peak(), self.energy())]
+        self.labels = ("peak", "energy", "1", "1")
+        self.field_frames: list[tuple[float, list[float]]] = [(0.0, list(self.u))]
+
+    def _peak(self) -> float:
+        return max((abs(v) for v in self.u), default=0.0)
+
+    def energy(self) -> float:
+        return 0.5 * sum(m * v * v for m, v in zip(self.solver._m_lumped, self.u))
+
+    def advance(self, target_t: float) -> None:
+        dt = target_t - self.t
+        if dt <= 0.0:
+            return
+        if self.mode == "heat":
+            fixed = {bi: 0.0 for bi in self.mesh.boundary_nodes}
+            a_rows: list[dict[int, float]] = []
+            for i in range(self.solver.n):
+                row = {j: dt * val for j, val in self.solver._k_rows[i].items()}
+                row[i] = row.get(i, 0.0) + self.solver._m_lumped[i]
+                a_rows.append(row)
+            rhs = [self.solver._m_lumped[i] * self.u[i] for i in range(self.solver.n)]
+            self.u = self.solver._cg_solve(a_rows, rhs, fixed)
+        self.t = target_t
+        self.trace.append((self.t, self._peak(), self.energy()))
+        if len(self.field_frames) < 120:
+            self.field_frames.append((self.t, list(self.u)))
+
+    def reading(self, _name: str, member: str) -> Quantity | None:
+        if member == "peak":
+            return Quantity(float(self._peak()), DIMENSIONLESS)
+        if member == "energy":
+            return Quantity(float(self.energy()), DIMENSIONLESS)
+        if member == "triangles":
+            return Quantity(float(len(self.mesh.triangles)), DIMENSIONLESS)
+        if member == "vertices":
+            return Quantity(float(len(self.mesh.nodes)), DIMENSIONLESS)
+        if member == "boundary_nodes":
+            return Quantity(float(len(self.mesh.boundary_nodes)), DIMENSIONLESS)
         return None
 
 
@@ -1313,6 +1398,29 @@ class GeneralSolversMixin:
             boundary=str(boundary),
             shear_ratio=_num(shear_ratio, 0.25),
             material=str(material or ""),
+            obstacle_sdf=str(obstacle_sdf or ""),
+        )
+        self._general_solvers[name] = adapter
+        return adapter
+
+    def add_fem_domain(
+        self,
+        name: str,
+        nx: int = 10,
+        ny: int = 10,
+        length: Any = 1.0,
+        diffusivity: Any = 1.0,
+        mode: str = "poisson",
+        obstacle_sdf: str = "",
+    ):
+        """Attach an unstructured 2D Delaunay + P1 Galerkin FEM domain (`DelaunayMesh2D` + `FEMSolver2D`)."""
+        adapter = _FEMDomainAdapter(
+            name=name,
+            nx=int(nx),
+            ny=int(ny),
+            length=_num(length, 1.0),
+            diffusivity=_num(diffusivity, 1.0),
+            mode=str(mode),
             obstacle_sdf=str(obstacle_sdf or ""),
         )
         self._general_solvers[name] = adapter

@@ -56,6 +56,7 @@ def compute_reward(raw_text: str, row: dict[str, Any]) -> tuple[float, bool, boo
         expected_keywords=vargs.get("expected_keywords") or (),
         expected_dataset=vargs.get("expected_dataset"),
         require_run=bool(vargs.get("require_run", True)),
+        timeout_s=10.0,
     )
     reward = float(sc.reward)
     ph_ok = False

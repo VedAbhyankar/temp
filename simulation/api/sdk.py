@@ -492,7 +492,7 @@ def emit_scene(
     folder: str | Path | None = None,
     target: str = "python",
 ) -> EmitResult:
-    """Compile a `.scene` program to straight-line code (`python`, `c`, `c-omp`, `wgsl`, `metal`, or `cuda`)."""
+    """Compile a `.scene` program to straight-line code (`python`, `c`, `c-omp`, `c-mpi`, `wgsl`, `metal`, or `cuda`)."""
     aliases = {
         "python": "emitted-py",
         "emitted-py": "emitted-py",
@@ -500,13 +500,15 @@ def emit_scene(
         "c99": "c99",
         "c-omp": "c99-omp",
         "c99-omp": "c99-omp",
+        "c-mpi": "c-mpi",
+        "mpi": "c-mpi",
         "wgsl": "wgsl",
         "metal": "metal",
         "cuda": "cuda",
     }
     backend_key = aliases.get(target)
     if backend_key is None:
-        raise ValueError(f"target must be 'python', 'c', 'c-omp', 'wgsl', 'metal', or 'cuda', got {target!r}")
+        raise ValueError(f"target must be 'python', 'c', 'c-omp', 'c-mpi', 'wgsl', 'metal', or 'cuda', got {target!r}")
     use_openmp = backend_key == "c99-omp"
     compiled = compile_scene(source, file=file, folder=folder)
     if not compiled.ok:
@@ -516,6 +518,27 @@ def emit_scene(
             backend=backend_key,
             reason=compiled.report or compiled.lowering_reason,
             diagnostics=compiled.diagnostics,
+        )
+    if backend_key == "c-mpi":
+        from simulation.language.codegen import pde_gpu_emitter
+
+        mpi = pde_gpu_emitter.emit_pde_mpi_from_form(compiled._checked.form)
+        if mpi is not None:
+            return EmitResult(
+                ok=True,
+                file=file,
+                backend="c-mpi",
+                method=mpi.method,
+                step_size_s=float(mpi.dt),
+                state_names=[f"{mpi.name}({mpi.nx}x{mpi.ny})"],
+                observable_names=["energy"],
+                source_code=mpi.source_code,
+            )
+        return EmitResult(
+            ok=False,
+            file=file,
+            backend="c-mpi",
+            reason="no supported PDE block for --target c-mpi",
         )
     if backend_key in ("metal", "cuda"):
         from simulation.language.codegen import pde_gpu_emitter

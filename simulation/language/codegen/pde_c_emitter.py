@@ -31,6 +31,7 @@ SUPPORTED_PDE_METHODS = frozenset({
     "add_maxwell_fdtd",
     "add_gpe_field",
     "add_elastic_solid",
+    "add_fem_domain",
     "add_dirac_field",
     "add_lindblad_system",
     "add_plasma_mhd",
@@ -863,6 +864,140 @@ int main(int argc, char **argv) {{
     return EmittedPDEC("gpe_field", adapter.name, "gpe-crank-nicolson-c99", n, 1, steps, dt, stop_t, code)
 
 
+def _emit_fem_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) -> EmittedPDEC:
+    """Emit standalone ISO C99 sparse CSR Jacobi-PCG solver for `fem_domain` (poisson or heat)."""
+    fem = adapter.solver
+    mesh = adapter.mesh
+    n = int(fem.n)
+    is_heat = adapter.mode == "heat"
+    steps = max(1, int(round(stop_t / dt))) if is_heat else 1
+    fixed_set = set(mesh.boundary_nodes)
+    is_fixed = [1 if i in fixed_set else 0 for i in range(n)]
+    m_lumped = [float(v) for v in fem._m_lumped]
+    row_ptr = [0]
+    col_idx: list[int] = []
+    mat_val: list[float] = []
+    for i in range(n):
+        row = fem._k_rows[i]
+        for j in sorted(row.keys()):
+            val = float(row[j])
+            if is_heat:
+                val = dt * val + (m_lumped[i] if j == i else 0.0)
+            col_idx.append(int(j))
+            mat_val.append(val)
+        row_ptr.append(len(col_idx))
+    rhs_init = [0.0] * n
+    if is_heat:
+        cx, cy = 0.5 * adapter.length, 0.5 * adapter.length
+        sig = 0.16 * adapter.length
+        inv2 = 1.0 / (2.0 * sig * sig)
+        u_init = [
+            0.0 if i in fixed_set else math.exp(-((x - cx) ** 2 + (y - cy) ** 2) * inv2)
+            for i, (x, y) in enumerate(mesh.nodes)
+        ]
+    else:
+        u_init = [0.0] * n
+        for a, b, c in mesh.triangles:
+            xa, ya = mesh.nodes[a]
+            xb, yb = mesh.nodes[b]
+            xc, yc = mesh.nodes[c]
+            area = 0.5 * abs((xb - xa) * (yc - ya) - (yb - ya) * (xc - xa))
+            contrib = area / 3.0
+            rhs_init[a] += contrib
+            rhs_init[b] += contrib
+            rhs_init[c] += contrib
+
+    rp_decl = f"static const int ROW_PTR[{len(row_ptr)}] = {{{','.join(str(x) for x in row_ptr)}}};\n"
+    ci_decl = f"static const int COL_IDX[{len(col_idx)}] = {{{','.join(str(x) for x in col_idx)}}};\n"
+    omp = ext.omp_for(openmp)
+    mode_heat = 1 if is_heat else 0
+    max_iter = max(400, 4 * n)
+    code = f"""/* Standalone ISO C99 P1 Galerkin FEM Jacobi-PCG solver for {adapter.name} ({n} nodes, mode={adapter.mode}) */
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define NNODES {n}
+#define NSTEPS {steps}
+#define IS_HEAT {mode_heat}
+#define MAX_ITER {max_iter}
+
+static const double DT = {dt:.17g};
+{rp_decl}{ci_decl}{_c_array_f64("MAT_VAL", mat_val)}{_c_array_f64("M_LUMPED", m_lumped)}{_c_array_u8("IS_FIXED", is_fixed)}{_c_array_f64("U_INIT", u_init)}{_c_array_f64("RHS_INIT", rhs_init)}
+static void cg_solve(const double *rhs, double *x, double *inv_d, double *r, double *z, double *p, double *ap) {{
+  for (int i = 0; i < NNODES; ++i) {{
+    if (IS_FIXED[i]) {{ r[i] = 0.0; z[i] = 0.0; p[i] = 0.0; continue; }}
+    double s = 0.0;
+    for (int e = ROW_PTR[i]; e < ROW_PTR[i + 1]; ++e) s += MAT_VAL[e] * x[COL_IDX[e]];
+    r[i] = rhs[i] - s;
+  }}
+  double b2 = 0.0, rz = 0.0;
+  for (int i = 0; i < NNODES; ++i) b2 += r[i] * r[i];
+  double bnorm = sqrt(b2);
+  if (bnorm < 1e-15) return;
+  for (int i = 0; i < NNODES; ++i) {{ z[i] = inv_d[i] * r[i]; p[i] = z[i]; rz += r[i] * z[i]; }}
+  for (int it = 0; it < MAX_ITER; ++it) {{
+    {omp}for (int i = 0; i < NNODES; ++i) {{
+      if (IS_FIXED[i]) {{ ap[i] = 0.0; continue; }}
+      double s = 0.0;
+      for (int e = ROW_PTR[i]; e < ROW_PTR[i + 1]; ++e) s += MAT_VAL[e] * p[COL_IDX[e]];
+      ap[i] = s;
+    }}
+    double pap = 0.0;
+    for (int i = 0; i < NNODES; ++i) pap += p[i] * ap[i];
+    if (pap <= 1e-30) break;
+    double alpha = rz / pap;
+    double r2 = 0.0;
+    for (int i = 0; i < NNODES; ++i) {{ x[i] += alpha * p[i]; r[i] -= alpha * ap[i]; r2 += r[i] * r[i]; }}
+    if (sqrt(r2) <= 1e-12 * bnorm) break;
+    double rz_new = 0.0;
+    for (int i = 0; i < NNODES; ++i) {{ z[i] = inv_d[i] * r[i]; rz_new += r[i] * z[i]; }}
+    if (rz <= 1e-30) break;
+    double beta = rz_new / rz;
+    for (int i = 0; i < NNODES; ++i) p[i] = z[i] + beta * p[i];
+    rz = rz_new;
+  }}
+}}
+
+int main(void) {{
+  double *x = (double *)malloc(NNODES * sizeof(double));
+  double *rhs = (double *)malloc(NNODES * sizeof(double));
+  double *inv_d = (double *)calloc(NNODES, sizeof(double));
+  double *r = (double *)calloc(NNODES, sizeof(double));
+  double *z = (double *)calloc(NNODES, sizeof(double));
+  double *p = (double *)calloc(NNODES, sizeof(double));
+  double *ap = (double *)calloc(NNODES, sizeof(double));
+  memcpy(x, U_INIT, NNODES * sizeof(double));
+  for (int i = 0; i < NNODES; ++i) {{
+    if (IS_FIXED[i]) continue;
+    for (int e = ROW_PTR[i]; e < ROW_PTR[i + 1]; ++e) {{
+      if (COL_IDX[e] == i && MAT_VAL[e] > 1e-18) inv_d[i] = 1.0 / MAT_VAL[e];
+    }}
+  }}
+  if (IS_HEAT) {{
+    for (int s = 0; s < NSTEPS; ++s) {{
+      for (int i = 0; i < NNODES; ++i) rhs[i] = M_LUMPED[i] * x[i];
+      cg_solve(rhs, x, inv_d, r, z, p, ap);
+    }}
+  }} else {{
+    memcpy(rhs, RHS_INIT, NNODES * sizeof(double));
+    cg_solve(rhs, x, inv_d, r, z, p, ap);
+  }}
+  double energy = 0.0, peak = 0.0;
+  for (int i = 0; i < NNODES; ++i) {{
+    energy += 0.5 * M_LUMPED[i] * x[i] * x[i];
+    if (fabs(x[i]) > peak) peak = fabs(x[i]);
+  }}
+  printf("PES_C99 kind=fem_domain name={adapter.name} steps=%d t=%.15g energy=%.15g metric=%.15g\\n",
+         NSTEPS, IS_HEAT ? NSTEPS * DT : 0.0, energy, peak);
+  free(x); free(rhs); free(inv_d); free(r); free(z); free(p); free(ap);
+  return 0;
+}}
+"""
+    return EmittedPDEC("fem_domain", adapter.name, "fem-p1-pcg-c99", adapter.nx, adapter.ny, steps, dt, stop_t, code)
+
+
 def emit_pde_c_from_form(form: F.Form, *, openmp: bool = False) -> EmittedPDEC | None:
     """Build the scene from `form` (without stepping) and emit standalone ISO C99 (+ optional OpenMP)."""
     if not any(call.method in SUPPORTED_PDE_METHODS for call in form.calls):
@@ -907,6 +1042,8 @@ def emit_pde_c_from_form(form: F.Form, *, openmp: bool = False) -> EmittedPDEC |
         if kind == "elastic_solid":
             method, code, nx, ny, steps = ext.emit_elastic_c(gs, dt, stop_t, openmp=openmp)
             return EmittedPDEC("elastic_solid", gs.name, method, nx, ny, steps, dt, stop_t, code)
+        if kind == "fem_domain":
+            return _emit_fem_c(gs, dt, stop_t, openmp=openmp)
         if kind == "dirac_field":
             method, code, nx, ny, steps = ext.emit_dirac_c(gs, dt, stop_t, openmp=openmp)
             return EmittedPDEC("dirac_field", gs.name, method, nx, ny, steps, dt, stop_t, code)

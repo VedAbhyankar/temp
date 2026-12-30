@@ -77,9 +77,9 @@ def main(argv: list[str] | None = None) -> int:
     p_exec.add_argument("--size", default="1280x720", help="Video frame size WxH (default 1280x720).")
     p_exec.add_argument("--json", action="store_true", help="Emit JSON manifest.")
 
-    p_emit = sub.add_parser("emit", help="Emit straight-line or GPU kernel code (python, c, c-omp, wgsl, metal, cuda).")
+    p_emit = sub.add_parser("emit", help="Emit straight-line, MPI, or GPU kernel code (python, c, c-omp, c-mpi, wgsl, metal, cuda).")
     p_emit.add_argument("file", help="Path to a .scene file or '-' for stdin.")
-    p_emit.add_argument("--target", choices=("python", "c", "c-omp", "wgsl", "metal", "cuda"), default="python")
+    p_emit.add_argument("--target", choices=("python", "c", "c-omp", "c-mpi", "wgsl", "metal", "cuda"), default="python")
     p_emit.add_argument("--json", action="store_true", help="Emit JSON metadata and source.")
 
     p_compile = sub.add_parser("compile", help="Compile a .scene file (ODE or general PDE) to a standalone native C99 executable binary.")
@@ -107,6 +107,15 @@ def main(argv: list[str] | None = None) -> int:
     p_cond.add_argument("--out", required=True, help="Output directory for conditioning tensors.")
     p_cond.add_argument("--frames", type=int, default=32, help="Target number of frames (default 32).")
     p_cond.add_argument("--json", action="store_true", help="Emit JSON summary.")
+
+    p_usd = sub.add_parser(
+        "export-usd",
+        help="Export any .scene world to pure-ASCII OpenUSD (#usda 1.0) with animated Xform/Mesh timeSamples.",
+    )
+    p_usd.add_argument("file", help="Path to a .scene file or '-' for stdin.")
+    p_usd.add_argument("--out", required=True, help="Output .usda file path.")
+    p_usd.add_argument("--frames", type=int, default=120, help="Maximum timeSample frames (default 120).")
+    p_usd.add_argument("--json", action="store_true", help="Emit JSON summary.")
 
     p_bundle = sub.add_parser("bundle-app", help="Package any .scene world into a single-file runnable .pyz app.")
     p_bundle.add_argument("file", help="Path to a .scene file or '-' for stdin.")
@@ -511,6 +520,21 @@ def main(argv: list[str] | None = None) -> int:
             )
         else:
             print(f"export-conditioning failed: {res.get('errors')}", file=sys.stderr)
+        return 0 if res["ok"] else 1
+
+    if args.cmd == "export-usd":
+        res = exporters_mod.export_usda_scene(
+            source, args.out, max_frames=args.frames, file=filename, folder=folder
+        )
+        if args.json:
+            _print_json(res)
+        elif res["ok"]:
+            print(
+                f"export-usd {filename} -> {res['out_path']} "
+                f"({res['prims']} prims, {res['frames']} frames, {res['bytes']} bytes)"
+            )
+        else:
+            print(f"export-usd failed: {res.get('reason')}", file=sys.stderr)
         return 0 if res["ok"] else 1
 
     if args.cmd == "bundle-app":
