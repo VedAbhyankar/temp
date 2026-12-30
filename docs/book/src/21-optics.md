@@ -9,7 +9,7 @@ A bright point in a shadow is a fact no ray of light can explain. A ray runs str
 {{ref:ch:20}} found that Maxwell's equations in empty space make waves that run at c, and left them there. The waves enter matter here: they slow in glass and water, turn at a surface, split into colours, add and cancel, and bend round an edge. Each step takes up what the last left open: why light is slower in matter, and how much; the laws of reflection and refraction, derived from the ray, the wavefront and the field; interference and diffraction, read in Young's and Newton's own measurements and in Poisson's spot; rays recovered as the limit of waves, with a bound; and a charge that outruns its own light. Two major questions emerge at the close of optical electrodynamics: the speed of light, measured here against the medium it crosses, becomes in {{ref:part:VI}} an invariant measured against nothing at all; and the colours emitted and absorbed by matter, modelled here by classical bound electrons, point directly toward the energy quanta of {{ref:part:IX}}.
 
 ::: sim
-The computed numbers of this stretch are read as the book is built from `tools/book_figures/ch20.py`, on the optics of Tier 11d (`physics/electromagnetism/optics/`).
+The computed numbers of this chapter are read as the book is built from `tools/book_figures/ch20.py`, on the optics of Tier 11d (`physics/electromagnetism/optics/`).
 
 {{session}}
 >>> from book_figures import ch20

@@ -410,9 +410,9 @@ def path_and_clock():
     g, u, h = 9.8202, 3.0, 10.0
     T = math.sqrt(2 * h / g)
     ts = [T * k / 60 for k in range(61)]
-    a = Frame(50, 30, 170, 170, (0, 1.5), (0, 4.5))
-    b = Frame(280, 30, 170, 170, (0, 1.5), (0, 10.5))
-    c = Frame(510, 30, 170, 170, (0, 4.5), (0, 10.5))
+    a = Frame(50, 48, 170, 170, (0, 1.5), (0, 4.5))
+    b = Frame(280, 48, 170, 170, (0, 1.5), (0, 10.5))
+    c = Frame(510, 48, 170, 170, (0, 4.5), (0, 10.5))
     body = [a.axes(ticks(0, 1.5, 0.5, digits=1), ticks(0, 4, 1), "t, s", "x, m"),
             b.axes(ticks(0, 1.5, 0.5, digits=1), ticks(0, 10, 2), "t, s", "y, m"),
             c.axes(ticks(0, 4, 1), ticks(0, 10, 2), "x, m", "y, m")]
@@ -424,10 +424,10 @@ def path_and_clock():
         body.append(dots(a, [(t, u * t)], "ink-2", 2.6))
         body.append(dots(b, [(t, h - g * t * t / 2)], "ink-2", 2.6))
         body.append(dots(c, [(u * t, h - g * t * t / 2)], "ink-2", 2.6))
-    body.append(text(a.x(0.75), 22, "the clock against x", "middle", "ink-2", 11))
-    body.append(text(b.x(0.75), 22, "the clock against y", "middle", "ink-2", 11))
-    body.append(text(c.x(2.25), 22, "the path: y against x", "middle", "ink-2", 11))
-    return svg(720, 250, "One throw: x against t, y against t, and the path y against x", "".join(body))
+    body.append(text(a.x(0.75), 18, "the clock against x", "middle", "ink-2", 11))
+    body.append(text(b.x(0.75), 18, "the clock against y", "middle", "ink-2", 11))
+    body.append(text(c.x(2.25), 18, "the path: y against x", "middle", "ink-2", 11))
+    return svg(720, 268, "One throw: x against t, y against t, and the path y against x", "".join(body))
 
 
 def descartes_axis():

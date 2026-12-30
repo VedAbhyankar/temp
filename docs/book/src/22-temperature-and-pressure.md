@@ -7,7 +7,7 @@ The table poses the chapter's three questions. What is the push of a gas, which 
 Every body this text has followed so far moved alone or with a few others: a ball, a planet and its moon, a chain of masses, a charge in its field. A gas in Boyle's tube holds some 10²² molecules, too many to follow one by one, and the questions above ask what Newton's mechanics says of them together. The argument moves from Boyle's table to Daniel Bernoulli's piston of 1738, Clausius's pressure of 1857 and Maxwell's distribution of 1860, deriving each kinetic relation in general first—for an arbitrary velocity distribution in any dimension—before specializing to a dilute ideal gas. Every verdict on the way is statistical, comparing a measured distribution against a theoretical curve in standard uncertainties. Two unresolved questions carry directly beyond this chapter: the macroscopic arrow of time taken up in {{ref:ch:23}}, and the freezing-out of specific heats below ½ k T per degree of freedom at low temperatures, where quantum discreteness first breaks classical equipartition. {{ref:fig:chronology}} sets out the chronology.
 
 ::: sim
-The computed numbers of this stretch are read as the book is built from `tools/book_figures/ch21.py`, on the gas of Tier 12 (`physics/thermodynamics/`) and the runs of its presets.
+The computed numbers of this chapter are read as the book is built from `tools/book_figures/ch21.py`, on the gas of Tier 12 (`physics/thermodynamics/`) and the runs of its presets.
 
 {{session}}
 >>> from book_figures import ch21

@@ -77,7 +77,7 @@ def lemma2():
     pts = [(k, (f(0) - f(1)) / k) for k in (2, 4, 8, 16, 32, 64)]
     body.append(line(right, [(k / 4, (f(0) - f(1)) / (k / 4)) for k in range(6, 257)], PINK, 1.4))
     body.append(dots(right, pts, PINK, 3.2))
-    for k, v in pts[:3]:
+    for k, v in pts[1:4]:
         body.append(text(right.x(k) + 6, right.y(v) - 4, f"{v:.4f}", "start", PINK, 10))
     return svg(620, 285, "Lemma II: inscribed and circumscribed figures under a falling curve", "".join(body))
 
@@ -247,7 +247,7 @@ def apparatus():
         x = ix + iw * share
         body.append(segment(x, iy - 5, x, iy + 5, ink, 1.4))
         body.append(text(x, iy - 9, name, "middle", ink, 11, italic=True))
-    body.append(text(ix + iw / 2, iy + 18, f"RV = {rv_in:.1f} in of arc, magnified; ST = RV/4".replace(".", "."), "middle", "ink-2", 10))
+    body.append(text(12, iy + 18, f"RV = {rv_in:.1f} in of arc, magnified; ST = RV/4", "start", "ink-2", 10))
     cx_, cy_ = (rx + ax) / 2, (ry + ay) / 2
     body.append(text(cx_ + 10, cy_ + 4, "chord 9 ft", "start", BLUE, 10.5))
     body.append(text(px + 12, py + scale * length / 2, "10 ft", "start", "ink-2", 10.5))

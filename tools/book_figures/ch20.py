@@ -76,8 +76,8 @@ def least_time():
     """Left: the beach, the quickest path bent at the waterline and the straight line. Right:
     the time against the crossing point, least at the engine's crossing."""
     crossing, least, straight, curve = lifeguard()
-    body = [title(20, 22, "the beach (m)"), title(350, 22, "time against the crossing x")]
-    beach = Frame(40, 40, 260, 230, (-2, 34), (-14, 22))
+    body = [title(20, 18, "the beach (m)"), title(350, 18, "time against the crossing x")]
+    beach = Frame(40, 50, 260, 230, (-2, 34), (-14, 22))
     body.append(beach.axes(ticks(0, 30, 10), ticks(-10, 20, 10)))
     body.append(segment(beach.x(-2), beach.y(0), beach.x(34), beach.y(0), "ink-2", 1.4))
     body.append(text(beach.x(33), beach.y(0) - 5, "waterline", "end", "ink-2", 10))
@@ -87,7 +87,7 @@ def least_time():
     body.append(dots(beach, [(x0, y0), (x1, y1)], "ink-2", 3.5))
     body.append(text(beach.x(x0) + 6, beach.y(y0) + 4, "lifeguard, 7 m/s on sand", "start", None, 10))
     body.append(text(beach.x(x1) - 6, beach.y(y1) + 14, "swimmer, 2 m/s in water", "end", None, 10))
-    times = Frame(370, 40, 250, 230, (0, 30), (9.5, 12.5))
+    times = Frame(370, 50, 250, 230, (0, 30), (9.5, 12.5))
     body.append(times.axes(ticks(0, 30, 10), ticks(10, 12, 1), "crossing x, m", "time, s"))
     body.append(clipped(times, "ch20-least", line(times, curve, "range", 2.0)))
     body.append(dots(times, [(crossing, least.value)], "truth", 4))
@@ -97,7 +97,7 @@ def least_time():
     body.append(dots(times, [(sx, straight.value)], "ink-2", 3.5))
     body.append(text(times.x(sx) - 6, times.y(straight.value) - 6,
                      f"straight line {number(straight.value, 6)} s", "end", "ink-2", 10))
-    return svg(640, 300, "The quickest path from the sand to the swimmer bends at the waterline", "".join(body))
+    return svg(640, 314, "The quickest path from the sand to the swimmer bends at the waterline", "".join(body))
 
 
 # --- Huygens's construction ------------------------------------------------------------------
@@ -118,7 +118,7 @@ def huygens():
     the refracted front."""
     incidence, refracted = huygens_angles()
     i, r = math.radians(incidence), math.radians(refracted.value)
-    frame = Frame(30, 20, 580, 330, (-0.25, 1.35), (-0.62, 0.38))
+    frame = Frame(30, 24, 580, 330, (-0.25, 1.35), (-0.62, 0.58))
     parts = [segment(frame.x(-0.25), frame.y(0), frame.x(1.35), frame.y(0), "ink-2", 1.4)]
     parts.append(text(frame.x(1.33), frame.y(0) - 6, "air", "end", "ink-2", 10))
     parts.append(text(frame.x(1.33), frame.y(0) + 14, "glass, light two-thirds as fast", "end", "ink-2", 10))

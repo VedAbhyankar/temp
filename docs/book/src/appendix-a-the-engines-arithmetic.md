@@ -34,6 +34,18 @@ s = fl(a + b),  s + e = a + b exactly.  {#eq:two-sum}
 
 This is Knuth's{{index:Knuth, Donald E.}} TwoSum{{index:TwoSum}}{{chronology:knuth1969}} [@knuth1997, §4.2.2].
 
+::: proof Knuth's TwoSum theorem
+Let a and b be finite IEEE 754 binary64 numbers (radix 2, p = 53 significand bits, round-to-nearest-even fl(·)), and assume no overflow occurs. Define the six floating-point operations
+
+s = fl(a + b),  b′ = fl(s − a),  a′ = fl(s − b′),  δ_b = fl(b − b′),  δ_a = fl(a − a′),  e = fl(δ_a + δ_b).
+
+We prove that s + e = a + b holds exactly as real numbers. By symmetry between a and b, assume without loss of generality that |a| ≥ |b|, and let ulp(x) denote the spacing of binary64 numbers adjacent to x.
+
+Case 1: |s| ≥ |a| (same signs, or opposite signs without downward exponent shift). Because |b| ≤ |a| and |s| ≤ 2|a|, the real difference s − a is an integer multiple of ulp(a) whose magnitude satisfies |s − a| ≤ |b| + ½ ulp(s) ≤ |a| + ½ ulp(s); if |s| = 2|a| then s − a = a exactly, and otherwise s − a has exponent at most that of a with grid spacing at least ulp(a), hence at most 53 significant bits. Thus b′ = fl(s − a) = s − a without rounding. It follows immediately that s − b′ = a is exact, so a′ = a and δ_a = 0. Next consider b − b′ = b − (s − a) = (a + b) − s, which is the exact rounding error of s = fl(a + b) and therefore satisfies |b − b′| ≤ ½ ulp(s). Both b and b′ are integer multiples of ulp(b), and because |b| ≤ |a| ≤ |s|, the exact difference b − b′ is either b itself (when |b| < ½ ulp(a), so s = a and b′ = 0) or has at most 53 significant bits between the lowest bit of b and the highest bit of ½ ulp(s). Hence δ_b = fl(b − b′) = (a + b) − s exactly, and e = fl(0 + δ_b) = (a + b) − s, giving s + e = a + b.
+
+Case 2: |s| < |a| (opposite signs with cancellation). If ½|a| ≤ |b| ≤ |a|, Sterbenz's lemma guarantees that the sum a + b is representable with no rounding error at all: s = a + b, so b′ = b, a′ = a, and δ_a = δ_b = e = 0. If instead |b| < ½|a|, then |s| ≥ ½|a|; since s and a share the same sign with ½|a| ≤ |s| ≤ |a|, Sterbenz's lemma applies to the subtraction s − a and guarantees b′ = fl(s − a) = s − a exactly. Then a′ = a, δ_a = 0, and δ_b = fl(b − (s − a)) = (a + b) − s exactly as in Case 1. In every case, s + e = a + b with zero residual.
+:::
+
 ::: sim
 The engine's version is `_two_sum` in `mathematics/core/quantity.py`, three lines:
 

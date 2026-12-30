@@ -77,7 +77,7 @@ def tilting_plane():
     body.append(text(cx + 6, cy - 84, "the push the block needs", "start", BLUE, 11))
     gx, gy = cx + s / 2 * nx, cy + s / 2 * ny
     body.append(arrow(gx, gy, 0, 80, "ink-1", 1.6))
-    body.append(text(gx + 6, gy + 78, "weight", "start", "ink-1", 11))
+    body.append(text(gx + 8, gy + 44, "weight", "start", "ink-1", 11))
     body.append(text(cx + R * (nx * math.cos(phi) - tx * math.sin(phi)) - 4,
                      cy + R * (ny * math.cos(phi) - ty * math.sin(phi)) - 6, "cone, tan φ = μ", "end", PINK, 11))
     # The tilt marked.
@@ -110,16 +110,16 @@ def coulomb_apparatus():
     body = []
     bed_len, bed_th = 8 * k, 3 / 12 * k
     body.append(_poly([(x0, ybed), (x0 + bed_len, ybed), (x0 + bed_len, ybed + bed_th), (x0, ybed + bed_th)], "ink-1"))
-    body.append(text(x0 + bed_len / 2, ybed + bed_th + 15, "fixed bed of oak: 8 pieds long, 16 pouces wide, 3 pouces "
-                     "thick (2.599 m, 0.433 m, 0.081 m)", "middle", "ink-2", 11))
+    body.append(text(x0, ybed + bed_th + 15, "fixed bed of oak: 8 pieds long, 16 pouces wide, 3 pouces "
+                     "thick (2.599 m, 0.433 m, 0.081 m)", "start", "ink-2", 10))
     # The sled: the contact 2 1/4 pieds along the bed; its height is not given, drawn 4 pouces and dashed on top.
     sx, sl, sh = x0 + 1.0 * k, 2.25 * k, 4 / 12 * k
     body.append(segment(sx, ybed, sx + sl, ybed, "ink-1", 2.4))
     body.append(segment(sx, ybed, sx, ybed - sh, "ink-1", 1.4))
     body.append(segment(sx + sl, ybed, sx + sl, ybed - sh, "ink-1", 1.4))
     body.append(segment(sx, ybed - sh, sx + sl, ybed - sh, "ink-1", 1.0, "4 3"))
-    body.append(text(sx + sl / 2, ybed - sh - 30, "sled: face of contact 2¼ pieds", "middle", "ink-2", 11))
-    body.append(text(sx + sl / 2, ybed - sh - 16, "by 1 pied 4 pouces, 3 square pieds", "middle", "ink-2", 11))
+    body.append(text(sx + sl / 2, ybed - sh - 34, "sled: face of contact 2¼ pieds", "middle", "ink-2", 10.5))
+    body.append(text(sx + sl / 2, ybed - sh - 20, "by 1 pied 4 pouces, 3 square pieds", "middle", "ink-2", 10.5))
     # The pulley at the end of the bed, its top level with the cord.
     r = 0.5 * k
     px, py = x0 + bed_len + r + 6, ybed - sh / 2 + r
@@ -133,8 +133,8 @@ def coulomb_apparatus():
     body.append(segment(wx, py, wx, wy, "ink-2", 1.2))
     body.append(_poly([(wx - 12, wy), (wx + 12, wy), (wx + 12, wy + 26), (wx - 12, wy + 26)], "ink-1"))
     body.append(text(wx - 18, wy + 18, "weight P", "end", "ink-2", 11))
-    body.append(arrow(sx + sl + 30, cy - 14, 40, 0, BLUE, 1.8))
-    body.append(text(sx + sl + 34, cy - 20, "motion", "start", BLUE, 11))
+    body.append(arrow(sx + sl + 52, cy - 14, 40, 0, BLUE, 1.8))
+    body.append(text(sx + sl + 56, cy - 20, "motion", "start", BLUE, 11))
     # A scale bar of one pied.
     body.append(segment(x0, 200, x0 + k, 200, "ink-1", 1.6))
     body.append(segment(x0, 195, x0, 205, "ink-1", 1.2))

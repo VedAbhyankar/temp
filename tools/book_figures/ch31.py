@@ -469,14 +469,14 @@ def mode_lattice():
     body.append(dots(f, pts_out, "ink-3", 2.6, hollow=True))
     arc = [(8 * math.cos(t * math.pi / 80), 8 * math.sin(t * math.pi / 80)) for t in range(41)]
     body.append(line(f, arc, "truth", 1.6))
-    body.append(text(150, 290, f"{len(pts_in)} points against π·8²/4 = {math.pi * 16:.1f}", "middle", "ink-2", 10))
+    body.append(text(150, 314, f"{len(pts_in)} points against π·8²/4 = {math.pi * 16:.1f}", "middle", "ink-2", 10))
     g = Frame(350, 40, 260, 220, (3, 250), (0.4, 1.05), xlog=True)
     body.append(g.axes(decades(1, 2), ticks(0.4, 1.0, 0.2, digits=1), "radius R of the octant", "count / volume"))
     body.append(line(g, [(r, surface_estimate(r)) for r in (4, 6, 10, 20, 40, 80, 160, 250)], "truth", 1.4, "4 3"))
     body.append(dots(g, [(r, count_ratio(r)) for r in RADII], "range", 3.6))
     body.append(segment(g.x(3), g.y(1), g.x(250), g.y(1), "ink-3", 1.0, "2 3"))
     body.append(key(420, 230, [("range", "triples counted, 3 axes", "dot"), ("truth", "1 − 9/(4R)", "dash")]))
-    return svg(640, 310, "mode lattice", "".join(body))
+    return svg(640, 330, "mode lattice", "".join(body))
 
 
 def spectra():
@@ -580,9 +580,9 @@ def firas_residuals():
     body.append(text(frame.x(21.1), frame.y(-100), "−432 ± 282", "end", "ink-2", 9))
     body.append(key(330, 66, [("range", "residual ± one σ", "dot"),
                               ("truth", f"(∂B/∂T) δT, δT = {dt * 1e6:.2f} µK", "dash")]))  # fmt: skip
-    body.append(text(320, 300, f"the peak brightness is {peak_intensity():.0f} MJy/sr: 50 kJy/sr is "
+    body.append(text(320, 324, f"the peak brightness is {peak_intensity():.0f} MJy/sr: 50 kJy/sr is "
                      f"{50 / (peak_intensity() * 1e3) * 1e6:.0f} parts per million of it", "middle", "ink-2", 10))  # fmt: skip
-    return svg(640, 320, "FIRAS residuals", "".join(body))
+    return svg(640, 340, "FIRAS residuals", "".join(body))
 
 
 # --- the second half: Einstein's quanta, the A and B coefficients, σ ------------------------------------------------

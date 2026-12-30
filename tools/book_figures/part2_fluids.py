@@ -66,7 +66,8 @@ def fluids_tank_jets():
         pts = [(reach * k / 60, y0 - y0 * (k / 60) ** 2) for k in range(61)]
         body.append(line(frame, pts, ink, 2.0))
         body.append(dots(frame, [(0, y0)], ink, 3.2))
-        body.append(text(frame.x(reach), frame.y(0) - 6, f"{reach:.3f} m", "middle", ink, 11))
+        dy = -22 if depth == 0.20 else -6
+        body.append(text(frame.x(reach), frame.y(0) + dy, f"{reach:.3f} m", "middle", ink, 11))
         body.append(text(frame.x(0) - 6, frame.y(y0) + 4, f"h = {depth:.2f} m", "end", ink, 11))
     return svg(640, 380, "Three jets from holes at three depths in the side of a full tank", "".join(body))
 
@@ -278,15 +279,15 @@ def fluids_ring_pressure():
     rows = [r for r in c["rows"] if r["theta_deg"] <= 180]
     body.append(line(left, [(r["theta_deg"], r["cp_closed"]) for r in rows], PINK, 1.6, "5 4"))
     body.append(dots(left, [(r["theta_deg"], r["cp"]) for r in rows][::2], BLUE, 3.0))
-    body.append(key(90, 240, [(BLUE, "run", "dot"), (PINK, "closed form", "dash")]))
+    body.append(key(90, 304, [(BLUE, "run", "dot"), (PINK, "closed form", "dash")]))
     right = Frame(430, 30, 230, 220, (0, 90), (-1.3, 1.0))
     body.append(right.axes(ticks(0, 90, 30), ticks(-1.2, 0.8, 0.4, digits=1), "angle from the axis, in degrees",
                            "pressure coefficient"))
     rows = {r["theta_deg"]: r["cp"] for r in e["rows"]}
     body.append(line(right, [(t, rows[t]) for t in range(0, 91, 5)], BLUE, 2.0))
     body.append(line(right, [(t, rows[180 - t]) for t in range(0, 91, 5)], GREEN, 2.0, "6 3"))
-    body.append(key(450, 240, [(BLUE, "downstream half"), (GREEN, "upstream half", "dash")]))
-    return svg(700, 300, "The pressure round the cylinder and round the egg-shaped body, from the runs",
+    body.append(key(450, 304, [(BLUE, "downstream half"), (GREEN, "upstream half", "dash")]))
+    return svg(700, 344, "The pressure round the cylinder and round the egg-shaped body, from the runs",
                "".join(body))
 
 
@@ -356,7 +357,10 @@ def fluids_poiseuille():
         body.append(line(left, list(zip(xs, prof["u"])), ink, 1.8))
         body.append(dots(left, list(zip(xs, prof["closed"]))[::4], ink, 2.4, hollow=True))
         mid = len(xs) // 2
-        body.append(text(left.x(0), left.y(prof["u"][mid]) - 4, f"{prof['t'] * 1000:g} ms", "middle", ink, 10))
+        if abs(prof["t"] * 1000 - 4.0) < 0.2:
+            body.append(text(left.x(38), left.y(prof["u"][mid]) + 10, "4 ms", "start", ink, 10))
+        else:
+            body.append(text(left.x(0), left.y(prof["u"][mid]) - 4, f"{prof['t'] * 1000:g} ms", "middle", ink, 10))
     right = Frame(440, 30, 230, 230, (0, 8), (0, 1.05))
     body.append(right.axes(ticks(0, 8, 2), ticks(0, 1.0, 0.2, digits=1), "time, in milliseconds",
                            "speed on the axis, in metres per second"))
@@ -423,7 +427,7 @@ def fluids_courant():
     pts = [(t, abs(1 - 0.5j * math.sin(t))) for t in [math.pi * j / 100 for j in range(101)]]
     curves.append(line(right, pts, PINK, 2.0))
     body.append(clipped(right, "fluids-growth", "".join(curves)))
-    body.append(key(450, 268, [(GREEN, "upwind, C = 0.5"), (AMBER, "upwind, C = 1.05"), ("ink-1", "upwind, C = 1", "dash"),
+    body.append(key(450, 296, [(GREEN, "upwind, C = 0.5"), (AMBER, "upwind, C = 1.05"), ("ink-1", "upwind, C = 1", "dash"),
                                (PINK, "central, forward Euler, C = 0.5")], step=15, size=10))
-    return svg(700, 340, "The upwind stencil and the foot of the characteristic at two Courant numbers, and the "
+    return svg(700, 368, "The upwind stencil and the foot of the characteristic at two Courant numbers, and the "
                "factor per step of each scheme", "".join(body))

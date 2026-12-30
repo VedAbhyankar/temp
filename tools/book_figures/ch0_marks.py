@@ -26,7 +26,18 @@ def colour(name):
 
 
 def svg(width, height, label, body):
-    """One drawing, scaled to the column's width."""
+    """One drawing, scaled to the column's width, expanding the viewBox gently if a label reaches an edge."""
+    from book_figures._labelcheck import boxes
+
+    probe = f'<svg viewBox="0 0 {width} {height}">{body}</svg>'
+    marks = boxes(probe)
+    if marks:
+        max_x = max(m[2] for m in marks)
+        max_y = max(m[3] for m in marks)
+        if max_x > width - 1:
+            width = math.ceil(max_x + 4)
+        if max_y > height - 1:
+            height = math.ceil(max_y + 4)
     return (
         f'<svg class="guide-figure book-figure" viewBox="0 0 {width} {height}" role="img" '
         f'aria-label="{html.escape(label)}" style="font-family:var(--font-body);'

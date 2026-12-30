@@ -76,11 +76,11 @@ def coverage():
         )
     body.append(text(frame.x(-edge) - 4, frame.y(height) - 6,
                      f"±√3σ = ±{edge:.3f}σ: 100 %", "end", "truth", 10))  # fmt: skip
-    body.append(key(70, 262, [
+    body.append(key(70, 286, [
         ("range", "normal: a Type A mean, a stated σ, a probable error", "line"),
         ("truth", f"rectangular, a stated bound a = √3σ: ±1σ holds {100 * rectangular_coverage(1):.1f} %", "dash"),
     ]))  # fmt: skip
-    return svg(560, 300, "The share of a distribution within k standard deviations", "".join(body))
+    return svg(560, 324, "The share of a distribution within k standard deviations", "".join(body))
 
 
 def _folio_107v_read_as(first):

@@ -1,9 +1,9 @@
 # Spacetime dynamics
 
-Put an electron at rest between two plates a metre apart with a million volts across them. The field, 1 MV/m, pushes it with the force e E, and Newton's second law gives it the steady acceleration e E/m. It reaches the speed of light in under two nanoseconds, before it has crossed a quarter of the gap, and leaves the far plate at nearly twice that speed. Every clock and ruler of {{ref:ch:24}} forbids such a body: at that speed its factor γ = 1/√(1 − v²/c²) has no real value, and a signal it carried would reach some frames before it left. The second law, the momentum and the energy of the chapters on momentum and on work and energy were all built on m a = F, and some part of them must change. This stretch follows the history where it forced the change and the logic where the logic found it. It opens on Bertozzi's measurement of 1962, which timed fast electrons and weighed their energy as heat, and then derives, from the one demand that every inertial frame agree on what a collision conserves, the momentum and energy that his electrons obey. Mass then turns out to be the energy of a body at rest, no force can act at once, and Newton's mechanics stands as the limit of the new one with an error that can be bounded at every speed. The stretch ends at a clock in orbit whose rate the new mechanics explains in part.
+Put an electron at rest between two plates a metre apart with a million volts across them. The field, 1 MV/m, pushes it with the force e E, and Newton's second law gives it the steady acceleration e E/m. It reaches the speed of light in under two nanoseconds, before it has crossed a quarter of the gap, and leaves the far plate at nearly twice that speed. Every clock and ruler of {{ref:ch:24}} forbids such a body: at that speed its factor γ = 1/√(1 − v²/c²) has no real value, and a signal it carried would reach some frames before it left. The second law, the momentum and the energy of the chapters on momentum and on work and energy were all built on m a = F, and some part of them must change. This chapter follows the history where it forced the change and the logic where the logic found it. It opens on Bertozzi's measurement of 1962, which timed fast electrons and weighed their energy as heat, and then derives, from the one demand that every inertial frame agree on what a collision conserves, the momentum and energy that his electrons obey. Mass then turns out to be the energy of a body at rest, no force can act at once, and Newton's mechanics stands as the limit of the new one with an error that can be bounded at every speed. The chapter ends at a clock in orbit whose rate the new mechanics explains in part.
 
 ::: sim
-The computed numbers of this stretch are read as the book is built from `tools/book_figures/ch24.py`, on the relativity of Tier 13b (`physics/relativity/special/`), the CODATA 2022 record, the records of `simulation/datasets/relativity.py`, `gravity_speed.py` and `sound.py`, and the runs of the presets named in each block.
+The computed numbers of this chapter are read as the book is built from `tools/book_figures/ch24.py`, on the relativity of Tier 13b (`physics/relativity/special/`), the CODATA 2022 record, the records of `simulation/datasets/relativity.py`, `gravity_speed.py` and `sound.py`, and the runs of the presets named in each block.
 
 {{session}}
 >>> from book_figures import ch01, ch24
@@ -13,7 +13,7 @@ The computed numbers of this stretch are read as the book is built from `tools/b
 
 ::: figure chronology
 {{svg:ch24.chronology}}
-The stretch's chronology, from Laplace's bound on the speed of gravitation of 1805 to the arrival of a merger's gravitational waves and gamma rays together in 2017.
+The chapter's chronology, from Laplace's bound on the speed of gravitation of 1805 to the arrival of a merger's gravitational waves and gamma rays together in 2017.
 :::
 
 ## Electrons that never pass c {#sec:bertozzi}
@@ -37,7 +37,7 @@ Bertozzi printed the times of flight for the five kinetic energies in his Table 
 
 The printed squares are the reduced ones to the third digit; at 15 MeV the reduction gives a square a little above 1, which the time's σ allows, and Bertozzi printed 1.0. From the lowest energy to the highest the energy grew thirty times and the speed by a sixth.
 
-Newton's mechanics says how fast each burst should go. A kinetic energy K = ½ m v² gives (v/c)² = 2K/(m c²). For the electron, whose rest energy m c² is {{eval:number(ch24.electron_rest_energy_mev().value, 10)}} MeV by the CODATA values of 2022, that is {{eval:number(ch24.speeds_squared("0.5")[0].value, 5)}} at 0.5 MeV: faster than light at the lowest energy of the table. {{ref:fig:bertozzi}} sets the five rows against Newton's line and against a curve that this stretch derives in {{ref:sec:energy}}. Newton's line leaves the measurements at once and stays away; the curve bends toward 1 and passes through them.
+Newton's mechanics says how fast each burst should go. A kinetic energy K = ½ m v² gives (v/c)² = 2K/(m c²). For the electron, whose rest energy m c² is {{eval:number(ch24.electron_rest_energy_mev().value, 10)}} MeV by the CODATA values of 2022, that is {{eval:number(ch24.speeds_squared("0.5")[0].value, 5)}} at 0.5 MeV: faster than light at the lowest energy of the table. {{ref:fig:bertozzi}} sets the five rows against Newton's line and against a curve that this chapter derives in {{ref:sec:energy}}. Newton's line leaves the measurements at once and stays away; the curve bends toward 1 and passes through them.
 
 ::: figure bertozzi
 {{svg:ch24.bertozzi}}

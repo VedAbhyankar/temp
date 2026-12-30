@@ -96,6 +96,36 @@ H̃ = p²/(2m) + ½ k (1 − (ω h/2)²) q²,  {#eq:shadow}
 
 so H stays within a fraction (ω h)²/(4 − (ω h)²) above H̃ for every step, with no growth: a band proven in closed form (`bands.shadow_energy`, `bands.band`, A10.10).
 
+::: proof Baker–Campbell–Hausdorff derivation of Verlet's shadow Hamiltonian
+Consider any smooth separable Hamiltonian H(q, p) = T(p) + V(q) with T(p) = |p|²/(2m). For any phase-space observable f(q, p), Hamilton's equations evolve f by the Lie derivative df/dt = {f, H} = D(H) f, where D(F) f = {f, F} = (∂f/∂q) · (∂F/∂p) − (∂f/∂p) · (∂F/∂q). By the Jacobi identity, the commutator of two Lie derivatives obeys [D(F), D(G)] = −D({F, G}), and iterating once gives [D(F), [D(G), D(K)]] = +D({F, {G, K} }).
+
+A single velocity Verlet (kick–drift–kick) step of size h composes three exact flows: a half-kick under V, a full drift under T, and a second half-kick under V. As an operator on observables, the one-step map is
+
+Φ_h = exp((h/2) D(V)) exp(h D(T)) exp((h/2) D(V)) = exp(Z(h)).
+
+First, because reversing h gives Φ_{−h} ∘ Φ_h = I, the generator satisfies Z(−h) = −Z(h); every even power h^{2k} in Z(h) vanishes identically, proving time-reversibility and even-order accuracy. Second, set A = h D(V) and B = h D(T) and expand exp(A/2) exp(B) exp(A/2) to cubic order in A and B:
+
+exp(A/2) exp(B) exp(A/2) = I + (A + B) + ½(A + B)² + (1/8) A² B + (1/4) A B A + (1/8) B A² + (1/4) A B² + (1/4) B² A + (1/6)(A³ + B³) + O(h⁴).
+
+Subtracting the cubic term (1/6)(A + B)³ = (1/6)(A³ + B³ + A² B + A B A + B A² + A B² + B A B + B² A) leaves exactly
+
+−(1/24)(A² B − 2 A B A + B A²) + (1/12)(B² A − 2 B A B + A B²) = −(1/24) [A, [A, B]] + (1/12) [B, [B, A]].
+
+Therefore the symmetric Baker–Campbell–Hausdorff expansion yields
+
+Z(h) = h (D(T) + D(V)) + h³ ( −(1/24) [D(V), [D(V), D(T)]] + (1/12) [D(T), [D(T), D(V)]] ) + O(h⁵) = h D(H_mod),
+
+where the modified (shadow) Hamiltonian is
+
+H_mod(q, p) = H(q, p) + h² ( −(1/24) {V, {V, T} } + (1/12) {T, {T, V} } ) + O(h⁴).
+
+Evaluating the nested Poisson brackets for T = |p|²/(2m) gives {V, T} = ∇V · (p/m), hence {V, {V, T} } = |∇V(q)|²/m and {T, {T, V} } = (pᵀ ∇²V(q) p)/m², so
+
+H_mod(q, p) = H(q, p) + h² ( (1/(12 m²)) pᵀ ∇²V(q) p − (1/(24 m)) |∇V(q)|² ) + O(h⁴).
+
+For the harmonic oscillator V(q) = ½ k q² with ω² = k/m, this collapses to H_mod = (1 + (ω h)²/6) T + (1 − (ω h)²/12) V + O(h⁴). Dividing by the frequency-scaling factor (1 + (ω h)²/6) yields T + (1 − (ω h)²/4) V + O(h⁴), recovering the exact invariant {{ref:eq:shadow}} of the discrete step. Because the numerical trajectory follows the exact Hamiltonian flow of H_mod truncated at optimal order N ~ 1/h (up to an exponentially small remainder O(e^{−c/h}) per step for analytic potentials), H_mod stays nearly constant over exponentially long times and the physical energy H oscillates within a bounded O(h²) band with no secular drift.
+:::
+
 Hairer{{index:Hairer, Ernst}}, Lubich{{index:Lubich, Christian}} and Wanner{{index:Wanner, Gerhard}} set out the names: the Verlet method in molecular dynamics, the Störmer method after Carl Störmer, who "in 1907, used higher-order variants of it for his computations of the motion of ionised particles in the earth's magnetic field", the Encke method, and the leap-frog method of wave equations; Loup Verlet himself later found the scheme in Delambre{{index:Delambre, Jean-Baptiste Joseph}}'s tables of 1792 and in the *Principia*.[@hairer2003geometric, §1.3]
 
 ### The implicit midpoint rule

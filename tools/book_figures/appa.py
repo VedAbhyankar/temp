@@ -52,6 +52,6 @@ def tenths_summed():
     parts.append(line(right, ratios, "ink-2", 1.0))
     parts.append(dots(right, ratios, "truth", 2.8))
     worst = max(ratio for _, ratio in ratios)
-    parts.append(label(right.x(1.3), right.y(1.0) - 6, f"1: the range's edge; the largest ratio {number(worst, 3)}",
-                       ink="ink-2", size=10))  # fmt: skip
+    parts.append(label(right.x(1e4), right.y(1.0) - 6, f"1: the range's edge; largest ratio {number(worst, 3)}",
+                       anchor="end", ink="ink-2", size=10))  # fmt: skip
     return svg(700, 310, "The radius of a sum of tenths beside its true error", "".join(parts))

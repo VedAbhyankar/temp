@@ -78,15 +78,15 @@ def clay_drop():
         parts.append(segment(left.x(x0), left.y(cy - R), left.x(x0), left.y(0), ink, 0.8, "2 3"))
         parts.append(text(left.x(x0), left.y(0) + 30, str(b["weight"]), "middle", ink, 11))
     # Right: the hollows, 1 cm = 25 px.
-    ox, oy, k = 270, 170, 2500.0
+    ox, oy, k = 260, 170, 2500.0
     parts.append(text(ox, 40, "the hollows, enlarged; dashed, the lower part of each ball where it stopped", "start", "ink-2", 12))
-    parts.append(segment(ox + 500, oy + 100, ox + 500 + 0.01 * k, oy + 100, "ink-1", 1.6))
-    parts.append(text(ox + 500 + 0.005 * k, oy + 114, "1 cm", "middle", "ink-2", 11))
+    parts.append(segment(ox + 540, oy + 100, ox + 540 + 0.01 * k, oy + 100, "ink-1", 1.6))
+    parts.append(text(ox + 540 + 0.005 * k, oy + 114, "1 cm", "middle", "ink-2", 11))
     for j, (name, b) in enumerate(balls.items()):
         ink = WEIGHT_INK[b["weight"]]
         z = b["depth"]
-        cx = ox + 34 + j * 70
-        parts.append(segment(cx - 34, oy, cx + 34, oy, "ink-2", 1.2))
+        cx = ox + 44 + j * 86
+        parts.append(segment(cx - 38, oy, cx + 38, oy, "ink-2", 1.2))
         half = math.sqrt(max(0.0, 2 * R * z - z * z))
         a0 = math.asin(half / R)
         pts = [(cx - half * k, oy)]
@@ -99,10 +99,10 @@ def clay_drop():
                for a in (math.radians(-44 + 2 * i) for i in range(45))]  # the ball's lower part, where it stopped
         parts.append('<polyline points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in arc)
                      + f'" style="fill:none;stroke:{colour(ink)};stroke-width:0.8;stroke-dasharray:4 3"/>')
-        parts.append(text(cx, oy + 30, f"{b['weight']} from {b['inches']} in", "middle", ink, 11))
-        parts.append(text(cx, oy + 46, f"mouth {1000 * b['mouth']:.1f} mm", "middle", "ink-2", 10))
-        parts.append(text(cx, oy + 60, f"{1e6 * b['volume']:.3f} cm³", "middle", "ink-2", 10))
-    return svg(840, 330, "'s Gravesande's six drops into clay to scale, and the hollows the balls leave", "".join(parts))
+        parts.append(text(cx, oy + 30, f"{b['weight']} from {b['inches']} in", "middle", ink, 10))
+        parts.append(text(cx, oy + 46, f"mouth {1000 * b['mouth']:.1f} mm", "middle", "ink-2", 9))
+        parts.append(text(cx, oy + 60, f"{1e6 * b['volume']:.3f} cm³", "middle", "ink-2", 9))
+    return svg(880, 330, "'s Gravesande's six drops into clay to scale, and the hollows the balls leave", "".join(parts))
 
 
 def clay_dents():
@@ -151,20 +151,20 @@ def leibniz_bodies():
     body.append(key(190, 40, [(BLUE, "1 lb from 4 ft"), (PINK, "4 lb from 1 ft")]))
     # Right: two pairs of bars, each pair scaled to its larger member.
     base, top = 250, 40
-    x0 = 470
+    x0 = 456
     for k, (label, va, vb, unit) in enumerate((("m v", a["momentum"], b["momentum"], "kg m/s"),
                                                ("m v²", a["vis_viva"], b["vis_viva"], "kg m²/s²"))):  # fmt: skip
         big = max(va, vb)
         for j, (v, ink) in enumerate(((va, BLUE), (vb, PINK))):
-            x = x0 + k * 110 + j * 34
+            x = x0 + k * 124 + j * 44
             h = (base - top) * v / big
             body.append(f'<rect x="{x:.1f}" y="{base - h:.1f}" width="28" height="{h:.1f}" '
                         f'style="fill:{colour(ink)};fill-opacity:0.75"/>')  # fmt: skip
             body.append(text(x + 14, base - h - 5, f"{v:.3f}", "middle", ink, 10))
-        body.append(text(x0 + k * 110 + 31, base + 16, label, "middle", "ink-2", 12, italic=True))
-        body.append(text(x0 + k * 110 + 31, base + 30, unit, "middle", "ink-3", 10))
-    body.append(segment(x0 - 8, base, x0 + 210, base, "ink-2", 1.0))
-    return svg(700, 300, "Leibniz's two bodies: their heights against the time, and their m v and m v² at the floor",
+        body.append(text(x0 + k * 124 + 36, base + 16, label, "middle", "ink-2", 12, italic=True))
+        body.append(text(x0 + k * 124 + 36, base + 30, unit, "middle", "ink-3", 10))
+    body.append(segment(x0 - 8, base, x0 + 230, base, "ink-2", 1.0))
+    return svg(720, 300, "Leibniz's two bodies: their heights against the time, and their m v and m v² at the floor",
                "".join(body))  # fmt: skip
 
 

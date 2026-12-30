@@ -3,7 +3,7 @@
 Two accounts of the world stand side by side at the end of {{ref:part:VI}}, and they do not fit together. Newton's law of gravitation, F = G M m/r², gives the pull on the Moon from the place of the Earth at the same instant. Special relativity allows no influence to travel faster than light, and it gives the phrase "at the same instant", said of two separated places, no meaning that observers in relative motion share. A law that needs the simultaneous places of two bodies has no form that every inertial observer would write alike. Newton himself had called action at a distance through a vacuum an absurdity, and in his law it stayed, because nothing measured in two centuries asked for anything else.
 
 ::: sim
-Every computed number in this stretch is worked out as the book is built, by the functions of `tools/book_figures/ch25.py` on the arithmetic of `physics/relativity/general`, the records of `simulation/datasets/gravity_clocks.py`, `relativity.py` and `mercury_perihelion.py`, and the run of the preset `POUND_REBKA_1960`; the text reads each value from them.
+Every computed number in this chapter is worked out as the book is built, by the functions of `tools/book_figures/ch25.py` on the arithmetic of `physics/relativity/general`, the records of `simulation/datasets/gravity_clocks.py`, `relativity.py` and `mercury_perihelion.py`, and the run of the preset `POUND_REBKA_1960`; the text reads each value from them.
 
 {{session}}
 >>> from book_figures import ch25

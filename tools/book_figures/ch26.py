@@ -414,6 +414,6 @@ def plunge_figure():
     tau_h = plunge_horizon()[0]
     body.append(segment(frame.x(tau_h), frame.y(1.0), frame.x(tau_h), frame.y(1.3), "#1d5fc8", 1.2, "3 3"))
     body.append(text(frame.x(tau_h) - 4, frame.y(1.33), f"horizon at σ = {tau_h:.2f}", "end", "#1d5fc8", 10))
-    body.append(key(100, 300, [("#1d5fc8", "against proper time σ = cτ/rₛ", "dot"),
+    body.append(key(100, 326, [("#1d5fc8", "against proper time σ = cτ/rₛ", "dot"),
                                ("#c2185b", "against coordinate time ct/rₛ", "dot")]))  # fmt: skip
-    return svg(640, 340, "A plunge into a black hole in proper time and in coordinate time", "".join(body))
+    return svg(640, 366, "A plunge into a black hole in proper time and in coordinate time", "".join(body))

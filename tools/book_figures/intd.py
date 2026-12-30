@@ -253,9 +253,9 @@ def shadow_figure():
         clipped(left, "intd-h", line(left, [(r[0], r[1]) for r in rows], "range", 1.6)),
         clipped(right, "intd-shadow", line(right, [(r[0], r[2]) for r in rows], GREEN, 1.6)),
     ]
-    body.append(key(90, 270, [("range", "H, the pendulum's energy: a band of order h²"),
+    body.append(key(90, 288, [("range", "H, the pendulum's energy: a band of order h²"),
                               (GREEN, "H̃ = H + h² H₂, the step's own energy: of order h⁴")]))  # fmt: skip
-    return svg(660, 320, "The pendulum's energy under Verlet, and the modified energy beside it", "".join(body))
+    return svg(660, 336, "The pendulum's energy under Verlet, and the modified energy beside it", "".join(body))
 
 
 def order_figure():
@@ -272,10 +272,10 @@ def order_figure():
     for ink, pts in series:
         body.append(line(frame, pts, ink, 1.6))
         body.append(dots(frame, pts, ink, 3.2))
-    body.append(key(110, 320, [("range", "H under Verlet: slope two"),
+    body.append(key(110, 338, [("range", "H under Verlet: slope two"),
                                (GREEN, "H̃ = H + h² H₂ under Verlet: slope four"),
                                (AMBER, "H under three Verlet steps of Yoshida's weights: slope four")]))  # fmt: skip
-    return svg(560, 380, "The energy's departure against the step for three kept quantities", "".join(body))
+    return svg(560, 398, "The energy's departure against the step for three kept quantities", "".join(body))
 
 
 def drift_figure():

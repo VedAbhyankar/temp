@@ -266,7 +266,7 @@ def ptolemy_model():
     epicycle, and the lines of one moment."""
     R, e, r = PTOLEMY_MARS["R"], PTOLEMY_MARS["e"], PTOLEMY_MARS["r"]
     s = 2.1  # pixels per part
-    ox, oy = 190.0, 200.0
+    ox, oy = 216.0, 200.0
     apogee = 115.5 * DEG  # Ptolemy's apogee of Mars, Cancer 25;30, drawn as a direction on the page
     ca, sa = math.cos(apogee), math.sin(apogee)
 
@@ -294,15 +294,15 @@ def ptolemy_model():
     # the three points 6 parts apart, named at the left on leader lines
     for p, name, y in ((Q, "equant", Q[1] - 26), (C, "deferent's centre", C[1] + 2), (E, "Earth", E[1] + 30)):
         body.append(_dot(*p, "ink", 2.6))
-        body.append(segment(p[0] - 4, p[1], 92, y - 4, "ink-3", 0.6))
-        body.append(text(88, y, name, "end", "ink-2", 10))
+        body.append(segment(p[0] - 4, p[1], 120, y - 4, "ink-3", 0.6))
+        body.append(text(116, y, name, "end", "ink-2", 10))
     for p, name, dx, dy in ((page(*K), "epicycle's centre", 8, 16), (page(*P), "Mars", 8, -6)):
         body.append(_dot(*p, "ink", 2.8))
         body.append(text(p[0] + dx, p[1] + dy, name, "start", "ink-2", 10))
     tip = page(R + e + 8, 0)
     body.append(text(tip[0] - 4, tip[1] - 6, "apogee", "end", "ink-3", 10))
     body.append(text(10, 20, "R = 60, e = 6 and 6, r = 39;30 (Almagest X.7)", "start", "ink-2", 10))
-    return svg(440, 380, "Ptolemy's model of Mars", "".join(body))
+    return svg(466, 380, "Ptolemy's model of Mars", "".join(body))
 
 
 def ptolemy_path():
@@ -434,7 +434,7 @@ def copernicus_loop():
         X = cx - d * per_degree
         body.append(segment(X, scale_y - 4, X, scale_y + 4, "ink-3", 1.0))
         body.append(text(X, scale_y - 9, f"{d:+d}°".replace("+0", "0").replace("-", "−"), "middle", "ink-3", 9))
-    body.append(text(cx, scale_y + 36, "direction among the stars, from the direction at opposition", "middle", "ink-3", 10))
+    body.append(text(cx, scale_y + 42, "direction among the stars, from the direction at opposition", "middle", "ink-3", 10))
     body.append(text(cx - 10 * per_degree - 8, scale_y + 4, "east", "end", "ink-3", 10))
     hits = copernicus_hits()
     for k in range(-3, 4):
@@ -450,10 +450,13 @@ def copernicus_loop():
         body.append(_dot(*E, SERIES[0], 3.0))
         body.append(_dot(*M, SERIES[1], 3.0))
         body.append(text(E[0], E[1] + 15, str(k + 4), "middle", SERIES[0], 9))
-        body.append(text(M[0] + (9 if k >= 0 else -9), M[1] + 4, str(k + 4), "start" if k >= 0 else "end", SERIES[1], 9))
+        rad_m = math.hypot(M[0] - cx, M[1] - cy)
+        body.append(text(cx + (M[0] - cx) * (rad_m + 14) / rad_m, cy + (M[1] - cy) * (rad_m + 14) / rad_m + 3,
+                         str(k + 4), "middle", SERIES[1], 9))
         X = cx - hits[k + 3] * per_degree
         body.append(_dot(X, scale_y, "ink", 3.2))
-        body.append(text(X, scale_y + 17, str(k + 4), "middle", "ink", 10))
+        dy_hit = 27 if k in (-1, 1) else 15
+        body.append(text(X, scale_y + dy_hit, str(k + 4), "middle", "ink", 9.5))
     for radius, name, ink, at, anchor, dx in ((s, "the Earth's orbit", SERIES[0], 195, "start", 4),
                                               (s * a_mars, "Mars's orbit", SERIES[1], -15, "start", 8)):
         end = (cx + radius * math.cos(at * DEG), cy - radius * math.sin(at * DEG))

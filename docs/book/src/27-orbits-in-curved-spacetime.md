@@ -1,7 +1,7 @@
 # Orbits in curved spacetime
 
 ::: sim
-The numbers of this stretch are worked out as the book is built, by the functions of `tools/book_figures/ch26.py` on `physics/relativity/general`, the record `MERCURY_PERIHELION` and Clemence's table as Berche and Medina print it; the century's run is the preset's own.
+The numbers of this chapter are worked out as the book is built, by the functions of `tools/book_figures/ch26.py` on `physics/relativity/general`, the record `MERCURY_PERIHELION` and Clemence's table as Berche and Medina print it; the century's run is the preset's own.
 
 {{session}}
 >>> import math
@@ -10,7 +10,7 @@ The numbers of this stretch are worked out as the book is built, by the function
 {{/session}}
 :::
 
-The clocks of {{ref:ch:26}} tested the metric with bodies that stand still or move slowly for a day. A planet tests it for centuries. Mercury goes round the Sun {{eval:number(ch26.orbits_a_century(), 3)}} times a century, at about {{eval:number(ch26.mercury_speed(), 2)}} km/s, and at each passage its perihelion, the point of the orbit nearest the Sun, falls at a slightly different place. Newton's law for the Sun and one planet gives an ellipse that closes on itself, and the perihelion of a lone planet stays where it is. Mercury's moves. Most of the motion was explained in the nineteenth century, by the pulls of the other planets and by the motion of the reference frame astronomers measure in; a small part was left over. This stretch tells how the part left over was found, what Einstein computed for it in November 1915, and how the computation follows from the metric: the orbit is a geodesic, the path of a body on which no force acts, and its equation in the Schwarzschild field has one term more than Newton's. Near a black hole the same equation gives orbits that Newton's law cannot hold at all.
+The clocks of {{ref:ch:26}} tested the metric with bodies that stand still or move slowly for a day. A planet tests it for centuries. Mercury goes round the Sun {{eval:number(ch26.orbits_a_century(), 3)}} times a century, at about {{eval:number(ch26.mercury_speed(), 2)}} km/s, and at each passage its perihelion, the point of the orbit nearest the Sun, falls at a slightly different place. Newton's law for the Sun and one planet gives an ellipse that closes on itself, and the perihelion of a lone planet stays where it is. Mercury's moves. Most of the motion was explained in the nineteenth century, by the pulls of the other planets and by the motion of the reference frame astronomers measure in; a small part was left over. This chapter tells how the part left over was found, what Einstein computed for it in November 1915, and how the computation follows from the metric: the orbit is a geodesic, the path of a body on which no force acts, and its equation in the Schwarzschild field has one term more than Newton's. Near a black hole the same equation gives orbits that Newton's law cannot hold at all.
 
 ## The forty-three seconds {#sec:residual}
 
@@ -43,7 +43,7 @@ The form is a planetary astronomer's: it uses the period and the size of the orb
 
 Term by term: Kepler's ellipse, with its a and e and the period they fix, carries over unchanged as the orbit the advance is reckoned on; the factor 6π G M/(c² a(1 − e²)) is what Einstein added, and it is small because G M/c² for the Sun, half its Schwarzschild radius, is {{eval:number(ch26.sun_lengths()[0], 3)}} km, against Mercury's semi-latus rectum p = a(1 − e²) of {{eval:number(ch26.sun_lengths()[1], 3)}} million km. Their ratio is G M/(c² p) = {{eval:number(ch26.semi_latus_ratio(), 3)}}. With the Sun's G M of the IAU's nominal value and Mercury's elements at the epoch J2000, {{ref:eq:advance}} gives {{eval:number(ch26.closed_form()[0], 4)}} arcseconds a revolution and, over the {{eval:number(ch26.orbits_a_century(), 4)}} revolutions of a Julian century, {{eval:number(ch26.closed_form()[1], 5)}} arcseconds a century. The 45 ± 5 that Einstein quoted and Clemence's later {{eval:number(ch26.residual().value.value, 4)}} ± {{eval:number(ch26.residual().sigma.value, 2)}} both hold it.
 
-Einstein reached {{ref:eq:einstein-epsilon}} by an approximation to his own equations, carried to the order the problem needed, in a week. The rest of this stretch derives it again from the metric Schwarzschild found two months later ({{ref:sec:26/schwarzschild}}), in three steps: the law a free body obeys in a metric, the two quantities the Schwarzschild metric conserves, and the orbit equation they leave.
+Einstein reached {{ref:eq:einstein-epsilon}} by an approximation to his own equations, carried to the order the problem needed, in a week. The rest of this chapter derives it again from the metric Schwarzschild found two months later ({{ref:sec:26/schwarzschild}}), in three steps: the law a free body obeys in a metric, the two quantities the Schwarzschild metric conserves, and the orbit equation they leave.
 
 ## The path of greatest proper time {#sec:geodesic}
 

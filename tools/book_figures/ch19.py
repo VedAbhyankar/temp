@@ -144,8 +144,8 @@ def ratio_and_light():
     marks.append(text(years.x(1856) + 7, years.y(dev) - 6, "the ratio, 1856", "start", "range", 9.5))
     body.append(clipped(years, "ch19-years", "".join(marks)))
     hertz = 100.0 * (HERTZ_1888 - c) / c
-    body.append(text(years.x(1882), years.y(-1.1), f"Hertz, 1888: {hertz:+.1f} %", "start", "ink-2", 9.5))
-    body.append(text(years.x(1882), years.y(-1.1) + 13, "(above the scale)", "start", "ink-2", 9.5))
+    body.append(text(years.x(1902), years.y(-1.25), f"Hertz, 1888: {hertz:+.1f} %", "start", "ink-2", 9.5))
+    body.append(text(years.x(1902), years.y(-1.25) + 13, "(above the scale)", "start", "ink-2", 9.5))
     return svg(640, 330, "Weber and Kohlrausch's five readings and the speeds of light measured, beside c", "".join(body))
 
 

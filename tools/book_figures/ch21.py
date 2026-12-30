@@ -61,13 +61,13 @@ def boyle_table():
     rows = boyle_rows()
     constant = boyle_hypothesis_constant()
     sigma = rows[0][3]
-    left = Frame(60, 36, 240, 200, (10, 50), (20, 125))
+    left = Frame(60, 48, 240, 200, (10, 50), (20, 125))
     body = [title(20, 16, "Boyle 1662: inches of mercury borne (D) against spaces of air (A)")]
     body.append(left.axes(ticks(10, 50, 10), ticks(20, 120, 20), "A, spaces", "D, inches"))
     curve = [(a / 4, constant / (a / 4)) for a in range(40, 201)]
     body.append(line(left, curve, "truth", 1.6))
     body.append(dots(left, [(a, d) for a, d, _, _ in rows], "range", 2.8))
-    right = Frame(390, 36, 230, 200, (10, 50), (-1.2, 1.2))
+    right = Frame(390, 48, 230, 200, (10, 50), (-1.2, 1.2))
     body.append(right.axes(ticks(10, 50, 10), ticks(-1.2, 1.2, 0.4, digits=1), "A, spaces",
                            "ln(DA/K), %"))  # fmt: skip
     body.append(shade(right, 10, 50, -sigma, sigma, "range", 0.14))
@@ -75,9 +75,9 @@ def boyle_table():
     for a, _, r, s in rows:
         body.append(bar(right, a, r - s, r + s, "range", 1.0, 2.0))
     body.append(dots(right, [(a, r) for a, _, r, _ in rows], "range", 2.6))
-    body.append(key(70, 268, [("truth", f"D = K/A, K = {constant:.1f} inch·spaces"),
+    body.append(key(70, 298, [("truth", f"D = K/A, K = {constant:.1f} inch·spaces"),
                               ("range", f"Boyle's rows, σ = {sigma:.2f} % from their scatter", "dot")]))  # fmt: skip
-    return svg(640, 310, "Boyle's table of 1662 and its scatter about his hypothesis", "".join(body))
+    return svg(640, 340, "Boyle's table of 1662 and its scatter about his hypothesis", "".join(body))
 
 
 # --- momentum delivered to a wall ---------------------------------------------------------------
@@ -130,7 +130,7 @@ def z_against_packing():
     """Z = P V / N k T read from the walls of three gases of 100 discs at 273.15 K, beside the
     ideal gas's 1, the second virial term 1 + 2η and Henderson's estimate for hard discs."""
     rows = ideal_runs()
-    frame = Frame(70, 36, 520, 220, (0.0, 0.06), (0.94, 1.16))
+    frame = Frame(70, 48, 520, 220, (0.0, 0.06), (0.94, 1.16))
     body = [title(20, 16, "Z = PV/NkT from the walls of three gases of hard discs, 273.15 K")]
     body.append(frame.axes(ticks(0, 0.06, 0.01, digits=2), ticks(0.94, 1.16, 0.04, digits=2),
                            "packing fraction η", "Z"))  # fmt: skip
@@ -141,11 +141,11 @@ def z_against_packing():
     for _, eta, z, error, *_ in rows:
         body.append(bar(frame, eta, z - error, z + error, "range", 1.6))
     body.append(dots(frame, [(eta, z) for _, eta, z, *_ in rows], "range", 3.6))
-    body.append(key(90, 290, [("truth", "Henderson, (1 + η²/8)/(1 − η)²"),
+    body.append(key(90, 318, [("truth", "Henderson, (1 + η²/8)/(1 − η)²"),
                               (AMBER, "first correction, 1 + 2η", "dash"),
                               ("ink-3", "ideal gas, Z = 1", "dotted"),
                               ("range", "the runs, one standard error", "dot")]))  # fmt: skip
-    return svg(640, 370, "The compressibility factor of hard discs read from runs", "".join(body))
+    return svg(640, 398, "The compressibility factor of hard discs read from runs", "".join(body))
 
 
 # --- one speed becomes a spread ----------------------------------------------------------------
@@ -176,7 +176,7 @@ def one_speed():
     for speed in found:
         counts[min(int(speed / width), bins - 1)] += 1
     shares = distributions.bin_probabilities(cumulative, [width * i for i in range(bins + 1)])
-    frame = Frame(70, 36, 520, 220, (0, top), (0, 260))
+    frame = Frame(70, 48, 520, 220, (0, top), (0, 260))
     body = [title(20, 16, f"{len(found)} speeds after 0.3 ns, every disc started at 337.198 m/s")]
     body.append(frame.axes(ticks(0, 1000, 200), ticks(0, 250, 50), "speed v, m/s",
                            "discs in 50 m/s"))  # fmt: skip
@@ -190,9 +190,9 @@ def one_speed():
     body.append(segment(frame.x(337.198), frame.y(0), frame.x(337.198), frame.y(255), AMBER, 1.6,
                         "5 4"))  # fmt: skip
     body.append(text(frame.x(337.198) + 6, frame.y(245), "the start: one speed", "start", AMBER, 10))
-    body.append(key(90, 290, [("range", "the run's histogram, √n bars", "band"),
+    body.append(key(90, 318, [("range", "the run's histogram, √n bars", "band"),
                               ("truth", "Maxwell and Boltzmann in a plane, 273.15 K")]))  # fmt: skip
-    return svg(640, 330, "One speed becomes Maxwell and Boltzmann's spread", "".join(body))
+    return svg(640, 360, "One speed becomes Maxwell and Boltzmann's spread", "".join(body))
 
 
 def one_speed_tests():
@@ -219,7 +219,7 @@ def beam_curve(selector):
 def miller_kusch():
     """The 51 digitised points of runs 97 and 99 with their sigmas, beside the beam behind a
     selector (v⁴) and the flux alone (v³)."""
-    frame = Frame(70, 36, 520, 230, (0.3, 1.9), (0, 22))
+    frame = Frame(70, 48, 520, 230, (0.3, 1.9), (0, 22))
     body = [title(20, 16, "Thallium beam, Miller and Kusch 1955: intensity against V")]
     body.append(frame.axes(ticks(0.4, 1.8, 0.2, digits=1), ticks(0, 20, 5), "reduced velocity V",
                            "intensity"))  # fmt: skip
@@ -234,10 +234,10 @@ def miller_kusch():
     body.append(dots(frame, [(float(v), float(i)) for r, v, i in POINTS if r == 99], "range", 3.0))
     body.append(dots(frame, [(float(v), float(i)) for r, v, i in POINTS if r == 97], "range", 3.0,
                      hollow=True))  # fmt: skip
-    body.append(key(90, 300, [("truth", "slit and selector: 20 V⁴ e^(2(1 − V²))"),
+    body.append(key(90, 328, [("truth", "slit and selector: 20 V⁴ e^(2(1 − V²))"),
                               (AMBER, "slit alone: 20 V³ e^(3(1 − V²)/2)", "dash"),
                               ("range", "run 99 (filled), run 97 (rings), 1σ bars", "dot")]))  # fmt: skip
-    return svg(640, 360, "Miller and Kusch's thallium beam beside the v⁴ and v³ curves", "".join(body))
+    return svg(640, 388, "Miller and Kusch's thallium beam beside the v⁴ and v³ curves", "".join(body))
 
 
 def miller_kusch_counts():

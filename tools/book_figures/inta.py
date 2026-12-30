@@ -133,7 +133,7 @@ def toy_addition():
     exact = a + b
     s = toy_round(exact)
     assert (a, b) == (toy_round(a), toy_round(b)) and s == 4 and exact - s == Fraction(-1, 16)
-    x0 = 190.0
+    x0 = 216.0
     # columns: the places 2^2 down to 2^-4, seven of them
     def place(v):
         return bits_of(v, 2, 7)
@@ -148,7 +148,7 @@ def toy_addition():
         body.append(text(x0 + k * CELL * 2.6 + CELL, 44, label, "middle", "ink-3", 9))
     body.append(_spaced(x0, 66, [(lab, " ".join(bits), ink) for lab, bits, ink in rows]))
     body.append(segment(x0, 113, x0 + 7 * CELL * 2.6, 113, "ink-3", 1))
-    return svg(410, 150, "Adding 3.25 and 0.6875 in a format of four significand bits", "".join(body))
+    return svg(436, 150, "Adding 3.25 and 0.6875 in a format of four significand bits", "".join(body))
 
 
 def _spaced(x0, y, rows):

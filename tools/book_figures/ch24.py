@@ -366,9 +366,9 @@ def steady_force():
     body.append(line(frame, [(t / 20, (t / 20) / math.sqrt(1 + (t / 20) ** 2)) for t in range(0, 101)], "range", 2.0))
     body.append(segment(frame.x(0), frame.y(1), frame.x(5), frame.y(1), "ink-3", 1.0, "2 3"))
     body.append(text(frame.x(4.9), frame.y(1) - 6, "c", "end", "ink-3", 11))
-    body.append(key(90, 290, [("refuse", "Newton: v = (F/m) t, the proper velocity read as a speed", "dash"),
+    body.append(key(90, 304, [("refuse", "Newton: v = (F/m) t, the proper velocity read as a speed", "dash"),
                               ("range", "Einstein: v = u/√(1 + u²/c²), u = (F/m) t")]))  # fmt: skip
-    return svg(520, 330, "A steady force: the proper velocity grows, the speed approaches c", "".join(body))
+    return svg(520, 344, "A steady force: the proper velocity grows, the speed approaches c", "".join(body))
 
 
 # --- mass and energy -------------------------------------------------------------------------------------
@@ -652,7 +652,7 @@ def gps_budget():
     the whole, as bars; the speed's bar carries the run's range."""
     speed, height, whole, _ = ashby()
     frame = Frame(90, 20, 400, 220, (0, 3), (-10, 50))
-    body = [frame.axes([(0.5, ""), (1.5, ""), (2.5, "")], ticks(-10, 50, 10), "", "μs a day")]
+    body = [frame.axes([], ticks(-10, 50, 10), "", "μs a day")]
     for x, value, ink, words in ((0.5, -speed, "refuse", "speed"), (1.5, height, "pass", "height"), (2.5, whole, "range", "the whole")):
         y0, y1 = sorted((frame.y(0), frame.y(value)))
         body.append(f'<rect x="{frame.x(x) - 30:.1f}" y="{y0:.1f}" width="60" height="{y1 - y0:.1f}" '

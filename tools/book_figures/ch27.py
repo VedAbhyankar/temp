@@ -221,7 +221,7 @@ def stars_figure():
     one, with the lines of Einstein's law, of the half deflection, and of the stars' own slope."""
     from book_figures.ch0_marks import Frame, dots, key, line, svg, text, ticks, title
 
-    frame = Frame(70, 34, 430, 220, (0, 1.0), (0, 1.2))
+    frame = Frame(70, 48, 430, 220, (0, 1.0), (0, 1.2))
     body = [title(70, 16, "Sobral, 4-inch lens: the seven stars, arcseconds")]
     body.append(frame.axes(ticks(0, 1.0, 0.2), ticks(0, 1.2, 0.2), "displacement Einstein's law predicts",
                            "displacement measured"))  # fmt: skip
@@ -232,9 +232,9 @@ def stars_figure():
     body.append(dots(frame, [(c, o) for _, c, o in STARS], "ink", 4.0))
     for star, c, o in STARS:
         body.append(text(frame.x(c) + 6, frame.y(o) - 4, str(star), "start", "ink", 10))
-    body.append(key(90, 60, [("range", "Einstein, 1915: slope 1"), ("fail", "the half deflection: slope ½"),
+    body.append(key(90, 74, [("range", "Einstein, 1915: slope 1"), ("fail", "the half deflection: slope ½"),
                              ("ink", f"the stars' slope {k:.3f}")]))  # fmt: skip
-    return svg(540, 300, "The Sobral stars against the two predictions", "".join(body))
+    return svg(540, 314, "The Sobral stars against the two predictions", "".join(body))
 
 
 # --- the second half: VLBI, the delay, the lens -------------------------------------------------
