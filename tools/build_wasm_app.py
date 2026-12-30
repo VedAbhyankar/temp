@@ -56,6 +56,18 @@ CURATED_EXAMPLES = [
     ("Textbook FBD: Block on Rough Incline", "worlds/problems/FBD_BLOCK_ROUGH_INCLINE.scene"),
     ("Textbook: Double Pendulum Chaos", "worlds/problems/PROB_DOUBLE_PENDULUM_CHAOS.scene"),
     ("Textbook: Polar Hamiltonian Kepler", "worlds/problems/PROB_HAMILTONIAN_KEPLER_POLAR.scene"),
+    ("EM 3D: Yee Maxwell FDTD Drude Media", "worlds/frontier/FRONTIER_MAXWELL_3D_DRUDE.scene"),
+    ("BEC: Gross-Pitaevskii Soliton", "worlds/frontier/FRONTIER_GPE_SOLITON_BEC.scene"),
+    ("Open QM: Lindblad Qubit Decoherence", "worlds/frontier/FRONTIER_LINDBLAD_QUBIT_DECOHERENCE.scene"),
+    ("Elasticity: 2D Seismic P and S Waves", "worlds/frontier/FRONTIER_ELASTIC_SEISMIC_PS.scene"),
+    ("Plasma: 1D MHD Alfven Wave", "worlds/frontier/FRONTIER_PLASMA_MHD_ALFVEN.scene"),
+    ("Plasma: 1D1V Vlasov Landau Damping", "worlds/frontier/FRONTIER_VLASOV_LANDAU_DAMPING.scene"),
+    ("Acoustics 3D: Virtual Microphone Hall", "worlds/frontier/FRONTIER_ACOUSTIC_3D_MICROPHONE.scene"),
+    ("Multi-Physics: Two-Way Vibro-Acoustics", "worlds/frontier/FRONTIER_VIBRO_ACOUSTIC_TWO_WAY.scene"),
+    ("Bridge: Discrete Spring Lattice vs Wave PDE", "worlds/frontier/FRONTIER_BRIDGE_SPRING_WAVE.scene"),
+    ("Bridge: Molecular Gas vs Navier-Stokes", "worlds/frontier/FRONTIER_BRIDGE_GAS_FLUID.scene"),
+    ("Bridge: Discrete Charge vs Maxwell PIC", "worlds/frontier/FRONTIER_BRIDGE_CHARGE_PIC.scene"),
+    ("Mid-Run Bend: Gravity 1/r^2 -> 1/r^3", "worlds/frontier/FRONTIER_MIDRUN_GRAVITY_BEND.scene"),
 ]
 
 

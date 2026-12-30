@@ -203,5 +203,65 @@
     "label": "Textbook: Polar Hamiltonian Kepler",
     "path": "worlds/problems/PROB_HAMILTONIAN_KEPLER_POLAR.scene",
     "source": "scene \"Physics problem: Kepler orbit in polar Hamiltonian coordinates\"\n  description \"Central gravitational potential V(r) = -k / r written in polar coordinates (r, phi) with explicit Hamiltonian kinetic term H_kin = p(r)^2 / (2 m) + p(phi)^2 / (2 m r^2). Because phi is cyclic, Hamilton's equation dp(phi)/dt = -dH/dphi = 0 conserves angular momentum identically.\"\n  no_evidence \"classic Goldstein analytical mechanics polar Hamiltonian problem\"\n\ntier 10\n\naxes 2\nstep 0.005 s\ntheory newtonian\n\nanchor Star\n  place (0 m, 0 m)\n\ncoordinate r\n  start 1.0 m\n  rate 0 m/s\n\ncoordinate phi\n  start 0 rad\n  rate 1.25 rad/s\n\nbody Planet\n  mass 1 kg\n  place = (r * cos(phi), r * sin(phi))\n\nhamiltonian polar_kinetic = p(r)^2 / (2 * 1 kg) + p(phi)^2 / (2 * 1 kg * r^2)\npotential central_gravity = -1 N m^2 / r\n\nstop at 6.0 s\n\nask initial_angular_momentum = 1 kg * (1 m)^2 * 1.25 rad/s\nask simulated_x = Planet.x\n"
+  },
+  {
+    "label": "EM 3D: Yee Maxwell FDTD Drude Media",
+    "path": "worlds/frontier/FRONTIER_MAXWELL_3D_DRUDE.scene",
+    "source": "scene \"3D Yee Maxwell FDTD with Drude Dispersion\"\ntier 10\naxes 3\nstep 0.03 s\nstop at 0.3 s\n\nmaxwell_fdtd CavityEM\n  nx 8\n  ny 8\n  nz 8\n  length 1.0\n  eps_r 1.5\n  omega_p 1.2\n  gamma_d 0.3\n  boundary periodic\n  amplitude 1.0\n\nask em_energy = CavityEM.energy\nask wave_speed = CavityEM.max_speed\n"
+  },
+  {
+    "label": "BEC: Gross-Pitaevskii Soliton",
+    "path": "worlds/frontier/FRONTIER_GPE_SOLITON_BEC.scene",
+    "source": "scene \"1D Gross-Pitaevskii Bose-Einstein Condensate Soliton\"\ntier 10\naxes 1\nstep 0.02 s\nstop at 0.6 s\n\ngpe_field Condensate\n  nx 48\n  ny 1\n  nz 1\n  length 10.0\n  g 1.5\n  trap 0.5\n  momentum 0.4\n\nask bec_norm = Condensate.norm\nask bec_energy = Condensate.energy\nask bec_centroid = Condensate.position\n"
+  },
+  {
+    "label": "Open QM: Lindblad Qubit Decoherence",
+    "path": "worlds/frontier/FRONTIER_LINDBLAD_QUBIT_DECOHERENCE.scene",
+    "source": "scene \"Open Quantum Qubit Lindblad Decoherence\"\ntier 10\naxes 2\nstep 0.05 s\nstop at 2.0 s\n\nlindblad_system Qubit\n  omega 2.0\n  drive 0.6\n  gamma_relax 0.2\n  gamma_dephase 0.1\n\nask final_purity = Qubit.purity\nask final_entropy = Qubit.entropy\nask final_sz = Qubit.bloch_z\nask final_energy = Qubit.energy\n"
+  },
+  {
+    "label": "Elasticity: 2D Seismic P and S Waves",
+    "path": "worlds/frontier/FRONTIER_ELASTIC_SEISMIC_PS.scene",
+    "source": "scene \"2D Navier-Cauchy Continuum Elastodynamics P and S Waves\"\ntier 10\naxes 2\nstep 5e-6 s\nstop at 1.0e-4 s\n\nelastic_solid Granite\n  nx 18\n  ny 18\n  length 1.0\n  density 2700.0\n  lame_lambda 5.0e10\n  lame_mu 2.6e10\n  boundary periodic\n  shear_ratio 0.35\n\nask p_wave_speed = Granite.p_speed\nask s_wave_speed = Granite.s_speed\nask elastic_energy = Granite.energy\nask peak_vel = Granite.max_speed\n"
+  },
+  {
+    "label": "Plasma: 1D MHD Alfven Wave",
+    "path": "worlds/frontier/FRONTIER_PLASMA_MHD_ALFVEN.scene",
+    "source": "scene \"1D Ideal and Resistive MHD Alfven Wave\"\ntier 10\naxes 1\nstep 0.005 s\nstop at 0.2 s\n\nplasma_mhd Corona\n  cells 48\n  length 1.0\n  mode alfven\n  bx 0.75\n  eta 0.0005\n\nask total_energy = Corona.energy\nask mag_energy = Corona.magnetic_energy\n"
+  },
+  {
+    "label": "Plasma: 1D1V Vlasov Landau Damping",
+    "path": "worlds/frontier/FRONTIER_VLASOV_LANDAU_DAMPING.scene",
+    "source": "scene \"1D1V Vlasov-Poisson Kinetic Landau Damping\"\ntier 10\naxes 2\nstep 0.1 s\nstop at 2.0 s\n\nvlasov_plasma Landau\n  nx 20\n  nv 20\n  length 12.566370614359172\n  mode landau\n\nask elec_energy = Landau.electric_energy\nask kin_energy = Landau.kinetic_energy\nask tot_energy = Landau.energy\n"
+  },
+  {
+    "label": "Acoustics 3D: Virtual Microphone Hall",
+    "path": "worlds/frontier/FRONTIER_ACOUSTIC_3D_MICROPHONE.scene",
+    "source": "scene \"3D Acoustic Hall with Virtual Microphone Probe\"\ntier 10\naxes 3\nstep 1.0e-4 s\nstop at 2.0e-3 s\n\nacoustic_3d Hall\n  nx 9\n  ny 9\n  nz 9\n  sound_speed 343.0\n  length 1.0\n  amplitude 2.0\n  boundary rigid\n\nmicrophone MicCenter\n  target Hall\n  x 0.65\n  y 0.5\n  z 0.5\n  sample_rate 44100\n\nask hall_energy = Hall.energy\nask mic_peak = MicCenter.peak_pressure\nask mic_rms = MicCenter.rms_pressure\n"
+  },
+  {
+    "label": "Multi-Physics: Two-Way Vibro-Acoustics",
+    "path": "worlds/frontier/FRONTIER_VIBRO_ACOUSTIC_TWO_WAY.scene",
+    "source": "scene \"Two-Way Coupled Vibro-Acoustic Cavity with Solid Obstacle and Microphone\"\ntier 10\naxes 2\nstep 5.0e-5 s\nstop at 1.5e-3 s\n\nelastic_solid Plate\n  nx 16\n  ny 16\n  length 1.0\n  density 2700.0\n  lame_lambda 4.0e7\n  lame_mu 2.0e7\n  boundary periodic\n  shear_ratio 0.2\n\nacoustic_box Chamber\n  nx 20\n  ny 20\n  sound_speed 343.0\n  length 1.0\n  amplitude 1.5\n  boundary rigid\n  nonlinearity_beta 1.2\n  obstacle_x 0.3\n  obstacle_y 0.5\n  obstacle_size 0.16\n\ncouple PlateToAir\n  source Plate\n  target Chamber\n  mode two_way\n  strength 0.1\n\nmicrophone Listener\n  target Chamber\n  x 0.72\n  y 0.5\n  sample_rate 44100\n\nask air_energy = Chamber.energy\nask mic_rms = Listener.rms_pressure\nask coupling_err = PlateToAir.model_error\n"
+  },
+  {
+    "label": "Bridge: Discrete Spring Lattice vs Wave PDE",
+    "path": "worlds/frontier/FRONTIER_BRIDGE_SPRING_WAVE.scene",
+    "source": "scene \"Discrete Spring Lattice vs Continuum Wave PDE Bridge\"\ntier 10\naxes 1\nstep 0.001 s\nstop at 0.05 s\n\nbridge ChainToWave\n  kind spring_wave\n  n_discrete 24\n  length 1.0\n  mode 4\n\nask l2_discrepancy = ChainToWave.discrepancy\nask brillouin_error = ChainToWave.dispersion_error\nask chain_energy = ChainToWave.energy\n"
+  },
+  {
+    "label": "Bridge: Molecular Gas vs Navier-Stokes",
+    "path": "worlds/frontier/FRONTIER_BRIDGE_GAS_FLUID.scene",
+    "source": "scene \"Discrete Molecular Gas vs Continuum Navier-Stokes Bridge\"\ntier 10\naxes 2\nstep 0.01 s\nstop at 0.12 s\n\nbridge GasToFluid\n  kind gas_fluid\n  n_discrete 48\n  length 1.0\n\nask vel_discrepancy = GasToFluid.discrepancy\nask knudsen_number = GasToFluid.knudsen\n"
+  },
+  {
+    "label": "Bridge: Discrete Charge vs Maxwell PIC",
+    "path": "worlds/frontier/FRONTIER_BRIDGE_CHARGE_PIC.scene",
+    "source": "scene \"Two-Way Discrete Charge to Maxwell FDTD PIC Bridge\"\ntier 10\naxes 2\nstep 0.02 s\nstop at 0.3 s\n\nbridge ChargeEM\n  kind charge_pic\n  n_discrete 16\n  length 2.0\n  coupling_mode two_way\n\nask pic_energy = ChargeEM.energy\nask pic_model_err = ChargeEM.model_error\n"
+  },
+  {
+    "label": "Mid-Run Bend: Gravity 1/r^2 -> 1/r^3",
+    "path": "worlds/frontier/FRONTIER_MIDRUN_GRAVITY_BEND.scene",
+    "source": "scene \"Mid-Run Gravity Power-Law Bend from Inverse-Square to Inverse-Cube\"\ntier 5\naxes 2\nplanet none\ngravitation on\nstep 0.01 s\nstop at 3.0 s\n\nbody Star\n  mass 1.0e11 kg\n  place (0 m, 0 m)\n  velocity (0 m/s, 0 m/s)\n\nbody Probe\n  mass 1.0 kg\n  place (10 m, 0 m)\n  velocity (0 m/s, 0.817 m/s)\n\nbend A5.3 3 at 1.5 s\n\nask final_x = Probe.x at 3.0 s\nask final_y = Probe.y at 3.0 s\n"
   }
 ]

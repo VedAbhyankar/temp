@@ -17,6 +17,7 @@ from typing import Any
 
 from simulation.api import (
     assumptions_explorer as explorer_mod,
+    exec_bundle as bundle_mod,
     fitting as fitting_mod,
     sdk,
     sweep as sweep_mod,
@@ -297,6 +298,23 @@ TOOLS: list[dict[str, Any]] = [
             "required": ["source", "parameters", "targets"],
         },
     },
+    {
+        "name": "physics_exec_bundle",
+        "description": (
+            "Compile, solve, and export a complete verified bundle (solution.json, trajectory.csv, "
+            "mandatory phase.svg, player.html, optional microphone.wav and film.mp4) for a .scene program."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string", "description": "Full .scene program text."},
+                "out_dir": {"type": "string", "description": "Target output directory path."},
+                "video": {"type": "boolean", "default": False, "description": "Render MP4 video if Qt/ffmpeg available."},
+                "audio": {"type": "boolean", "default": False, "description": "Mux physics-driven audio track."},
+            },
+            "required": ["source", "out_dir"],
+        },
+    },
 ]
 
 RESOURCES: list[dict[str, Any]] = [
@@ -452,6 +470,14 @@ class MCPServer:
                 max_evals=int(args.get("max_evals", 60)),
             )
             return self._tool_payload(res.to_dict(), is_error=not res.ok)
+        if name == "physics_exec_bundle":
+            res = bundle_mod.solve_and_bundle(
+                args["source"],
+                args["out_dir"],
+                video=bool(args.get("video", False)),
+                audio=bool(args.get("audio", False)),
+            )
+            return self._tool_payload(res, is_error=not res.get("ok"))
         raise ValueError(f"unknown tool: {name!r}")
 
     def _read_resource(self, uri: str) -> dict[str, Any]:

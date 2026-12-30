@@ -156,7 +156,45 @@ def main(argv: list[str] | None = None) -> int:
     p_fit.add_argument("--max-evals", type=int, default=60)
     p_fit.add_argument("--json", action="store_true", help="Emit JSON output.")
 
+    p_ask = sub.add_parser(
+        "ask",
+        help="Generate, self-repair, solve, and render a .scene physics world from natural language.",
+    )
+    p_ask.add_argument("prompt", help="Natural-language physics prompt.")
+    p_ask.add_argument("--backend", choices=("mlx", "hf"), default="mlx")
+    p_ask.add_argument("--model", default=None, help="Optional local .safetensors directory or model ID.")
+    p_ask.add_argument("--out", default=None, help="Deterministic output bundle directory.")
+    p_ask.add_argument("--no-video", action="store_true", help="Skip automatic MP4 video rendering.")
+    p_ask.add_argument("--constrained", action="store_true", help="Enable EBNF grammar-constrained decoding.")
+    p_ask.add_argument("--override", action="append", default=[], help="Override assumed default as key=value.")
+    p_ask.add_argument("--max-repairs", type=int, default=3)
+
     args = parser.parse_args(argv)
+
+    if args.cmd == "ask":
+        repo_root = Path(__file__).resolve().parents[2]
+        ask_script = repo_root / "tools" / "language" / "ask_model.py"
+        if not ask_script.is_file():
+            print("world ask requires the repository tools/language/ask_model.py and optional MLX/HF backend.", file=sys.stderr)
+            return 2
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("ask_model_cli", str(ask_script))
+        mod = importlib.util.module_from_spec(spec)
+        assert spec is not None and spec.loader is not None
+        spec.loader.exec_module(mod)
+        fwd = [args.prompt, "--backend", args.backend, "--max-repairs", str(args.max_repairs), "--exec"]
+        if args.model:
+            fwd.extend(["--model", args.model])
+        if args.out:
+            fwd.extend(["--out", args.out])
+        if not args.no_video:
+            fwd.append("--video")
+        if args.constrained:
+            fwd.append("--constrained")
+        for ov in args.override:
+            fwd.extend(["--override", ov])
+        return int(mod.main(fwd))
 
     if args.cmd == "mcp":
         from simulation.api.mcp_server import main as mcp_main
