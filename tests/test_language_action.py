@@ -90,7 +90,7 @@ def test_the_principles_of_launch_45_keep_e_and_break_both_momenta_under_the_pla
 
 def test_the_turning_hoops_assumptions_are_read_from_its_world():
     from simulation.language.analysis import principles
-    world = principles.world_of((ROOT / "worlds/action/TURNING_HOOP.scene").read_text(), "hoop")
+    world = principles.world_of((ROOT / "worlds/general/TURNING_HOOP.scene").read_text(), "hoop")
     lines = dict(principles.report(world))["The assumptions"]
     text = "\n".join(lines)
     assert "open system" in text and "motor of Bead's place = r(q, t)" in text
@@ -100,7 +100,7 @@ def test_the_turning_hoops_assumptions_are_read_from_its_world():
 
 def test_the_turning_hoops_hamiltonian_is_the_jacobi_integral_not_e():
     from simulation.language.analysis import principles
-    world = principles.world_of((ROOT / "worlds/action/TURNING_HOOP.scene").read_text(), "hoop")
+    world = principles.world_of((ROOT / "worlds/general/TURNING_HOOP.scene").read_text(), "hoop")
     text = "\n".join(dict(principles.report(world))["Phase space (Hamilton)"])
     assert "Jacobi T2 - T0 + U; E = " in text and "differs" in text
     assert "+-" not in text and "e+" not in text
@@ -108,7 +108,7 @@ def test_the_turning_hoops_hamiltonian_is_the_jacobi_integral_not_e():
 
 def test_the_rod_pendulums_step_is_symplectic_and_its_cloud_keeps_its_area():
     from simulation.language.analysis import principles
-    sections, _checked = principles.for_program(ROOT / "worlds/action/ROD_PENDULUM.scene")
+    sections, _checked = principles.for_program(ROOT / "worlds/general/ROD_PENDULUM.scene")
     text = "\n".join(dict(sections)["Phase space (Hamilton)"])
     assert "= T + U = E" in text
     assert "symplectic (A10.7)" in text
@@ -134,7 +134,7 @@ def test_ball_drop_steps_by_its_action_and_lands_in_the_closed_forms_step():
 def test_a_watch_on_an_action_particle_fires_at_the_rod_pendulums_half_period():
     from simulation.language.analysis import answers as A, run as language_run
     from simulation.language import pipeline
-    path = ROOT / "worlds/action/ROD_PENDULUM.scene"
+    path = ROOT / "worlds/general/ROD_PENDULUM.scene"
     checked = pipeline.check(path.read_text(), file=str(path))
     assert any(d.slot == "integrator" and getattr(d.value, "word", d.value) == "stormer-verlet" for d in checked.form.defaults)
     made = language_run.run(checked.form)
@@ -152,7 +152,7 @@ def test_the_pendulum_written_as_h_turns_back_where_the_rod_pendulum_does():
     from simulation.language import pipeline
     windows = []
     for name in ("ROD_PENDULUM", "PENDULUM_BY_HAMILTONIAN"):
-        path = ROOT / f"worlds/action/{name}.scene"
+        path = ROOT / f"worlds/general/{name}.scene"
         made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
         windows.append(A.answer(made, A.window("turn")).value)
     by_l, by_h = windows
@@ -163,7 +163,7 @@ def test_the_pendulum_written_as_h_turns_back_where_the_rod_pendulum_does():
 def test_a_hamiltonian_names_the_momenta_of_coordinates_and_is_quadratic_in_them():
     from simulation.language import pipeline
     from simulation.language.analysis import run as language_run
-    text = (ROOT / "worlds/action/PENDULUM_BY_HAMILTONIAN.scene").read_text()
+    text = (ROOT / "worlds/general/PENDULUM_BY_HAMILTONIAN.scene").read_text()
     checked = pipeline.check(text.replace("p(theta)^2", "p(phi)^2"), file="h")
     assert checked.errors and checked.errors[0].code == "E440"
     quartic = text.replace("p(theta)^2 / (2 * 1 kg * 1 m^2)",
@@ -176,7 +176,7 @@ def test_a_hamiltonian_names_the_momenta_of_coordinates_and_is_quadratic_in_them
 def test_a_name_the_run_lacks_is_a_sentence():
     from simulation.language import pipeline
     from simulation.language.analysis import run as language_run
-    text = (ROOT / "worlds/action/SPRING_PAIR.scene").read_text().replace(
+    text = (ROOT / "worlds/general/SPRING_PAIR.scene").read_text().replace(
         "stop at 10 s", "watch w: Light.theta reaches 0 rad\nstop when w")
     checked = pipeline.check(text, file="pair")
     made = language_run.run(checked.form)
@@ -186,7 +186,7 @@ def test_a_name_the_run_lacks_is_a_sentence():
 
 def test_the_rod_is_listed_under_constraints_not_the_non_variational_parts():
     from simulation.language.analysis import principles
-    world = principles.world_of((ROOT / "worlds/action/ROD_PENDULUM.scene").read_text(), "rod")
+    world = principles.world_of((ROOT / "worlds/general/ROD_PENDULUM.scene").read_text(), "rod")
     sections = dict(principles.report(world))
     assert any("holonomic" in line for line in sections["Constraints"])
     assert not any("holonomic" in line for line in sections["The non-variational parts"])
@@ -197,7 +197,7 @@ def test_friction_heats_the_sheet_and_the_balance_closes():
     from simulation.mechanics import subsystems
     from simulation.language import pipeline
     from simulation.language.analysis import run as language_run
-    path = ROOT / "worlds/action/FRICTION_HEATS_FLOOR.scene"
+    path = ROOT / "worlds/general/FRICTION_HEATS_FLOOR.scene"
     made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
     found = subsystems.report(made.scene.lagrangian_component().records["world"])
     sheet = found["subsystems"][0]
@@ -233,7 +233,7 @@ def test_the_probe_hands_over_from_newtonian_to_special_relativistic():
     import math
     from simulation.language import pipeline
     from simulation.language.analysis import regime, run as language_run
-    path = ROOT / "worlds/action/PROBE_PAST_POINT_THREE_C.scene"
+    path = ROOT / "worlds/general/PROBE_PAST_POINT_THREE_C.scene"
     checked = pipeline.check(path.read_text(), file=str(path))
     made = language_run.run(checked.form)
     record = made.scene.lagrangian_component().records["world"]
@@ -260,7 +260,7 @@ def test_the_probe_hands_over_from_newtonian_to_special_relativistic():
 def test_two_probes_on_a_spring_cross_alone_and_the_spring_keeps_the_balance():
     from simulation.language import pipeline
     from simulation.language.analysis import principles, regime, run as language_run
-    path = ROOT / "worlds/action/PROBES_ON_A_SPRING.scene"
+    path = ROOT / "worlds/general/PROBES_ON_A_SPRING.scene"
     made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
     record = made.scene.lagrangian_component().records["world"]
     assert [(h["subsystem"], h["from"], h["to"]) for h in record.handovers] == [
@@ -277,7 +277,7 @@ def test_two_probes_on_a_spring_cross_alone_and_the_spring_keeps_the_balance():
 
 def test_a_forced_newtonian_probe_reports_its_stretch_out_of_domain():
     from simulation.language.analysis import regime
-    text, _ = regime.map_for_program(ROOT / "worlds/action/PROBE_FORCED_NEWTONIAN.scene")
+    text, _ = regime.map_for_program(ROOT / "worlds/general/PROBE_FORCED_NEWTONIAN.scene")
     assert "domain  Newtonian forced; share 0.01 (given)" in text
     assert "Probe      Newtonian  0.6     3" in text and "7.711e+07" in text
 
@@ -286,7 +286,7 @@ def test_a_spring_hands_over_with_its_force_and_peaks_below_c():
     import math
     from simulation.language import pipeline
     from simulation.language.analysis import run as language_run
-    path = ROOT / "worlds/action/SPRING_PAST_POINT_THREE_C.scene"
+    path = ROOT / "worlds/general/SPRING_PAST_POINT_THREE_C.scene"
     made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
     record = made.scene.lagrangian_component().records["world"]
     edges = [(h["from"], h["to"]) for h in record.handovers]
@@ -310,18 +310,18 @@ def test_a_spring_hands_over_with_its_force_and_peaks_below_c():
 
 
 def _verified(name):
-    """theory --verify on worlds/ideal/NAME.scene: (estimated m, measured m), read from its lines."""
+    """theory --verify on worlds/library/NAME.scene: (estimated m, measured m), read from its lines."""
     from simulation.language.analysis import regime
-    text, checked = regime.verify_for_program(ROOT / f"worlds/ideal/{name}.scene")
+    text, checked = regime.verify_for_program(ROOT / f"worlds/library/{name}.scene")
     assert not checked.errors
     lines = {line.split()[0]: line.split()[1] for line in text.splitlines() if line.split()}
     return float(lines["estimated"]), float(lines["measured"])
 
 
 def _turns(name, particle, axis):
-    """The times at which a particle of worlds/ideal/NAME.scene turns along an axis (parabola through three samples)."""
+    """The times at which a particle of worlds/library/NAME.scene turns along an axis (parabola through three samples)."""
     from simulation.language.analysis import regime
-    path = ROOT / f"worlds/ideal/{name}.scene"
+    path = ROOT / f"worlds/library/{name}.scene"
     made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
     track = regime._named_track(made.scene)[particle]
     out = []
@@ -349,7 +349,7 @@ def test_the_springs_edges_estimate_its_error_within_a_factor_of_two():
 def test_the_ideal_rods_edge_reads_the_bobs_speed_over_the_speed_of_sound_along_the_rod():
     import math
     from simulation.language.analysis import regime
-    inference, checked = regime.for_program(ROOT / "worlds/ideal/ROD_PENDULUM_IDEAL.scene")
+    inference, checked = regime.for_program(ROOT / "worlds/library/ROD_PENDULUM_IDEAL.scene")
     assert not checked.errors
     (row,) = [r for r in inference.rows if r[1] == "v/c_s"]
     # the bob at the bottom: omega^2 = 2 g (1 - cos 60) sum(m r) / sum(m r^2) for the beads of 0.15 kg at 1/3 and
@@ -362,7 +362,7 @@ def test_the_ideal_rods_edge_reads_the_bobs_speed_over_the_speed_of_sound_along_
 def test_the_real_rod_stretches_by_its_tension_over_its_stiffness_and_swings_slower():
     import math
     from simulation.language.analysis import regime
-    path = ROOT / "worlds/ideal/ROD_PENDULUM_STRETCHING.scene"
+    path = ROOT / "worlds/library/ROD_PENDULUM_STRETCHING.scene"
     made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
     track = regime._named_track(made.scene)["Bob"]
     # at the bottom the rod holds the bob's weight and its swing, about m (g + v^2/L) = 20 N, over k = 10^4 N/m
@@ -374,12 +374,12 @@ def test_the_real_rod_stretches_by_its_tension_over_its_stiffness_and_swings_slo
 def test_the_rigid_box_slides_as_one_body_and_its_edge_reads_its_speed_over_the_speed_of_sound_across_it():
     import math
     from simulation.language.analysis import regime
-    inference, checked = regime.for_program(ROOT / "worlds/ideal/BOX_RIGID.scene")
+    inference, checked = regime.for_program(ROOT / "worlds/library/BOX_RIGID.scene")
     assert not checked.errors
     (row,) = [r for r in inference.rows if r[1] == "v/c_s"]
     v = 0.5 + 9.82 * math.sin(math.radians(30)) * 0.7  # the box's speed at 0.7 s, from 0.5 m/s at g sin 30
     assert abs(row[2] - v / (0.2 * math.sqrt(2e4 / 2.0))) < 0.001  # c_s = side sqrt(k / m) = 20 m/s
-    path = ROOT / "worlds/ideal/BOX_RIGID.scene"
+    path = ROOT / "worlds/library/BOX_RIGID.scene"
     made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
     track = regime._named_track(made.scene)
     front, top = track["Front"][-1][1], track["TopFront"][-1][1]
@@ -420,11 +420,11 @@ def test_a_bead_held_on_a_tables_top_leaves_the_edge_with_its_speed():
 def test_the_ideal_chains_pull_steps_up_by_a_quarter_of_its_weight_as_each_link_passes_the_edge():
     import math
     from simulation.language.analysis import regime
-    inference, checked = regime.for_program(ROOT / "worlds/ideal/CHAIN_IDEAL.scene")
+    inference, checked = regime.for_program(ROOT / "worlds/library/CHAIN_IDEAL.scene")
     assert not checked.errors
     (row,) = [r for r in inference.rows if r[1] == "1/N"]
     assert row[2] == 0.25
-    path = ROOT / "worlds/ideal/CHAIN_IDEAL.scene"
+    path = ROOT / "worlds/library/CHAIN_IDEAL.scene"
     made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
     track = regime._named_track(made.scene)["Link2"]
     reached = next(t for t, x in track if x[0] > -1e-9)
@@ -440,7 +440,7 @@ def test_the_table_pulleys_block_falls_short_of_the_ideal_by_the_strings_and_whe
     # m_s/m = 0.05/1.5 and I/(m r^2) = 1e-4/(0.05^2 x 1.5), times the extent (block to load)
     assert abs(estimated / (0.05 / 1.5 + 1e-4 / (0.0025 * 1.5)) - 1.23) < 0.01
     assert 0.012 < measured < 0.017
-    path = ROOT / "worlds/ideal/TABLE_PULLEY_IDEAL.scene"
+    path = ROOT / "worlds/library/TABLE_PULLEY_IDEAL.scene"
     made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
     (t, (x, _y)) = regime._named_track(made.scene)["Block"][-1]
     assert abs(x + 0.8 - 0.5 * (0.5 * 9.82 / 1.5) * t**2) < 2e-4  # a = m2 g / (m1 + m2)
@@ -453,7 +453,7 @@ def test_the_movable_pulley_halves_the_counterweights_burden_and_its_wheels_slow
     assert abs(estimated / share - 0.597) < 0.002  # the extent: the counterweight's drop and the gap to the load
     # the counterweight's drop at 1 s, ideal minus heavy: (2 m_c - m_l) g t^2 [1/6.8 - 1/7.2] = 0.0321 m
     assert abs(measured - 0.4 * 9.82 * (1.0 / 6.8 - 1.0 / 7.2)) < 2e-4
-    path = ROOT / "worlds/ideal/DOUBLE_PULLEY_IDEAL.scene"
+    path = ROOT / "worlds/library/DOUBLE_PULLEY_IDEAL.scene"
     made = language_run.run(pipeline.check(path.read_text(), file=str(path)).form)
     track = regime._named_track(made.scene)
     rise, drop = track["Load"][-1][1][1] + 1.0, -0.5 - track["Counter"][-1][1][1]
@@ -462,7 +462,7 @@ def test_the_movable_pulley_halves_the_counterweights_burden_and_its_wheels_slow
 
 def test_each_edge_of_the_spring_alone_estimates_its_error_within_a_factor_of_three(tmp_path):
     from simulation.language.analysis import regime
-    text = (ROOT / "worlds/ideal/SPRING_IDEAL.scene").read_text()
+    text = (ROOT / "worlds/library/SPRING_IDEAL.scene").read_text()
     for binding, share in (("cubic = 0 N/m^3", 0.05 / 6.0), ("m_spring = 0.005 kg", 0.005 / 6.0 + 3.0 / 8.0 * 0.1)):
         path = tmp_path / "SPRING_ONE_EDGE.scene"
         path.write_text(text.replace("include spring\n", f"include spring with {binding}\n"))
@@ -476,12 +476,12 @@ def test_each_edge_of_the_spring_alone_estimates_its_error_within_a_factor_of_th
 
 def test_verify_warns_where_the_resolved_run_leaves_the_motion(tmp_path):
     from simulation.language.analysis import regime
-    text = (ROOT / "worlds/ideal/SPRING_IDEAL.scene").read_text()
+    text = (ROOT / "worlds/library/SPRING_IDEAL.scene").read_text()
     path = tmp_path / "SPRING_LIGHT.scene"
     # beads of 5e-5 kg on segments of 120 N/m ring at about 2190 rad/s: the step of 1 ms diverges
     path.write_text(text.replace("include spring\n", "include spring with m_spring = 0.0001 kg\n"))
     report, checked = regime.verify_for_program(path)
     assert not checked.errors
     assert "warning    the resolved run left the motion" in report
-    report, _ = regime.verify_for_program(ROOT / "worlds/ideal/SPRING_IDEAL.scene")
+    report, _ = regime.verify_for_program(ROOT / "worlds/library/SPRING_IDEAL.scene")
     assert "warning" not in report.split("ideal parts")[1]

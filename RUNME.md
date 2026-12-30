@@ -15,30 +15,30 @@ python3 -m pip wheel --no-deps --no-build-isolation -w dist/ .
 Every `world run`, `world exec`, `tools/world.py run`, and `tools/world.py render` writes one unified verbose-by-default bundle (`00_source.scene` .. `08_solution.json`, `phase.svg`, `trajectory.csv`, `video_input.json`, `player.html`, `manifest.json`, and `film.mp4` when rendered) into a single folder (`artifacts/runs/<stem>/` by default for `world run`). Pass `--quiet` to skip `01..07` stage dumps.
 
 ```bash
-world run worlds/action/ROD_PENDULUM.scene --out out/rod_run
-world exec worlds/frontier/FRONTIER_HENON_HEILES_CHAOS.scene --out out/henon --no-video
-world check worlds/flagships/CONCERT_HALL_ACOUSTIC_BAFFLES.scene
-world phase worlds/frontier/FRONTIER_LORENZ_ATTRACTOR.scene --out out/lorenz_phase.svg
-world principles worlds/action/KEPLER_ORBIT.scene
-world emit worlds/action/ROD_PENDULUM.scene --target python   # or: c | c-omp | wgsl | metal | cuda
-world compile worlds/action/ROD_PENDULUM.scene -o out/rod_native --compare
-world bundle-app worlds/flagships/NAVIER_STOKES_VORTEX_CAVITY.scene -o out/cavity.pyz
-world export-conditioning worlds/flagships/KARMAN_AIRFOIL_VORTEX_STREET.scene --out out/cond
+world run worlds/general/ROD_PENDULUM.scene --out out/rod_run
+world exec worlds/general/FRONTIER_HENON_HEILES_CHAOS.scene --out out/henon --no-video
+world check worlds/films/CONCERT_HALL_ACOUSTIC_BAFFLES.scene
+world phase worlds/general/FRONTIER_LORENZ_ATTRACTOR.scene --out out/lorenz_phase.svg
+world principles worlds/general/KEPLER_ORBIT.scene
+world emit worlds/general/ROD_PENDULUM.scene --target python   # or: c | c-omp | wgsl | metal | cuda
+world compile worlds/general/ROD_PENDULUM.scene -o out/rod_native --compare
+world bundle-app worlds/films/NAVIER_STOKES_VORTEX_CAVITY.scene -o out/cavity.pyz
+world export-conditioning worlds/films/KARMAN_AIRFOIL_VORTEX_STREET.scene --out out/cond
 world materials --category metal
 world benchmark --vv20
-world fmu worlds/action/ROD_PENDULUM.scene --out out/rod_fmu --name RodPendulum
+world fmu worlds/general/ROD_PENDULUM.scene --out out/rod_fmu --name RodPendulum
 ```
 
 ## 3. Engineering, UQ, Certification & Classroom Grading
 
 ```bash
-world sweep worlds/action/DAMPED_OSCILLATOR.scene --param step --values "0.004 s,0.002 s,0.001 s" --csv out/sweep.csv
-world fit worlds/frontier/FRONTIER_SHOCK_ABSORBER_CRITICAL.scene --param k_coil=9500:5000:15000 --target final_z=0.005:0.001 --json
-world optimize worlds/pilots/university_lab/LAB01_PENDULUM_SUBMISSION.scene --param k=4:1:12 --target x_half_period
-world uq worlds/pilots/university_lab/LAB01_PENDULUM_SUBMISSION.scene --uncertain k=4:0.4 --method sobol --samples 16
-world certify worlds/pilots/university_lab/LAB01_PENDULUM_SUBMISSION.scene --report out/cert.html --out out/cert.json
-world grade worlds/pilots/university_lab/ --batch --rubric worlds/pilots/university_lab/lab01_rubric.json --csv out/grades.csv
-world compare-universe worlds/action/KEPLER_ORBIT.scene --bend A5.3=3 --json
+world sweep worlds/general/DAMPED_OSCILLATOR.scene --param step --values "0.004 s,0.002 s,0.001 s" --csv out/sweep.csv
+world fit worlds/general/FRONTIER_SHOCK_ABSORBER_CRITICAL.scene --param k_coil=9500:5000:15000 --target final_z=0.005:0.001 --json
+world optimize worlds/library/university_lab/LAB01_PENDULUM_SUBMISSION.scene --param k=4:1:12 --target x_half_period
+world uq worlds/library/university_lab/LAB01_PENDULUM_SUBMISSION.scene --uncertain k=4:0.4 --method sobol --samples 16
+world certify worlds/library/university_lab/LAB01_PENDULUM_SUBMISSION.scene --report out/cert.html --out out/cert.json
+world grade worlds/library/university_lab/ --batch --rubric worlds/library/university_lab/lab01_rubric.json --csv out/grades.csv
+world compare-universe worlds/general/KEPLER_ORBIT.scene --bend A5.3=3 --json
 world assumptions --id A0.7
 world datasets --query hydrogen
 ```
@@ -70,9 +70,9 @@ cp -r editors/vscode-scene ~/.vscode/extensions/physics-engine-scene-0.2.0
 ## 5. Cinema Rendering
 
 ```bash
-QT_QPA_PLATFORM=offscreen python3 tools/world.py render worlds/flagships/KARMAN_AIRFOIL_VORTEX_STREET.scene \
+QT_QPA_PLATFORM=offscreen python3 tools/world.py render worlds/films/KARMAN_AIRFOIL_VORTEX_STREET.scene \
   --out artifacts/films/flagships/KARMAN_AIRFOIL_VORTEX_STREET
-QT_QPA_PLATFORM=offscreen python3 tools/world.py render worlds/flagships/PARABOLIC_ACOUSTIC_BEAMFORMER.scene \
+QT_QPA_PLATFORM=offscreen python3 tools/world.py render worlds/films/PARABOLIC_ACOUSTIC_BEAMFORMER.scene \
   --out artifacts/films/flagships/PARABOLIC_ACOUSTIC_BEAMFORMER
 ```
 

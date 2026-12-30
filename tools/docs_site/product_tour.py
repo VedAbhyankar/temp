@@ -1,6 +1,6 @@
 """Build the interactive Scratch/Brilliant-style Product Tour page (`docs/site/tour.html`).
 
-Generates live compiler stage snapshots from `worlds/action/ROD_PENDULUM.scene` at build time so the
+Generates live compiler stage snapshots from `worlds/general/ROD_PENDULUM.scene` at build time so the
 8-stage interactive pipeline shows exact, real engine output alongside plain-English explanations.
 Zero external dependencies; all Canvas physics and DOM interactions run offline and pass `deno check`.
 """
@@ -14,11 +14,11 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _rod_pendulum_stages() -> list[dict[str, object]]:
-    """Run the 8 real compiler stages on `worlds/action/ROD_PENDULUM.scene` for live tour inspection."""
+    """Run the 8 real compiler stages on `worlds/general/ROD_PENDULUM.scene` for live tour inspection."""
     from simulation.api import sdk
     from simulation.language import pipeline
 
-    rod_path = ROOT / "worlds" / "action" / "ROD_PENDULUM.scene"
+    rod_path = ROOT / "worlds" / "general" / "ROD_PENDULUM.scene"
     src = rod_path.read_text(encoding="utf-8")
     lex = pipeline.lex_stage(src, file=rod_path.name)
     par = pipeline.parse_stage(src, file=rod_path.name)
@@ -241,7 +241,7 @@ def build_tour_page() -> tuple[str, str]:
 
 <section class="block">
   <h2>1. Interactive 8-Stage Compiler Pipeline (Real ROD_PENDULUM.scene Outputs)</h2>
-  <p>Click any of the 8 stages below to inspect how the compiler works and see the exact output produced from <code>worlds/action/ROD_PENDULUM.scene</code>. Every <code>world run</code>, <code>world exec</code>, and <code>tools/world.py render</code> saves these numbered artifacts (<code>00_source.scene</code> through <code>08_solution.json</code> + <code>phase.svg</code> + <code>video_input.json</code>) together in one unified folder.</p>
+  <p>Click any of the 8 stages below to inspect how the compiler works and see the exact output produced from <code>worlds/general/ROD_PENDULUM.scene</code>. Every <code>world run</code>, <code>world exec</code>, and <code>tools/world.py render</code> saves these numbered artifacts (<code>00_source.scene</code> through <code>08_solution.json</code> + <code>phase.svg</code> + <code>video_input.json</code>) together in one unified folder.</p>
   <div class="pipe-bar" id="pipeBar" role="tablist" aria-label="8-stage compiler pipeline"></div>
   <div class="explain-panel" id="pipeDetail"></div>
 </section>
@@ -267,7 +267,7 @@ def build_tour_page() -> tuple[str, str]:
       <div class="tag-row"><span class="chip">~78x Speedup</span><span class="chip">Zero Python</span></div>
       <h3>2. Native Executable Binary</h3>
       <p>Compiles straight-line outward-rounded C99 interval kernels via system <code>cc -O3 -std=c99</code> into a standalone Mach-O/ELF binary (~34 KB).</p>
-      <div class="pkg-cmd">world compile worlds/action/ROD_PENDULUM.scene -o rod_bin</div>
+      <div class="pkg-cmd">world compile worlds/general/ROD_PENDULUM.scene -o rod_bin</div>
     </div>
     <div class="pkg-card">
       <div class="tag-row"><span class="chip">Any PDE World</span><span class="chip">Single File</span></div>
@@ -379,7 +379,7 @@ def build_tour_page() -> tuple[str, str]:
     { id: "render", short: "3. GPU / 2D Renderer", title: "OpenGL 4.1 HDR Mesh or 2D Cinema Surface",
       mod: "viz/film/mesh_cinema.py · viz/film/recorder.py",
       how: "For `field3d`, Qt offscreen OpenGL 4.1 displaces a high-resolution heightfield mesh with PBR lighting, HDR ACES tone-mapping, orbit cameras, and SDF obstacle cutouts. For 2D fields, heatmaps, vector arrows, Bloch spheres, and discrete-vs-continuum overlays render frame by frame.",
-      code: "QT_QPA_PLATFORM=offscreen python3 tools/world.py render worlds/flagships/CONCERT_HALL_ACOUSTIC_BAFFLES.scene --out out/hall" },
+      code: "QT_QPA_PLATFORM=offscreen python3 tools/world.py render worlds/films/CONCERT_HALL_ACOUSTIC_BAFFLES.scene --out out/hall" },
     { id: "hud", short: "4. Title & HUD Cards", title: "Dark Cinema Title, Telemetry HUD & End Cards",
       mod: "viz/film/recorder.py",
       how: "Composites crisp dark-theme opening title cards, live time/energy/assumption HUD readouts, provenance tags, captions, and closing summary cards onto every frame.",
@@ -572,12 +572,12 @@ def build_tour_page() -> tuple[str, str]:
     { id: "teacher", label: "Teachers & Course Authors",
       title: "Anti-cheating variants and instant Canvas/Moodle grading",
       body: "Generate deterministic per-student parameter variants via SHA-256, auto-grade folders of student .scene submissions with partial credit, and export ready-to-upload CSV gradebooks.",
-      cmd: "world grade worlds/pilots/university_lab/ --batch --rubric worlds/pilots/university_lab/lab01_rubric.json --csv grades.csv",
+      cmd: "world grade worlds/library/university_lab/ --batch --rubric worlds/library/university_lab/lab01_rubric.json --csv grades.csv",
       surfaces: ["Batch Auto-Grader", "SHA-256 Variants", "Rubric JSON", "Classroom Pilots"] },
     { id: "engineer", label: "Engineers & Researchers",
       title: "CSG/SDF/STL geometry, Sobol UQ, V&V certificates, Native Binary & FMU",
       body: "Use inline materials and SDF obstacles in .scene files, run coordinate optimization and Sobol sensitivity, compile to native C99 binaries (~78x speedup) or standalone .pyz apps, export FMI 2.0 FMUs, and ship HTML V&V audit certificates.",
-      cmd: "world compile worlds/action/ROD_PENDULUM.scene -o rod_bin\nworld certify model.scene --report cert.html\nworld uq model.scene --uncertain k=4:0.4 --method sobol",
+      cmd: "world compile worlds/general/ROD_PENDULUM.scene -o rod_bin\nworld certify model.scene --report cert.html\nworld uq model.scene --uncertain k=4:0.4 --method sobol",
       surfaces: ["Native Binary Compiler", "C99 / WGSL / FMU", "Materials & SDF/STL", "HTML V&V Certificates"] },
     { id: "ai", label: "AI & RL Developers",
       title: "Hallucination-proof physics compiler, MCP server & Gym env",

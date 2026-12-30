@@ -1,6 +1,6 @@
 """Tier 10's statements with no row of their own: the watch of arrival (W3's watch_arrival, A9.22), and every program
 of the Tier 10 corpus checks. The rows `system`, `twin`, `phase_cloud` and `section` were removed on 2026-12-25
-(docs/language/design_review.md, D12); their kinds are the programs of worlds/action/catalog/.
+(docs/language/design_review.md, D12); their kinds are the programs of worlds/general/.
 """
 
 from pathlib import Path

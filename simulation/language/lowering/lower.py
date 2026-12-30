@@ -755,10 +755,22 @@ class _Lowering:
         rest = alt.rest
         if rest is None or rest.target is None or rest.condition is None:
             raise NotLowered(f"the watch {label}: a watch without its target is not lowered yet")
-        body = F.Reference("body", rest.target.name.text)
         steps = [step.text for step in rest.reading.steps]
         condition = rest.condition
         keyword = condition.keyword.text
+        decl = self.resolution.declarations.get((None, rest.target.name.text))
+        if decl is not None and decl.kind == "field" and len(steps) == 1 and keyword == "reaches":
+            outcome = evaluate.expression(condition.expr, file=self.file, sources=self.sources, env=self.env)
+            value = self._value(outcome)
+            cause = self._slice(condition.expr.span)
+            here = self._span_text(condition.expr.span)
+            args = {
+                "solver_name": F.Argument(F.Text(rest.target.name.text)),
+                "member": F.Argument(F.Text(steps[0])),
+                "target": F.Argument(value, cause, here),
+            }
+            return [self._watch_call(index, span, "watch_general", args, label)]
+        body = F.Reference("body", rest.target.name.text)
         if keyword in ("max", "min"):
             return [self._extremum(index, span, body, steps, keyword, label)]
         if keyword == "meets":

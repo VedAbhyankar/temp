@@ -353,12 +353,12 @@ footer {
       <div class="grid-2">
         <div class="card">
           <h3>CLI &amp; Python API</h3>
-          <pre><code>world compare-universe worlds/action/SPRING_PAIR.scene \
+          <pre><code>world compare-universe worlds/general/SPRING_PAIR.scene \
   --bend-at "0.4:A10.1=T + U"
 
 import physics_engine as pe
 diff = pe.compare_universes(
-    open("worlds/action/SPRING_PAIR.scene").read(),
+    open("worlds/general/SPRING_PAIR.scene").read(),
     scheduled_bends=[(0.4, "A10.1", "T + U")],
 )
 print(diff["answer_deltas"], diff["altered"]["events"])</code></pre>

@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs" / "language" / "stages.md"
 PROGRAM = "worlds/tier0/BALL_DROP.scene"
-ROD = "worlds/action/ROD_PENDULUM.scene"  # a world of the action's own rows, shown at the action stage
+ROD = "worlds/general/ROD_PENDULUM.scene"  # a world of the action's own rows, shown at the action stage
 LEX_LINES = 24
 
 STAGES = (

@@ -350,7 +350,7 @@ The Hubble-friction term 2 H ∂_t δ slows collapse from exponential to power-l
 :::
 
 ::: sim
-Verified `.scene` programs and pure-Python solvers supporting this chapter include `worlds/equations/LANE_EMDEN_N3.scene`, `worlds/equations/EHT_SHADOW_SCALING.scene`, `worlds/equations/GW170817_CHIRP.scene`, `worlds/equations/SAHA_HALF_IONISED.scene`, `worlds/equations/PEEBLES_RECOMBINATION.scene`, and the pure-Python 3 + 1 BSSN numerical relativity suite (`simulation/numrel/`, bridged through `simulation/solvers/spacetime_evolved.py`). Primary-source datasets live in `PLANCK_2018`, `SUN`, `SIRIUS_B`, `EHT_BLACK_HOLES`, `GW150914`, and `GW170817`.
+Verified `.scene` programs and pure-Python solvers supporting this chapter include `worlds/general/LANE_EMDEN_N3.scene`, `worlds/general/EHT_SHADOW_SCALING.scene`, `worlds/general/GW170817_CHIRP.scene`, `worlds/general/SAHA_HALF_IONISED.scene`, `worlds/general/PEEBLES_RECOMBINATION.scene`, and the pure-Python 3 + 1 BSSN numerical relativity suite (`simulation/numrel/`, bridged through `simulation/solvers/spacetime_evolved.py`). Primary-source datasets live in `PLANCK_2018`, `SUN`, `SIRIUS_B`, `EHT_BLACK_HOLES`, `GW150914`, and `GW170817`.
 :::
 
 From a blackbody furnace to the 2.725 K sky, and from a single hydrogen spectrum to the first three minutes of nuclear fusion, Part IX has followed the fundamental laws wherever they act alone or in clean pairs. Yet real matter—in solar flares, superconductors, laboratory qubits, and colliding black holes—rarely stays isolated or weakly coupled. Part X turns to four great arenas where collective behavior, environments, and strong-field horizons reshape those laws completely, beginning with the ionized plasmas that make up nearly all visible matter in the universe.

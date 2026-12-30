@@ -37,11 +37,11 @@ import physics_engine as pe
 
 pytestmark = pytest.mark.e2e
 
-LAB_DIR = ROOT / "worlds" / "pilots" / "university_lab"
+LAB_DIR = ROOT / "worlds" / "library" / "university_lab"
 LAB_SCENE = LAB_DIR / "LAB01_PENDULUM_SUBMISSION.scene"
 LAB_RUBRIC = LAB_DIR / "lab01_rubric.json"
-ROD_SCENE = ROOT / "worlds" / "action" / "ROD_PENDULUM.scene"
-KEPLER_SCENE = ROOT / "worlds" / "action" / "KEPLER_ORBIT.scene"
+ROD_SCENE = ROOT / "worlds" / "general" / "ROD_PENDULUM.scene"
+KEPLER_SCENE = ROOT / "worlds" / "general" / "KEPLER_ORBIT.scene"
 WHEEL_PATH = ROOT / "web" / "wasm" / "dist" / "physics_engine-0.2.0-py3-none-any.whl"
 
 

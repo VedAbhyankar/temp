@@ -28,7 +28,7 @@ from simulation.language.lowering import toolchain
 GOLDEN = ROOT / "tests" / "language" / "golden_link"
 FIXTURE = ROOT / "tests" / "language" / "fixtures" / "E706"
 BALL_DROP = ROOT / "worlds" / "tier0" / "BALL_DROP.scene"
-HUYGENS = ROOT / "worlds" / "examples" / "HUYGENS_SECOND.scene"
+HUYGENS = ROOT / "worlds" / "general" / "HUYGENS_SECOND.scene"
 
 
 def make_object(path: Path, file: str) -> dict:

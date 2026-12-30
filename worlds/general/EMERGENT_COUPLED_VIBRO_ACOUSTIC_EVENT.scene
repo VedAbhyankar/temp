@@ -1,0 +1,52 @@
+scene "Emergent Coupled Vibro-Acoustic Threshold Event"
+  description "Multi-physics two-way coupled 2D Navier-Cauchy elastodynamic plate driving a 2D FDTD acoustic duct with staggered CSG baffles and dual virtual microphones, solved dynamically with no fixed stop time until the unknown downstream arrival event triggers (watch arrival: MicFar.peak_pressure reaches 0.20, stop when arrival)."
+  no_evidence "first-principles coupled PDE unknown-threshold event simulation"
+
+tier 10
+axes 2
+step 5.0e-6 s
+
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 1.0
+  material aluminum
+  boundary free
+  shear_ratio 0.45
+
+acoustic_box Duct
+  nx 24
+  ny 24
+  sound_speed 343.0
+  length 1.0
+  amplitude 2.0
+  boundary rigid
+  damping 1.5
+  obstacle_sdf "baffle 0.5 0.0 0.5 0.58 0.06; baffle 0.72 0.42 0.72 1.0 0.06"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.12
+
+microphone MicNear
+  target Duct
+  x 0.30
+  y 0.50
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.85
+  y 0.50
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.20
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

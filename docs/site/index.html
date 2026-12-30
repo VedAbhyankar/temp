@@ -334,7 +334,7 @@ footer {
         <div class="stat"><span class="num">812</span><span class="lbl">Core engine modules (0 cycles)</span></div>
         <div class="stat"><span class="num">500</span><span class="lbl">Registered A&lt;tier&gt;.&lt;n&gt; assumptions</span></div>
         <div class="stat"><span class="num">122</span><span class="lbl">Cited empirical datasets</span></div>
-        <div class="stat"><span class="num">1087</span><span class="lbl">Standalone .scene worlds</span></div>
+        <div class="stat"><span class="num">1113</span><span class="lbl">Standalone .scene worlds</span></div>
         <div class="stat"><span class="num">114</span><span class="lbl">Compiler diagnostic codes</span></div>
         <div class="stat"><span class="num">40</span><span class="lbl">Volume I monograph chapters</span></div>
       </div>
@@ -485,17 +485,17 @@ footer {
           <pre><code>pip install -e .                 # pure stdlib core + world + physics-mcp
 pip install -e ".[viz,dev]"      # add PySide6 sandbox + pytest + black
 
-world check worlds/action/ROD_PENDULUM.scene
-world run worlds/action/ROD_PENDULUM.scene --backend emitted-py
-world sweep worlds/action/DAMPED_OSCILLATOR.scene --param step --values "0.004 s,0.002 s,0.001 s"
-world verify worlds/action/ROD_PENDULUM.scene --conservation
+world check worlds/general/ROD_PENDULUM.scene
+world run worlds/general/ROD_PENDULUM.scene --backend emitted-py
+world sweep worlds/general/DAMPED_OSCILLATOR.scene --param step --values "0.004 s,0.002 s,0.001 s"
+world verify worlds/general/ROD_PENDULUM.scene --conservation
 world serve                      # local browser workbench on :8765</code></pre>
         </div>
         <div class="card">
           <h3>Python Facade</h3>
           <pre><code>import physics_engine as pe
 
-res = pe.run_file("worlds/action/ROD_PENDULUM.scene")
+res = pe.run_file("worlds/general/ROD_PENDULUM.scene")
 print(res.stop, res.answers)
 
 fluid = pe.FluidProjection2D.taylor_green(32, 32, nu=0.01)

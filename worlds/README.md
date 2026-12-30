@@ -6,11 +6,12 @@ compiler is `simulation/language/`. The command line is `tools/world.py`.
 | Folder | Contents |
 |---|---|
 | `tier0/` to `tier7/` | The programs of the presets of Tiers 0 to 7. `tools/language_parity.py` compares each program with its preset, call by call and reading by reading. |
-| `examples/` | Examples of the language, such as `BALL_DROP.scene` and `LAUNCH_45.scene`. |
-| `action/` | Worlds written as an action (`docs/project/plans/action_language.md`): a rod pendulum, a bead on a turning hoop, a Kepler orbit, a damped oscillator, and alternate universes. `world.py principles FILE` reports what each conserves. |
-| `ideal/` | Worlds of the ideal parts (`docs/project/plans/action_language.md`, section 8): each ideal part in a world, and its resolved form in a second. `world.py theory --verify FILE` runs the resolved form and measures the error that the idealization makes. |
-| `films/` | Programs with a film. `world.py render FILE --out DIR` renders them. |
+| `general/` | All general solver worlds: action, fields, equations, emergent multi-physics, frontier benchmarks, collisions, worked textbook problems, and examples. |
+| `films/` | Cinema flagship worlds and multi-act film programs. `tools/world.py render FILE --out DIR` renders them. |
+| `book/` | Worlds backing monograph chapters and the quantum mechanics series. |
+| `library/` | Ideal-part verification worlds, benchmark pilots, and `university_lab/` grading rubrics. |
 | `parts/` | Parts that programs include. `scene.lock` holds the hash of each part. Run `world.py pin` after you change a part. |
+| `numrel/` | Numerical relativity scripts and diagnostic fixtures. |
 
 Each program must pass `python tools/world.py build --no-write FILE`. The plan of the worlds is
 `docs/project/plans/worlds.md`.

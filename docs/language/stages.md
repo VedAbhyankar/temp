@@ -176,7 +176,7 @@ subsystems
   none
 ```
 
-The same stage on `worlds/action/ROD_PENDULUM.scene`. A rod holds the bob, so the world keeps one angle:
+The same stage on `worlds/general/ROD_PENDULUM.scene`. A rod holds the bob, so the world keeps one angle:
 
 ```scene
 scene "A pendulum made by a rod"
@@ -202,7 +202,7 @@ watch turn: Bob.v.x reaches 0 m/s
 stop when turn
 ```
 
-`python tools/world.py stage action worlds/action/ROD_PENDULUM.scene`:
+`python tools/world.py stage action worlds/general/ROD_PENDULUM.scene`:
 
 ```text
 theory

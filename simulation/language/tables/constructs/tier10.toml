@@ -2,7 +2,7 @@
 # dissipation, subsystem, idealization). A row lives in the file of the earliest tier it needs (D28).
 #
 # Removed 2026-12-25 (docs/language/design_review.md, D12): `system <name> <kind>` (its twelve kinds are the programs of
-# worlds/action/catalog/, written in the action's rows, each included as a part), and `twin`, `phase_cloud` and
+# worlds/general/, written in the action's rows, each included as a part), and `twin`, `phase_cloud` and
 # `section`, which no program used. A twin is a second world with an offset start; a phase cloud is N such starts; a
 # Poincare section is a watch on a coordinate's crossing. The watch of arrival (W3, A9.22) is a statement with no row:
 # its lowering stands in lower.py (phase 5).

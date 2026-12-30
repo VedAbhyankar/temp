@@ -187,7 +187,7 @@ Because wave speed depends on local density and field strength, steep finite-amp
 ## Collective plasma behavior in context {#sec:plasma-close}
 
 ::: sim
-Pure-Python plasma solvers `MHD1D` and `VlasovPoisson1D` live in `simulation/solvers/plasma.py`. Run `worlds/frontier/FRONTIER_PLASMA_MHD_ALFVEN.scene` to verify Alfvén wave energy conservation and resistive decay, `worlds/frontier/FRONTIER_PLASMA_MHD_BRIO_WU.scene` for the conservative Riemann shock tube, and `worlds/frontier/FRONTIER_VLASOV_LANDAU_DAMPING.scene` for kinetic Landau damping in 1D1V phase space.
+Pure-Python plasma solvers `MHD1D` and `VlasovPoisson1D` live in `simulation/solvers/plasma.py`. Run `worlds/general/FRONTIER_PLASMA_MHD_ALFVEN.scene` to verify Alfvén wave energy conservation and resistive decay, `worlds/general/FRONTIER_PLASMA_MHD_BRIO_WU.scene` for the conservative Riemann shock tube, and `worlds/general/FRONTIER_VLASOV_LANDAU_DAMPING.scene` for kinetic Landau damping in 1D1V phase space.
 :::
 
 From Hale's sunspot doublets to Malmberg's plasma echoes and Alfvén's magnetic waves, ionized matter demonstrates a recurring theme of modern physics: microscopic laws remain simple and reversible, yet long-range coupling across millions of bodies breeds collective modes, effective damping, and sharp shocks invisible to any single-particle trajectory. When the same collective question moves from a tenuous gas to a dense, cold crystal—where 10²³ atoms sit in periodic order and electrons obey Pauli exclusion—emergent laws grow sharper still, forcing physics to confront how macroscopic phases change abruptly at critical points. Chapter 40 takes up that crystalline and statistical frontier.

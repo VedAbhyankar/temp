@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_world_exec_lorenz_ode_bundle():
     """Turnkey `solve_and_bundle` solves the Lorenz ODE and writes CSV, phase SVG, player HTML, and JSON."""
-    src = (ROOT / "worlds/frontier/FRONTIER_LORENZ_ATTRACTOR.scene").read_text(encoding="utf-8")
+    src = (ROOT / "worlds/general/FRONTIER_LORENZ_ATTRACTOR.scene").read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory() as tmp:
         manifest = pe.solve_and_bundle(src, tmp, file="FRONTIER_LORENZ_ATTRACTOR.scene", video=False)
         assert manifest["ok"] is True
@@ -40,14 +40,14 @@ def test_world_exec_fault_still_emits_diagnostic_phase_svg():
 
 
 def test_frontier_analytic_benchmarks():
-    """Spot-check exact analytical benchmarks in `worlds/frontier/`: Lane-Emden n=1 and Tsiolkovsky rocket."""
-    le_src = (ROOT / "worlds/frontier/FRONTIER_LANE_EMDEN_N1_POLYTROPE.scene").read_text(encoding="utf-8")
+    """Spot-check exact analytical benchmarks in `worlds/general/`: Lane-Emden n=1 and Tsiolkovsky rocket."""
+    le_src = (ROOT / "worlds/general/FRONTIER_LANE_EMDEN_N1_POLYTROPE.scene").read_text(encoding="utf-8")
     le = pe.run_scene(le_src)
     assert le.ok
     vals = {a["name"]: a["value"]["value"] for a in le.answers}
     assert abs(vals["surface_xi1"] - vals["exact_pi"]) < 1e-6
 
-    rk_src = (ROOT / "worlds/frontier/FRONTIER_TSIOLKOVSKY_ROCKET_ODE.scene").read_text(encoding="utf-8")
+    rk_src = (ROOT / "worlds/general/FRONTIER_TSIOLKOVSKY_ROCKET_ODE.scene").read_text(encoding="utf-8")
     rk = pe.run_scene(rk_src)
     assert rk.ok
     rvals = {a["name"]: a["value"]["value"] for a in rk.answers}
@@ -57,12 +57,12 @@ def test_frontier_analytic_benchmarks():
 def test_all_newly_wired_general_solvers_in_scene_language():
     """Verify 100% solver wiring: Navier-Stokes, Acoustics2D, Dirac1D, Helium HF, QCD RG, BSSN, and SU(3)."""
     targets = [
-        ("worlds/frontier/FRONTIER_NAVIER_STOKES_CAVITY.scene", "cavity_divergence", lambda v: abs(v) < 1e-6),
-        ("worlds/frontier/FRONTIER_ACOUSTIC_CAVITY_2D.scene", "probe_p", lambda v: abs(v) > 1e-3),
-        ("worlds/frontier/FRONTIER_DIRAC_KLEIN_STEP.scene", "spinor_norm", lambda v: abs(v - 1.0) < 1e-4),
-        ("worlds/frontier/FRONTIER_HELIUM_HARTREE_FOCK.scene", "total_energy_Ha", lambda v: -2.90 < v < -2.75),
-        ("worlds/frontier/FRONTIER_QCD_RG_RUNNING.scene", "alpha_s_1TeV", lambda v: 0.080 < v < 0.095),
-        ("worlds/frontier/FRONTIER_BSSN_BLACK_HOLE_PUNCTURE.scene", "ham_l2", lambda v: 0.0 <= v < 0.1),
+        ("worlds/general/FRONTIER_NAVIER_STOKES_CAVITY.scene", "cavity_divergence", lambda v: abs(v) < 1e-6),
+        ("worlds/general/FRONTIER_ACOUSTIC_CAVITY_2D.scene", "probe_p", lambda v: abs(v) > 1e-3),
+        ("worlds/general/FRONTIER_DIRAC_KLEIN_STEP.scene", "spinor_norm", lambda v: abs(v - 1.0) < 1e-4),
+        ("worlds/general/FRONTIER_HELIUM_HARTREE_FOCK.scene", "total_energy_Ha", lambda v: -2.90 < v < -2.75),
+        ("worlds/general/FRONTIER_QCD_RG_RUNNING.scene", "alpha_s_1TeV", lambda v: 0.080 < v < 0.095),
+        ("worlds/general/FRONTIER_BSSN_BLACK_HOLE_PUNCTURE.scene", "ham_l2", lambda v: 0.0 <= v < 0.1),
     ]
     for rel, key, check in targets:
         src = (ROOT / rel).read_text(encoding="utf-8")
@@ -73,6 +73,6 @@ def test_all_newly_wired_general_solvers_in_scene_language():
         ph = pe.phase_svg(src, file=rel)
         assert ph["ok"] and ph["panels"] >= 1
 
-    su3_src = (ROOT / "worlds/frontier/FRONTIER_SU3_LATTICE_PLAQUETTE.scene").read_text(encoding="utf-8")
+    su3_src = (ROOT / "worlds/general/FRONTIER_SU3_LATTICE_PLAQUETTE.scene").read_text(encoding="utf-8")
     su3 = pe.run_scene(su3_src, file="su3.scene")
     assert su3.ok and 0.2 < su3.answers[0]["value"]["value"] < 0.8

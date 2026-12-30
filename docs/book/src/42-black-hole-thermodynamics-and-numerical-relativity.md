@@ -141,7 +141,7 @@ Despite radiating away nearly 5% of its total rest mass-energy, the merged horiz
 :::
 
 ::: sim
-The pure-Python 3 + 1 BSSN numerical relativity kernel (`bssn_core.py`, `punctures.py`, `horizons.py`, `hydro.py`) lives in `simulation/numrel/` and `simulation/solvers/spacetime_evolved.py`. Run `worlds/frontier/FRONTIER_BSSN_BLACK_HOLE_PUNCTURE.scene` to evolve a 3 + 1 Schwarzschild moving puncture directly and verify both smooth lapse collapse α_min under 1 + log slicing and bounded Hamiltonian constraint norms.
+The pure-Python 3 + 1 BSSN numerical relativity kernel (`bssn_core.py`, `punctures.py`, `horizons.py`, `hydro.py`) lives in `simulation/numrel/` and `simulation/solvers/spacetime_evolved.py`. Run `worlds/general/FRONTIER_BSSN_BLACK_HOLE_PUNCTURE.scene` to evolve a 3 + 1 Schwarzschild moving puncture directly and verify both smooth lapse collapse α_min under 1 + log slicing and bounded Hamiltonian constraint norms.
 :::
 
 Here the numbered chapters conclude, having travelled from a Babylonian approximation to √2 through Newton's laws, Maxwell's fields, Einstein's curved spacetime, quantum mechanics, the Standard Model, plasmas, critical phenomena, decoherence, and colliding event horizons. What remains is not a victory lap, but an honest map of the blank edges where today's equations break down—the questions that open the Epilogue.
@@ -167,7 +167,7 @@ Initial total area is A_i = 2 (16π G² M² / c⁴) = 32π G² M² / c⁴. Final
 :::
 
 ::: problem ch42-p4 computational
-Run `worlds/frontier/FRONTIER_BSSN_BLACK_HOLE_PUNCTURE.scene` and confirm that the minimum lapse α_min drops smoothly from its initial slice value under 1 + log slicing while the L2 norm of the Hamiltonian constraint remains bounded.
+Run `worlds/general/FRONTIER_BSSN_BLACK_HOLE_PUNCTURE.scene` and confirm that the minimum lapse α_min drops smoothly from its initial slice value under 1 + log slicing while the L2 norm of the Hamiltonian constraint remains bounded.
 ::: shows
 Under 1 + log slicing, ∂_t α = −2 α K drives α_min smoothly downward near the puncture, avoiding the r = 0 singularity while the BSSN conformal constraint stays stable.
 :::

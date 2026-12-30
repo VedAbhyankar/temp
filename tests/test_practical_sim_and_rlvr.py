@@ -257,7 +257,7 @@ def test_training_corpus_exporter_and_docs_portal_fresh(tmp_path: Path):
 
 
 def test_sdk_reference_steps_watches_and_emitted_horizon_handling():
-    pend = pe.run_file(Path("worlds/action/ROD_PENDULUM.scene"))
+    pend = pe.run_file(Path("worlds/general/ROD_PENDULUM.scene"))
     assert pend.ok
     assert pend.steps == 1030
     assert "turn" in pend.watches and len(pend.watches["turn"]) == 1

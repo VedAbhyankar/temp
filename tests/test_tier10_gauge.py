@@ -46,8 +46,8 @@ def test_the_language_samples_u1_on_a_torus():
     from simulation.language.analysis import answers
     from simulation.language import pipeline
     from simulation.language.analysis import run as language_run
-    source = (ROOT / "worlds" / "fields" / "U1_PLAQUETTE.scene").read_text()
-    checked = pipeline.check(source, file="U1_PLAQUETTE.scene", folder=ROOT / "worlds" / "fields")
+    source = (ROOT / "worlds" / "general" / "U1_PLAQUETTE.scene").read_text()
+    checked = pipeline.check(source, file="U1_PLAQUETTE.scene", folder=ROOT / "worlds" / "general")
     assert not checked.errors, checked.errors
     result = language_run.run(checked.form)
     assert result.ok, result.errors

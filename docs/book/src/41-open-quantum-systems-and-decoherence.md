@@ -150,7 +150,7 @@ Because both basis states inside each error subspace share the identical syndrom
 :::
 
 ::: sim
-The arbitrary-dimension pure-Python GKSL solver `LindbladSolver` lives in `simulation/solvers/lindblad.py`. Run `worlds/frontier/FRONTIER_LINDBLAD_QUBIT_DECOHERENCE.scene` to verify exact trace preservation (|Tr ρ − 1| < 10⁻¹²), purity decay, von Neumann entropy growth, and Bloch-sphere evolution across arbitrary relaxation, dephasing, and Rabi drive regimes.
+The arbitrary-dimension pure-Python GKSL solver `LindbladSolver` lives in `simulation/solvers/lindblad.py`. Run `worlds/general/FRONTIER_LINDBLAD_QUBIT_DECOHERENCE.scene` to verify exact trace preservation (|Tr ρ − 1| < 10⁻¹²), purity decay, von Neumann entropy growth, and Bloch-sphere evolution across arbitrary relaxation, dephasing, and Rabi drive regimes.
 :::
 
 Equation {{num:eq:cat-dec}} explains the classical appearance of the macroscopic world without adding any ad-hoc collapse postulate to Schrödinger's equation: environmental entanglement acts selectively, destroying superpositions between macroscopically distinct states while leaving classical pointer states intact, while stabilizer codes prove that coherence can nonetheless be defended arbitrarily long below the physical error threshold.
@@ -178,7 +178,7 @@ For the cavity cat state, t_dec = 1.0 ms / 10 = 100 μs (directly observable wit
 :::
 
 ::: problem ch41-p4 computational
-Run `worlds/frontier/FRONTIER_LINDBLAD_QUBIT_DECOHERENCE.scene` with `drive 0.0` and verify that the extracted decay rate of √(s_x² + s_y²) matches ½ γ_relax + γ_dephase to four significant digits.
+Run `worlds/general/FRONTIER_LINDBLAD_QUBIT_DECOHERENCE.scene` with `drive 0.0` and verify that the extracted decay rate of √(s_x² + s_y²) matches ½ γ_relax + γ_dephase to four significant digits.
 ::: shows
 With `drive = 0`, the exact envelope decays as exp(−(0.5 * gamma_relax + gamma_dephase) * t), matching `LindbladSolver`'s RK4 step to 10⁻⁸ or better at small Δt.
 :::

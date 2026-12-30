@@ -663,13 +663,13 @@ def _draw_dark_title_card(size: tuple[int, int], title: str, subtitle: str | Non
     p.setBrush(Qt.BrushStyle.NoBrush)
     p.setPen(QColor(244, 247, 252))
     p.setFont(theme.sans(68 * s, weight=theme.QFont.Weight.DemiBold))
-    p.drawText(QRectF(left, 0.40 * height, 0.81 * width, 160 * s), Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap, title)
+    p.drawText(QRectF(left, 0.39 * height, 0.81 * width, 190 * s), Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap, title)
     p.setPen(QPen(QColor(56, 189, 248), 5 * s, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-    p.drawLine(QPointF(left, 0.56 * height), QPointF(left + 150 * s, 0.56 * height))
+    p.drawLine(QPointF(left, 0.60 * height), QPointF(left + 150 * s, 0.60 * height))
     if subtitle:
         p.setPen(QColor(175, 190, 212))
         p.setFont(theme.sans(28 * s))
-        p.drawText(QRectF(left, 0.60 * height, 0.72 * width, 120 * s), Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap, subtitle)
+        p.drawText(QRectF(left, 0.635 * height, 0.72 * width, 120 * s), Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap, subtitle)
     p.end()
     return img
 

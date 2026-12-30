@@ -105,9 +105,9 @@ def test_workbench_http_and_mcp_new_endpoints():
     assert aspace["ok"] and aspace["counts"]["total"] >= 660
     assert aspace["counts"]["bendable"] >= 42
 
-    pend = Path("worlds/action/ROD_PENDULUM.scene").read_text(encoding="utf-8")
+    pend = Path("worlds/general/ROD_PENDULUM.scene").read_text(encoding="utf-8")
     status, _, body = dispatch_request(
-        "POST", "/api/phase", json.dumps({"source": pend, "file": "worlds/action/ROD_PENDULUM.scene"}).encode()
+        "POST", "/api/phase", json.dumps({"source": pend, "file": "worlds/general/ROD_PENDULUM.scene"}).encode()
     )
     assert status == 200
     ph = json.loads(body)
@@ -121,20 +121,20 @@ def test_workbench_http_and_mcp_new_endpoints():
 
 def test_new_unsolved_tier_and_dataset_worlds_run():
     paths = (
-        "worlds/equations/QCD_ALPHA_S_RUNNING.scene",
-        "worlds/equations/QED_ALPHA_RUNNING.scene",
-        "worlds/equations/ELECTROWEAK_HIGGS_COUPLING.scene",
-        "worlds/equations/PAULI_LARMOR_PRECESSION.scene",
-        "worlds/equations/HYDROGEN_RADIAL_SHOOTING.scene",
-        "worlds/equations/GW170817_CHIRP.scene",
-        "worlds/equations/EHT_SHADOW_SCALING.scene",
-        "worlds/equations/BEC_CONDENSATE_FRACTION.scene",
-        "worlds/equations/QUANTUM_HALL_PLATEAUS.scene",
-        "worlds/equations/STERN_GERLACH_DEFLECTION.scene",
-        "worlds/equations/LAMB_SHIFT_PROTON_RADIUS.scene",
-        "worlds/equations/HE4_LAMBDA_SCALING.scene",
-        "worlds/fields/CASIMIR_VACUUM_MODES.scene",
-        "worlds/fields/RELATIVISTIC_KG_PACKET.scene",
+        "worlds/general/QCD_ALPHA_S_RUNNING.scene",
+        "worlds/general/QED_ALPHA_RUNNING.scene",
+        "worlds/general/ELECTROWEAK_HIGGS_COUPLING.scene",
+        "worlds/general/PAULI_LARMOR_PRECESSION.scene",
+        "worlds/general/HYDROGEN_RADIAL_SHOOTING.scene",
+        "worlds/general/GW170817_CHIRP.scene",
+        "worlds/general/EHT_SHADOW_SCALING.scene",
+        "worlds/general/BEC_CONDENSATE_FRACTION.scene",
+        "worlds/general/QUANTUM_HALL_PLATEAUS.scene",
+        "worlds/general/STERN_GERLACH_DEFLECTION.scene",
+        "worlds/general/LAMB_SHIFT_PROTON_RADIUS.scene",
+        "worlds/general/HE4_LAMBDA_SCALING.scene",
+        "worlds/general/CASIMIR_VACUUM_MODES.scene",
+        "worlds/general/RELATIVISTIC_KG_PACKET.scene",
     )
     for rel in paths:
         res = pe.run_file(Path(rel))

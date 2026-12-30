@@ -275,6 +275,7 @@ class Scene(
         self._refusals = []  # (watch, IndeterminateError) the calculator met, for the window to show (A0.11)
         self._occurrences = {}
         self._action_watches = []  # A10.14: watches on the parts of an action world (simulation/mechanics/action_watches.py)
+        self._general_watches = []  # threshold watches on general continuum solvers (`fluid_box`, `acoustic_box`, `microphone`, etc.)
         self._calculator_moments = {}
         self._stop = None
         self._rests = []  # (object id, watch): the body comes to rest where the watch fires (rest_when)
@@ -1670,7 +1671,7 @@ class Scene(
             bodies = self._world_bodies()
             self._world = world_module.World(
                 [o.particle for o in bodies], self._law(), self._free_integrator(),
-                seed=not self._joined,  # A4.9: a joined World holds its ranges unseeded
+                seed=(not self._joined) and self._at_start(),  # A4.9/A5.23: joined or mid-run rebuilt World holds ranges unseeded
             )  # (contact_in_step.md, item 7): each kick one curvature a law input, not m^2 / 2
             self._world.estimates = not self.figure_only
         return self._world
@@ -3454,8 +3455,64 @@ class Scene(
         self._stop = require(time, SECOND, "a stopping time")
         logger.info("stop_at_time: %s", time)
 
+    def watch_general(self, solver_name, member, target):
+        """Watch when a general solver's named reading (`solver.reading(name, member)`) crosses `target`."""
+        t_val = float(target.value) if hasattr(target, "value") else float(target)
+        gs = self._general_solvers.get(solver_name)
+        prev = None
+        if gs is not None and hasattr(gs, "reading"):
+            q0 = gs.reading(solver_name, member)
+            if q0 is not None:
+                prev = float(q0.value) if hasattr(q0, "value") else float(q0)
+        watch = Watch(f"general:{solver_name}.{member}", [solver_name], Quantity(t_val, DIMENSIONLESS), None)
+        self._general_watches.append({"watch": watch, "solver": solver_name, "member": member, "target": t_val, "prev": prev})
+        self._occurrences[watch] = []
+        logger.info("watch_general: %s.%s reaches %g", solver_name, member, t_val)
+        return watch
+
+    def _general_watch_step(self, before_t):
+        noticed = []
+        t_now = float(self._time.value)
+        t_bef = float(before_t.value)
+        for entry in self._general_watches:
+            gs = self._general_solvers.get(entry["solver"])
+            if gs is None or not hasattr(gs, "reading"):
+                continue
+            q_now = gs.reading(entry["solver"], entry["member"])
+            if q_now is None:
+                continue
+            val = float(q_now.value) if hasattr(q_now, "value") else float(q_now)
+            prev = entry["prev"]
+            target = entry["target"]
+            entry["prev"] = val
+            if prev is None:
+                continue
+            d0, d1 = prev - target, val - target
+            if (d0 == 0.0) or (d0 < 0.0 <= d1) or (d0 > 0.0 >= d1):
+                frac = 0.0 if (val == prev) else max(0.0, min(1.0, (target - prev) / (val - prev)))
+                t_cross = t_bef + frac * (t_now - t_bef)
+                half_w = max(0.5 * abs(t_now - t_bef), 1e-12)
+                win = Quantity(t_cross, SECOND, radius=half_w)
+                came_from = -1 if d0 < 0.0 else (1 if d0 > 0.0 else 0)
+                num = len(self._occurrences[entry["watch"]]) + 1
+                occ = Occurrence(
+                    entry["watch"],
+                    num,
+                    self._time,
+                    {entry["solver"]: val},
+                    came_from,
+                )
+                occ.window_start = before_t
+                occ.window = win
+                occ.value = Quantity(target, DIMENSIONLESS)
+                occ.validated = None
+                occ.reason = "general solver threshold crossing"
+                self._occurrences[entry["watch"]].append(occ)
+                noticed.append(occ)
+        return noticed
+
     def stop_when(self, watch):
-        if watch not in self._watches and watch not in self._action_watches:
+        if watch not in self._watches and watch not in self._action_watches and not any(e["watch"] is watch for e in self._general_watches):
             raise ValueError(f"{watch} is not one of this scene's watches")
         self._stop = watch
         logger.info("stop_when: %s", watch)
@@ -3725,6 +3782,8 @@ class Scene(
                     for gs in self._general_solvers.values():
                         gs.advance(self._time.value)
                 acted = self._action_watch_step(starts) if self._action_watches else []
+                if self._general_watches:
+                    acted = acted + self._general_watch_step(before)
             if not aristotle:  # A2.3: Aristotle's step bounds its own weight's change
                 self._bound_planet_model(planet_bodies, was, world)
             noticed = self._watch_step(before)

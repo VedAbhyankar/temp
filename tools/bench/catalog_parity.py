@@ -1,10 +1,10 @@
 """Each catalogue system written with the action's rows, against the catalogue's own run (decision A8.7).
 
-    python tools/bench/catalog_parity.py               every program of worlds/action/catalog/
+    python tools/bench/catalog_parity.py               every program of worlds/general/
     python tools/bench/catalog_parity.py PENDULUM      one program, by its key
     python tools/bench/catalog_parity.py FOUCAULT_PANTHEON   a preset (PRESETS): its program in the corpus, its own run
 
-A program of worlds/action/catalog/ writes one system of physics/analytical/catalog.py (KINDS) with the rows
+A program of worlds/general/ writes one system of physics/analytical/catalog.py (KINDS) with the rows
 `coordinate`, `particle`, `potential`, `lagrangian` and `hamiltonian`. The tool runs the program to its stop. It then
 makes the catalogue's system of the same kind on a fresh Scene, with the program's start, integrator, substep, step
 and stop, and runs it. It compares the coordinates q and the momenta p at the stop.
@@ -29,7 +29,7 @@ from simulation.language import pipeline  # noqa: E402
 from simulation.language.analysis import run as language_run
 from simulation.scene import Quantity, Scene  # noqa: E402  (tools/ reads simulation/)
 
-FOLDER = ROOT / "worlds" / "action" / "catalog"
+FOLDER = ROOT / "worlds" / "general"
 # the program's key -> (the catalogue's kind, its parameters, the planet the catalogue system stands on)
 KINDS = {
     "PENDULUM": ("pendulum", {}),

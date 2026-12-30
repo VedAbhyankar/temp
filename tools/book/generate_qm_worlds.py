@@ -14,7 +14,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / "worlds" / "qm_series"
+OUT_DIR = ROOT / "worlds" / "book"
 
 
 def build_qm_catalog() -> dict[str, str]:

@@ -56,13 +56,21 @@ ask pk = Plate.peak
 @pytest.mark.parametrize(
     "block,marker",
     [
-        ("acoustic_box Room\n  nx 16\n  ny 16\n  sound_speed 343.0\n  length 1.0", "acoustic-fdtd-mpi"),
+        (
+            "acoustic_box Room\n  nx 16\n  ny 16\n  sound_speed 343.0\n  length 1.0",
+            "acoustic-fdtd-mpi",
+        ),
         ("fluid_box Cav\n  nx 16\n  ny 16\n  viscosity 0.01\n  lid_speed 1.0", "fluid-chorin-mpi"),
         ("maxwell_fdtd Wave\n  nx 16\n  ny 16\n  nz 1\n  eps_r 2.0", "maxwell-yee-mpi"),
-        ("elastic_solid Slab\n  nx 16\n  ny 16\n  density 2700.0\n  lame_lambda 5.0e10\n  lame_mu 2.6e10", "elastic-ps-mpi"),
+        (
+            "elastic_solid Slab\n  nx 16\n  ny 16\n  density 2700.0\n  lame_lambda 5.0e10\n  lame_mu 2.6e10",
+            "elastic-ps-mpi",
+        ),
     ],
 )
-def test_emit_c_mpi_all_pde_kinds(block: str, marker: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_emit_c_mpi_all_pde_kinds(
+    block: str, marker: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     src = f"""
 scene "MPI Test"
 tier 10
@@ -148,7 +156,9 @@ ask pk = Slab.peak
 def test_export_obj_and_usda_scene(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     mesh = DelaunayMesh2D.rectangle(5, 5, lx=1.0, ly=1.0)
     z_vals = [x * (1.0 - x) * y * (1.0 - y) for x, y in mesh.nodes]
-    obj_path = pe.export_obj_mesh(mesh.nodes, mesh.triangles, tmp_path / "plate.obj", z_values=z_vals)
+    obj_path = pe.export_obj_mesh(
+        mesh.nodes, mesh.triangles, tmp_path / "plate.obj", z_values=z_vals
+    )
     obj_lines = obj_path.read_text(encoding="utf-8").splitlines()
     v_lines = [ln for ln in obj_lines if ln.startswith("v ")]
     f_lines = [ln for ln in obj_lines if ln.startswith("f ")]
@@ -157,7 +167,7 @@ def test_export_obj_and_usda_scene(tmp_path: Path, capsys: pytest.CaptureFixture
     assert all(min(int(tok) for tok in ln.split()[1:]) >= 1 for ln in f_lines)
 
     # Particle/body USD export
-    pend_src = Path("worlds/action/catalog/pendulum.scene").read_text(encoding="utf-8")
+    pend_src = Path("worlds/general/PENDULUM.scene").read_text(encoding="utf-8")
     usd_body = pe.export_usda_scene(pend_src, tmp_path / "pendulum.usda", max_frames=24)
     assert usd_body["ok"], usd_body
     text_body = (tmp_path / "pendulum.usda").read_text(encoding="utf-8")
@@ -247,12 +257,26 @@ def test_high_re_smagorinsky_les_vs_laminar() -> None:
             u_init.append(math.sin(2.0 * math.pi * x) * math.cos(2.0 * math.pi * y))
             v_init.append(-math.cos(2.0 * math.pi * x) * math.sin(2.0 * math.pi * y))
     lam = FluidProjection2D(
-        nx=nx, ny=ny, Lx=1.0, Ly=1.0, nu=nu_5000, boundary="periodic",
-        u=list(u_init), v=list(v_init), smagorinsky_cs=0.0,
+        nx=nx,
+        ny=ny,
+        Lx=1.0,
+        Ly=1.0,
+        nu=nu_5000,
+        boundary="periodic",
+        u=list(u_init),
+        v=list(v_init),
+        smagorinsky_cs=0.0,
     )
     les = FluidProjection2D(
-        nx=nx, ny=ny, Lx=1.0, Ly=1.0, nu=nu_5000, boundary="periodic",
-        u=list(u_init), v=list(v_init), smagorinsky_cs=0.17,
+        nx=nx,
+        ny=ny,
+        Lx=1.0,
+        Ly=1.0,
+        nu=nu_5000,
+        boundary="periodic",
+        u=list(u_init),
+        v=list(v_init),
+        smagorinsky_cs=0.17,
     )
     ke0 = lam.kinetic_energy()
     for _ in range(12):
@@ -269,7 +293,7 @@ def test_high_re_smagorinsky_les_vs_laminar() -> None:
 
 
 def test_emergent_two_field_three_body_and_c_bundle(tmp_path: Path) -> None:
-    src_path = Path("worlds/frontier/EMERGENT_TWO_FIELD_THREE_BODY_CHAOS.scene")
+    src_path = Path("worlds/general/EMERGENT_TWO_FIELD_THREE_BODY_CHAOS.scene")
     src = src_path.read_text(encoding="utf-8")
     out_emergent = tmp_path / "emergent"
     bundle = pe.solve_and_bundle(src, out_emergent, file=str(src_path), video=False, verbose=True)
@@ -301,7 +325,9 @@ fem_domain Plate
 ask pk = Plate.peak
 """
     out_fem = tmp_path / "fem_bundle"
-    f_bundle = pe.solve_and_bundle(fem_src, out_fem, file="fem_bundle.scene", video=False, verbose=True)
+    f_bundle = pe.solve_and_bundle(
+        fem_src, out_fem, file="fem_bundle.scene", video=False, verbose=True
+    )
     assert f_bundle["ok"], f_bundle
     c_file = out_fem / "07_emitted.c"
     assert c_file.is_file()
@@ -447,16 +473,21 @@ ask pk = Mic.peak_pressure
     assert "Governing Formulation" in html_txt
 
     # Bundle video_input.json contains fem_mesh / field_anim with solid_mask + real MP4
-    fb = pe.solve_and_bundle(fem_src, tmp_path / "fem_b", file="fem.scene", video=True, fps=12, size="320x180")
+    fb = pe.solve_and_bundle(
+        fem_src, tmp_path / "fem_b", file="fem.scene", video=True, fps=12, size="320x180"
+    )
     assert fb["ok"], fb
     import json
+
     vin_fem = json.loads((tmp_path / "fem_b" / "video_input.json").read_text(encoding="utf-8"))
     assert vin_fem["fem_mesh"] is not None
     assert len(vin_fem["fem_mesh"]["triangles"]) > 10
     assert (tmp_path / "fem_b" / "film.mp4").is_file()
     assert (tmp_path / "fem_b" / "film.mp4").stat().st_size > 1000
 
-    flb = pe.solve_and_bundle(fluid_src, tmp_path / "fluid_b", file="fluid.scene", video=True, fps=12, size="320x180")
+    flb = pe.solve_and_bundle(
+        fluid_src, tmp_path / "fluid_b", file="fluid.scene", video=True, fps=12, size="320x180"
+    )
     assert flb["ok"], flb
     vin_fl = json.loads((tmp_path / "fluid_b" / "video_input.json").read_text(encoding="utf-8"))
     assert vin_fl["field_anim"] is not None
@@ -467,12 +498,12 @@ ask pk = Mic.peak_pressure
 
     # All 6 EMERGENT_*.scene worlds compile, run, pass phase_svg and inspect_principles
     for wpath in (
-        "worlds/frontier/EMERGENT_TWO_FIELD_THREE_BODY_CHAOS.scene",
-        "worlds/frontier/EMERGENT_GRAY_SCOTT_TURING_2D.scene",
-        "worlds/frontier/EMERGENT_NONLINEAR_KINK_BREATHER_SCATTERING.scene",
-        "worlds/frontier/EMERGENT_VIBRO_ELASTIC_ACOUSTIC_CAVITY.scene",
-        "worlds/frontier/EMERGENT_MAXWELL_DRUDE_PHOTONIC_RESONATOR.scene",
-        "worlds/frontier/EMERGENT_THREE_BODY_GRAVITATIONAL_CHOREOGRAPHY.scene",
+        "worlds/general/EMERGENT_TWO_FIELD_THREE_BODY_CHAOS.scene",
+        "worlds/general/EMERGENT_GRAY_SCOTT_TURING_2D.scene",
+        "worlds/general/EMERGENT_NONLINEAR_KINK_BREATHER_SCATTERING.scene",
+        "worlds/general/EMERGENT_VIBRO_ELASTIC_ACOUSTIC_CAVITY.scene",
+        "worlds/general/EMERGENT_MAXWELL_DRUDE_PHOTONIC_RESONATOR.scene",
+        "worlds/general/EMERGENT_THREE_BODY_GRAVITATIONAL_CHOREOGRAPHY.scene",
     ):
         p = Path(wpath)
         wsrc = p.read_text(encoding="utf-8")
@@ -542,3 +573,51 @@ ask e = Room.energy
         e_c = r_c.observables["energy"]["value"]
         assert abs(e_ref - e_c) / max(1e-12, abs(e_ref)) < 1e-11
 
+
+def test_staggered_mac_fluid_c99_parity_and_general_watch_events() -> None:
+    import shutil
+
+    from simulation.api import sdk
+
+    # 1. Staggered MAC RK2 + Jacobi-PCG C99 fluid matches Python reference to < 1e-12
+    if shutil.which("cc") or shutil.which("clang") or shutil.which("gcc"):
+        fluid_sc = """
+scene "Fluid MAC C99 Parity"
+tier 10
+axes 2
+step 0.01 s
+stop at 0.2 s
+fluid_box Cavity
+  nx 16
+  ny 16
+  length 1.0
+  viscosity 0.01
+  lid_speed 1.0
+ask ke = Cavity.energy
+"""
+        r_ref = sdk.run_scene(fluid_sc, backend="reference")
+        r_c = sdk.run_scene(fluid_sc, backend="c99")
+        assert r_ref.ok and r_c.ok
+        ke_ref = r_ref.answers[0]["value"]
+        if isinstance(ke_ref, dict):
+            ke_ref = ke_ref["value"]
+        ke_c = r_c.observables["energy"]["value"]
+        assert abs(ke_ref - ke_c) / max(1e-12, abs(ke_ref)) < 1e-12
+
+    # 2. Consolidated complex emergent event-solved worlds (exercises watch_general + stop when)
+    p_vib = Path("worlds/general/EMERGENT_COUPLED_VIBRO_ACOUSTIC_EVENT.scene")
+    rv = sdk.run_scene(p_vib.read_text(encoding="utf-8"), file=str(p_vib), folder=p_vib.parent)
+    assert rv.ok and rv.stopped and rv.stop == "stop when arrival"
+    assert rv.steps > 100
+    t_v = rv.answers[0]["value"]
+    if isinstance(t_v, dict):
+        t_v = t_v["value"]
+    assert 0.002 < t_v < 0.005
+    far_pk = rv.answers[4]["value"]
+    if isinstance(far_pk, dict):
+        far_pk = far_pk["value"]
+    assert far_pk >= 0.20
+
+    p_sw = Path("worlds/general/EMERGENT_BENT_SWARM_ESCAPE.scene")
+    rc = sdk.compile_scene(p_sw.read_text(encoding="utf-8"), file=str(p_sw), folder=p_sw.parent)
+    assert rc.ok, rc.diagnostics

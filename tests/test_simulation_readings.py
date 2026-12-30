@@ -344,7 +344,7 @@ def test_a_run_compared_with_snapshots_reaches_the_stop_of_a_scene_whose_bodies_
 
     from simulation.language.analysis import run as language_run
 
-    path = Path(__file__).resolve().parents[1] / "worlds" / "action" / "catalog" / "PENDULUM.scene"
+    path = Path(__file__).resolve().parents[1] / "worlds" / "general" / "PENDULUM.scene"
     built = language_run.build(path.read_text(encoding="utf-8"), file=str(path), folder=path.parent)
     assert built.ok and not built.scene.objects()
     [run] = readings.compare_step_sizes(built.scene, [built.scene.step_size], snapshots=8)

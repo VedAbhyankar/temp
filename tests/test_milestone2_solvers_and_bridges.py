@@ -175,19 +175,19 @@ def test_discrete_continuous_bridges():
 
 def test_new_scene_constructs_and_midrun_bend_compile_and_run():
     scenes = [
-        "worlds/frontier/FRONTIER_MAXWELL_3D_DRUDE.scene",
-        "worlds/frontier/FRONTIER_GPE_SOLITON_BEC.scene",
-        "worlds/frontier/FRONTIER_QUANTUM_3D_WELL.scene",
-        "worlds/frontier/FRONTIER_LINDBLAD_QUBIT_DECOHERENCE.scene",
-        "worlds/frontier/FRONTIER_ELASTIC_SEISMIC_PS.scene",
-        "worlds/frontier/FRONTIER_PLASMA_MHD_ALFVEN.scene",
-        "worlds/frontier/FRONTIER_VLASOV_LANDAU_DAMPING.scene",
-        "worlds/frontier/FRONTIER_ACOUSTIC_3D_MICROPHONE.scene",
-        "worlds/frontier/FRONTIER_VIBRO_ACOUSTIC_TWO_WAY.scene",
-        "worlds/frontier/FRONTIER_BRIDGE_SPRING_WAVE.scene",
-        "worlds/frontier/FRONTIER_BRIDGE_GAS_FLUID.scene",
-        "worlds/frontier/FRONTIER_BRIDGE_CHARGE_PIC.scene",
-        "worlds/frontier/FRONTIER_MIDRUN_GRAVITY_BEND.scene",
+        "worlds/general/FRONTIER_MAXWELL_3D_DRUDE.scene",
+        "worlds/general/FRONTIER_GPE_SOLITON_BEC.scene",
+        "worlds/general/FRONTIER_QUANTUM_3D_WELL.scene",
+        "worlds/general/FRONTIER_LINDBLAD_QUBIT_DECOHERENCE.scene",
+        "worlds/general/FRONTIER_ELASTIC_SEISMIC_PS.scene",
+        "worlds/general/FRONTIER_PLASMA_MHD_ALFVEN.scene",
+        "worlds/general/FRONTIER_VLASOV_LANDAU_DAMPING.scene",
+        "worlds/general/FRONTIER_ACOUSTIC_3D_MICROPHONE.scene",
+        "worlds/general/FRONTIER_VIBRO_ACOUSTIC_TWO_WAY.scene",
+        "worlds/general/FRONTIER_BRIDGE_SPRING_WAVE.scene",
+        "worlds/general/FRONTIER_BRIDGE_GAS_FLUID.scene",
+        "worlds/general/FRONTIER_BRIDGE_CHARGE_PIC.scene",
+        "worlds/general/FRONTIER_MIDRUN_GRAVITY_BEND.scene",
     ]
     for rel in scenes:
         res = pe.run_file(rel)

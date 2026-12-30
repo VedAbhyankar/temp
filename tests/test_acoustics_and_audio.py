@@ -82,13 +82,13 @@ def test_acoustic_wave_1d_and_2d_pure_python_and_sonify(tmp_path: Path):
 
 
 def test_acoustic_scene_world_and_scene_sonification(tmp_path: Path):
-    res = run_file(Path("worlds/fields/ACOUSTIC_PIPE_MODES.scene"))
+    res = run_file(Path("worlds/general/ACOUSTIC_PIPE_MODES.scene"))
     assert res.ok
     assert res.steps == 200
     assert len(res.answers) == 2
     assert abs(res.answers[1]["value"]["value"] - 331.238) < 0.05
 
-    pend = run_file(Path("worlds/action/ROD_PENDULUM.scene"))
+    pend = run_file(Path("worlds/general/ROD_PENDULUM.scene"))
     assert pend.ok
     wav = sonify_scene(pend._run.scene, tmp_path / "pend.wav", duration=0.4, sample_rate=16000)
     with wave.open(str(wav), "rb") as wf:
@@ -96,7 +96,7 @@ def test_acoustic_scene_world_and_scene_sonification(tmp_path: Path):
 
     # Stage verification helper runs cleanly on one world
     rec = verify_all_stages.verify_one(
-        Path("worlds/action/ROD_PENDULUM.scene"), do_run=True, do_phase=True, do_principles=True
+        Path("worlds/general/ROD_PENDULUM.scene"), do_run=True, do_phase=True, do_principles=True
     )
     assert rec["compile_ok"] and rec["run_ok"] and rec["principles_ok"] and rec["phase_ok"]
 
@@ -144,7 +144,7 @@ def test_tier10_plane_traces_anchors_links_and_shot_audio_sync(tmp_path: Path):
 def test_textbook_problem_suite_compiles():
     from simulation.api.sdk import compile_scene
 
-    problems = sorted(Path("worlds/problems").glob("*.scene"))
+    problems = sorted(Path("worlds/general").glob("*.scene"))
     assert len(problems) >= 18
     for path in problems:
         res = compile_scene(path.read_text(encoding="utf-8"), file=str(path), folder=path.parent)
@@ -186,11 +186,11 @@ def test_dimensional_hamiltonian_and_mandatory_phase_diagrams():
         sys.path.insert(0, tools_dir)
     from scene_tools import phase as phase_cmd
 
-    rlc = Path("worlds/problems/PROB_RLC_SERIES_CIRCUIT.scene")
+    rlc = Path("worlds/general/PROB_RLC_SERIES_CIRCUIT.scene")
     r_ode = phase_cmd.phase_svg_for_source(rlc.read_text(), file=str(rlc), folder=rlc.parent)
     assert r_ode["ok"] and len(r_ode["panel_data"]) >= 1 and "<svg" in r_ode["svg"]
 
-    pipe = Path("worlds/fields/ACOUSTIC_PIPE_MODES.scene")
+    pipe = Path("worlds/general/ACOUSTIC_PIPE_MODES.scene")
     r_fld = phase_cmd.phase_svg_for_source(pipe.read_text(), file=str(pipe), folder=pipe.parent)
     assert r_fld["ok"] and len(r_fld["panel_data"]) >= 1 and "<svg" in r_fld["svg"]
 

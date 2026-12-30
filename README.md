@@ -9,16 +9,16 @@ Every scalar carries an SI dimension and an outward-rounded binary64 interval (`
 | You are a... | Open First | First Command |
 |---|---|---|
 | Student / Self-Learner | [Interactive Product Tour](docs/site/tour.html), [Browser Studio](web/wasm/index.html), [7 Engine Labs](docs/site/codebase.html#tab=labs), [Monograph](docs/book/index.html) | `python3 -m http.server 8080 --directory .` |
-| Teacher / Course Author | [University Lab Pilot](worlds/pilots/university_lab/README.md) | `world grade worlds/pilots/university_lab/ --batch --rubric worlds/pilots/university_lab/lab01_rubric.json --csv grades.csv` |
-| Engineer / Researcher | [SDK Guide](docs/guides/mcp-and-sdk.md), [Acoustic Pilot](worlds/pilots/acoustics_vibro/README.md) | `world certify worlds/pilots/acoustics_vibro/BAFFLE_ROOM_PILOT.scene --report cert.html` |
-| AI / RL Developer | [RL Gym Pilot](worlds/pilots/ai_rl_gym/README.md), [Practical & AI Portal](docs/site/simulation-and-ai.html) | `physics-mcp` |
+| Teacher / Course Author | [University Lab Pilot](worlds/library/university_lab/README.md) | `world grade worlds/library/university_lab/ --batch --rubric worlds/library/university_lab/lab01_rubric.json --csv grades.csv` |
+| Engineer / Researcher | [SDK Guide](docs/guides/mcp-and-sdk.md), [Acoustic Pilot](worlds/library/BAFFLE_ROOM_PILOT.scene) | `world certify worlds/library/BAFFLE_ROOM_PILOT.scene --report cert.html` |
+| AI / RL Developer | [RL Gym Pilot](worlds/library/CART_POLE_GYM_ENV.scene), [Practical & AI Portal](docs/site/simulation-and-ai.html) | `physics-mcp` |
 
 ## 30-Second Quick Start
 
 ```bash
 pip install -e .
-world run worlds/frontier/FRONTIER_HENON_HEILES_CHAOS.scene
-world exec worlds/frontier/FRONTIER_HENON_HEILES_CHAOS.scene --out out/henon --no-video
+world run worlds/general/FRONTIER_HENON_HEILES_CHAOS.scene
+world exec worlds/general/FRONTIER_HENON_HEILES_CHAOS.scene --out out/henon --no-video
 ```
 
 Every `world run`, `world exec`, `tools/world.py run`, and `tools/world.py render` writes one unified verbose-by-default bundle (`00_source.scene` through `08_solution.json`, `phase.svg` including fault diagrams, `trajectory.csv`, `video_input.json`, `player.html`, `manifest.json`, and `film.mp4` when rendered) in a single directory so outputs, phase space, compiler stages, and video inputs always stay together. Pass `--quiet` to omit intermediate `01..07` stage files.
@@ -32,8 +32,8 @@ Explore the full interactive walkthrough with live `ROD_PENDULUM.scene` stage ou
 3. Packaging one-liners (6 deployment modes: WASM browser studio, native C99 binary, single-file `.pyz` app, pure-Python wheel, air-gapped Docker container, and `physics-mcp` server):
 
 ```bash
-world compile worlds/action/ROD_PENDULUM.scene -o out/rod_native     # standalone Mach-O/ELF binary (~78x faster, zero Python)
-world bundle-app worlds/flagships/NAVIER_STOKES_VORTEX_CAVITY.scene -o out/cavity.pyz && python3 out/cavity.pyz
+world compile worlds/general/ROD_PENDULUM.scene -o out/rod_native     # standalone Mach-O/ELF binary (~78x faster, zero Python)
+world bundle-app worlds/films/NAVIER_STOKES_VORTEX_CAVITY.scene -o out/cavity.pyz && python3 out/cavity.pyz
 world materials && world benchmark                                   # 10 cited SI materials & solver throughput suite
 docker compose up --build                                            # air-gapped workbench + CLI container
 ```
@@ -46,7 +46,7 @@ docker compose up --build                                            # air-gappe
 | `mathematics/` | Pure math kernel (intervals, SI units, AD, ODEs, FFT) | Imports `math` and itself only |
 | `physics/` | Physical laws (Tiers 0–19), theory tree, assumptions | Imports `math`, `mathematics`, and itself only |
 | `simulation/` | `.scene` compiler, 23 general solvers, datasets, materials, CLI, HTTP & MCP servers | `api/cli.py`, `api/engineering.py`, `api/server.py`, `api/mcp_server.py`, `datasets/materials.py`, `solvers/geometry.py` |
-| `worlds/` | Standalone `.scene` world programs (`tier0`–`tier7`, `frontier`, `flagships`, `pilots`, `qm_series`, `action`, `fields`, `equations`) | `worlds/flagships/`, `worlds/pilots/`, `worlds/frontier/` |
+| `worlds/` | Standalone `.scene` world programs (`tier0`–`tier7`, `general`, `films`, `book`, `library`, `parts`, `numrel`) | `worlds/general/`, `worlds/films/`, `worlds/book/`, `worlds/library/` |
 | `viz/` | PySide6 desktop sandbox and OpenGL 4.1 HDR cinema renderer | `python3 -m viz`, `viz/film/mesh_cinema.py` |
 | `web/` | Browser UIs: zero-server Pyodide studio & local HTTP workbench | `web/wasm/index.html`, `web/workbench/index.html` |
 | `editors/` | VS Code `.scene` extension (grammar, config, snippets) | `editors/vscode-scene/` |

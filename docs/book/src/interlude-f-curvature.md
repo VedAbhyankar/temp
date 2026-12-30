@@ -396,7 +396,7 @@ The lecture's last part turned to physical space, and to the possibility that it
 He left the metric of space to experiment. The tests of Part VII—gravitational redshifts in a tower, Mercury's 43″/century advance, Eddington's 1.75″ eclipse deflection, and LIGO's chirping waveforms—all answered Riemann's challenge in the affirmative, establishing spacetime curvature as an observable dynamical field.
 
 ::: sim
-In strong-field dynamical relativity (developed in Chapter 42), the same Christoffel and Ricci tensor stencils scale to 3 + 1 BSSN spacetime grids (`simulation/numrel/bssn_core.py`, `worlds/flagships/BSSN_BLACK_HOLE_COLLAPSE.scene`), where uniform C99 + OpenMP stencil acceleration and physical G-buffer rendering (`depth`, surface `normals`, and analytical lapse/shift `optical_flow` in `viz/film/`) turn evolving curvature fields directly into verifiable cinema frames.
+In strong-field dynamical relativity (developed in Chapter 42), the same Christoffel and Ricci tensor stencils scale to 3 + 1 BSSN spacetime grids (`simulation/numrel/bssn_core.py`, `worlds/films/BSSN_BLACK_HOLE_COLLAPSE.scene`), where uniform C99 + OpenMP stencil acceleration and physical G-buffer rendering (`depth`, surface `normals`, and analytical lapse/shift `optical_flow` in `viz/film/`) turn evolving curvature fields directly into verifiable cinema frames.
 :::
 
 Having explored fields in vacuum and curved geometry itself, Part VIII returns to earthly matter treated as a continuous medium: irreversible molecular diffusion in {{ref:ch:30}}, and acoustic and seismic waves travelling through compressible fluids and elastic solids in Chapter 31.

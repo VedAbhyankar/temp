@@ -63,14 +63,14 @@ def run_dual_checks() -> list[dict[str, object]]:
         )
 
     # Ch 5 & 8: Rod pendulum half-period (general ActionSystem vs elliptic integral T/2)
-    pend_ref = pe.run_file(ROOT / "worlds/action/ROD_PENDULUM.scene", backend="reference")
-    pend_emit = pe.run_file(ROOT / "worlds/action/ROD_PENDULUM.scene", backend="emitted-py")
+    pend_ref = pe.run_file(ROOT / "worlds/general/ROD_PENDULUM.scene", backend="reference")
+    pend_emit = pe.run_file(ROOT / "worlds/general/ROD_PENDULUM.scene", backend="emitted-py")
     t_ref = _extract_watch_time(pend_ref, "turn")
     t_emit = _extract_watch_time(pend_emit, "turn")
     record("Ch 8 / 12", "Rod pendulum half-period (reference vs emitted-py)", t_emit, t_ref, 1e-3, "s")
 
     # Ch 10: Kepler orbit energy conservation & period check
-    kep = pe.run_file(ROOT / "worlds/action/KEPLER_ORBIT.scene")
+    kep = pe.run_file(ROOT / "worlds/general/KEPLER_ORBIT.scene")
     assert kep.ok
     record("Ch 10", "Kepler orbit step completion", float(kep.steps), 16000.0, 1e-9, "steps")
 
@@ -83,19 +83,19 @@ def run_dual_checks() -> list[dict[str, object]]:
     record("Ch 16", "Navier-Stokes Taylor-Green E(t)/E(0)", e1 / e0, ratio_exact, 5e-3, "1")
 
     # Ch 30: Acoustics pipe fundamental speed (general 1D acoustic FDTD vs Laplace sqrt(gamma R T / M))
-    pipe = pe.run_file(ROOT / "worlds/fields/ACOUSTIC_PIPE_MODES.scene")
+    pipe = pe.run_file(ROOT / "worlds/general/ACOUSTIC_PIPE_MODES.scene")
     c_air = _extract_scalar(pipe, "c_air")
     c_wong = datasets.find("SOUND").measurements["dry air at 0 C, Wong"].value.value
     record("Ch 30", "Speed of sound in dry air (0 C) vs Wong 1986", c_air, c_wong, 2e-3, "m/s")
 
     # Ch 26 / 27: EHT M87* shadow angular diameter (general .scene vs EHT 2019 measurement)
-    eht = pe.run_file(ROOT / "worlds/equations/EHT_SHADOW_SCALING.scene")
+    eht = pe.run_file(ROOT / "worlds/general/EHT_SHADOW_SCALING.scene")
     theta_pred = _extract_scalar(eht, "shadow_rad")
     theta_obs = datasets.find("EHT_BLACK_HOLES").measurements["M87* bright emission ring diameter (rad)"].value.value
     record("Ch 27", "M87* shadow diameter vs EHT 2019 (42 +- 3 uas)", theta_pred, theta_obs, 0.10, "rad")
 
     # Ch 28: GW170817 chirp frequency evolution (general equation ODE vs Peters-Mathews analytical inversion)
-    gw = pe.run_file(ROOT / "worlds/equations/GW170817_CHIRP.scene")
+    gw = pe.run_file(ROOT / "worlds/general/GW170817_CHIRP.scene")
     f_end = _extract_scalar(gw, "freq_at_30s")
     # Exact analytical integration of df/dt = K f^(11/3): f(t)^(-8/3) = f0^(-8/3) - (8/3) K t
     gm_c3 = 6.67430e-11 * 1.188 * 1.98841e30 / (299792458.0 ** 3)
@@ -111,7 +111,7 @@ def run_dual_checks() -> list[dict[str, object]]:
     # Ch 33: Hydrogen radial 1s state (general radial eigensolver vs Bohr -0.5 Ha & ODE shooting)
     _, h_vals, _ = pe.radial_bound_states(lambda r: -1.0 / r, r_max=25.0, n_grid=300, l=0, n_states=2)
     record("Ch 33", "Hydrogen 1s eigenvalue (radial_bound_states vs -0.5 Ha)", h_vals[0], -0.5, 5e-3, "Ha")
-    hyd_ode = pe.run_file(ROOT / "worlds/equations/HYDROGEN_RADIAL_SHOOTING.scene")
+    hyd_ode = pe.run_file(ROOT / "worlds/general/HYDROGEN_RADIAL_SHOOTING.scene")
     record(
         "Ch 33",
         "Hydrogen 1s radial shooting u(8 a_0) vs r exp(-r)",
@@ -122,25 +122,25 @@ def run_dual_checks() -> list[dict[str, object]]:
     )
 
     # Ch 34: Pauli Larmor spin precession & Quantum Hall resistance quantum
-    pauli = pe.run_file(ROOT / "worlds/equations/PAULI_LARMOR_PRECESSION.scene")
+    pauli = pe.run_file(ROOT / "worlds/general/PAULI_LARMOR_PRECESSION.scene")
     record("Ch 34", "Pauli Bloch vector <sigma_y> at T/4", _extract_scalar(pauli, "sy_quarter"), 1.0, 1e-6, "1")
-    qhe = pe.run_file(ROOT / "worlds/equations/QUANTUM_HALL_PLATEAUS.scene")
+    qhe = pe.run_file(ROOT / "worlds/general/QUANTUM_HALL_PLATEAUS.scene")
     rk_exact = datasets.find("QUANTUM_HALL_1980").measurements["exact SI 2019 von Klitzing constant h / e^2"].value.value
     record("Ch 34", "von Klitzing plateau R_K = h/e^2 vs SI 2019", _extract_scalar(qhe, "rk_plateau_1"), rk_exact, 1e-9, "ohm")
 
     # Ch 35: Radon-222 Bateman decay chain secular equilibrium
-    radon = pe.run_file(ROOT / "worlds/equations/RADON_INGROWTH.scene")
+    radon = pe.run_file(ROOT / "worlds/general/RADON_INGROWTH.scene")
     record("Ch 35", "Radon-222 secular equilibrium activity ratio (10 t_1/2)", _extract_scalar(radon, "activity_ratio"), 0.999023, 1e-3, "1")
 
     # Ch 36: Relativistic Klein-Gordon, Dirac, 1D Casimir vacuum energy, and 2-loop QCD running alpha_s
-    kg = pe.run_file(ROOT / "worlds/fields/RELATIVISTIC_KG_PACKET.scene")
+    kg = pe.run_file(ROOT / "worlds/general/RELATIVISTIC_KG_PACKET.scene")
     spec = kg.answers[0]["value"]
     w1_num = float(spec[0]["value"])
     w1_exact = _extract_scalar(kg, "omega_1")
     record("Ch 36", "Klein-Gordon lattice dispersion omega_1 vs exact", w1_num, w1_exact, 5e-3, "1/s")
     cas = pe.casimir_vacuum_energy(length=1.0, c=1.0, hbar=1.0)
     record("Ch 36", "1D Casimir Abel-regulated sum vs -pi/24", cas["energy_numeric"], cas["energy_analytic"], 1e-4, "1")
-    qcd_scene = pe.run_file(ROOT / "worlds/equations/QCD_ALPHA_S_RUNNING.scene")
+    qcd_scene = pe.run_file(ROOT / "worlds/general/QCD_ALPHA_S_RUNNING.scene")
     qcd_rg = pe.run_rg_flow(lambda a: pe.qcd_beta(a, n_f=5, loops=2), 0.1183, 91.1876, 1000.0, steps=200)
     record(
         "Ch 36",
@@ -152,9 +152,9 @@ def run_dual_checks() -> list[dict[str, object]]:
     )
 
     # Ch 37: Eddington n = 3 Lane-Emden stellar structure & BEC condensate fraction
-    star = pe.run_file(ROOT / "worlds/equations/LANE_EMDEN_N3.scene")
+    star = pe.run_file(ROOT / "worlds/general/LANE_EMDEN_N3.scene")
     record("Ch 37", "Lane-Emden n=3 first zero xi_1 vs standard 6.896849", _extract_scalar(star, "surface"), 6.896849, 1e-4, "1")
-    bec = pe.run_file(ROOT / "worlds/equations/BEC_CONDENSATE_FRACTION.scene")
+    bec = pe.run_file(ROOT / "worlds/general/BEC_CONDENSATE_FRACTION.scene")
     record("Ch 37", "3D harmonic BEC condensate fraction at 0.5 T_c", _extract_scalar(bec, "fraction_at_half_tc"), 0.875, 1e-6, "1")
 
     return rows

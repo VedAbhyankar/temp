@@ -43,6 +43,19 @@ from simulation.solvers import (
 )
 
 PER_SECOND = DIMENSIONLESS / SECOND
+
+
+def _record_field_frame(adapter: Any, t: float, frame: list[float], cap: int = 180) -> None:
+    """Append a field frame while preserving full [0, t_end] coverage via dyadic decimation."""
+    stride = getattr(adapter, "_frame_stride", 1)
+    count = getattr(adapter, "_frame_step", 0) + 1
+    adapter._frame_step = count
+    if count % stride != 0:
+        return
+    adapter.field_frames.append((t, frame))
+    if len(adapter.field_frames) > cap:
+        adapter.field_frames = adapter.field_frames[::2]
+        adapter._frame_stride = stride * 2
 PER_SECOND_SQ = PER_SECOND / SECOND
 PASCAL = JOULE / (METRE * METRE * METRE)
 
@@ -163,8 +176,7 @@ class _FluidBoxAdapter:
         self.solver.step(dt)
         self.t = target_t
         self.trace.append((self.t, float(self.solver.kinetic_energy()), float(self.solver.enstrophy())))
-        if len(self.field_frames) < 160:
-            self.field_frames.append((self.t, [float(v) for v in self.solver.vorticity()]))
+        _record_field_frame(self, self.t, [float(v) for v in self.solver.vorticity()], 160)
 
     def reading(self, _name: str, member: str) -> Quantity | None:
         if member == "energy":
@@ -261,8 +273,7 @@ class _AcousticBoxAdapter:
         self.solver.step(dt)
         self.t = target_t
         self.trace.append((self.t, float(self.solver.p[self.probe_idx]), float(self.solver.energy())))
-        if len(self.field_frames) < 180:
-            self.field_frames.append((self.t, self.solver.pressure_field()))
+        _record_field_frame(self, self.t, self.solver.pressure_field(), 180)
 
     def reading(self, _name: str, member: str) -> Quantity | None:
         if member == "energy":
@@ -322,8 +333,7 @@ class _Acoustic3DAdapter:
         self.t = target_t
         _, ps = self.solver.probe_history("_default")
         self.trace.append((self.t, float(ps[-1]), float(self.solver.energy())))
-        if len(self.field_frames) < 120:
-            self.field_frames.append((self.t, self.solver.midplane_pressure()))
+        _record_field_frame(self, self.t, self.solver.midplane_pressure(), 120)
 
     def reading(self, _name: str, member: str) -> Quantity | None:
         _, ps = self.solver.probe_history("_default")
@@ -399,8 +409,7 @@ class _MaxwellFDTDAdapter:
         self.t = target_t
         sl = self._slice()
         self.trace.append((self.t, float(sl[len(sl) // 2]), float(self.solver.energy())))
-        if len(self.field_frames) < 160:
-            self.field_frames.append((self.t, sl))
+        _record_field_frame(self, self.t, sl, 160)
 
     def reading(self, _name: str, member: str) -> Quantity | None:
         if member == "energy":
@@ -491,8 +500,7 @@ class _GPEFieldAdapter:
         self.t = target_t
         d = self._dens()
         self.trace.append((self.t, float(max(d)), float(self.solver.norm().value)))
-        if len(self.field_frames) < 160:
-            self.field_frames.append((self.t, d))
+        _record_field_frame(self, self.t, d, 160)
 
     def reading(self, _name: str, member: str) -> Quantity | None:
         if member == "norm":
@@ -603,8 +611,7 @@ class _ElasticSolidAdapter:
         self.t = target_t
         sp = self.solver.speed_field()
         self.trace.append((self.t, max(sp), float(self.solver.energy())))
-        if len(self.field_frames) < 160:
-            self.field_frames.append((self.t, sp))
+        _record_field_frame(self, self.t, sp, 160)
 
     def reading(self, _name: str, member: str) -> Quantity | None:
         if member == "energy":
@@ -685,8 +692,7 @@ class _FEMDomainAdapter:
             self.u = self.solver._cg_solve(a_rows, rhs, fixed)
         self.t = target_t
         self.trace.append((self.t, self._peak(), self.energy()))
-        if len(self.field_frames) < 120:
-            self.field_frames.append((self.t, list(self.u)))
+        _record_field_frame(self, self.t, list(self.u), 120)
 
     def reading(self, _name: str, member: str) -> Quantity | None:
         if member == "peak":
@@ -728,8 +734,7 @@ class _PlasmaMHDAdapter:
         self.solver.step(dt)
         self.t = target_t
         self.trace.append((self.t, float(self.solver.magnetic_energy()), float(self.solver.energy())))
-        if len(self.field_frames) < 160:
-            self.field_frames.append((self.t, list(self.solver.by)))
+        _record_field_frame(self, self.t, list(self.solver.by), 160)
 
     def reading(self, _name: str, member: str) -> Quantity | None:
         if member == "energy":
@@ -762,8 +767,7 @@ class _VlasovPlasmaAdapter:
         self.solver.step(dt)
         self.t = target_t
         self.trace.append((self.t, float(self.solver.electric_energy()), float(self.solver.kinetic_energy())))
-        if len(self.field_frames) < 140:
-            self.field_frames.append((self.t, list(self.solver.f)))
+        _record_field_frame(self, self.t, list(self.solver.f), 140)
 
     def reading(self, _name: str, member: str) -> Quantity | None:
         if member == "energy":
@@ -1026,9 +1030,14 @@ class _DiracFieldAdapter:
             psi_dn = [b / norm for b in psi_dn]
         pot = (lambda x: step_height if x >= 0.55 * length else 0.0) if step_height != 0.0 else None
         self.solver = dirac_mod.DiracWave1D(cells, length, psi_up, psi_dn, potential=pot, mass=mass, c=1.0, hbar=1.0)
+        self.nx = int(cells)
+        self.ny = 1
         self.t = 0.0
         self.trace: list[tuple[float, float, float]] = [
             (0.0, float(self.solver.expectation_x()), float(self.solver.norm()))
+        ]
+        self.field_frames: list[tuple[float, list[float]]] = [
+            (0.0, [float(abs(a) ** 2 + abs(b) ** 2) for a, b in zip(self.solver.psi1, self.solver.psi2)])
         ]
         self.labels = ("expectation_x", "norm", "m", "1")
 
@@ -1039,6 +1048,12 @@ class _DiracFieldAdapter:
         self.solver.step(dt)
         self.t = target_t
         self.trace.append((self.t, float(self.solver.expectation_x()), float(self.solver.norm())))
+        _record_field_frame(
+            self,
+            self.t,
+            [float(abs(a) ** 2 + abs(b) ** 2) for a, b in zip(self.solver.psi1, self.solver.psi2)],
+            160,
+        )
 
     def reading(self, _name: str, member: str) -> Quantity | None:
         if member == "norm":
@@ -1152,9 +1167,26 @@ class _BSSNSpacetimeAdapter:
         )
         self.spacetime.add_black_hole(mass=m, position=(0.0, 0.0, 0.0))
         self.spacetime.build(initial=True)
+        self._extent = ext
+        self.nx = 48
+        self.ny = 1
         self.t = 0.0
         self.trace: list[tuple[float, float, float]] = [self._sample()]
+        self.field_frames: list[tuple[float, list[float]]] = [(0.0, self._radial_lapse())]
         self.labels = ("lapse_min", "hamiltonian_l2", "1", "1")
+
+    def _radial_lapse(self) -> list[float]:
+        out: list[float] = []
+        n_r = self.nx
+        ext = self._extent
+        for i in range(n_r):
+            r = 0.05 + (ext - 0.05) * (i / max(1, n_r - 1))
+            try:
+                val = float(self.spacetime.value("alpha", r, 0.0, 0.0)) if hasattr(self.spacetime, "value") else 1.0
+            except Exception:  # noqa: BLE001
+                val = 1.0
+            out.append(val if math.isfinite(val) else 1.0)
+        return out
 
     def _sample(self) -> tuple[float, float, float]:
         scan = self.spacetime.scan()
@@ -1175,6 +1207,7 @@ class _BSSNSpacetimeAdapter:
         self.spacetime.step(1)
         self.t = target_t
         self.trace.append(self._sample())
+        _record_field_frame(self, self.t, self._radial_lapse(), 120)
 
     def reading(self, _name: str, member: str) -> Quantity | None:
         _, lapse_min, ham_l2 = self.trace[-1]

@@ -332,7 +332,7 @@ From NUBASE 2020, ²²⁶Ra has t_{1/2,1} = 5.049 22 × 10¹⁰ s (~1600 yr, λ�
 :::
 
 ::: sim
-`worlds/equations/RADON_INGROWTH.scene` integrates the stiff four-species Bateman system using `equation` rows and NUBASE 2020 half-lives (`DECAY_CHAINS`), reproducing the activity ratio 0.998 985 at t = 10 t_{1/2}(Rn). `worlds/films/FLAGSHIP_RUTHERFORD_SCATTERING.scene` renders a four-probe Coulomb scattering fan at 60 fps. Nuclear binding masses and 15 even-even alpha emitters live in `NUCLEI` (AME 2020) and `ALPHA_DECAY` (NUBASE 2020).
+`worlds/general/RADON_INGROWTH.scene` integrates the stiff four-species Bateman system using `equation` rows and NUBASE 2020 half-lives (`DECAY_CHAINS`), reproducing the activity ratio 0.998 985 at t = 10 t_{1/2}(Rn). `worlds/films/FLAGSHIP_RUTHERFORD_SCATTERING.scene` renders a four-probe Coulomb scattering fan at 60 fps. Nuclear binding masses and 15 even-even alpha emitters live in `NUCLEI` (AME 2020) and `ALPHA_DECAY` (NUBASE 2020).
 :::
 
 Rutherford's scattering fan, the liquid-drop binding curve, Gamow's barrier exponent, and Bateman's chains carry quantum mechanics straight into the atomic core. Yet everything from Chapter 33 onward still rested on a non-relativistic wave equation that treats space and time asymmetrically and leaves spin's factor g = 2 inserted by hand. Chapter 37 finally reconciles quantum mechanics with special relativity—producing Dirac's equation, antiparticles, vacuum fluctuations, and the running gauge couplings of the Standard Model.

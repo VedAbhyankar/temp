@@ -329,6 +329,7 @@ int main(int argc, char **argv) {{
 
 
 def _emit_fluid_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) -> EmittedPDEC:
+    """Emit standalone ISO C99 exact staggered MAC RK2 + Jacobi-PCG Navier-Stokes solver."""
     sol = adapter.solver
     omp = ext.omp_for(openmp)
     nx, ny = int(sol.nx), int(sol.ny)
@@ -339,15 +340,20 @@ def _emit_fluid_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = Fals
     is_channel = 1 if bc_str == "channel" else 0
     dx, dy = float(sol.dx), float(sol.dy)
     nu = float(sol.nu)
+    rho = float(getattr(sol, "rho", 1.0))
     smag_cs = float(getattr(sol, "smagorinsky_cs", 0.0))
     smag_cs_h2 = (smag_cs * math.sqrt(dx * dy)) ** 2 if smag_cs > 0.0 else 0.0
     u_lid = float(sol.lid_velocity)
     u_in = float(getattr(sol, "inflow_velocity", u_lid))
+    tol = float(getattr(sol, "poisson_tol", 1e-10))
+    max_cg = int(getattr(sol, "max_cg_iter", 2000))
     solid = [1 if (sol.solid and sol.solid[k]) else 0 for k in range(n)]
-    u_init = [float(x) for x in sol.u]
-    v_init = [float(x) for x in sol.v]
+    uf_init = [float(x) for x in sol._uf]
+    vf_init = [float(x) for x in sol._vf]
+    nu_len = len(uf_init)
+    nv_len = len(vf_init)
 
-    code = f"""/* Standalone ISO C99 2D Incompressible Navier-Stokes Chorin Projection kernel for {adapter.name} ({nx}x{ny}) */
+    code = f"""/* Standalone ISO C99 2D Staggered-MAC RK2 + Jacobi-PCG Navier-Stokes kernel for {adapter.name} ({nx}x{ny}) */
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -357,177 +363,419 @@ def _emit_fluid_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = Fals
 #define NX {nx}
 #define NY {ny}
 #define NCELLS {n}
+#define NU_LEN {nu_len}
+#define NV_LEN {nv_len}
+#define U_STRIDE {(nx if is_periodic else nx + 1)}
 #define IS_PERIODIC {is_periodic}
 #define IS_CHANNEL {is_channel}
 #define STEPS {steps}
+#define MAX_CG {max_cg}
 
 static const double DT = {dt:.17g};
 static const double DX = {dx:.17g};
 static const double DY = {dy:.17g};
 static const double NU = {nu:.17g};
+static const double RHO = {rho:.17g};
+static const double TOL = {tol:.17g};
 static const double SMAG_CS_H2 = {smag_cs_h2:.17g};
 static const double U_LID = {u_lid:.17g};
 static const double U_IN = {u_in:.17g};
-{_c_array_u8("SOLID", solid)}{_c_array_f64("U_INIT", u_init)}{_c_array_f64("V_INIT", v_init)}
-static inline int idx(int i, int j) {{
+{_c_array_u8("SOLID", solid)}{_c_array_f64("UF_INIT", uf_init)}{_c_array_f64("VF_INIT", vf_init)}
+static void enforce_solid_faces(double *uf, double *vf) {{
+  if (!HAS_SOLID) return;
   if (IS_PERIODIC) {{
-    i = (i % NX + NX) % NX;
-    j = (j % NY + NY) % NY;
-  }} else {{
-    if (i < 0) i = 0; else if (i >= NX) i = NX - 1;
-    if (j < 0) j = 0; else if (j >= NY) j = NY - 1;
-  }}
-  return j * NX + i;
-}}
-
-static void enforce_bc(double *u, double *v) {{
-  if (!IS_PERIODIC) {{
-    for (int j = 0; j < NY; ++j) {{
-      u[j * NX] = 0.0; u[j * NX + NX - 1] = 0.0;
-      v[j * NX] = 0.0; v[j * NX + NX - 1] = 0.0;
-    }}
-    for (int i = 0; i < NX; ++i) {{
-      u[i] = 0.0; v[i] = 0.0;
-      u[(NY - 1) * NX + i] = U_LID;
-      v[(NY - 1) * NX + i] = 0.0;
-    }}
-  }} else if (IS_CHANNEL) {{
-    int pad = NX / 16;
-    if (pad < 3) pad = 3;
-    if (pad > 8) pad = 8;
     for (int j = 0; j < NY; ++j) {{
       int row = j * NX;
-      for (int i = 0; i < pad; ++i) {{
-        double a = 1.0 - ((double)i / (double)pad);
-        u[row + i] = (1.0 - a) * u[row + i] + a * U_IN;
-        v[row + i] = (1.0 - a) * v[row + i];
+      int row_m = ((j - 1 + NY) % NY) * NX;
+      for (int i = 0; i < NX; ++i) {{
+        int k = row + i;
+        if (SOLID[k]) {{
+          uf[k] = 0.0;
+          uf[row + ((i + 1) % NX)] = 0.0;
+          vf[k] = 0.0;
+          vf[((j + 1) % NY) * NX + i] = 0.0;
+        }} else {{
+          if (SOLID[row + ((i - 1 + NX) % NX)]) uf[k] = 0.0;
+          if (SOLID[row_m + i]) vf[k] = 0.0;
+        }}
       }}
-      for (int d = 0; d < pad; ++d) {{
-        int i = NX - 1 - d;
-        double a = 0.65 * (1.0 - ((double)d / (double)pad));
-        u[row + i] = (1.0 - a) * u[row + i] + a * U_IN;
-        v[row + i] = (1.0 - a) * v[row + i];
+    }}
+  }} else {{
+    for (int j = 0; j < NY; ++j) {{
+      int row = j * NX;
+      int urow = j * U_STRIDE;
+      for (int i = 0; i < NX; ++i) {{
+        if (SOLID[row + i]) {{
+          uf[urow + i] = 0.0;
+          uf[urow + i + 1] = 0.0;
+          vf[row + i] = 0.0;
+          vf[row + NX + i] = 0.0;
+        }}
+      }}
+    }}
+  }}
+}}
+
+static void enforce_channel_fringe(double *uf, double *vf) {{
+  if (!IS_CHANNEL) return;
+  int pad = NX / 16;
+  if (pad < 2) pad = 2;
+  if (pad > 5) pad = 5;
+  for (int j = 0; j < NY; ++j) {{
+    int row = j * NX;
+    for (int i = 0; i < pad; ++i) {{
+      double a = 1.0 - ((double)i / (double)pad);
+      uf[row + i] = (1.0 - a) * uf[row + i] + a * U_IN;
+      vf[row + i] = (1.0 - a) * vf[row + i];
+    }}
+    for (int d = 0; d < pad; ++d) {{
+      int i = NX - 1 - d;
+      double a = 0.65 * (1.0 - ((double)d / (double)pad));
+      uf[row + i] = (1.0 - a) * uf[row + i] + a * U_IN;
+      vf[row + i] = (1.0 - a) * vf[row + i];
+    }}
+  }}
+}}
+
+static void apply_neg_lap(double inv_dx2, double inv_dy2, const double *x, double *out) {{
+  double diag_both = 2.0 * (inv_dx2 + inv_dy2);
+  int nx_m1 = NX - 1, ny_m1 = NY - 1;
+  if (IS_PERIODIC) {{
+    {omp}for (int j = 0; j < NY; ++j) {{
+      int row = j * NX;
+      int row_m = (j == 0 ? ny_m1 : j - 1) * NX;
+      int row_p = (j == ny_m1 ? 0 : j + 1) * NX;
+      out[row] = diag_both * x[row] - (x[row + nx_m1] + x[row + 1]) * inv_dx2 - (x[row_m] + x[row_p]) * inv_dy2;
+      for (int i = 1; i < nx_m1; ++i) {{
+        int k = row + i;
+        out[k] = diag_both * x[k] - (x[k - 1] + x[k + 1]) * inv_dx2 - (x[row_m + i] + x[row_p + i]) * inv_dy2;
+      }}
+      int ke = row + nx_m1;
+      out[ke] = diag_both * x[ke] - (x[ke - 1] + x[row]) * inv_dx2 - (x[row_m + nx_m1] + x[row_p + nx_m1]) * inv_dy2;
+    }}
+  }} else {{
+    {omp}for (int j = 0; j < NY; ++j) {{
+      int row = j * NX;
+      if (j > 0 && j < ny_m1) {{
+        int row_m = row - NX, row_p = row + NX;
+        out[row] = (x[row] - x[row + 1]) * inv_dx2 + (2.0 * x[row] - x[row_m] - x[row_p]) * inv_dy2;
+        for (int i = 1; i < nx_m1; ++i) {{
+          int k = row + i;
+          out[k] = diag_both * x[k] - (x[k - 1] + x[k + 1]) * inv_dx2 - (x[row_m + i] + x[row_p + i]) * inv_dy2;
+        }}
+        int ke = row + nx_m1;
+        out[ke] = (x[ke] - x[ke - 1]) * inv_dx2 + (2.0 * x[ke] - x[row_m + nx_m1] - x[row_p + nx_m1]) * inv_dy2;
+      }} else {{
+        for (int i = 0; i < NX; ++i) {{
+          int k = row + i;
+          double c = x[k], acc = 0.0;
+          if (i > 0) acc += (c - x[k - 1]) * inv_dx2;
+          if (i < nx_m1) acc += (c - x[k + 1]) * inv_dx2;
+          if (j > 0) acc += (c - x[k - NX]) * inv_dy2;
+          if (j < ny_m1) acc += (c - x[k + NX]) * inv_dy2;
+          out[k] = acc;
+        }}
+      }}
+    }}
+  }}
+}}
+
+static void cg_poisson(double scale_div, const double *rhs, double *p,
+                       double *b, double *r, double *z, double *d, double *ad, const double *inv_diag) {{
+  double inv_n = 1.0 / (double)NCELLS;
+  double inv_dx2 = 1.0 / (DX * DX), inv_dy2 = 1.0 / (DY * DY);
+  double mean_b = 0.0;
+  for (int k = 0; k < NCELLS; ++k) mean_b += rhs[k];
+  mean_b *= inv_n;
+  double b_inf = 0.0;
+  for (int k = 0; k < NCELLS; ++k) {{
+    b[k] = rhs[k] - mean_b;
+    p[k] = 0.0;
+    double ab = fabs(b[k]);
+    if (ab > b_inf) b_inf = ab;
+  }}
+  if (b_inf == 0.0) return;
+  double inv_d_scalar = 1.0 / (2.0 * (inv_dx2 + inv_dy2));
+  double z_mean = 0.0;
+  for (int k = 0; k < NCELLS; ++k) {{
+    r[k] = b[k];
+    z[k] = IS_PERIODIC ? (inv_d_scalar * r[k]) : (inv_diag[k] * r[k]);
+    z_mean += z[k];
+  }}
+  z_mean *= inv_n;
+  double rz = 0.0;
+  for (int k = 0; k < NCELLS; ++k) {{
+    z[k] -= z_mean;
+    d[k] = z[k];
+    rz += r[k] * z[k];
+  }}
+  double res_target = TOL * (1.0 + b_inf);
+  double div_target = (scale_div > 0.0) ? (TOL / scale_div) : TOL;
+  if (div_target < res_target) res_target = div_target;
+
+  for (int it = 0; it < MAX_CG; ++it) {{
+    double r_inf = 0.0;
+    for (int k = 0; k < NCELLS; ++k) {{
+      double ar = fabs(r[k]);
+      if (ar > r_inf) r_inf = ar;
+    }}
+    if (r_inf <= res_target) break;
+    apply_neg_lap(inv_dx2, inv_dy2, d, ad);
+    double dad = 0.0;
+    for (int k = 0; k < NCELLS; ++k) dad += d[k] * ad[k];
+    if (dad <= 0.0) break;
+    double alpha = rz / dad;
+    double zm = 0.0;
+    for (int k = 0; k < NCELLS; ++k) {{
+      p[k] += alpha * d[k];
+      r[k] -= alpha * ad[k];
+      z[k] = IS_PERIODIC ? (inv_d_scalar * r[k]) : (inv_diag[k] * r[k]);
+      zm += z[k];
+    }}
+    zm *= inv_n;
+    double rz_new = 0.0;
+    for (int k = 0; k < NCELLS; ++k) {{
+      z[k] -= zm;
+      rz_new += r[k] * z[k];
+    }}
+    if (rz == 0.0) break;
+    double beta = rz_new / rz;
+    for (int k = 0; k < NCELLS; ++k) d[k] = z[k] + beta * d[k];
+    rz = rz_new;
+  }}
+  if (IS_PERIODIC) {{
+    double mp = 0.0;
+    for (int k = 0; k < NCELLS; ++k) mp += p[k];
+    mp *= inv_n;
+    for (int k = 0; k < NCELLS; ++k) p[k] -= mp;
+  }} else {{
+    double p0 = p[0];
+    for (int k = 0; k < NCELLS; ++k) p[k] -= p0;
+  }}
+}}
+
+static void compute_rhs(const double *uf, const double *vf, double *ru, double *rv) {{
+  double inv_dx = 1.0 / DX, inv_dy = 1.0 / DY;
+  double inv_dx2 = inv_dx * inv_dx, inv_dy2 = inv_dy * inv_dy;
+  memset(ru, 0, (size_t)NU_LEN * sizeof(double));
+  memset(rv, 0, (size_t)NV_LEN * sizeof(double));
+  if (IS_PERIODIC) {{
+    {omp}for (int j = 0; j < NY; ++j) {{
+      int jm = (j - 1 + NY) % NY, jp = (j + 1) % NY;
+      int row = j * NX, row_m = jm * NX, row_p = jp * NX;
+      for (int i = 0; i < NX; ++i) {{
+        int im = (i - 1 + NX) % NX, ip = (i + 1) % NX;
+        double uc = uf[row + i];
+        double ue = 0.5 * (uc + uf[row + ip]), uw = 0.5 * (uf[row + im] + uc);
+        double un = 0.5 * (uc + uf[row_p + i]), us = 0.5 * (uf[row_m + i] + uc);
+        double vn = 0.5 * (vf[row_p + im] + vf[row_p + i]), vs = 0.5 * (vf[row + im] + vf[row + i]);
+        double conv = -((ue * ue - uw * uw) * inv_dx + (un * vn - us * vs) * inv_dy);
+        double lap = (uf[row + ip] - 2.0 * uc + uf[row + im]) * inv_dx2 + (uf[row_p + i] - 2.0 * uc + uf[row_m + i]) * inv_dy2;
+        double nu_u = NU;
+        if (SMAG_CS_H2 > 0.0) {{
+          double dudx = 0.5 * (uf[row + ip] - uf[row + im]) * inv_dx;
+          double dudy = 0.5 * (uf[row_p + i] - uf[row_m + i]) * inv_dy;
+          double dvdy = (vn - vs) * inv_dy;
+          double dvdx = (0.5 * (vf[row_p + i] + vf[row + i]) - 0.5 * (vf[row_p + im] + vf[row + im])) * inv_dx;
+          double sxy = 0.5 * (dudy + dvdx);
+          nu_u = NU + SMAG_CS_H2 * sqrt(2.0 * (dudx * dudx + dvdy * dvdy) + 4.0 * sxy * sxy);
+        }}
+        ru[row + i] = conv + nu_u * lap;
+
+        double vc = vf[row + i];
+        double v_n = 0.5 * (vc + vf[row_p + i]), v_s = 0.5 * (vf[row_m + i] + vc);
+        double v_e = 0.5 * (vc + vf[row + ip]), v_w = 0.5 * (vf[row + im] + vc);
+        double u_e = 0.5 * (uf[row_m + ip] + uf[row + ip]), u_w = 0.5 * (uf[row_m + i] + uf[row + i]);
+        double conv_v = -((u_e * v_e - u_w * v_w) * inv_dx + (v_n * v_n - v_s * v_s) * inv_dy);
+        double lap_v = (vf[row + ip] - 2.0 * vc + vf[row + im]) * inv_dx2 + (vf[row_p + i] - 2.0 * vc + vf[row_m + i]) * inv_dy2;
+        double nu_v = NU;
+        if (SMAG_CS_H2 > 0.0) {{
+          double dvdx = 0.5 * (vf[row + ip] - vf[row + im]) * inv_dx;
+          double dvdy = 0.5 * (vf[row_p + i] - vf[row_m + i]) * inv_dy;
+          double dudx = (u_e - u_w) * inv_dx;
+          double dudy = (0.5 * (uf[row + ip] + uf[row + i]) - 0.5 * (uf[row_m + ip] + uf[row_m + i])) * inv_dy;
+          double sxy = 0.5 * (dudy + dvdx);
+          nu_v = NU + SMAG_CS_H2 * sqrt(2.0 * (dudx * dudx + dvdy * dvdy) + 4.0 * sxy * sxy);
+        }}
+        rv[row + i] = conv_v + nu_v * lap_v;
+      }}
+    }}
+  }} else {{
+    {omp}for (int j = 0; j < NY; ++j) {{
+      int urow = j * U_STRIDE;
+      for (int i = 1; i < NX; ++i) {{
+        double uc = uf[urow + i];
+        double u_l = uf[urow + i - 1], u_r = uf[urow + i + 1];
+        double u_d = (j > 0) ? uf[urow - U_STRIDE + i] : -uc;
+        double u_u = (j + 1 < NY) ? uf[urow + U_STRIDE + i] : (2.0 * U_LID - uc);
+        double ue = 0.5 * (uc + u_r), uw = 0.5 * (u_l + uc);
+        double un = (j + 1 < NY) ? 0.5 * (uc + u_u) : U_LID;
+        double us = (j > 0) ? 0.5 * (u_d + uc) : 0.0;
+        double vn = 0.5 * (vf[(j + 1) * NX + i - 1] + vf[(j + 1) * NX + i]);
+        double vs = 0.5 * (vf[j * NX + i - 1] + vf[j * NX + i]);
+        double conv = -((ue * ue - uw * uw) * inv_dx + (un * vn - us * vs) * inv_dy);
+        double lap = (u_r - 2.0 * uc + u_l) * inv_dx2 + (u_u - 2.0 * uc + u_d) * inv_dy2;
+        double nu_u = NU;
+        if (SMAG_CS_H2 > 0.0) {{
+          double dudx = 0.5 * (u_r - u_l) * inv_dx;
+          double dudy = 0.5 * (u_u - u_d) * inv_dy;
+          double dvdy = (vn - vs) * inv_dy;
+          double dvdx = (0.5 * (vf[(j + 1) * NX + i] + vf[j * NX + i]) - 0.5 * (vf[(j + 1) * NX + i - 1] + vf[j * NX + i - 1])) * inv_dx;
+          double sxy = 0.5 * (dudy + dvdx);
+          nu_u = NU + SMAG_CS_H2 * sqrt(2.0 * (dudx * dudx + dvdy * dvdy) + 4.0 * sxy * sxy);
+        }}
+        ru[urow + i] = conv + nu_u * lap;
+      }}
+    }}
+    {omp}for (int j = 1; j < NY; ++j) {{
+      int vrow = j * NX;
+      for (int i = 0; i < NX; ++i) {{
+        double vc = vf[vrow + i];
+        double v_d = vf[vrow - NX + i], v_u = vf[vrow + NX + i];
+        double v_l = (i > 0) ? vf[vrow + i - 1] : -vc;
+        double v_r = (i + 1 < NX) ? vf[vrow + i + 1] : -vc;
+        double v_n = 0.5 * (vc + v_u), v_s = 0.5 * (v_d + vc);
+        double v_e = (i + 1 < NX) ? 0.5 * (vc + v_r) : 0.0;
+        double v_w = (i > 0) ? 0.5 * (v_l + vc) : 0.0;
+        double u_e = 0.5 * (uf[(j - 1) * U_STRIDE + i + 1] + uf[j * U_STRIDE + i + 1]);
+        double u_w = 0.5 * (uf[(j - 1) * U_STRIDE + i] + uf[j * U_STRIDE + i]);
+        double conv_v = -((u_e * v_e - u_w * v_w) * inv_dx + (v_n * v_n - v_s * v_s) * inv_dy);
+        double lap_v = (v_r - 2.0 * vc + v_l) * inv_dx2 + (v_u - 2.0 * vc + v_d) * inv_dy2;
+        double nu_v = NU;
+        if (SMAG_CS_H2 > 0.0) {{
+          double dvdx = 0.5 * (v_r - v_l) * inv_dx;
+          double dvdy = 0.5 * (v_u - v_d) * inv_dy;
+          double dudx = (u_e - u_w) * inv_dx;
+          double dudy = (0.5 * (uf[j * U_STRIDE + i + 1] + uf[j * U_STRIDE + i]) - 0.5 * (uf[(j - 1) * U_STRIDE + i + 1] + uf[(j - 1) * U_STRIDE + i])) * inv_dy;
+          double sxy = 0.5 * (dudy + dvdx);
+          nu_v = NU + SMAG_CS_H2 * sqrt(2.0 * (dudx * dudx + dvdy * dvdy) + 4.0 * sxy * sxy);
+        }}
+        rv[vrow + i] = conv_v + nu_v * lap_v;
+      }}
+    }}
+  }}
+}}
+
+static void project(double *uf, double *vf, double *p, double *rhs,
+                    double *b, double *r, double *z, double *d, double *ad, const double *inv_diag) {{
+  double inv_dx = 1.0 / DX, inv_dy = 1.0 / DY;
+  double rho_over_dt = RHO / DT, dt_over_rho = DT / RHO;
+  if (IS_PERIODIC) {{
+    for (int j = 0; j < NY; ++j) {{
+      int jp = (j + 1) % NY, row = j * NX, row_p = jp * NX;
+      for (int i = 0; i < NX; ++i) {{
+        int ip = (i + 1) % NX;
+        double div = (uf[row + ip] - uf[row + i]) * inv_dx + (vf[row_p + i] - vf[row + i]) * inv_dy;
+        rhs[row + i] = -rho_over_dt * div;
+      }}
+    }}
+    cg_poisson(dt_over_rho, rhs, p, b, r, z, d, ad, inv_diag);
+    for (int j = 0; j < NY; ++j) {{
+      int jm = (j - 1 + NY) % NY, row = j * NX, row_m = jm * NX;
+      for (int i = 0; i < NX; ++i) {{
+        int im = (i - 1 + NX) % NX;
+        uf[row + i] -= dt_over_rho * (p[row + i] - p[row + im]) * inv_dx;
+        vf[row + i] -= dt_over_rho * (p[row + i] - p[row_m + i]) * inv_dy;
+      }}
+    }}
+  }} else {{
+    for (int j = 0; j < NY; ++j) {{ uf[j * U_STRIDE] = 0.0; uf[j * U_STRIDE + NX] = 0.0; }}
+    for (int i = 0; i < NX; ++i) {{ vf[i] = 0.0; vf[NY * NX + i] = 0.0; }}
+    for (int j = 0; j < NY; ++j) {{
+      int urow = j * U_STRIDE, row = j * NX;
+      for (int i = 0; i < NX; ++i) {{
+        double div = (uf[urow + i + 1] - uf[urow + i]) * inv_dx + (vf[(j + 1) * NX + i] - vf[row + i]) * inv_dy;
+        rhs[row + i] = -rho_over_dt * div;
+      }}
+    }}
+    cg_poisson(dt_over_rho, rhs, p, b, r, z, d, ad, inv_diag);
+    for (int j = 0; j < NY; ++j) {{
+      int urow = j * U_STRIDE, row = j * NX;
+      for (int i = 1; i < NX; ++i) uf[urow + i] -= dt_over_rho * (p[row + i] - p[row + i - 1]) * inv_dx;
+    }}
+    for (int j = 1; j < NY; ++j) {{
+      int row = j * NX;
+      for (int i = 0; i < NX; ++i) vf[row + i] -= dt_over_rho * (p[row + i] - p[row - NX + i]) * inv_dy;
+    }}
+  }}
+}}
+
+static void compute_vorticity(const double *uf, const double *vf, double *uc, double *vc, double *w) {{
+  for (int j = 0; j < NY; ++j) {{
+    int row = j * NX;
+    if (IS_PERIODIC) {{
+      int row_p = ((j + 1) % NY) * NX;
+      for (int i = 0; i < NX; ++i) {{
+        uc[row + i] = 0.5 * (uf[row + i] + uf[row + ((i + 1) % NX)]);
+        vc[row + i] = 0.5 * (vf[row + i] + vf[row_p + i]);
+      }}
+    }} else {{
+      int urow = j * U_STRIDE;
+      for (int i = 0; i < NX; ++i) {{
+        uc[row + i] = 0.5 * (uf[urow + i] + uf[urow + i + 1]);
+        vc[row + i] = 0.5 * (vf[row + i] + vf[row + NX + i]);
       }}
     }}
   }}
   if (HAS_SOLID) {{
-    for (int k = 0; k < NCELLS; ++k) {{
-      if (SOLID[k]) {{ u[k] = 0.0; v[k] = 0.0; }}
-    }}
+    for (int k = 0; k < NCELLS; ++k) if (SOLID[k]) {{ uc[k] = 0.0; vc[k] = 0.0; }}
   }}
-}}
-
-static void compute_vorticity(const double *u, const double *v, double *w) {{
   double inv2dx = 0.5 / DX, inv2dy = 0.5 / DY;
   for (int j = 0; j < NY; ++j) {{
     for (int i = 0; i < NX; ++i) {{
       int k = j * NX + i;
       if (HAS_SOLID && SOLID[k]) {{ w[k] = 0.0; continue; }}
-      double dvdx = (v[idx(i + 1, j)] - v[idx(i - 1, j)]) * inv2dx;
-      double dudy = (u[idx(i, j + 1)] - u[idx(i, j - 1)]) * inv2dy;
-      w[k] = dvdx - dudy;
+      int ip = IS_PERIODIC ? (i + 1) % NX : (i + 1 < NX ? i + 1 : NX - 1);
+      int im = IS_PERIODIC ? (i - 1 + NX) % NX : (i > 0 ? i - 1 : 0);
+      int jp = IS_PERIODIC ? (j + 1) % NY : (j + 1 < NY ? j + 1 : NY - 1);
+      int jm = IS_PERIODIC ? (j - 1 + NY) % NY : (j > 0 ? j - 1 : 0);
+      w[k] = (vc[j * NX + ip] - vc[j * NX + im]) * inv2dx - (uc[jp * NX + i] - uc[jm * NX + i]) * inv2dy;
     }}
   }}
-}}
-
-static void step_once(double *u, double *v, double *p, double *us, double *vs, double *rhs) {{
-  double inv_dx = 1.0 / DX, inv_dy = 1.0 / DY;
-  double inv_dx2 = inv_dx * inv_dx, inv_dy2 = inv_dy * inv_dy;
-  double diag = 2.0 * (inv_dx2 + inv_dy2);
-  double omega = 1.72;
-
-  /* 1. Upwind advection + viscous diffusion (+ optional Smagorinsky-Lilly LES) */
-  {omp}for (int j = 0; j < NY; ++j) {{
-    for (int i = 0; i < NX; ++i) {{
-      int k = j * NX + i;
-      if (HAS_SOLID && SOLID[k]) {{ us[k] = 0.0; vs[k] = 0.0; continue; }}
-      double uk = u[k], vk = v[k];
-      int ip = idx(i + 1, j), im = idx(i - 1, j), jp = idx(i, j + 1), jm = idx(i, j - 1);
-      double dudx = 0.5 * (u[ip] - u[im]) * inv_dx;
-      double dudy = 0.5 * (u[jp] - u[jm]) * inv_dy;
-      double dvdx = 0.5 * (v[ip] - v[im]) * inv_dx;
-      double dvdy = 0.5 * (v[jp] - v[jm]) * inv_dy;
-      double lap_u = (u[ip] - 2.0 * uk + u[im]) * inv_dx2 + (u[jp] - 2.0 * uk + u[jm]) * inv_dy2;
-      double lap_v = (v[ip] - 2.0 * vk + v[im]) * inv_dx2 + (v[jp] - 2.0 * vk + v[jm]) * inv_dy2;
-      double nu_eff = NU;
-      if (SMAG_CS_H2 > 0.0) {{
-        double sxx = 0.5 * (u[ip] - u[im]) * inv_dx;
-        double syy = 0.5 * (v[jp] - v[jm]) * inv_dy;
-        double sxy = 0.25 * ((u[jp] - u[jm]) * inv_dy + (v[ip] - v[im]) * inv_dx);
-        double smag = sqrt(2.0 * (sxx * sxx + syy * syy) + 4.0 * sxy * sxy);
-        nu_eff = NU + SMAG_CS_H2 * smag;
-      }}
-      us[k] = uk + DT * (-(uk * dudx + vk * dudy) + nu_eff * lap_u);
-      vs[k] = vk + DT * (-(uk * dvdx + vk * dvdy) + nu_eff * lap_v);
-    }}
-  }}
-  enforce_bc(us, vs);
-
-  /* 2. Divergence RHS for pressure Poisson: -div(u*) / dt */
-  double mean_rhs = 0.0;
-  for (int j = 0; j < NY; ++j) {{
-    for (int i = 0; i < NX; ++i) {{
-      int k = j * NX + i;
-      if (HAS_SOLID && SOLID[k]) {{ rhs[k] = 0.0; continue; }}
-      double div_uv = 0.5 * (us[idx(i + 1, j)] - us[idx(i - 1, j)]) * inv_dx
-                    + 0.5 * (vs[idx(i, j + 1)] - vs[idx(i, j - 1)]) * inv_dy;
-      rhs[k] = div_uv / DT;
-      mean_rhs += rhs[k];
-    }}
-  }}
-  mean_rhs /= (double)NCELLS;
-  for (int k = 0; k < NCELLS; ++k) rhs[k] -= mean_rhs;
-
-  /* 3. Red-Black SOR Poisson projection */
-  int max_it = (NCELLS <= 1024) ? 240 : 220;
-  for (int it = 0; it < max_it; ++it) {{
-    for (int color = 0; color < 2; ++color) {{
-      for (int j = 0; j < NY; ++j) {{
-        for (int i = (j + color) & 1; i < NX; i += 2) {{
-          int k = j * NX + i;
-          if (HAS_SOLID && SOLID[k]) {{ p[k] = 0.0; continue; }}
-          double sum_nb = (p[idx(i + 1, j)] + p[idx(i - 1, j)]) * inv_dx2
-                        + (p[idx(i, j + 1)] + p[idx(i, j - 1)]) * inv_dy2;
-          double p_new = (sum_nb - rhs[k]) / diag;
-          p[k] = (1.0 - omega) * p[k] + omega * p_new;
-        }}
-      }}
-    }}
-  }}
-
-  /* 4. Velocity correction */
-  for (int j = 0; j < NY; ++j) {{
-    for (int i = 0; i < NX; ++i) {{
-      int k = j * NX + i;
-      if (HAS_SOLID && SOLID[k]) {{ u[k] = 0.0; v[k] = 0.0; continue; }}
-      double dpdx = 0.5 * (p[idx(i + 1, j)] - p[idx(i - 1, j)]) * inv_dx;
-      double dpdy = 0.5 * (p[idx(i, j + 1)] - p[idx(i, j - 1)]) * inv_dy;
-      u[k] = us[k] - DT * dpdx;
-      v[k] = vs[k] - DT * dpdy;
-    }}
-  }}
-  enforce_bc(u, v);
 }}
 
 int main(int argc, char **argv) {{
   const char *snap_path = NULL;
-  int stride = 1;
+  int stride = 1, dump_ghia = 0;
   for (int a = 1; a < argc; ++a) {{
     if (strcmp(argv[a], "--snapshots") == 0 && a + 1 < argc) snap_path = argv[++a];
     else if (strcmp(argv[a], "--stride") == 0 && a + 1 < argc) stride = atoi(argv[++a]);
+    else if (strcmp(argv[a], "--ghia") == 0) dump_ghia = 1;
   }}
   if (stride < 1) stride = 1;
 
-  double *u = (double *)calloc(NCELLS, sizeof(double));
-  double *v = (double *)calloc(NCELLS, sizeof(double));
+  double *uf = (double *)malloc((size_t)NU_LEN * sizeof(double));
+  double *vf = (double *)malloc((size_t)NV_LEN * sizeof(double));
+  double *u1 = (double *)malloc((size_t)NU_LEN * sizeof(double));
+  double *v1 = (double *)malloc((size_t)NV_LEN * sizeof(double));
+  double *ru1 = (double *)malloc((size_t)NU_LEN * sizeof(double));
+  double *rv1 = (double *)malloc((size_t)NV_LEN * sizeof(double));
+  double *ru2 = (double *)malloc((size_t)NU_LEN * sizeof(double));
+  double *rv2 = (double *)malloc((size_t)NV_LEN * sizeof(double));
   double *p = (double *)calloc(NCELLS, sizeof(double));
-  double *us = (double *)calloc(NCELLS, sizeof(double));
-  double *vs = (double *)calloc(NCELLS, sizeof(double));
+  double *p1 = (double *)calloc(NCELLS, sizeof(double));
+  double *p2 = (double *)calloc(NCELLS, sizeof(double));
   double *rhs = (double *)calloc(NCELLS, sizeof(double));
+  double *b = (double *)calloc(NCELLS, sizeof(double));
+  double *r = (double *)calloc(NCELLS, sizeof(double));
+  double *z = (double *)calloc(NCELLS, sizeof(double));
+  double *d = (double *)calloc(NCELLS, sizeof(double));
+  double *ad = (double *)calloc(NCELLS, sizeof(double));
+  double *inv_diag = (double *)calloc(NCELLS, sizeof(double));
+  double *uc = (double *)calloc(NCELLS, sizeof(double));
+  double *vc = (double *)calloc(NCELLS, sizeof(double));
   double *w = (double *)calloc(NCELLS, sizeof(double));
-  memcpy(u, U_INIT, NCELLS * sizeof(double));
-  memcpy(v, V_INIT, NCELLS * sizeof(double));
-  enforce_bc(u, v);
+
+  memcpy(uf, UF_INIT, (size_t)NU_LEN * sizeof(double));
+  memcpy(vf, VF_INIT, (size_t)NV_LEN * sizeof(double));
+  double inv_dx2 = 1.0 / (DX * DX), inv_dy2 = 1.0 / (DY * DY);
+  for (int j = 0; j < NY; ++j) {{
+    double dyt = (j > 0 ? inv_dy2 : 0.0) + (j < NY - 1 ? inv_dy2 : 0.0);
+    for (int i = 0; i < NX; ++i) {{
+      double dg = dyt + (i > 0 ? inv_dx2 : 0.0) + (i < NX - 1 ? inv_dx2 : 0.0);
+      inv_diag[j * NX + i] = (dg > 0.0) ? (1.0 / dg) : 0.0;
+    }}
+  }}
 
   FILE *sf = NULL;
   int32_t nframes = 0;
@@ -539,7 +787,7 @@ int main(int argc, char **argv) {{
       fwrite(magic, 1, 4, sf);
       fwrite(hdr, sizeof(int32_t), 4, sf);
       if (HAS_SOLID) fwrite(SOLID, 1, NCELLS, sf);
-      compute_vorticity(u, v, w);
+      compute_vorticity(uf, vf, uc, vc, w);
       double t0 = 0.0;
       fwrite(&t0, sizeof(double), 1, sf);
       fwrite(w, sizeof(double), NCELLS, sf);
@@ -548,9 +796,24 @@ int main(int argc, char **argv) {{
   }}
 
   for (int step = 1; step <= STEPS; ++step) {{
-    step_once(u, v, p, us, vs, rhs);
+    compute_rhs(uf, vf, ru1, rv1);
+    for (int k = 0; k < NU_LEN; ++k) u1[k] = uf[k] + DT * ru1[k];
+    for (int k = 0; k < NV_LEN; ++k) v1[k] = vf[k] + DT * rv1[k];
+    enforce_solid_faces(u1, v1);
+    project(u1, v1, p1, rhs, b, r, z, d, ad, inv_diag);
+    enforce_solid_faces(u1, v1);
+
+    compute_rhs(u1, v1, ru2, rv2);
+    for (int k = 0; k < NU_LEN; ++k) uf[k] = 0.5 * (uf[k] + u1[k] + DT * ru2[k]);
+    for (int k = 0; k < NV_LEN; ++k) vf[k] = 0.5 * (vf[k] + v1[k] + DT * rv2[k]);
+    enforce_solid_faces(uf, vf);
+    project(uf, vf, p2, rhs, b, r, z, d, ad, inv_diag);
+    enforce_solid_faces(uf, vf);
+    enforce_channel_fringe(uf, vf);
+    for (int k = 0; k < NCELLS; ++k) p[k] = 0.5 * p1[k] + p2[k];
+
     if (sf && (step % stride == 0 || step == STEPS)) {{
-      compute_vorticity(u, v, w);
+      compute_vorticity(uf, vf, uc, vc, w);
       double t = step * DT;
       fwrite(&t, sizeof(double), 1, sf);
       fwrite(w, sizeof(double), NCELLS, sf);
@@ -563,21 +826,53 @@ int main(int argc, char **argv) {{
     fclose(sf);
   }}
 
-  compute_vorticity(u, v, w);
-  double ke = 0.0, enst = 0.0;
-  for (int k = 0; k < NCELLS; ++k) {{
-    ke += 0.5 * (u[k] * u[k] + v[k] * v[k]);
-    enst += 0.5 * w[k] * w[k];
-  }}
-  ke *= DX * DY;
+  compute_vorticity(uf, vf, uc, vc, w);
+  double u_sq = 0.0, v_sq = 0.0, enst = 0.0;
+  for (int k = 0; k < NU_LEN; ++k) u_sq += uf[k] * uf[k];
+  for (int k = 0; k < NV_LEN; ++k) v_sq += vf[k] * vf[k];
+  for (int k = 0; k < NCELLS; ++k) enst += 0.5 * w[k] * w[k];
+  double ke = 0.5 * RHO * DX * DY * (u_sq + v_sq);
   enst *= DX * DY;
-  printf("PES_C99 kind=fluid_box name={adapter.name} steps=%d t=%.15g energy=%.15g metric=%.15g\\n",
-         STEPS, STEPS * DT, ke, enst);
-  free(u); free(v); free(p); free(us); free(vs); free(rhs); free(w);
+
+  double max_div = 0.0;
+  for (int j = 0; j < NY; ++j) {{
+    for (int i = 0; i < NX; ++i) {{
+      double dv;
+      if (IS_PERIODIC) {{
+        dv = fabs((uf[j * NX + ((i + 1) % NX)] - uf[j * NX + i]) / DX + (vf[((j + 1) % NY) * NX + i] - vf[j * NX + i]) / DY);
+      }} else {{
+        dv = fabs((uf[j * U_STRIDE + i + 1] - uf[j * U_STRIDE + i]) / DX + (vf[(j + 1) * NX + i] - vf[j * NX + i]) / DY);
+      }}
+      if (dv > max_div) max_div = dv;
+    }}
+  }}
+
+  printf("PES_C99 kind=fluid_box name={adapter.name} steps=%d t=%.15g energy=%.15g metric=%.15g max_div=%.3e\\n",
+         STEPS, STEPS * DT, ke, enst, max_div);
+  if (dump_ghia && !IS_PERIODIC) {{
+    double umin = 1e9, y_umin = 0.0;
+    for (int j = 0; j < NY; ++j) {{
+      double uval = uf[j * U_STRIDE + NX / 2];
+      if (uval < umin) {{ umin = uval; y_umin = (j + 0.5) * DY; }}
+      printf("GHIA_U y=%.6f u=%.10f\\n", (j + 0.5) * DY, uval);
+    }}
+    double vmax = -1e9, vmin = 1e9;
+    for (int i = 0; i < NX; ++i) {{
+      double vval = vf[(NY / 2) * NX + i];
+      if (vval > vmax) vmax = vval;
+      if (vval < vmin) vmin = vval;
+      printf("GHIA_V x=%.6f v=%.10f\\n", (i + 0.5) * DX, vval);
+    }}
+    printf("GHIA_SUMMARY u_min=%.10f y_umin=%.6f v_max=%.10f v_min=%.10f max_div=%.3e\\n",
+           umin, y_umin, vmax, vmin, max_div);
+  }}
+  free(uf); free(vf); free(u1); free(v1); free(ru1); free(rv1); free(ru2); free(rv2);
+  free(p); free(p1); free(p2); free(rhs); free(b); free(r); free(z); free(d); free(ad);
+  free(inv_diag); free(uc); free(vc); free(w);
   return 0;
 }}
 """
-    return EmittedPDEC("fluid_box", adapter.name, "chorin-projection-c99", nx, ny, steps, dt, stop_t, code)
+    return EmittedPDEC("fluid_box", adapter.name, "staggered-mac-rk2-pcg-c99", nx, ny, steps, dt, stop_t, code)
 
 
 def _emit_maxwell_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) -> EmittedPDEC:

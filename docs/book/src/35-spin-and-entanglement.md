@@ -491,7 +491,7 @@ Consider the interior of a white dwarf composed of fully ionized ¹²C and ¹⁶
 :::
 
 ::: sim
-Five verified `.scene` programs anchor this chapter: `worlds/equations/STERN_GERLACH_DEFLECTION.scene` (tested against `STERN_GERLACH_1922`), `worlds/equations/PAULI_LARMOR_PRECESSION.scene` (Bloch precession verified to 10⁻¹⁰ alongside `simulation/solvers/dirac.py:PauliSpinSolver`), `worlds/equations/QUANTUM_HALL_PLATEAUS.scene` (tested against `QUANTUM_HALL_1980`), `worlds/equations/BEC_CONDENSATE_FRACTION.scene` (`BEC_RUBIDIUM_1995`), and `worlds/equations/HE4_LAMBDA_SCALING.scene` (`SUPERFLUID_HE4_LAMBDA`). Bell correlation data lives in `BELL_TESTS`.
+Five verified `.scene` programs anchor this chapter: `worlds/general/STERN_GERLACH_DEFLECTION.scene` (tested against `STERN_GERLACH_1922`), `worlds/general/PAULI_LARMOR_PRECESSION.scene` (Bloch precession verified to 10⁻¹⁰ alongside `simulation/solvers/dirac.py:PauliSpinSolver`), `worlds/general/QUANTUM_HALL_PLATEAUS.scene` (tested against `QUANTUM_HALL_1980`), `worlds/general/BEC_CONDENSATE_FRACTION.scene` (`BEC_RUBIDIUM_1995`), and `worlds/general/HE4_LAMBDA_SCALING.scene` (`SUPERFLUID_HE4_LAMBDA`). Bell correlation data lives in `BELL_TESTS`.
 :::
 
 Spin, Bell non-locality, Landau plateaus, Bose condensation, and Fermi degeneracy pressure complete our picture of the electron clouds surrounding atoms and holding up white-dwarf stars. Throughout all three chapters, the nucleus at r = 0 sat quietly as a point charge of fixed mass and charge Z e. Chapter 36 turns inward by five orders of magnitude, from ångströms to femtometres, to measure the nucleus's own size, binding energy, quantum alpha tunnelling, and radioactive decay chains.

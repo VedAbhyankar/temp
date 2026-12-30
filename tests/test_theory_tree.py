@@ -27,7 +27,7 @@ def test_the_ball_drop_walks_to_the_root_with_every_correction_small():
 
 
 def test_the_kepler_world_is_newtonian_within_its_step():
-    inference, _ = regime.for_program("worlds/action/KEPLER_ORBIT.scene")
+    inference, _ = regime.for_program("worlds/general/KEPLER_ORBIT.scene")
     assert inference.node == tree.NEWTONIAN
     assert any("v/c ≤ 2.7e-5" in line for line in inference.lines)
 

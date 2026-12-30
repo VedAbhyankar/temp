@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "docs" / "language" / "pipeline.html"
 PROGRAMS = (("BALL_DROP", "worlds/tier0/BALL_DROP.scene", "a ball let go 20 m up"),
-            ("ROD_PENDULUM", "worlds/action/ROD_PENDULUM.scene", "a bob on a rod"))
+            ("ROD_PENDULUM", "worlds/general/ROD_PENDULUM.scene", "a bob on a rod"))
 STAGES = ("lex", "parse", "link", "check", "action", "emit", "lower", "run")
 MAX_WIDTH = 170      # a longer output line is cut here, its cut length said
 CODE_LINES = 30      # the emitted code's lines shown

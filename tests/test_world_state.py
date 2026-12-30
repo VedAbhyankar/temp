@@ -353,9 +353,9 @@ def test_wave_runs_exposes_lru_cache_controls():
 def test_emit_form_refuses_field_and_equation_systems_clearly():
     root = Path(__file__).resolve().parents[1]
     cases = (
-        ("worlds/fields/KLEIN_GORDON_DISPERSION.scene", "add_field_system", "field_world"),
-        ("worlds/fields/DAMPED_STRING_TELEGRAPH.scene", "add_field_system", "field_equation"),
-        ("worlds/equations/RADON_INGROWTH.scene", "add_equation_system", "equation_world"),
+        ("worlds/general/KLEIN_GORDON_DISPERSION.scene", "add_field_system", "field_world"),
+        ("worlds/general/DAMPED_STRING_TELEGRAPH.scene", "add_field_system", "field_equation"),
+        ("worlds/general/RADON_INGROWTH.scene", "add_equation_system", "equation_world"),
     )
     for rel_path, call_name, backend in cases:
         path = root / rel_path

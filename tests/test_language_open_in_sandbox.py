@@ -15,7 +15,7 @@ QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 from registry_checks import ROOT  # noqa: E402
 from simulation.language.analysis import run as R  # noqa: E402
 
-EXAMPLES = ROOT / "worlds" / "examples"
+EXAMPLES = ROOT / "worlds" / "general"
 BROKEN = """scene "Broken"
 axes 2
 body Ball

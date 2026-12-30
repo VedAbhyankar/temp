@@ -1036,7 +1036,7 @@ def _process_one_seed(rel_str: str, sys_prompt: str, max_muts: int, seed_num: in
     sft_rows: list[dict[str, Any]] = []
     repair_rows: list[dict[str, Any]] = []
 
-    # 0. Pedagogical QM lecture-to-.scene & derivation-to-.scene pairs (worlds/qm_series/)
+    # 0. Pedagogical QM lecture-to-.scene & derivation-to-.scene pairs (worlds/book/)
     qm_ctx = _qm_context_for(rel_str)
     if qm_ctx:
         excerpts = qm_ctx.get("excerpts") or []

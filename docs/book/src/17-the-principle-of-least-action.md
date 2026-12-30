@@ -262,7 +262,7 @@ Hamilton's principal function S(t) = ∫ L dt, reduced action W(t) = ∫ p dq, a
 ## Action, phase, and the long run {#sec:action-close}
 
 ::: sim
-The variational compiler in `simulation/language/` derives the Euler–Lagrange equations automatically by symbolic and dual-number differentiation straight from `potential` and `kinetic` definitions—handling arbitrary generalized coordinates, constraints, and multi-body couplings with zero hand-derived ODEs. Representative worlds include `worlds/book/BRACHISTOCHRONE.scene`, `worlds/action/TURNING_HOOP.scene` (verifying the pitchfork threshold ω_c = √(g/R)), and `worlds/action/DOUBLE_PENDULUM.scene`.
+The variational compiler in `simulation/language/` derives the Euler–Lagrange equations automatically by symbolic and dual-number differentiation straight from `potential` and `kinetic` definitions—handling arbitrary generalized coordinates, constraints, and multi-body couplings with zero hand-derived ODEs. Representative worlds include `worlds/book/BRACHISTOCHRONE.scene`, `worlds/general/TURNING_HOOP.scene` (verifying the pitchfork threshold ω_c = √(g/R)), and `worlds/general/DOUBLE_PENDULUM.scene`.
 :::
 
 Mechanics has now been rewritten from a single scalar function. Constraints vanish into coordinates; conservation laws become continuous symmetries; trajectories become an incompressible symplectic flow in phase space. That reformulation will return again and again—when Maxwell's equations emerge from a field Lagrangian density, when general relativity bends spacetime by extremizing the Einstein–Hilbert action, and when quantum mechanics turns the action integral itself into a complex wave phase.
@@ -290,7 +290,7 @@ The linearized kinetic matrix is m ℓ² [[2, 1], [1, 1]] and potential matrix i
 :::
 
 ::: problem hoop-bifurcation computational
-Compute the stable equilibrium angle θ_* and small-oscillation frequency of a bead on a vertical hoop of radius R = 0.5 m spinning at ω = 1.5 ω_c, and check against `worlds/action/TURNING_HOOP.scene`.
+Compute the stable equilibrium angle θ_* and small-oscillation frequency of a bead on a vertical hoop of radius R = 0.5 m spinning at ω = 1.5 ω_c, and check against `worlds/general/TURNING_HOOP.scene`.
 ::: shows
 At R = 0.5 m and g = 9.81 m/s², ω_c = √(19.62) = 4.429 rad/s. At ω = 1.5 ω_c = 6.644 rad/s, cos θ_* = 1/1.5² = 4/9, giving θ_* = 63.61°. Differentiating U_eff''(θ_*) = m R² ω² sin² θ_* gives small-oscillation frequency Ω = ω sin θ_* = 5.952 rad/s.
 :::

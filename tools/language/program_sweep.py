@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-WORLDS = ("tier0", "tier1", "tier2", "tier3", "tier4", "tier5", "tier6", "tier7", "action", "action/catalog", "examples")
+WORLDS = ("tier0", "tier1", "tier2", "tier3", "tier4", "tier5", "tier6", "tier7", "general")
 CORPUS_TIERS = ("8", "9", "10", "11a", "11b", "11c", "11d", "12", "13a", "13b",
                 "14a", "14b", "14c", "14d", "14e", "15a", "15b", "15c", "15d")  # fmt: skip
 SIZE = (1440, 860)

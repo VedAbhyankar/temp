@@ -45,12 +45,12 @@ WORLDS_DIR = ROOT / "worlds"
 CI_CURATED_WORLDS = (
     "worlds/tier0/BALL_DROP.scene",
     "worlds/tier1/PROJECTILE_45.scene",
-    "worlds/action/ROD_PENDULUM.scene",
-    "worlds/action/DAMPED_OSCILLATOR.scene",
+    "worlds/general/ROD_PENDULUM.scene",
+    "worlds/general/DAMPED_OSCILLATOR.scene",
     "worlds/book/MOON_MONTH.scene",
-    "worlds/equations/LANE_EMDEN_N3.scene",
-    "worlds/fields/HARMONIC_WELL_LEVELS.scene",
-    "worlds/ideal/ROD_PENDULUM_IDEAL.scene",
+    "worlds/general/LANE_EMDEN_N3.scene",
+    "worlds/general/HARMONIC_WELL_LEVELS.scene",
+    "worlds/library/ROD_PENDULUM_IDEAL.scene",
 )
 
 

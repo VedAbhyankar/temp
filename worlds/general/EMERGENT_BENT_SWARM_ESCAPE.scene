@@ -1,0 +1,55 @@
+scene "Emergent Six-Body Bent Swarm Escape"
+  description "Six-body non-integrable mutually gravitating swarm: two massive binary attractors (BinaryA, BinaryB) and four orbiting bodies (Orb1 to Orb4) coupled across all 15 mutual gravitational pairs with a mid-run power-law bend (bend A5.3 3 at 1.0 s) switching gravity from inverse-square to inverse-cube, solved dynamically until an unknown escape event occurs (watch escape: Orb1.y reaches 4.2 m, stop when escape)."
+  no_evidence "first-principles six-body bent-law unknown-event numerical experiment"
+
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.04 s
+
+let mA = 1.0e11 kg
+let mB = 7.5e10 kg
+let m_orb = 1.2e9 kg
+
+body BinaryA
+  mass mA
+  place (-1.35 m, 0.0 m)
+  velocity (0.0 m/s, -0.82 m/s)
+
+body BinaryB
+  mass mB
+  place (1.80 m, 0.0 m)
+  velocity (0.0 m/s, 1.09 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.8 m, 0.2 m)
+  velocity (0.55 m/s, 2.15 m/s)
+
+body Orb2
+  mass m_orb
+  place (-4.0 m, 0.2 m)
+  velocity (-0.15 m/s, -1.65 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.2 m, 4.2 m)
+  velocity (-1.60 m/s, 0.05 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.1 m, -4.3 m)
+  velocity (1.58 m/s, -0.05 m/s)
+
+bend A5.3 3 at 1.0 s
+
+watch escape: Orb1.y reaches 4.2 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape
+
+ask t_escape = escape.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

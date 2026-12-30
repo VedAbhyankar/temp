@@ -321,6 +321,8 @@ _FIELD_LABELS = {
     "maxwell_fdtd": ("Ez (V/m)", True),
     "elastic_solid": ("speed (m/s)", False),
     "gpe_field": ("|psi|^2 density", False),
+    "dirac_field": ("|psi|^2 spinor density", False),
+    "bssn_spacetime": ("radial lapse alpha(r)", False),
     "plasma_mhd": ("By (T)", True),
     "vlasov_plasma": ("f(x, v)", False),
     "field_world": ("field amplitude", True),
@@ -707,6 +709,7 @@ _FONT_5X7: dict[str, tuple[str, ...]] = {
     "<": ("00010", "00100", "01000", "10000", "01000", "00100", "00010"),
     ">": ("01000", "00100", "00010", "00001", "00010", "00100", "01000"),
     "&": ("01100", "10010", "10100", "01000", "10101", "10010", "01101"),
+    "^": ("00100", "01010", "10001", "00000", "00000", "00000", "00000"),
 }
 
 
@@ -840,6 +843,7 @@ def _render_hd_dashboard_mp4(
     fem = frames_payload.get("fem_mesh")
     fa = frames_payload.get("field_anim")
     ba = frames_payload.get("bloch_anim")
+    br = frames_payload.get("bridge_anim")
     bodies = frames_payload.get("bodies") or []
     series = frames_payload.get("series") or {}
     times = frames_payload.get("times") or []
@@ -854,6 +858,9 @@ def _render_hd_dashboard_mp4(
     elif ba and ba.get("bloch"):
         t_list = ba.get("times") or [0.0]
         n_total = max(72, min(120, len(ba["bloch"])))
+    elif br and br.get("frames"):
+        t_list = [float(f.get("t", 0.0)) for f in br["frames"]]
+        n_total = max(72, min(120, len(br["frames"]) * 2 if len(br["frames"]) < 48 else len(br["frames"])))
     elif bodies and times:
         t_list = times
         n_total = max(72, min(120, len(times)))
@@ -867,7 +874,7 @@ def _render_hd_dashboard_mp4(
     # Header bar
     _fill_rect(static_bg, w, h, 0, 0, w, 58, (15, 22, 38))
     _fill_rect(static_bg, w, h, 0, 57, w, 59, (38, 56, 86))
-    clean_title = title.replace("_", " ").upper()[:36]
+    clean_title = title.replace("_", " ").upper()[:56]
     _draw_text(static_bg, w, h, 36, 15, clean_title, (238, 244, 252), scale=2)
     badge_txt = (
         f"P1 FEM {fem.get('mode', '').upper()} | {len(fem.get('triangles', ()))} TRIS"
@@ -875,7 +882,15 @@ def _render_hd_dashboard_mp4(
         else (
             f"{fa.get('nx', 0)}X{fa.get('ny', 0)} {fa.get('kind', '').upper()} | {fa.get('field_label', '').upper()}"
             if fa
-            else ("LINDBLAD BLOCH SPHERE" if ba else f"TRAJECTORY | {len(bodies)} BODIES")
+            else (
+                "LINDBLAD BLOCH SPHERE | OPEN QUANTUM"
+                if ba and ba.get("bloch")
+                else (
+                    f"BRIDGE | {str(br.get('bridge_kind', 'SPRING_WAVE')).upper()}"
+                    if br and br.get("frames")
+                    else f"TRAJECTORY | {len(bodies)} BODIES"
+                )
+            )
         )
     )
     _draw_text(static_bg, w, h, 36, 39, badge_txt[:56], (96, 185, 248), scale=1)
@@ -1223,6 +1238,190 @@ def _render_hd_dashboard_mp4(
                 _fill_rect(buf, w, h, 38, 674, 38 + int(1204 * frac), 680, (56, 189, 248))
                 if not _emit_frame(buf):
                     break
+        elif ba and ba.get("bloch"):
+            bloch = ba["bloch"]
+            purities = ba.get("purity") or [1.0] * len(bloch)
+            bcx, bcy, brad = vx + vside // 2, vy + vside // 2, 200
+            # Pre-draw subtle Bloch wireframe sphere + labeled axes onto static_bg
+            for ang_i in range(240):
+                th = 2.0 * math.pi * ang_i / 240.0
+                _set_px(static_bg, w, h, bcx + int(brad * math.cos(th)), bcy + int(brad * math.sin(th)), (64, 88, 124))
+                # Equator ellipse (tilted perspective)
+                _set_px(static_bg, w, h, bcx + int(brad * math.cos(th)), bcy + int(brad * 0.30 * math.sin(th)), (44, 64, 96))
+                # Prime meridian ellipse
+                _set_px(static_bg, w, h, bcx + int(brad * 0.38 * math.cos(th)), bcy + int(brad * math.sin(th)), (38, 54, 82))
+            _draw_line(static_bg, w, h, bcx, bcy - brad - 16, bcx, bcy + brad + 16, (72, 96, 132))
+            _draw_line(static_bg, w, h, bcx - brad - 16, bcy, bcx + brad + 16, bcy, (72, 96, 132))
+            _draw_text(static_bg, w, h, bcx - 10, bcy - brad - 28, "|0>", (186, 230, 253), scale=1)
+            _draw_text(static_bg, w, h, bcx - 10, bcy + brad + 22, "|1>", (186, 230, 253), scale=1)
+            _draw_text(static_bg, w, h, bcx + brad + 20, bcy - 4, "+X", (148, 163, 184), scale=1)
+            ch_cols = ((56, 189, 248), (52, 211, 153), (251, 191, 36))
+            ch_names = ("SX", "SY", "SZ")
+            for ci in range(3):
+                lx_c = rx0 + 300 + ci * 74
+                _fill_rect(static_bg, w, h, lx_c, 87, lx_c + 10, 95, ch_cols[ci])
+                _draw_text(static_bg, w, h, lx_c + 14, 87, ch_names[ci], (220, 232, 248), scale=1)
+
+            def _proj(bx_v: float, by_v: float, bz_v: float) -> tuple[int, int]:
+                return (
+                    bcx + int(round((bx_v + 0.35 * by_v) * brad * 0.96)),
+                    bcy - int(round((bz_v - 0.25 * by_v) * brad * 0.96)),
+                )
+
+            nb = len(bloch)
+            for k in range(n_total):
+                frac = k / max(1, n_total - 1)
+                idx = min(nb - 1, int(round(frac * (nb - 1))))
+                buf = bytearray(static_bg)
+                prev_pt = None
+                for j in range(idx + 1):
+                    bx_j, by_j, bz_j = bloch[j]
+                    pt = _proj(bx_j, by_j, bz_j)
+                    if prev_pt is not None:
+                        _draw_line(buf, w, h, prev_pt[0], prev_pt[1], pt[0], pt[1], (56, 189, 248))
+                        _draw_line(buf, w, h, prev_pt[0] + 1, prev_pt[1], pt[0] + 1, pt[1], (56, 189, 248))
+                    prev_pt = pt
+                bx_c, by_c, bz_c = bloch[idx]
+                tip = _proj(bx_c, by_c, bz_c)
+                _draw_line(buf, w, h, bcx, bcy, tip[0], tip[1], (251, 191, 36))
+                _draw_circle_ring(buf, w, h, tip[0], tip[1], 9, (251, 191, 36), thick=2)
+                _fill_rect(buf, w, h, tip[0] - 4, tip[1] - 4, tip[0] + 5, tip[1] + 5, (248, 250, 252))
+                # Card 1: 3-channel Sx/Sy/Sz oscilloscope
+                for ci in range(3):
+                    prev_o = None
+                    for j_o in range(nb):
+                        px_o = ox0 + int((j_o / max(1, nb - 1)) * (ow - 1))
+                        py_o = oy0 + oh // 2 - int(max(-1.0, min(1.0, bloch[j_o][ci])) * (oh * 0.44))
+                        if prev_o is not None:
+                            _draw_line(buf, w, h, prev_o[0], prev_o[1], px_o, py_o, ch_cols[ci])
+                        prev_o = (px_o, py_o)
+                ph_x = ox0 + int(frac * (ow - 1))
+                _fill_rect(buf, w, h, ph_x, oy0, ph_x + 2, oy0 + oh, (248, 250, 252))
+                # Card 2: Purity & Bloch radius live gauges
+                pur = float(purities[min(len(purities) - 1, idx)])
+                rad_b = math.sqrt(bx_c * bx_c + by_c * by_c + bz_c * bz_c)
+                _draw_text(buf, w, h, rx0 + 18, 332, f"PURITY TR(RHO^2): {pur:.4F}", (52, 211, 153), scale=1)
+                _fill_rect(buf, w, h, rx0 + 18, 348, rx0 + 520, 364, (24, 34, 54))
+                _fill_rect(buf, w, h, rx0 + 18, 348, rx0 + 18 + int(502 * max(0.02, min(1.0, pur))), 364, (52, 211, 153))
+                _draw_text(buf, w, h, rx0 + 18, 382, f"BLOCH RADIUS |R|: {rad_b:.4F}", (251, 191, 36), scale=1)
+                _fill_rect(buf, w, h, rx0 + 18, 398, rx0 + 520, 414, (24, 34, 54))
+                _fill_rect(buf, w, h, rx0 + 18, 398, rx0 + 18 + int(502 * max(0.02, min(1.0, rad_b))), 414, (251, 191, 36))
+                _draw_text(buf, w, h, rx0 + 18, 430, f"STATE: SX={bx_c:+.3F} SY={by_c:+.3F} SZ={bz_c:+.3F}", (186, 230, 253), scale=1)
+                t_cur = frac * t_end
+                clk_txt = f"T = {t_cur * 1000.0:.2f} MS" if t_end < 0.5 else f"T = {t_cur:.3f} S"
+                _draw_text(buf, w, h, 1244 - len(clk_txt) * 12, 20, clk_txt, (248, 250, 252), scale=2)
+                _fill_rect(buf, w, h, 38, 674, 38 + int(1204 * frac), 680, (56, 189, 248))
+                if not _emit_frame(buf):
+                    break
+        elif br and br.get("frames"):
+            bframes = br["frames"]
+            bkind = str(br.get("bridge_kind", "spring_wave"))
+            nb = len(bframes)
+            for gi in range(1, 6):
+                gx_l = vx + (vside * gi) // 6
+                gy_l = vy + (vside * gi) // 6
+                _fill_rect(static_bg, w, h, gx_l, vy, gx_l + 1, vy + vside, (18, 26, 42))
+                _fill_rect(static_bg, w, h, vx, gy_l, vx + vside, gy_l + 1, (18, 26, 42))
+            if bkind == "spring_wave":
+                _draw_text(static_bg, w, h, rx0 + 18, 323, "DISCRETE CHAIN (CYAN)", (56, 189, 248), scale=1)
+                _draw_text(static_bg, w, h, rx0 + 230, 323, "CONTINUUM PDE (AMBER)", (251, 191, 36), scale=1)
+                amp_pk = max(
+                    (abs(float(v)) for fr in bframes for v in (list(fr.get("discrete", ())) + list(fr.get("continuous", ())))),
+                    default=1e-9,
+                ) or 1e-9
+                l2_hist = []
+                for fr in bframes:
+                    d_arr = fr.get("discrete") or []
+                    c_arr = fr.get("continuous") or []
+                    m_len = min(len(d_arr), len(c_arr))
+                    if m_len > 0:
+                        l2 = math.sqrt(sum((float(d_arr[i]) - float(c_arr[i])) ** 2 for i in range(m_len)) / m_len)
+                    else:
+                        l2 = 0.0
+                    l2_hist.append(l2)
+                l2_pk = max(l2_hist) or 1e-9
+                mid_y = vy + vside // 2
+                for k in range(n_total):
+                    frac = k / max(1, n_total - 1)
+                    idx = min(nb - 1, int(round(frac * (nb - 1))))
+                    fr = bframes[idx]
+                    buf = bytearray(static_bg)
+                    _fill_rect(buf, w, h, vx + 16, mid_y, vx + vside - 16, mid_y + 1, (54, 72, 102))
+                    c_arr = fr.get("continuous") or []
+                    d_arr = fr.get("discrete") or []
+                    prev_c = None
+                    for i_c, vc in enumerate(c_arr):
+                        px_c = vx + 22 + int((i_c / max(1, len(c_arr) - 1)) * (vside - 44))
+                        py_c = mid_y - int((float(vc) / amp_pk) * (vside * 0.36))
+                        if prev_c is not None:
+                            _draw_line(buf, w, h, prev_c[0], prev_c[1], px_c, py_c, (251, 191, 36))
+                            _draw_line(buf, w, h, prev_c[0], prev_c[1] + 1, px_c, py_c + 1, (251, 191, 36))
+                        prev_c = (px_c, py_c)
+                    prev_d = None
+                    for i_d, vd in enumerate(d_arr):
+                        px_d = vx + 22 + int((i_d / max(1, len(d_arr) - 1)) * (vside - 44))
+                        py_d = mid_y - int((float(vd) / amp_pk) * (vside * 0.36))
+                        if prev_d is not None:
+                            _draw_line(buf, w, h, prev_d[0], prev_d[1], px_d, py_d, (56, 189, 248))
+                        _fill_rect(buf, w, h, px_d - 4, py_d - 4, px_d + 5, py_d + 5, (56, 189, 248))
+                        _draw_rect_border(buf, w, h, px_d - 4, py_d - 4, px_d + 5, py_d + 5, (248, 250, 252), thick=1)
+                        prev_d = (px_d, py_d)
+                    # Card 1: L2 discrepancy vs time
+                    prev_o = None
+                    for j_o, lv in enumerate(l2_hist):
+                        px_o = ox0 + int((j_o / max(1, nb - 1)) * (ow - 1))
+                        py_o = oy0 + oh - 10 - int((lv / l2_pk) * (oh - 22))
+                        if prev_o is not None:
+                            _draw_line(buf, w, h, prev_o[0], prev_o[1], px_o, py_o, (52, 211, 153))
+                        prev_o = (px_o, py_o)
+                    ph_x = ox0 + int(frac * (ow - 1))
+                    _fill_rect(buf, w, h, ph_x, oy0, ph_x + 2, oy0 + oh, (248, 250, 252))
+                    cur_l2 = l2_hist[idx]
+                    _draw_text(buf, w, h, rx0 + 18, 352, f"LIVE L2 ERROR: {cur_l2:.4E} M", (52, 211, 153), scale=1)
+                    _fill_rect(buf, w, h, rx0 + 18, 368, rx0 + 520, 384, (24, 34, 54))
+                    _fill_rect(buf, w, h, rx0 + 18, 368, rx0 + 18 + int(502 * max(0.02, min(1.0, cur_l2 / l2_pk))), 384, (52, 211, 153))
+                    _draw_text(buf, w, h, rx0 + 18, 404, f"MASSES: {len(d_arr)}  PDE CELLS: {len(c_arr)}", (186, 230, 253), scale=1)
+                    t_cur = frac * t_end
+                    clk_txt = f"T = {t_cur * 1000.0:.2f} MS" if t_end < 0.5 else f"T = {t_cur:.3f} S"
+                    _draw_text(buf, w, h, 1244 - len(clk_txt) * 12, 20, clk_txt, (248, 250, 252), scale=2)
+                    _fill_rect(buf, w, h, 38, 674, 38 + int(1204 * frac), 680, (56, 189, 248))
+                    if not _emit_frame(buf):
+                        break
+            else:
+                for k in range(n_total):
+                    frac = k / max(1, n_total - 1)
+                    idx = min(nb - 1, int(round(frac * (nb - 1))))
+                    fr = bframes[idx]
+                    buf = bytearray(static_bg)
+                    if "px" in fr and "py" in fr:
+                        for px_v, py_v in zip(fr["px"], fr["py"]):
+                            mx_p = vx + 20 + int(max(0.0, min(1.0, float(px_v))) * (vside - 40))
+                            my_p = vy + vside - 20 - int(max(0.0, min(1.0, float(py_v))) * (vside - 40))
+                            _fill_rect(buf, w, h, mx_p - 4, my_p - 4, mx_p + 5, my_p + 5, (56, 189, 248))
+                    elif "spins" in fr:
+                        sz_s = int(fr.get("size", 8))
+                        cw_s = (vside - 40) // max(1, sz_s)
+                        for r_s in range(sz_s):
+                            for c_s in range(sz_s):
+                                sp_v = fr["spins"][r_s * sz_s + c_s]
+                                col_s = (251, 191, 36) if sp_v > 0 else (29, 78, 216)
+                                _fill_rect(buf, w, h, vx + 20 + c_s * cw_s, vy + 20 + r_s * cw_s, vx + 20 + (c_s + 1) * cw_s - 2, vy + 20 + (r_s + 1) * cw_s - 2, col_s)
+                    elif "ez" in fr:
+                        ez = fr["ez"]
+                        n_side = max(1, int(round(math.sqrt(len(ez)))))
+                        cw_e = max(1, (vside - 20) // n_side)
+                        epk = max((abs(float(v)) for v in ez), default=1e-9) or 1e-9
+                        for j_e in range(n_side):
+                            for i_e in range(n_side):
+                                val_e = float(ez[j_e * n_side + i_e]) / epk
+                                li_e = max(0, min(511, int((val_e * 0.5 + 0.5) * 511.0))) * 3
+                                _fill_rect(buf, w, h, vx + 10 + i_e * cw_e, vy + 10 + (n_side - 1 - j_e) * cw_e, vx + 10 + (i_e + 1) * cw_e, vy + 10 + (n_side - j_e) * cw_e, (_LUT_DIV[li_e], _LUT_DIV[li_e + 1], _LUT_DIV[li_e + 2]))
+                    t_cur = frac * t_end
+                    clk_txt = f"T = {t_cur * 1000.0:.2f} MS" if t_end < 0.5 else f"T = {t_cur:.3f} S"
+                    _draw_text(buf, w, h, 1244 - len(clk_txt) * 12, 20, clk_txt, (248, 250, 252), scale=2)
+                    _fill_rect(buf, w, h, 38, 674, 38 + int(1204 * frac), 680, (56, 189, 248))
+                    if not _emit_frame(buf):
+                        break
         else:
             # 1D multi-component field (with optional coupled bodies) or multi-body orbital HD renderer
             palette = [(56, 189, 248), (251, 191, 36), (244, 114, 182), (52, 211, 153), (167, 139, 250)]
@@ -1296,8 +1495,9 @@ def _render_hd_dashboard_mp4(
                                 _draw_line(buf, w, h, prev_e[0], prev_e[1], px_e, py_e, ecol)
                                 _draw_line(buf, w, h, prev_e[0], prev_e[1] + 1, px_e, py_e + 1, ecol)
                             prev_e = (px_e, py_e)
-                    # Overlay coupled bodies directly on the wavefield domain
-                    if bodies and times:
+                    # Overlay coupled bodies directly on the wavefield domain (FieldWorld only)
+                    is_coupled_fw = bool(bodies and times and fa.get("kind") == "field_world")
+                    if is_coupled_fw:
                         bidx = min(nt, int(round(frac * nt)))
                         for bi, b in enumerate(bodies):
                             pts = series.get(b, ())
@@ -1316,8 +1516,8 @@ def _render_hd_dashboard_mp4(
                                 _draw_circle_ring(buf, w, h, prev_bp[0], prev_bp[1], 8, bcol, thick=2)
                                 _fill_rect(buf, w, h, prev_bp[0] - 4, prev_bp[1] - 4, prev_bp[0] + 5, prev_bp[1] + 5, (248, 250, 252))
                                 _draw_text(buf, w, h, prev_bp[0] + 10, prev_bp[1] - 4, str(b)[:6].upper(), bcol, scale=1)
-                    # Card 1 oscilloscope: body y(t) traces if bodies exist, else field peak envelope
-                    if bodies and times:
+                    # Card 1 oscilloscope: body y(t) traces for FieldWorld, else field peak envelope
+                    if is_coupled_fw:
                         for bi, b in enumerate(bodies[:3]):
                             pts = series.get(b, ())
                             bcol = palette[(bi + 2) % len(palette)]
@@ -1348,7 +1548,7 @@ def _render_hd_dashboard_mp4(
                         _draw_text(buf, w, h, rx0 + 18, 386, f"COUPLED PK: {cur_pk2:.4G} / {pk:.4G}", palette[1], scale=1)
                         _fill_rect(buf, w, h, rx0 + 18, 400, rx0 + 520, 414, (24, 34, 54))
                         _fill_rect(buf, w, h, rx0 + 18, 400, rx0 + 18 + int(502 * max(0.02, min(1.0, cur_pk2 / pk))), 414, palette[1])
-                    if bodies:
+                    if is_coupled_fw:
                         _draw_text(buf, w, h, rx0 + 18, 428, f"TWO-WAY BODIES: {len(bodies)} COUPLED", (52, 211, 153), scale=1)
                     t_cur = frac * t_end
                     clk_txt = f"T = {t_cur * 1000.0:.2f} MS" if t_end < 0.5 else f"T = {t_cur:.3f} S"

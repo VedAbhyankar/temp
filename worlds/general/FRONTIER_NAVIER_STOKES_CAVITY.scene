@@ -8,13 +8,13 @@ axes 2
 step 0.01 s
 
 fluid_box Cavity
-  nx 16
-  ny 16
+  nx 20
+  ny 20
   viscosity 0.02
   lid_speed 1.0
   length 1.0
 
-stop at 0.2 s
+stop at 2.0 s
 
 ask cavity_energy = Cavity.energy
 ask cavity_enstrophy = Cavity.enstrophy

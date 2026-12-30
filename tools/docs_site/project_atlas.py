@@ -77,7 +77,7 @@ def build_atlas_data() -> dict[str, Any]:
             "summary": "100% pure-Python general solvers (17/17 wired into .scene), 7-stage .scene compiler (frontend, checker, lowering, codegen, analysis), 3+1 BSSN numrel, 122 empirical datasets, and opt-in presets.",
             "stats": f"{_count_files(ROOT / 'simulation', '*.py')} .py files",
             "scripts": ["tools/world.py", "tools/run_preset.py"],
-            "cmd": "python3 tools/world.py exec worlds/action/ROD_PENDULUM.scene --out artifacts/demo --no-video",
+            "cmd": "python3 tools/world.py exec worlds/general/ROD_PENDULUM.scene --out artifacts/demo --no-video",
         },
         {
             "group": "Core Engine",
@@ -190,7 +190,7 @@ def build_atlas_data() -> dict[str, Any]:
         {
             "group": "Book & Documentation",
             "name": "Volume II: Genesis of Quantum Mechanics",
-            "path": "docs/book_qm/  |  worlds/qm_series/  |  artifacts/films/qm_series/",
+            "path": "docs/book_qm/  |  worlds/book/  |  artifacts/films/qm_series/",
             "summary": "18-chapter companion monograph distilled from 38 historical lectures (113,271 words ingested), with 47 numbered equations, 18 live solver-computed SVG figures, 40/40 verified .scene worlds, and 6 1080p OpenGL companion films.",
             "stats": f"{_count_files(ROOT / 'docs' / 'book_qm', '*.html')} HTML pages + 40 worlds + 6 films",
             "scripts": ["tools/build_book.py", "tools/book/ingest_qm_transcripts.py", "tools/scene_tools/render_qm_films.py"],
@@ -199,11 +199,11 @@ def build_atlas_data() -> dict[str, Any]:
         {
             "group": "Films & Visualization",
             "name": "Long-Form 3D OpenGL Flagship Cinema (1080p60 HDR)",
-            "path": "worlds/flagships/  |  artifacts/films/flagships/  |  viz/film/mesh_cinema.py",
+            "path": "worlds/films/  |  artifacts/films/flagships/  |  viz/film/mesh_cinema.py",
             "summary": "Declarative `.scene`-driven 3D OpenGL 4.1 HDR cinema rendered straight from compiled Scene objects via `world render` (`layout field3d` / `layout space`): vibro-acoustics with real muxed PCM WAV audio, Navier-Stokes vorticity cavity, split-world skyscraper TMD, 3D orbital slingshot, 3D Drude Maxwell FDTD, 2D GPE + Lindblad Bloch qubit, discrete-continuum lattice bridge, seismic P/S waves, and 3+1 BSSN black-hole lapse collapse.",
             "stats": "1920x1080@60fps (36-45 s each, zero one-off scripts)",
             "scripts": ["tools/world.py", "viz/film/mesh_cinema.py"],
-            "cmd": "QT_QPA_PLATFORM=offscreen /opt/anaconda3/envs/physics-engine/bin/python tools/world.py render worlds/flagships/CONCERT_HALL_ACOUSTIC_BAFFLES.scene --out artifacts/films/flagships/CONCERT_HALL_ACOUSTIC_BAFFLES",
+            "cmd": "QT_QPA_PLATFORM=offscreen /opt/anaconda3/envs/physics-engine/bin/python tools/world.py render worlds/films/CONCERT_HALL_ACOUSTIC_BAFFLES.scene --out artifacts/films/flagships/CONCERT_HALL_ACOUSTIC_BAFFLES",
         },
         {
             "group": "AI Model & Training",

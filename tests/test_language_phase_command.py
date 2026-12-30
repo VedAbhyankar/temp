@@ -18,8 +18,8 @@ from simulation.language import pipeline  # noqa: E402
 from simulation.language.analysis import run as R  # noqa: E402
 
 BALL_DROP = ROOT / "worlds" / "tier0" / "BALL_DROP.scene"
-ROD = ROOT / "worlds" / "action" / "ROD_PENDULUM.scene"
-DRIVEN = ROOT / "worlds" / "action" / "DRIVEN_PENDULUM.scene"
+ROD = ROOT / "worlds" / "general" / "ROD_PENDULUM.scene"
+DRIVEN = ROOT / "worlds" / "general" / "DRIVEN_PENDULUM.scene"
 
 
 def _run(path):

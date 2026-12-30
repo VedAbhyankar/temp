@@ -79,7 +79,7 @@ endsolid tri
 
 
 def test_c99_and_wgsl_emit_targets():
-    src = (ROOT / "worlds" / "action" / "ROD_PENDULUM.scene").read_text(encoding="utf-8")
+    src = (ROOT / "worlds" / "general" / "ROD_PENDULUM.scene").read_text(encoding="utf-8")
     c_res = pe.emit_scene(src, file="ROD_PENDULUM.scene", target="c")
     assert c_res.ok, c_res.reason
     assert "pe_step" in c_res.source_code and "nextafter" in c_res.source_code
@@ -117,7 +117,7 @@ def test_optimize_uq_certify_and_grade_workflows():
     assert cert["verdict"] == "CERTIFIED"
     assert len(cert["source_sha256"]) == 64
 
-    lab_dir = ROOT / "worlds" / "pilots" / "university_lab"
+    lab_dir = ROOT / "worlds" / "library" / "university_lab"
     sub = (lab_dir / "LAB01_PENDULUM_SUBMISSION.scene").read_text(encoding="utf-8")
     rubric = json.loads((lab_dir / "lab01_rubric.json").read_text(encoding="utf-8"))
     graded_ok = pe.grade_submission(sub, rubric, file="LAB01.scene")
@@ -129,7 +129,7 @@ def test_optimize_uq_certify_and_grade_workflows():
 
 
 def test_all_pilot_pack_scenes_run_cleanly():
-    for path in sorted((ROOT / "worlds" / "pilots").rglob("*.scene")):
+    for path in sorted((ROOT / "worlds" / "library").rglob("*.scene")):
         res = pe.run_file(path)
         assert res.ok, f"{path}: {res.diagnostics}"
 
@@ -182,7 +182,7 @@ ask bar_cp = Bar.p_speed
 
 
 def test_compile_to_binary_bundle_app_and_benchmark():
-    rod_path = ROOT / "worlds" / "action" / "ROD_PENDULUM.scene"
+    rod_path = ROOT / "worlds" / "general" / "ROD_PENDULUM.scene"
     rod_src = rod_path.read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)

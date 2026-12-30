@@ -640,17 +640,17 @@ def _build_index(metrics: dict[str, Any]) -> str:
           <pre><code>pip install -e .                 # pure stdlib core + world + physics-mcp
 pip install -e ".[viz,dev]"      # add PySide6 sandbox + pytest + black
 
-world check worlds/action/ROD_PENDULUM.scene
-world run worlds/action/ROD_PENDULUM.scene --backend emitted-py
-world sweep worlds/action/DAMPED_OSCILLATOR.scene --param step --values "0.004 s,0.002 s,0.001 s"
-world verify worlds/action/ROD_PENDULUM.scene --conservation
+world check worlds/general/ROD_PENDULUM.scene
+world run worlds/general/ROD_PENDULUM.scene --backend emitted-py
+world sweep worlds/general/DAMPED_OSCILLATOR.scene --param step --values "0.004 s,0.002 s,0.001 s"
+world verify worlds/general/ROD_PENDULUM.scene --conservation
 world serve                      # local browser workbench on :8765</code></pre>
         </div>
         <div class="card">
           <h3>Python Facade</h3>
           <pre><code>import physics_engine as pe
 
-res = pe.run_file("worlds/action/ROD_PENDULUM.scene")
+res = pe.run_file("worlds/general/ROD_PENDULUM.scene")
 print(res.stop, res.answers)
 
 fluid = pe.FluidProjection2D.taylor_green(32, 32, nu=0.01)
@@ -1596,7 +1596,7 @@ pip install -e ".[all]"</code></pre>
           <h3>Step-Size Convergence &amp; Parameter Sweeps</h3>
           <pre><code>import physics_engine as pe
 
-src = open("worlds/action/DAMPED_OSCILLATOR.scene").read()
+src = open("worlds/general/DAMPED_OSCILLATOR.scene").read()
 report = pe.sweep_scene(src, "step", ["0.004 s", "0.002 s", "0.001 s"])
 print("Richardson order:", report.convergence_order())
 report.to_csv("oscillator_convergence.csv")</code></pre>
@@ -1780,12 +1780,12 @@ def _build_assumptions_page() -> str:
       <div class="grid-2">
         <div class="card">
           <h3>CLI &amp; Python API</h3>
-          <pre><code>world compare-universe worlds/action/SPRING_PAIR.scene \\
+          <pre><code>world compare-universe worlds/general/SPRING_PAIR.scene \\
   --bend-at "0.4:A10.1=T + U"
 
 import physics_engine as pe
 diff = pe.compare_universes(
-    open("worlds/action/SPRING_PAIR.scene").read(),
+    open("worlds/general/SPRING_PAIR.scene").read(),
     scheduled_bends=[(0.4, "A10.1", "T + U")],
 )
 print(diff["answer_deltas"], diff["altered"]["events"])</code></pre>
@@ -1831,14 +1831,14 @@ print(scene.assumption_ledger.summary())</code></pre>
 
 def _build_gallery_page() -> str:
     showcase_paths = (
-        "worlds/action/ROD_PENDULUM.scene",
-        "worlds/action/KEPLER_ORBIT.scene",
-        "worlds/fields/ACOUSTIC_PIPE_MODES.scene",
-        "worlds/fields/CASIMIR_VACUUM_MODES.scene",
-        "worlds/equations/EHT_SHADOW_SCALING.scene",
-        "worlds/equations/QCD_ALPHA_S_RUNNING.scene",
-        "worlds/equations/GW170817_CHIRP.scene",
-        "worlds/equations/QUANTUM_HALL_PLATEAUS.scene",
+        "worlds/general/ROD_PENDULUM.scene",
+        "worlds/general/KEPLER_ORBIT.scene",
+        "worlds/general/ACOUSTIC_PIPE_MODES.scene",
+        "worlds/general/CASIMIR_VACUUM_MODES.scene",
+        "worlds/general/EHT_SHADOW_SCALING.scene",
+        "worlds/general/QCD_ALPHA_S_RUNNING.scene",
+        "worlds/general/GW170817_CHIRP.scene",
+        "worlds/general/QUANTUM_HALL_PLATEAUS.scene",
     )
     cards = []
     for rel in showcase_paths:

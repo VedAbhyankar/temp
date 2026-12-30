@@ -358,7 +358,7 @@ pip install -e ".[all]"</code></pre>
           <h3>Step-Size Convergence &amp; Parameter Sweeps</h3>
           <pre><code>import physics_engine as pe
 
-src = open("worlds/action/DAMPED_OSCILLATOR.scene").read()
+src = open("worlds/general/DAMPED_OSCILLATOR.scene").read()
 report = pe.sweep_scene(src, "step", ["0.004 s", "0.002 s", "0.001 s"])
 print("Richardson order:", report.convergence_order())
 report.to_csv("oscillator_convergence.csv")</code></pre>
@@ -408,7 +408,7 @@ pe.export_npy("cavity_vorticity.npy", sim.vorticity(), shape=(sim.ny, sim.nx))</
       <p>
         Generating valid <code>.scene</code> programs from natural-language physics descriptions is well matched
         to a small specialized coder model (such as a 3B or 7B Qwen/Llama/Gemma coder checkpoint) for three
-        structural reasons: the grammar is compact and closed (1087 existing worlds,
+        structural reasons: the grammar is compact and closed (1113 existing worlds,
         35 SI units, 114 structured diagnostics); the compiler verifies dimensions, tiers, assumptions, and
         conservation deterministically in milliseconds; and the RLVR reward function gives smooth partial credit
         across syntax, unit typing, execution, and physical agreement.

@@ -55,7 +55,7 @@ def test_the_emitted_rod_encloses_the_reference_and_its_turn():
     import sys
     sys.path.insert(0, str(ROOT / "tools"))
     from tools.language import emit_check
-    form, made = _emitted("worlds/action/ROD_PENDULUM.scene")
+    form, made = _emitted("worlds/general/ROD_PENDULUM.scene")
     done = emit_targets.run(made, "emitted-py")
     steps = len(done.states) - 1
     reference = emit_check.reference_states(form, steps, made)
@@ -68,7 +68,7 @@ def test_the_emitted_rod_encloses_the_reference_and_its_turn():
 
 
 def test_the_emitted_python_back_end_encloses_boris_drift():
-    made, done = _holds("worlds/examples/DRIFT_PROTON_AND_ALPHA.scene")
+    made, done = _holds("worlds/general/DRIFT_PROTON_AND_ALPHA.scene")
     assert list(emit_targets.BACKENDS) == ["emitted-py"]
     assert made.method == "boris"
     assert len(done.states) > 1
@@ -80,7 +80,7 @@ def test_an_unknown_integrator_is_refused_with_its_reason():
 
 
 def test_lohner_keeps_the_orbit_narrow_where_the_box_wraps():
-    _, made = _emitted("worlds/action/KEPLER_ORBIT.scene")
+    _, made = _emitted("worlds/general/KEPLER_ORBIT.scene")
     widths = {}
     for enclosure in ("box", "lohner"):
         last = emit_targets.run(made, "emitted-py", enclosure=enclosure).states[-1]
@@ -89,7 +89,7 @@ def test_lohner_keeps_the_orbit_narrow_where_the_box_wraps():
 
 
 def test_the_chaotic_pendulum_loses_its_frame_and_the_regular_ones_keep_theirs():
-    _, made = _emitted("worlds/action/DRIVEN_PENDULUM.scene")
+    _, made = _emitted("worlds/general/DRIVEN_PENDULUM.scene")
     assert made.blocks() == [[0, 3], [1, 4], [2, 5]]
     found = emit_targets.run(made, "emitted-py").lyapunov()
     assert [lost is None for _, _, lost in found] == [True, True, False]
@@ -100,7 +100,7 @@ def test_the_implicit_hoop_encloses_the_reference_by_krawczyk():
     import sys
     sys.path.insert(0, str(ROOT / "tools"))
     from tools.language import emit_check
-    form, made = _emitted("worlds/action/catalog/BEAD_ON_A_HOOP.scene")
+    form, made = _emitted("worlds/general/BEAD_ON_A_HOOP.scene")
     assert made.method == "implicit-midpoint" and made.step is None
     made.stop_steps = 40
     done = emit_targets.run(made, "emitted-py")
@@ -169,7 +169,7 @@ def _first_steps_hold(name, n=20):
 
 
 def test_planets_with_a_radius_carry_a_guard_on_their_separation():
-    made = _first_steps_hold("worlds/examples/EARTH_AND_MOON.scene")
+    made = _first_steps_hold("worlds/general/EARTH_AND_MOON.scene")
     assert any(ins[0] == "guard" for ins in made.step.code)
     made.start[0] = made.start[made.state.index("Moon.x.x")]  # the Earth's centre on the Moon's: the guard fails
     made.start[1] = made.start[made.state.index("Moon.x.y")]
@@ -186,7 +186,7 @@ def test_a_meeting_is_watched_on_the_gap_between_two_bodies():
 
 
 def test_gravitation_bent_to_an_inverse_cube_and_four_axes_hold_the_reference():
-    made = _first_steps_hold("worlds/examples/THIRD_LAW_INVERSE_CUBE.scene")
+    made = _first_steps_hold("worlds/general/THIRD_LAW_INVERSE_CUBE.scene")
     assert any("|^4" in line for line in made.listing)  # a = -G m d / r^4 for n = 3
     made = _first_steps_hold("worlds/tier5/FOUR_AXES_ORBITS.scene")
     assert any(".x.w" in name for name in made.state)
@@ -222,7 +222,7 @@ def test_the_uniform_field_steps_by_the_action_and_by_the_world_s_named_integrat
 
 
 def test_a_rayleigh_function_joins_euler_and_lagrange_under_rk4():
-    made = _first_steps_hold("worlds/action/DAMPED_OSCILLATOR.scene", 200)
+    made = _first_steps_hold("worlds/general/DAMPED_OSCILLATOR.scene", 200)
     assert made.method == "rk4" and any(line.startswith("R = ") for line in made.listing)
     assert made.observed_compare  # the reference's momenta p = m v, checked against the emitted p
 

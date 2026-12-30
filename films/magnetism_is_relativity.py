@@ -18,10 +18,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from simulation import wire_readings  # noqa: E402
-from simulation.language import run as language  # noqa: E402
+from simulation.observables import wire_readings  # noqa: E402
+from simulation.language.analysis import run as language  # noqa: E402
 
-PROGRAMS = (ROOT / "worlds/films/MAGNETISM_IS_RELATIVITY.scene", ROOT / "worlds/films/MAGNETISM_IS_RELATIVITY_OUR_C.scene")
+PROGRAMS = (
+    ROOT / "worlds/films/MAGNETISM_IS_RELATIVITY.scene",
+    ROOT / "worlds/films/MAGNETISM_IS_RELATIVITY_OUR_C.scene",
+)
 FFMPEG = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
 
 
@@ -41,7 +44,11 @@ def main():
     args = parser.parse_args()
     bent, ours = (check(path) for path in PROGRAMS)
     print(wire_readings.table(bent, title="Two frames, one force: light slowed to 30 km/s"))
-    print(wire_readings.table(ours, wire_readings.copper_wire(), title="Two frames, one force: our world"))
+    print(
+        wire_readings.table(
+            ours, wire_readings.copper_wire(), title="Two frames, one force: our world"
+        )
+    )
     if args.check:
         return
     out = args.out.expanduser()
@@ -52,7 +59,7 @@ def main():
                        check=True)  # fmt: skip
         parts.append(part / "film.mp4")
     listing = out / "parts.txt"
-    listing.write_text("".join(f"file '{p}'\n" for p in parts))
+    listing.write_text("".join(f"file '{p.resolve()}'\n" for p in parts))
     subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing), "-c", "copy",
                     str(out / "film.mp4")], check=True)  # fmt: skip
     print(f"film: {out / 'film.mp4'}")

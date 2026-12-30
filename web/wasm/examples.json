@@ -1,337 +1,347 @@
 [
   {
     "label": "Flagship: Concert Hall Acoustics + Mic",
-    "path": "worlds/flagships/CONCERT_HALL_ACOUSTIC_BAFFLES.scene",
+    "path": "worlds/films/CONCERT_HALL_ACOUSTIC_BAFFLES.scene",
     "source": "scene \"Concert Hall Acoustic Baffles and Virtual Microphone\"\n  description \"Two-way coupled vibrating stage plate driving a 2D nonlinear acoustic chamber with rigid walls, a diffusing solid baffle obstacle, and a calibrated virtual microphone probe recording PCM audio.\"\n  no_evidence \"computational room acoustics diffraction and vibro-acoustic coupling benchmark\"\n\ntier 10\naxes 3\nstep 5.0e-5 s\nstop at 6.0e-3 s\n\nelastic_solid StagePlate\n  nx 16\n  ny 16\n  length 1.0\n  density 2700.0\n  lame_lambda 4.0e7\n  lame_mu 2.0e7\n  boundary periodic\n  shear_ratio 0.25\n\nacoustic_box ConcertHall\n  nx 28\n  ny 28\n  sound_speed 343.0\n  length 1.0\n  amplitude 1.8\n  boundary rigid\n  damping 1.5\n  nonlinearity_beta 1.2\n  obstacle_x 0.34\n  obstacle_y 0.50\n  obstacle_size 0.16\n\ncouple PlateToAir\n  source StagePlate\n  target ConcertHall\n  mode two_way\n  strength 0.12\n\nmicrophone Listener\n  target ConcertHall\n  x 0.74\n  y 0.50\n  sample_rate 44100\n\nask hall_energy = ConcertHall.energy\nask mic_peak = Listener.peak_pressure\nask mic_rms = Listener.rms_pressure\nask coupling_err = PlateToAir.model_error\n\nfilm fps 60 size 1920 x 1080\nshot layout field3d from 0 s to 3.0e-3 s seconds 20\n  camera orbit around (0, 0, 0) m radius 22 m from -52 deg to 18 deg elevation 34 deg to 24 deg\n  camera ease in_out\nshot layout field3d from 3.0e-3 s to 6.0e-3 s seconds 20\n  camera orbit around (0, 0, 0) m radius 19 m from 18 deg to 118 deg elevation 24 deg to 38 deg\n  camera ease in_out\n\ncaption at 1.0 s \"Stage plate excites a 2D nonlinear pressure wave in a rigid room with a solid baffle.\"\ncaption at 10.0 s \"Acoustic diffraction bends around the baffle while reflections build across all walls.\"\ncaption at 22.0 s \"Virtual microphone probe at (0.74, 0.50) records calibrated PCM pressure audio.\"\ncaption at 32.0 s \"Two-way vibro-acoustic coupling returns back-pressure directly to the elastic plate.\"\n\nstill at 6.0 s\nstill at 20.0 s\nstill at 35.0 s\n"
   },
   {
     "label": "Flagship: Navier-Stokes Vortex Cavity",
-    "path": "worlds/flagships/NAVIER_STOKES_VORTEX_CAVITY.scene",
+    "path": "worlds/films/NAVIER_STOKES_VORTEX_CAVITY.scene",
     "source": "scene \"Incompressible Navier-Stokes Lid-Driven Vortex Cavity\"\n  description \"2D incompressible Navier-Stokes flow solved on a staggered MAC grid via Chorin Hodge projection with Jacobi-PCG pressure solve, tracking primary vortex rollup, kinetic energy, enstrophy, and discrete divergence.\"\n  no_evidence \"classic Ghia lid-driven cavity incompressible Navier-Stokes benchmark\"\n\ntier 10\naxes 3\nstep 0.006 s\nstop at 1.2 s\n\nfluid_box VortexCavity\n  nx 20\n  ny 20\n  viscosity 0.01\n  lid_speed 1.5\n  length 1.0\n\nask flow_energy = VortexCavity.energy\nask flow_enstrophy = VortexCavity.enstrophy\nask flow_divergence = VortexCavity.divergence\nask flow_peak_speed = VortexCavity.max_speed\n\nfilm fps 60 size 1920 x 1080\nshot layout field3d from 0 s to 0.6 s seconds 20\n  camera orbit around (0, 0, 0) m radius 22 m from -48 deg to 28 deg elevation 36 deg to 24 deg\n  camera ease in_out\nshot layout field3d from 0.6 s to 1.2 s seconds 20\n  camera orbit around (0, 0, 0) m radius 19.5 m from 28 deg to 124 deg elevation 24 deg to 40 deg\n  camera ease in_out\n\ncaption at 1.0 s \"Upper lid drives a viscous shear layer across a 24x24 staggered MAC cavity.\"\ncaption at 12.0 s \"Chorin Hodge projection removes velocity divergence via Conjugate Gradient pressure solve.\"\ncaption at 24.0 s \"Vorticity rolls up into a coherent primary eddy with corner recirculation.\"\ncaption at 34.0 s \"Live energy and enstrophy invariants confirm smooth divergence-free evolution.\"\n\nstill at 6.0 s\nstill at 20.0 s\nstill at 35.0 s\n"
   },
   {
     "label": "Flagship: Skyscraper Tuned Mass Damper",
-    "path": "worlds/flagships/SKYSCRAPER_EARTHQUAKE_DAMPED.scene",
+    "path": "worlds/films/SKYSCRAPER_EARTHQUAKE_DAMPED.scene",
     "source": "scene \"High-Rise Earthquake with Tuned Mass Damper\"\n  description \"Identical 40-story primary structure paired with a Den Hartog 5 percent tuned mass damper and viscous dashpot suppressing resonant seismic sway.\"\n  no_evidence \"Den Hartog tuned mass damper structural engineering benchmark\"\n\ntier 10\nlet M_struct = 1000 kg\nlet m_tmd = 50 kg\nlet k_struct = 9000 N/m\nlet k_tmd = 408 N/m\nlet c_tmd = 60 N s/m\nlet F_quake = 400 N\nlet w_quake = 3 rad/s\n\naxes 2\nstep 0.01 s\ntheory newtonian\n\ncoordinate x_s\n  start 0 m\n  rate 0 m/s\ncoordinate x_d\n  start 0 m\n  rate 0 m/s\n\nbody Building\n  mass M_struct\n  place = (x_s, 0 m)\nbody Damper\n  mass m_tmd\n  place = (x_d, 1.2 m)\n\npotential elastic = 1 / 2 * k_struct * x_s^2 + 1 / 2 * k_tmd * (x_d - x_s)^2 - F_quake * sin(w_quake * t) * x_s\ndissipation dashpot = 1 / 2 * c_tmd * (Damper.v.x - Building.v.x)^2\n\nstop at 18 s\n\nask peak_sway = Building.x max\nask damper_stroke = Damper.x - Building.x\n"
   },
   {
     "label": "Flagship: Superfluid BEC & Open Qubit",
-    "path": "worlds/flagships/SUPERFLUID_VORTEX_AND_QUBIT_ECHO.scene",
+    "path": "worlds/films/SUPERFLUID_VORTEX_AND_QUBIT_ECHO.scene",
     "source": "scene \"Superfluid BEC Condensate and Open Qubit Decoherence\"\n  description \"2D nonlinear Gross-Pitaevskii Bose-Einstein condensate evolving inside a harmonic trap (height = |psi|^2, cyclic color = quantum phase) paired with a driven GKSL Lindblad open qubit losing purity on the Bloch sphere.\"\n  no_evidence \"coupled 2D Gross-Pitaevskii and GKSL Lindblad quantum showcase\"\n\ntier 10\naxes 3\nstep 0.02 s\nstop at 2.4 s\n\ngpe_field Condensate\n  nx 24\n  ny 24\n  nz 1\n  length 10.0\n  g 4.0\n  trap 0.35\n  momentum 0.9\n\nlindblad_system OpenQubit\n  omega 2.8\n  drive 0.9\n  gamma_relax 0.12\n  gamma_dephase 0.22\n\nask bec_norm = Condensate.norm\nask bec_energy = Condensate.energy\nask qubit_purity = OpenQubit.purity\nask qubit_entropy = OpenQubit.entropy\n\nfilm fps 60 size 1920 x 1080\nshot layout field3d from 0 s to 1.2 s seconds 20\n  camera orbit around (0, 0, 0) m radius 22 m from -44 deg to 30 deg elevation 34 deg to 24 deg\n  camera ease in_out\nshot layout field3d from 1.2 s to 2.4 s seconds 20\n  camera orbit around (0, 0, 0) m radius 19.5 m from 30 deg to 126 deg elevation 24 deg to 38 deg\n  camera ease in_out\n\ncaption at 1.0 s \"2D Gross-Pitaevskii condensate: surface height shows |psi|^2, color tracks phase arg(psi).\"\ncaption at 13.0 s \"Split-step Fourier propagation preserves condensate norm to machine precision.\"\ncaption at 25.0 s \"Inset Bloch sphere shows a driven open qubit relaxing and dephasing under GKSL dynamics.\"\n\nstill at 6.0 s\nstill at 20.0 s\nstill at 35.0 s\n"
   },
   {
     "label": "Flagship: Discrete Lattice vs Wave PDE",
-    "path": "worlds/flagships/DISCRETE_CONTINUUM_DISPERSION_LAB.scene",
+    "path": "worlds/films/DISCRETE_CONTINUUM_DISPERSION_LAB.scene",
     "source": "scene \"Discrete Crystal Lattice vs Continuum Wave PDE Bridge\"\n  description \"Side-by-side discrete-to-continuous physics bridge comparing a 40-mass atomic spring chain directly against its macroscopic continuum wave PDE limit, exposing lattice dispersion discrepancy in real time.\"\n  no_evidence \"discrete harmonic lattice to continuum wave PDE dispersion benchmark\"\n\ntier 10\naxes 3\nstep 0.0025 s\nstop at 0.5 s\n\nbridge CrystalBridge\n  kind spring_wave\n  n_discrete 40\n  length 1.0\n  mode 5\n  coupling_mode two_way\n\nask bridge_err = CrystalBridge.discrepancy\nask disp_err = CrystalBridge.dispersion_error\n\nfilm fps 60 size 1920 x 1080\nshot layout field3d from 0 s to 0.25 s seconds 18\n  camera orbit around (0, 0, 0) m radius 21 m from -36 deg to 22 deg elevation 26 deg to 20 deg\n  camera ease in_out\nshot layout field3d from 0.25 s to 0.5 s seconds 18\n  camera orbit around (0, 0, 0) m radius 19 m from 22 deg to 82 deg elevation 20 deg to 32 deg\n  camera ease in_out\n\ncaption at 1.0 s \"Gold spheres: 40 discrete atomic masses. Cyan surface: continuum wave PDE limit.\"\ncaption at 13.0 s \"At mode n = 5, discrete Brillouin-zone curvature slows the atomic chain slightly.\"\ncaption at 25.0 s \"Live L2 discrepancy curve quantifies exactly when the continuum approximation bends.\"\n\nstill at 6.0 s\nstill at 18.0 s\nstill at 30.0 s\n"
   },
   {
     "label": "Flagship: Seismic Granite P & S Waves",
-    "path": "worlds/flagships/SEISMIC_GRANITE_PS_WAVES.scene",
+    "path": "worlds/films/SEISMIC_GRANITE_PS_WAVES.scene",
     "source": "scene \"Seismic Granite P-Wave and S-Wave Separation\"\n  description \"2D Navier-Cauchy continuum elastodynamics in solid granite showing fast longitudinal pressure (P) waves separating cleanly from slower transverse shear (S) waves with live elastic energy tracking.\"\n  no_evidence \"isotropic granite Navier-Cauchy P and S wave speed verification\"\n\ntier 10\naxes 3\nstep 3.5e-6 s\nstop at 3.0e-4 s\n\nelastic_solid GraniteSlab\n  nx 24\n  ny 24\n  length 1.0\n  density 2700.0\n  lame_lambda 5.0e10\n  lame_mu 2.6e10\n  boundary periodic\n  shear_ratio 0.45\n\nask p_speed = GraniteSlab.p_speed\nask s_speed = GraniteSlab.s_speed\nask elastic_energy = GraniteSlab.energy\n\nfilm fps 60 size 1920 x 1080\nshot layout field3d from 0 s to 1.5e-4 s seconds 18\n  camera orbit around (0, 0, 0) m radius 21.5 m from -45 deg to 28 deg elevation 36 deg to 24 deg\n  camera ease in_out\nshot layout field3d from 1.5e-4 s to 3.0e-4 s seconds 18\n  camera orbit around (0, 0, 0) m radius 19.5 m from 28 deg to 122 deg elevation 24 deg to 38 deg\n  camera ease in_out\n\ncaption at 1.0 s \"Explosive plus shear stress impulse in solid granite (rho = 2700 kg/m^3).\"\ncaption at 12.0 s \"Fast longitudinal P-wave outruns the slower transverse S-wave front.\"\ncaption at 25.0 s \"Periodic wave fronts collide and interfere while conserving total elastic energy.\"\n\nstill at 6.0 s\nstill at 18.0 s\nstill at 30.0 s\n"
   },
   {
     "label": "Flagship: 3D Drude Maxwell Waveguide",
-    "path": "worlds/flagships/PHOTONIC_DRUDE_WAVEGUIDE_3D.scene",
+    "path": "worlds/films/PHOTONIC_DRUDE_WAVEGUIDE_3D.scene",
     "source": "scene \"3D Photonic Drude Dispersive Waveguide Cavity\"\n  description \"3D Yee staggered-grid Maxwell FDTD electromagnetic pulse propagating inside a dispersive Drude plasma cavity with perfect electric conductor walls, capturing reflections, phase lag, and Poynting energy balance.\"\n  no_evidence \"3D Yee FDTD Drude dispersive electromagnetic cavity benchmark\"\n\ntier 10\naxes 3\nstep 0.025 s\nstop at 2.0 s\n\nmaxwell_fdtd WaveguideEM\n  nx 12\n  ny 12\n  nz 8\n  length 1.0\n  eps_r 2.25\n  omega_p 2.0\n  gamma_d 0.15\n  boundary pec\n  amplitude 1.2\n\nask em_energy = WaveguideEM.energy\nask wave_speed = WaveguideEM.max_speed\n\nfilm fps 60 size 1920 x 1080\nshot layout field3d from 0 s to 1.0 s seconds 18\n  camera orbit around (0, 0, 0) m radius 21.5 m from -46 deg to 32 deg elevation 34 deg to 24 deg\n  camera ease in_out\nshot layout field3d from 1.0 s to 2.0 s seconds 18\n  camera orbit around (0, 0, 0) m radius 19 m from 32 deg to 128 deg elevation 24 deg to 38 deg\n  camera ease in_out\n\ncaption at 1.0 s \"3D Yee staggered-grid Maxwell FDTD pulse inside a dispersive Drude cavity.\"\ncaption at 12.0 s \"Perfect electric conductor walls reflect the E_z midplane into standing interference.\"\ncaption at 25.0 s \"Drude damping gamma_d = 0.15 steadily dissipates electromagnetic energy.\"\n\nstill at 6.0 s\nstill at 18.0 s\nstill at 30.0 s\n"
   },
   {
     "label": "Flagship: 3D Orbital Slingshot",
-    "path": "worlds/flagships/ORBITAL_SLINGSHOT_AND_1PN_BEND.scene",
+    "path": "worlds/films/ORBITAL_SLINGSHOT_AND_1PN_BEND.scene",
     "source": "scene \"3D Gravity-Assist Orbital Slingshot\"\n  description \"A 3D four-body gravitational system where a light spacecraft swings closely past a massive orbiting planet to steal orbital energy and slingshot onto an inclined outer transfer ellipse under Yoshida-4 symplectic integration.\"\n  no_evidence \"scaled three-dimensional gravity-assist celestial mechanics showcase\"\n\ntier 10\n\nlet G_eff = 1 m^3/(kg s^2)\nlet M_star = 120 kg\nlet m_giant = 14 kg\nlet m_probe = 0.01 kg\nlet m_outer = 0.4 kg\n\naxes 3\nstep 0.01 s\ntheory newtonian\n  integrator yoshida4\n\nbody Star\n  mass M_star\n  place (0 m, 0 m, 0 m)\n  velocity (0 m/s, 0 m/s, 0 m/s)\nbody Giant\n  mass m_giant\n  place (4.2 m, 0 m, 0 m)\n  velocity (0 m/s, sqrt(G_eff * M_star / 4.2 m), 0 m/s)\nbody Probe\n  mass m_probe\n  place (2.0 m, -3.2 m, 0.35 m)\n  velocity (3.8 m/s, 6.2 m/s, 1.3 m/s)\nbody Outer\n  mass m_outer\n  place (-7.0 m, 0 m, 0.2 m)\n  velocity (0 m/s, -sqrt(G_eff * M_star / 7.0 m), 0 m/s)\n\npotential grav_sg = -G_eff * M_star * m_giant / distance(Star, Giant)\npotential grav_sp = -G_eff * M_star * m_probe / distance(Star, Probe)\npotential grav_gp = -G_eff * m_giant * m_probe / distance(Giant, Probe)\npotential grav_so = -G_eff * M_star * m_outer / distance(Star, Outer)\n\nstop at 8 s\n\nask probe_max_x = Probe.x max\nask probe_max_z = Probe.z max\n\nfilm fps 60 size 1920 x 1080\nshot layout space from 0 s to 4 s seconds 20\n  camera orbit around Star radius 18 m from -58 deg to 24 deg elevation 30 deg to 18 deg\n  camera ease in_out\nshot layout space from 4 s to 8 s seconds 22\n  camera orbit around Star radius 15 m from 24 deg to 145 deg elevation 18 deg to 42 deg\n  camera ease in_out\n\ncaption at 1.0 s \"Four-body 3D gravitational choreography evolved by symplectic Yoshida-4.\"\ncaption at 10.0 s \"Probe dives toward Giant at {Probe.distance}, speed {Probe.speed}.\"\ncaption at 24.0 s \"Closest pass bends trajectory into an inclined outer transfer orbit.\"\ncaption at 34.0 s \"Closest approach to Star: {Probe.closest}. Full mutual gravity active.\"\n\nstill at 8.0 s\nstill at 21.0 s\nstill at 35.0 s\n"
   },
   {
+    "label": "Frontier: Vibro-Acoustic Threshold Event",
+    "path": "worlds/general/EMERGENT_COUPLED_VIBRO_ACOUSTIC_EVENT.scene",
+    "source": "scene \"Emergent Coupled Vibro-Acoustic Threshold Event\"\n  description \"Multi-physics two-way coupled 2D Navier-Cauchy elastodynamic plate driving a 2D FDTD acoustic duct with staggered CSG baffles and dual virtual microphones, solved dynamically with no fixed stop time until the unknown downstream arrival event triggers (watch arrival: MicFar.peak_pressure reaches 0.20, stop when arrival).\"\n  no_evidence \"first-principles coupled PDE unknown-threshold event simulation\"\n\ntier 10\naxes 2\nstep 5.0e-6 s\n\nelastic_solid Plate\n  nx 18\n  ny 18\n  length 1.0\n  material aluminum\n  boundary free\n  shear_ratio 0.45\n\nacoustic_box Duct\n  nx 24\n  ny 24\n  sound_speed 343.0\n  length 1.0\n  amplitude 2.0\n  boundary rigid\n  damping 1.5\n  obstacle_sdf \"baffle 0.5 0.0 0.5 0.58 0.06; baffle 0.72 0.42 0.72 1.0 0.06\"\n\ncouple PlateToAir\n  source Plate\n  target Duct\n  mode two_way\n  strength 0.12\n\nmicrophone MicNear\n  target Duct\n  x 0.30\n  y 0.50\n  sample_rate 44100\n\nmicrophone MicFar\n  target Duct\n  x 0.85\n  y 0.50\n  sample_rate 44100\n\nwatch arrival: MicFar.peak_pressure reaches 0.20\nstop when arrival\n\nask t_arrival = arrival.time\nask plate_energy = Plate.energy\nask duct_energy = Duct.energy\nask near_rms = MicNear.rms_pressure\nask far_peak = MicFar.peak_pressure\n"
+  },
+  {
+    "label": "Frontier: Six-Body Bent Swarm Escape",
+    "path": "worlds/general/EMERGENT_BENT_SWARM_ESCAPE.scene",
+    "source": "scene \"Emergent Six-Body Bent Swarm Escape\"\n  description \"Six-body non-integrable mutually gravitating swarm: two massive binary attractors (BinaryA, BinaryB) and four orbiting bodies (Orb1 to Orb4) coupled across all 15 mutual gravitational pairs with a mid-run power-law bend (bend A5.3 3 at 1.0 s) switching gravity from inverse-square to inverse-cube, solved dynamically until an unknown escape event occurs (watch escape: Orb1.y reaches 4.2 m, stop when escape).\"\n  no_evidence \"first-principles six-body bent-law unknown-event numerical experiment\"\n\ntier 5\naxes 2\nplanet none\ngravitation on\nstep 0.04 s\n\nlet mA = 1.0e11 kg\nlet mB = 7.5e10 kg\nlet m_orb = 1.2e9 kg\n\nbody BinaryA\n  mass mA\n  place (-1.35 m, 0.0 m)\n  velocity (0.0 m/s, -0.82 m/s)\n\nbody BinaryB\n  mass mB\n  place (1.80 m, 0.0 m)\n  velocity (0.0 m/s, 1.09 m/s)\n\nbody Orb1\n  mass m_orb\n  place (3.8 m, 0.2 m)\n  velocity (0.55 m/s, 2.15 m/s)\n\nbody Orb2\n  mass m_orb\n  place (-4.0 m, 0.2 m)\n  velocity (-0.15 m/s, -1.65 m/s)\n\nbody Orb3\n  mass m_orb\n  place (0.2 m, 4.2 m)\n  velocity (-1.60 m/s, 0.05 m/s)\n\nbody Orb4\n  mass m_orb\n  place (-0.1 m, -4.3 m)\n  velocity (1.58 m/s, -0.05 m/s)\n\nbend A5.3 3 at 1.0 s\n\nwatch escape: Orb1.y reaches 4.2 m\nwatch turn_2: Orb2.v.x reaches 0 m/s\n\nstop when escape\n\nask t_escape = escape.time\nask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)\nask orb2_x = Orb2.x\nask orb3_y = Orb3.y\n"
+  },
+  {
     "label": "Frontier: Two-Field Three-Body Nonlinear Chaos",
-    "path": "worlds/frontier/EMERGENT_TWO_FIELD_THREE_BODY_CHAOS.scene",
+    "path": "worlds/general/EMERGENT_TWO_FIELD_THREE_BODY_CHAOS.scene",
     "source": "scene \"Emergent Two-Field Three-Body Nonlinear Chaos\"\n  description \"Non-integrable variational system with zero closed-form solution: two nonlinearly coupled relativistic scalar fields (phi^4, psi^4, and g_cross * phi^2 * psi^2) exchange energy two ways with three anharmonic Duffing bodies coupled by pair springs, scalar field potentials, and velocity-dependent radiation-reaction interactions, stepped symplectically via implicit midpoint.\"\n  no_evidence \"first-principles non-integrable coupled field-matter numerical experiment\"\n\ntier 17a\n\nlet c0 = 12 m/s\nlet k_f = 1.0 J/m\nlet lam = 4.0 J/m^3\nlet g_cross = 2.5 J/m^3\nlet k_s = 10.0 N/m\nlet k_nl = 18.0 N/m^3\nlet g_coup = 1.8 N\nlet g_rad = 0.8 N s\n\naxes 2\nstep 0.004 s\n\ngrid domain\n  domain from -4 m to 4 m\n  cells 96\n  boundary periodic\n  section 1 m^2\n\nfield phi on domain\n  start 0.45 * exp(-((x + 1.6 m) / 0.55 m)^2)\nfield psi on domain\n  start -0.30 * exp(-((x - 1.6 m) / 0.55 m)^2)\n\ndensity coupled_fields = 1/2 * k_f * (phi.t^2 / c0^2 - phi.x^2) + 1/2 * k_f * (psi.t^2 / c0^2 - psi.x^2) - 1/4 * lam * (phi^4 + psi^4) - 1/2 * g_cross * phi^2 * psi^2\n\nbody Emitter\n  mass 1.0 kg\n  place (-1.8 m, 0.85 m)\n  velocity (0.35 m/s, 1.4 m/s)\nbody Resonator\n  mass 0.7 kg\n  place (0.0 m, 0.0 m)\n  velocity (0 m/s, 0 m/s)\nbody Receiver\n  mass 1.3 kg\n  place (1.8 m, -0.45 m)\n  velocity (-0.25 m/s, 0.1 m/s)\n\npotential duffing_e = 1/2 * k_s * Emitter.y^2 + 1/4 * k_nl * Emitter.y^4\npotential duffing_r = 1/2 * k_s * Resonator.y^2 + 1/4 * k_nl * Resonator.y^4\npotential duffing_rcv = 1/2 * k_s * Receiver.y^2 + 1/4 * k_nl * Receiver.y^4\npotential pair_springs = 1/2 * 4.0 N/m * (Emitter.y - Resonator.y)^2 + 1/2 * 3.5 N/m * (Resonator.y - Receiver.y)^2\npotential field_e = g_coup * Emitter.y * phi(Emitter)\npotential field_r = g_coup * Resonator.y * (phi(Resonator) + psi(Resonator))\npotential field_rcv = g_coup * Receiver.y * psi(Receiver)\ninteraction rad_e = g_rad * Emitter.v.y * psi(Emitter)\ninteraction rad_rcv = g_rad * Receiver.v.y * phi(Receiver)\n\nstop at 0.8 s\n\nask e_total = phi.energy\nask emitter_y = Emitter.y at 0.8 s\nask resonator_y = Resonator.y at 0.8 s\nask receiver_y = Receiver.y at 0.8 s\n"
   },
   {
     "label": "Frontier: Gray-Scott Turing Morphogenesis 2D",
-    "path": "worlds/frontier/EMERGENT_GRAY_SCOTT_TURING_2D.scene",
+    "path": "worlds/general/EMERGENT_GRAY_SCOTT_TURING_2D.scene",
     "source": "scene \"Emergent 2D Gray-Scott Reaction-Diffusion Turing Morphogenesis\"\n  description \"Non-integrable coupled 2D nonlinear reaction-diffusion PDE system (zero closed-form solution) evolving autocatalytic activator-inhibitor chemistry u_t = Du lap(u) - k_r u v^2 + F(1 - u), v_t = Dv lap(v) + k_r u v^2 - (F + k) v from an asymmetric multi-seed perturbation on a periodic plate via method of lines.\"\n  no_evidence \"first-principles nonlinear reaction-diffusion pattern formation experiment\"\n\ntier 13b\n\nlet Du = 2.0e-5 m^2/s\nlet Dv = 1.0e-5 m^2/s\nlet k_rxn = 1.0 1/s\nlet feed = 0.038 1/s\nlet kill = 0.060 1/s\nlet depth = 1.0 m\n\naxes 2\nstep 0.05 s\n\ngrid plate\n  domain from (-0.15 m, -0.15 m) to (0.15 m, 0.15 m)\n  cells 24\n  boundary periodic\n  section depth\n\nfield u on plate\n  start 1.0 - 0.50 * exp(-((x - 0.01 m)^2 + (y + 0.01 m)^2) / (2 * (0.025 m)^2)) - 0.35 * exp(-((x + 0.04 m)^2 + (y - 0.03 m)^2) / (2 * (0.022 m)^2))\nfield v on plate\n  start 0.25 * exp(-((x - 0.01 m)^2 + (y + 0.01 m)^2) / (2 * (0.025 m)^2)) + 0.20 * exp(-((x + 0.04 m)^2 + (y - 0.03 m)^2) / (2 * (0.022 m)^2))\n\nequation rxn_u u.t = Du * (u.x.x + u.y.y) - k_rxn * u * v^2 + feed * (1 - u)\nequation rxn_v v.t = Dv * (v.x.x + v.y.y) + k_rxn * u * v^2 - (feed + kill) * v\n\nstop at 4.0 s\n\nask u_total = u.total\nask v_total = v.total\nask u_peak = u.peak\nask v_peak = v.peak\n"
   },
   {
     "label": "Frontier: Phi-4 Kink-Antikink & Probe Bodies",
-    "path": "worlds/frontier/EMERGENT_NONLINEAR_KINK_BREATHER_SCATTERING.scene",
+    "path": "worlds/general/EMERGENT_NONLINEAR_KINK_BREATHER_SCATTERING.scene",
     "source": "scene \"Emergent Nonlinear Phi-4 Kink-Antikink Collision with Two-Way Probe Bodies\"\n  description \"Non-integrable relativistic 1+1D double-well phi^4 scalar field initialized as a colliding kink-antikink pair (built from exact smooth exponential domain walls) that radiates breathers and exchanges energy two ways with two anharmonic massive probe bodies via quadratic B-spline field sampling and velocity coupling.\"\n  no_evidence \"first-principles non-integrable topological soliton-matter collision experiment\"\n\ntier 17a\n\nlet c0 = 8.0 m/s\nlet k_f = 1.0 J/m\nlet lam = 3.2 J/m^3\nlet g_coup = 1.4 N\nlet g_rad = 0.5 N s\nlet k_p = 8.0 N/m\n\naxes 2\nstep 0.004 s\n\ngrid domain\n  domain from -5 m to 5 m\n  cells 96\n  boundary periodic\n  section 1 m^2\n\nfield phi on domain\n  start ((exp(2.0 * (x + 1.5 m) / 0.65 m) - 1.0) / (exp(2.0 * (x + 1.5 m) / 0.65 m) + 1.0)) - ((exp(2.0 * (x - 1.5 m) / 0.65 m) - 1.0) / (exp(2.0 * (x - 1.5 m) / 0.65 m) + 1.0)) - 1.0\n  rate 1.6 1/s * exp(-((x + 1.5 m) / 0.65 m)^2) + 1.6 1/s * exp(-((x - 1.5 m) / 0.65 m)^2)\n\ndensity phi4_kink = 1/2 * k_f * (phi.t^2 / c0^2 - phi.x^2) - 1/4 * lam * (phi^2 - 1)^2\n\nbody ProbeLeft\n  mass 0.9 kg\n  place (-1.4 m, 0.35 m)\n  velocity (0.3 m/s, -0.5 m/s)\nbody ProbeRight\n  mass 1.1 kg\n  place (1.4 m, -0.25 m)\n  velocity (-0.25 m/s, 0.4 m/s)\n\npotential well_l = 1/2 * k_p * ProbeLeft.y^2\npotential well_r = 1/2 * k_p * ProbeRight.y^2\npotential pair_lk = 1/2 * 2.5 N/m * (ProbeLeft.y - ProbeRight.y)^2\npotential field_l = g_coup * ProbeLeft.y * phi(ProbeLeft)\npotential field_r = g_coup * ProbeRight.y * phi(ProbeRight)\ninteraction rad_l = g_rad * ProbeLeft.v.y * phi(ProbeLeft)\ninteraction rad_r = g_rad * ProbeRight.v.y * phi(ProbeRight)\n\nstop at 0.8 s\n\nask e_total = phi.energy\nask left_y = ProbeLeft.y at 0.8 s\nask right_y = ProbeRight.y at 0.8 s\n"
   },
   {
     "label": "Frontier: Vibro-Elastic Acoustic Cavity + Mics",
-    "path": "worlds/frontier/EMERGENT_VIBRO_ELASTIC_ACOUSTIC_CAVITY.scene",
+    "path": "worlds/general/EMERGENT_VIBRO_ELASTIC_ACOUSTIC_CAVITY.scene",
     "source": "scene \"Emergent Three-Way Vibro-Elastic Acoustic Cavity with Dual Microphones\"\n  description \"Multi-physics coupled PDE world combining a 2D Navier-Cauchy elastodynamic aluminum plate vibrating with coupled P and S waves, bidirectional vibro-acoustic coupling into a 2D FDTD acoustic room carved with an internal SDF Helmholtz resonator baffle, and two spatially separated virtual microphone probes recording calibrated differential pressure waveforms.\"\n  no_evidence \"first-principles three-way multi-physics elastodynamic-acoustic-microphone coupling experiment\"\n\ntier 10\naxes 2\nstep 5.0e-6 s\nstop at 1.0e-3 s\n\nelastic_solid Plate\n  nx 18\n  ny 18\n  length 1.0\n  material aluminum\n  boundary free\n  shear_ratio 0.45\n\nacoustic_box ResonatorHall\n  nx 24\n  ny 24\n  sound_speed 343.0\n  length 1.0\n  amplitude 2.0\n  boundary rigid\n  damping 1.5\n  obstacle_sdf \"baffle 0.5 0.25 0.5 0.75 0.06\"\n\ncouple PlateToAir\n  source Plate\n  target ResonatorHall\n  mode two_way\n  strength 0.08\n\nmicrophone MicNear\n  target ResonatorHall\n  x 0.32\n  y 0.5\n  sample_rate 44100\n\nmicrophone MicFar\n  target ResonatorHall\n  x 0.76\n  y 0.5\n  sample_rate 44100\n\nask plate_energy = Plate.energy\nask hall_energy = ResonatorHall.energy\nask near_peak = MicNear.peak_pressure\nask far_rms = MicFar.rms_pressure\nask couple_back = PlateToAir.energy\n"
   },
   {
     "label": "Frontier: Maxwell-Drude Photonic Resonator 2D",
-    "path": "worlds/frontier/EMERGENT_MAXWELL_DRUDE_PHOTONIC_RESONATOR.scene",
+    "path": "worlds/general/EMERGENT_MAXWELL_DRUDE_PHOTONIC_RESONATOR.scene",
     "source": "scene \"Emergent 2D Maxwell-Drude Photonic Crystal Resonator\"\n  description \"2D Yee FDTD electromagnetic field with dispersive Drude plasma response scattering through a multi-pillar photonic crystal waveguide and resonant cavity carved via CSG/SDF union obstacles.\"\n  no_evidence \"first-principles dispersive photonic crystal resonator simulation\"\n\ntier 10\naxes 2\nstep 0.008 s\nstop at 0.80 s\n\nmaxwell_fdtd PhotonicCavity\n  nx 36\n  ny 36\n  nz 1\n  length 1.0\n  eps_r 2.25\n  omega_p 1.8\n  gamma_d 0.12\n  boundary absorbing\n  amplitude 1.5\n  obstacle_sdf \"circle 0.35 0.32 0.07; circle 0.35 0.68 0.07; circle 0.65 0.32 0.07; circle 0.65 0.68 0.07; baffle 0.18 0.16 0.82 0.16 0.04; baffle 0.18 0.84 0.82 0.84 0.04\"\n\nask em_energy = PhotonicCavity.energy\nask wave_speed = PhotonicCavity.max_speed\n"
   },
   {
     "label": "Frontier: Three-Body Gravitational Choreography",
-    "path": "worlds/frontier/EMERGENT_THREE_BODY_GRAVITATIONAL_CHOREOGRAPHY.scene",
+    "path": "worlds/general/EMERGENT_THREE_BODY_GRAVITATIONAL_CHOREOGRAPHY.scene",
     "source": "scene \"Emergent Three-Body Gravitational Scattering Choreography\"\n  description \"Non-integrable planar three-body mutual softened gravitational scattering system (zero closed-form solution) exhibiting close hyperbolic encounters, momentum transfer, and chaotic orbital choreography evolved via 4th-order symplectic Yoshida integrator.\"\n  no_evidence \"first-principles non-integrable three-body gravitational scattering experiment\"\n\ntier 10\n\nlet G_eff = 1.0 m^3/(kg s^2)\nlet eps2 = 0.06 m^2\nlet m1 = 3.2 kg\nlet m2 = 2.1 kg\nlet m3 = 1.4 kg\n\naxes 2\nstep 0.004 s\ntheory newtonian\n  integrator yoshida4\n\nbody Alpha\n  mass m1\n  place (-1.4 m, 0.25 m)\n  velocity (0.35 m/s, 0.92 m/s)\n\nbody Beta\n  mass m2\n  place (1.1 m, -0.55 m)\n  velocity (-0.42 m/s, -0.68 m/s)\n\nbody Gamma\n  mass m3\n  place (0.25 m, 1.35 m)\n  velocity (0.18 m/s, -0.58 m/s)\n\npotential grav_ab = -G_eff * m1 * m2 / sqrt(distance(Alpha, Beta)^2 + eps2)\npotential grav_bc = -G_eff * m2 * m3 / sqrt(distance(Beta, Gamma)^2 + eps2)\npotential grav_ca = -G_eff * m3 * m1 / sqrt(distance(Gamma, Alpha)^2 + eps2)\n\nstop at 3.2 s\n\nask alpha_speed = sqrt(Alpha.v.x^2 + Alpha.v.y^2)\nask beta_speed = sqrt(Beta.v.x^2 + Beta.v.y^2)\nask gamma_speed = sqrt(Gamma.v.x^2 + Gamma.v.y^2)\n"
   },
   {
     "label": "Frontier: Henon-Heiles Hamiltonian Chaos",
-    "path": "worlds/frontier/FRONTIER_HENON_HEILES_CHAOS.scene",
+    "path": "worlds/general/FRONTIER_HENON_HEILES_CHAOS.scene",
     "source": "scene \"Henon-Heiles galactic potential: 2D nonlinear Hamiltonian chaos\"\n  description \"A star of unit mass moving in the cubic Henon-Heiles potential U(x, y) = 1/2 k (x^2 + y^2) + lam (x^2 y - y^3 / 3), formulated directly as a dimensional Hamiltonian H(x, y, p_x, p_y) with a fourth-order Yoshida symplectic integrator.\"\n  no_evidence \"classic Henon and Heiles (1964) galactic chaos benchmark in dimensional SI units\"\n\ntier 10\n\nlet mass_s = 1 kg\nlet k_stiff = 1 N/m\nlet lam = 1 N/m^2\n\naxes 2\nstep 0.01 s\ntheory newtonian\n  integrator yoshida4\n\ncoordinate qx\n  start 0.1 m\n  rate 0.35 m/s\ncoordinate qy\n  start -0.2 m\n  rate 0.15 m/s\n\nbody Star\n  mass mass_s\n  place = (qx, qy)\n\nhamiltonian kinetic = (p(qx)^2 + p(qy)^2) / (2 * mass_s)\npotential galactic = 1 / 2 * k_stiff * (qx^2 + qy^2) + lam * (qx^2 * qy - qy^3 / 3)\n\nstop at 18 s\n\nask final_x = Star.x\nask final_y = Star.y\nask final_speed = sqrt(Star.v.x^2 + Star.v.y^2)\n"
   },
   {
     "label": "Frontier: Kapitza Inverted Pendulum",
-    "path": "worlds/frontier/FRONTIER_KAPITZA_INVERTED_PENDULUM.scene",
+    "path": "worlds/general/FRONTIER_KAPITZA_INVERTED_PENDULUM.scene",
     "source": "scene \"Kapitza inverted pendulum dynamically stabilized by rapid pivot vibration\"\n  description \"A rigid pendulum of length 0.5 m whose pivot oscillates vertically at 80 rad/s with 0.04 m amplitude. Released near the inverted upright position theta = 3.00 rad, the ponderomotive effective potential traps it upright instead of letting it fall.\"\n  no_evidence \"idealized Kapitza stabilization with a prescribed sinusoidal vertical pivot drive\"\n\ntier 10\n\nlet length = 0.5 m\nlet amp = 0.04 m\nlet omega = 80 rad/s\n\naxes 2\nstep 0.001 s\nplanet earth\ntheory newtonian\n  integrator rk4\n\ncoordinate theta\n  start 3.00 rad\n  rate 0 rad/s\nbody Bob\n  mass 0.2 kg\n  place = (length * sin(theta), -length * cos(theta) + amp * cos(omega * t))\n\nstop at 1.0 s\n\nask final_bob_x = Bob.x\nask final_bob_y = Bob.y\n"
   },
   {
     "label": "Frontier: Lorenz 1963 Strange Attractor",
-    "path": "worlds/frontier/FRONTIER_LORENZ_ATTRACTOR.scene",
+    "path": "worlds/general/FRONTIER_LORENZ_ATTRACTOR.scene",
     "source": "scene \"Lorenz 1963 atmospheric convection strange attractor\"\n  description \"The classic three-variable nonlinear Lorenz system (sigma = 10, rho = 28, beta = 8/3) integrated as coupled dimensionless first-order ODEs, exhibiting chaotic lobe switching on the butterfly attractor.\"\n  no_evidence \"Edward Lorenz (1963) deterministic nonperiodic flow benchmark\"\n\ntier 19\n\nlet sigma = 10\nlet rho = 28\nlet beta = 8 / 3\n\nvariable tau\n  start 0\n  end 12\nvariable x\n  start 1\nvariable y\n  start 1\nvariable z\n  start 1\n\nequation dx x.tau = sigma * (y - x)\nequation dy y.tau = x * (rho - z) - y\nequation dz z.tau = x * y - beta * z\n\nstop at 1 s\n\nask final_x = x.value\nask final_y = y.value\nask final_z = z.value\n"
   },
   {
     "label": "Frontier: Van der Pol Limit Cycle",
-    "path": "worlds/frontier/FRONTIER_VAN_DER_POL_OSCILLATOR.scene",
+    "path": "worlds/general/FRONTIER_VAN_DER_POL_OSCILLATOR.scene",
     "source": "scene \"Van der Pol nonlinear relaxation limit-cycle oscillator\"\n  description \"The self-sustained Van der Pol oscillator x'' - mu (1 - x^2) x' + x = 0 at mu = 2.0, converging from a small initial perturbation onto a stable asymmetric relaxation limit cycle.\"\n  no_evidence \"Balthasar van der Pol (1920) nonlinear vacuum-tube limit cycle benchmark\"\n\ntier 19\n\nlet mu = 2\n\nvariable tau\n  start 0\n  end 15\nvariable x\n  start 0.2\nvariable v\n  start 0\n\nequation dx x.tau = v\nequation dv v.tau = mu * (1 - x^2) * v - x\n\nstop at 1 s\n\nask final_x = x.value\nask final_v = v.value\n"
   },
   {
     "label": "Frontier: Driven Double-Well Duffing",
-    "path": "worlds/frontier/FRONTIER_DRIVEN_DUFFING_CHAOS.scene",
+    "path": "worlds/general/FRONTIER_DRIVEN_DUFFING_CHAOS.scene",
     "source": "scene \"Driven damped double-well Duffing chaotic oscillator\"\n  description \"A particle in the symmetric double-well potential V(x) = -x^2/2 + x^4/4 under linear damping delta = 0.25 and periodic forcing gamma cos(omega tau) with gamma = 0.30, omega = 1.2.\"\n  no_evidence \"classic driven double-well Duffing oscillator chaos benchmark\"\n\ntier 19\n\nlet delta = 0.25\nlet gamma = 0.3\nlet omega = 1.2\n\nvariable tau\n  start 0\n  end 20\nvariable x\n  start 0.5\nvariable v\n  start 0\n\nequation dx x.tau = v\nequation dv v.tau = -delta * v + x - x^3 + gamma * cos(omega * tau)\n\nstop at 1 s\n\nask final_x = x.value\nask final_v = v.value\n"
   },
   {
     "label": "Frontier: Spinning Hoop Bifurcation",
-    "path": "worlds/frontier/FRONTIER_SPINNING_HOOP_BIFURCATION.scene",
+    "path": "worlds/general/FRONTIER_SPINNING_HOOP_BIFURCATION.scene",
     "source": "scene \"Supercritical pitchfork bifurcation on a damped spinning hoop\"\n  description \"A bead of mass 0.1 kg on a circular hoop of radius 0.25 m rotating about its vertical diameter at 12 rad/s, above the critical rate sqrt(g/R) = 6.26 rad/s. With gentle Rayleigh damping, the bead leaves the unstable bottom and settles near cos(theta*) = g/(omega^2 R).\"\n  no_evidence \"idealized rotating hoop pitchfork bifurcation with viscous wire damping\"\n\ntier 10\n\nlet radius = 0.25 m\nlet omega = 12 rad/s\nlet drag_c = 0.15 kg/s\n\naxes 3\nstep 0.002 s\nplanet earth\ntheory newtonian\n\ncoordinate theta\n  start 0.15 rad\n  rate 0 rad/s\nbody Bead\n  mass 0.1 kg\n  place = (radius * sin(theta) * cos(omega * t), -radius * cos(theta), radius * sin(theta) * sin(omega * t))\n\ndissipation wire_drag = 1 / 2 * drag_c * (Bead.v.y^2)\n\nstop at 4 s\n\nask settled_y = Bead.y\nask exact_eq_y = -surface_pull(earth) / omega^2\n"
   },
   {
     "label": "Frontier: FPUT 4-Mass Nonlinear Chain",
-    "path": "worlds/frontier/FRONTIER_FPUT_NONLINEAR_CHAIN.scene",
+    "path": "worlds/general/FRONTIER_FPUT_NONLINEAR_CHAIN.scene",
     "source": "scene \"Fermi-Pasta-Ulam-Tsingou four-mass anharmonic chain\"\n  description \"Four coupled unit masses between fixed walls with linear stiffness k = 10 N/m and cubic anharmonic coupling alpha = 4 N/m^2, excited in the fundamental sine mode to test nonlinear mode-sharing and recurrence.\"\n  no_evidence \"four-mass anharmonic FPUT chain benchmark\"\n\ntier 10\n\nlet mass_b = 1 kg\nlet k_lin = 10 N/m\nlet alpha = 4 N/m^2\n\naxes 2\nstep 0.005 s\ntheory newtonian\n  integrator yoshida4\n\ncoordinate u1\n  start 0.587785 m\n  rate 0 m/s\ncoordinate u2\n  start 0.951057 m\n  rate 0 m/s\ncoordinate u3\n  start 0.951057 m\n  rate 0 m/s\ncoordinate u4\n  start 0.587785 m\n  rate 0 m/s\n\nbody M1\n  mass mass_b\n  place = (1 m + u1, 0 m)\nbody M2\n  mass mass_b\n  place = (2 m + u2, 0 m)\nbody M3\n  mass mass_b\n  place = (3 m + u3, 0 m)\nbody M4\n  mass mass_b\n  place = (4 m + u4, 0 m)\n\npotential springs = 1 / 2 * k_lin * (u1^2 + (u2 - u1)^2 + (u3 - u2)^2 + (u4 - u3)^2 + u4^2) + alpha / 3 * (u1^3 + (u2 - u1)^3 + (u3 - u2)^3 + (u4 - u3)^3 + (-u4)^3)\n\nstop at 6 s\n\nask m1_x = M1.x\nask m2_x = M2.x\nask m3_x = M3.x\nask m4_x = M4.x\n"
   },
   {
     "label": "Frontier: Coupled Pendula Beats",
-    "path": "worlds/frontier/FRONTIER_COUPLED_PENDULA_BEATS.scene",
+    "path": "worlds/general/FRONTIER_COUPLED_PENDULA_BEATS.scene",
     "source": "scene \"Weakly coupled twin pendula exhibiting complete energy beats\"\n  description \"Two identical 1 kg, 1 m pendula coupled by a weak horizontal spring (k = 1.2 N/m). Releasing the first pendulum while the second starts at rest produces slow energy exchange between the two bobs.\"\n  no_evidence \"idealized coupled pendula normal-mode beats\"\n\ntier 10\n\nlet length = 1 m\nlet sep = 1.2 m\nlet k_cpl = 1.2 N/m\n\naxes 2\nstep 0.002 s\nplanet earth\ntheory newtonian\n  integrator yoshida4\n\ncoordinate th1\n  start 0.35 rad\n  rate 0 rad/s\ncoordinate th2\n  start 0 rad\n  rate 0 rad/s\n\nbody LeftBob\n  mass 1 kg\n  place = (length * sin(th1), -length * cos(th1))\nbody RightBob\n  mass 1 kg\n  place = (sep + length * sin(th2), -length * cos(th2))\n\npotential coupler = 1 / 2 * k_cpl * (distance(LeftBob, RightBob) - sep)^2\n\nstop at 10 s\n\nask left_x = LeftBob.x\nask right_x = RightBob.x\n"
   },
   {
     "label": "Engineering: Skyscraper Tuned Mass Damper",
-    "path": "worlds/frontier/FRONTIER_TUNED_MASS_DAMPER.scene",
+    "path": "worlds/general/FRONTIER_TUNED_MASS_DAMPER.scene",
     "source": "scene \"Skyscraper tuned mass damper suppressing harmonic wind sway\"\n  description \"A 1000 kg primary structure (natural frequency 3 rad/s) paired with a 50 kg tuned mass damper (5% mass ratio, tuned to 2.86 rad/s with Rayleigh dashpot damping) under resonant harmonic wind excitation.\"\n  no_evidence \"classic Den Hartog tuned mass damper structural engineering model\"\n\ntier 10\n\nlet M_struct = 1000 kg\nlet m_tmd = 50 kg\nlet k_struct = 9000 N/m\nlet k_tmd = 408 N/m\nlet c_tmd = 60 N s/m\nlet F_wind = 400 N\nlet w_wind = 3 rad/s\n\naxes 2\nstep 0.005 s\ntheory newtonian\n\ncoordinate x_s\n  start 0 m\n  rate 0 m/s\ncoordinate x_d\n  start 0 m\n  rate 0 m/s\n\nbody Building\n  mass M_struct\n  place = (x_s, 0 m)\nbody Damper\n  mass m_tmd\n  place = (x_d, 1 m)\n\npotential elastic = 1 / 2 * k_struct * x_s^2 + 1 / 2 * k_tmd * (x_d - x_s)^2 - F_wind * sin(w_wind * t) * x_s\ndissipation dashpot = 1 / 2 * c_tmd * (Damper.v.x - Building.v.x)^2\n\nstop at 6 s\n\nask building_sway = Building.x\nask damper_stroke = Damper.x - Building.x\n"
   },
   {
     "label": "Engineering: Cart-Pole Momentum",
-    "path": "worlds/frontier/FRONTIER_CART_POLE_SWING.scene",
+    "path": "worlds/general/FRONTIER_CART_POLE_SWING.scene",
     "source": "scene \"Unactuated cart-pole benchmark conserving horizontal momentum\"\n  description \"A 1 kg pendulum bob on a 0.8 m rigid rod hinged to a 3 kg cart sliding freely along a frictionless horizontal rail. Released at 60 degrees, the cart recoils oppositely to keep total horizontal momentum identically zero.\"\n  no_evidence \"classic 2-DOF cart-pole Lagrangian control benchmark\"\n\ntier 10\n\nlet m_cart = 3 kg\nlet m_bob = 1 kg\nlet length = 0.8 m\n\naxes 2\nstep 0.005 s\nplanet earth\ntheory newtonian\n  integrator rk4\n\ncoordinate xc\n  start 0 m\n  rate 0 m/s\ncoordinate phi\n  start 1.04719755 rad\n  rate 0 rad/s\n\nbody Cart\n  mass m_cart\n  place = (xc, 0 m)\nbody PoleBob\n  mass m_bob\n  place = (xc + length * sin(phi), -length * cos(phi))\n\nstop at 3 s\n\nask cart_x = Cart.x\nask bob_x = PoleBob.x\nask px_total = m_cart * Cart.v.x + m_bob * PoleBob.v.x\n"
   },
   {
     "label": "Engineering: Rolling Cylinder vs Sliding Block",
-    "path": "worlds/frontier/FRONTIER_ROLLING_VS_SLIDING_RACE.scene",
+    "path": "worlds/general/FRONTIER_ROLLING_VS_SLIDING_RACE.scene",
     "source": "scene \"Rolling solid cylinder versus frictionless block on an incline\"\n  description \"A solid cylinder (rotational inertia I = 1/2 m R^2 added via extra kinetic term) and a frictionless block of equal mass start side-by-side down a 30 degree ramp. Exact kinematics gives s_roll = (2/3) s_slide.\"\n  no_evidence \"classic rigid-body rolling vs sliding ramp benchmark\"\n\ntier 10\n\nlet mass_b = 2 kg\nlet alpha = 30 deg\n\naxes 2\nstep 0.002 s\nplanet earth\ntheory newtonian\n\ncoordinate s_slide\n  start 0 m\n  rate 0 m/s\ncoordinate s_roll\n  start 0 m\n  rate 0 m/s\n\nbody Slider\n  mass mass_b\n  place = (s_slide * cos(alpha), -s_slide * sin(alpha))\nbody Cylinder\n  mass mass_b\n  place = (s_roll * cos(alpha), -s_roll * sin(alpha) + 0.4 m)\n\nkinetic spin_energy = 1 / 4 * mass_b * dot(Cylinder.v, Cylinder.v)\n\nstop at 2 s\n\nask slide_x = Slider.x\nask roll_x = Cylinder.x\nask ratio_residual = Cylinder.x - 2 / 3 * Slider.x\n"
   },
   {
     "label": "Engineering: Compound Movable Pulley",
-    "path": "worlds/frontier/FRONTIER_COMPOUND_MOVABLE_PULLEY.scene",
+    "path": "worlds/general/FRONTIER_COMPOUND_MOVABLE_PULLEY.scene",
     "source": "scene \"Two-degree-of-freedom compound movable pulley Atwood system\"\n  description \"Mass m1 = 4 kg hangs over a fixed pulley attached to a massless movable pulley carrying m2 = 3 kg and m3 = 1 kg. Both independent coordinates s1 (movable pulley drop) and s2 (relative drop of m2) are derived directly from the Lagrangian.\"\n  no_evidence \"classic 2-DOF compound Atwood machine Lagrangian mechanics problem\"\n\ntier 10\n\nlet m1 = 4 kg\nlet m2 = 3 kg\nlet m3 = 1 kg\n\naxes 2\nstep 0.002 s\nplanet earth\ntheory newtonian\n\ncoordinate s1\n  start 0 m\n  rate 0 m/s\ncoordinate s2\n  start 0 m\n  rate 0 m/s\n\nbody Mass1\n  mass m1\n  place = (-1 m, -1 m + s1)\nbody Mass2\n  mass m2\n  place = (0.7 m, -2 m - s1 - s2)\nbody Mass3\n  mass m3\n  place = (1.3 m, -2 m - s1 + s2)\n\nstop at 1.5 s\n\nask m1_y = Mass1.y\nask m2_y = Mass2.y\nask m3_y = Mass3.y\n"
   },
   {
     "label": "Engineering: Critical Shock Absorber",
-    "path": "worlds/frontier/FRONTIER_SHOCK_ABSORBER_CRITICAL.scene",
+    "path": "worlds/general/FRONTIER_SHOCK_ABSORBER_CRITICAL.scene",
     "source": "scene \"Critically damped automotive quarter-car suspension shock absorber\"\n  description \"A 250 kg quarter-car sprung mass on a 10000 N/m coil spring with exact critical damping c_crit = 2 sqrt(k m) = 3162.28 N s/m, released from a 0.12 m bump displacement to verify monotonic decay without overshoot.\"\n  no_evidence \"idealized critically damped linear suspension benchmark\"\n\ntier 10\n\nlet mass_c = 250 kg\nlet k_coil = 10000 N/m\nlet c_crit = 2 * sqrt(k_coil * mass_c)\n\naxes 2\nstep 0.002 s\ntheory newtonian\n\ncoordinate z_disp\n  start 0.12 m\n  rate 0 m/s\n\nbody Chassis\n  mass mass_c\n  place = (z_disp, 0 m)\n\npotential coil = 1 / 2 * k_coil * z_disp^2\ndissipation shock = 1 / 2 * c_crit * Chassis.v.x^2\n\nstop at 1.2 s\n\nask final_z = Chassis.x\nask exact_z = 0.12 m * (1 + sqrt(k_coil / mass_c) * 1.2 s) * exp(-sqrt(k_coil / mass_c) * 1.2 s)\n"
   },
   {
     "label": "Engineering: Tsiolkovsky Rocket ODE",
-    "path": "worlds/frontier/FRONTIER_TSIOLKOVSKY_ROCKET_ODE.scene",
+    "path": "worlds/general/FRONTIER_TSIOLKOVSKY_ROCKET_ODE.scene",
     "source": "scene \"Variable-mass single-stage rocket launch with gravity loss\"\n  description \"Vertical ascent of a rocket with dry mass 400 kg, initial mass 2000 kg, exhaust speed 2800 m/s, and burn rate 20 kg/s over an 80 s burn, verifying the exact Tsiolkovsky velocity equation v(t) = v_e ln(m0 / m(t)) - g t.\"\n  no_evidence \"idealized vertical Tsiolkovsky rocket ODE without air drag\"\n\ntier 19\n\nlet m0 = 2000 kg\nlet mdot = 20 kg/s\nlet ve = 2800 m/s\nlet g0 = 9.80665 m/s^2\n\nvariable t_burn\n  start 0 s\n  end 80 s\nvariable alt\n  start 0 m\nvariable vel\n  start 0 m/s\n\nequation dalt alt.t_burn = vel\nequation dvel vel.t_burn = ve * mdot / (m0 - mdot * t_burn) - g0\n\nstop at 1 s\n\nask burnout_speed = vel.value\nask tsiolkovsky_exact = ve * log(m0 / (m0 - mdot * 80 s)) - g0 * 80 s\nask burnout_altitude = alt.value\n"
   },
   {
     "label": "Engineering: Coupled LC Transformer",
-    "path": "worlds/frontier/FRONTIER_COUPLED_RLC_TRANSFORMER.scene",
+    "path": "worlds/general/FRONTIER_COUPLED_RLC_TRANSFORMER.scene",
     "source": "scene \"Mutually coupled twin LC resonant transformer circuit\"\n  description \"Two identical LC tank circuits (L = 1 H, C = 0.25 F) coupled by mutual inductance M = 0.4 H, solved via coupled current/charge ODEs to capture energy sloshing between primary and secondary windings.\"\n  no_evidence \"idealized lossless mutually coupled LC transformer circuit\"\n\ntier 19\n\nlet ind_L = 1\nlet mut_M = 0.4\nlet cap_C = 0.25\nlet det = ind_L^2 - mut_M^2\n\nvariable tau\n  start 0\n  end 12\nvariable q1\n  start 1\nvariable i1\n  start 0\nvariable q2\n  start 0\nvariable i2\n  start 0\n\nequation dq1 q1.tau = i1\nequation dq2 q2.tau = i2\nequation di1 i1.tau = (-ind_L * q1 + mut_M * q2) / (cap_C * det)\nequation di2 i2.tau = (mut_M * q1 - ind_L * q2) / (cap_C * det)\n\nstop at 1 s\n\nask q1_end = q1.value\nask q2_end = q2.value\nask energy_end = 0.5 * (ind_L * i1.value^2 + ind_L * i2.value^2 + 2 * mut_M * i1.value * i2.value) + 0.5 * (q1.value^2 + q2.value^2) / cap_C\n"
   },
   {
     "label": "Engineering: Triatomic CO2 Normal Modes",
-    "path": "worlds/frontier/FRONTIER_TRIATOMIC_CO2_MODES.scene",
+    "path": "worlds/general/FRONTIER_TRIATOMIC_CO2_MODES.scene",
     "source": "scene \"Linear triatomic CO2 molecule vibrational normal modes\"\n  description \"A linear symmetric triatomic O-C-O model (m_O = 16, m_C = 12 in scaled units) linked by equal bond springs. Asymmetric displacement excites both the symmetric stretch and antisymmetric stretch frequencies.\"\n  no_evidence \"classical harmonic triatomic linear molecule normal-mode test\"\n\ntier 10\n\nlet m_O = 16 kg\nlet m_C = 12 kg\nlet k_bond = 120 N/m\n\naxes 2\nstep 0.005 s\ntheory newtonian\n  integrator yoshida4\n\ncoordinate x1\n  start -0.2 m\n  rate 0 m/s\ncoordinate x2\n  start 0.05 m\n  rate 0 m/s\ncoordinate x3\n  start 0.12 m\n  rate 0 m/s\n\nbody OxygenL\n  mass m_O\n  place = (-1 m + x1, 0 m)\nbody Carbon\n  mass m_C\n  place = (x2, 0 m)\nbody OxygenR\n  mass m_O\n  place = (1 m + x3, 0 m)\n\npotential bonds = 1 / 2 * k_bond * ((x2 - x1)^2 + (x3 - x2)^2)\n\nstop at 4 s\n\nask omega_sym = sqrt(k_bond / m_O)\nask omega_asym = sqrt(k_bond * (1 / m_O + 2 / m_C))\nask com_x = (m_O * OxygenL.x + m_C * Carbon.x + m_O * OxygenR.x) / (2 * m_O + m_C)\n"
   },
   {
     "label": "Astro/Relativity: Adaptive SR Handover",
-    "path": "worlds/frontier/FRONTIER_ADAPTIVE_ACCELERATOR.scene",
+    "path": "worlds/general/FRONTIER_ADAPTIVE_ACCELERATOR.scene",
     "source": "scene \"Adaptive theory handover from Newtonian to Special Relativity\"\n  description \"A 500 kg spacecraft pushed by a constant 8e10 N thrust under theory adaptive with 0.5% precision threshold. It begins in the Newtonian regime and automatically hands over to special relativity as (v/c)^2 grows.\"\n  no_evidence \"adaptive theory-tree handover benchmark from Newtonian to special relativity\"\n\ntier 10\n\naxes 2\nstep 0.002 s\ntheory adaptive\n  precision 0.005\n\nbody Ship\n  mass 500 kg\n  place (0 m, 0 m)\n  velocity (0 m/s, 0 m/s)\n\npotential thruster = dot((-8e10 N, 0 N), Ship)\n\nstop at 2.5 s\n\nask final_speed = sqrt(Ship.v.x^2 + Ship.v.y^2)\nask final_x = Ship.x\n"
   },
   {
     "label": "Astro/Relativity: Lagrange L4 Trojan",
-    "path": "worlds/frontier/FRONTIER_LAGRANGE_L4_TROJAN.scene",
+    "path": "worlds/general/FRONTIER_LAGRANGE_L4_TROJAN.scene",
     "source": "scene \"Restricted three-body Sun-Jupiter-Trojan stability at Lagrange L4\"\n  description \"A Trojan asteroid placed 60 degrees ahead of a heavy planet (mass ratio mu = 0.01, below Routh's critical ratio 0.0385) with a small initial perturbation, librating stably in a tadpole orbit near L4.\"\n  no_evidence \"scaled three-body Trojan L4 stability demonstration in natural units\"\n\ntier 10\n\nlet G_eff = 1 m^3/(kg s^2)\nlet M_sun = 100 kg\nlet M_jup = 1 kg\nlet m_troj = 1e-6 kg\nlet R_orb = 2 m\nlet w_orb = sqrt(G_eff * (M_sun + M_jup) / R_orb^3)\nlet r_sun = -R_orb * M_jup / (M_sun + M_jup)\nlet r_jup = R_orb * M_sun / (M_sun + M_jup)\n\naxes 2\nstep 0.005 s\ntheory newtonian\n  integrator yoshida4\n\nbody Sun\n  mass M_sun\n  place (r_sun, 0 m)\n  velocity (0 m/s, r_sun * w_orb)\nbody Jupiter\n  mass M_jup\n  place (r_jup, 0 m)\n  velocity (0 m/s, r_jup * w_orb)\nbody Trojan\n  mass m_troj\n  place (r_sun + 1.02 * R_orb * cos(60 deg), 1.02 * R_orb * sin(60 deg))\n  velocity (-1.02 * R_orb * w_orb * sin(60 deg), (r_sun + 1.02 * R_orb * cos(60 deg)) * w_orb)\n\npotential g_sj = -G_eff * M_sun * M_jup / distance(Sun, Jupiter)\npotential g_st = -G_eff * M_sun * m_troj / distance(Sun, Trojan)\npotential g_jt = -G_eff * M_jup * m_troj / distance(Jupiter, Trojan)\n\nstop at 10 s\n\nask troj_sun_dist = sqrt((Trojan.x - Sun.x)^2 + (Trojan.y - Sun.y)^2)\nask troj_jup_dist = sqrt((Trojan.x - Jupiter.x)^2 + (Trojan.y - Jupiter.y)^2)\n"
   },
   {
     "label": "Astro/Relativity: Flat Lambda-CDM Friedmann",
-    "path": "worlds/frontier/FRONTIER_FRIEDMANN_LCDM_COSMOLOGY.scene",
+    "path": "worlds/general/FRONTIER_FRIEDMANN_LCDM_COSMOLOGY.scene",
     "source": "scene \"Flat Lambda-CDM Friedmann cosmic expansion from early universe to present\"\n  description \"Integrates the flat Friedmann equation da/dt = H0 * a * sqrt(Omega_m * a^-3 + Omega_L) in Hubble time units (tau = H0 t) with Planck parameters Omega_m = 0.315, Omega_L = 0.685, recovering the cosmic age H0 t_0 = 0.951.\"\n  no_evidence \"flat matter plus dark energy Friedmann equation benchmark\"\n\ntier 19\n\nlet om_m = 0.315\nlet om_L = 0.685\n\nvariable tau\n  start 0.001\n  end 0.951\nvariable a\n  start 0.0114\n\nequation friedmann a.tau = a * sqrt(om_m / a^3 + om_L)\n\nstop at 1 s\n\nask scale_factor_today = a.value\nask exact_age_H0t0 = 2 / (3 * sqrt(om_L)) * log(sqrt(om_L / om_m) + sqrt(1 + om_L / om_m))\n"
   },
   {
     "label": "Astro/Relativity: Lane-Emden n=1 Polytrope",
-    "path": "worlds/frontier/FRONTIER_LANE_EMDEN_N1_POLYTROPE.scene",
+    "path": "worlds/general/FRONTIER_LANE_EMDEN_N1_POLYTROPE.scene",
     "source": "scene \"Lane-Emden n = 1 stellar polytrope exact sin(xi)/xi verification\"\n  description \"Hydrostatic equilibrium for an n = 1 polytropic gas sphere (theta'' + (2/xi) theta' + theta = 0). Stopping at the stellar surface theta = 0 recovers the exact analytic root xi_1 = pi = 3.14159265.\"\n  no_evidence \"exact analytic n = 1 Lane-Emden stellar structure benchmark\"\n\ntier 19\n\nlet xi0 = 1e-4\n\nvariable xi\n  start xi0\n  until theta\nvariable theta\n  start 1 - xi0^2 / 6\nvariable slope\n  start -xi0 / 3\n\nequation dtheta theta.xi = slope\nequation dslope slope.xi = -theta - 2 * slope / xi\n\nstop at 1 s\n\nask surface_xi1 = xi.value\nask exact_pi = pi\nask central_over_mean = -xi.value / (3 * slope.value)\n"
   },
   {
     "label": "Astro/Relativity: Gravitational Slingshot",
-    "path": "worlds/frontier/FRONTIER_GRAVITATIONAL_SLINGSHOT_2D.scene",
+    "path": "worlds/general/FRONTIER_GRAVITATIONAL_SLINGSHOT_2D.scene",
     "source": "scene \"Planetary gravitational slingshot energy boost in two dimensions\"\n  description \"A lightweight spacecraft enters behind a moving 20 kg planet on a hyperbolic encounter. In the lab frame the probe steals orbital kinetic energy from the planet and exits with a substantially higher speed.\"\n  no_evidence \"scaled hyperbolic gravity-assist encounter\"\n\ntier 10\n\nlet G_eff = 1 m^3/(kg s^2)\nlet M_p = 20 kg\nlet m_s = 0.01 kg\n\naxes 2\nstep 0.002 s\ntheory newtonian\n  integrator yoshida4\n\nbody Planet\n  mass M_p\n  place (0 m, 0 m)\n  velocity (3 m/s, 0 m/s)\nbody Probe\n  mass m_s\n  place (-1.5 m, -4 m)\n  velocity (1.8 m/s, 4.5 m/s)\n\npotential pull = -G_eff * M_p * m_s / distance(Planet, Probe)\n\nstop at 2.2 s\n\nask exit_speed = sqrt(Probe.v.x^2 + Probe.v.y^2)\nask start_speed = sqrt((1.8 m/s)^2 + (4.5 m/s)^2)\n"
   },
   {
     "label": "Waves/Quantum: Relativistic Sine-Gordon",
-    "path": "worlds/frontier/FRONTIER_SINE_GORDON_BREATHER.scene",
+    "path": "worlds/general/FRONTIER_SINE_GORDON_BREATHER.scene",
     "source": "scene \"One-dimensional relativistic nonlinear sine-Gordon scalar field\"\n  description \"Nonlinear relativistic scalar field theory L = 1/2 (phi_t^2 - phi_x^2) - m^2 (1 - cos(phi)) on a periodic 1D ring, initialized as a smooth localized breather-like pulse to stress nonlinear trigonometric field densities.\"\n  no_evidence \"1+1D sine-Gordon nonlinear PDE benchmark\"\n\ntier 16a\n\nlet c_eff = 1 m/s\nlet m2 = 4 1/m^2\nlet kappa = 1 J/m\n\naxes 1\nstep 0.005 s\n\ngrid ring\n  domain from -6 m to 6 m\n  cells 96\n  boundary periodic\n  section 1 m^2\nfield phi on ring\n  start 2.2 * exp(-x^2 / (2 m^2))\ndensity sine_gordon = kappa * (1 / 2 * (phi.t^2 / c_eff^2 - phi.x^2) - m2 * (1 - cos(phi)))\n\nstop at 2 s\n\nask phi.spectrum\n"
   },
   {
     "label": "Waves/Quantum: Nonlinear Phi^4 Field",
-    "path": "worlds/frontier/FRONTIER_PHI4_KINK_FIELD.scene",
+    "path": "worlds/general/FRONTIER_PHI4_KINK_FIELD.scene",
     "source": "scene \"One-dimensional nonlinear phi-fourth double-well scalar field\"\n  description \"Spontaneously broken scalar field theory L = 1/2 (phi_t^2 - phi_x^2) - (lam / 4) (phi^2 - 1)^2 evolving an oscillating scalar perturbation around the phi = 1 vacuum on a periodic domain.\"\n  no_evidence \"1+1D phi^4 scalar field vacuum oscillation benchmark\"\n\ntier 16a\n\nlet c_eff = 1 m/s\nlet lam = 2 1/m^2\nlet kappa = 1 J/m\nlet k1 = 2 * pi / (8 m)\n\naxes 1\nstep 0.005 s\n\ngrid ring\n  domain from -4 m to 4 m\n  cells 64\n  boundary periodic\n  section 1 m^2\nfield phi on ring\n  start 1 + 0.35 * cos(k1 * x)\ndensity phi4 = kappa * (1 / 2 * (phi.t^2 / c_eff^2 - phi.x^2) - lam / 4 * (phi^2 - 1)^2)\n\nstop at 10 s\n\nask phi.spectrum\nask linear_mass_gap = c_eff * sqrt(2 * lam + k1^2)\n"
   },
   {
     "label": "Waves/Quantum: Fixed-End String Harmonics",
-    "path": "worlds/frontier/FRONTIER_WAVE_STANDING_HARMONICS.scene",
+    "path": "worlds/general/FRONTIER_WAVE_STANDING_HARMONICS.scene",
     "source": "scene \"Fixed-end elastic string standing wave harmonic spectrum\"\n  description \"A taut 1 m string with fixed ends excited in a 1st plus 3rd standing harmonic superposition under the 1D wave Lagrangian density L = 1/2 (rho u_t^2 - T u_x^2), extracting the fundamental and third-harmonic peaks.\"\n  no_evidence \"exact Dirichlet 1D string normal modes benchmark\"\n\ntier 10\n\nlet rho = 0.01 kg/m\nlet tension = 100 N\nlet length = 1 m\n\naxes 1\nstep 0.0001 s\n\ngrid elastic_str\n  domain from 0 m to 1 m\n  cells 64\n  boundary fixed\n  section 1 m^2\nfield u on elastic_str\n  start 0.02 m * sin(pi * x / length) + 0.008 m * sin(3 * pi * x / length)\ndensity wave = (1 / 2 * rho * u.t^2 - 1 / 2 * tension * u.x^2) / (1 m^2)\n\nstop at 0.08 s\n\nask u.spectrum\nask omega_1 = pi / length * sqrt(tension / rho)\nask omega_3 = 3 * pi / length * sqrt(tension / rho)\n"
   },
   {
     "label": "Waves/Quantum: Schrodinger Double Well",
-    "path": "worlds/frontier/FRONTIER_SCHRODINGER_DOUBLE_WELL.scene",
+    "path": "worlds/general/FRONTIER_SCHRODINGER_DOUBLE_WELL.scene",
     "source": "scene \"Quantum tunneling of a Schrodinger wavepacket in a symmetric double well\"\n  description \"An electron wavepacket placed inside the left minimum of a symmetric quartic double well V(x) = V0 ((x/a)^2 - 1)^2 tunnels across the central barrier under the real-and-imaginary Schrodinger Lagrangian density.\"\n  no_evidence \"1D quantum double-well tunneling benchmark\"\n\ntier 14b\n\nlet me = 9.1093837139e-31 kg\nlet hbar = 1.054571817e-34 J s\nlet a0 = 3e-10 m\nlet V0 = 1.2e-19 J\nlet volume = 1 m^3\n\naxes 1\nstep 1e-18 s\n\ngrid line\n  domain from -1.2e-9 m to 1.2e-9 m\n  cells 96\n  boundary fixed\n  section 1 m^2\nfield re on line\n  start exp(-(x + a0)^2 / (0.35 * a0^2))\nfield im on line\n  start 0\ndensity schrodinger = (hbar * (im * re.t - re * im.t) - hbar^2 / (2 * me) * (re.x^2 + im.x^2) - V0 * ((x / a0)^2 - 1)^2 * (re^2 + im^2)) / volume\n\nstop at 4e-15 s\n\nask re.spectrum\n"
   },
   {
     "label": "Lattice/Gauge: 2D SU(3) Yang-Mills Plaquette",
-    "path": "worlds/frontier/FRONTIER_SU3_LATTICE_PLAQUETTE.scene",
+    "path": "worlds/general/FRONTIER_SU3_LATTICE_PLAQUETTE.scene",
     "source": "scene \"Two-dimensional non-Abelian SU(3) Yang-Mills lattice gauge theory\"\n  description \"2D pure SU(3) QCD lattice gauge theory at coupling beta = 6.0 on a 6x6 periodic lattice, sampled via Cabibbo-Marinari embedded SU(2) subgroup Metropolis updates.\"\n  no_evidence \"2D pure SU(3) Yang-Mills lattice Wilson plaquette benchmark\"\n\ntier 17c\n\nlet beta = 6\n\naxes 2\nstep 1 s\n\ngrid lattice\n  domain from (0 m, 0 m) to (6 m, 6 m)\n  cells 6\n  boundary periodic\n  section 1 m\ngauge U on lattice\n  group su3\neuclidean wilson = beta * (1 - U.plaquette) / (1 m^3)\n  sweeps 300\n  thermalise 60\n  seed 11\n\nstop at 1 s\n\nask U.plaquette\n"
   },
   {
     "label": "Lattice/Gauge: 2D SU(2) Wilson Plaquette",
-    "path": "worlds/frontier/FRONTIER_SU2_LATTICE_PLAQUETTE.scene",
+    "path": "worlds/general/FRONTIER_SU2_LATTICE_PLAQUETTE.scene",
     "source": "scene \"Two-dimensional non-Abelian SU(2) lattice gauge theory Wilson plaquette\"\n  description \"2D pure SU(2) Yang-Mills lattice gauge theory at coupling beta = 3.0 on an 8x8 periodic lattice, evaluated via Metropolis updates of the Euclidean Wilson plaquette action.\"\n  no_evidence \"2D pure SU(2) lattice gauge theory benchmark\"\n\ntier 17c\n\nlet beta = 3\n\naxes 2\nstep 1 s\n\ngrid lattice\n  domain from (0 m, 0 m) to (8 m, 8 m)\n  cells 8\n  boundary periodic\n  section 1 m\ngauge U on lattice\n  group su2\neuclidean wilson = beta * (1 - U.plaquette) / (1 m^3)\n  sweeps 600\n  thermalise 100\n  seed 7\n\nstop at 1 s\n\nask U.plaquette\n"
   },
   {
     "label": "Lattice/Gauge: 2D Z(2) Wegner Gauge",
-    "path": "worlds/frontier/FRONTIER_Z2_ISING_GAUGE_PLAQUETTE.scene",
+    "path": "worlds/general/FRONTIER_Z2_ISING_GAUGE_PLAQUETTE.scene",
     "source": "scene \"Two-dimensional discrete Z(2) Wegner lattice gauge theory\"\n  description \"2D discrete Z(2) lattice gauge theory at beta = 1.2 on an 8x8 periodic lattice, verifying the exact 2D Wegner mean plaquette tanh(beta).\"\n  no_evidence \"Wegner (1971) 2D Z(2) lattice gauge theory exact benchmark\"\n\ntier 17c\n\nlet beta = 1.2\n\naxes 2\nstep 1 s\n\ngrid lattice\n  domain from (0 m, 0 m) to (8 m, 8 m)\n  cells 8\n  boundary periodic\n  section 1 m\ngauge s_link on lattice\n  group z2\neuclidean wilson = beta * (1 - s_link.plaquette) / (1 m^3)\n  sweeps 1500\n  thermalise 200\n  seed 3\n\nstop at 1 s\n\nask s_link.plaquette\nask exact_tanh_beta = (exp(beta) - exp(-beta)) / (exp(beta) + exp(-beta))\n"
   },
   {
     "label": "Fluids: 2D Navier-Stokes Lid Cavity",
-    "path": "worlds/frontier/FRONTIER_NAVIER_STOKES_CAVITY.scene",
-    "source": "scene \"Two-dimensional incompressible Navier-Stokes lid-driven cavity\"\n  description \"Solves the 2D incompressible Navier-Stokes equations on a staggered MAC grid via Chorin projection (FluidProjection2D) driven by a unit-speed upper lid, tracking kinetic energy, enstrophy, and discrete divergence.\"\n  no_evidence \"2D incompressible lid-driven cavity Navier-Stokes benchmark\"\n\ntier 10\n\naxes 2\nstep 0.01 s\n\nfluid_box Cavity\n  nx 16\n  ny 16\n  viscosity 0.02\n  lid_speed 1.0\n  length 1.0\n\nstop at 0.2 s\n\nask cavity_energy = Cavity.energy\nask cavity_enstrophy = Cavity.enstrophy\nask cavity_divergence = Cavity.divergence\nask cavity_max_speed = Cavity.max_speed\n"
+    "path": "worlds/general/FRONTIER_NAVIER_STOKES_CAVITY.scene",
+    "source": "scene \"Two-dimensional incompressible Navier-Stokes lid-driven cavity\"\n  description \"Solves the 2D incompressible Navier-Stokes equations on a staggered MAC grid via Chorin projection (FluidProjection2D) driven by a unit-speed upper lid, tracking kinetic energy, enstrophy, and discrete divergence.\"\n  no_evidence \"2D incompressible lid-driven cavity Navier-Stokes benchmark\"\n\ntier 10\n\naxes 2\nstep 0.01 s\n\nfluid_box Cavity\n  nx 20\n  ny 20\n  viscosity 0.02\n  lid_speed 1.0\n  length 1.0\n\nstop at 2.0 s\n\nask cavity_energy = Cavity.energy\nask cavity_enstrophy = Cavity.enstrophy\nask cavity_divergence = Cavity.divergence\nask cavity_max_speed = Cavity.max_speed\n"
   },
   {
     "label": "Acoustics: 2D FDTD Cavity Wave",
-    "path": "worlds/frontier/FRONTIER_ACOUSTIC_CAVITY_2D.scene",
+    "path": "worlds/general/FRONTIER_ACOUSTIC_CAVITY_2D.scene",
     "source": "scene \"Two-dimensional FDTD acoustic cavity wave propagation\"\n  description \"Propagates a centered 2D Gaussian acoustic pressure pulse inside a 1 m reflective cavity at c_s = 343 m/s (AcousticWave2D), tracking probe pressure and conserved acoustic energy.\"\n  no_evidence \"2D linear acoustic wave cavity energy conservation benchmark\"\n\ntier 10\n\naxes 2\nstep 2e-5 s\n\nacoustic_box Room\n  nx 20\n  ny 20\n  sound_speed 343.0\n  length 1.0\n  amplitude 1.0\n\nstop at 6e-4 s\n\nask probe_p = Room.pressure\nask acoustic_energy = Room.energy\n"
   },
   {
     "label": "Relativistic QM: 1+1D Dirac Klein Step",
-    "path": "worlds/frontier/FRONTIER_DIRAC_KLEIN_STEP.scene",
+    "path": "worlds/general/FRONTIER_DIRAC_KLEIN_STEP.scene",
     "source": "scene \"One-dimensional relativistic Dirac spinor wavepacket and Klein step\"\n  description \"Evolves a two-component relativistic Dirac spinor wavepacket in 1+1D natural units (DiracWave1D) colliding with a supercritical potential step, preserving unitary spinor norm.\"\n  no_evidence \"1+1D Dirac equation unitary wavepacket scattering benchmark\"\n\ntier 10\n\naxes 1\nstep 0.02 s\n\ndirac_field Spinor\n  cells 64\n  length 12.0\n  mass 1.0\n  step_height 2.5\n\nstop at 0.5 s\n\nask spinor_norm = Spinor.norm\nask centroid_x = Spinor.position\n"
   },
   {
     "label": "Atomic: Helium Hartree-Fock SCF",
-    "path": "worlds/frontier/FRONTIER_HELIUM_HARTREE_FOCK.scene",
+    "path": "worlds/general/FRONTIER_HELIUM_HARTREE_FOCK.scene",
     "source": "scene \"Self-consistent Helium Hartree-Fock atomic ground state\"\n  description \"Solves the coupled radial Hartree-Fock integrodifferential equations for neutral Helium (Z = 2) on a 200-point radial mesh, recovering the Hartree-Fock energy E_HF = -2.86 Ha directly from first principles.\"\n  no_evidence \"self-consistent radial Hartree-Fock benchmark for neutral Helium\"\n\ntier 10\n\naxes 1\nstep 1 s\n\neigen_well Helium\n  kind helium_hf\n  cells 200\n  levels 3\n  charge 2.0\n\nstop at 1 s\n\nask total_energy_Ha = Helium.ground\nask orbital_1s_Ha = Helium.first\nask coulomb_J_Ha = Helium.second\n"
   },
   {
     "label": "QFT: Two-Loop QCD RG Running",
-    "path": "worlds/frontier/FRONTIER_QCD_RG_RUNNING.scene",
+    "path": "worlds/general/FRONTIER_QCD_RG_RUNNING.scene",
     "source": "scene \"Two-loop QCD renormalization-group running of alpha_s from M_Z to 1 TeV\"\n  description \"Integrates the two-loop SU(3) QCD beta function from mu = 91.1876 GeV (alpha_s = 0.118) up to 1000 GeV with five active quark flavors, demonstrating asymptotic freedom.\"\n  no_evidence \"two-loop perturbative QCD renormalization-group benchmark\"\n\ntier 10\n\naxes 1\nstep 1 s\n\nrg_flow QCD\n  theory qcd\n  coupling 0.118\n  from_scale 91.1876\n  to_scale 1000.0\n  flavors 5\n\nstop at 1 s\n\nask alpha_s_1TeV = QCD.coupling\nask beta_1TeV = QCD.beta\n"
   },
   {
     "label": "NumRel: 3+1 BSSN Black-Hole Puncture",
-    "path": "worlds/frontier/FRONTIER_BSSN_BLACK_HOLE_PUNCTURE.scene",
+    "path": "worlds/general/FRONTIER_BSSN_BLACK_HOLE_PUNCTURE.scene",
     "source": "scene \"Three-plus-one BSSN numerical relativity black-hole puncture evolution\"\n  description \"Constructs a single Schwarzschild black-hole puncture slice and steps the 3+1 BSSN Einstein field equations directly from .scene, monitoring the 1+log lapse minimum and Hamiltonian constraint L2 norm.\"\n  no_evidence \"3+1 BSSN moving-puncture numerical relativity benchmark\"\n\ntier 10\n\naxes 3\nstep 0.1 s\n\nbssn_spacetime Puncture\n  mass 1.0\n  extent 3.0\n  resolution 0.5\n\nstop at 0.3 s\n\nask lapse_min = Puncture.lapse_min\nask ham_l2 = Puncture.hamiltonian_l2\n"
   },
   {
     "label": "Ecosystems: Lotka-Volterra Cycle",
-    "path": "worlds/frontier/FRONTIER_LOTKA_VOLTERRA_ECOSYSTEM.scene",
+    "path": "worlds/general/FRONTIER_LOTKA_VOLTERRA_ECOSYSTEM.scene",
     "source": "scene \"Lotka-Volterra nonlinear predator-prey population cycle\"\n  description \"Classic nonlinear predator-prey dynamics dx/dt = alpha x - beta x y, dy/dt = delta x y - gamma y preserving the exact Lotka-Volterra first integral V = delta x - gamma ln(x) + beta y - alpha ln(y).\"\n  no_evidence \"Lotka (1925) and Volterra (1926) ecological oscillator benchmark\"\n\ntier 19\n\nlet alpha_r = 1.2\nlet beta_r = 0.6\nlet gamma_r = 0.8\nlet delta_r = 0.3\n\nvariable tau\n  start 0\n  end 15\nvariable prey\n  start 3\nvariable pred\n  start 1.5\n\nequation dprey prey.tau = alpha_r * prey - beta_r * prey * pred\nequation dpred pred.tau = delta_r * prey * pred - gamma_r * pred\n\nstop at 1 s\n\nask prey_end = prey.value\nask pred_end = pred.value\nask invariant_end = delta_r * prey.value - gamma_r * log(prey.value) + beta_r * pred.value - alpha_r * log(pred.value)\nask invariant_start = delta_r * 3 - gamma_r * log(3) + beta_r * 1.5 - alpha_r * log(1.5)\n"
   },
   {
     "label": "Ecosystems: SIR Epidemic Curve",
-    "path": "worlds/frontier/FRONTIER_SIR_EPIDEMIC_CURVE.scene",
+    "path": "worlds/general/FRONTIER_SIR_EPIDEMIC_CURVE.scene",
     "source": "scene \"Kermack-McKendrick SIR epidemic compartmental ODE\"\n  description \"Normalized susceptible-infected-recovered population dynamics with basic reproduction number R0 = beta / gamma = 3.0, conserving S + I + R = 1 and matching the herd-immunity final-size relation.\"\n  no_evidence \"Kermack and McKendrick (1927) deterministic SIR benchmark\"\n\ntier 19\n\nlet beta = 0.6\nlet gamma = 0.2\n\nvariable day\n  start 0\n  end 40\nvariable S\n  start 0.99\nvariable I\n  start 0.01\nvariable R\n  start 0\n\nequation dS S.day = -beta * S * I\nequation dI I.day = beta * S * I - gamma * I\nequation dR R.day = gamma * I\n\nstop at 1 s\n\nask final_S = S.value\nask final_I = I.value\nask final_R = R.value\nask total_pop = S.value + I.value + R.value\n"
   },
   {
     "label": "Bent Physics: Slow Light c = 50 m/s",
-    "path": "worlds/frontier/FRONTIER_BEND_SLOW_LIGHT_RELATIVITY.scene",
+    "path": "worlds/general/FRONTIER_BEND_SLOW_LIGHT_RELATIVITY.scene",
     "source": "scene \"Macroscopic special relativity in a c = 50 m/s slow-light universe\"\n  description \"Bending the speed of light down to 50 m/s (bend A13.25) turns an everyday 10 N push on a 1 kg block into an ultra-relativistic boost reaching 0.949 c in 15 s.\"\n  no_evidence \"counterfactual slow-light special relativity benchmark\"\n\ntier 13b\n\nbend A13.25 50 m/s\n\naxes 2\nstep 0.01 s\ntheory special\n\nbody Runner\n  mass 1 kg\n  place (0 m, 0 m)\n  velocity (0 m/s, 0 m/s)\n\npotential push = dot((-10 N, 0 N), Runner)\n\nstop at 15 s\n\nask final_speed = sqrt(Runner.v.x^2 + Runner.v.y^2)\nask expected_speed = 150 m/s / sqrt(1 + (150 / 50)^2)\n"
   },
   {
     "label": "Bent Physics: Inverted Potential Repeller",
-    "path": "worlds/frontier/FRONTIER_BEND_UPSIDE_DOWN_ACTION.scene",
+    "path": "worlds/general/FRONTIER_BEND_UPSIDE_DOWN_ACTION.scene",
     "source": "scene \"Inverted-potential universe: hyperbolic runaway when U flips sign\"\n  description \"Reversing the sign of the harmonic potential from U = +1/2 k x^2 to U = -1/2 k x^2 turns a restoring spring into an exponential runaway repeller, demonstrating why bounded-below potentials are required for stability.\"\n  no_evidence \"counterfactual inverted-potential stability comparison\"\n\ntier 10\n\nlet mass_p = 1 kg\nlet k_rep = 4 N/m\n\naxes 2\nstep 0.005 s\ntheory newtonian\n\ncoordinate qx\n  start 0.1 m\n  rate 0 m/s\n\nbody Probe\n  mass mass_p\n  place = (qx, 0 m)\n\npotential inverted = -1 / 2 * k_rep * qx^2\n\nstop at 1.5 s\n\nask final_x = Probe.x\nask exact_cosh = 0.05 m * (exp(sqrt(k_rep / mass_p) * 1.5 s) + exp(-sqrt(k_rep / mass_p) * 1.5 s))\n"
   },
   {
     "label": "Textbook FBD: Block on Rough Incline",
-    "path": "worlds/problems/FBD_BLOCK_ROUGH_INCLINE.scene",
+    "path": "worlds/general/FBD_BLOCK_ROUGH_INCLINE.scene",
     "source": "scene \"Free-body diagram: block sliding down a rough 30-degree incline\"\n  description \"A 2 kg block starts from rest on a 30-degree rough inclined plane (mu_k = 0.2). Gravity decomposes into m g sin(theta) along the slope and normal support N = m g cos(theta); Coulomb friction R = mu_k N |v| transfers work into thermal energy in the ramp. Exact acceleration is a = g (sin 30 deg - mu_k cos 30 deg) = 3.2048 m/s^2.\"\n  no_evidence \"classic introductory mechanics FBD problem with exact analytical solution\"\n\ntier 10\n\naxes 2\nstep 0.002 s\nplanet earth\ntheory newtonian\n\nlet mass_b = 2 kg\nlet mu_k = 0.2\nlet theta = 30 deg\nlet g_val = surface_pull(earth)\nlet accel_exact = g_val * (sin(theta) - mu_k * cos(theta))\n\ncoordinate s\n  start 0 m\n  rate 0 m/s\n\nbody Block\n  mass 2 kg\n  place = (s * cos(theta), 4 m - s * sin(theta))\n\nsubsystem Ramp\n  capacity 500 J/K\n  temperature 293.15 K\n  relaxation 0.05 s\n\ndissipation friction = mu_k * mass_b * g_val * cos(theta) * norm(Block.v)\n  into Ramp\n\nstop at 1.5 s\n\nask textbook_acceleration = accel_exact\nask textbook_distance_1p5s = 0.5 * accel_exact * (1.5 s)^2\nask textbook_speed_1p5s = accel_exact * 1.5 s\n"
   },
   {
     "label": "Textbook: Double Pendulum Chaos",
-    "path": "worlds/problems/PROB_DOUBLE_PENDULUM_CHAOS.scene",
+    "path": "worlds/general/PROB_DOUBLE_PENDULUM_CHAOS.scene",
     "source": "scene \"Physics problem: coupled double pendulum energy conservation and chaos\"\n  description \"Two 1 kg bobs linked by 1 m rigid massless rods released from theta1 = 2.0 rad and theta2 = 1.5 rad. The compiler derives the coupled nonlinear Euler-Lagrange equations automatically and conserves total mechanical energy across large chaotic swings.\"\n  no_evidence \"classic analytical mechanics chaotic double pendulum problem\"\n\ntier 10\n\naxes 2\nstep 0.001 s\nplanet earth\ntheory newtonian\n\nanchor Pivot\n  place (0 m, 0 m)\n\ncoordinate theta1\n  start 2.0 rad\n  rate 0 rad/s\n\ncoordinate theta2\n  start 1.5 rad\n  rate 0 rad/s\n\nbody Upper\n  mass 1 kg\n  place = (1 m * sin(theta1), -1 m * cos(theta1))\n\nbody Lower\n  mass 1 kg\n  place = (1 m * sin(theta1) + 1 m * sin(theta2), -1 m * cos(theta1) - 1 m * cos(theta2))\n\nstop at 4.0 s\n\nfilm fps 60 size 1920 x 1080\nshot layout plane from 0 s to 4 s seconds 6\ncaption at 0.4 s \"Two coupled 1 m rods released high above equilibrium: nonlinear chaotic motion.\"\ncaption at 3.2 s \"Exact coupled Euler-Lagrange equations conserve total energy across reversals.\"\nstill at 1 s\nstill at 3 s\nstill at 5 s\n"
   },
   {
     "label": "Textbook: Polar Hamiltonian Kepler",
-    "path": "worlds/problems/PROB_HAMILTONIAN_KEPLER_POLAR.scene",
+    "path": "worlds/general/PROB_HAMILTONIAN_KEPLER_POLAR.scene",
     "source": "scene \"Physics problem: Kepler orbit in polar Hamiltonian coordinates\"\n  description \"Central gravitational potential V(r) = -k / r written in polar coordinates (r, phi) with explicit Hamiltonian kinetic term H_kin = p(r)^2 / (2 m) + p(phi)^2 / (2 m r^2). Because phi is cyclic, Hamilton's equation dp(phi)/dt = -dH/dphi = 0 conserves angular momentum identically.\"\n  no_evidence \"classic Goldstein analytical mechanics polar Hamiltonian problem\"\n\ntier 10\n\naxes 2\nstep 0.005 s\ntheory newtonian\n\nanchor Star\n  place (0 m, 0 m)\n\ncoordinate r\n  start 1.0 m\n  rate 0 m/s\n\ncoordinate phi\n  start 0 rad\n  rate 1.25 rad/s\n\nbody Planet\n  mass 1 kg\n  place = (r * cos(phi), r * sin(phi))\n\nhamiltonian polar_kinetic = p(r)^2 / (2 * 1 kg) + p(phi)^2 / (2 * 1 kg * r^2)\npotential central_gravity = -1 N m^2 / r\n\nstop at 6.0 s\n\nask initial_angular_momentum = 1 kg * (1 m)^2 * 1.25 rad/s\nask simulated_x = Planet.x\n"
   },
   {
     "label": "EM 3D: Yee Maxwell FDTD Drude Media",
-    "path": "worlds/frontier/FRONTIER_MAXWELL_3D_DRUDE.scene",
+    "path": "worlds/general/FRONTIER_MAXWELL_3D_DRUDE.scene",
     "source": "scene \"3D Yee Maxwell FDTD with Drude Dispersion\"\ntier 10\naxes 3\nstep 0.03 s\nstop at 0.3 s\n\nmaxwell_fdtd CavityEM\n  nx 8\n  ny 8\n  nz 8\n  length 1.0\n  eps_r 1.5\n  omega_p 1.2\n  gamma_d 0.3\n  boundary periodic\n  amplitude 1.0\n\nask em_energy = CavityEM.energy\nask wave_speed = CavityEM.max_speed\n"
   },
   {
     "label": "BEC: Gross-Pitaevskii Soliton",
-    "path": "worlds/frontier/FRONTIER_GPE_SOLITON_BEC.scene",
+    "path": "worlds/general/FRONTIER_GPE_SOLITON_BEC.scene",
     "source": "scene \"1D Gross-Pitaevskii Bose-Einstein Condensate Soliton\"\ntier 10\naxes 1\nstep 0.02 s\nstop at 0.6 s\n\ngpe_field Condensate\n  nx 48\n  ny 1\n  nz 1\n  length 10.0\n  g 1.5\n  trap 0.5\n  momentum 0.4\n\nask bec_norm = Condensate.norm\nask bec_energy = Condensate.energy\nask bec_centroid = Condensate.position\n"
   },
   {
     "label": "Open QM: Lindblad Qubit Decoherence",
-    "path": "worlds/frontier/FRONTIER_LINDBLAD_QUBIT_DECOHERENCE.scene",
+    "path": "worlds/general/FRONTIER_LINDBLAD_QUBIT_DECOHERENCE.scene",
     "source": "scene \"Open Quantum Qubit Lindblad Decoherence\"\ntier 10\naxes 2\nstep 0.05 s\nstop at 2.0 s\n\nlindblad_system Qubit\n  omega 2.0\n  drive 0.6\n  gamma_relax 0.2\n  gamma_dephase 0.1\n\nask final_purity = Qubit.purity\nask final_entropy = Qubit.entropy\nask final_sz = Qubit.bloch_z\nask final_energy = Qubit.energy\n"
   },
   {
     "label": "Elasticity: 2D Seismic P and S Waves",
-    "path": "worlds/frontier/FRONTIER_ELASTIC_SEISMIC_PS.scene",
+    "path": "worlds/general/FRONTIER_ELASTIC_SEISMIC_PS.scene",
     "source": "scene \"2D Navier-Cauchy Continuum Elastodynamics P and S Waves\"\ntier 10\naxes 2\nstep 5e-6 s\nstop at 1.0e-4 s\n\nelastic_solid Granite\n  nx 18\n  ny 18\n  length 1.0\n  density 2700.0\n  lame_lambda 5.0e10\n  lame_mu 2.6e10\n  boundary periodic\n  shear_ratio 0.35\n\nask p_wave_speed = Granite.p_speed\nask s_wave_speed = Granite.s_speed\nask elastic_energy = Granite.energy\nask peak_vel = Granite.max_speed\n"
   },
   {
     "label": "Plasma: 1D MHD Alfven Wave",
-    "path": "worlds/frontier/FRONTIER_PLASMA_MHD_ALFVEN.scene",
+    "path": "worlds/general/FRONTIER_PLASMA_MHD_ALFVEN.scene",
     "source": "scene \"1D Ideal and Resistive MHD Alfven Wave\"\ntier 10\naxes 1\nstep 0.005 s\nstop at 0.2 s\n\nplasma_mhd Corona\n  cells 48\n  length 1.0\n  mode alfven\n  bx 0.75\n  eta 0.0005\n\nask total_energy = Corona.energy\nask mag_energy = Corona.magnetic_energy\n"
   },
   {
     "label": "Plasma: 1D1V Vlasov Landau Damping",
-    "path": "worlds/frontier/FRONTIER_VLASOV_LANDAU_DAMPING.scene",
+    "path": "worlds/general/FRONTIER_VLASOV_LANDAU_DAMPING.scene",
     "source": "scene \"1D1V Vlasov-Poisson Kinetic Landau Damping\"\ntier 10\naxes 2\nstep 0.1 s\nstop at 2.0 s\n\nvlasov_plasma Landau\n  nx 20\n  nv 20\n  length 12.566370614359172\n  mode landau\n\nask elec_energy = Landau.electric_energy\nask kin_energy = Landau.kinetic_energy\nask tot_energy = Landau.energy\n"
   },
   {
     "label": "Acoustics 3D: Virtual Microphone Hall",
-    "path": "worlds/frontier/FRONTIER_ACOUSTIC_3D_MICROPHONE.scene",
+    "path": "worlds/general/FRONTIER_ACOUSTIC_3D_MICROPHONE.scene",
     "source": "scene \"3D Acoustic Hall with Virtual Microphone Probe\"\ntier 10\naxes 3\nstep 1.0e-4 s\nstop at 2.0e-3 s\n\nacoustic_3d Hall\n  nx 9\n  ny 9\n  nz 9\n  sound_speed 343.0\n  length 1.0\n  amplitude 2.0\n  boundary rigid\n\nmicrophone MicCenter\n  target Hall\n  x 0.65\n  y 0.5\n  z 0.5\n  sample_rate 44100\n\nask hall_energy = Hall.energy\nask mic_peak = MicCenter.peak_pressure\nask mic_rms = MicCenter.rms_pressure\n"
   },
   {
     "label": "Multi-Physics: Two-Way Vibro-Acoustics",
-    "path": "worlds/frontier/FRONTIER_VIBRO_ACOUSTIC_TWO_WAY.scene",
+    "path": "worlds/general/FRONTIER_VIBRO_ACOUSTIC_TWO_WAY.scene",
     "source": "scene \"Two-Way Coupled Vibro-Acoustic Cavity with Solid Obstacle and Microphone\"\ntier 10\naxes 2\nstep 5.0e-5 s\nstop at 1.5e-3 s\n\nelastic_solid Plate\n  nx 16\n  ny 16\n  length 1.0\n  density 2700.0\n  lame_lambda 4.0e7\n  lame_mu 2.0e7\n  boundary periodic\n  shear_ratio 0.2\n\nacoustic_box Chamber\n  nx 20\n  ny 20\n  sound_speed 343.0\n  length 1.0\n  amplitude 1.5\n  boundary rigid\n  nonlinearity_beta 1.2\n  obstacle_x 0.3\n  obstacle_y 0.5\n  obstacle_size 0.16\n\ncouple PlateToAir\n  source Plate\n  target Chamber\n  mode two_way\n  strength 0.1\n\nmicrophone Listener\n  target Chamber\n  x 0.72\n  y 0.5\n  sample_rate 44100\n\nask air_energy = Chamber.energy\nask mic_rms = Listener.rms_pressure\nask coupling_err = PlateToAir.model_error\n"
   },
   {
     "label": "Bridge: Discrete Spring Lattice vs Wave PDE",
-    "path": "worlds/frontier/FRONTIER_BRIDGE_SPRING_WAVE.scene",
+    "path": "worlds/general/FRONTIER_BRIDGE_SPRING_WAVE.scene",
     "source": "scene \"Discrete Spring Lattice vs Continuum Wave PDE Bridge\"\ntier 10\naxes 1\nstep 0.001 s\nstop at 0.05 s\n\nbridge ChainToWave\n  kind spring_wave\n  n_discrete 24\n  length 1.0\n  mode 4\n\nask l2_discrepancy = ChainToWave.discrepancy\nask brillouin_error = ChainToWave.dispersion_error\nask chain_energy = ChainToWave.energy\n"
   },
   {
     "label": "Bridge: Molecular Gas vs Navier-Stokes",
-    "path": "worlds/frontier/FRONTIER_BRIDGE_GAS_FLUID.scene",
+    "path": "worlds/general/FRONTIER_BRIDGE_GAS_FLUID.scene",
     "source": "scene \"Discrete Molecular Gas vs Continuum Navier-Stokes Bridge\"\ntier 10\naxes 2\nstep 0.01 s\nstop at 0.12 s\n\nbridge GasToFluid\n  kind gas_fluid\n  n_discrete 48\n  length 1.0\n\nask vel_discrepancy = GasToFluid.discrepancy\nask knudsen_number = GasToFluid.knudsen\n"
   },
   {
     "label": "Bridge: Discrete Charge vs Maxwell PIC",
-    "path": "worlds/frontier/FRONTIER_BRIDGE_CHARGE_PIC.scene",
+    "path": "worlds/general/FRONTIER_BRIDGE_CHARGE_PIC.scene",
     "source": "scene \"Two-Way Discrete Charge to Maxwell FDTD PIC Bridge\"\ntier 10\naxes 2\nstep 0.02 s\nstop at 0.3 s\n\nbridge ChargeEM\n  kind charge_pic\n  n_discrete 16\n  length 2.0\n  coupling_mode two_way\n\nask pic_energy = ChargeEM.energy\nask pic_model_err = ChargeEM.model_error\n"
   },
   {
     "label": "Mid-Run Bend: Gravity 1/r^2 -> 1/r^3",
-    "path": "worlds/frontier/FRONTIER_MIDRUN_GRAVITY_BEND.scene",
-    "source": "scene \"Mid-Run Gravity Power-Law Bend from Inverse-Square to Inverse-Cube\"\ntier 5\naxes 2\nplanet none\ngravitation on\nstep 0.01 s\nstop at 3.0 s\n\nbody Star\n  mass 1.0e11 kg\n  place (0 m, 0 m)\n  velocity (0 m/s, 0 m/s)\n\nbody Probe\n  mass 1.0 kg\n  place (10 m, 0 m)\n  velocity (0 m/s, 0.817 m/s)\n\nbend A5.3 3 at 1.5 s\n\nask final_x = Probe.x at 3.0 s\nask final_y = Probe.y at 3.0 s\n"
+    "path": "worlds/general/FRONTIER_MIDRUN_GRAVITY_BEND.scene",
+    "source": "scene \"Mid-Run Gravity Power-Law Bend from Inverse-Square to Inverse-Cube\"\ntier 5\naxes 2\nplanet none\ngravitation on\nstep 0.04 s\nstop at 18.0 s\n\nbody Star\n  mass 1.0e11 kg\n  place (0 m, 0 m)\n  velocity (0 m/s, 0 m/s)\n\nbody Probe\n  mass 1.0 kg\n  place (4 m, 0 m)\n  velocity (0 m/s, 1.45 m/s)\n\nbend A5.3 3 at 8.0 s\n\nask final_x = Probe.x at 18.0 s\nask final_y = Probe.y at 18.0 s\n"
   }
 ]
