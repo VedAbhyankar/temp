@@ -359,6 +359,7 @@ def _frames_to_js_payload(frames: list[Any], scene: Any = None) -> dict[str, Any
     bloch_anim: dict[str, Any] | None = None
     bridge_anim: dict[str, Any] | None = None
     probes: list[list[Any]] = []
+    probe_traces: dict[str, dict[str, Any]] = {}
     if scene is not None:
         gs_map = getattr(scene, "_general_solvers", None) or {}
         for gname, gs in gs_map.items():
@@ -373,6 +374,23 @@ def _frames_to_js_payload(frames: list[Any], scene: Any = None) -> dict[str, Any
                     round(float(getattr(gs, "x", 0.5)) / max(lx, 1e-12), 4),
                     round(float(getattr(gs, "y", 0.5)) / max(ly, 1e-12), 4),
                 ])
+                if hasattr(gs, "history"):
+                    try:
+                        ts_p, ps_p = gs.history()
+                        if ts_p and ps_p:
+                            stride_p = max(1, len(ts_p) // 240)
+                            ts_s = [round(float(t_v), 7) for t_v in ts_p[::stride_p]]
+                            ps_s = [round(float(p_v), 6) for p_v in ps_p[::stride_p]]
+                            peak_p = max((abs(float(v)) for v in ps_p), default=0.0)
+                            rms_p = math.sqrt(sum(float(v) * float(v) for v in ps_p) / max(1, len(ps_p)))
+                            probe_traces[str(gname)] = {
+                                "times": ts_s,
+                                "values": ps_s,
+                                "peak": round(peak_p, 6),
+                                "rms": round(rms_p, 6),
+                            }
+                    except Exception:  # noqa: BLE001
+                        pass
                 continue
             if kind == "fem_domain" and getattr(gs, "mesh", None) is not None and fem_mesh is None:
                 ff = getattr(gs, "field_frames", None) or [(0.0, list(getattr(gs, "u", ())))]
@@ -482,6 +500,25 @@ def _frames_to_js_payload(frames: list[Any], scene: Any = None) -> dict[str, Any
                     break
         if field_anim is not None and probes:
             field_anim["probes"] = probes
+        if field_anim is not None:
+            fr_list = field_anim.get("frames") or []
+            src_fr = fr_list[1:] if len(fr_list) >= 4 else fr_list
+            sm_f = field_anim.get("solid_mask")
+            mags: list[float] = []
+            for fr_arr in src_fr:
+                step_m = max(1, len(fr_arr) // 256)
+                for idx_m in range(0, len(fr_arr), step_m):
+                    if sm_f and idx_m < len(sm_f) and sm_f[idx_m]:
+                        continue
+                    v_abs = abs(fr_arr[idx_m])
+                    if v_abs > 0.0:
+                        mags.append(v_abs)
+            if mags:
+                mags.sort()
+                dscale = max(1e-9, mags[min(len(mags) - 1, int(0.99 * len(mags)))])
+            else:
+                dscale = max((abs(v) for fr_arr in fr_list for v in fr_arr), default=1e-9) or 1e-9
+            field_anim["display_scale"] = round(float(dscale), 6)
     return {
         "bodies": bodies,
         "times": times,
@@ -490,6 +527,7 @@ def _frames_to_js_payload(frames: list[Any], scene: Any = None) -> dict[str, Any
         "fem_mesh": fem_mesh,
         "bloch_anim": bloch_anim,
         "bridge_anim": bridge_anim,
+        "probe_traces": probe_traces,
     }
 
 
@@ -568,10 +606,12 @@ def _fill_rect(
 
 
 def _draw_colorbar(buf: bytearray, w: int, h: int, x0: int, y0: int, bw: int, bh: int, diverging: bool) -> None:
+    lut = _LUT_DIV if diverging else _LUT_THERM
+    n_lut = len(lut) // 3 - 1
     for r in range(bh):
         frac = 1.0 - r / max(1, bh - 1)
-        col = _color_diverging(2.0 * frac - 1.0) if diverging else _color_thermal(frac)
-        _fill_rect(buf, w, h, x0, y0 + r, x0 + bw, y0 + r + 1, col)
+        li = max(0, min(n_lut, int(round(frac * n_lut)))) * 3
+        _fill_rect(buf, w, h, x0, y0 + r, x0 + bw, y0 + r + 1, (lut[li], lut[li + 1], lut[li + 2]))
 
 
 def _draw_progress(buf: bytearray, w: int, h: int, frac: float) -> None:
@@ -579,26 +619,660 @@ def _draw_progress(buf: bytearray, w: int, h: int, frac: float) -> None:
     _fill_rect(buf, w, h, 0, h - 4, int(w * max(0.0, min(1.0, frac))), h, (56, 189, 248))
 
 
+# Compact crisp 5x7 bitmap font (pure stdlib, zero blur, zero external font deps)
+_FONT_5X7: dict[str, tuple[str, ...]] = {
+    " ": ("00000", "00000", "00000", "00000", "00000", "00000", "00000"),
+    "A": ("01110", "10001", "10001", "11111", "10001", "10001", "10001"),
+    "B": ("11110", "10001", "10001", "11110", "10001", "10001", "11110"),
+    "C": ("01111", "10000", "10000", "10000", "10000", "10000", "01111"),
+    "D": ("11110", "10001", "10001", "10001", "10001", "10001", "11110"),
+    "E": ("11111", "10000", "10000", "11110", "10000", "10000", "11111"),
+    "F": ("11111", "10000", "10000", "11110", "10000", "10000", "10000"),
+    "G": ("01111", "10000", "10000", "10111", "10001", "10001", "01111"),
+    "H": ("10001", "10001", "10001", "11111", "10001", "10001", "10001"),
+    "I": ("11111", "00100", "00100", "00100", "00100", "00100", "11111"),
+    "J": ("00111", "00010", "00010", "00010", "10010", "10010", "01100"),
+    "K": ("10001", "10010", "10100", "11000", "10100", "10010", "10001"),
+    "L": ("10000", "10000", "10000", "10000", "10000", "10000", "11111"),
+    "M": ("10001", "11011", "10101", "10101", "10001", "10001", "10001"),
+    "N": ("10001", "11001", "10101", "10011", "10001", "10001", "10001"),
+    "O": ("01110", "10001", "10001", "10001", "10001", "10001", "01110"),
+    "P": ("11110", "10001", "10001", "11110", "10000", "10000", "10000"),
+    "Q": ("01110", "10001", "10001", "10001", "10101", "10010", "01101"),
+    "R": ("11110", "10001", "10001", "11110", "10100", "10010", "10001"),
+    "S": ("01111", "10000", "10000", "01110", "00001", "00001", "11110"),
+    "T": ("11111", "00100", "00100", "00100", "00100", "00100", "00100"),
+    "U": ("10001", "10001", "10001", "10001", "10001", "10001", "01110"),
+    "V": ("10001", "10001", "10001", "10001", "10001", "01010", "00100"),
+    "W": ("10001", "10001", "10001", "10101", "10101", "11011", "10001"),
+    "X": ("10001", "10001", "01010", "00100", "01010", "10001", "10001"),
+    "Y": ("10001", "10001", "01010", "00100", "00100", "00100", "00100"),
+    "Z": ("11111", "00001", "00010", "00100", "01000", "10000", "11111"),
+    "0": ("01110", "10011", "10101", "10101", "11001", "10001", "01110"),
+    "1": ("00100", "01100", "00100", "00100", "00100", "00100", "01110"),
+    "2": ("01110", "10001", "00001", "00110", "01000", "10000", "11111"),
+    "3": ("11110", "00001", "00001", "01110", "00001", "00001", "11110"),
+    "4": ("00010", "00110", "01010", "10010", "11111", "00010", "00010"),
+    "5": ("11111", "10000", "11110", "00001", "00001", "10001", "01110"),
+    "6": ("01110", "10000", "11110", "10001", "10001", "10001", "01110"),
+    "7": ("11111", "00001", "00010", "00100", "01000", "01000", "01000"),
+    "8": ("01110", "10001", "10001", "01110", "10001", "10001", "01110"),
+    "9": ("01110", "10001", "10001", "01111", "00001", "00010", "01100"),
+    ".": ("00000", "00000", "00000", "00000", "00000", "01100", "01100"),
+    ",": ("00000", "00000", "00000", "00000", "00100", "00100", "01000"),
+    ":": ("00000", "01100", "01100", "00000", "01100", "01100", "00000"),
+    "-": ("00000", "00000", "00000", "11111", "00000", "00000", "00000"),
+    "+": ("00000", "00100", "00100", "11111", "00100", "00100", "00000"),
+    "=": ("00000", "00000", "11111", "00000", "11111", "00000", "00000"),
+    "/": ("00001", "00010", "00010", "00100", "01000", "01000", "10000"),
+    "(": ("00010", "00100", "01000", "01000", "01000", "00100", "00010"),
+    ")": ("01000", "00100", "00010", "00010", "00010", "00100", "01000"),
+    "%": ("11001", "11010", "00010", "00100", "01000", "01011", "10011"),
+    "_": ("00000", "00000", "00000", "00000", "00000", "00000", "11111"),
+    "|": ("00100", "00100", "00100", "00100", "00100", "00100", "00100"),
+    "<": ("00010", "00100", "01000", "10000", "01000", "00100", "00010"),
+    ">": ("01000", "00100", "00010", "00001", "00010", "00100", "01000"),
+}
+
+
+def _draw_text(
+    buf: bytearray, w: int, h: int, x: int, y: int, text: str, rgb: tuple[int, int, int], scale: int = 1
+) -> None:
+    cur_x = x
+    sc = max(1, int(scale))
+    for ch in str(text).upper():
+        glyph = _FONT_5X7.get(ch, _FONT_5X7[" "])
+        for ry, row in enumerate(glyph):
+            for rx, bit in enumerate(row):
+                if bit == "1":
+                    _fill_rect(buf, w, h, cur_x + rx * sc, y + ry * sc, cur_x + (rx + 1) * sc, y + (ry + 1) * sc, rgb)
+        cur_x += 6 * sc
+
+
+def _draw_rect_border(
+    buf: bytearray, w: int, h: int, x0: int, y0: int, x1: int, y1: int, rgb: tuple[int, int, int], thick: int = 1
+) -> None:
+    _fill_rect(buf, w, h, x0, y0, x1, y0 + thick, rgb)
+    _fill_rect(buf, w, h, x0, y1 - thick, x1, y1, rgb)
+    _fill_rect(buf, w, h, x0, y0, x0 + thick, y1, rgb)
+    _fill_rect(buf, w, h, x1 - thick, y0, x1, y1, rgb)
+
+
+def _draw_circle_ring(
+    buf: bytearray, w: int, h: int, cx: int, cy: int, r: int, rgb: tuple[int, int, int], thick: int = 2
+) -> None:
+    r_in2 = max(0, (r - thick)) ** 2
+    r_out2 = r * r
+    for dy in range(-r, r + 1):
+        py = cy + dy
+        if not (0 <= py < h):
+            continue
+        dy2 = dy * dy
+        for dx in range(-r, r + 1):
+            d2 = dx * dx + dy2
+            if r_in2 <= d2 <= r_out2:
+                _set_px(buf, w, h, cx + dx, py, rgb)
+
+
+def _build_lut_diverging(size: int = 512) -> bytes:
+    """Perceptually bright signed wave LUT: electric cyan (-) -> midnight (0) -> incandescent gold (+)."""
+    out = bytearray(size * 3)
+    neg_stops = (
+        (0.00, (12, 18, 34)),
+        (0.32, (24, 98, 210)),
+        (0.68, (14, 198, 240)),
+        (1.00, (220, 250, 255)),
+    )
+    pos_stops = (
+        (0.00, (12, 18, 34)),
+        (0.32, (195, 72, 22)),
+        (0.68, (250, 174, 24)),
+        (1.00, (255, 250, 212)),
+    )
+    def _eval(stops: tuple[tuple[float, tuple[int, int, int]], ...], t: float) -> tuple[int, int, int]:
+        for k in range(len(stops) - 1):
+            t0, c0 = stops[k]
+            t1, c1 = stops[k + 1]
+            if t <= t1:
+                u = (t - t0) / max(1e-9, t1 - t0)
+                return (
+                    int(c0[0] + u * (c1[0] - c0[0])),
+                    int(c0[1] + u * (c1[1] - c0[1])),
+                    int(c0[2] + u * (c1[2] - c0[2])),
+                )
+        return stops[-1][1]
+    for i in range(size):
+        x = (2.0 * i) / max(1, size - 1) - 1.0
+        rgb = _eval(pos_stops, x) if x >= 0.0 else _eval(neg_stops, -x)
+        # Subtle crisp iso-contour band highlight
+        ax = abs(x)
+        if ax > 0.14 and abs((ax * 6.0) - round(ax * 6.0)) < 0.032:
+            rgb = (min(255, rgb[0] + 24), min(255, rgb[1] + 24), min(255, rgb[2] + 24))
+        out[3 * i] = rgb[0]
+        out[3 * i + 1] = rgb[1]
+        out[3 * i + 2] = rgb[2]
+    return bytes(out)
+
+
+def _build_lut_thermal(size: int = 512) -> bytes:
+    out = bytearray(size * 3)
+    for i in range(size):
+        t = (i / max(1, size - 1)) ** 0.72
+        rgb = _color_thermal(t)
+        if t > 0.08 and abs((t * 8.0) - round(t * 8.0)) < 0.032:
+            rgb = (min(255, rgb[0] + 30), min(255, rgb[1] + 30), min(255, rgb[2] + 30))
+        out[3 * i] = rgb[0]
+        out[3 * i + 1] = rgb[1]
+        out[3 * i + 2] = rgb[2]
+    return bytes(out)
+
+
+_LUT_DIV = _build_lut_diverging(512)
+_LUT_THERM = _build_lut_thermal(512)
+_ASINH_5 = math.asinh(5.0)
+
+
+def _fmt_ans_short(val: Any) -> str:
+    if isinstance(val, dict) and "value" in val and isinstance(val["value"], (int, float)):
+        v = float(val["value"])
+        if v == 0.0:
+            return "0"
+        if abs(v) >= 1e4 or abs(v) < 1e-2:
+            return f"{v:.3E}"
+        return f"{v:.5g}"
+    return str(val)[:14]
+
+
+def _render_hd_dashboard_mp4(
+    frames_payload: dict[str, Any],
+    out_mp4: Path,
+    *,
+    fps: int = 24,
+    wav_path: Path | None = None,
+    title: str = "SIMULATION",
+    answers: list[dict[str, Any]] | None = None,
+) -> tuple[bool, str]:
+    """Native 1280x720 HD pure-Python dashboard renderer: crisp text, CAD obstacles, oscilloscope & SPL bars."""
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        return False, "ffmpeg not found on PATH; use player.html for interactive playback + WebM recording"
+
+    w, h = 1280, 720
+    fps_use = max(12, min(30, int(fps)))
+    fem = frames_payload.get("fem_mesh")
+    fa = frames_payload.get("field_anim")
+    ba = frames_payload.get("bloch_anim")
+    bodies = frames_payload.get("bodies") or []
+    series = frames_payload.get("series") or {}
+    times = frames_payload.get("times") or []
+    probe_traces = frames_payload.get("probe_traces") or {}
+
+    if fem and fem.get("frames"):
+        t_list = fem.get("times") or [0.0]
+        n_total = max(72, min(120, len(fem["frames"]) * 2 if len(fem["frames"]) < 48 else len(fem["frames"])))
+    elif fa and fa.get("frames"):
+        t_list = fa.get("times") or [0.0]
+        n_total = max(72, min(120, len(fa["frames"]) * 2 if len(fa["frames"]) < 48 else len(fa["frames"])))
+    elif ba and ba.get("bloch"):
+        t_list = ba.get("times") or [0.0]
+        n_total = max(72, min(120, len(ba["bloch"])))
+    elif bodies and times:
+        t_list = times
+        n_total = max(72, min(120, len(times)))
+    else:
+        return False, "no renderable trajectory or field frames found"
+
+    t_end = max(1e-9, float(t_list[-1])) if t_list else 1.0
+
+    # Pre-build crisp dark engineering dashboard backdrop ONCE
+    static_bg = bytearray(bytes((9, 13, 24)) * (w * h))
+    # Header bar
+    _fill_rect(static_bg, w, h, 0, 0, w, 58, (15, 22, 38))
+    _fill_rect(static_bg, w, h, 0, 57, w, 59, (38, 56, 86))
+    clean_title = title.replace("_", " ").upper()[:36]
+    _draw_text(static_bg, w, h, 36, 15, clean_title, (238, 244, 252), scale=2)
+    badge_txt = (
+        f"P1 FEM {fem.get('mode', '').upper()} | {len(fem.get('triangles', ()))} TRIS"
+        if fem
+        else (
+            f"{fa.get('nx', 0)}X{fa.get('ny', 0)} {fa.get('kind', '').upper()} | {fa.get('field_label', '').upper()}"
+            if fa
+            else ("LINDBLAD BLOCH SPHERE" if ba else f"TRAJECTORY | {len(bodies)} BODIES")
+        )
+    )
+    _draw_text(static_bg, w, h, 36, 39, badge_txt[:56], (96, 185, 248), scale=1)
+
+    # Viewport frame (540x540)
+    vx, vy, vside = 36, 78, 540
+    _fill_rect(static_bg, w, h, vx - 2, vy - 2, vx + vside + 2, vy + vside + 2, (56, 76, 108))
+    _fill_rect(static_bg, w, h, vx, vy, vx + vside, vy + vside, (6, 10, 20))
+
+    # Right telemetry cards
+    rx0, rx1 = 676, 1244
+    cards = ((78, 276, "SYNCHRONIZED OSCILLOSCOPE"), (292, 460, "LIVE METRICS & ATTENUATION"), (476, 618, "SOLVED OUTPUTS"))
+    for cy0, cy1, ctitle in cards:
+        _fill_rect(static_bg, w, h, rx0, cy0, rx1, cy1, (14, 20, 34))
+        _draw_rect_border(static_bg, w, h, rx0, cy0, rx1, cy1, (38, 54, 80), thick=1)
+        _fill_rect(static_bg, w, h, rx0, cy0, rx1, cy0 + 26, (20, 30, 50))
+        _draw_text(static_bg, w, h, rx0 + 14, cy0 + 9, ctitle, (148, 197, 253), scale=1)
+
+    # Card 3: Solved outputs table (static)
+    ans_items = list(answers or [])[:5]
+    for ai, a in enumerate(ans_items):
+        ay = 514 + ai * 20
+        aname = str(a.get("name") or "ask").replace("_", " ").upper()[:22]
+        aval = _fmt_ans_short(a.get("value"))
+        _draw_text(static_bg, w, h, rx0 + 16, ay, aname, (172, 188, 210), scale=1)
+        _draw_text(static_bg, w, h, rx1 - 16 - len(aval) * 6, ay, aval, (52, 211, 153), scale=1)
+
+    # Bottom scrubber rail
+    _draw_text(static_bg, w, h, 36, 652, "0.000 MS", (140, 156, 180), scale=1)
+    end_lbl = f"{t_end * 1000.0:.2f} MS" if t_end < 0.5 else f"{t_end:.3f} S"
+    _draw_text(static_bg, w, h, 1244 - len(end_lbl) * 6, 652, end_lbl, (140, 156, 180), scale=1)
+    _fill_rect(static_bg, w, h, 36, 672, 1244, 682, (24, 34, 54))
+    _draw_rect_border(static_bg, w, h, 36, 672, 1244, 682, (48, 66, 94), thick=1)
+
+    # Oscilloscope plot box geometry
+    ox0, oy0, ow, oh = rx0 + 18, 118, (rx1 - rx0) - 36, 140
+    _fill_rect(static_bg, w, h, ox0, oy0, ox0 + ow, oy0 + oh, (8, 12, 22))
+    for g in range(1, 4):
+        gy = oy0 + (oh * g) // 4
+        _fill_rect(static_bg, w, h, ox0, gy, ox0 + ow, gy + 1, (22, 32, 50))
+    for g in range(1, 5):
+        gx = ox0 + (ow * g) // 5
+        _fill_rect(static_bg, w, h, gx, oy0, gx + 1, oy0 + oh, (22, 32, 50))
+
+    # Pre-draw probe legend
+    probe_names = list(probe_traces.keys())
+    probe_colors = [(56, 189, 248), (52, 211, 153), (251, 191, 36), (244, 114, 182)]
+    osc_peak = max(
+        (max(abs(v) for v in pt["values"]) for pt in probe_traces.values() if pt.get("values")),
+        default=1.0,
+    ) or 1.0
+    for pi, pname in enumerate(probe_names[:3]):
+        lx_p = rx0 + 300 + pi * 92
+        _fill_rect(static_bg, w, h, lx_p, 87, lx_p + 10, 95, probe_colors[pi % len(probe_colors)])
+        short_n = pname.replace("Mic", "").replace("stream", "")[:8].upper()
+        _draw_text(static_bg, w, h, lx_p + 14, 87, short_n, (220, 232, 248), scale=1)
+
+    # Precompute 2D field pixel LUT + CAD-hatched solid obstacle overlay once if applicable
+    cad_mask_px: list[tuple[int, int, tuple[int, int, tuple[int, int, int]]]] = []
+    if fa and fa.get("ny", 1) > 1:
+        div = bool(fa.get("diverging", True))
+        dscale = max(1e-9, float(fa.get("display_scale") or 1.0))
+        _draw_colorbar(static_bg, w, h, 594, vy, 18, vside, div)
+        _draw_rect_border(static_bg, w, h, 594, vy, 612, vy + vside, (68, 88, 120), thick=1)
+        scale_lbl = f"{dscale:.2G}"
+        _draw_text(static_bg, w, h, 618, vy + 2, f"+{scale_lbl}" if div else scale_lbl, (218, 228, 244), scale=1)
+        _draw_text(static_bg, w, h, 618, vy + vside // 2 - 3, "0", (148, 164, 188), scale=1)
+        _draw_text(static_bg, w, h, 618, vy + vside - 8, f"-{scale_lbl}" if div else "0", (218, 228, 244), scale=1)
+
+    if fem and fem.get("frames"):
+        f_pk = max((abs(v) for fr in fem["frames"] for v in fr), default=1e-9) or 1e-9
+        _draw_colorbar(static_bg, w, h, 594, vy, 18, vside, False)
+        _draw_rect_border(static_bg, w, h, 594, vy, 612, vy + vside, (68, 88, 120), thick=1)
+        _draw_text(static_bg, w, h, 618, vy + 2, f"{f_pk:.3G}", (218, 228, 244), scale=1)
+        _draw_text(static_bg, w, h, 618, vy + vside - 8, "0", (218, 228, 244), scale=1)
+
+    # Pre-rasterize static CAD solid overlay (steel fill + 45-deg hatching + 2px crisp silver bevel edge)
+    solid_overlay: bytearray | None = None
+    solid_flag: bytearray | None = None
+    if fa and fa.get("ny", 1) > 1 and fa.get("solid_mask"):
+        nx_s, ny_s = int(fa["nx"]), int(fa["ny"])
+        sm_s = fa["solid_mask"]
+        solid_flag = bytearray(vside * vside)
+        for py in range(vside):
+            j_n = max(0, min(ny_s - 1, int((1.0 - (py + 0.5) / vside) * ny_s)))
+            row_f = py * vside
+            for px in range(vside):
+                i_n = max(0, min(nx_s - 1, int(((px + 0.5) / vside) * nx_s)))
+                if sm_s[j_n * nx_s + i_n]:
+                    solid_flag[row_f + px] = 1
+        # Write brushed-steel + hatch + crisp border straight into static_bg for 0 per-frame cost
+        for py in range(vside):
+            row_f = py * vside
+            for px in range(vside):
+                if not solid_flag[row_f + px]:
+                    continue
+                is_edge = (
+                    px < 2 or px >= vside - 2 or py < 2 or py >= vside - 2
+                    or not solid_flag[row_f + px - 1]
+                    or not solid_flag[row_f + px + 1]
+                    or not solid_flag[row_f + px - vside]
+                    or not solid_flag[row_f + px + vside]
+                    or not solid_flag[row_f + px - 2]
+                    or not solid_flag[row_f + px + 2]
+                )
+                if is_edge:
+                    rgb_s = (212, 224, 240)
+                elif ((px + py) % 14) < 2:
+                    rgb_s = (60, 74, 96)
+                else:
+                    rgb_s = (36, 46, 62)
+                _set_px(static_bg, w, h, vx + px, vy + py, rgb_s)
+
+    # Pre-rasterize FEM steady/animated grid indices at full 540x540
+    cmd = [
+        ffmpeg, "-y",
+        "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps_use), "-i", "pipe:0",
+    ]
+    has_audio = wav_path is not None and wav_path.is_file() and wav_path.stat().st_size > 44
+    if has_audio:
+        cmd.extend(["-i", str(wav_path)])
+    cmd.extend(["-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p"])
+    if has_audio:
+        cmd.extend(["-af", "apad", "-c:a", "aac", "-b:a", "128k", "-shortest"])
+    cmd.extend(["-movflags", "+faststart", str(out_mp4)])
+
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert proc.stdin is not None
+
+    def _emit_frame(fb: bytearray) -> bool:
+        try:
+            proc.stdin.write(fb)
+            return True
+        except BrokenPipeError:
+            return False
+
+    try:
+        if fa and fa.get("ny", 1) > 1:
+            f_frames = fa["frames"]
+            nx, ny = int(fa["nx"]), int(fa["ny"])
+            div = bool(fa.get("diverging", True))
+            lut = _LUT_DIV if div else _LUT_THERM
+            dscale = max(1e-9, float(fa.get("display_scale") or 1.0))
+            inv_ds = 1.0 / dscale
+            probes = fa.get("probes") or []
+            # Fast 180x180 bilinear interpolation upscaled cleanly 3x3 to 540x540
+            gs = 180
+            rep = vside // gs
+            x_map = [
+                (max(0, min(nx - 1, int(((px + 0.5) / gs) * (nx - 1)))),
+                 min(nx - 1, max(0, min(nx - 1, int(((px + 0.5) / gs) * (nx - 1)))) + 1),
+                 ((px + 0.5) / gs) * (nx - 1) - max(0, min(nx - 1, int(((px + 0.5) / gs) * (nx - 1)))))
+                for px in range(gs)
+            ]
+            y_map = [
+                (max(0, min(ny - 1, int((1.0 - (py + 0.5) / gs) * (ny - 1)))),
+                 min(ny - 1, max(0, min(ny - 1, int((1.0 - (py + 0.5) / gs) * (ny - 1)))) + 1),
+                 (1.0 - (py + 0.5) / gs) * (ny - 1) - max(0, min(ny - 1, int((1.0 - (py + 0.5) / gs) * (ny - 1)))))
+                for py in range(gs)
+            ]
+            inv_asinh = 1.0 / _ASINH_5
+            row_buf = bytearray(vside * 3)
+            for k in range(n_total):
+                frac = k / max(1, n_total - 1)
+                pos = frac * (len(f_frames) - 1)
+                i0 = int(pos)
+                i1 = min(len(f_frames) - 1, i0 + 1)
+                alpha = pos - i0
+                f0, f1 = f_frames[i0], f_frames[i1]
+                one_a = 1.0 - alpha
+                buf = bytearray(static_bg)
+                for gy in range(gs):
+                    j0, j1, ty = y_map[gy]
+                    one_ty = 1.0 - ty
+                    r0, r1 = j0 * nx, j1 * nx
+                    for gx in range(gs):
+                        ix0, ix1, tx = x_map[gx]
+                        c00 = f0[r0 + ix0] * one_a + f1[r0 + ix0] * alpha
+                        c10 = f0[r0 + ix1] * one_a + f1[r0 + ix1] * alpha
+                        c01 = f0[r1 + ix0] * one_a + f1[r1 + ix0] * alpha
+                        c11 = f0[r1 + ix1] * one_a + f1[r1 + ix1] * alpha
+                        val = (c00 * (1.0 - tx) + c10 * tx) * one_ty + (c01 * (1.0 - tx) + c11 * tx) * ty
+                        if div:
+                            nv = math.asinh(5.0 * val * inv_ds) * inv_asinh
+                            li = max(0, min(511, int((nv * 0.5 + 0.5) * 511.0))) * 3
+                        else:
+                            nv = max(0.0, min(1.0, val * inv_ds))
+                            li = max(0, min(511, int(nv * 511.0))) * 3
+                        b0, b1, b2 = lut[li], lut[li + 1], lut[li + 2]
+                        dst_x = gx * rep * 3
+                        row_buf[dst_x] = b0
+                        row_buf[dst_x + 1] = b1
+                        row_buf[dst_x + 2] = b2
+                        row_buf[dst_x + 3] = b0
+                        row_buf[dst_x + 4] = b1
+                        row_buf[dst_x + 5] = b2
+                        row_buf[dst_x + 6] = b0
+                        row_buf[dst_x + 7] = b1
+                        row_buf[dst_x + 8] = b2
+                    # Blit 3 rows while preserving pre-rendered CAD solid pixels
+                    for sub_r in range(rep):
+                        py_v = gy * rep + sub_r
+                        base_dst = ((vy + py_v) * w + vx) * 3
+                        if solid_flag is None:
+                            buf[base_dst : base_dst + vside * 3] = row_buf
+                        else:
+                            sf_off = py_v * vside
+                            for px_v in range(vside):
+                                if not solid_flag[sf_off + px_v]:
+                                    d3 = base_dst + px_v * 3
+                                    r3 = px_v * 3
+                                    buf[d3] = row_buf[r3]
+                                    buf[d3 + 1] = row_buf[r3 + 1]
+                                    buf[d3 + 2] = row_buf[r3 + 2]
+                # Draw glowing microphone markers + crisp labels
+                for pi, (pname, px_n, py_n) in enumerate(probes):
+                    mx = vx + int(round(max(0.0, min(1.0, float(px_n))) * (vside - 1)))
+                    my = vy + vside - 1 - int(round(max(0.0, min(1.0, float(py_n))) * (vside - 1)))
+                    pcol = probe_colors[pi % len(probe_colors)]
+                    _draw_circle_ring(buf, w, h, mx, my, 9, pcol, thick=2)
+                    _fill_rect(buf, w, h, mx - 3, my - 3, mx + 4, my + 4, (248, 250, 252))
+                    lbl = f"M{pi + 1}"
+                    _draw_text(buf, w, h, mx + 12, my - 4, lbl, (248, 250, 252), scale=1)
+
+                # Dynamic clock in header
+                t_cur = frac * t_end
+                clk_txt = f"T = {t_cur * 1000.0:.2f} MS" if t_end < 0.5 else f"T = {t_cur:.3f} S"
+                _draw_text(buf, w, h, 1244 - len(clk_txt) * 12, 20, clk_txt, (248, 250, 252), scale=2)
+
+                # Card 1: Synchronized oscilloscope
+                if probe_traces:
+                    for pi, pname in enumerate(probe_names[:3]):
+                        pt = probe_traces[pname]
+                        ts_p, vs_p = pt["times"], pt["values"]
+                        pcol = probe_colors[pi % len(probe_colors)]
+                        prev_pt = None
+                        for j_p in range(len(ts_p)):
+                            px_o = ox0 + int((j_p / max(1, len(ts_p) - 1)) * (ow - 1))
+                            py_o = oy0 + oh // 2 - int((vs_p[j_p] / osc_peak) * (oh * 0.44))
+                            if prev_pt is not None:
+                                _draw_line(buf, w, h, prev_pt[0], prev_pt[1], px_o, py_o, pcol)
+                            prev_pt = (px_o, py_o)
+                    ph_x = ox0 + int(frac * (ow - 1))
+                    _fill_rect(buf, w, h, ph_x, oy0, ph_x + 2, oy0 + oh, (248, 250, 252))
+                else:
+                    # Fallback oscilloscope: mean & peak field energy curve across frames
+                    f_peaks = [max((abs(v) for v in fr), default=0.0) for fr in f_frames]
+                    fp_max = max(f_peaks) or 1.0
+                    prev_pt = None
+                    for j_f, fpv in enumerate(f_peaks):
+                        px_o = ox0 + int((j_f / max(1, len(f_peaks) - 1)) * (ow - 1))
+                        py_o = oy0 + oh - 8 - int((fpv / fp_max) * (oh - 20))
+                        if prev_pt is not None:
+                            _draw_line(buf, w, h, prev_pt[0], prev_pt[1], px_o, py_o, (56, 189, 248))
+                        prev_pt = (px_o, py_o)
+                    ph_x = ox0 + int(frac * (ow - 1))
+                    _fill_rect(buf, w, h, ph_x, oy0, ph_x + 2, oy0 + oh, (248, 250, 252))
+
+                # Card 2: Live SPL / energy bar gauges
+                if probe_traces:
+                    bar_y = 332
+                    bar_w = 290
+                    for pi, pname in enumerate(probe_names[:2]):
+                        pt = probe_traces[pname]
+                        pcol = probe_colors[pi % len(probe_colors)]
+                        p_rms = float(pt["rms"])
+                        p_pk = float(pt["peak"])
+                        spl = 20.0 * math.log10(max(1e-12, p_rms) / 20.0e-6)
+                        lbl_s = f"{pname.upper()[:11]} PK {p_pk:.3F} PA"
+                        _draw_text(buf, w, h, rx0 + 18, bar_y, lbl_s, (220, 232, 248), scale=1)
+                        _fill_rect(buf, w, h, rx0 + 18, bar_y + 12, rx0 + 18 + bar_w, bar_y + 24, (24, 34, 54))
+                        _fill_rect(
+                            buf, w, h, rx0 + 18, bar_y + 12,
+                            rx0 + 18 + int(bar_w * max(0.02, min(1.0, p_pk / max(1e-9, osc_peak)))),
+                            bar_y + 24, pcol,
+                        )
+                        _draw_text(buf, w, h, rx0 + 322, bar_y + 14, f"{spl:.1f} DB SPL", pcol, scale=1)
+                        bar_y += 42
+                    # Attenuation delta readout if 2+ mics
+                    if len(probe_names) >= 2:
+                        r0 = max(1e-12, float(probe_traces[probe_names[0]]["rms"]))
+                        r1 = max(1e-12, float(probe_traces[probe_names[1]]["rms"]))
+                        delta_db = 20.0 * math.log10(r0 / r1)
+                        _draw_text(
+                            buf, w, h, rx0 + 18, 424,
+                            f"MIC DELTA (M1 / M2): {delta_db:+.2f} DB", (251, 191, 36), scale=2,
+                        )
+                else:
+                    cur_max = max((abs(v) for v in f0), default=0.0)
+                    ratio = max(0.02, min(1.0, cur_max / max(1e-9, dscale)))
+                    _draw_text(buf, w, h, rx0 + 18, 340, f"FIELD PEAK: {cur_max:.4G}", (220, 232, 248), scale=1)
+                    _fill_rect(buf, w, h, rx0 + 18, 358, rx0 + 540, 376, (24, 34, 54))
+                    _fill_rect(buf, w, h, rx0 + 18, 358, rx0 + 18 + int(522 * ratio), 376, (56, 189, 248))
+                    _draw_text(buf, w, h, rx0 + 18, 398, f"DISPLAY SCALE: {dscale:.4G}", (148, 164, 188), scale=1)
+
+                # Bottom timeline fill
+                _fill_rect(buf, w, h, 38, 674, 38 + int(1204 * frac), 680, (56, 189, 248))
+                if not _emit_frame(buf):
+                    break
+        elif fem and fem.get("frames"):
+            nodes, tris, f_frames = fem["nodes"], fem["triangles"], fem["frames"]
+            length = max(1e-9, float(fem.get("length", 1.0)))
+            peak = max((abs(v) for fr in f_frames for v in fr), default=1e-9) or 1e-9
+            sx_n = [vx + int(round((x / length) * vside)) for x, _ in nodes]
+            sy_n = [vy + vside - int(round((y / length) * vside)) for _, y in nodes]
+            is_steady = len(f_frames) == 1
+            for k in range(n_total):
+                frac = k / max(1, n_total - 1)
+                f_idx = min(len(f_frames) - 1, int(round(frac * (len(f_frames) - 1))))
+                vals = f_frames[f_idx]
+                buf = bytearray(static_bg)
+                reveal_hi = (0.12 + 0.88 * frac) if is_steady else 1.0
+                for a, b, c in tris:
+                    ax, ay = sx_n[a], sy_n[a]
+                    bx, by = sx_n[b], sy_n[b]
+                    cx, cy = sx_n[c], sy_n[c]
+                    denom = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+                    if abs(denom) < 1e-9:
+                        continue
+                    va, vb, vc = vals[a], vals[b], vals[c]
+                    inv_d = 1.0 / denom
+                    xmin, xmax = max(vx, min(ax, bx, cx)), min(vx + vside - 1, max(ax, bx, cx))
+                    ymin, ymax = max(vy, min(ay, by, cy)), min(vy + vside - 1, max(ay, by, cy))
+                    for py in range(ymin, ymax + 1):
+                        for px in range(xmin, xmax + 1):
+                            l1 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) * inv_d
+                            l2 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) * inv_d
+                            l3 = 1.0 - l1 - l2
+                            if l1 >= -1e-4 and l2 >= -1e-4 and l3 >= -1e-4:
+                                u_n = (l1 * va + l2 * vb + l3 * vc) / peak
+                                if is_steady and abs(u_n) > reveal_hi:
+                                    rgb = (24, 34, 56)
+                                else:
+                                    li = max(0, min(511, int(max(0.0, u_n) * 511.0))) * 3
+                                    rgb = (_LUT_THERM[li], _LUT_THERM[li + 1], _LUT_THERM[li + 2])
+                                _set_px(buf, w, h, px, py, rgb)
+                    _draw_line(buf, w, h, ax, ay, bx, by, (28, 38, 58))
+                    _draw_line(buf, w, h, bx, by, cx, cy, (28, 38, 58))
+                    _draw_line(buf, w, h, cx, cy, ax, ay, (28, 38, 58))
+                t_cur = frac * t_end
+                clk_txt = f"T = {t_cur * 1000.0:.2f} MS" if t_end < 0.5 else f"T = {t_cur:.3f} S"
+                _draw_text(buf, w, h, 1244 - len(clk_txt) * 12, 20, clk_txt, (248, 250, 252), scale=2)
+                _draw_text(buf, w, h, rx0 + 18, 340, f"PEAK VALUE: {max((abs(v) for v in vals), default=0.0):.5G}", (52, 211, 153), scale=1)
+                _draw_text(buf, w, h, rx0 + 18, 368, f"VERTICES: {len(nodes)}  TRIANGLES: {len(tris)}", (218, 228, 244), scale=1)
+                _fill_rect(buf, w, h, 38, 674, 38 + int(1204 * frac), 680, (56, 189, 248))
+                if not _emit_frame(buf):
+                    break
+        else:
+            # 1D field / Bloch / multi-body HD fallback with full dashboard chrome
+            palette = [(56, 189, 248), (244, 114, 182), (52, 211, 153), (251, 191, 36), (167, 139, 250)]
+            xs = [pt[0] for b in bodies for pt in series.get(b, ())]
+            ys = [pt[1] for b in bodies for pt in series.get(b, ())]
+            min_x, max_x = (min(xs), max(xs)) if xs else (-1.0, 1.0)
+            min_y, max_y = (min(ys), max(ys)) if ys else (-1.0, 1.0)
+            span = max(max_x - min_x, max_y - min_y, 1e-6)
+            cx_w, cy_w = 0.5 * (min_x + max_x), 0.5 * (min_y + max_y)
+            sc = (vside - 64) / (1.15 * span)
+            nt = max(1, len(times) - 1)
+            for k in range(n_total):
+                frac = k / max(1, n_total - 1)
+                idx = min(nt, int(round(frac * nt)))
+                buf = bytearray(static_bg)
+                if fa and fa.get("frames"):
+                    arr = fa["frames"][min(len(fa["frames"]) - 1, int(round(frac * (len(fa["frames"]) - 1))))]
+                    pk = max((abs(v) for fr in fa["frames"] for v in fr), default=1e-9) or 1e-9
+                    mid_y = vy + vside // 2
+                    _draw_line(buf, w, h, vx + 16, mid_y, vx + vside - 16, mid_y, (45, 58, 82))
+                    prev_pt = None
+                    for i_a, v_a in enumerate(arr):
+                        px_a = vx + 16 + int((i_a / max(1, len(arr) - 1)) * (vside - 32))
+                        py_a = mid_y - int((v_a / pk) * (vside * 0.40))
+                        if prev_pt is not None:
+                            _draw_line(buf, w, h, prev_pt[0], prev_pt[1], px_a, py_a, (56, 189, 248))
+                        prev_pt = (px_a, py_a)
+                else:
+                    for bi, b in enumerate(bodies):
+                        col = palette[bi % len(palette)]
+                        pts = series.get(b, ())
+                        prev_pt = None
+                        for j in range(min(idx + 1, len(pts))):
+                            px_b = vx + vside // 2 + int((pts[j][0] - cx_w) * sc)
+                            py_b = vy + vside // 2 - int((pts[j][1] - cy_w) * sc)
+                            if prev_pt is not None:
+                                _draw_line(buf, w, h, prev_pt[0], prev_pt[1], px_b, py_b, col)
+                            prev_pt = (px_b, py_b)
+                        if prev_pt is not None:
+                            _fill_rect(buf, w, h, prev_pt[0] - 4, prev_pt[1] - 4, prev_pt[0] + 5, prev_pt[1] + 5, col)
+                t_cur = frac * t_end
+                clk_txt = f"T = {t_cur * 1000.0:.2f} MS" if t_end < 0.5 else f"T = {t_cur:.3f} S"
+                _draw_text(buf, w, h, 1244 - len(clk_txt) * 12, 20, clk_txt, (248, 250, 252), scale=2)
+                _fill_rect(buf, w, h, 38, 674, 38 + int(1204 * frac), 680, (56, 189, 248))
+                if not _emit_frame(buf):
+                    break
+
+        proc.stdin.close()
+        proc.stdin = None
+        _out, err = proc.communicate(timeout=120)
+    except Exception as exc:  # noqa: BLE001
+        try:
+            proc.kill()
+        except Exception:  # noqa: BLE001
+            pass
+        return False, f"HD MP4 render failed: {exc}"
+    if proc.returncode == 0 and out_mp4.is_file() and out_mp4.stat().st_size > 0:
+        tag = " + audio" if has_audio else ""
+        return True, f"rendered {out_mp4.name} ({out_mp4.stat().st_size} bytes, native 1280x720 HD{tag})"
+    tail = (err.decode("utf-8", errors="replace") if err else "").strip().splitlines()
+    return False, f"ffmpeg failed: {tail[-1] if tail else proc.returncode}"
+
+
 def _render_standalone_mp4(
     frames_payload: dict[str, Any],
     out_mp4: Path,
     *,
     fps: int = 24,
-    size: str = "640x360",
+    size: str = "1280x720",
     wav_path: Path | None = None,
+    title: str = "SIMULATION",
+    answers: list[dict[str, Any]] | None = None,
 ) -> tuple[bool, str]:
-    """Pure-Python RGB24 -> ffmpeg H.264 renderer (works identically from standalone pip wheel)."""
-    ffmpeg = shutil.which("ffmpeg")
-    if not ffmpeg:
-        return False, "ffmpeg not found on PATH; use player.html for interactive playback + WebM recording"
+    """Pure-Python RGB24 -> ffmpeg H.264 renderer (native 1280x720 HD dashboard when size >= 960x540)."""
     try:
         sw_s, sh_s = str(size).lower().split("x", 1)
         out_w, out_h = int(sw_s), int(sh_s)
     except Exception:  # noqa: BLE001
-        out_w, out_h = 640, 360
+        out_w, out_h = 1280, 720
+    if out_w >= 960 and out_h >= 540:
+        return _render_hd_dashboard_mp4(
+            frames_payload, out_mp4, fps=fps, wav_path=wav_path, title=title, answers=answers
+        )
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        return False, "ffmpeg not found on PATH; use player.html for interactive playback + WebM recording"
     out_w = max(320, min(1280, out_w - (out_w % 2)))
     out_h = max(180, min(720, out_h - (out_h % 2)))
-    # Rasterize internally at crisp compact resolution and upscale cleanly via ffmpeg bilinear filter
     rw, rh = 320, 180
     fps_use = max(12, min(30, int(fps)))
 
@@ -1040,6 +1714,8 @@ function drawFemMesh(k) {{
 function drawFieldFrame(k) {{
   const arr = FA.frames[Math.min(k, FA.frames.length - 1)] || [];
   const div = FA.diverging !== false;
+  const dscale = Math.max(1e-9, FA.display_scale || globalPeak);
+  const invAsinh = 1.0 / Math.asinh(5.0);
   if (FA.ny > 1 && arr.length >= FA.nx * FA.ny) {{
     const side = Math.min(cv.width - 190, cv.height - 84);
     const ox = (cv.width - side - 90) * 0.5, oy = (cv.height - side) * 0.5 + 10;
@@ -1049,25 +1725,37 @@ function drawFieldFrame(k) {{
       for (let i = 0; i < FA.nx; i++) {{
         const idxC = j * FA.nx + i;
         if (sm && sm[idxC]) {{
-          ctx.fillStyle = "#475569";
+          ctx.fillStyle = "#2b384d";
+          ctx.fillRect(ox + i * cw, oy + (FA.ny - 1 - j) * ch, Math.ceil(cw) + 0.5, Math.ceil(ch) + 0.5);
+          const edge = (i === 0 || i === FA.nx - 1 || j === 0 || j === FA.ny - 1 ||
+            !sm[j * FA.nx + i - 1] || !sm[j * FA.nx + i + 1] ||
+            !sm[(j - 1) * FA.nx + i] || !sm[(j + 1) * FA.nx + i]);
+          if (edge) {{
+            ctx.strokeStyle = "#d4e0f0"; ctx.lineWidth = 1.0;
+            ctx.strokeRect(ox + i * cw, oy + (FA.ny - 1 - j) * ch, cw, ch);
+          }}
         }} else {{
-          const v = arr[idxC] / globalPeak;
-          ctx.fillStyle = div ? divRGB(v) : thermalRGB(Math.max(0, v));
+          const raw = arr[idxC] / dscale;
+          const v = div ? (Math.asinh(5.0 * raw) * invAsinh) : Math.max(0, Math.min(1, raw));
+          ctx.fillStyle = div ? divRGB(v) : thermalRGB(v);
+          ctx.fillRect(ox + i * cw, oy + (FA.ny - 1 - j) * ch, Math.ceil(cw) + 0.5, Math.ceil(ch) + 0.5);
         }}
-        ctx.fillRect(ox + i * cw, oy + (FA.ny - 1 - j) * ch, Math.ceil(cw) + 0.5, Math.ceil(ch) + 0.5);
       }}
     }}
     if (FA.probes) {{
-      for (const pr of FA.probes) {{
+      const pCols = ["#38bdf8", "#34d399", "#fbbf24", "#f472b6"];
+      FA.probes.forEach((pr, pi) => {{
         const px = ox + pr[1] * side, py = oy + (1 - pr[2]) * side;
-        ctx.fillStyle = "#34d399"; ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI*2); ctx.fill();
-        ctx.fillStyle = "#f8fafc"; ctx.font = "11px monospace"; ctx.fillText(pr[0], px + 7, py - 5);
-      }}
+        ctx.strokeStyle = pCols[pi % pCols.length]; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI*2); ctx.stroke();
+        ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(px, py, 2.5, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#f8fafc"; ctx.font = "11px monospace"; ctx.fillText(pr[0], px + 10, py - 6);
+      }});
     }}
     ctx.strokeStyle = "#64748b"; ctx.strokeRect(ox, oy, side, side);
     ctx.fillStyle = "#e2e8f0"; ctx.font = "13px monospace";
     ctx.fillText(FA.name + " — " + (FA.field_label || FA.kind) + " (" + FA.nx + "x" + FA.ny + ")", ox, oy - 12);
-    drawColorbar(ox + side + 20, oy, 16, side, div, globalPeak.toExponential(2));
+    drawColorbar(ox + side + 20, oy, 16, side, div, dscale.toExponential(2));
   }} else if (arr.length >= 2) {{
     const ox = 56, oy = 46, pw = cv.width - 112, ph = cv.height - 92;
     ctx.strokeStyle = "#334155"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ox, oy+ph*0.5); ctx.lineTo(ox+pw, oy+ph*0.5); ctx.stroke();
@@ -1567,6 +2255,8 @@ def solve_and_bundle(
                 wav_path=wav_path if (wav_path is not None and wav_path.is_file()) else (
                     (out / "soundtrack.wav") if (out / "soundtrack.wav").is_file() else None
                 ),
+                title=stem,
+                answers=list(run_res.answers or []),
             )
             if ok_mp4 and existing_mp4.is_file():
                 film_path = existing_mp4
