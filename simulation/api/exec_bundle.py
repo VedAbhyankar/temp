@@ -462,7 +462,8 @@ def _frames_to_js_payload(frames: list[Any], scene: Any = None) -> dict[str, Any
                             fw_times = [round(float(t_f), 6) for t_f, _ in sub_fw]
                             fw_frames = [[round(float(v), 5) for v in fr[: nx * ny]] for _, fr in sub_fw]
                         else:
-                            t_now = float(getattr(fw, "t", getattr(scene, "_time", 0.0)) or 0.0)
+                            raw_t = getattr(fw, "t", getattr(scene, "_time", 0.0))
+                            t_now = float(raw_t.value) if hasattr(raw_t, "value") else (float(raw_t) if raw_t is not None else 0.0)
                             fw_times = [round(t_now, 6)]
                             fw_frames = [[round(v, 5) for v in arr[: nx * ny]]]
                         field_anim = {
