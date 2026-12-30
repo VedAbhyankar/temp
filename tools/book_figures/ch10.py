@@ -376,3 +376,34 @@ from book_figures.part1_gravity import (  # noqa: E402,F401
     prop71_inverse_point,
     shell_points,
 )
+
+
+def bertrand_apsidal_angle() -> str:
+    """Plot Newton's apsidal angle Δθ = 180° / √(3 + α) vs force exponent α in f(r) = −k r^α, marking Bertrand's two closed-orbit laws."""
+    from book_figures._late_plots import SERIES, plot_curves
+
+    # Force law f(r) = -k r^alpha (alpha > -3 for linear circular stability); apsidal angle = 180 / sqrt(3 + alpha)
+    pts_curve = []
+    pts_180 = []
+    pts_90 = []
+    for i in range(160):
+        alpha = -2.65 + 4.15 * i / 159.0  # -2.65 to +1.50
+        dtheta = 180.0 / math.sqrt(3.0 + alpha)
+        pts_curve.append((alpha, dtheta))
+        pts_180.append((alpha, 180.0))
+        pts_90.append((alpha, 90.0))
+    bertrand_pts = [(-2.0, 180.0), (1.0, 90.0)]
+    return plot_curves(
+        "ch10-bertrand-apsidal",
+        "Bertrand's theorem: apsidal angle Δθ = 180° / √(3 + α) for f(r) = −k r^α",
+        "force-law exponent α in f(r) = −k r^α",
+        "apsidal angle Δθ (deg)",
+        [
+            ("Apsidal angle Δθ(α) = 180° / √(3 + α)", pts_curve, SERIES[0], None),
+            ("Kepler closure Δθ = 180° (α = −2)", pts_180, SERIES[6], "4 3"),
+            ("Hooke closure Δθ = 90° (α = +1)", pts_90, SERIES[2], "2 2"),
+        ],
+        x_bounds=(-2.7, 1.5),
+        y_bounds=(60.0, 320.0),
+        points_overlay=[("Unique Bertrand closed-orbit laws (α = −2, +1)", bertrand_pts, SERIES[1])],
+    )

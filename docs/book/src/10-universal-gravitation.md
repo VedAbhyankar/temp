@@ -223,11 +223,7 @@ Let f(r) be any smooth attractive central force, and consider a circular orbit a
 
    d²(δu)/dθ² + (1 − g′(u₀)) δu = 0.
 
-2. Evaluating g′(u₀) via d/du = −r² d/dr yields
-
-   g′(u₀) = −(1 / (h² u₀²)) [−r₀² f′(r₀) − 2 r₀ f(r₀)] / 1 ...
-
-   More directly, differentiate g(u) = −f(r) r² / h² with respect to r and multiply by dr/du = −r²:
+2. Evaluating g′(u₀) by differentiating g(u) = −f(r) r² / h² with respect to r and multiplying by dr/du = −r² gives
 
    g′(u₀) = −(r₀²/h²)(−f′(r₀) r₀² − 2 r₀ f(r₀)) = −(1/(h² u₀³))(−r₀ f′(r₀) − 2 f(r₀)) = −(r₀ f′(r₀)/f(r₀) + 2).
 
@@ -242,7 +238,38 @@ Let f(r) be any smooth attractive central force, and consider a circular orbit a
    Over a full radial period (periapsis to periapsis), the azimuth sweeps 360°/√n: for n = 1 (inverse square), 360° (zero precession); for n = 4 (Hookean spring), 180° (two periapses per turn on a centred ellipse); for n < 1 (force falling faster than 1/r²), forward advance of the apsides; for n > 1 (slower than 1/r²), retrograde precession.
 :::
 
-Newton turned Proposition 45 into an extraordinarily sensitive inverse-square null test. The Moon's apsides advance by roughly 3° per sidereal revolution—corresponding to a tiny exponent shift n = 1 − 4/243, or force law r^{−(2 + 4/243)}—which Newton traced in Book III to solar tidal perturbations rather than a departure of terrestrial gravity from 1/r².[@newton1726principia, bk. 1, prop. 45, cor. 1; @newton1726principia, bk. 3, prop. 3] Planetary aphelia, by contrast, appeared virtually stationary over centuries, bounding any universal deviation ε from the inverse-square exponent 2 + ε to far below 10⁻⁴.[@newton1726principia, bk. 3, prop. 2] (Moreover, Bertrand's theorem of 1873 proved that among all smooth central force laws, *only* n = 1 and n = 4 yield closed orbits at arbitrary bound eccentricities.)
+Newton turned Proposition 45 into an extraordinarily sensitive inverse-square null test. The Moon's apsides advance by roughly 3° per sidereal revolution—corresponding to a tiny exponent shift n = 1 − 4/243, or force law r^{−(2 + 4/243)}—which Newton traced in Book III to solar tidal perturbations rather than a departure of terrestrial gravity from 1/r².[@newton1726principia, bk. 1, prop. 45, cor. 1; @newton1726principia, bk. 3, prop. 3] Planetary aphelia, by contrast, appeared virtually stationary over centuries, bounding any universal deviation ε from the inverse-square exponent 2 + ε to far below 10⁻⁴.[@newton1726principia, bk. 3, prop. 2] In 1873 Joseph Bertrand proved an even stronger global theorem: among all smooth attractive central force laws f(r), *only* the inverse-square law f ∝ −r⁻² and the linear Hookean spring f ∝ −r close every bounded orbit at arbitrary eccentricity.
+
+::: proof Bertrand's theorem: uniqueness of Kepler and harmonic-oscillator closed orbits
+Suppose every bounded orbit in a central attractive force f(r) < 0 closes on itself.
+1. *Power-law restriction from the circular limit.* By Proposition 45 ({{num:eq:apsidal-beta}}), small radial oscillations around any circular radius r₀ satisfy d²(δu)/dθ² + β(r₀)² δu = 0 with β(r₀)² = 3 + r₀ f'(r₀) / f(r₀). For every near-circular orbit to close, β(r₀) must be a rational number p/q at every radius r₀. Because β(r₀) is continuous in r₀ and the rationals are totally disconnected, β(r₀) must be a constant β > 0 independent of r₀. Integrating r f'(r) / f(r) = β² − 3 immediately restricts the force to an exact power law
+
+   f(r) = −k r^{β² − 3}   (with α = β² − 3 > −3).
+
+2. *Nonlinear third-order perturbation of Binet's equation.* Write u = u₀ (1 + y) with |y| ≪ 1 and dimensionless Binet equation y'' + y = (1 + y)^{1 − β²} − 1 (since g(u) = u₀ (u / u₀)^{1 − β²}). Expand (1 + y)^s (where s = 1 − β²) through third order in y:
+
+   y'' + β² y = c₂ y² + c₃ y³,   c₂ = ½ s (s − 1),   c₃ = (1 / 6) s (s − 1)(s − 2).
+
+   Look for a strictly periodic finite-amplitude orbit of angular frequency ω = β + ε² ω₂ + O(ε³) using the Poincaré–Lindstedt expansion y(θ) = ε cos(ω θ) + ε² y₂(θ) + ε³ y₃(θ) + O(ε⁴):
+   - At O(ε²): y₂'' + β² y₂ = c₂ cos²(ω θ) = ½ c₂ [1 + cos(2 ω θ)]. Solving with ω ≈ β gives
+
+     y₂(θ) = (c₂ / (2 β²)) − (c₂ / (6 β²)) cos(2 ω θ).
+
+   - At O(ε³): the forcing term is 2 c₂ cos(ω θ) y₂(θ) + c₃ cos³(ω θ) + 2 β ω₂ cos(ω θ). Use cos(ω θ) cos(2 ω θ) = ½ [cos(ω θ) + cos(3 ω θ)] and cos³(ω θ) = ¾ cos(ω θ) + ¼ cos(3 ω θ) to collect the resonant coefficient of cos(ω θ), which must vanish to avoid unbounded secular growth θ sin(ω θ):
+
+     2 β ω₂ + c₂ [c₂ / β² − c₂ / (6 β²)] + ¾ c₃ = 0   ⟹   2 β ω₂ = −[(5 / 6) c₂² / β² + ¾ c₃].
+
+3. *Eliminating the amplitude-dependent frequency shift.* For orbits of arbitrary finite amplitude ε to keep the *exact* same rational period (closing without precessing as ε varies), ω₂ must vanish identically: 10 c₂² + 9 β² c₃ = 0. Substitute c₂ = ½ (1 − β²)(−β²) = ½ β² (β² − 1) and c₃ = (1/6)(1 − β²)(−β²)(−1 − β²) = −(1/6) β² (β² − 1)(β² + 1):
+
+   10 · ¼ β⁴ (β² − 1)² − 9 β² · (1/6) β² (β² − 1)(β² + 1) = ½ β⁴ (β² − 1) [5 (β² − 1) − 3 (β² + 1)] = β⁴ (β² − 1)(β² − 4) = 0.
+
+   Because β > 0, the sole real roots are β² = 1 (α = −2, Newton's inverse-square law f = −k/r²) and β² = 4 (α = +1, Hooke's linear law f = −k r). Every other central power law precesses as soon as eccentricity is nonzero!
+:::
+
+::: figure bertrand-apsidal
+{{svg:ch10.bertrand_apsidal_angle}}
+Newton's apsidal angle Δθ = 180° / √(3 + α) plotted against force exponent α in f(r) = −k r^α (blue). Although every rational value of √(3 + α) closes infinitesimally near a circle, Bertrand's third-order resonance condition β⁴(β² − 1)(β² − 4) = 0 eliminates every law except α = −2 (Kepler, Δθ = 180°) and α = +1 (Hooke, Δθ = 90°), marked in red.
+:::
 
 ::: forms Proposition 45 for the power 2 4/243
 The force as D^{2 4/243} inversely, D the distance; the apsidal angle from Proposition 45 with n − 3 = −(2 + 4/243).

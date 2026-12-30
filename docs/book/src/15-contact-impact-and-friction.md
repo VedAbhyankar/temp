@@ -355,6 +355,26 @@ Hertzian elastic impact of two 25 mm steel spheres at approach speeds 0.01, 0.1,
 Duration matches equation {{num:eq:hertz-time}} to 1 part in 10⁸, and energy restitution equals 1 to 2 parts in 10¹⁰.
 :::
 
+### From discrete contact forces to the Cauchy stress tensor {#sec:cauchy-stress}
+
+Hertz's analysis replaced point contact by a continuous pressure distribution p(r) over a small patch; inside any continuous solid or fluid, neighbouring material elements transmit both normal pressures and tangential shear tractions across every internal cut plane. In 1822 Augustin-Louis Cauchy proved that the surface traction vector 𝐭(𝐱, 𝐧) (force per unit area acting on the material behind a plane with outward unit normal 𝐧) is a *linear* function of 𝐧 determined completely by nine components of a symmetric second-rank tensor—the *Cauchy stress tensor* 𝛔(𝐱).
+
+::: proof Cauchy's tetrahedron theorem and symmetry of the stress tensor
+1. *Linearity in the normal 𝐧 (Cauchy's tetrahedron).* Cut an infinitesimal right tetrahedron of side scale h out of a continuous body, bounded by three coordinate faces perpendicular to −𝐞₁, −𝐞₂, −𝐞₃ of areas dA₁, dA₂, dA₃ and an oblique face of area dA with outward unit normal 𝐧 = (n₁, n₂, n₃). Elementary projection geometry gives dA_j = n_j dA (j = 1, 2, 3), while the tetrahedron volume scales as dV = ⅓ h dA. Let 𝐭^{(j)} = −𝐭(−𝐞_j) = (σ_{1j}, σ_{2j}, σ_{3j}) be the traction vector on the j-th coordinate plane. Balancing linear momentum on the tetrahedron (body force density 𝐛, acceleration 𝐚) gives
+
+   𝐭(𝐧) dA − ∑_{j=1}^3 𝐭^{(j)} dA_j + ρ (𝐛 − 𝐚) dV = 0.
+
+   Divide every term by dA and take the limit h → 0: the volume term ρ (𝐛 − 𝐚) (h / 3) vanishes as O(h), leaving the exact linear traction law
+
+   t_i(𝐧) = ∑_{j=1}^3 σ_{ij} n_j   (𝐭 = 𝛔 𝐧).  {#eq:cauchy-traction}
+
+2. *Symmetry σ_{ij} = σ_{ji} from local angular momentum balance.* Isolate an infinitesimal axis-aligned cube of side h and volume h³ centred at 𝐱. The shear stress σ_{yx} acting on the +x and −x faces (area h², lever arm ±h/2) exerts a couple +h³ σ_{yx} about the z axis, while the shear stress σ_{xy} acting on the +y and −y faces exerts an opposing couple −h³ σ_{xy}. Because the rotational inertia of the cube scales as I ~ ρ h⁵, angular momentum balance reads
+
+   (σ_{yx} − σ_{xy}) h³ + O(h⁴) = I α_z = O(h⁵).
+
+   Dividing by h³ and sending h → 0 forces σ_{yx} = σ_{xy}, and repeating about the x and y axes establishes σ_{ij} = σ_{ji} identically—reducing the nine stress components to six independent fields! Applying Gauss's divergence theorem to ∫_{∂Ω} σ_{ij} n_j dA = ∫_Ω (∂σ_{ij}/∂x_j) dV immediately turns Newton's second law into Cauchy's universal continuum equation of motion ρ a_i = ∂σ_{ij}/∂x_j + ρ b_i—governing both the viscous fluids of Chapter 16 (σ_{ij} = −p δ_{ij} + 2 μ S_{ij}) and the elastic solids of Chapter 31 (σ_{ij} = λ (∇·𝐮) δ_{ij} + 2 μ ε_{ij}).
+:::
+
 Hertz's elastostatic derivation rests on a sharp separation of timescales: the impact duration T must greatly exceed the transit time τ_w = 2 R/c_s required for longitudinal elastic waves (speed c_s = √(E/ρ) ≈ 5960 m/s in steel[@crc-sound]) to equilibrate stresses across the sphere. Remarkably, the dimensionless ratio
 
 T / τ_w ∼ (c_s / v)^{1/5}

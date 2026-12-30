@@ -621,6 +621,16 @@ and by equation (\ref{eq:prologue:abs-interval}) the true value lies in [R $-$ c
 
 The bound covers the error of reading the scale and no other. If the marks were ruled in the wrong places, the reading carries their error as well, and the least count does not show it. The same is true of an instrument that has drifted since it was made, or of an observer who took the reading at the wrong moment.
 
+In June 1710, when Newton and Francis Hauksbee dropped six mercury-filled glass globes 220 English feet (67.056 m) inside St Paul's Cathedral timed by a seconds pendulum read to quarters of a second (least count c = 0.25 s), every heavy globe was logged at "4", "4 $-$", or "4 +" seconds, whereas Galileo's free-fall law predicted 3.70 s.\cite{newton1726principia} Propagating the reading interval t $\in$ [4 $-$ 0.125, 4 + 0.125] = [3.875, 4.125] s through g = 2 h / t$^{2}$ traps the inferred acceleration inside [7.88, 8.93] m/s$^{2}$---far below London's 9.812 m/s$^{2}$ (Figure~\ref{fig:prologue:least-count-enclosure}). Because the true value sits outside the least-count enclosure, reading precision alone cannot blame the gap: the enclosure forces the physicist to look for a systematic error in the apparatus itself, which Newton traced to the hinged wooden trapdoor lagging behind the iron release wire.
+
+\begin{figure}[htbp]
+  \centering
+  % SVG figure reference: pro2.least_count_enclosure
+  \fbox{\parbox{0.85\textwidth}{\centering\small Figure asset: \texttt{pro2.least\_count\_enclosure}}}
+  \caption{Exact interval bounds on inferred g = 2 h / t$^{2}$ for Newton's 1710 St Paul's drop (h = 67.056 m, t = 4 s) as a function of timing least count c. At the cathedral's quarter-second least count (c = 0.25 s), the entire interval [7.88, 8.93] m/s$^{2}$ sits cleanly below London gravity 9.812 m/s$^{2}$ (dotted), proving that a systematic apparatus lag---not scale rounding---caused the 0.3 s excess.}
+  \label{fig:prologue:least-count-enclosure}
+\end{figure}
+
 A printed figure has a least count of its own, one unit of its last digit. In 1818 Henry Kater printed the length of his seconds pendulum, found in twelve runs, to the hundred-thousandth of an inch: 39.13857 inches in the first run, 39.13822 in the second, and so on.\cite{kater1818pendulum} If each figure was rounded to its last digit, it stands for an enclosure of radius 0.000 005 inch. The runs differ from their mean by as much as 0.000 28 inch, more than fifty times that radius, so the rounding of the print hardly matters beside the scatter of the runs. The scatter is taken up in Section~\ref{sec:prologue:propagation}.
 
 Eratosthenes' figures have no last digit to read a least count from. His angle is a whole fraction of a circle and his distance a round number of stadia; Heath calls the 5000 stadia "doubtless taken as a round figure".\cite{heath1913aristarchus} Since the source does not say how either was rounded, an enclosure built on them has to rest on an assumption about the rounding, stated with it.
@@ -5249,14 +5259,8 @@ Let f(r) be any smooth attractive central force, and consider a circular orbit a
 \]
 
 \begin{enumerate}
-  \item Evaluating g′(u$_{0}$) via d/du = $-$r$^{2}$ d/dr yields
+  \item Evaluating g′(u$_{0}$) by differentiating g(u) = $-$f(r) r$^{2}$ / h$^{2}$ with respect to r and multiplying by dr/du = $-$r$^{2}$ gives
 \end{enumerate}
-
-\[
-  g'(u_{0}) = -(1 / (h^{2} u_{0}^{2})) [-r_{0}^{2} f'(r_{0}) - 2 r_{0} f(r_{0})] / 1 ...
-\]
-
-More directly, differentiate g(u) = $-$f(r) r$^{2}$ / h$^{2}$ with respect to r and multiply by dr/du = $-$r$^{2}$:
 
 \[
   g'(u_{0}) = -(r_{0}^{2}/h^{2})(-f'(r_{0}) r_{0}^{2} - 2 r_{0} f(r_{0})) = -(1/(h^{2} u_{0}^{3}))(-r_{0} f'(r_{0}) - 2 f(r_{0})) = -(r_{0} f'(r_{0})/f(r_{0}) + 2).
@@ -5283,7 +5287,64 @@ Over a full radial period (periapsis to periapsis), the azimuth sweeps 360$^\cir
 
 \end{proof}
 
-Newton turned Proposition 45 into an extraordinarily sensitive inverse-square null test. The Moon's apsides advance by roughly 3$^\circ$ per sidereal revolution---corresponding to a tiny exponent shift n = 1 $-$ 4/243, or force law r\textasciicircum{}\{$-$(2 + 4/243)\}---which Newton traced in Book III to solar tidal perturbations rather than a departure of terrestrial gravity from 1/r$^{2}$.\cite{newton1726principia,newton1726principia} Planetary aphelia, by contrast, appeared virtually stationary over centuries, bounding any universal deviation $\varepsilon$ from the inverse-square exponent 2 + $\varepsilon$ to far below 10$^{-4}$.\cite{newton1726principia} (Moreover, Bertrand's theorem of 1873 proved that among all smooth central force laws, \emph{only} n = 1 and n = 4 yield closed orbits at arbitrary bound eccentricities.)
+Newton turned Proposition 45 into an extraordinarily sensitive inverse-square null test. The Moon's apsides advance by roughly 3$^\circ$ per sidereal revolution---corresponding to a tiny exponent shift n = 1 $-$ 4/243, or force law r\textasciicircum{}\{$-$(2 + 4/243)\}---which Newton traced in Book III to solar tidal perturbations rather than a departure of terrestrial gravity from 1/r$^{2}$.\cite{newton1726principia,newton1726principia} Planetary aphelia, by contrast, appeared virtually stationary over centuries, bounding any universal deviation $\varepsilon$ from the inverse-square exponent 2 + $\varepsilon$ to far below 10$^{-4}$.\cite{newton1726principia} In 1873 Joseph Bertrand proved an even stronger global theorem: among all smooth attractive central force laws f(r), \emph{only} the inverse-square law f $\propto$ $-$r$^{-2}$ and the linear Hookean spring f $\propto$ $-$r close every bounded orbit at arbitrary eccentricity.
+
+\begin{proof}[Bertrand's theorem: uniqueness of Kepler and harmonic-oscillator closed orbits]
+Suppose every bounded orbit in a central attractive force f(r) < 0 closes on itself.
+
+\begin{enumerate}
+  \item \emph{Power-law restriction from the circular limit.} By Proposition 45 ((\ref{eq:10:apsidal-beta})), small radial oscillations around any circular radius r$_{0}$ satisfy d$^{2}$($\delta$u)/d$\theta$$^{2}$ + $\beta$(r$_{0}$)$^{2}$ $\delta$u = 0 with $\beta$(r$_{0}$)$^{2}$ = 3 + r$_{0}$ f'(r$_{0}$) / f(r$_{0}$). For every near-circular orbit to close, $\beta$(r$_{0}$) must be a rational number p/q at every radius r$_{0}$. Because $\beta$(r$_{0}$) is continuous in r$_{0}$ and the rationals are totally disconnected, $\beta$(r$_{0}$) must be a constant $\beta$ > 0 independent of r$_{0}$. Integrating r f'(r) / f(r) = $\beta$$^{2}$ $-$ 3 immediately restricts the force to an exact power law
+\end{enumerate}
+
+\[
+  f(r) = -k r^{\beta ^{2} - 3}   (with \alpha  = \beta ^{2} - 3 > -3).
+\]
+
+\begin{enumerate}
+  \item \emph{Nonlinear third-order perturbation of Binet's equation.} Write u = u$_{0}$ (1 + y) with |y| $\ll$ 1 and dimensionless Binet equation y'' + y = (1 + y)\textasciicircum{}\{1 $-$ $\beta$$^{2}$\} $-$ 1 (since g(u) = u$_{0}$ (u / u$_{0}$)\textasciicircum{}\{1 $-$ $\beta$$^{2}$\}). Expand (1 + y)\textasciicircum{}s (where s = 1 $-$ $\beta$$^{2}$) through third order in y:
+\end{enumerate}
+
+\[
+  y'' + \beta ^{2} y = c_{2} y^{2} + c_{3} y^{3},   c_{2} = \tfrac{1}{2}  s (s - 1),   c_{3} = (1 / 6) s (s - 1)(s - 2).
+\]
+
+Look for a strictly periodic finite-amplitude orbit of angular frequency $\omega$ = $\beta$ + $\varepsilon$$^{2}$ $\omega$$_{2}$ + O($\varepsilon$$^{3}$) using the Poincaré--Lindstedt expansion y($\theta$) = $\varepsilon$ cos($\omega$ $\theta$) + $\varepsilon$$^{2}$ y$_{2}$($\theta$) + $\varepsilon$$^{3}$ y$_{3}$($\theta$) + O($\varepsilon$$^{4}$):
+
+\begin{itemize}
+  \item At O($\varepsilon$$^{2}$): y$_{2}$'' + $\beta$$^{2}$ y$_{2}$ = c$_{2}$ cos$^{2}$($\omega$ $\theta$) = $\tfrac{1}{2}$ c$_{2}$ [1 + cos(2 $\omega$ $\theta$)]. Solving with $\omega$ $\approx$ $\beta$ gives
+\end{itemize}
+
+\[
+  y_{2}(\theta ) = (c_{2} / (2 \beta ^{2})) - (c_{2} / (6 \beta ^{2})) cos(2 \omega  \theta ).
+\]
+
+\begin{itemize}
+  \item At O($\varepsilon$$^{3}$): the forcing term is 2 c$_{2}$ cos($\omega$ $\theta$) y$_{2}$($\theta$) + c$_{3}$ cos$^{3}$($\omega$ $\theta$) + 2 $\beta$ $\omega$$_{2}$ cos($\omega$ $\theta$). Use cos($\omega$ $\theta$) cos(2 $\omega$ $\theta$) = $\tfrac{1}{2}$ [cos($\omega$ $\theta$) + cos(3 $\omega$ $\theta$)] and cos$^{3}$($\omega$ $\theta$) = $\tfrac{3}{4}$ cos($\omega$ $\theta$) + $\tfrac{1}{4}$ cos(3 $\omega$ $\theta$) to collect the resonant coefficient of cos($\omega$ $\theta$), which must vanish to avoid unbounded secular growth $\theta$ sin($\omega$ $\theta$):
+\end{itemize}
+
+\[
+  2 \beta  \omega _{2} + c_{2} [c_{2} / \beta ^{2} - c_{2} / (6 \beta ^{2})] + \tfrac{3}{4}  c_{3} = 0   ⟹   2 \beta  \omega _{2} = -[(5 / 6) c_{2}^{2} / \beta ^{2} + \tfrac{3}{4}  c_{3}].
+\]
+
+\begin{enumerate}
+  \item \emph{Eliminating the amplitude-dependent frequency shift.} For orbits of arbitrary finite amplitude $\varepsilon$ to keep the \emph{exact} same rational period (closing without precessing as $\varepsilon$ varies), $\omega$$_{2}$ must vanish identically: 10 c$_{2}$$^{2}$ + 9 $\beta$$^{2}$ c$_{3}$ = 0. Substitute c$_{2}$ = $\tfrac{1}{2}$ (1 $-$ $\beta$$^{2}$)($-$$\beta$$^{2}$) = $\tfrac{1}{2}$ $\beta$$^{2}$ ($\beta$$^{2}$ $-$ 1) and c$_{3}$ = (1/6)(1 $-$ $\beta$$^{2}$)($-$$\beta$$^{2}$)($-$1 $-$ $\beta$$^{2}$) = $-$(1/6) $\beta$$^{2}$ ($\beta$$^{2}$ $-$ 1)($\beta$$^{2}$ + 1):
+\end{enumerate}
+
+\[
+  10 \cdot  \tfrac{1}{4}  \beta ^{4} (\beta ^{2} - 1)^{2} - 9 \beta ^{2} \cdot  (1/6) \beta ^{2} (\beta ^{2} - 1)(\beta ^{2} + 1) = \tfrac{1}{2}  \beta ^{4} (\beta ^{2} - 1) [5 (\beta ^{2} - 1) - 3 (\beta ^{2} + 1)] = \beta ^{4} (\beta ^{2} - 1)(\beta ^{2} - 4) = 0.
+\]
+
+Because $\beta$ > 0, the sole real roots are $\beta$$^{2}$ = 1 ($\alpha$ = $-$2, Newton's inverse-square law f = $-$k/r$^{2}$) and $\beta$$^{2}$ = 4 ($\alpha$ = +1, Hooke's linear law f = $-$k r). Every other central power law precesses as soon as eccentricity is nonzero!
+
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  % SVG figure reference: ch10.bertrand_apsidal_angle
+  \fbox{\parbox{0.85\textwidth}{\centering\small Figure asset: \texttt{ch10.bertrand\_apsidal\_angle}}}
+  \caption{Newton's apsidal angle $\Delta$$\theta$ = 180$^\circ$ / $\sqrt$(3 + $\alpha$) plotted against force exponent $\alpha$ in f(r) = $-$k r\textasciicircum{}$\alpha$ (blue). Although every rational value of $\sqrt$(3 + $\alpha$) closes infinitesimally near a circle, Bertrand's third-order resonance condition $\beta$$^{4}$($\beta$$^{2}$ $-$ 1)($\beta$$^{2}$ $-$ 4) = 0 eliminates every law except $\alpha$ = $-$2 (Kepler, $\Delta$$\theta$ = 180$^\circ$) and $\alpha$ = +1 (Hooke, $\Delta$$\theta$ = 90$^\circ$), marked in red.}
+  \label{fig:10:bertrand-apsidal}
+\end{figure}
 
 \begin{sourcebox}{Proposition 45 for the power 2 4/243}
 The force as D\textasciicircum{}\{2 4/243\} inversely, D the distance; the apsidal angle from Proposition 45 with n $-$ 3 = $-$(2 + 4/243).
@@ -7206,6 +7267,72 @@ What fails to be elementary is inverting t($\theta$) = $-$(1/g) $\int$ v($\theta
 \texttt{worlds/book/PROJECTILE\_WITH\_DRAG.scene} and \texttt{worlds/book/ST\_PAULS\_AIR\_GLOBES.scene} represent quadratic drag via the cubic Rayleigh dissipation function R = (k/3)|$\mathbf{v}$|$^{3}$ (giving $-$$\partial$R/$\partial$$\mathbf{v}$ = $-$k|$\mathbf{v}$|$\mathbf{v}$) and step the coupled equations with classical fourth-order Runge--Kutta (\texttt{tools/book\_figures/part2\_motion\_runs.py}). In the vacuum check at 100 m/s over the spherical Earth, the +5.4 cm gain from altitude weakening of g ($\delta$g/g $\approx$ $-$2h/R) cancels the $-$5.4 cm horizontal restoring component ($-$g x/R) to within 7 $\mu$m---a clean illustration of why second-order spherical-Earth corrections cancel to leading order in flat-range checks at 45$^\circ$. Note also a subtle automatic-differentiation edge case: differentiating |$\mathbf{v}$| = $\sqrt$($\mathbf{v}$$\cdot$$\mathbf{v}$) via the chain rule divides by |$\mathbf{v}$| at $\mathbf{v}$ = 0 even though |$\mathbf{v}$|$^{3}$ is C$^{2}$ at the origin.
 
 \end{simnote}
+
+\section{Driven oscillators, resonance, and nonlinear frequency shifts}
+\label{sec:12:resonance-duffing}
+
+Every linear restoring force $-$k x near a stable equilibrium---a pendulum at small angle, a bridge span, a crystal atom, or a bound optical electron in Chapter 21---paired with linear viscous damping $-$$\gamma$ ẋ and periodic external forcing F$_{0}$ cos($\omega$ t) obeys the fundamental inhomogeneous second-order ODE
+
+\begin{equation}
+  m \ddot{x} + \gamma  \dot{x} + k x = F_{0} cos(\omega  t)   ⟹   \ddot{x} + (\omega _{0} / Q) \dot{x} + \omega _{0}^{2} x = (F_{0} / m) cos(\omega  t),
+  \label{eq:12:driven-osc}
+\end{equation}
+
+where $\omega$$_{0}$ = $\sqrt$(k / m) is the undamped natural frequency and Q = m $\omega$$_{0}$ / $\gamma$ is the dimensionless \emph{quality factor}.
+
+\begin{proof}[Exact steady-state resonance amplitude, phase lag, and Q-factor energy ratio]
+Promote (\ref{eq:12:driven-osc}) to the complex equation z̈ + ($\omega$$_{0}$ / Q) ż + $\omega$$_{0}$$^{2}$ z = (F$_{0}$ / m) e\textasciicircum{}\{i $\omega$ t\} with physical displacement x(t) = Re z(t). Trying the steady-state ansatz z(t) = Z$_{0}$ e\textasciicircum{}\{i $\omega$ t\} converts differentiation into multiplication by i $\omega$:
+
+[($\omega$$_{0}$$^{2}$ $-$ $\omega$$^{2}$) + i ($\omega$ $\omega$$_{0}$ / Q)] Z$_{0}$ = F$_{0}$ / m.
+
+Write the complex amplitude in polar form Z$_{0}$ = A($\omega$) e\textasciicircum{}\{$-$i $\delta$($\omega$)\} (so x(t) = A($\omega$) cos($\omega$ t $-$ $\delta$)). Taking the modulus and argument directly yields the exact steady-state \emph{amplitude magnification} and \emph{phase lag}:
+
+\begin{equation}
+  A(\omega ) = (F_{0} / m) / \sqrt ((\omega _{0}^{2} - \omega ^{2})^{2} + (\omega  \omega _{0} / Q)^{2}),   tan \delta (\omega ) = (\omega  \omega _{0} / Q) / (\omega _{0}^{2} - \omega ^{2}).
+  \label{eq:12:resonance-amp}
+\end{equation}
+
+Check three exact physical signatures of (\ref{eq:12:resonance-amp}):
+
+\begin{enumerate}
+  \item \emph{Phase crossover:} At low drive frequency ($\omega$ $\ll$ $\omega$$_{0}$), x moves in phase with the drive ($\delta$ $\to$ 0) with static deflection A$_{0}$ = F$_{0}$ / k. Exactly at $\omega$ = $\omega$$_{0}$, $\omega$$_{0}$$^{2}$ $-$ $\omega$$^{2}$ vanishes and the displacement lags the force by $\delta$ = $\pi$/2 (so velocity ẋ is strictly in phase with the drive, maximizing power absorption!), amplifying deflection by the exact factor A($\omega$$_{0}$) / A$_{0}$ = Q. Above resonance ($\omega$ $\gg$ $\omega$$_{0}$), inertia dominates and the oscillator moves out of phase ($\delta$ $\to$ $\pi$) with A $\propto$ $\omega$$^{-2}$.
+  \item \emph{Half-power bandwidth:} The time-averaged absorbed power equals $\langle$P$\rangle$ = $\langle$F$_{0}$ cos($\omega$ t) ẋ(t)$\rangle$ = $\tfrac{1}{2}$ F$_{0}$ $\omega$ A($\omega$) sin $\delta$ = $\tfrac{1}{2}$ (F$_{0}$$^{2}$ / (m $\omega$$_{0}$)) ($\omega$$^{2}$ $\omega$$_{0}$ / Q) / [($\omega$$_{0}$$^{2}$ $-$ $\omega$$^{2}$)$^{2}$ + ($\omega$ $\omega$$_{0}$ / Q)$^{2}$]. For high Q $\gg$ 1 near $\omega$ $\approx$ $\omega$$_{0}$ (writing $\omega$ $-$ $\omega$$_{0}$ = $\Delta$ and $\omega$$_{0}$$^{2}$ $-$ $\omega$$^{2}$ $\approx$ $-$2 $\omega$$_{0}$ $\Delta$), $\langle$P$\rangle$ drops to half its peak when 4 $\omega$$_{0}$$^{2}$ $\Delta$$^{2}$ = $\omega$$_{0}$$^{4}$ / Q$^{2}$, giving the full width at half maximum $\Delta$$\omega$\_FWHM = $\omega$$_{0}$ / Q.
+  \item \emph{Stored-to-dissipated energy definition of Q:} At $\omega$ = $\omega$$_{0}$, stored energy is E = $\tfrac{1}{2}$ k A$^{2}$ = $\tfrac{1}{2}$ m $\omega$$_{0}$$^{2}$ A$^{2}$ while energy dissipated per radian of oscillation is P\_diss / $\omega$$_{0}$ = ($\tfrac{1}{2}$ $\gamma$ $\omega$$_{0}$$^{2}$ A$^{2}$) / $\omega$$_{0}$ = $\tfrac{1}{2}$ $\gamma$ $\omega$$_{0}$ A$^{2}$, confirming Q = m $\omega$$_{0}$ / $\gamma$ = $\omega$$_{0}$ E / P\_diss = 2$\pi$ E / $\Delta$E\_cycle identically.
+\end{enumerate}
+
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  % SVG figure reference: ch12.resonance_amplitude_phase
+  \fbox{\parbox{0.85\textwidth}{\centering\small Figure asset: \texttt{ch12.resonance\_amplitude\_phase}}}
+  \caption{Linear driven damped harmonic magnification A($\omega$) / (F$_{0}$ / k) for quality factors Q = 1.5, 3.0, and 6.0 alongside the normalized phase lag 2 $\delta$($\omega$) / $\pi$ for Q = 3.0 (dotted), which passes cleanly through 1 ($\delta$ = 90$^\circ$) right at $\omega$ = $\omega$$_{0}$ while peak amplitude grows as Q and bandwidth narrows as $\omega$$_{0}$ / Q.}
+  \label{fig:12:resonance-q}
+\end{figure}
+
+Real springs, pendulums (sin $\theta$ $\approx$ $\theta$ $-$ $\theta$$^{3}$/6), and micro-mechanical resonators deviate from Hooke's law at finite amplitude. Adding the leading symmetric cubic nonlinearity produces the \emph{Duffing oscillator} (1918):
+
+\begin{equation}
+  \ddot{x} + (\omega _{0} / Q) \dot{x} + \omega _{0}^{2} x + \alpha  x^{3} = (F_{0} / m) cos(\omega  t),
+  \label{eq:12:duffing}
+\end{equation}
+
+where $\alpha$ > 0 models a \emph{hardening} spring and $\alpha$ < 0 a \emph{softening} spring (such as a pendulum, with $\alpha$ = $-$$\omega$$_{0}$$^{2}$ / 6). Substituting the fundamental harmonic x(t) $\approx$ A cos($\omega$ t $-$ $\delta$) into $\alpha$ x$^{3}$ and applying the trigonometric identity cos$^{3}$ $\varphi$ = $\tfrac{3}{4}$ cos $\varphi$ + $\tfrac{1}{4}$ cos(3 $\varphi$) yields an effective amplitude-dependent squared frequency $\omega$\_eff$^{2}$(A) = $\omega$$_{0}$$^{2}$ + $\tfrac{3}{4}$ $\alpha$ A$^{2}$ at the driving harmonic! Matching cosine and sine coefficients produces the exact first-order \emph{harmonic-balance} response relation:
+
+\begin{equation}
+  [(\omega _{0}^{2} + \tfrac{3}{4}  \alpha  A^{2} - \omega ^{2})^{2} + (\omega  \omega _{0} / Q)^{2}] A^{2} = (F_{0} / m)^{2}.
+  \label{eq:12:duffing-hb}
+\end{equation}
+
+Notice how (\ref{eq:12:duffing-hb}) bends the linear Lorentzian peak along the \emph{Duffing backbone curve} $\omega$\_res(A) = $\sqrt$($\omega$$_{0}$$^{2}$ + $\tfrac{3}{4}$ $\alpha$ A$^{2}$) $\approx$ $\omega$$_{0}$ [1 + (3 $\alpha$ / (8 $\omega$$_{0}$$^{2}$)) A$^{2}$]: for a hardening spring ($\alpha$ > 0) driven past a critical amplitude, the curve leans far enough to the right that three steady-state amplitudes coexist at the same drive frequency---two stable branches separated by an unstable middle branch, causing sudden \emph{jump bifurcations} and frequency-sweep hysteresis (Figure~\ref{fig:12:duffing-backbone}).
+
+\begin{figure}[htbp]
+  \centering
+  % SVG figure reference: ch12.duffing_backbone
+  \fbox{\parbox{0.85\textwidth}{\centering\small Figure asset: \texttt{ch12.duffing\_backbone}}}
+  \caption{Hardening Duffing frequency response ($\alpha$ = 0.12, Q = 6, F$_{0}$/m = 0.35, blue) computed from harmonic balance (\ref{eq:12:duffing-hb}) compared against the linear Lorentzian ($\alpha$ = 0, dotted) and the nonlinear backbone curve $\omega$\_res(A) = $\omega$$_{0}$ $\sqrt$(1 + $\tfrac{3}{4}$ $\alpha$ A$^{2}$) (red dashed). Past the fold frequency, sweeping drive upward carries the oscillator onto the upper branch until it jumps discontinuously downward; sweeping downward traces a distinct hysteresis loop.}
+  \label{fig:12:duffing-backbone}
+\end{figure}
 
 \section{Discretization, global error bounds, and stability}
 \label{sec:12:euler-method}
@@ -9822,6 +9949,39 @@ approach speed v & T (run) & T (eq. (\ref{eq:15:hertz-time})) & $\delta$\_m (run
 Duration matches equation (\ref{eq:15:hertz-time}) to 1 part in 10$^{8}$, and energy restitution equals 1 to 2 parts in 10$^{10}$.
 
 \end{simnote}
+
+\subsection{From discrete contact forces to the Cauchy stress tensor}
+\label{sec:15:cauchy-stress}
+
+Hertz's analysis replaced point contact by a continuous pressure distribution p(r) over a small patch; inside any continuous solid or fluid, neighbouring material elements transmit both normal pressures and tangential shear tractions across every internal cut plane. In 1822 Augustin-Louis Cauchy proved that the surface traction vector $\mathbf{t}$($\mathbf{x}$, $\mathbf{n}$) (force per unit area acting on the material behind a plane with outward unit normal $\mathbf{n}$) is a \emph{linear} function of $\mathbf{n}$ determined completely by nine components of a symmetric second-rank tensor---the \emph{Cauchy stress tensor} 𝛔($\mathbf{x}$).
+
+\begin{proof}[Cauchy's tetrahedron theorem and symmetry of the stress tensor]
+\begin{enumerate}
+  \item \emph{Linearity in the normal 𝐧 (Cauchy's tetrahedron).} Cut an infinitesimal right tetrahedron of side scale h out of a continuous body, bounded by three coordinate faces perpendicular to $-$$\mathbf{e}$$_{1}$, $-$$\mathbf{e}$$_{2}$, $-$$\mathbf{e}$$_{3}$ of areas dA$_{1}$, dA$_{2}$, dA$_{3}$ and an oblique face of area dA with outward unit normal $\mathbf{n}$ = (n$_{1}$, n$_{2}$, n$_{3}$). Elementary projection geometry gives dA\_j = n\_j dA (j = 1, 2, 3), while the tetrahedron volume scales as dV = $\tfrac{1}{3}$ h dA. Let $\mathbf{t}$\textasciicircum{}\{(j)\} = $-$$\mathbf{t}$($-$$\mathbf{e}$\_j) = ($\sigma$\_\{1j\}, $\sigma$\_\{2j\}, $\sigma$\_\{3j\}) be the traction vector on the j-th coordinate plane. Balancing linear momentum on the tetrahedron (body force density $\mathbf{b}$, acceleration $\mathbf{a}$) gives
+\end{enumerate}
+
+\[
+  \mathbf{t}(\mathbf{n}) dA - \sum _{j=1}^3 \mathbf{t}^{(j)} dA_j + \rho  (\mathbf{b} - \mathbf{a}) dV = 0.
+\]
+
+Divide every term by dA and take the limit h $\to$ 0: the volume term $\rho$ ($\mathbf{b}$ $-$ $\mathbf{a}$) (h / 3) vanishes as O(h), leaving the exact linear traction law
+
+\begin{equation}
+  t_i(\mathbf{n}) = \sum _{j=1}^3 \sigma _{ij} n_j   (\mathbf{t} = 𝛔 \mathbf{n}).
+  \label{eq:15:cauchy-traction}
+\end{equation}
+
+\begin{enumerate}
+  \item \emph{Symmetry σ\_\{ij\} = σ\_\{ji\} from local angular momentum balance.} Isolate an infinitesimal axis-aligned cube of side h and volume h$^{3}$ centred at $\mathbf{x}$. The shear stress $\sigma$\_\{yx\} acting on the +x and $-$x faces (area h$^{2}$, lever arm $\pm$h/2) exerts a couple +h$^{3}$ $\sigma$\_\{yx\} about the z axis, while the shear stress $\sigma$\_\{xy\} acting on the +y and $-$y faces exerts an opposing couple $-$h$^{3}$ $\sigma$\_\{xy\}. Because the rotational inertia of the cube scales as I \textasciitilde{} $\rho$ h$^{5}$, angular momentum balance reads
+\end{enumerate}
+
+\[
+  (\sigma _{yx} - \sigma _{xy}) h^{3} + O(h^{4}) = I \alpha _z = O(h^{5}).
+\]
+
+Dividing by h$^{3}$ and sending h $\to$ 0 forces $\sigma$\_\{yx\} = $\sigma$\_\{xy\}, and repeating about the x and y axes establishes $\sigma$\_\{ij\} = $\sigma$\_\{ji\} identically---reducing the nine stress components to six independent fields! Applying Gauss's divergence theorem to $\int$\_\{$\partial$$\Omega$\} $\sigma$\_\{ij\} n\_j dA = $\int$\_$\Omega$ ($\partial$$\sigma$\_\{ij\}/$\partial$x\_j) dV immediately turns Newton's second law into Cauchy's universal continuum equation of motion $\rho$ a\_i = $\partial$$\sigma$\_\{ij\}/$\partial$x\_j + $\rho$ b\_i---governing both the viscous fluids of Chapter 16 ($\sigma$\_\{ij\} = $-$p $\delta$\_\{ij\} + 2 $\mu$ S\_\{ij\}) and the elastic solids of Chapter 31 ($\sigma$\_\{ij\} = $\lambda$ ($\nabla$$\cdot$$\mathbf{u}$) $\delta$\_\{ij\} + 2 $\mu$ $\varepsilon$\_\{ij\}).
+
+\end{proof}
 
 Hertz's elastostatic derivation rests on a sharp separation of timescales: the impact duration T must greatly exceed the transit time $\tau$\_w = 2 R/c\_s required for longitudinal elastic waves (speed c\_s = $\sqrt$(E/$\rho$) $\approx$ 5960 m/s in steel\cite{crc-sound}) to equilibrate stresses across the sphere. Remarkably, the dimensionless ratio
 

@@ -98,6 +98,13 @@ and by equation {{num:eq:abs-interval}} the true value lies in [R − c/2, R + c
 
 The bound covers the error of reading the scale and no other. If the marks were ruled in the wrong places, the reading carries their error as well, and the least count does not show it. The same is true of an instrument that has drifted since it was made, or of an observer who took the reading at the wrong moment.
 
+In June 1710, when Newton and Francis Hauksbee dropped six mercury-filled glass globes 220 English feet (67.056 m) inside St Paul's Cathedral timed by a seconds pendulum read to quarters of a second (least count c = 0.25 s), every heavy globe was logged at "4", "4 −", or "4 +" seconds, whereas Galileo's free-fall law predicted 3.70 s.[@newton1726principia, bk. 2, prop. 40, schol., exper. 13] Propagating the reading interval t ∈ [4 − 0.125, 4 + 0.125] = [3.875, 4.125] s through g = 2 h / t² traps the inferred acceleration inside [7.88, 8.93] m/s²—far below London's 9.812 m/s² ({{ref:fig:least-count-enclosure}}). Because the true value sits outside the least-count enclosure, reading precision alone cannot blame the gap: the enclosure forces the physicist to look for a systematic error in the apparatus itself, which Newton traced to the hinged wooden trapdoor lagging behind the iron release wire.
+
+::: figure least-count-enclosure
+{{svg:pro2.least_count_enclosure}}
+Exact interval bounds on inferred g = 2 h / t² for Newton's 1710 St Paul's drop (h = 67.056 m, t = 4 s) as a function of timing least count c. At the cathedral's quarter-second least count (c = 0.25 s), the entire interval [7.88, 8.93] m/s² sits cleanly below London gravity 9.812 m/s² (dotted), proving that a systematic apparatus lag—not scale rounding—caused the 0.3 s excess.
+:::
+
 A printed figure has a least count of its own, one unit of its last digit. In 1818 Henry Kater printed the length of his seconds pendulum, found in twelve runs, to the hundred-thousandth of an inch: 39.13857 inches in the first run, 39.13822 in the second, and so on.[@kater1818pendulum] If each figure was rounded to its last digit, it stands for an enclosure of radius 0.000 005 inch. The runs differ from their mean by as much as 0.000 28 inch, more than fifty times that radius, so the rounding of the print hardly matters beside the scatter of the runs. The scatter is taken up in {{ref:sec:propagation}}.
 
 Eratosthenes' figures have no last digit to read a least count from. His angle is a whole fraction of a circle and his distance a round number of stadia; Heath calls the 5000 stadia "doubtless taken as a round figure".[@heath1913aristarchus, 339] Since the source does not say how either was rounded, an enclosure built on them has to rest on an assumption about the rounding, stated with it.

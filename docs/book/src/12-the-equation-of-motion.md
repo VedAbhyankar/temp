@@ -368,6 +368,49 @@ Speed versus time under quadratic drag. Blue: the 45° launch (100 m/s), attaini
 `worlds/book/PROJECTILE_WITH_DRAG.scene` and `worlds/book/ST_PAULS_AIR_GLOBES.scene` represent quadratic drag via the cubic Rayleigh dissipation function R = (k/3)|𝐯|³ (giving −∂R/∂𝐯 = −k|𝐯|𝐯) and step the coupled equations with classical fourth-order Runge–Kutta (`tools/book_figures/part2_motion_runs.py`). In the vacuum check at 100 m/s over the spherical Earth, the +5.4 cm gain from altitude weakening of g (δg/g ≈ −2h/R) cancels the −5.4 cm horizontal restoring component (−g x/R) to within 7 μm—a clean illustration of why second-order spherical-Earth corrections cancel to leading order in flat-range checks at 45°. Note also a subtle automatic-differentiation edge case: differentiating |𝐯| = √(𝐯·𝐯) via the chain rule divides by |𝐯| at 𝐯 = 0 even though |𝐯|³ is C² at the origin.
 :::
 
+## Driven oscillators, resonance, and nonlinear frequency shifts {#sec:resonance-duffing}
+
+Every linear restoring force −k x near a stable equilibrium—a pendulum at small angle, a bridge span, a crystal atom, or a bound optical electron in Chapter 21—paired with linear viscous damping −γ ẋ and periodic external forcing F₀ cos(ω t) obeys the fundamental inhomogeneous second-order ODE
+
+m ẍ + γ ẋ + k x = F₀ cos(ω t)   ⟹   ẍ + (ω₀ / Q) ẋ + ω₀² x = (F₀ / m) cos(ω t),  {#eq:driven-osc}
+
+where ω₀ = √(k / m) is the undamped natural frequency and Q = m ω₀ / γ is the dimensionless *quality factor*.
+
+::: proof Exact steady-state resonance amplitude, phase lag, and Q-factor energy ratio
+Promote {{num:eq:driven-osc}} to the complex equation z̈ + (ω₀ / Q) ż + ω₀² z = (F₀ / m) e^{i ω t} with physical displacement x(t) = Re z(t). Trying the steady-state ansatz z(t) = Z₀ e^{i ω t} converts differentiation into multiplication by i ω:
+
+[(ω₀² − ω²) + i (ω ω₀ / Q)] Z₀ = F₀ / m.
+
+Write the complex amplitude in polar form Z₀ = A(ω) e^{−i δ(ω)} (so x(t) = A(ω) cos(ω t − δ)). Taking the modulus and argument directly yields the exact steady-state *amplitude magnification* and *phase lag*:
+
+A(ω) = (F₀ / m) / √((ω₀² − ω²)² + (ω ω₀ / Q)²),   tan δ(ω) = (ω ω₀ / Q) / (ω₀² − ω²).  {#eq:resonance-amp}
+
+Check three exact physical signatures of {{num:eq:resonance-amp}}:
+1. *Phase crossover:* At low drive frequency (ω ≪ ω₀), x moves in phase with the drive (δ → 0) with static deflection A₀ = F₀ / k. Exactly at ω = ω₀, ω₀² − ω² vanishes and the displacement lags the force by δ = π/2 (so velocity ẋ is strictly in phase with the drive, maximizing power absorption!), amplifying deflection by the exact factor A(ω₀) / A₀ = Q. Above resonance (ω ≫ ω₀), inertia dominates and the oscillator moves out of phase (δ → π) with A ∝ ω⁻².
+2. *Half-power bandwidth:* The time-averaged absorbed power equals ⟨P⟩ = ⟨F₀ cos(ω t) ẋ(t)⟩ = ½ F₀ ω A(ω) sin δ = ½ (F₀² / (m ω₀)) (ω² ω₀ / Q) / [(ω₀² − ω²)² + (ω ω₀ / Q)²]. For high Q ≫ 1 near ω ≈ ω₀ (writing ω − ω₀ = Δ and ω₀² − ω² ≈ −2 ω₀ Δ), ⟨P⟩ drops to half its peak when 4 ω₀² Δ² = ω₀⁴ / Q², giving the full width at half maximum Δω_FWHM = ω₀ / Q.
+3. *Stored-to-dissipated energy definition of Q:* At ω = ω₀, stored energy is E = ½ k A² = ½ m ω₀² A² while energy dissipated per radian of oscillation is P_diss / ω₀ = (½ γ ω₀² A²) / ω₀ = ½ γ ω₀ A², confirming Q = m ω₀ / γ = ω₀ E / P_diss = 2π E / ΔE_cycle identically.
+:::
+
+::: figure resonance-q
+{{svg:ch12.resonance_amplitude_phase}}
+Linear driven damped harmonic magnification A(ω) / (F₀ / k) for quality factors Q = 1.5, 3.0, and 6.0 alongside the normalized phase lag 2 δ(ω) / π for Q = 3.0 (dotted), which passes cleanly through 1 (δ = 90°) right at ω = ω₀ while peak amplitude grows as Q and bandwidth narrows as ω₀ / Q.
+:::
+
+Real springs, pendulums (sin θ ≈ θ − θ³/6), and micro-mechanical resonators deviate from Hooke's law at finite amplitude. Adding the leading symmetric cubic nonlinearity produces the *Duffing oscillator* (1918):
+
+ẍ + (ω₀ / Q) ẋ + ω₀² x + α x³ = (F₀ / m) cos(ω t),  {#eq:duffing}
+
+where α > 0 models a *hardening* spring and α < 0 a *softening* spring (such as a pendulum, with α = −ω₀² / 6). Substituting the fundamental harmonic x(t) ≈ A cos(ω t − δ) into α x³ and applying the trigonometric identity cos³ φ = ¾ cos φ + ¼ cos(3 φ) yields an effective amplitude-dependent squared frequency ω_eff²(A) = ω₀² + ¾ α A² at the driving harmonic! Matching cosine and sine coefficients produces the exact first-order *harmonic-balance* response relation:
+
+[(ω₀² + ¾ α A² − ω²)² + (ω ω₀ / Q)²] A² = (F₀ / m)².  {#eq:duffing-hb}
+
+Notice how {{num:eq:duffing-hb}} bends the linear Lorentzian peak along the *Duffing backbone curve* ω_res(A) = √(ω₀² + ¾ α A²) ≈ ω₀ [1 + (3 α / (8 ω₀²)) A²]: for a hardening spring (α > 0) driven past a critical amplitude, the curve leans far enough to the right that three steady-state amplitudes coexist at the same drive frequency—two stable branches separated by an unstable middle branch, causing sudden *jump bifurcations* and frequency-sweep hysteresis ({{ref:fig:duffing-backbone}}).
+
+::: figure duffing-backbone
+{{svg:ch12.duffing_backbone}}
+Hardening Duffing frequency response (α = 0.12, Q = 6, F₀/m = 0.35, blue) computed from harmonic balance {{num:eq:duffing-hb}} compared against the linear Lorentzian (α = 0, dotted) and the nonlinear backbone curve ω_res(A) = ω₀ √(1 + ¾ α A²) (red dashed). Past the fold frequency, sweeping drive upward carries the oscillator onto the upper branch until it jumps discontinuously downward; sweeping downward traces a distinct hysteresis loop.
+:::
+
 ## Discretization, global error bounds, and stability {#sec:euler-method}
 
 When closed-form integration of d𝐳/dt = X(t, 𝐳) is unavailable, Euler's *Institutiones calculi integralis* (1768) supplies the prototype for every time-stepping scheme: freeze the tangent vector X(t_n, 𝐳_n) across a short step h and advance along the chord.[@euler1768institutiones, sec. II, chap. 7]

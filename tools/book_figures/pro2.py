@@ -259,3 +259,33 @@ def verdict():
     body.append(segment(frame.x(7.4), frame.y(0.5), frame.x(7.95), frame.y(0.5), "fail", 1.6))
     body.append(text(frame.x(7.35), frame.y(0.5) + 4, f"two scales, {scale_gap:.0f} →", "end", "fail", 10))
     return svg(560, 140, "The verdict on a difference, in standard uncertainties", "".join(body))
+
+
+def least_count_enclosure():
+    """Plot exact interval bounds on inferred g = 2 h / t^2 for St Paul's 220-ft drop vs timing least count c."""
+    from book_figures._late_plots import SERIES, plot_curves
+
+    h_m = 220.0 * 0.3048  # 67.056 m exact
+    t_meas = 4.0  # Newton's St Paul's reading (s)
+    g_true = 9.8118  # London standard gravity (m/s^2)
+    pts_lo, pts_hi, pts_true = [], [], []
+    for i in range(120):
+        c = 0.02 + 0.58 * i / 119.0  # least count from 0.02 s to 0.60 s
+        t_lo = t_meas - 0.5 * c
+        t_hi = t_meas + 0.5 * c
+        pts_lo.append((c, 2.0 * h_m / (t_hi * t_hi)))
+        pts_hi.append((c, 2.0 * h_m / (t_lo * t_lo)))
+        pts_true.append((c, g_true))
+    return plot_curves(
+        "pro2-least-count-enclosure",
+        "Interval enclosure on g = 2 h / t² (h = 67.056 m, t = 4 s) vs timing least count c",
+        "pendulum timing least count c (s)",
+        "inferred acceleration g (m/s²)",
+        [
+            ("Upper bound 2 h / (t − c/2)²", pts_hi, SERIES[0], None),
+            ("Lower bound 2 h / (t + c/2)²", pts_lo, SERIES[2], "4 3"),
+            ("London gravity g = 9.812 m/s²", pts_true, SERIES[1], "2 2"),
+        ],
+        x_bounds=(0.0, 0.60),
+        y_bounds=(7.0, 10.5),
+    )

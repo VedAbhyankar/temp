@@ -521,3 +521,83 @@ from book_figures.part2_motion import (  # noqa: E402
     euler_halving,
     moving_and_fixed_axes,
 )
+
+
+def resonance_amplitude_phase() -> str:
+    """Plot linear driven damped harmonic resonance magnification A(ω)/A_0 across Q = 1.5, 3, 6 and phase lag δ(ω)."""
+    from book_figures._late_plots import SERIES, plot_curves
+
+    def amp(r: float, q: float) -> float:
+        return 1.0 / math.sqrt((1.0 - r * r) ** 2 + (r / q) ** 2)
+
+    pts_q15, pts_q3, pts_q6, pts_phase = [], [], [], []
+    for i in range(180):
+        r = 0.05 + 2.15 * i / 179.0
+        pts_q15.append((r, amp(r, 1.5)))
+        pts_q3.append((r, amp(r, 3.0)))
+        pts_q6.append((r, amp(r, 6.0)))
+        # Scale phase lag delta / (pi/2) * 3 so 90 deg at r=1 aligns cleanly on right visual reference
+        delta = math.atan2(r / 3.0, 1.0 - r * r)
+        pts_phase.append((r, 2.0 * delta / math.pi))
+    return plot_curves(
+        "ch12-resonance-q",
+        "Driven damped oscillator magnification A(ω)/(F₀/k) and normalized phase lag 2δ/π",
+        "frequency ratio ω / ω₀",
+        "magnification A/A₀  or  2δ/π",
+        [
+            ("Q = 6.0 (sharp resonance, Δω = ω₀/6)", pts_q6, SERIES[0], None),
+            ("Q = 3.0 (moderate damping)", pts_q3, SERIES[2], None),
+            ("Q = 1.5 (heavy damping)", pts_q15, SERIES[6], "4 3"),
+            ("Phase lag 2δ/π for Q = 3 (crosses 1 at ω = ω₀)", pts_phase, SERIES[1], "2 2"),
+        ],
+        x_bounds=(0.0, 2.2),
+        y_bounds=(0.0, 6.4),
+    )
+
+
+def duffing_backbone() -> str:
+    """Plot hardening Duffing oscillator frequency-response curve and backbone ω_res(A) via harmonic balance."""
+    from book_figures._late_plots import SERIES, plot_curves
+
+    # Harmonic balance: [(1 + 3/4 alpha A^2 - r^2)^2 + (r / Q)^2] A^2 = f^2
+    # Solve for r^2 given amplitude A along the upper & lower frequency branches (alpha = 0.12, Q = 6.0, f = 0.35)
+    alpha = 0.12
+    q_val = 6.0
+    f_amp = 0.35
+    left_branch, right_branch, backbone, lin_pts = [], [], [], []
+    a_max = f_amp * q_val * 1.02
+    for i in range(1, 240):
+        a = a_max * i / 240.0
+        w_eff2 = 1.0 + 0.75 * alpha * a * a
+        backbone.append((math.sqrt(w_eff2), a))
+        # Quadratic in x = r^2: x^2 + (1/Q^2 - 2 w_eff2) x + (w_eff2^2 - (f/a)^2) = 0
+        b_coef = 1.0 / (q_val * q_val) - 2.0 * w_eff2
+        c_coef = w_eff2 * w_eff2 - (f_amp / a) ** 2
+        disc = b_coef * b_coef - 4.0 * c_coef
+        if disc >= 0.0:
+            sq = math.sqrt(disc)
+            r2_lo = 0.5 * (-b_coef - sq)
+            r2_hi = 0.5 * (-b_coef + sq)
+            if r2_lo > 0.04:
+                left_branch.append((math.sqrt(r2_lo), a))
+            if r2_hi > 0.04 and math.sqrt(r2_hi) <= 1.75:
+                right_branch.append((math.sqrt(r2_hi), a))
+    # Combine left_branch (ascending A) + reversed right_branch (descending A) into one continuous curve
+    duff_curve = left_branch + list(reversed(right_branch))
+    for i in range(180):
+        r = 0.40 + 1.35 * i / 179.0
+        a_lin = f_amp / math.sqrt((1.0 - r * r) ** 2 + (r / q_val) ** 2)
+        lin_pts.append((r, a_lin))
+    return plot_curves(
+        "ch12-duffing-backbone",
+        "Hardening Duffing resonance (α = 0.12, Q = 6, f = 0.35): bent fold vs linear Lorentzian",
+        "drive frequency ratio ω / ω₀",
+        "steady-state amplitude A",
+        [
+            ("Duffing response (overhanging hysteresis fold)", duff_curve, SERIES[0], None),
+            ("Backbone curve ω_res(A) = ω₀ √(1 + ¾ α A²)", backbone, SERIES[1], "4 3"),
+            ("Linear oscillator (α = 0)", lin_pts, SERIES[6], "2 2"),
+        ],
+        x_bounds=(0.4, 1.75),
+        y_bounds=(0.0, 2.3),
+    )
