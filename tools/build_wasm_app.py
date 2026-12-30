@@ -23,6 +23,7 @@ CURATED_EXAMPLES = [
     ("Flagship: Seismic Granite P & S Waves", "worlds/flagships/SEISMIC_GRANITE_PS_WAVES.scene"),
     ("Flagship: 3D Drude Maxwell Waveguide", "worlds/flagships/PHOTONIC_DRUDE_WAVEGUIDE_3D.scene"),
     ("Flagship: 3D Orbital Slingshot", "worlds/flagships/ORBITAL_SLINGSHOT_AND_1PN_BEND.scene"),
+    ("Frontier: Two-Field Three-Body Nonlinear Chaos", "worlds/frontier/EMERGENT_TWO_FIELD_THREE_BODY_CHAOS.scene"),
     ("Frontier: Henon-Heiles Hamiltonian Chaos", "worlds/frontier/FRONTIER_HENON_HEILES_CHAOS.scene"),
     ("Frontier: Kapitza Inverted Pendulum", "worlds/frontier/FRONTIER_KAPITZA_INVERTED_PENDULUM.scene"),
     ("Frontier: Lorenz 1963 Strange Attractor", "worlds/frontier/FRONTIER_LORENZ_ATTRACTOR.scene"),

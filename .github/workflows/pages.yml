@@ -27,11 +27,16 @@ jobs:
           python -m pip wheel --no-deps --no-build-isolation -w dist/ .
           python3 tools/build_wasm_app.py
           python3 tools/build_docs.py
-          mkdir -p _site/site _site/book _site/wasm
-          cp -r docs/site/* _site/site/
-          cp -r docs/book/* _site/book/
-          cp -r web/wasm/* _site/wasm/
-          printf '<!doctype html><meta http-equiv="refresh" content="0; url=site/index.html"><a href="site/index.html">Physics Engine Docs</a>\n' > _site/index.html
+          mkdir -p _site/docs/site _site/docs/book _site/docs/lab/guide _site/docs/assets _site/docs/language _site/docs/project _site/web/wasm
+          cp -r docs/site/* _site/docs/site/
+          cp -r docs/book/* _site/docs/book/
+          cp -r docs/lab/guide/* _site/docs/lab/guide/
+          cp -r docs/assets/* _site/docs/assets/
+          cp -r docs/language/* _site/docs/language/
+          cp -r docs/project/* _site/docs/project/
+          cp -r web/wasm/* _site/web/wasm/
+          touch _site/.nojekyll
+          printf '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=docs/site/index.html"><title>Physics Engine From Scratch</title></head><body><p>Redirecting to <a href="docs/site/index.html">Documentation Portal</a> &middot; <a href="docs/site/tour.html">Interactive Tour</a> &middot; <a href="docs/book/index.html">42-Chapter Monograph</a> &middot; <a href="web/wasm/index.html">Browser WASM Studio</a></p></body></html>\n' > _site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
