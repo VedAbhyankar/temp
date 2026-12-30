@@ -483,6 +483,18 @@ The sole non-zero components are D_{rz} = D_{zr} = ½ du/dr = −Δp r/(4 μ L),
 Writing f^{n+1} = f^n * p_B as discrete convolution with the two-point Bernoulli kernel p_B(0) = 1 − C, p_B(1) = C, cumulants add identically under convolution: the zeroth cumulant (mass) is invariant, the first cumulant (mean) advances by C, and the second cumulant (variance) advances by C(1 − C). Higher-order spatial derivatives in the modified equation alter only the third and higher cumulants (skewness and kurtosis), leaving the second moment exact!
 :::
 
+::: problem taylor-green-decay derivation
+(★★) Consider the two-dimensional incompressible Taylor–Green vortex on a periodic square [0, 2π/k]²: u(x, y, t) = −U cos(k x) sin(k y) F(t), v(x, y, t) = +U sin(k x) cos(k y) F(t), with F(0) = 1. Verify ∇ · 𝐯 = 0 identically, compute the convective term (𝐯 · ∇) 𝐯 and the corresponding pressure field p(x, y, t) = −¼ ρ U² (cos(2 k x) + cos(2 k y)) F(t)² that balances it, and prove from the Navier–Stokes equation that F(t) = exp(−2 ν k² t) while total kinetic energy decays as E(t) = E(0) exp(−4 ν k² t).
+::: shows
+Direct differentiation gives ∂u/∂x + ∂v/∂y = 0 and u ∂u/∂x + v ∂u/∂y = −½ k U² sin(2 k x) F² = −(1/ρ) ∂p/∂x (and symmetrically for y), so convection and pressure cancel identically. What remains is ∂_t 𝐯 = ν ∇²𝐯 = −2 ν k² 𝐯, giving F(t) = exp(−2 ν k² t) and E(t) ∝ F(t)² = exp(−4 ν k² t).
+:::
+
+::: problem smagorinsky-cutoff estimate
+(★★) In isotropic three-dimensional turbulence with Kolmogorov spectrum {{num:eq:kolmogorov}} (C_K ≈ 1.5), show by integrating S_rms² = 2 ∫_0^{k_c} k² E(k) dk up to the grid cutoff wavenumber k_c = π / Δ that the resolved mean-square strain rate scales as S_rms² = (3/2) C_K ε^{2/3} (π / Δ)^{4/3}. Equating the Smagorinsky subgrid dissipation ε = (C_s Δ)² S_rms³ to the cascade flux ε, derive Lilly's theoretical value C_s = (1 / π) (2 / (3 C_K))^{3/4} ≈ 0.17.
+::: shows
+Integrating 2 C_K ε^{2/3} ∫_0^{k_c} k^{1/3} dk gives (3/2) C_K ε^{2/3} (π / Δ)^{4/3}. Taking the 3/2 power yields S_rms³ = ((3/2) C_K)^{3/2} ε (π / Δ)². Substituting into ε = (C_s Δ)² S_rms³ cancels ε and Δ², leaving (C_s π)² ((3/2) C_K)^{3/2} = 1, hence C_s = (1 / π) (2 / (3 C_K))^{3/4} = 0.173.
+:::
+
 ## Notes and references
 
 - Evangelista Torricelli, *Opera geometrica* (1644), *De motu gravium*, Book II [@torricelli1644opera]; Isaac Newton, *Principia*, Book II, Prop. 36 [@newton1729].

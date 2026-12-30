@@ -162,6 +162,11 @@ Setting the 2 × 2 determinant to zero expands directly to
 whose two roots v_{f,s}² = (ω/k)² yield {{num:eq:magnetosonic}} identically. Notice that for propagation perpendicular to the field (θ = π/2), the slow mode stalls (v_s = 0) while the fast mode combines gas and magnetic pressures in quadrature: v_f = √(c_s² + v_A²).
 :::
 
+::: figure mhd-friedrichs-applet
+{{applet:ch39.mhd_waves}}
+Interactive MHD Friedrichs phase-speed polar diagram. Sweep the acoustic-to-Alfvén ratio c_s / v_A (and plasma beta β_p = (2/γ)(c_s/v_A)²) and propagation angle θ relative to B₀ to inspect all three ideal MHD branches—fast magnetosonic v_f(θ) (blue), shear Alfvén v_A |cos θ| (green dashed), and slow magnetosonic v_s(θ) (pink)—verifying v_s ≤ v_A |cos θ| ≤ v_f across every direction.
+:::
+
 ::: example ch39-ex2 Solar corona Alfvén speed, plasma beta, and frozen-in magnetic Reynolds number
 In a typical active solar coronal loop, hydrogen proton density is n₀ = 10¹⁵ m⁻³ (mass density ρ₀ = n₀ m_p = 1.673 × 10⁻¹² kg/m³), temperature is T = 2 × 10⁶ K (two-species thermal pressure p₀ = 2 n₀ k_B T = 5.52 × 10⁻² Pa, sound speed c_s = √(γ p₀ / ρ₀) = 235 km/s for γ = 5/3), and magnetic field strength is B₀ = 5 × 10⁻³ T (50 gauss).
 

@@ -549,6 +549,18 @@ Include thermal conduction κ and shear viscosity μ in the linearized compressi
 A thin elastic rod of density ρ, Young's modulus E, and cross-sectional area A extends along the x axis with free lateral surfaces (σ_{yy} = σ_{zz} = 0). Starting from the isotropic Hooke's law {{num:eq:hooke-iso}}, eliminate the transverse strains ε_{yy} = ε_{zz} = −ν ε_{xx} to prove σ_{xx} = E ∂u_x/∂x and derive the thin-rod longitudinal wave speed c_rod = √(E / ρ). Explain why c_rod < c_L whenever ν ≠ 0.
 :::
 
+::: problem ch30-p5 derivation
+Starting from the exact monatomic chain dispersion relation {{num:eq:lattice-dispersion}}, ω(k) = 2 √(κ / m) |sin(k a / 2)|, compute both the phase velocity v_p(k) = ω / k and group velocity v_g(k) = dω / dk across the first Brillouin zone k ∈ (0, π / a]. Find the exact shortest wavelength λ / a at which the continuum wave equation's frequency error 1 − v_p / c_s stays below 1%, and compare against the asymptotic bound (π² / 6)(a / λ)².
+::: shows
+Setting sin(x)/x = 0.99 gives x = k a / 2 = 0.2454 rad, so λ / a = π / x = 12.8 lattice spacings. The leading bound (π²/6)(a/λ)² = 0.01 yields λ / a = π / √0.06 = 12.83—matching to 0.2%. At the zone edge k = π/a (λ = 2 a), v_p = (2/π) c_s = 0.637 c_s while v_g = 0 identically.
+:::
+
+::: problem ch30-p6 derivation
+To couple an ultrasound transducer (impedance Z₁) cleanly into biological tissue (impedance Z₂), engineers bond a quarter-wave matching layer of thickness d = λ_m / 4 and acoustic impedance Z_m between them. By enforcing continuity of pressure and particle velocity across both interfaces (x = 0 and x = d) for a harmonic wave of wavenumber k_m = π / (2 d), prove that total reflection vanishes identically (R_I = 0, T_I = 1) when Z_m = √(Z₁ Z₂).
+::: shows
+Because exp(±i k_m d) = ±i, the transfer matrix across the quarter-wave layer exchanges pressure and Z_m u: p(0) = −i Z_m u(d) and u(0) = −(i / Z_m) p(d). With outgoing wave u(d) = p(d)/Z₂ in medium 2, the input impedance seen at x = 0 is Z_in = p(0)/u(0) = Z_m² / Z₂; setting Z_in = Z₁ yields Z_m = √(Z₁ Z₂) with zero reflection.
+:::
+
 ## Notes and references
 
 - I. Newton, *Philosophiae Naturalis Principia Mathematica* (1687), Book II, Props. 47–50.

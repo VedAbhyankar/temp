@@ -441,10 +441,10 @@ Comparing p against the formal order p_formal of the method (for instance p_form
 
 GCI_fine = F_s |ε_{21}| / (r^p − 1).  {#eq:gci}
 
-When combined in quadrature with parameter uncertainty u_input and experimental measurement uncertainty u_data (Appendix C), GCI_fine completes the formal validation budget u_val = √(u_num² + u_input² + u_data²), certifying whether a simulation agrees with experiment cleanly or reveals missing physics.
+When combined in quadrature with parameter uncertainty u_input and experimental measurement uncertainty u_data (Appendix C), GCI_fine completes the formal validation budget u_val = √(u_num² + u_input² + u_data²), certifying whether a simulation agrees with experiment cleanly or reveals missing physics. The same three-level convergence verification governs unstructured boundary-fitted discretizations—such as 2D Bowyer–Watson Delaunay P1 finite elements (solving weak Galerkin systems K u = f on arbitrary curved domains with expected H¹ error O(h) and L² error O(h²))—as well as native accelerated targets (ISO C99 + OpenMP, Metal, CUDA, and MPI halo-exchange codegen), where differential checks against the pure-Python solver verify bit-level or roundoff-level parity before any high-throughput sweep is trusted.
 
 ::: sim
-Automated three-level refinement, observed-order extraction {{ref:eq:observed-order}}, Roache GCI {{ref:eq:gci}}, energy/invariant drift checks, and standalone HTML/JSON V&V certificate generation live in `simulation/api/engineering.py` (`certify_scene`, `benchmark_solvers(vv20=True)`).
+Automated three-level refinement, observed-order extraction {{ref:eq:observed-order}}, Roache GCI {{ref:eq:gci}}, energy/invariant drift checks, differential Python-vs-C/GPU parity checks, and standalone HTML/JSON V&V certificate generation live in `simulation/api/engineering.py` (`certify_scene`, `benchmark_solvers(vv20=True)`, `compare_python_vs_c`); pure-Python unstructured Delaunay P1 finite elements live in `simulation/solvers/fem2d.py` (`DelaunayMesh2D`, `FEMSolver2D`, `fem_domain`), and GPU/cluster emitters (Metal, CUDA, MPI) live in `simulation/language/codegen/pde_gpu_emitter.py`.
 :::
 
 ## Conclusion {-}

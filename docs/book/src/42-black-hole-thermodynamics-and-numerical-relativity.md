@@ -125,6 +125,11 @@ Evaluating A(r_AH) = 4π (M / 2)² (1 + 1)⁴ = 16π M² recovers the exact Schw
 Brill–Lindquist initial data for a Schwarzschild black hole in isotropic coordinates (G = c = M = 1, apparent horizon throat at r_AH = 0.5 M): conformal factor χ = ψ⁻⁴ = (1 + M/(2 r))⁻⁴ (blue), moving-puncture pre-collapsed lapse α = ψ⁻² (green, remaining strictly positive and smooth across the horizon while collapsing cleanly to zero at the puncture r = 0), and the static Schwarzschild lapse |(1 − M/(2r))/(1 + M/(2r))| (red dashed, vanishing sharply at the horizon).
 :::
 
+::: figure hawking-bssn-applet
+{{applet:ch42.hawking_bssn}}
+Interactive Schwarzschild thermodynamics and BSSN lapse explorer. Step black-hole mass from primordial 10¹² kg micro-holes through solar and LIGO remnants up to M87* to track Hawking temperature T_H against the 2.725 K cosmic microwave background, Bekenstein–Hawking entropy S_BH, and evaporation time τ_evap, while switching between pre-collapsed, 1+log trumpet, and static Schwarzschild lapse profiles across the apparent horizon throat r_AH = 0.5 M.
+:::
+
 ::: example ch42-ex2 Verifying Hawking's area theorem on GW150914
 In September 2015, LIGO observed the merger of two black holes with initial masses M₁ ≈ 35.6 M_⊙ (dimensionless spin χ₁ ≈ 0.3) and M₂ ≈ 30.6 M_⊙ (χ₂ ≈ −0.4), leaving a remnant Kerr black hole of final mass M_f ≈ 63.1 M_⊙ and dimensionless spin χ_f = c J_f / (G M_f²) ≈ 0.69. Approximately ΔM = (35.6 + 30.6 − 63.1) M_⊙ = 3.1 M_⊙ radiated away as gravitational waves in under 0.2 s—briefly outshining the combined electromagnetic luminosity of all stars in the observable universe.
 

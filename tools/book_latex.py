@@ -232,6 +232,31 @@ def format_citations(match: re.Match[str]) -> str:
     return r"\cite{" + ",".join(keys) + "}"
 
 
+def normalize_slug(raw: str) -> str:
+    """Normalize chapter/prologue/interlude identifiers to canonical Volume I label prefixes."""
+    s = raw.strip()
+    low = s.lower()
+    if low in {"p1", "prologue-1"} or low.startswith("prologue-1-"):
+        return "P1"
+    if low in {"p2", "prologue-2"} or low.startswith("prologue-2-"):
+        return "P2"
+    if low in {"ia", "interlude-a"} or low.startswith("interlude-a-"):
+        return "IA"
+    if low in {"ib", "interlude-b"} or low.startswith("interlude-b-"):
+        return "IB"
+    if low in {"ic", "interlude-c"} or low.startswith("interlude-c-"):
+        return "IC"
+    if low in {"id", "interlude-d"} or low.startswith("interlude-d-"):
+        return "ID"
+    head = s.split("-", 1)[0]
+    if head.isdigit():
+        return f"{int(head):02d}"
+    return head
+
+
+VOLUME_I_SLUGS = {normalize_slug(Path(f).stem) for _, files in VOLUME_I_PARTS for f in files}
+
+
 def format_ref(match: re.Match[str], slug: str) -> str:
     """Turn book cross-reference directives into LaTeX references."""
     kind, target = match.group(1), match.group(2).strip()
@@ -239,15 +264,24 @@ def format_ref(match: re.Match[str], slug: str) -> str:
         prefix, name = target.split(":", 1)
     else:
         prefix, name = "eq", target
-    label = f"{prefix}:{name}" if "/" in name else f"{prefix}:{slug}:{name}"
     if prefix == "ch":
-        return f"Chapter~\\ref{{ch:{name}}}"
+        target_slug = normalize_slug(name)
+        if target_slug in VOLUME_I_SLUGS:
+            return f"Chapter~\\ref{{ch:{target_slug}}}"
+        return f"Chapter~{tex_escape(name)}"
+    if "/" in name:
+        ref_ch, ref_id = name.split("/", 1)
+        label = f"{prefix}:{normalize_slug(ref_ch)}:{ref_id}"
+    else:
+        label = f"{prefix}:{slug}:{name}"
     if prefix == "eq":
         return f"(\\ref{{{label}}})" if kind == "num" else f"Equation~(\\ref{{{label}}})"
     if prefix == "fig":
         return f"Figure~\\ref{{{label}}}"
     if prefix == "sec":
         return f"Section~\\ref{{{label}}}"
+    if prefix == "ex":
+        return f"Example~\\ref{{{label}}}"
     return f"\\ref{{{label}}}"
 
 
@@ -355,7 +389,7 @@ def is_display_equation(para: str) -> tuple[str, str | None] | None:
 
 def convert_chapter(path: Path) -> str:
     """Convert one Markdown chapter file into a LaTeX chapter string."""
-    slug = path.stem.split("-", 1)[0]
+    slug = normalize_slug(path.stem)
     lines = path.read_text(encoding="utf-8").splitlines()
     out: list[str] = []
     i = 0
@@ -458,8 +492,11 @@ def convert_chapter(path: Path) -> str:
             elif kind == "example":
                 block_stack.append("workedexample")
                 parts = arg.split(None, 1)
+                ex_id = parts[0] if parts else ""
                 title = parts[1] if len(parts) > 1 else arg
                 out.append(r"\begin{workedexample}[" + render_inline(title, slug) + "]")
+                if ex_id:
+                    out.append(f"\\label{{ex:{slug}:{ex_id}}}")
             elif kind == "problem":
                 block_stack.append("problem")
                 out.append(r"\begin{problem}")
@@ -724,6 +761,11 @@ def verify_tex(tex: str, bib: str) -> list[str]:
     missing_cites = sorted(cited_keys - bib_keys)
     if missing_cites:
         errors.append(f"citations missing from volume1.bib: {', '.join(missing_cites[:10])}")
+    labels = set(re.findall(r"\\label\{([^}]+)\}", tex))
+    refs = set(re.findall(r"\\(?:eq)?ref\{([^}]+)\}", tex))
+    missing_refs = sorted(refs - labels)
+    if missing_refs:
+        errors.append(f"undefined LaTeX \\ref targets: {', '.join(missing_refs[:10])}")
     return errors
 
 
