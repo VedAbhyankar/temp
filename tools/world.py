@@ -13,6 +13,7 @@
     world.py principles FILE       the principles report of the world's action
     world.py phase FILE [--out PATH] [--pairs NAME ...]  the directed phase diagram: a (q, p) panel for each degree of freedom
     world.py exec FILE [--out DIR] [--no-video] [--audio]  compile, solve, and write solution.json, CSV, phase.svg, player.html, and MP4
+    world.py ask PROMPT [--backend mlx|hf] [--out DIR] [--exec]  invoke the .scene AI model with compiler self-repair
 
 Each command is the module tools/scene_tools/COMMAND.py. Exit status: 0 done, 1 an error in a program, 2 the compiler
 failed or the command line is wrong.
@@ -28,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-COMMANDS = ("build", "lint", "link", "run", "fmt", "stage", "pin", "open", "render", "theory", "principles", "phase", "exec")
+COMMANDS = ("build", "lint", "link", "run", "fmt", "stage", "pin", "open", "render", "theory", "principles", "phase", "exec", "ask")
 
 
 def main(argv=None) -> int:

@@ -31,7 +31,7 @@ TABLES_DIR = ROOT / "simulation" / "language" / "tables"
 
 NAV_ITEMS = (
     ("index.html", "Overview"),
-    ("codebase.html", "Codebase"),
+    ("codebase.html", "Project Explorer"),
     ("mathematics.html", "Mathematics"),
     ("physics.html", "Physics"),
     ("simulation.html", "Simulation"),

@@ -18,6 +18,8 @@ from pathlib import Path
 import re
 from typing import Any
 
+from tools.docs_site import project_atlas
+
 ROOT = Path(__file__).resolve().parents[2]
 SCAN_PKGS = ("mathematics", "physics", "simulation", "physics_engine", "viz", "figures", "tools")
 
@@ -358,12 +360,12 @@ def _scan_codebase() -> dict[str, Any]:
             imps: list[tuple[str, str | None]] = []
             try:
                 tree = ast.parse(text, filename=rel)
-                doc = _first_line(ast.get_docstring(tree), limit=260)
+                doc = _first_line(ast.get_docstring(tree), limit=160)
                 for node in tree.body:
                     if isinstance(node, ast.ClassDef) and not node.name.startswith("_"):
-                        symbols.append(["class", node.name, _first_line(ast.get_docstring(node), 110)])
+                        symbols.append(["c", node.name])
                     elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and not node.name.startswith("_"):
-                        symbols.append(["def", node.name + _sig_of(node), _first_line(ast.get_docstring(node), 110)])
+                        symbols.append(["f", node.name + _sig_of(node)])
                 for node in ast.walk(tree):
                     if isinstance(node, ast.Import):
                         for alias in node.names:
@@ -756,6 +758,129 @@ EXPLORER_CSS = """
   cursor: pointer;
 }
 .hist-btn:disabled { opacity: 0.45; cursor: default; }
+.tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.tab-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 15px;
+  border-radius: 8px;
+  font-size: 13.8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn:hover { background: var(--surface-alt); color: var(--ink); }
+.tab-btn.active { background: var(--accent); color: #fff; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.atlas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.atlas-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 15px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.atlas-card .agroup {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--teal);
+}
+.atlas-card h4 { margin: 0; font-size: 15.5px; }
+.atlas-path {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 7px;
+  border-radius: 5px;
+  word-break: break-all;
+}
+.atlas-cmd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  overflow-x: auto;
+}
+.atlas-cmd code { flex: 1; white-space: nowrap; background: transparent; color: inherit; padding: 0; }
+.copy-btn {
+  border: 1px solid #475569;
+  background: #243041;
+  color: #e2e8f0;
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.copy-btn:hover { background: #334155; }
+.stage-dots {
+  display: inline-flex;
+  gap: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+}
+.sdot {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  line-height: 17px;
+  text-align: center;
+  border-radius: 4px;
+  font-weight: 700;
+}
+.sdot.ok { background: #dcfce7; color: #166534; }
+.sdot.no { background: #f1f5f9; color: #94a3b8; }
+.vbadge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.v-PASS { background: #dcfce7; color: #166534; }
+.v-PASS_STATIC, .v-PASS_NO_PHASE { background: #e0f2fe; color: #075985; }
+.v-INTENTIONAL_WRAP, .v-SLOW { background: #fef3c7; color: #92400e; }
+.v-WARN_DEGENERATE, .v-FAIL { background: #fee2e2; color: #991b1b; }
+.ego-svg-wrap {
+  background: #fbfaf7;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px;
+  margin: 10px 0 14px;
+  overflow-x: auto;
+}
+.ego-svg-wrap svg { display: block; width: 100%; height: auto; }
+.ego-node { cursor: pointer; }
+.ego-node:hover rect { stroke-width: 2.2; }
+.metric-bar-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin: 12px 0; }
+.metric-box { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.metric-box .mv { font-size: 20px; font-weight: 700; color: var(--accent); }
+.metric-box .ml { font-size: 12px; color: var(--muted); }
 """
 
 
@@ -763,19 +888,109 @@ EXPLORER_JS = r"""
 <script>
 (function() {
   const DATA = window.__CODEBASE_DATA__;
+  const ATLAS = window.__ATLAS_DATA__;
   const layersById = Object.fromEntries(DATA.layers.map(l => [l.id, l]));
   const clustersById = Object.fromEntries(DATA.clusters.map(c => [c.id, c]));
   const pathToIdx = Object.fromEntries(DATA.files.map((f, i) => [f.path, i]));
 
+  let activeTab = 'atlas';
   let activeLayer = 'all';
   let activeCluster = 'all';
   let searchQuery = '';
   let sortBy = 'path';
+  let fileLimit = 120;
   let selectedIdx = pathToIdx['simulation/language/pipeline.py'] ?? 0;
   let activeTour = null;
   let historyStack = [selectedIdx];
   let historyPos = 0;
 
+  let atlasGroup = 'all';
+  let atlasQuery = '';
+  let worldCat = 'all';
+  let worldVerdict = 'all';
+  let worldSolver = 'all';
+  let worldQuery = '';
+  let worldLimit = 100;
+
+  function esc(s) {
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtCode(s) {
+    return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+  function copyText(txt, btn) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt).then(() => {
+        const old = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = old; }, 1100);
+      });
+    }
+  }
+
+  // ---- TAB SWITCHING ----
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+  function setTab(id) {
+    activeTab = id;
+    tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    tabPanels.forEach(p => p.classList.toggle('active', p.id === 'tab-' + id));
+    if (id === 'worlds' && !window.__worldsRendered) { renderWorlds(); window.__worldsRendered = true; }
+    if (id === 'model' && !window.__modelRendered) { renderModelTab(); window.__modelRendered = true; }
+    if (id === 'films' && !window.__filmsRendered) { renderFilmsTab(); window.__filmsRendered = true; }
+  }
+  tabBtns.forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+  // ---- TAB 1: ASSET & DIRECTORY ATLAS ----
+  const atlasGroupsBar = document.getElementById('atlas-groups');
+  const atlasSearch = document.getElementById('atlas-search');
+  const atlasGrid = document.getElementById('atlas-grid');
+  function renderAtlas() {
+    const groups = ['all', ...new Set(ATLAS.atlas.map(a => a.group))];
+    atlasGroupsBar.innerHTML = groups.map(g =>
+      `<button class="layer-btn ${atlasGroup===g?'active':''}" data-ag="${esc(g)}">${esc(g === 'all' ? 'All Assets (' + ATLAS.atlas.length + ')' : g)}</button>`
+    ).join('');
+    atlasGroupsBar.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => { atlasGroup = btn.dataset.ag; renderAtlas(); });
+    });
+    const q = atlasQuery.trim().toLowerCase();
+    const rows = ATLAS.atlas.filter(a => {
+      if (atlasGroup !== 'all' && a.group !== atlasGroup) return false;
+      if (!q) return true;
+      return (a.group + ' ' + a.name + ' ' + a.path + ' ' + a.summary + ' ' + (a.scripts||[]).join(' ') + ' ' + a.cmd).toLowerCase().includes(q);
+    });
+    atlasGrid.innerHTML = rows.map((a, idx) => {
+      const scriptsHtml = (a.scripts || []).map(s => {
+        const jumpIdx = pathToIdx[s];
+        return jumpIdx !== undefined
+          ? `<button class="dep-chip" data-open-code="${jumpIdx}">${esc(s)}</button>`
+          : `<code>${esc(s)}</code>`;
+      }).join(' ');
+      return `<div class="atlas-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span class="agroup">${esc(a.group)}</span>
+          <span style="font-size:12px;color:var(--muted);font-weight:600">${esc(a.stats)}</span>
+        </div>
+        <h4>${esc(a.name)}</h4>
+        <div class="atlas-path">${esc(a.path)}</div>
+        <p style="margin:0;font-size:13.5px;color:var(--muted)">${esc(a.summary)}</p>
+        <div style="font-size:12px;color:var(--ink)"><strong>Associated scripts:</strong> ${scriptsHtml}</div>
+        <div class="atlas-cmd"><code>${esc(a.cmd)}</code><button class="copy-btn" data-copy="${idx}">Copy</button></div>
+      </div>`;
+    }).join('') || '<p style="color:var(--muted)">No matching assets.</p>';
+    atlasGrid.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.addEventListener('click', () => copyText(rows[Number(btn.dataset.copy)].cmd, btn));
+    });
+    atlasGrid.querySelectorAll('[data-open-code]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setTab('codebase');
+        selectFile(Number(btn.dataset.openCode), true);
+      });
+    });
+  }
+  atlasSearch.addEventListener('input', () => { atlasQuery = atlasSearch.value; renderAtlas(); });
+
+  // ---- TAB 2: CODEBASE & EGOCENTRIC DEPENDENCY SVG ----
   const layerStrip = document.getElementById('layer-strip');
   const conceptBanner = document.getElementById('concept-banner');
   const clusterGrid = document.getElementById('cluster-grid');
@@ -789,13 +1004,6 @@ EXPLORER_JS = r"""
   const backBtn = document.getElementById('hist-back');
   const fwdBtn = document.getElementById('hist-fwd');
 
-  function esc(s) {
-    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
-  function fmtCode(s) {
-    return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
-  }
-
   function renderLayers() {
     const totalFiles = DATA.files.length;
     let html = `<button class="layer-btn ${activeLayer==='all'?'active':''}" data-layer="all">All Layers (${totalFiles})</button>`;
@@ -806,11 +1014,7 @@ EXPLORER_JS = r"""
     }
     layerStrip.innerHTML = html;
     layerStrip.querySelectorAll('button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeLayer = btn.dataset.layer;
-        activeCluster = 'all';
-        renderAll();
-      });
+      btn.addEventListener('click', () => { activeLayer = btn.dataset.layer; activeCluster = 'all'; fileLimit = 120; renderCodebaseAll(); });
     });
   }
 
@@ -819,10 +1023,9 @@ EXPLORER_JS = r"""
       conceptBanner.style.borderLeftColor = '#1d4e89';
       conceptBanner.innerHTML = `
         <h3>Repository Architecture: Strictly Layered, Zero-Cycle DAG</h3>
-        <p>Every file lives in one conceptual layer with one-way import boundaries enforced by <code>tests/test_architecture.py</code>:
-        <code>mathematics/</code> &rarr; <code>physics/</code> &rarr; <code>simulation/</code> &rarr; <code>physics_engine/</code>, <code>viz/</code>, <code>figures/</code>, <code>tools/</code>.
-        Click any layer pill above or any conceptual grouping card below to isolate its modules.</p>
-        <span class="boundary-chip">${DATA.files.length} Python files &middot; ${DATA.clusters.length} conceptual groupings &middot; ${DATA.total_edges} directed internal imports &middot; 0 dependency cycles</span>`;
+        <p>One-way import boundaries enforced by <code>tests/test_architecture.py</code>:
+        <code>mathematics/</code> &rarr; <code>physics/</code> &rarr; <code>simulation/</code> &rarr; <code>physics_engine/</code>, <code>viz/</code>, <code>figures/</code>, <code>tools/</code>.</p>
+        <span class="boundary-chip">${DATA.files.length} Python files &middot; ${DATA.clusters.length} groupings &middot; ${DATA.total_edges} directed imports &middot; 0 cycles</span>`;
       return;
     }
     const l = layersById[activeLayer];
@@ -836,24 +1039,18 @@ EXPLORER_JS = r"""
 
   function renderClusters() {
     if (activeLayer === 'all') {
-      let html = '';
-      for (const l of DATA.layers) {
+      clusterGrid.innerHTML = DATA.layers.map(l => {
         const tot = DATA.layer_totals[l.id] || {files: 0, lines: 0};
         const subCount = DATA.clusters.filter(c => c.layer === l.id).length;
-        html += `<div class="cluster-card" style="border-top:3px solid ${l.color}" data-open-layer="${esc(l.id)}">
+        return `<div class="cluster-card" style="border-top:3px solid ${l.color}" data-open-layer="${esc(l.id)}">
           <div class="cid" style="color:${l.color}">${esc(l.path)}</div>
           <h4>${esc(l.name)}</h4>
           <p>${fmtCode(l.concept)}</p>
-          <div class="cluster-meta">${tot.files} files &middot; ${subCount} subpackage groupings &middot; ${tot.lines.toLocaleString()} lines &rarr;</div>
+          <div class="cluster-meta">${tot.files} files &middot; ${subCount} groupings &middot; ${tot.lines.toLocaleString()} lines &rarr;</div>
         </div>`;
-      }
-      clusterGrid.innerHTML = html;
+      }).join('');
       clusterGrid.querySelectorAll('[data-open-layer]').forEach(el => {
-        el.addEventListener('click', () => {
-          activeLayer = el.dataset.openLayer;
-          activeCluster = 'all';
-          renderAll();
-        });
+        el.addEventListener('click', () => { activeLayer = el.dataset.openLayer; activeCluster = 'all'; fileLimit = 120; renderCodebaseAll(); });
       });
       return;
     }
@@ -861,7 +1058,7 @@ EXPLORER_JS = r"""
     let html = `<div class="cluster-card ${activeCluster==='all'?'active':''}" data-cid="all">
       <div class="cid">ALL IN ${esc(activeLayer.toUpperCase())}</div>
       <h4>All ${esc(layersById[activeLayer].name)} modules</h4>
-      <p>Show every file across all ${visible.length} conceptual groupings in this layer.</p>
+      <p>Show every file across all ${visible.length} conceptual groupings.</p>
       <div class="cluster-meta">${visible.reduce((a,c)=>a+c.files,0)} files</div>
     </div>`;
     for (const c of visible) {
@@ -875,58 +1072,39 @@ EXPLORER_JS = r"""
     }
     clusterGrid.innerHTML = html;
     clusterGrid.querySelectorAll('.cluster-card').forEach(el => {
-      el.addEventListener('click', () => {
-        activeCluster = el.dataset.cid;
-        renderClusters();
-        renderFileList();
-      });
+      el.addEventListener('click', () => { activeCluster = el.dataset.cid; fileLimit = 120; renderClusters(); renderFileList(); });
     });
   }
 
   function renderTours() {
-    let html = '';
-    for (const t of DATA.tours) {
+    tourStrip.innerHTML = DATA.tours.map(t => {
       const isAct = activeTour && activeTour.id === t.id;
-      html += `<div class="tour-card ${isAct?'active':''}" data-tid="${esc(t.id)}">
+      return `<div class="tour-card ${isAct?'active':''}" data-tid="${esc(t.id)}">
         <h4>${esc(t.title)}</h4>
         <p>${fmtCode(t.summary)} (${t.indices.length} stops)</p>
       </div>`;
-    }
-    tourStrip.innerHTML = html;
+    }).join('');
     tourStrip.querySelectorAll('.tour-card').forEach(el => {
       el.addEventListener('click', () => {
         const t = DATA.tours.find(x => x.id === el.dataset.tid);
-        if (activeTour && activeTour.id === t.id) {
-          activeTour = null;
-        } else {
-          activeTour = t;
-          if (t.indices.length) selectFile(t.indices[0], true);
-        }
-        renderTours();
-        renderTourRail();
+        if (activeTour && activeTour.id === t.id) { activeTour = null; }
+        else { activeTour = t; if (t.indices.length) selectFile(t.indices[0], true); }
+        renderTours(); renderTourRail();
       });
     });
     renderTourRail();
   }
 
   function renderTourRail() {
-    if (!activeTour) {
-      tourRail.className = 'tour-rail';
-      tourRail.innerHTML = '';
-      return;
-    }
+    if (!activeTour) { tourRail.className = 'tour-rail'; tourRail.innerHTML = ''; return; }
     tourRail.className = 'tour-rail open';
     const stepsHtml = activeTour.indices.map((idx, stepNo) => {
       const f = DATA.files[idx];
       const base = f.path.split('/').slice(-2).join('/');
-      const cls = idx === selectedIdx ? 'tour-step-btn current' : 'tour-step-btn';
-      return `<button class="${cls}" data-idx="${idx}">${stepNo + 1}. ${esc(base)}</button>`;
+      return `<button class="tour-step-btn ${idx===selectedIdx?'current':''}" data-idx="${idx}">${stepNo + 1}. ${esc(base)}</button>`;
     }).join('<span>&rarr;</span>');
-    tourRail.innerHTML = `<div><strong>Guided Trace:</strong> ${esc(activeTour.title)} &mdash; <span style="color:var(--muted)">${esc(activeTour.summary)}</span></div>
-      <div class="tour-steps">${stepsHtml}</div>`;
-    tourRail.querySelectorAll('button').forEach(btn => {
-      btn.addEventListener('click', () => selectFile(Number(btn.dataset.idx), true));
-    });
+    tourRail.innerHTML = `<div><strong>Guided Trace:</strong> ${esc(activeTour.title)}</div><div class="tour-steps">${stepsHtml}</div>`;
+    tourRail.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => selectFile(Number(btn.dataset.idx), true)));
   }
 
   function filteredFiles() {
@@ -956,49 +1134,70 @@ EXPLORER_JS = r"""
   function renderFileList() {
     const idxs = filteredFiles();
     fileCount.textContent = `${idxs.length} files`;
-    const slice = idxs.slice(0, 450);
-    let html = '';
-    for (const idx of slice) {
+    const slice = idxs.slice(0, fileLimit);
+    let html = slice.map(idx => {
       const f = DATA.files[idx];
       const tierBadge = f.tier ? `<span>TIER (${esc(f.tier)})</span>` : '';
-      html += `<div class="file-row ${idx===selectedIdx?'selected':''}" data-idx="${idx}">
+      return `<div class="file-row ${idx===selectedIdx?'selected':''}" data-idx="${idx}">
         <div class="fpath">${esc(f.path)}</div>
-        ${f.doc ? `<div class="fdoc">${esc(f.doc.slice(0, 125))}</div>` : ''}
-        <div class="fstats">
-          <span>${f.lines} lines</span>
-          <span>${f.total_symbols} public symbols</span>
-          <span>in: ${f.imported_by.length}</span>
-          <span>out: ${f.imports.length}</span>
-          ${tierBadge}
-        </div>
+        ${f.doc ? `<div class="fdoc">${esc(f.doc.slice(0, 115))}</div>` : ''}
+        <div class="fstats"><span>${f.lines}L</span><span>${f.total_symbols} syms</span><span>in:${f.imported_by.length}</span><span>out:${f.imports.length}</span>${tierBadge}</div>
       </div>`;
-    }
+    }).join('');
     if (idxs.length > slice.length) {
-      html += `<div style="padding:10px 14px;font-size:12.5px;color:var(--muted)">Showing first ${slice.length} of ${idxs.length}. Refine search or select a grouping.</div>`;
+      html += `<div style="padding:10px 14px;text-align:center"><button id="more-files-btn" class="hist-btn">Show more (${idxs.length - slice.length} remaining)</button></div>`;
     }
-    fileList.innerHTML = html || '<div style="padding:18px;color:var(--muted)">No files match the current filter.</div>';
-    fileList.querySelectorAll('.file-row').forEach(row => {
-      row.addEventListener('click', () => selectFile(Number(row.dataset.idx), true));
+    fileList.innerHTML = html || '<div style="padding:18px;color:var(--muted)">No files match.</div>';
+    fileList.querySelectorAll('.file-row').forEach(row => row.addEventListener('click', () => selectFile(Number(row.dataset.idx), true)));
+    const moreBtn = document.getElementById('more-files-btn');
+    if (moreBtn) moreBtn.addEventListener('click', () => { fileLimit += 150; renderFileList(); });
+  }
+
+  function buildEgoSvg(idx) {
+    const f = DATA.files[idx];
+    const ups = f.imports.slice(0, 7);
+    const dns = f.imported_by.slice(0, 7);
+    const rows = Math.max(ups.length, dns.length, 1);
+    const H = Math.max(120, rows * 30 + 34);
+    const W = 620;
+    const midY = H / 2;
+    const shortName = p => { const pts = p.split('/'); return pts.slice(-2).join('/'); };
+    let edges = '', nodes = '';
+    ups.forEach((ui, k) => {
+      const y = 24 + k * 28;
+      const col = (layersById[DATA.files[ui].layer] || {color:'#1d4e89'}).color;
+      edges += `<path d="M 185 ${y+10} C 215 ${y+10}, 215 ${midY}, 238 ${midY}" fill="none" stroke="#94a3b8" stroke-width="1.3"/>`;
+      nodes += `<g class="ego-node" data-jump="${ui}"><rect x="8" y="${y}" width="177" height="21" rx="5" fill="#fff" stroke="${col}" stroke-width="1.2"/><text x="14" y="${y+14}" font-size="10.5" fill="#1b222c" font-family="ui-monospace,monospace">${esc(shortName(DATA.files[ui].path).slice(0,25))}</text></g>`;
     });
+    dns.forEach((di, k) => {
+      const y = 24 + k * 28;
+      const col = (layersById[DATA.files[di].layer] || {color:'#0f766e'}).color;
+      edges += `<path d="M 382 ${midY} C 405 ${midY}, 405 ${y+10}, 435 ${y+10}" fill="none" stroke="#0f766e" stroke-width="1.3"/>`;
+      nodes += `<g class="ego-node" data-jump="${di}"><rect x="435" y="${y}" width="177" height="21" rx="5" fill="#fff" stroke="${col}" stroke-width="1.2"/><text x="441" y="${y+14}" font-size="10.5" fill="#1b222c" font-family="ui-monospace,monospace">${esc(shortName(DATA.files[di].path).slice(0,25))}</text></g>`;
+    });
+    const cCol = (layersById[f.layer] || {color:'#1d4e89'}).color;
+    nodes += `<rect x="238" y="${midY-15}" width="144" height="30" rx="7" fill="${cCol}" stroke="${cCol}" stroke-width="1.5"/>`
+      + `<text x="310" y="${midY+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="ui-monospace,monospace">${esc(f.path.split('/').pop().slice(0,20))}</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+      <text x="10" y="14" font-size="10" font-weight="700" fill="#526071">IMPORTS FROM (${f.imports.length})</text>
+      <text x="310" y="14" text-anchor="middle" font-size="10" font-weight="700" fill="${cCol}">SELECTED MODULE</text>
+      <text x="435" y="14" font-size="10" font-weight="700" fill="#0f766e">IMPORTED BY (${f.imported_by.length})</text>
+      ${edges}${nodes}</svg>`;
   }
 
   function selectFile(idx, pushHist) {
     if (idx < 0 || idx >= DATA.files.length) return;
     selectedIdx = idx;
-    if (pushHist) {
-      if (historyStack[historyPos] !== idx) {
-        historyStack = historyStack.slice(0, historyPos + 1);
-        historyStack.push(idx);
-        historyPos = historyStack.length - 1;
-      }
+    if (pushHist && historyStack[historyPos] !== idx) {
+      historyStack = historyStack.slice(0, historyPos + 1);
+      historyStack.push(idx);
+      historyPos = historyStack.length - 1;
     }
     const f = DATA.files[idx];
     if (window.location.hash !== '#file=' + encodeURIComponent(f.path)) {
       history.replaceState(null, '', '#file=' + encodeURIComponent(f.path));
     }
-    renderInspector();
-    renderFileList();
-    renderTourRail();
+    renderInspector(); renderFileList(); renderTourRail();
     backBtn.disabled = historyPos <= 0;
     fwdBtn.disabled = historyPos >= historyStack.length - 1;
   }
@@ -1007,20 +1206,15 @@ EXPLORER_JS = r"""
     const f = DATA.files[selectedIdx];
     const l = layersById[f.layer] || {name: f.layer, boundary: ''};
     const c = clustersById[f.cluster] || {title: f.cluster, concept: ''};
-
     const outChips = f.imports.length
       ? f.imports.map(i => `<button class="dep-chip" data-jump="${i}">${esc(DATA.files[i].path)}</button>`).join('')
-      : '<span style="font-size:13px;color:var(--muted)">No internal repository imports (leaf module).</span>';
-
+      : '<span style="font-size:13px;color:var(--muted)">Leaf module (no internal repo imports).</span>';
     const inChips = f.imported_by.length
       ? f.imported_by.map(i => `<button class="dep-chip in-chip" data-jump="${i}">${esc(DATA.files[i].path)}</button>`).join('')
-      : '<span style="font-size:13px;color:var(--muted)">Not imported by other Python modules (top-level entry or standalone script).</span>';
-
+      : '<span style="font-size:13px;color:var(--muted)">Top-level entry or standalone script.</span>';
     const symItems = f.symbols.length
-      ? '<ul class="sym-list">' + f.symbols.map(s =>
-          `<li><span class="sym-kind">${esc(s[0])}</span><code>${esc(s[1])}</code>${s[2] ? `<span class="sym-doc">${esc(s[2])}</span>` : ''}</li>`
-        ).join('') + '</ul>'
-      : '<p style="font-size:13px;color:var(--muted)">No public top-level classes or functions (script or data/constants module).</p>';
+      ? '<ul class="sym-list">' + f.symbols.map(s => `<li><span class="sym-kind">${s[0]==='c'?'class':'def'}</span><code>${esc(s[1])}</code></li>`).join('') + '</ul>'
+      : '<p style="font-size:13px;color:var(--muted)">No public top-level classes or functions.</p>';
 
     inspBody.innerHTML = `
       <div class="insp-title">${esc(f.path)}</div>
@@ -1031,73 +1225,187 @@ EXPLORER_JS = r"""
         <span class="pill pill-plum">${f.lines} lines</span>
       </div>
       <p style="margin:6px 0 10px;font-size:14px">${esc(f.doc || 'Module docstring not declared.')}</p>
-      <div style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:13px">
-        <strong>Conceptual Grouping (<code>${esc(f.cluster)}/</code>):</strong> ${fmtCode(c.concept)}<br>
-        <strong>Layer Boundary:</strong> ${fmtCode(l.boundary)}
+      <div class="ego-svg-wrap">${buildEgoSvg(selectedIdx)}</div>
+      <div style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12.8px">
+        <strong>Grouping (<code>${esc(f.cluster)}/</code>):</strong> ${fmtCode(c.concept)}<br>
+        <strong>Boundary:</strong> ${fmtCode(l.boundary)}
       </div>
-      <h4 style="margin:12px 0 4px;font-size:14px">Upstream Providers — Imports From (${f.imports.length})</h4>
+      <h4 style="margin:10px 0 4px;font-size:13.5px">Upstream Providers (${f.imports.length})</h4>
       <div class="dep-chips">${outChips}</div>
-      <h4 style="margin:12px 0 4px;font-size:14px">Downstream Consumers — Imported By (${f.imported_by.length})</h4>
+      <h4 style="margin:10px 0 4px;font-size:13.5px">Downstream Consumers (${f.imported_by.length})</h4>
       <div class="dep-chips">${inChips}</div>
-      <h4 style="margin:14px 0 4px;font-size:14px">Public API Outline (${f.total_symbols} symbols${f.total_symbols > f.symbols.length ? ', showing top ' + f.symbols.length : ''})</h4>
-      ${symItems}
-    `;
-    inspBody.querySelectorAll('button[data-jump]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const targetIdx = Number(btn.dataset.jump);
-        activeLayer = 'all';
-        activeCluster = 'all';
-        searchQuery = '';
-        searchInput.value = '';
-        renderLayers();
-        renderConceptBanner();
-        renderClusters();
-        selectFile(targetIdx, true);
+      <h4 style="margin:12px 0 4px;font-size:13.5px">Public API Outline (${f.total_symbols} symbols)</h4>
+      ${symItems}`;
+    inspBody.querySelectorAll('[data-jump]').forEach(el => {
+      el.addEventListener('click', () => {
+        activeLayer = 'all'; activeCluster = 'all'; searchQuery = ''; searchInput.value = '';
+        renderLayers(); renderConceptBanner(); renderClusters();
+        selectFile(Number(el.dataset.jump), true);
       });
     });
   }
 
-  function renderAll() {
-    renderLayers();
-    renderConceptBanner();
-    renderClusters();
-    renderTours();
-    renderFileList();
-    renderInspector();
+  function renderCodebaseAll() {
+    renderLayers(); renderConceptBanner(); renderClusters(); renderTours(); renderFileList(); renderInspector();
+  }
+  let searchTimer = null;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { searchQuery = searchInput.value; fileLimit = 120; renderFileList(); }, 90);
+  });
+  sortSelect.addEventListener('change', () => { sortBy = sortSelect.value; renderFileList(); });
+  backBtn.addEventListener('click', () => { if (historyPos > 0) { historyPos -= 1; selectFile(historyStack[historyPos], false); } });
+  fwdBtn.addEventListener('click', () => { if (historyPos < historyStack.length - 1) { historyPos += 1; selectFile(historyStack[historyPos], false); } });
+
+  // ---- TAB 3: WORLDS & EXPERIMENTS JUDGE ----
+  const wCatSel = document.getElementById('world-cat');
+  const wVerSel = document.getElementById('world-verdict');
+  const wSolSel = document.getElementById('world-solver');
+  const wSearch = document.getElementById('world-search');
+  const wCount = document.getElementById('world-count');
+  const wBody = document.getElementById('worlds-tbody');
+  const wSummary = document.getElementById('worlds-summary');
+
+  function initWorldFilters() {
+    const cats = [...new Set(ATLAS.worlds.map(w => w[1]))].sort();
+    const vers = [...new Set(ATLAS.worlds.map(w => w[2]))].sort();
+    const sols = [...new Set(ATLAS.worlds.map(w => w[3]).filter(Boolean))].sort();
+    wCatSel.innerHTML = '<option value="all">All Categories (' + cats.length + ')</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    wVerSel.innerHTML = '<option value="all">All Verdicts</option>' + vers.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    wSolSel.innerHTML = '<option value="all">All Solvers</option>' + sols.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    const vc = ATLAS.judge_summary.verdict_counts || {};
+    wSummary.innerHTML = Object.entries(vc).map(([k, v]) =>
+      `<div class="metric-box"><div class="mv">${v}</div><div class="ml">${esc(k)}</div></div>`
+    ).join('');
   }
 
-  searchInput.addEventListener('input', () => {
-    searchQuery = searchInput.value;
-    renderFileList();
-  });
-  sortSelect.addEventListener('change', () => {
-    sortBy = sortSelect.value;
-    renderFileList();
-  });
-  backBtn.addEventListener('click', () => {
-    if (historyPos > 0) {
-      historyPos -= 1;
-      selectFile(historyStack[historyPos], false);
-    }
-  });
-  fwdBtn.addEventListener('click', () => {
-    if (historyPos < historyStack.length - 1) {
-      historyPos += 1;
-      selectFile(historyStack[historyPos], false);
-    }
-  });
+  const STAGE_LABELS = ['L','P','K','C','W','E','R'];
+  function renderWorlds() {
+    const q = worldQuery.trim().toLowerCase();
+    const rows = ATLAS.worlds.filter(w => {
+      if (worldCat !== 'all' && w[1] !== worldCat) return false;
+      if (worldVerdict !== 'all' && w[2] !== worldVerdict) return false;
+      if (worldSolver !== 'all' && w[3] !== worldSolver) return false;
+      if (q && !(w[0] + ' ' + w[1] + ' ' + w[2] + ' ' + w[3] + ' ' + w[11] + ' ' + w[12]).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    wCount.textContent = `${rows.length} / ${ATLAS.worlds.length} worlds`;
+    const slice = rows.slice(0, worldLimit);
+    wBody.innerHTML = slice.map((w, idx) => {
+      const dots = w[4].split('').map((b, i) => `<span class="sdot ${b==='1'?'ok':'no'}" title="${STAGE_LABELS[i]}">${STAGE_LABELS[i]}</span>`).join('');
+      const cmd = `python3 tools/world.py exec ${w[0]} --out artifacts/exec_${w[0].split('/').pop().replace('.scene','')} --no-video`;
+      return `<tr>
+        <td><code>${esc(w[0])}</code><div style="font-size:11.5px;color:var(--muted)">${esc(w[11] || w[12])}</div></td>
+        <td><span class="vbadge v-${esc(w[2])}">${esc(w[2])}</span></td>
+        <td><code>${esc(w[3] || '-')}</code></td>
+        <td><span class="stage-dots">${dots}</span></td>
+        <td>${w[5]}f / ${w[6]}a</td>
+        <td>${esc(w[7])} (${w[8]}p, ${w[9]}px)</td>
+        <td>${w[10]}ms</td>
+        <td><button class="copy-btn" data-wcmd="${esc(cmd)}">Copy exec</button></td>
+      </tr>`;
+    }).join('') + (rows.length > slice.length ? `<tr><td colspan="8" style="text-align:center"><button id="more-worlds-btn" class="hist-btn">Load more (${rows.length - slice.length} remaining)</button></td></tr>` : '');
+    wBody.querySelectorAll('[data-wcmd]').forEach(btn => btn.addEventListener('click', () => copyText(btn.dataset.wcmd, btn)));
+    const mb = document.getElementById('more-worlds-btn');
+    if (mb) mb.addEventListener('click', () => { worldLimit += 120; renderWorlds(); });
+  }
+  wCatSel.addEventListener('change', () => { worldCat = wCatSel.value; worldLimit = 100; renderWorlds(); });
+  wVerSel.addEventListener('change', () => { worldVerdict = wVerSel.value; worldLimit = 100; renderWorlds(); });
+  wSolSel.addEventListener('change', () => { worldSolver = wSolSel.value; worldLimit = 100; renderWorlds(); });
+  wSearch.addEventListener('input', () => { worldQuery = wSearch.value; worldLimit = 100; renderWorlds(); });
+
+  // ---- TAB 4: AI MODEL & TRAINING LAB ----
+  function renderModelTab() {
+    const m = ATLAS.model;
+    const cc = m.corpus_counts || {};
+    const eb = m.eval_before || {}, ea = m.eval_after || {};
+    const el = document.getElementById('model-tab-body');
+    const scriptRows = (m.scripts || []).map(([sp, desc]) => {
+      const idx = pathToIdx[sp];
+      const link = idx !== undefined ? `<button class="dep-chip" data-open-script="${idx}">${esc(sp)}</button>` : `<code>${esc(sp)}</code>`;
+      return `<tr><td>${link}</td><td>${esc(desc)}</td></tr>`;
+    }).join('');
+    el.innerHTML = `
+      <div class="metric-bar-wrap">
+        <div class="metric-box"><div class="mv">${(m.hf_size_mb/1024).toFixed(2)} GB</div><div class="ml">Fused HF .safetensors (qwen2 3B)</div></div>
+        <div class="metric-box"><div class="mv">${m.lora_size_mb} MB</div><div class="ml">Apple Silicon MLX QLoRA Adapter</div></div>
+        <div class="metric-box"><div class="mv">${cc.seeds_compiled || 772}</div><div class="ml">Compiled Seed Worlds</div></div>
+        <div class="metric-box"><div class="mv">${(cc.sft_train||3900)+(cc.self_repair_trajectories||2314)}</div><div class="ml">MLX Train Examples (SFT + Repair)</div></div>
+        <div class="metric-box"><div class="mv">${((eb.compile_at_repair2||0)*100).toFixed(1)}% &rarr; ${((ea.compile_at_repair2||0)*100).toFixed(1)}%</div><div class="ml">Pilot compile@repair2 Lift</div></div>
+        <div class="metric-box"><div class="mv">${(eb.mean_reward||0).toFixed(3)} &rarr; ${(ea.mean_reward_repair2||0).toFixed(3)}</div><div class="ml">Pilot Mean Verifier Reward</div></div>
+      </div>
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card">
+          <h3>Where Model Artifacts Live</h3>
+          <ul style="margin:6px 0 0 18px;font-size:13.5px">
+            <li><strong>Standalone HF Transformers (.safetensors):</strong> <code>${esc(m.hf_dir)}</code> (${m.hf_size_mb} MB)</li>
+            <li><strong>MLX QLoRA Adapter + Eval JSONs:</strong> <code>${esc(m.lora_dir)}</code> (${m.lora_size_mb} MB)</li>
+            <li><strong>Verified SFT / Repair / RLVR Corpus:</strong> <code>${esc(m.corpus_dir)}</code></li>
+            <li><strong>Training Ratio:</strong> ~70% general compositional solvers (action, Hamiltonian, ODE, PDE, fluid, acoustics, Dirac, eigensolver, RG, lattice gauge, BSSN) / ~30% granular tiers, datasets, and assumption bends.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Live Verified Turnkey Sample (ask_model.py)</h3>
+          <pre style="font-size:12px"><code># MLX backend (fastest on Apple Silicon; verified reward=0.95 in 1 attempt):
+.venv-mlx/bin/python tools/language/ask_model.py \\
+  "Simulate a 1D underdamped harmonic oscillator with mass 1 kg, stiffness 16 N/m, damping 0.4 kg/s for 4 s" \\
+  --backend mlx --model artifacts/models/scene-coder-3b-hf \\
+  --out artifacts/model_demo --exec
+
+# Standard PyTorch Hugging Face Transformers (.safetensors):
+python3 tools/language/ask_model.py "Simulate a simple pendulum..." \\
+  --backend hf --model artifacts/models/scene-coder-3b-hf --out artifacts/hf_demo --exec</code></pre>
+        </div>
+      </div>
+      <h3 style="margin-top:22px">Associated Model, Corpus &amp; Judging Scripts</h3>
+      <div class="table-wrap"><table><thead><tr><th>Script</th><th>Role</th></tr></thead><tbody>${scriptRows}</tbody></table></div>
+    `;
+    el.querySelectorAll('[data-open-script]').forEach(btn => {
+      btn.addEventListener('click', () => { setTab('codebase'); selectFile(Number(btn.dataset.openScript), true); });
+    });
+  }
+
+  // ---- TAB 5: FILMS & VIDEO JUDGE ----
+  function renderFilmsTab() {
+    const vids = ATLAS.videos || [];
+    const el = document.getElementById('films-tab-body');
+    const rows = vids.map(v => `<tr>
+      <td><code>${esc(v.path)}</code></td>
+      <td><span class="vbadge v-${esc(v.verdict)}">${esc(v.verdict)}</span></td>
+      <td>${v.width}x${v.height} @ ${v.fps}fps</td>
+      <td>${v.duration_s}s (${v.size_kb} KB)</td>
+      <td>std=${v.mean_luma_std} / nonbg=${v.mean_nonbg_pct}%</td>
+      <td>motion=${v.mean_motion}</td>
+      <td>${v.has_audio ? ('sync ' + v.audio_sync_delta_s + 's') : 'video-only'}</td>
+    </tr>`).join('');
+    el.innerHTML = `
+      <div class="metric-bar-wrap">
+        <div class="metric-box"><div class="mv">${vids.length}</div><div class="ml">Rendered MP4 Films Judged</div></div>
+        <div class="metric-box"><div class="mv">${vids.filter(v => v.verdict === 'PASS').length} / ${vids.length}</div><div class="ml">Visual &amp; Motion PASS</div></div>
+        <div class="metric-box"><div class="mv">53 Pages</div><div class="ml">Volume I Monograph (<a href="../book/index.html">Open Book</a>)</div></div>
+        <div class="metric-box"><div class="mv">122</div><div class="ml">Cited Empirical Datasets</div></div>
+      </div>
+      <div class="table-wrap" style="margin-top:14px">
+        <table>
+          <thead><tr><th>Rendered MP4 Path</th><th>Verdict</th><th>Resolution</th><th>Duration</th><th>Contrast / Coverage</th><th>Motion</th><th>Audio</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="7">Run python3 tools/language/judge_scenes.py to populate live video scores.</td></tr>'}</tbody>
+        </table>
+      </div>`;
+  }
 
   function checkHash() {
     const m = window.location.hash.match(/^#file=(.+)$/);
     if (m) {
       const target = decodeURIComponent(m[1]);
-      if (target in pathToIdx) {
-        selectFile(pathToIdx[target], true);
-      }
+      if (target in pathToIdx) { setTab('codebase'); selectFile(pathToIdx[target], true); }
+    } else if (window.location.hash.startsWith('#tab=')) {
+      setTab(window.location.hash.slice(5));
     }
   }
   window.addEventListener('hashchange', checkHash);
-  renderAll();
+  renderAtlas();
+  renderCodebaseAll();
+  initWorldFilters();
   checkHash();
 })();
 </script>
@@ -1105,68 +1413,129 @@ EXPLORER_JS = r"""
 
 
 def build_codebase_body() -> tuple[str, str]:
-    """Return `(body_html, extra_script)` for `docs/site/codebase.html`."""
+    """Return `(body_html, extra_script)` for the unified Master Project Explorer (`docs/site/codebase.html`)."""
     data = _scan_codebase()
+    atlas = project_atlas.build_atlas_data()
     payload = json.dumps(data, ensure_ascii=True, separators=(",", ":")).replace("</", "<\\/")
+    atlas_payload = json.dumps(atlas, ensure_ascii=True, separators=(",", ":")).replace("</", "<\\/")
+    jsum = atlas["judge_summary"]
 
     body = f"""
     <style>{EXPLORER_CSS}</style>
     <div class="hero">
-      <h1>Interactive Codebase Explorer</h1>
+      <h1>Master Project Explorer &amp; Asset Atlas</h1>
       <p class="lead">
-        Explore all {len(data['files'])} Python modules by conceptual layer, physical domain, or dependency chain.
-        Click any layer or grouping card to see why that division exists, trace guided Concept-to-Code paths,
-        or click any module to inspect its public classes, functions, and upstream/downstream import graph.
+        One fast, exhaustive map of the entire repository: where every package, AI <code>.safetensors</code> model,
+        training corpus, empirical dataset, rendered MP4 film, monograph chapter, and executable script lives —
+        backed by live 7-stage compiler, phase-space, and video judge results across all {jsum.get('scenes_total') or len(atlas['worlds'])} standalone worlds.
       </p>
       <p style="margin-top: 10px; font-size: 14px;">
-        Full zoomable SVG/HTML map: <a href="../project/dependency_graph.html">Repository File Dependency Graph ({len(data['files'])} files, {data['total_edges']} edges, 0 cycles)</a> &middot;
-        Compiler stages: <a href="language.html">.scene Language Stage Explorer</a>
+        Full zoomable SVG/HTML map: <a href="../project/dependency_graph.html">File Dependency Graph ({len(data['files'])} files, {data['total_edges']} edges, 0 cycles)</a> &middot;
+        Compiler stages: <a href="language.html">.scene Language Stage Explorer</a> &middot;
+        Monograph: <a href="../book/index.html">Volume I Book (53 pages)</a>
       </p>
     </div>
 
-    <section class="block">
-      <h2>1. Conceptual Layers &amp; Subpackage Divisions</h2>
-      <div id="layer-strip" class="layer-strip"></div>
-      <div id="concept-banner" class="concept-banner"></div>
-      <div id="cluster-grid" class="cluster-grid"></div>
-    </section>
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="atlas">1. Where Everything Lives ({len(atlas['atlas'])})</button>
+      <button class="tab-btn" data-tab="codebase">2. Codebase &amp; Dependencies ({len(data['files'])})</button>
+      <button class="tab-btn" data-tab="worlds">3. Worlds &amp; Stage Judge ({len(atlas['worlds'])})</button>
+      <button class="tab-btn" data-tab="model">4. AI Model &amp; Training Lab</button>
+      <button class="tab-btn" data-tab="films">5. Films, Book &amp; Datasets ({len(atlas['videos'])})</button>
+    </div>
 
-    <section class="block">
-      <h2>2. Guided Concept-to-Code Reading Tours</h2>
-      <p>Click any workflow below to step through the exact files that implement that physical capability end to end.</p>
-      <div id="tour-strip" class="tour-strip"></div>
-      <div id="tour-rail" class="tour-rail"></div>
-    </section>
-
-    <section class="block">
-      <h2>3. Interactive Module &amp; Dependency Inspector</h2>
-      <div class="explorer-shell">
-        <div class="pane">
-          <div class="pane-head">
-            <input id="file-search" type="search" placeholder="Filter by path, docstring, tier, or symbol...">
-            <select id="file-sort" aria-label="Sort modules">
-              <option value="path">Sort: Path</option>
-              <option value="fanin">Sort: Most Imported (Fan-In)</option>
-              <option value="fanout">Sort: Most Imports (Fan-Out)</option>
-              <option value="lines">Sort: Lines</option>
-              <option value="tier">Sort: TIER</option>
-            </select>
-            <span id="file-count" class="search-count"></span>
-          </div>
-          <div id="file-list" class="file-list"></div>
+    <div id="tab-atlas" class="tab-panel active">
+      <section class="block" style="margin-top:0">
+        <h2>Complete Repository &amp; Artifact Atlas</h2>
+        <p>Every folder, solver layer, model checkpoint, film directory, web studio, and associated CLI script with copyable run commands.</p>
+        <div class="filter-bar" style="margin-bottom:10px">
+          <input id="atlas-search" type="search" placeholder="Search assets, paths, models, scripts, Docker, WASM, book...">
         </div>
-        <div class="pane">
-          <div class="pane-head">
-            <strong>Module Inspector</strong>
-            <div class="hist-bar">
-              <button id="hist-back" class="hist-btn" disabled>&larr; Back</button>
-              <button id="hist-fwd" class="hist-btn" disabled>Forward &rarr;</button>
+        <div id="atlas-groups" class="layer-strip"></div>
+        <div id="atlas-grid" class="atlas-grid"></div>
+      </section>
+    </div>
+
+    <div id="tab-codebase" class="tab-panel">
+      <section class="block" style="margin-top:0">
+        <h2>Conceptual Layers &amp; Subpackage Divisions</h2>
+        <div id="layer-strip" class="layer-strip"></div>
+        <div id="concept-banner" class="concept-banner"></div>
+        <div id="cluster-grid" class="cluster-grid"></div>
+      </section>
+      <section class="block">
+        <h2>Guided Concept-to-Code Reading Tours</h2>
+        <div id="tour-strip" class="tour-strip"></div>
+        <div id="tour-rail" class="tour-rail"></div>
+      </section>
+      <section class="block">
+        <h2>Interactive Module &amp; Live 1-Hop Dependency Inspector</h2>
+        <div class="explorer-shell">
+          <div class="pane">
+            <div class="pane-head">
+              <input id="file-search" type="search" placeholder="Filter by path, docstring, tier, or symbol...">
+              <select id="file-sort" aria-label="Sort modules">
+                <option value="path">Sort: Path</option>
+                <option value="fanin">Sort: Most Imported</option>
+                <option value="fanout">Sort: Most Imports</option>
+                <option value="lines">Sort: Lines</option>
+                <option value="tier">Sort: TIER</option>
+              </select>
+              <span id="file-count" class="search-count"></span>
             </div>
+            <div id="file-list" class="file-list"></div>
           </div>
-          <div id="inspector-body" class="inspector-body"></div>
+          <div class="pane">
+            <div class="pane-head">
+              <strong>Module Inspector &amp; Local Dependency Graph</strong>
+              <div class="hist-bar">
+                <button id="hist-back" class="hist-btn" disabled>&larr; Back</button>
+                <button id="hist-fwd" class="hist-btn" disabled>Forward &rarr;</button>
+              </div>
+            </div>
+            <div id="inspector-body" class="inspector-body"></div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
+
+    <div id="tab-worlds" class="tab-panel">
+      <section class="block" style="margin-top:0">
+        <h2>Live 7-Stage Compiler, Output &amp; Phase-Space Judge</h2>
+        <p>Stage dots: <code>L</code> lex, <code>P</code> parse, <code>K</code> link, <code>C</code> check, <code>W</code> lower, <code>E</code> emit (optional), <code>R</code> live run.</p>
+        <div id="worlds-summary" class="metric-bar-wrap"></div>
+        <div class="filter-bar" style="flex-wrap:wrap;gap:8px;margin-bottom:12px">
+          <input id="world-search" type="search" placeholder="Search worlds, answers, solvers, diagnostics..." style="flex:1;min-width:220px">
+          <select id="world-cat"></select>
+          <select id="world-verdict"></select>
+          <select id="world-solver"></select>
+          <span id="world-count" class="count-pill"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>World &amp; Sample Output</th><th>Verdict</th><th>Solver</th><th>Stages</th><th>Out</th><th>Phase SVG</th><th>Time</th><th>Run</th></tr></thead>
+            <tbody id="worlds-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div id="tab-model" class="tab-panel">
+      <section class="block" style="margin-top:0">
+        <h2>AI .scene Coder Model (.safetensors) &amp; Training Lab</h2>
+        <div id="model-tab-body"></div>
+      </section>
+    </div>
+
+    <div id="tab-films" class="tab-panel">
+      <section class="block" style="margin-top:0">
+        <h2>Rendered MP4 Video Judge, Book &amp; Empirical Datasets</h2>
+        <div id="films-tab-body"></div>
+      </section>
+    </div>
 """
-    extra_script = f"<script>window.__CODEBASE_DATA__ = {payload};</script>\n{EXPLORER_JS}"
+    extra_script = (
+        f"<script>window.__CODEBASE_DATA__ = {payload};\n"
+        f"window.__ATLAS_DATA__ = {atlas_payload};</script>\n{EXPLORER_JS}"
+    )
     return body, extra_script

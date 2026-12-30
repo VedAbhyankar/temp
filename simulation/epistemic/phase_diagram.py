@@ -182,15 +182,36 @@ def _occurrences(scene, names):
 _PROBES = []  # every probe's vectors, alive until the state is put back: a cache keyed by id() never sees an id reused
 
 
+def _vec_values(val):
+    if hasattr(val, "components"):
+        return [float(c.value) for c in val.components]
+    return [float(val.value)]
+
+
 def _set(obj, x, v):
-    made = (Vector(*(Quantity(c, a.dimension) for c, a in zip(x, obj.particle.x.components))),
-            Vector(*(Quantity(c, a.dimension) for c, a in zip(v, obj.particle.v.components))))
+    px, pv = obj.particle.x, obj.particle.v
+    if hasattr(px, "components"):
+        nx = Vector(*(Quantity(c, a.dimension) for c, a in zip(x, px.components)))
+    else:
+        nx = Quantity(x[0], px.dimension)
+    if hasattr(pv, "components"):
+        nv = Vector(*(Quantity(c, a.dimension) for c, a in zip(v, pv.components)))
+    else:
+        nv = Quantity(v[0], pv.dimension)
+    made = (nx, nv)
     _PROBES.append(made)
-    obj.particle.x, obj.particle.v = made
+    obj.particle.x = nx
+    try:
+        obj.particle.v = nv
+    except AttributeError:
+        pass
 
 
 def _acceleration(scene, obj):
-    return [c.value for c in scene.acceleration_now(obj.id).components]
+    acc = scene.acceleration_now(obj.id)
+    if hasattr(acc, "components"):
+        return [float(c.value) for c in acc.components]
+    return [float(acc.value)]
 
 
 class _Held:
@@ -202,7 +223,11 @@ class _Held:
 
     def restore(self):
         for b, x, v in self.saved:
-            b.particle.x, b.particle.v = x, v
+            b.particle.x = x
+            try:
+                b.particle.v = v
+            except AttributeError:
+                pass
         _PROBES.clear()
 
 
@@ -236,21 +261,21 @@ def _state_function(scene, bodies, traces):
     return None
 
 
-def scene_panels(scene, names=None):
+def scene_panels(scene, names=None, flow=True):
     """The panels of every moving Scene body with a trace: one an axis."""
     bodies = [b for b in scene.objects() if not getattr(b, "static", False) and b.id in scene._traces]
     traces = {b.id: scene.trace(b.id) for b in bodies}
     bodies = [b for b in bodies if len(traces[b.id].time) > 1]
     if not bodies:
         return []
-    refusal = _state_function(scene, bodies, traces)
+    refusal = _state_function(scene, bodies, traces) if flow else None
     occurrences = _occurrences(scene, names)
     panels = []
     for b in bodies:
         tr = traces[b.id]
         m = None if b.mass is None else float(b.mass.value)
-        x_end = [c.value for c in b.particle.x.components]
-        v_end = [c.value for c in b.particle.v.components]
+        x_end = _vec_values(b.particle.x)
+        v_end = _vec_values(b.particle.v)
         for i in range(tr.axes):
             xs, vs, ts = tr.column("x", i), tr.column("v", i), tr.time
             path = _thin([(ts[k], xs[k], (m * vs[k]) if m else vs[k]) for k in range(len(ts))])
@@ -260,7 +285,7 @@ def scene_panels(scene, names=None):
                      "path": path, "box": box, "field": [], "fixed": [], "separatrix": [], "note": refusal,
                      "marks": _marks(None, occurrences, path),
                      "held": len(bodies) * tr.axes > 1}
-            if refusal is None:
+            if flow and refusal is None:
                 panel["flow"] = (lambda b=b, i=i, m=m, x=x_end, v=v_end, p=panel:
                                  _scene_flow(scene, b, i, m, x, v, p))
             panels.append(panel)
@@ -298,7 +323,7 @@ def _scene_flow(scene, obj, i, m, x_end, v_end, panel):
             for q in (box[0], x_end[i], box[1]) for w in (vmax, -0.5 * vmax))
         others = [b for b in scene.objects() if b is not obj and b.id in scene._traces and not getattr(b, "static", False)]
         still = all(abs(w) < 1e-12 for k, w in enumerate(v_end) if k != i) and all(
-            abs(c.value) < 1e-12 for b in others for c in b.particle.v.components)
+            abs(c) < 1e-12 for b in others for c in _vec_values(b.particle.v))
 
         def at_rest(q):  # A fixed point of the whole system: every other axis unforced at the held state
             found = whole(q, 0.0)
@@ -587,17 +612,139 @@ def general_solver_panels(scene):
     return out
 
 
+def prescribed_panels(scene) -> list:
+    """Phase panels `(q_i, v_i)` sampled along each prescribed Tier 1 curve/path."""
+    prescribed = getattr(scene, "_prescribed", None) or {}
+    if not prescribed:
+        return []
+    t_end_obj = getattr(scene, "_time", None)
+    t_end = float(getattr(t_end_obj, "value", t_end_obj) or 0.0)
+    if not math.isfinite(t_end) or t_end <= 0.0:
+        t_end = 1.0
+    from mathematics.core.quantity import SECOND
+    out = []
+    n_samples = 160
+    for name, pp in prescribed.items():
+        path_obj = getattr(pp, "path", None)
+        state_fn = getattr(path_obj, "state", None)
+        if not callable(state_fn):
+            continue
+        ts, xs, vs = [], [], []
+        for k in range(n_samples + 1):
+            tk = t_end * k / n_samples
+            try:
+                st = state_fn(Quantity(tk, SECOND))
+            except Exception:  # noqa: BLE001
+                continue
+            if isinstance(st, tuple) and len(st) >= 2:
+                pos, vel = st[0], st[1]
+            else:
+                pos = getattr(st, "r", None)
+                if pos is None:
+                    pos = getattr(st, "x", None)
+                if pos is None:
+                    pos = getattr(st, "position", None)
+                vel = getattr(st, "v", None)
+                if vel is None:
+                    vel = getattr(st, "velocity", None)
+            if pos is None or vel is None:
+                continue
+            pv = _vec_values(pos)
+            vv = _vec_values(vel)
+            if len(pv) == len(vv) and all(math.isfinite(c) for c in pv + vv):
+                ts.append(tk)
+                xs.append(pv)
+                vs.append(vv)
+        if len(ts) < 2:
+            continue
+        axes = len(xs[0])
+        for i in range(axes):
+            pts = [(ts[k], xs[k][i], vs[k][i]) for k in range(len(ts))]
+            box = _extent(pts)
+            lbl = "xyzw"[i] if i < 4 else f"q{i}"
+            out.append({
+                "name": f"{name} {lbl}",
+                "body": None,
+                "q_label": lbl,
+                "p_label": f"v_{lbl}",
+                "q_unit": "m",
+                "p_unit": "m/s",
+                "path": pts,
+                "box": box,
+                "field": [],
+                "fixed": [],
+                "separatrix": [],
+                "marks": [],
+                "note": "prescribed kinematic curve",
+            })
+    return out
+
+
+def held_system_panels(scene) -> list:
+    """Phase portraits for held physical systems (Tier 6 rigid-body rotation omega polhodes, etc.)."""
+    held = getattr(scene, "_systems_held", None) or {}
+    out = []
+    for name, sys_obj in held.items():
+        rec = getattr(sys_obj, "record", None)
+        if isinstance(rec, dict) and rec.get("time") and rec.get("omega"):
+            ts = rec["time"]
+            omegas = rec["omega"]
+            if len(ts) >= 2 and len(omegas) >= 2:
+                pts12 = _thin([(float(t), float(w[0]), float(w[1])) for t, w in zip(ts, omegas) if len(w) >= 2])
+                if len(pts12) >= 2:
+                    out.append({
+                        "name": f"{name} (omega_1, omega_2)",
+                        "body": None,
+                        "q_label": "omega_1",
+                        "p_label": "omega_2",
+                        "q_unit": "rad/s",
+                        "p_unit": "rad/s",
+                        "path": pts12,
+                        "box": _extent(pts12),
+                        "field": [],
+                        "fixed": [],
+                        "separatrix": [],
+                        "marks": [],
+                        "note": "rigid-body angular-velocity polhode",
+                    })
+                if len(omegas[0]) >= 3:
+                    pts23 = _thin([(float(t), float(w[1]), float(w[2])) for t, w in zip(ts, omegas) if len(w) >= 3])
+                    if len(pts23) >= 2:
+                        out.append({
+                            "name": f"{name} (omega_2, omega_3)",
+                            "body": None,
+                            "q_label": "omega_2",
+                            "p_label": "omega_3",
+                            "q_unit": "rad/s",
+                            "p_unit": "rad/s",
+                            "path": pts23,
+                            "box": _extent(pts23),
+                            "field": [],
+                            "fixed": [],
+                            "separatrix": [],
+                            "marks": [],
+                            "note": "rigid-body angular-velocity polhode",
+                        })
+    return out
+
+
 def panels(scene, names=None, pairs=None, flow=True):
-    """The panels of a run's Scene: its action worlds' coordinates, its bodies' axes, plus ODE and field phase panels."""
+    """The panels of a run's Scene: its action worlds' coordinates, its bodies' axes, plus ODE, field, prescribed, and held-system panels."""
     found = []
     occurrences = _occurrences(scene, names)
     component = scene.lagrangian_component()
     for record in (component.records.values() if component is not None else ()):
         if getattr(record, "history", None) and getattr(record.system, "coordinates", None) is not None:
             found += action_panels(record, occurrences)
-    found = found + scene_panels(scene, names)
+    found = found + scene_panels(scene, names, flow=flow)
     if not found:
-        found = equation_panels(scene) + field_panels(scene) + general_solver_panels(scene)
+        found = (
+            equation_panels(scene)
+            + field_panels(scene)
+            + general_solver_panels(scene)
+            + prescribed_panels(scene)
+            + held_system_panels(scene)
+        )
     found = chosen(found, pairs)
     for panel in found:
         work = panel.pop("flow", None)

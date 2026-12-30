@@ -141,7 +141,10 @@ tools/test.sh tests/test_architecture.py tests/test_style.py tests/test_exec_and
 python3 tools/style.py scan
 python3 tools/dep_graph.py --check
 
-# Rebuild and check 53-page HTML monograph + LaTeX Volume I + 9-page docs portal
+# Exhaustive 7-stage compiler, numerical output, phase-space SVG, and MP4 video judge (all 778 worlds + 17 MP4s)
+python3 tools/language/judge_scenes.py --timeout 8 --workers 8 --out artifacts/judge_report.json
+
+# Rebuild and check 53-page HTML monograph + LaTeX Volume I + 9-page docs portal (incl. 5-tab Project Explorer)
 python3 tools/build_book.py --jobs 8 --cache
 python3 tools/build_book.py --check --jobs 8 --cache
 python3 tools/book_latex.py
@@ -149,11 +152,22 @@ python3 tools/build_docs.py
 python3 tools/build_docs.py --check
 ```
 
-## 9. Domain AI Model Pipeline (Corpus, MLX QLoRA & Hugging Face Transformers)
+## 9. Domain AI Model Pipeline (Invoke, Corpus, MLX QLoRA & Hugging Face Transformers)
 
-Model training runs in an isolated gitignored `.venv-mlx` so the core engine keeps zero third-party numeric deps.
+Model training and inference run in an isolated gitignored `.venv-mlx` (or any PyTorch `transformers` environment) so the core engine keeps zero third-party numeric deps.
 
 ```bash
+# 0. Turnkey sample: ask the fused .safetensors model to generate, repair, and solve a .scene world
+.venv-mlx/bin/python tools/language/ask_model.py \
+  "Simulate a 1D underdamped harmonic oscillator with coordinate x, mass 1 kg, stiffness 16 N/m, damping 0.4 kg/s, initial displacement 1 m for 4 s" \
+  --backend mlx --model artifacts/models/scene-coder-3b-hf \
+  --out artifacts/model_demo --exec
+
+# Same via standard PyTorch Hugging Face Transformers (.safetensors, CPU / MPS / CUDA)
+python3 tools/language/ask_model.py "Simulate a simple pendulum..." \
+  --backend hf --model artifacts/models/scene-coder-3b-hf \
+  --out artifacts/hf_demo --exec
+
 # 1. Regenerate 220+ synthetic library worlds and build compiler-verified SFT + self-repair + RLVR corpus
 python3 tools/language/generate_massive_scenes.py
 python3 tools/language/augment_training_data.py --out artifacts/training_corpus --mutations 3

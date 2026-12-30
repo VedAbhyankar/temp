@@ -106,8 +106,8 @@ def _panel_bounds(panel: dict[str, Any]) -> tuple[float, float, float, float]:
             vs.append(v)
     q0, q1 = (min(qs), max(qs)) if qs else (-1.0, 1.0)
     v0, v1 = (min(vs), max(vs)) if vs else (-1.0, 1.0)
-    dq = max(q1 - q0, 1e-9)
-    dv = max(v1 - v0, 1e-9)
+    dq = max(q1 - q0, 1e-6 * max(abs(q0), abs(q1), 1.0))
+    dv = max(v1 - v0, 1e-6 * max(abs(v0), abs(v1), 1.0))
     return q0 - 0.1 * dq, q1 + 0.1 * dq, v0 - 0.12 * dv, v1 + 0.12 * dv
 
 
