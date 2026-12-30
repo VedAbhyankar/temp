@@ -1,10 +1,13 @@
 """Turnkey production CLI: invoke the `.scene` model with EBNF constraints, defaults manifest, and auto-MP4.
 
-Supports two backends out of the box:
+Supports three backends out of the box:
   1. `hf`  — standard Hugging Face Transformers (`artifacts/models/scene-coder-3b-hf/` `.safetensors`),
              runs on PyTorch CPU, Apple Silicon MPS, or CUDA GPU without MLX.
   2. `mlx` — Apple Silicon MLX (`artifacts/models/scene-coder-3b-hf/` or base + LoRA/RLVR adapter),
              fastest local inference on Apple Silicon Macs.
+  3. `api` — optional OpenAI-compatible HTTP endpoint (pure-stdlib `urllib.request`; runs only when
+             explicitly requested via `--backend api`), gated by the exact same compiler and
+             verifier oracle.
 
 Features:
   - `--constrained`: lightweight grammar-guided logits processor derived from
@@ -24,19 +27,23 @@ Features:
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import sys
 import time
 from typing import Any
+import urllib.error
+import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from simulation.api import exec_bundle
+from simulation.api import exec_bundle, fitting
 from simulation.api.verifier import score_scene_candidate
 
 DEFAULT_HF_MODEL = ROOT / "artifacts" / "models" / "scene-coder-3b-hf"
@@ -99,7 +106,7 @@ def extract_assumed_defaults(prompt: str, code: str) -> dict[str, Any]:
         key = m.group(2).strip()
         val = m.group(3).strip()
         num_m = re.search(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?", val)
-        if key.lower() in low_prompt or (num_m and num_m.group(0) in low_prompt):
+        if re.search(rf"\b{re.escape(key.lower())}\b", low_prompt) or (num_m and num_m.group(0) in low_prompt):
             explicit[key] = val
         else:
             assumed[key] = val
@@ -254,12 +261,82 @@ class _HFGenerator:
         return self.tokenizer.decode(new_ids, skip_special_tokens=True)
 
 
+class _APIGenerator:
+    """Optional pure-stdlib OpenAI-compatible HTTP chat backend (opt-in only)."""
+
+    def __init__(self, *, base_url: str | None = None, model: str | None = None, api_key: str | None = None) -> None:
+        raw_base = base_url or os.environ.get("PHYSICS_API_BASE") or os.environ.get("OPENAI_API_BASE") or "https://api.openai.com/v1"
+        self.endpoint = raw_base.rstrip("/") + "/chat/completions"
+        self.model = model or os.environ.get("PHYSICS_API_MODEL") or os.environ.get("OPENAI_API_MODEL") or "gpt-4o-mini"
+        self.api_key = api_key if api_key is not None else (os.environ.get("PHYSICS_API_KEY") or os.environ.get("OPENAI_API_KEY") or "")
+
+    def complete(self, messages: list[dict[str, str]], max_tokens: int = 640, temp: float = 0.0) -> str:
+        payload = json.dumps(
+            {"model": self.model, "messages": messages, "max_tokens": int(max_tokens), "temperature": float(temp)}
+        ).encode("utf-8")
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        req = urllib.request.Request(self.endpoint, data=payload, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.URLError as exc:
+            raise RuntimeError(f"API backend request failed ({self.endpoint}): {exc}") from exc
+        choices = data.get("choices") or []
+        if not choices:
+            raise RuntimeError("API backend returned zero choices")
+        return str((choices[0].get("message") or {}).get("content") or "")
+
+
+def load_calibration_csv(path: Path) -> dict[str, tuple[float, float]]:
+    """Load `answer_name,value[,sigma]` calibration observations from CSV."""
+    targets: dict[str, tuple[float, float]] = {}
+    with path.open("r", encoding="utf-8", newline="") as fh:
+        for row in csv.reader(fh):
+            if not row or row[0].strip().startswith("#"):
+                continue
+            name = row[0].strip()
+            if not name or len(row) < 2:
+                continue
+            try:
+                val = float(row[1].strip())
+            except ValueError:
+                continue  # skip header row
+            sigma = 0.05 * max(1.0, abs(val))
+            if len(row) >= 3 and row[2].strip():
+                try:
+                    cand = float(row[2].strip())
+                    if cand > 0.0:
+                        sigma = cand
+                except ValueError:
+                    pass
+            targets[name] = (val, sigma)
+    if not targets:
+        raise ValueError(f"No numeric calibration rows found in {path}")
+    return targets
+
+
+def detect_numeric_lets(code: str) -> dict[str, float]:
+    """Extract numeric `let <name> = <value> [unit]` initial values for inverse fitting."""
+    found: dict[str, float] = {}
+    num_re = re.compile(r"^\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)(?:\s+[^\n#]*)?$")
+    for m in _LET_KV_RE.finditer(code):
+        name = m.group(2).strip()
+        nm = num_re.match(m.group(3))
+        if nm:
+            found[name] = float(nm.group(1))
+    return found
+
+
 def generate_verified_scene(
     prompt: str,
     *,
     backend: str = "mlx",
     model_path: str | None = None,
     adapter_path: str | None = None,
+    api_base: str | None = None,
+    api_model: str | None = None,
     max_repairs: int = 3,
     max_tokens: int = 640,
     use_exemplars: bool = True,
@@ -270,6 +347,8 @@ def generate_verified_scene(
     if backend == "hf":
         resolved = model_path or str(DEFAULT_HF_MODEL)
         gen: Any = _HFGenerator(resolved, constrained=constrained)
+    elif backend == "api":
+        gen = _APIGenerator(base_url=api_base, model=api_model)
     else:
         if model_path:
             gen = _MLXGenerator(model_path, adapter_path=adapter_path, constrained=constrained)
@@ -375,9 +454,12 @@ def _print_defaults_table(manifest: dict[str, Any]) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Invoke the .scene model with EBNF constraints, defaults manifest, and auto-MP4.")
     parser.add_argument("prompt", help="Natural-language physics task to turn into a .scene program.")
-    parser.add_argument("--backend", choices=("mlx", "hf"), default="mlx")
+    parser.add_argument("--backend", choices=("mlx", "hf", "api"), default="mlx")
     parser.add_argument("--model", default=None)
     parser.add_argument("--adapter", default=None)
+    parser.add_argument("--api-base", default=None, help="OpenAI-compatible base URL when --backend api.")
+    parser.add_argument("--api-model", default=None, help="Model name when --backend api.")
+    parser.add_argument("--csv", type=Path, default=None, help="Optional CSV (`ask_name,value[,sigma]`) for inverse parameter calibration.")
     parser.add_argument("--constrained", action="store_true", help="Enable grammar-guided logits constraints.")
     parser.add_argument("--max-repairs", type=int, default=3)
     parser.add_argument("--max-tokens", type=int, default=640)
@@ -415,6 +497,8 @@ def main(argv: list[str] | None = None) -> int:
             backend=args.backend,
             model_path=args.model,
             adapter_path=args.adapter,
+            api_base=args.api_base,
+            api_model=args.api_model,
             max_repairs=args.max_repairs,
             max_tokens=args.max_tokens,
             use_exemplars=not args.no_exemplars,
@@ -422,12 +506,24 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     final_code = apply_overrides(res["code"], args.override) if args.override else res["code"]
+    calibration: dict[str, Any] | None = None
+    if args.csv is not None:
+        targets = load_calibration_csv(args.csv)
+        init_params = detect_numeric_lets(final_code)
+        if init_params:
+            fit_res = fitting.fit_scene(final_code, init_params, targets, max_evals=60)
+            calibration = fit_res.to_dict()
+            (out_dir / "calibration.json").write_text(json.dumps(calibration, indent=2), encoding="utf-8")
+            if fit_res.ok and fit_res.fitted_source:
+                final_code = fit_res.fitted_source
     manifest = extract_assumed_defaults(args.prompt, final_code)
     scene_file = out_dir / "generated.scene"
     scene_file.write_text(final_code, encoding="utf-8")
     (out_dir / "assumed_defaults.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     res["code"] = final_code
     res["overrides_applied"] = list(args.override)
+    if calibration is not None:
+        res["calibration"] = {"ok": calibration["ok"], "chi2": calibration["chi2"], "parameters": calibration["parameters"]}
     (out_dir / "generation_report.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
 
     print(f"=== WORLD ASK ({res['backend']}, {res['elapsed_s']}s, attempts={res['attempts']}, constrained={res.get('constrained')}) ===")

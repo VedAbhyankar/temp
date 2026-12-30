@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from simulation.api.sdk import run_scene
+from simulation.api.sweep import _extract_scalar
 
 _LET_RE_CACHE: dict[str, re.Pattern[str]] = {}
 
@@ -170,10 +171,8 @@ def _extract_predictions(result: Any, target_keys: list[str]) -> dict[str, float
     for key in target_keys:
         if key not in by_name:
             return None
-        val = by_name[key].get("value")
-        if isinstance(val, dict):
-            val = val.get("value")
-        if val is None or not isinstance(val, (int, float)) or not math.isfinite(val):
+        val, _, _ = _extract_scalar(by_name[key].get("value"))
+        if val is None or not math.isfinite(val):
             return None
         preds[key] = float(val)
     return preds
