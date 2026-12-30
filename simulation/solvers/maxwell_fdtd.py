@@ -308,6 +308,20 @@ class MaxwellFDTD3D:
         off = kz * self.ny * self.nx
         return list(self.ez[off : off + self.ny * self.nx])
 
+    def apply_sdf(self, sdf) -> int:
+        """Rasterize a 3D CSG/SDF obstacle as a perfect electric conductor (PEC) mask and return cell count."""
+        from simulation.solvers.geometry import voxelize_sdf_3d
+
+        mask = voxelize_sdf_3d(sdf, self.nx, self.ny, self.nz, self.lx, self.ly, self.lz)
+        self.pec_mask = [bool(flag) for flag in mask]
+        count = 0
+        for idx, flag in enumerate(self.pec_mask):
+            if flag:
+                self.ex[idx] = self.ey[idx] = self.ez[idx] = 0.0
+                self.jpx[idx] = self.jpy[idx] = self.jpz[idx] = 0.0
+                count += 1
+        return count
+
     def step(self, dt: float, steps: int = 1) -> None:
         """Advance `steps` 3D Yee timesteps of size `dt`."""
         cfl = self.c0 * dt * math.sqrt(1.0 / (self.dx * self.dx) + 1.0 / (self.dy * self.dy) + 1.0 / (self.dz * self.dz))
@@ -367,7 +381,9 @@ class MaxwellFDTD3D:
                     j0 = j * nx
                     for i in range(nx):
                         idx = k0 + j0 + i
-                        if pec and (i == 0 or i == nx - 1 or j == 0 or j == ny - 1 or k == 0 or k == nz - 1):
+                        if (pec and (i == 0 or i == nx - 1 or j == 0 or j == ny - 1 or k == 0 or k == nz - 1)) or (
+                            self.pec_mask is not None and self.pec_mask[idx]
+                        ):
                             ex[idx] = ey[idx] = ez[idx] = 0.0
                             continue
                         im = (i - 1) % nx

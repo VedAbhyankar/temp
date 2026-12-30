@@ -383,7 +383,7 @@ class FluidProjection2D:
             raise FieldWorldError("A10.30", f"fluid grid requires at least 4 cells per axis (got {nx} x {ny})")
         if Lx <= 0.0 or Ly <= 0.0 or nu <= 0.0 or rho <= 0.0:
             raise FieldWorldError("A10.30", "domain extents, viscosity nu, and density rho must be positive")
-        if boundary not in ("periodic", "cavity", "walls"):
+        if boundary not in ("periodic", "cavity", "walls", "channel"):
             raise FieldWorldError("A10.30", f"unknown boundary mode {boundary!r}")
         if backend not in ("auto", "python"):
             raise ValueError(f"backend must be 'auto' or 'python' (got {backend!r})")
@@ -397,8 +397,9 @@ class FluidProjection2D:
         self.nu = float(nu)
         self.rho = float(rho)
         self.boundary = boundary
-        self._bcode = _BOUNDARY_PERIODIC if boundary == "periodic" else _BOUNDARY_WALLS
+        self._bcode = _BOUNDARY_PERIODIC if boundary in ("periodic", "channel") else _BOUNDARY_WALLS
         self.lid_velocity = float(lid_velocity)
+        self.inflow_velocity = float(lid_velocity) if boundary == "channel" else 0.0
         self.forcing = forcing
         self.poisson_tol = float(poisson_tol)
         self.max_cg_iter = int(max_cg_iter) if max_cg_iter is not None else max(2000, 10 * self.nx * self.ny)
@@ -459,6 +460,23 @@ class FluidProjection2D:
         self._enforce_solid_faces(self._uf, self._vf)
         self._sync_cell_arrays()
         return sum(1 for flag in mask if flag)
+
+    def _enforce_channel_fringe(self, uf: array.array, vf: array.array) -> None:
+        """Relax inflow/outflow fringe columns toward uniform freestream `(inflow_velocity, 0)`."""
+        nx, ny = self.nx, self.ny
+        u_inf = self.inflow_velocity
+        pad = max(2, min(5, nx // 16))
+        for j in range(ny):
+            row = j * nx
+            for i in range(pad):
+                alpha = 1.0 - (i / float(pad))
+                uf[row + i] = (1.0 - alpha) * uf[row + i] + alpha * u_inf
+                vf[row + i] = (1.0 - alpha) * vf[row + i]
+            for d in range(pad):
+                i = nx - 1 - d
+                alpha = 0.65 * (1.0 - (d / float(pad)))
+                uf[row + i] = (1.0 - alpha) * uf[row + i] + alpha * u_inf
+                vf[row + i] = (1.0 - alpha) * vf[row + i]
 
     def _enforce_solid_faces(self, uf: array.array, vf: array.array) -> None:
         """Zero staggered face velocities bordering any solid cell (immersed-boundary no-slip)."""
@@ -733,6 +751,8 @@ class FluidProjection2D:
         )
         if self.solid is not None:
             self._enforce_solid_faces(self._uf, self._vf)
+        if self.boundary == "channel":
+            self._enforce_channel_fringe(self._uf, self._vf)
         for k in range(len(self._p)):
             val = 0.5 * p1[k] + p2[k]
             if not math.isfinite(val):  # A10.38

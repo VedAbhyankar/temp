@@ -515,6 +515,22 @@ def emit_scene(
     try:
         made = language_emit.emit_form(compiled._checked.form, Path(file).stem or "world")
     except language_emit.NotEmitted as waiting:
+        if backend_key == "c99":
+            from simulation.language.codegen import pde_c_emitter
+
+            pde_c = pde_c_emitter.emit_pde_c_from_form(compiled._checked.form)
+            if pde_c is not None:
+                return EmitResult(
+                    ok=True,
+                    file=file,
+                    backend="c99",
+                    method=pde_c.method,
+                    step_size_s=float(pde_c.dt),
+                    state_names=[f"{pde_c.name}({pde_c.nx}x{pde_c.ny})"],
+                    observable_names=["energy", "metric"],
+                    instruction_count=pde_c.steps,
+                    source_code=pde_c.source_code,
+                )
         return EmitResult(ok=False, file=file, backend=backend_key, reason=str(waiting))
     if backend_key == "c99":
         src_text = language_emit_targets.c_source(made)

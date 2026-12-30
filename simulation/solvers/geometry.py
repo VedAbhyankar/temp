@@ -123,6 +123,47 @@ class AirfoilSDF(SDF):
         return math.hypot(lx - cx, ly)
 
 
+class ParabolicDishSDF(SDF):
+    """2D curved parabolic reflector dish with vertex at `(vx, vy)`, focal length `f`, half-aperture `ap`,
+    wall thickness `thickness`, opening along `+x` rotated by `angle_deg`."""
+
+    def __init__(
+        self,
+        vx: float,
+        vy: float,
+        focal_length: float,
+        aperture: float,
+        thickness: float = 0.035,
+        angle_deg: float = 0.0,
+    ):
+        self.vx, self.vy = float(vx), float(vy)
+        self.f = max(1e-6, float(focal_length))
+        self.half_ap = 0.5 * max(1e-6, float(aperture))
+        self.half_t = 0.5 * max(1e-6, float(thickness))
+        rad = math.radians(float(angle_deg))
+        self.cos_a, self.sin_a = math.cos(rad), math.sin(rad)
+
+    def distance(self, x: float, y: float, z: float = 0.0) -> float:
+        _ = z
+        dx, dy = x - self.vx, y - self.vy
+        lx = dx * self.cos_a + dy * self.sin_a
+        ly = -dx * self.sin_a + dy * self.cos_a
+        # Closest point on parabola x = y^2 / (4 f) for y in [-half_ap, half_ap]
+        yc = max(-self.half_ap, min(self.half_ap, ly))
+        xc = (yc * yc) / (4.0 * self.f)
+        # Refine 2 Newton steps for true Euclidean distance along the curve
+        inv4f = 1.0 / (4.0 * self.f)
+        for _ in range(3):
+            px = yc * yc * inv4f
+            dpx = 2.0 * yc * inv4f
+            g = (px - lx) * dpx + (yc - ly)
+            dg = dpx * dpx + (px - lx) * (2.0 * inv4f) + 1.0
+            if abs(dg) > 1e-12:
+                yc = max(-self.half_ap, min(self.half_ap, yc - g / dg))
+        xc = yc * yc * inv4f
+        return math.hypot(lx - xc, ly - yc) - self.half_t
+
+
 class UnionSDF(SDF):
     """Boolean CSG union of one or more SDF shapes."""
 
@@ -259,6 +300,32 @@ def voxelize_stl_2d(
     return out
 
 
+def voxelize_sdf_3d(
+    sdf: SDF,
+    nx: int,
+    ny: int,
+    nz: int,
+    lx: float,
+    ly: float,
+    lz: float,
+) -> list[int]:
+    """Rasterize an `SDF` onto an `nx x ny x nz` 3D grid (1 = inside solid, 0 = outside)."""
+    dx = lx / max(1, nx - 1)
+    dy = ly / max(1, ny - 1)
+    dz = lz / max(1, nz - 1)
+    mask = [0] * (nx * ny * nz)
+    for k in range(nz):
+        z = k * dz
+        k_off = k * ny * nx
+        for j in range(ny):
+            y = j * dy
+            row = k_off + j * nx
+            for i in range(nx):
+                if sdf.contains(i * dx, y, z):
+                    mask[row + i] = 1
+    return mask
+
+
 def parse_sdf_spec(spec: str) -> SDF:
     """Parse a declarative SDF string into an `SDF` object (union across `;` or `|`).
 
@@ -298,8 +365,22 @@ def parse_sdf_spec(spec: str) -> SDF:
                 raise ValueError(f"baffle SDF expects 4 or 5 numbers (x0 y0 x1 y1 [thickness]), got {len(nums)}")
             thickness = nums[4] if len(nums) >= 5 else 0.04
             shapes.append(BaffleSDF(nums[0], nums[1], nums[2], nums[3], thickness))
+        elif kind == "parabola":
+            if len(nums) not in (4, 5, 6):
+                raise ValueError(
+                    f"parabola SDF expects 4 to 6 numbers (vx vy focal aperture [thickness] [angle_deg]), got {len(nums)}"
+                )
+            thickness = nums[4] if len(nums) >= 5 else 0.035
+            angle = nums[5] if len(nums) >= 6 else 0.0
+            shapes.append(ParabolicDishSDF(nums[0], nums[1], nums[2], nums[3], thickness, angle))
+        elif kind == "sphere":
+            if len(nums) != 4:
+                raise ValueError(f"sphere SDF expects 4 numbers (cx cy cz r), got {len(nums)}")
+            shapes.append(SphereSDF(nums[0], nums[1], nums[2], nums[3]))
         else:
-            raise ValueError(f"unknown obstacle_sdf shape {kind!r}; expected circle, box, airfoil, or baffle")
+            raise ValueError(
+                f"unknown obstacle_sdf shape {kind!r}; expected circle, box, airfoil, baffle, parabola, or sphere"
+            )
     if not shapes:
         raise ValueError("empty obstacle_sdf specification")
     acc = shapes[0]

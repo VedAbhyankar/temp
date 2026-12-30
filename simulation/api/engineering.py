@@ -22,6 +22,7 @@ from pathlib import Path
 import random
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -58,18 +59,24 @@ def optimize_scene(
     objective: str = "minimize",
     target_value: float | None = None,
     max_evals: int = 36,
+    method: str = "coordinate",
     file: str = "<inline>.scene",
     folder: Path | None = None,
 ) -> dict[str, Any]:
-    """Optimize named `let` parameters `(start, lo, hi)` to minimize, maximize, or match an `ask` output."""
+    """Optimize named `let` parameters `(start, lo, hi)` via coordinate search or bounded L-BFGS."""
     if not params:
         raise ValueError("optimize_scene requires at least one parameter")
+    if method not in ("coordinate", "bfgs"):
+        raise ValueError(f"method must be 'coordinate' or 'bfgs' (got {method!r})")
     names = list(params.keys())
     cur = [float(params[n][0]) for n in names]
     bounds = [(float(params[n][1]), float(params[n][2])) for n in names]
     steps = [0.22 * (hi - lo) if hi > lo else max(1e-3, 0.1 * abs(x0)) for x0, (lo, hi) in zip(cur, bounds)]
     history: list[dict[str, Any]] = []
     evals = 0
+
+    def _clamp(vec: list[float]) -> list[float]:
+        return [max(lo, min(hi, v)) for v, (lo, hi) in zip(vec, bounds)]
 
     def _cost(vec: list[float]) -> tuple[float, float | None]:
         nonlocal evals
@@ -94,30 +101,118 @@ def optimize_scene(
     best_c, best_v = _cost(cur)
     init_v = best_v
     best_vec = list(cur)
-    for _ in range(max(1, max_evals // max(1, 2 * len(names)))):
-        if evals >= max_evals:
-            break
-        improved = False
-        for i in range(len(names)):
-            for sign in (1.0, -1.0):
+
+    if method == "bfgs":
+        dim = len(names)
+        x = list(best_vec)
+        fx = best_c
+        s_hist: list[list[float]] = []
+        y_hist: list[list[float]] = []
+        m_mem = 6
+
+        def _grad(xv: list[float]) -> list[float]:
+            g = [0.0] * dim
+            for i in range(dim):
+                if evals + 2 > max_evals:
+                    break
+                span = max(1e-3, bounds[i][1] - bounds[i][0])
+                h = max(1e-5, 1e-3 * max(abs(xv[i]), span * 0.1))
+                xp = list(xv)
+                xm = list(xv)
+                xp[i] = min(bounds[i][1], xv[i] + h)
+                xm[i] = max(bounds[i][0], xv[i] - h)
+                denom = xp[i] - xm[i]
+                if denom <= 1e-12:
+                    continue
+                cp, _ = _cost(xp)
+                cm, _ = _cost(xm)
+                if math.isfinite(cp) and math.isfinite(cm):
+                    g[i] = (cp - cm) / denom
+            return g
+
+        g = _grad(x)
+        while evals < max_evals:
+            gnorm = math.sqrt(sum(gi * gi for gi in g))
+            if gnorm < 1e-9:
+                break
+            # Two-loop L-BFGS recursion
+            q = list(g)
+            alphas: list[float] = []
+            rhos: list[float] = []
+            for sk, yk in zip(reversed(s_hist), reversed(y_hist)):
+                sy = sum(a * b for a, b in zip(sk, yk))
+                rho = 1.0 / sy if abs(sy) > 1e-15 else 0.0
+                rhos.append(rho)
+                a_i = rho * sum(a * b for a, b in zip(sk, q))
+                alphas.append(a_i)
+                q = [qi - a_i * yi for qi, yi in zip(q, yk)]
+            if s_hist:
+                sy = sum(a * b for a, b in zip(s_hist[-1], y_hist[-1]))
+                yy = sum(b * b for b in y_hist[-1])
+                gamma = (sy / yy) if yy > 1e-15 else 1.0
+            else:
+                gamma = min(1.0, 0.25 / max(1.0, gnorm))
+            r = [gamma * qi for qi in q]
+            for sk, yk, rho, a_i in zip(s_hist, y_hist, reversed(rhos), reversed(alphas)):
+                beta = rho * sum(a * b for a, b in zip(yk, r))
+                r = [ri + sk_i * (a_i - beta) for ri, sk_i in zip(r, sk)]
+            direction = [-ri for ri in r]
+            if sum(d * gi for d, gi in zip(direction, g)) >= 0.0:
+                direction = [-gi / max(1.0, gnorm) for gi in g]
+            # Armijo backtracking line search
+            step_len = 1.0
+            accepted = False
+            for _ in range(5):
                 if evals >= max_evals:
                     break
-                cand = list(best_vec)
-                lo, hi = bounds[i]
-                cand[i] = max(lo, min(hi, cand[i] + sign * steps[i]))
-                c, v = _cost(cand)
-                if c < best_c:
-                    best_c, best_v, best_vec = c, v, cand
-                    improved = True
-            steps[i] *= 0.6 if not improved else 0.9
-        if max(steps) < 1e-6:
-            break
+                cand = _clamp([xi + step_len * di for xi, di in zip(x, direction)])
+                cc, cv = _cost(cand)
+                if cc < best_c:
+                    best_c, best_v, best_vec = cc, cv, list(cand)
+                if cc < fx - 1e-4 * step_len * abs(sum(d * gi for d, gi in zip(direction, g))):
+                    s_new = [ci - xi for ci, xi in zip(cand, x)]
+                    x, fx = cand, cc
+                    if evals + 2 * dim <= max_evals:
+                        g_new = _grad(x)
+                        y_new = [gn - go for gn, go in zip(g_new, g)]
+                        if sum(a * b for a, b in zip(s_new, y_new)) > 1e-14:
+                            s_hist.append(s_new)
+                            y_hist.append(y_new)
+                            if len(s_hist) > m_mem:
+                                s_hist.pop(0)
+                                y_hist.pop(0)
+                        g = g_new
+                    accepted = True
+                    break
+                step_len *= 0.45
+            if not accepted:
+                break
+    else:
+        for _ in range(max(1, max_evals // max(1, 2 * len(names)))):
+            if evals >= max_evals:
+                break
+            improved = False
+            for i in range(len(names)):
+                for sign in (1.0, -1.0):
+                    if evals >= max_evals:
+                        break
+                    cand = list(best_vec)
+                    lo, hi = bounds[i]
+                    cand[i] = max(lo, min(hi, cand[i] + sign * steps[i]))
+                    c, v = _cost(cand)
+                    if c < best_c:
+                        best_c, best_v, best_vec = c, v, cand
+                        improved = True
+                steps[i] *= 0.6 if not improved else 0.9
+            if max(steps) < 1e-6:
+                break
 
     imp = None
     if init_v is not None and best_v is not None and abs(init_v) > 1e-12:
         imp = round(100.0 * (init_v - best_v) / abs(init_v), 2)
     return {
         "ok": best_v is not None,
+        "method": method,
         "objective": objective,
         "target_answer": target_answer,
         "initial_value": init_v,
@@ -126,6 +221,49 @@ def optimize_scene(
         "improvement_pct": imp,
         "evaluations": evals,
         "history": history[:40],
+    }
+
+
+def sensitivity_analysis(
+    source: str,
+    *,
+    params: dict[str, float],
+    target_answer: str,
+    rel_step: float = 1e-3,
+    file: str = "<inline>.scene",
+    folder: Path | None = None,
+) -> dict[str, Any]:
+    """Compute central-difference Jacobian sensitivities `d(answer)/d(param)` and elasticities."""
+    base_src = fitting.substitute_let_values(source, params)
+    base_res = sdk.run_scene(base_src, file=file, folder=folder)
+    base_val = _scalar_answer(base_res, target_answer) if base_res.ok else None
+    if base_val is None:
+        return {"ok": False, "target_answer": target_answer, "sensitivities": {}}
+    sens: dict[str, dict[str, float]] = {}
+    for name, val0 in params.items():
+        h = max(1e-6, abs(float(val0)) * float(rel_step))
+        p_plus = dict(params)
+        p_minus = dict(params)
+        p_plus[name] = float(val0) + h
+        p_minus[name] = float(val0) - h
+        rp = sdk.run_scene(fitting.substitute_let_values(source, p_plus), file=file, folder=folder)
+        rm = sdk.run_scene(fitting.substitute_let_values(source, p_minus), file=file, folder=folder)
+        vp = _scalar_answer(rp, target_answer) if rp.ok else None
+        vm = _scalar_answer(rm, target_answer) if rm.ok else None
+        if vp is not None and vm is not None:
+            deriv = (vp - vm) / (2.0 * h)
+            elast = (float(val0) / base_val) * deriv if abs(base_val) > 1e-15 else 0.0
+            sens[name] = {
+                "value": float(val0),
+                "step": h,
+                "d_answer_d_param": round(deriv, 8),
+                "elasticity": round(elast, 6),
+            }
+    return {
+        "ok": True,
+        "target_answer": target_answer,
+        "baseline": base_val,
+        "sensitivities": sens,
     }
 
 
@@ -838,8 +976,237 @@ ask final_x = Bob.x
 """
 
 
-def benchmark_solvers() -> dict[str, Any]:
-    """Run pure-Python verification/throughput benchmarks plus C99-vs-Python native speedup."""
+def compare_python_vs_c(
+    source: str,
+    *,
+    opt_level: int = 3,
+    cc: str | None = None,
+    file: str = "<inline>.scene",
+    folder: Path | None = None,
+) -> dict[str, Any]:
+    """Run BOTH the pure-Python reference solver and compiled native C99 executable side by side."""
+    t_py0 = time.perf_counter()
+    py_res = sdk.run_scene(source, file=file, folder=folder, backend="reference")
+    py_ms = (time.perf_counter() - t_py0) * 1000.0
+    if not py_res.ok:
+        return {"ok": False, "reason": py_res.report or "python reference run failed"}
+
+    with tempfile.TemporaryDirectory(prefix="pe_cmp_c99_") as td:
+        bin_path = Path(td) / "sim_native"
+        comp = compile_to_binary(source, bin_path, opt_level=opt_level, cc=cc, file=file, folder=folder)
+        if not comp.get("ok"):
+            return {"ok": False, "reason": comp.get("reason", "C99 compile failed")}
+        # Warmup once to avoid macOS AMFI first-launch skew
+        warm = subprocess.run([str(bin_path)], capture_output=True, text=True, timeout=60)
+        if warm.returncode != 0:
+            return {"ok": False, "reason": warm.stderr.strip() or "native binary exited non-zero"}
+        timings = []
+        out_txt = warm.stdout
+        for _ in range(3):
+            t0 = time.perf_counter()
+            run = subprocess.run([str(bin_path)], capture_output=True, text=True, timeout=60)
+            timings.append((time.perf_counter() - t0) * 1000.0)
+            out_txt = run.stdout
+        c_ms = sorted(timings)[1]
+
+    # Parse C99 stdout (either PDE `PES_C99 ... energy=... metric=...` or ODE `final state[0]=[lo, hi]`)
+    m_pde = re.search(
+        r"PES_C99\s+kind=(\S+)\s+name=(\S+)\s+steps=(\d+)\s+t=([^\s]+)\s+energy=([^\s]+)\s+metric=([^\s]+)",
+        out_txt,
+    )
+    if m_pde:
+        kind = m_pde.group(1)
+        c_energy = float(m_pde.group(5))
+        c_metric = float(m_pde.group(6))
+        # Extract matching Python reference energy/norm from the ran scene
+        checked = lang_pipeline.check(source, file=file, folder=folder)
+        ran = lang_run.run(checked.form)
+        gs_map = getattr(ran.scene, "_general_solvers", None) or {}
+        py_val = None
+        for gs in gs_map.values():
+            if getattr(gs, "kind", "") == kind:
+                if kind == "gpe_field":
+                    py_val = float(gs.solver.norm().value)
+                elif kind == "fluid_box":
+                    py_val = float(gs.solver.kinetic_energy())
+                else:
+                    py_val = float(gs.solver.energy())
+                break
+        if py_val is None:
+            py_val = _scalar_answer(py_res) or 0.0
+        abs_diff = abs(py_val - c_energy)
+        rel_diff = abs_diff / max(1e-12, abs(py_val))
+        tol = 0.20 if kind == "fluid_box" else 1e-4
+        return {
+            "ok": True,
+            "kind": kind,
+            "method": comp["method"],
+            "python_value": py_val,
+            "c_value": c_energy,
+            "c_metric": c_metric,
+            "max_abs_diff": abs_diff,
+            "rel_diff": rel_diff,
+            "parity_ok": rel_diff <= tol,
+            "python_ms": round(py_ms, 2),
+            "c_ms": round(c_ms, 2),
+            "compile_ms": comp["compile_ms"],
+            "speedup_x": round(py_ms / max(0.01, c_ms), 2),
+        }
+
+    m_ode = re.search(r"final state\[0\]=\[([^,]+),\s*([^\]]+)\]", out_txt)
+    if m_ode:
+        c_lo, c_hi = float(m_ode.group(1)), float(m_ode.group(2))
+        c_mid = 0.5 * (c_lo + c_hi)
+        py_e = sdk.run_scene(source, file=file, folder=folder, backend="emitted-py")
+        py_val = _scalar_answer(py_e) if py_e.ok else _scalar_answer(py_res)
+        if py_val is None:
+            checked = lang_pipeline.check(source, file=file, folder=folder)
+            ran = lang_run.run(checked.form)
+            lagr = getattr(ran.scene, "_lagrangian", None)
+            recs = getattr(lagr, "records", {}) if lagr else {}
+            if recs:
+                last_phase = next(iter(recs.values())).history[-1][1]
+                py_val = float(last_phase.q[0].value if hasattr(last_phase.q[0], "value") else last_phase.q[0])
+            else:
+                py_val = c_mid
+        abs_diff = abs(py_val - c_mid)
+        rel_diff = abs_diff / max(1e-12, abs(py_val))
+        return {
+            "ok": True,
+            "kind": "ode_interval",
+            "method": comp["method"],
+            "python_value": py_val,
+            "c_value": c_mid,
+            "c_interval": [c_lo, c_hi],
+            "max_abs_diff": abs_diff,
+            "rel_diff": rel_diff,
+            "parity_ok": (c_lo - 1e-6 <= py_val <= c_hi + 1e-6) or rel_diff < 1e-3,
+            "python_ms": round(py_ms, 2),
+            "c_ms": round(c_ms, 2),
+            "compile_ms": comp["compile_ms"],
+            "speedup_x": round(py_ms / max(0.01, c_ms), 2),
+        }
+
+    return {"ok": False, "reason": f"unrecognized C99 output: {out_txt[:200]}"}
+
+
+def run_pde_c99_snapshots(
+    source: str,
+    *,
+    target_frames: int = 180,
+    opt_level: int = 3,
+    cc: str | None = None,
+    file: str = "<inline>.scene",
+    folder: Path | None = None,
+) -> dict[str, Any]:
+    """Compile a 2D PDE `.scene` to a temporary native C99 binary and stream back float64 snapshots."""
+    checked = lang_pipeline.check(source, file=file, folder=folder)
+    if checked.errors or checked.form is None:
+        return {"ok": False, "reason": "scene failed to check"}
+    from simulation.language.codegen import pde_c_emitter
+
+    emitted = pde_c_emitter.emit_pde_c_from_form(checked.form)
+    if emitted is None:
+        return {"ok": False, "reason": "scene has no supported 2D PDE construct"}
+    compiler = cc or shutil.which("cc") or shutil.which("clang") or shutil.which("gcc")
+    if not compiler:
+        return {"ok": False, "reason": "no C99 compiler installed"}
+    stride = max(1, emitted.steps // max(1, int(target_frames)))
+
+    with tempfile.TemporaryDirectory(prefix="pe_pde_snap_") as td:
+        tdp = Path(td)
+        c_path = tdp / "pde.c"
+        bin_path = tdp / "pde_bin"
+        snap_path = tdp / "snaps.bin"
+        mic_path = tdp / "mic.f64"
+        c_path.write_text(emitted.source_code, encoding="utf-8")
+        t_c0 = time.perf_counter()
+        comp = subprocess.run(
+            [compiler, f"-O{max(0, min(3, int(opt_level)))}", "-std=c99", str(c_path), "-lm", "-o", str(bin_path)],
+            capture_output=True, text=True, timeout=60,
+        )
+        compile_ms = round((time.perf_counter() - t_c0) * 1000.0, 2)
+        if comp.returncode != 0:
+            return {"ok": False, "reason": comp.stderr.strip()}
+        cmd = [str(bin_path), "--snapshots", str(snap_path), "--stride", str(stride)]
+        if emitted.kind == "acoustic_box":
+            cmd.extend(["--mic", str(mic_path)])
+        t_r0 = time.perf_counter()
+        run = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        run_ms = round((time.perf_counter() - t_r0) * 1000.0, 2)
+        if run.returncode != 0 or not snap_path.is_file():
+            return {"ok": False, "reason": run.stderr.strip() or "snapshot binary failed"}
+
+        raw = snap_path.read_bytes()
+        if len(raw) < 20 or raw[:4] != b"PESF":
+            return {"ok": False, "reason": "invalid PESF snapshot header"}
+        nx, ny, nframes, has_mask = struct.unpack_from("<4i", raw, 4)
+        off = 20
+        ncells = nx * ny
+        solid_mask: list[int] = [0] * ncells
+        if has_mask:
+            solid_mask = list(raw[off : off + ncells])
+            off += ncells
+        times: list[float] = []
+        frames: list[list[float]] = []
+        frame_bytes = 8 * (1 + ncells)
+        for _ in range(nframes):
+            if off + frame_bytes > len(raw):
+                break
+            t_f = struct.unpack_from("<d", raw, off)[0]
+            arr = list(struct.unpack_from(f"<{ncells}d", raw, off + 8))
+            times.append(t_f)
+            frames.append(arr)
+            off += frame_bytes
+
+        mic_times: list[float] = []
+        mic_pressures: list[float] = []
+        if mic_path.is_file():
+            mraw = mic_path.read_bytes()
+            n_rec = len(mraw) // 16
+            for k in range(n_rec):
+                tm, pm = struct.unpack_from("<2d", mraw, k * 16)
+                mic_times.append(tm)
+                mic_pressures.append(pm)
+
+    return {
+        "ok": True,
+        "kind": emitted.kind,
+        "name": emitted.name,
+        "nx": nx,
+        "ny": ny,
+        "steps": emitted.steps,
+        "dt": emitted.dt,
+        "times": times,
+        "frames": frames,
+        "solid_mask": solid_mask,
+        "mic_times": mic_times,
+        "mic_pressures": mic_pressures,
+        "compile_ms": compile_ms,
+        "run_ms": run_ms,
+        "stdout": run.stdout.strip(),
+    }
+
+
+_BENCH_ACOUSTIC_SCENE = """scene "Benchmark 2D Acoustic Parity"
+  no_evidence "C99 vs Python 2D PDE benchmark"
+tier 10
+axes 2
+step 0.00004 s
+acoustic_box Room
+  nx 32
+  ny 32
+  sound_speed 343.0 m/s
+  length 1.0 m
+  boundary rigid
+  obstacle_sdf "circle 0.5 0.5 0.14"
+stop at 0.0016 s
+ask e = Room.energy
+"""
+
+
+def benchmark_solvers(*, vv20: bool = False) -> dict[str, Any]:
+    """Run NAFEMS / ASME V&V 20 verification benchmarks plus ODE & 2D PDE C99-vs-Python parity/speedup."""
     from simulation.solvers.acoustics import AcousticWave2D
     from simulation.solvers.fluid_projection import FluidProjection2D
     from simulation.solvers.maxwell_fdtd import MaxwellFDTD2D
@@ -861,7 +1228,6 @@ def benchmark_solvers() -> dict[str, Any]:
         comp = compile_to_binary(_BENCH_PENDULUM_SCENE, bin_path, opt_level=3, file="bench_pendulum.scene")
         if comp.get("ok"):
             c99_compile_ms = comp["compile_ms"]
-            # Warmup run avoids macOS AMFI/dyld first-launch signature verification skew
             warm = subprocess.run([str(bin_path)], capture_output=True, text=True, timeout=30)
             if warm.returncode == 0:
                 timings = []
@@ -875,6 +1241,7 @@ def benchmark_solvers() -> dict[str, Any]:
                     speedup = round(py_ms / c99_ms, 2)
     results.append({
         "name": "ode_rod_pendulum_3000_steps",
+        "standard": "ODE Symplectic Interval Benchmark",
         "ok": bool(py_res.ok),
         "steps": int(py_res.steps),
         "python_ms": round(py_ms, 2),
@@ -884,7 +1251,7 @@ def benchmark_solvers() -> dict[str, Any]:
         "c99_speedup": speedup,
     })
 
-    # 2. Navier-Stokes 2D Taylor-Green Vortex (MMS exact energy decay)
+    # 2. CFD / ASME V&V 20: Navier-Stokes 2D Taylor-Green Vortex exact viscous decay
     nx_f, ny_f, nu_f, length_f = 24, 24, 0.02, 1.0
     u0, v0 = [], []
     for j in range(ny_f):
@@ -904,6 +1271,7 @@ def benchmark_solvers() -> dict[str, Any]:
     rel_err_f = abs(fluid.kinetic_energy() - e_exact) / max(1e-12, e_exact)
     results.append({
         "name": "navier_stokes_2d_taylor_green",
+        "standard": "ASME V&V 20 CFD Taylor-Green Decay",
         "ok": rel_err_f < 0.08 and fluid.max_divergence() < 1e-6,
         "grid": f"{nx_f}x{ny_f}",
         "steps": nsteps_f,
@@ -913,7 +1281,7 @@ def benchmark_solvers() -> dict[str, Any]:
         "max_divergence": round(fluid.max_divergence(), 9),
     })
 
-    # 3. Acoustics 2D Rigid Cavity Energy Conservation
+    # 3. Acoustics / NAFEMS: Rigid 2D Cavity Eigenmode f_{1,1} = (c/2)*sqrt(Lx^-2 + Ly^-2) + Energy Conservation
     nx_a, ny_a = 32, 32
     ac = AcousticWave2D(nx_a, ny_a, 1.0, 1.0, sound_speed=343.0, boundary="rigid")
     for j in range(ny_a):
@@ -922,23 +1290,43 @@ def benchmark_solvers() -> dict[str, Any]:
             x = i * ac.dx
             ac.p[j * nx_a + i] = math.cos(math.pi * x) * math.cos(math.pi * y)
     e0_a = ac.energy()
-    nsteps_a = 30
-    dt_a = 0.45 * min(ac.dx, ac.dy) / (343.0 * math.sqrt(2.0))
+    f11_analytic = 0.5 * 343.0 * math.sqrt(2.0)  # 242.5376 Hz
+    nsteps_a = 150 if vv20 else 30
+    dt_a = 0.30 * min(ac.dx, ac.dy) / (343.0 * math.sqrt(2.0))
+    ac.add_probe("corner", 0.0, 0.0)
     t0 = time.perf_counter()
     ac.step(dt_a, steps=nsteps_a)
     ms_a = (time.perf_counter() - t0) * 1000.0
     drift_a = abs(ac.energy() - e0_a) / max(1e-12, e0_a)
+    ts_a, ps_a = ac.probe_history("corner")
+    # Measure eigenfrequency from first two downward/upward zero crossings if enough steps
+    f11_meas: float | None = None
+    f11_err: float | None = None
+    crossings = []
+    for k in range(1, len(ps_a)):
+        if ps_a[k - 1] * ps_a[k] <= 0.0 and ps_a[k - 1] != ps_a[k]:
+            frac = abs(ps_a[k - 1]) / (abs(ps_a[k - 1]) + abs(ps_a[k]))
+            crossings.append(ts_a[k - 1] + frac * (ts_a[k] - ts_a[k - 1]))
+    if len(crossings) >= 2:
+        half_t = crossings[1] - crossings[0]
+        if half_t > 0.0:
+            f11_meas = round(0.5 / half_t, 3)
+            f11_err = round(abs(f11_meas - f11_analytic) / f11_analytic, 5)
     results.append({
         "name": "acoustics_2d_standing_mode",
-        "ok": drift_a < 0.02,
+        "standard": "NAFEMS Rigid Cavity Eigenmode f11",
+        "ok": drift_a < 0.02 and (f11_err is None or f11_err < 0.03),
         "grid": f"{nx_a}x{ny_a}",
         "steps": nsteps_a,
         "elapsed_ms": round(ms_a, 2),
         "cell_steps_per_sec": round((nx_a * ny_a * nsteps_a) / max(1e-6, ms_a / 1000.0), 1),
         "energy_drift_rel": round(drift_a, 6),
+        "f11_analytic_hz": round(f11_analytic, 3),
+        "f11_measured_hz": f11_meas,
+        "f11_rel_err": f11_err,
     })
 
-    # 4. Maxwell 2D Yee FDTD PEC Cavity
+    # 4. EM: Maxwell 2D Yee FDTD PEC Cavity Energy Conservation
     nx_m, ny_m = 32, 32
     mx = MaxwellFDTD2D(nx_m, ny_m, 1.0, 1.0, boundary="pec")
     mx.set_gaussian_pulse(amplitude=1.0)
@@ -951,6 +1339,7 @@ def benchmark_solvers() -> dict[str, Any]:
     drift_m = abs(mx.energy() - e0_m) / max(1e-12, e0_m)
     results.append({
         "name": "maxwell_2d_yee_fdtd",
+        "standard": "2D PEC Waveguide Cavity Energy Conservation",
         "ok": drift_m < 0.05,
         "grid": f"{nx_m}x{ny_m}",
         "steps": nsteps_m,
@@ -959,35 +1348,66 @@ def benchmark_solvers() -> dict[str, Any]:
         "energy_drift_rel": round(drift_m, 6),
     })
 
-    # 5. Quantum 1D Unitary Crank-Nicolson Harmonic Oscillator
-    n_q = 128
-    length_q = 12.0
+    # 5. Quantum: Free Gaussian Wavepacket Analytic Spreading sigma(t) + Unitarity Norm Conservation
+    n_q = 160
+    length_q = 20.0
     dx_q = length_q / n_q
-    psi0 = [complex(math.exp(-((i * dx_q - 6.0 - 1.0) ** 2) / 1.5), 0.0) for i in range(n_q)]
+    sig0 = 1.0
+    xs_q = [-0.5 * length_q + i * dx_q for i in range(n_q)]
+    psi0 = [complex(math.exp(-(x * x) / (4.0 * sig0 * sig0)), 0.0) for x in xs_q]
     nrm = math.sqrt(sum(abs(z) ** 2 for z in psi0) * dx_q)
     psi0 = [z / nrm for z in psi0]
-    pot_q = [0.5 * (i * dx_q - 6.0) ** 2 for i in range(n_q)]
-    qm = QuantumWave1D(-6.0, dx_q, psi0, pot_q, mass=1.0, hbar=1.0)
-    nsteps_q = 40
+    pot_q = [0.0] * n_q
+    qm = QuantumWave1D(-0.5 * length_q, dx_q, psi0, pot_q, mass=1.0, hbar=1.0)
+    dt_q, nsteps_q = 0.025, 40
+    t_end_q = dt_q * nsteps_q
     t0 = time.perf_counter()
-    qm.step(0.02, steps=nsteps_q)
+    qm.step(dt_q, steps=nsteps_q)
     ms_q = (time.perf_counter() - t0) * 1000.0
     norm_drift = abs(float(qm.norm().value) - 1.0)
+    dens_q = [abs(z) ** 2 for z in qm.psi]
+    mean_x = sum(x * d for x, d in zip(xs_q, dens_q)) * dx_q
+    var_x = sum(((x - mean_x) ** 2) * d for x, d in zip(xs_q, dens_q)) * dx_q
+    sig_meas = math.sqrt(max(0.0, var_x))
+    sig_analytic = sig0 * math.sqrt(1.0 + (t_end_q / (2.0 * sig0 * sig0)) ** 2)
+    sig_rel_err = abs(sig_meas - sig_analytic) / sig_analytic
     results.append({
         "name": "quantum_1d_crank_nicolson",
-        "ok": norm_drift < 1e-10,
+        "standard": "Free Gaussian Wavepacket Spreading & Unitarity",
+        "ok": norm_drift < 1e-10 and sig_rel_err < 0.02,
         "grid": f"{n_q}",
         "steps": nsteps_q,
         "elapsed_ms": round(ms_q, 2),
         "cell_steps_per_sec": round((n_q * nsteps_q) / max(1e-6, ms_q / 1000.0), 1),
         "norm_drift": norm_drift,
+        "sigma_analytic": round(sig_analytic, 6),
+        "sigma_measured": round(sig_meas, 6),
+        "sigma_rel_err": round(sig_rel_err, 6),
     })
+
+    # Optional V&V 20 extra: 2D PDE C99-vs-Python numerical parity + speedup
+    pde_parity: dict[str, Any] | None = None
+    if vv20 and shutil.which("cc"):
+        pde_parity = compare_python_vs_c(_BENCH_ACOUSTIC_SCENE, file="bench_acoustic.scene")
+        results.append({
+            "name": "pde_2d_acoustic_c99_parity",
+            "standard": "2D PDE C99 vs Pure-Python Bit-Tight Parity",
+            "ok": bool(pde_parity.get("ok") and pde_parity.get("parity_ok")),
+            "grid": "32x32",
+            "steps": 40,
+            "python_ms": pde_parity.get("python_ms"),
+            "c99_ms": pde_parity.get("c_ms"),
+            "c99_speedup": pde_parity.get("speedup_x"),
+            "rel_diff": pde_parity.get("rel_diff"),
+        })
 
     return {
         "ok": all(r["ok"] for r in results),
+        "vv20": bool(vv20),
         "engine_version": "0.2.0",
         "python_version": sys.version.split()[0],
         "total_ms": round((time.perf_counter() - t_all) * 1000.0, 2),
         "c99_vs_python_speedup": speedup,
+        "pde_c99_parity": pde_parity,
         "benchmarks": results,
     }

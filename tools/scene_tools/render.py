@@ -213,6 +213,9 @@ def render_form(form, out, *, program=None, command="render", seconds=None, fps=
     if (out / "stills").exists():
         shutil.rmtree(out / "stills")
     film = _with_overrides(form, _film_of(form), seconds, fps, size)
+    if program and Path(program).is_file():
+        film["source_text"] = Path(program).read_text(encoding="utf-8")
+        film["source_file"] = str(program)
     # Automatically export & mux exact physical acoustic microphone WAV when present, or sonify on --audio
     pre_scene = _scene_of(form)
     has_mic = any(
@@ -222,9 +225,6 @@ def render_form(form, out, *, program=None, command="render", seconds=None, fps=
     if audio or has_mic:
         from viz.film import mesh_cinema as mc_mod, recorder as rec_mod
 
-        end_clock = max(float(shot["clock"][1]) for shot in film["shots"])
-        while pre_scene.time.value < end_clock - 1e-15 * max(end_clock, 1e-300) and not pre_scene.stopped:
-            pre_scene.step()
         if _is_field3d(film):
             lead_s = float(mc_mod.TITLE_SECONDS) if film.get("title") else 0.0
             tail_s = float(mc_mod.END_SECONDS) if film.get("title") else 0.0
@@ -233,23 +233,47 @@ def render_form(form, out, *, program=None, command="render", seconds=None, fps=
             tail_s = float(rec_mod.END_SECONDS) if film.get("title") else 0.0
         shot_dur = sum(float(sh["seconds"]) for sh in film["shots"])
         wav_path = None
-        if has_mic:
-            wav_path = audio_mod.export_scene_microphone_wav(
-                pre_scene,
-                out / "soundtrack.wav",
-                duration=shot_dur,
-                lead_silence=lead_s,
-                tail_silence=tail_s,
-            )
-        if wav_path is None and audio:
-            wav_path = audio_mod.sonify_shots(
-                pre_scene,
-                film["shots"],
-                out / "soundtrack.wav",
-                fps=int(film["fps"]),
-                lead_silence=lead_s,
-                tail_silence=tail_s,
-            )
+        # Fast C99 microphone trace extraction for high-resolution acoustic grids (nx >= 48)
+        hi_res_ac = any(
+            getattr(gs, "kind", "") == "acoustic_box"
+            and max(int(getattr(gs.solver, "nx", 0)), int(getattr(gs.solver, "ny", 0))) >= 48
+            for gs in (getattr(pre_scene, "_general_solvers", None) or {}).values()
+        )
+        if has_mic and hi_res_ac and film.get("source_text"):
+            from simulation.api.engineering import run_pde_c99_snapshots
+
+            sres = run_pde_c99_snapshots(film["source_text"], target_frames=16, file=str(film.get("source_file", "ac.scene")))
+            if sres.get("ok") and len(sres.get("mic_pressures") or ()) >= 8:
+                sr = 44100
+                samples = audio_mod.resample_signal(
+                    sres["mic_times"], sres["mic_pressures"], sample_rate=sr, duration=shot_dur
+                )
+                lead_n = max(0, int(round(lead_s * sr)))
+                tail_n = max(0, int(round(tail_s * sr)))
+                wav_path = audio_mod.write_wav(
+                    out / "soundtrack.wav", [0.0] * lead_n + samples + [0.0] * tail_n, sample_rate=sr
+                )
+        if wav_path is None:
+            end_clock = max(float(shot["clock"][1]) for shot in film["shots"])
+            while pre_scene.time.value < end_clock - 1e-15 * max(end_clock, 1e-300) and not pre_scene.stopped:
+                pre_scene.step()
+            if has_mic:
+                wav_path = audio_mod.export_scene_microphone_wav(
+                    pre_scene,
+                    out / "soundtrack.wav",
+                    duration=shot_dur,
+                    lead_silence=lead_s,
+                    tail_silence=tail_s,
+                )
+            if wav_path is None and audio:
+                wav_path = audio_mod.sonify_shots(
+                    pre_scene,
+                    film["shots"],
+                    out / "soundtrack.wav",
+                    fps=int(film["fps"]),
+                    lead_silence=lead_s,
+                    tail_silence=tail_s,
+                )
         if wav_path is not None:
             film["audio"] = str(wav_path)
     elif (out / "soundtrack.wav").exists():

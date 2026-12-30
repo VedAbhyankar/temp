@@ -584,7 +584,42 @@ def dispatch_request(method: str, raw_path: str, body_bytes: bytes = b"") -> tup
 
 
 class WorkbenchHandler(BaseHTTPRequestHandler):
-    """Single-threaded HTTP request handler forwarding calls to `dispatch_request`."""
+    """Single-threaded HTTP request handler forwarding calls to `dispatch_request`.
+
+    Optional enterprise controls (off by default when env vars are unset):
+      - `PHYSICS_API_TOKEN`: requires `Authorization: Bearer <token>` or `X-API-Key: <token>` on `/api/*` (except `/api/health`).
+      - `PHYSICS_AUDIT_LOG`: appends JSONL request audit records to the specified file path.
+    """
+
+    def _authorized(self) -> bool:
+        import os
+
+        token = os.environ.get("PHYSICS_API_TOKEN", "").strip()
+        if not token or not self.path.startswith("/api/") or self.path == "/api/health":
+            return True
+        auth = (self.headers.get("Authorization") or "").strip()
+        api_key = (self.headers.get("X-API-Key") or "").strip()
+        return auth == f"Bearer {token}" or api_key == token
+
+    def _audit(self, method: str, status: int, started: float) -> None:
+        import os
+        import time
+
+        log_path = os.environ.get("PHYSICS_AUDIT_LOG", "").strip()
+        if not log_path:
+            return
+        rec = {
+            "ts": round(time.time(), 3),
+            "method": method,
+            "path": self.path,
+            "status": int(status),
+            "remote": self.client_address[0] if self.client_address else "",
+            "duration_ms": round((time.perf_counter() - started) * 1000.0, 2),
+        }
+        p = Path(log_path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
     def _finish(self, status: int, content_type: str, payload: bytes) -> None:
         self.send_response(status)
@@ -595,14 +630,28 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
     def do_GET(self) -> None:  # noqa: N802
-        status, ctype, payload = dispatch_request("GET", self.path)
+        import time
+
+        t0 = time.perf_counter()
+        if not self._authorized():
+            status, ctype, payload = _json_response(401, {"ok": False, "error": "unauthorized"})
+        else:
+            status, ctype, payload = dispatch_request("GET", self.path)
         self._finish(status, ctype, payload)
+        self._audit("GET", status, t0)
 
     def do_POST(self) -> None:  # noqa: N802
+        import time
+
+        t0 = time.perf_counter()
         length = int(self.headers.get("Content-Length", "0"))
         body = self.rfile.read(length) if length > 0 else b""
-        status, ctype, payload = dispatch_request("POST", self.path, body)
+        if not self._authorized():
+            status, ctype, payload = _json_response(401, {"ok": False, "error": "unauthorized"})
+        else:
+            status, ctype, payload = dispatch_request("POST", self.path, body)
         self._finish(status, ctype, payload)
+        self._audit("POST", status, t0)
 
     def log_message(self, format: str, *args) -> None:  # noqa: A002
         return

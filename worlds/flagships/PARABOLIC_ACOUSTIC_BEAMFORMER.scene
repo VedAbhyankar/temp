@@ -1,0 +1,44 @@
+scene "Parabolic Acoustic Beamformer and Focus Microphone (160x160)"
+  description "High-resolution 160x160 2D acoustic pressure wavefield reflecting off a curved parabolic dish and twin angled diffuser baffles onto a calibrated virtual microphone at the focal caustic."
+  no_evidence "high-resolution computational room acoustics parabolic focusing and diffraction showcase"
+
+tier 10
+axes 3
+step 1.0e-5 s
+stop at 4.5e-3 s
+
+acoustic_box AcousticLab
+  nx 160
+  ny 160
+  length 1.0
+  sound_speed 343.0
+  amplitude 2.4
+  boundary absorbing
+  damping 0.8
+  nonlinearity_beta 0.6
+  obstacle_sdf "parabola 0.16 0.50 0.28 0.72 0.032 0.0; baffle 0.74 0.16 0.82 0.34 0.028; baffle 0.74 0.84 0.82 0.66 0.028"
+
+microphone FocusMic
+  target AcousticLab
+  x 0.44
+  y 0.50
+  sample_rate 44100
+
+ask lab_energy = AcousticLab.energy
+ask mic_peak = FocusMic.peak_pressure
+ask mic_rms = FocusMic.rms_pressure
+
+film fps 60 size 1920 x 1080
+shot layout field3d from 0 s to 1.4e-3 s seconds 12
+  camera orbit around (0, 0, 0) m radius 21.5 m from -58 deg to -12 deg elevation 38 deg to 28 deg
+  camera ease in_out
+shot layout field3d from 1.4e-3 s to 3.1e-3 s seconds 13
+  camera orbit around (0, 0, 0) m radius 17.5 m from -12 deg to 46 deg elevation 28 deg to 22 deg
+  camera ease in_out
+shot layout field3d from 3.1e-3 s to 4.5e-3 s seconds 11
+  camera orbit around (0, 0, 0) m radius 22.5 m from 46 deg to 112 deg elevation 22 deg to 40 deg
+  camera ease in_out
+
+caption at 1.5 s "A 160x160 pressure pulse expands across the acoustic chamber toward the curved parabolic dish."
+caption at 13.0 s "The parabolic reflector focuses returning wavefronts into a sharp caustic at the virtual microphone."
+caption at 26.0 s "Twin angled baffles diffract secondary waves while FocusMic records calibrated 44.1 kHz PCM audio."

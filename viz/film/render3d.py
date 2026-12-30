@@ -105,14 +105,28 @@ void main() {
   if (vC.a < 0.0) { o = vec4(vC.rgb, vDepth); return; }  // an emitter: its radiance as given, unlit
   vec3 n = normalize(vN); vec3 V = normalize(eye - vW);
   if (dot(n, V) < 0.0) n = -n;
-  vec3 L = normalize(sun); float diff = max(dot(n, L), 0.0);
-  float spec = pow(max(dot(n, normalize(L + V)), 0.0), 40.0) * 0.25;
+  vec3 L = normalize(sun);
+  vec3 L2 = normalize(vec3(-sun.x * 0.85, sun.y * 0.65 + 0.35, -sun.z * 0.85));
+  float diff = max(dot(n, L), 0.0);
+  float fill = max(dot(n, L2), 0.0) * 0.30;
+  float ndotv = max(dot(n, V), 0.0);
+  float fresnel = 0.04 + 0.96 * pow(1.0 - ndotv, 5.0);
+  float specKey = pow(max(dot(n, normalize(L + V)), 0.0), 72.0) * 0.55;
+  float specBroad = pow(max(dot(n, normalize(L + V)), 0.0), 18.0) * 0.14;
+  float specFill = pow(max(dot(n, normalize(L2 + V)), 0.0), 36.0) * 0.16;
   vec3 ambient = mix(groundColour, skyColour, 0.5 + 0.5 * n.y);
-  float rim = pow(1.0 - max(dot(n, V), 0.0), 4.0) * rimShare;
-  vec3 c = vC.rgb * (ambient + sunColour * diff) + sunColour * spec + skyColour * rim;
-  c += vC.rgb * vC.a;
+  float rim = pow(1.0 - ndotv, 3.2) * (rimShare + 0.38 * fresnel);
+  // Subtle anti-aliased topographic iso-contour bands on active wave/vortex surfaces
+  float lvl = vW.y * 2.2;
+  float fw = max(fwidth(lvl), 1e-4);
+  float iso = 1.0 - smoothstep(0.0, fw * 1.45, abs(fract(lvl + 0.5) - 0.5));
+  float isoMask = smoothstep(0.14, 0.36, vC.a) * (1.0 - step(0.985, n.y));
+  vec3 base = vC.rgb * (ambient * 0.85 + sunColour * diff * 0.92 + skyColour * fill * 0.72);
+  vec3 spec = sunColour * (specKey * 0.85 + specBroad * 0.55) + skyColour * (specFill * 0.65 + rim * 0.90);
+  vec3 caustic = vC.rgb * (vC.a * 0.34);
+  vec3 c = base + spec + caustic + vec3(0.75, 0.92, 1.0) * (0.20 * iso * isoMask);
   float f = 1.0 - exp(-vDepth / fogFar);
-  c = mix(c, fogColour, clamp(f, 0.0, 0.85));
+  c = mix(c, fogColour, clamp(f, 0.0, 0.80));
   o = vec4(c, vDepth);
 }"""
 QUAD_VS = HEADER + """

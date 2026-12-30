@@ -82,13 +82,20 @@ def main(argv: list[str] | None = None) -> int:
     p_emit.add_argument("--target", choices=("python", "c", "wgsl"), default="python")
     p_emit.add_argument("--json", action="store_true", help="Emit JSON metadata and source.")
 
-    p_compile = sub.add_parser("compile", help="Compile a .scene file to a standalone native C99 executable binary.")
+    p_compile = sub.add_parser("compile", help="Compile a .scene file (ODE or 2D PDE) to a standalone native C99 executable binary.")
     p_compile.add_argument("file", help="Path to a .scene file or '-' for stdin.")
     p_compile.add_argument("-o", "--out", required=True, help="Output native executable binary path.")
     p_compile.add_argument("--opt", type=int, default=3, choices=(0, 1, 2, 3), help="Compiler optimization level.")
     p_compile.add_argument("--cc", default=None, help="Optional C99 compiler executable (default: cc/clang/gcc).")
     p_compile.add_argument("--keep-c", action="store_true", help="Keep the intermediate C99 source next to the binary.")
+    p_compile.add_argument("--compare", action="store_true", help="Run Python vs C99 numerical parity & speedup comparison.")
     p_compile.add_argument("--json", action="store_true", help="Emit JSON metadata.")
+
+    p_cmpc = sub.add_parser("compare-c", help="Compare pure-Python solver vs compiled native C99 binary (parity + speedup).")
+    p_cmpc.add_argument("file", help="Path to a .scene file or '-' for stdin.")
+    p_cmpc.add_argument("--opt", type=int, default=3, choices=(0, 1, 2, 3))
+    p_cmpc.add_argument("--cc", default=None)
+    p_cmpc.add_argument("--json", action="store_true")
 
     p_bundle = sub.add_parser("bundle-app", help="Package any .scene world into a single-file runnable .pyz app.")
     p_bundle.add_argument("file", help="Path to a .scene file or '-' for stdin.")
@@ -100,7 +107,8 @@ def main(argv: list[str] | None = None) -> int:
     p_mat.add_argument("--name", default=None, help="Inspect one material by exact key.")
     p_mat.add_argument("--json", action="store_true", help="Emit JSON output.")
 
-    p_bench = sub.add_parser("benchmark", help="Run pure-Python solver accuracy/throughput & C99 speedup benchmarks.")
+    p_bench = sub.add_parser("benchmark", help="Run NAFEMS / ASME V&V 20 accuracy/throughput & C99 speedup benchmarks.")
+    p_bench.add_argument("--vv20", action="store_true", help="Run extended ASME V&V 20 eigenmode & 2D PDE C99 parity suite.")
     p_bench.add_argument("--json", action="store_true", help="Emit JSON output.")
 
     p_princ = sub.add_parser("principles", help="Derive Euler-Lagrange/Noether principles and assumptions.")
@@ -192,6 +200,7 @@ def main(argv: list[str] | None = None) -> int:
     p_opt.add_argument("--minimize", action="store_true", help="Minimize target answer (default).")
     p_opt.add_argument("--maximize", action="store_true", help="Maximize target answer.")
     p_opt.add_argument("--match", type=float, default=None, help="Match exact target value.")
+    p_opt.add_argument("--method", choices=("coordinate", "bfgs"), default="coordinate", help="Optimizer algorithm.")
     p_opt.add_argument("--max-evals", type=int, default=36)
     p_opt.add_argument("--json", action="store_true")
 
@@ -370,7 +379,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
     if args.cmd == "benchmark":
-        rep = eng_mod.benchmark_solvers()
+        rep = eng_mod.benchmark_solvers(vv20=bool(args.vv20))
         if args.json:
             _print_json(rep)
         else:
@@ -437,6 +446,10 @@ def main(argv: list[str] | None = None) -> int:
             file=filename,
             folder=folder,
         )
+        if res["ok"] and args.compare:
+            res["comparison"] = eng_mod.compare_python_vs_c(
+                source, opt_level=args.opt, cc=args.cc, file=filename, folder=folder
+            )
         if args.json:
             _print_json(res)
         elif res["ok"]:
@@ -444,9 +457,32 @@ def main(argv: list[str] | None = None) -> int:
                 f"compiled {filename} -> {res['out_binary']} "
                 f"({res['binary_bytes']} bytes, -O{res['opt_level']}, {res['compile_ms']} ms)"
             )
+            if "comparison" in res and res["comparison"].get("ok"):
+                cmp_r = res["comparison"]
+                print(
+                    f"  compare-c [{cmp_r['kind']}]: py={cmp_r['python_value']:.8g} c={cmp_r['c_value']:.8g} "
+                    f"rel_diff={cmp_r['rel_diff']:.2e} parity_ok={cmp_r['parity_ok']} "
+                    f"py={cmp_r['python_ms']}ms c={cmp_r['c_ms']}ms speedup={cmp_r['speedup_x']}x"
+                )
         else:
             print(f"compile failed: {res.get('reason')}", file=sys.stderr)
         return 0 if res["ok"] else 1
+
+    if args.cmd == "compare-c":
+        cmp_r = eng_mod.compare_python_vs_c(
+            source, opt_level=args.opt, cc=args.cc, file=filename, folder=folder
+        )
+        if args.json:
+            _print_json(cmp_r)
+        elif cmp_r["ok"]:
+            print(
+                f"compare-c {filename} [{cmp_r['kind']}]: py={cmp_r['python_value']:.8g} c={cmp_r['c_value']:.8g} "
+                f"rel_diff={cmp_r['rel_diff']:.2e} parity_ok={cmp_r['parity_ok']} "
+                f"py={cmp_r['python_ms']}ms c={cmp_r['c_ms']}ms speedup={cmp_r['speedup_x']}x"
+            )
+        else:
+            print(f"compare-c failed: {cmp_r.get('reason')}", file=sys.stderr)
+        return 0 if (cmp_r.get("ok") and cmp_r.get("parity_ok")) else 1
 
     if args.cmd == "bundle-app":
         res = eng_mod.bundle_scene_app(source, args.out, file=filename, folder=folder)
@@ -663,7 +699,7 @@ def main(argv: list[str] | None = None) -> int:
         obj = "match" if args.match is not None else ("maximize" if args.maximize else "minimize")
         res = eng_mod.optimize_scene(
             source, params=p_map, target_answer=args.target, objective=obj,
-            target_value=args.match, max_evals=args.max_evals, file=filename, folder=folder,
+            target_value=args.match, max_evals=args.max_evals, method=args.method, file=filename, folder=folder,
         )
         if args.json:
             _print_json(res)

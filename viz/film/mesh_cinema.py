@@ -27,17 +27,21 @@ NOTES = (
 
 
 def diverging_rgb01(val: float) -> tuple[float, float, float]:
-    """Map normalized signed value in [-1, 1] to linear RGB for dark-ground 3D waves."""
+    """Map normalized signed value in [-1, 1] to linear HDR RGB for dark-ground 3D waves.
+
+    Zero maps to deep midnight sapphire so crests (ember crimson -> warm gold) and troughs
+    (deep ocean teal -> vibrant electric cyan) remain vividly saturated after ACES + gamma.
+    """
     v = max(-1.0, min(1.0, val))
     if v >= 0.0:
-        r = 0.08 + 0.90 * (v ** 0.72)
-        g = 0.14 + 0.62 * (v ** 1.05)
-        b = 0.28 + 0.14 * (1.0 - v)
-        return r, min(1.0, g), min(1.0, b)
+        r = 0.012 + 0.92 * (v ** 0.88)
+        g = 0.026 + 0.44 * (v ** 1.35)
+        b = 0.082 * ((1.0 - v) ** 1.2) + 0.04 * (v ** 2.2)
+        return min(1.0, r), min(1.0, g), min(1.0, b)
     a = -v
-    r = 0.06 + 0.14 * (a ** 1.2)
-    g = 0.18 + 0.66 * (a ** 0.80)
-    b = 0.34 + 0.64 * (a ** 0.68)
+    r = 0.012 * (1.0 - a) + 0.02 * (a ** 1.8)
+    g = 0.026 + 0.54 * (a ** 0.92)
+    b = 0.082 + 0.82 * (a ** 0.78)
     return min(1.0, r), min(1.0, g), min(1.0, b)
 
 
@@ -145,6 +149,59 @@ def heightfield_mesh(
                 col = colors[idx]
                 glw = glows[idx] if glows is not None else glow_default
                 out.extend((p[0], p[1], p[2], n[0], n[1], n[2], col[0], col[1], col[2], glw))
+    return out
+
+
+def extruded_obstacle_mesh(
+    nx: int,
+    ny: int,
+    solid: list[int] | list[bool],
+    *,
+    x_span: float = 16.0,
+    z_span: float = 16.0,
+    y_base: float = -1.1,
+    y_top: float = 1.55,
+    top_col: tuple[float, float, float] = (0.14, 0.17, 0.23),
+    wall_col: tuple[float, float, float] = (0.055, 0.072, 0.105),
+) -> array:
+    """Build a crisp 3D extruded solid mesh (machined titanium cap + vertical sidewalls) from a solid mask."""
+    out = array("f")
+    if nx < 2 or ny < 2 or not solid or len(solid) < nx * ny:
+        return out
+    dx = x_span / max(1, nx - 1)
+    dz = z_span / max(1, ny - 1)
+    x0 = -0.5 * x_span
+    z0 = -0.5 * z_span
+    hx, hz = 0.52 * dx, 0.52 * dz
+
+    def _is_solid(ii: int, jj: int) -> bool:
+        if ii < 0 or ii >= nx or jj < 0 or jj >= ny:
+            return False
+        return bool(solid[jj * nx + ii])
+
+    def _quad(p0, p1, p2, p3, nrm, col, glw):
+        for pt in (p0, p1, p2, p0, p2, p3):
+            out.extend((pt[0], pt[1], pt[2], nrm[0], nrm[1], nrm[2], col[0], col[1], col[2], glw))
+
+    for j in range(ny):
+        cz = z0 + j * dz
+        za, zb = cz - hz, cz + hz
+        for i in range(nx):
+            if not _is_solid(i, j):
+                continue
+            cx = x0 + i * dx
+            xa, xb = cx - hx, cx + hx
+            # Top cap
+            _quad((xa, y_top, za), (xa, y_top, zb), (xb, y_top, zb), (xb, y_top, za), (0.0, 1.0, 0.0), top_col, 0.10)
+            # Exposed sidewalls only
+            if not _is_solid(i - 1, j):
+                _quad((xa, y_base, za), (xa, y_base, zb), (xa, y_top, zb), (xa, y_top, za), (-1.0, 0.0, 0.0), wall_col, 0.06)
+            if not _is_solid(i + 1, j):
+                _quad((xb, y_base, zb), (xb, y_base, za), (xb, y_top, za), (xb, y_top, zb), (1.0, 0.0, 0.0), wall_col, 0.06)
+            if not _is_solid(i, j - 1):
+                _quad((xb, y_base, za), (xa, y_base, za), (xa, y_top, za), (xb, y_top, za), (0.0, 0.0, -1.0), wall_col, 0.06)
+            if not _is_solid(i, j + 1):
+                _quad((xa, y_base, zb), (xb, y_base, zb), (xb, y_top, zb), (xa, y_top, zb), (0.0, 0.0, 1.0), wall_col, 0.06)
     return out
 
 
@@ -689,6 +746,7 @@ def _capture_snapshot(scene) -> dict:
             entry["grid"] = [float(v) for v in sol.vorticity()]
             entry["nx"], entry["ny"] = int(sol.nx), int(sol.ny)
             entry["div"] = float(sol.max_divergence()) if hasattr(sol, "max_divergence") else 0.0
+            entry["solid"] = [1 if f else 0 for f in sol.solid] if getattr(sol, "solid", None) else None
         elif kind == "maxwell_fdtd":
             entry["grid"] = [float(v) for v in gs._slice()]
             entry["nx"], entry["ny"] = int(sol.nx), int(sol.ny)
@@ -814,33 +872,30 @@ def _compose_3d_scene(
         vals = _lerp_list(ga, gb, w)
         nx, ny = pa["nx"], pa["ny"]
         sc = peak_scale.get(name, max((abs(v) for v in vals), default=1.0) or 1.0)
+        frame_pk = max((abs(v) for v in vals), default=sc) or sc
+        eff_sc = max(1e-12, 0.65 * max(frame_pk, 0.16 * sc) + 0.35 * (0.42 * sc))
         solid = pa.get("solid")
-        heights = [0.0 if (solid and k < len(solid) and solid[k]) else 4.2 * (v / sc) for k, v in enumerate(vals)]
+        heights = [0.0 if (solid and k < len(solid) and solid[k]) else 3.4 * math.tanh(1.25 * (v / eff_sc)) for k, v in enumerate(vals)]
         colors = [
-            (0.28, 0.32, 0.40) if (solid and k < len(solid) and solid[k]) else diverging_rgb01(v / sc)
+            (0.05, 0.07, 0.10) if (solid and k < len(solid) and solid[k]) else diverging_rgb01(math.tanh(1.45 * (v / eff_sc)))
             for k, v in enumerate(vals)
         ]
-        glows = [0.08 if (solid and k < len(solid) and solid[k]) else (0.14 + 0.55 * min(1.0, abs(v) / sc)) for k, v in enumerate(vals)]
-        mesh = heightfield_mesh(nx, ny, heights, colors, x_span=16.0, z_span=16.0, y_offset=-0.8, glows=glows, upsample=2)
-        ribbons = wireframe_ribbons(nx, ny, heights, x_span=16.0, z_span=16.0, y_offset=-0.76, stride=max(2, nx // 7), width=0.025, alpha=0.14)
-        # Render solid baffle obstacle as elevated steel spheres + glowing mic beacon
+        glows = [0.03 if (solid and k < len(solid) and solid[k]) else (0.06 + 0.40 * min(1.0, abs(math.tanh(1.35 * (v / eff_sc))))) for k, v in enumerate(vals)]
+        up = 1 if max(nx, ny) >= 80 else 2
+        mesh = heightfield_mesh(nx, ny, heights, colors, x_span=16.0, z_span=16.0, y_offset=-0.8, glows=glows, upsample=up)
         if solid:
-            lx, ly = pa.get("lx", 1.0), pa.get("ly", 1.0)
-            for j in range(0, ny, max(1, ny // 12)):
-                for i in range(0, nx, max(1, nx // 12)):
-                    if solid[j * nx + i]:
-                        wx = -8.0 + 16.0 * (i + 0.5) / nx
-                        wz = -8.0 + 16.0 * (j + 0.5) / ny
-                        spheres.append((wx, 0.25, wz, 0.42, 0.52, 0.58, 0.68, 0.35))
+            obs_mesh = extruded_obstacle_mesh(nx, ny, solid, x_span=16.0, z_span=16.0, y_base=-1.05, y_top=1.75)
+            mesh.extend(obs_mesh)
+        ribbons = wireframe_ribbons(nx, ny, heights, x_span=16.0, z_span=16.0, y_offset=-0.76, stride=max(4, nx // 10), width=0.018, alpha=0.09)
         for mname, ms in sa["solvers"].items():
             if ms.get("kind") == "microphone":
                 lx, ly = pa.get("lx", 1.0), pa.get("ly", 1.0)
                 mx = -8.0 + 16.0 * (ms.get("x", 0.65) / max(1e-6, lx))
                 mz = -8.0 + 16.0 * (ms.get("y", 0.5) / max(1e-6, ly))
-                spheres.append((mx, 1.4, mz, 0.34, 0.98, 0.78, 0.22, 1.9))
-                ribbons.append([((mx, -0.7, mz), 0.04, (0.98, 0.78, 0.22, 0.75)), ((mx, 1.4, mz), 0.04, (0.98, 0.78, 0.22, 0.9))])
-        act_tag = "ACOUSTICS 3D" if kind == "acoustic_3d" else "VIBRO-ACOUSTICS"
-        subtitle = "3D FDTD pressure wavefield p(x,y,t)  |  Solid obstacles  |  Live virtual microphone audio"
+                spheres.append((mx, 1.85, mz, 0.32, 0.98, 0.78, 0.22, 2.0))
+                ribbons.append([((mx, -0.7, mz), 0.036, (0.98, 0.78, 0.22, 0.78)), ((mx, 1.85, mz), 0.036, (0.98, 0.78, 0.22, 0.95))])
+        act_tag = "ACOUSTICS 3D" if kind == "acoustic_3d" else f"ACOUSTICS  {nx}x{ny}"
+        subtitle = "High-res FDTD pressure wavefield p(x,y,t)  |  Extruded SDF reflector & baffles  |  Calibrated PCM microphone"
         e_series = _trace_slice(name, 2)
         if e_series:
             telemetry.append(("Energy", f"{e_series[-1]:.4g} J"))
@@ -857,13 +912,21 @@ def _compose_3d_scene(
         vals = _lerp_list(pa.get("grid") or [], pb.get("grid") or [], w)
         nx, ny = pa["nx"], pa["ny"]
         sc = peak_scale.get(name, max((abs(v) for v in vals), default=1.0) or 1.0)
-        heights = [4.0 * (v / sc) for v in vals]
-        colors = [diverging_rgb01(v / sc) for v in vals]
-        glows = [0.16 + 0.58 * min(1.0, abs(v) / sc) for v in vals]
-        mesh = heightfield_mesh(nx, ny, heights, colors, x_span=16.0, z_span=16.0, y_offset=-0.8, glows=glows, upsample=2)
-        ribbons = wireframe_ribbons(nx, ny, heights, x_span=16.0, z_span=16.0, y_offset=-0.76, stride=max(2, nx // 7), width=0.025, colour=(0.42, 0.86, 1.0), alpha=0.18)
-        act_tag = "NAVIER-STOKES 2D"
-        subtitle = "Staggered MAC Chorin projection  |  Height & color = vorticity omega(x,y,t)"
+        eff_sc = max(1e-12, 0.16 * sc)
+        solid = pa.get("solid")
+        heights = [0.0 if (solid and k < len(solid) and solid[k]) else 2.8 * math.tanh(1.35 * (v / eff_sc)) for k, v in enumerate(vals)]
+        colors = [
+            (0.05, 0.07, 0.10) if (solid and k < len(solid) and solid[k]) else diverging_rgb01(math.tanh(1.65 * (v / eff_sc)))
+            for k, v in enumerate(vals)
+        ]
+        glows = [0.03 if (solid and k < len(solid) and solid[k]) else (0.06 + 0.42 * min(1.0, abs(math.tanh(1.5 * (v / eff_sc))))) for k, v in enumerate(vals)]
+        up = 1 if max(nx, ny) >= 80 else 2
+        mesh = heightfield_mesh(nx, ny, heights, colors, x_span=16.0, z_span=16.0, y_offset=-0.8, glows=glows, upsample=up)
+        if solid:
+            mesh.extend(extruded_obstacle_mesh(nx, ny, solid, x_span=16.0, z_span=16.0, y_base=-1.05, y_top=1.65))
+        ribbons = wireframe_ribbons(nx, ny, heights, x_span=16.0, z_span=16.0, y_offset=-0.76, stride=max(4, nx // 10), width=0.018, colour=(0.42, 0.86, 1.0), alpha=0.09)
+        act_tag = f"NAVIER-STOKES  {nx}x{ny}"
+        subtitle = "Chorin projection CFD  |  3D machined airfoil obstacle  |  Vorticity omega(x,y,t) shedding"
         ke = _trace_slice(name, 1)
         ens = _trace_slice(name, 2)
         if ke:
@@ -1057,25 +1120,79 @@ def record(make_scene, film, out, log=print):
         fb_film["shots"] = [{**sh, "layout": "field cinema"} for sh in film["shots"]]
         return recorder.record(make_scene, fb_film, out, log=log)
 
-    # Run the compiled Scene forward once, recording exact pure-Python solver snapshots
+    # Run the compiled Scene forward once (using high-res C99 PDE snapshot accelerator when nx >= 48)
     scene = make_scene()
     end_clock = max(float(sh["clock"][1]) for sh in film["shots"])
-    snaps: list[tuple[float, dict]] = [(0.0, _capture_snapshot(scene))]
+    gs_map = getattr(scene, "_general_solvers", None) or {}
+    c99_used = False
+    snaps: list[tuple[float, dict]] = []
     steps = 0
-    while scene.time.value < end_clock - 1e-15 * max(end_clock, 1e-300) and not scene.stopped:
-        scene.step()
-        steps += 1
-        if len(snaps) < 220:
+    full_traces: dict[str, list[tuple[float, float, float]]] = {}
+    mic_full: list[float] = []
+
+    source_text = film.get("source_text")
+    source_file = film.get("source_file") or "cinema.scene"
+    primary_hi_res = any(
+        getattr(gs, "kind", "") in ("acoustic_box", "fluid_box", "maxwell_fdtd")
+        and max(int(getattr(getattr(gs, "solver", None), "nx", 0)), int(getattr(getattr(gs, "solver", None), "ny", 0))) >= 48
+        for gs in gs_map.values()
+    )
+    if source_text and primary_hi_res:
+        from simulation.api.engineering import run_pde_c99_snapshots
+
+        snap_res = run_pde_c99_snapshots(source_text, target_frames=220, file=str(source_file))
+        if snap_res.get("ok") and snap_res.get("frames"):
+            c99_used = True
+            steps = int(snap_res["steps"])
+            sname = snap_res["name"]
+            skind = snap_res["kind"]
+            nx_c, ny_c = int(snap_res["nx"]), int(snap_res["ny"])
+            solid_c = snap_res.get("solid_mask")
+            # Preserve any microphone placement from the initial scene
+            mic_entries = {}
+            for m_k, m_gs in gs_map.items():
+                if getattr(m_gs, "kind", "") == "microphone":
+                    mic_entries[m_k] = {"kind": "microphone", "x": float(m_gs.x), "y": float(m_gs.y)}
+            lx_v = float(getattr(getattr(gs_map.get(sname), "solver", None), "lx", getattr(getattr(gs_map.get(sname), "solver", None), "Lx", 1.0)))
+            ly_v = float(getattr(getattr(gs_map.get(sname), "solver", None), "ly", getattr(getattr(gs_map.get(sname), "solver", None), "Ly", 1.0)))
+            tr_rows: list[tuple[float, float, float]] = []
+            for t_f, arr in zip(snap_res["times"], snap_res["frames"]):
+                en = sum(v * v for v in arr) / max(1, len(arr))
+                pk = max((abs(v) for v in arr), default=0.0)
+                tr_rows.append((float(t_f), pk, en))
+                solv_d = {
+                    sname: {
+                        "kind": skind,
+                        "grid": arr,
+                        "nx": nx_c,
+                        "ny": ny_c,
+                        "lx": lx_v,
+                        "ly": ly_v,
+                        "solid": solid_c,
+                        "div": 0.0,
+                    },
+                    **mic_entries,
+                }
+                snaps.append((float(t_f), {"t": float(t_f), "solvers": solv_d}))
+            full_traces[sname] = tr_rows
+            if snap_res.get("mic_pressures"):
+                mic_full = [float(v) for v in snap_res["mic_pressures"]]
+            log(f"field3d: C99 accelerated {skind} {nx_c}x{ny_c} ({len(snaps)} snaps in {snap_res['run_ms']} ms)")
+
+    if not c99_used:
+        snaps = [(0.0, _capture_snapshot(scene))]
+        while scene.time.value < end_clock - 1e-15 * max(end_clock, 1e-300) and not scene.stopped:
+            scene.step()
+            steps += 1
+            if len(snaps) < 220:
+                snaps.append((float(scene.time.value), _capture_snapshot(scene)))
+        if snaps[-1][0] < float(scene.time.value) - 1e-15:
             snaps.append((float(scene.time.value), _capture_snapshot(scene)))
-    if snaps[-1][0] < float(scene.time.value) - 1e-15:
-        snaps.append((float(scene.time.value), _capture_snapshot(scene)))
+        full_traces = {k: list(getattr(v, "trace", ())) for k, v in gs_map.items()}
 
     # Precompute full traces and global color normalization scales so waves never flicker
-    gs_map = getattr(scene, "_general_solvers", None) or {}
-    full_traces = {k: list(getattr(v, "trace", ())) for k, v in gs_map.items()}
     bloch_full: list[tuple[float, float, float]] = []
     purity_full: list[float] = []
-    mic_full: list[float] = []
     for k, v in gs_map.items():
         if getattr(v, "kind", "") == "lindblad_system":
             bh = getattr(v, "bloch_history", ())
@@ -1174,10 +1291,11 @@ def record(make_scene, film, out, log=print):
                     mesh=mesh,
                     spheres=spheres,
                     ribbons=ribbons,
+                    ground=(-3.1, 2.0, (0.12, 0.22, 0.38), (0.0, 0.0, 0.0)),
                     sky=((0.016, 0.025, 0.062), (0.004, 0.007, 0.018)),
-                    exposure=1.24,
-                    bloom=0.72,
-                    vignette=0.45,
+                    exposure=1.08,
+                    bloom=0.28,
+                    vignette=0.38,
                     fade=max(0.0, fade),
                 )
                 painter = QPainter(img)

@@ -530,6 +530,20 @@ class AcousticWave3D:
                         count += 1
         return count
 
+    def apply_sdf(self, sdf) -> int:
+        """Apply a 3D CSG/SDF obstacle mask (`simulation.solvers.geometry.SDF`) onto this 3D acoustic grid."""
+        from simulation.solvers.geometry import voxelize_sdf_3d
+
+        mask = voxelize_sdf_3d(sdf, self.nx, self.ny, self.nz, self.lx, self.ly, self.lz)
+        count = 0
+        for idx, flag in enumerate(mask):
+            if flag:
+                self.solid_mask[idx] = 1
+                self.p[idx] = 0.0
+                self.vx[idx] = self.vy[idx] = self.vz[idx] = 0.0
+                count += 1
+        return count
+
     def add_probe(self, name: str, x: float, y: float, z: float) -> tuple[int, int, int]:
         ix = max(0, min(self.nx - 1, int(round(x / self.dx))))
         iy = max(0, min(self.ny - 1, int(round(y / self.dy))))
