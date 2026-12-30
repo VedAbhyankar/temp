@@ -196,6 +196,29 @@ There is an even deeper geometric reason why every bound inverse-square orbit cl
    recovering e = √(1 + 2 ε h² / (G M)²) by pure vector algebra.
 :::
 
+In 1846 William Rowan Hamilton discovered a startling geometric twin of the Laplace–Runge–Lenz vector: plot the tip of the velocity vector 𝐯(t) of *any* Keplerian orbit in velocity space (the *hodograph*), and regardless of how elongated the spatial ellipse may be, its velocity traces an exact circle.
+
+::: proof Hamilton's circular velocity hodograph from the LRL vector
+Take the cross product of the conserved specific angular momentum 𝐡 = h 𝐞̂_z with the conserved Laplace–Runge–Lenz vector 𝐀 = 𝐯 × 𝐡 − G M 𝐫̂ (where 𝐡 ⊥ 𝐯 and 𝐡 ⊥ 𝐫̂):
+
+𝐡 × 𝐀 = 𝐡 × (𝐯 × 𝐡) − G M (𝐡 × 𝐫̂).
+
+By the vector triple product with 𝐡 · 𝐯 = 0, 𝐡 × (𝐯 × 𝐡) = h² 𝐯. Meanwhile 𝐡 × 𝐫̂ = h (𝐞̂_z × 𝐫̂) = h 𝛉̂, where 𝛉̂ = (−sin θ, cos θ, 0) is the unit azimuthal vector. Dividing through by h² solves explicitly for the orbital velocity 𝐯(θ):
+
+𝐯(θ) = (1 / h²) (𝐡 × 𝐀) + (G M / h) 𝛉̂.  {#eq:hodograph}
+
+Choose axes so 𝐀 points along +𝐞̂_x (toward periapsis, magnitude A = e G M); then (1/h²)(𝐡 × 𝐀) = (e G M / h) 𝐞̂_y is a fixed constant offset! Resolving {{num:eq:hodograph}} into components yields
+
+v_x(θ) = −(G M / h) sin θ,   v_y(θ) = (G M / h) (e + cos θ),
+
+which obeys v_x² + (v_y − e G M / h)² = (G M / h)² identically—an exact circle of radius G M / h centred at (0, e G M / h) in velocity space ({{ref:fig:kepler-hodograph}}). Notice immediately that the origin (0, 0) lies inside the circle for bound ellipses (e < 1), on the circle for parabolas (e = 1, where v → 0 at infinity), and outside it for hyperbolas (e > 1).
+:::
+
+::: figure kepler-hodograph
+{{svg:ch10.kepler_hodograph}}
+Hamilton's circular velocity hodograph (v_x, v_y) in units of G M / h for Keplerian orbits of eccentricity e = 0.0 (dashed), e = 0.4 (blue), and e = 0.7 (red). Every bound ellipse traces a unit circle whose centre is displaced vertically by the Laplace–Runge–Lenz eccentricity (0, e) (green dots).
+:::
+
 ::: example kepler-elements Determining orbital elements from state vectors
 Launch a test body at distance r₀ = 4.000 × 10⁸ m from Earth's centre (G M = 3.986 004 418 × 10¹⁴ m³/s²) with tangential velocity v₀ = 773.24 m/s perpendicular to 𝐫₀ = r₀ 𝐞̂_x (so 𝐯₀ = v₀ 𝐞̂_y).
 

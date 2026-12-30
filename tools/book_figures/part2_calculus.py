@@ -117,7 +117,7 @@ def characteristic_triangle():
     body.append(text(frame.x(t1) + 6, frame.y((s_tan + s_curve) / 2) + 4, "g dt²/2 = 0.31 m", "start", AMBER, 10.5))
     body.append(_dot(frame.x(t0), frame.y(s0)))
     body.append(text(frame.x(t0) - 6, frame.y(s0) - 6, "(1 s, 4.905 m)", "end", "ink", 10.5))
-    return svg(560, 330, "The characteristic triangle on the curve of a fall from rest", "".join(body))
+    return svg(560, 342, "The characteristic triangle on the curve of a fall from rest", "".join(body))
 
 
 # --- Bernoulli's refraction ------------------------------------------------------------------------------
@@ -263,7 +263,7 @@ def speeds_and_area():
     body.append(text(frame.x(0.2), frame.y(0.45), "area = distance gone", "middle", BLUE, 10.5))
     body.append(text(frame.x(t1) + 4, frame.y(high) - 4, "strip", "start", PINK, 10.5))
     body.append(key(80, 44, [(BLUE, "cycloid"), (GREEN, "quarter circle"), (AMBER, "straight line")]))
-    return svg(560, 330, "The beads' speeds against time; the area under the cycloid's speed is the distance it has gone", "".join(body))
+    return svg(560, 342, "The beads' speeds against time; the area under the cycloid's speed is the distance it has gone", "".join(body))
 
 
 # --- Newton's curve ---------------------------------------------------------------------------------------
@@ -352,7 +352,7 @@ def family():
         body.append(line(frame, points, ink, 1.8 if bend == 0 else 1.3))
     plot = Frame(380, 30, 190, 250, (-0.25, 0.25), (-0.02, 0.38))
     body.append(plot.axes(ticks(-0.2, 0.2, 0.1), ticks(0, 0.35, 0.05, digits=2), "bend e (m)",
-                          "time to B less the cycloid's (ms)"))
+                          "excess time Δt (ms)"))
     c1, c2, c3, c4 = numbers["coefficients"]
     middle = numbers["middle"]
     body.append(line(plot, [(e / 100, 1e3 * (c1 * e / 100 + c2 * (e / 100) ** 2 + c3 * (e / 100) ** 3

@@ -384,6 +384,21 @@ e^{iv} = (1 − v²/2! + v⁴/4! − ⋯) + i (v − v³/3! + v⁵/5! − ⋯) =
 
 The regrouping of the terms is allowed because both series converge absolutely, a fact that {{ref:sec:limit}} makes precise. The formula ties the exponential, which describes growth, to the circular functions, which describe turning and oscillation; oscillations and waves are written with it.
 
+Complex numbers also explain a puzzle that baffled eighteenth-century analysts who tried to expand perfectly smooth real functions in Taylor series. Consider the real function f(x) = 1 / (1 + x²): it is infinitely differentiable everywhere on the entire real line ℝ, yet its Maclaurin geometric series
+
+1 / (1 + x²) = 1 − x² + x⁴ − x⁶ + x⁸ − ⋯ = ∑_{k=0}^∞ (−1)^k x^{2 k}  {#eq:runge-series}
+
+converges *only* for |x| < 1 and blows up violently for every |x| > 1 ({{ref:fig:complex-radius}}). Why does the series fail at x = ±1 when f(x) has no kink, jump, or infinity anywhere on ℝ? Extending x into the complex plane z = x + i y gives the answer instantly: 1 + z² = (z − i)(z + i) vanishes at the two complex poles z = +i and z = −i, both sitting at distance R = |±i| = 1 from the origin! By the *Cauchy–Hadamard theorem*, a power series ∑ c_k z^k converges absolutely inside the largest open disc |z| < R in the complex plane that contains no singularity of f(z), where
+
+1 / R = lim sup_{k → ∞} |c_k|^{1/k}.  {#eq:cauchy-hadamard}
+
+For sin z, cos z, and e^z, the factorial denominator drives |c_k|^{1/k} → 0 and fixes R = ∞ (entire functions converging everywhere); for 1 / (1 + z²), |c_{2k}|^{1/(2k)} = 1 fixes R = 1, demonstrating why real analysis cannot even predict the convergence interval of a real power series without stepping into the complex plane.
+
+::: figure complex-radius
+{{svg:ch11.complex_radius_convergence}}
+Exact smooth curve f(x) = 1 / (1 + x²) (blue) compared against its Maclaurin partial sums of degrees 2 (grey dashed), 6 (green dotted), and 14 (red). Inside |x| < 1 higher-degree polynomials converge rapidly; outside |x| = 1 they diverge explosively because of the complex singularities at z = ±i.
+:::
+
 ## The limit made rigorous {#sec:limit}
 
 The calculus worked, and for more than a century nobody could say exactly why. George Berkeley, Bishop of Cloyne, put the objection in *The Analyst* of 1734: Newton's moment o is supposed to be something when we divide by it and nothing when we drop it, and the fluxions that survive are, in his phrase, the ghosts of departed quantities.[@berkeley1734analyst] Euler answered with infinitely small numbers that are zero but stand in definite ratios; d'Alembert proposed the limit as the true idea, without a definition precise enough to prove anything with.

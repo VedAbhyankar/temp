@@ -199,17 +199,40 @@ With 𝛕 = 0, Euler's equations preserve two independent quadratic invariants: 
 2. Contract with 𝐋 = (I₁ ω₁, I₂ ω₂, I₃ ω₃): Σ I_k² ω_k dω_k/dt = ω₁ ω₂ ω₃ (I₁(I₂ − I₃) + I₂(I₃ − I₁) + I₃(I₁ − I₂)) = 0, so d|𝐋|²/dt = 0.
 :::
 
-Order the three distinct principal moments strictly as I₁ < I₂ < I₃. Steady rotation about any principal axis is an equilibrium of the torque-free flow on 𝔰𝔬(3)*. Linearizing around spin Ω about axis 1 (setting ω₁ = Ω + O(ε²), ω₂, ω₃ = O(ε)) gives
+Order the three distinct principal moments strictly as I₁ < I₂ < I₃. Steady rotation about any principal axis is an equilibrium of the torque-free flow on 𝔰𝔬(3)*.
 
-d²ω₂/dt² = −Ω² (I₃ − I₁)(I₂ − I₁)/(I₂ I₃) ω₂,  {#eq:linear-stability}
+::: proof Linear stability of the three principal axes and the Dzhanibekov growth rate
+Perturb steady rotation about the k-th principal axis by setting ω_k(t) = Ω + δ_k(t) and letting the two transverse components be small of order ε ≪ Ω.
+1. *Minor axis (I₁):* Write ω₁ = Ω + δ₁ and ω₂, ω₃ = O(ε). The first Euler equation gives I₁ δ̇₁ = (I₂ − I₃) ω₂ ω₃ = O(ε²), so ω₁ = Ω stays constant to first order. Substituting ω₁ = Ω into the remaining two equations gives the coupled linear system
 
-predicting harmonic precession at wobble frequency
+   I₂ ω̇₂ = (I₃ − I₁) Ω ω₃,   I₃ ω̇₃ = (I₁ − I₂) Ω ω₂.
 
-Ω √((I₂ − I₁)(I₃ − I₁)/(I₂ I₃))  {#eq:wobble}
+   Differentiate the first equation in time and substitute ω̇₃ from the second:
 
-for the least axis I₁ (and symmetrically for the greatest axis I₃), while for the intermediate axis I₂ the coefficient reverses sign, driving exponential divergence e^{λ t} at rate
+   d²ω₂/dt² = [(I₃ − I₁)(I₁ − I₂) / (I₂ I₃)] Ω² ω₂ = −Ω² [(I₂ − I₁)(I₃ − I₁) / (I₂ I₃)] ω₂.  {#eq:linear-stability}
 
-λ = Ω √((I₂ − I₁)(I₃ − I₂)/(I₁ I₃)).  {#eq:growth}
+   Because I₁ < I₂ < I₃, both factors (I₂ − I₁) > 0 and (I₃ − I₁) > 0 are positive, making the right-hand side strictly restoring and producing harmonic wobble at angular frequency
+
+   ω_wobble = Ω √((I₂ − I₁)(I₃ − I₁) / (I₂ I₃)).  {#eq:wobble}
+
+   An identical calculation around the major axis I₃ yields two negative factors (I₃ − I₁) > 0 and (I₃ − I₂) > 0 with a leading minus sign, again giving bounded harmonic wobble.
+2. *Intermediate axis (I₂):* Now set ω₂ = Ω + δ₂ with ω₁, ω₃ = O(ε). Keeping first-order terms in {{num:eq:euler-equations}} gives
+
+   I₁ ω̇₁ = (I₂ − I₃) Ω ω₃,   I₃ ω̇₃ = (I₁ − I₂) Ω ω₁.
+
+   Eliminating ω₃ produces
+
+   d²ω₁/dt² = [(I₂ − I₃)(I₁ − I₂) / (I₁ I₃)] Ω² ω₁ = +Ω² [(I₂ − I₁)(I₃ − I₂) / (I₁ I₃)] ω₁.
+
+   Because both (I₂ − I₁) > 0 and (I₃ − I₂) > 0 are positive, the sign flips to *plus*: the eigenvalues are real and opposite, ±λ, driving exponential departure e^{+λ t} at the exact Dzhanibekov growth rate
+
+   λ = Ω √((I₂ − I₁)(I₃ − I₂) / (I₁ I₃)) > 0.  {#eq:growth}
+:::
+
+::: figure dzhanibekov-flip
+{{svg:ch14.dzhanibekov_flip}}
+Direct RK4 integration of Euler's torque-free equations {{num:eq:euler-equations}} for I₁ = 1, I₂ = 2, I₃ = 3 launched near the intermediate axis at (ω₁, ω₂, ω₃) = (0.02, 1.0, 0.0). After lingering near +𝐞₂ while the perturbation grows exponentially at λ = 1/√3 = 0.577, the intermediate spin ω₂(t) (blue) reverses cleanly to −1 along the exact heteroclinic separatrix −tanh(λ(t − t*)) (grey dashed) before flipping back periodically.
+:::
 
 Linearization alone never proves nonlinear stability of a Hamiltonian equilibrium (higher-order resonances can destroy neutrally stable linear centres). Here, however, the *Arnold energy–Casimir method* establishes strict nonlinear Lyapunov stability of the minor and major axes in three lines.
 
@@ -424,7 +447,7 @@ In January 1958, the first United States satellite, Explorer 1—a slender cylin
 Across the three runs of {{ref:fig:three-spins}}, `part2_rigid_runs.py` verifies Poinsot's invariable-plane height directly from the four point masses: 𝛚 · 𝐋/|𝐋| remains between 6.283 656 530 and 6.283 656 536 rad/s (within 6 × 10⁻⁹ rad/s of 2K/|𝐋| = 6.283 656 536 rad/s), while 𝐋 holds its spatial direction to 4 × 10⁻¹⁰.
 :::
 
-Poinsot's rolling ellipsoid completes the dynamics of a single rigid body spinning freely or under torque in empty space. Explorer 1 proved that even minuscule internal dissipation destroys that ideal permanence, shifting kinetic energy downward while angular momentum stays locked. Next, Chapter 15 drops the assumption that bodies glide past one another untouched: real solids meet, press, slide, jam, and rebound through abrupt unilateral constraints.
+Poinsot's rolling ellipsoid completes the dynamics of a single rigid body spinning freely or under torque in empty space. Notice the unifying principle beneath every step we took: holding pairwise distances |𝐫_i − 𝐫_j| fixed is a *bilateral constraint* whose unknown internal forces do zero virtual work under any rigid virtual displacement (∑ (𝐅_i − 𝐩̇_i) · δ𝐫_i = 0, d'Alembert's principle), eliminating internal reactions automatically and foreshadowing the full variational formulation of Chapter 17. Explorer 1 proved that even minuscule internal dissipation destroys ideal rigidity, shifting kinetic energy downward while angular momentum stays locked. Next, Chapter 15 drops the assumption that bodies glide past one another untouched: real solids meet, press, slide, jam, and rebound through abrupt *unilateral* constraints where d'Alembert's equality becomes a Signorini variational inequality.
 
 ## Problems
 

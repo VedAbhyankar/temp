@@ -304,3 +304,55 @@ from book_figures.part2_rigid import (  # noqa: E402
     rigid_three_spins,
     rigid_top_path,
 )
+
+
+def dzhanibekov_flip() -> str:
+    """Integrate Euler's torque-free ODEs near the intermediate axis (I = 1, 2, 3) via RK4 and compare against tanh(lambda t)."""
+    from book_figures._late_plots import SERIES, plot_curves
+
+    i1, i2, i3 = 1.0, 2.0, 3.0
+    lam = math.sqrt((i2 - i1) * (i3 - i2) / (i1 * i3))  # 1/sqrt(3) = 0.57735
+    w1, w2, w3 = 0.02, 1.0, 0.0
+    dt = 0.02
+    steps = 900  # t from 0 to 18 s
+    pts_w1, pts_w2, pts_w3 = [], [], []
+    t_cross = None
+    for step in range(steps + 1):
+        t = step * dt
+        pts_w1.append((t, w1))
+        pts_w2.append((t, w2))
+        pts_w3.append((t, w3))
+        if t_cross is None and w2 < 0.0:
+            t_cross = t
+
+        def rhs(a1: float, a2: float, a3: float) -> tuple[float, float, float]:
+            return (
+                (i2 - i3) * a2 * a3 / i1,
+                (i3 - i1) * a3 * a1 / i2,
+                (i1 - i2) * a1 * a2 / i3,
+            )
+
+        k1 = rhs(w1, w2, w3)
+        k2 = rhs(w1 + 0.5 * dt * k1[0], w2 + 0.5 * dt * k1[1], w3 + 0.5 * dt * k1[2])
+        k3 = rhs(w1 + 0.5 * dt * k2[0], w2 + 0.5 * dt * k2[1], w3 + 0.5 * dt * k2[2])
+        k4 = rhs(w1 + dt * k3[0], w2 + dt * k3[1], w3 + dt * k3[2])
+        w1 += (dt / 6.0) * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
+        w2 += (dt / 6.0) * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        w3 += (dt / 6.0) * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
+
+    t0 = t_cross if t_cross is not None else 7.8
+    pts_sep = [(t, -math.tanh(lam * (t - t0))) for t, _ in pts_w2 if t <= t0 + 4.5]
+    return plot_curves(
+        "ch14-dzhanibekov-flip",
+        f"Euler RK4 intermediate-axis flip (I = 1, 2, 3, λ = 1/√3 = {lam:.3f}) vs separatrix −tanh(λ(t − t*))",
+        "dimensionless time Ω t",
+        "body angular velocity ω_k / Ω",
+        [
+            ("ω₂(t) (intermediate axis reversing ±1)", pts_w2, SERIES[0], None),
+            ("ω₁(t) (minor-axis surge during flip)", pts_w1, SERIES[1], "4 3"),
+            ("ω₃(t) (major-axis surge during flip)", pts_w3, SERIES[2], "2 2"),
+            ("Separatrix −tanh(λ (t − t*))", pts_sep, SERIES[6], "6 2"),
+        ],
+        x_bounds=(0.0, 18.0),
+        y_bounds=(-1.2, 1.45),
+    )

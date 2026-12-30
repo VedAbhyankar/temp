@@ -91,8 +91,8 @@ def rigid_inertia_ellipse():
              f"xy entry {ixy:.5f} kg m²"]
     for k, w in enumerate(words):
         body.append(text(410, 52 + 18 * k, w, "start", "ink-2", 12))
-    body.append(text(410, 140, "eigenvalues 0.02 and 0.01 kg m²", "start", "ink-2", 12))
-    body.append(text(410, 158, "along directions at 30° and 120°", "start", "ink-2", 12))
+    body.append(text(405, 140, "eigenvalues 0.02, 0.01 kg m²", "start", "ink-2", 11))
+    body.append(text(405, 158, "along 30° and 120° axes", "start", "ink-2", 11))
     body.append(text(410, 194, "dots: the lumps, at 1 : 50", "start", "ink-3", 11))
     return svg(640, 370, "The curve of a quadratic form of moments of inertia, with its principal directions",
                "".join(body))
@@ -248,7 +248,8 @@ def rigid_herpolhode():
     body.append(text(410, 70, "ω·L/|L| over the run:", "start", "ink-2", 12))
     body.append(text(410, 88, f"from {a['least']:.9f}", "start", "ink-2", 12))
     body.append(text(410, 106, f"to {a['greatest']:.9f} rad/s", "start", "ink-2", 12))
-    body.append(text(410, 130, f"2E/|L| at the start: {a['closed']:.9f} rad/s", "start", PINK, 12))
+    body.append(text(410, 130, "2E/|L| at the start:", "start", PINK, 12))
+    body.append(text(410, 148, f"{a['closed']:.9f} rad/s", "start", PINK, 12))
     return svg(660, 370, "The herpolhode: the tip of the angular velocity in the invariable plane, from a run",
                "".join(body))
 

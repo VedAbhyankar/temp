@@ -263,3 +263,36 @@ from book_figures.part2_calculus import (  # noqa: E402,F401
     taylor_rows,
     taylor_sine,
 )
+
+
+def complex_radius_convergence() -> str:
+    """Plot f(x) = 1 / (1 + x^2) against its Taylor polynomials of degrees 2, 6, and 14 showing divergence past |x| = 1."""
+    from book_figures._late_plots import SERIES, plot_curves
+
+    def taylor_geom(x: float, deg: int) -> float:
+        acc = 0.0
+        for k in range(deg // 2 + 1):
+            acc += ((-1.0) ** k) * (x ** (2 * k))
+        return acc
+
+    pts_exact, pts_2, pts_6, pts_14 = [], [], [], []
+    for i in range(200):
+        x = -1.35 + 2.70 * i / 199.0
+        pts_exact.append((x, 1.0 / (1.0 + x * x)))
+        pts_2.append((x, max(-0.6, min(2.0, taylor_geom(x, 2)))))
+        pts_6.append((x, max(-0.6, min(2.0, taylor_geom(x, 6)))))
+        pts_14.append((x, max(-0.6, min(2.0, taylor_geom(x, 14)))))
+    return plot_curves(
+        "ch11-complex-radius",
+        "1/(1 + x²) vs Taylor sums: hidden complex poles at z = ±i enforce radius of convergence R = 1",
+        "real variable x",
+        "f(x) and partial sums P_n(x)",
+        [
+            ("Exact f(x) = 1 / (1 + x²)", pts_exact, SERIES[0], None),
+            ("Degree 2: 1 − x²", pts_2, SERIES[6], "4 3"),
+            ("Degree 6 partial sum", pts_6, SERIES[2], "2 2"),
+            ("Degree 14 partial sum (blows up for |x| > 1)", pts_14, SERIES[1], None),
+        ],
+        x_bounds=(-1.35, 1.35),
+        y_bounds=(-0.5, 1.75),
+    )

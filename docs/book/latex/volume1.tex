@@ -5221,6 +5221,40 @@ recovering e = $\sqrt$(1 + 2 $\varepsilon$ h$^{2}$ / (G M)$^{2}$) by pure vector
 
 \end{proof}
 
+In 1846 William Rowan Hamilton discovered a startling geometric twin of the Laplace--Runge--Lenz vector: plot the tip of the velocity vector $\mathbf{v}$(t) of \emph{any} Keplerian orbit in velocity space (the \emph{hodograph}), and regardless of how elongated the spatial ellipse may be, its velocity traces an exact circle.
+
+\begin{proof}[Hamilton's circular velocity hodograph from the LRL vector]
+Take the cross product of the conserved specific angular momentum $\mathbf{h}$ = h $\mathbf{e}$̂\_z with the conserved Laplace--Runge--Lenz vector $\mathbf{A}$ = $\mathbf{v}$ $\times$ $\mathbf{h}$ $-$ G M $\mathbf{r}$̂ (where $\mathbf{h}$ $\perp$ $\mathbf{v}$ and $\mathbf{h}$ $\perp$ $\mathbf{r}$̂):
+
+\[
+  \mathbf{h} \times  \mathbf{A} = \mathbf{h} \times  (\mathbf{v} \times  \mathbf{h}) - G M (\mathbf{h} \times  \hat{\mathbf{r}}).
+\]
+
+By the vector triple product with $\mathbf{h}$ $\cdot$ $\mathbf{v}$ = 0, $\mathbf{h}$ $\times$ ($\mathbf{v}$ $\times$ $\mathbf{h}$) = h$^{2}$ $\mathbf{v}$. Meanwhile $\mathbf{h}$ $\times$ $\mathbf{r}$̂ = h ($\mathbf{e}$̂\_z $\times$ $\mathbf{r}$̂) = h 𝛉̂, where 𝛉̂ = ($-$sin $\theta$, cos $\theta$, 0) is the unit azimuthal vector. Dividing through by h$^{2}$ solves explicitly for the orbital velocity $\mathbf{v}$($\theta$):
+
+\begin{equation}
+  \mathbf{v}(\theta ) = (1 / h^{2}) (\mathbf{h} \times  \mathbf{A}) + (G M / h) \hat{𝛉}.
+  \label{eq:10:hodograph}
+\end{equation}
+
+Choose axes so $\mathbf{A}$ points along +$\mathbf{e}$̂\_x (toward periapsis, magnitude A = e G M); then (1/h$^{2}$)($\mathbf{h}$ $\times$ $\mathbf{A}$) = (e G M / h) $\mathbf{e}$̂\_y is a fixed constant offset! Resolving (\ref{eq:10:hodograph}) into components yields
+
+\[
+  v_x(\theta ) = -(G M / h) sin \theta ,   v_y(\theta ) = (G M / h) (e + cos \theta ),
+\]
+
+which obeys v\_x$^{2}$ + (v\_y $-$ e G M / h)$^{2}$ = (G M / h)$^{2}$ identically---an exact circle of radius G M / h centred at (0, e G M / h) in velocity space (Figure~\ref{fig:10:kepler-hodograph}). Notice immediately that the origin (0, 0) lies inside the circle for bound ellipses (e < 1), on the circle for parabolas (e = 1, where v $\to$ 0 at infinity), and outside it for hyperbolas (e > 1).
+
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  % SVG figure reference: ch10.kepler_hodograph
+  \fbox{\parbox{0.85\textwidth}{\centering\small Figure asset: \texttt{ch10.kepler\_hodograph}}}
+  \caption{Hamilton's circular velocity hodograph (v\_x, v\_y) in units of G M / h for Keplerian orbits of eccentricity e = 0.0 (dashed), e = 0.4 (blue), and e = 0.7 (red). Every bound ellipse traces a unit circle whose centre is displaced vertically by the Laplace--Runge--Lenz eccentricity (0, e) (green dots).}
+  \label{fig:10:kepler-hodograph}
+\end{figure}
+
 \begin{workedexample}[Determining orbital elements from state vectors]
 Launch a test body at distance r$_{0}$ = 4.000 $\times$ 10$^{8}$ m from Earth's centre (G M = 3.986 004 418 $\times$ 10$^{14}$ m$^{3}$/s$^{2}$) with tangential velocity v$_{0}$ = 773.24 m/s perpendicular to $\mathbf{r}$$_{0}$ = r$_{0}$ $\mathbf{e}$̂\_x (so $\mathbf{v}$$_{0}$ = v$_{0}$ $\mathbf{e}$̂\_y).
 
@@ -6507,6 +6541,30 @@ Separating the terms with i from those without,
 \]
 
 The regrouping of the terms is allowed because both series converge absolutely, a fact that Section~\ref{sec:11:limit} makes precise. The formula ties the exponential, which describes growth, to the circular functions, which describe turning and oscillation; oscillations and waves are written with it.
+
+Complex numbers also explain a puzzle that baffled eighteenth-century analysts who tried to expand perfectly smooth real functions in Taylor series. Consider the real function f(x) = 1 / (1 + x$^{2}$): it is infinitely differentiable everywhere on the entire real line $\mathbb{R}$, yet its Maclaurin geometric series
+
+\begin{equation}
+  1 / (1 + x^{2}) = 1 - x^{2} + x^{4} - x^{6} + x^{8} - ⋯ = \sum _{k=0}^\infty  (-1)^k x^{2 k}
+  \label{eq:11:runge-series}
+\end{equation}
+
+converges \emph{only} for |x| < 1 and blows up violently for every |x| > 1 (Figure~\ref{fig:11:complex-radius}). Why does the series fail at x = $\pm$1 when f(x) has no kink, jump, or infinity anywhere on $\mathbb{R}$? Extending x into the complex plane z = x + i y gives the answer instantly: 1 + z$^{2}$ = (z $-$ i)(z + i) vanishes at the two complex poles z = +i and z = $-$i, both sitting at distance R = |$\pm$i| = 1 from the origin! By the \emph{Cauchy–Hadamard theorem}, a power series $\sum$ c\_k z\textasciicircum{}k converges absolutely inside the largest open disc |z| < R in the complex plane that contains no singularity of f(z), where
+
+\begin{equation}
+  1 / R = lim sup_{k \to  \infty } |c_k|^{1/k}.
+  \label{eq:11:cauchy-hadamard}
+\end{equation}
+
+For sin z, cos z, and e\textasciicircum{}z, the factorial denominator drives |c\_k|\textasciicircum{}\{1/k\} $\to$ 0 and fixes R = $\infty$ (entire functions converging everywhere); for 1 / (1 + z$^{2}$), |c\_\{2k\}|\textasciicircum{}\{1/(2k)\} = 1 fixes R = 1, demonstrating why real analysis cannot even predict the convergence interval of a real power series without stepping into the complex plane.
+
+\begin{figure}[htbp]
+  \centering
+  % SVG figure reference: ch11.complex_radius_convergence
+  \fbox{\parbox{0.85\textwidth}{\centering\small Figure asset: \texttt{ch11.complex\_radius\_convergence}}}
+  \caption{Exact smooth curve f(x) = 1 / (1 + x$^{2}$) (blue) compared against its Maclaurin partial sums of degrees 2 (grey dashed), 6 (green dotted), and 14 (red). Inside |x| < 1 higher-degree polynomials converge rapidly; outside |x| = 1 they diverge explosively because of the complex singularities at z = $\pm$i.}
+  \label{fig:11:complex-radius}
+\end{figure}
 
 \section{The limit made rigorous}
 \label{sec:11:limit}
@@ -9012,26 +9070,65 @@ With $\boldsymbol{\tau}$ = 0, Euler's equations preserve two independent quadrat
 
 \end{proof}
 
-Order the three distinct principal moments strictly as I$_{1}$ < I$_{2}$ < I$_{3}$. Steady rotation about any principal axis is an equilibrium of the torque-free flow on 𝔰𝔬(3)*. Linearizing around spin $\Omega$ about axis 1 (setting $\omega$$_{1}$ = $\Omega$ + O($\varepsilon$$^{2}$), $\omega$$_{2}$, $\omega$$_{3}$ = O($\varepsilon$)) gives
+Order the three distinct principal moments strictly as I$_{1}$ < I$_{2}$ < I$_{3}$. Steady rotation about any principal axis is an equilibrium of the torque-free flow on 𝔰𝔬(3)*.
+
+\begin{proof}[Linear stability of the three principal axes and the Dzhanibekov growth rate]
+Perturb steady rotation about the k-th principal axis by setting $\omega$\_k(t) = $\Omega$ + $\delta$\_k(t) and letting the two transverse components be small of order $\varepsilon$ $\ll$ $\Omega$.
+
+\begin{enumerate}
+  \item \emph{Minor axis (I₁):} Write $\omega$$_{1}$ = $\Omega$ + $\delta$$_{1}$ and $\omega$$_{2}$, $\omega$$_{3}$ = O($\varepsilon$). The first Euler equation gives I$_{1}$ $\delta$̇$_{1}$ = (I$_{2}$ $-$ I$_{3}$) $\omega$$_{2}$ $\omega$$_{3}$ = O($\varepsilon$$^{2}$), so $\omega$$_{1}$ = $\Omega$ stays constant to first order. Substituting $\omega$$_{1}$ = $\Omega$ into the remaining two equations gives the coupled linear system
+\end{enumerate}
+
+\[
+  I_{2} \dot{\omega}_{2} = (I_{3} - I_{1}) \Omega  \omega _{3},   I_{3} \dot{\omega}_{3} = (I_{1} - I_{2}) \Omega  \omega _{2}.
+\]
+
+Differentiate the first equation in time and substitute $\omega$̇$_{3}$ from the second:
 
 \begin{equation}
-  d^{2}\omega _{2}/dt^{2} = -\Omega ^{2} (I_{3} - I_{1})(I_{2} - I_{1})/(I_{2} I_{3}) \omega _{2},
+  d^{2}\omega _{2}/dt^{2} = [(I_{3} - I_{1})(I_{1} - I_{2}) / (I_{2} I_{3})] \Omega ^{2} \omega _{2} = -\Omega ^{2} [(I_{2} - I_{1})(I_{3} - I_{1}) / (I_{2} I_{3})] \omega _{2}.
   \label{eq:14:linear-stability}
 \end{equation}
 
-predicting harmonic precession at wobble frequency
+Because I$_{1}$ < I$_{2}$ < I$_{3}$, both factors (I$_{2}$ $-$ I$_{1}$) > 0 and (I$_{3}$ $-$ I$_{1}$) > 0 are positive, making the right-hand side strictly restoring and producing harmonic wobble at angular frequency
 
 \begin{equation}
-  \Omega  \sqrt ((I_{2} - I_{1})(I_{3} - I_{1})/(I_{2} I_{3}))
+  \omega _wobble = \Omega  \sqrt ((I_{2} - I_{1})(I_{3} - I_{1}) / (I_{2} I_{3})).
   \label{eq:14:wobble}
 \end{equation}
 
-for the least axis I$_{1}$ (and symmetrically for the greatest axis I$_{3}$), while for the intermediate axis I$_{2}$ the coefficient reverses sign, driving exponential divergence e\textasciicircum{}\{$\lambda$ t\} at rate
+An identical calculation around the major axis I$_{3}$ yields two negative factors (I$_{3}$ $-$ I$_{1}$) > 0 and (I$_{3}$ $-$ I$_{2}$) > 0 with a leading minus sign, again giving bounded harmonic wobble.
+
+\begin{enumerate}
+  \item \emph{Intermediate axis (I₂):} Now set $\omega$$_{2}$ = $\Omega$ + $\delta$$_{2}$ with $\omega$$_{1}$, $\omega$$_{3}$ = O($\varepsilon$). Keeping first-order terms in (\ref{eq:14:euler-equations}) gives
+\end{enumerate}
+
+\[
+  I_{1} \dot{\omega}_{1} = (I_{2} - I_{3}) \Omega  \omega _{3},   I_{3} \dot{\omega}_{3} = (I_{1} - I_{2}) \Omega  \omega _{1}.
+\]
+
+Eliminating $\omega$$_{3}$ produces
+
+\[
+  d^{2}\omega _{1}/dt^{2} = [(I_{2} - I_{3})(I_{1} - I_{2}) / (I_{1} I_{3})] \Omega ^{2} \omega _{1} = +\Omega ^{2} [(I_{2} - I_{1})(I_{3} - I_{2}) / (I_{1} I_{3})] \omega _{1}.
+\]
+
+Because both (I$_{2}$ $-$ I$_{1}$) > 0 and (I$_{3}$ $-$ I$_{2}$) > 0 are positive, the sign flips to \emph{plus}: the eigenvalues are real and opposite, $\pm$$\lambda$, driving exponential departure e\textasciicircum{}\{+$\lambda$ t\} at the exact Dzhanibekov growth rate
 
 \begin{equation}
-  \lambda  = \Omega  \sqrt ((I_{2} - I_{1})(I_{3} - I_{2})/(I_{1} I_{3})).
+  \lambda  = \Omega  \sqrt ((I_{2} - I_{1})(I_{3} - I_{2}) / (I_{1} I_{3})) > 0.
   \label{eq:14:growth}
 \end{equation}
+
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  % SVG figure reference: ch14.dzhanibekov_flip
+  \fbox{\parbox{0.85\textwidth}{\centering\small Figure asset: \texttt{ch14.dzhanibekov\_flip}}}
+  \caption{Direct RK4 integration of Euler's torque-free equations (\ref{eq:14:euler-equations}) for I$_{1}$ = 1, I$_{2}$ = 2, I$_{3}$ = 3 launched near the intermediate axis at ($\omega$$_{1}$, $\omega$$_{2}$, $\omega$$_{3}$) = (0.02, 1.0, 0.0). After lingering near +$\mathbf{e}$$_{2}$ while the perturbation grows exponentially at $\lambda$ = 1/$\sqrt$3 = 0.577, the intermediate spin $\omega$$_{2}$(t) (blue) reverses cleanly to $-$1 along the exact heteroclinic separatrix $-$tanh($\lambda$(t $-$ t*)) (grey dashed) before flipping back periodically.}
+  \label{fig:14:dzhanibekov-flip}
+\end{figure}
 
 Linearization alone never proves nonlinear stability of a Hamiltonian equilibrium (higher-order resonances can destroy neutrally stable linear centres). Here, however, the \emph{Arnold energy–Casimir method} establishes strict nonlinear Lyapunov stability of the minor and major axes in three lines.
 
@@ -9362,7 +9459,7 @@ Across the three runs of Figure~\ref{fig:14:three-spins}, \texttt{part2\_rigid\_
 
 \end{simnote}
 
-Poinsot's rolling ellipsoid completes the dynamics of a single rigid body spinning freely or under torque in empty space. Explorer 1 proved that even minuscule internal dissipation destroys that ideal permanence, shifting kinetic energy downward while angular momentum stays locked. Next, Chapter 15 drops the assumption that bodies glide past one another untouched: real solids meet, press, slide, jam, and rebound through abrupt unilateral constraints.
+Poinsot's rolling ellipsoid completes the dynamics of a single rigid body spinning freely or under torque in empty space. Notice the unifying principle beneath every step we took: holding pairwise distances |$\mathbf{r}$\_i $-$ $\mathbf{r}$\_j| fixed is a \emph{bilateral constraint} whose unknown internal forces do zero virtual work under any rigid virtual displacement ($\sum$ ($\mathbf{F}$\_i $-$ $\mathbf{p}$̇\_i) $\cdot$ $\delta$$\mathbf{r}$\_i = 0, d'Alembert's principle), eliminating internal reactions automatically and foreshadowing the full variational formulation of Chapter 17. Explorer 1 proved that even minuscule internal dissipation destroys ideal rigidity, shifting kinetic energy downward while angular momentum stays locked. Next, Chapter 15 drops the assumption that bodies glide past one another untouched: real solids meet, press, slide, jam, and rebound through abrupt \emph{unilateral} constraints where d'Alembert's equality becomes a Signorini variational inequality.
 
 \section{Problems}
 

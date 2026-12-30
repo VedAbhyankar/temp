@@ -407,3 +407,27 @@ def bertrand_apsidal_angle() -> str:
         y_bounds=(60.0, 320.0),
         points_overlay=[("Unique Bertrand closed-orbit laws (α = −2, +1)", bertrand_pts, SERIES[1])],
     )
+
+
+def kepler_hodograph() -> str:
+    """Plot Hamilton's circular velocity hodograph (v_x, v_y) in units of GM/h for e = 0, 0.4, and 0.7."""
+    from book_figures._late_plots import SERIES, plot_curves
+
+    curves = []
+    for e_val, col, dash in ((0.0, SERIES[6], "4 3"), (0.4, SERIES[0], None), (0.7, SERIES[1], None)):
+        pts = [
+            (-math.sin(2.0 * math.pi * i / 160), e_val + math.cos(2.0 * math.pi * i / 160))
+            for i in range(161)
+        ]
+        curves.append((f"e = {e_val:.1f}  (centre at (0, {e_val:.1f}))", pts, col, dash))
+    centers = [(0.0, 0.0), (0.0, 0.4), (0.0, 0.7)]
+    return plot_curves(
+        "ch10-kepler-hodograph",
+        "Hamilton's velocity hodograph: every Kepler orbit traces an exact unit circle in v / (GM/h)",
+        "normalized velocity v_x / (G M / h)",
+        "normalized velocity v_y / (G M / h)",
+        curves,
+        x_bounds=(-1.6, 1.6),
+        y_bounds=(-1.15, 1.85),
+        points_overlay=[("LRL eccentricity shifts (0, e)", centers, SERIES[2])],
+    )
