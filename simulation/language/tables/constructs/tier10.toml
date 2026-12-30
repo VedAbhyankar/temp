@@ -363,9 +363,9 @@ forms = ["fluid_box <name>"]
 slots.name = { type = "text", required = true }
 slots.nx = { type = "count", required = false, default = "20", assumption = "A10.37" }
 slots.ny = { type = "count", required = false, default = "20", assumption = "A10.37" }
-slots.viscosity = { type = "number", required = false, default = "0.01", assumption = "A10.37" }
-slots.lid_speed = { type = "number", required = false, default = "1.0", assumption = "A10.37" }
-slots.length = { type = "number", required = false, default = "1.0", assumption = "A10.37" }
+slots.viscosity = { type = "scalar m^2/s", required = false, default = "0.01", assumption = "A10.37" }
+slots.lid_speed = { type = "scalar m/s", required = false, default = "1.0", assumption = "A10.37" }
+slots.length = { type = "scalar m", required = false, default = "1.0", assumption = "A10.37" }
 phase = 3
 once = false
 tier = "10"
@@ -382,15 +382,15 @@ forms = ["acoustic_box <name>"]
 slots.name = { type = "text", required = true }
 slots.nx = { type = "count", required = false, default = "20", assumption = "A10.37" }
 slots.ny = { type = "count", required = false, default = "20", assumption = "A10.37" }
-slots.sound_speed = { type = "number", required = false, default = "343.0", assumption = "A10.37" }
-slots.length = { type = "number", required = false, default = "1.0", assumption = "A10.37" }
+slots.sound_speed = { type = "scalar m/s", required = false, default = "343.0", assumption = "A10.37" }
+slots.length = { type = "scalar m", required = false, default = "1.0", assumption = "A10.37" }
 slots.amplitude = { type = "number", required = false, default = "1.0", assumption = "A10.37" }
 slots.boundary = { type = "word: rigid | open | periodic | absorbing", required = false, default = "rigid", assumption = "A10.38", words = { rigid = { tier = "10", assumption = "A10.38", engine = "rigid" }, open = { tier = "10", assumption = "A10.38", engine = "open" }, periodic = { tier = "10", assumption = "A10.38", engine = "periodic" }, absorbing = { tier = "10", assumption = "A10.38", engine = "absorbing" } } }
 slots.damping = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
 slots.nonlinearity_beta = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
-slots.obstacle_x = { type = "number", required = false, default = "-1.0", assumption = "A10.38" }
-slots.obstacle_y = { type = "number", required = false, default = "-1.0", assumption = "A10.38" }
-slots.obstacle_size = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
+slots.obstacle_x = { type = "scalar m", required = false, default = "-1.0", assumption = "A10.38" }
+slots.obstacle_y = { type = "scalar m", required = false, default = "-1.0", assumption = "A10.38" }
+slots.obstacle_size = { type = "scalar m", required = false, default = "0.0", assumption = "A10.38" }
 phase = 3
 once = false
 tier = "10"
@@ -406,7 +406,7 @@ word = "dirac_field"
 forms = ["dirac_field <name>"]
 slots.name = { type = "text", required = true }
 slots.cells = { type = "count", required = false, default = "64", assumption = "A10.32" }
-slots.length = { type = "number", required = false, default = "10.0", assumption = "A10.32" }
+slots.length = { type = "scalar m", required = false, default = "10.0", assumption = "A10.32" }
 slots.mass = { type = "number", required = false, default = "1.0", assumption = "A10.32" }
 slots.step_height = { type = "number", required = false, default = "0.0", assumption = "A10.32" }
 phase = 3
@@ -480,8 +480,8 @@ slots.name = { type = "text", required = true }
 slots.nx = { type = "count", required = false, default = "10", assumption = "A10.38" }
 slots.ny = { type = "count", required = false, default = "10", assumption = "A10.38" }
 slots.nz = { type = "count", required = false, default = "10", assumption = "A10.38" }
-slots.sound_speed = { type = "number", required = false, default = "343.0", assumption = "A10.38" }
-slots.length = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
+slots.sound_speed = { type = "scalar m/s", required = false, default = "343.0", assumption = "A10.38" }
+slots.length = { type = "scalar m", required = false, default = "1.0", assumption = "A10.38" }
 slots.amplitude = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
 slots.boundary = { type = "word: rigid | open | periodic | absorbing", required = false, default = "rigid", assumption = "A10.38", words = { rigid = { tier = "10", assumption = "A10.38", engine = "rigid" }, open = { tier = "10", assumption = "A10.38", engine = "open" }, periodic = { tier = "10", assumption = "A10.38", engine = "periodic" }, absorbing = { tier = "10", assumption = "A10.38", engine = "absorbing" } } }
 slots.damping = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
@@ -503,11 +503,11 @@ slots.name = { type = "text", required = true }
 slots.nx = { type = "count", required = false, default = "20", assumption = "A10.38" }
 slots.ny = { type = "count", required = false, default = "20", assumption = "A10.38" }
 slots.nz = { type = "count", required = false, default = "1", assumption = "A10.38" }
-slots.length = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
+slots.length = { type = "scalar m", required = false, default = "1.0", assumption = "A10.38" }
 slots.eps_r = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
 slots.sigma = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
-slots.omega_p = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
-slots.gamma_d = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
+slots.omega_p = { type = "scalar rad/s", required = false, default = "0.0", assumption = "A10.38" }
+slots.gamma_d = { type = "scalar rad/s", required = false, default = "0.0", assumption = "A10.38" }
 slots.boundary = { type = "word: absorbing | periodic | pec", required = false, default = "absorbing", assumption = "A10.38", words = { absorbing = { tier = "10", assumption = "A10.38", engine = "absorbing" }, periodic = { tier = "10", assumption = "A10.38", engine = "periodic" }, pec = { tier = "10", assumption = "A10.38", engine = "pec" } } }
 slots.amplitude = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
 phase = 3
@@ -527,7 +527,7 @@ slots.name = { type = "text", required = true }
 slots.nx = { type = "count", required = false, default = "48", assumption = "A10.32" }
 slots.ny = { type = "count", required = false, default = "1", assumption = "A10.32" }
 slots.nz = { type = "count", required = false, default = "1", assumption = "A10.32" }
-slots.length = { type = "number", required = false, default = "10.0", assumption = "A10.32" }
+slots.length = { type = "scalar m", required = false, default = "10.0", assumption = "A10.32" }
 slots.g = { type = "number", required = false, default = "1.0", assumption = "A10.32" }
 slots.trap = { type = "number", required = false, default = "0.5", assumption = "A10.32" }
 slots.momentum = { type = "number", required = false, default = "0.0", assumption = "A10.32" }
@@ -545,10 +545,10 @@ example = "gpe_field Condensate\n  nx 48\n  length 10.0\n  g 1.5\n  trap 0.5"
 word = "lindblad_system"
 forms = ["lindblad_system <name>"]
 slots.name = { type = "text", required = true }
-slots.omega = { type = "number", required = false, default = "1.0", assumption = "A10.41" }
-slots.drive = { type = "number", required = false, default = "0.0", assumption = "A10.41" }
-slots.gamma_relax = { type = "number", required = false, default = "0.1", assumption = "A10.41" }
-slots.gamma_dephase = { type = "number", required = false, default = "0.05", assumption = "A10.41" }
+slots.omega = { type = "scalar rad/s", required = false, default = "1.0", assumption = "A10.41" }
+slots.drive = { type = "scalar rad/s", required = false, default = "0.0", assumption = "A10.41" }
+slots.gamma_relax = { type = "scalar rad/s", required = false, default = "0.1", assumption = "A10.41" }
+slots.gamma_dephase = { type = "scalar rad/s", required = false, default = "0.05", assumption = "A10.41" }
 phase = 3
 once = false
 tier = "10"
@@ -565,10 +565,10 @@ forms = ["elastic_solid <name>"]
 slots.name = { type = "text", required = true }
 slots.nx = { type = "count", required = false, default = "20", assumption = "A10.38" }
 slots.ny = { type = "count", required = false, default = "20", assumption = "A10.38" }
-slots.length = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
-slots.density = { type = "number", required = false, default = "2700.0", assumption = "A10.38" }
-slots.lame_lambda = { type = "number", required = false, default = "5.0e10", assumption = "A10.38" }
-slots.lame_mu = { type = "number", required = false, default = "2.6e10", assumption = "A10.38" }
+slots.length = { type = "scalar m", required = false, default = "1.0", assumption = "A10.38" }
+slots.density = { type = "scalar kg/m^3", required = false, default = "2700.0", assumption = "A10.38" }
+slots.lame_lambda = { type = "scalar Pa", required = false, default = "5.0e10", assumption = "A10.38" }
+slots.lame_mu = { type = "scalar Pa", required = false, default = "2.6e10", assumption = "A10.38" }
 slots.boundary = { type = "word: free | fixed | periodic | absorbing", required = false, default = "free", assumption = "A10.38", words = { free = { tier = "10", assumption = "A10.38", engine = "free" }, fixed = { tier = "10", assumption = "A10.38", engine = "fixed" }, periodic = { tier = "10", assumption = "A10.38", engine = "periodic" }, absorbing = { tier = "10", assumption = "A10.38", engine = "absorbing" } } }
 slots.shear_ratio = { type = "number", required = false, default = "0.25", assumption = "A10.38" }
 phase = 3
@@ -586,7 +586,7 @@ word = "plasma_mhd"
 forms = ["plasma_mhd <name>"]
 slots.name = { type = "text", required = true }
 slots.cells = { type = "count", required = false, default = "48", assumption = "A10.38" }
-slots.length = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
+slots.length = { type = "scalar m", required = false, default = "1.0", assumption = "A10.38" }
 slots.mode = { type = "word: alfven | brio_wu", required = false, default = "alfven", assumption = "A10.38", words = { alfven = { tier = "10", assumption = "A10.38", engine = "alfven" }, brio_wu = { tier = "10", assumption = "A10.38", engine = "brio_wu" } } }
 slots.bx = { type = "number", required = false, default = "0.75", assumption = "A10.38" }
 slots.eta = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
@@ -606,7 +606,7 @@ forms = ["vlasov_plasma <name>"]
 slots.name = { type = "text", required = true }
 slots.nx = { type = "count", required = false, default = "24", assumption = "A10.38" }
 slots.nv = { type = "count", required = false, default = "24", assumption = "A10.38" }
-slots.length = { type = "number", required = false, default = "12.566370614359172", assumption = "A10.38" }
+slots.length = { type = "scalar m", required = false, default = "12.566370614359172", assumption = "A10.38" }
 slots.mode = { type = "word: landau | two_stream", required = false, default = "landau", assumption = "A10.38", words = { landau = { tier = "10", assumption = "A10.38", engine = "landau" }, two_stream = { tier = "10", assumption = "A10.38", engine = "two_stream" } } }
 phase = 3
 once = false
@@ -624,7 +624,7 @@ forms = ["bridge <name>"]
 slots.name = { type = "text", required = true }
 slots.kind = { type = "word: spring_wave | gas_fluid | lattice_field | charge_pic", required = false, default = "spring_wave", assumption = "A10.38", words = { spring_wave = { tier = "10", assumption = "A10.38", engine = "spring_wave" }, gas_fluid = { tier = "10", assumption = "A10.38", engine = "gas_fluid" }, lattice_field = { tier = "10", assumption = "A10.38", engine = "lattice_field" }, charge_pic = { tier = "10", assumption = "A10.38", engine = "charge_pic" } } }
 slots.n_discrete = { type = "count", required = false, default = "24", assumption = "A10.38" }
-slots.length = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
+slots.length = { type = "scalar m", required = false, default = "1.0", assumption = "A10.38" }
 slots.mode = { type = "count", required = false, default = "3", assumption = "A10.38" }
 slots.coupling_mode = { type = "word: two_way | one_way", required = false, default = "two_way", assumption = "A10.38", words = { two_way = { tier = "10", assumption = "A10.38", engine = "two_way" }, one_way = { tier = "10", assumption = "A10.38", engine = "one_way" } } }
 phase = 3
@@ -642,9 +642,9 @@ word = "microphone"
 forms = ["microphone <name>"]
 slots.name = { type = "text", required = true }
 slots.target = { type = "text", required = true, assumption = "A10.38" }
-slots.x = { type = "number", required = false, default = "0.65", assumption = "A10.38" }
-slots.y = { type = "number", required = false, default = "0.5", assumption = "A10.38" }
-slots.z = { type = "number", required = false, default = "0.5", assumption = "A10.38" }
+slots.x = { type = "scalar m", required = false, default = "0.65", assumption = "A10.38" }
+slots.y = { type = "scalar m", required = false, default = "0.5", assumption = "A10.38" }
+slots.z = { type = "scalar m", required = false, default = "0.5", assumption = "A10.38" }
 slots.sample_rate = { type = "count", required = false, default = "44100", assumption = "A10.38" }
 phase = 4
 once = false

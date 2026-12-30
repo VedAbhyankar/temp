@@ -99,6 +99,9 @@ def slot_type(text: str, units: dict) -> SlotType:
         return SlotType("switch", words=_SWITCH_WORDS)
     if text == "number":  # K13: a dimensionless quantity the engine takes as a float (engine_values.plain)
         return SlotType("number", quantity=_unit_type("1", units), unit="1")
+    if text.startswith("scalar "):  # Accepts EITHER a bare number OR a Quantity matching SI unit U
+        unit = text[len("scalar "):]
+        return SlotType("scalar", quantity=_unit_type(unit, units), unit=unit)
     if text.startswith("quantity "):
         unit = text[len("quantity "):]
         return SlotType("quantity", quantity=_unit_type(unit, units), unit=unit)
@@ -309,6 +312,15 @@ class Slots:
             if result.type == slot.quantity:
                 return
             return self.mismatch(name, expr, result, slot, axes=1)
+        if slot.kind == "scalar":  # accepts bare dimensionless number OR SI quantity matching slot.unit
+            if result.type == types.QuantityType(Dimension(), 0) or result.type == slot.quantity:
+                return
+            return self.error(
+                "E401",
+                expr.span,
+                f"{name} takes a number or a quantity in {slot.unit}, and {self.text(expr.span)} is {_unit_of(result.type)}.",
+                f"write {name} as a bare number or with unit {slot.unit}.",
+            )
         if slot.kind == "vector":
             # S18: V(n, D, k) of the scene's n; Q(D, k) also, the place along x (on a line it is the only form).
             def judge():
@@ -576,7 +588,7 @@ class Slots:
             return
         if slot.kind in ("untyped", "word", "switch", "wordpair") or len(items) != 1:
             return
-        if items[0].connective is not None and slot.kind in ("quantity", "number", "vector", "vector1"):
+        if items[0].connective is not None and slot.kind in ("quantity", "number", "scalar", "vector", "vector1"):
             # a connective (`on`, `off`, `and`) where a number stands: a word is no value of a number slot
             if slot.kind == "vector":
                 self.walk.later.append(lambda: self.word_mismatch(name, slot, items[0].connective, self.walk.axes))

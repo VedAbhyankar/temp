@@ -327,11 +327,31 @@ def _frames_to_js_payload(frames: list[Any], scene: Any = None) -> dict[str, Any
             else:
                 series[b].append([0.0, 0.0])
     field_anim: dict[str, Any] | None = None
+    bloch_anim: dict[str, Any] | None = None
+    bridge_anim: dict[str, Any] | None = None
     if scene is not None and not bodies:
         gs_map = getattr(scene, "_general_solvers", None) or {}
         for gname, gs in gs_map.items():
+            kind = getattr(gs, "kind", "field")
+            if kind == "lindblad_system" and getattr(gs, "bloch_history", None) and bloch_anim is None:
+                bh = gs.bloch_history
+                bloch_anim = {
+                    "name": gname,
+                    "times": [round(float(r[0]), 6) for r in bh],
+                    "bloch": [[round(float(r[1]), 4), round(float(r[2]), 4), round(float(r[3]), 4)] for r in bh],
+                    "purity": [round(float(r[4]), 5) for r in bh],
+                }
+            elif kind == "bridge" and getattr(gs, "bridge_frames", None) and bridge_anim is None:
+                bf = gs.bridge_frames
+                stride = max(1, len(bf) // 80)
+                sub = bf[::stride]
+                bridge_anim = {
+                    "name": gname,
+                    "bridge_kind": getattr(gs, "bridge_kind", "spring_wave"),
+                    "frames": sub,
+                }
             ff = getattr(gs, "field_frames", None)
-            if ff:
+            if ff and field_anim is None:
                 sol = getattr(gs, "solver", None)
                 nx = int(getattr(sol, "nx", getattr(gs, "nx", len(ff[0][1]))))
                 ny = int(getattr(sol, "ny", getattr(sol, "nv", getattr(gs, "ny", 1))))
@@ -339,14 +359,20 @@ def _frames_to_js_payload(frames: list[Any], scene: Any = None) -> dict[str, Any
                 sub = ff[::stride]
                 field_anim = {
                     "name": gname,
-                    "kind": getattr(gs, "kind", "field"),
+                    "kind": kind,
                     "nx": nx,
                     "ny": ny,
                     "times": [round(float(t), 6) for t, _ in sub],
                     "frames": [[round(float(v), 5) for v in arr[: nx * max(1, ny)]] for _, arr in sub],
                 }
-                break
-    return {"bodies": bodies, "times": times, "series": series, "field_anim": field_anim}
+    return {
+        "bodies": bodies,
+        "times": times,
+        "series": series,
+        "field_anim": field_anim,
+        "bloch_anim": bloch_anim,
+        "bridge_anim": bridge_anim,
+    }
 
 
 def _build_player_html(

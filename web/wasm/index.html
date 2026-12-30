@@ -3,104 +3,164 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Physics Engine — Zero-Server WebAssembly Studio</title>
+<title>Physics Engine Studio — Scratch-Style Visual Blocks &amp; WebAssembly Solver</title>
 <style>
-  :root { --bg:#090d16; --panel:#111827; --border:#1f2937; --accent:#3b82f6; --ok:#22c55e; --err:#ef4444; --text:#e5e7eb; --muted:#94a3b8; }
+  :root {
+    --bg:#080d17; --panel:#101726; --panel2:#0b111e; --border:#1f2b3f;
+    --accent:#38bdf8; --accent2:#1d4ed8; --ok:#22c55e; --err:#ef4444;
+    --text:#eef2f7; --muted:#94a3b8;
+    --b-setup:#2563eb; --b-mech:#059669; --b-field:#0d9488; --b-couple:#d97706; --b-ask:#7c3aed;
+  }
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; }
-  header { padding:12px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:#0d1321; }
-  .brand { font-size:17px; font-weight:700; display:flex; align-items:center; gap:10px; }
+  header { padding:11px 18px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:#0c1322; }
+  .brand { font-size:16.5px; font-weight:700; display:flex; align-items:center; gap:9px; }
   .pill { font-size:11px; padding:3px 9px; border-radius:999px; background:#1e293b; color:#93c5fd; font-weight:600; }
   .pill.ready { background:#14532d; color:#86efac; }
   .pill.err { background:#7f1d1d; color:#fca5a5; }
-  .toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  select, button { font-size:13px; border-radius:7px; padding:7px 12px; border:1px solid #334155; background:#1e293b; color:var(--text); cursor:pointer; }
-  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .toolbar { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  select, button, input[type=number], input[type=text] { font-size:12.5px; border-radius:7px; padding:6px 10px; border:1px solid #334155; background:#162033; color:var(--text); }
+  button { cursor:pointer; }
+  button.primary { background:var(--accent2); border-color:var(--accent); color:#fff; font-weight:600; }
   button.primary:disabled { opacity:0.5; cursor:wait; }
-  main { flex:1; display:grid; grid-template-columns:1.05fr 1.15fr; gap:14px; padding:14px 20px; }
-  @media (max-width:1050px) { main { grid-template-columns:1fr; } }
-  .col { display:flex; flex-direction:column; gap:14px; min-width:0; }
-  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px; }
-  .card-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-  .card h2 { margin:0; font-size:14px; color:#93c5fd; letter-spacing:0.02em; }
-  textarea#editor { width:100%; min-height:430px; background:#050811; color:#e2e8f0; border:1px solid var(--border); border-radius:8px; padding:12px; font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:12.5px; line-height:1.5; resize:vertical; tab-size:2; }
-  canvas#stage { width:100%; height:320px; background:#04070e; border:1px solid var(--border); border-radius:8px; display:block; }
-  .controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .controls input[type=range] { flex:1; min-width:120px; }
-  .svg-box { background:#ffffff; border-radius:8px; padding:8px; overflow:auto; min-height:180px; display:flex; align-items:center; justify-content:center; color:#475569; }
+  button.tab { background:#0f172a; border-color:#26344a; color:#cbd5e1; padding:5px 11px; font-weight:600; }
+  button.tab.active { background:#1e3a5f; border-color:var(--accent); color:#e0f2fe; }
+  main { flex:1; display:grid; grid-template-columns:1.08fr 1.12fr; gap:13px; padding:13px 18px; }
+  @media (max-width:1080px) { main { grid-template-columns:1fr; } }
+  .col { display:flex; flex-direction:column; gap:13px; min-width:0; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:13px; display:flex; flex-direction:column; gap:9px; }
+  .card-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .card h2 { margin:0; font-size:13.5px; color:#bae6fd; letter-spacing:0.015em; }
+  .palette { display:flex; flex-wrap:wrap; gap:6px; padding:8px; background:var(--panel2); border:1px solid var(--border); border-radius:9px; }
+  .pbtn { font-size:11.5px; font-weight:600; border:none; border-radius:6px; padding:5px 9px; color:#fff; cursor:pointer; }
+  .pbtn.setup { background:var(--b-setup); } .pbtn.mech { background:var(--b-mech); }
+  .pbtn.field { background:var(--b-field); } .pbtn.couple { background:var(--b-couple); } .pbtn.ask { background:var(--b-ask); }
+  .pbtn:hover { filter:brightness(1.12); }
+  #blocksArea { display:flex; flex-direction:column; gap:7px; max-height:300px; overflow:auto; padding-right:2px; }
+  .blk { border-radius:9px; padding:8px 10px; border-left:5px solid var(--b-setup); background:#0c1424; display:flex; flex-direction:column; gap:6px; }
+  .blk.setup { border-left-color:var(--b-setup); } .blk.mech { border-left-color:var(--b-mech); }
+  .blk.field { border-left-color:var(--b-field); } .blk.couple { border-left-color:var(--b-couple); } .blk.ask { border-left-color:var(--b-ask); }
+  .blk-head { display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:700; color:#e2e8f0; }
+  .blk-row { display:flex; flex-wrap:wrap; gap:7px; align-items:center; font-size:11.5px; color:#cbd5e1; }
+  .blk-row label { display:flex; align-items:center; gap:4px; }
+  .blk-row input[type=number], .blk-row input[type=text] { width:78px; padding:3px 6px; font-size:11.5px; }
+  .blk-row input[type=range] { width:84px; }
+  .blk-del { background:transparent; border:none; color:#94a3b8; font-size:14px; padding:0 4px; cursor:pointer; }
+  .blk-del:hover { color:#f87171; }
+  textarea#editor { width:100%; min-height:245px; background:#050911; color:#e2e8f0; border:1px solid var(--border); border-radius:8px; padding:11px; font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:12.2px; line-height:1.48; resize:vertical; tab-size:2; }
+  .hidden { display:none !important; }
+  canvas#stage { width:100%; height:350px; background:#04070e; border:1px solid var(--border); border-radius:8px; display:block; }
+  .controls { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  .controls input[type=range] { flex:1; min-width:110px; }
+  .audio-wrap { display:flex; align-items:center; gap:10px; font-size:12px; color:#cbd5e1; background:#0b1322; padding:6px 10px; border-radius:8px; border:1px solid var(--border); }
+  .svg-box { background:#ffffff; border-radius:8px; padding:8px; overflow:auto; min-height:175px; display:flex; align-items:center; justify-content:center; color:#475569; }
   .svg-box svg { max-width:100%; height:auto; display:block; }
-  table { width:100%; border-collapse:collapse; font-size:12.5px; }
-  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); }
+  table { width:100%; border-collapse:collapse; font-size:12.2px; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--border); }
   th { color:var(--muted); font-weight:600; }
-  pre#log { margin:0; background:#050811; padding:10px; border-radius:8px; font-size:11.5px; color:#cbd5e1; max-height:150px; overflow:auto; white-space:pre-wrap; }
+  pre#log { margin:0; background:#050911; padding:9px; border-radius:8px; font-size:11.5px; color:#cbd5e1; max-height:130px; overflow:auto; white-space:pre-wrap; }
+  .hint { font-size:11px; color:var(--muted); }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
     <span>Physics Engine Studio</span>
-    <span class="pill" id="wasmStatus">Booting Pyodide WebAssembly...</span>
+    <span class="pill" id="wasmStatus" role="status">Booting Pyodide WASM...</span>
   </div>
   <div class="toolbar">
-    <select id="exampleSelect" title="Curated .scene library"><option>Loading examples...</option></select>
-    <button id="btnRun" class="primary" disabled>Compile &amp; Solve (WASM)</button>
-    <button id="btnDlJson" disabled>solution.json</button>
-    <button id="btnDlCsv" disabled>trajectory.csv</button>
-    <button id="btnDlSvg" disabled>phase.svg</button>
+    <select id="exampleSelect" aria-label="Curated .scene examples"><option>Loading examples...</option></select>
+    <button id="btnRun" class="primary" disabled title="Shortcut: Cmd/Ctrl + Enter">Compile &amp; Solve</button>
+    <button id="btnDlJson" disabled>JSON</button>
+    <button id="btnDlCsv" disabled>CSV</button>
+    <button id="btnDlSvg" disabled>SVG</button>
   </div>
 </header>
 <main>
   <div class="col">
     <div class="card">
       <div class="card-head">
-        <h2>.scene Program Editor</h2>
-        <span style="font-size:11px;color:var(--muted);">100% Pure Python Stdlib in WebAssembly — Zero Server</span>
+        <h2>Visual Block Composer &amp; .scene Editor</h2>
+        <div style="display:flex;gap:5px;" role="tablist" aria-label="Editor view mode">
+          <button class="tab active" id="tabSplit" type="button">Split</button>
+          <button class="tab" id="tabBlocks" type="button">Blocks</button>
+          <button class="tab" id="tabCode" type="button">Code</button>
+        </div>
       </div>
-      <textarea id="editor" spellcheck="false"></textarea>
+      <div id="composerWrap">
+        <div class="palette" aria-label="Add physics blocks">
+          <button class="pbtn field" data-add="acoustic">+ Acoustic Room</button>
+          <button class="pbtn field" data-add="fluid">+ Navier-Stokes</button>
+          <button class="pbtn field" data-add="gpe">+ Quantum GPE</button>
+          <button class="pbtn field" data-add="lindblad">+ Open Qubit</button>
+          <button class="pbtn field" data-add="maxwell">+ Maxwell EM</button>
+          <button class="pbtn field" data-add="elastic">+ Elastic Solid</button>
+          <button class="pbtn field" data-add="bridge">+ Discrete&lt;-&gt;Wave</button>
+          <button class="pbtn mech" data-add="oscillator">+ Mass-Spring</button>
+          <button class="pbtn couple" data-add="mic">+ Virtual Mic</button>
+          <button class="pbtn ask" data-add="ask">+ Ask Readout</button>
+        </div>
+        <div id="blocksArea" style="margin-top:8px;"></div>
+      </div>
+      <textarea id="editor" spellcheck="false" aria-label=".scene source code editor"></textarea>
+      <div class="hint">100% pure Python stdlib in WebAssembly (zero server). Shortcuts: <code>Ctrl/Cmd+Enter</code> run, <code>Space</code> play/pause.</div>
     </div>
+
     <div class="card">
       <div class="card-head">
         <h2>Solved Answers &amp; Provenance</h2>
-        <span id="runTiming" style="font-size:11px;color:var(--muted);"></span>
+        <span id="runTiming" class="hint"></span>
       </div>
-      <div style="overflow:auto;max-height:220px;">
+      <div style="overflow:auto;max-height:190px;">
         <table>
           <thead><tr><th>Name</th><th>Value</th><th>Kind</th></tr></thead>
-          <tbody id="answersBody"><tr><td colspan="3" style="color:var(--muted);">Click Compile &amp; Solve to execute in WebAssembly.</td></tr></tbody>
+          <tbody id="answersBody"><tr><td colspan="3" style="color:var(--muted);">Click Compile &amp; Solve to run locally in WebAssembly.</td></tr></tbody>
         </table>
       </div>
-      <pre id="log">Ready. Waiting for Pyodide runtime + physics_engine wheel...</pre>
+      <pre id="log">Waiting for Pyodide runtime + pure-Python physics_engine wheel...</pre>
     </div>
   </div>
+
   <div class="col">
     <div class="card">
       <div class="card-head">
-        <h2>Interactive 2D Trajectory Player &amp; WebM Video Export</h2>
-        <span id="clockLbl" style="font-family:monospace;font-size:12px;color:#93c5fd;">t = 0.000 s</span>
+        <h2>Universal Live Stage (Heatmaps, Waves, Bloch Sphere, Orbits)</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="cmapSelect" aria-label="Colorblind-safe colormap" title="WCAG 2.1 AA Colormap">
+            <option value="diverging">Cyan–Amber</option>
+            <option value="viridis">Viridis (CB-safe)</option>
+            <option value="cividis">Cividis (CB-safe)</option>
+          </select>
+          <span id="clockLbl" style="font-family:monospace;font-size:12px;color:#93c5fd;">t = 0.000 s</span>
+        </div>
       </div>
-      <canvas id="stage" width="900" height="460"></canvas>
+      <canvas id="stage" width="900" height="460" aria-label="Physics simulation canvas"></canvas>
       <div class="controls">
-        <button id="btnPlay">Play</button>
+        <button id="btnPlay" aria-label="Play or pause simulation">Play</button>
         <button id="btnReset">Reset</button>
-        <button id="btnWebm">Record WebM</button>
-        <input id="scrub" type="range" min="0" max="0" value="0"/>
+        <button id="btnWebm">Export WebM</button>
+        <input id="scrub" type="range" min="0" max="0" value="0" aria-label="Simulation timeline scrubber"/>
+      </div>
+      <div class="audio-wrap hidden" id="audioWrap">
+        <span>Virtual Microphone PCM:</span>
+        <audio id="micAudio" controls style="height:28px;flex:1;"></audio>
       </div>
     </div>
+
     <div class="card">
       <div class="card-head">
         <h2>Mandatory Phase-Space Portrait (Including Fault Diagrams)</h2>
         <span id="phaseBadge" class="pill">awaiting run</span>
       </div>
-      <div class="svg-box" id="phaseBox">Phase-space SVG appears here on every run — even when the program has a compile or runtime fault.</div>
+      <div class="svg-box" id="phaseBox">Phase-space SVG appears here on every run — including diagnostic fault diagrams when a program fails.</div>
     </div>
   </div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
-let pyodide = null;
-let lastResult = null;
-let anim = { bodies: [], times: [], series: {} };
+let pyodide = null, lastResult = null;
+let anim = { bodies: [], times: [], series: {}, field_anim: null, bloch_anim: null, bridge_anim: null };
 let frameIdx = 0, playing = false;
 
 const statusEl = document.getElementById("wasmStatus");
@@ -117,7 +177,281 @@ const logEl = document.getElementById("log");
 const timingEl = document.getElementById("runTiming");
 const cv = document.getElementById("stage"), ctx = cv.getContext("2d");
 const scrub = document.getElementById("scrub"), clockLbl = document.getElementById("clockLbl");
-const PAL = ["#60a5fa","#f472b6","#34d399","#fbbf24","#a78bfa","#fb7185","#22d3ee"];
+const cmapSelect = document.getElementById("cmapSelect");
+const audioWrap = document.getElementById("audioWrap"), micAudio = document.getElementById("micAudio");
+const composerWrap = document.getElementById("composerWrap"), blocksArea = document.getElementById("blocksArea");
+const PAL = ["#38bdf8","#f472b6","#34d399","#fbbf24","#a78bfa","#fb7185","#22d3ee"];
+
+// ---- Scratch-Style Visual Block State & Bidirectional Code Emitter ----
+let blocks = [
+  { id: 1, cat: "setup", kind: "setup", title: "Acoustic Room with Baffle", axes: 2, step: 0.00005, stop: 0.003 },
+  { id: 2, cat: "field", kind: "acoustic", name: "Room", nx: 20, ny: 20, c: 343, len: 1.0, obsSize: 0.16, boundary: "rigid" },
+  { id: 3, cat: "couple", kind: "mic", name: "Listener", target: "Room", x: 0.72, y: 0.50 },
+  { id: 4, cat: "ask", kind: "ask", name: "room_energy", expr: "Room.energy" },
+];
+let nextBlockId = 5;
+
+function blocksToScene(list) {
+  const setup = list.find(b => b.kind === "setup") || { title: "Visual Studio World", axes: 2, step: 0.01, stop: 2.0 };
+  const lines = [
+    `scene "${setup.title.replace(/"/g, "'")}"`,
+    `tier 10`,
+    `axes ${setup.axes}`,
+    `step ${setup.step} s`,
+    `stop at ${setup.stop} s`,
+    "",
+  ];
+  for (const b of list) {
+    if (b.kind === "acoustic") {
+      lines.push(`acoustic_box ${b.name}`, `  nx ${b.nx}`, `  ny ${b.ny}`, `  sound_speed ${b.c} m/s`, `  length ${b.len} m`, `  amplitude 1.5`, `  boundary ${b.boundary}`, `  obstacle_x 0.34 m`, `  obstacle_y 0.50 m`, `  obstacle_size ${b.obsSize} m`, "");
+    } else if (b.kind === "fluid") {
+      lines.push(`fluid_box ${b.name}`, `  nx ${b.nx}`, `  ny ${b.ny}`, `  viscosity ${b.nu} m^2/s`, `  lid_speed ${b.lid} m/s`, `  length ${b.len} m`, "");
+    } else if (b.kind === "gpe") {
+      lines.push(`gpe_field ${b.name}`, `  nx ${b.nx}`, `  ny ${b.ny}`, `  nz 1`, `  length ${b.len} m`, `  g ${b.g}`, `  trap ${b.trap}`, `  momentum ${b.p}`, "");
+    } else if (b.kind === "lindblad") {
+      lines.push(`lindblad_system ${b.name}`, `  omega ${b.omega} rad/s`, `  drive ${b.drive} rad/s`, `  gamma_relax ${b.gr} rad/s`, `  gamma_dephase ${b.gd} rad/s`, "");
+    } else if (b.kind === "maxwell") {
+      lines.push(`maxwell_fdtd ${b.name}`, `  nx ${b.nx}`, `  ny ${b.ny}`, `  nz 1`, `  length ${b.len} m`, `  eps_r ${b.eps}`, `  omega_p ${b.wp} rad/s`, `  gamma_d 0.15 rad/s`, `  boundary ${b.boundary}`, "");
+    } else if (b.kind === "elastic") {
+      lines.push(`elastic_solid ${b.name}`, `  nx ${b.nx}`, `  ny ${b.ny}`, `  length ${b.len} m`, `  density ${b.rho} kg/m^3`, `  lame_lambda 5.0e10 Pa`, `  lame_mu 2.6e10 Pa`, `  boundary periodic`, `  shear_ratio ${b.shear}`, "");
+    } else if (b.kind === "bridge") {
+      lines.push(`bridge ${b.name}`, `  kind spring_wave`, `  n_discrete ${b.n}`, `  length ${b.len} m`, `  mode ${b.mode}`, `  coupling_mode two_way`, "");
+    } else if (b.kind === "oscillator") {
+      lines.push(`coordinate q_${b.id}`, `  start ${b.x0} m`, `  rate 0 m/s`, `body Bob_${b.id}`, `  mass ${b.m} kg`, `  place = (q_${b.id}, 0 m)`, `potential spring_${b.id} = 1 / 2 * ${b.k} N/m * q_${b.id}^2`, "");
+    } else if (b.kind === "mic") {
+      lines.push(`microphone ${b.name}`, `  target ${b.target}`, `  x ${b.x} m`, `  y ${b.y} m`, `  sample_rate 44100`, "");
+    } else if (b.kind === "ask") {
+      lines.push(`ask ${b.name} = ${b.expr}`);
+    }
+  }
+  return lines.join("\n").trim() + "\n";
+}
+
+function renderBlocks() {
+  blocksArea.innerHTML = "";
+  for (const b of blocks) {
+    const div = document.createElement("div");
+    div.className = `blk ${b.cat}`;
+    const head = document.createElement("div");
+    head.className = "blk-head";
+    head.innerHTML = `<span>${b.kind.toUpperCase()} — ${b.name || b.title || ""}</span>`;
+    if (b.kind !== "setup") {
+      const del = document.createElement("button");
+      del.className = "blk-del"; del.textContent = "×"; del.title = "Remove block";
+      del.onclick = () => { blocks = blocks.filter(x => x.id !== b.id); renderBlocks(); editorEl.value = blocksToScene(blocks); };
+      head.appendChild(del);
+    }
+    div.appendChild(head);
+    const row = document.createElement("div"); row.className = "blk-row";
+    const addNum = (label, key, min, max, step) => {
+      const l = document.createElement("label"); l.textContent = label + " ";
+      const inp = document.createElement("input"); inp.type = "number"; inp.value = b[key]; inp.step = step; if (min !== undefined) inp.min = min; if (max !== undefined) inp.max = max;
+      inp.oninput = () => { b[key] = parseFloat(inp.value) || 0; editorEl.value = blocksToScene(blocks); };
+      l.appendChild(inp); row.appendChild(l);
+    };
+    const addTxt = (label, key, w) => {
+      const l = document.createElement("label"); l.textContent = label + " ";
+      const inp = document.createElement("input"); inp.type = "text"; inp.value = b[key]; if (w) inp.style.width = w;
+      inp.oninput = () => { b[key] = inp.value; editorEl.value = blocksToScene(blocks); };
+      l.appendChild(inp); row.appendChild(l);
+    };
+    const addSel = (label, key, opts) => {
+      const l = document.createElement("label"); l.textContent = label + " ";
+      const s = document.createElement("select");
+      opts.forEach(o => { const op = document.createElement("option"); op.value = o; op.textContent = o; if (o === b[key]) op.selected = true; s.appendChild(op); });
+      s.onchange = () => { b[key] = s.value; editorEl.value = blocksToScene(blocks); };
+      l.appendChild(s); row.appendChild(l);
+    };
+    if (b.kind === "setup") { addTxt("Title", "title", "165px"); addSel("Axes", "axes", [1,2,3]); addNum("dt(s)", "step", 1e-7, 1, "any"); addNum("stop(s)", "stop", 1e-6, 1000, "any"); }
+    else if (b.kind === "acoustic") { addTxt("Name", "name", "68px"); addNum("nx", "nx", 8, 40, 2); addNum("ny", "ny", 8, 40, 2); addNum("c(m/s)", "c", 10, 5000, 1); addNum("baffle(m)", "obsSize", 0, 0.4, 0.02); addSel("BC", "boundary", ["rigid","open","absorbing","periodic"]); }
+    else if (b.kind === "fluid") { addTxt("Name", "name", "68px"); addNum("nx", "nx", 8, 32, 2); addNum("ny", "ny", 8, 32, 2); addNum("nu", "nu", 0.001, 1, 0.005); addNum("lid", "lid", 0, 5, 0.2); }
+    else if (b.kind === "gpe") { addTxt("Name", "name", "68px"); addNum("nx", "nx", 16, 48, 4); addNum("ny", "ny", 1, 28, 4); addNum("g", "g", -5, 10, 0.5); addNum("trap", "trap", 0, 3, 0.1); addNum("p0", "p", -4, 4, 0.2); }
+    else if (b.kind === "lindblad") { addTxt("Name", "name", "68px"); addNum("omega", "omega", 0, 10, 0.2); addNum("drive", "drive", 0, 5, 0.1); addNum("relax", "gr", 0, 2, 0.05); addNum("deph", "gd", 0, 2, 0.05); }
+    else if (b.kind === "maxwell") { addTxt("Name", "name", "68px"); addNum("nx", "nx", 8, 32, 2); addNum("ny", "ny", 8, 32, 2); addNum("eps_r", "eps", 1, 12, 0.25); addNum("omega_p", "wp", 0, 6, 0.2); addSel("BC", "boundary", ["pec","absorbing","periodic"]); }
+    else if (b.kind === "elastic") { addTxt("Name", "name", "68px"); addNum("nx", "nx", 8, 28, 2); addNum("ny", "ny", 8, 28, 2); addNum("rho", "rho", 100, 15000, 100); addNum("shear", "shear", 0, 1, 0.05); }
+    else if (b.kind === "bridge") { addTxt("Name", "name", "68px"); addNum("N", "n", 12, 64, 4); addNum("mode", "mode", 1, 10, 1); addNum("L", "len", 0.5, 10, 0.5); }
+    else if (b.kind === "oscillator") { addNum("m(kg)", "m", 0.1, 100, 0.5); addNum("k(N/m)", "k", 0.5, 200, 1); addNum("x0(m)", "x0", -10, 10, 0.5); }
+    else if (b.kind === "mic") { addTxt("Name", "name", "68px"); addTxt("Target", "target", "68px"); addNum("x(m)", "x", 0.05, 0.95, 0.05); addNum("y(m)", "y", 0.05, 0.95, 0.05); }
+    else if (b.kind === "ask") { addTxt("Name", "name", "90px"); addTxt("Expr", "expr", "145px"); }
+    div.appendChild(row);
+    blocksArea.appendChild(div);
+  }
+}
+
+document.querySelectorAll("[data-add]").forEach(btn => {
+  btn.onclick = () => {
+    const kind = btn.dataset.add, id = nextBlockId++;
+    const setup = blocks.find(b => b.kind === "setup");
+    const templates = {
+      acoustic: { id, cat: "field", kind: "acoustic", name: "Room", nx: 20, ny: 20, c: 343, len: 1.0, obsSize: 0.16, boundary: "rigid" },
+      fluid: { id, cat: "field", kind: "fluid", name: "Cavity", nx: 16, ny: 16, nu: 0.02, lid: 1.0, len: 1.0 },
+      gpe: { id, cat: "field", kind: "gpe", name: "BEC", nx: 24, ny: 24, len: 10.0, g: 3.0, trap: 0.4, p: 0.8 },
+      lindblad: { id, cat: "field", kind: "lindblad", name: "Qubit", omega: 2.8, drive: 0.9, gr: 0.12, gd: 0.22 },
+      maxwell: { id, cat: "field", kind: "maxwell", name: "EMBox", nx: 16, ny: 16, len: 1.0, eps: 2.25, wp: 1.5, boundary: "pec" },
+      elastic: { id, cat: "field", kind: "elastic", name: "Granite", nx: 16, ny: 16, len: 1.0, rho: 2700, shear: 0.35 },
+      bridge: { id, cat: "field", kind: "bridge", name: "Chain", n: 32, mode: 4, len: 1.0 },
+      oscillator: { id, cat: "mech", kind: "oscillator", m: 1.0, k: 9.0, x0: 1.5 },
+      mic: { id, cat: "couple", kind: "mic", name: "Mic1", target: "Room", x: 0.72, y: 0.50 },
+      ask: { id, cat: "ask", kind: "ask", name: `ans_${id}`, expr: "Room.energy" },
+    };
+    if (kind === "acoustic" && setup) { setup.step = 0.00005; setup.stop = 0.003; }
+    else if (kind === "elastic" && setup) { setup.step = 0.000004; setup.stop = 0.0001; }
+    else if (kind === "fluid" && setup) { setup.step = 0.008; setup.stop = 0.3; }
+    else if (kind === "bridge" && setup) { setup.step = 0.003; setup.stop = 0.4; }
+    else if (kind === "gpe" && setup) { setup.step = 0.02; setup.stop = 1.0; }
+    blocks.push(templates[kind]);
+    renderBlocks();
+    editorEl.value = blocksToScene(blocks);
+  };
+});
+
+function setMode(mode) {
+  ["tabSplit", "tabBlocks", "tabCode"].forEach(id => document.getElementById(id).classList.remove("active"));
+  if (mode === "blocks") { document.getElementById("tabBlocks").classList.add("active"); composerWrap.classList.remove("hidden"); editorEl.classList.add("hidden"); }
+  else if (mode === "code") { document.getElementById("tabCode").classList.add("active"); composerWrap.classList.add("hidden"); editorEl.classList.remove("hidden"); }
+  else { document.getElementById("tabSplit").classList.add("active"); composerWrap.classList.remove("hidden"); editorEl.classList.remove("hidden"); }
+}
+document.getElementById("tabSplit").onclick = () => setMode("split");
+document.getElementById("tabBlocks").onclick = () => setMode("blocks");
+document.getElementById("tabCode").onclick = () => setMode("code");
+
+// ---- Colorblind-safe Colormaps ----
+function sampleColor(normSigned, cmap) {
+  if (cmap === "viridis") {
+    const t = Math.max(0, Math.min(1, 0.5 * (normSigned + 1)));
+    return [Math.round(68 + t*(253-68)*Math.pow(t,0.5)), Math.round(1 + t*230), Math.round(84 + Math.sin(t*Math.PI)*90 - t*45)];
+  }
+  if (cmap === "cividis") {
+    const t = Math.max(0, Math.min(1, 0.5 * (normSigned + 1)));
+    return [Math.round(t*253), Math.round(32 + t*198), Math.round(76 + (1-t)*45)];
+  }
+  const v = Math.max(-1, Math.min(1, normSigned));
+  if (v >= 0) return [Math.round(16 + 239*Math.pow(v,0.75)), Math.round(24 + 168*Math.pow(v,1.05)), Math.round(46 + 44*(1-v))];
+  const a = -v;
+  return [Math.round(16 + 40*a), Math.round(24 + 172*Math.pow(a,0.85)), Math.round(46 + 209*Math.pow(a,0.72))];
+}
+
+// ---- Universal Multi-Solver Canvas Renderer ----
+function drawStage(k) {
+  ctx.fillStyle = "#04070e"; ctx.fillRect(0, 0, cv.width, cv.height);
+  const cmap = cmapSelect.value;
+
+  // 1. 2D/1D Field Heatmap
+  if (anim.field_anim && anim.field_anim.frames && anim.field_anim.frames.length) {
+    const fa = anim.field_anim, fi = Math.min(k, fa.frames.length - 1), data = fa.frames[fi];
+    const peak = Math.max(1e-12, ...data.map(v => Math.abs(v)));
+    if (fa.ny > 1) {
+      const side = Math.min(cv.width - 140, cv.height - 64);
+      const ox = Math.floor((cv.width - side) / 2), oy = 32;
+      const cw = side / fa.nx, ch = side / fa.ny;
+      for (let j = 0; j < fa.ny; j++) for (let i = 0; i < fa.nx; i++) {
+        const [r, g, b] = sampleColor(data[j*fa.nx + i] / peak, cmap);
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.fillRect(ox + i*cw, oy + (fa.ny - 1 - j)*ch, Math.ceil(cw)+0.5, Math.ceil(ch)+0.5);
+      }
+      ctx.strokeStyle = "#475569"; ctx.strokeRect(ox, oy, side, side);
+    } else {
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let i = 0; i < data.length; i++) {
+        const px = 48 + (i / Math.max(1, data.length - 1)) * (cv.width - 96);
+        const py = cv.height * 0.5 - (data[i] / peak) * (cv.height * 0.34);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#bae6fd"; ctx.font = "13px monospace";
+    ctx.fillText(`${fa.name} (${fa.kind})  ${fa.nx}x${fa.ny}`, 20, 22);
+    clockLbl.textContent = "t = " + (fa.times[fi] || 0).toFixed(5) + " s";
+    scrub.value = fi;
+    return;
+  }
+
+  // 2. Discrete <-> Continuous Bridge
+  if (anim.bridge_anim && anim.bridge_anim.frames && anim.bridge_anim.frames.length) {
+    const ba = anim.bridge_anim, fi = Math.min(k, ba.frames.length - 1), fr = ba.frames[fi];
+    if (ba.bridge_kind === "spring_wave" && fr.discrete && fr.continuous) {
+      const peak = Math.max(1e-12, ...fr.discrete.map(Math.abs), ...fr.continuous.map(Math.abs));
+      const pxOf = (i, n) => 48 + (i / Math.max(1, n - 1)) * (cv.width - 96);
+      const pyOf = v => cv.height * 0.52 - (v / peak) * (cv.height * 0.34);
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.6; ctx.beginPath();
+      fr.continuous.forEach((v, i) => { if (i === 0) ctx.moveTo(pxOf(i, fr.continuous.length), pyOf(v)); else ctx.lineTo(pxOf(i, fr.continuous.length), pyOf(v)); });
+      ctx.stroke();
+      ctx.fillStyle = "#fbbf24";
+      fr.discrete.forEach((v, i) => { ctx.beginPath(); ctx.arc(pxOf(i, fr.discrete.length), pyOf(v), 4.5, 0, Math.PI*2); ctx.fill(); });
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "13px monospace";
+      ctx.fillText(`Bridge (${ba.name}): Gold = discrete lattice  |  Cyan = continuum PDE`, 20, 24);
+      clockLbl.textContent = "t = " + (fr.t || 0).toFixed(4) + " s";
+      scrub.value = fi;
+      return;
+    }
+  }
+
+  // 3. Open Quantum Bloch Sphere
+  if (anim.bloch_anim && anim.bloch_anim.bloch && anim.bloch_anim.bloch.length) {
+    const bl = anim.bloch_anim, fi = Math.min(k, bl.bloch.length - 1);
+    const cx = cv.width * 0.5, cy = cv.height * 0.5, rad = Math.min(cv.width, cv.height) * 0.34;
+    ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, cy, rad, rad*0.32, 0, 0, Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.4; ctx.beginPath();
+    for (let i = 0; i <= fi; i++) {
+      const [bx, by, bz] = bl.bloch[i];
+      const px = cx + (0.85*by - 0.5*bx)*rad, py = cy - bz*rad + (0.28*bx + 0.16*by)*rad;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    const [bx, by, bz] = bl.bloch[fi];
+    const tx = cx + (0.85*by - 0.5*bx)*rad, ty = cy - bz*rad + (0.28*bx + 0.16*by)*rad;
+    ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(tx, ty, 6.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "13px monospace";
+    ctx.fillText(`Bloch (${bl.name})  Purity Tr(rho^2) = ${bl.purity[fi].toFixed(4)}`, 20, 24);
+    clockLbl.textContent = "t = " + (bl.times[fi] || 0).toFixed(4) + " s";
+    scrub.value = fi;
+    return;
+  }
+
+  // 4. 2D/3D Body Trajectories
+  ctx.strokeStyle = "#121d33"; ctx.lineWidth = 1;
+  for (let gx = 50; gx < cv.width; gx += 50) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, cv.height); ctx.stroke(); }
+  for (let gy = 50; gy < cv.height; gy += 50) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cv.width, gy); ctx.stroke(); }
+  const n = anim.times.length;
+  if (!n || !anim.bodies.length) {
+    ctx.fillStyle = "#94a3b8"; ctx.font = "14px sans-serif";
+    ctx.fillText("Add a visual block or pick an example, then click Compile & Solve.", 32, cv.height / 2);
+    return;
+  }
+  let minX=1e9, maxX=-1e9, minY=1e9, maxY=-1e9;
+  for (const b of anim.bodies) for (const pt of anim.series[b]) {
+    if (pt[0]<minX) minX=pt[0]; if (pt[0]>maxX) maxX=pt[0];
+    if (pt[1]<minY) minY=pt[1]; if (pt[1]>maxY) maxY=pt[1];
+  }
+  const span = Math.max(maxX - minX, maxY - minY, 1e-6);
+  const cx = 0.5*(minX+maxX), cy = 0.5*(minY+maxY);
+  const scale = Math.min(cv.width - 110, cv.height - 110) / (1.18 * span);
+  const toX = x => cv.width*0.5 + (x - cx)*scale;
+  const toY = y => cv.height*0.5 - (y - cy)*scale;
+  anim.bodies.forEach((b, bi) => {
+    const col = PAL[bi % PAL.length], pts = anim.series[b];
+    ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
+    for (let i = 0; i <= k && i < pts.length; i++) {
+      const px = toX(pts[i][0]), py = toY(pts[i][1]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    const cur = pts[Math.min(k, pts.length - 1)];
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(toX(cur[0]), toY(cur[1]), 6, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "12px monospace"; ctx.fillText(b, toX(cur[0]) + 9, toY(cur[1]) - 7);
+  });
+  clockLbl.textContent = "t = " + (anim.times[Math.min(k, n - 1)] || 0).toFixed(4) + " s";
+  scrub.value = k;
+}
+
+function animLength() {
+  if (anim.field_anim && anim.field_anim.frames) return anim.field_anim.frames.length;
+  if (anim.bridge_anim && anim.bridge_anim.frames) return anim.bridge_anim.frames.length;
+  if (anim.bloch_anim && anim.bloch_anim.bloch) return anim.bloch_anim.bloch.length;
+  return anim.times ? anim.times.length : 0;
+}
 
 async function loadExamples() {
   try {
@@ -126,15 +460,17 @@ async function loadExamples() {
     selectEl.innerHTML = "";
     list.forEach((ex, i) => {
       const opt = document.createElement("option");
-      opt.value = i;
-      opt.textContent = ex.label;
+      opt.value = i; opt.textContent = ex.label;
       selectEl.appendChild(opt);
     });
-    selectEl.onchange = () => { editorEl.value = list[parseInt(selectEl.value, 10)].source; };
-    if (list.length) editorEl.value = list[0].source;
+    selectEl.onchange = () => {
+      editorEl.value = list[parseInt(selectEl.value, 10)].source;
+      setMode("code");
+    };
+    editorEl.value = blocksToScene(blocks);
   } catch (e) {
-    editorEl.value = 'scene "Harmonic Oscillator"\ntier 10\naxes 2\nstep 0.01 s\ntheory newtonian\ncoordinate qx\n  start 1 m\n  rate 0 m/s\nbody Bob\n  mass 1 kg\n  place = (qx, 0 m)\npotential spring = 1 / 2 * 4 N/m * qx^2\nstop at 6 s\nask final_x = Bob.x\n';
-    logEl.textContent = "Loaded built-in fallback scene (" + e.message + ")";
+    editorEl.value = blocksToScene(blocks);
+    logEl.textContent = "Ready with visual blocks (" + e.message + ")";
   }
 }
 
@@ -142,30 +478,39 @@ async function bootPyodide() {
   try {
     statusEl.textContent = "Loading Pyodide runtime...";
     pyodide = await loadPyodide();
-    statusEl.textContent = "Installing pure-Python physics_engine wheel...";
+    statusEl.textContent = "Installing physics_engine wheel...";
     const manifest = await (await fetch("manifest.json")).json();
     await pyodide.loadPackage("micropip");
     const wheelUrl = new URL(manifest.wheel, window.location.href).href;
     await pyodide.runPythonAsync(`
 import micropip
 await micropip.install("${wheelUrl}", deps=False)
-import json, io, csv
+import json, io, csv, base64, tempfile
+from pathlib import Path
 import physics_engine as pe
 from simulation.api.exec_bundle import phase_svg, _frames_to_js_payload
 from simulation.api.server import _extract_from_reference
 from simulation.language import pipeline as lang_pipeline
 from simulation.language.analysis import run as lang_run
+from simulation.observables import audio as audio_mod
 
 def wasm_execute(source, filename="studio.scene"):
     run_res = pe.run_scene(source, file=filename)
     ph = phase_svg(source, file=filename)
     frames = []
+    ran_scene = None
+    mic_wav_b64 = None
     if run_res.ok:
         checked = lang_pipeline.check(source, file=filename)
         if checked.form is not None:
             ran = lang_run.run(checked.form)
             if ran.ok and getattr(ran, "scene", None) is not None:
+                ran_scene = ran.scene
                 frames = _extract_from_reference(ran, max_frames=240)
+                with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
+                    wp = audio_mod.export_scene_microphone_wav(ran_scene, Path(tf.name), duration=2.5)
+                    if wp is not None and wp.is_file():
+                        mic_wav_b64 = base64.b64encode(wp.read_bytes()).decode("ascii")
     buf = io.StringIO()
     w = csv.writer(buf)
     if frames:
@@ -184,57 +529,20 @@ def wasm_execute(source, filename="studio.scene"):
         "ok": run_res.ok,
         "run": run_res.to_dict(),
         "phase": ph,
-        "anim": _frames_to_js_payload(frames),
+        "anim": _frames_to_js_payload(frames, scene=ran_scene),
         "csv": buf.getvalue(),
+        "mic_wav_b64": mic_wav_b64,
     })
 `);
-    statusEl.textContent = "WASM Ready (physics-engine 0.2.0)";
+    statusEl.textContent = "WASM Ready (0.2.0)";
     statusEl.classList.add("ready");
     btnRun.disabled = false;
-    logEl.textContent = "Pyodide + physics_engine wheel ready. All physics runs locally in your browser.";
+    logEl.textContent = "Pyodide + physics_engine ready. Everything runs locally in your browser.";
   } catch (err) {
     statusEl.textContent = "WASM Load Error";
     statusEl.classList.add("err");
     logEl.textContent = "Failed to initialize Pyodide/wheel: " + err;
   }
-}
-
-function drawStage(k) {
-  ctx.fillStyle = "#04070e"; ctx.fillRect(0, 0, cv.width, cv.height);
-  ctx.strokeStyle = "#121d33"; ctx.lineWidth = 1;
-  for (let gx = 50; gx < cv.width; gx += 50) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, cv.height); ctx.stroke(); }
-  for (let gy = 50; gy < cv.height; gy += 50) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cv.width, gy); ctx.stroke(); }
-  const n = anim.times.length;
-  if (!n || !anim.bodies.length) {
-    ctx.fillStyle = "#64748b"; ctx.font = "15px sans-serif";
-    ctx.fillText("Run a 2D/3D particle or coordinate world to animate trajectories here.", 36, cv.height / 2);
-    return;
-  }
-  let minX=1e9, maxX=-1e9, minY=1e9, maxY=-1e9;
-  for (const b of anim.bodies) for (const pt of anim.series[b]) {
-    if (pt[0]<minX) minX=pt[0]; if (pt[0]>maxX) maxX=pt[0];
-    if (pt[1]<minY) minY=pt[1]; if (pt[1]>maxY) maxY=pt[1];
-  }
-  const span = Math.max(maxX - minX, maxY - minY, 1e-6);
-  const cx = 0.5*(minX+maxX), cy = 0.5*(minY+maxY);
-  const scale = Math.min(cv.width - 110, cv.height - 110) / (1.18 * span);
-  const toX = x => cv.width*0.5 + (x - cx)*scale;
-  const toY = y => cv.height*0.5 - (y - cy)*scale;
-  anim.bodies.forEach((b, bi) => {
-    const col = PAL[bi % PAL.length], pts = anim.series[b];
-    ctx.strokeStyle = col; ctx.lineWidth = 2.1; ctx.globalAlpha = 0.85;
-    ctx.beginPath();
-    for (let i = 0; i <= k && i < pts.length; i++) {
-      const px = toX(pts[i][0]), py = toY(pts[i][1]);
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    ctx.stroke(); ctx.globalAlpha = 1.0;
-    const cur = pts[Math.min(k, pts.length - 1)];
-    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(toX(cur[0]), toY(cur[1]), 6, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = "#e2e8f0"; ctx.font = "12px monospace"; ctx.fillText(b, toX(cur[0]) + 9, toY(cur[1]) - 7);
-  });
-  clockLbl.textContent = "t = " + (anim.times[Math.min(k, n - 1)] || 0).toFixed(4) + " s";
-  scrub.value = k;
 }
 
 btnRun.onclick = async () => {
@@ -244,11 +552,9 @@ btnRun.onclick = async () => {
   logEl.textContent = "Compiling and solving in WebAssembly...";
   try {
     pyodide.globals.set("_src", editorEl.value);
-    const raw = await pyodide.runPythonAsync("wasm_execute(_src)");
-    const res = JSON.parse(raw);
+    const res = JSON.parse(await pyodide.runPythonAsync("wasm_execute(_src)"));
     lastResult = res;
-    const dt = ((performance.now() - t0) / 1000).toFixed(2);
-    timingEl.textContent = `solved in ${dt} s`;
+    timingEl.textContent = `solved in ${((performance.now() - t0) / 1000).toFixed(2)} s`;
     phaseBox.innerHTML = res.phase.svg;
     phaseBadge.textContent = res.phase.ok ? `${res.phase.panels} panels` : `fault at ${res.phase.stage}`;
     phaseBadge.className = "pill " + (res.phase.ok ? "ready" : "err");
@@ -264,14 +570,21 @@ btnRun.onclick = async () => {
     } else {
       answersBody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);">No scalar answers.</td></tr>';
     }
+    if (res.mic_wav_b64) {
+      micAudio.src = "data:audio/wav;base64," + res.mic_wav_b64;
+      audioWrap.classList.remove("hidden");
+    } else {
+      audioWrap.classList.add("hidden");
+    }
     const diags = (res.run && res.run.diagnostics) || [];
     logEl.textContent = res.ok
-      ? `SOLVED (${res.anim.times.length} animation frames, ${answers.length} answers, ${res.phase.panels} phase panels).`
+      ? `SOLVED (${animLength()} frames, ${answers.length} answers, ${res.phase.panels} phase panels).`
       : diags.map(d => `[${d.code}] line ${d.line}: ${d.message}`).join("\n") || res.phase.error || "Fault.";
-    anim = res.anim || { bodies: [], times: [], series: {} };
+    anim = res.anim || { bodies: [], times: [], series: {}, field_anim: null, bloch_anim: null, bridge_anim: null };
     frameIdx = 0;
-    scrub.max = Math.max(0, anim.times.length - 1);
-    playing = anim.times.length > 1;
+    const total = animLength();
+    scrub.max = Math.max(0, total - 1);
+    playing = total > 1;
     document.getElementById("btnPlay").textContent = playing ? "Pause" : "Play";
     drawStage(0);
     btnDlJson.disabled = false; btnDlCsv.disabled = false; btnDlSvg.disabled = false;
@@ -293,25 +606,33 @@ btnDlSvg.onclick = () => lastResult && dl("phase.svg", lastResult.phase.svg, "im
 
 document.getElementById("btnPlay").onclick = () => { playing = !playing; document.getElementById("btnPlay").textContent = playing ? "Pause" : "Play"; };
 document.getElementById("btnReset").onclick = () => { frameIdx = 0; drawStage(0); };
+cmapSelect.onchange = () => drawStage(frameIdx);
 scrub.oninput = () => { playing = false; document.getElementById("btnPlay").textContent = "Play"; frameIdx = parseInt(scrub.value, 10); drawStage(frameIdx); };
+document.addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !btnRun.disabled) { e.preventDefault(); btnRun.click(); }
+  else if (e.code === "Space" && !["INPUT","TEXTAREA","SELECT","BUTTON"].includes(document.activeElement.tagName)) { e.preventDefault(); document.getElementById("btnPlay").click(); }
+});
 document.getElementById("btnWebm").onclick = () => {
-  if (!cv.captureStream || typeof MediaRecorder === "undefined" || anim.times.length < 2) { alert("Run a trajectory first in a browser supporting MediaRecorder."); return; }
+  const total = animLength();
+  if (!cv.captureStream || typeof MediaRecorder === "undefined" || total < 2) { alert("Run a simulation first in a browser supporting MediaRecorder."); return; }
   const rec = new MediaRecorder(cv.captureStream(30), { mimeType: "video/webm" });
   const chunks = [];
   rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
   rec.onstop = () => dl("physics_simulation.webm", new Blob(chunks, { type: "video/webm" }), "video/webm");
   frameIdx = 0; playing = true; rec.start();
-  const h = setInterval(() => { if (frameIdx >= anim.times.length - 1) { clearInterval(h); rec.stop(); } }, 80);
+  const h = setInterval(() => { if (frameIdx >= total - 1) { clearInterval(h); rec.stop(); } }, 80);
 };
 
 function loop() {
-  if (playing && anim.times.length > 1) {
+  const total = animLength();
+  if (playing && total > 1) {
     drawStage(frameIdx);
-    frameIdx = (frameIdx + 1) % anim.times.length;
+    frameIdx = (frameIdx + 1) % total;
   }
   requestAnimationFrame(loop);
 }
 
+renderBlocks();
 loadExamples();
 bootPyodide();
 drawStage(0);

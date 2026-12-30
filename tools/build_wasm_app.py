@@ -15,6 +15,14 @@ ROOT = Path(__file__).resolve().parents[1]
 WASM_DIR = ROOT / "web" / "wasm"
 
 CURATED_EXAMPLES = [
+    ("Flagship: Concert Hall Acoustics + Mic", "worlds/flagships/CONCERT_HALL_ACOUSTIC_BAFFLES.scene"),
+    ("Flagship: Navier-Stokes Vortex Cavity", "worlds/flagships/NAVIER_STOKES_VORTEX_CAVITY.scene"),
+    ("Flagship: Skyscraper Tuned Mass Damper", "worlds/flagships/SKYSCRAPER_EARTHQUAKE_DAMPED.scene"),
+    ("Flagship: Superfluid BEC & Open Qubit", "worlds/flagships/SUPERFLUID_VORTEX_AND_QUBIT_ECHO.scene"),
+    ("Flagship: Discrete Lattice vs Wave PDE", "worlds/flagships/DISCRETE_CONTINUUM_DISPERSION_LAB.scene"),
+    ("Flagship: Seismic Granite P & S Waves", "worlds/flagships/SEISMIC_GRANITE_PS_WAVES.scene"),
+    ("Flagship: 3D Drude Maxwell Waveguide", "worlds/flagships/PHOTONIC_DRUDE_WAVEGUIDE_3D.scene"),
+    ("Flagship: 3D Orbital Slingshot", "worlds/flagships/ORBITAL_SLINGSHOT_AND_1PN_BEND.scene"),
     ("Frontier: Henon-Heiles Hamiltonian Chaos", "worlds/frontier/FRONTIER_HENON_HEILES_CHAOS.scene"),
     ("Frontier: Kapitza Inverted Pendulum", "worlds/frontier/FRONTIER_KAPITZA_INVERTED_PENDULUM.scene"),
     ("Frontier: Lorenz 1963 Strange Attractor", "worlds/frontier/FRONTIER_LORENZ_ATTRACTOR.scene"),

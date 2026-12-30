@@ -83,6 +83,9 @@ class _FluidBoxAdapter:
             (0.0, float(self.solver.kinetic_energy()), float(self.solver.enstrophy()))
         ]
         self.labels = ("kinetic_energy", "enstrophy", "J", "1/s^2")
+        self.field_frames: list[tuple[float, list[float]]] = [
+            (0.0, [float(v) for v in self.solver.vorticity()])
+        ]
 
     def advance(self, target_t: float) -> None:
         dt = target_t - self.t
@@ -91,6 +94,8 @@ class _FluidBoxAdapter:
         self.solver.step(dt)
         self.t = target_t
         self.trace.append((self.t, float(self.solver.kinetic_energy()), float(self.solver.enstrophy())))
+        if len(self.field_frames) < 160:
+            self.field_frames.append((self.t, [float(v) for v in self.solver.vorticity()]))
 
     def reading(self, _name: str, member: str) -> Quantity | None:
         if member == "energy":

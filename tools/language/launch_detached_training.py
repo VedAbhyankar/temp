@@ -280,17 +280,35 @@ def main(argv: list[str] | None = None) -> int:
                         "eta_s": round(rate * max(0, total_n - done_n), 1),
                     }
                     break
-                m_sft_tbl = re.search(r"^(\d+)\s+(train|val)\s+([\d.]+)", ln)
+                m_sft_tbl = re.search(r"^(\d+)\s+(nan|inf|[\d.]+)(?:\s+([▲▼]))?", ln, re.I)
                 if m_sft_tbl:
                     done_n = int(m_sft_tbl.group(1))
+                    loss_str = m_sft_tbl.group(2).lower()
                     total_n = int(st.get("sft_iters", args.sft_iters))
                     live_progress = {
                         "kind": "sft_train",
                         "done": done_n,
                         "total": total_n,
                         "pct": round(100.0 * done_n / max(1, total_n), 1),
-                        f"{m_sft_tbl.group(2)}_loss": float(m_sft_tbl.group(3)),
+                        "train_loss": loss_str if loss_str in ("nan", "inf") else float(loss_str),
                     }
+                    if loss_str in ("nan", "inf"):
+                        live_progress["alert"] = "NON-FINITE LOSS DETECTED"
+                    break
+                m_sft_val = re.search(r"^(\d+)\s+(train|val)\s+(nan|inf|[\d.]+)", ln, re.I)
+                if m_sft_val:
+                    done_n = int(m_sft_val.group(1))
+                    loss_str = m_sft_val.group(3).lower()
+                    total_n = int(st.get("sft_iters", args.sft_iters))
+                    live_progress = {
+                        "kind": "sft_train",
+                        "done": done_n,
+                        "total": total_n,
+                        "pct": round(100.0 * done_n / max(1, total_n), 1),
+                        f"{m_sft_val.group(2).lower()}_loss": loss_str if loss_str in ("nan", "inf") else float(loss_str),
+                    }
+                    if loss_str in ("nan", "inf"):
+                        live_progress["alert"] = "NON-FINITE LOSS DETECTED"
                     break
                 m_sft = re.search(r"Iter\s+(\d+):\s+Train loss\s+([\d.]+)", ln)
                 if m_sft:

@@ -1127,7 +1127,7 @@ class _Lowering:
             if not isinstance(value, F.QuantityValue):
                 raise NotLowered(f"a slot of type {type_text} is one quantity, and the program gives {value}")
             value = F.Vector((value,))
-        return (_plain(value) if slot.kind == "number" else value), cause, span
+        return (_plain(value) if slot.kind in ("number", "scalar") else value), cause, span
 
     def _default_value(self, type_text, text, words):
         """A default of the table as an I4 value: a count, a word, zero or a quantity written as the table writes it."""
@@ -1140,7 +1140,7 @@ class _Lowering:
             return F.Word(engine_word(words, text))
         if slot.kind == "wordpair":
             return _word_pair(text)
-        if slot.kind == "number":  # a table's plain decimal, with no range (K13's courant default, 1)
+        if slot.kind in ("number", "scalar"):  # a table's plain decimal, with no range (K13's courant default, 1)
             return _plain(F.QuantityValue(float(text), float(text), float(text), (0, 0, 0, 0, 0), 0))
         if text in ("zero", "origin"):
             zero = F.QuantityValue(0.0, 0.0, 0.0, _dims(slot.quantity.dimension), slot.quantity.angle)

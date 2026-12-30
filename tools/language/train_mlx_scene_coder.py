@@ -33,7 +33,65 @@ if str(ROOT) not in sys.path:
 from tools.language.eval_scene_model import evaluate_predictions
 
 DEFAULT_MODEL = "mlx-community/Qwen2.5-Coder-3B-Instruct-4bit"
+COMPACT_SYSTEM_PROMPT = (
+    "You are a verified .scene physics compiler assistant. Emit valid declarative .scene programs "
+    "with explicit SI units (m, s, kg, N, J, Pa, rad, deg, m/s, m/s^2, N/m, kg/m^3). Structure: "
+    "`scene \"Title\"`, optional `description \"...\"`, `tier N` (10 for general solvers), `axes 1|2|3`, "
+    "`step DT s`, `stop at T s` (or `stop when EVENT`), and `ask name = expr`. "
+    "General constructs: `body`, `coordinate`, `potential`, `dissipation`, `constraint`, "
+    "`fluid_box`, `acoustic_box`, `acoustic_3d`, `maxwell_fdtd`, `gpe_field`, `lindblad_system`, "
+    "`elastic_solid`, `plasma_mhd`, `vlasov_plasma`, `dirac_field`, `eigen_well`, `rg_flow`, "
+    "`bssn_spacetime`, `bridge`, `couple` (two_way/one_way), `microphone`, `bend A<t>.<n> VALUE [at T s]`. "
+    "Optional cinema: `film fps 60 size 1920 x 1080`, `shot layout field3d|space|plane from T0 s to T1 s seconds S`. "
+    "Output a single ```scene ... ``` block with zero commentary unless explicitly asked for defaults."
+)
 _FENCE_RE = re.compile(r"```(?:scene)?\s*\n(.*?)```", re.S)
+
+
+def sanitize_mlx_dataset(model_id: str, mlx_dir: Path, *, max_seq_len: int = 2048, min_target_tokens: int = 16) -> dict[str, dict[str, int]]:
+    """Compact bloated system prompts and drop any row whose target would be truncated by `max_seq_len`.
+
+    Prevents `mask_prompt=True` + truncation from producing 0 unmasked target tokens (0/0 = NaN loss).
+    """
+    from mlx_lm import load
+
+    clean_dir = mlx_dir.parent / "mlx_data_clean"
+    clean_dir.mkdir(parents=True, exist_ok=True)
+    _, tok = load(model_id)
+    report: dict[str, dict[str, int]] = {}
+    for split in ("train", "valid", "test"):
+        src = mlx_dir / f"{split}.jsonl"
+        dst = clean_dir / f"{split}.jsonl"
+        if not src.is_file():
+            continue
+        kept_lines: list[str] = []
+        dropped = 0
+        for raw in src.read_text(encoding="utf-8").splitlines():
+            if not raw.strip():
+                continue
+            row = json.loads(raw)
+            msgs = row.get("messages")
+            if not isinstance(msgs, list) or len(msgs) < 2:
+                dropped += 1
+                continue
+            new_msgs = []
+            for m in msgs:
+                if m.get("role") == "system":
+                    new_msgs.append({"role": "system", "content": COMPACT_SYSTEM_PROMPT})
+                else:
+                    new_msgs.append(m)
+            full_ids = tok.apply_chat_template(new_msgs, tokenize=True)
+            prompt_ids = tok.apply_chat_template(new_msgs[:-1], tokenize=True, add_generation_prompt=True)
+            n_full = len(full_ids)
+            n_target = n_full - len(prompt_ids)
+            if n_full > max_seq_len or n_target < min_target_tokens:
+                dropped += 1
+                continue
+            kept_lines.append(json.dumps({"messages": new_msgs}, ensure_ascii=False))
+        dst.write_text("\n".join(kept_lines) + ("\n" if kept_lines else ""), encoding="utf-8")
+        report[split] = {"kept": len(kept_lines), "dropped": dropped}
+        print(f"[SANITIZE] {split}: kept={len(kept_lines)}, dropped={dropped} (max_seq_len={max_seq_len})", flush=True)
+    return report
 
 
 def extract_scene_code(text: str) -> str:
@@ -293,14 +351,16 @@ def train_qlora(
     iters: int = 1500,
     batch_size: int = 2,
     grad_accum: int = 4,
-    lr: float = 1.5e-4,
-    rank: int = 32,
-    num_layers: int = -1,
-    max_seq_len: int = 1536,
+    lr: float = 8.0e-5,
+    rank: int = 24,
+    num_layers: int = 24,
+    max_seq_len: int = 2048,
     save_every: int = 150,
     auto_resume: bool = True,
 ) -> int:
-    """Run masked-prompt QLoRA SFT via `mlx_lm.lora -c lora_config.yaml` with optional resume."""
+    """Run masked-prompt QLoRA SFT via `mlx_lm.lora -c lora_config.yaml` with sanitized lengths & resume."""
+    sanitize_mlx_dataset(model_id, mlx_dir, max_seq_len=max_seq_len)
+    clean_dir = mlx_dir.parent / "mlx_data_clean"
     adapter_dir.mkdir(parents=True, exist_ok=True)
     resume_file: Path | None = None
     if auto_resume:
@@ -310,7 +370,7 @@ def train_qlora(
     cfg = write_lora_config(
         adapter_dir / "lora_config.yaml",
         model_id,
-        mlx_dir,
+        clean_dir,
         adapter_dir,
         iters=iters,
         batch_size=batch_size,
