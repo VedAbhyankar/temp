@@ -75,6 +75,6 @@ python3 tools/queue_run.py -- <command>
 ## Key References
 
 - Goal and solver map: `docs/project/GOAL.md`, `docs/project/plans/general_solver_rework.md`
-- Tier specification and handover: `Physics Engine From Scratch — Tiered Build Specification.md`, `HANDOVER.md`
+- Tier specification and operations: `Physics Engine From Scratch — Tiered Build Specification.md`, `RUNME.md`, `docs/project/ARCHITECTURE.md`
 - Project guides: `docs/guides/README.md`, `docs/guides/project-style.md`, `docs/guides/data.md`, `docs/guides/agent-operations.md`
 - Status and tools: `docs/project/plans/status.md`, `tools/README.md`

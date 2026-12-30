@@ -29,7 +29,7 @@ shared across projects and kept verbatim as given on 2026-10-24. Where any gener
    full-text inspection is tracked in `docs/project/sources/TO_READ.md` and `UNVERIFIED.md`.
 3. Heavy gates and throttling: serialize or bound heavy commands with `python3 tools/queue_run.py -- <command>`.
 4. Routine tests: run scoped pytest targets via `tools/test.sh` (`.agents/rules/testing-and-git.md`).
-5. Status tracking: live status lives in `docs/project/STATUS.md`, `docs/project/plans/status.md`, and `HANDOVER.md`.
+5. Status tracking: live status lives in `docs/project/STATUS.md`, `docs/project/plans/status.md`, and `RUNME.md`.
 
 ## Two registers (owner note 138)
 
