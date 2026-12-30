@@ -1140,6 +1140,8 @@ class _Lowering:
             return F.Word(engine_word(words, text))
         if slot.kind == "wordpair":
             return _word_pair(text)
+        if slot.kind == "untyped":
+            return F.Text(str(text))
         if slot.kind in ("number", "scalar"):  # a table's plain decimal, with no range (K13's courant default, 1)
             return _plain(F.QuantityValue(float(text), float(text), float(text), (0, 0, 0, 0, 0), 0))
         if text in ("zero", "origin"):

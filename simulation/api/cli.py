@@ -49,9 +49,14 @@ def main(argv: list[str] | None = None) -> int:
     p_check.add_argument("file", help="Path to a .scene file or '-' for stdin.")
     p_check.add_argument("--json", action="store_true", help="Emit JSON output.")
 
-    p_run = sub.add_parser("run", help="Compile and run a .scene file to its stop.")
+    p_run = sub.add_parser("run", help="Compile and run a .scene file, saving the unified verbose bundle + phase.svg.")
     p_run.add_argument("file", help="Path to a .scene file or '-' for stdin.")
     p_run.add_argument("--backend", choices=("reference", "emitted-py"), default="reference")
+    p_run.add_argument("--out", default=None, help="Unified bundle directory (default: artifacts/runs/<stem>/).")
+    p_run.add_argument("--quiet", action="store_true", help="Skip 01..07 stage files (still writes solution, phase.svg, video_input.json).")
+    p_run.add_argument("--video", action="store_true", help="Also render film.mp4 inside the run bundle.")
+    p_run.add_argument("--no-video", action="store_true", help="Skip MP4 rendering (default for world run).")
+    p_run.add_argument("--no-bundle", action="store_true", help="Do not write the unified output bundle directory.")
     p_run.add_argument("--json", action="store_true", help="Emit JSON output.")
 
     p_phase = sub.add_parser("phase", help="Generate mandatory directed phase-space SVG (including fault diagrams).")
@@ -61,10 +66,11 @@ def main(argv: list[str] | None = None) -> int:
 
     p_exec = sub.add_parser(
         "exec",
-        help="Turnkey compile + solve + export bundle (solution.json, CSV, phase.svg, player.html, film.mp4).",
+        help="Turnkey compile + solve + export unified verbose bundle (00..08 stages, phase.svg, video_input.json, player.html, film.mp4).",
     )
     p_exec.add_argument("file", help="Path to a .scene file or '-' for stdin.")
     p_exec.add_argument("--out", default=None, help="Output directory (default: <stem>_out).")
+    p_exec.add_argument("--quiet", action="store_true", help="Skip 01..07 stage files (still writes solution, phase.svg, video_input.json).")
     p_exec.add_argument("--no-video", action="store_true", help="Skip MP4 rendering.")
     p_exec.add_argument("--audio", action="store_true", help="Mux physics-driven audio into film.mp4.")
     p_exec.add_argument("--fps", type=int, default=30, help="Video frame rate (default 30).")
@@ -75,6 +81,27 @@ def main(argv: list[str] | None = None) -> int:
     p_emit.add_argument("file", help="Path to a .scene file or '-' for stdin.")
     p_emit.add_argument("--target", choices=("python", "c", "wgsl"), default="python")
     p_emit.add_argument("--json", action="store_true", help="Emit JSON metadata and source.")
+
+    p_compile = sub.add_parser("compile", help="Compile a .scene file to a standalone native C99 executable binary.")
+    p_compile.add_argument("file", help="Path to a .scene file or '-' for stdin.")
+    p_compile.add_argument("-o", "--out", required=True, help="Output native executable binary path.")
+    p_compile.add_argument("--opt", type=int, default=3, choices=(0, 1, 2, 3), help="Compiler optimization level.")
+    p_compile.add_argument("--cc", default=None, help="Optional C99 compiler executable (default: cc/clang/gcc).")
+    p_compile.add_argument("--keep-c", action="store_true", help="Keep the intermediate C99 source next to the binary.")
+    p_compile.add_argument("--json", action="store_true", help="Emit JSON metadata.")
+
+    p_bundle = sub.add_parser("bundle-app", help="Package any .scene world into a single-file runnable .pyz app.")
+    p_bundle.add_argument("file", help="Path to a .scene file or '-' for stdin.")
+    p_bundle.add_argument("-o", "--out", required=True, help="Output .pyz file path.")
+    p_bundle.add_argument("--json", action="store_true", help="Emit JSON metadata.")
+
+    p_mat = sub.add_parser("materials", help="List or inspect primary-source SI engineering materials.")
+    p_mat.add_argument("--category", default=None, help="Filter by category (gas, liquid, metal, dielectric, etc.).")
+    p_mat.add_argument("--name", default=None, help="Inspect one material by exact key.")
+    p_mat.add_argument("--json", action="store_true", help="Emit JSON output.")
+
+    p_bench = sub.add_parser("benchmark", help="Run pure-Python solver accuracy/throughput & C99 speedup benchmarks.")
+    p_bench.add_argument("--json", action="store_true", help="Emit JSON output.")
 
     p_princ = sub.add_parser("principles", help="Derive Euler-Lagrange/Noether principles and assumptions.")
     p_princ.add_argument("file", help="Path to a .scene file or '-' for stdin.")
@@ -315,6 +342,55 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{row['path']:48s}  {row['header']}")
         return 0
 
+    if args.cmd == "materials":
+        from simulation.datasets import materials as materials_mod
+
+        try:
+            if args.name:
+                rec = materials_mod.get_material(args.name)
+                if args.json:
+                    _print_json(rec)
+                else:
+                    print(f"{rec['id']}: {rec['name']} [{rec['category']}]")
+                    for k in ("density", "sound_speed", "youngs_modulus", "poisson_ratio", "refractive_index", "conductivity", "dynamic_viscosity"):
+                        if rec.get(k) is not None:
+                            print(f"  {k:20s} = {rec[k]}")
+                    print(f"  source               = {rec['source']}")
+            else:
+                rows = materials_mod.list_materials(category=args.category)
+                if args.json:
+                    _print_json(rows)
+                else:
+                    for rec in rows:
+                        c_s = f"{rec['sound_speed']:7.1f} m/s" if rec.get("sound_speed") else "      n/a"
+                        print(f"{rec['id']:14s} [{rec['category']:13s}] rho={rec['density']:8.2f} kg/m^3  c={c_s}  {rec['name']}")
+            return 0
+        except KeyError as err:
+            print(str(err), file=sys.stderr)
+            return 1
+
+    if args.cmd == "benchmark":
+        rep = eng_mod.benchmark_solvers()
+        if args.json:
+            _print_json(rep)
+        else:
+            print(
+                f"benchmark ok={rep['ok']} total={rep['total_ms']} ms "
+                f"c99_speedup={rep['c99_vs_python_speedup']}x"
+            )
+            for row in rep["benchmarks"]:
+                if "python_ms" in row:
+                    print(
+                        f"  {row['name']:30s} ok={row['ok']} py={row['python_ms']}ms "
+                        f"c99={row['c99_ms']}ms speedup={row['c99_speedup']}x"
+                    )
+                else:
+                    print(
+                        f"  {row['name']:30s} ok={row['ok']} grid={row['grid']} "
+                        f"{row['elapsed_ms']}ms ({row['cell_steps_per_sec']:.0f} cell-steps/s)"
+                    )
+        return 0 if rep["ok"] else 1
+
     if args.cmd == "grade" and args.batch:
         rubric = json.loads(Path(args.rubric).read_text(encoding="utf-8"))
         rep = eng_mod.grade_batch(args.file, rubric, csv_out=args.csv_out)
@@ -351,18 +427,79 @@ def main(argv: list[str] | None = None) -> int:
             print(f"emit failed: {res.reason}", file=sys.stderr)
         return 0 if res.ok else 1
 
+    if args.cmd == "compile":
+        res = eng_mod.compile_to_binary(
+            source,
+            args.out,
+            opt_level=args.opt,
+            cc=args.cc,
+            keep_c=args.keep_c,
+            file=filename,
+            folder=folder,
+        )
+        if args.json:
+            _print_json(res)
+        elif res["ok"]:
+            print(
+                f"compiled {filename} -> {res['out_binary']} "
+                f"({res['binary_bytes']} bytes, -O{res['opt_level']}, {res['compile_ms']} ms)"
+            )
+        else:
+            print(f"compile failed: {res.get('reason')}", file=sys.stderr)
+        return 0 if res["ok"] else 1
+
+    if args.cmd == "bundle-app":
+        res = eng_mod.bundle_scene_app(source, args.out, file=filename, folder=folder)
+        if args.json:
+            _print_json(res)
+        elif res["ok"]:
+            print(
+                f"bundled {filename} -> {res['out_pyz']} "
+                f"({res['pyz_bytes']} bytes, {res['files_bundled']} files)"
+            )
+        else:
+            print(f"bundle-app failed: {res.get('reason')}", file=sys.stderr)
+        return 0 if res["ok"] else 1
+
     if args.cmd == "run":
         res = sdk.run_scene(source, file=filename, folder=folder, backend=args.backend)
+        manifest = None
+        if not args.no_bundle:
+            stem = Path(filename).stem if filename != "<stdin>.scene" else "stdin_scene"
+            out_dir = Path(args.out) if args.out else (Path("artifacts") / "runs" / stem)
+            manifest = bundle_mod.solve_and_bundle(
+                source,
+                out_dir,
+                file=filename,
+                folder=folder,
+                video=bool(args.video and not args.no_video),
+                verbose=not args.quiet,
+            )
         if args.json:
-            print(res.to_json())
+            payload = res.to_dict()
+            if manifest is not None:
+                payload["bundle_dir"] = manifest["out_dir"]
+                payload["phase_svg"] = manifest["artifacts"]["phase_svg"]
+                payload["video_input_json"] = manifest["artifacts"]["video_input_json"]
+                payload["artifacts"] = manifest["artifacts"]
+            _print_json(payload)
         elif res.ok:
             print(f"{res.file} [{res.backend}]: {res.stop} ({res.steps} steps)")
             for label, events in res.watches.items():
                 print(f"  watch {label}: {len(events)} event(s)")
             for ans in res.answers:
                 print(f"  ask {ans.get('name') or ''}: {ans.get('value')} [{ans.get('label', '')}]")
+            if manifest is not None:
+                print(f"  bundle          -> {manifest['out_dir']}")
+                print(f"  phase.svg       -> {manifest['artifacts']['phase_svg']} ({manifest['phase_panels']} panels)")
+                print(f"  08_solution     -> {manifest['artifacts']['08_solution_json']}")
+                print(f"  video_input     -> {manifest['artifacts']['video_input_json']} ({manifest['trajectory_rows']} frames)")
+                if manifest["artifacts"].get("film_mp4"):
+                    print(f"  film.mp4        -> {manifest['artifacts']['film_mp4']}")
         else:
             print(res.report, file=sys.stderr)
+            if manifest is not None:
+                print(f"  fault bundle    -> {manifest['out_dir']} (phase.svg fault diagram saved)", file=sys.stderr)
         return 0 if res.ok else 1
 
     if args.cmd == "principles":
@@ -594,16 +731,19 @@ def main(argv: list[str] | None = None) -> int:
             audio=args.audio,
             fps=args.fps,
             size=args.size,
+            verbose=not args.quiet,
         )
         if args.json:
             _print_json(manifest)
         else:
             status = "SOLVED" if manifest["ok"] else "FAULT"
             print(f"{status} {filename} -> {out_dir}")
-            print(f"  solution.json   ({len(manifest['run'].get('answers') or [])} answers)")
-            print(f"  trajectory.csv  ({manifest['trajectory_rows']} frames)")
+            print(f"  stages          (00_source.scene .. 08_solution.json, verbose={manifest['verbose']})")
+            print(f"  08_solution     ({len(manifest['run'].get('answers') or [])} answers)")
             print(f"  phase.svg       ({manifest['phase_panels']} panels)")
-            print("  player.html     (interactive Canvas player + WebM capture)")
+            print(f"  trajectory.csv  ({manifest['trajectory_rows']} frames)")
+            print("  video_input.json (exact player/video frame payload)")
+            print("  player.html     (interactive Canvas player + stage inspector + WebM capture)")
             print(f"  video           ({manifest['video_status']})")
         return 0 if manifest["ok"] else 1
 

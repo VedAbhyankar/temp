@@ -65,6 +65,7 @@ class ElasticSolid2D:
         self.sxy = array.array("d", [0.0] * n)
         self.t = 0.0
         self.steps = 0
+        self.solid_mask: list[bool] | None = None
         self._sponge: list[tuple[int, float]] = []
         if boundary == "absorbing":
             pad = max(2, min(4, min(self.nx, self.ny) // 4))
@@ -118,6 +119,18 @@ class ElasticSolid2D:
     def speed_field(self) -> list[float]:
         return [math.hypot(self.vx[k], self.vy[k]) for k in range(self.nx * self.ny)]
 
+    def apply_sdf(self, sdf, z_slice: float = 0.0) -> int:
+        """Rasterize a CSG/SDF shape as a clamped rigid obstacle mask and return masked cell count."""
+        from simulation.solvers.geometry import voxelize_sdf_2d
+
+        mask = voxelize_sdf_2d(sdf, self.nx, self.ny, self.lx, self.ly, z_slice=z_slice)
+        self.solid_mask = [bool(flag) for flag in mask]
+        for k, flag in enumerate(self.solid_mask):
+            if flag:
+                self.vx[k] = 0.0
+                self.vy[k] = 0.0
+        return sum(1 for flag in self.solid_mask if flag)
+
     def step(
         self,
         dt: float,
@@ -149,7 +162,9 @@ class ElasticSolid2D:
                 jm_row = ((j - 1) % ny) * nx
                 for i in range(nx):
                     k = row + i
-                    if fixed and (i == 0 or i == nx - 1 or j == 0 or j == ny - 1):
+                    if (fixed and (i == 0 or i == nx - 1 or j == 0 or j == ny - 1)) or (
+                        self.solid_mask is not None and self.solid_mask[k]
+                    ):
                         vx[k] = 0.0
                         vy[k] = 0.0
                         continue

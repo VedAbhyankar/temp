@@ -366,13 +366,15 @@ slots.ny = { type = "count", required = false, default = "20", assumption = "A10
 slots.viscosity = { type = "scalar m^2/s", required = false, default = "0.01", assumption = "A10.37" }
 slots.lid_speed = { type = "scalar m/s", required = false, default = "1.0", assumption = "A10.37" }
 slots.length = { type = "scalar m", required = false, default = "1.0", assumption = "A10.37" }
+slots.material = { type = "text", required = false, assumption = "A0.40" }
+slots.obstacle_sdf = { type = "text", required = false, assumption = "A10.37" }
 phase = 3
 once = false
 tier = "10"
 assumption = "A10.37"
 declares = "field"
 calls = [
-  { method = "add_fluid_box", args = { name = "name", nx = "nx", ny = "ny", viscosity = "viscosity", lid_speed = "lid_speed", length = "length" } },
+  { method = "add_fluid_box", args = { name = "name", nx = "nx", ny = "ny", viscosity = "viscosity", lid_speed = "lid_speed", length = "length", material = "material", obstacle_sdf = "obstacle_sdf" } },
 ]
 example = "fluid_box Cavity\n  nx 20\n  ny 20\n  viscosity 0.01\n  lid_speed 1.0"
 
@@ -391,13 +393,15 @@ slots.nonlinearity_beta = { type = "number", required = false, default = "0.0", 
 slots.obstacle_x = { type = "scalar m", required = false, default = "-1.0", assumption = "A10.38" }
 slots.obstacle_y = { type = "scalar m", required = false, default = "-1.0", assumption = "A10.38" }
 slots.obstacle_size = { type = "scalar m", required = false, default = "0.0", assumption = "A10.38" }
+slots.material = { type = "text", required = false, assumption = "A0.40" }
+slots.obstacle_sdf = { type = "text", required = false, assumption = "A10.38" }
 phase = 3
 once = false
 tier = "10"
 assumption = "A10.37"
 declares = "field"
 calls = [
-  { method = "add_acoustic_box", args = { name = "name", nx = "nx", ny = "ny", sound_speed = "sound_speed", length = "length", amplitude = "amplitude", boundary = "boundary", damping = "damping", nonlinearity_beta = "nonlinearity_beta", obstacle_x = "obstacle_x", obstacle_y = "obstacle_y", obstacle_size = "obstacle_size" } },
+  { method = "add_acoustic_box", args = { name = "name", nx = "nx", ny = "ny", sound_speed = "sound_speed", length = "length", amplitude = "amplitude", boundary = "boundary", damping = "damping", nonlinearity_beta = "nonlinearity_beta", obstacle_x = "obstacle_x", obstacle_y = "obstacle_y", obstacle_size = "obstacle_size", material = "material", obstacle_sdf = "obstacle_sdf" } },
 ]
 example = "acoustic_box Room\n  nx 24\n  ny 24\n  sound_speed 343.0\n  length 1.0\n  boundary absorbing"
 
@@ -510,13 +514,15 @@ slots.omega_p = { type = "scalar rad/s", required = false, default = "0.0", assu
 slots.gamma_d = { type = "scalar rad/s", required = false, default = "0.0", assumption = "A10.38" }
 slots.boundary = { type = "word: absorbing | periodic | pec", required = false, default = "absorbing", assumption = "A10.38", words = { absorbing = { tier = "10", assumption = "A10.38", engine = "absorbing" }, periodic = { tier = "10", assumption = "A10.38", engine = "periodic" }, pec = { tier = "10", assumption = "A10.38", engine = "pec" } } }
 slots.amplitude = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
+slots.material = { type = "text", required = false, assumption = "A0.40" }
+slots.obstacle_sdf = { type = "text", required = false, assumption = "A10.38" }
 phase = 3
 once = false
 tier = "10"
 assumption = "A10.38"
 declares = "field"
 calls = [
-  { method = "add_maxwell_fdtd", args = { name = "name", nx = "nx", ny = "ny", nz = "nz", length = "length", eps_r = "eps_r", sigma = "sigma", omega_p = "omega_p", gamma_d = "gamma_d", boundary = "boundary", amplitude = "amplitude" } },
+  { method = "add_maxwell_fdtd", args = { name = "name", nx = "nx", ny = "ny", nz = "nz", length = "length", eps_r = "eps_r", sigma = "sigma", omega_p = "omega_p", gamma_d = "gamma_d", boundary = "boundary", amplitude = "amplitude", material = "material", obstacle_sdf = "obstacle_sdf" } },
 ]
 example = "maxwell_fdtd CavityEM\n  nx 20\n  ny 20\n  nz 1\n  eps_r 2.25\n  omega_p 1.5"
 
@@ -571,13 +577,15 @@ slots.lame_lambda = { type = "scalar Pa", required = false, default = "5.0e10", 
 slots.lame_mu = { type = "scalar Pa", required = false, default = "2.6e10", assumption = "A10.38" }
 slots.boundary = { type = "word: free | fixed | periodic | absorbing", required = false, default = "free", assumption = "A10.38", words = { free = { tier = "10", assumption = "A10.38", engine = "free" }, fixed = { tier = "10", assumption = "A10.38", engine = "fixed" }, periodic = { tier = "10", assumption = "A10.38", engine = "periodic" }, absorbing = { tier = "10", assumption = "A10.38", engine = "absorbing" } } }
 slots.shear_ratio = { type = "number", required = false, default = "0.25", assumption = "A10.38" }
+slots.material = { type = "text", required = false, assumption = "A0.40" }
+slots.obstacle_sdf = { type = "text", required = false, assumption = "A10.38" }
 phase = 3
 once = false
 tier = "10"
 assumption = "A10.38"
 declares = "field"
 calls = [
-  { method = "add_elastic_solid", args = { name = "name", nx = "nx", ny = "ny", length = "length", density = "density", lame_lambda = "lame_lambda", lame_mu = "lame_mu", boundary = "boundary", shear_ratio = "shear_ratio" } },
+  { method = "add_elastic_solid", args = { name = "name", nx = "nx", ny = "ny", length = "length", density = "density", lame_lambda = "lame_lambda", lame_mu = "lame_mu", boundary = "boundary", shear_ratio = "shear_ratio", material = "material", obstacle_sdf = "obstacle_sdf" } },
 ]
 example = "elastic_solid Slab\n  nx 20\n  ny 20\n  density 2700.0\n  lame_lambda 5.0e10\n  lame_mu 2.6e10"
 

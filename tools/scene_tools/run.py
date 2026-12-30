@@ -29,9 +29,13 @@ class Outcome:
 
 
 def run(argv) -> int:
-    parser = argparse.ArgumentParser(prog="world.py run", description="Run a program to its stop.")
+    parser = argparse.ArgumentParser(prog="world.py run", description="Run a program to its stop and write the unified verbose bundle.")
     parser.add_argument("file", metavar="FILE")
     parser.add_argument("--json", metavar="OUT")
+    parser.add_argument("--out", metavar="DIR", default=None, help="Unified bundle directory (default: artifacts/runs/<stem>/)")
+    parser.add_argument("--quiet", action="store_true", help="Skip 01..07 stage files (still writes solution, phase.svg, video_input.json)")
+    parser.add_argument("--no-video", action="store_true", help="Skip MP4 rendering (default for world.py run)")
+    parser.add_argument("--no-bundle", action="store_true", help="Skip writing the unified output bundle")
     parser.add_argument("--strict", action="store_true", help="refuse a .world built by another engine")
     parser.add_argument("--backend", choices=("reference", "emitted-py"), default="reference",
                         help="the engine that steps the world: the reference engine, or the emit stage's code")
@@ -42,6 +46,7 @@ def run(argv) -> int:
         return 2
     if args.backend != "reference":
         return run_emitted(path, args.backend)
+    source_text = None
     if path.suffix == ".world":
         refusal = artifact_refusal(path, args.strict)
         if refusal[0] is not None:
@@ -49,17 +54,44 @@ def run(argv) -> int:
         outcome = execute_artifact(refusal[1])
         name = Path(outcome.form.source.path).name
     else:
-        outcome = execute(path.read_text(encoding="utf-8"), file=args.file, folder=path.parent)
+        source_text = path.read_text(encoding="utf-8")
+        outcome = execute(source_text, file=args.file, folder=path.parent)
         name = path.name
+    manifest = None
+    if source_text is not None and not args.no_bundle:
+        from simulation.api.exec_bundle import solve_and_bundle
+
+        out_dir = Path(args.out) if args.out else (Path("artifacts") / "runs" / path.stem)
+        manifest = solve_and_bundle(
+            source_text,
+            out_dir,
+            file=str(path),
+            folder=path.parent,
+            video=False,
+            verbose=not args.quiet,
+        )
     if outcome.text:
         print(outcome.text)
+        if manifest is not None:
+            print(f"bundle          {manifest['out_dir']} (phase.svg fault diagram saved)")
         return outcome.status
     lines = show.run_lines(name, outcome.result, outcome.form, outcome.answered, outcome.sources)
     lines += kept_lines(outcome, path)
     lines += forced_lines(outcome, path)
+    if manifest is not None:
+        lines += [
+            "",
+            f"bundle          {manifest['out_dir']}",
+            f"phase.svg       {manifest['artifacts']['phase_svg']} ({manifest['phase_panels']} panels)",
+            f"08_solution     {manifest['artifacts']['08_solution_json']}",
+            f"video_input     {manifest['artifacts']['video_input_json']} ({manifest['trajectory_rows']} frames)",
+        ]
     print("\n".join(lines))
     if args.json:
         record = {"program": name, "stop": outcome.result.stop, "status": outcome.status, "lines": lines}
+        if manifest is not None:
+            record["bundle_dir"] = manifest["out_dir"]
+            record["artifacts"] = manifest["artifacts"]
         Path(args.json).write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return outcome.status
 

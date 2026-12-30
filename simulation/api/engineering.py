@@ -15,11 +15,19 @@ from __future__ import annotations
 import csv
 import hashlib
 import html
+import json
 import math
+import os
 from pathlib import Path
 import random
 import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
 from typing import Any
+import zipfile
 
 from simulation.api import fitting, sdk, sweep as sweep_mod
 from simulation.epistemic import phase_diagram
@@ -593,3 +601,393 @@ class PhysicsGymEnv:
             f"step={self._step_idx} {self.control_param}={self._last_param:.4g} "
             f"{self.target_answer}={self._last_val:.4g} target={self.target_value:.4g}"
         )
+
+
+def compile_to_binary(
+    source: str,
+    out_binary: str | Path,
+    *,
+    opt_level: int = 3,
+    cc: str | None = None,
+    keep_c: bool = False,
+    file: str = "<inline>.scene",
+    folder: Path | None = None,
+) -> dict[str, Any]:
+    """Emit straight-line interval C99 for a `.scene` program and compile it to a native executable."""
+    emitted = sdk.emit_scene(source, file=file, folder=folder, target="c")
+    out_path = Path(out_binary).expanduser().resolve()
+    if not emitted.ok:
+        return {
+            "ok": False,
+            "reason": emitted.reason,
+            "out_binary": str(out_path),
+        }
+    compiler = cc or shutil.which("cc") or shutil.which("clang") or shutil.which("gcc")
+    if not compiler:
+        return {
+            "ok": False,
+            "reason": "no C99 compiler found (install cc/clang/gcc or pass cc=)",
+            "out_binary": str(out_path),
+        }
+    opt = max(0, min(3, int(opt_level)))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    t0 = time.perf_counter()
+    c_saved: str | None = None
+    with tempfile.TemporaryDirectory(prefix="pe_c99_") as td:
+        c_path = (out_path.parent / f"{out_path.name}.c") if keep_c else (Path(td) / "kernel.c")
+        c_path.write_text(emitted.source_code, encoding="utf-8")
+        if keep_c:
+            c_saved = str(c_path)
+        cmd = [compiler, f"-O{opt}", "-std=c99", str(c_path), "-lm", "-o", str(out_path)]
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    if proc.returncode != 0:
+        return {
+            "ok": False,
+            "reason": (proc.stderr or proc.stdout).strip() or f"compiler exited with {proc.returncode}",
+            "compiler": compiler,
+            "out_binary": str(out_path),
+            "compile_ms": elapsed_ms,
+        }
+    return {
+        "ok": True,
+        "out_binary": str(out_path),
+        "binary_bytes": out_path.stat().st_size,
+        "compiler": compiler,
+        "opt_level": opt,
+        "compile_ms": elapsed_ms,
+        "method": emitted.method,
+        "c_path": c_saved,
+    }
+
+
+_PYZ_MAIN = '''"""Self-contained physics-engine .pyz executable runner."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import zipfile
+
+
+def _extract_runtime(archive_path: Path) -> tuple[Path, tempfile.TemporaryDirectory | None]:
+    raw = archive_path.read_bytes()
+    tag = hashlib.sha256(raw).hexdigest()[:16]
+    cache_root = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "physics-engine-pyz" / tag
+    marker = cache_root / ".ready"
+    try:
+        if not marker.is_file():
+            cache_root.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(archive_path, "r") as zf:
+                zf.extractall(cache_root)
+            marker.write_text("ok", encoding="utf-8")
+        return cache_root, None
+    except OSError:
+        td = tempfile.TemporaryDirectory(prefix="pe_pyz_")
+        root = Path(td.name)
+        with zipfile.ZipFile(archive_path, "r") as zf:
+            zf.extractall(root)
+        return root, td
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Run a self-contained bundled physics-engine .scene app.")
+    parser.add_argument("--backend", choices=("reference", "emitted-py"), default="reference")
+    parser.add_argument("--json", action="store_true", help="Print full JSON result.")
+    parser.add_argument("--phase", default=None, help="Optional path to write phase-space SVG.")
+    parser.add_argument("--out", default=None, help="Optional directory for full unified execution bundle.")
+    args = parser.parse_args(argv)
+
+    archive_path = Path(__file__).resolve().parent
+    rt_root, tmp_handle = _extract_runtime(archive_path)
+    try:
+        sys.path.insert(0, str(rt_root))
+        from simulation.api import exec_bundle, sdk
+
+        meta = json.loads((rt_root / "_bundled_meta.json").read_text(encoding="utf-8"))
+        source = (rt_root / "_bundled_scene.scene").read_text(encoding="utf-8")
+        filename = meta.get("file", "bundled.scene")
+
+        if args.out:
+            manifest = exec_bundle.solve_and_bundle(source, Path(args.out), file=filename, video=False)
+            if args.json:
+                print(json.dumps(manifest, indent=2, ensure_ascii=False))
+            else:
+                print(f"SOLVED {filename} -> {args.out}")
+            return 0 if manifest["ok"] else 1
+
+        res = sdk.run_scene(source, file=filename, backend=args.backend)
+        if args.phase:
+            ph = exec_bundle.phase_svg(source, file=filename)
+            Path(args.phase).write_text(ph["svg"], encoding="utf-8")
+        if args.json:
+            print(res.to_json())
+        elif res.ok:
+            print(f"{filename} [{res.backend}]: {res.stop} ({res.steps} steps)")
+            for ans in res.answers:
+                print(f"  ask {ans.get('name') or ''}: {ans.get('value')} [{ans.get('label', '')}]")
+        else:
+            print(res.report, file=sys.stderr)
+        return 0 if res.ok else 1
+    finally:
+        if tmp_handle is not None:
+            tmp_handle.cleanup()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+'''
+
+
+def _iter_bundle_files(pkg_root: Path):
+    """Yield `(disk_path, arcname)` for all pure-Python runtime packages and data files."""
+    packages = ("physics_engine", "mathematics", "physics", "simulation")
+    data_prefixes = (
+        "simulation/language/tables/",
+        "simulation/datasets/files/",
+        "simulation/presets/explainers/",
+        "simulation/presets/saved/",
+    )
+    for pkg in packages:
+        base = pkg_root / pkg
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*")):
+            if not path.is_file():
+                continue
+            parts = path.parts
+            if "__pycache__" in parts or path.name == ".DS_Store" or path.suffix in (".pyc", ".pyo"):
+                continue
+            rel = path.relative_to(pkg_root).as_posix()
+            if path.suffix == ".py" or rel.startswith(data_prefixes):
+                yield path, rel
+
+
+def bundle_scene_app(
+    source: str,
+    out_pyz: str | Path,
+    *,
+    file: str = "<inline>.scene",
+    folder: Path | None = None,
+) -> dict[str, Any]:
+    """Package a self-contained single-file `.pyz` executable combining engine runtime and `.scene`."""
+    compiled = sdk.compile_scene(source, file=file, folder=folder)
+    out_path = Path(out_pyz).expanduser().resolve()
+    if not compiled.ok:
+        return {"ok": False, "reason": compiled.report, "out_pyz": str(out_path)}
+
+    pkg_root = Path(__file__).resolve().parents[2]
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sha = hashlib.sha256(source.encode("utf-8")).hexdigest()
+    meta = {
+        "file": Path(file).name,
+        "source_sha256": sha,
+        "engine_version": "0.2.0",
+        "tier": compiled.tier_stated or compiled.tier_needed,
+    }
+    file_count = 0
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".zip") as tf:
+        tmp_zip = Path(tf.name)
+    try:
+        with zipfile.ZipFile(tmp_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+            zf.writestr("__main__.py", _PYZ_MAIN)
+            zf.writestr("_bundled_scene.scene", source)
+            zf.writestr("_bundled_meta.json", json.dumps(meta, indent=2))
+            file_count += 3
+            for disk_path, arcname in _iter_bundle_files(pkg_root):
+                zf.write(disk_path, arcname)
+                file_count += 1
+        with out_path.open("wb") as out_f:
+            out_f.write(b"#!/usr/bin/env python3\n")
+            out_f.write(tmp_zip.read_bytes())
+        os.chmod(out_path, 0o755)
+    finally:
+        tmp_zip.unlink(missing_ok=True)
+
+    return {
+        "ok": True,
+        "out_pyz": str(out_path),
+        "pyz_bytes": out_path.stat().st_size,
+        "files_bundled": file_count,
+        "source_sha256": sha,
+        "file": Path(file).name,
+    }
+
+
+_BENCH_PENDULUM_SCENE = """scene "Benchmark Rod Pendulum"
+  no_evidence "internal C99 vs Python interval solver benchmark"
+tier 10
+axes 2
+step 0.002 s
+theory newtonian
+  integrator stormer_verlet
+anchor Pivot
+  place (0 m, 0 m)
+body Bob
+  mass 1 kg
+  place (0.6 m, -0.8 m)
+  velocity (0 m/s, 0 m/s)
+constraint rod distance(Bob, Pivot) = 1 m
+potential gravity = 1 kg * 9.80665 m/s^2 * Bob.y
+stop at 6 s
+ask final_x = Bob.x
+"""
+
+
+def benchmark_solvers() -> dict[str, Any]:
+    """Run pure-Python verification/throughput benchmarks plus C99-vs-Python native speedup."""
+    from simulation.solvers.acoustics import AcousticWave2D
+    from simulation.solvers.fluid_projection import FluidProjection2D
+    from simulation.solvers.maxwell_fdtd import MaxwellFDTD2D
+    from simulation.solvers.quantum import QuantumWave1D
+
+    t_all = time.perf_counter()
+    results: list[dict[str, Any]] = []
+    speedup: float | None = None
+
+    # 1. ODE Rod Pendulum: Emitted Pure-Python Interval vs Compiled C99 Native Binary
+    t0 = time.perf_counter()
+    py_res = sdk.run_scene(_BENCH_PENDULUM_SCENE, file="bench_pendulum.scene", backend="emitted-py")
+    py_ms = (time.perf_counter() - t0) * 1000.0
+    c99_ms: float | None = None
+    c99_compile_ms: float | None = None
+    c99_ok = False
+    with tempfile.TemporaryDirectory(prefix="pe_bench_") as td:
+        bin_path = Path(td) / "pendulum_bench"
+        comp = compile_to_binary(_BENCH_PENDULUM_SCENE, bin_path, opt_level=3, file="bench_pendulum.scene")
+        if comp.get("ok"):
+            c99_compile_ms = comp["compile_ms"]
+            # Warmup run avoids macOS AMFI/dyld first-launch signature verification skew
+            warm = subprocess.run([str(bin_path)], capture_output=True, text=True, timeout=30)
+            if warm.returncode == 0:
+                timings = []
+                for _ in range(3):
+                    t1 = time.perf_counter()
+                    run = subprocess.run([str(bin_path)], capture_output=True, text=True, timeout=30)
+                    timings.append((time.perf_counter() - t1) * 1000.0)
+                    c99_ok = run.returncode == 0
+                c99_ms = sorted(timings)[1]
+                if c99_ok and c99_ms > 0.0:
+                    speedup = round(py_ms / c99_ms, 2)
+    results.append({
+        "name": "ode_rod_pendulum_3000_steps",
+        "ok": bool(py_res.ok),
+        "steps": int(py_res.steps),
+        "python_ms": round(py_ms, 2),
+        "c99_ms": round(c99_ms, 2) if c99_ms is not None else None,
+        "c99_compile_ms": c99_compile_ms,
+        "c99_ok": c99_ok,
+        "c99_speedup": speedup,
+    })
+
+    # 2. Navier-Stokes 2D Taylor-Green Vortex (MMS exact energy decay)
+    nx_f, ny_f, nu_f, length_f = 24, 24, 0.02, 1.0
+    u0, v0 = [], []
+    for j in range(ny_f):
+        y = (j + 0.5) * (length_f / ny_f)
+        for i in range(nx_f):
+            x = (i + 0.5) * (length_f / nx_f)
+            u0.append(math.sin(2.0 * math.pi * x / length_f) * math.cos(2.0 * math.pi * y / length_f))
+            v0.append(-math.cos(2.0 * math.pi * x / length_f) * math.sin(2.0 * math.pi * y / length_f))
+    fluid = FluidProjection2D(nx_f, ny_f, length_f, length_f, nu=nu_f, boundary="periodic", u=u0, v=v0)
+    e0_f = fluid.kinetic_energy()
+    dt_f, nsteps_f = 0.005, 16
+    t0 = time.perf_counter()
+    fluid.step(dt_f, steps=nsteps_f)
+    ms_f = (time.perf_counter() - t0) * 1000.0
+    k_wave = 2.0 * math.pi / length_f
+    e_exact = e0_f * math.exp(-4.0 * nu_f * k_wave * k_wave * (dt_f * nsteps_f))
+    rel_err_f = abs(fluid.kinetic_energy() - e_exact) / max(1e-12, e_exact)
+    results.append({
+        "name": "navier_stokes_2d_taylor_green",
+        "ok": rel_err_f < 0.08 and fluid.max_divergence() < 1e-6,
+        "grid": f"{nx_f}x{ny_f}",
+        "steps": nsteps_f,
+        "elapsed_ms": round(ms_f, 2),
+        "cell_steps_per_sec": round((nx_f * ny_f * nsteps_f) / max(1e-6, ms_f / 1000.0), 1),
+        "energy_rel_err": round(rel_err_f, 6),
+        "max_divergence": round(fluid.max_divergence(), 9),
+    })
+
+    # 3. Acoustics 2D Rigid Cavity Energy Conservation
+    nx_a, ny_a = 32, 32
+    ac = AcousticWave2D(nx_a, ny_a, 1.0, 1.0, sound_speed=343.0, boundary="rigid")
+    for j in range(ny_a):
+        y = j * ac.dy
+        for i in range(nx_a):
+            x = i * ac.dx
+            ac.p[j * nx_a + i] = math.cos(math.pi * x) * math.cos(math.pi * y)
+    e0_a = ac.energy()
+    nsteps_a = 30
+    dt_a = 0.45 * min(ac.dx, ac.dy) / (343.0 * math.sqrt(2.0))
+    t0 = time.perf_counter()
+    ac.step(dt_a, steps=nsteps_a)
+    ms_a = (time.perf_counter() - t0) * 1000.0
+    drift_a = abs(ac.energy() - e0_a) / max(1e-12, e0_a)
+    results.append({
+        "name": "acoustics_2d_standing_mode",
+        "ok": drift_a < 0.02,
+        "grid": f"{nx_a}x{ny_a}",
+        "steps": nsteps_a,
+        "elapsed_ms": round(ms_a, 2),
+        "cell_steps_per_sec": round((nx_a * ny_a * nsteps_a) / max(1e-6, ms_a / 1000.0), 1),
+        "energy_drift_rel": round(drift_a, 6),
+    })
+
+    # 4. Maxwell 2D Yee FDTD PEC Cavity
+    nx_m, ny_m = 32, 32
+    mx = MaxwellFDTD2D(nx_m, ny_m, 1.0, 1.0, boundary="pec")
+    mx.set_gaussian_pulse(amplitude=1.0)
+    e0_m = mx.energy()
+    nsteps_m = 30
+    dt_m = 0.45 * min(mx.dx, mx.dy) / math.sqrt(2.0)
+    t0 = time.perf_counter()
+    mx.step(dt_m, steps=nsteps_m)
+    ms_m = (time.perf_counter() - t0) * 1000.0
+    drift_m = abs(mx.energy() - e0_m) / max(1e-12, e0_m)
+    results.append({
+        "name": "maxwell_2d_yee_fdtd",
+        "ok": drift_m < 0.05,
+        "grid": f"{nx_m}x{ny_m}",
+        "steps": nsteps_m,
+        "elapsed_ms": round(ms_m, 2),
+        "cell_steps_per_sec": round((nx_m * ny_m * nsteps_m) / max(1e-6, ms_m / 1000.0), 1),
+        "energy_drift_rel": round(drift_m, 6),
+    })
+
+    # 5. Quantum 1D Unitary Crank-Nicolson Harmonic Oscillator
+    n_q = 128
+    length_q = 12.0
+    dx_q = length_q / n_q
+    psi0 = [complex(math.exp(-((i * dx_q - 6.0 - 1.0) ** 2) / 1.5), 0.0) for i in range(n_q)]
+    nrm = math.sqrt(sum(abs(z) ** 2 for z in psi0) * dx_q)
+    psi0 = [z / nrm for z in psi0]
+    pot_q = [0.5 * (i * dx_q - 6.0) ** 2 for i in range(n_q)]
+    qm = QuantumWave1D(-6.0, dx_q, psi0, pot_q, mass=1.0, hbar=1.0)
+    nsteps_q = 40
+    t0 = time.perf_counter()
+    qm.step(0.02, steps=nsteps_q)
+    ms_q = (time.perf_counter() - t0) * 1000.0
+    norm_drift = abs(float(qm.norm().value) - 1.0)
+    results.append({
+        "name": "quantum_1d_crank_nicolson",
+        "ok": norm_drift < 1e-10,
+        "grid": f"{n_q}",
+        "steps": nsteps_q,
+        "elapsed_ms": round(ms_q, 2),
+        "cell_steps_per_sec": round((n_q * nsteps_q) / max(1e-6, ms_q / 1000.0), 1),
+        "norm_drift": norm_drift,
+    })
+
+    return {
+        "ok": all(r["ok"] for r in results),
+        "engine_version": "0.2.0",
+        "python_version": sys.version.split()[0],
+        "total_ms": round((time.perf_counter() - t_all) * 1000.0, 2),
+        "c99_vs_python_speedup": speedup,
+        "benchmarks": results,
+    }

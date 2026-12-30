@@ -1,4 +1,4 @@
-"""`exec FILE [--out DIR] [--no-video] [--audio] [--fps N] [--size WxH]`: turnkey compile, solve, export, and render."""
+"""`exec FILE [--out DIR] [--quiet] [--no-video] [--audio] [--fps N] [--size WxH]`: turnkey compile, solve, export, and render."""
 
 from __future__ import annotations
 
@@ -13,10 +13,11 @@ from simulation.api.exec_bundle import solve_and_bundle
 def run(argv) -> int:
     parser = argparse.ArgumentParser(
         prog="world.py exec",
-        description="Compile and execute a .scene file, writing solved answers, CSV, mandatory phase.svg, player.html, and MP4.",
+        description="Compile and execute a .scene file, writing all stage artifacts (00..08), CSV, video_input.json, mandatory phase.svg, player.html, and MP4.",
     )
     parser.add_argument("file", metavar="FILE", help="Path to a .scene file")
     parser.add_argument("--out", metavar="DIR", default=None, help="Output directory (default: <stem>_out)")
+    parser.add_argument("--quiet", action="store_true", help="Skip 01..07 stage files (still writes solution, phase.svg, video_input.json)")
     parser.add_argument("--no-video", action="store_true", help="Skip MP4 rendering (still writes player.html + phase.svg)")
     parser.add_argument("--audio", action="store_true", help="Mux physics-driven PCM audio into film.mp4")
     parser.add_argument("--fps", type=int, default=30, help="Video frame rate (default 30)")
@@ -38,15 +39,18 @@ def run(argv) -> int:
         audio=args.audio,
         fps=args.fps,
         size=args.size,
+        verbose=not args.quiet,
     )
     if args.json:
         print(json.dumps(manifest, indent=2, ensure_ascii=False))
     else:
         status = "SOLVED" if manifest["ok"] else "FAULT"
         print(f"{status} {path.name} -> {out_dir}")
-        print(f"  solution.json   ({len(manifest['run'].get('answers') or [])} answers)")
-        print(f"  trajectory.csv  ({manifest['trajectory_rows']} frames)")
+        print(f"  stages          (00_source.scene .. 08_solution.json, verbose={manifest['verbose']})")
+        print(f"  08_solution     ({len(manifest['run'].get('answers') or [])} answers)")
         print(f"  phase.svg       ({manifest['phase_panels']} panels)")
-        print(f"  player.html     (interactive Canvas player + WebM capture)")
+        print(f"  trajectory.csv  ({manifest['trajectory_rows']} frames)")
+        print("  video_input.json (exact player/video frame payload)")
+        print("  player.html     (interactive Canvas player + stage inspector + WebM capture)")
         print(f"  video           ({manifest['video_status']})")
     return 0 if manifest["ok"] else 1

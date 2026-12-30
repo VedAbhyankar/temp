@@ -132,3 +132,84 @@ def test_all_pilot_pack_scenes_run_cleanly():
     for path in sorted((ROOT / "worlds" / "pilots").rglob("*.scene")):
         res = pe.run_file(path)
         assert res.ok, f"{path}: {res.diagnostics}"
+
+
+def test_scene_material_and_obstacle_sdf_ergonomics():
+    src = """scene "Material and SDF Ergonomics"
+  no_evidence "unit test material lookup and SDF obstacle masking"
+tier 10
+axes 2
+step 0.000005 s
+acoustic_box Tank
+  nx 16
+  ny 16
+  length 1.0
+  material water
+  obstacle_sdf "circle 0.5 0.5 0.16"
+fluid_box Flow
+  nx 16
+  ny 16
+  length 1.0
+  material water
+  obstacle_sdf "airfoil 0.25 0.5 0.35 0.12 6.0"
+maxwell_fdtd Lens
+  nx 16
+  ny 16
+  length 1.0
+  material fused_silica
+  obstacle_sdf "box 0.4 0.4 0.6 0.6"
+elastic_solid Bar
+  nx 16
+  ny 16
+  length 1.0
+  material aluminum
+  obstacle_sdf "baffle 0.3 0.3 0.7 0.7 0.08"
+stop at 0.00001 s
+ask tank_e = Tank.energy
+ask flow_e = Flow.energy
+ask lens_e = Lens.energy
+ask bar_cp = Bar.p_speed
+"""
+    res = pe.run_scene(src, file="mat_sdf.scene")
+    assert res.ok, res.report
+    by_name = {a["name"]: a["value"]["value"] for a in res.answers}
+    assert 6000.0 < by_name["bar_cp"] < 6300.0
+    assert by_name["tank_e"] > 0.0 and by_name["lens_e"] > 0.0
+
+    bad_mat = src.replace("material water", "material unobtanium", 1)
+    bad_res = pe.compile_scene(bad_mat, file="bad_mat.scene")
+    assert not bad_res.ok and "unknown material" in bad_res.report
+
+
+def test_compile_to_binary_bundle_app_and_benchmark():
+    rod_path = ROOT / "worlds" / "action" / "ROD_PENDULUM.scene"
+    rod_src = rod_path.read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        if shutil.which("cc"):
+            bin_path = tmp / "rod_native"
+            comp = pe.compile_to_binary(rod_src, bin_path, opt_level=3, file=str(rod_path))
+            assert comp["ok"], comp
+            assert bin_path.is_file() and comp["binary_bytes"] > 1024
+            run = subprocess.run([str(bin_path)], capture_output=True, text=True, timeout=15)
+            assert run.returncode == 0 and "final state[0]=[" in run.stdout
+
+        pyz_path = tmp / "osc_app.pyz"
+        bundled = pe.bundle_scene_app(OSC_SCENE, pyz_path, file="osc.scene")
+        assert bundled["ok"] and pyz_path.is_file() and bundled["files_bundled"] > 100
+        run_pyz = subprocess.run(
+            [sys.executable, str(pyz_path), "--json"],
+            cwd=td,
+            env={"PATH": ""},
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        assert run_pyz.returncode == 0, run_pyz.stderr + run_pyz.stdout
+        payload = json.loads(run_pyz.stdout)
+        assert payload["ok"] is True and len(payload["answers"]) == 1
+
+    bench = pe.benchmark_solvers()
+    assert bench["ok"] is True and len(bench["benchmarks"]) == 5
+    if shutil.which("cc"):
+        assert bench["c99_vs_python_speedup"] is not None and bench["c99_vs_python_speedup"] > 5.0

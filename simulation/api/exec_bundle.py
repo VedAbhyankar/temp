@@ -1,16 +1,17 @@
-"""Turnkey compile-solve-export-visualize bundle engine (`world exec` and `phase_svg`).
+"""Turnkey compile-solve-export-visualize bundle engine (`world run`, `world exec`, and `phase_svg`).
 
 Given any `.scene` source or file, compiles and executes the physics program using 100% pure-Python
-standard-library modules and writes a self-contained engineering output directory:
+standard-library modules and writes a single unified output directory with every stage and visual
+artifact side by side (verbose=True by default):
 
-- `solution.json`: structured diagnostics, answers, watches, evidence, conservation, and assumptions;
-- `trajectory.csv`: sampled time-series table of coordinates, velocities, and scalars;
+- `00_source.scene`: exact raw `.scene` program source;
+- `01_tokens.json` .. `07_emitted.{py,txt}`: every compiler stage output when `verbose=True`;
+- `08_solution.json` and `solution.json`: structured answers, watches, evidence, conservation, diagnostics;
 - `phase.svg`: mandatory directed phase-space portrait (or diagnostic fault diagram on failure);
-- `principles.txt`: symbolic Euler-Lagrange and Noether symmetry report when applicable;
-- `player.html`: zero-server interactive HTML5 Canvas animation player with live scrubbing,
-  numeric answers, embedded phase diagram, and one-click WebM video capture;
-- `README.md`: concise human-readable engineering report and file manifest;
-- `film.mp4`: full rendered MP4 video (when `video=True` and the optional Qt/ffmpeg renderer is present).
+- `trajectory.csv` and `video_input.json`: exact sampled trajectory/field frames and film metadata used to render video;
+- `player.html`: zero-server interactive HTML5 Canvas player with embedded phase diagram, stage inspector, and WebM capture;
+- `film.mp4` (plus `microphone.wav` when acoustic probes exist): rendered video when `video=True` or preserved when present;
+- `manifest.json` and `README.md`: complete index of every file in the bundle directory.
 
 Imports only the Python standard library and `simulation/`.
 """
@@ -21,6 +22,7 @@ import csv
 import html
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -383,6 +385,7 @@ def _build_player_html(
     source: str,
     ok: bool,
     wav_filename: str | None = None,
+    stage_summaries: list[tuple[str, str, str]] | None = None,
 ) -> str:
     data_json = json.dumps(frames_payload)
     def _fmt_ans(val: Any) -> str:
@@ -410,6 +413,22 @@ def _build_player_html(
         if wav_filename
         else ""
     )
+    stages_html = ""
+    if stage_summaries:
+        items = []
+        for fname, label, preview in stage_summaries:
+            items.append(
+                f"<details style='margin:6px 0;background:#0b1220;border:1px solid #1f2937;border-radius:8px;padding:8px 10px;'>"
+                f"<summary style='cursor:pointer;color:#93c5fd;font-weight:600;font-size:13px;'>"
+                f"<code>{html.escape(fname)}</code> — {html.escape(label)}</summary>"
+                f"<pre style='margin-top:8px;max-height:200px;'>{html.escape(preview[:4000])}</pre></details>"
+            )
+        stages_html = (
+            '<div class="card" style="grid-column:1 / -1;">'
+            '<h2>Compiler Pipeline Stage Artifacts (00_source.scene .. 08_solution.json)</h2>'
+            + "".join(items)
+            + "</div>"
+        )
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -464,6 +483,7 @@ def _build_player_html(
     <h2>Scene Program Source</h2>
     <pre>{html.escape(source)}</pre>
   </div>
+  {stages_html}
 </div>
 <script>
 const DATA = {data_json};
@@ -585,6 +605,256 @@ tick();
 </html>"""
 
 
+def _err_dicts(errs: Any) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for e in errs or ():
+        sp = getattr(e, "primary", None)
+        out.append({
+            "code": getattr(e, "code", ""),
+            "message": getattr(e, "message", str(e)),
+            "help": getattr(e, "help", ""),
+            "line": getattr(sp, "start_line", None),
+            "col": getattr(sp, "start_col", None),
+        })
+    return out
+
+
+def _ast_summary(tree: Any) -> dict[str, Any] | None:
+    if tree is None:
+        return None
+    stmts: list[dict[str, Any]] = []
+    body = getattr(tree, "body", None)
+    for st in getattr(body, "statements", ()) or ():
+        alt = getattr(st, "alternative", st)
+        kind = type(alt).__name__
+        word = getattr(getattr(alt, "word", None), "text", None)
+        name = getattr(getattr(alt, "name", None), "text", None)
+        sp = getattr(st, "span", None)
+        entry: dict[str, Any] = {
+            "kind": kind,
+            "line": getattr(sp, "start_line", None),
+            "end_line": getattr(sp, "end_line", None),
+        }
+        if word:
+            entry["word"] = word
+        if name:
+            entry["name"] = name
+        blk = getattr(alt, "block", None)
+        if blk is not None and getattr(blk, "constructs", None):
+            entry["children"] = [
+                getattr(getattr(ch, "word", None), "text", type(ch).__name__)
+                for ch in blk.constructs
+            ]
+        stmts.append(entry)
+    header = getattr(tree, "header", None)
+    title_tok = getattr(header, "title", None)
+    return {
+        "title": getattr(title_tok, "text", None),
+        "statement_count": len(stmts),
+        "statements": stmts,
+    }
+
+
+def _write_verbose_stages(
+    source: str,
+    out: Path,
+    *,
+    file: str,
+    folder: Path | None,
+    checked_full: Any,
+    princ_res: Any,
+) -> tuple[dict[str, str | None], list[tuple[str, str, str]]]:
+    """Capture and save compiler stages 01 through 07 into `out` without aborting on faults."""
+    stage_files: dict[str, str | None] = {}
+    previews: list[tuple[str, str, str]] = []
+
+    # 01_tokens.json
+    lex_payload: dict[str, Any]
+    try:
+        lexed = lang_pipeline.lex_stage(source, file=file)
+        toks = [
+            {
+                "kind": str(getattr(getattr(t, "kind", ""), "value", getattr(t, "kind", ""))),
+                "text": str(getattr(t, "text", "")),
+                "line": getattr(getattr(t, "span", None), "start_line", None),
+                "col": getattr(getattr(t, "span", None), "start_col", None),
+            }
+            for t in (getattr(lexed, "tokens", ()) or ())
+        ]
+        lex_payload = {
+            "stage": "01_lex",
+            "file": file,
+            "token_count": len(toks),
+            "errors": _err_dicts(getattr(lexed, "errors", ())),
+            "tokens": toks,
+        }
+    except Exception as exc:  # noqa: BLE001
+        lex_payload = {"stage": "01_lex", "file": file, "error": str(exc)}
+    p01 = out / "01_tokens.json"
+    t01 = json.dumps(lex_payload, indent=2, ensure_ascii=False, default=str) + "\n"
+    p01.write_text(t01, encoding="utf-8")
+    stage_files["01_tokens_json"] = str(p01)
+    previews.append(("01_tokens.json", f"Lexer ({lex_payload.get('token_count', 0)} tokens)", t01[:1600]))
+
+    # 02_ast.json
+    parsed = None
+    try:
+        parsed = lang_pipeline.parse_stage(source, file=file)
+        ast_payload = {
+            "stage": "02_parse",
+            "file": file,
+            "ok": not getattr(parsed, "errors", ()),
+            "errors": _err_dicts(getattr(parsed, "errors", ())),
+            "ast": _ast_summary(getattr(parsed, "tree", None)),
+        }
+    except Exception as exc:  # noqa: BLE001
+        ast_payload = {"stage": "02_parse", "file": file, "ok": False, "error": str(exc)}
+    p02 = out / "02_ast.json"
+    t02 = json.dumps(ast_payload, indent=2, ensure_ascii=False, default=str) + "\n"
+    p02.write_text(t02, encoding="utf-8")
+    stage_files["02_ast_json"] = str(p02)
+    previews.append(("02_ast.json", "Parser AST", t02[:1600]))
+
+    # 03_linked.json
+    linked = None
+    try:
+        linked = lang_pipeline.link_stage(source, file=file, folder=folder)
+        decls = []
+        res_obj = getattr(linked, "resolution", None)
+        if res_obj is not None and getattr(res_obj, "declarations", None):
+            for (scope, dname), dec in sorted(res_obj.declarations.items(), key=lambda kv: (str(kv[0][0]), str(kv[0][1]))):
+                decls.append({"scope": scope, "name": dname, "kind": getattr(dec, "kind", "")})
+        parts = [{"path": getattr(p, "path", str(p)), "sha256": getattr(p, "hash", "")} for p in (getattr(linked, "parts", ()) or ())]
+        link_payload = {
+            "stage": "03_link",
+            "file": file,
+            "ok": not getattr(linked, "errors", ()),
+            "parts": parts,
+            "flat_lines": len(getattr(linked, "flat", "").splitlines()),
+            "declarations": decls,
+            "errors": _err_dicts(getattr(linked, "errors", ())),
+        }
+    except Exception as exc:  # noqa: BLE001
+        link_payload = {"stage": "03_link", "file": file, "ok": False, "error": str(exc)}
+    p03 = out / "03_linked.json"
+    t03 = json.dumps(link_payload, indent=2, ensure_ascii=False, default=str) + "\n"
+    p03.write_text(t03, encoding="utf-8")
+    stage_files["03_linked_json"] = str(p03)
+    previews.append(("03_linked.json", f"Linker ({len(link_payload.get('declarations', []))} declarations)", t03[:1600]))
+
+    # 04_checked.json
+    try:
+        chk = lang_pipeline.check_stage(linked) if linked is not None else None
+        env_map = {}
+        if chk is not None and getattr(chk, "env", None):
+            for k, v in sorted(chk.env.items()):
+                tp = getattr(v, "type", None)
+                env_map[k] = tp.text() if hasattr(tp, "text") else str(tp)
+        chk_payload = {
+            "stage": "04_check",
+            "file": file,
+            "ok": not getattr(checked_full, "errors", ()),
+            "tier_stated": getattr(chk, "tier_stated", None) if chk else None,
+            "tier_needed": getattr(chk, "tier_needed", None) if chk else None,
+            "axes": getattr(chk, "axes", None) if chk else None,
+            "typed_env": env_map,
+            "assumptions": list((princ_res.to_dict().get("assumptions") or []) if hasattr(princ_res, "to_dict") else []),
+            "errors": _err_dicts(getattr(checked_full, "errors", ())),
+        }
+    except Exception as exc:  # noqa: BLE001
+        chk_payload = {"stage": "04_check", "file": file, "ok": False, "error": str(exc)}
+    p04 = out / "04_checked.json"
+    t04 = json.dumps(chk_payload, indent=2, ensure_ascii=False, default=str) + "\n"
+    p04.write_text(t04, encoding="utf-8")
+    stage_files["04_checked_json"] = str(p04)
+    previews.append(("04_checked.json", f"SI & Assumption Checker (axes={chk_payload.get('axes')})", t04[:1600]))
+
+    # 05_principles.txt (and backward-compatible principles.txt)
+    princ_dict = princ_res.to_dict() if hasattr(princ_res, "to_dict") else {"ok": bool(getattr(princ_res, "ok", False))}
+    princ_text = getattr(princ_res, "text", None) or ""
+    princ_body = (
+        f"Principles report for {file}\nok: {princ_dict.get('ok')}\n\n"
+        + (princ_text.rstrip() + "\n\n" if princ_text.strip() else "")
+        + json.dumps(princ_dict, indent=2, ensure_ascii=False)
+        + "\n"
+    )
+    p05 = out / "05_principles.txt"
+    p05.write_text(princ_body, encoding="utf-8")
+    (out / "principles.txt").write_text(princ_body, encoding="utf-8")
+    stage_files["05_principles_txt"] = str(p05)
+    stage_files["principles_txt"] = str(out / "principles.txt")
+    previews.append(("05_principles.txt", "Symbolic Euler-Lagrange & Noether Principles", princ_body[:1600]))
+
+    # 06_lowered.json
+    form = getattr(checked_full, "form", None)
+    try:
+        theory_res = sdk.infer_theory(source, file=file, folder=folder)
+        theory_info = theory_res.to_dict() if hasattr(theory_res, "to_dict") else {"ok": False}
+    except Exception as exc:  # noqa: BLE001
+        theory_info = {"ok": False, "error": str(exc)}
+    if form is not None:
+        calls_list = [
+            {"phase": c.phase, "method": c.method, "span": c.span, "args": sorted(c.args.keys())}
+            for c in form.calls
+        ]
+        low_payload: dict[str, Any] = {
+            "stage": "06_lower",
+            "file": file,
+            "ok": True,
+            "tier": {"stated": form.tier.stated, "needed": form.tier.needed},
+            "axes": form.axes,
+            "call_count": len(calls_list),
+            "calls": calls_list,
+            "watches": [w.label for w in form.watches],
+            "question_count": len(form.questions),
+            "defaults": [
+                {"construct": d.construct, "slot": d.slot, "assumption": d.assumption, "sentence": d.sentence}
+                for d in form.defaults
+            ],
+            "has_film": form.film is not None,
+            "theory": theory_info,
+        }
+    else:
+        low_payload = {
+            "stage": "06_lower",
+            "file": file,
+            "ok": False,
+            "reason": getattr(checked_full, "lowering", "not lowered"),
+            "theory": theory_info,
+        }
+    p06 = out / "06_lowered.json"
+    t06 = json.dumps(low_payload, indent=2, ensure_ascii=False, default=str) + "\n"
+    p06.write_text(t06, encoding="utf-8")
+    stage_files["06_lowered_json"] = str(p06)
+    previews.append(("06_lowered.json", f"Lowered IR ({low_payload.get('call_count', 0)} calls)", t06[:1600]))
+
+    # 07_emitted.py or 07_emitted_note.txt
+    emitted = sdk.emit_scene(source, file=file, folder=folder, target="python")
+    if emitted.ok:
+        p07 = out / "07_emitted.py"
+        p07.write_text(emitted.source_code, encoding="utf-8")
+        note_old = out / "07_emitted_note.txt"
+        if note_old.exists():
+            note_old.unlink()
+        stage_files["07_emitted"] = str(p07)
+        previews.append(("07_emitted.py", f"Emitted Interval Code ({emitted.method})", emitted.source_code[:1600]))
+    else:
+        p07 = out / "07_emitted_note.txt"
+        note_txt = (
+            f"Straight-line interval code emission skipped for {file}.\n"
+            f"Reason: {emitted.reason}\n"
+            "Executed directly via the general pure-Python reference solver.\n"
+        )
+        p07.write_text(note_txt, encoding="utf-8")
+        py_old = out / "07_emitted.py"
+        if py_old.exists():
+            py_old.unlink()
+        stage_files["07_emitted"] = str(p07)
+        previews.append(("07_emitted_note.txt", "Codegen Note (General Solver Path)", note_txt))
+
+    return stage_files, previews
+
+
 def solve_and_bundle(
     source: str,
     out_dir: str | Path,
@@ -596,12 +866,18 @@ def solve_and_bundle(
     fps: int = 30,
     size: str = "1280x720",
     max_frames: int = 360,
+    verbose: bool = True,
 ) -> dict[str, Any]:
-    """Compile, solve, and export a complete self-contained output bundle for a `.scene` program."""
+    """Compile, solve, and export a unified verbose-by-default output bundle for a `.scene` program."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     stem = Path(file).stem or "world"
 
+    # 00_source.scene (ALWAYS written)
+    src_path = out / "00_source.scene"
+    src_path.write_text(source, encoding="utf-8")
+
+    checked_full = lang_pipeline.check(source, file=file, folder=folder)
     run_res = sdk.run_scene(source, file=file, folder=folder)
     phase_res = phase_svg(source, file=file, folder=folder)
     princ_res = sdk.inspect_principles(source, file=file, folder=folder)
@@ -610,56 +886,75 @@ def solve_and_bundle(
     frames: list[Any] = []
     ran_scene: Any = None
     wav_path: Path | None = None
-    if run_res.ok:
-        checked = lang_pipeline.check(source, file=file, folder=folder)
-        if checked.form is not None:
-            ran = lang_run.run(checked.form)
-            if ran.ok and getattr(ran, "scene", None) is not None:
-                ran_scene = ran.scene
-                frames = _extract_from_reference(ran, max_frames=max_frames)
-                wav_path = audio_mod.export_scene_microphone_wav(ran_scene, out / "microphone.wav", duration=2.0)
+    if run_res.ok and checked_full.form is not None:
+        ran = lang_run.run(checked_full.form)
+        if ran.ok and getattr(ran, "scene", None) is not None:
+            ran_scene = ran.scene
+            frames = _extract_from_reference(ran, max_frames=max_frames)
+            wav_path = audio_mod.export_scene_microphone_wav(ran_scene, out / "microphone.wav", duration=2.0)
 
-    # 1. phase.svg (ALWAYS written, even on fault)
+    # Verbose compiler stages 01..07 (ON by default)
+    stage_files: dict[str, str | None] = {}
+    stage_previews: list[tuple[str, str, str]] = [("00_source.scene", "Raw .scene Program Source", source[:1600])]
+    if verbose:
+        stage_files, extra_previews = _write_verbose_stages(
+            source, out, file=file, folder=folder, checked_full=checked_full, princ_res=princ_res
+        )
+        stage_previews.extend(extra_previews)
+    else:
+        princ_path = out / "principles.txt"
+        princ_dict = princ_res.to_dict() if hasattr(princ_res, "to_dict") else {"ok": bool(getattr(princ_res, "ok", False))}
+        princ_path.write_text(
+            f"Principles report for {file}\nok: {princ_dict.get('ok')}\n"
+            + json.dumps(princ_dict, indent=2, ensure_ascii=False)
+            + "\n",
+            encoding="utf-8",
+        )
+        stage_files["principles_txt"] = str(princ_path)
+
+    # phase.svg (ALWAYS written, even on fault)
     phase_path = out / "phase.svg"
     phase_path.write_text(phase_res["svg"], encoding="utf-8")
 
-    # 2. trajectory.csv
+    # trajectory.csv (ALWAYS written)
     csv_path = out / "trajectory.csv"
     n_rows = _write_trajectory_csv(frames, csv_path)
 
-    # 3. principles.txt
-    princ_path = out / "principles.txt"
-    princ_dict = princ_res.to_dict() if hasattr(princ_res, "to_dict") else {"ok": bool(getattr(princ_res, "ok", False))}
-    princ_lines = [f"Principles report for {file}", f"ok: {princ_dict.get('ok')}"]
-    princ_lines.append(json.dumps(princ_dict, indent=2, ensure_ascii=False))
-    princ_path.write_text("\n".join(princ_lines) + "\n", encoding="utf-8")
+    # video_input.json (ALWAYS written — exact data used by player & video renderer)
+    frames_payload = _frames_to_js_payload(frames, scene=ran_scene)
+    film_meta: dict[str, Any] = {
+        "title": stem,
+        "file": file,
+        "fps": int(fps),
+        "size": size,
+        "has_film_block": bool(checked_full.form is not None and checked_full.form.film is not None),
+        "shots": len(checked_full.form.film.shots) if (checked_full.form and checked_full.form.film) else 0,
+    }
+    video_input_payload = {
+        "format": "physics-engine-video-input/v1",
+        "ok": run_res.ok,
+        "film": film_meta,
+        "trajectory_rows": n_rows,
+        "audio_file": wav_path.name if wav_path is not None else (
+            "soundtrack.wav" if (out / "soundtrack.wav").is_file() else None
+        ),
+        **frames_payload,
+    }
+    video_input_path = out / "video_input.json"
+    video_input_path.write_text(json.dumps(video_input_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # 4. player.html (always works zero-server in any browser)
-    player_path = out / "player.html"
-    player_html = _build_player_html(
-        title=stem,
-        frames_payload=_frames_to_js_payload(frames, scene=ran_scene),
-        answers=list(run_res.answers or []),
-        svg_text=phase_res["svg"],
-        source=source,
-        ok=run_res.ok,
-        wav_filename=wav_path.name if wav_path is not None else None,
-    )
-    player_path.write_text(player_html, encoding="utf-8")
-
-    # 5. Optional MP4 video via repo `tools/world.py render` when PySide6 + tools exist
+    # Optional MP4 video via repo `tools/world.py render` when PySide6 + tools exist
     film_path: Path | None = None
+    existing_mp4 = out / "film.mp4"
     video_note = "skipped (--no-video)"
     if video and run_res.ok:
         repo_world_cli = Path(__file__).resolve().parents[2] / "tools" / "world.py"
-        scene_copy = out / f"{stem}.scene"
-        scene_copy.write_text(source, encoding="utf-8")
         if repo_world_cli.is_file():
             cmd = [
                 sys.executable,
                 str(repo_world_cli),
                 "render",
-                str(scene_copy),
+                str(src_path),
                 "--out",
                 str(out),
                 "--fps",
@@ -669,60 +964,123 @@ def solve_and_bundle(
             ]
             if audio:
                 cmd.append("--audio")
-            proc = subprocess.run(cmd, capture_output=True, text=True)
-            candidate = out / "film.mp4"
-            if proc.returncode == 0 and candidate.is_file():
-                film_path = candidate
-                video_note = f"rendered {candidate.name} ({candidate.stat().st_size} bytes)"
+            env = dict(os.environ)
+            env["PE_INSIDE_SOLVE_AND_BUNDLE"] = "1"
+            proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
+            if proc.returncode == 0 and existing_mp4.is_file():
+                film_path = existing_mp4
+                video_note = f"rendered {existing_mp4.name} ({existing_mp4.stat().st_size} bytes)"
             else:
                 tail = (proc.stderr or proc.stdout or "").strip().splitlines()
                 video_note = f"MP4 renderer unavailable ({tail[-1] if tail else 'no PySide6'}); use player.html for interactive playback + WebM recording"
         else:
             video_note = "standalone wheel install (no Qt renderer); use player.html for interactive playback + WebM recording"
+    elif existing_mp4.is_file():
+        film_path = existing_mp4
+        video_note = f"present {existing_mp4.name} ({existing_mp4.stat().st_size} bytes)"
     elif video and not run_res.ok:
         video_note = "skipped because program reported a compile or runtime fault (see phase.svg)"
 
-    # 6. solution.json
+    # 08_solution.json AND solution.json (ALWAYS written)
+    artifacts = {
+        "00_source_scene": str(src_path),
+        **stage_files,
+        "08_solution_json": str(out / "08_solution.json"),
+        "solution_json": str(out / "solution.json"),
+        "trajectory_csv": str(csv_path),
+        "video_input_json": str(video_input_path),
+        "phase_svg": str(phase_path),
+        "player_html": str(out / "player.html"),
+        "manifest_json": str(out / "manifest.json"),
+        "readme_md": str(out / "README.md"),
+        "microphone_wav": str(wav_path) if wav_path is not None else None,
+        "film_mp4": str(film_path) if film_path is not None else None,
+    }
     manifest = {
         "ok": run_res.ok,
+        "verbose": bool(verbose),
         "file": file,
         "out_dir": str(out),
-        "artifacts": {
-            "solution_json": str(out / "solution.json"),
-            "trajectory_csv": str(csv_path),
-            "phase_svg": str(phase_path),
-            "principles_txt": str(princ_path),
-            "player_html": str(player_path),
-            "microphone_wav": str(wav_path) if wav_path is not None else None,
-            "film_mp4": str(film_path) if film_path is not None else None,
-        },
+        "artifacts": artifacts,
         "trajectory_rows": n_rows,
         "phase_panels": phase_res["panels"],
         "video_status": video_note,
         "run": run_res.to_dict(),
         "principles": princ_res.to_dict(),
     }
-    (out / "solution.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+    sol_text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
+    (out / "08_solution.json").write_text(sol_text, encoding="utf-8")
+    (out / "solution.json").write_text(sol_text, encoding="utf-8")
+    (out / "manifest.json").write_text(
+        json.dumps(
+            {
+                "ok": run_res.ok,
+                "verbose": bool(verbose),
+                "file": file,
+                "out_dir": str(out),
+                "trajectory_rows": n_rows,
+                "phase_panels": phase_res["panels"],
+                "video_status": video_note,
+                "artifacts": artifacts,
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    stage_previews.append(("08_solution.json", f"Solved Answers ({len(run_res.answers or [])} answers)", sol_text[:1600]))
 
-    # 7. README.md
+    # player.html (always works zero-server in any browser)
+    player_path = out / "player.html"
+    player_html = _build_player_html(
+        title=stem,
+        frames_payload=frames_payload,
+        answers=list(run_res.answers or []),
+        svg_text=phase_res["svg"],
+        source=source,
+        ok=run_res.ok,
+        wav_filename=wav_path.name if wav_path is not None else (
+            "soundtrack.wav" if (out / "soundtrack.wav").is_file() else None
+        ),
+        stage_summaries=stage_previews,
+    )
+    player_path.write_text(player_html, encoding="utf-8")
+
+    # README.md
     readme_lines = [
-        f"# Physics Engine Run Bundle: `{stem}`",
+        f"# Physics Engine Unified Run Bundle: `{stem}`",
         "",
-        f"- **Status:** {'SOLVED' if run_res.ok else 'FAULT'}",
-        f"- **Trajectory frames:** {n_rows}",
-        f"- **Phase panels:** {phase_res['panels']}",
-        f"- **Video:** {video_note}",
+        f"- Status: {'SOLVED' if run_res.ok else 'FAULT'}",
+        f"- Verbose stages saved: {bool(verbose)}",
+        f"- Trajectory frames: {n_rows}",
+        f"- Phase panels: {phase_res['panels']}",
+        f"- Video: {video_note}",
         "",
         "## Generated Files",
         "",
-        "- `solution.json` — full structured answers, diagnostics, conservation, and principles",
-        "- `trajectory.csv` — sampled time-series table",
-        "- `phase.svg` — mandatory directed phase-space diagram (or fault diagram)",
-        "- `principles.txt` — symbolic Euler-Lagrange & Noether report",
-        "- `player.html` — interactive zero-server HTML5 animation + WebM recorder",
+        "- `00_source.scene`: exact raw `.scene` program source",
     ]
+    if verbose:
+        readme_lines.extend([
+            "- `01_tokens.json`: lexer token stream",
+            "- `02_ast.json`: parsed AST statement summary",
+            "- `03_linked.json`: linked parts and resolved symbol declarations",
+            "- `04_checked.json`: SI dimensions, typed environment, assumptions, diagnostics",
+            "- `05_principles.txt`: symbolic Euler-Lagrange and Noether derivation",
+            "- `06_lowered.json`: lowered IR calls, watches, defaults, and theory placement",
+            f"- `{Path(stage_files['07_emitted']).name}`: emitted straight-line interval code or general-solver note",
+        ])
+    readme_lines.extend([
+        "- `08_solution.json` / `solution.json`: solved answers, watches, evidence, conservation, diagnostics",
+        "- `phase.svg`: mandatory directed phase-space diagram (or diagnostic fault diagram)",
+        "- `trajectory.csv`: sampled time-series table",
+        "- `video_input.json`: exact sampled frames and film metadata used to create video and player",
+        "- `player.html`: zero-server interactive Canvas player, phase portrait, stage inspector, and WebM recorder",
+        "- `manifest.json`: machine-readable artifact index",
+    ])
     if film_path is not None:
-        readme_lines.append("- `film.mp4` — rendered H.264 video")
+        readme_lines.append("- `film.mp4`: rendered H.264 video")
     if run_res.answers:
         readme_lines.extend(["", "## Answers", "", "| Name | Value | Provenance |", "|---|---|---|"])
         for ans in run_res.answers:

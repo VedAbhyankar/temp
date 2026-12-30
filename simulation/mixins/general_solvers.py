@@ -24,6 +24,7 @@ from mathematics.core.quantity import (
     Quantity,
 )
 from mathematics.core.units_energy import JOULE
+from simulation.datasets import materials as materials_mod
 from simulation.solvers import (
     acoustics as acoustics_mod,
     bridges as bridges_mod,
@@ -31,6 +32,7 @@ from simulation.solvers import (
     eigen_solver as eigen_mod,
     elasticity as elasticity_mod,
     fluid_projection as fluid_mod,
+    geometry as geometry_mod,
     lindblad as lindblad_mod,
     maxwell_fdtd as maxwell_mod,
     plasma as plasma_mod,
@@ -53,9 +55,24 @@ def _num(val: Any, default: float) -> float:
 class _FluidBoxAdapter:
     """Adapter stepping `FluidProjection2D` on the scene clock and exposing flow diagnostics."""
 
-    def __init__(self, name: str, nx: int, ny: int, viscosity: float, lid_speed: float, length: float):
+    def __init__(
+        self,
+        name: str,
+        nx: int,
+        ny: int,
+        viscosity: float,
+        lid_speed: float,
+        length: float,
+        material: str = "",
+        obstacle_sdf: str = "",
+    ):
         self.name = name
         self.kind = "fluid_box"
+        self.material = str(material or "").strip()
+        if self.material:
+            rec = materials_mod.get_material(self.material)
+            if abs(viscosity - 0.01) < 1e-12 and rec.get("dynamic_viscosity") and rec.get("density"):
+                viscosity = float(rec["dynamic_viscosity"]) / float(rec["density"])
         boundary = "cavity" if abs(lid_speed) > 0.0 else "periodic"
         self.solver = fluid_mod.FluidProjection2D(
             nx=nx,
@@ -78,6 +95,9 @@ class _FluidBoxAdapter:
             self.solver = fluid_mod.FluidProjection2D(
                 nx=nx, ny=ny, Lx=length, Ly=length, nu=viscosity, boundary="periodic", u=u_init, v=v_init
             )
+        self.obstacle_cells = 0
+        if str(obstacle_sdf or "").strip():
+            self.obstacle_cells = self.solver.apply_sdf(geometry_mod.parse_sdf_spec(str(obstacle_sdf)))
         self.t = 0.0
         self.trace: list[tuple[float, float, float]] = [
             (0.0, float(self.solver.kinetic_energy()), float(self.solver.enstrophy()))
@@ -130,15 +150,26 @@ class _AcousticBoxAdapter:
         obstacle_x: float = -1.0,
         obstacle_y: float = -1.0,
         obstacle_size: float = 0.0,
+        material: str = "",
+        obstacle_sdf: str = "",
     ):
         self.name = name
         self.kind = "acoustic_box"
+        self.material = str(material or "").strip()
+        density = 1.225
+        if self.material:
+            rec = materials_mod.get_material(self.material)
+            if rec.get("density"):
+                density = float(rec["density"])
+            if abs(sound_speed - 343.0) < 1e-9 and rec.get("sound_speed"):
+                sound_speed = float(rec["sound_speed"])
         self.solver = acoustics_mod.AcousticWave2D(
             nx=nx,
             ny=ny,
             lx=length,
             ly=length,
             sound_speed=sound_speed,
+            density=density,
             boundary=boundary,
             damping=damping,
             nonlinearity_beta=nonlinearity_beta,
@@ -146,6 +177,9 @@ class _AcousticBoxAdapter:
         if obstacle_size > 0.0 and obstacle_x >= 0.0 and obstacle_y >= 0.0:
             half = 0.5 * obstacle_size
             self.solver.add_solid_box(obstacle_x - half, obstacle_y - half, obstacle_x + half, obstacle_y + half)
+        self.obstacle_cells = 0
+        if str(obstacle_sdf or "").strip():
+            self.obstacle_cells = self.solver.apply_sdf(geometry_mod.parse_sdf_spec(str(obstacle_sdf)))
         cx, cy = 0.5 * length, 0.5 * length
         sig = 0.12 * length
         dx, dy = length / nx, length / ny
@@ -258,9 +292,19 @@ class _MaxwellFDTDAdapter:
         gamma_d: float,
         boundary: str,
         amplitude: float,
+        material: str = "",
+        obstacle_sdf: str = "",
     ):
         self.name = name
         self.kind = "maxwell_fdtd"
+        self.material = str(material or "").strip()
+        if self.material:
+            rec = materials_mod.get_material(self.material)
+            if abs(eps_r - 1.0) < 1e-9 and rec.get("refractive_index"):
+                eps_r = float(rec["refractive_index"]) ** 2
+            if abs(sigma) < 1e-12 and rec.get("conductivity") is not None:
+                cond = float(rec["conductivity"])
+                sigma = cond if cond <= 1.0 else cond * 1e-6
         if nz > 1:
             self.solver: Any = maxwell_mod.MaxwellFDTD3D(
                 nx=nx, ny=ny, nz=nz, lx=length, ly=length, lz=length,
@@ -275,6 +319,9 @@ class _MaxwellFDTDAdapter:
             )
             self.solver.set_gaussian_pulse(amplitude=amplitude)
             self._slice = lambda: list(self.solver.ez)
+        self.obstacle_cells = 0
+        if str(obstacle_sdf or "").strip() and hasattr(self.solver, "apply_sdf"):
+            self.obstacle_cells = self.solver.apply_sdf(geometry_mod.parse_sdf_spec(str(obstacle_sdf)))
         self.t = 0.0
         sl = self._slice()
         self.trace: list[tuple[float, float, float]] = [(0.0, float(sl[len(sl) // 2]), float(self.solver.energy()))]
@@ -454,14 +501,31 @@ class _ElasticSolidAdapter:
         lame_mu: float,
         boundary: str,
         shear_ratio: float,
+        material: str = "",
+        obstacle_sdf: str = "",
     ):
         self.name = name
         self.kind = "elastic_solid"
+        self.material = str(material or "").strip()
+        if self.material:
+            rec = materials_mod.get_material(self.material)
+            if abs(density - 2700.0) < 1e-9 and rec.get("density"):
+                density = float(rec["density"])
+            if rec.get("youngs_modulus") and rec.get("poisson_ratio") is not None:
+                e_mod = float(rec["youngs_modulus"])
+                nu = float(rec["poisson_ratio"])
+                if abs(lame_mu - 2.6e10) < 1.0:
+                    lame_mu = e_mod / (2.0 * (1.0 + nu))
+                if abs(lame_lambda - 5.0e10) < 1.0:
+                    lame_lambda = e_mod * nu / ((1.0 + nu) * (1.0 - 2.0 * nu))
         self.solver = elasticity_mod.ElasticSolid2D(
             nx=nx, ny=ny, lx=length, ly=length,
             density=density, lame_lambda=lame_lambda, lame_mu=lame_mu, boundary=boundary,
         )
         self.solver.set_gaussian_stress(amplitude=1.0e5, shear_ratio=shear_ratio)
+        self.obstacle_cells = 0
+        if str(obstacle_sdf or "").strip():
+            self.obstacle_cells = self.solver.apply_sdf(geometry_mod.parse_sdf_spec(str(obstacle_sdf)))
         self.t = 0.0
         sp = self.solver.speed_field()
         self.trace: list[tuple[float, float, float]] = [(0.0, max(sp), float(self.solver.energy()))]
@@ -987,6 +1051,8 @@ class GeneralSolversMixin:
         viscosity: Any = 0.01,
         lid_speed: Any = 1.0,
         length: Any = 1.0,
+        material: str = "",
+        obstacle_sdf: str = "",
     ):
         """Attach a 2D incompressible Navier-Stokes Chorin-projection fluid box (`FluidProjection2D`)."""
         adapter = _FluidBoxAdapter(
@@ -996,6 +1062,8 @@ class GeneralSolversMixin:
             viscosity=_num(viscosity, 0.01),
             lid_speed=_num(lid_speed, 1.0),
             length=_num(length, 1.0),
+            material=str(material or ""),
+            obstacle_sdf=str(obstacle_sdf or ""),
         )
         self._general_solvers[name] = adapter
         return adapter
@@ -1014,6 +1082,8 @@ class GeneralSolversMixin:
         obstacle_x: Any = -1.0,
         obstacle_y: Any = -1.0,
         obstacle_size: Any = 0.0,
+        material: str = "",
+        obstacle_sdf: str = "",
     ):
         """Attach a 2D FDTD acoustic cavity (`AcousticWave2D`) with optional obstacles and nonlinearity."""
         adapter = _AcousticBoxAdapter(
@@ -1029,6 +1099,8 @@ class GeneralSolversMixin:
             obstacle_x=_num(obstacle_x, -1.0),
             obstacle_y=_num(obstacle_y, -1.0),
             obstacle_size=_num(obstacle_size, 0.0),
+            material=str(material or ""),
+            obstacle_sdf=str(obstacle_sdf or ""),
         )
         self._general_solvers[name] = adapter
         return adapter
@@ -1075,6 +1147,8 @@ class GeneralSolversMixin:
         gamma_d: Any = 0.0,
         boundary: str = "absorbing",
         amplitude: Any = 1.0,
+        material: str = "",
+        obstacle_sdf: str = "",
     ):
         """Attach a 2D or 3D Yee Maxwell FDTD solver with optional Drude dispersion."""
         adapter = _MaxwellFDTDAdapter(
@@ -1089,6 +1163,8 @@ class GeneralSolversMixin:
             gamma_d=_num(gamma_d, 0.0),
             boundary=str(boundary),
             amplitude=_num(amplitude, 1.0),
+            material=str(material or ""),
+            obstacle_sdf=str(obstacle_sdf or ""),
         )
         self._general_solvers[name] = adapter
         return adapter
@@ -1148,6 +1224,8 @@ class GeneralSolversMixin:
         lame_mu: Any = 2.6e10,
         boundary: str = "free",
         shear_ratio: Any = 0.25,
+        material: str = "",
+        obstacle_sdf: str = "",
     ):
         """Attach a 2D Navier-Cauchy continuum elastodynamics solver (`ElasticSolid2D`)."""
         adapter = _ElasticSolidAdapter(
@@ -1160,6 +1238,8 @@ class GeneralSolversMixin:
             lame_mu=_num(lame_mu, 2.6e10),
             boundary=str(boundary),
             shear_ratio=_num(shear_ratio, 0.25),
+            material=str(material or ""),
+            obstacle_sdf=str(obstacle_sdf or ""),
         )
         self._general_solvers[name] = adapter
         return adapter

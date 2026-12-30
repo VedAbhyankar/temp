@@ -257,3 +257,52 @@ def voxelize_stl_2d(
                 if _point_in_tri_2d((i + 0.5) * dx, y, a2, b2, c2):
                     out[row + i] = 1
     return out
+
+
+def parse_sdf_spec(spec: str) -> SDF:
+    """Parse a declarative SDF string into an `SDF` object (union across `;` or `|`).
+
+    Supported forms:
+      - `circle cx cy r`
+      - `box x0 y0 x1 y1`
+      - `airfoil cx cy chord [thickness] [angle_deg]`
+      - `baffle x0 y0 x1 y1 [thickness]`
+    """
+    raw = str(spec).strip().strip('"').strip("'")
+    if not raw:
+        raise ValueError("empty obstacle_sdf specification")
+    parts = [p.strip() for p in raw.replace("|", ";").split(";") if p.strip()]
+    shapes: list[SDF] = []
+    for part in parts:
+        tokens = part.replace(",", " ").split()
+        if not tokens:
+            continue
+        kind = tokens[0].lower()
+        nums = [float(t) for t in tokens[1:]]
+        if kind == "circle":
+            if len(nums) != 3:
+                raise ValueError(f"circle SDF expects 3 numbers (cx cy r), got {len(nums)}")
+            shapes.append(CircleSDF(nums[0], nums[1], nums[2]))
+        elif kind == "box":
+            if len(nums) != 4:
+                raise ValueError(f"box SDF expects 4 numbers (x0 y0 x1 y1), got {len(nums)}")
+            shapes.append(BoxSDF(nums[0], nums[1], nums[2], nums[3]))
+        elif kind == "airfoil":
+            if len(nums) not in (3, 4, 5):
+                raise ValueError(f"airfoil SDF expects 3 to 5 numbers (cx cy chord [thickness] [angle]), got {len(nums)}")
+            thickness = nums[3] if len(nums) >= 4 else 0.12
+            angle = nums[4] if len(nums) >= 5 else 0.0
+            shapes.append(AirfoilSDF(nums[0], nums[1], nums[2], thickness, angle))
+        elif kind == "baffle":
+            if len(nums) not in (4, 5):
+                raise ValueError(f"baffle SDF expects 4 or 5 numbers (x0 y0 x1 y1 [thickness]), got {len(nums)}")
+            thickness = nums[4] if len(nums) >= 5 else 0.04
+            shapes.append(BaffleSDF(nums[0], nums[1], nums[2], nums[3], thickness))
+        else:
+            raise ValueError(f"unknown obstacle_sdf shape {kind!r}; expected circle, box, airfoil, or baffle")
+    if not shapes:
+        raise ValueError("empty obstacle_sdf specification")
+    acc = shapes[0]
+    for nxt in shapes[1:]:
+        acc = UnionSDF(acc, nxt)
+    return acc

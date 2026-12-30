@@ -283,12 +283,33 @@ def render_form(form, out, *, program=None, command="render", seconds=None, fps=
         (out / "README.md").write_text(_split_readme(name, command, film, result, pair), encoding="utf-8")
         print(f"wrote {out / 'film.mp4'}")
         return result
+    if program and Path(program).is_file() and not os.environ.get("PE_INSIDE_SOLVE_AND_BUNDLE"):
+        from simulation.api.exec_bundle import solve_and_bundle
+
+        prog_path = Path(program)
+        solve_and_bundle(
+            prog_path.read_text(encoding="utf-8"),
+            out,
+            file=str(prog_path),
+            folder=prog_path.parent,
+            video=False,
+            verbose=True,
+        )
     scene_text = f"the program's scene, {form.header['title'].text}"
     text = film_tool.readme_text(name, command, film, result, result["scene"], None, scene_text=scene_text)
     table = _computed_table(form, film)
     if table:
         text = text.rstrip("\n") + "\n\n## What is computed and what is a picture\n\n| Element | Source |\n|---|---|\n" + "".join(
             f"| {element} | {source} |\n" for element, source in table)
+    if (out / "manifest.json").is_file():
+        text = text.rstrip("\n") + (
+            "\n\n## Unified Verbose Stage Bundle\n\n"
+            "- `00_source.scene` .. `08_solution.json`: every compiler and solver stage artifact\n"
+            "- `phase.svg`: mandatory directed phase-space diagram\n"
+            "- `trajectory.csv` & `video_input.json`: exact sampled frames used to render video\n"
+            "- `player.html`: zero-server interactive player and stage inspector\n"
+            "- `manifest.json`: complete machine-readable bundle index\n"
+        )
     (out / "README.md").write_text(text, encoding="utf-8")
     print(f"wrote {out / 'film.mp4'}")
     return result

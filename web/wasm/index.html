@@ -166,6 +166,14 @@
       </div>
       <div class="svg-box" id="phaseBox">Phase-space SVG appears here on every run — including diagnostic fault diagrams when a program fails.</div>
     </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Pipeline Stages (00 Source .. 08 Solution)</h2>
+        <button id="btnDlStages" disabled>Download Stages JSON</button>
+      </div>
+      <div id="stagesBox" style="font-size:12px;color:#94a3b8;max-height:260px;overflow:auto;">Run any program to inspect lexer tokens, AST, linked symbols, SI check, Euler-Lagrange principles, lowered IR, emitted code, and video_input payload.</div>
+    </div>
   </div>
 </main>
 
@@ -182,6 +190,8 @@ const btnRun = document.getElementById("btnRun");
 const btnDlJson = document.getElementById("btnDlJson");
 const btnDlCsv = document.getElementById("btnDlCsv");
 const btnDlSvg = document.getElementById("btnDlSvg");
+const btnDlStages = document.getElementById("btnDlStages");
+const stagesBox = document.getElementById("stagesBox");
 const answersBody = document.getElementById("answersBody");
 const phaseBox = document.getElementById("phaseBox");
 const phaseBadge = document.getElementById("phaseBadge");
@@ -621,6 +631,21 @@ def wasm_execute(source, filename="studio.scene"):
                 v = fr.coords.get(b, [0.0, 0.0])
                 row.append(v[1] if len(v) > 1 else "")
             w.writerow(row)
+    lex_n = len(getattr(lang_pipeline.lex_stage(source, file=filename), "tokens", ()) or ())
+    parsed = lang_pipeline.parse_stage(source, file=filename)
+    linked = lang_pipeline.link_stage(source, file=filename)
+    checked_s = lang_pipeline.check_stage(linked)
+    princ = pe.inspect_principles(source, file=filename)
+    emitted = pe.emit_scene(source, file=filename, target="python")
+    stages_summary = {
+        "01_lex": {"token_count": lex_n},
+        "02_parse": {"ok": not getattr(parsed, "errors", ()), "statements": len(getattr(getattr(parsed, "tree", None), "body", None).statements) if getattr(parsed, "tree", None) else 0},
+        "03_link": {"ok": not getattr(linked, "errors", ()), "parts": len(getattr(linked, "parts", ()) or ())},
+        "04_check": {"tier_stated": getattr(checked_s, "tier_stated", None), "tier_needed": getattr(checked_s, "tier_needed", None), "axes": getattr(checked_s, "axes", None), "errors": len(getattr(checked_s, "errors", ()) or ())},
+        "05_principles": {"ok": bool(getattr(princ, "ok", False)), "text_preview": (getattr(princ, "text", "") or "")[:600]},
+        "07_emit": {"emittable": bool(emitted.ok), "method": emitted.method if emitted.ok else None, "reason": None if emitted.ok else emitted.reason},
+        "08_solution": {"ok": run_res.ok, "answers": len(run_res.answers or ()), "phase_panels": ph.get("panels", 0), "trajectory_rows": len(frames)},
+    }
     return json.dumps({
         "ok": run_res.ok,
         "run": run_res.to_dict(),
@@ -628,6 +653,7 @@ def wasm_execute(source, filename="studio.scene"):
         "anim": _frames_to_js_payload(frames, scene=ran_scene),
         "csv": buf.getvalue(),
         "mic_wav_b64": mic_wav_b64,
+        "stages": stages_summary,
     })
 `);
     statusEl.textContent = "WASM Ready (0.2.0)";
@@ -687,6 +713,12 @@ btnRun.onclick = async () => {
     document.getElementById("btnPlay").textContent = playing ? "Pause" : "Play";
     drawStage(0);
     btnDlJson.disabled = false; btnDlCsv.disabled = false; btnDlSvg.disabled = false;
+    if (btnDlStages && stagesBox && res.stages) {
+      btnDlStages.disabled = false;
+      stagesBox.innerHTML = Object.entries(res.stages).map(([k, v]) =>
+        `<details style="margin:4px 0;border:1px solid #1e293b;border-radius:6px;padding:6px 8px;background:#0b1220;"><summary style="cursor:pointer;color:#93c5fd;font-weight:600;">${k}</summary><pre style="margin:6px 0 0;white-space:pre-wrap;color:#cbd5e1;font-size:11px;">${JSON.stringify(v, null, 2)}</pre></details>`
+      ).join("");
+    }
   } catch (err) {
     logEl.textContent = "Execution error: " + err;
   } finally {
@@ -702,6 +734,7 @@ function dl(name, content, mime) {
 btnDlJson.onclick = () => lastResult && dl("solution.json", JSON.stringify(lastResult.run, null, 2), "application/json");
 btnDlCsv.onclick = () => lastResult && dl("trajectory.csv", lastResult.csv || "t\n", "text/csv");
 btnDlSvg.onclick = () => lastResult && dl("phase.svg", lastResult.phase.svg, "image/svg+xml");
+if (btnDlStages) btnDlStages.onclick = () => lastResult && dl("pipeline_stages.json", JSON.stringify({ stages: lastResult.stages, video_input: lastResult.anim, run: lastResult.run }, null, 2), "application/json");
 
 document.getElementById("btnPlay").onclick = () => { playing = !playing; document.getElementById("btnPlay").textContent = playing ? "Pause" : "Play"; };
 document.getElementById("btnReset").onclick = () => { frameIdx = 0; drawStage(0); };

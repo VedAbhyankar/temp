@@ -684,6 +684,27 @@ class Slots:
             items = child.phrase.items
             if slot.kind in ("word", "switch", "wordpair"):
                 self.words(word, slot, items, owner.word, self.span_of(items) if items else child.span)
+            elif slot.kind == "untyped" and word in ("material", "obstacle_sdf") and items:
+                raw = self.text(self.span_of(items)).strip().strip('"').strip("'")
+                if word == "material":
+                    from simulation.datasets.materials import get_material
+
+                    try:
+                        get_material(raw)
+                    except KeyError as err:
+                        self.error("E413", self.span_of(items), str(err), "use `world materials` to list valid materials.")
+                elif word == "obstacle_sdf":
+                    from simulation.solvers.geometry import parse_sdf_spec
+
+                    try:
+                        parse_sdf_spec(raw)
+                    except ValueError as err:
+                        self.error(
+                            "E413",
+                            self.span_of(items),
+                            str(err),
+                            'expected "circle cx cy r", "box x0 y0 x1 y1", "airfoil cx cy chord thickness angle", or "baffle x0 y0 x1 y1 thickness".',
+                        )
             else:
                 self.single(word, slot, items)
             return
