@@ -636,22 +636,76 @@ def field_panels(scene):
                 })
                 continue
             xs = [k * dx for k in range(n_cells)]
-            path = _thin(list(zip(xs, u_vals, p_vals)))
-            out.append({
-                "name": f"{c0} field phase",
-                "body": None,
-                "q_label": c0,
-                "p_label": p_lbl,
-                "q_unit": "1",
-                "p_unit": p_unit,
-                "path": path,
-                "box": _extent(path),
-                "field": [],
-                "fixed": [],
-                "separatrix": [],
-                "marks": [],
-                "note": f"spatial field phase snapshot at t = {float(getattr(fw, 't', 0.0)):.4g} s",
-            })
+            f_full = [float(x) for x in list(f_arr)]
+            v_full = [float(x) for x in list(v_arr)] if v_arr is not None else []
+            n_comp = max(1, len(comps))
+            for ci in range(n_comp):
+                start_i = ci * n_cells
+                end_i = start_i + n_cells
+                if end_i > len(f_full):
+                    break
+                cname = comps[ci] if ci < len(comps) else f"{world_name}[{ci}]"
+                cu_vals = f_full[start_i:end_i]
+                if len(v_full) >= end_i:
+                    cp_vals = v_full[start_i:end_i]
+                    cp_lbl, cp_unit = f"d({cname})/dt", "1/s"
+                else:
+                    cp_vals = [
+                        (cu_vals[min(n_cells - 1, k + 1)] - cu_vals[max(0, k - 1)]) / (2.0 * dx)
+                        for k in range(n_cells)
+                    ]
+                    cp_lbl, cp_unit = f"d({cname})/dx", "1/m"
+                path = _thin(list(zip(xs, cu_vals, cp_vals)))
+                out.append({
+                    "name": f"{cname} field phase",
+                    "body": None,
+                    "q_label": cname,
+                    "p_label": cp_lbl,
+                    "q_unit": "1",
+                    "p_unit": cp_unit,
+                    "path": path,
+                    "box": _extent(path),
+                    "field": [],
+                    "fixed": [],
+                    "separatrix": [],
+                    "marks": [],
+                    "note": f"spatial field phase snapshot at t = {float(getattr(fw, 't', 0.0)):.4g} s",
+                })
+            # Also emit (q, p) panels for every coupled moving body inside the FieldWorld
+            fw_bodies = list(getattr(fw, "bodies", None) or ())
+            fw_states = list(getattr(fw, "states", None) or ())
+            fw_times = list(getattr(fw, "times", None) or ())
+            fw_axes = int(getattr(fw, "axes", 1) or 1)
+            if fw_bodies and len(fw_times) >= 2 and len(fw_states) == len(fw_times):
+                axis_labels = "xyzw"
+                for bi, body in enumerate(fw_bodies):
+                    bname = str(getattr(body, "name", f"body{bi}"))
+                    bmass = float(getattr(body, "mass", 1.0) or 1.0)
+                    for ax in range(fw_axes):
+                        col = bi * fw_axes + ax
+                        if col >= len(fw_states[0][0]) or col >= len(fw_states[0][1]):
+                            continue
+                        qs = [float(st[0][col]) for st in fw_states]
+                        ps = [bmass * float(st[1][col]) for st in fw_states]
+                        if max(qs) - min(qs) < 1e-12 and max(ps) - min(ps) < 1e-12:
+                            continue
+                        bpath = _thin(list(zip((float(tv) for tv in fw_times), qs, ps)))
+                        albl = axis_labels[ax] if ax < 4 else f"q{ax}"
+                        out.append({
+                            "name": f"{bname} {albl}",
+                            "body": bname,
+                            "q_label": albl,
+                            "p_label": f"p_{albl}",
+                            "q_unit": "m",
+                            "p_unit": "kg m/s",
+                            "path": bpath,
+                            "box": _extent(bpath),
+                            "field": [],
+                            "fixed": [],
+                            "separatrix": [],
+                            "marks": [],
+                            "note": "coupled body in variational FieldWorld",
+                        })
             continue
 
         # 3. FieldEquations (method-of-lines PDE: fw.y)

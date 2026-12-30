@@ -830,29 +830,55 @@ def _write_verbose_stages(
     stage_files["06_lowered_json"] = str(p06)
     previews.append(("06_lowered.json", f"Lowered IR ({low_payload.get('call_count', 0)} calls)", t06[:1600]))
 
-    # 07_emitted.py or 07_emitted_note.txt
+    # 07_emitted.py, 07_emitted.c, or 07_emitted_ir.txt (real lowered IR + symbolic structure)
+    for stale_name in ("07_emitted.py", "07_emitted.c", "07_emitted_ir.txt", "07_emitted_note.txt"):
+        stale_p = out / stale_name
+        if stale_p.exists():
+            stale_p.unlink()
     emitted = sdk.emit_scene(source, file=file, folder=folder, target="python")
     if emitted.ok:
         p07 = out / "07_emitted.py"
         p07.write_text(emitted.source_code, encoding="utf-8")
-        note_old = out / "07_emitted_note.txt"
-        if note_old.exists():
-            note_old.unlink()
         stage_files["07_emitted"] = str(p07)
         previews.append(("07_emitted.py", f"Emitted Interval Code ({emitted.method})", emitted.source_code[:1600]))
     else:
-        p07 = out / "07_emitted_note.txt"
-        note_txt = (
-            f"Straight-line interval code emission skipped for {file}.\n"
-            f"Reason: {emitted.reason}\n"
-            "Executed directly via the general pure-Python reference solver.\n"
-        )
-        p07.write_text(note_txt, encoding="utf-8")
-        py_old = out / "07_emitted.py"
-        if py_old.exists():
-            py_old.unlink()
-        stage_files["07_emitted"] = str(p07)
-        previews.append(("07_emitted_note.txt", "Codegen Note (General Solver Path)", note_txt))
+        emitted_c = sdk.emit_scene(source, file=file, folder=folder, target="c")
+        if emitted_c.ok:
+            p07 = out / "07_emitted.c"
+            p07.write_text(emitted_c.source_code, encoding="utf-8")
+            stage_files["07_emitted"] = str(p07)
+            previews.append(
+                ("07_emitted.c", f"Emitted Standalone ISO C99 ({emitted_c.method})", emitted_c.source_code[:1600])
+            )
+        else:
+            p07 = out / "07_emitted_ir.txt"
+            call_lines: list[str] = []
+            backend_label = "tiered Scene reference solver"
+            if form is not None:
+                methods = [c.method for c in form.calls]
+                if "add_field_system" in methods:
+                    backend_label = "FieldWorld symplectic variational solver (Euler-Lagrange functional derivative)"
+                elif "add_equation_system" in methods:
+                    backend_label = "FieldEquations method-of-lines / EquationWorld Radau IIA solver"
+                elif "add_action_system" in methods:
+                    backend_label = "Action-rows variational / Lagrange-d'Alembert solver"
+                for idx_c, call in enumerate(form.calls, 1):
+                    arg_keys = ", ".join(sorted(call.args.keys()))
+                    call_lines.append(f"  {idx_c:2d}. [phase {call.phase}] {call.method}({arg_keys})")
+            ir_parts = [
+                f"Lowered Physics IR for {file}",
+                f"Execution backend: {backend_label}",
+                f"Why straight-line ODE emit was bypassed: {emitted.reason}",
+                "",
+                "Lowered Call Graph:",
+                *(call_lines or ["  (no lowered calls)"]),
+            ]
+            if princ_text.strip():
+                ir_parts.extend(["", "Symbolic Principles / Action Structure:", princ_text.rstrip()])
+            ir_txt = "\n".join(ir_parts) + "\n"
+            p07.write_text(ir_txt, encoding="utf-8")
+            stage_files["07_emitted"] = str(p07)
+            previews.append(("07_emitted_ir.txt", f"Lowered Physics IR ({backend_label})", ir_txt[:1600]))
 
     return stage_files, previews
 

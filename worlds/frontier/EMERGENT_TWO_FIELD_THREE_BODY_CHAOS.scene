@@ -1,0 +1,60 @@
+scene "Emergent Two-Field Three-Body Nonlinear Chaos"
+  description "Non-integrable variational system with zero closed-form solution: two nonlinearly coupled relativistic scalar fields (phi^4, psi^4, and g_cross * phi^2 * psi^2) exchange energy two ways with three anharmonic Duffing bodies coupled by pair springs, scalar field potentials, and velocity-dependent radiation-reaction interactions, stepped symplectically via implicit midpoint."
+  no_evidence "first-principles non-integrable coupled field-matter numerical experiment"
+
+tier 17a
+
+let c0 = 12 m/s
+let k_f = 1.0 J/m
+let lam = 4.0 J/m^3
+let g_cross = 2.5 J/m^3
+let k_s = 10.0 N/m
+let k_nl = 18.0 N/m^3
+let g_coup = 1.8 N
+let g_rad = 0.8 N s
+
+axes 2
+step 0.004 s
+
+grid domain
+  domain from -4 m to 4 m
+  cells 96
+  boundary periodic
+  section 1 m^2
+
+field phi on domain
+  start 0.45 * exp(-((x + 1.6 m) / 0.55 m)^2)
+field psi on domain
+  start -0.30 * exp(-((x - 1.6 m) / 0.55 m)^2)
+
+density coupled_fields = 1/2 * k_f * (phi.t^2 / c0^2 - phi.x^2) + 1/2 * k_f * (psi.t^2 / c0^2 - psi.x^2) - 1/4 * lam * (phi^4 + psi^4) - 1/2 * g_cross * phi^2 * psi^2
+
+body Emitter
+  mass 1.0 kg
+  place (-1.8 m, 0.85 m)
+  velocity (0.35 m/s, 1.4 m/s)
+body Resonator
+  mass 0.7 kg
+  place (0.0 m, 0.0 m)
+  velocity (0 m/s, 0 m/s)
+body Receiver
+  mass 1.3 kg
+  place (1.8 m, -0.45 m)
+  velocity (-0.25 m/s, 0.1 m/s)
+
+potential duffing_e = 1/2 * k_s * Emitter.y^2 + 1/4 * k_nl * Emitter.y^4
+potential duffing_r = 1/2 * k_s * Resonator.y^2 + 1/4 * k_nl * Resonator.y^4
+potential duffing_rcv = 1/2 * k_s * Receiver.y^2 + 1/4 * k_nl * Receiver.y^4
+potential pair_springs = 1/2 * 4.0 N/m * (Emitter.y - Resonator.y)^2 + 1/2 * 3.5 N/m * (Resonator.y - Receiver.y)^2
+potential field_e = g_coup * Emitter.y * phi(Emitter)
+potential field_r = g_coup * Resonator.y * (phi(Resonator) + psi(Resonator))
+potential field_rcv = g_coup * Receiver.y * psi(Receiver)
+interaction rad_e = g_rad * Emitter.v.y * psi(Emitter)
+interaction rad_rcv = g_rad * Receiver.v.y * phi(Receiver)
+
+stop at 0.8 s
+
+ask e_total = phi.energy
+ask emitter_y = Emitter.y at 0.8 s
+ask resonator_y = Resonator.y at 0.8 s
+ask receiver_y = Receiver.y at 0.8 s

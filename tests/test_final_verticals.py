@@ -266,3 +266,43 @@ def test_high_re_smagorinsky_les_vs_laminar() -> None:
     assert div_les < 1e-4
     # Smagorinsky eddy viscosity adds positive subgrid dissipation in periodic decaying turbulence
     assert ke_les < ke_lam
+
+
+def test_emergent_two_field_three_body_and_c_bundle(tmp_path: Path) -> None:
+    src_path = Path("worlds/frontier/EMERGENT_TWO_FIELD_THREE_BODY_CHAOS.scene")
+    src = src_path.read_text(encoding="utf-8")
+    out_emergent = tmp_path / "emergent"
+    bundle = pe.solve_and_bundle(src, out_emergent, file=str(src_path), video=False, verbose=True)
+    assert bundle["ok"], bundle
+    assert bundle["phase_panels"] >= 5
+    ir_file = out_emergent / "07_emitted_ir.txt"
+    assert ir_file.is_file()
+    ir_txt = ir_file.read_text(encoding="utf-8")
+    assert "FieldWorld" in ir_txt
+    assert "add_field_system" in ir_txt
+    svg_txt = (out_emergent / "phase.svg").read_text(encoding="utf-8")
+    assert "phi field phase" in svg_txt
+    assert "psi field phase" in svg_txt
+    assert "Resonator y" in svg_txt
+
+    # General PDE/FEM bundles emit real standalone ISO C99 into 07_emitted.c
+    fem_src = """
+scene "FEM C99 Bundle"
+tier 10
+axes 2
+step 0.05 s
+stop at 0.05 s
+fem_domain Plate
+  nx 5
+  ny 5
+  length 1.0
+  diffusivity 1.0
+  mode poisson
+ask pk = Plate.peak
+"""
+    out_fem = tmp_path / "fem_bundle"
+    f_bundle = pe.solve_and_bundle(fem_src, out_fem, file="fem_bundle.scene", video=False, verbose=True)
+    assert f_bundle["ok"], f_bundle
+    c_file = out_fem / "07_emitted.c"
+    assert c_file.is_file()
+    assert "PES_C99 kind=fem_domain" in c_file.read_text(encoding="utf-8")
