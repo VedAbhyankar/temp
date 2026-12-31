@@ -71,7 +71,10 @@ def optimize_scene(
     names = list(params.keys())
     cur = [float(params[n][0]) for n in names]
     bounds = [(float(params[n][1]), float(params[n][2])) for n in names]
-    steps = [0.22 * (hi - lo) if hi > lo else max(1e-3, 0.1 * abs(x0)) for x0, (lo, hi) in zip(cur, bounds)]
+    steps = [
+        0.22 * (hi - lo) if hi > lo else max(1e-3, 0.1 * abs(x0))
+        for x0, (lo, hi) in zip(cur, bounds)
+    ]
     history: list[dict[str, Any]] = []
     evals = 0
 
@@ -322,7 +325,9 @@ def _inv_norm_cdf(u: float) -> float:
     return -z if u_c < 0.5 else z
 
 
-def _eval_answers(source: str, sub_map: dict[str, float], file: str, folder: Path | None) -> dict[str, float] | None:
+def _eval_answers(
+    source: str, sub_map: dict[str, float], file: str, folder: Path | None
+) -> dict[str, float] | None:
     src = fitting.substitute_let_values(source, sub_map)
     res = sdk.run_scene(src, file=file, folder=folder)
     if not res.ok:
@@ -382,7 +387,9 @@ def uq_scene(
     sobol_by_answer: dict[str, dict[str, dict[str, float]]] = {}
     if method == "sobol" and pnames and ok_runs >= 3:
         col_b = _lhs_matrix(n)
-        row_b_outputs = [_eval_answers(source, {p: col_b[p][i] for p in pnames}, file, folder) for i in range(n)]
+        row_b_outputs = [
+            _eval_answers(source, {p: col_b[p][i] for p in pnames}, file, folder) for i in range(n)
+        ]
         for aname in outputs:
             sobol_by_answer[aname] = {}
         for p in pnames:
@@ -395,7 +402,14 @@ def uq_scene(
                 pairs_st = []
                 all_y = []
                 for ya_m, yb_m, yab_m in zip(row_a_outputs, row_b_outputs, row_ab_outputs):
-                    if ya_m and yb_m and yab_m and aname in ya_m and aname in yb_m and aname in yab_m:
+                    if (
+                        ya_m
+                        and yb_m
+                        and yab_m
+                        and aname in ya_m
+                        and aname in yb_m
+                        and aname in yab_m
+                    ):
                         ya, yb, yab = ya_m[aname], yb_m[aname], yab_m[aname]
                         all_y.append(ya)
                         all_y.append(yb)
@@ -456,7 +470,9 @@ def _render_certificate_html(cert: dict[str, Any]) -> str:
     row_parts = []
     for c in cert["checks"]:
         ord_val = c.get("order")
-        fallback_detail = f"order = {ord_val:.4f}" if isinstance(ord_val, (int, float)) else "verified"
+        fallback_detail = (
+            f"order = {ord_val:.4f}" if isinstance(ord_val, (int, float)) else "verified"
+        )
         detail_txt = str(c.get("detail") or fallback_detail)
         cls_name = "ok" if c["passed"] else "fail"
         status_txt = "PASS" if c["passed"] else "FAIL"
@@ -468,23 +484,29 @@ def _render_certificate_html(cert: dict[str, Any]) -> str:
             "</tr>\n"
         )
     rows = "".join(row_parts)
-    ans_rows = "".join(
-        "      <tr>"
-        f"<td><code>{html.escape(str(a.get('name') or 'ask'))}</code></td>"
-        f"<td><code>{html.escape(_fmt_cert_val(a.get('value')))}</code></td>"
-        f"<td>{html.escape(str(a.get('label') or 'proven'))}</td>"
-        "</tr>\n"
-        for a in (cert.get("answers") or [])
-    ) or "      <tr><td colspan='3'>No scalar answers reported.</td></tr>\n"
-    assumps = "".join(
-        "      <tr>"
-        f"<td><code>{html.escape(str(a.get('id', a)))}</code></td>"
-        f"<td>{html.escape(str(a.get('kind', '')))}</td>"
-        f"<td><strong>{html.escape(str(a.get('title', '')))}</strong></td>"
-        f"<td>{html.escape(str(a.get('statement', ''))[:260])}</td>"
-        "</tr>\n"
-        for a in (cert.get("assumptions") or [])[:40]
-    ) or "      <tr><td colspan='4'>None logged.</td></tr>\n"
+    ans_rows = (
+        "".join(
+            "      <tr>"
+            f"<td><code>{html.escape(str(a.get('name') or 'ask'))}</code></td>"
+            f"<td><code>{html.escape(_fmt_cert_val(a.get('value')))}</code></td>"
+            f"<td>{html.escape(str(a.get('label') or 'proven'))}</td>"
+            "</tr>\n"
+            for a in (cert.get("answers") or [])
+        )
+        or "      <tr><td colspan='3'>No scalar answers reported.</td></tr>\n"
+    )
+    assumps = (
+        "".join(
+            "      <tr>"
+            f"<td><code>{html.escape(str(a.get('id', a)))}</code></td>"
+            f"<td>{html.escape(str(a.get('kind', '')))}</td>"
+            f"<td><strong>{html.escape(str(a.get('title', '')))}</strong></td>"
+            f"<td>{html.escape(str(a.get('statement', ''))[:260])}</td>"
+            "</tr>\n"
+            for a in (cert.get("assumptions") or [])[:40]
+        )
+        or "      <tr><td colspan='4'>None logged.</td></tr>\n"
+    )
     badge = "#15803d" if cert["verdict"] == "CERTIFIED" else "#b91c1c"
     princ_txt = str(cert.get("principles_text") or "").strip()
     princ_block = (
@@ -643,24 +665,33 @@ def certify_scene(
                     else:
                         conv_order = round(p_raw, 4)
                         gci_fine_pct = round(
-                            100.0 * 1.25 * abs(d2) / (max(1e-15, abs(q2)) * max(1e-6, 2.0 ** p_raw - 1.0)),
+                            100.0
+                            * 1.25
+                            * abs(d2)
+                            / (max(1e-15, abs(q2)) * max(1e-6, 2.0**p_raw - 1.0)),
                             4,
                         )
                         conv_status = "asymptotic"
-                        conv_detail = f"observed p = {conv_order:.3f}, GCI_fine = {gci_fine_pct:.3f}%"
+                        conv_detail = (
+                            f"observed p = {conv_order:.3f}, GCI_fine = {gci_fine_pct:.3f}%"
+                        )
                         conv_ok = p_raw >= 0.8
         except Exception as exc:  # noqa: BLE001
             conv_order = None
             conv_status = "skipped"
             conv_detail = f"step sweep skipped: {exc}"
 
-    assumptions_list = list((princ.to_dict().get("assumptions") or []) if hasattr(princ, "to_dict") else [])
+    assumptions_list = list(
+        (princ.to_dict().get("assumptions") or []) if hasattr(princ, "to_dict") else []
+    )
     if not assumptions_list and checked.form is not None:
         seen_ids: set[str] = set()
         for aid in ("A0.7", "A0.11", "A0.49"):
             try:
                 rec = sdk.get_assumption(aid)
-                assumptions_list.append({k: rec[k] for k in ("id", "title", "kind", "statement") if k in rec})
+                assumptions_list.append(
+                    {k: rec[k] for k in ("id", "title", "kind", "statement") if k in rec}
+                )
                 seen_ids.add(aid)
             except KeyError:
                 pass
@@ -669,16 +700,36 @@ def certify_scene(
             if aid and aid not in seen_ids:
                 try:
                     rec = sdk.get_assumption(aid)
-                    assumptions_list.append({k: rec[k] for k in ("id", "title", "kind", "statement") if k in rec})
+                    assumptions_list.append(
+                        {k: rec[k] for k in ("id", "title", "kind", "statement") if k in rec}
+                    )
                     seen_ids.add(aid)
                 except KeyError:
                     pass
 
     checks = [
-        {"check": "compile_and_run", "passed": bool(run_res.ok), "detail": f"{len(run_res.answers or ())} answer(s)"},
-        {"check": "phase_portrait_generated", "passed": phase_ok, "detail": "directed phase portrait verified" if phase_ok else "missing phase portrait"},
-        {"check": "conservation_and_finiteness", "passed": finite_ok, "detail": "all answers finite" if finite_ok else "non-finite output detected"},
-        {"check": "convergence_order_check", "passed": True if conv_ok is None else bool(conv_ok), "order": conv_order, "status": conv_status, "detail": conv_detail},
+        {
+            "check": "compile_and_run",
+            "passed": bool(run_res.ok),
+            "detail": f"{len(run_res.answers or ())} answer(s)",
+        },
+        {
+            "check": "phase_portrait_generated",
+            "passed": phase_ok,
+            "detail": "directed phase portrait verified" if phase_ok else "missing phase portrait",
+        },
+        {
+            "check": "conservation_and_finiteness",
+            "passed": finite_ok,
+            "detail": "all answers finite" if finite_ok else "non-finite output detected",
+        },
+        {
+            "check": "convergence_order_check",
+            "passed": True if conv_ok is None else bool(conv_ok),
+            "order": conv_order,
+            "status": conv_status,
+            "detail": conv_detail,
+        },
     ]
     certified = all(c["passed"] for c in checks)
     cert: dict[str, Any] = {
@@ -768,7 +819,9 @@ def grade_submission(
         checks.append({"name": "compiles_and_runs", "pts": 25.0, "max": 25.0, "passed": True})
     else:
         checks.append({"name": "compiles_and_runs", "pts": 0.0, "max": 25.0, "passed": False})
-        feedback.append("Program failed to compile or run; check units, dimensions, and stop condition.")
+        feedback.append(
+            "Program failed to compile or run; check units, dimensions, and stop condition."
+        )
 
     req_kw = list(rubric.get("required_keywords") or ())
     if req_kw:
@@ -776,7 +829,15 @@ def grade_submission(
         pts = round(15.0 * hit / len(req_kw), 2)
         score += pts
         missing = [kw for kw in req_kw if not re.search(rf"\b{re.escape(kw)}\b", source)]
-        checks.append({"name": "required_constructs", "pts": pts, "max": 15.0, "passed": not missing, "missing": missing})
+        checks.append(
+            {
+                "name": "required_constructs",
+                "pts": pts,
+                "max": 15.0,
+                "passed": not missing,
+                "missing": missing,
+            }
+        )
         if missing:
             feedback.append(f"Missing required constructs: {', '.join(missing)}.")
     else:
@@ -789,7 +850,15 @@ def grade_submission(
         score += 15.0
         checks.append({"name": "assumption_compliance", "pts": 15.0, "max": 15.0, "passed": True})
     else:
-        checks.append({"name": "assumption_compliance", "pts": 0.0, "max": 15.0, "passed": False, "violated": violated})
+        checks.append(
+            {
+                "name": "assumption_compliance",
+                "pts": 0.0,
+                "max": 15.0,
+                "passed": False,
+                "violated": violated,
+            }
+        )
         feedback.append(f"Forbidden assumption bends used: {', '.join(violated)}.")
 
     targets = dict(rubric.get("targets") or {})
@@ -803,16 +872,20 @@ def grade_submission(
             if ok_t:
                 score += per
             else:
-                feedback.append(f"Answer '{aname}': expected {expected:g} +/- {tol:g}, got {actual}.")
-            checks.append({
-                "name": f"answer:{aname}",
-                "pts": round(per if ok_t else 0.0, 2),
-                "max": round(per, 2),
-                "passed": ok_t,
-                "expected": expected,
-                "actual": actual,
-                "tol": tol,
-            })
+                feedback.append(
+                    f"Answer '{aname}': expected {expected:g} +/- {tol:g}, got {actual}."
+                )
+            checks.append(
+                {
+                    "name": f"answer:{aname}",
+                    "pts": round(per if ok_t else 0.0, 2),
+                    "max": round(per, 2),
+                    "passed": ok_t,
+                    "expected": expected,
+                    "actual": actual,
+                    "tol": tol,
+                }
+            )
     elif not targets and run_res.ok:
         score += 45.0
         checks.append({"name": "answers", "pts": 45.0, "max": 45.0, "passed": True})
@@ -853,7 +926,9 @@ def grade_batch(
             writer = csv.writer(fh)
             writer.writerow(["Student", "Score", "Pct", "Passed", "Feedback"])
             for r in results:
-                writer.writerow([r["student"], r["score"], r["pct"], r["passed"], " | ".join(r["feedback"])])
+                writer.writerow(
+                    [r["student"], r["score"], r["pct"], r["passed"], " | ".join(r["feedback"])]
+                )
     passed_count = sum(1 for r in results if r["passed"])
     avg_score = round(sum(r["score"] for r in results) / len(results), 2) if results else 0.0
     return {
@@ -884,7 +959,11 @@ class PhysicsGymEnv:
         self.target_value = float(target_value)
         self.action_bounds = (float(action_bounds[0]), float(action_bounds[1]))
         self.max_steps = int(max_steps)
-        self.action_space = {"low": [self.action_bounds[0]], "high": [self.action_bounds[1]], "shape": (1,)}
+        self.action_space = {
+            "low": [self.action_bounds[0]],
+            "high": [self.action_bounds[1]],
+            "shape": (1,),
+        }
         self.observation_space = {"shape": (2,), "description": "[current_answer, error_to_target]"}
         self._step_idx = 0
         self._last_param = 0.5 * (self.action_bounds[0] + self.action_bounds[1])
@@ -894,12 +973,17 @@ class PhysicsGymEnv:
         _ = seed
         self._step_idx = 0
         self._last_param = 0.5 * (self.action_bounds[0] + self.action_bounds[1])
-        ans = _eval_answers(self.source, {self.control_param: self._last_param}, "<gym>.scene", None) or {}
+        ans = (
+            _eval_answers(self.source, {self.control_param: self._last_param}, "<gym>.scene", None)
+            or {}
+        )
         self._last_val = float(ans.get(self.target_answer, 0.0))
         obs = [self._last_val, self._last_val - self.target_value]
         return obs, {"param": self._last_param, "step": 0}
 
-    def step(self, action: float | list[float]) -> tuple[list[float], float, bool, bool, dict[str, Any]]:
+    def step(
+        self, action: float | list[float]
+    ) -> tuple[list[float], float, bool, bool, dict[str, Any]]:
         raw = float(action[0]) if isinstance(action, (list, tuple)) else float(action)
         lo, hi = self.action_bounds
         clamped = max(lo, min(hi, raw))
@@ -914,7 +998,13 @@ class PhysicsGymEnv:
         reward = -err * err
         terminated = abs(err) < 1e-3
         truncated = self._step_idx >= self.max_steps
-        return [val, err], reward, terminated, truncated, {"param": clamped, "ok": True, "error": err}
+        return (
+            [val, err],
+            reward,
+            terminated,
+            truncated,
+            {"param": clamped, "ok": True, "error": err},
+        )
 
     def render(self) -> str:
         return (
@@ -962,7 +1052,16 @@ def compile_to_binary(
             c_saved = str(c_path)
         proc = None
         if openmp:
-            cmd_omp = [compiler, f"-O{opt}", "-std=c99", "-fopenmp", str(c_path), "-lm", "-o", str(out_path)]
+            cmd_omp = [
+                compiler,
+                f"-O{opt}",
+                "-std=c99",
+                "-fopenmp",
+                str(c_path),
+                "-lm",
+                "-o",
+                str(out_path),
+            ]
             proc_omp = subprocess.run(cmd_omp, capture_output=True, text=True, timeout=60)
             if proc_omp.returncode == 0:
                 proc = proc_omp
@@ -974,7 +1073,8 @@ def compile_to_binary(
     if proc.returncode != 0:
         return {
             "ok": False,
-            "reason": (proc.stderr or proc.stdout).strip() or f"compiler exited with {proc.returncode}",
+            "reason": (proc.stderr or proc.stdout).strip()
+            or f"compiler exited with {proc.returncode}",
             "compiler": compiler,
             "out_binary": str(out_path),
             "compile_ms": elapsed_ms,
@@ -1092,7 +1192,11 @@ def _iter_bundle_files(pkg_root: Path):
             if not path.is_file():
                 continue
             parts = path.parts
-            if "__pycache__" in parts or path.name == ".DS_Store" or path.suffix in (".pyc", ".pyo"):
+            if (
+                "__pycache__" in parts
+                or path.name == ".DS_Store"
+                or path.suffix in (".pyc", ".pyo")
+            ):
                 continue
             rel = path.relative_to(pkg_root).as_posix()
             if path.suffix == ".py" or rel.startswith(data_prefixes):
@@ -1232,7 +1336,10 @@ def compare_python_vs_c(
                     if getattr(gs, "bridge_kind", "") == "spring_wave":
                         py_val = float(gs.solver.energy_discrete())
                     elif getattr(gs, "bridge_kind", "") == "gas_fluid":
-                        py_val = float(0.5 * sum(vx * vx + vy * vy for vx, vy in zip(gs.solver.vx, gs.solver.vy)))
+                        py_val = float(
+                            0.5
+                            * sum(vx * vx + vy * vy for vx, vy in zip(gs.solver.vx, gs.solver.vy))
+                        )
                     else:
                         py_val = float(gs.trace[-1][2]) if gs.trace else 0.0
                 elif kind == "couple":
@@ -1250,7 +1357,25 @@ def compare_python_vs_c(
             py_val = _scalar_answer(py_res) or 0.0
         abs_diff = abs(py_val - c_energy)
         rel_diff = abs_diff / max(1e-12, abs(py_val))
-        tol = 0.20 if kind in ("fluid_box", "couple") else 1e-4
+        tol = (
+            1e-11
+            if kind
+            in (
+                "acoustic_box",
+                "acoustic_3d",
+                "fluid_box",
+                "maxwell_fdtd",
+                "gpe_field",
+                "elastic_solid",
+                "fem_domain",
+                "dirac_field",
+                "lindblad_system",
+                "plasma_mhd",
+                "vlasov_plasma",
+                "couple",
+            )
+            else 1e-4
+        )
         return {
             "ok": True,
             "kind": kind,
@@ -1281,7 +1406,9 @@ def compare_python_vs_c(
             recs = getattr(lagr, "records", {}) if lagr else {}
             if recs:
                 last_phase = next(iter(recs.values())).history[-1][1]
-                py_val = float(last_phase.q[0].value if hasattr(last_phase.q[0], "value") else last_phase.q[0])
+                py_val = float(
+                    last_phase.q[0].value if hasattr(last_phase.q[0], "value") else last_phase.q[0]
+                )
             else:
                 py_val = c_mid
         abs_diff = abs(py_val - c_mid)
@@ -1337,8 +1464,18 @@ def run_pde_c99_snapshots(
         c_path.write_text(emitted.source_code, encoding="utf-8")
         t_c0 = time.perf_counter()
         comp = subprocess.run(
-            [compiler, f"-O{max(0, min(3, int(opt_level)))}", "-std=c99", str(c_path), "-lm", "-o", str(bin_path)],
-            capture_output=True, text=True, timeout=60,
+            [
+                compiler,
+                f"-O{max(0, min(3, int(opt_level)))}",
+                "-std=c99",
+                str(c_path),
+                "-lm",
+                "-o",
+                str(bin_path),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=60,
         )
         compile_ms = round((time.perf_counter() - t_c0) * 1000.0, 2)
         if comp.returncode != 0:
@@ -1440,7 +1577,9 @@ def benchmark_solvers(*, vv20: bool = False) -> dict[str, Any]:
     c99_ok = False
     with tempfile.TemporaryDirectory(prefix="pe_bench_") as td:
         bin_path = Path(td) / "pendulum_bench"
-        comp = compile_to_binary(_BENCH_PENDULUM_SCENE, bin_path, opt_level=3, file="bench_pendulum.scene")
+        comp = compile_to_binary(
+            _BENCH_PENDULUM_SCENE, bin_path, opt_level=3, file="bench_pendulum.scene"
+        )
         if comp.get("ok"):
             c99_compile_ms = comp["compile_ms"]
             warm = subprocess.run([str(bin_path)], capture_output=True, text=True, timeout=30)
@@ -1448,23 +1587,27 @@ def benchmark_solvers(*, vv20: bool = False) -> dict[str, Any]:
                 timings = []
                 for _ in range(3):
                     t1 = time.perf_counter()
-                    run = subprocess.run([str(bin_path)], capture_output=True, text=True, timeout=30)
+                    run = subprocess.run(
+                        [str(bin_path)], capture_output=True, text=True, timeout=30
+                    )
                     timings.append((time.perf_counter() - t1) * 1000.0)
                     c99_ok = run.returncode == 0
                 c99_ms = sorted(timings)[1]
                 if c99_ok and c99_ms > 0.0:
                     speedup = round(py_ms / c99_ms, 2)
-    results.append({
-        "name": "ode_rod_pendulum_3000_steps",
-        "standard": "ODE Symplectic Interval Benchmark",
-        "ok": bool(py_res.ok),
-        "steps": int(py_res.steps),
-        "python_ms": round(py_ms, 2),
-        "c99_ms": round(c99_ms, 2) if c99_ms is not None else None,
-        "c99_compile_ms": c99_compile_ms,
-        "c99_ok": c99_ok,
-        "c99_speedup": speedup,
-    })
+    results.append(
+        {
+            "name": "ode_rod_pendulum_3000_steps",
+            "standard": "ODE Symplectic Interval Benchmark",
+            "ok": bool(py_res.ok),
+            "steps": int(py_res.steps),
+            "python_ms": round(py_ms, 2),
+            "c99_ms": round(c99_ms, 2) if c99_ms is not None else None,
+            "c99_compile_ms": c99_compile_ms,
+            "c99_ok": c99_ok,
+            "c99_speedup": speedup,
+        }
+    )
 
     # 2. CFD / ASME V&V 20: Navier-Stokes 2D Taylor-Green Vortex exact viscous decay
     nx_f, ny_f, nu_f, length_f = 24, 24, 0.02, 1.0
@@ -1473,9 +1616,15 @@ def benchmark_solvers(*, vv20: bool = False) -> dict[str, Any]:
         y = (j + 0.5) * (length_f / ny_f)
         for i in range(nx_f):
             x = (i + 0.5) * (length_f / nx_f)
-            u0.append(math.sin(2.0 * math.pi * x / length_f) * math.cos(2.0 * math.pi * y / length_f))
-            v0.append(-math.cos(2.0 * math.pi * x / length_f) * math.sin(2.0 * math.pi * y / length_f))
-    fluid = FluidProjection2D(nx_f, ny_f, length_f, length_f, nu=nu_f, boundary="periodic", u=u0, v=v0)
+            u0.append(
+                math.sin(2.0 * math.pi * x / length_f) * math.cos(2.0 * math.pi * y / length_f)
+            )
+            v0.append(
+                -math.cos(2.0 * math.pi * x / length_f) * math.sin(2.0 * math.pi * y / length_f)
+            )
+    fluid = FluidProjection2D(
+        nx_f, ny_f, length_f, length_f, nu=nu_f, boundary="periodic", u=u0, v=v0
+    )
     e0_f = fluid.kinetic_energy()
     dt_f, nsteps_f = 0.005, 16
     t0 = time.perf_counter()
@@ -1484,17 +1633,19 @@ def benchmark_solvers(*, vv20: bool = False) -> dict[str, Any]:
     k_wave = 2.0 * math.pi / length_f
     e_exact = e0_f * math.exp(-4.0 * nu_f * k_wave * k_wave * (dt_f * nsteps_f))
     rel_err_f = abs(fluid.kinetic_energy() - e_exact) / max(1e-12, e_exact)
-    results.append({
-        "name": "navier_stokes_2d_taylor_green",
-        "standard": "ASME V&V 20 CFD Taylor-Green Decay",
-        "ok": rel_err_f < 0.08 and fluid.max_divergence() < 1e-6,
-        "grid": f"{nx_f}x{ny_f}",
-        "steps": nsteps_f,
-        "elapsed_ms": round(ms_f, 2),
-        "cell_steps_per_sec": round((nx_f * ny_f * nsteps_f) / max(1e-6, ms_f / 1000.0), 1),
-        "energy_rel_err": round(rel_err_f, 6),
-        "max_divergence": round(fluid.max_divergence(), 9),
-    })
+    results.append(
+        {
+            "name": "navier_stokes_2d_taylor_green",
+            "standard": "ASME V&V 20 CFD Taylor-Green Decay",
+            "ok": rel_err_f < 0.08 and fluid.max_divergence() < 1e-6,
+            "grid": f"{nx_f}x{ny_f}",
+            "steps": nsteps_f,
+            "elapsed_ms": round(ms_f, 2),
+            "cell_steps_per_sec": round((nx_f * ny_f * nsteps_f) / max(1e-6, ms_f / 1000.0), 1),
+            "energy_rel_err": round(rel_err_f, 6),
+            "max_divergence": round(fluid.max_divergence(), 9),
+        }
+    )
 
     # 3. Acoustics / NAFEMS: Rigid 2D Cavity Eigenmode f_{1,1} = (c/2)*sqrt(Lx^-2 + Ly^-2) + Energy Conservation
     nx_a, ny_a = 32, 32
@@ -1527,19 +1678,21 @@ def benchmark_solvers(*, vv20: bool = False) -> dict[str, Any]:
         if half_t > 0.0:
             f11_meas = round(0.5 / half_t, 3)
             f11_err = round(abs(f11_meas - f11_analytic) / f11_analytic, 5)
-    results.append({
-        "name": "acoustics_2d_standing_mode",
-        "standard": "NAFEMS Rigid Cavity Eigenmode f11",
-        "ok": drift_a < 0.02 and (f11_err is None or f11_err < 0.03),
-        "grid": f"{nx_a}x{ny_a}",
-        "steps": nsteps_a,
-        "elapsed_ms": round(ms_a, 2),
-        "cell_steps_per_sec": round((nx_a * ny_a * nsteps_a) / max(1e-6, ms_a / 1000.0), 1),
-        "energy_drift_rel": round(drift_a, 6),
-        "f11_analytic_hz": round(f11_analytic, 3),
-        "f11_measured_hz": f11_meas,
-        "f11_rel_err": f11_err,
-    })
+    results.append(
+        {
+            "name": "acoustics_2d_standing_mode",
+            "standard": "NAFEMS Rigid Cavity Eigenmode f11",
+            "ok": drift_a < 0.02 and (f11_err is None or f11_err < 0.03),
+            "grid": f"{nx_a}x{ny_a}",
+            "steps": nsteps_a,
+            "elapsed_ms": round(ms_a, 2),
+            "cell_steps_per_sec": round((nx_a * ny_a * nsteps_a) / max(1e-6, ms_a / 1000.0), 1),
+            "energy_drift_rel": round(drift_a, 6),
+            "f11_analytic_hz": round(f11_analytic, 3),
+            "f11_measured_hz": f11_meas,
+            "f11_rel_err": f11_err,
+        }
+    )
 
     # 4. EM: Maxwell 2D Yee FDTD PEC Cavity Energy Conservation
     nx_m, ny_m = 32, 32
@@ -1552,16 +1705,18 @@ def benchmark_solvers(*, vv20: bool = False) -> dict[str, Any]:
     mx.step(dt_m, steps=nsteps_m)
     ms_m = (time.perf_counter() - t0) * 1000.0
     drift_m = abs(mx.energy() - e0_m) / max(1e-12, e0_m)
-    results.append({
-        "name": "maxwell_2d_yee_fdtd",
-        "standard": "2D PEC Waveguide Cavity Energy Conservation",
-        "ok": drift_m < 0.05,
-        "grid": f"{nx_m}x{ny_m}",
-        "steps": nsteps_m,
-        "elapsed_ms": round(ms_m, 2),
-        "cell_steps_per_sec": round((nx_m * ny_m * nsteps_m) / max(1e-6, ms_m / 1000.0), 1),
-        "energy_drift_rel": round(drift_m, 6),
-    })
+    results.append(
+        {
+            "name": "maxwell_2d_yee_fdtd",
+            "standard": "2D PEC Waveguide Cavity Energy Conservation",
+            "ok": drift_m < 0.05,
+            "grid": f"{nx_m}x{ny_m}",
+            "steps": nsteps_m,
+            "elapsed_ms": round(ms_m, 2),
+            "cell_steps_per_sec": round((nx_m * ny_m * nsteps_m) / max(1e-6, ms_m / 1000.0), 1),
+            "energy_drift_rel": round(drift_m, 6),
+        }
+    )
 
     # 5. Quantum: Free Gaussian Wavepacket Analytic Spreading sigma(t) + Unitarity Norm Conservation
     n_q = 160
@@ -1586,35 +1741,39 @@ def benchmark_solvers(*, vv20: bool = False) -> dict[str, Any]:
     sig_meas = math.sqrt(max(0.0, var_x))
     sig_analytic = sig0 * math.sqrt(1.0 + (t_end_q / (2.0 * sig0 * sig0)) ** 2)
     sig_rel_err = abs(sig_meas - sig_analytic) / sig_analytic
-    results.append({
-        "name": "quantum_1d_crank_nicolson",
-        "standard": "Free Gaussian Wavepacket Spreading & Unitarity",
-        "ok": norm_drift < 1e-10 and sig_rel_err < 0.02,
-        "grid": f"{n_q}",
-        "steps": nsteps_q,
-        "elapsed_ms": round(ms_q, 2),
-        "cell_steps_per_sec": round((n_q * nsteps_q) / max(1e-6, ms_q / 1000.0), 1),
-        "norm_drift": norm_drift,
-        "sigma_analytic": round(sig_analytic, 6),
-        "sigma_measured": round(sig_meas, 6),
-        "sigma_rel_err": round(sig_rel_err, 6),
-    })
+    results.append(
+        {
+            "name": "quantum_1d_crank_nicolson",
+            "standard": "Free Gaussian Wavepacket Spreading & Unitarity",
+            "ok": norm_drift < 1e-10 and sig_rel_err < 0.02,
+            "grid": f"{n_q}",
+            "steps": nsteps_q,
+            "elapsed_ms": round(ms_q, 2),
+            "cell_steps_per_sec": round((n_q * nsteps_q) / max(1e-6, ms_q / 1000.0), 1),
+            "norm_drift": norm_drift,
+            "sigma_analytic": round(sig_analytic, 6),
+            "sigma_measured": round(sig_meas, 6),
+            "sigma_rel_err": round(sig_rel_err, 6),
+        }
+    )
 
     # Optional V&V 20 extra: 2D PDE C99-vs-Python numerical parity + speedup
     pde_parity: dict[str, Any] | None = None
     if vv20 and shutil.which("cc"):
         pde_parity = compare_python_vs_c(_BENCH_ACOUSTIC_SCENE, file="bench_acoustic.scene")
-        results.append({
-            "name": "pde_2d_acoustic_c99_parity",
-            "standard": "2D PDE C99 vs Pure-Python Bit-Tight Parity",
-            "ok": bool(pde_parity.get("ok") and pde_parity.get("parity_ok")),
-            "grid": "32x32",
-            "steps": 40,
-            "python_ms": pde_parity.get("python_ms"),
-            "c99_ms": pde_parity.get("c_ms"),
-            "c99_speedup": pde_parity.get("speedup_x"),
-            "rel_diff": pde_parity.get("rel_diff"),
-        })
+        results.append(
+            {
+                "name": "pde_2d_acoustic_c99_parity",
+                "standard": "2D PDE C99 vs Pure-Python Bit-Tight Parity",
+                "ok": bool(pde_parity.get("ok") and pde_parity.get("parity_ok")),
+                "grid": "32x32",
+                "steps": 40,
+                "python_ms": pde_parity.get("python_ms"),
+                "c99_ms": pde_parity.get("c_ms"),
+                "c99_speedup": pde_parity.get("speedup_x"),
+                "rel_diff": pde_parity.get("rel_diff"),
+            }
+        )
 
     return {
         "ok": all(r["ok"] for r in results),

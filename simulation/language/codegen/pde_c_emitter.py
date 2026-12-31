@@ -25,21 +25,23 @@ from simulation.language.analysis import run as lang_run
 from simulation.language.codegen import pde_c_solvers_ext as ext
 from simulation.language.lowering import form as F
 
-SUPPORTED_PDE_METHODS = frozenset({
-    "add_acoustic_box",
-    "add_fluid_box",
-    "add_maxwell_fdtd",
-    "add_gpe_field",
-    "add_elastic_solid",
-    "add_fem_domain",
-    "add_dirac_field",
-    "add_lindblad_system",
-    "add_plasma_mhd",
-    "add_vlasov_plasma",
-    "add_acoustic_3d",
-    "add_bridge",
-    "add_coupling",
-})
+SUPPORTED_PDE_METHODS = frozenset(
+    {
+        "add_acoustic_box",
+        "add_fluid_box",
+        "add_maxwell_fdtd",
+        "add_gpe_field",
+        "add_elastic_solid",
+        "add_fem_domain",
+        "add_dirac_field",
+        "add_lindblad_system",
+        "add_plasma_mhd",
+        "add_vlasov_plasma",
+        "add_acoustic_3d",
+        "add_bridge",
+        "add_coupling",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -57,18 +59,20 @@ class EmittedPDEC:
     source_code: str
 
 
-def _c_array_u8(name: str, values: list[int]) -> str:
+def _c_array_u8(name: str, values: list[int], *, emit_has: bool = True) -> str:
+    has_decl = (
+        f"static const int HAS_{name} = {1 if (values and any(values)) else 0};\n"
+        if emit_has
+        else ""
+    )
     if not values or not any(values):
-        return f"static const unsigned char {name}[1] = {{0}};\nstatic const int HAS_{name} = 0;\n"
+        return f"static const unsigned char {name}[1] = {{0}};\n{has_decl}"
     rows = []
     for k in range(0, len(values), 32):
         chunk = ",".join("1" if v else "0" for v in values[k : k + 32])
         rows.append(f"  {chunk}")
     body = ",\n".join(rows)
-    return (
-        f"static const int HAS_{name} = 1;\n"
-        f"static const unsigned char {name}[{len(values)}] = {{\n{body}\n}};\n"
-    )
+    return f"{has_decl}static const unsigned char {name}[{len(values)}] = {{\n{body}\n}};\n"
 
 
 def _c_array_f64(name: str, values: list[float]) -> str:
@@ -86,9 +90,17 @@ def exact_step_count(stop_t: float, dt: float) -> int:
 
 
 def _extract_step_and_stop(form: F.Form, scene: Any = None) -> tuple[float, float]:
-    dt = float(scene.step_size.value) if (scene is not None and hasattr(scene, "step_size")) else 0.01
+    dt = (
+        float(scene.step_size.value)
+        if (scene is not None and hasattr(scene, "step_size"))
+        else 0.01
+    )
     stop_t = None
-    if scene is not None and getattr(scene, "stop", None) is not None and hasattr(scene.stop, "value"):
+    if (
+        scene is not None
+        and getattr(scene, "stop", None) is not None
+        and hasattr(scene.stop, "value")
+    ):
         stop_t = float(scene.stop.value)
     for call in form.calls:
         if call.method == "set_step_size":
@@ -107,7 +119,12 @@ def _extract_step_and_stop(form: F.Form, scene: Any = None) -> tuple[float, floa
 
 
 def _emit_acoustic_c(
-    adapter: Any, dt: float, stop_t: float, mic_xy: tuple[float, float] | None, *, openmp: bool = False
+    adapter: Any,
+    dt: float,
+    stop_t: float,
+    mic_xy: tuple[float, float] | None,
+    *,
+    openmp: bool = False,
 ) -> EmittedPDEC:
     sol = adapter.solver
     omp = ext.omp_for(openmp)
@@ -325,7 +342,9 @@ int main(int argc, char **argv) {{
   return 0;
 }}
 """
-    return EmittedPDEC("acoustic_box", adapter.name, "fdtd-leapfrog-c99", nx, ny, steps, dt, stop_t, code)
+    return EmittedPDEC(
+        "acoustic_box", adapter.name, "fdtd-leapfrog-c99", nx, ny, steps, dt, stop_t, code
+    )
 
 
 def _emit_fluid_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) -> EmittedPDEC:
@@ -345,7 +364,7 @@ def _emit_fluid_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = Fals
     smag_cs_h2 = (smag_cs * math.sqrt(dx * dy)) ** 2 if smag_cs > 0.0 else 0.0
     u_lid = float(sol.lid_velocity)
     u_in = float(getattr(sol, "inflow_velocity", u_lid))
-    tol = float(getattr(sol, "poisson_tol", 1e-10))
+    tol = float(getattr(sol, "poisson_tol", 1e-13))
     max_cg = int(getattr(sol, "max_cg_iter", 2000))
     solid = [1 if (sol.solid and sol.solid[k]) else 0 for k in range(n)]
     uf_init = [float(x) for x in sol._uf]
@@ -554,51 +573,59 @@ static void cg_poisson(double scale_div, const double *rhs, double *p,
   }}
 }}
 
+static void compute_periodic_cell(int i, int im, int ip, int row, int row_m, int row_p,
+                                  double inv_dx, double inv_dy, double inv_dx2, double inv_dy2,
+                                  const double *uf, const double *vf, double *ru, double *rv) {{
+  double uc = uf[row + i];
+  double ue = 0.5 * (uc + uf[row + ip]), uw = 0.5 * (uf[row + im] + uc);
+  double un = 0.5 * (uc + uf[row_p + i]), us = 0.5 * (uf[row_m + i] + uc);
+  double vn = 0.5 * (vf[row_p + im] + vf[row_p + i]), vs = 0.5 * (vf[row + im] + vf[row + i]);
+  double conv = -((ue * ue - uw * uw) * inv_dx + (un * vn - us * vs) * inv_dy);
+  double lap = (uf[row + ip] - 2.0 * uc + uf[row + im]) * inv_dx2 + (uf[row_p + i] - 2.0 * uc + uf[row_m + i]) * inv_dy2;
+  double nu_u = NU;
+  if (SMAG_CS_H2 > 0.0) {{
+    double dudx = 0.5 * (uf[row + ip] - uf[row + im]) * inv_dx;
+    double dudy = 0.5 * (uf[row_p + i] - uf[row_m + i]) * inv_dy;
+    double dvdy = (vn - vs) * inv_dy;
+    double dvdx = (0.5 * (vf[row_p + i] + vf[row + i]) - 0.5 * (vf[row_p + im] + vf[row + im])) * inv_dx;
+    double sxy = 0.5 * (dudy + dvdx);
+    nu_u = NU + SMAG_CS_H2 * sqrt(2.0 * (dudx * dudx + dvdy * dvdy) + 4.0 * sxy * sxy);
+  }}
+  ru[row + i] = conv + nu_u * lap;
+
+  double vc = vf[row + i];
+  double v_n = 0.5 * (vc + vf[row_p + i]), v_s = 0.5 * (vf[row_m + i] + vc);
+  double v_e = 0.5 * (vc + vf[row + ip]), v_w = 0.5 * (vf[row + im] + vc);
+  double u_e = 0.5 * (uf[row_m + ip] + uf[row + ip]), u_w = 0.5 * (uf[row_m + i] + uf[row + i]);
+  double conv_v = -((u_e * v_e - u_w * v_w) * inv_dx + (v_n * v_n - v_s * v_s) * inv_dy);
+  double lap_v = (vf[row + ip] - 2.0 * vc + vf[row + im]) * inv_dx2 + (vf[row_p + i] - 2.0 * vc + vf[row_m + i]) * inv_dy2;
+  double nu_v = NU;
+  if (SMAG_CS_H2 > 0.0) {{
+    double dvdx = 0.5 * (vf[row + ip] - vf[row + im]) * inv_dx;
+    double dvdy = 0.5 * (vf[row_p + i] - vf[row_m + i]) * inv_dy;
+    double dudx = (u_e - u_w) * inv_dx;
+    double dudy = (0.5 * (uf[row + ip] + uf[row + i]) - 0.5 * (uf[row_m + ip] + uf[row_m + i])) * inv_dy;
+    double sxy = 0.5 * (dudy + dvdx);
+    nu_v = NU + SMAG_CS_H2 * sqrt(2.0 * (dudx * dudx + dvdy * dvdy) + 4.0 * sxy * sxy);
+  }}
+  rv[row + i] = conv_v + nu_v * lap_v;
+}}
+
 static void compute_rhs(const double *uf, const double *vf, double *ru, double *rv) {{
   double inv_dx = 1.0 / DX, inv_dy = 1.0 / DY;
   double inv_dx2 = inv_dx * inv_dx, inv_dy2 = inv_dy * inv_dy;
   memset(ru, 0, (size_t)NU_LEN * sizeof(double));
   memset(rv, 0, (size_t)NV_LEN * sizeof(double));
   if (IS_PERIODIC) {{
+    int nx_m1 = NX - 1, ny_m1 = NY - 1;
     {omp}for (int j = 0; j < NY; ++j) {{
-      int jm = (j - 1 + NY) % NY, jp = (j + 1) % NY;
+      int jm = (j == 0 ? ny_m1 : j - 1), jp = (j == ny_m1 ? 0 : j + 1);
       int row = j * NX, row_m = jm * NX, row_p = jp * NX;
-      for (int i = 0; i < NX; ++i) {{
-        int im = (i - 1 + NX) % NX, ip = (i + 1) % NX;
-        double uc = uf[row + i];
-        double ue = 0.5 * (uc + uf[row + ip]), uw = 0.5 * (uf[row + im] + uc);
-        double un = 0.5 * (uc + uf[row_p + i]), us = 0.5 * (uf[row_m + i] + uc);
-        double vn = 0.5 * (vf[row_p + im] + vf[row_p + i]), vs = 0.5 * (vf[row + im] + vf[row + i]);
-        double conv = -((ue * ue - uw * uw) * inv_dx + (un * vn - us * vs) * inv_dy);
-        double lap = (uf[row + ip] - 2.0 * uc + uf[row + im]) * inv_dx2 + (uf[row_p + i] - 2.0 * uc + uf[row_m + i]) * inv_dy2;
-        double nu_u = NU;
-        if (SMAG_CS_H2 > 0.0) {{
-          double dudx = 0.5 * (uf[row + ip] - uf[row + im]) * inv_dx;
-          double dudy = 0.5 * (uf[row_p + i] - uf[row_m + i]) * inv_dy;
-          double dvdy = (vn - vs) * inv_dy;
-          double dvdx = (0.5 * (vf[row_p + i] + vf[row + i]) - 0.5 * (vf[row_p + im] + vf[row + im])) * inv_dx;
-          double sxy = 0.5 * (dudy + dvdx);
-          nu_u = NU + SMAG_CS_H2 * sqrt(2.0 * (dudx * dudx + dvdy * dvdy) + 4.0 * sxy * sxy);
-        }}
-        ru[row + i] = conv + nu_u * lap;
-
-        double vc = vf[row + i];
-        double v_n = 0.5 * (vc + vf[row_p + i]), v_s = 0.5 * (vf[row_m + i] + vc);
-        double v_e = 0.5 * (vc + vf[row + ip]), v_w = 0.5 * (vf[row + im] + vc);
-        double u_e = 0.5 * (uf[row_m + ip] + uf[row + ip]), u_w = 0.5 * (uf[row_m + i] + uf[row + i]);
-        double conv_v = -((u_e * v_e - u_w * v_w) * inv_dx + (v_n * v_n - v_s * v_s) * inv_dy);
-        double lap_v = (vf[row + ip] - 2.0 * vc + vf[row + im]) * inv_dx2 + (vf[row_p + i] - 2.0 * vc + vf[row_m + i]) * inv_dy2;
-        double nu_v = NU;
-        if (SMAG_CS_H2 > 0.0) {{
-          double dvdx = 0.5 * (vf[row + ip] - vf[row + im]) * inv_dx;
-          double dvdy = 0.5 * (vf[row_p + i] - vf[row_m + i]) * inv_dy;
-          double dudx = (u_e - u_w) * inv_dx;
-          double dudy = (0.5 * (uf[row + ip] + uf[row + i]) - 0.5 * (uf[row_m + ip] + uf[row_m + i])) * inv_dy;
-          double sxy = 0.5 * (dudy + dvdx);
-          nu_v = NU + SMAG_CS_H2 * sqrt(2.0 * (dudx * dudx + dvdy * dvdy) + 4.0 * sxy * sxy);
-        }}
-        rv[row + i] = conv_v + nu_v * lap_v;
+      compute_periodic_cell(0, nx_m1, 1, row, row_m, row_p, inv_dx, inv_dy, inv_dx2, inv_dy2, uf, vf, ru, rv);
+      for (int i = 1; i < nx_m1; ++i) {{
+        compute_periodic_cell(i, i - 1, i + 1, row, row_m, row_p, inv_dx, inv_dy, inv_dx2, inv_dy2, uf, vf, ru, rv);
       }}
+      compute_periodic_cell(nx_m1, nx_m1 - 1, 0, row, row_m, row_p, inv_dx, inv_dy, inv_dx2, inv_dy2, uf, vf, ru, rv);
     }}
   }} else {{
     {omp}for (int j = 0; j < NY; ++j) {{
@@ -721,15 +748,29 @@ static void compute_vorticity(const double *uf, const double *vf, double *uc, do
     for (int k = 0; k < NCELLS; ++k) if (SOLID[k]) {{ uc[k] = 0.0; vc[k] = 0.0; }}
   }}
   double inv2dx = 0.5 / DX, inv2dy = 0.5 / DY;
-  for (int j = 0; j < NY; ++j) {{
-    for (int i = 0; i < NX; ++i) {{
-      int k = j * NX + i;
-      if (HAS_SOLID && SOLID[k]) {{ w[k] = 0.0; continue; }}
-      int ip = IS_PERIODIC ? (i + 1) % NX : (i + 1 < NX ? i + 1 : NX - 1);
-      int im = IS_PERIODIC ? (i - 1 + NX) % NX : (i > 0 ? i - 1 : 0);
-      int jp = IS_PERIODIC ? (j + 1) % NY : (j + 1 < NY ? j + 1 : NY - 1);
-      int jm = IS_PERIODIC ? (j - 1 + NY) % NY : (j > 0 ? j - 1 : 0);
-      w[k] = (vc[j * NX + ip] - vc[j * NX + im]) * inv2dx - (uc[jp * NX + i] - uc[jm * NX + i]) * inv2dy;
+  if (IS_PERIODIC) {{
+    int nx_m1 = NX - 1, ny_m1 = NY - 1;
+    for (int j = 0; j < NY; ++j) {{
+      int row = j * NX;
+      int row_m = (j == 0 ? ny_m1 : j - 1) * NX;
+      int row_p = (j == ny_m1 ? 0 : j + 1) * NX;
+      for (int i = 0; i < NX; ++i) {{
+        int im = (i == 0 ? nx_m1 : i - 1);
+        int ip = (i == nx_m1 ? 0 : i + 1);
+        w[row + i] = (vc[row + ip] - vc[row + im]) * inv2dx - (uc[row_p + i] - uc[row_m + i]) * inv2dy;
+      }}
+    }}
+  }} else {{
+    for (int j = 0; j < NY; ++j) {{
+      int row = j * NX;
+      for (int i = 0; i < NX; ++i) {{
+        int k = row + i;
+        double vl = (i > 0) ? vc[k - 1] : -vc[k];
+        double vr = (i + 1 < NX) ? vc[k + 1] : -vc[k];
+        double ud = (j > 0) ? uc[k - NX] : -uc[k];
+        double uu = (j + 1 < NY) ? uc[k + NX] : (2.0 * U_LID - uc[k]);
+        w[k] = (vr - vl) * inv2dx - (uu - ud) * inv2dy;
+      }}
     }}
   }}
 }}
@@ -872,7 +913,9 @@ int main(int argc, char **argv) {{
   return 0;
 }}
 """
-    return EmittedPDEC("fluid_box", adapter.name, "staggered-mac-rk2-pcg-c99", nx, ny, steps, dt, stop_t, code)
+    return EmittedPDEC(
+        "fluid_box", adapter.name, "staggered-mac-rk2-pcg-c99", nx, ny, steps, dt, stop_t, code
+    )
 
 
 def _emit_maxwell_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) -> EmittedPDEC:
@@ -1025,7 +1068,9 @@ int main(int argc, char **argv) {{
   return 0;
 }}
 """
-    return EmittedPDEC("maxwell_fdtd", adapter.name, "yee-fdtd-c99", nx, ny, steps, dt, stop_t, code)
+    return EmittedPDEC(
+        "maxwell_fdtd", adapter.name, "yee-fdtd-c99", nx, ny, steps, dt, stop_t, code
+    )
 
 
 def _emit_gpe_c(adapter: Any, dt: float, stop_t: float) -> EmittedPDEC:
@@ -1038,6 +1083,9 @@ def _emit_gpe_c(adapter: Any, dt: float, stop_t: float) -> EmittedPDEC:
     dx = float(sol.dx)
     g_val = float(getattr(sol, "g", 0.0))
     lin = getattr(sol, "_linear", sol)
+    mass_v = float(getattr(sol, "mass", getattr(lin, "mass", 1.0)))
+    hbar_v = float(getattr(sol, "hbar", getattr(lin, "hbar", 1.0)))
+    is_periodic = 1 if getattr(lin, "boundary", "dirichlet") == "periodic" else 0
     re_init = [float(z.real) for z in lin.psi]
     im_init = [float(z.imag) for z in lin.psi]
     pot_init = [float(v) for v in lin.potential]
@@ -1051,57 +1099,115 @@ def _emit_gpe_c(adapter: Any, dt: float, stop_t: float) -> EmittedPDEC:
 
 #define NX {n}
 #define STEPS {steps}
+#define IS_PERIODIC {is_periodic}
 
 static const double DT = {dt:.17g};
 static const double DX = {dx:.17g};
 static const double G_INT = {g_val:.17g};
+static const double MASS = {mass_v:.17g};
+static const double HBAR = {hbar_v:.17g};
 {_c_array_f64("RE_INIT", re_init)}{_c_array_f64("IM_INIT", im_init)}{_c_array_f64("POT_INIT", pot_init)}
-static void cn_kinetic(double *pr, double *pi) {{
-  /* Solve (I + i dt/(2) * (-1/2 d2/dx2)) psi_new = (I - i dt/(2) * (-1/2 d2/dx2)) psi via Thomas */
-  double r = DT / (4.0 * DX * DX);
-  double b_re = 1.0, b_im = 2.0 * r;
-  double a_re = 0.0, a_im = -r;
-  double rhs_r[NX], rhs_i[NX], cp_r[NX], cp_i[NX], dp_r[NX], dp_i[NX];
-  for (int i = 0; i < NX; ++i) {{
-    double l_r = (i > 0) ? pr[i - 1] : 0.0, l_i = (i > 0) ? pi[i - 1] : 0.0;
-    double u_r = (i + 1 < NX) ? pr[i + 1] : 0.0, u_i = (i + 1 < NX) ? pi[i + 1] : 0.0;
-    double lap_r = l_r - 2.0 * pr[i] + u_r;
-    double lap_i = l_i - 2.0 * pi[i] + u_i;
-    rhs_r[i] = pr[i] - r * lap_i;
-    rhs_i[i] = pi[i] + r * lap_r;
+static void thomas_solve(double off_i, const double *ip_r, const double *ip_i,
+                         const double *up_r, const double *up_i,
+                         const double *rr, const double *ri,
+                         double *xr, double *xi) {{
+  double gr[NX], gi[NX];
+  gr[0] = rr[0] * ip_r[0] - ri[0] * ip_i[0];
+  gi[0] = rr[0] * ip_i[0] + ri[0] * ip_r[0];
+  for (int j = 1; j < NX; ++j) {{
+    /* rhs[j] - (i * off_i) * g[j - 1] */
+    double tr = rr[j] + off_i * gi[j - 1];
+    double ti = ri[j] - off_i * gr[j - 1];
+    gr[j] = tr * ip_r[j] - ti * ip_i[j];
+    gi[j] = tr * ip_i[j] + ti * ip_r[j];
   }}
-  double denom = b_re * b_re + b_im * b_im;
-  cp_r[0] = (a_re * b_re + a_im * b_im) / denom;
-  cp_i[0] = (a_im * b_re - a_re * b_im) / denom;
-  dp_r[0] = (rhs_r[0] * b_re + rhs_i[0] * b_im) / denom;
-  dp_i[0] = (rhs_i[0] * b_re - rhs_r[0] * b_im) / denom;
-  for (int i = 1; i < NX; ++i) {{
-    double dr = b_re - (a_re * cp_r[i - 1] - a_im * cp_i[i - 1]);
-    double di = b_im - (a_re * cp_i[i - 1] + a_im * cp_r[i - 1]);
-    double d2 = dr * dr + di * di;
-    cp_r[i] = (a_re * dr + a_im * di) / d2;
-    cp_i[i] = (a_im * dr - a_re * di) / d2;
-    double nr = rhs_r[i] - (a_re * dp_r[i - 1] - a_im * dp_i[i - 1]);
-    double ni = rhs_i[i] - (a_re * dp_i[i - 1] + a_im * dp_r[i - 1]);
-    dp_r[i] = (nr * dr + ni * di) / d2;
-    dp_i[i] = (ni * dr - nr * di) / d2;
-  }}
-  pr[NX - 1] = dp_r[NX - 1];
-  pi[NX - 1] = dp_i[NX - 1];
-  for (int i = NX - 2; i >= 0; --i) {{
-    pr[i] = dp_r[i] - (cp_r[i] * pr[i + 1] - cp_i[i] * pi[i + 1]);
-    pi[i] = dp_i[i] - (cp_r[i] * pi[i + 1] + cp_i[i] * pr[i + 1]);
+  xr[NX - 1] = gr[NX - 1];
+  xi[NX - 1] = gi[NX - 1];
+  for (int j = NX - 2; j >= 0; --j) {{
+    xr[j] = gr[j] - (up_r[j] * xr[j + 1] - up_i[j] * xi[j + 1]);
+    xi[j] = gi[j] - (up_r[j] * xi[j + 1] + up_i[j] * xr[j + 1]);
   }}
 }}
 
-static void half_potential(double *pr, double *pi) {{
+static void cn_factor(double off_i, const double *orig_d,
+                      double *ip_r, double *ip_i, double *up_r, double *up_i,
+                      double *qr, double *qi, double *id_r, double *id_i) {{
+  double d_r[NX], d_i[NX];
+  for (int j = 0; j < NX; ++j) {{ d_r[j] = 1.0; d_i[j] = orig_d[j]; }}
+  if (IS_PERIODIC) {{
+    d_i[0] = orig_d[0] + off_i;
+    d_i[NX - 1] = orig_d[NX - 1] + off_i;
+  }}
+  double den0 = d_r[0] * d_r[0] + d_i[0] * d_i[0];
+  ip_r[0] = d_r[0] / den0; ip_i[0] = -d_i[0] / den0;
+  up_r[0] = -off_i * ip_i[0]; up_i[0] = off_i * ip_r[0];
+  for (int j = 1; j < NX; ++j) {{
+    /* d[j] - (i * off_i) * up[j - 1] */
+    double pr = d_r[j] + off_i * up_i[j - 1];
+    double pi = d_i[j] - off_i * up_r[j - 1];
+    double den = pr * pr + pi * pi;
+    ip_r[j] = pr / den; ip_i[j] = -pi / den;
+    if (j + 1 < NX) {{
+      up_r[j] = -off_i * ip_i[j]; up_i[j] = off_i * ip_r[j];
+    }} else {{
+      up_r[j] = 0.0; up_i[j] = 0.0;
+    }}
+  }}
+  if (IS_PERIODIC) {{
+    double ur[NX], ui[NX];
+    memset(ur, 0, sizeof(ur)); memset(ui, 0, sizeof(ui));
+    ur[0] = 1.0; ur[NX - 1] = -1.0;
+    thomas_solve(off_i, ip_r, ip_i, up_r, up_i, ur, ui, qr, qi);
+    double dr = qr[NX - 1] - qr[0], di = qi[NX - 1] - qi[0];
+    double den_r = 1.0 - off_i * di, den_i = off_i * dr;
+    double d2 = den_r * den_r + den_i * den_i;
+    *id_r = den_r / d2; *id_i = -den_i / d2;
+  }} else {{
+    memset(qr, 0, NX * sizeof(double)); memset(qi, 0, NX * sizeof(double));
+    *id_r = 0.0; *id_i = 0.0;
+  }}
+}}
+
+static void cn_step(double off_i, const double *orig_d,
+                    const double *ip_r, const double *ip_i,
+                    const double *up_r, const double *up_i,
+                    const double *qr, const double *qi, double id_r, double id_i,
+                    double *pr, double *pi) {{
+  double rhs_r[NX], rhs_i[NX], sol_r[NX], sol_i[NX];
+  for (int j = 0; j < NX; ++j) {{
+    double lr = (j > 0) ? pr[j - 1] : (IS_PERIODIC ? pr[NX - 1] : 0.0);
+    double li = (j > 0) ? pi[j - 1] : (IS_PERIODIC ? pi[NX - 1] : 0.0);
+    double ur = (j + 1 < NX) ? pr[j + 1] : (IS_PERIODIC ? pr[0] : 0.0);
+    double ui = (j + 1 < NX) ? pi[j + 1] : (IS_PERIODIC ? pi[0] : 0.0);
+    double sr = lr + ur, si = li + ui;
+    /* (1 - i * orig_d[j]) * psi[j] - (i * off_i) * (left + right) */
+    rhs_r[j] = (pr[j] + orig_d[j] * pi[j]) + off_i * si;
+    rhs_i[j] = (pi[j] - orig_d[j] * pr[j]) - off_i * sr;
+  }}
+  thomas_solve(off_i, ip_r, ip_i, up_r, up_i, rhs_r, rhs_i, sol_r, sol_i);
+  if (IS_PERIODIC) {{
+    double dr = sol_r[NX - 1] - sol_r[0], di = sol_i[NX - 1] - sol_i[0];
+    double ar = -off_i * di, ai = off_i * dr;
+    double fr = ar * id_r - ai * id_i;
+    double fi = ar * id_i + ai * id_r;
+    for (int j = 0; j < NX; ++j) {{
+      sol_r[j] -= fr * qr[j] - fi * qi[j];
+      sol_i[j] -= fr * qi[j] + fi * qr[j];
+    }}
+  }}
+  memcpy(pr, sol_r, NX * sizeof(double));
+  memcpy(pi, sol_i, NX * sizeof(double));
+}}
+
+static void half_nonlinear(double *pr, double *pi) {{
+  if (G_INT == 0.0) return;
+  double coef = -0.5 * DT * G_INT / HBAR;
   for (int i = 0; i < NX; ++i) {{
-    double dens = pr[i] * pr[i] + pi[i] * pi[i];
-    double phi = -0.5 * DT * (POT_INIT[i] + G_INT * dens);
-    double c = cos(phi), s = sin(phi);
-    double nr = c * pr[i] - s * pi[i];
-    double ni = s * pr[i] + c * pi[i];
-    pr[i] = nr; pi[i] = ni;
+    double r = pr[i], m = pi[i];
+    double ang = coef * (r * r + m * m);
+    double c = cos(ang), s = sin(ang);
+    pr[i] = r * c - m * s;
+    pi[i] = r * s + m * c;
   }}
 }}
 
@@ -1114,8 +1220,16 @@ int main(int argc, char **argv) {{
   }}
   if (stride < 1) stride = 1;
   double pr[NX], pi[NX], dens[NX];
+  double orig_d[NX], ip_r[NX], ip_i[NX], up_r[NX], up_i[NX], qr[NX], qi[NX];
+  double id_r = 0.0, id_i = 0.0;
   memcpy(pr, RE_INIT, NX * sizeof(double));
   memcpy(pi, IM_INIT, NX * sizeof(double));
+
+  double kinetic = (HBAR * HBAR) / (2.0 * MASS * DX * DX);
+  double tau = DT / (2.0 * HBAR);
+  double off_i = -tau * kinetic;
+  for (int j = 0; j < NX; ++j) orig_d[j] = tau * (2.0 * kinetic + POT_INIT[j]);
+  cn_factor(off_i, orig_d, ip_r, ip_i, up_r, up_i, qr, qi, &id_r, &id_i);
 
   FILE *sf = NULL;
   int32_t nframes = 0;
@@ -1134,9 +1248,9 @@ int main(int argc, char **argv) {{
     }}
   }}
   for (int step = 1; step <= STEPS; ++step) {{
-    half_potential(pr, pi);
-    cn_kinetic(pr, pi);
-    half_potential(pr, pi);
+    half_nonlinear(pr, pi);
+    cn_step(off_i, orig_d, ip_r, ip_i, up_r, up_i, qr, qi, id_r, id_i, pr, pi);
+    half_nonlinear(pr, pi);
     if (sf && (step % stride == 0 || step == STEPS)) {{
       for (int i = 0; i < NX; ++i) dens[i] = pr[i] * pr[i] + pi[i] * pi[i];
       double t = step * DT;
@@ -1161,7 +1275,9 @@ int main(int argc, char **argv) {{
   return 0;
 }}
 """
-    return EmittedPDEC("gpe_field", adapter.name, "gpe-crank-nicolson-c99", n, 1, steps, dt, stop_t, code)
+    return EmittedPDEC(
+        "gpe_field", adapter.name, "gpe-crank-nicolson-c99", n, 1, steps, dt, stop_t, code
+    )
 
 
 def _emit_fem_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) -> EmittedPDEC:
@@ -1207,8 +1323,12 @@ def _emit_fem_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False)
             rhs_init[b] += contrib
             rhs_init[c] += contrib
 
-    rp_decl = f"static const int ROW_PTR[{len(row_ptr)}] = {{{','.join(str(x) for x in row_ptr)}}};\n"
-    ci_decl = f"static const int COL_IDX[{len(col_idx)}] = {{{','.join(str(x) for x in col_idx)}}};\n"
+    rp_decl = (
+        f"static const int ROW_PTR[{len(row_ptr)}] = {{{','.join(str(x) for x in row_ptr)}}};\n"
+    )
+    ci_decl = (
+        f"static const int COL_IDX[{len(col_idx)}] = {{{','.join(str(x) for x in col_idx)}}};\n"
+    )
     omp = ext.omp_for(openmp)
     mode_heat = 1 if is_heat else 0
     max_iter = max(400, 4 * n)
@@ -1224,7 +1344,7 @@ def _emit_fem_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False)
 #define MAX_ITER {max_iter}
 
 static const double DT = {dt:.17g};
-{rp_decl}{ci_decl}{_c_array_f64("MAT_VAL", mat_val)}{_c_array_f64("M_LUMPED", m_lumped)}{_c_array_u8("IS_FIXED", is_fixed)}{_c_array_f64("U_INIT", u_init)}{_c_array_f64("RHS_INIT", rhs_init)}
+{rp_decl}{ci_decl}{_c_array_f64("MAT_VAL", mat_val)}{_c_array_f64("M_LUMPED", m_lumped)}{_c_array_u8("IS_FIXED", is_fixed, emit_has=False)}{_c_array_f64("U_INIT", u_init)}{_c_array_f64("RHS_INIT", rhs_init)}
 static void cg_solve(const double *rhs, double *x, double *inv_d, double *r, double *z, double *p, double *ap) {{
   for (int i = 0; i < NNODES; ++i) {{
     if (IS_FIXED[i]) {{ r[i] = 0.0; z[i] = 0.0; p[i] = 0.0; continue; }}
@@ -1295,7 +1415,17 @@ int main(void) {{
   return 0;
 }}
 """
-    return EmittedPDEC("fem_domain", adapter.name, "fem-p1-pcg-c99", adapter.nx, adapter.ny, steps, dt, stop_t, code)
+    return EmittedPDEC(
+        "fem_domain",
+        adapter.name,
+        "fem-p1-pcg-c99",
+        adapter.nx,
+        adapter.ny,
+        steps,
+        dt,
+        stop_t,
+        code,
+    )
 
 
 def emit_pde_c_from_form(form: F.Form, *, openmp: bool = False) -> EmittedPDEC | None:
@@ -1320,7 +1450,10 @@ def emit_pde_c_from_form(form: F.Form, *, openmp: bool = False) -> EmittedPDEC |
         if getattr(gs, "kind", "") == "couple":
             src_gs = gs_map.get(getattr(gs, "source", ""))
             dst_gs = gs_map.get(getattr(gs, "target", ""))
-            if getattr(src_gs, "kind", "") == "elastic_solid" and getattr(dst_gs, "kind", "") == "acoustic_box":
+            if (
+                getattr(src_gs, "kind", "") == "elastic_solid"
+                and getattr(dst_gs, "kind", "") == "acoustic_box"
+            ):
                 method, code, nx, ny, steps = ext.emit_coupled_elastic_acoustic_c(
                     gs, src_gs, dst_gs, dt, stop_t, openmp=openmp
                 )
@@ -1337,7 +1470,11 @@ def emit_pde_c_from_form(form: F.Form, *, openmp: bool = False) -> EmittedPDEC |
                 method, code, nx, ny, steps = ext.emit_maxwell_3d_c(gs, dt, stop_t, openmp=openmp)
                 return EmittedPDEC("maxwell_fdtd", gs.name, method, nx, ny, steps, dt, stop_t, code)
             return _emit_maxwell_c(gs, dt, stop_t, openmp=openmp)
-        if kind == "gpe_field" and int(getattr(gs, "ny", 1)) == 1 and int(getattr(gs, "nz", 1)) == 1:
+        if (
+            kind == "gpe_field"
+            and int(getattr(gs, "ny", 1)) == 1
+            and int(getattr(gs, "nz", 1)) == 1
+        ):
             return _emit_gpe_c(gs, dt, stop_t)
         if kind == "elastic_solid":
             method, code, nx, ny, steps = ext.emit_elastic_c(gs, dt, stop_t, openmp=openmp)
