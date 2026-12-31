@@ -15,7 +15,7 @@ import pytest
 from simulation import presets
 from simulation.observables import readings
 from simulation.language.frontend import errors
-from simulation.language.lowering import lower
+from simulation.language.lowering import action, lower
 from simulation.language.lowering import form as F
 from simulation.language.analysis import run as R
 from simulation.scene import Scene
@@ -27,6 +27,12 @@ BALL_DROP = (CORPUS / "BALL_DROP.scene").read_text(encoding="utf-8")
 
 def _lowered(text, file="BALL_DROP.scene"):
     return lower.lower(text, file=file)
+
+
+def _compiled(text, file="BALL_DROP.scene"):
+    """Match pipeline.lower_stage: pass the lowered form through action.through and attach its integrator."""
+    form, _world = action.through(lower.lower(text, file=file))
+    return action.with_its_integrator(form)
 
 
 def _bits(value):
@@ -133,7 +139,7 @@ def test_a_failure_with_no_assumption_behind_it_is_E901(monkeypatch):
 
 
 def test_BALL_DROP_runs_to_one_landing_event_equal_to_the_preset_bit_for_bit():
-    result = R.run(_lowered(BALL_DROP))
+    result = R.run(_compiled(BALL_DROP))
     assert result.ok and result.stopped
     preset_scene = presets.load(presets.find_preset("BALL_DROP"))
     assert preset_scene.run()
@@ -148,7 +154,7 @@ def test_BALL_DROP_runs_to_one_landing_event_equal_to_the_preset_bit_for_bit():
 )
 def test_a_tier0_program_runs_as_its_preset_bit_for_bit(key):
     path = CORPUS / f"{key}.scene"
-    result = R.run(_lowered(path.read_text(encoding="utf-8"), file=path.name))
+    result = R.run(_compiled(path.read_text(encoding="utf-8"), file=path.name))
     assert result.ok and result.stopped
     preset_scene = presets.load(presets.find_preset(key))
     preset_scene.run()

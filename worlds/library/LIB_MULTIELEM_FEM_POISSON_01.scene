@@ -9,7 +9,8 @@ stop at 0.02 s
 
 fem_domain Plate
   mode poisson
-  resolution 14
+  nx 14
+  ny 14
   length 1.0
   diffusivity 1.0
   obstacle_sdf "circle 0.50 0.50 0.16"

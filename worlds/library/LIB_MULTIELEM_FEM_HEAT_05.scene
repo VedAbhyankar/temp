@@ -9,7 +9,8 @@ stop at 0.8 s
 
 fem_domain Plate
   mode heat
-  resolution 14
+  nx 14
+  ny 14
   length 1.0
   diffusivity 0.04
   obstacle_sdf "box 0.42 0.42 0.58 0.58"
