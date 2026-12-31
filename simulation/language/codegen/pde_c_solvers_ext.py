@@ -64,7 +64,9 @@ def _arr_i32(name: str, values: list[int]) -> str:
     return f"static const int {name}[{len(values)}] = {{\n" + ",\n".join(rows) + "\n};\n"
 
 
-def emit_elastic_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) -> tuple[str, str, int, int, int]:
+def emit_elastic_c(
+    adapter: Any, dt: float, stop_t: float, *, openmp: bool = False
+) -> tuple[str, str, int, int, int]:
     """Emit standalone ISO C99 for `ElasticSolid2D`."""
     sol = adapter.solver
     nx, ny = int(sol.nx), int(sol.ny)
@@ -227,7 +229,9 @@ int main(int argc, char **argv) {{
     return "elastic-lame-c99", code, nx, ny, steps
 
 
-def emit_dirac_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) -> tuple[str, str, int, int, int]:
+def emit_dirac_c(
+    adapter: Any, dt: float, stop_t: float, *, openmp: bool = False
+) -> tuple[str, str, int, int, int]:
     """Emit standalone ISO C99 for 1+1D unitary Strang split-step `DiracWave1D`."""
     sol = adapter.solver
     n = int(sol.n)
@@ -473,7 +477,9 @@ int main(void) {{
     return "lindblad-rk4-c99", code, d, d, steps
 
 
-def emit_mhd_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) -> tuple[str, str, int, int, int]:
+def emit_mhd_c(
+    adapter: Any, dt: float, stop_t: float, *, openmp: bool = False
+) -> tuple[str, str, int, int, int]:
     """Emit standalone ISO C99 for 1D conservative Rusanov `MHD1D`."""
     sol = adapter.solver
     n = int(sol.n)
@@ -575,7 +581,9 @@ int main(void) {{
     return "mhd-rusanov-c99", code, n, 1, steps
 
 
-def emit_vlasov_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) -> tuple[str, str, int, int, int]:
+def emit_vlasov_c(
+    adapter: Any, dt: float, stop_t: float, *, openmp: bool = False
+) -> tuple[str, str, int, int, int]:
     """Emit standalone ISO C99 for 1D1V Cheng-Knorr `VlasovPoisson1D`."""
     sol = adapter.solver
     nx, nv = int(sol.nx), int(sol.nv)
@@ -587,6 +595,7 @@ def emit_vlasov_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = Fals
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#pragma STDC FP_CONTRACT OFF
 
 #define NX {nx}
 #define NV {nv}
@@ -696,7 +705,9 @@ int main(void) {{
     return "vlasov-cheng-knorr-c99", code, nx, nv, steps
 
 
-def emit_acoustic_3d_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) -> tuple[str, str, int, int, int]:
+def emit_acoustic_3d_c(
+    adapter: Any, dt: float, stop_t: float, *, openmp: bool = False
+) -> tuple[str, str, int, int, int]:
     """Emit standalone ISO C99 for 3D FDTD `AcousticWave3D`."""
     sol = adapter.solver
     nx, ny, nz = int(sol.nx), int(sol.ny), int(sol.nz)
@@ -816,7 +827,9 @@ int main(void) {{
     return "acoustic-3d-fdtd-c99", code, nx, ny, steps
 
 
-def emit_maxwell_3d_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) -> tuple[str, str, int, int, int]:
+def emit_maxwell_3d_c(
+    adapter: Any, dt: float, stop_t: float, *, openmp: bool = False
+) -> tuple[str, str, int, int, int]:
     """Emit standalone ISO C99 for 3D Yee `MaxwellFDTD3D` + Drude dispersion + 3D PEC mask."""
     sol = adapter.solver
     nx, ny, nz = int(sol.nx), int(sol.ny), int(sol.nz)
@@ -949,7 +962,9 @@ int main(void) {{
     return "maxwell-3d-yee-c99", code, nx, ny, steps
 
 
-def emit_bridge_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) -> tuple[str, str, int, int, int]:
+def emit_bridge_c(
+    adapter: Any, dt: float, stop_t: float, *, openmp: bool = False
+) -> tuple[str, str, int, int, int]:
     """Emit standalone ISO C99 for Discrete <-> Continuous `bridge` adapters (`spring_wave` + `gas_fluid` + `charge_pic`)."""
     bkind = str(getattr(adapter, "bridge_kind", "spring_wave"))
     sol = adapter.solver
