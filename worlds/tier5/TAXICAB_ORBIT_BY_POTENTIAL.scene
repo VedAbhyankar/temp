@@ -1,26 +1,61 @@
 scene "A taxicab orbit, its force a potential's gradient"
-  description "The same moon in taxicab space, its force -grad of -G M m / (|dx| + |dy|): energy is kept, but the force leaves the line to the planet and the angular momentum swings between 21.5 and 36.7 kg m^2/s over its saved 73 s run."
-  follow Moon
+  description "Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.13 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
   view plane
-  saved orbit
+  no_evidence "first-principles multi-entity general-solver conversion"
 
 tier 5
-
-metric manhattan
-
 axes 2
-step 0.005 s
-integrator velocity_verlet
+planet none
 gravitation on
-formulation gravitation potential
+step 0.08 s
 
-body Planet
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1000000000000.0 kg
-body Moon
-  place (6.0 m, 8.0 m)
-  velocity (-2.06677 m/s, 1.55008 m/s)
-  mass 1.0 kg
+let mA = 1.200e+11 kg
+let mB = 7.658e+10 kg
+let m_orb = 1.179e+09 kg
 
-stop at 16.0 s
+body BinaryA
+  mass mA
+  place (-1.42 m, 0.0 m)
+  velocity (0.0 m/s, -0.85 m/s)
+
+body BinaryB
+  mass mB
+  place (1.73 m, 0.0 m)
+  velocity (0.0 m/s, 1.04 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.66 m, 3.33 m)
+  velocity (0.47 m/s, 2.22 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.82 m, 0.40 m)
+  velocity (-0.18 m/s, -1.84 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.15 m, 4.22 m)
+  velocity (-1.69 m/s, 0.21 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.21 m, -4.26 m)
+  velocity (1.56 m/s, -0.01 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.52 m, 2.92 m)
+  velocity (-1.28 m/s, 1.36 m/s)
+
+bend A5.3 3 at 0.13 s
+
+watch escape_1: Orb1.y reaches 3.82 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

@@ -1,26 +1,44 @@
 scene "A ball bounces back to its height"
-  description "A 0.5 kg ball dropped from 1 m onto a floor on the Earth with e = 1 rises back to 1 m after every bounce: the floor's push gives back the speed it met."
-  follow Ball
-  view plane
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 7
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.0002 s
-planet earth
-collisions contact
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 4
+  refine_passes 1
+  fraction 0.170
+  diffusivity 1.035
+  source_strength 12.82
+  length 1.300
+  hole_radius 0.175
 
-static Floor
-  shape box 4.0 m by 1.0 m
-  place (0.0 m, -0.5 m)
-body Ball
-  shape disc 0.1 m
-  place (0.0 m, 1.1 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 0.5 kg
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 346.2
+  length 1.300
+  amplitude 1.239
+  boundary rigid
 
-restitution 1.0
+microphone Mic
+  target Cavity
+  x 0.936
+  y 0.702
+  sample_rate 44100
 
-watch w1: Ball.v.y reaches 0.0 m/s
-
-stop at 2.3 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

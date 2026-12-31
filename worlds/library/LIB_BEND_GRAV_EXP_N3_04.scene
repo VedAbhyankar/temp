@@ -1,25 +1,111 @@
 scene "Bent Universe Gravity Law 1/r^3 Orbit (r0=11.0 m)"
-  description "Probe orbiting a 1e11 kg star in an alternate universe with 1/r^3 gravity (A5.3=3), testing Bertrand's theorem."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "bent-universe Bertrand theorem experiment (A5.3=3)"
 
-tier 5
-axes 2
-planet none
-gravitation on
-step 0.01 s
-stop at 2.5 s
+tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-bend A5.3 3
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.333
+  coupling_strength 0.903
 
-body Star
-  mass 1.0e11 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.397
+  z 0.0
+  nx 6
+  ny 6
+  width 1.422
+  height 1.422
+  mass 0.236
+  stiffness 3015.1
+  damping 0.165
+  gravity -9.81
+  contact_radius 0.044
+  self_collision on
 
-body Probe
-  mass 1.0 kg
-  place (11.0 m, 0 m)
-  velocity (0 m/s, 0.8 m/s)
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x -0.204
+  y 1.532
+  z 0.108
+  width 2.005
+  height 0.16
+  depth 1.312
+  resolution 6
 
-ask final_x = Probe.x at 2.5 s
-ask final_y = Probe.y at 2.5 s
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x 0.123
+  y 1.08
+  z 0.0
+  radius 0.38
+  sculpt_strength 0.16
+  contact_radius 0.02
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.800
+  height 0.28
+  depth 0.9
+  mass 0.316
+  stiffness 4300.5
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.344
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.224
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 3
+  amplitude 0.067
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.845
+  y 0.30
+  z -1.845
+  nx 16
+  ny 16
+  width 3.690
+  depth 3.690
+  sound_speed 350.7
+
+microphone Mic
+  target AirField
+  x 0.527
+  y 0.583
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

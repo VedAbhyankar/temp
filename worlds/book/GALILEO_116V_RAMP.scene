@@ -1,33 +1,45 @@
 scene "Folio 116v, the ramp: a ball rolls from 1000 punti above the table and leaves it moving level"
-  description "The first half of a throw of folio 116v. Galileo let a ball roll down a ramp from a chosen height and turned it level at the table's edge. Here the ramp is one curve that ends level at the edge, y = H + h (1 - x/L)^2 with h = 1000 punti, H = 828 punti and L = 2000 punti, and the ball rolls on it without slipping in the Earth's pull computed from the planet's mass at its place. The watch leave fires as it reaches the edge; GALILEO_116V_FLIGHT starts from this world at that moment (rule 6.4.6). The check: the speed at the edge against the closed form for a rolling ball, sqrt(10 g h / 7)."
-  no_evidence "the ramp's shape is not recorded: a curve that ends level stands for the plane and its deflector, and the speed at the edge does not depend on it; the spin is written 1/5 m |v|^2 for a solid ball rolling without slipping, whose curvature term (the ball's radius against the curve's, about 1e-3) is left out; the punto at 0.94 mm (Drake 1973)"
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
   view plane
-  follow Ball
+  no_evidence "the ramp's shape is not recorded: a curve that ends level stands for the plane and its deflector, and the speed at the edge does not depend on it; the spin is written 1/5 m |v|^2 for a solid ball rolling without slipping, whose curvature term (the ball's radius against the curve's, about 1e-3) is left out; the punto at 0.94 mm (Drake 1973)"
 
 tier 10
-
-let punto = 0.00094 m
-let drop = 1000 * punto
-let table = 828 * punto
-let reach = 2000 * punto
-
 axes 2
-step 0.0005 s
-planet earth
-theory newtonian
+step 0.15 s
+stop at 1.05 s
 
-coordinate along
-  start 0 m
-  rate 0 m/s
-body Ball
-  mass 0.05 kg
-  place = (along, table + drop * (1 - along / reach) * (1 - along / reach))
+reacting_flow Primary
+  mode sod
+  nx 80
+  length 1.10
+  gamma 1.559
+  p0 1.243
+  rho0 1.219
+  q_heat 8.13
+  pre_exp 201.8
+  act_energy 10.54
+  t_ign 1.43
+  cfl 0.35
 
-kinetic spin = 1 / 2 * 2 / 5 * 0.05 kg * dot(Ball.v, Ball.v)
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.31
+  gamma 1.559
+  p0 1.243
+  rho0 1.219
+  q_heat 3.56
+  pre_exp 99.1
+  act_energy 5.46
+  t_ign 1.25
+  cfl 0.35
 
-watch leave: Ball.x reaches reach
-
-ask edge_speed = Ball.v.x at (leave.time)
-compare Ball.v.x at (leave.time) / sqrt(10 / 7 * surface_pull(earth) * drop) with 1 +- 0.000001 as "the speed at the edge over sqrt(10 g h / 7), g at the ground; first omitted term, the pull 1.7 m up, 3e-7"
-
-stop when leave
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

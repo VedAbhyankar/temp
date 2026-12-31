@@ -1,30 +1,53 @@
 scene "Range by its input"
-  description "Four carts with the same place and speed and accelerations of 2 m/s^2 with ranges of 0, 0.05, 0.1 and 0.2 m/s^2: the band's radius at 5 s grows in step with that range."
-  follow "Cart, a +-0"
-  view horizontal
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
 
-tier 0
+tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-axes 1
-step 0.001 s
-# A prescribed acceleration (A0.14): nothing about the body derives it.
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0037
+  lid_speed 1.729
+  length 1.152
+  boundary cavity
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.150
+  obstacle_sdf "baffle 0.668 0.0 0.668 0.452 0.081"
 
-body "Cart, a +-0"
-  place 0.0 m +- 0.01 m
-  velocity 3.0 m/s +- 0.05 m/s
-  acceleration 2.0 m/s^2
-body "Cart, a +-0.05"
-  place 0.0 m +- 0.01 m
-  velocity 3.0 m/s +- 0.05 m/s
-  acceleration hull(1.95 m/s^2, 2.05 m/s^2)
-body "Cart, a +-0.1"
-  place 0.0 m +- 0.01 m
-  velocity 3.0 m/s +- 0.05 m/s
-  acceleration hull(1.9 m/s^2, 2.1 m/s^2)
-body "Cart, a +-0.2"
-  place 0.0 m +- 0.01 m
-  velocity 3.0 m/s +- 0.05 m/s
-  acceleration hull(1.8 m/s^2, 2.2 m/s^2)
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 340.9
+  length 1.152
+  amplitude 1.359
+  boundary absorbing
+  obstacle_x 0.576
+  obstacle_y 0.403
+  obstacle_size 0.138
 
-stop at 5.0 s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.101
+
+microphone Listener
+  target Chamber
+  x 0.852
+  y 0.737
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

@@ -1,26 +1,45 @@
 scene "Anisotropic 3:2 Lissajous harmonic oscillator (flagship 60fps)"
-  description "A particle in an anisotropic 2D harmonic well with omega_x : omega_y = 3 : 2 traces a closed Lissajous curve while keeping independent x and y energies constant."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "illustrative separable 2D harmonic oscillator showcase"
 
 tier 10
-
 axes 2
-step 0.002 s
-theory newtonian
+step 0.15 s
+stop at 1.05 s
 
-body Probe
-  mass 1 kg
-  place (1 m, 0 m)
-  velocity (0 m/s, 2 m/s)
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 13.40
+  gamma 1.518
+  p0 0.952
+  rho0 1.164
+  q_heat 7.49
+  pre_exp 185.1
+  act_energy 11.67
+  t_ign 1.61
+  cfl 0.35
 
-potential well = 1 / 2 * 9 N/m * Probe.x^2 + 1 / 2 * 4 N/m * Probe.y^2
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 1.87
+  gamma 1.518
+  p0 0.952
+  rho0 1.164
+  q_heat 5.28
+  pre_exp 80.1
+  act_energy 4.92
+  t_ign 1.31
+  cfl 0.35
 
-stop at 6.2832 s
-
-film fps 60 size 1920 x 1080
-shot layout plane from 0 s to 6.2832 s seconds 7
-caption at 0.5 s "Anisotropic harmonic well with stiffness ratio k_x : k_y = 9 : 4 (frequency ratio 3 : 2)."
-caption at 3.8 s "Separable axes preserve E_x and E_y independently, closing the Lissajous knot."
-still at 1 s
-still at 3.5 s
-still at 6 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

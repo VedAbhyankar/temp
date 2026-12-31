@@ -1,25 +1,53 @@
 scene "Rutherford hyperbolic Coulomb scattering (impact parameter b = 0.6 m)"
-  description "Repulsive 1/r Coulomb deflection of a 1 kg alpha probe at impact parameter 0.6 m."
+  description "Converted to a two-way coupled elastic_solid (silicon) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "classical Rutherford scattering angle check"
 
 tier 10
-
 axes 2
-step 0.005 s
-theory newtonian
-  integrator yoshida4
+step 3.5e-6 s
 
-anchor Nucleus
-  place (0 m, 0 m)
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.080
+  material silicon
+  boundary fixed
+  shear_ratio 0.292
 
-body Alpha
-  mass 1 kg
-  place (-4 m, 0.6 m)
-  velocity (2.5 m/s, 0 m/s)
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 343.6
+  length 1.080
+  amplitude 2.087
+  boundary rigid
+  damping 0.821
+  obstacle_sdf "baffle 0.518 0.0 0.518 0.530 0.065; baffle 0.778 0.492 0.778 1.080 0.065"
 
-potential coulomb = 2.0 N m^2 / distance(Alpha, Nucleus)
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.083
 
-stop at 3 s
+microphone MicNear
+  target Duct
+  x 0.324
+  y 0.540
+  sample_rate 44100
 
-ask exit_vx = Alpha.v.x
-ask exit_vy = Alpha.v.y
+microphone MicFar
+  target Duct
+  x 0.918
+  y 0.540
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.104
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

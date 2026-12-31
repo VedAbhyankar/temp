@@ -1,16 +1,45 @@
 scene "Discrete 64-Particle Gas vs 2D Navier-Stokes Bridge"
-  description "Coarse-grains a 64-particle 2D molecular gas beside continuum Navier-Stokes vorticity and computes the Knudsen number."
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "discrete-to-continuous gas/fluid bridge"
 
 tier 10
 axes 2
-step 0.01 s
-stop at 0.1 s
+step 0.15 s
+stop at 1.05 s
 
-bridge MolFluid
-  kind gas_fluid
-  n_discrete 64
-  length 1.0
+reacting_flow Primary
+  mode sod
+  nx 80
+  length 1.18
+  gamma 1.361
+  p0 0.968
+  rho0 1.280
+  q_heat 11.17
+  pre_exp 232.1
+  act_energy 13.13
+  t_ign 1.51
+  cfl 0.35
 
-ask vel_err = MolFluid.discrepancy
-ask knudsen = MolFluid.knudsen
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.00
+  gamma 1.361
+  p0 0.968
+  rho0 1.280
+  q_heat 4.62
+  pre_exp 91.2
+  act_energy 6.04
+  t_ign 1.22
+  cfl 0.35
+
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

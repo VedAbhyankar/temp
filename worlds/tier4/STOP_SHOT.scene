@@ -1,27 +1,44 @@
 scene "The stop shot"
-  description "A 0.17 kg billiard ball at 2 m/s strikes an identical ball at rest head on: it stops dead, and the other leaves at 2 m/s, momentum and kinetic energy both kept."
-  follow "Cue ball"
-  view plane
-  strobe 0.05 s
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 4
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.0001 s
-collisions elastic
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.192
+  diffusivity 0.816
+  source_strength 9.97
+  length 1.311
+  hole_radius 0.187
 
-body "Cue ball"
-  place (0.0 m, 0.0 m)
-  velocity (2.0 m/s, 0.0 m/s)
-  mass 0.17 kg
-  radius 0.0285 m
-body "Object ball"
-  place (0.5 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 0.17 kg
-  radius 0.0285 m
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 332.8
+  length 1.311
+  amplitude 1.102
+  boundary rigid
 
-watch w1: "Cue ball" meets "Object ball" on x
-watch w2: "Object ball".x reaches 1.0 m
+microphone Mic
+  target Cavity
+  x 0.944
+  y 0.708
+  sample_rate 44100
 
-stop at 0.5 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

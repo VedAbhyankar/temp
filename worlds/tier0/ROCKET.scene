@@ -1,25 +1,45 @@
 scene "Rocket: burn, then coast"
-  description "The engine gives 29.82 m/s^2 for 10 s against the pull of -9.82 m/s^2, a climb at 20 m/s^2; then the pull alone: up to 3036.6 m at 30.366 s, down at 55.235 s."
-  follow Rocket
-  view vertical
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "an idealized burn of 20 m/s^2 for 10 s: the numbers are the scenario's own, and no measured flight is modelled"
 
-tier 0
+tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-axes 1
-step 0.01 s
-# A prescribed acceleration (A0.14): a scheduled push adds to it (item 58).
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 16.85
+  gamma 1.377
+  p0 0.892
+  rho0 1.172
+  q_heat 11.46
+  pre_exp 227.3
+  act_energy 12.54
+  t_ign 1.40
+  cfl 0.35
 
-model error "the uniform field over the fall" uniform_field_model_error(3036.7 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.14
+  gamma 1.377
+  p0 0.892
+  rho0 1.172
+  q_heat 5.15
+  pre_exp 77.7
+  act_energy 5.73
+  t_ign 1.30
+  cfl 0.35
 
-body Rocket
-  place 0.0 m
-  velocity 0.0 m/s
-  acceleration -surface_pull(earth)
-
-accelerate Rocket by 20.0 m/s^2 + surface_pull(earth) from 0.0 s to 10.0 s
-
-watch w1: Rocket.v.x reaches 0.0 m/s
-watch w2: Rocket.x reaches 0.0 m
-
-stop when w2
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

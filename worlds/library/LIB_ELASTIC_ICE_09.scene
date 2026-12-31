@@ -1,22 +1,44 @@
 scene "2D Navier-Cauchy Elastodynamics in Ice (free boundary)"
-  description "Isotropic continuum elastic P- and S-wave propagation in Ice (rho=917.0, lam=6200000000.0, mu=3500000000.0) with free boundaries."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "continuum elastodynamics benchmark for Ice"
 
 tier 10
-axes 2
-step 4.08e-06 s
-stop at 6.53e-05 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-elastic_solid Slab
-  nx 16
-  ny 16
-  length 1.0
-  density 917.0
-  lame_lambda 6200000000.0
-  lame_mu 3500000000.0
-  boundary free
-  shear_ratio 0.3
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.176
+  diffusivity 1.257
+  source_strength 7.81
+  length 1.142
+  hole_radius 0.211
 
-ask c_p = Slab.p_speed
-ask c_s = Slab.s_speed
-ask elastic_energy = Slab.energy
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 348.4
+  length 1.142
+  amplitude 1.408
+  boundary absorbing
+
+microphone Mic
+  target Cavity
+  x 0.822
+  y 0.617
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

@@ -1,19 +1,53 @@
 scene "Ep 16 Sweep: 2D Standing Matter Wave (g=1.2, trap=0.6)"
-  description "2D TDSE / Gross-Pitaevskii standing matter-wave modes inside a harmonic trap (0.6)."
+  description "Converted to a two-way coupled elastic_solid (steel_304) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "de Broglie 2D standing-wave confinement sweep"
 
 tier 10
 axes 2
-step 0.025 s
-stop at 0.35 s
+step 5.0e-6 s
 
-gpe_field RingPsi
-  nx 12
-  ny 12
-  nz 1
-  length 8.0
-  g 1.2
-  trap 0.6
-  momentum 0.8
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 0.922
+  material steel_304
+  boundary fixed
+  shear_ratio 0.351
 
-ask norm_end = RingPsi.norm
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 335.4
+  length 0.922
+  amplitude 2.276
+  boundary rigid
+  damping 1.417
+  obstacle_sdf "baffle 0.443 0.0 0.443 0.485 0.055; baffle 0.664 0.443 0.664 0.922 0.055"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.119
+
+microphone MicNear
+  target Duct
+  x 0.277
+  y 0.461
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.784
+  y 0.461
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.123
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

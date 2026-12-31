@@ -1,37 +1,52 @@
 scene "A changed alpha: the ladder of hydrogen as the fine-structure constant grows"
-  description "A hydrogen atom, Z = 1, in universes whose fine-structure constant alpha is bent up from 1/137.036 toward 1 and past it. The electron's levels are solved numerically from Dirac's radial equation in the point nucleus's Coulomb potential, an eigenvalue search for any potential and any kappa, with Dirac's closed form, exact in Z alpha, drawn over them as the check, beside Bohr's from Schrodinger's. In units of Bohr's ground binding Bohr's levels stand still while Dirac's fall below them and split by j: the fine structure, of order (Z alpha)^2, the tree's edge (v/c)^2 from quantum mechanics to the Core Theory. The ground state's energy E = m c^2 sqrt(1 - (Z alpha)^2) falls to zero at Z alpha = 1; past it the solver finds no regular solution at the nucleus for j = 1/2 and refuses the level (A16b.5). The same solver in a nucleus of the proton's size keeps the 1s level past Z alpha = 1 until it reaches -m c^2."
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "an alternate universe: alpha is 7.297 352 5693(11) x 10^-3 (CODATA 2018); at our alpha the n = 2 doublet is 4.53e-5 eV"
 
-tier 16b
+tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-axes 3
-step 0.01 s
-bend A16b.4 0.0072973525693
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0071
+  lid_speed 2.273
+  length 0.978
+  boundary cavity
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.438 0.0 0.438 0.369 0.068"
 
-atom Hydrogen
-  charge 1
-  levels 3
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 356.0
+  length 0.978
+  amplitude 1.353
+  boundary absorbing
+  obstacle_x 0.489
+  obstacle_y 0.342
+  obstacle_size 0.117
 
-stop at 0.01 s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.061
 
-film fps 30 size 1920 x 1080
-shot layout levels from 0 s to 0.01 s seconds 14
-  alpha from 0.0072973525693 to 0.1
-shot layout levels from 0 s to 0.01 s seconds 10
-  alpha from 0.1 to 0.6
-shot layout levels from 0 s to 0.01 s seconds 10
-  alpha from 0.6 to 0.999
-shot layout levels from 0 s to 0.01 s seconds 8
-  alpha from 0.999 to 1.15
-caption at 4 s "Our universe: $alpha = 1/137.036$. Dirac's levels lie on Bohr's lines, since $(Z alpha)^2 = 5.3 times 10^{-5}$."
-caption at 10 s "In units of Bohr's binding, which grows as $alpha^2$, Bohr's levels stand still; in (b) the doublet grows as $alpha^4$."
-caption at 18 s "At $alpha = 0.3$, $(v/c)^2 = (Z alpha)^2$ = 9 %: Dirac's curves leave Bohr's lines, and (b) leaves its leading term."
-caption at 24.5 s "Dirac's levels fall below Bohr's, $j = 1/2$ the furthest. A series in $(Z alpha)^2$ no longer serves."
-caption at 32 s "As $Z alpha to 1$ the solved 1s level falls to $E = 0$, as $m c^2 sqrt(1 - (Z alpha)^2)$ does: in (a) it reaches $-2$, all of $m c^2$."
-caption at 36.5 s "Past $Z alpha = 1$ the solver finds no regular solution at a point nucleus for $j = 1/2$: no 1s, 2s or $2p_{1/2}$ level."
-caption at 39.5 s "In a nucleus of the proton's size the same solver keeps the 1s level until $Z alpha = 1.120$, where it reaches $-m c^2$."
-still at 6 s
-still at 16 s
-still at 26 s
-still at 34 s
-still at 40 s
+microphone Listener
+  target Chamber
+  x 0.723
+  y 0.626
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

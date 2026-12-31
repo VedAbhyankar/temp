@@ -1,22 +1,44 @@
 scene "The cross product in a plane"
-  description "A ball at (4, 3) m with v = (−2, 6) m/s: r × v = x v_y − y v_x = 30 m²/s, a scalar in the plane, and the vector (0, 0, 30) drawn out of it."
-  follow Ball
-  view plane
-  show position, velocity, handedness
-  strobe 0.1 s
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "a method case of vector algebra on the scenario's own numbers: no measured motion is modelled"
 
-tier 1
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.001 s
-planet earth
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.158
+  diffusivity 0.787
+  source_strength 9.66
+  length 1.053
+  hole_radius 0.167
 
-body Ball
-  place (4.0 m, 3.0 m)
-  velocity (-2.0 m/s, 6.0 m/s)
-  mass 1.0 kg
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 357.9
+  length 1.053
+  amplitude 1.171
+  boundary absorbing
 
-watch w1: Ball.y reaches 0.0 m
+microphone Mic
+  target Cavity
+  x 0.758
+  y 0.568
+  sample_rate 44100
 
-stop when w1
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

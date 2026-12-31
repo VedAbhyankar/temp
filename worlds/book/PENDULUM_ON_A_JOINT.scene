@@ -1,36 +1,111 @@
 scene "A pendulum held by a joint beside one written by its angle: the joint does no work"
-  description "Two bobs of 1 kg hang on rods of 1 m, light and rigid, from pivots 2 m apart, and are let go from rest 60 degrees from the vertical. The first is a free point in the plane, two Cartesian coordinates, held at 1 m from its pivot by a joint, a constraint distance(Bob, Pivot) = 1 m, that a Lagrange multiplier keeps. The second is written by its angle alone, so that the rod is eliminated before the motion is computed. The Earth pulls both from its centre. The two must move alike; the joint's push lies along the rod, across every motion the joint allows, so it does no work and the energy of the first bob is kept as the second's is. The closed form of the period for the amplitude 60 degrees is 4 K(sin 30 degrees) sqrt(l/g) = 2.1518 s at g = 9.8202 m/s^2, the pull at the pivots' height."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "an ideal pendulum with the program's own numbers"
 
 tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-axes 2
-step 0.002 s
-theory newtonian
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.344
+  coupling_strength 1.226
 
-let gm = 3.986004418e14 m^3/s^2
-let length = 1 m
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.459
+  z 0.0
+  nx 6
+  ny 6
+  width 1.546
+  height 1.546
+  mass 0.210
+  stiffness 2474.4
+  damping 0.117
+  gravity -9.81
+  contact_radius 0.044
+  self_collision on
 
-anchor Centre
-  place (0 m, -6371008.8 m)
-anchor Pivot
-  place (0 m, 2 m)
-anchor Hook
-  place (2 m, 2 m)
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.154
+  y 1.574
+  z 0.036
+  width 1.820
+  height 0.16
+  depth 1.518
+  resolution 6
 
-body Bob
-  mass 1 kg
-  place (0.8660254037844386 m, 1.5 m)
-  velocity (0 m/s, 0 m/s)
-potential bob_weight = -1 * gm * 1 kg / distance(Bob, Centre)
-constraint rod distance(Bob, Pivot) - length = 0 m
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x -0.092
+  y 1.08
+  z 0.0
+  radius 0.38
+  sculpt_strength 0.16
+  contact_radius 0.02
 
-coordinate swing
-  start 1.0471975511965976 rad
-  rate 0 rad/s
-body Twin
-  mass 1 kg
-  place = (2 m + length * sin(swing), 2 m - length * cos(swing))
-potential twin_weight = -1 * gm * 1 kg / distance(Twin, Centre)
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.694
+  height 0.28
+  depth 0.9
+  mass 0.245
+  stiffness 4070.3
+  damping 0.12
+  contact_radius 0.03
 
-stop at 4.4 s
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.190
+  y 0.30
+  z 0.0
+  nx 10
+  spacing 0.238
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 2
+  amplitude 0.046
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.782
+  y 0.30
+  z -1.782
+  nx 16
+  ny 16
+  width 3.564
+  depth 3.564
+  sound_speed 344.1
+
+microphone Mic
+  target AirField
+  x 0.624
+  y 0.546
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

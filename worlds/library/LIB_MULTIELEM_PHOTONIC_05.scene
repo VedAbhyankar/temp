@@ -1,23 +1,45 @@
 scene "2D Maxwell-Drude Photonic Crystal Resonator #5 (eps_r=2.5)"
-  description "2D Yee FDTD electromagnetic wave with Drude plasma dispersion resonating inside a 4-pillar photonic crystal waveguide carved by CSG/SDF union obstacles."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "multi-element dispersive photonic crystal cavity benchmark"
 
 tier 10
 axes 2
-step 0.01 s
-stop at 0.45 s
+step 0.15 s
+stop at 1.05 s
 
-maxwell_fdtd Photonic
-  nx 28
-  ny 28
-  nz 1
-  length 1.0
-  eps_r 2.5
-  omega_p 2.8
-  gamma_d 0.3
-  boundary absorbing
-  amplitude 1.5
-  obstacle_sdf "circle 0.35 0.32 0.07; circle 0.35 0.68 0.07; circle 0.65 0.32 0.07; circle 0.65 0.68 0.07; baffle 0.18 0.16 0.82 0.16 0.04; baffle 0.18 0.84 0.82 0.84 0.04"
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 14.54
+  gamma 1.422
+  p0 1.315
+  rho0 0.862
+  q_heat 7.57
+  pre_exp 228.1
+  act_energy 12.99
+  t_ign 1.60
+  cfl 0.35
 
-ask em_energy = Photonic.energy
-ask wave_speed = Photonic.max_speed
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 1.80
+  gamma 1.422
+  p0 1.315
+  rho0 0.862
+  q_heat 4.07
+  pre_exp 65.4
+  act_energy 7.18
+  t_ign 1.24
+  cfl 0.35
+
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

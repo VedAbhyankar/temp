@@ -1,23 +1,111 @@
 scene "Special-relativistic boost in a bent c = 20 m/s universe"
-  description "Bending c down to 20 m/s (bend A13.25) shows macroscopic Lorentz momentum saturation under a constant 15 N push."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown sculpted_ridge, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "counterfactual slow-light special relativity benchmark"
 
-tier 13b
+tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-bend A13.25 20 m/s
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.405
+  coupling_strength 1.154
 
-axes 2
-step 0.01 s
-theory special
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.461
+  z 0.0
+  nx 6
+  ny 6
+  width 1.585
+  height 1.585
+  mass 0.141
+  stiffness 3084.2
+  damping 0.163
+  gravity -9.81
+  contact_radius 0.045
+  self_collision on
 
-body Ship
-  mass 1 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x 0.051
+  y 1.611
+  z -0.142
+  radius 0.393
+  sculpt_strength 0.237
+  contact_radius 0.02
 
-potential thrust = dot((-15 N, 0 N), Ship)
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.12
+  z 0.0
+  width 1.922
+  height 0.16
+  depth 1.407
+  resolution 6
 
-stop at 6 s
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.584
+  height 0.28
+  depth 0.9
+  mass 0.218
+  stiffness 3738.4
+  damping 0.12
+  contact_radius 0.03
 
-ask final_speed = sqrt(Ship.v.x^2 + Ship.v.y^2)
-ask exact_speed = (15 N * 6 s / 1 kg) / sqrt(1 + (15 * 6 / 20)^2)
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.169
+  y 0.30
+  z 0.0
+  nx 10
+  spacing 0.234
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 2
+  amplitude 0.047
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.716
+  y 0.30
+  z -1.716
+  nx 16
+  ny 16
+  width 3.433
+  depth 3.433
+  sound_speed 344.1
+
+microphone Mic
+  target AirField
+  x 0.636
+  y 0.398
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

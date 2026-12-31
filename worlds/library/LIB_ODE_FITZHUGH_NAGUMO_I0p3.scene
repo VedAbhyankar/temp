@@ -1,26 +1,44 @@
 scene "FitzHugh-Nagumo excitable neuron spike train (I_ext = 0.3)"
-  description "Two-variable excitable membrane potential model driven by external current I = 0.3."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "FitzHugh-Nagumo neurodynamics benchmark"
 
-tier 19
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-let I_ext = 0.3
-let a_n = 0.7
-let b_n = 0.8
-let tau_n = 12.5
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.196
+  diffusivity 1.520
+  source_strength 8.86
+  length 1.286
+  hole_radius 0.199
 
-variable t_ms
-  start 0
-  end 60
-variable v
-  start -1
-variable w
-  start -0.5
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 333.7
+  length 1.286
+  amplitude 1.187
+  boundary rigid
 
-equation dv v.t_ms = v - v^3 / 3 - w + I_ext
-equation dw w.t_ms = (v + a_n - b_n * w) / tau_n
+microphone Mic
+  target Cavity
+  x 0.926
+  y 0.694
+  sample_rate 44100
 
-stop at 1 s
-
-ask v_end = v.value
-ask w_end = w.value
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

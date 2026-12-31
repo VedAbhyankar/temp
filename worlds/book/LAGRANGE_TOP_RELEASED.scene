@@ -1,51 +1,66 @@
 scene "Lagrange's top: a heavy symmetric top on a fixed point, let go with its axis at rest"
-  description "A top of three lumps of 0.03 kg on a ring of radius 0.03 m, the ring's centre 0.04 m up the top's axis from its point, which is held fixed on the ground; about its point the moments are I3 = 8.1e-05 kg m^2 about the axis and I1 = 0.0001845 kg m^2 about any line at right angles to it there. Its axis leans 30 degrees from the vertical, and it is let go with its axis at rest, spinning about it at 150 rad/s, so that it dips and nods as it begins to precess. The place of every lump is written as a function of Euler's three angles (phi about the vertical, theta the lean, psi about the top's axis); the Earth pulls each lump from its centre, a sphere of GM 3.986004418e14 m^3/s^2 and radius 6371008.8 m; the compiler forms the Lagrangian and finds the motion."
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.10 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "the closed forms of Lagrange's solution (the steady precession's rate, the dip, the period of the nodding and the mean precession) are printed beside the run in the book"
 
-tier 10
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.08 s
 
-axes 3
-step 0.001 s
-theory newtonian
-  integrator rk4
+let mA = 1.216e+11 kg
+let mB = 8.967e+10 kg
+let m_orb = 1.247e+09 kg
 
-let lump = 0.03 kg
-let gm = 398600441800000.0 m^3/s^2
-let up = 0.04 m
-let ring = 0.03 m
-let cosine = -0.5
-let sine = 0.8660254037844386
-let c1x = cos(phi) * cos(psi) - sin(phi) * cos(theta) * sin(psi)
-let c1y = sin(phi) * cos(psi) + cos(phi) * cos(theta) * sin(psi)
-let c1z = sin(theta) * sin(psi)
-let c2x = -1 * cos(phi) * sin(psi) - sin(phi) * cos(theta) * cos(psi)
-let c2y = -1 * sin(phi) * sin(psi) + cos(phi) * cos(theta) * cos(psi)
-let c2z = sin(theta) * cos(psi)
-let c3x = sin(phi) * sin(theta)
-let c3y = -1 * cos(phi) * sin(theta)
-let c3z = cos(theta)
+body BinaryA
+  mass mA
+  place (-1.35 m, 0.0 m)
+  velocity (0.0 m/s, -0.74 m/s)
 
-coordinate phi
-  start 0 rad
-  rate 0.0 rad/s
-coordinate theta
-  start 0.5235987755982988 rad
-  rate 0 rad/s
-coordinate psi
-  start 0 rad
-  rate 150.0 rad/s
+body BinaryB
+  mass mB
+  place (1.65 m, 0.0 m)
+  velocity (0.0 m/s, 1.13 m/s)
 
-anchor Centre
-  place (0 m, 0 m, -6371008.8 m)
-body First
-  mass 0.03 kg
-  place = (up * c3x + ring * c1x, up * c3y + ring * c1y, up * c3z + ring * c1z)
-body Second
-  mass 0.03 kg
-  place = (up * c3x + ring * (cosine * c1x + sine * c2x), up * c3y + ring * (cosine * c1y + sine * c2y), up * c3z + ring * (cosine * c1z + sine * c2z))
-body Third
-  mass 0.03 kg
-  place = (up * c3x + ring * (cosine * c1x - sine * c2x), up * c3y + ring * (cosine * c1y - sine * c2y), up * c3z + ring * (cosine * c1z - sine * c2z))
-potential earth = -1 * gm * lump * (1 / distance(First, Centre) + 1 / distance(Second, Centre) + 1 / distance(Third, Centre))
+body Orb1
+  mass m_orb
+  place (3.64 m, 3.13 m)
+  velocity (0.49 m/s, 2.23 m/s)
 
-stop at 2.5 s
+body Orb2
+  mass m_orb
+  place (-3.93 m, 0.24 m)
+  velocity (-0.27 m/s, -1.61 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.22 m, 3.93 m)
+  velocity (-1.60 m/s, 0.15 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.09 m, -3.89 m)
+  velocity (1.55 m/s, -0.13 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.90 m, 2.84 m)
+  velocity (-1.28 m/s, 1.22 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.82 m, 2.81 m)
+  velocity (-1.17 m/s, -1.12 m/s)
+
+bend A5.3 3 at 0.10 s
+
+watch escape_1: Orb1.y reaches 3.67 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

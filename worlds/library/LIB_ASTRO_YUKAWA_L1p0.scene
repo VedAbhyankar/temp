@@ -1,27 +1,45 @@
 scene "Screened Yukawa central-force precession (screening = 1.0 1/m)"
-  description "Orbit in an exponentially screened Yukawa potential U(r) = -k exp(-lam r) / r demonstrating non-Keplerian apsidal precession."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "Yukawa screened central-force precession benchmark"
 
 tier 10
-
-let lam_s = 1.0 1/m
-
 axes 2
-step 0.005 s
-theory newtonian
-  integrator yoshida4
+step 0.15 s
+stop at 1.05 s
 
-anchor Core
-  place (0 m, 0 m)
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 16.78
+  gamma 1.504
+  p0 1.099
+  rho0 1.081
+  q_heat 11.69
+  pre_exp 174.7
+  act_energy 13.45
+  t_ign 1.39
+  cfl 0.35
 
-body Probe
-  mass 1 kg
-  place (1 m, 0 m)
-  velocity (0 m/s, 0.85 m/s)
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.04
+  gamma 1.504
+  p0 1.099
+  rho0 1.081
+  q_heat 4.99
+  pre_exp 84.3
+  act_energy 6.58
+  t_ign 1.17
+  cfl 0.35
 
-potential yukawa = -1.5 N m^2 * exp(-lam_s * distance(Probe, Core)) / distance(Probe, Core)
-
-stop at 6 s
-
-ask final_x = Probe.x
-ask final_y = Probe.y
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

@@ -577,6 +577,17 @@ class _Lowering:
                 "bridge",
                 "microphone",
                 "couple",
+                "mesh_world",
+                "unified_world",
+                "world_entity",
+                "reacting_flow",
+                "adaptive_fem3d",
+                "fluid_box_3d",
+                "reacting_flow_3d",
+                "elasticity_fem3d",
+                "nonlinear_fem3d",
+                "unstructured_cfd_3d",
+                "gpu_compute",
             )
         )
 

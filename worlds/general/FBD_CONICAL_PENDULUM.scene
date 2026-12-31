@@ -1,39 +1,111 @@
 scene "Free-body diagram: 3D conical pendulum in steady circular motion"
-  description "A 1 kg bob on a 1 m light rod sweeps a horizontal circle at constant cone half-angle theta = 30 deg. Vertical equilibrium T cos(theta) = m g and centripetal balance T sin(theta) = m omega^2 L sin(theta) fix exact angular speed omega = sqrt(g / (L cos 30 deg)) = 3.3650 rad/s, keeping theta strictly constant."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_anvil, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "classic 3D conical pendulum FBD problem"
 
 tier 10
-
 axes 3
-step 0.002 s
-theory newtonian
+step 0.02 s
+stop at 0.44 s
 
-let length = 1 m
-let mass_b = 1 kg
-let g_val = surface_pull(earth)
-let theta0 = 30 deg
-let omega_exact = sqrt(g_val / (length * cos(theta0)))
-let tension_exact = mass_b * g_val / cos(theta0)
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.395
+  coupling_strength 0.853
 
-anchor Pivot
-  place (0 m, 0 m, 0 m)
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.422
+  z 0.0
+  nx 6
+  ny 6
+  width 1.571
+  height 1.571
+  mass 0.218
+  stiffness 2443.1
+  damping 0.118
+  gravity -9.81
+  contact_radius 0.041
+  self_collision on
 
-coordinate theta
-  start 0.5235987755982988 rad
-  rate 0 rad/s
+world_entity Anvil
+  world Arena
+  kind cad_anvil
+  x -0.100
+  y 1.669
+  z 0.009
+  radius 0.350
+  height 0.348
+  resolution 6
 
-coordinate phi
-  start 0 rad
-  rate 3.3650412516598583 rad/s
+world_entity BaseFlange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.10
+  z 0.0
+  width 1.908
+  height 0.15
+  depth 1.45
+  resolution 6
 
-body Bob
-  mass 1 kg
-  place = (length * sin(theta) * cos(phi), length * sin(theta) * sin(phi), -1 * length * cos(theta))
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.496
+  height 0.28
+  depth 0.9
+  mass 0.211
+  stiffness 4094.6
+  damping 0.12
+  contact_radius 0.03
 
-potential gravity = mass_b * g_val * Bob.z
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.242
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.207
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 3
+  amplitude 0.070
 
-stop at 2.0 s
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.702
+  y 0.30
+  z -1.702
+  nx 16
+  ny 16
+  width 3.405
+  depth 3.405
+  sound_speed 342.4
 
-ask exact_angular_speed = omega_exact
-ask exact_tension = tension_exact
-ask exact_period = 2 * pi / omega_exact
+microphone Mic
+  target AirField
+  x 0.635
+  y 0.624
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

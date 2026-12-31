@@ -61,6 +61,17 @@ GENERAL_SOLVER_FIELDS = (
     "add_bridge",
     "add_microphone",
     "add_coupling",
+    "add_mesh_world",
+    "add_unified_world",
+    "add_world_entity",
+    "add_reacting_flow",
+    "add_adaptive_fem3d",
+    "add_fluid_box_3d",
+    "add_reacting_flow_3d",
+    "add_elasticity_fem3d",
+    "add_nonlinear_fem3d",
+    "add_unstructured_cfd_3d",
+    "add_gpu_compute",
 )
 _SPAN = re.compile(r"^(.+):(\d+):(\d+)-(\d+)$")
 

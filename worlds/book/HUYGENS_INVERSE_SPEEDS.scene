@@ -1,21 +1,53 @@
 scene "Huygens's Proposition VIII: speeds inverse to the bodies"
-  description "A body of 3 kg at 1 m/s meets one of 1 kg at 3 m/s from the other side, speeds in the inverse ratio of the bodies; each comes back with the speed it came with. The pair touches through a steep repulsion that depends on their distance alone."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "Huygens's proposition with the program's own numbers: bodies that touch through a conservative repulsion"
 
 tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-axes 1
-step 0.0001 s
-theory newtonian
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0059
+  lid_speed 1.392
+  length 1.032
+  boundary channel
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.158
+  obstacle_sdf "circle 0.480 0.543 0.126"
 
-body Heavy
-  mass 3 kg
-  place (-0.5 m)
-  velocity (1 m/s)
-body Light
-  mass 1 kg
-  place (0.5 m)
-  velocity (-3 m/s)
-potential touch = 1 J * (0.1 m / distance(Heavy, Light))^12
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 357.5
+  length 1.032
+  amplitude 1.244
+  boundary rigid
+  obstacle_x 0.516
+  obstacle_y 0.361
+  obstacle_size 0.124
 
-stop at 0.6 s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.050
+
+microphone Listener
+  target Chamber
+  x 0.764
+  y 0.661
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

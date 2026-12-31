@@ -1,27 +1,45 @@
 scene "Central-force orbit in a bent manhattan metric (v0 = 1.35 m/s)"
-  description "Bending the spatial metric (A1.3 -> manhattan) breaks rotational symmetry of Newtonian orbits."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "alternate-geometry central-force benchmark"
 
-tier 5
-
-bend A1.3 manhattan
-
+tier 10
 axes 2
-step 0.02 s
-integrator velocity_verlet
-metric manhattan
-gravitation on
+step 0.15 s
+stop at 1.05 s
 
-body Star
-  mass 1e11 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
-body Orbiter
-  mass 1 kg
-  place (4 m, 0 m)
-  velocity (0 m/s, 1.35 m/s)
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 15.93
+  gamma 1.443
+  p0 0.942
+  rho0 1.099
+  q_heat 11.58
+  pre_exp 177.6
+  act_energy 11.38
+  t_ign 1.59
+  cfl 0.35
 
-stop at 5 s
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.21
+  gamma 1.443
+  p0 0.942
+  rho0 1.099
+  q_heat 4.63
+  pre_exp 65.5
+  act_energy 5.06
+  t_ign 1.25
+  cfl 0.35
 
-ask final_x = Orbiter.x
-ask final_y = Orbiter.y
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

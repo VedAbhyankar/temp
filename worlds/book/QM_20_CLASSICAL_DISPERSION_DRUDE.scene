@@ -1,22 +1,45 @@
 scene "Ep 20: Classical Optical Dispersion in a Drude Plasma Medium"
-  description "2D Maxwell FDTD wave interacting with a dispersive Drude medium characterized by plasma frequency omega_p and damping gamma_d."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "2D Maxwell FDTD dispersive Drude optical medium benchmark"
 
 tier 10
 axes 2
-step 0.02 s
-stop at 0.28 s
+step 0.15 s
+stop at 1.05 s
 
-maxwell_fdtd GlassEM
-  nx 18
-  ny 18
-  nz 1
-  length 1.0
-  eps_r 2.25
-  omega_p 2.0
-  gamma_d 0.25
-  boundary periodic
-  amplitude 1.0
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 12.62
+  gamma 1.458
+  p0 0.978
+  rho0 0.977
+  q_heat 7.55
+  pre_exp 233.2
+  act_energy 11.70
+  t_ign 1.61
+  cfl 0.35
 
-ask em_energy = GlassEM.energy
-ask max_c = GlassEM.max_speed
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.11
+  gamma 1.458
+  p0 0.978
+  rho0 0.977
+  q_heat 3.85
+  pre_exp 90.2
+  act_energy 6.69
+  t_ign 1.25
+  cfl 0.35
+
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

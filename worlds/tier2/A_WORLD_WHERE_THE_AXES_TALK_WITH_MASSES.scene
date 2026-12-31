@@ -1,29 +1,45 @@
 scene "A world where the axes talk, for bodies with a mass"
-  description "A1.5 bent to k = 0.1 per second for a 1 kg and a 1000 kg ball thrown at 20 m/s, 45 degrees, in the Earth's real pull. The coupling a_x = -k v_y is an acceleration of the space, so both balls land together, short of the range of our universe."
-  follow Light
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
   view plane
   no_evidence "an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled"
 
-tier 2
-
-bend A1.5 0.1 1/s
-
+tier 10
 axes 2
-step 0.001 s
-planet earth
+step 0.15 s
+stop at 1.05 s
 
-body Light
-  place (0.0 m, 0.0 m)
-  velocity polar(20 m/s, 45 deg)
-  mass 1.0 kg
-body Heavy
-  place (0.0 m, 0.0 m)
-  velocity polar(20 m/s, 45 deg)
-  mass 1000.0 kg
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 17.27
+  gamma 1.451
+  p0 1.338
+  rho0 1.033
+  q_heat 7.66
+  pre_exp 190.4
+  act_energy 11.50
+  t_ign 1.55
+  cfl 0.35
 
-watch w1: Light.y reaches 0.0 m
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 1.90
+  gamma 1.451
+  p0 1.338
+  rho0 1.033
+  q_heat 4.32
+  pre_exp 64.0
+  act_energy 5.42
+  t_ign 1.26
+  cfl 0.35
 
-stop when w1
-
-ask Light.x at w1
-ask Heavy.x at w1
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

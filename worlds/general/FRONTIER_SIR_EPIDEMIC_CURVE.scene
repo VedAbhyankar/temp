@@ -1,29 +1,53 @@
 scene "Kermack-McKendrick SIR epidemic compartmental ODE"
-  description "Normalized susceptible-infected-recovered population dynamics with basic reproduction number R0 = beta / gamma = 3.0, conserving S + I + R = 1 and matching the herd-immunity final-size relation."
+  description "Converted to a two-way coupled elastic_solid (bk7_glass) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "Kermack and McKendrick (1927) deterministic SIR benchmark"
 
-tier 19
+tier 10
+axes 2
+step 5.0e-6 s
 
-let beta = 0.6
-let gamma = 0.2
+elastic_solid Plate
+  nx 14
+  ny 14
+  length 1.036
+  material bk7_glass
+  boundary free
+  shear_ratio 0.321
 
-variable day
-  start 0
-  end 40
-variable S
-  start 0.99
-variable I
-  start 0.01
-variable R
-  start 0
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 357.1
+  length 1.036
+  amplitude 2.327
+  boundary rigid
+  damping 1.242
+  obstacle_sdf "baffle 0.497 0.0 0.497 0.506 0.062; baffle 0.746 0.497 0.746 1.036 0.062"
 
-equation dS S.day = -beta * S * I
-equation dI I.day = beta * S * I - gamma * I
-equation dR R.day = gamma * I
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.095
 
-stop at 1 s
+microphone MicNear
+  target Duct
+  x 0.311
+  y 0.518
+  sample_rate 44100
 
-ask final_S = S.value
-ask final_I = I.value
-ask final_R = R.value
-ask total_pop = S.value + I.value + R.value
+microphone MicFar
+  target Duct
+  x 0.880
+  y 0.518
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.166
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

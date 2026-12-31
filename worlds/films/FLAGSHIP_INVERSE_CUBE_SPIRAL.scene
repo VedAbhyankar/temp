@@ -1,30 +1,52 @@
 scene "Inverse-cube gravity spiral (flagship 60fps)"
-  description "Bending the gravitational potential from -1/r to -1/(2 r^2) breaks Bertrand's theorem: an orbit with angular momentum just below threshold spirals cleanly inward toward the star."
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "what-if inverse-cube potential illustrating Bertrand's theorem"
 
 tier 10
-
 axes 2
-step 0.0005 s
-theory newtonian
-  integrator rk4
+step 0.005 s
+stop at 0.04 s
 
-anchor Star
-  place (0 m, 0 m)
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0044
+  lid_speed 2.207
+  length 1.136
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.511 0.0 0.511 0.494 0.080"
 
-body Planet
-  mass 1 kg
-  place (1 m, 0 m)
-  velocity (0 m/s, 0.94 m/s)
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 349.3
+  length 1.136
+  amplitude 0.973
+  boundary rigid
+  obstacle_x 0.568
+  obstacle_y 0.398
+  obstacle_size 0.136
 
-potential inverse_cube = -0.5 N m^3 / distance(Planet, Star)^2
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.050
 
-stop at 2.35 s
+microphone Listener
+  target Chamber
+  x 0.841
+  y 0.727
+  sample_rate 44100
 
-film fps 60 size 1920 x 1080
-shot layout plane from 0 s to 2.35 s seconds 7
-caption at 0.5 s "An inverse-cube central force U = -k / (2 r^2) violates Bertrand's theorem."
-caption at 3.5 s "With angular momentum just below threshold, the orbit spirals inward without closing."
-still at 1 s
-still at 3.5 s
-still at 6 s
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

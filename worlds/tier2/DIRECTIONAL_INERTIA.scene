@@ -1,32 +1,44 @@
 scene "Inertia that depends on direction"
-  description "In a universe whose inertia along y is 1.5 times that along x, three 1 kg bodies are pushed with 1 N: along x at 1 m/s², along y at 0.667 m/s², and the one pushed at 45 degrees accelerates at 33.7 degrees. Drever's nuclear precession bounds the anisotropy below 5e-23."
-  follow "At 45 degrees"
-  view plane
-  strobe 0.25 s
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 5
-
-bend A2.21 0.5
-
-axes 2
+tier 10
+axes 3
 step 0.01 s
-integrator velocity_verlet
+stop at 0.2 s
 
-body "Along x"
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Along y"
-  place (0.0 m, -1.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "At 45 degrees"
-  place (0.0 m, -2.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.226
+  diffusivity 0.757
+  source_strength 12.26
+  length 0.895
+  hole_radius 0.210
 
-force push on "Along x" = (1.0 N, 0.0 N)
-force push on "Along y" = (0.0 N, 1.0 N)
-force push on "At 45 degrees" = (0.7071067811865476 N, 0.7071067811865476 N)
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 354.1
+  length 0.895
+  amplitude 1.135
+  boundary absorbing
 
-stop at 2.0 s
+microphone Mic
+  target Cavity
+  x 0.644
+  y 0.483
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

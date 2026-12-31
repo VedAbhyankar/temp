@@ -5,8 +5,8 @@ MAGNETISM_IS_RELATIVITY_OUR_C.scene (our c) state the physics, the cameras, the 
 `tools/world.py render` executes each (the space layout's back end, viz/film/space.py). This script renders both,
 joins the two films into one, and prints the frame check of each run (simulation/wire_readings.frame_check) as a table.
 
-    python films/magnetism_is_relativity.py --out ~/Desktop/renderings/<date>_magnetism_is_relativity
-    python films/magnetism_is_relativity.py --check
+    python tools/film_scripts/magnetism_is_relativity.py --out ~/Desktop/renderings/<date>_magnetism_is_relativity
+    python tools/film_scripts/magnetism_is_relativity.py --check
 """
 
 import argparse
@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from simulation.observables import wire_readings  # noqa: E402

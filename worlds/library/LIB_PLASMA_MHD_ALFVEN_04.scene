@@ -1,18 +1,61 @@
 scene "1D Magnetohydrodynamics alfven (Bx=1.5, eta=0.002)"
-  description "Conservative 1D ideal/resistive MHD Rusanov simulation in alfven configuration with Bx=1.5 and resistivity eta=0.002."
+  description "Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.14 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "1D plasma MHD finite-volume benchmark"
 
-tier 10
-axes 1
-step 0.004 s
-stop at 0.16 s
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.08 s
 
-plasma_mhd Plasma
-  cells 40
-  length 1.0
-  mode alfven
-  bx 1.5
-  eta 0.002
+let mA = 1.135e+11 kg
+let mB = 7.416e+10 kg
+let m_orb = 1.204e+09 kg
 
-ask tot_energy = Plasma.energy
-ask mag_energy = Plasma.magnetic_energy
+body BinaryA
+  mass mA
+  place (-1.35 m, 0.0 m)
+  velocity (0.0 m/s, -0.84 m/s)
+
+body BinaryB
+  mass mB
+  place (1.90 m, 0.0 m)
+  velocity (0.0 m/s, 1.03 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.65 m, 3.23 m)
+  velocity (0.60 m/s, 2.44 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.89 m, 0.12 m)
+  velocity (-0.12 m/s, -1.68 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.29 m, 4.30 m)
+  velocity (-1.52 m/s, 0.05 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.01 m, -3.97 m)
+  velocity (1.50 m/s, -0.07 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.80 m, 2.73 m)
+  velocity (-1.24 m/s, 1.28 m/s)
+
+bend A5.3 3 at 0.14 s
+
+watch escape_1: Orb1.y reaches 3.79 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

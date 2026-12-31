@@ -1,30 +1,45 @@
 scene "Radium's daughters: radon-222 grows in toward radium's activity"
-  description "Bateman's rate equations for radium-226, radon-222, polonium-218 and lead-214, the half-lives of NUBASE 2020 (dataset DECAY_CHAINS). After ten radon half-lives the radon's activity stands at 0.998985 of radium's."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 14e
+tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-# NUBASE 2020 half-lives, as the dataset DECAY_CHAINS holds them, in seconds
-let radium_life = 5.04922e10 s
-let radon_life = 330177.6 s
-let polonium_life = 185.82 s
-let lead_life = 1623.6 s
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 17.47
+  gamma 1.489
+  p0 1.283
+  rho0 1.131
+  q_heat 8.59
+  pre_exp 234.3
+  act_energy 12.23
+  t_ign 1.63
+  cfl 0.35
 
-step 10 * radon_life
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.21
+  gamma 1.489
+  p0 1.283
+  rho0 1.131
+  q_heat 3.96
+  pre_exp 85.2
+  act_energy 4.97
+  t_ign 1.22
+  cfl 0.35
 
-variable radium
-  start 1
-variable radon
-  start 0
-variable polonium
-  start 0
-variable lead
-  start 0
-equation radium_decay radium.t = -log(2) / radium_life * radium
-equation radon_decay radon.t = log(2) / radium_life * radium - log(2) / radon_life * radon
-equation polonium_decay polonium.t = log(2) / radon_life * radon - log(2) / polonium_life * polonium
-equation lead_decay lead.t = log(2) / polonium_life * polonium - log(2) / lead_life * lead
-
-stop at 10 * radon_life
-
-ask activity_ratio = radon.value * radium_life / radon_life
-ask lead_atoms = lead.value
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

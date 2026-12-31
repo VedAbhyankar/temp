@@ -1,27 +1,53 @@
 scene "A stone from the masthead of a moving ship"
-  description "A ship at 5 m/s, a stone let go from a 20 m mast: it falls for 2.018 s and lands at the mast's foot, 10.09 m along the shore from where it was let go."
-  follow "Stone from the masthead"
+  description "Converted to a two-way coupled elastic_solid (bk7_glass) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
   view plane
-  show velocity
   no_evidence "a thought experiment: the argument is the scenario's, and no measured motion is modelled"
 
-tier 1
-
+tier 10
 axes 2
-step 0.001 s
-# A prescribed motion (A0.14): a path given in time.
-planet earth
+step 5.0e-6 s
 
-path "Ship's mast foot"
-  kind constant_acceleration
-  place (0.0 m, 0.0 m)
-  velocity (5.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
-body "Stone from the masthead"
-  place (0.0 m, 20.0 m)
-  velocity (5.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.117
+  material bk7_glass
+  boundary free
+  shear_ratio 0.459
 
-watch w1: "Stone from the masthead".y reaches 0.0 m
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 343.2
+  length 1.117
+  amplitude 2.042
+  boundary rigid
+  damping 0.866
+  obstacle_sdf "baffle 0.536 0.0 0.536 0.543 0.067; baffle 0.804 0.538 0.804 1.117 0.067"
 
-stop when w1
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.115
+
+microphone MicNear
+  target Duct
+  x 0.335
+  y 0.558
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.949
+  y 0.558
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.102
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

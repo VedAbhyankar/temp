@@ -227,9 +227,14 @@ def test_no_module_imports_a_later_tier():
 
 
 def test_the_mathematics_runs_on_the_math_module_alone():
-    """P1: mathematics/ imports math and itself, so that nothing below it is a physics word's."""
+    """P1: mathematics/ imports math and itself, so that nothing below it is a physics word's.
+    One exemption: mathematics/core/enforcement.py imports stdlib contextvars for isolated
+    per-context enforcement regime stacks (A0.49)."""
     for path in python_files("mathematics"):
-        outside = sorted(name for name in imports_of(path) if top(name) not in {"mathematics", "math"})
+        allowed = {"mathematics", "math"}
+        if path.relative_to(ROOT).as_posix() == "mathematics/core/enforcement.py":
+            allowed = allowed | {"contextvars"}
+        outside = sorted(name for name in imports_of(path) if top(name) not in allowed)
         assert not outside, f"{path.relative_to(ROOT)} imports {outside}"
 
 

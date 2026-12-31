@@ -1,17 +1,44 @@
 scene "Ep 18 Sweep: 1D Dirac Spinor (LIGHT_SPINOR, m=0.6, V0=3.0)"
-  description "Unitary 1D Dirac spinor hitting potential step V0=3.0 with mass m=0.6, resolving Klein tunneling vs reflection."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "1D Dirac relativistic barrier and Klein paradox sweep"
 
 tier 10
-axes 1
-step 0.02 s
-stop at 0.36 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-dirac_field DiracPsi
-  cells 64
-  length 16.0
-  mass 0.6
-  step_height 3.0
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.235
+  diffusivity 1.303
+  source_strength 14.78
+  length 1.236
+  hole_radius 0.273
 
-ask norm_end = DiracPsi.norm
-ask pos_end = DiracPsi.position
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 335.3
+  length 1.236
+  amplitude 1.141
+  boundary absorbing
+
+microphone Mic
+  target Cavity
+  x 0.890
+  y 0.667
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

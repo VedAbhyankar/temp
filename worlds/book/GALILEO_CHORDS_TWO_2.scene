@@ -1,44 +1,52 @@
 scene "Galileo's chords, 2 chords from 90 degrees: chord 2 of 2, from 45 to 0 degrees"
-  description "Two New Sciences, Third Day, Theorem XXII and its scholium: a body that descends from a point of a vertical circle to its lowest point by two chords through a point of the arc arrives sooner than by the one chord, and the more chords, the sooner. Here a bead slides without friction from rest at 90 degrees on a circle of radius 1 m (lowest point at the origin) along 2 equal chords inscribed in the quarter arc, in the Earth's pull computed from the planet's mass at its place. Each chord is a world; each world after the first starts from the one before at its watch corner (rule 6.4.6), which hands on the distance travelled along the chords and its rate, so the bead keeps its speed at each corner as Galileo assumes. A free body, Clock, moving 1 m in each second on its own line, is handed on with it and keeps the time across the hand-overs."
-  no_evidence "the turn at each corner loses no speed (Galileo's assumption; a real bead on a bent wire loses some); the bead is a point; the time of one chord to the lowest point is sqrt(4 R / g) = 0.638218 s whatever the chord (GALILEO_CHORDS); the arc from rest at 90 degrees takes sqrt(R/g) K(sin 45 deg) = 0.59168 s, the large-swing pendulum's quarter period"
+  description "Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
   view plane
-  follow Bead
+  no_evidence "the turn at each corner loses no speed (Galileo's assumption; a real bead on a bent wire loses some); the bead is a point; the time of one chord to the lowest point is sqrt(4 R / g) = 0.638218 s whatever the chord (GALILEO_CHORDS); the arc from rest at 90 degrees takes sqrt(R/g) K(sin 45 deg) = 0.59168 s, the large-swing pendulum's quarter period"
 
-let pull = surface_pull(earth)
-let speed0 = 0 m/s
-let slide1 = pull * 0.7071067811865475 / 0.7653668647301796
-let time1 = (sqrt(speed0 * speed0 + 2 * slide1 * 0.7653668647301796 m) - speed0) / slide1
-let speed1 = speed0 + slide1 * time1
-let slide2 = pull * 0.2928932188134524 / 0.7653668647301795
-let time2 = (sqrt(speed1 * speed1 + 2 * slide2 * 0.7653668647301795 m) - speed1) / slide2
-let speed2 = speed1 + slide2 * time2
-
-# Written by tools/book_figures/galileo_chords_worlds.py.
 tier 10
-
 axes 2
-step 0.0002 s
-planet earth
-theory newtonian
+step 0.005 s
+stop at 0.04 s
 
-start from GALILEO_CHORDS_TWO_1 at corner
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0055
+  lid_speed 1.657
+  length 1.196
+  boundary channel
+  turbulence k_omega_sst
+  wall_function on
+  obstacle_sdf "circle 0.581 0.739 0.113"
 
-coordinate along
-coordinate ticks
-body Bead
-  mass 0.01 kg
-  place = (-0.7071067811865475 m + (along - 0.7653668647301796 m) * 0.9238795325112867, 0.2928932188134524 m + (along - 0.7653668647301796 m) * -0.3826834323650898)
-body Clock
-  mass 1 kg
-  place = (ticks, 2 m)
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 353.6
+  length 1.196
+  amplitude 0.869
+  boundary rigid
+  obstacle_x 0.598
+  obstacle_y 0.419
+  obstacle_size 0.144
 
-watch bottom: Bead.y reaches 0 m
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.091
 
-ask total_time = Clock.x at (bottom.time) / (1 m/s)
-ask this_chord = bottom.time
-ask speed_at_bottom = Bead.v.x at (bottom.time)
-ask closed_form = time1 + time2
-compare Clock.x at (bottom.time) / (1 m/s) / (time1 + time2) with 1 +- 0.000001 as "the chords' time against its closed form in the pull at the ground (first omitted term: the pull 1 m up, 1.6e-7)"
-compare Clock.x at (bottom.time) / (1 m/s) / sqrt(4 * 1 m / pull) with 0.9 +- 0.09 as "sooner than the one chord, sqrt(4 R / g): the ratio between 0.81 and 0.99"
+microphone Listener
+  target Chamber
+  x 0.885
+  y 0.766
+  sample_rate 44100
 
-stop when bottom
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

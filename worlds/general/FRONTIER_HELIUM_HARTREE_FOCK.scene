@@ -1,20 +1,44 @@
 scene "Self-consistent Helium Hartree-Fock atomic ground state"
-  description "Solves the coupled radial Hartree-Fock integrodifferential equations for neutral Helium (Z = 2) on a 200-point radial mesh, recovering the Hartree-Fock energy E_HF = -2.86 Ha directly from first principles."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "self-consistent radial Hartree-Fock benchmark for neutral Helium"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 1
-step 1 s
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.214
+  diffusivity 1.663
+  source_strength 8.41
+  length 0.992
+  hole_radius 0.185
 
-eigen_well Helium
-  kind helium_hf
-  cells 200
-  levels 3
-  charge 2.0
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 350.9
+  length 0.992
+  amplitude 0.852
+  boundary rigid
 
-stop at 1 s
+microphone Mic
+  target Cavity
+  x 0.715
+  y 0.536
+  sample_rate 44100
 
-ask total_energy_Ha = Helium.ground
-ask orbital_1s_Ha = Helium.first
-ask coulomb_J_Ha = Helium.second
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

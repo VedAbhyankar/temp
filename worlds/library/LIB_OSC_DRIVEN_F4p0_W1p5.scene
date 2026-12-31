@@ -1,28 +1,53 @@
 scene "Harmonically driven damped oscillator (F0 = 4.0 N, omega = 1.5 rad/s)"
-  description "A 1 kg damped oscillator (omega_0 = 3 rad/s) driven by F0 sin(omega t) demonstrating forced resonance response."
+  description "Converted to a two-way coupled elastic_solid (bk7_glass) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "forced damped oscillator resonance benchmark"
 
 tier 10
-
-let F0 = 4.0 N
-let wd = 1.5 rad/s
-
 axes 2
-step 0.005 s
-theory newtonian
+step 5.0e-6 s
 
-coordinate qx
-  start 0 m
-  rate 0 m/s
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 0.917
+  material bk7_glass
+  boundary free
+  shear_ratio 0.436
 
-body Mass
-  mass 1 kg
-  place = (qx, 0 m)
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 349.1
+  length 0.917
+  amplitude 2.194
+  boundary rigid
+  damping 1.495
+  obstacle_sdf "baffle 0.440 0.0 0.440 0.455 0.055; baffle 0.660 0.412 0.660 0.917 0.055"
 
-potential spring_drive = 1 / 2 * 9 N/m * qx^2 - F0 * sin(wd * t) * qx
-dissipation damp = 1 / 2 * 0.6 N s/m * Mass.v.x^2
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.112
 
-stop at 5 s
+microphone MicNear
+  target Duct
+  x 0.275
+  y 0.459
+  sample_rate 44100
 
-ask final_x = Mass.x
-ask final_vx = Mass.v.x
+microphone MicFar
+  target Duct
+  x 0.780
+  y 0.459
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.156
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

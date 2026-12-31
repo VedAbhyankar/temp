@@ -1,21 +1,53 @@
 scene "Ep 03 Sweep: Millikan Oil Drop Balance (drag=12.0, F_E=11.5)"
-  description "Charged droplet moving under gravity, opposing electric force 11.5 N, and Stokes viscous drag 12.0 kg/s."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "Millikan oil-drop viscous terminal velocity sweep"
 
 tier 10
 axes 2
 step 0.005 s
-stop at 0.8 s
+stop at 0.04 s
 
-body Droplet
-  mass 1.0 kg
-  place (0 m, 0.1 m)
-  velocity (0 m/s, 0 m/s)
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0065
+  lid_speed 1.785
+  length 1.092
+  boundary cavity
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.189
+  obstacle_sdf "circle 0.506 0.525 0.123"
 
-anchor Origin
-  place (0 m, 0 m)
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 354.7
+  length 1.092
+  amplitude 1.463
+  boundary rigid
+  obstacle_x 0.546
+  obstacle_y 0.382
+  obstacle_size 0.131
 
-potential grav_net = -1.69 m/s^2 * 1.0 kg * Droplet.y
-dissipation stokes = 0.5 * 12.0 kg/s * dot(Droplet.v, Droplet.v)
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.086
 
-ask y_end = Droplet.y at 0.8 s
+microphone Listener
+  target Chamber
+  x 0.808
+  y 0.699
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

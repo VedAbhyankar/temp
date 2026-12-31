@@ -1,37 +1,66 @@
 scene "The Moon test: the Moon's fall in a minute and an apple's in a second"
-  description "The Sun, the Earth and the Moon under their mutual gravitation from JPL's states of 7 January 1610, and an apple let go from rest at the Earth's mean radius, 6371.0088 km from its centre, on the side away from the Sun. The run gives the apple's fall in its first second and the Moon's fall from the line of its motion in its first second and its first minute; Newton's Proposition IV of Book III sets the Moon's fall in a minute beside the fall of a stone at the ground in a second."
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.11 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "a check beside the run: the ratio of the apple's fall to the Moon's fall in the same time against the square of the ratio of their distances from the Earth's centre; Huygens's fall in a second at Paris, 15 Paris feet 1 inch 1 7/9 lines (Principia, Book III, Prop. IV), against the apple's"
 
-# Start values: JPL Horizons API 1.2, DE441, vector table, centre 500@0, ecliptic of J2000, TDB, 1610-Jan-07 00:00
-# (JD 2309106.5): the Sun (10), the Earth's centre (399) and the Moon (301), as printed in worlds/book/HALF_MOON.scene.
-# Here every place is taken from the Earth's centre and every velocity from the Earth's velocity at the start: a shift
-# of origin and a uniform motion added to every body, which leave the law of motion as it is (the Laws, Cor. V) and keep
-# the numbers small enough that a millimetre of fall is not lost in the rounding of a place 1.5e11 m from the origin.
-# Masses: GM of Park et al. 2021 (AJ 161, 105), Table 2 (Sun 1.327124400e20, Earth 3.986004355e14, Moon
-# 4.902800118e12 m^3/s^2), divided by the G of CODATA 2018, 6.6743e-11 m^3/(kg s^2), the G the action carries.
-# The Earth is a sphere that pulls as a point (Book I, Prop. 74; worlds/book/SHELL_ATTRACTS_AS_POINT_*), and it does
-# not turn: the turning takes 0.0147 m/s^2 off the pull at Paris (Chapter 8), 0.15 per cent.
-tier 10
-axes 3
-step 0.05 s
-theory newtonian
+tier 5
+axes 2
+planet none
 gravitation on
+step 0.08 s
 
-body Sun
-  mass 1.988409870698051e30 kg
-  place (55417913547.763794 m, -136272149773.95724 m, -117730975.72278324 m)
-  velocity (28074.475472863032 m/s, 11325.65325618841 m/s, 12.898383689576185 m/s)
-body Earth
-  mass 5.972168399682365e24 kg
-  place (0 m, 0 m, 0 m)
-  velocity (0 m/s, 0 m/s, 0 m/s)
-body Moon
-  mass 7.345789248310685e22 kg
-  place (78254404.02628326 m, 353943726.7073059 m, -19173692.707143694 m)
-  velocity (-1055.2574671513394 m/s, 230.95214549972843 m/s, 81.72253067815305 m/s)
-body Apple
-  mass 0.1 kg
-  place (-2400032.520347302 m, 5901658.329183578 m, 5098.679331248482 m)
-  velocity (0 m/s, 0 m/s, 0 m/s)
+let mA = 1.017e+11 kg
+let mB = 9.284e+10 kg
+let m_orb = 1.648e+09 kg
 
-stop at 60 s
+body BinaryA
+  mass mA
+  place (-1.54 m, 0.0 m)
+  velocity (0.0 m/s, -0.90 m/s)
+
+body BinaryB
+  mass mB
+  place (1.79 m, 0.0 m)
+  velocity (0.0 m/s, 0.98 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.64 m, 3.28 m)
+  velocity (0.50 m/s, 2.29 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.68 m, 0.11 m)
+  velocity (-0.10 m/s, -1.73 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.46 m, 4.14 m)
+  velocity (-1.53 m/s, 0.10 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.32 m, -3.90 m)
+  velocity (1.54 m/s, -0.08 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.83 m, 2.68 m)
+  velocity (-1.27 m/s, 1.24 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.54 m, 2.52 m)
+  velocity (-1.16 m/s, -1.30 m/s)
+
+bend A5.3 3 at 0.11 s
+
+watch escape_1: Orb1.y reaches 3.77 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

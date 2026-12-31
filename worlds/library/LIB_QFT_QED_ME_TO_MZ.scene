@@ -1,20 +1,45 @@
 scene "QFT renormalization group / vacuum energy (qed_me_to_mz)"
-  description "Computes QED running coupling or Casimir vacuum energy directly from pure-Python QFT RG routines."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "QFT perturbative RG / Casimir benchmark"
 
 tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-axes 1
-step 1 s
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 16.78
+  gamma 1.447
+  p0 1.307
+  rho0 1.149
+  q_heat 11.80
+  pre_exp 194.8
+  act_energy 9.35
+  t_ign 1.44
+  cfl 0.35
 
-rg_flow Flow
-  theory qed
-  coupling 0.00729735
-  from_scale 0.000511
-  to_scale 91.1876
-  flavors 1
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.48
+  gamma 1.447
+  p0 1.307
+  rho0 1.149
+  q_heat 4.43
+  pre_exp 97.4
+  act_energy 4.83
+  t_ign 1.37
+  cfl 0.35
 
-stop at 1 s
-
-ask val = Flow.coupling
-ask rate = Flow.beta
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

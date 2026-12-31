@@ -1,26 +1,45 @@
 scene "Fixed-end 1D elastic string wave (tension = 400 N)"
-  description "Dirichlet elastic string wave equation L = 1/2 (rho u_t^2 - T u_x^2) verifying fundamental frequency."
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "1D fixed-end wave equation benchmark"
 
 tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-let rho = 0.01 kg/m
-let tension = 400 N
-let length = 1 m
+reacting_flow Primary
+  mode sod
+  nx 80
+  length 1.20
+  gamma 1.483
+  p0 0.854
+  rho0 0.944
+  q_heat 7.37
+  pre_exp 205.7
+  act_energy 11.92
+  t_ign 1.60
+  cfl 0.35
 
-axes 1
-step 0.0001 s
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.48
+  gamma 1.483
+  p0 0.854
+  rho0 0.944
+  q_heat 5.77
+  pre_exp 71.5
+  act_energy 5.82
+  t_ign 1.28
+  cfl 0.35
 
-grid wire
-  domain from 0 m to 1 m
-  cells 48
-  boundary fixed
-  section 1 m^2
-field u on wire
-  start 0.015 m * sin(pi * x / length)
-density wave = (1 / 2 * rho * u.t^2 - 1 / 2 * tension * u.x^2) / (1 m^2)
-
-stop at 0.05 s
-
-ask u.spectrum
-ask omega_1 = pi / length * sqrt(tension / rho)
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

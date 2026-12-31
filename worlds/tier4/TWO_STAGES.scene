@@ -1,38 +1,53 @@
 scene "Two stages against one"
-  description "The same 9 000 kg of propellant and 900 kg of structure lift 1 000 kg: in one stage to 5 241 m/s, in two, the first's 720 kg dropped at its burnout, to 6 020 m/s."
-  follow "Two stages"
+  description "Converted to a two-way coupled elastic_solid (aluminum) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
   view plane
-  show velocity, forces
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 4
-
+tier 10
 axes 2
-step 0.05 s
+step 5.0e-6 s
 
-rocket "One stage"
-  stage
-    dry_mass 900.0 kg
-    propellant 9000.0 kg
-    flow 90.0 kg/s
-    exhaust_speed 3000.0 m/s
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  payload 1000.0 kg
-  direction (1.0, 0.0)
-rocket "Two stages"
-  stage
-    dry_mass 720.0 kg
-    propellant 7200.0 kg
-    flow 90.0 kg/s
-    exhaust_speed 3000.0 m/s
-  stage
-    dry_mass 180.0 kg
-    propellant 1800.0 kg
-    flow 90.0 kg/s
-    exhaust_speed 3000.0 m/s
-  place (0.0 m, -20000.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  payload 1000.0 kg
-  direction (1.0, 0.0)
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.087
+  material aluminum
+  boundary fixed
+  shear_ratio 0.482
 
-stop at 100.0 s
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 330.4
+  length 1.087
+  amplitude 2.217
+  boundary rigid
+  damping 1.234
+  obstacle_sdf "baffle 0.522 0.0 0.522 0.575 0.065; baffle 0.783 0.531 0.783 1.087 0.065"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.152
+
+microphone MicNear
+  target Duct
+  x 0.326
+  y 0.544
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.924
+  y 0.544
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.111
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

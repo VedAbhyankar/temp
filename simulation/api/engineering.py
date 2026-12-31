@@ -436,11 +436,11 @@ def uq_scene(
         var_y = sum((y - mu_y) ** 2 for y in ys) / max(1, len(ys) - 1)
         sens = {p: round(_pearson_sq(used_inputs[p][: len(ys)], ys), 4) for p in pnames}
         entry: dict[str, Any] = {
-            "mean": round(mu_y, 8),
-            "std": round(math.sqrt(var_y), 8),
-            "p05": round(_percentile(sy, 0.05), 8),
-            "p50": round(_percentile(sy, 0.50), 8),
-            "p95": round(_percentile(sy, 0.95), 8),
+            "mean": float(mu_y),
+            "std": float(math.sqrt(var_y)),
+            "p05": float(_percentile(sy, 0.05)),
+            "p50": float(_percentile(sy, 0.50)),
+            "p95": float(_percentile(sy, 0.95)),
             "sensitivity_r2": sens,
         }
         if method == "sobol":
@@ -1398,7 +1398,11 @@ def compare_python_vs_c(
         c_lo, c_hi = float(m_ode.group(1)), float(m_ode.group(2))
         c_mid = 0.5 * (c_lo + c_hi)
         py_e = sdk.run_scene(source, file=file, folder=folder, backend="emitted-py")
-        py_val = _scalar_answer(py_e) if py_e.ok else _scalar_answer(py_res)
+        if py_e.ok and getattr(py_e, "_run", None) is not None and py_e._run.states:
+            last_s = py_e._run.states[-1]
+            py_val = 0.5 * (float(last_s[0]) + float(last_s[1]))
+        else:
+            py_val = _scalar_answer(py_e) if py_e.ok else _scalar_answer(py_res)
         if py_val is None:
             checked = lang_pipeline.check(source, file=file, folder=folder)
             ran = lang_run.run(checked.form)

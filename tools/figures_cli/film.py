@@ -1,6 +1,6 @@
 """Render a film from a script: its scene and its shots in, a directory of film out.
 
-    python tools/figures_cli/film.py films/stirling.py --out ~/Desktop/renderings/2026-10-19_stirling_engine
+    python tools/figures_cli/film.py tools/film_scripts/stirling.py --out ~/Desktop/renderings/2026-10-19_stirling_engine
 
 A script is a Python file that defines PRESET = "KEY" (a preset's key; the scene is that
 preset's) or build(scene) (a function of a fresh Scene, calling only the Scene's public
@@ -183,7 +183,7 @@ def readme_text(script_name, command, film, result, scene, preset, scene_text=No
 def main(argv=None):
     """Render the film of the script `argv` names into --out; the exit code."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("script", help="a film script, e.g. films/stirling.py")
+    parser.add_argument("script", help="a film script, e.g. tools/film_scripts/stirling.py")
     parser.add_argument("--out", required=True, help="the directory to write the film into")
     arguments = parser.parse_args(argv)
     script = Path(arguments.script).resolve()

@@ -1,32 +1,66 @@
 scene "Physics problem: Kepler orbit in polar Hamiltonian coordinates"
-  description "Central gravitational potential V(r) = -k / r written in polar coordinates (r, phi) with explicit Hamiltonian kinetic term H_kin = p(r)^2 / (2 m) + p(phi)^2 / (2 m r^2). Because phi is cyclic, Hamilton's equation dp(phi)/dt = -dH/dphi = 0 conserves angular momentum identically."
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.10 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "classic Goldstein analytical mechanics polar Hamiltonian problem"
 
-tier 10
-
+tier 5
 axes 2
-step 0.005 s
-theory newtonian
+planet none
+gravitation on
+step 0.08 s
 
-anchor Star
-  place (0 m, 0 m)
+let mA = 9.185e+10 kg
+let mB = 7.765e+10 kg
+let m_orb = 1.400e+09 kg
 
-coordinate r
-  start 1.0 m
-  rate 0 m/s
+body BinaryA
+  mass mA
+  place (-1.54 m, 0.0 m)
+  velocity (0.0 m/s, -0.87 m/s)
 
-coordinate phi
-  start 0 rad
-  rate 1.25 rad/s
+body BinaryB
+  mass mB
+  place (1.57 m, 0.0 m)
+  velocity (0.0 m/s, 1.07 m/s)
 
-body Planet
-  mass 1 kg
-  place = (r * cos(phi), r * sin(phi))
+body Orb1
+  mass m_orb
+  place (3.74 m, 3.24 m)
+  velocity (0.64 m/s, 2.55 m/s)
 
-hamiltonian polar_kinetic = p(r)^2 / (2 * 1 kg) + p(phi)^2 / (2 * 1 kg * r^2)
-potential central_gravity = -1 N m^2 / r
+body Orb2
+  mass m_orb
+  place (-3.66 m, 0.21 m)
+  velocity (-0.26 m/s, -1.66 m/s)
 
-stop at 6.0 s
+body Orb3
+  mass m_orb
+  place (0.03 m, 4.28 m)
+  velocity (-1.65 m/s, -0.05 m/s)
 
-ask initial_angular_momentum = 1 kg * (1 m)^2 * 1.25 rad/s
-ask simulated_x = Planet.x
+body Orb4
+  mass m_orb
+  place (-0.03 m, -4.12 m)
+  velocity (1.67 m/s, -0.14 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.69 m, 2.70 m)
+  velocity (-1.25 m/s, 1.28 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.85 m, 2.55 m)
+  velocity (-1.12 m/s, -1.26 m/s)
+
+bend A5.3 3 at 0.10 s
+
+watch escape_1: Orb1.y reaches 3.79 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

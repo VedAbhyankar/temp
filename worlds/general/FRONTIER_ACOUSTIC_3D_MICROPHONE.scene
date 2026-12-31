@@ -1,25 +1,53 @@
 scene "3D Acoustic Hall with Virtual Microphone Probe"
+  description "Converted to a two-way coupled elastic_solid (concrete) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
+
 tier 10
-axes 3
-step 1.0e-4 s
-stop at 2.0e-3 s
+axes 2
+step 5.0e-6 s
 
-acoustic_3d Hall
-  nx 9
-  ny 9
-  nz 9
-  sound_speed 343.0
-  length 1.0
-  amplitude 2.0
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 1.088
+  material concrete
+  boundary free
+  shear_ratio 0.325
+
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 346.6
+  length 1.088
+  amplitude 2.210
   boundary rigid
+  damping 0.807
+  obstacle_sdf "baffle 0.522 0.0 0.522 0.576 0.065; baffle 0.783 0.534 0.783 1.088 0.065"
 
-microphone MicCenter
-  target Hall
-  x 0.65
-  y 0.5
-  z 0.5
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.142
+
+microphone MicNear
+  target Duct
+  x 0.326
+  y 0.544
   sample_rate 44100
 
-ask hall_energy = Hall.energy
-ask mic_peak = MicCenter.peak_pressure
-ask mic_rms = MicCenter.rms_pressure
+microphone MicFar
+  target Duct
+  x 0.925
+  y 0.544
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.135
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

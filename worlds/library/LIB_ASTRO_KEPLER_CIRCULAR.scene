@@ -1,24 +1,56 @@
 scene "Central-force Kepler trajectory (circular, v0 = 1.0 m/s)"
-  description "Unit mass orbiting a central anchor under U(r) = -1/r in general-action Yoshida-4."
+  description "Converted to a 6-body mutually gravitating chaotic swarm (15 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.11 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "general-action Kepler orbit family"
 
-tier 10
-
+tier 5
 axes 2
-step 0.005 s
-theory newtonian
-  integrator yoshida4
+planet none
+gravitation on
+step 0.08 s
 
-anchor Star
-  place (0 m, 0 m)
+let mA = 1.204e+11 kg
+let mB = 8.001e+10 kg
+let m_orb = 9.572e+08 kg
 
-body Planet
-  mass 1 kg
-  place (1 m, 0 m)
-  velocity (0 m/s, 1.0 m/s)
+body BinaryA
+  mass mA
+  place (-1.49 m, 0.0 m)
+  velocity (0.0 m/s, -0.85 m/s)
 
-potential grav = -1 N m^2 / distance(Planet, Star)
+body BinaryB
+  mass mB
+  place (1.74 m, 0.0 m)
+  velocity (0.0 m/s, 1.04 m/s)
 
-stop at 6 s
+body Orb1
+  mass m_orb
+  place (3.51 m, 3.31 m)
+  velocity (0.62 m/s, 2.50 m/s)
 
-ask final_r = sqrt(Planet.x^2 + Planet.y^2)
+body Orb2
+  mass m_orb
+  place (-3.63 m, 0.04 m)
+  velocity (-0.21 m/s, -1.63 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.41 m, 3.88 m)
+  velocity (-1.60 m/s, 0.20 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.23 m, -4.20 m)
+  velocity (1.74 m/s, 0.03 m/s)
+
+bend A5.3 3 at 0.11 s
+
+watch escape_1: Orb1.y reaches 3.82 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

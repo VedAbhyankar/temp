@@ -1,29 +1,111 @@
 scene "Atwood machine with 10 kg and 6 kg masses"
-  description "Two masses (10 kg and 6 kg) linked by an inextensible massless cord over a frictionless pulley, derived directly from the Lagrangian."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown sculpted_ridge, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "idealized Atwood machine Lagrangian benchmark"
 
 tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-let m_a = 10 kg
-let m_b = 6 kg
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.430
+  coupling_strength 1.094
 
-axes 2
-step 0.005 s
-planet earth
-theory newtonian
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.369
+  z 0.0
+  nx 6
+  ny 6
+  width 1.515
+  height 1.515
+  mass 0.151
+  stiffness 2359.7
+  damping 0.151
+  gravity -9.81
+  contact_radius 0.044
+  self_collision on
 
-coordinate y_drop
-  start 0 m
-  rate 0 m/s
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x -0.125
+  y 1.616
+  z -0.118
+  radius 0.374
+  sculpt_strength 0.147
+  contact_radius 0.02
 
-body Heavy
-  mass m_a
-  place = (-0.5 m, -1 m - y_drop)
-body Light
-  mass m_b
-  place = (0.5 m, -1 m + y_drop)
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.12
+  z 0.0
+  width 1.963
+  height 0.16
+  depth 1.449
+  resolution 6
 
-stop at 1.2 s
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.782
+  height 0.28
+  depth 0.9
+  mass 0.254
+  stiffness 4493.1
+  damping 0.12
+  contact_radius 0.03
 
-ask heavy_y = Heavy.y
-ask exact_accel = (m_a - m_b) / (m_a + m_b) * surface_pull(earth)
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.064
+  y 0.30
+  z 0.0
+  nx 10
+  spacing 0.213
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 1
+  amplitude 0.068
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.774
+  y 0.30
+  z -1.774
+  nx 16
+  ny 16
+  width 3.549
+  depth 3.549
+  sound_speed 338.2
+
+microphone Mic
+  target AirField
+  x 0.600
+  y 0.462
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

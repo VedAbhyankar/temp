@@ -1,25 +1,52 @@
 scene "Newton's constant grows: the orbit draws in"
-  description "In a universe whose G grows as exp(0.02 t / 1 s), a 1 kg body on a circular orbit 1 m from a 10¹⁰ kg body draws in as G grows, keeping r G: by 20 s G is 1.49 times its start and the body circles at 0.669 m, within 0.2% of 1 m × exp(-0.4), its year down from 7.69 s to 3.46 s."
-  follow "Light body"
+  description "Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
   view plane
-  strobe 0.5 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 5
-
-bend A5.2 0.02 1/s
-
+tier 10
 axes 2
-step 0.01 s
-integrator velocity_verlet
-gravitation on
+step 0.005 s
+stop at 0.04 s
 
-body "Heavy body"
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 10000000000.0 kg
-body "Light body"
-  place (1.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.81696 m/s)
-  mass 1.0 kg
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0027
+  lid_speed 1.189
+  length 0.915
+  boundary cavity
+  turbulence k_omega_sst
+  wall_function on
+  obstacle_sdf "baffle 0.392 0.0 0.392 0.451 0.064"
 
-stop at 20.0 s
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 341.5
+  length 0.915
+  amplitude 1.478
+  boundary rigid
+  obstacle_x 0.458
+  obstacle_y 0.320
+  obstacle_size 0.110
+
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.092
+
+microphone Listener
+  target Chamber
+  x 0.677
+  y 0.586
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

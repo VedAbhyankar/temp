@@ -1,17 +1,44 @@
 scene "1D1V Vlasov-Poisson Kinetic Plasma (two_stream, 24x20)"
-  description "Semi-Lagrangian Cheng-Knorr Vlasov-Poisson kinetic plasma simulation in two_stream regime on a 24x20 phase-space grid."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "collisionless kinetic plasma benchmark"
 
 tier 10
-axes 2
-step 0.1 s
-stop at 1.4 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-vlasov_plasma Kinetic
-  nx 24
-  nv 20
-  length 9.42477
-  mode two_stream
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.211
+  diffusivity 1.778
+  source_strength 7.07
+  length 1.116
+  hole_radius 0.166
 
-ask elec_energy = Kinetic.electric_energy
-ask kin_energy = Kinetic.kinetic_energy
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 348.2
+  length 1.116
+  amplitude 0.981
+  boundary absorbing
+
+microphone Mic
+  target Cavity
+  x 0.804
+  y 0.603
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

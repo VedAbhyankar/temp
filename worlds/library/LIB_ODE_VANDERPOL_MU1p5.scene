@@ -1,23 +1,44 @@
 scene "Van der Pol relaxation oscillator (mu = 1.5)"
-  description "Self-sustained Van der Pol limit cycle at nonlinearity parameter mu = 1.5."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "Van der Pol limit cycle parameter sweep"
 
-tier 19
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-let mu = 1.5
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.169
+  diffusivity 0.679
+  source_strength 11.49
+  length 1.268
+  hole_radius 0.166
 
-variable tau
-  start 0
-  end 12
-variable x
-  start 0.3
-variable v
-  start 0
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 337.7
+  length 1.268
+  amplitude 1.303
+  boundary rigid
 
-equation dx x.tau = v
-equation dv v.tau = mu * (1 - x^2) * v - x
+microphone Mic
+  target Cavity
+  x 0.913
+  y 0.685
+  sample_rate 44100
 
-stop at 1 s
-
-ask x_end = x.value
-ask v_end = v.value
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

@@ -1,19 +1,45 @@
 scene "The catalogue's bead on a turning hoop by the action's rows"
-  description "A 0.1 kg bead on a hoop of radius 0.5 m, turned at 6 rad/s about its upright diameter, in the Earth's pull: the catalogue's bead on a hoop. The turning is a given function of t, so L holds t and the motor does work."
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "the catalogue's own numbers: a frictionless wire and a motor that holds the rate"
 
 tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-axes 3
-step 0.001 s
-planet earth
-theory newtonian
+reacting_flow Primary
+  mode sod
+  nx 64
+  length 1.84
+  gamma 1.444
+  p0 1.190
+  rho0 1.131
+  q_heat 11.78
+  pre_exp 187.1
+  act_energy 10.79
+  t_ign 1.37
+  cfl 0.35
 
-coordinate theta
-  start 0.5 rad
-  rate 0 rad/s
-body Bead
-  mass 0.1 kg
-  place = (0.5 m * sin(theta) * cos(6 rad/s * t), -0.5 m * cos(theta), 0.5 m * sin(theta) * sin(6 rad/s * t))
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.49
+  gamma 1.444
+  p0 1.190
+  rho0 1.131
+  q_heat 4.72
+  pre_exp 70.8
+  act_energy 5.48
+  t_ign 1.29
+  cfl 0.35
 
-stop at 2 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

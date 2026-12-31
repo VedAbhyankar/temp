@@ -1,24 +1,52 @@
 scene "Glancing pucks of unequal mass"
-  description "A 0.3 kg puck at 5 m/s strikes a 0.1 kg puck off centre: the light puck leaves along the line of centres at 6 m/s and the heavy one swerves; the angle between them is less than a right angle."
-  follow "Light puck"
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
   view plane
-  strobe 0.025 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 4
-
+tier 10
 axes 2
-step 1e-05 s
-collisions elastic
+step 0.005 s
+stop at 0.04 s
 
-body "Heavy puck"
-  place (0.0 m, 0.0 m)
-  velocity (5.0 m/s, 0.0 m/s)
-  mass 0.3 kg
-  radius 0.05 m
-body "Light puck"
-  place (0.33 m, 0.06 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 0.1 kg
-  radius 0.05 m
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0073
+  lid_speed 2.232
+  length 1.008
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "circle 0.521 0.544 0.130"
 
-stop at 0.15 s
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 332.1
+  length 1.008
+  amplitude 1.050
+  boundary rigid
+  obstacle_x 0.504
+  obstacle_y 0.353
+  obstacle_size 0.121
+
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.070
+
+microphone Listener
+  target Chamber
+  x 0.746
+  y 0.645
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

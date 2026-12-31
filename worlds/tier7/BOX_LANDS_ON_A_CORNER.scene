@@ -1,25 +1,45 @@
 scene "A box lands on its corner"
-  description "A 2 kg box tilted 30° falls 0.27 m onto its lowest corner: the floor's push, off its centre, sets it spinning clockwise at 14.4 rad/s."
-  follow Box
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
   view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 7
-
+tier 10
 axes 2
-step 0.0002 s
-planet earth
-collisions contact
+step 0.15 s
+stop at 1.05 s
 
-static Floor
-  shape box 4.0 m by 1.0 m
-  place (0.0 m, -0.5 m)
-body Box
-  shape box 0.4 m by 0.2 m
-  angle 0.5235987755982988 rad (0.5235987755982986 to 0.523598775598299)
-  place (0.0 m, 0.5 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 2.0 kg
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 17.40
+  gamma 1.514
+  p0 1.299
+  rho0 1.097
+  q_heat 9.09
+  pre_exp 194.4
+  act_energy 9.38
+  t_ign 1.49
+  cfl 0.35
 
-restitution 0.5
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.18
+  gamma 1.514
+  p0 1.299
+  rho0 1.097
+  q_heat 4.09
+  pre_exp 72.7
+  act_energy 7.02
+  t_ign 1.25
+  cfl 0.35
 
-stop at 0.3 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

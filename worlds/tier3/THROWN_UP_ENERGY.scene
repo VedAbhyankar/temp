@@ -1,21 +1,44 @@
 scene "Energy of a ball thrown up"
-  description "1 kg thrown up at 14.7 m/s on the Earth: its 108.045 J is all potential at the top, 11.002 m up at 1.497 s, and all kinetic again when it is back at 2.994 s."
-  follow Ball
-  view plane
-  strobe 0.25 s
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 3
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.001 s
-planet earth
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.186
+  diffusivity 1.853
+  source_strength 10.30
+  length 1.318
+  hole_radius 0.246
 
-body Ball
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 14.7 m/s)
-  mass 1.0 kg
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 335.7
+  length 1.318
+  amplitude 1.054
+  boundary absorbing
 
-watch w1: Ball.v.y reaches 0.0 m/s
-watch w2: Ball.y reaches 0.0 m
+microphone Mic
+  target Cavity
+  x 0.949
+  y 0.712
+  sample_rate 44100
 
-stop when w2
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

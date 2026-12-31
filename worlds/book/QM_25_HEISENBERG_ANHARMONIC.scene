@@ -1,21 +1,45 @@
 scene "Ep 25: Heisenberg 1925 Umdeutung (Anharmonic Quartic Oscillator)"
-  description "Quartic anharmonic oscillator x'' + omega^2 x + lambda x^3 = 0 whose nonlinear harmonics motivated Heisenberg's matrix multiplication rule."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "general variational anharmonic oscillator matching Heisenberg 1925"
 
 tier 10
 axes 2
-step 0.004 s
-stop at 2.4 s
+step 0.15 s
+stop at 1.05 s
 
-body OscX
-  mass 1.0 kg
-  place (1.1 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 14.47
+  gamma 1.416
+  p0 1.294
+  rho0 0.950
+  q_heat 10.53
+  pre_exp 249.3
+  act_energy 11.60
+  t_ign 1.46
+  cfl 0.35
 
-anchor Origin
-  place (0 m, 0 m)
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 1.84
+  gamma 1.416
+  p0 1.294
+  rho0 0.950
+  q_heat 3.84
+  pre_exp 82.8
+  act_energy 6.37
+  t_ign 1.24
+  cfl 0.35
 
-potential quad = 0.5 * 9.0 N/m * OscX.x^2
-potential quart = 0.25 * 4.0 kg/(m^2 s^2) * OscX.x^4
-
-ask x_final = OscX.x at 2.4 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

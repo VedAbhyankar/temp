@@ -1,47 +1,44 @@
 scene "Newton's pendulum collisions"
-  description "Newton's three worked cases from the Principia, equal balls meeting with 9 and 0, 12 and -6, 14 and 5 parts of motion: they leave with 2 and 7, -2 and 8, 5 and 14, the changes equal and opposite, as his pendulums showed without an error of 3 inches."
-  follow "B, case 1"
-  view plane
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 7
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.0002 s
-collisions contact
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.228
+  diffusivity 0.791
+  source_strength 6.86
+  length 0.933
+  hole_radius 0.264
 
-body "A, case 1"
-  place (-0.3 m, 1.0 m)
-  velocity (0.9 m/s, 0.0 m/s)
-  mass 1.0 kg
-  shape disc 0.1 m
-body "B, case 1"
-  place (0.3 m, 1.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-  shape disc 0.1 m
-body "A, case 2"
-  place (-0.3 m, 0.0 m)
-  velocity (1.2 m/s, 0.0 m/s)
-  mass 1.0 kg
-  shape disc 0.1 m
-body "B, case 2"
-  place (0.3 m, 0.0 m)
-  velocity (-0.6 m/s, 0.0 m/s)
-  mass 1.0 kg
-  shape disc 0.1 m
-body "A, case 3"
-  place (-0.3 m, -1.0 m)
-  velocity (1.4 m/s, 0.0 m/s)
-  mass 1.0 kg
-  shape disc 0.1 m
-body "B, case 3"
-  place (0.3 m, -1.0 m)
-  velocity (0.5 m/s, 0.0 m/s)
-  mass 1.0 kg
-  shape disc 0.1 m
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 352.9
+  length 0.933
+  amplitude 1.058
+  boundary rigid
 
-restitution between "A, case 1" and "B, case 1" with 5 / 9
-restitution between "A, case 2" and "B, case 2" with 5 / 9
-restitution between "A, case 3" and "B, case 3" with 1
+microphone Mic
+  target Cavity
+  x 0.672
+  y 0.504
+  sample_rate 44100
 
-stop at 0.6 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

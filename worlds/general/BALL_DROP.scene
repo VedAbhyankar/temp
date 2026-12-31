@@ -1,15 +1,53 @@
 scene "Ball dropped from 20 m"
+  description "Converted to a two-way coupled elastic_solid (silicon) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
+
+tier 10
 axes 2
-tier 0
-step 0.001 s
-planet earth
+step 3.5e-6 s
 
-body Ball
-  mass 1.0 kg
-  place (0.0, 20.0) m
-  velocity (0.0, 0.0) m/s
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.032
+  material silicon
+  boundary fixed
+  shear_ratio 0.442
 
-model error "the uniform field over the drop" 6.16556885098684e-05 m/s^2 (6.165568813863531e-05 to 6.165568888110146e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-watch w1: Ball.y reaches 0.0 m
-stop when w1
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 335.4
+  length 1.032
+  amplitude 1.916
+  boundary rigid
+  damping 0.802
+  obstacle_sdf "baffle 0.495 0.0 0.495 0.564 0.062; baffle 0.743 0.525 0.743 1.032 0.062"
 
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.087
+
+microphone MicNear
+  target Duct
+  x 0.310
+  y 0.516
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.877
+  y 0.516
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.105
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

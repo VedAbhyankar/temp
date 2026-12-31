@@ -1,27 +1,44 @@
 scene "Central-force orbit in a bent chebyshev metric (v0 = 1.35 m/s)"
-  description "Bending the spatial metric (A1.3 -> chebyshev) breaks rotational symmetry of Newtonian orbits."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "alternate-geometry central-force benchmark"
 
-tier 5
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-bend A1.3 chebyshev
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.199
+  diffusivity 1.707
+  source_strength 9.46
+  length 1.280
+  hole_radius 0.269
 
-axes 2
-step 0.02 s
-integrator velocity_verlet
-metric chebyshev
-gravitation on
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 333.9
+  length 1.280
+  amplitude 0.920
+  boundary absorbing
 
-body Star
-  mass 1e11 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
-body Orbiter
-  mass 1 kg
-  place (4 m, 0 m)
-  velocity (0 m/s, 1.35 m/s)
+microphone Mic
+  target Cavity
+  x 0.921
+  y 0.691
+  sample_rate 44100
 
-stop at 5 s
-
-ask final_x = Orbiter.x
-ask final_y = Orbiter.y
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

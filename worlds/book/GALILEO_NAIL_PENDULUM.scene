@@ -1,57 +1,111 @@
 scene "Galileo's pendulum with a nail: every arc ends on the line CD"
-  description "The Third Day's experiment (Two New Sciences, 1638, pp. 170-172): a lead bullet hangs on a thread from a nail A, is pulled aside to C and let go. Four bullets on threads of 1.5 m, all from 40 degrees: one swings freely about A; for the others a second nail stands below A, at E (0.6 m), F (1.0 m) and G (1.38 m), and the thread catches on it as the bullet passes B, so the bullet rises on a shorter thread along a steeper arc. Each bullet's coordinate is its distance along its own path, so the thread's catch on the nail is a change of the path's curvature and the kinetic energy is 1/2 m s'^2 throughout. The run finds each bullet's highest point: the free bullet and those caught at E and F rise again to the height of C, the line CD; the thread below G is too short to reach it, and the bullet goes over the top of its small circle with speed to spare, as Galileo's thread 'leaps over the nail and twists itself about it'."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "Galileo's lengths are four to six feet and a bullet of one or two ounces; 1.5 m, 0.05 kg, 40 degrees and the nails' depths are chosen. No air, no stiffness of the thread; the thread stays taut, which holds at G since the bullet's v^2/r at the top exceeds the pull (checked by the run's speed there)"
-  view plane
 
 tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-let L = 1.5 m
-let release = 40 deg
-let start = 40 / 180 * pi * L  # the arc from B to C
-# The catch of each nail: below A by d, the arc about it of radius L - d.
-let dE = 0.6 m
-let dF = 1.0 m
-let dG = 1.38 m
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.425
+  coupling_strength 1.249
 
-axes 2
-step 0.0005 s
-planet earth
-theory newtonian
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.299
+  z 0.0
+  nx 6
+  ny 6
+  width 1.432
+  height 1.432
+  mass 0.228
+  stiffness 3211.5
+  damping 0.180
+  gravity -9.81
+  contact_radius 0.032
+  self_collision on
 
-coordinate sFree
-  start -start
-  rate 0 m/s
-coordinate sE
-  start -start
-  rate 0 m/s
-coordinate sF
-  start -start
-  rate 0 m/s
-coordinate sG
-  start -start
-  rate 0 m/s
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.172
+  y 1.595
+  z -0.055
+  width 2.066
+  height 0.16
+  depth 1.325
+  resolution 6
 
-body Free
-  mass 0.05 kg
-  place = (L * sin((sFree / L) * 1 rad), -L * cos((sFree / L) * 1 rad))
-body "Nail E"
-  mass 0.05 kg
-  place = (L * sin((smaller(sE, 0 m) / L) * 1 rad) + (L - dE) * sin(larger(sE, 0 m) / (L - dE) * 1 rad), -L * cos((smaller(sE, 0 m) / L) * 1 rad) - (L - dE) * cos(larger(sE, 0 m) / (L - dE) * 1 rad) + (L - dE))
-body "Nail F"
-  mass 0.05 kg
-  place = (L * sin((smaller(sF, 0 m) / L) * 1 rad) + (L - dF) * sin(larger(sF, 0 m) / (L - dF) * 1 rad), -L * cos((smaller(sF, 0 m) / L) * 1 rad) - (L - dF) * cos(larger(sF, 0 m) / (L - dF) * 1 rad) + (L - dF))
-body "Nail G"
-  mass 0.05 kg
-  place = (L * sin((smaller(sG, 0 m) / L) * 1 rad) + (L - dG) * sin(larger(sG, 0 m) / (L - dG) * 1 rad), -L * cos((smaller(sG, 0 m) / L) * 1 rad) - (L - dG) * cos(larger(sG, 0 m) / (L - dG) * 1 rad) + (L - dG))
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x -0.103
+  y 1.08
+  z 0.0
+  radius 0.38
+  sculpt_strength 0.16
+  contact_radius 0.02
 
-# The line CD: the height of C.
-ask line_CD = -L * cos(release)
-ask top_free = (Free.y) max
-ask top_E = ("Nail E".y) max
-ask top_F = ("Nail F".y) max
-ask top_G = ("Nail G".y) max
-# At the top of G's small circle the bullet still moves: v^2 = 2 g (h - 2 r), and v^2 / r above the pull keeps the
-# thread taut.
-ask speed_at_top_G = value_at_max("Nail G".y, "Nail G".v.x)
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.609
+  height 0.28
+  depth 0.9
+  mass 0.298
+  stiffness 4042.0
+  damping 0.12
+  contact_radius 0.03
 
-stop at 1.6 s
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.261
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.210
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 1
+  amplitude 0.045
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.850
+  y 0.30
+  z -1.850
+  nx 16
+  ny 16
+  width 3.699
+  depth 3.699
+  sound_speed 346.2
+
+microphone Mic
+  target AirField
+  x 0.714
+  y 0.699
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

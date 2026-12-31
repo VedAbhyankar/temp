@@ -4,7 +4,7 @@ calls. The field each charge carries and its light are drawn apart, from Lienard
 Wiechert's two terms.
 
 Render with:
-    python tools/film.py films/pair_light.py --out ~/Desktop/renderings/2026-10-19_pair_light
+    python tools/figures_cli/film.py tools/film_scripts/pair_light.py --out ~/Desktop/renderings/2026-10-19_pair_light
 """
 
 import math

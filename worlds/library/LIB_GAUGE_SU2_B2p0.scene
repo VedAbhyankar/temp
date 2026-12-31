@@ -1,26 +1,52 @@
 scene "2D SU2 lattice gauge theory Wilson plaquette (beta = 2.0)"
-  description "2D pure SU2 lattice gauge theory at coupling beta = 2.0 on a 6x6 periodic lattice."
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "2D lattice gauge theory Wilson plaquette sweep"
 
-tier 17c
-
-let beta = 2.0
-
+tier 10
 axes 2
-step 1 s
+step 0.005 s
+stop at 0.04 s
 
-grid lattice
-  domain from (0 m, 0 m) to (6 m, 6 m)
-  cells 6
-  boundary periodic
-  section 1 m
-gauge U on lattice
-  group su2
-euclidean wilson = beta * (1 - U.plaquette) / (1 m^3)
-  sweeps 250
-  thermalise 50
-  seed 5
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0040
+  lid_speed 1.285
+  length 1.119
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.517 0.0 0.517 0.424 0.078"
 
-stop at 1 s
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 353.7
+  length 1.119
+  amplitude 0.992
+  boundary rigid
+  obstacle_x 0.560
+  obstacle_y 0.392
+  obstacle_size 0.134
 
-ask U.plaquette
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.088
+
+microphone Listener
+  target Chamber
+  x 0.828
+  y 0.716
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

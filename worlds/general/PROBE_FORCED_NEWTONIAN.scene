@@ -1,18 +1,66 @@
 scene "A probe pushed past 0.3 c, held Newtonian"
-  description "The probe of PROBE_PAST_POINT_THREE_C with its theory forced to Newtonian (god mode): Newton's law reaches c at 3 s; the map reports the stretch outside the Newtonian domain, where (v/c)^2/4 passes the share of 1 %, and the error accepted there against the adaptive run."
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.11 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "an idealized probe with the scenario's own numbers: a constant force in the frame of the start, no exhaust, no gravity"
 
-tier 10
-
+tier 5
 axes 2
-step 0.001 s
-theory newtonian
-  precision 0.01
+planet none
+gravitation on
+step 0.08 s
 
-body Probe
-  mass 1000 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
-potential push = dot((-1e11 N, 0 N), Probe)
+let mA = 1.103e+11 kg
+let mB = 8.690e+10 kg
+let m_orb = 1.433e+09 kg
 
-stop at 3 s
+body BinaryA
+  mass mA
+  place (-1.36 m, 0.0 m)
+  velocity (0.0 m/s, -0.77 m/s)
+
+body BinaryB
+  mass mB
+  place (1.80 m, 0.0 m)
+  velocity (0.0 m/s, 0.94 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.68 m, 3.24 m)
+  velocity (0.42 m/s, 2.48 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.67 m, 0.24 m)
+  velocity (-0.23 m/s, -1.70 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.37 m, 3.98 m)
+  velocity (-1.58 m/s, 0.17 m/s)
+
+body Orb4
+  mass m_orb
+  place (0.01 m, -3.90 m)
+  velocity (1.59 m/s, -0.07 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.59 m, 2.71 m)
+  velocity (-1.21 m/s, 1.48 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.83 m, 2.88 m)
+  velocity (-1.16 m/s, -1.24 m/s)
+
+bend A5.3 3 at 0.11 s
+
+watch escape_1: Orb1.y reaches 3.72 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

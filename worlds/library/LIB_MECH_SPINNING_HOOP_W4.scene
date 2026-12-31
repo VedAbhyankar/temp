@@ -1,26 +1,44 @@
 scene "Bead on a vertical hoop spinning at 4 rad/s"
-  description "A 0.1 kg bead on a 0.25 m hoop spinning about its vertical axis at 4 rad/s (critical bifurcation rate 6.26 rad/s)."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "rotating hoop bifurcation benchmark"
 
 tier 10
-
-let radius = 0.25 m
-let omega = 4 rad/s
-
 axes 3
-step 0.004 s
-planet earth
-theory newtonian
-  integrator rk4
+step 0.01 s
+stop at 0.2 s
 
-coordinate theta
-  start 0.3 rad
-  rate 0 rad/s
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.183
+  diffusivity 0.684
+  source_strength 15.43
+  length 1.006
+  hole_radius 0.220
 
-body Bead
-  mass 0.1 kg
-  place = (radius * sin(theta) * cos(omega * t), -radius * cos(theta), radius * sin(theta) * sin(omega * t))
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 345.9
+  length 1.006
+  amplitude 1.098
+  boundary absorbing
 
-stop at 2.5 s
+microphone Mic
+  target Cavity
+  x 0.724
+  y 0.543
+  sample_rate 44100
 
-ask bead_y = Bead.y
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

@@ -1,0 +1,155 @@
+scene "Four-level blind-contact cascade"
+  description "Pure .scene four-level unified_world cascade: blind falling Drape cloth and deformable DropCube strike an external STL flange_deflector.stl and sculpted Ridge via global BVH contact discovery, cascade onto a clamped deformable tet Beam, and couple two-way with a discrete Lattice and AirField monitored by MicNear and MicFar."
+  no_evidence "first-principles four-level blind BVH contact discovery with external CAD STL mesh and two-way discrete-continuum acoustics"
+
+tier 10
+axes 3
+step 0.015 s
+stop at 1.50 s
+
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.38
+  impulse_to_pressure 220.0
+  velocity_to_pressure 90.0
+  pressure_to_force 0.0008
+  coupling_strength 1.0
+
+# Level 1: blind falling cloth and free deformable tet cube (zero obstacle lists)
+world_entity Drape
+  world Arena
+  kind cloth
+  x -0.22
+  y 2.66
+  z -0.05
+  nx 11
+  ny 11
+  width 2.25
+  height 2.25
+  mass 0.14
+  stiffness 2200.0
+  damping 0.12
+  gravity -9.81
+  contact_radius 0.04
+  restitution 0.06
+  friction 0.38
+  self_collision on
+
+world_entity DropCube
+  world Arena
+  kind tet
+  x 0.56
+  y 2.34
+  z 0.18
+  nx 2
+  ny 2
+  nz 2
+  width 0.34
+  height 0.34
+  depth 0.34
+  mass 0.18
+  stiffness 2800.0
+  damping 0.08
+  gravity -9.81
+  contact_radius 0.035
+  restitution 0.16
+  friction 0.32
+  pin_ends off
+
+# Level 2: external CAD flange STL mesh and sculpted shoulder ridge
+world_entity Deflector
+  world Arena
+  kind mesh_file
+  mesh_file "worlds/parts/flange_deflector.stl"
+  x -0.42
+  y 1.66
+  z 0.0
+  contact_radius 0.02
+  restitution 0.08
+  friction 0.36
+
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x 0.72
+  y 1.56
+  z -0.04
+  radius 0.34
+  sculpt_strength 0.18
+  contact_radius 0.02
+  restitution 0.10
+  friction 0.34
+
+# Level 3: clamped deformable tetrahedral beam
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.80
+  z 0.0
+  nx 8
+  ny 1
+  nz 2
+  width 4.0
+  height 0.22
+  depth 1.05
+  mass 0.20
+  stiffness 2400.0
+  damping 0.08
+  contact_radius 0.03
+  restitution 0.10
+  friction 0.42
+  pin_ends on
+
+# Level 4: discrete mass-spring lattice coupled two-way to continuum acoustic wave field
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.65
+  y 0.34
+  z 0.92
+  nx 16
+  spacing 0.22
+  mass 0.05
+  stiffness 95.0
+  damping 0.04
+  mode 2
+  amplitude 0.06
+  contact_radius 0.03
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -3.0
+  y 0.05
+  z -2.5
+  nx 32
+  ny 26
+  width 6.0
+  depth 5.0
+  sound_speed 6.5
+
+microphone MicNear
+  target AirField
+  x 3.90
+  y 3.80
+  sample_rate 44100
+
+microphone MicFar
+  target AirField
+  x 5.45
+  y 4.50
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask deflector_contacts = Deflector.contact_count
+ask ridge_contacts = Ridge.contact_count
+ask beam_contacts = Beam.contact_count
+ask mic_near_peak = MicNear.peak_pressure
+ask mic_far_peak = MicFar.peak_pressure

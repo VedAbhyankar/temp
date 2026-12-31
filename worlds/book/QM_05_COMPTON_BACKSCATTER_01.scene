@@ -1,23 +1,44 @@
 scene "Ep 05 Sweep: Compton Scattering (BACKSCATTER, b=0.05 m)"
-  description "Two-body elastic recoil at impact parameter b=0.05 m and speed 7.0 m/s probing angle-dependent Compton momentum transfer."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "Compton 1923 scattering-angle impact-parameter sweep"
 
 tier 10
-axes 2
-step 0.005 s
-stop at 1.2 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-body PhotonProxy
-  mass 0.2 kg
-  place (-4 m, 0.05 m)
-  velocity (7.0 m/s, 0 m/s)
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 4
+  refine_passes 1
+  fraction 0.228
+  diffusivity 1.008
+  source_strength 7.74
+  length 0.912
+  hole_radius 0.163
 
-body Electron
-  mass 1.0 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 335.5
+  length 0.912
+  amplitude 0.920
+  boundary absorbing
 
-potential scatter = 2.5 kg m^3/s^2 / distance(PhotonProxy, Electron)
+microphone Mic
+  target Cavity
+  x 0.657
+  y 0.492
+  sample_rate 44100
 
-ask ex_end = Electron.x at 1.2 s
-ask py_end = PhotonProxy.y at 1.2 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

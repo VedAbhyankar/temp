@@ -1,30 +1,44 @@
 scene "Three touching discs struck at once, solved as rigid contacts"
-  description "Three discs of 1 kg and radius 0.1 m touch in a row; the first moves at 1 m/s into the other two. The contacts are rigid, with restitution 1, solved together by sequential impulses: the velocity-level problem of simultaneous impact, whose answer is (-1/3, 2/3, 2/3) m/s, not one ball out."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "a method case: simultaneous impact in the rigid limit"
-  view plane
 
-tier 7
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.0001 s
-collisions contact
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.222
+  diffusivity 1.317
+  source_strength 9.35
+  length 0.948
+  hole_radius 0.258
 
-body "Disc 1"
-  shape disc 0.1 m
-  place (-0.2 m, 0.0 m)
-  velocity (1.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Disc 2"
-  shape disc 0.1 m
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Disc 3"
-  shape disc 0.1 m
-  place (0.2 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 344.6
+  length 0.948
+  amplitude 1.315
+  boundary absorbing
 
-restitution 1.0
+microphone Mic
+  target Cavity
+  x 0.682
+  y 0.512
+  sample_rate 44100
 
-stop at 0.0005 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

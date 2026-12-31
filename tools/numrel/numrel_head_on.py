@@ -2,7 +2,7 @@
 
 Runs of `worlds/numrel/head_on_refined.py` at three coarse spacings h0 are recorded as JSON (psi4 l = 2 and l = 4,
 m = 0 at the extraction radii, the puncture tracks, the apparent horizon). `report` reads them and writes, in
-films/numrel/head_on_refined/: README.md, waves.svg (r psi4 at the three radii against retarded time), convergence.svg
+artifacts/films/numrel/head_on_refined/: README.md, waves.svg (r psi4 at the three radii against retarded time), convergence.svg
 (the three resolutions at r = 40) and ringdown.svg (the fit against the Schwarzschild mode).
 
 Energy: E = r^2/(16 pi) sum_l int |N_l|^2 dt with the news N_l = int psi4_l dt, by the trapezoid rule on the record's
@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 from simulation.numrel.render import series_svg  # noqa: E402
 
 M = 1.0                                  # the ADM mass of the Brill-Lindquist data: the sum of the bare masses
-OUT = ROOT / "films" / "numrel" / "head_on_refined"
+OUT = ROOT / "artifacts" / "films" / "numrel" / "head_on_refined"
 QNM = (0.3737, 0.0890)                   # Schwarzschild l = 2, n = 0: M omega (Leaver 1985, Proc. R. Soc. A 402 285)
 PUBLISHED = (5.32e-4, 0.04)              # E/M and its relative uncertainty (1 to 4 percent), equal-mass Brill-Lindquist
                                          # head-on from rest at coordinate separation d/M = 10.24 (Sperhake, Cardoso, Ott,

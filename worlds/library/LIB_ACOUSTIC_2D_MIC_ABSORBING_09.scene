@@ -1,30 +1,53 @@
 scene "2D Acoustic Cavity with Virtual Microphone (absorbing, c=343.0 m/s, beta=0.0)"
-  description "2D FDTD acoustic cavity (c=343.0 m/s, absorbing BC, nonlinearity=0.0) with calibrated virtual microphone probe for WAV export."
+  description "Converted to a two-way coupled elastic_solid (titanium) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "2D vibro-acoustic microphone probe benchmark"
 
 tier 10
 axes 2
-step 3.61e-05 s
-stop at 0.000903 s
+step 5.0e-6 s
 
-acoustic_box Room
-  nx 20
-  ny 20
-  sound_speed 343.0
-  length 1.0
-  amplitude 1.5
-  boundary absorbing
-  nonlinearity_beta 0.0
-  obstacle_x 0.35
-  obstacle_y 0.5
-  obstacle_size 0.22
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 1.128
+  material titanium
+  boundary free
+  shear_ratio 0.412
 
-microphone MicA
-  target Room
-  x 0.8
-  y 0.5
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 356.5
+  length 1.128
+  amplitude 2.001
+  boundary rigid
+  damping 1.321
+  obstacle_sdf "baffle 0.541 0.0 0.541 0.642 0.068; baffle 0.812 0.480 0.812 1.128 0.068"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.127
+
+microphone MicNear
+  target Duct
+  x 0.338
+  y 0.564
   sample_rate 44100
 
-ask room_energy = Room.energy
-ask mic_peak = MicA.peak_pressure
-ask mic_rms = MicA.rms_pressure
+microphone MicFar
+  target Duct
+  x 0.959
+  y 0.564
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.127
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

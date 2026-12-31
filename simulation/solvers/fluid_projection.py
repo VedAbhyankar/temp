@@ -23,6 +23,124 @@ from simulation.solvers.field_grid import FieldWorldError
 _BOUNDARY_PERIODIC = 0
 _BOUNDARY_WALLS = 1
 
+TURBULENCE_MODELS = ("laminar", "smagorinsky_les", "k_epsilon", "k_omega_sst")
+
+KAPPA_VON_KARMAN = 0.41
+LOG_LAW_B = 5.2
+VAN_DRIEST_A_PLUS = 26.0
+
+K_EPS_C_MU = 0.09
+K_EPS_C_1E = 1.44
+K_EPS_C_2E = 1.92
+K_EPS_SIGMA_K = 1.0
+K_EPS_SIGMA_E = 1.3
+
+SST_BETA_STAR = 0.09
+SST_A1 = 0.31
+SST_SIGMA_K1 = 0.85
+SST_SIGMA_K2 = 1.0
+SST_SIGMA_W1 = 0.5
+SST_SIGMA_W2 = 0.856
+SST_BETA1 = 0.075
+SST_BETA2 = 0.0828
+SST_GAMMA1 = SST_BETA1 / SST_BETA_STAR - SST_SIGMA_W1 * (KAPPA_VON_KARMAN ** 2) / math.sqrt(SST_BETA_STAR)
+SST_GAMMA2 = SST_BETA2 / SST_BETA_STAR - SST_SIGMA_W2 * (KAPPA_VON_KARMAN ** 2) / math.sqrt(SST_BETA_STAR)
+
+_K_FLOOR = 1e-12
+_EPS_FLOOR = 1e-12
+_OMEGA_FLOOR = 1e-6
+_CD_KW_FLOOR = 1e-10
+
+
+def _log_law_crossover(kappa: float = KAPPA_VON_KARMAN, b_const: float = LOG_LAW_B) -> float:
+    """Return the y+ intersection of u+ = y+ and u+ = (1/kappa) ln(y+) + B."""
+    yp = 11.0
+    inv_k = 1.0 / kappa
+    for _ in range(25):
+        f = inv_k * math.log(yp) + b_const - yp
+        df = inv_k / yp - 1.0
+        step = f / df
+        yp -= step
+        if abs(step) <= 1e-14 * yp:
+            break
+    return yp
+
+
+LOG_LAW_YP_CRIT = _log_law_crossover()
+
+
+def launder_spalding_yplus(
+    u_tan_abs: float,
+    y_wall: float,
+    nu: float,
+    *,
+    kappa: float = KAPPA_VON_KARMAN,
+    b_const: float = LOG_LAW_B,
+) -> tuple[float, float, float]:
+    """Solve Launder-Spalding law of the wall u+ = (1/kappa) ln(y+) + B via Newton iteration.
+
+    Returns (y_plus, u_tau, u_plus) for tangential speed |u_t| at wall distance y_wall.
+    """
+    if u_tan_abs <= 1e-15 or y_wall <= 0.0 or nu <= 0.0:
+        return (0.0, 0.0, 0.0)
+    re_y = u_tan_abs * y_wall / nu
+    yp_crit = LOG_LAW_YP_CRIT if (kappa == KAPPA_VON_KARMAN and b_const == LOG_LAW_B) else _log_law_crossover(kappa, b_const)
+    if re_y <= yp_crit * yp_crit:
+        yp = math.sqrt(re_y)
+        return (yp, yp * nu / y_wall, yp)
+    inv_k = 1.0 / kappa
+    yp = max(yp_crit, 0.5 * math.sqrt(re_y))
+    for _ in range(30):
+        u_plus = inv_k * math.log(yp) + b_const
+        g = yp * u_plus - re_y
+        dg = u_plus + inv_k
+        step = g / dg
+        yp = max(0.5 * yp_crit, yp - step)
+        if abs(step) <= 1e-13 * max(1.0, yp):
+            break
+    u_plus = inv_k * math.log(yp) + b_const
+    u_tau = yp * nu / y_wall
+    return (yp, u_tau, u_plus)
+
+
+def van_driest_damping(y_plus: float, a_plus: float = VAN_DRIEST_A_PLUS) -> float:
+    """Return Van Driest near-wall damping factor 1 - exp(-y+ / A+)."""
+    if y_plus <= 0.0 or a_plus <= 0.0:
+        return 0.0
+    return 1.0 - math.exp(-y_plus / a_plus)
+
+
+def sst_blending(
+    k_val: float,
+    omega_val: float,
+    d_wall: float,
+    nu: float,
+    grad_k_dot_grad_w: float,
+) -> tuple[float, float, float]:
+    """Compute Menter k-omega SST blending functions (F1, F2, CD_kw)."""
+    k_s = max(k_val, _K_FLOOR)
+    w_s = max(omega_val, _OMEGA_FLOOR)
+    d_s = max(d_wall, 1e-12)
+    cd_kw = max(2.0 * SST_SIGMA_W2 * grad_k_dot_grad_w / w_s, _CD_KW_FLOOR)
+    sqrt_k = math.sqrt(k_s)
+    t1 = sqrt_k / (SST_BETA_STAR * w_s * d_s)
+    t2 = 500.0 * nu / (d_s * d_s * w_s)
+    t3 = 4.0 * SST_SIGMA_W2 * k_s / (cd_kw * d_s * d_s)
+    arg1 = min(max(t1, t2), t3)
+    a1_sq = arg1 * arg1
+    f1 = math.tanh(a1_sq * a1_sq)
+    arg2 = max(2.0 * t1, t2)
+    f2 = math.tanh(arg2 * arg2)
+    return (f1, f2, cd_kw)
+
+
+def sst_eddy_viscosity(k_val: float, omega_val: float, strain_mag: float, f2: float) -> float:
+    """Compute Menter k-omega SST eddy viscosity with Bradshaw limiter a1 = 0.31."""
+    k_s = max(k_val, 0.0)
+    w_s = max(omega_val, _OMEGA_FLOOR)
+    denom = max(SST_A1 * w_s, strain_mag * f2)
+    return (SST_A1 * k_s / denom) if denom > 0.0 else 0.0
+
 
 def _py_apply_neg_laplacian(
     boundary: int, nx: int, ny: int, inv_dx2: float, inv_dy2: float, x: list[float]
@@ -323,6 +441,298 @@ def _py_compute_rhs(
     return ru, rv
 
 
+def _py_cell_strain_mag(
+    boundary: int,
+    nx: int,
+    ny: int,
+    dx: float,
+    dy: float,
+    lid_u: float,
+    u_c: list[float],
+    v_c: list[float],
+) -> list[float]:
+    """Compute cell-centered strain-rate magnitude |S| = sqrt(2 S_ij S_ij)."""
+    inv_2dx = 0.5 / dx
+    inv_2dy = 0.5 / dy
+    s_mag = [0.0] * (nx * ny)
+    if boundary == _BOUNDARY_PERIODIC:
+        for j in range(ny):
+            row = j * nx
+            row_m = ((j - 1) % ny) * nx
+            row_p = ((j + 1) % ny) * nx
+            for i in range(nx):
+                im = (i - 1) % nx
+                ip = (i + 1) % nx
+                dudx = (u_c[row + ip] - u_c[row + im]) * inv_2dx
+                dudy = (u_c[row_p + i] - u_c[row_m + i]) * inv_2dy
+                dvdx = (v_c[row + ip] - v_c[row + im]) * inv_2dx
+                dvdy = (v_c[row_p + i] - v_c[row_m + i]) * inv_2dy
+                shr = dudy + dvdx
+                s_mag[row + i] = math.sqrt(2.0 * (dudx * dudx + dvdy * dvdy) + shr * shr)
+    else:
+        for j in range(ny):
+            row = j * nx
+            for i in range(nx):
+                k = row + i
+                ul = u_c[k - 1] if i > 0 else -u_c[k]
+                ur = u_c[k + 1] if i + 1 < nx else -u_c[k]
+                ud = u_c[k - nx] if j > 0 else -u_c[k]
+                uu = u_c[k + nx] if j + 1 < ny else (2.0 * lid_u - u_c[k])
+                vl = v_c[k - 1] if i > 0 else -v_c[k]
+                vr = v_c[k + 1] if i + 1 < nx else -v_c[k]
+                vd = v_c[k - nx] if j > 0 else -v_c[k]
+                vu = v_c[k + nx] if j + 1 < ny else -v_c[k]
+                dudx = (ur - ul) * inv_2dx
+                dudy = (uu - ud) * inv_2dy
+                dvdx = (vr - vl) * inv_2dx
+                dvdy = (vu - vd) * inv_2dy
+                shr = dudy + dvdx
+                s_mag[k] = math.sqrt(2.0 * (dudx * dudx + dvdy * dvdy) + shr * shr)
+    return s_mag
+
+
+def _py_compute_rhs_eddy(
+    boundary: int,
+    nx: int,
+    ny: int,
+    dx: float,
+    dy: float,
+    nu: float,
+    lid_u: float,
+    uf: array.array,
+    vf: array.array,
+    nu_t: list[float],
+    fx_u: array.array | None,
+    fy_v: array.array | None,
+    nu_w_bottom: list[float] | None = None,
+    nu_w_top: list[float] | None = None,
+    nu_w_left: list[float] | None = None,
+    nu_w_right: list[float] | None = None,
+) -> tuple[list[float], list[float]]:
+    """Compute convective, conservative variable-viscosity diffusive, and forcing accelerations."""
+    inv_dx = 1.0 / dx
+    inv_dy = 1.0 / dy
+    inv_dx2 = inv_dx * inv_dx
+    inv_dy2 = inv_dy * inv_dy
+    ru = [0.0] * len(uf)
+    rv = [0.0] * len(vf)
+
+    if boundary == _BOUNDARY_PERIODIC:
+        for j in range(ny):
+            jm = (j - 1) % ny
+            jp = (j + 1) % ny
+            row = j * nx
+            row_m = jm * nx
+            row_p = jp * nx
+            for i in range(nx):
+                im = (i - 1) % nx
+                ip = (i + 1) % nx
+                uc = uf[row + i]
+                ue = 0.5 * (uc + uf[row + ip])
+                uw = 0.5 * (uf[row + im] + uc)
+                un = 0.5 * (uc + uf[row_p + i])
+                us = 0.5 * (uf[row_m + i] + uc)
+                vn = 0.5 * (vf[row_p + im] + vf[row_p + i])
+                vs = 0.5 * (vf[row + im] + vf[row + i])
+                conv = -((ue * ue - uw * uw) * inv_dx + (un * vn - us * vs) * inv_dy)
+                nu_e = nu + nu_t[row + i]
+                nu_w = nu + nu_t[row + im]
+                nu_n = nu + 0.25 * (nu_t[row + im] + nu_t[row + i] + nu_t[row_p + im] + nu_t[row_p + i])
+                nu_s = nu + 0.25 * (nu_t[row_m + im] + nu_t[row_m + i] + nu_t[row + im] + nu_t[row + i])
+                diff = (
+                    (nu_e * (uf[row + ip] - uc) - nu_w * (uc - uf[row + im])) * inv_dx2
+                    + (nu_n * (uf[row_p + i] - uc) - nu_s * (uc - uf[row_m + i])) * inv_dy2
+                )
+                ru[row + i] = conv + diff + (fx_u[row + i] if fx_u is not None else 0.0)
+
+                vc = vf[row + i]
+                v_n = 0.5 * (vc + vf[row_p + i])
+                v_s = 0.5 * (vf[row_m + i] + vc)
+                v_e = 0.5 * (vc + vf[row + ip])
+                v_w = 0.5 * (vf[row + im] + vc)
+                u_e = 0.5 * (uf[row_m + ip] + uf[row + ip])
+                u_w = 0.5 * (uf[row_m + i] + uf[row + i])
+                conv_v = -((u_e * v_e - u_w * v_w) * inv_dx + (v_n * v_n - v_s * v_s) * inv_dy)
+                nv_n = nu + nu_t[row + i]
+                nv_s = nu + nu_t[row_m + i]
+                nv_e = nu + 0.25 * (nu_t[row_m + i] + nu_t[row_m + ip] + nu_t[row + i] + nu_t[row + ip])
+                nv_w = nu + 0.25 * (nu_t[row_m + im] + nu_t[row_m + i] + nu_t[row + im] + nu_t[row + i])
+                diff_v = (
+                    (nv_e * (vf[row + ip] - vc) - nv_w * (vc - vf[row + im])) * inv_dx2
+                    + (nv_n * (vf[row_p + i] - vc) - nv_s * (vc - vf[row_m + i])) * inv_dy2
+                )
+                rv[row + i] = conv_v + diff_v + (fy_v[row + i] if fy_v is not None else 0.0)
+    else:
+        u_stride = nx + 1
+        for j in range(ny):
+            urow = j * u_stride
+            row = j * nx
+            for i in range(1, nx):
+                uc = uf[urow + i]
+                u_left = uf[urow + i - 1]
+                u_right = uf[urow + i + 1]
+                u_down = uf[urow - u_stride + i] if j > 0 else -uc
+                u_up = uf[urow + u_stride + i] if j + 1 < ny else (2.0 * lid_u - uc)
+                ue = 0.5 * (uc + u_right)
+                uw = 0.5 * (u_left + uc)
+                un = 0.5 * (uc + u_up) if j + 1 < ny else lid_u
+                us = 0.5 * (u_down + uc) if j > 0 else 0.0
+                vn = 0.5 * (vf[(j + 1) * nx + i - 1] + vf[(j + 1) * nx + i])
+                vs = 0.5 * (vf[j * nx + i - 1] + vf[j * nx + i])
+                conv = -((ue * ue - uw * uw) * inv_dx + (un * vn - us * vs) * inv_dy)
+                nu_e = nu + nu_t[row + i]
+                nu_w = nu + nu_t[row + i - 1]
+                if j + 1 < ny:
+                    nu_n = nu + 0.25 * (
+                        nu_t[row + i - 1] + nu_t[row + i] + nu_t[row + nx + i - 1] + nu_t[row + nx + i]
+                    )
+                else:
+                    nu_n = nu_w_top[i] if nu_w_top is not None else (nu + 0.5 * (nu_t[row + i - 1] + nu_t[row + i]))
+                if j > 0:
+                    nu_s = nu + 0.25 * (
+                        nu_t[row - nx + i - 1] + nu_t[row - nx + i] + nu_t[row + i - 1] + nu_t[row + i]
+                    )
+                else:
+                    nu_s = nu_w_bottom[i] if nu_w_bottom is not None else (nu + 0.5 * (nu_t[row + i - 1] + nu_t[row + i]))
+                diff = (
+                    (nu_e * (u_right - uc) - nu_w * (uc - u_left)) * inv_dx2
+                    + (nu_n * (u_up - uc) - nu_s * (uc - u_down)) * inv_dy2
+                )
+                ru[urow + i] = conv + diff + (fx_u[urow + i] if fx_u is not None else 0.0)
+
+        for j in range(1, ny):
+            vrow = j * nx
+            for i in range(nx):
+                vc = vf[vrow + i]
+                v_down = vf[vrow - nx + i]
+                v_up = vf[vrow + nx + i]
+                v_left = vf[vrow + i - 1] if i > 0 else -vc
+                v_right = vf[vrow + i + 1] if i + 1 < nx else -vc
+                v_n = 0.5 * (vc + v_up)
+                v_s = 0.5 * (v_down + vc)
+                v_e = 0.5 * (vc + v_right) if i + 1 < nx else 0.0
+                v_w = 0.5 * (v_left + vc) if i > 0 else 0.0
+                u_e = 0.5 * (uf[(j - 1) * u_stride + i + 1] + uf[j * u_stride + i + 1])
+                u_w = 0.5 * (uf[(j - 1) * u_stride + i] + uf[j * u_stride + i])
+                conv_v = -((u_e * v_e - u_w * v_w) * inv_dx + (v_n * v_n - v_s * v_s) * inv_dy)
+                nv_n = nu + nu_t[vrow + i]
+                nv_s = nu + nu_t[vrow - nx + i]
+                if i + 1 < nx:
+                    nv_e = nu + 0.25 * (
+                        nu_t[vrow - nx + i] + nu_t[vrow - nx + i + 1] + nu_t[vrow + i] + nu_t[vrow + i + 1]
+                    )
+                else:
+                    nv_e = nu_w_right[j] if nu_w_right is not None else (nu + 0.5 * (nu_t[vrow - nx + i] + nu_t[vrow + i]))
+                if i > 0:
+                    nv_w = nu + 0.25 * (
+                        nu_t[vrow - nx + i - 1] + nu_t[vrow - nx + i] + nu_t[vrow + i - 1] + nu_t[vrow + i]
+                    )
+                else:
+                    nv_w = nu_w_left[j] if nu_w_left is not None else (nu + 0.5 * (nu_t[vrow - nx + i] + nu_t[vrow + i]))
+                diff_v = (
+                    (nv_e * (v_right - vc) - nv_w * (vc - v_left)) * inv_dx2
+                    + (nv_n * (v_up - vc) - nv_s * (vc - v_down)) * inv_dy2
+                )
+                rv[vrow + i] = conv_v + diff_v + (fy_v[vrow + i] if fy_v is not None else 0.0)
+
+    return ru, rv
+
+
+def _py_scalar_adv_diff(
+    boundary: int,
+    nx: int,
+    ny: int,
+    dx: float,
+    dy: float,
+    uf: array.array,
+    vf: array.array,
+    phi: list[float],
+    gamma_diff: list[float],
+) -> list[float]:
+    """Compute conservative upwind advection plus central diffusion tendency for a cell scalar."""
+    inv_dx = 1.0 / dx
+    inv_dy = 1.0 / dy
+    inv_dx2 = inv_dx * inv_dx
+    inv_dy2 = inv_dy * inv_dy
+    out = [0.0] * (nx * ny)
+    if boundary == _BOUNDARY_PERIODIC:
+        for j in range(ny):
+            row = j * nx
+            row_m = ((j - 1) % ny) * nx
+            row_p = ((j + 1) % ny) * nx
+            for i in range(nx):
+                im = (i - 1) % nx
+                ip = (i + 1) % nx
+                k = row + i
+                pc = phi[k]
+                pl = phi[row + im]
+                pr = phi[row + ip]
+                pd = phi[row_m + i]
+                pu = phi[row_p + i]
+                uw = uf[k]
+                ue = uf[row + ip]
+                vs = vf[k]
+                vn = vf[row_p + i]
+                fe = ue * (pc if ue >= 0.0 else pr)
+                fw = uw * (pl if uw >= 0.0 else pc)
+                fn = vn * (pc if vn >= 0.0 else pu)
+                fs = vs * (pd if vs >= 0.0 else pc)
+                adv = -((fe - fw) * inv_dx + (fn - fs) * inv_dy)
+                gc = gamma_diff[k]
+                ge = 0.5 * (gc + gamma_diff[row + ip])
+                gw = 0.5 * (gc + gamma_diff[row + im])
+                gn = 0.5 * (gc + gamma_diff[row_p + i])
+                gs = 0.5 * (gc + gamma_diff[row_m + i])
+                diff = (ge * (pr - pc) - gw * (pc - pl)) * inv_dx2 + (gn * (pu - pc) - gs * (pc - pd)) * inv_dy2
+                out[k] = adv + diff
+    else:
+        u_stride = nx + 1
+        for j in range(ny):
+            row = j * nx
+            urow = j * u_stride
+            for i in range(nx):
+                k = row + i
+                pc = phi[k]
+                uw = uf[urow + i]
+                ue = uf[urow + i + 1]
+                vs = vf[row + i]
+                vn = vf[(j + 1) * nx + i]
+                if i > 0:
+                    pl = phi[k - 1]
+                    gw = 0.5 * (gamma_diff[k] + gamma_diff[k - 1])
+                    fw = uw * (pl if uw >= 0.0 else pc)
+                    dw = gw * (pc - pl) * inv_dx2
+                else:
+                    fw = 0.0
+                    dw = 0.0
+                if i + 1 < nx:
+                    pr = phi[k + 1]
+                    ge = 0.5 * (gamma_diff[k] + gamma_diff[k + 1])
+                    fe = ue * (pc if ue >= 0.0 else pr)
+                    de = ge * (pr - pc) * inv_dx2
+                else:
+                    fe = 0.0
+                    de = 0.0
+                if j > 0:
+                    pd = phi[k - nx]
+                    gs = 0.5 * (gamma_diff[k] + gamma_diff[k - nx])
+                    fs = vs * (pd if vs >= 0.0 else pc)
+                    ds = gs * (pc - pd) * inv_dy2
+                else:
+                    fs = 0.0
+                    ds = 0.0
+                if j + 1 < ny:
+                    pu = phi[k + nx]
+                    gn = 0.5 * (gamma_diff[k] + gamma_diff[k + nx])
+                    fn = vn * (pc if vn >= 0.0 else pu)
+                    dn = gn * (pu - pc) * inv_dy2
+                else:
+                    fn = 0.0
+                    dn = 0.0
+                out[k] = -((fe - fw) * inv_dx + (fn - fs) * inv_dy) + (de - dw + dn - ds)
+    return out
+
+
 def _py_project(
     boundary: int,
     nx: int,
@@ -417,6 +827,15 @@ class FluidProjection2D:
         max_cg_iter: int | None = None,
         backend: str = "python",
         smagorinsky_cs: float = 0.0,
+        turbulence_model: str = "laminar",
+        wall_function: bool = True,
+        k_init: float | list[float] | None = None,
+        eps_init: float | list[float] | None = None,
+        omega_init: float | list[float] | None = None,
+        turbulence_intensity: float = 0.05,
+        eddy_viscosity_ratio: float = 10.0,
+        van_driest_a_plus: float = VAN_DRIEST_A_PLUS,
+        max_eddy_viscosity_ratio: float = 1e4,
     ):
         if nx < 4 or ny < 4:
             raise FieldWorldError("A10.30", f"fluid grid requires at least 4 cells per axis (got {nx} x {ny})")
@@ -424,6 +843,8 @@ class FluidProjection2D:
             raise FieldWorldError("A10.30", "domain extents, viscosity nu, and density rho must be positive")
         if boundary not in ("periodic", "cavity", "walls", "channel"):
             raise FieldWorldError("A10.30", f"unknown boundary mode {boundary!r}")
+        if turbulence_model not in TURBULENCE_MODELS:
+            raise FieldWorldError("A10.30", f"unknown turbulence model {turbulence_model!r}")
         if backend not in ("auto", "python"):
             raise ValueError(f"backend must be 'auto' or 'python' (got {backend!r})")
 
@@ -434,7 +855,14 @@ class FluidProjection2D:
         self.dx = self.Lx / self.nx
         self.dy = self.Ly / self.ny
         self.nu = float(nu)
-        self.smagorinsky_cs = max(0.0, float(smagorinsky_cs))
+        self.turbulence_model = turbulence_model
+        self.wall_function = bool(wall_function)
+        self.van_driest_a_plus = max(1e-6, float(van_driest_a_plus))
+        self.max_eddy_viscosity_ratio = max(1.0, float(max_eddy_viscosity_ratio))
+        if turbulence_model == "smagorinsky_les" and smagorinsky_cs <= 0.0:
+            self.smagorinsky_cs = 0.17
+        else:
+            self.smagorinsky_cs = max(0.0, float(smagorinsky_cs))
         self.rho = float(rho)
         self.boundary = boundary
         self._bcode = _BOUNDARY_PERIODIC if boundary in ("periodic", "channel") else _BOUNDARY_WALLS
@@ -491,6 +919,500 @@ class FluidProjection2D:
         self.p: list[float] = [0.0] * n_p
         self._sync_cell_arrays()
 
+        # Turbulence state arrays (zeroed for laminar mode).
+        self.nu_t: list[float] = [0.0] * n_p
+        self.k_field: list[float] = [0.0] * n_p
+        self.eps_field: list[float] = [0.0] * n_p
+        self.omega_field: list[float] = [0.0] * n_p
+        self.sst_f1: list[float] = [0.0] * n_p
+        self.sst_f2: list[float] = [0.0] * n_p
+        self._nu_w_bottom: list[float] = [self.nu] * (self.nx + 1)
+        self._nu_w_top: list[float] = [self.nu] * (self.nx + 1)
+        self._nu_w_left: list[float] = [self.nu] * (self.ny + 1)
+        self._nu_w_right: list[float] = [self.nu] * (self.ny + 1)
+        self.wall_shear_stress: dict[str, list[float]] = {
+            "left": [0.0] * self.ny,
+            "right": [0.0] * self.ny,
+            "bottom": [0.0] * self.nx,
+            "top": [0.0] * self.nx,
+        }
+        self._wall_dist: list[float] = self.wall_distance()
+        self._init_turbulence_fields(
+            k_init=k_init,
+            eps_init=eps_init,
+            omega_init=omega_init,
+            turbulence_intensity=turbulence_intensity,
+            eddy_viscosity_ratio=eddy_viscosity_ratio,
+        )
+
+    def _init_turbulence_fields(
+        self,
+        *,
+        k_init: float | list[float] | None,
+        eps_init: float | list[float] | None,
+        omega_init: float | list[float] | None,
+        turbulence_intensity: float,
+        eddy_viscosity_ratio: float,
+    ) -> None:
+        """Initialize k, eps, omega, and nu_t buffers for the selected turbulence model."""
+        n_p = self.nx * self.ny
+        if self.turbulence_model == "laminar":
+            return
+        if self.turbulence_model == "smagorinsky_les":
+            self._update_wall_shear_and_viscosity()
+            self._update_smagorinsky_nu_t()
+            return
+
+        u_ref = max(
+            abs(self.lid_velocity),
+            max((math.hypot(self.u[k], self.v[k]) for k in range(n_p)), default=0.0),
+            1e-3,
+        )
+        ti = max(1e-4, float(turbulence_intensity))
+        k_def = max(_K_FLOOR, 1.5 * (ti * u_ref) ** 2)
+        ratio = max(1e-3, float(eddy_viscosity_ratio))
+        eps_def = max(_EPS_FLOOR, K_EPS_C_MU * k_def * k_def / (ratio * self.nu))
+        omega_def = max(_OMEGA_FLOOR, k_def / (ratio * self.nu))
+
+        if k_init is None:
+            self.k_field = [k_def] * n_p
+        elif isinstance(k_init, (int, float)):
+            self.k_field = [max(_K_FLOOR, float(k_init))] * n_p
+        else:
+            if len(k_init) != n_p:
+                raise ValueError(f"k_init length {len(k_init)} differs from expected {n_p}")
+            self.k_field = [max(_K_FLOOR, float(val)) for val in k_init]
+
+        if self.turbulence_model == "k_epsilon":
+            if eps_init is None:
+                self.eps_field = [eps_def] * n_p
+            elif isinstance(eps_init, (int, float)):
+                self.eps_field = [max(_EPS_FLOOR, float(eps_init))] * n_p
+            else:
+                if len(eps_init) != n_p:
+                    raise ValueError(f"eps_init length {len(eps_init)} differs from expected {n_p}")
+                self.eps_field = [max(_EPS_FLOOR, float(val)) for val in eps_init]
+            for k in range(n_p):
+                self.omega_field[k] = self.eps_field[k] / (SST_BETA_STAR * self.k_field[k])
+        elif self.turbulence_model == "k_omega_sst":
+            if omega_init is None:
+                self.omega_field = [omega_def] * n_p
+            elif isinstance(omega_init, (int, float)):
+                self.omega_field = [max(_OMEGA_FLOOR, float(omega_init))] * n_p
+            else:
+                if len(omega_init) != n_p:
+                    raise ValueError(f"omega_init length {len(omega_init)} differs from expected {n_p}")
+                self.omega_field = [max(_OMEGA_FLOOR, float(val)) for val in omega_init]
+            for k in range(n_p):
+                self.eps_field[k] = SST_BETA_STAR * self.k_field[k] * self.omega_field[k]
+
+        self._update_wall_shear_and_viscosity()
+        self._refresh_rans_nu_t()
+
+    def wall_distance(self) -> list[float]:
+        """Return nearest distance from each cell center to a solid wall or domain boundary."""
+        nx, ny = self.nx, self.ny
+        dx, dy = self.dx, self.dy
+        Lx, Ly = self.Lx, self.Ly
+        out = [0.0] * (nx * ny)
+        solid_pts: list[tuple[float, float]] = []
+        if self.solid is not None:
+            for j in range(ny):
+                yc = (j + 0.5) * dy
+                row = j * nx
+                for i in range(nx):
+                    if self.solid[row + i]:
+                        solid_pts.append(((i + 0.5) * dx, yc))
+        for j in range(ny):
+            yc = (j + 0.5) * dy
+            row = j * nx
+            for i in range(nx):
+                xc = (i + 0.5) * dx
+                if self._bcode == _BOUNDARY_WALLS:
+                    d = min(xc, Lx - xc, yc, Ly - yc)
+                else:
+                    d = max(Lx, Ly)
+                if solid_pts:
+                    for sx, sy in solid_pts:
+                        ds = math.hypot(xc - sx, yc - sy)
+                        if ds < d:
+                            d = ds
+                out[row + i] = max(d, 1e-12)
+        return out
+
+    def _update_wall_shear_and_viscosity(self) -> None:
+        """Compute wall shear stress tau_w and effective wall viscosities along domain walls."""
+        nx, ny = self.nx, self.ny
+        dx, dy = self.dx, self.dy
+        nu, rho = self.nu, self.rho
+        use_wf = self.wall_function and self.turbulence_model in ("k_epsilon", "k_omega_sst", "smagorinsky_les")
+        tau_left = self.wall_shear_stress["left"]
+        tau_right = self.wall_shear_stress["right"]
+        tau_bottom = self.wall_shear_stress["bottom"]
+        tau_top = self.wall_shear_stress["top"]
+        if self._bcode != _BOUNDARY_WALLS:
+            for i in range(nx):
+                tau_bottom[i] = 0.0
+                tau_top[i] = 0.0
+                self._nu_w_bottom[i] = nu
+                self._nu_w_top[i] = nu
+            self._nu_w_bottom[nx] = nu
+            self._nu_w_top[nx] = nu
+            for j in range(ny):
+                tau_left[j] = 0.0
+                tau_right[j] = 0.0
+                self._nu_w_left[j] = nu
+                self._nu_w_right[j] = nu
+            self._nu_w_left[ny] = nu
+            self._nu_w_right[ny] = nu
+            return
+
+        yw_y = 0.5 * dy
+        yw_x = 0.5 * dx
+        u_stride = nx + 1
+        nu_cap = nu * self.max_eddy_viscosity_ratio
+
+        def _wall_eval(u_rel: float, y_w: float) -> tuple[float, float]:
+            ua = abs(u_rel)
+            if ua <= 1e-15:
+                return (0.0, nu)
+            if use_wf:
+                _, u_tau, _ = launder_spalding_yplus(ua, y_w, nu)
+                tau_mag = rho * u_tau * u_tau
+                nu_eff = min(nu_cap, max(nu, (u_tau * u_tau) * y_w / ua))
+            else:
+                tau_mag = rho * nu * ua / y_w
+                nu_eff = nu
+            tau_signed = tau_mag if u_rel >= 0.0 else -tau_mag
+            return (tau_signed, nu_eff)
+
+        for i in range(nx):
+            tau_b, _ = _wall_eval(self.u[i], yw_y)
+            tau_t, _ = _wall_eval(self.lid_velocity - self.u[(ny - 1) * nx + i], yw_y)
+            tau_bottom[i] = tau_b
+            tau_top[i] = tau_t
+        for i in range(1, nx):
+            _, nu_b = _wall_eval(self._uf[i], yw_y)
+            _, nu_t_w = _wall_eval(self.lid_velocity - self._uf[(ny - 1) * u_stride + i], yw_y)
+            self._nu_w_bottom[i] = nu_b
+            self._nu_w_top[i] = nu_t_w
+        self._nu_w_bottom[0] = nu
+        self._nu_w_bottom[nx] = nu
+        self._nu_w_top[0] = nu
+        self._nu_w_top[nx] = nu
+
+        for j in range(ny):
+            tau_l, _ = _wall_eval(self.v[j * nx], yw_x)
+            tau_r, _ = _wall_eval(self.v[j * nx + nx - 1], yw_x)
+            tau_left[j] = tau_l
+            tau_right[j] = tau_r
+        for j in range(1, ny):
+            _, nu_l = _wall_eval(self._vf[j * nx], yw_x)
+            _, nu_r = _wall_eval(self._vf[j * nx + nx - 1], yw_x)
+            self._nu_w_left[j] = nu_l
+            self._nu_w_right[j] = nu_r
+        self._nu_w_left[0] = nu
+        self._nu_w_left[ny] = nu
+        self._nu_w_right[0] = nu
+        self._nu_w_right[ny] = nu
+
+    def _update_smagorinsky_nu_t(self) -> None:
+        """Compute cell-centered Smagorinsky LES eddy viscosity with Van Driest wall damping."""
+        nx, ny = self.nx, self.ny
+        s_mag = _py_cell_strain_mag(self._bcode, nx, ny, self.dx, self.dy, self.lid_velocity, self.u, self.v)
+        cs_delta = self.smagorinsky_cs * math.sqrt(self.dx * self.dy)
+        nu_cap = self.nu * self.max_eddy_viscosity_ratio
+        if self._bcode == _BOUNDARY_PERIODIC and self.solid is None:
+            cs_h2 = cs_delta * cs_delta
+            for k in range(nx * ny):
+                self.nu_t[k] = min(nu_cap, max(0.0, cs_h2 * s_mag[k]))
+            return
+
+        tau_b = self.wall_shear_stress["bottom"]
+        tau_t = self.wall_shear_stress["top"]
+        tau_l = self.wall_shear_stress["left"]
+        tau_r = self.wall_shear_stress["right"]
+        inv_nu = 1.0 / self.nu
+        inv_rho = 1.0 / self.rho
+        for j in range(ny):
+            row = j * nx
+            for i in range(nx):
+                k = row + i
+                d_w = self._wall_dist[k]
+                if self._bcode == _BOUNDARY_WALLS:
+                    dists = (
+                        ((j + 0.5) * self.dy, abs(tau_b[i])),
+                        (self.Ly - (j + 0.5) * self.dy, abs(tau_t[i])),
+                        ((i + 0.5) * self.dx, abs(tau_l[j])),
+                        (self.Lx - (i + 0.5) * self.dx, abs(tau_r[j])),
+                    )
+                    tau_near = min(dists, key=lambda pair: pair[0])[1]
+                    u_tau = math.sqrt(tau_near * inv_rho)
+                else:
+                    u_tau = math.sqrt(max(0.0, self.nu * s_mag[k]))
+                y_plus = d_w * u_tau * inv_nu
+                damp = van_driest_damping(y_plus, self.van_driest_a_plus)
+                l_s = cs_delta * damp
+                self.nu_t[k] = min(nu_cap, max(0.0, l_s * l_s * s_mag[k]))
+
+    def _refresh_rans_nu_t(self) -> None:
+        """Update nu_t (and SST F1/F2) from current k, eps, omega, and velocity strain rate."""
+        nx, ny = self.nx, self.ny
+        n_p = nx * ny
+        nu_cap = self.nu * self.max_eddy_viscosity_ratio
+        if self.turbulence_model == "k_epsilon":
+            for k in range(n_p):
+                kv = max(self.k_field[k], _K_FLOOR)
+                ev = max(self.eps_field[k], _EPS_FLOOR)
+                self.k_field[k] = kv
+                self.eps_field[k] = ev
+                self.nu_t[k] = min(nu_cap, max(0.0, K_EPS_C_MU * kv * kv / ev))
+                self.omega_field[k] = ev / (SST_BETA_STAR * kv)
+            return
+
+        if self.turbulence_model == "k_omega_sst":
+            s_mag = _py_cell_strain_mag(self._bcode, nx, ny, self.dx, self.dy, self.lid_velocity, self.u, self.v)
+            inv_2dx = 0.5 / self.dx
+            inv_2dy = 0.5 / self.dy
+            for j in range(ny):
+                row = j * nx
+                row_m = ((j - 1) % ny) * nx
+                row_p = ((j + 1) % ny) * nx
+                for i in range(nx):
+                    k = row + i
+                    kv = max(self.k_field[k], _K_FLOOR)
+                    wv = max(self.omega_field[k], _OMEGA_FLOOR)
+                    self.k_field[k] = kv
+                    self.omega_field[k] = wv
+                    if self._bcode == _BOUNDARY_PERIODIC:
+                        im = (i - 1) % nx
+                        ip = (i + 1) % nx
+                        dkdx = (self.k_field[row + ip] - self.k_field[row + im]) * inv_2dx
+                        dkdy = (self.k_field[row_p + i] - self.k_field[row_m + i]) * inv_2dy
+                        dwdx = (self.omega_field[row + ip] - self.omega_field[row + im]) * inv_2dx
+                        dwdy = (self.omega_field[row_p + i] - self.omega_field[row_m + i]) * inv_2dy
+                    else:
+                        if 0 < i < nx - 1:
+                            dkdx = (self.k_field[k + 1] - self.k_field[k - 1]) * inv_2dx
+                            dwdx = (self.omega_field[k + 1] - self.omega_field[k - 1]) * inv_2dx
+                        elif i == 0:
+                            dkdx = (self.k_field[k + 1] - self.k_field[k]) / self.dx
+                            dwdx = (self.omega_field[k + 1] - self.omega_field[k]) / self.dx
+                        else:
+                            dkdx = (self.k_field[k] - self.k_field[k - 1]) / self.dx
+                            dwdx = (self.omega_field[k] - self.omega_field[k - 1]) / self.dx
+                        if 0 < j < ny - 1:
+                            dkdy = (self.k_field[k + nx] - self.k_field[k - nx]) * inv_2dy
+                            dwdy = (self.omega_field[k + nx] - self.omega_field[k - nx]) * inv_2dy
+                        elif j == 0:
+                            dkdy = (self.k_field[k + nx] - self.k_field[k]) / self.dy
+                            dwdy = (self.omega_field[k + nx] - self.omega_field[k]) / self.dy
+                        else:
+                            dkdy = (self.k_field[k] - self.k_field[k - nx]) / self.dy
+                            dwdy = (self.omega_field[k] - self.omega_field[k - nx]) / self.dy
+                    grad_dot = dkdx * dwdx + dkdy * dwdy
+                    f1, f2, _ = sst_blending(kv, wv, self._wall_dist[k], self.nu, grad_dot)
+                    self.sst_f1[k] = f1
+                    self.sst_f2[k] = f2
+                    nu_t_val = sst_eddy_viscosity(kv, wv, s_mag[k], f2)
+                    self.nu_t[k] = min(nu_cap, max(0.0, nu_t_val))
+                    self.eps_field[k] = SST_BETA_STAR * kv * wv
+
+    def _step_k_epsilon(self, dt: float) -> None:
+        """Advance standard k-epsilon equations with Patankar semi-implicit sink and wall functions."""
+        nx, ny = self.nx, self.ny
+        n_p = nx * ny
+        nu = self.nu
+        s_mag = _py_cell_strain_mag(self._bcode, nx, ny, self.dx, self.dy, self.lid_velocity, self.u, self.v)
+        gamma_k = [nu + self.nu_t[k] / K_EPS_SIGMA_K for k in range(n_p)]
+        gamma_e = [nu + self.nu_t[k] / K_EPS_SIGMA_E for k in range(n_p)]
+        tend_k = _py_scalar_adv_diff(self._bcode, nx, ny, self.dx, self.dy, self._uf, self._vf, self.k_field, gamma_k)
+        tend_e = _py_scalar_adv_diff(self._bcode, nx, ny, self.dx, self.dy, self._uf, self._vf, self.eps_field, gamma_e)
+
+        k_new = [0.0] * n_p
+        e_new = [0.0] * n_p
+        for k in range(n_p):
+            kv = max(self.k_field[k], _K_FLOOR)
+            ev = max(self.eps_field[k], _EPS_FLOOR)
+            p_k = min(self.nu_t[k] * s_mag[k] * s_mag[k], 10.0 * ev)
+            num_k = kv + dt * (tend_k[k] + p_k)
+            den_k = 1.0 + dt * (ev / kv)
+            k_val = max(_K_FLOOR, num_k / den_k) if den_k > 0.0 else _K_FLOOR
+            num_e = ev + dt * (tend_e[k] + K_EPS_C_1E * (ev / kv) * p_k)
+            den_e = 1.0 + dt * (K_EPS_C_2E * ev / kv)
+            e_val = max(_EPS_FLOOR, num_e / den_e) if den_e > 0.0 else _EPS_FLOOR
+            k_new[k] = k_val
+            e_new[k] = e_val
+
+        if self._bcode == _BOUNDARY_WALLS and self.wall_function:
+            inv_rho = 1.0 / self.rho
+            yw_y = 0.5 * self.dy
+            yw_x = 0.5 * self.dx
+            sqrt_cmu = math.sqrt(K_EPS_C_MU)
+            tau_b = self.wall_shear_stress["bottom"]
+            tau_t = self.wall_shear_stress["top"]
+            tau_l = self.wall_shear_stress["left"]
+            tau_r = self.wall_shear_stress["right"]
+            for j in range(ny):
+                row = j * nx
+                for i in range(nx):
+                    is_wall = (j == 0) or (j == ny - 1) or (i == 0) or (i == nx - 1)
+                    if not is_wall:
+                        continue
+                    k = row + i
+                    best_d = 1e30
+                    tau_w = 0.0
+                    if j == 0 and yw_y < best_d:
+                        best_d = yw_y
+                        tau_w = abs(tau_b[i])
+                    if j == ny - 1 and yw_y < best_d:
+                        best_d = yw_y
+                        tau_w = abs(tau_t[i])
+                    if i == 0 and yw_x < best_d:
+                        best_d = yw_x
+                        tau_w = abs(tau_l[j])
+                    if i == nx - 1 and yw_x < best_d:
+                        best_d = yw_x
+                        tau_w = abs(tau_r[j])
+                    u_tau = math.sqrt(tau_w * inv_rho)
+                    y_plus = best_d * u_tau / nu
+                    if y_plus > LOG_LAW_YP_CRIT:
+                        e_wall = max(_EPS_FLOOR, (u_tau ** 3) / (KAPPA_VON_KARMAN * best_d))
+                        k_wall = max(_K_FLOOR, (u_tau * u_tau) / sqrt_cmu)
+                        e_new[k] = e_wall
+                        k_new[k] = max(k_new[k], 0.5 * (k_new[k] + k_wall))
+                    else:
+                        e_new[k] = max(_EPS_FLOOR, 2.0 * nu * k_new[k] / (best_d * best_d))
+
+        self.k_field = k_new
+        self.eps_field = e_new
+
+    def _step_k_omega_sst(self, dt: float) -> None:
+        """Advance Menter k-omega SST equations with F1/F2 blending and Bradshaw limiter."""
+        nx, ny = self.nx, self.ny
+        n_p = nx * ny
+        nu = self.nu
+        s_mag = _py_cell_strain_mag(self._bcode, nx, ny, self.dx, self.dy, self.lid_velocity, self.u, self.v)
+        inv_2dx = 0.5 / self.dx
+        inv_2dy = 0.5 / self.dy
+
+        f1_arr = [0.0] * n_p
+        grad_dot_arr = [0.0] * n_p
+        gamma_k = [0.0] * n_p
+        gamma_w = [0.0] * n_p
+        for j in range(ny):
+            row = j * nx
+            row_m = ((j - 1) % ny) * nx
+            row_p = ((j + 1) % ny) * nx
+            for i in range(nx):
+                k = row + i
+                kv = max(self.k_field[k], _K_FLOOR)
+                wv = max(self.omega_field[k], _OMEGA_FLOOR)
+                if self._bcode == _BOUNDARY_PERIODIC:
+                    im = (i - 1) % nx
+                    ip = (i + 1) % nx
+                    dkdx = (self.k_field[row + ip] - self.k_field[row + im]) * inv_2dx
+                    dkdy = (self.k_field[row_p + i] - self.k_field[row_m + i]) * inv_2dy
+                    dwdx = (self.omega_field[row + ip] - self.omega_field[row + im]) * inv_2dx
+                    dwdy = (self.omega_field[row_p + i] - self.omega_field[row_m + i]) * inv_2dy
+                else:
+                    if 0 < i < nx - 1:
+                        dkdx = (self.k_field[k + 1] - self.k_field[k - 1]) * inv_2dx
+                        dwdx = (self.omega_field[k + 1] - self.omega_field[k - 1]) * inv_2dx
+                    elif i == 0:
+                        dkdx = (self.k_field[k + 1] - self.k_field[k]) / self.dx
+                        dwdx = (self.omega_field[k + 1] - self.omega_field[k]) / self.dx
+                    else:
+                        dkdx = (self.k_field[k] - self.k_field[k - 1]) / self.dx
+                        dwdx = (self.omega_field[k] - self.omega_field[k - 1]) / self.dx
+                    if 0 < j < ny - 1:
+                        dkdy = (self.k_field[k + nx] - self.k_field[k - nx]) * inv_2dy
+                        dwdy = (self.omega_field[k + nx] - self.omega_field[k - nx]) * inv_2dy
+                    elif j == 0:
+                        dkdy = (self.k_field[k + nx] - self.k_field[k]) / self.dy
+                        dwdy = (self.omega_field[k + nx] - self.omega_field[k]) / self.dy
+                    else:
+                        dkdy = (self.k_field[k] - self.k_field[k - nx]) / self.dy
+                        dwdy = (self.omega_field[k] - self.omega_field[k - nx]) / self.dy
+                gd = dkdx * dwdx + dkdy * dwdy
+                f1, _, _ = sst_blending(kv, wv, self._wall_dist[k], nu, gd)
+                f1_arr[k] = f1
+                grad_dot_arr[k] = gd
+                sigma_k = f1 * SST_SIGMA_K1 + (1.0 - f1) * SST_SIGMA_K2
+                sigma_w = f1 * SST_SIGMA_W1 + (1.0 - f1) * SST_SIGMA_W2
+                gamma_k[k] = nu + sigma_k * self.nu_t[k]
+                gamma_w[k] = nu + sigma_w * self.nu_t[k]
+
+        tend_k = _py_scalar_adv_diff(self._bcode, nx, ny, self.dx, self.dy, self._uf, self._vf, self.k_field, gamma_k)
+        tend_w = _py_scalar_adv_diff(self._bcode, nx, ny, self.dx, self.dy, self._uf, self._vf, self.omega_field, gamma_w)
+
+        k_new = [0.0] * n_p
+        w_new = [0.0] * n_p
+        for k in range(n_p):
+            kv = max(self.k_field[k], _K_FLOOR)
+            wv = max(self.omega_field[k], _OMEGA_FLOOR)
+            f1 = f1_arr[k]
+            beta = f1 * SST_BETA1 + (1.0 - f1) * SST_BETA2
+            gam = f1 * SST_GAMMA1 + (1.0 - f1) * SST_GAMMA2
+            s2 = s_mag[k] * s_mag[k]
+            p_k = min(self.nu_t[k] * s2, 10.0 * SST_BETA_STAR * kv * wv)
+            num_k = kv + dt * (tend_k[k] + p_k)
+            den_k = 1.0 + dt * (SST_BETA_STAR * wv)
+            k_val = max(_K_FLOOR, num_k / den_k) if den_k > 0.0 else _K_FLOOR
+            nu_t_s = max(self.nu_t[k], 1e-15)
+            prod_w = gam * (p_k / nu_t_s)
+            cross_w = 2.0 * (1.0 - f1) * SST_SIGMA_W2 * grad_dot_arr[k] / wv
+            if cross_w >= 0.0:
+                num_w = wv + dt * (tend_w[k] + prod_w + cross_w)
+                den_w = 1.0 + dt * (beta * wv)
+            else:
+                num_w = wv + dt * (tend_w[k] + prod_w)
+                den_w = 1.0 + dt * (beta * wv - cross_w / wv)
+            w_val = max(_OMEGA_FLOOR, num_w / den_w) if den_w > 0.0 else _OMEGA_FLOOR
+            k_new[k] = k_val
+            w_new[k] = w_val
+
+        if self._bcode == _BOUNDARY_WALLS:
+            inv_rho = 1.0 / self.rho
+            yw_y = 0.5 * self.dy
+            yw_x = 0.5 * self.dx
+            sqrt_bs = math.sqrt(SST_BETA_STAR)
+            tau_b = self.wall_shear_stress["bottom"]
+            tau_t = self.wall_shear_stress["top"]
+            tau_l = self.wall_shear_stress["left"]
+            tau_r = self.wall_shear_stress["right"]
+            for j in range(ny):
+                row = j * nx
+                for i in range(nx):
+                    is_wall = (j == 0) or (j == ny - 1) or (i == 0) or (i == nx - 1)
+                    if not is_wall:
+                        continue
+                    k = row + i
+                    best_d = 1e30
+                    tau_w = 0.0
+                    if j == 0 and yw_y < best_d:
+                        best_d = yw_y
+                        tau_w = abs(tau_b[i])
+                    if j == ny - 1 and yw_y < best_d:
+                        best_d = yw_y
+                        tau_w = abs(tau_t[i])
+                    if i == 0 and yw_x < best_d:
+                        best_d = yw_x
+                        tau_w = abs(tau_l[j])
+                    if i == nx - 1 and yw_x < best_d:
+                        best_d = yw_x
+                        tau_w = abs(tau_r[j])
+                    w_vis = 6.0 * nu / (SST_BETA1 * best_d * best_d)
+                    if self.wall_function:
+                        u_tau = math.sqrt(tau_w * inv_rho)
+                        w_log = u_tau / (sqrt_bs * KAPPA_VON_KARMAN * best_d)
+                        w_new[k] = max(_OMEGA_FLOOR, math.hypot(w_vis, w_log))
+                    else:
+                        w_new[k] = max(_OMEGA_FLOOR, w_vis)
+
+        self.k_field = k_new
+        self.omega_field = w_new
+
     def apply_sdf(self, sdf, z_slice: float = 0.0) -> int:
         """Rasterize a CSG/SDF obstacle as a no-slip solid cell mask and return solid cell count."""
         from simulation.solvers.geometry import voxelize_sdf_2d
@@ -499,6 +1421,7 @@ class FluidProjection2D:
         self.solid = mask
         self._enforce_solid_faces(self._uf, self._vf)
         self._sync_cell_arrays()
+        self._wall_dist = self.wall_distance()
         return sum(1 for flag in mask if flag)
 
     def _enforce_channel_fringe(self, uf: array.array, vf: array.array) -> None:
@@ -745,7 +1668,10 @@ class FluidProjection2D:
             u_max = max(u_max, abs(self.lid_velocity))
         v_max = max((abs(val) for val in self._vf), default=0.0)
         cfl = dt * (u_max / self.dx + v_max / self.dy)
-        visc = self.nu * dt * (1.0 / (self.dx * self.dx) + 1.0 / (self.dy * self.dy))
+        nu_eff = self.nu
+        if self.turbulence_model != "laminar" and self.nu_t:
+            nu_eff = self.nu + max(self.nu_t)
+        visc = nu_eff * dt * (1.0 / (self.dx * self.dx) + 1.0 / (self.dy * self.dy))
         if cfl > 0.9 or visc > 0.48 or (cfl + 2.0 * visc) > 1.05:  # A10.38
             raise FieldWorldError(
                 "A10.38",
@@ -760,10 +1686,18 @@ class FluidProjection2D:
         fx1 = self._fx1 if has_forcing else None
         fy1 = self._fy1 if has_forcing else None
 
-        ru1, rv1 = _py_compute_rhs(
-            self._bcode, self.nx, self.ny, self.dx, self.dy, self.nu, self.lid_velocity,
-            self._uf, self._vf, fx0, fy0, self.smagorinsky_cs,
-        )
+        use_eddy = self.turbulence_model != "laminar"
+        if use_eddy:
+            ru1, rv1 = _py_compute_rhs_eddy(
+                self._bcode, self.nx, self.ny, self.dx, self.dy, self.nu, self.lid_velocity,
+                self._uf, self._vf, self.nu_t, fx0, fy0,
+                self._nu_w_bottom, self._nu_w_top, self._nu_w_left, self._nu_w_right,
+            )
+        else:
+            ru1, rv1 = _py_compute_rhs(
+                self._bcode, self.nx, self.ny, self.dx, self.dy, self.nu, self.lid_velocity,
+                self._uf, self._vf, fx0, fy0, self.smagorinsky_cs,
+            )
         u1 = array.array("d", (self._uf[k] + dt * ru1[k] for k in range(len(self._uf))))
         v1 = array.array("d", (self._vf[k] + dt * rv1[k] for k in range(len(self._vf))))
         if self.solid is not None:
@@ -775,10 +1709,17 @@ class FluidProjection2D:
         if self.solid is not None:
             self._enforce_solid_faces(u1, v1)
 
-        ru2, rv2 = _py_compute_rhs(
-            self._bcode, self.nx, self.ny, self.dx, self.dy, self.nu, self.lid_velocity,
-            u1, v1, fx1, fy1, self.smagorinsky_cs,
-        )
+        if use_eddy:
+            ru2, rv2 = _py_compute_rhs_eddy(
+                self._bcode, self.nx, self.ny, self.dx, self.dy, self.nu, self.lid_velocity,
+                u1, v1, self.nu_t, fx1, fy1,
+                self._nu_w_bottom, self._nu_w_top, self._nu_w_left, self._nu_w_right,
+            )
+        else:
+            ru2, rv2 = _py_compute_rhs(
+                self._bcode, self.nx, self.ny, self.dx, self.dy, self.nu, self.lid_velocity,
+                u1, v1, fx1, fy1, self.smagorinsky_cs,
+            )
         for k in range(len(self._uf)):
             self._uf[k] = 0.5 * (self._uf[k] + u1[k] + dt * ru2[k])
         for k in range(len(self._vf)):
@@ -798,6 +1739,18 @@ class FluidProjection2D:
             if not math.isfinite(val):  # A10.38
                 raise FieldWorldError("A10.38", f"non-finite pressure at t = {self.t + dt:.6g} s")
             self._p[k] = val
+
+        if use_eddy:
+            self._sync_cell_arrays()
+            self._update_wall_shear_and_viscosity()
+            if self.turbulence_model == "smagorinsky_les":
+                self._update_smagorinsky_nu_t()
+            elif self.turbulence_model == "k_epsilon":
+                self._step_k_epsilon(dt)
+                self._refresh_rans_nu_t()
+            elif self.turbulence_model == "k_omega_sst":
+                self._step_k_omega_sst(dt)
+                self._refresh_rans_nu_t()
 
     def step(self, dt: float, steps: int = 1, forcing=None) -> None:
         """Advance the flow by `steps` uniform RK2 projection steps of length `dt` (A10.38)."""

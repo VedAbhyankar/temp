@@ -1,27 +1,52 @@
 scene "Pushes on two lines"
-  description "Two 1 kg discs meet head on at 1 m/s in a universe where a contact's two pushes act on parallel lines 10 cm apart. The pushes are equal and opposite, so the momentum stays 1 kg m/s and, at e = 1, the energy 0.5 J; yet both discs leave spinning clockwise at 6.67 rad/s, and the pair's angular momentum, zero before, is -0.0667 kg m²/s after."
-  follow Target
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
   view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 7
-
-bend A7.5 0.05 m
-
+tier 10
 axes 2
-step 0.0001 s
-collisions contact
+step 0.005 s
+stop at 0.04 s
 
-body Striker
-  shape disc 0.1 m
-  place (-0.3 m, 0.0 m)
-  velocity (1.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body Target
-  shape disc 0.1 m
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0031
+  lid_speed 1.515
+  length 0.873
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.492 0.0 0.492 0.318 0.061"
 
-restitution 1.0
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 355.1
+  length 0.873
+  amplitude 1.096
+  boundary absorbing
+  obstacle_x 0.436
+  obstacle_y 0.306
+  obstacle_size 0.105
 
-stop at 0.3 s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.091
+
+microphone Listener
+  target Chamber
+  x 0.646
+  y 0.559
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

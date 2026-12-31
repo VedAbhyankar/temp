@@ -1,26 +1,111 @@
 scene "FitzHugh-Nagumo excitable neuron spike train (I_ext = 0.8)"
-  description "Two-variable excitable membrane potential model driven by external current I = 0.8."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_anvil, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "FitzHugh-Nagumo neurodynamics benchmark"
 
-tier 19
+tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-let I_ext = 0.8
-let a_n = 0.7
-let b_n = 0.8
-let tau_n = 12.5
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.323
+  coupling_strength 1.207
 
-variable t_ms
-  start 0
-  end 60
-variable v
-  start -1
-variable w
-  start -0.5
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.401
+  z 0.0
+  nx 6
+  ny 6
+  width 1.580
+  height 1.580
+  mass 0.218
+  stiffness 3186.1
+  damping 0.199
+  gravity -9.81
+  contact_radius 0.041
+  self_collision on
 
-equation dv v.t_ms = v - v^3 / 3 - w + I_ext
-equation dw w.t_ms = (v + a_n - b_n * w) / tau_n
+world_entity Anvil
+  world Arena
+  kind cad_anvil
+  x 0.176
+  y 1.582
+  z 0.076
+  radius 0.314
+  height 0.295
+  resolution 6
 
-stop at 1 s
+world_entity BaseFlange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.10
+  z 0.0
+  width 2.063
+  height 0.15
+  depth 1.45
+  resolution 6
 
-ask v_end = v.value
-ask w_end = w.value
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.438
+  height 0.28
+  depth 0.9
+  mass 0.264
+  stiffness 4789.0
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.284
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.214
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 2
+  amplitude 0.055
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.824
+  y 0.30
+  z -1.824
+  nx 16
+  ny 16
+  width 3.649
+  depth 3.649
+  sound_speed 342.3
+
+microphone Mic
+  target AirField
+  x 0.524
+  y 0.535
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

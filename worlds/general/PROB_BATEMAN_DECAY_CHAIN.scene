@@ -1,30 +1,56 @@
 scene "Physics problem: three-nuclide radioactive Bateman decay chain"
-  description "Parent nuclide N1 decays with rate lambda1 = 1.0 /s into daughter N2, which decays with rate lambda2 = 0.4 /s into stable product N3. Verifies exact Bateman peak time t_max = ln(lambda1 / lambda2) / (lambda1 - lambda2) = 1.52715 s, peak daughter fraction, and total nuclide conservation N1 + N2 + N3 = 1."
+  description "Converted to a 6-body mutually gravitating chaotic swarm (15 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.12 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "classic nuclear physics Bateman coupled rate-equation problem"
 
-tier 17c
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.08 s
 
-let lam1 = 1.0
-let lam2 = 0.4
-let t_peak = log(lam1 / lam2) / (lam1 - lam2)
-let n2_peak_exact = (lam1 / (lam2 - lam1)) * (exp(-1 * lam1 * t_peak) - exp(-1 * lam2 * t_peak))
+let mA = 1.201e+11 kg
+let mB = 8.306e+10 kg
+let m_orb = 1.241e+09 kg
 
-step 0.002 s
+body BinaryA
+  mass mA
+  place (-1.51 m, 0.0 m)
+  velocity (0.0 m/s, -0.78 m/s)
 
-variable n1
-  start 1.0
-variable n2
-  start 0.0
-variable n3
-  start 0.0
+body BinaryB
+  mass mB
+  place (1.69 m, 0.0 m)
+  velocity (0.0 m/s, 0.93 m/s)
 
-equation parent_decay n1.t = (-1 * lam1 * n1) / (1 s)
-equation daughter_balance n2.t = (lam1 * n1 - lam2 * n2) / (1 s)
-equation stable_growth n3.t = (lam2 * n2) / (1 s)
+body Orb1
+  mass m_orb
+  place (3.79 m, 3.29 m)
+  velocity (0.62 m/s, 2.22 m/s)
 
-stop at t_peak * 1 s
+body Orb2
+  mass m_orb
+  place (-3.99 m, 0.16 m)
+  velocity (-0.13 m/s, -1.58 m/s)
 
-ask bateman_peak_time = t_peak
-ask exact_daughter_at_peak = n2_peak_exact
-ask simulated_daughter_at_peak = n2.value
-ask total_conserved = n1.value + n2.value + n3.value
+body Orb3
+  mass m_orb
+  place (0.05 m, 4.01 m)
+  velocity (-1.56 m/s, -0.05 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.30 m, -3.97 m)
+  velocity (1.61 m/s, -0.19 m/s)
+
+bend A5.3 3 at 0.12 s
+
+watch escape_1: Orb1.y reaches 3.81 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

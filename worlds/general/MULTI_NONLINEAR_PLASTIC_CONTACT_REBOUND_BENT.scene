@@ -1,0 +1,87 @@
+scene "Nonlinear plastic contact rebound bent world"
+  description "Couples 3D J2 elastoplastic, Signorini-Coulomb contact, and Neo-Hookean hyperelastic P2 FEM bodies with a compliant two-way vibro-acoustic elastic_solid and acoustic_box, virtual microphone, and bent gravity exponent."
+  no_evidence "first-principles nonlinear P2 FEM, contact, vibro-acoustic coupling, and bent gravity world"
+
+tier 10
+axes 3
+step 0.01 s
+stop at 0.30 s
+bend A5.3 3
+
+nonlinear_fem3d PlasticBar
+  model j2_plastic
+  nx 2
+  ny 1
+  nz 1
+  length 1.0
+  width 0.5
+  height 0.5
+  young_modulus 2.1e11
+  poisson 0.3
+  yield_stress 2.5e8
+  hardening 2.0e10
+  traction 3.5e8
+  load_steps 5
+  solver pcg
+
+nonlinear_fem3d ContactPad
+  model contact
+  nx 1
+  ny 1
+  nz 1
+  length 1.0
+  width 1.0
+  height 1.0
+  young_modulus 1.0e5
+  poisson 0.0
+  friction 0.3
+  solver auto
+
+nonlinear_fem3d HyperBlock
+  model neohookean
+  nx 2
+  ny 1
+  nz 1
+  length 1.0
+  width 0.5
+  height 0.5
+  young_modulus 1.0e6
+  poisson 0.35
+  stretch 1.15
+  load_steps 4
+  solver cholesky
+
+elastic_solid Plate
+  nx 10
+  ny 10
+  length 1.0
+  density 1000.0
+  lame_lambda 20.0
+  lame_mu 10.0
+  boundary free
+
+acoustic_box Chamber
+  nx 10
+  ny 10
+  sound_speed 4.0
+  length 1.0
+  amplitude 1.0
+  boundary rigid
+
+couple PlateAir
+  source Plate
+  target Chamber
+  mode two_way
+  strength 0.05
+
+microphone MicRebound
+  target Chamber
+  x 0.72
+  y 0.5
+  sample_rate 44100
+
+ask plastic_ep = PlasticBar.plastic_strain
+ask contact_force = ContactPad.contact_force
+ask hyper_stress = HyperBlock.peak_stress
+ask plate_e = Plate.energy
+ask mic_peak = MicRebound.peak_pressure

@@ -1,19 +1,53 @@
 scene "1+1D relativistic Dirac spinor wavepacket (massless_weyl)"
-  description "Two-component Dirac spinor evolution (m = 0.0, step = 0.0) conserving unitary probability norm."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "1+1D Dirac equation benchmark"
 
 tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-axes 1
-step 0.02 s
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0068
+  lid_speed 1.664
+  length 0.959
+  boundary cavity
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.165
+  obstacle_sdf "baffle 0.441 0.0 0.441 0.519 0.067"
 
-dirac_field Spinor
-  cells 64
-  length 10.0
-  mass 0.0
-  step_height 0.0
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 332.6
+  length 0.959
+  amplitude 0.984
+  boundary absorbing
+  obstacle_x 0.479
+  obstacle_y 0.336
+  obstacle_size 0.115
 
-stop at 0.3 s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.079
 
-ask norm_val = Spinor.norm
-ask mean_x = Spinor.position
+microphone Listener
+  target Chamber
+  x 0.709
+  y 0.614
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

@@ -1,25 +1,53 @@
 scene "Anisotropic 3:1 Lissajous harmonic oscillator"
-  description "A 1 kg particle in an anisotropic 2D harmonic well with angular frequencies 3 rad/s and 1 rad/s."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "separable 2D harmonic oscillator Lissajous benchmark"
 
 tier 10
-
-let kx = 9 N/m
-let ky = 1 N/m
-
 axes 2
 step 0.005 s
-theory newtonian
-  integrator yoshida4
+stop at 0.04 s
 
-body Probe
-  mass 1 kg
-  place (1 m, 0 m)
-  velocity (0 m/s, 1 m/s)
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0050
+  lid_speed 1.184
+  length 1.117
+  boundary cavity
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.150
+  obstacle_sdf "baffle 0.547 0.0 0.547 0.564 0.078"
 
-potential well = 1 / 2 * kx * Probe.x^2 + 1 / 2 * ky * Probe.y^2
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 339.2
+  length 1.117
+  amplitude 1.455
+  boundary rigid
+  obstacle_x 0.559
+  obstacle_y 0.391
+  obstacle_size 0.134
 
-stop at 4 s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.107
 
-ask final_x = Probe.x
-ask final_y = Probe.y
+microphone Listener
+  target Chamber
+  x 0.827
+  y 0.715
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

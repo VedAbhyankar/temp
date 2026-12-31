@@ -1,18 +1,52 @@
 scene "Toutatis tumbles"
-  description "A uniform ellipsoid of Toutatis's sides, 4.60 by 2.40 by 1.92 km, rolling about its long axis in 5.41 days while that axis circles L in 7.35 days, with no torque."
-  follow Toutatis
-  view solid
+  description "Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 6
+tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-axes 3
-step 3600.0 s
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0029
+  lid_speed 1.775
+  length 0.976
+  boundary channel
+  turbulence k_omega_sst
+  wall_function on
+  obstacle_sdf "baffle 0.415 0.0 0.415 0.494 0.068"
 
-body_in_space Toutatis
-  mass 50000000000000.0 kg
-  angular_velocity (2.1346838781358526e-05 rad/s (exactly), 0.0 rad/s, 5.8299211677582335e-06 rad/s (exactly))
-  sub_step 3600.0 s
-  semi_axes (2300.0 m, 1200.0 m, 960.0 m)
-  watch tumble
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 335.8
+  length 0.976
+  amplitude 1.390
+  boundary rigid
+  obstacle_x 0.488
+  obstacle_y 0.342
+  obstacle_size 0.117
 
-stop at 3456000.0 s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.081
+
+microphone Listener
+  target Chamber
+  x 0.722
+  y 0.625
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

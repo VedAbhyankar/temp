@@ -1,24 +1,53 @@
 scene "A drone hovers, climbs, and climbs on"
-  description "2 kg on rotors set to its weight at 10 m, 19.640 N, hovers there; 5 N more for 2 s lifts it to 5 m/s; its weight again and it climbs on at 5 m/s, 25 m up at 6 s."
-  follow Drone
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
   view plane
-  strobe 0.5 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 2
-
+tier 10
 axes 2
-step 0.001 s
-planet earth
+step 0.005 s
+stop at 0.04 s
 
-body Drone
-  place (0.0 m, 10.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 2.0 kg
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0059
+  lid_speed 1.885
+  length 1.123
+  boundary cavity
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.136
+  obstacle_sdf "circle 0.622 0.605 0.122"
 
-force rotors on Drone = (0.0 N, 19.640385047778175 N (19.64038492952168 to 19.640385166034655))
-force rotors on Drone = (0.0 N, 24.640385047778175 N (24.64038492952168 to 24.640385166034655)) from 2.0 s
-force rotors on Drone = (0.0 N, 19.640385047778175 N (19.64038492952168 to 19.640385166034655)) from 4.0 s
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 332.8
+  length 1.123
+  amplitude 1.373
+  boundary rigid
+  obstacle_x 0.562
+  obstacle_y 0.393
+  obstacle_size 0.135
 
-watch w1: Drone.v.y reaches 2.5 m/s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.076
 
-stop at 6.0 s
+microphone Listener
+  target Chamber
+  x 0.831
+  y 0.719
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

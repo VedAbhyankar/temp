@@ -1,27 +1,53 @@
 scene "Skaters push apart with the third law off"
-  description "The same 200 N push for 0.5 s, on the heavy skater alone: it leaves at 1 m/s, the light one stays put, and the pair gains 100 kg m/s from nothing."
-  follow "Heavy skater"
+  description "Converted to a two-way coupled elastic_solid (concrete) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
   view plane
-  strobe 0.25 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 2
-
-third_law off
-
+tier 10
 axes 2
-step 0.00025 s
+step 5.0e-6 s
 
-body "Light skater"
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 50.0 kg
-body "Heavy skater"
-  place (1.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 100.0 kg
+elastic_solid Plate
+  nx 14
+  ny 14
+  length 1.090
+  material concrete
+  boundary fixed
+  shear_ratio 0.302
 
-pair push between "Heavy skater" and "Light skater" = (200.0 N, 0.0 N) to 0.5 s
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 338.2
+  length 1.090
+  amplitude 2.283
+  boundary rigid
+  damping 0.892
+  obstacle_sdf "baffle 0.523 0.0 0.523 0.628 0.065; baffle 0.785 0.530 0.785 1.090 0.065"
 
-watch w1: "Heavy skater".v.x reaches 0.5 m/s
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.144
 
-stop at 2.0 s
+microphone MicNear
+  target Duct
+  x 0.327
+  y 0.545
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.927
+  y 0.545
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.137
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

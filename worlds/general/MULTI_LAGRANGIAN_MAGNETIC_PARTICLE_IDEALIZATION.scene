@@ -1,0 +1,40 @@
+scene "Lagrangian magnetic particle idealization"
+  description "Two action-law particles orbiting a fixed anchor under a harmonic potential and a velocity-dependent magnetic Lagrangian interaction, damped into a lumped thermal subsystem, with a recorded string_mass idealization and a bent gravity exponent."
+  no_evidence "first-principles action-law particle, magnetic Lagrangian, dissipation, idealization, and bend verification"
+
+tier 10
+axes 2
+step 0.01 s
+stop at 0.50 s
+theory newtonian
+bend A5.3 3
+
+body ChargeA
+  mass 1 kg
+  place (0.5 m, 0 m)
+  velocity (0 m/s, 1.0 m/s)
+
+body ChargeB
+  mass 1 kg
+  place (-0.5 m, 0 m)
+  velocity (0 m/s, -1.0 m/s)
+
+anchor Pivot
+  place (0 m, 0 m)
+
+potential spring = 1/2 * 10 N/m * distance(ChargeA, Pivot)^2 + 1/2 * 10 N/m * distance(ChargeB, Pivot)^2
+interaction magnetic = 0.5 kg/s * (ChargeA.x * ChargeA.v.y - ChargeA.y * ChargeA.v.x)
+
+subsystem Bath
+  capacity 100 J/K
+  temperature 293.15 K
+
+dissipation drag = 1/2 * 0.2 kg/s * dot(ChargeA.v, ChargeA.v)
+  into Bath
+
+idealization string_mass_limit
+  edge string_mass
+  small 0.02 kg / 1 kg
+
+ask ax = ChargeA.x at 0.50 s
+ask bx = ChargeB.x at 0.50 s

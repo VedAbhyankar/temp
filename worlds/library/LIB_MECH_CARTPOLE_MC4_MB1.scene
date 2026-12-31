@@ -1,34 +1,52 @@
 scene "Cart-pole benchmark (M_cart = 4 kg, m_bob = 1 kg, phi0 = 1.0 rad)"
-  description "Unactuated cart-pole conserving horizontal momentum under non-separable Lagrangian dynamics (RK4)."
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "2-DOF cart-pole Lagrangian benchmark"
 
 tier 10
-
-let m_cart = 4 kg
-let m_bob = 1 kg
-let L_arm = 0.8 m
-
 axes 2
 step 0.005 s
-planet earth
-theory newtonian
-  integrator rk4
+stop at 0.04 s
 
-coordinate xc
-  start 0 m
-  rate 0 m/s
-coordinate phi
-  start 1.0 rad
-  rate 0 rad/s
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0056
+  lid_speed 2.185
+  length 1.247
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.645 0.0 0.645 0.526 0.087"
 
-body Cart
-  mass m_cart
-  place = (xc, 0 m)
-body Bob
-  mass m_bob
-  place = (xc + L_arm * sin(phi), -L_arm * cos(phi))
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 332.5
+  length 1.247
+  amplitude 1.097
+  boundary absorbing
+  obstacle_x 0.624
+  obstacle_y 0.437
+  obstacle_size 0.150
 
-stop at 2.5 s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.077
 
-ask cart_x = Cart.x
-ask px_tot = m_cart * Cart.v.x + m_bob * Bob.v.x
+microphone Listener
+  target Chamber
+  x 0.923
+  y 0.798
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

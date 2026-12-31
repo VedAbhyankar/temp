@@ -1,22 +1,44 @@
 scene "Maxwell 2D FDTD (periodic, eps_r=1.2, omega_p=0.8)"
-  description "Yee staggered-grid 2D electromagnetic wave with eps_r=1.2, Drude plasma frequency 0.8, damping 0.15, and periodic boundaries."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "general 2D Maxwell FDTD dispersive wave benchmark"
 
 tier 10
-axes 2
-step 0.02 s
-stop at 0.24 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-maxwell_fdtd FieldEM
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.175
+  diffusivity 1.010
+  source_strength 8.59
+  length 1.262
+  hole_radius 0.221
+
+acoustic_box Cavity
   nx 14
   ny 14
-  nz 1
-  length 1.0
-  eps_r 1.2
-  omega_p 0.8
-  gamma_d 0.15
-  boundary periodic
-  amplitude 1.0
+  sound_speed 352.2
+  length 1.262
+  amplitude 0.940
+  boundary rigid
 
-ask em_energy = FieldEM.energy
-ask wave_speed = FieldEM.max_speed
+microphone Mic
+  target Cavity
+  x 0.908
+  y 0.681
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

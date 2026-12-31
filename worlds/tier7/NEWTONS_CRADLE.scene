@@ -1,40 +1,61 @@
 scene "A Newton's cradle of discs"
-  description "Five 1 kg discs in a row, 2 mm apart: the first, at 1 m/s, stops dead, and the last leaves at 1 m/s. Equal masses at e = 1 swap their velocities, one pair at a time down the row."
-  follow "Disc 5"
+  description "Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.12 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
   view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 7
-
+tier 5
 axes 2
-step 0.0001 s
-collisions contact
+planet none
+gravitation on
+step 0.08 s
 
-body "Disc 1"
-  shape disc 0.1 m
-  place (-0.3 m, 0.0 m)
-  velocity (1.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Disc 2"
-  shape disc 0.1 m
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Disc 3"
-  shape disc 0.1 m
-  place (0.202 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Disc 4"
-  shape disc 0.1 m
-  place (0.404 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Disc 5"
-  shape disc 0.1 m
-  place (0.606 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+let mA = 1.194e+11 kg
+let mB = 8.681e+10 kg
+let m_orb = 9.824e+08 kg
 
-restitution 1.0
+body BinaryA
+  mass mA
+  place (-1.30 m, 0.0 m)
+  velocity (0.0 m/s, -0.91 m/s)
 
-stop at 0.5 s
+body BinaryB
+  mass mB
+  place (1.56 m, 0.0 m)
+  velocity (0.0 m/s, 0.98 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.53 m, 3.22 m)
+  velocity (0.62 m/s, 2.39 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.63 m, 0.32 m)
+  velocity (-0.27 m/s, -1.60 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.35 m, 4.12 m)
+  velocity (-1.68 m/s, 0.16 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.11 m, -4.14 m)
+  velocity (1.60 m/s, 0.04 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.56 m, 2.88 m)
+  velocity (-1.21 m/s, 1.46 m/s)
+
+bend A5.3 3 at 0.12 s
+
+watch escape_1: Orb1.y reaches 3.67 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

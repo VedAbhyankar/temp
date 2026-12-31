@@ -1,20 +1,52 @@
 scene "1D Quantum / Gross-Pitaevskii Wavepacket (g=0.0, trap=0.5)"
-  description "Unitary Crank-Nicolson / split-step 1D quantum evolution with interaction g=0.0, harmonic trap 0.5, and initial momentum 0.5."
+  description "Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "general 1D TDSE / Gross-Pitaevskii benchmark"
 
 tier 10
-axes 1
-step 0.025 s
-stop at 0.3 s
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-gpe_field Psi
-  nx 40
-  ny 1
-  nz 1
-  length 8.0
-  g 0.0
-  trap 0.5
-  momentum 0.5
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0041
+  lid_speed 2.292
+  length 1.185
+  boundary cavity
+  turbulence k_omega_sst
+  wall_function on
+  obstacle_sdf "baffle 0.582 0.0 0.582 0.522 0.083"
 
-ask q_norm = Psi.norm
-ask centroid = Psi.position
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 338.2
+  length 1.185
+  amplitude 1.416
+  boundary rigid
+  obstacle_x 0.593
+  obstacle_y 0.415
+  obstacle_size 0.142
+
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.068
+
+microphone Listener
+  target Chamber
+  x 0.877
+  y 0.758
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

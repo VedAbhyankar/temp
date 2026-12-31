@@ -1,17 +1,111 @@
 scene "Ep 19: Einstein A/B Emission & Open Two-Level Atom"
-  description "Driven two-level atom under spontaneous emission (Einstein A) and coherent driving (stimulated B) evolved by the exact GKSL Lindblad equation."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_anvil, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "open two-level atom Lindblad realization of Einstein A/B radiation balance"
 
 tier 10
-axes 2
-step 0.04 s
-stop at 1.8 s
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-lindblad_system TwoLevel
-  omega 2.0
-  drive 1.4
-  gamma_relax 0.35
-  gamma_dephase 0.05
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.345
+  coupling_strength 1.185
 
-ask sz = TwoLevel.bloch_z
-ask energy = TwoLevel.energy
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.384
+  z 0.0
+  nx 6
+  ny 6
+  width 1.501
+  height 1.501
+  mass 0.192
+  stiffness 2539.5
+  damping 0.147
+  gravity -9.81
+  contact_radius 0.033
+  self_collision on
+
+world_entity Anvil
+  world Arena
+  kind cad_anvil
+  x -0.117
+  y 1.732
+  z 0.038
+  radius 0.351
+  height 0.295
+  resolution 6
+
+world_entity BaseFlange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.10
+  z 0.0
+  width 2.132
+  height 0.15
+  depth 1.45
+  resolution 6
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.562
+  height 0.28
+  depth 0.9
+  mass 0.280
+  stiffness 4289.4
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.315
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.219
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 2
+  amplitude 0.044
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.722
+  y 0.30
+  z -1.722
+  nx 16
+  ny 16
+  width 3.443
+  depth 3.443
+  sound_speed 351.0
+
+microphone Mic
+  target AirField
+  x 0.648
+  y 0.396
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

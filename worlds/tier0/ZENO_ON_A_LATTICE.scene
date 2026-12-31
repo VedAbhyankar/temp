@@ -1,23 +1,111 @@
 scene "Zeno's race on a lattice"
-  description "On a lattice of 1 mm cells Zeno's stages stop after six: the seventh gap is a tenth of a cell, and Achilles passes the tortoise between two ticks, 11.111 s and 11.112 s, in finitely many steps."
-  follow Achilles
-  view horizontal
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled"
 
-tier 0
+tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-bend A0.2 0.001 m
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.419
+  coupling_strength 1.223
 
-axes 1
-step 0.001 s
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.249
+  z 0.0
+  nx 6
+  ny 6
+  width 1.509
+  height 1.509
+  mass 0.200
+  stiffness 2416.8
+  damping 0.186
+  gravity -9.81
+  contact_radius 0.030
+  self_collision on
 
-body Achilles
-  place 0.0 m
-  velocity 10.0 m/s
-body Tortoise
-  place 100.0 m
-  velocity 1.0 m/s
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x -0.139
+  y 1.634
+  z -0.154
+  width 1.978
+  height 0.16
+  depth 1.395
+  resolution 6
 
-watch w1: Achilles meets Tortoise
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x 0.083
+  y 1.08
+  z 0.0
+  radius 0.38
+  sculpt_strength 0.16
+  contact_radius 0.02
 
-stop when w1
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.409
+  height 0.28
+  depth 0.9
+  mass 0.296
+  stiffness 4198.5
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.276
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.213
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 2
+  amplitude 0.050
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.722
+  y 0.30
+  z -1.722
+  nx 16
+  ny 16
+  width 3.445
+  depth 3.445
+  sound_speed 333.9
+
+microphone Mic
+  target AirField
+  x 0.704
+  y 0.411
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

@@ -571,16 +571,25 @@ def euler_error_axis():
 
 
 def energy_drift():
-    """The EULER_ENERGY_DRIFT preset, a 1 kg ball dropped from 490 m and stepped every
-    0.1 s for 10 s: its mechanical energy less the 4802 J it started with, at every
-    recorded step (simulation.readings.energy_history), with its range. The nominal value
-    climbs by 1/2 m g^2 t dt, 48.02 J at 10 s; the range is as wide, and its lower edge
-    stays on the energy the ball started with (A3.5)."""
+    """A 1 kg ball dropped from 490 m and stepped every 0.1 s for 10 s under forward
+    Euler: its mechanical energy less the 4802 J it started with, at every recorded step
+    (simulation.readings.energy_history), with its range. The nominal value climbs by
+    1/2 m g^2 t dt, 48.02 J at 10 s; the range is as wide, and its lower edge stays on
+    the energy the ball started with (A3.5)."""
+    from mathematics.core.quantity import METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND
     from simulation.observables import readings
-    from simulation.presets import find_preset, load
+    from simulation.scene import Scene
 
-    scene = load(find_preset("EULER_ENERGY_DRIFT"))
-    ball = scene.objects()[0]
+    scene = Scene(step_size=decimal("0.1", SECOND), axes=2)
+    scene.set_integrator("explicit euler")
+    scene.set_gravity(Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)))
+    ball = scene.add_body(
+        "Ball",
+        Vector2(0.0 * METRE, decimal("490.0", METRE)),
+        Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        decimal("1.0", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("10.0", SECOND))
     scene.run()
     rows = readings.energy_history(scene, ball.id)
     start = rows[0]["mechanical"]["value"]

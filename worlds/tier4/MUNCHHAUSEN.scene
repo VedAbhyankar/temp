@@ -1,28 +1,53 @@
 scene "Baron Munchhausen heaves his horse up"
-  description "Falling, the Baron heaves his horse up with 6000 N for 0.2 s: the horse rises, the Baron is hurled down, and their centre of mass falls exactly as the stone beside them."
-  follow Horse
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
   view plane
-  strobe 0.1 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 4
-
+tier 10
 axes 2
-step 0.001 s
-planet earth
+step 0.005 s
+stop at 0.04 s
 
-body Horse
-  place (0.0 m, 3.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 500.0 kg
-body Baron
-  place (0.0 m, 1.55 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 80.0 kg
-body Stone
-  place (2.0 m, 2.8 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 10.0 kg
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0035
+  lid_speed 1.703
+  length 1.047
+  boundary channel
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.199
+  obstacle_sdf "baffle 0.593 0.0 0.593 0.476 0.073"
 
-pair heave between Horse and Baron = (0.0 N, 6000.0 N) to 0.2 s
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 334.1
+  length 1.047
+  amplitude 0.970
+  boundary rigid
+  obstacle_x 0.524
+  obstacle_y 0.367
+  obstacle_size 0.126
 
-stop at 0.6 s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.054
+
+microphone Listener
+  target Chamber
+  x 0.775
+  y 0.670
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

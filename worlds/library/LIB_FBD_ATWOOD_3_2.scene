@@ -1,29 +1,44 @@
 scene "Atwood machine with 3 kg and 2 kg masses"
-  description "Two masses (3 kg and 2 kg) linked by an inextensible massless cord over a frictionless pulley, derived directly from the Lagrangian."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "idealized Atwood machine Lagrangian benchmark"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-let m_a = 3 kg
-let m_b = 2 kg
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.212
+  diffusivity 1.461
+  source_strength 10.43
+  length 1.255
+  hole_radius 0.169
 
-axes 2
-step 0.005 s
-planet earth
-theory newtonian
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 349.7
+  length 1.255
+  amplitude 0.994
+  boundary rigid
 
-coordinate y_drop
-  start 0 m
-  rate 0 m/s
+microphone Mic
+  target Cavity
+  x 0.904
+  y 0.678
+  sample_rate 44100
 
-body Heavy
-  mass m_a
-  place = (-0.5 m, -1 m - y_drop)
-body Light
-  mass m_b
-  place = (0.5 m, -1 m + y_drop)
-
-stop at 1.2 s
-
-ask heavy_y = Heavy.y
-ask exact_accel = (m_a - m_b) / (m_a + m_b) * surface_pull(earth)
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

@@ -1,18 +1,52 @@
 scene "Car accelerating from rest"
-  description "The spec's second scenario: 2 m/s^2 for 10 s gives 20 m/s and 100 m."
-  follow Car
-  view horizontal
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "an idealized car at a constant 2 m/s^2: the numbers are the scenario's own, and no measured run of a car is modelled"
 
-tier 0
+tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-axes 1
-step 0.001 s
-# A prescribed acceleration (A0.14): nothing about the body derives it.
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0037
+  lid_speed 1.245
+  length 1.091
+  boundary cavity
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.562 0.0 0.562 0.553 0.076"
 
-body Car
-  place 0.0 m
-  velocity 0.0 m/s
-  acceleration 2.0 m/s^2
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 345.5
+  length 1.091
+  amplitude 1.404
+  boundary absorbing
+  obstacle_x 0.546
+  obstacle_y 0.382
+  obstacle_size 0.131
 
-stop at 10.0 s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.071
+
+microphone Listener
+  target Chamber
+  x 0.807
+  y 0.698
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

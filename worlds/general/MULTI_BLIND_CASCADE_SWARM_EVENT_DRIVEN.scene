@@ -1,0 +1,143 @@
+scene "Blind cascade swarm event-driven world"
+  description "Six-entity unified_world blind BVH contact cascade using flange_deflector.stl paired with a two-way coupled elastic_solid and acoustic_box, virtual microphone, and a bent gravity exponent."
+  no_evidence "first-principles six-entity blind contact cascade with two-way vibro-acoustics and bend"
+
+tier 10
+axes 3
+step 0.015 s
+stop at 0.45 s
+bend A5.3 3
+
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.38
+  impulse_to_pressure 220.0
+  velocity_to_pressure 90.0
+  pressure_to_force 0.0008
+  coupling_strength 1.0
+
+world_entity Drape
+  world Arena
+  kind cloth
+  x -0.22
+  y 2.66
+  z -0.05
+  nx 9
+  ny 9
+  width 2.2
+  height 2.2
+  mass 0.14
+  stiffness 2200.0
+  damping 0.12
+  gravity -9.81
+  contact_radius 0.04
+  restitution 0.06
+  friction 0.38
+  self_collision on
+
+world_entity DropCube
+  world Arena
+  kind tet
+  x 0.56
+  y 2.34
+  z 0.18
+  nx 2
+  ny 2
+  nz 2
+  width 0.34
+  height 0.34
+  depth 0.34
+  mass 0.18
+  stiffness 2800.0
+  damping 0.08
+  gravity -9.81
+  contact_radius 0.035
+  restitution 0.16
+  friction 0.32
+  pin_ends off
+
+world_entity Deflector
+  world Arena
+  kind mesh_file
+  mesh_file "worlds/parts/flange_deflector.stl"
+  x -0.42
+  y 1.66
+  z 0.0
+  contact_radius 0.02
+  restitution 0.08
+  friction 0.36
+
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x 0.72
+  y 1.56
+  z -0.04
+  radius 0.34
+  sculpt_strength 0.18
+  contact_radius 0.02
+  restitution 0.10
+  friction 0.34
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.65
+  y 0.34
+  z 0.92
+  nx 12
+  spacing 0.22
+  mass 0.05
+  stiffness 95.0
+  damping 0.04
+  mode 2
+  amplitude 0.06
+  contact_radius 0.03
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -3.0
+  y 0.05
+  z -2.5
+  nx 20
+  ny 16
+  width 6.0
+  depth 5.0
+  sound_speed 6.5
+
+elastic_solid Plate
+  nx 10
+  ny 10
+  length 1.0
+  density 1000.0
+  lame_lambda 20.0
+  lame_mu 10.0
+  boundary free
+
+acoustic_box Chamber
+  nx 10
+  ny 10
+  sound_speed 4.0
+  length 1.0
+  amplitude 1.0
+  boundary rigid
+
+couple PlateAir
+  source Plate
+  target Chamber
+  mode two_way
+  strength 0.05
+
+microphone Mic1
+  target Chamber
+  x 0.70
+  y 0.5
+  sample_rate 44100
+
+ask contacts = Arena.contact_count
+ask bvh_tris = Arena.bvh_triangles
+ask plate_e = Plate.energy
+ask chamber_e = Chamber.energy
+ask mic_peak = Mic1.peak_pressure

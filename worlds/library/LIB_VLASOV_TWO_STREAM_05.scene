@@ -1,17 +1,45 @@
 scene "1D1V Vlasov-Poisson Kinetic Plasma (two_stream, 16x16)"
-  description "Semi-Lagrangian Cheng-Knorr Vlasov-Poisson kinetic plasma simulation in two_stream regime on a 16x16 phase-space grid."
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "collisionless kinetic plasma benchmark"
 
 tier 10
 axes 2
-step 0.1 s
-stop at 1.4 s
+step 0.15 s
+stop at 1.05 s
 
-vlasov_plasma Kinetic
+reacting_flow Primary
+  mode sod
+  nx 64
+  length 1.39
+  gamma 1.325
+  p0 0.999
+  rho0 0.853
+  q_heat 11.78
+  pre_exp 183.6
+  act_energy 12.74
+  t_ign 1.57
+  cfl 0.35
+
+reacting_flow Blast2D
+  mode blast2d
   nx 16
-  nv 16
-  length 12.56637
-  mode two_stream
+  ny 16
+  length 2.32
+  gamma 1.325
+  p0 0.999
+  rho0 0.853
+  q_heat 5.77
+  pre_exp 81.4
+  act_energy 5.89
+  t_ign 1.29
+  cfl 0.35
 
-ask elec_energy = Kinetic.electric_energy
-ask kin_energy = Kinetic.kinetic_energy
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

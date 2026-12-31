@@ -1,47 +1,44 @@
 scene "Rutherford hyperbolic Coulomb scattering fan (flagship 60fps)"
-  description "Four alpha probes with graded impact parameters approach a heavy repulsive Coulomb centre, revealing the sharp backscattering angle distribution that exposed the atomic nucleus."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "illustrative Rutherford scattering fan showcase"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.002 s
-theory newtonian
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 4
+  refine_passes 1
+  fraction 0.193
+  diffusivity 1.039
+  source_strength 14.88
+  length 1.308
+  hole_radius 0.194
 
-anchor Nucleus
-  place (0 m, 0 m)
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 345.9
+  length 1.308
+  amplitude 1.272
+  boundary rigid
 
-body A1
-  mass 1 kg
-  place (-4 m, 0.25 m)
-  velocity (2.5 m/s, 0 m/s)
+microphone Mic
+  target Cavity
+  x 0.942
+  y 0.706
+  sample_rate 44100
 
-body A2
-  mass 1 kg
-  place (-4 m, 0.6 m)
-  velocity (2.5 m/s, 0 m/s)
-
-body A3
-  mass 1 kg
-  place (-4 m, 1.1 m)
-  velocity (2.5 m/s, 0 m/s)
-
-body A4
-  mass 1 kg
-  place (-4 m, 1.8 m)
-  velocity (2.5 m/s, 0 m/s)
-
-potential c1 = 2.0 N m^2 / distance(A1, Nucleus)
-potential c2 = 2.0 N m^2 / distance(A2, Nucleus)
-potential c3 = 2.0 N m^2 / distance(A3, Nucleus)
-potential c4 = 2.0 N m^2 / distance(A4, Nucleus)
-
-stop at 3.5 s
-
-film fps 60 size 1920 x 1080
-shot layout plane from 0 s to 3.5 s seconds 7
-caption at 0.5 s "Four probes enter with graded impact parameters against a point 1/r repulsive centre."
-caption at 3.8 s "Smallest impact parameter deflects sharply backward along a hyperbolic branch."
-still at 1 s
-still at 3.5 s
-still at 6 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

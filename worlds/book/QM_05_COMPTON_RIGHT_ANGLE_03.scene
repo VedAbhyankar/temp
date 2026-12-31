@@ -1,23 +1,53 @@
 scene "Ep 05 Sweep: Compton Scattering (RIGHT_ANGLE, b=0.85 m)"
-  description "Two-body elastic recoil at impact parameter b=0.85 m and speed 6.0 m/s probing angle-dependent Compton momentum transfer."
+  description "Converted to a two-way coupled elastic_solid (aluminum) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "Compton 1923 scattering-angle impact-parameter sweep"
 
 tier 10
 axes 2
-step 0.005 s
-stop at 1.2 s
+step 5.0e-6 s
 
-body PhotonProxy
-  mass 0.2 kg
-  place (-4 m, 0.85 m)
-  velocity (6.0 m/s, 0 m/s)
+elastic_solid Plate
+  nx 14
+  ny 14
+  length 0.929
+  material aluminum
+  boundary free
+  shear_ratio 0.349
 
-body Electron
-  mass 1.0 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 350.4
+  length 0.929
+  amplitude 2.200
+  boundary rigid
+  damping 1.332
+  obstacle_sdf "baffle 0.446 0.0 0.446 0.488 0.056; baffle 0.669 0.418 0.669 0.929 0.056"
 
-potential scatter = 2.5 kg m^3/s^2 / distance(PhotonProxy, Electron)
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.131
 
-ask ex_end = Electron.x at 1.2 s
-ask py_end = PhotonProxy.y at 1.2 s
+microphone MicNear
+  target Duct
+  x 0.279
+  y 0.465
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.790
+  y 0.465
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.113
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

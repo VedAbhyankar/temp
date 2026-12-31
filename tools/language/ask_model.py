@@ -45,6 +45,7 @@ if str(ROOT) not in sys.path:
 
 from simulation.api import exec_bundle, fitting
 from simulation.api.verifier import score_scene_candidate
+from physics import tiers as tier_ladder
 
 DEFAULT_HF_MODEL_7B = ROOT / "artifacts" / "models" / "scene-coder-7b-hf"
 DEFAULT_MLX_BASE_7B = "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit"
@@ -73,6 +74,10 @@ _PROSE_STOP_RE = re.compile(
 )
 _BARE_C_RE = re.compile(r"(\d+(?:\.\d+)?)\s+c\b(?!\s*[a-zA-Z_/])")
 _INCLUDE_RE = re.compile(r"^\s*include\s+([A-Za-z0-9_./-]+)\s*$")
+_TIER_LINE_RE = re.compile(r"^(\s*tier\s+)([0-9]+[a-zA-Z]?)[ \t]*$", re.M)
+_E502_MSG_RE = re.compile(r"\bneeds\s+Tier\s+([0-9]+[a-zA-Z]?)\b", re.I)
+_E502_HELP_RE = re.compile(r"\btier\s+([0-9]+[a-zA-Z]?)\b", re.I)
+_PROMPT_TIER_RE = re.compile(r"\btier\s+([0-9]+[a-zA-Z]?)\b", re.I)
 
 
 def extract_scene_code(text: str) -> str:
@@ -108,9 +113,76 @@ def normalize_scene_candidate(code: str, *, folder: Path | None = None) -> str:
             )
             if not exists:
                 continue
-        ln = _BARE_C_RE.sub(r"\1 * c", ln)
+        st = ln.lstrip()
+        if not (st.startswith("#") or '"' in ln):
+            ln = _BARE_C_RE.sub(r"\1 * c", ln)
         out_lines.append(ln)
     return "\n".join(out_lines).strip() + "\n"
+
+
+def _tier_rank(label: str) -> tuple[int, str]:
+    """Return a monotonic comparison key for a tier label (using `physics.tiers.LABELS`)."""
+    norm = tier_ladder.key(label)
+    if norm in tier_ladder.LABELS:
+        return (tier_ladder.position(norm), norm)
+    return tier_ladder.tier_order(norm)
+
+
+def _extract_e502_target_tier(diagnostics: list[dict[str, Any]] | tuple[dict[str, Any], ...]) -> str | None:
+    """Find the highest required tier label referenced by any `E502` diagnostic."""
+    targets: list[str] = []
+    for diag in diagnostics:
+        if str(diag.get("code") or "").strip().upper() != "E502":
+            continue
+        msg = str(diag.get("message") or "")
+        hlp = str(diag.get("help") or "")
+        m = _E502_MSG_RE.search(msg) or _E502_HELP_RE.search(hlp)
+        if m:
+            cand = tier_ladder.key(m.group(1))
+            if cand in tier_ladder.LABELS:
+                targets.append(cand)
+    if not targets:
+        return None
+    return max(targets, key=_tier_rank)
+
+
+def apply_diagnostic_repairs(code: str, diagnostics: list[dict[str, Any]] | tuple[dict[str, Any], ...]) -> str:
+    """Apply deterministic compiler-diagnostic repairs (currently `E502` tier auto-promotion).
+
+    Never downgrades an existing valid tier header; inserts `tier <T'>` after the `scene "..."`
+    header block when missing.
+    """
+    target = _extract_e502_target_tier(diagnostics)
+    if not target:
+        return code
+
+    m_tier = _TIER_LINE_RE.search(code)
+    if m_tier:
+        current = tier_ladder.key(m_tier.group(2))
+        if current in tier_ladder.LABELS and _tier_rank(target) <= _tier_rank(current):
+            return code
+        return code[: m_tier.start()] + f"{m_tier.group(1)}{target}" + code[m_tier.end() :]
+
+    lines = code.splitlines()
+    if not lines:
+        return f"tier {target}\n"
+    insert_at = 0
+    for idx, raw_ln in enumerate(lines):
+        if raw_ln.lstrip().startswith('scene "'):
+            insert_at = idx + 1
+            while insert_at < len(lines) and (lines[insert_at].startswith("  ") or lines[insert_at].startswith("\t")):
+                insert_at += 1
+            break
+    if insert_at == 0:
+        new_lines = [f"tier {target}", *lines]
+    else:
+        tail = lines[insert_at:]
+        prefix = lines[:insert_at]
+        if tail and tail[0].strip():
+            new_lines = [*prefix, "", f"tier {target}", *tail]
+        else:
+            new_lines = [*prefix, "", f"tier {target}", *tail]
+    return "\n".join(new_lines).strip() + "\n"
 
 
 def _select_best_mlx_model_and_adapter() -> tuple[str, Path | None]:
@@ -258,43 +330,80 @@ def load_system_prompt() -> str:
         )
 
 
-def retrieve_exemplars(prompt: str, k: int = 2) -> list[tuple[str, str]]:
-    """Retrieve the `k` closest verified `.scene` worlds via pure-stdlib TF-IDF similarity."""
+def retrieve_exemplars(
+    prompt: str,
+    k: int = 2,
+    *,
+    exclude_ids: set[str] | frozenset[str] | None = None,
+    preferred_tier: str | None = None,
+) -> list[tuple[str, str]]:
+    """Retrieve the `k` closest verified `.scene` worlds via pure-stdlib TF-IDF similarity.
+
+    When `exclude_ids` is provided (stems, filenames, or relative paths), matching worlds are
+    omitted so benchmarks can avoid exact seed leakage. When `preferred_tier` is supplied (or
+    mentioned in `prompt`), matching-tier worlds receive a gentle tie-breaking boost.
+    """
     import math
 
     q_tokens = [w for w in _WORD_RE.findall(prompt.lower()) if len(w) > 2 and w not in _STOPWORDS]
     if not q_tokens:
         return []
-    docs: list[tuple[str, str, set[str]]] = []
-    search_dirs = ("frontier", "qm_series", "library", "action", "equations", "fields", "problems", "examples")
+    excl_norm = {item.strip().lower() for item in (exclude_ids or ()) if item and item.strip()}
+    if preferred_tier is None:
+        m_pt = _PROMPT_TIER_RE.search(prompt)
+        if m_pt:
+            cand_pt = tier_ladder.key(m_pt.group(1))
+            if cand_pt in tier_ladder.LABELS:
+                preferred_tier = cand_pt
+    else:
+        preferred_tier = tier_ladder.key(preferred_tier)
+        if preferred_tier not in tier_ladder.LABELS:
+            preferred_tier = None
+
+    docs: list[tuple[str, str, set[str], str | None]] = []
+    search_dirs = ("general", "frontier", "qm_series", "library", "action", "equations", "fields", "problems", "examples")
     df: dict[str, int] = {}
     for dname in search_dirs:
         dpath = WORLDS_DIR / dname
         if not dpath.is_dir():
             continue
         for p in sorted(dpath.glob("*.scene")):
+            rel = str(p.relative_to(ROOT))
+            if excl_norm and (
+                p.stem.lower() in excl_norm
+                or p.name.lower() in excl_norm
+                or rel.lower() in excl_norm
+            ):
+                continue
             try:
                 text = p.read_text(encoding="utf-8")
             except OSError:
                 continue
-            if len(text) > 2200 or not text.lstrip().startswith('scene "'):
+            if len(text) > 2600 or not text.lstrip().startswith('scene "'):
                 continue
             if re.search(r"^\s*include\s+", text, re.M):
                 continue
+            m_dt = _TIER_LINE_RE.search(text)
+            doc_tier = tier_ladder.key(m_dt.group(2)) if m_dt else None
             head = (p.stem.replace("_", " ") + " " + " ".join(text.splitlines()[:10])).lower()
             dtoks = set(_WORD_RE.findall(head))
-            docs.append((str(p.relative_to(ROOT)), text.strip(), dtoks))
+            docs.append((rel, text.strip(), dtoks, doc_tier))
             for tok in dtoks:
                 df[tok] = df.get(tok, 0) + 1
     n_docs = max(1, len(docs))
     q_set = set(q_tokens)
     scored: list[tuple[float, str, str]] = []
-    for rel, text, dtoks in docs:
+    for rel, text, dtoks, doc_tier in docs:
         common = q_set & dtoks
         if not common:
             continue
         tfidf = sum(math.log((n_docs + 1.0) / (df.get(tok, 0) + 1.0)) + 1.0 for tok in common)
         score = tfidf / (1.0 + 0.03 * len(text.splitlines()))
+        if preferred_tier and doc_tier in tier_ladder.LABELS:
+            if doc_tier == preferred_tier:
+                score *= 1.15
+            elif _tier_rank(doc_tier) >= _tier_rank("10") and _tier_rank(preferred_tier) >= _tier_rank("10"):
+                score *= 1.05
         scored.append((score, rel, text))
     scored.sort(key=lambda item: (-item[0], item[1]))
     return [(rel, src) for _, rel, src in scored[:k]]
@@ -432,6 +541,14 @@ def detect_numeric_lets(code: str) -> dict[str, float]:
     return found
 
 
+def _format_repair_exemplars(exemplars: list[tuple[str, str]]) -> str:
+    """Keep the top exemplar(s) compactly attached during repair turns."""
+    if not exemplars:
+        return ""
+    blocks = "\n\n".join(f"Reference verified world ({rel}):\n```scene\n{src}\n```" for rel, src in exemplars[:1])
+    return f"Follow valid `.scene` syntax from this verified reference world:\n\n{blocks}\n\n"
+
+
 def generate_verified_scene(
     prompt: str,
     *,
@@ -444,6 +561,7 @@ def generate_verified_scene(
     max_tokens: int = 640,
     use_exemplars: bool = True,
     constrained: bool = False,
+    exclude_ids: set[str] | frozenset[str] | None = None,
 ) -> dict[str, Any]:
     """Generate a `.scene` program from `prompt` and self-repair with the compiler oracle."""
     t0 = time.perf_counter()
@@ -460,7 +578,7 @@ def generate_verified_scene(
             sel_base, sel_adapter = _select_best_mlx_model_and_adapter()
             gen = _MLXGenerator(sel_base, adapter_path=str(sel_adapter) if sel_adapter else None, constrained=constrained)
 
-    exemplars = retrieve_exemplars(prompt, k=2) if use_exemplars else []
+    exemplars = retrieve_exemplars(prompt, k=2, exclude_ids=exclude_ids) if use_exemplars else []
     user_content = prompt
     if exemplars:
         ex_blocks = "\n\n".join(f"Reference verified world ({rel}):\n```scene\n{src}\n```" for rel, src in exemplars)
@@ -478,18 +596,30 @@ def generate_verified_scene(
     history: list[dict[str, Any]] = []
     best_code = ""
     best_score: Any = None
+    repair_ex_block = _format_repair_exemplars(exemplars)
 
     for attempt in range(1, max_repairs + 2):
         temp = 0.0 if attempt == 1 else min(0.4, 0.15 * (attempt - 1))
         raw = gen.complete(messages, max_tokens=max_tokens, temp=temp)
         code = normalize_scene_candidate(extract_scene_code(raw))
         score = score_scene_candidate(code, file="<model_generated>.scene", require_run=True, timeout_s=10.0)
+        auto_repaired = False
+        repaired_code = apply_diagnostic_repairs(code, score.repair_feedback)
+        if repaired_code != code:
+            repaired_score = score_scene_candidate(
+                repaired_code, file="<model_generated>.scene", require_run=True, timeout_s=10.0
+            )
+            if repaired_score.reward >= score.reward:
+                code = repaired_code
+                score = repaired_score
+                auto_repaired = True
         history.append(
             {
                 "attempt": attempt,
                 "reward": round(score.reward, 4),
                 "compiled": bool(score.compiled_ok),
                 "ran": bool(score.ran_ok),
+                "auto_repaired": auto_repaired,
                 "diagnostics": list(score.repair_feedback[:6]),
             }
         )
@@ -513,6 +643,7 @@ def generate_verified_scene(
                 {
                     "role": "user",
                     "content": (
+                        f"{repair_ex_block}"
                         f"Fix this broken `.scene` program for '{prompt[:80]}'.\n\n"
                         f"Broken program:\n```scene\n{target_code.strip()}\n```\n\n"
                         f"Compiler diagnostics:\n{fb_lines}\n\n"

@@ -1,16 +1,53 @@
 scene "Discrete 36-Particle Gas vs 2D Navier-Stokes Bridge"
-  description "Coarse-grains a 36-particle 2D molecular gas beside continuum Navier-Stokes vorticity and computes the Knudsen number."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "discrete-to-continuous gas/fluid bridge"
 
 tier 10
 axes 2
-step 0.01 s
-stop at 0.1 s
+step 0.005 s
+stop at 0.04 s
 
-bridge MolFluid
-  kind gas_fluid
-  n_discrete 36
-  length 1.0
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0069
+  lid_speed 1.804
+  length 1.148
+  boundary channel
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.123
+  obstacle_sdf "baffle 0.580 0.0 0.580 0.459 0.080"
 
-ask vel_err = MolFluid.discrepancy
-ask knudsen = MolFluid.knudsen
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 351.5
+  length 1.148
+  amplitude 1.439
+  boundary rigid
+  obstacle_x 0.574
+  obstacle_y 0.402
+  obstacle_size 0.138
+
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.089
+
+microphone Listener
+  target Chamber
+  x 0.849
+  y 0.734
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

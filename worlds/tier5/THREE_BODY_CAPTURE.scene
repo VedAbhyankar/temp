@@ -1,30 +1,66 @@
 scene "A third body captures"
-  description "A visitor meets the Earth and the Moon, passes 4000 km from the Moon's centre, gives the Moon energy and is left bound to the Earth."
-  follow Visitor
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.13 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
   view plane
-  show velocity, orbit
-  saved capture
+  no_evidence "first-principles multi-entity general-solver conversion"
 
 tier 5
-
 axes 2
-step 600.0 s
-integrator velocity_verlet
+planet none
 gravitation on
+step 0.08 s
 
-body Earth
-  place (469812.0 m, -4607405.0 m)
-  velocity (12.409504 m/s, 1.247936 m/s)
-  gm 398600441522203.8 m^3/s^2 (398600439122203.75 to 398600443922203.8)
-  radius 6371008.8 m (exactly)
-body Moon
-  place (-37761630.0 m, 376643300.0 m)
-  velocity (-1009.572976 m/s, -102.211158 m/s)
-  gm 4902800100000.0 m^3/s^2 (4902799800000.0 to 4902800400000.0)
-  radius 1737400.0 m
-body Visitor
-  place (-319065600.0 m, -1512207000.0 m)
-  velocity (494.56269 m/s, 553.307464 m/s)
-  mass 1e+20 kg
+let mA = 8.580e+10 kg
+let mB = 9.071e+10 kg
+let m_orb = 1.137e+09 kg
 
-stop at 3888000.0 s
+body BinaryA
+  mass mA
+  place (-1.30 m, 0.0 m)
+  velocity (0.0 m/s, -0.75 m/s)
+
+body BinaryB
+  mass mB
+  place (1.69 m, 0.0 m)
+  velocity (0.0 m/s, 1.07 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.40 m, 3.15 m)
+  velocity (0.53 m/s, 2.55 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.76 m, 0.36 m)
+  velocity (-0.14 m/s, -1.65 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.10 m, 4.12 m)
+  velocity (-1.59 m/s, -0.05 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.23 m, -4.15 m)
+  velocity (1.66 m/s, -0.02 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.79 m, 2.76 m)
+  velocity (-1.18 m/s, 1.32 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.84 m, 2.67 m)
+  velocity (-1.02 m/s, -1.17 m/s)
+
+bend A5.3 3 at 0.13 s
+
+watch escape_1: Orb1.y reaches 3.65 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

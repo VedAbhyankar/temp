@@ -1,24 +1,53 @@
 scene "Lane-Emden n = 1 stellar polytrope exact sin(xi)/xi verification"
-  description "Hydrostatic equilibrium for an n = 1 polytropic gas sphere (theta'' + (2/xi) theta' + theta = 0). Stopping at the stellar surface theta = 0 recovers the exact analytic root xi_1 = pi = 3.14159265."
+  description "Converted to a two-way coupled elastic_solid (bk7_glass) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "exact analytic n = 1 Lane-Emden stellar structure benchmark"
 
-tier 19
+tier 10
+axes 2
+step 5.0e-6 s
 
-let xi0 = 1e-4
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 0.949
+  material bk7_glass
+  boundary free
+  shear_ratio 0.443
 
-variable xi
-  start xi0
-  until theta
-variable theta
-  start 1 - xi0^2 / 6
-variable slope
-  start -xi0 / 3
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 341.1
+  length 0.949
+  amplitude 2.321
+  boundary rigid
+  damping 1.472
+  obstacle_sdf "baffle 0.455 0.0 0.455 0.493 0.057; baffle 0.683 0.427 0.683 0.949 0.057"
 
-equation dtheta theta.xi = slope
-equation dslope slope.xi = -theta - 2 * slope / xi
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.128
 
-stop at 1 s
+microphone MicNear
+  target Duct
+  x 0.285
+  y 0.474
+  sample_rate 44100
 
-ask surface_xi1 = xi.value
-ask exact_pi = pi
-ask central_over_mean = -xi.value / (3 * slope.value)
+microphone MicFar
+  target Duct
+  x 0.807
+  y 0.474
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.164
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

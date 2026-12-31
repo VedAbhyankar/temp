@@ -1,38 +1,44 @@
 scene "Bertozzi's electrons never pass c"
-axes 2
-tier 13b
-step 1e-10 s
-relativity on
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-body "0.5 MeV"
-  mass 9.1093837139e-31 kg +- 8.400003069733417e-40 kg
-  place (0.0, 0.0) m
-  velocity (258679508.47437295 m/s +- 0.27641937136650085 m/s, 0.0 m/s)
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-watch w1: "0.5 MeV".x reaches 8.4 m
-body "1.0 MeV"
-  mass 9.1093837139e-31 kg +- 8.400003069733417e-40 kg
-  place (0.0, 0.1) m
-  velocity (282128454.9104171 m/s +- 0.36658775806427 m/s, 0.0 m/s)
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.234
+  diffusivity 0.866
+  source_strength 10.87
+  length 0.882
+  hole_radius 0.221
 
-watch w2: "1.0 MeV".x reaches 8.4 m
-body "1.5 MeV"
-  mass 9.1093837139e-31 kg +- 8.400003069733417e-40 kg
-  place (0.0, 0.2) m
-  velocity (289952494.16517395 m/s +- 0.4126321077346802 m/s, 0.0 m/s)
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 333.1
+  length 0.882
+  amplitude 1.007
+  boundary absorbing
 
-watch w3: "1.5 MeV".x reaches 8.4 m
-body "4.5 MeV"
-  mass 9.1093837139e-31 kg +- 8.400003069733417e-40 kg
-  place (0.0, 0.30000000000000004) m
-  velocity (298229614.15951335 m/s +- 0.4965190887451172 m/s, 0.0 m/s)
+microphone Mic
+  target Cavity
+  x 0.635
+  y 0.476
+  sample_rate 44100
 
-watch w4: "4.5 MeV".x reaches 8.4 m
-body "15 MeV"
-  mass 9.1093837139e-31 kg +- 8.400003069733417e-40 kg
-  place (0.0, 0.4) m
-  velocity (299629727.4572832 m/s +- 0.5346792340278625 m/s, 0.0 m/s)
-
-watch w5: "15 MeV".x reaches 8.4 m
-stop at 3.3e-08 s
-
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

@@ -600,11 +600,104 @@ def from_form(form: F.Form) -> ActionWorld:
                                    "metric's unit direction (A5.12): in a metric other than Euclid's that direction is "
                                    "not -grad of -G m1 m2 / r, so no U gives the force; the engine steps the bodies",
                                    tuple(p.name for p in particles if p.mass is not None), {}))
-    theory = "galilean" if bends else "newtonian"
-    if any(t.kind in ("matter wave", "matter wave plane") for t in terms):  # decision A11.22: the node of the tree
-        theory = "quantum_mechanics"
+    theory = _classify_theory(form, terms, nonvariational, bends)
     return ActionWorld(theory, form.axes, tuple(particles), (), tuple(terms), tuple(constraints),
                        tuple(nonvariational), tuple(apparatus), tuple(str(b) for b in bends), form)
+
+
+_QUANTUM_TERM_KINDS = frozenset(("matter wave", "matter wave plane", "atom"))
+_QUANTUM_CALL_METHODS = frozenset((
+    "add_atom",
+    "add_wave_function",
+    "add_wave_plane",
+    "add_spin_beam",
+    "add_spin_pairs",
+    "add_ghz_triples",
+    "set_hbar",
+    "set_fine_structure",
+    "add_eigen",
+    "add_lindblad",
+    "add_gpe",
+    "add_dirac",
+    "add_schrodinger",
+))
+_FIELD_TERM_KINDS = frozenset((
+    "field",
+    "current",
+    "uniform E",
+    "point charge",
+    "shell",
+    "uniform B",
+    "wire",
+    "loop",
+    "magnet",
+    "monopole",
+    "coulomb",
+    "ring",
+    "carried magnet",
+    "circuit part",
+    "optical medium",
+    "index",
+    "mirror",
+    "ray",
+    "fermat path",
+    "waves",
+))
+_THERMO_NV_KINDS = frozenset(("langevin", "markov", "map", "state"))
+
+
+def _classify_theory(form: F.Form, terms, nonvariational, bends) -> str:
+    """Classify the physical theory regime of a lowered Form from its terms, calls, tier, and bends."""
+    term_kinds = {t.kind for t in terms}
+    nv_kinds = {p.kind for p in nonvariational}
+    call_methods = {c.method for c in form.calls}
+    bend_ids = [str(b) for b in bends]
+    tier_str = str(form.tier.stated or form.tier.needed or "")
+
+    has_qft = any(b.startswith("A17") for b in bend_ids) or tier_str.startswith("17")
+    has_quantum = (
+        bool(term_kinds & _QUANTUM_TERM_KINDS)
+        or "born" in nv_kinds
+        or bool(call_methods & _QUANTUM_CALL_METHODS)
+        or any(b.startswith(("A14", "A16")) for b in bend_ids)
+        or tier_str.startswith(("14", "16"))
+    )
+    has_universe = "universe" in term_kinds or tier_str.startswith("18") or any(
+        b.startswith("A18") for b in bend_ids
+    )
+    has_special = (
+        "relativity" in term_kinds
+        or tier_str == "13b"
+        or any(b.startswith(("A13b", "A13.")) and not b.startswith("A13a.") for b in bend_ids)
+    )
+    has_post_newtonian = tier_str == "15a" or any(b.startswith("A15a") for b in bend_ids)
+    has_gr = has_universe or tier_str.startswith("15") or any(b.startswith("A15") for b in bend_ids)
+    has_fields = (
+        bool(term_kinds & _FIELD_TERM_KINDS)
+        or tier_str.startswith("11")
+        or any(b.startswith("A11") for b in bend_ids)
+        or ("set_speed_of_light" in call_methods and not has_special)
+    )
+    has_thermo = (
+        "gas" in term_kinds
+        or bool(nv_kinds & _THERMO_NV_KINDS)
+        or tier_str == "12"
+        or any(b.startswith("A12") for b in bend_ids)
+    )
+
+    if has_qft or (has_quantum and has_universe):
+        return "core"
+    if has_quantum:
+        return "quantum_mechanics"
+    if has_special:
+        return "special_relativistic"
+    if has_post_newtonian:
+        return "post_newtonian"
+    if has_gr or has_fields:
+        return "classical_fields"
+    if has_thermo:
+        return "thermodynamics"
+    return "galilean" if bend_ids else "newtonian"
 
 
 TIER9_PARTS = ("add_spring", "add_contact_spring", "add_dashpot", "set_drag", "set_air_drag", "set_driving_force",

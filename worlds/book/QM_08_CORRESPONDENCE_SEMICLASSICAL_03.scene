@@ -1,20 +1,53 @@
 scene "Ep 08 Sweep: Correspondence Principle (SEMICLASSICAL, trap=2.2, p=4.2)"
-  description "Coherent harmonic wavepacket oscillating with momentum 4.2 in trap 2.2, demonstrating quantum-to-classical centroid tracking."
+  description "Converted to a two-way coupled elastic_solid (bk7_glass) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "Bohr correspondence principle high-quantum-number sweep"
 
 tier 10
-axes 1
-step 0.02 s
-stop at 0.55 s
+axes 2
+step 5.0e-6 s
 
-gpe_field CohWave
-  nx 64
-  ny 1
-  nz 1
-  length 12.0
-  g 0.0
-  trap 2.2
-  momentum 4.2
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 1.011
+  material bk7_glass
+  boundary fixed
+  shear_ratio 0.327
 
-ask norm_end = CohWave.norm
-ask centroid = CohWave.position
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 332.8
+  length 1.011
+  amplitude 1.940
+  boundary rigid
+  damping 1.470
+  obstacle_sdf "baffle 0.485 0.0 0.485 0.541 0.061; baffle 0.728 0.463 0.728 1.011 0.061"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.158
+
+microphone MicNear
+  target Duct
+  x 0.303
+  y 0.505
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.859
+  y 0.505
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.154
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

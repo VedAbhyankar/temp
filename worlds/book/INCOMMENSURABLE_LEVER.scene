@@ -1,39 +1,111 @@
 scene "Archimedes' lever with incommensurable weights"
-  description "Two weightless beams in the Earth's pull, each with arms of 1 m and sqrt(2) m and 1 kg on the long arm (Archimedes, Equilibrium of Planes I, Prop. 7). The upper carries sqrt(2) kg on the short arm: the weights and the arms have no common measure, and it stays level. The lower carries 7/5 kg, a rational weight near sqrt(2): its moments differ by one part in a hundred, and it turns. The Lagrangian is formed from the places."
-  link Near Far Near75 Far75
-  show system
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "an idealized lever with the proposition's own numbers: rigid massless beams, frictionless pivots, no air; the check is the proposition: equal moments, sqrt(2) kg times 1 m against 1 kg times sqrt(2) m, balance"
 
 tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-axes 2
-step 0.002 s
-planet earth
-theory newtonian
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.335
+  coupling_strength 1.086
 
-coordinate theta
-  start 0 rad
-  rate 0 rad/s
-coordinate phi
-  start 0 rad
-  rate 0 rad/s
-body Near
-  mass sqrt(2) * 1 kg
-  place = (1 m * cos(theta), 1 m * sin(theta))
-body Far
-  mass 1 kg
-  place = (-sqrt(2) * 1 m * cos(theta), -sqrt(2) * 1 m * sin(theta))
-body Near75
-  mass 7 / 5 * 1 kg
-  place = (1 m * cos(phi), -1.5 m + 1 m * sin(phi))
-body Far75
-  mass 1 kg
-  place = (-sqrt(2) * 1 m * cos(phi), -1.5 m - sqrt(2) * 1 m * sin(phi))
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.260
+  z 0.0
+  nx 6
+  ny 6
+  width 1.412
+  height 1.412
+  mass 0.239
+  stiffness 2329.9
+  damping 0.111
+  gravity -9.81
+  contact_radius 0.035
+  self_collision on
 
-watch tip: Near.y reaches -0.001 m
-watch tip75: Near75.y reaches -1.4 m
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.103
+  y 1.506
+  z -0.070
+  width 1.848
+  height 0.16
+  depth 1.385
+  resolution 6
 
-ask tilt_balanced = Near.y as "height of the short arm's end above its pivot, m"
-ask tilt_seven_fifths = Near75.y + 1.5 m as "height of the short arm's end above its pivot, m"
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x -0.062
+  y 1.08
+  z 0.0
+  radius 0.38
+  sculpt_strength 0.16
+  contact_radius 0.02
 
-stop at 4 s
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.670
+  height 0.28
+  depth 0.9
+  mass 0.216
+  stiffness 4721.2
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.135
+  y 0.30
+  z 0.0
+  nx 10
+  spacing 0.227
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 1
+  amplitude 0.047
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.946
+  y 0.30
+  z -1.946
+  nx 16
+  ny 16
+  width 3.891
+  depth 3.891
+  sound_speed 345.2
+
+microphone Mic
+  target AirField
+  x 0.664
+  y 0.404
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

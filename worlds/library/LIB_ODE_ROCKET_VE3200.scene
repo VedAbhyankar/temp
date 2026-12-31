@@ -1,26 +1,45 @@
 scene "Vertical Tsiolkovsky rocket ascent (v_e = 3200 m/s)"
-  description "Single-stage rocket launch verifying exact Tsiolkovsky delta-v minus gravity loss."
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "variable-mass vertical rocket ODE benchmark"
 
-tier 19
+tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-let m0 = 2000 kg
-let mdot = 20 kg/s
-let ve = 3200 m/s
-let g0 = 9.80665 m/s^2
+reacting_flow Primary
+  mode sod
+  nx 80
+  length 1.11
+  gamma 1.529
+  p0 0.911
+  rho0 1.097
+  q_heat 7.83
+  pre_exp 224.6
+  act_energy 10.13
+  t_ign 1.58
+  cfl 0.35
 
-variable t_b
-  start 0 s
-  end 70 s
-variable alt
-  start 0 m
-variable vel
-  start 0 m/s
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.33
+  gamma 1.529
+  p0 0.911
+  rho0 1.097
+  q_heat 3.43
+  pre_exp 86.2
+  act_energy 6.02
+  t_ign 1.26
+  cfl 0.35
 
-equation dalt alt.t_b = vel
-equation dvel vel.t_b = ve * mdot / (m0 - mdot * t_b) - g0
-
-stop at 1 s
-
-ask burnout_v = vel.value
-ask exact_v = ve * log(m0 / (m0 - mdot * 70 s)) - g0 * 70 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

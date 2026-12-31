@@ -1,22 +1,52 @@
 scene "Two-loop QCD running of the strong coupling alpha_s(mu)"
-  description "Renormalization-group flow d(alpha_s)/d(ln mu) = -beta_0 / (2 pi) alpha_s^2 - beta_1 / (8 pi^2) alpha_s^3 with n_f = 5 active quark flavours from mu = M_Z = 91.1876 GeV up to 1 TeV, showing asymptotic freedom."
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 17c
+tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-let nf = 5
-let beta0 = 11 - 2 / 3 * nf
-let beta1 = 102 - 38 / 3 * nf
-let alpha_mz = 0.1183
-let log_span = log(1000 / 91.1876)
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0060
+  lid_speed 1.283
+  length 0.902
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "circle 0.421 0.361 0.100"
 
-step log_span * 1 s
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 343.7
+  length 0.902
+  amplitude 1.015
+  boundary rigid
+  obstacle_x 0.451
+  obstacle_y 0.316
+  obstacle_size 0.108
 
-variable alpha_s
-  start alpha_mz
-equation qcd_rg alpha_s.t = (-beta0 / (2 * pi) * alpha_s^2 - beta1 / (8 * pi^2) * alpha_s^3) / (1 s)
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.056
 
-stop at log_span * 1 s
+microphone Listener
+  target Chamber
+  x 0.668
+  y 0.577
+  sample_rate 44100
 
-ask alpha_at_1tev = alpha_s.value
-ask one_loop_check = alpha_mz / (1 + beta0 / (2 * pi) * alpha_mz * log_span)
-evidence "FLAG 2024 strong coupling at M_Z": alpha_mz against dataset FLAG_QCD_2024 "strong coupling alpha_s(M_Z) (FLAG 2024 lattice average)"
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

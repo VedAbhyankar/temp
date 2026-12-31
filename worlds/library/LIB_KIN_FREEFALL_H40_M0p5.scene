@@ -1,20 +1,111 @@
 scene "Vertical free fall from 40 m with 0.5 kg mass"
-  description "A 0.5 kg body dropped from rest at height 40 m under Earth gravity, demonstrating mass-independent fall time."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown sculpted_ridge, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "idealized vertical free-fall benchmark"
 
-tier 1
+tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-axes 2
-step 0.005 s
-planet earth
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.395
+  coupling_strength 1.073
 
-body Drop
-  mass 0.5 kg
-  place (0 m, 40 m)
-  velocity (0 m/s, 0 m/s)
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.309
+  z 0.0
+  nx 6
+  ny 6
+  width 1.636
+  height 1.636
+  mass 0.163
+  stiffness 2907.1
+  damping 0.143
+  gravity -9.81
+  contact_radius 0.031
+  self_collision on
 
-watch hit: Drop.y reaches 0 m
-stop when hit
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x -0.208
+  y 1.633
+  z 0.117
+  radius 0.451
+  sculpt_strength 0.167
+  contact_radius 0.02
 
-ask impact_vy = Drop.v.y at hit
-ask fall_time = hit.time
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.12
+  z 0.0
+  width 1.853
+  height 0.16
+  depth 1.470
+  resolution 6
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.850
+  height 0.28
+  depth 0.9
+  mass 0.212
+  stiffness 4044.0
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.330
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.222
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 1
+  amplitude 0.049
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.797
+  y 0.30
+  z -1.797
+  nx 16
+  ny 16
+  width 3.595
+  depth 3.595
+  sound_speed 342.0
+
+microphone Mic
+  target AirField
+  x 0.567
+  y 0.581
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

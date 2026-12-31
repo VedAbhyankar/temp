@@ -1,36 +1,44 @@
 scene "Ep 22: Kramers Virtual Orchestra (Coupled Harmonic Oscillators)"
-  description "Three coupled masses representing Kramers' ensemble of virtual transition oscillators exchanging energy in normal modes."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "coupled multi-mode mechanical analog of Kramers virtual oscillators"
 
 tier 10
-axes 2
-step 0.005 s
-stop at 2.5 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-body Osc1
-  mass 1.0 kg
-  place (-1.5 m, 0.35 m)
-  velocity (0 m/s, 0 m/s)
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 4
+  refine_passes 1
+  fraction 0.175
+  diffusivity 1.757
+  source_strength 11.34
+  length 1.028
+  hole_radius 0.237
 
-body Osc2
-  mass 1.0 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 335.7
+  length 1.028
+  amplitude 1.200
+  boundary absorbing
 
-body Osc3
-  mass 1.0 kg
-  place (1.5 m, -0.25 m)
-  velocity (0 m/s, 0 m/s)
+microphone Mic
+  target Cavity
+  x 0.740
+  y 0.555
+  sample_rate 44100
 
-anchor LeftWall
-  place (-3.0 m, 0 m)
-
-anchor RightWall
-  place (3.0 m, 0 m)
-
-potential k_left = 8.0 N/m * 0.5 * (Osc1.y)^2
-potential k_mid1 = 4.0 N/m * 0.5 * (Osc2.y - Osc1.y)^2
-potential k_mid2 = 4.0 N/m * 0.5 * (Osc3.y - Osc2.y)^2
-potential k_right = 8.0 N/m * 0.5 * (Osc3.y)^2
-
-ask y2_end = Osc2.y at 2.5 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

@@ -1,14 +1,111 @@
 scene "A block on a table pulled by a hanging load over a real pulley"
-  description "The machine of TABLE_PULLEY_IDEAL.scene with its string's 0.05 kg spread along 1.18 m and its wheel of 1e-4 kg m^2, which moves as I/r^2 = 0.04 kg more at the string's speed. The string's hanging piece adds its weight to the pull, 0.125 N at the start and more as it lengthens. The block starts at 3.17 m/s^2 and slides 0.575 m in 0.6 s, 0.0147 m short of the ideal block."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_anvil, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "an idealized machine with the scenario's own numbers: a table with no friction, a uniform string that does not stretch, a wheel with no friction, no air"
 
 tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-axes 2
-step 0.001 s
-planet earth
-theory newtonian
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.316
+  coupling_strength 0.929
 
-include table_pulley_resolved
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.339
+  z 0.0
+  nx 6
+  ny 6
+  width 1.490
+  height 1.490
+  mass 0.161
+  stiffness 2254.8
+  damping 0.198
+  gravity -9.81
+  contact_radius 0.047
+  self_collision on
 
-stop at 0.6 s
+world_entity Anvil
+  world Arena
+  kind cad_anvil
+  x -0.150
+  y 1.697
+  z -0.084
+  radius 0.344
+  height 0.340
+  resolution 6
+
+world_entity BaseFlange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.10
+  z 0.0
+  width 2.121
+  height 0.15
+  depth 1.45
+  resolution 6
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.422
+  height 0.28
+  depth 0.9
+  mass 0.271
+  stiffness 3899.6
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.418
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.236
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 1
+  amplitude 0.068
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.908
+  y 0.30
+  z -1.908
+  nx 16
+  ny 16
+  width 3.815
+  depth 3.815
+  sound_speed 346.8
+
+microphone Mic
+  target AirField
+  x 0.408
+  y 0.384
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

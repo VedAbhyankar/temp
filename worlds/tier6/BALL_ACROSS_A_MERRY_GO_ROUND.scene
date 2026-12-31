@@ -1,27 +1,52 @@
 scene "A ball across a merry-go-round"
-  description "A ball slides straight across a merry-go-round turning at 1 rad/s; read from the ride, it curves, pushed by no force, until the centrifugal and Coriolis forces are counted."
-  follow Ball
+  description "Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
   view plane
-  show velocity, acceleration, forces
-  strobe 0.5 s
-  stacked
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 6
-
+tier 10
 axes 2
-step 0.01 s
+step 0.005 s
+stop at 0.04 s
 
-body "Merry-go-round"
-  shape disc 2.0 m
-  angular_velocity 1.0 rad/s
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 200.0 kg
-body Ball
-  place (-2.0 m, 0.0 m)
-  velocity (2.0 m/s, 0.0 m/s)
-  mass 0.5 kg
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0034
+  lid_speed 1.980
+  length 1.118
+  boundary cavity
+  turbulence k_omega_sst
+  wall_function on
+  obstacle_sdf "baffle 0.512 0.0 0.512 0.603 0.078"
 
-frame "Merry-go-round" turning on
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 333.3
+  length 1.118
+  amplitude 1.024
+  boundary absorbing
+  obstacle_x 0.559
+  obstacle_y 0.391
+  obstacle_size 0.134
 
-stop at 2.0 s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.063
+
+microphone Listener
+  target Chamber
+  x 0.827
+  y 0.716
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

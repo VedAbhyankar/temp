@@ -86,12 +86,15 @@
   <p class="formula"><var>W</var> = Σ<sub><var>k</var></sub> <var>F</var><sub><var>k</var></sub> · <var>d</var><sub><var>k</var></sub></p>
   <p>Here <var>d</var><sub><var>k</var></sub> is the body's simulated displacement over the steps stretch <var>k</var> drove. Each stretch keeps the forces in force through it, by name, and its weight, so the account can be kept force by force. A body moved by hand jumps at one moment, with no displacement and no work; a velocity set by hand, or by a collision, changes the kinetic energy with no force, and the account starts over from that moment <a class="aid" href="correctness.html#assumption-A3.11">A3.11</a>. The readings keep the account after the run; nothing in a step uses it <a class="aid" href="correctness.html#assumption-A3.9">A3.9</a>:</p>
   {{code:simulation/observables/readings.py:work_done}}
-  <p>The preset <code>ROCKET_WORK</code> is a 2 kg rocket under a 50 N thrust for 2 s, in Earth's field, which then coasts up and falls back to its launch height. Two stretches, two forces:</p>
+  <p>A 2 kg rocket under a 50 N thrust for 2 s, in a uniform field of −9.8 m/s², coasts up and falls back to its launch height. Two stretches, two forces:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> from simulation.observables import readings
->>> from simulation.presets import find_preset, load
->>> flight = load(find_preset("ROCKET_WORK"))
->>> rocket = flight.objects()[0]
+>>> flight = Scene(step_size=decimal("0.001", SECOND), axes=2)
+>>> flight.set_gravity(Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)))
+>>> rocket = flight.add_body("Rocket", x=Vector2(0.0 * METRE, 0.0 * METRE), v=rest, mass=decimal("2.0", KILOGRAM))
+>>> flight.set_force(rocket.id, "thrust", Vector2(0.0 * NEWTON, decimal("50.0", NEWTON)))
+>>> flight.schedule_force(rocket.id, decimal("2.0", SECOND), "thrust", None)
+>>> flight.stop_when(flight.watch_position(rocket.id, 0.0 * METRE, axis=1))
 >>> flight.run()
 >>> account = readings.work_done(flight, rocket.id)
 >>> def shown(figure): return f"{figure['value']:.2f} ± {figure['radius']:.2g} J"
@@ -123,7 +126,8 @@
   <div class="chart" style="max-width: 40rem">{{svg:energy_drift}}</div>
   <p class="note" style="margin-bottom: 1.2rem">The preset <code>EULER_ENERGY_DRIFT</code>: 1 kg dropped from 490 m, stepped every 0.1 s for 10 s. Its mechanical energy less the 4802 J it started with, at each of its 101 recorded steps, with the range. The nominal energy climbs in a straight line to 48.02 J; the bottom edge of its range stays on zero.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> drop = load(find_preset("EULER_ENERGY_DRIFT"))
+>>> def euler_drop(dt): s = Scene(step_size=decimal(dt, SECOND), axes=2); s.set_integrator("explicit euler"); s.set_gravity(Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))); s.add_body("Ball", x=Vector2(0.0 * METRE, decimal("490.0", METRE)), v=rest, mass=decimal("1.0", KILOGRAM)); s.stop_at_time(decimal("10.0", SECOND)); return s
+>>> drop = euler_drop("0.1")
 >>> ball = drop.objects()[0]
 >>> start = energy.total_mechanical_energy(ball.particle, drop.gravity, Vector2(0.0 * METRE, 0.0 * METRE))
 >>> drop.run()
@@ -138,7 +142,7 @@
   <h2><span class="sec">§8</span>A smaller step, a smaller drift</h2>
   <p>The drift is ½ <var>m</var> <var>g</var>² <var>t</var> <var>dt</var>: a tenth of the step, a tenth of the drift. Forward Euler is a method of the first order. The same drop at three step sizes:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> def drift(dt): s = load(find_preset("EULER_ENERGY_DRIFT")); s.set_step_size(decimal(dt, SECOND)); i = s.objects()[0].id; e0 = readings.energy(s, i)["mechanical"]["value"]; s.run(); e = readings.energy(s, i)["mechanical"]; return e["value"] - e0, e["radius"]
+>>> def drift(dt): s = euler_drop(dt); i = s.objects()[0].id; e0 = readings.energy(s, i)["mechanical"]["value"]; s.run(); e = readings.energy(s, i)["mechanical"]; return e["value"] - e0, e["radius"]
 >>> for dt in ("0.1", "0.01", "0.001"): climb, radius = drift(dt); print(f"dt = {dt} s: the energy climbs {climb:.4f} J, its range ± {radius:.4f} J")
 {{/session}}</code></pre></div></div>
   <p class="note">48.02 J, 4.802 J and 0.4802 J: the drift falls with the step, and at every step size the range is exactly as wide as the drift.</p>

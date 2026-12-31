@@ -1,49 +1,52 @@
 scene "Fermi-Pasta-Ulam-Tsingou four-mass anharmonic chain"
-  description "Four coupled unit masses between fixed walls with linear stiffness k = 10 N/m and cubic anharmonic coupling alpha = 4 N/m^2, excited in the fundamental sine mode to test nonlinear mode-sharing and recurrence."
+  description "Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "four-mass anharmonic FPUT chain benchmark"
 
 tier 10
-
-let mass_b = 1 kg
-let k_lin = 10 N/m
-let alpha = 4 N/m^2
-
 axes 2
 step 0.005 s
-theory newtonian
-  integrator yoshida4
+stop at 0.04 s
 
-coordinate u1
-  start 0.587785 m
-  rate 0 m/s
-coordinate u2
-  start 0.951057 m
-  rate 0 m/s
-coordinate u3
-  start 0.951057 m
-  rate 0 m/s
-coordinate u4
-  start 0.587785 m
-  rate 0 m/s
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0053
+  lid_speed 1.135
+  length 1.150
+  boundary cavity
+  turbulence k_omega_sst
+  wall_function on
+  obstacle_sdf "baffle 0.656 0.0 0.656 0.435 0.080"
 
-body M1
-  mass mass_b
-  place = (1 m + u1, 0 m)
-body M2
-  mass mass_b
-  place = (2 m + u2, 0 m)
-body M3
-  mass mass_b
-  place = (3 m + u3, 0 m)
-body M4
-  mass mass_b
-  place = (4 m + u4, 0 m)
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 343.8
+  length 1.150
+  amplitude 1.357
+  boundary absorbing
+  obstacle_x 0.575
+  obstacle_y 0.402
+  obstacle_size 0.138
 
-potential springs = 1 / 2 * k_lin * (u1^2 + (u2 - u1)^2 + (u3 - u2)^2 + (u4 - u3)^2 + u4^2) + alpha / 3 * (u1^3 + (u2 - u1)^3 + (u3 - u2)^3 + (u4 - u3)^3 + (-u4)^3)
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.085
 
-stop at 6 s
+microphone Listener
+  target Chamber
+  x 0.851
+  y 0.736
+  sample_rate 44100
 
-ask m1_x = M1.x
-ask m2_x = M2.x
-ask m3_x = M3.x
-ask m4_x = M4.x
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

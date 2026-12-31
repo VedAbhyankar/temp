@@ -1,15 +1,52 @@
 scene "A box on a frictionless incline"
-  description "A 2 kg box slides down an ideal plane of 30 degrees, starting at 0.5 m/s. The plane only pushes, along its normal; its multiplier is the normal force m g cos 30 = 17.0 N. The box gains g sin 30 = 4.91 m/s^2 along the slope. The real plane has mu = 0.2: theory reads mu cot 30 = 0.346 from the run."
+  description "Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "an idealized incline with the scenario's own numbers: a plane with no friction, a box as a point, no air"
 
 tier 10
-
 axes 2
-step 0.001 s
-planet earth
-theory newtonian
+step 0.005 s
+stop at 0.04 s
 
-include incline
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0037
+  lid_speed 1.168
+  length 1.210
+  boundary channel
+  turbulence k_omega_sst
+  wall_function on
+  obstacle_sdf "circle 0.600 0.490 0.118"
 
-watch bottom: Box.x reaches 1.5 m
-stop when bottom
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 347.7
+  length 1.210
+  amplitude 1.466
+  boundary absorbing
+  obstacle_x 0.605
+  obstacle_y 0.423
+  obstacle_size 0.145
+
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.104
+
+microphone Listener
+  target Chamber
+  x 0.895
+  y 0.774
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

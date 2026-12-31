@@ -1,26 +1,53 @@
 scene "Rolled off a table, and dropped"
-  description "From 1.225 m, one ball rolled off at 3 m/s and one let go beside it: both land at 0.5 s."
-  follow "Rolled ball"
+  description "Converted to a two-way coupled elastic_solid (concrete) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
   view plane
-  strobe 0.1 s
   no_evidence "an idealized motion with the scenario's own numbers: no measured motion is modelled"
 
-tier 1
-
+tier 10
 axes 2
-step 0.0001 s
-planet earth
+step 5.0e-6 s
 
-body "Rolled ball"
-  place (0.0 m, 1.225 m)
-  velocity (3.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Dropped ball"
-  place (0.0 m, 1.225 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.113
+  material concrete
+  boundary fixed
+  shear_ratio 0.435
 
-watch w1: "Rolled ball".y reaches 0.0 m
-watch w2: "Dropped ball".y reaches 0.0 m
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 349.9
+  length 1.113
+  amplitude 2.315
+  boundary rigid
+  damping 0.899
+  obstacle_sdf "baffle 0.534 0.0 0.534 0.600 0.067; baffle 0.801 0.534 0.801 1.113 0.067"
 
-stop when w2
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.124
+
+microphone MicNear
+  target Duct
+  x 0.334
+  y 0.556
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.946
+  y 0.556
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.144
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

@@ -1,22 +1,53 @@
 scene "Ships passing"
-  description "Two ships at 6 m/s on opposite courses 30 m apart: level along x at 10 s, 60 m out, and still 30 m apart."
-  follow "Ship B"
+  description "Converted to a two-way coupled elastic_solid (aluminum) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
   view plane
-  strobe 2 s
   no_evidence "an idealized motion with the scenario's own numbers: no measured motion is modelled"
 
-tier 1
-
+tier 10
 axes 2
-step 0.01 s
+step 5.0e-6 s
 
-body "Ship A"
-  place (0.0 m, 0.0 m)
-  velocity (6.0 m/s, 0.0 m/s)
-body "Ship B"
-  place (120.0 m, 30.0 m)
-  velocity (-6.0 m/s, 0.0 m/s)
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 0.903
+  material aluminum
+  boundary fixed
+  shear_ratio 0.404
 
-watch w1: "Ship A" meets "Ship B" on x
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 332.4
+  length 0.903
+  amplitude 1.996
+  boundary rigid
+  damping 0.815
+  obstacle_sdf "baffle 0.434 0.0 0.434 0.459 0.054; baffle 0.650 0.400 0.650 0.903 0.054"
 
-stop at 20.0 s
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.095
+
+microphone MicNear
+  target Duct
+  x 0.271
+  y 0.452
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.768
+  y 0.452
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.119
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

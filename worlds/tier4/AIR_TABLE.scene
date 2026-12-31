@@ -1,34 +1,111 @@
 scene "Four pucks on an air table"
-  description "Four pucks of unequal masses collide four times; through every collision the table's total momentum stays (0.2, 0.25) kg m/s and its kinetic energy 0.2875 J."
-  follow "Puck C"
-  view plane
-  strobe 0.25 s
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 4
+tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-axes 2
-step 0.0001 s
-collisions elastic
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.363
+  coupling_strength 1.125
 
-body "Puck A"
-  place (0.5 m, 0.1 m)
-  velocity (1.0 m/s, 0.5 m/s)
-  mass 0.2 kg
-  radius 0.05 m
-body "Puck B"
-  place (1.0 m, -0.2 m)
-  velocity (-1.0 m/s, 0.5 m/s)
-  mass 0.1 kg
-  radius 0.05 m
-body "Puck C"
-  place (0.6 m, -0.2 m)
-  velocity (1.0 m/s, 1.0 m/s)
-  mass 0.1 kg
-  radius 0.05 m
-body "Puck D"
-  place (1.1 m, 0.2 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 0.3 kg
-  radius 0.05 m
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.323
+  z 0.0
+  nx 6
+  ny 6
+  width 1.588
+  height 1.588
+  mass 0.221
+  stiffness 2670.7
+  damping 0.150
+  gravity -9.81
+  contact_radius 0.045
+  self_collision on
 
-stop at 2.0 s
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x -0.123
+  y 1.560
+  z -0.176
+  width 2.070
+  height 0.16
+  depth 1.466
+  resolution 6
+
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x 0.074
+  y 1.08
+  z 0.0
+  radius 0.38
+  sculpt_strength 0.16
+  contact_radius 0.02
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.642
+  height 0.28
+  depth 0.9
+  mass 0.253
+  stiffness 4452.3
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.411
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.235
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 3
+  amplitude 0.056
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.736
+  y 0.30
+  z -1.736
+  nx 16
+  ny 16
+  width 3.472
+  depth 3.472
+  sound_speed 340.0
+
+microphone Mic
+  target AirField
+  x 0.554
+  y 0.436
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

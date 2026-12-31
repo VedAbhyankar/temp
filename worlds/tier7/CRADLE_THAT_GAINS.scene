@@ -1,42 +1,44 @@
 scene "A cradle that gains energy"
-  description "A Newton's cradle of five discs in a universe where restitution may pass 1, set at 1.1: the last disc leaves at 1.2155 m/s from a striker at 1 m/s, the others recoil and strike again, and the row's energy grows while its momentum stays 1 kg m/s."
-  follow "Disc 5"
-  view plane
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 7
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-bend A7.6 0.0 to 2.0
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.233
+  diffusivity 1.471
+  source_strength 11.62
+  length 1.208
+  hole_radius 0.174
 
-axes 2
-step 0.0001 s
-collisions contact
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 345.5
+  length 1.208
+  amplitude 1.337
+  boundary rigid
 
-body "Disc 1"
-  shape disc 0.1 m
-  place (-0.3 m, 0.0 m)
-  velocity (1.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Disc 2"
-  shape disc 0.1 m
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Disc 3"
-  shape disc 0.1 m
-  place (0.202 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Disc 4"
-  shape disc 0.1 m
-  place (0.404 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Disc 5"
-  shape disc 0.1 m
-  place (0.606 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+microphone Mic
+  target Cavity
+  x 0.870
+  y 0.652
+  sample_rate 44100
 
-restitution 1.1
-
-stop at 1.0 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

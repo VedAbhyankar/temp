@@ -1,40 +1,53 @@
 scene "Projectile fan: 30, 45, and 60 degrees (flagship 60fps)"
-  description "Three 1 kg balls launched at 20 m/s at 30, 45, and 60 degrees under Earth gravity, each resting cleanly on the ground at y = 0 m so the exact range match of 30 and 60 degrees is clear."
+  description "Converted to a two-way coupled elastic_solid (bk7_glass) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "classical kinematics complementary-angle range symmetry showcase"
 
-tier 1
-
+tier 10
 axes 2
-step 0.002 s
-planet earth
+step 5.0e-6 s
 
-body Low30
-  place (0, 0) m
-  velocity polar(20 m/s, 30 deg)
-  mass 1 kg
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 1.121
+  material bk7_glass
+  boundary free
+  shear_ratio 0.262
 
-body Mid45
-  place (0, 0) m
-  velocity polar(20 m/s, 45 deg)
-  mass 1 kg
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 355.8
+  length 1.121
+  amplitude 2.305
+  boundary rigid
+  damping 1.214
+  obstacle_sdf "baffle 0.538 0.0 0.538 0.623 0.067; baffle 0.807 0.480 0.807 1.121 0.067"
 
-body High60
-  place (0, 0) m
-  velocity polar(20 m/s, 60 deg)
-  mass 1 kg
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.123
 
-watch land30: Low30.y reaches 0 m
-rest Low30 from land30
-watch land45: Mid45.y reaches 0 m
-rest Mid45 from land45
-watch land60: High60.y reaches 0 m
-rest High60 from land60
-stop when land60
+microphone MicNear
+  target Duct
+  x 0.336
+  y 0.560
+  sample_rate 44100
 
-film fps 60 size 1920 x 1080
-shot layout plane from 0 s to 3.55 s seconds 7
-caption at 0.5 s "Three projectiles launched at 20 m/s at 30, 45, and 60 degrees under Earth gravity."
-caption at 3.8 s "Complementary 30 and 60 degree launches land on the exact same spot (35.28 m); 45 reaches 40.73 m."
-still at 1 s
-still at 3.5 s
-still at 6 s
+microphone MicFar
+  target Duct
+  x 0.953
+  y 0.560
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.173
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

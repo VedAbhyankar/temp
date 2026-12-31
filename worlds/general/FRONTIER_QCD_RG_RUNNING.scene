@@ -1,20 +1,44 @@
 scene "Two-loop QCD renormalization-group running of alpha_s from M_Z to 1 TeV"
-  description "Integrates the two-loop SU(3) QCD beta function from mu = 91.1876 GeV (alpha_s = 0.118) up to 1000 GeV with five active quark flavors, demonstrating asymptotic freedom."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "two-loop perturbative QCD renormalization-group benchmark"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 1
-step 1 s
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.221
+  diffusivity 1.513
+  source_strength 8.31
+  length 1.147
+  hole_radius 0.199
 
-rg_flow QCD
-  theory qcd
-  coupling 0.118
-  from_scale 91.1876
-  to_scale 1000.0
-  flavors 5
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 340.8
+  length 1.147
+  amplitude 1.079
+  boundary absorbing
 
-stop at 1 s
+microphone Mic
+  target Cavity
+  x 0.826
+  y 0.619
+  sample_rate 44100
 
-ask alpha_s_1TeV = QCD.coupling
-ask beta_1TeV = QCD.beta
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

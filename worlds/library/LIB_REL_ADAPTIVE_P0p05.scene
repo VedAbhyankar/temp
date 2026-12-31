@@ -1,21 +1,66 @@
 scene "Adaptive Newtonian-to-SR handover at precision 0.05"
-  description "Constant-thrust relativistic probe under theory adaptive with precision threshold 0.05."
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.13 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "adaptive theory-tree handover benchmark"
 
-tier 10
-
+tier 5
 axes 2
-step 0.005 s
-theory adaptive
-  precision 0.05
+planet none
+gravitation on
+step 0.08 s
 
-body Probe
-  mass 500 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+let mA = 8.546e+10 kg
+let mB = 9.401e+10 kg
+let m_orb = 9.107e+08 kg
 
-potential thrust = dot((-6e10 N, 0 N), Probe)
+body BinaryA
+  mass mA
+  place (-1.51 m, 0.0 m)
+  velocity (0.0 m/s, -0.83 m/s)
 
-stop at 2 s
+body BinaryB
+  mass mB
+  place (1.90 m, 0.0 m)
+  velocity (0.0 m/s, 0.96 m/s)
 
-ask final_speed = sqrt(Probe.v.x^2 + Probe.v.y^2)
+body Orb1
+  mass m_orb
+  place (3.46 m, 3.14 m)
+  velocity (0.63 m/s, 2.35 m/s)
+
+body Orb2
+  mass m_orb
+  place (-4.02 m, 0.29 m)
+  velocity (-0.06 m/s, -1.65 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.19 m, 4.08 m)
+  velocity (-1.64 m/s, 0.09 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.36 m, -4.21 m)
+  velocity (1.63 m/s, 0.04 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.89 m, 2.72 m)
+  velocity (-1.25 m/s, 1.39 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.51 m, 2.50 m)
+  velocity (-1.26 m/s, -1.20 m/s)
+
+bend A5.3 3 at 0.13 s
+
+watch escape_1: Orb1.y reaches 3.69 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

@@ -1,28 +1,111 @@
 scene "3D Acoustic Hall with Virtual Microphone (rigid, c=343.0 m/s)"
-  description "3D staggered-grid FDTD acoustic pressure wave in a rigid hall (c=343.0 m/s, beta=1.0) recorded by a 3D virtual microphone."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "3D acoustic hall microphone benchmark"
 
 tier 10
 axes 3
-step 6.73e-05 s
-stop at 0.00108 s
+step 0.02 s
+stop at 0.44 s
 
-acoustic_3d Hall
-  nx 8
-  ny 8
-  nz 8
-  sound_speed 343.0
-  length 1.0
-  amplitude 2.0
-  boundary rigid
-  nonlinearity_beta 1.0
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.303
+  coupling_strength 1.146
 
-microphone Mic3D
-  target Hall
-  x 0.65
-  y 0.5
-  z 0.5
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.381
+  z 0.0
+  nx 6
+  ny 6
+  width 1.434
+  height 1.434
+  mass 0.206
+  stiffness 3217.9
+  damping 0.116
+  gravity -9.81
+  contact_radius 0.032
+  self_collision on
+
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.216
+  y 1.535
+  z -0.063
+  width 1.858
+  height 0.16
+  depth 1.308
+  resolution 6
+
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x -0.130
+  y 1.08
+  z 0.0
+  radius 0.38
+  sculpt_strength 0.16
+  contact_radius 0.02
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.694
+  height 0.28
+  depth 0.9
+  mass 0.237
+  stiffness 4627.6
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.353
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.226
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 3
+  amplitude 0.063
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.776
+  y 0.30
+  z -1.776
+  nx 16
+  ny 16
+  width 3.551
+  depth 3.551
+  sound_speed 348.8
+
+microphone Mic
+  target AirField
+  x 0.710
+  y 0.367
   sample_rate 44100
 
-ask hall_energy = Hall.energy
-ask mic_peak = Mic3D.peak_pressure
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

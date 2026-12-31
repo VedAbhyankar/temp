@@ -1,51 +1,53 @@
 scene "The diagonal of a square of side 30"
-  description "A corner at (30, 30) m: its place's length is 42.4264 m in Euclid's metric, the diagonal the Babylonian tablet gives as 42;25,35."
-  follow Corner
+  description "Converted to a two-way coupled elastic_solid (bk7_glass) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
   view plane
-  show position, components
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 1
-
+tier 10
 axes 2
-step 0.001 s
-# A prescribed motion (A0.14): a path given in time.
+step 5.0e-6 s
 
-path "Bottom side"
-  kind constant_acceleration
-  place (0.0 m, 0.0 m)
-  velocity (30.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
-  pole (0.0 m, 0.0 m)
-path "Right side"
-  kind constant_acceleration
-  place (30.0 m, 0.0 m)
-  velocity (0.0 m/s, 30.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
-  pole (0.0 m, 0.0 m)
-path "Top side"
-  kind constant_acceleration
-  place (30.0 m, 30.0 m)
-  velocity (-30.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
-  pole (0.0 m, 0.0 m)
-path "Left side"
-  kind constant_acceleration
-  place (0.0 m, 30.0 m)
-  velocity (0.0 m/s, -30.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
-  pole (0.0 m, 0.0 m)
-path Diagonal
-  kind constant_acceleration
-  place (0.0 m, 0.0 m)
-  velocity (30.0 m/s, 30.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
-  pole (0.0 m, 0.0 m)
-body Corner
-  place (30.0 m, 30.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.078
+  material bk7_glass
+  boundary fixed
+  shear_ratio 0.352
 
-stop at 1.0 s
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 347.9
+  length 1.078
+  amplitude 2.478
+  boundary rigid
+  damping 1.573
+  obstacle_sdf "baffle 0.517 0.0 0.517 0.569 0.065; baffle 0.776 0.525 0.776 1.078 0.065"
 
-evidence "Euclid's metric: the diagonal of the unit square, sqrt 2": norm((1, 1)) against dataset YBC_7289 "YBC 7289: the diagonal of the unit square, 1;24,51,10"
-evidence "Euclid's metric: the diagonal of the square of side 30, 30 sqrt 2": norm((30, 30)) against dataset YBC_7289 "YBC 7289: the diagonal of the square of side 30, 42;25,35"
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.084
+
+microphone MicNear
+  target Duct
+  x 0.323
+  y 0.539
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.916
+  y 0.539
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.163
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

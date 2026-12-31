@@ -1,31 +1,44 @@
 scene "One torque, three shapes"
-  description "1 N m on a disc, a square and a rod of 6 kg each turns them at 1.33, 1 and 2 rad/s^2: the farther the mass from the centre, the larger I and the slower the turning."
-  follow Square
-  view plane
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 6
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.001 s
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 4
+  refine_passes 1
+  fraction 0.207
+  diffusivity 1.516
+  source_strength 9.54
+  length 1.037
+  hole_radius 0.189
 
-body Disc
-  shape disc 0.5 m
-  place (-2.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 6.0 kg
-body Square
-  shape box 1.0 m by 1.0 m
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 6.0 kg
-body Rod
-  shape box 1.0 m by 0.0 m
-  place (2.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 6.0 kg
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 350.1
+  length 1.037
+  amplitude 1.057
+  boundary rigid
 
-torque twist on Disc = 1.0 N m
-torque twist on Square = 1.0 N m
-torque twist on Rod = 1.0 N m
+microphone Mic
+  target Cavity
+  x 0.746
+  y 0.560
+  sample_rate 44100
 
-stop at 2.0 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

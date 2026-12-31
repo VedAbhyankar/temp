@@ -5,7 +5,7 @@ rigid twin of the same total mass is released at the same time: the news of the 
 reaches the weight only as the collapse front does, against the twin's fall at once (A5 relaxed).
 
 Render with:
-    python tools/film.py films/slinky_weight.py --out /Users/brokencryptex/Desktop/renderings/2026-10-19_slinky_weight
+    python tools/figures_cli/film.py tools/film_scripts/slinky_weight.py --out /Users/brokencryptex/Desktop/renderings/2026-10-19_slinky_weight
 """
 
 PRESET = "HANGING_SLINKY_WITH_WEIGHT"

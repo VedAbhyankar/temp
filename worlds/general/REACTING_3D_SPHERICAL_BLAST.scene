@@ -1,0 +1,27 @@
+scene "3D compressible reacting spherical blast wave"
+  description "Evolves a symmetric 3D spherical exothermic blast wave with HLLC approximate Riemann fluxes, unsplit 3D MUSCL-Hancock TVD reconstruction, and Strang-split Arrhenius finite-rate chemistry."
+  no_evidence "first-principles 3D compressible reacting blast CFD benchmark"
+
+tier 10
+axes 3
+step 0.008 s
+stop at 0.24 s
+
+reacting_flow_3d Blast
+  nx 10
+  ny 10
+  nz 10
+  length 2.0
+  case blast_3d
+  cfl 0.35
+  steps 30
+  heat_release 6.0
+  activation_energy 8.0
+  pre_exp 40.0
+  gamma 1.4
+
+ask peak_pressure = Blast.peak_pressure
+ask peak_temperature = Blast.peak_temperature
+ask mean_progress = Blast.mean_progress
+ask mass_error = Blast.mass_error
+ask energy_error = Blast.energy_error

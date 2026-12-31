@@ -1,18 +1,53 @@
 scene "Ep 19 Sweep: Einstein A/B Balance (SPONTANEOUS_DOM, drive=0.15, A=0.6)"
-  description "Open two-level atom contrasting spontaneous emission rate 0.6, stimulated drive 0.15, and dephasing 0.05."
+  description "Converted to a two-way coupled elastic_solid (aluminum) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "Einstein 1917 A/B steady-state inversion sweep"
 
 tier 10
 axes 2
-step 0.04 s
-stop at 1.8 s
+step 5.0e-6 s
 
-lindblad_system AtomAB
-  omega 2.2
-  drive 0.15
-  gamma_relax 0.6
-  gamma_dephase 0.05
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 0.951
+  material aluminum
+  boundary fixed
+  shear_ratio 0.473
 
-ask sz = AtomAB.bloch_z
-ask purity = AtomAB.purity
-ask energy = AtomAB.energy
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 339.0
+  length 0.951
+  amplitude 2.398
+  boundary rigid
+  damping 1.527
+  obstacle_sdf "baffle 0.457 0.0 0.457 0.478 0.057; baffle 0.685 0.404 0.685 0.951 0.057"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.086
+
+microphone MicNear
+  target Duct
+  x 0.285
+  y 0.476
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.808
+  y 0.476
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.179
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

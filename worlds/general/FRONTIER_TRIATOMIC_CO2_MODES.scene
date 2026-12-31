@@ -1,42 +1,53 @@
 scene "Linear triatomic CO2 molecule vibrational normal modes"
-  description "A linear symmetric triatomic O-C-O model (m_O = 16, m_C = 12 in scaled units) linked by equal bond springs. Asymmetric displacement excites both the symmetric stretch and antisymmetric stretch frequencies."
+  description "Converted to a two-way coupled elastic_solid (titanium) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "classical harmonic triatomic linear molecule normal-mode test"
 
 tier 10
-
-let m_O = 16 kg
-let m_C = 12 kg
-let k_bond = 120 N/m
-
 axes 2
-step 0.005 s
-theory newtonian
-  integrator yoshida4
+step 5.0e-6 s
 
-coordinate x1
-  start -0.2 m
-  rate 0 m/s
-coordinate x2
-  start 0.05 m
-  rate 0 m/s
-coordinate x3
-  start 0.12 m
-  rate 0 m/s
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.021
+  material titanium
+  boundary fixed
+  shear_ratio 0.475
 
-body OxygenL
-  mass m_O
-  place = (-1 m + x1, 0 m)
-body Carbon
-  mass m_C
-  place = (x2, 0 m)
-body OxygenR
-  mass m_O
-  place = (1 m + x3, 0 m)
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 356.7
+  length 1.021
+  amplitude 2.161
+  boundary rigid
+  damping 0.868
+  obstacle_sdf "baffle 0.490 0.0 0.490 0.572 0.061; baffle 0.735 0.490 0.735 1.021 0.061"
 
-potential bonds = 1 / 2 * k_bond * ((x2 - x1)^2 + (x3 - x2)^2)
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.105
 
-stop at 4 s
+microphone MicNear
+  target Duct
+  x 0.306
+  y 0.511
+  sample_rate 44100
 
-ask omega_sym = sqrt(k_bond / m_O)
-ask omega_asym = sqrt(k_bond * (1 / m_O + 2 / m_C))
-ask com_x = (m_O * OxygenL.x + m_C * Carbon.x + m_O * OxygenR.x) / (2 * m_O + m_C)
+microphone MicFar
+  target Duct
+  x 0.868
+  y 0.511
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.113
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

@@ -1,26 +1,45 @@
 scene "A couple and a push"
-  description "Two 1 N thrusters at the ends of a 2 m plank: pointed opposite ways they spin it in place at 3 rad/s after 3 s, its centre fixed; pointed the same way they move another plank at 1 m/s without turning it."
-  follow "Plank turned by a couple"
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
   view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 6
-
+tier 10
 axes 2
-step 0.01 s
-integrator velocity_verlet
+step 0.15 s
+stop at 1.05 s
 
-body "Plank turned by a couple"
-  shape box 2.0 m by 0.0 m
-  place (0.0 m, 2.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 6.0 kg
-body "Plank pushed through its centre"
-  shape box 2.0 m by 0.0 m
-  place (0.0 m, -2.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 6.0 kg
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 12.85
+  gamma 1.449
+  p0 1.101
+  rho0 0.935
+  q_heat 7.41
+  pre_exp 170.7
+  act_energy 9.01
+  t_ign 1.64
+  cfl 0.35
 
-torque thrusters on "Plank turned by a couple" = 2.0 N m
-force thrusters on "Plank pushed through its centre" = (0.0 N, 2.0 N)
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.09
+  gamma 1.449
+  p0 1.101
+  rho0 0.935
+  q_heat 5.30
+  pre_exp 84.2
+  act_energy 7.13
+  t_ign 1.21
+  cfl 0.35
 
-stop at 3.0 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

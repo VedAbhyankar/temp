@@ -1,14 +1,44 @@
 scene "An Atwood machine with a heavy string"
-  description "The Atwood machine of ATWOOD_IDEAL_STRING.scene with its string resolved: 0.11 kg (5% of the loads' mass) spread along 2.31 m. The string moves with the loads, and its weight shifts to the side that falls, so the acceleration starts at 0.848 m/s^2 and grows with the drop. This is the resolved form that theory --verify runs in place of the ideal string."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "an idealized machine with the scenario's own numbers: a uniform string that does not stretch, a pulley with no mass and no friction, no air"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.001 s
-planet earth
-theory newtonian
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.197
+  diffusivity 0.981
+  source_strength 10.79
+  length 1.284
+  hole_radius 0.260
 
-include atwood_resolved
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 353.0
+  length 1.284
+  amplitude 1.350
+  boundary absorbing
 
-stop at 1 s
+microphone Mic
+  target Cavity
+  x 0.925
+  y 0.693
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

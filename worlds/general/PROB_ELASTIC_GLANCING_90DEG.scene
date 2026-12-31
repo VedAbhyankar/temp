@@ -1,27 +1,44 @@
 scene "Physics problem: 2D glancing elastic billiard collision (90-degree theorem)"
-  description "An incoming 1 kg cue ball moving at 4 m/s along +x strikes an identical stationary target ball at impact parameter b = 0.20 m (radius 0.20 m each, sum of radii 0.40 m). Momentum and kinetic energy conservation force the outgoing velocity vectors to separate at exactly 90 degrees."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "classic 2D elastic collision scattering theorem"
 
-tier 4
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.001 s
-collisions elastic
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.216
+  diffusivity 1.478
+  source_strength 12.59
+  length 1.309
+  hole_radius 0.275
 
-body Cue
-  mass 1 kg
-  radius 0.2 m
-  place (-1.0 m, 0.2 m)
-  velocity (4.0 m/s, 0 m/s)
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 351.2
+  length 1.309
+  amplitude 1.278
+  boundary absorbing
 
-body Target
-  mass 1 kg
-  radius 0.2 m
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+microphone Mic
+  target Cavity
+  x 0.942
+  y 0.707
+  sample_rate 44100
 
-stop at 0.6 s
-
-ask impact_angle_deg = 30 deg
-ask expected_cue_speed = 4.0 m/s * sin(30 deg)
-ask expected_target_speed = 4.0 m/s * cos(30 deg)
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

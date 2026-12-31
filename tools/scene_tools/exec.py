@@ -1,4 +1,4 @@
-"""`exec FILE [--out DIR] [--quiet] [--no-video] [--audio] [--fps N] [--size WxH]`: turnkey compile, solve, export, and render."""
+"""`exec FILE [--out DIR] [--quiet] [--no-video] [--audio] [--fps N] [--duration SEC] [--size WxH]`: turnkey compile, solve, export, and render."""
 
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ def run(argv) -> int:
     parser.add_argument("--no-video", action="store_true", help="Skip MP4 rendering (still writes player.html + phase.svg)")
     parser.add_argument("--audio", action="store_true", help="Mux physics-driven PCM audio into film.mp4")
     parser.add_argument("--fps", type=int, default=30, help="Video frame rate (default 30)")
+    parser.add_argument("--duration", type=float, default=None, help="Target video duration in seconds (overrides default 120-frame cap)")
     parser.add_argument("--size", default="1280x720", help="Video frame size WxH (default 1280x720)")
     parser.add_argument("--json", action="store_true", help="Print full JSON manifest")
     args = parser.parse_intermixed_args(argv)
@@ -39,6 +40,7 @@ def run(argv) -> int:
         audio=args.audio,
         fps=args.fps,
         size=args.size,
+        target_duration_s=args.duration,
         verbose=not args.quiet,
     )
     if args.json:

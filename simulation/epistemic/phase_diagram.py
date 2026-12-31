@@ -284,7 +284,7 @@ def scene_panels(scene, names=None, flow=True):
                      "p_label": f"p_{'xyzw'[i]}" if m else f"v_{'xyzw'[i]}", "p_unit": "kg m/s" if m else "m/s",
                      "path": path, "box": box, "field": [], "fixed": [], "separatrix": [], "note": refusal,
                      "marks": _marks(None, occurrences, path),
-                     "held": len(bodies) * tr.axes > 1}
+                     "held": len(bodies) * tr.axes > 1, "canonical": False, "kind": "cartesian"}
             if flow and refusal is None:
                 panel["flow"] = (lambda b=b, i=i, m=m, x=x_end, v=v_end, p=panel:
                                  _scene_flow(scene, b, i, m, x, v, p))
@@ -413,7 +413,7 @@ def action_panels(record, occurrences=()):
         panel = {"name": name, "q_label": name, "q_unit": "rad" if angle else str(dims[i]),
                  "p_label": f"p_{name}", "p_unit": _p_unit(dims[i]), "path": path, "box": box, "field": [],
                  "fixed": [], "separatrix": [], "note": refusal, "marks": _marks(None, occurrences, path),
-                 "held": len(names) > 1}
+                 "held": len(names) > 1, "canonical": True, "kind": "canonical"}
         if refusal is None:
             panel["flow"] = lambda i=i, angle=angle, p=panel: _action_flow(system, now, i, angle, p)
         panels.append(panel)
@@ -973,9 +973,84 @@ def panels(scene, names=None, pairs=None, flow=True):
     return found
 
 
+def principal_panels(found, *, max_modes: int = 2):
+    """Build orthogonal canonical principal-mode panels `(Q_k, P_k)` from multi-coordinate panels."""
+    from simulation.epistemic import phase_analytics
+
+    groups = {}
+    for p in found:
+        if p.get("kind") == "principal_mode" or len(p.get("path") or ()) < 4:
+            continue
+        key = p.get("body") if p.get("body") is not None else ("__canonical__" if p.get("canonical") else None)
+        if key is None:
+            continue
+        groups.setdefault(key, []).append(p)
+
+    out = []
+    for key, items in groups.items():
+        if len(items) < 2:
+            continue
+        n = min(len(item["path"]) for item in items)
+        if n < 4:
+            continue
+        ts = [pt[0] for pt in items[0]["path"][:n]]
+        if not all(len(it["path"]) == n for it in items):
+            continue
+        q_rows = [[float(it["path"][k][1]) for it in items] for k in range(n)]
+        p_rows = [[float(it["path"][k][2]) for it in items] for k in range(n)]
+        pca_info, q_modes, p_modes = phase_analytics.principal_projection(q_rows, p_rows)
+        prefix = "canonical" if key == "__canonical__" else str(items[0]["name"]).rsplit(" ", 1)[0]
+        q_unit = items[0].get("q_unit", "1")
+        p_unit = items[0].get("p_unit", "1")
+        count = min(max_modes, len(q_modes))
+        for m in range(count):
+            ratio = pca_info["explained_variance_ratios"][m]
+            path = _thin([(ts[k], q_modes[m][k], p_modes[m][k]) for k in range(n)])
+            out.append({
+                "name": f"{prefix} Q_{m + 1}",
+                "body": None if key == "__canonical__" else key,
+                "q_label": f"Q_{m + 1}",
+                "p_label": f"P_{m + 1}",
+                "q_unit": q_unit,
+                "p_unit": p_unit,
+                "path": path,
+                "box": _extent(path),
+                "field": [],
+                "fixed": [],
+                "separatrix": [],
+                "marks": [],
+                "note": f"principal canonical mode {m + 1} ({100.0 * ratio:.1f}% variance)",
+                "held": True,
+                "canonical": True,
+                "kind": "principal_mode",
+                "variance_ratio": ratio,
+            })
+    return out
+
+
+def analyze_panels(found, *, label: str = "", section_q0: float | None = None):
+    """Run `phase_analytics.analyze_phase_space` across compatible phase panels."""
+    from simulation.epistemic import phase_analytics
+
+    usable = [p for p in found if len(p.get("path") or ()) >= 4]
+    if not usable:
+        return None
+    canonical = [p for p in usable if p.get("canonical")]
+    target = canonical if canonical else usable
+    n = len(target[0]["path"])
+    same = [p for p in target if len(p["path"]) == n]
+    ts = [pt[0] for pt in same[0]["path"]]
+    q_rows = [[pt[1] for pt in p["path"]] for p in same]
+    p_rows = [[pt[2] for pt in p["path"]] for p in same]
+    return phase_analytics.analyze_phase_space(
+        ts, q_rows, p_rows, label=label or same[0]["name"], section_q0=section_q0
+    )
+
+
 def most_moving(found, most=MOST_PANELS):
-    """At most `most` of the panels, in their order. An axis whose q moves under a twentieth of its body's widest axis
-    is taken after the others, so a world of many bodies shows its plane of motion; --pairs names any other."""
+    """At most `most` of the panels, preserving order. Prioritizes canonical generalized coordinates
+    `(q_i, p_i)` and principal-mode panels `(Q_k, P_k)` ahead of raw Cartesian axis clutter; within
+    each tier, axes whose q moves under 5% of their body's widest axis rank last."""
     if len(found) <= most:
         return found
 
@@ -983,11 +1058,28 @@ def most_moving(found, most=MOST_PANELS):
         qs = [q for _, q, _ in p["path"]]
         return max(qs) - min(qs)
 
+    def p_span(p):
+        ps = [v for _, _, v in p["path"]]
+        return max(ps) - min(ps)
+
     widest = {}
     for p in found:
         widest[p.get("body")] = max(widest.get(p.get("body"), 0.0), span(p))
-    minor = lambda p: p.get("body") is not None and span(p) < 0.05 * widest[p["body"]]
-    kept = {id(p) for p in sorted(found, key=minor)[:most]}
+
+    def priority_key(p):
+        kind = p.get("kind", "")
+        if kind == "canonical" or (p.get("canonical") and kind != "principal_mode"):
+            tier = 0
+        elif kind == "principal_mode":
+            tier = 1
+        elif p.get("body") is not None and widest.get(p.get("body"), 0.0) > 0.0 and span(p) < 0.05 * widest[p["body"]]:
+            tier = 3
+        else:
+            tier = 2
+        activity = -(span(p) + p_span(p))
+        return (tier, activity)
+
+    kept = {id(p) for p in sorted(found, key=priority_key)[:most]}
     return [p for p in found if id(p) in kept]
 
 

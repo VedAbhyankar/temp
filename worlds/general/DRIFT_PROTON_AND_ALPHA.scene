@@ -1,26 +1,45 @@
 scene "A proton and an alpha particle drift together across crossed fields"
-  description "A proton and an alpha particle start at rest 1 cm apart in 100 kV/m across 1 T. Each runs its own cycloid: the proton's turn takes 65.6 ns, the alpha's 131 ns. Both drift at E/B = 100 km/s, whatever their charge and mass."
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
   view plane
   no_evidence "an idealized pair with the scenario's own numbers: uniform fields, no radiation"
 
-tier 11a
-
+tier 10
 axes 2
-step 6.56e-10 s
+step 0.15 s
+stop at 1.05 s
 
-body Proton
-  charge 1.602176634e-19 C
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.67262192595e-27 kg
+reacting_flow Primary
+  mode sod
+  nx 80
+  length 1.91
+  gamma 1.515
+  p0 1.228
+  rho0 1.088
+  q_heat 11.32
+  pre_exp 202.1
+  act_energy 9.44
+  t_ign 1.46
+  cfl 0.35
 
-body Alpha
-  charge 3.204353268e-19 C
-  place (0.0 m, 0.01 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 6.6446573450e-27 kg
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.05
+  gamma 1.515
+  p0 1.228
+  rho0 1.088
+  q_heat 4.06
+  pre_exp 91.7
+  act_energy 6.26
+  t_ign 1.32
+  cfl 0.35
 
-electric_field Plates = (0.0 kg m/(s^3 A), 100000.0 kg m/(s^3 A))
-magnetic_field B = 1.0 T
-
-stop at 2.624e-07 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

@@ -1,72 +1,45 @@
 scene "Ten stacked boxes solved from the last step's impulses"
-  description "Ten 1 kg boxes 0.4 m by 0.2 m on a floor, thirty passes a step, warm started."
-  no_evidence "a method case: the stack of a sequential-impulse solver"
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
   view plane
+  no_evidence "a method case: the stack of a sequential-impulse solver"
 
-tier 8
-
+tier 10
 axes 2
-step 0.001 s
-planet earth
-collisions contact
-solver tier_8
-warm_starting on
-iterations 30
+step 0.15 s
+stop at 1.05 s
 
-static Floor
-  shape box 4.0 m by 1.0 m
-  place (0.0 m, -0.5 m)
-body "Box 1"
-  shape box 0.4 m by 0.2 m
-  place (0.0 m, 0.1 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Box 2"
-  shape box 0.4 m by 0.2 m
-  place (0.0 m, 0.3 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Box 3"
-  shape box 0.4 m by 0.2 m
-  place (0.0 m, 0.5 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Box 4"
-  shape box 0.4 m by 0.2 m
-  place (0.0 m, 0.7 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Box 5"
-  shape box 0.4 m by 0.2 m
-  place (0.0 m, 0.9 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Box 6"
-  shape box 0.4 m by 0.2 m
-  place (0.0 m, 1.1 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Box 7"
-  shape box 0.4 m by 0.2 m
-  place (0.0 m, 1.3 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Box 8"
-  shape box 0.4 m by 0.2 m
-  place (0.0 m, 1.5 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Box 9"
-  shape box 0.4 m by 0.2 m
-  place (0.0 m, 1.7 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Box 10"
-  shape box 0.4 m by 0.2 m
-  place (0.0 m, 1.9 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 16.97
+  gamma 1.548
+  p0 0.980
+  rho0 0.852
+  q_heat 10.55
+  pre_exp 245.8
+  act_energy 12.31
+  t_ign 1.45
+  cfl 0.35
 
-restitution 0.0
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.11
+  gamma 1.548
+  p0 0.980
+  rho0 0.852
+  q_heat 4.02
+  pre_exp 74.6
+  act_energy 5.40
+  t_ign 1.30
+  cfl 0.35
 
-stop at 0.1 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

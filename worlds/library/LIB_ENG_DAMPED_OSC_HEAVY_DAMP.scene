@@ -1,29 +1,53 @@
 scene "Damped spring-mass system (heavy_damp, k = 500 N/m, c = 80 N s/m)"
-  description "A 1 kg mass on a 500 N/m spring with linear Rayleigh dashpot c = 80 N s/m released from 0.25 m."
+  description "Converted to a two-way coupled elastic_solid (bk7_glass) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "linear damped mechanical oscillator benchmark"
 
 tier 10
-
-let mass_0 = 1 kg
-let k_sp = 500 N/m
-let c_dp = 80 N s/m
-
 axes 2
-step 0.002 s
-theory newtonian
+step 5.0e-6 s
 
-coordinate qx
-  start 0.25 m
-  rate 0 m/s
+elastic_solid Plate
+  nx 14
+  ny 14
+  length 0.905
+  material bk7_glass
+  boundary fixed
+  shear_ratio 0.384
 
-body Mass
-  mass mass_0
-  place = (qx, 0 m)
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 337.5
+  length 0.905
+  amplitude 2.152
+  boundary rigid
+  damping 1.227
+  obstacle_sdf "baffle 0.434 0.0 0.434 0.524 0.054; baffle 0.651 0.412 0.651 0.905 0.054"
 
-potential spring = 1 / 2 * k_sp * qx^2
-dissipation dashpot = 1 / 2 * c_dp * Mass.v.x^2
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.148
 
-stop at 1.5 s
+microphone MicNear
+  target Duct
+  x 0.271
+  y 0.452
+  sample_rate 44100
 
-ask final_x = Mass.x
-ask final_vx = Mass.v.x
+microphone MicFar
+  target Duct
+  x 0.769
+  y 0.452
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.168
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

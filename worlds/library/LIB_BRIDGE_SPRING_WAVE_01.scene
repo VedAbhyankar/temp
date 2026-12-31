@@ -1,18 +1,44 @@
 scene "Discrete 12-Mass Chain vs Wave PDE Bridge (mode 2)"
-  description "Co-evolves a 12-mass harmonic spring lattice alongside its continuum wave PDE limit, measuring L2 and Brillouin dispersion discrepancy."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "discrete-to-continuous phonon dispersion bridge"
 
 tier 10
-axes 1
-step 0.001 s
-stop at 0.04 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-bridge LatticeWave
-  kind spring_wave
-  n_discrete 12
-  length 1.0
-  mode 2
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.179
+  diffusivity 0.805
+  source_strength 8.43
+  length 0.956
+  hole_radius 0.199
 
-ask disc_l2 = LatticeWave.discrepancy
-ask disp_err = LatticeWave.dispersion_error
-ask chain_energy = LatticeWave.energy
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 351.6
+  length 0.956
+  amplitude 1.316
+  boundary absorbing
+
+microphone Mic
+  target Cavity
+  x 0.688
+  y 0.516
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

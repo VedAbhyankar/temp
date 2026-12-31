@@ -1,33 +1,52 @@
 scene "Henon-Heiles Hamiltonian system (high_e initial energy)"
-  description "2D nonlinear galactic Hamiltonian H = (px^2 + py^2)/(2m) + 1/2 k(x^2 + y^2) + lam(x^2 y - y^3/3) integrated with Yoshida-4."
+  description "Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "Henon-Heiles chaos energy survey"
 
 tier 10
-
-let mass_s = 1 kg
-let k_st = 1 N/m
-let lam = 1 N/m^2
-
 axes 2
-step 0.01 s
-theory newtonian
-  integrator yoshida4
+step 0.005 s
+stop at 0.04 s
 
-coordinate qx
-  start 0.08 m
-  rate 0.15 m/s
-coordinate qy
-  start -0.12 m
-  rate 0.38 m/s
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0054
+  lid_speed 1.159
+  length 1.034
+  boundary channel
+  turbulence k_omega_sst
+  wall_function on
+  obstacle_sdf "circle 0.579 0.459 0.110"
 
-body Star
-  mass mass_s
-  place = (qx, qy)
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 351.2
+  length 1.034
+  amplitude 1.464
+  boundary absorbing
+  obstacle_x 0.517
+  obstacle_y 0.362
+  obstacle_size 0.124
 
-hamiltonian kinetic = (p(qx)^2 + p(qy)^2) / (2 * mass_s)
-potential galactic = 1 / 2 * k_st * (qx^2 + qy^2) + lam * (qx^2 * qy - qy^3 / 3)
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.070
 
-stop at 8 s
+microphone Listener
+  target Chamber
+  x 0.765
+  y 0.662
+  sample_rate 44100
 
-ask final_x = Star.x
-ask final_y = Star.y
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

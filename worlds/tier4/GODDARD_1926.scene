@@ -1,36 +1,45 @@
 scene "Goddard's first liquid-fuelled flight"
-  description "Auburn, 16 March 1926: 41 ft up, 184 ft away, in 2.5 s. A 40 N engine, the estimate usually quoted, cannot fly it; the record asks for about 117 N and a thrust that turns over, drag left out."
-  follow "117 N, the record"
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
   view plane
-  show velocity, forces
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 4
-
+tier 10
 axes 2
-step 0.002 s
-planet earth
+step 0.15 s
+stop at 1.05 s
 
-rocket "40 N, the estimate"
-  stage
-    dry_mass 0.0 kg
-    propellant 0.573 kg
-    flow 0.1 kg/s
-    exhaust_speed 400.0 m/s (399.9999999999999 to 400.0000000000001)
-  thrust_turning 1.6304 rad by -1.4184 rad/s
-  place (-10.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  payload 3.5 kg
-  direction (0.0, 1.0)
-rocket "117 N, the record"
-  stage
-    dry_mass 0.0 kg
-    propellant 0.573 kg
-    flow 0.1 kg/s
-    exhaust_speed 1170.0 m/s (1169.9999999999995 to 1170.0000000000002)
-  thrust_turning 1.6304 rad by -1.4184 rad/s
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  payload 3.5 kg
-  direction (0.0, 1.0)
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 12.93
+  gamma 1.537
+  p0 0.921
+  rho0 0.879
+  q_heat 7.92
+  pre_exp 213.2
+  act_energy 12.07
+  t_ign 1.44
+  cfl 0.35
 
-stop at 2.5 s
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.49
+  gamma 1.537
+  p0 0.921
+  rho0 0.879
+  q_heat 4.04
+  pre_exp 97.3
+  act_energy 6.69
+  t_ign 1.19
+  cfl 0.35
+
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

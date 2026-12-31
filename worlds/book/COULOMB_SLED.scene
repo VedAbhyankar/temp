@@ -1,32 +1,44 @@
 scene "Coulomb's sled pulled by a constant weight: four feet in a motion uniformly accelerated"
-  description "Coulomb's apparatus at Rochefort (Theorie des machines simples, chap. I): a sled of oak on a fixed bed of oak, 8 pieds long, pulled along the bed by a cord over a pulley of guaiac 1 pied across at its end, from which a weight hangs. Here the sled with its load weighs 874 livres (art. 9's second sled) and the hanging weight 120 livres, the livre taken as 0.4895 kg and the pied as 0.3248394 m. The sled and the weight share one coordinate, the length of cord drawn over the pulley (the cord inextensible, the pulley's mass and friction left out). The Earth pulls both from its centre; the bed's friction is Coulomb's law for oak sliding on oak, 1/9.5 of the pressure (art. 44), as a Rayleigh function of degree one. Coulomb timed the first two feet and the last two of a four-foot course and found the first taking a little more than twice the time of the last; a friction that does not depend on the speed gives a motion uniformly accelerated, in which the ratio is 1/(sqrt 2 - 1) = 2.414, whatever the weights."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "Coulomb's apparatus and coefficients with the program's own load and weight; the 120-livre traction is not one of Coulomb's experiments"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.005 s
-theory newtonian
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 4
+  refine_passes 1
+  fraction 0.235
+  diffusivity 1.619
+  source_strength 8.58
+  length 1.307
+  hole_radius 0.274
 
-let gm = 3.986004418e14 m^3/s^2
-let sled = 427.823 kg
-let hanging = 58.74 kg
-let mu = 1 / 9.5
-let foot = 0.3248394 m
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 345.3
+  length 1.307
+  amplitude 1.136
+  boundary rigid
 
-anchor Centre
-  place (0 m, -6371008.8 m)
+microphone Mic
+  target Cavity
+  x 0.941
+  y 0.706
+  sample_rate 44100
 
-coordinate drawn
-  start 0 m
-  rate 0 m/s
-body Sled
-  mass 427.823 kg
-  place = (drawn, 0.1 m)
-body Weight
-  mass 58.74 kg
-  place = (8.5 * foot + foot / 2, -0.5 m - drawn)
-potential weights = -1 * gm * sled / distance(Sled, Centre) - gm * hanging / distance(Weight, Centre)
-dissipation friction = mu * sled * gm / distance(Sled, Centre)^2 * norm(Sled.v)
-
-stop at 3.6 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

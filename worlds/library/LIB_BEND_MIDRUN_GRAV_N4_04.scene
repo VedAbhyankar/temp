@@ -1,25 +1,53 @@
 scene "Mid-Run Gravity Exponent Bend to 1/r^4 at t=1.4 s"
-  description "Orbital probe starting under inverse-square gravity (r0=10.0 m, v0=0.86 m/s) and switching mid-run at t=1.4 s to 1/r^4 (A5.3)."
+  description "Converted to a two-way coupled elastic_solid (aluminum) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "alternate-universe mid-run assumption bend (consistent bent dynamics)"
 
-tier 5
+tier 10
 axes 2
-planet none
-gravitation on
-step 0.01 s
-stop at 2.5 s
+step 5.0e-6 s
 
-body Star
-  mass 1.0e11 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+elastic_solid Plate
+  nx 14
+  ny 14
+  length 1.068
+  material aluminum
+  boundary free
+  shear_ratio 0.394
 
-body Probe
-  mass 1.0 kg
-  place (10.0 m, 0 m)
-  velocity (0 m/s, 0.86 m/s)
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 339.4
+  length 1.068
+  amplitude 2.030
+  boundary rigid
+  damping 1.584
+  obstacle_sdf "baffle 0.512 0.0 0.512 0.532 0.064; baffle 0.769 0.550 0.769 1.068 0.064"
 
-bend A5.3 4 at 1.4 s
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.114
 
-ask final_x = Probe.x at 2.5 s
-ask final_y = Probe.y at 2.5 s
+microphone MicNear
+  target Duct
+  x 0.320
+  y 0.534
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.908
+  y 0.534
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.122
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

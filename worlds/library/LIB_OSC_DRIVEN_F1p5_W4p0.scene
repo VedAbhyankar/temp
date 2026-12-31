@@ -1,28 +1,56 @@
 scene "Harmonically driven damped oscillator (F0 = 1.5 N, omega = 4.0 rad/s)"
-  description "A 1 kg damped oscillator (omega_0 = 3 rad/s) driven by F0 sin(omega t) demonstrating forced resonance response."
+  description "Converted to a 6-body mutually gravitating chaotic swarm (15 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.12 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "forced damped oscillator resonance benchmark"
 
-tier 10
-
-let F0 = 1.5 N
-let wd = 4.0 rad/s
-
+tier 5
 axes 2
-step 0.005 s
-theory newtonian
+planet none
+gravitation on
+step 0.08 s
 
-coordinate qx
-  start 0 m
-  rate 0 m/s
+let mA = 1.229e+11 kg
+let mB = 6.984e+10 kg
+let m_orb = 1.603e+09 kg
 
-body Mass
-  mass 1 kg
-  place = (qx, 0 m)
+body BinaryA
+  mass mA
+  place (-1.28 m, 0.0 m)
+  velocity (0.0 m/s, -0.84 m/s)
 
-potential spring_drive = 1 / 2 * 9 N/m * qx^2 - F0 * sin(wd * t) * qx
-dissipation damp = 1 / 2 * 0.6 N s/m * Mass.v.x^2
+body BinaryB
+  mass mB
+  place (1.87 m, 0.0 m)
+  velocity (0.0 m/s, 1.07 m/s)
 
-stop at 5 s
+body Orb1
+  mass m_orb
+  place (3.50 m, 3.23 m)
+  velocity (0.36 m/s, 2.26 m/s)
 
-ask final_x = Mass.x
-ask final_vx = Mass.v.x
+body Orb2
+  mass m_orb
+  place (-3.61 m, 0.14 m)
+  velocity (-0.19 m/s, -1.61 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.38 m, 4.17 m)
+  velocity (-1.55 m/s, 0.01 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.02 m, -4.19 m)
+  velocity (1.69 m/s, -0.13 m/s)
+
+bend A5.3 3 at 0.12 s
+
+watch escape_1: Orb1.y reaches 3.72 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

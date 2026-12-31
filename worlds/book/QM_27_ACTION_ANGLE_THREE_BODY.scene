@@ -1,28 +1,61 @@
 scene "Ep 27: Action-Angle Variables & Chaotic Three-Body Limit"
-  description "Three-body gravitational system illustrating non-integrable Poincare resonances that broke Bohr-Sommerfeld action-angle quantization."
+  description "Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.13 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "scaled planar three-body gravitational figure-eight / resonance run"
 
 tier 5
 axes 2
 planet none
 gravitation on
-step 0.005 s
-stop at 2.2 s
+step 0.08 s
 
-body BodyA
-  mass 1.0e10 kg
-  place (-1.0 m, 0 m)
-  velocity (0.3 m/s, 0.5 m/s)
+let mA = 1.045e+11 kg
+let mB = 6.762e+10 kg
+let m_orb = 1.302e+09 kg
 
-body BodyB
-  mass 1.0e10 kg
-  place (1.0 m, 0 m)
-  velocity (0.3 m/s, 0.5 m/s)
+body BinaryA
+  mass mA
+  place (-1.27 m, 0.0 m)
+  velocity (0.0 m/s, -0.82 m/s)
 
-body BodyC
-  mass 1.0e10 kg
-  place (0 m, 0 m)
-  velocity (-0.6 m/s, -1.0 m/s)
+body BinaryB
+  mass mB
+  place (1.89 m, 0.0 m)
+  velocity (0.0 m/s, 1.09 m/s)
 
-ask ax = BodyA.x at 2.2 s
-ask cx = BodyC.x at 2.2 s
+body Orb1
+  mass m_orb
+  place (3.63 m, 3.22 m)
+  velocity (0.52 m/s, 2.24 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.66 m, 0.46 m)
+  velocity (-0.27 m/s, -1.70 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.34 m, 3.88 m)
+  velocity (-1.70 m/s, -0.04 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.22 m, -4.22 m)
+  velocity (1.60 m/s, -0.19 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.89 m, 2.82 m)
+  velocity (-1.15 m/s, 1.40 m/s)
+
+bend A5.3 3 at 0.13 s
+
+watch escape_1: Orb1.y reaches 3.69 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

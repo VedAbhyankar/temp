@@ -1,27 +1,111 @@
 scene "Foucault's 11 m pendulum at the Paris Observatory"
-  description "An 11 m pendulum at 48 deg 50 min 11 sec N, swinging in a plane fixed among the stars, read from the floor turning beneath it at the Earth's spin times sin 48.84 deg: its plane turns clockwise at 11.32 deg an hour, below the full turn in 24 hours that Foucault's 1851 cave showed."
-  follow Bob
-  view plane
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_anvil, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 9
+tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-axes 2
-step 0.001 s
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.377
+  coupling_strength 0.983
 
-body Floor
-  shape disc 1.0 m
-  angular_velocity 5.489745502342178e-05 rad/s (5.4897455023421685e-05 to 5.4897455023421855e-05)
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1000.0 kg
-body Bob
-  place (0.1 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 5.0 kg
-spring "Wire's pull" between Bob and anchor to (0.0 m, 0.0 m)
-  stiffness 4.464 kg/s^2
-  rest_length 0.0 m
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.284
+  z 0.0
+  nx 6
+  ny 6
+  width 1.504
+  height 1.504
+  mass 0.235
+  stiffness 2887.6
+  damping 0.126
+  gravity -9.81
+  contact_radius 0.037
+  self_collision on
 
-frame Floor turning on
+world_entity Anvil
+  world Arena
+  kind cad_anvil
+  x -0.089
+  y 1.683
+  z -0.020
+  radius 0.324
+  height 0.315
+  resolution 6
 
-stop at 0.5 s
+world_entity BaseFlange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.10
+  z 0.0
+  width 2.056
+  height 0.15
+  depth 1.45
+  resolution 6
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.466
+  height 0.28
+  depth 0.9
+  mass 0.273
+  stiffness 4499.5
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.041
+  y 0.30
+  z 0.0
+  nx 10
+  spacing 0.208
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 1
+  amplitude 0.059
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.894
+  y 0.30
+  z -1.894
+  nx 16
+  ny 16
+  width 3.788
+  depth 3.788
+  sound_speed 352.4
+
+microphone Mic
+  target AirField
+  x 0.466
+  y 0.510
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

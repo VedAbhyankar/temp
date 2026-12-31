@@ -1,18 +1,53 @@
 scene "Ep 38: Uhlenbeck-Goudsmit Electron Spin & Relaxation"
-  description "Full GKSL open-system spin qubit capturing coherent Larmor precession, radiative relaxation (T1), and pure dephasing (T2)."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "canonical GKSL electron spin dynamics honoring Uhlenbeck-Goudsmit 1925"
 
 tier 10
 axes 2
-step 0.04 s
-stop at 2.0 s
+step 0.005 s
+stop at 0.04 s
 
-lindblad_system ElectronSpin
-  omega 3.2
-  drive 1.0
-  gamma_relax 0.18
-  gamma_dephase 0.25
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0026
+  lid_speed 1.870
+  length 1.027
+  boundary cavity
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.169
+  obstacle_sdf "baffle 0.462 0.0 0.462 0.479 0.072"
 
-ask purity_end = ElectronSpin.purity
-ask entropy_end = ElectronSpin.entropy
-ask sz_end = ElectronSpin.bloch_z
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 335.4
+  length 1.027
+  amplitude 1.136
+  boundary absorbing
+  obstacle_x 0.514
+  obstacle_y 0.359
+  obstacle_size 0.123
+
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.110
+
+microphone Listener
+  target Chamber
+  x 0.760
+  y 0.657
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

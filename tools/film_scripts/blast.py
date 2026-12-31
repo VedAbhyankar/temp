@@ -1,7 +1,7 @@
 """A point blast in a gas of 20,000 argon-sized hard discs, filmed from the Scene's own calls.
 
 Render with:
-    python tools/film.py films/blast.py --out ~/Desktop/renderings/2026-10-19_blast
+    python tools/figures_cli/film.py tools/film_scripts/blast.py --out ~/Desktop/renderings/2026-10-19_blast
 """
 
 from mathematics.core.quantity import METRE, SECOND, Quantity

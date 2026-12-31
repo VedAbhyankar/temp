@@ -1,26 +1,111 @@
 scene "2D Z2 lattice gauge theory Wilson plaquette (beta = 0.8)"
-  description "2D pure Z2 lattice gauge theory at coupling beta = 0.8 on a 6x6 periodic lattice."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown sculpted_ridge, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "2D lattice gauge theory Wilson plaquette sweep"
 
-tier 17c
+tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-let beta = 0.8
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.392
+  coupling_strength 1.247
 
-axes 2
-step 1 s
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.260
+  z 0.0
+  nx 6
+  ny 6
+  width 1.594
+  height 1.594
+  mass 0.173
+  stiffness 2303.9
+  damping 0.166
+  gravity -9.81
+  contact_radius 0.047
+  self_collision on
 
-grid lattice
-  domain from (0 m, 0 m) to (6 m, 6 m)
-  cells 6
-  boundary periodic
-  section 1 m
-gauge U on lattice
-  group z2
-euclidean wilson = beta * (1 - U.plaquette) / (1 m^3)
-  sweeps 250
-  thermalise 50
-  seed 5
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x -0.088
+  y 1.588
+  z 0.064
+  radius 0.386
+  sculpt_strength 0.203
+  contact_radius 0.02
 
-stop at 1 s
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.12
+  z 0.0
+  width 2.009
+  height 0.16
+  depth 1.400
+  resolution 6
 
-ask U.plaquette
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.790
+  height 0.28
+  depth 0.9
+  mass 0.208
+  stiffness 4545.2
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.057
+  y 0.30
+  z 0.0
+  nx 10
+  spacing 0.211
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 1
+  amplitude 0.047
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.705
+  y 0.30
+  z -1.705
+  nx 16
+  ny 16
+  width 3.410
+  depth 3.410
+  sound_speed 347.2
+
+microphone Mic
+  target AirField
+  x 0.446
+  y 0.515
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

@@ -102,7 +102,7 @@ def landing_time(t_c, h, g=None):
     return sqrt(t_c * t_c + h * 2.0 / g)
 
 
-# The chain's run times, read from the scene's own watches on 2026-10-19 (films/slinky_weight.py,
+# The chain's run times, read from the scene's own watches on 2026-10-19 (tools/film_scripts/slinky_weight.py,
 # preset HANGING_SLINKY_WITH_WEIGHT). Each is the centre of the window the scene proves for the
 # watch, its radius half the window's width. Its runs: the weight's first 1 mm, the weight's
 # landing on the floor 1 m below. Coils: the number of masses the slinky is built from.

@@ -599,3 +599,193 @@ def project(view, proj, place, width, height, viewport=None):
         return None
     clip = proj.map(v)
     return (x0 + (clip.x() * 0.5 + 0.5) * w, height - (y0 + (clip.y() * 0.5 + 0.5) * h), -v.z())
+
+
+def _lerp3(a, b, t):
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
+
+
+def colormap_stress(val01):
+    """Map normalized stress/strain in [0, 1] to linear RGB (indigo -> teal -> gold -> crimson)."""
+    t = 0.0 if val01 < 0.0 else (1.0 if val01 > 1.0 else float(val01))
+    stops = (
+        (0.0, (0.08, 0.14, 0.34)),
+        (0.28, (0.07, 0.44, 0.62)),
+        (0.55, (0.20, 0.72, 0.50)),
+        (0.78, (0.94, 0.68, 0.14)),
+        (1.0, (0.98, 0.22, 0.16)),
+    )
+    for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
+        if t <= t1:
+            return _lerp3(c0, c1, (t - t0) / max(1e-9, t1 - t0))
+    return stops[-1][1]
+
+
+def colormap_w4d(val_norm):
+    """Map normalized 4th coordinate `w` in [-1, 1] to linear RGB (violet -> cyan -> warm gold)."""
+    t = max(0.0, min(1.0, 0.5 * (float(val_norm) + 1.0)))
+    stops = (
+        (0.0, (0.42, 0.10, 0.88)),
+        (0.32, (0.14, 0.34, 0.96)),
+        (0.52, (0.10, 0.76, 0.88)),
+        (0.76, (0.48, 0.94, 0.52)),
+        (1.0, (1.00, 0.66, 0.16)),
+    )
+    for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
+        if t <= t1:
+            return _lerp3(c0, c1, (t - t0) / max(1e-9, t1 - t0))
+    return stops[-1][1]
+
+
+def orbit_camera(target, radius, azimuth_rad, elevation_rad, fov=38.0, near=0.2):
+    """Build an orbiting `Camera` around `target` at `(azimuth_rad, elevation_rad)`."""
+    ce = math.cos(elevation_rad)
+    ex = target[0] + radius * ce * math.cos(azimuth_rad)
+    ey = target[1] + radius * math.sin(elevation_rad)
+    ez = target[2] + radius * ce * math.sin(azimuth_rad)
+    return Camera((ex, ey, ez), target, fov=fov, near=near)
+
+
+def compute_vertex_normals(vertices, triangles):
+    """Area-weighted smooth vertex normals for a triangle mesh."""
+    n = len(vertices)
+    nx = [0.0] * n
+    ny = [0.0] * n
+    nz = [0.0] * n
+    for i, j, k in triangles:
+        p0, p1, p2 = vertices[i], vertices[j], vertices[k]
+        e1x, e1y, e1z = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        e2x, e2y, e2z = p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]
+        fx = e1y * e2z - e1z * e2y
+        fy = e1z * e2x - e1x * e2z
+        fz = e1x * e2y - e1y * e2x
+        for v in (i, j, k):
+            nx[v] += fx
+            ny[v] += fy
+            nz[v] += fz
+    out = []
+    for v in range(n):
+        ln = math.sqrt(nx[v] * nx[v] + ny[v] * ny[v] + nz[v] * nz[v])
+        if ln > 1e-18:
+            out.append((nx[v] / ln, ny[v] / ln, nz[v] / ln))
+        else:
+            out.append((0.0, 1.0, 0.0))
+    return out
+
+
+def append_triangle_mesh(out, vertices, triangles, colors=None, glows=None, smooth=True, default_color=(0.3, 0.6, 0.9), default_glow=0.0):
+    """Append a lit triangle mesh (10 floats/vertex) to `out` (`array('f')`)."""
+    if not triangles or not vertices:
+        return out
+    normals = compute_vertex_normals(vertices, triangles) if smooth else None
+    for i, j, k in triangles:
+        p0, p1, p2 = vertices[i], vertices[j], vertices[k]
+        if normals is None:
+            e1x, e1y, e1z = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+            e2x, e2y, e2z = p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]
+            fx = e1y * e2z - e1z * e2y
+            fy = e1z * e2x - e1x * e2z
+            fz = e1x * e2y - e1y * e2x
+            ln = math.sqrt(fx * fx + fy * fy + fz * fz)
+            fn = (fx / ln, fy / ln, fz / ln) if ln > 1e-18 else (0.0, 1.0, 0.0)
+        for v in (i, j, k):
+            out.extend(vertices[v])
+            out.extend(normals[v] if normals is not None else fn)
+            out.extend(colors[v] if colors is not None else default_color)
+            out.append(glows[v] if glows is not None else default_glow)
+    return out
+
+
+def append_projected_shadow(out, vertices, triangles, light_dir, floor_y=0.0, shadow_rgb=(0.012, 0.018, 0.032)):
+    """Append a planar directional-light ground shadow silhouette onto `y = floor_y + 0.008`."""
+    lx, ly, lz = light_dir
+    if abs(ly) < 1e-6 or not triangles:
+        return out
+    sy = floor_y + 0.008
+    proj_pts = []
+    for p in vertices:
+        t = (p[1] - floor_y) / ly
+        if t < 0.0:
+            t = 0.0
+        proj_pts.append((p[0] - lx * t, sy, p[2] - lz * t))
+    for i, j, k in triangles:
+        for v in (i, j, k):
+            out.extend(proj_pts[v])
+            out.extend((0.0, 1.0, 0.0))
+            out.extend(shadow_rgb)
+            out.append(-1.0)
+    return out
+
+
+def append_box_mesh(out, bmin, bmax, color=(0.35, 0.40, 0.50), glow=0.0):
+    """Append a crisp flat-shaded axis-aligned box mesh into `out`."""
+    x0, y0, z0 = bmin
+    x1, y1, z1 = bmax
+    faces = (
+        (((x0, y1, z0), (x0, y1, z1), (x1, y1, z1), (x1, y1, z0)), (0.0, 1.0, 0.0)),
+        (((x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)), (0.0, -1.0, 0.0)),
+        (((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)), (0.0, 0.0, 1.0)),
+        (((x1, y0, z0), (x0, y0, z0), (x0, y1, z0), (x1, y1, z0)), (0.0, 0.0, -1.0)),
+        (((x1, y0, z1), (x1, y0, z0), (x1, y1, z0), (x1, y1, z1)), (1.0, 0.0, 0.0)),
+        (((x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0)), (-1.0, 0.0, 0.0)),
+    )
+    for quad, nrm in faces:
+        for idx in (0, 1, 2, 0, 2, 3):
+            out.extend(quad[idx])
+            out.extend(nrm)
+            out.extend(color)
+            out.append(glow)
+    return out
+
+
+def append_tube_segments(out, vertices, edges, radius=0.04, vertex_colors=None, default_color=(0.3, 0.85, 1.0), glow=0.35, sides=8):
+    """Append shaded cylindrical struts for each `(u, v)` edge into `out`."""
+    for u, v in edges:
+        p0, p1 = vertices[u], vertices[v]
+        dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        ln = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if ln < 1e-6:
+            continue
+        ax, ay, az = dx / ln, dy / ln, dz / ln
+        up = (0.0, 1.0, 0.0) if abs(ay) < 0.9 else (1.0, 0.0, 0.0)
+        bx = ay * up[2] - az * up[1]
+        by = az * up[0] - ax * up[2]
+        bz = ax * up[1] - ay * up[0]
+        bl = math.sqrt(bx * bx + by * by + bz * bz)
+        if bl < 1e-9:
+            continue
+        bx, by, bz = bx / bl, by / bl, bz / bl
+        cx = ay * bz - az * by
+        cy = az * bx - ax * bz
+        cz = ax * by - ay * bx
+        c0 = vertex_colors[u] if vertex_colors is not None else default_color
+        c1 = vertex_colors[v] if vertex_colors is not None else default_color
+        for s in range(sides):
+            a0 = 2.0 * math.pi * s / sides
+            a1 = 2.0 * math.pi * (s + 1) / sides
+            n0 = (math.cos(a0) * bx + math.sin(a0) * cx, math.cos(a0) * by + math.sin(a0) * cy, math.cos(a0) * bz + math.sin(a0) * cz)
+            n1 = (math.cos(a1) * bx + math.sin(a1) * cx, math.cos(a1) * by + math.sin(a1) * cy, math.cos(a1) * bz + math.sin(a1) * cz)
+            q0 = (p0[0] + radius * n0[0], p0[1] + radius * n0[1], p0[2] + radius * n0[2])
+            q1 = (p0[0] + radius * n1[0], p0[1] + radius * n1[1], p0[2] + radius * n1[2])
+            q2 = (p1[0] + radius * n1[0], p1[1] + radius * n1[1], p1[2] + radius * n1[2])
+            q3 = (p1[0] + radius * n0[0], p1[1] + radius * n0[1], p1[2] + radius * n0[2])
+            for pt, nrm, col in ((q0, n0, c0), (q1, n1, c0), (q2, n1, c1), (q0, n0, c0), (q2, n1, c1), (q3, n0, c1)):
+                out.extend(pt)
+                out.extend(nrm)
+                out.extend(col)
+                out.append(glow)
+    return out
+
+
+def append_floor_slab(out, half_size=14.0, y=0.0, cell=1.0, base_rgb=(0.045, 0.056, 0.088)):
+    """Append a subtle dark matte studio floor slab right under the OpenGL grid lines."""
+    p0 = (-half_size, y - 0.004, -half_size)
+    p1 = (half_size, y - 0.004, -half_size)
+    p2 = (half_size, y - 0.004, half_size)
+    p3 = (-half_size, y - 0.004, half_size)
+    for pt in (p0, p2, p1, p0, p3, p2):
+        out.extend(pt)
+        out.extend((0.0, 1.0, 0.0))
+        out.extend(base_rgb)
+        out.append(0.0)
+    return out

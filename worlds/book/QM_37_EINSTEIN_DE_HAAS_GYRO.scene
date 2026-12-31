@@ -1,17 +1,53 @@
 scene "Ep 37: Einstein-de Haas Gyromagnetic Anomaly (g = 2 Spin Flip)"
-  description "Rapidly driven spin flip modeling angular momentum conservation during magnetization reversal (gyromagnetic ratio g = 2)."
+  description "Converted to a two-way coupled elastic_solid (copper) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "GKSL driven spin-reversal model illustrating Einstein-de Haas g=2 anomaly"
 
 tier 10
 axes 2
-step 0.04 s
-stop at 1.8 s
+step 5.0e-6 s
 
-lindblad_system GyroSpin
-  omega 2.0
-  drive 2.4
-  gamma_relax 0.1
-  gamma_dephase 0.08
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.049
+  material copper
+  boundary fixed
+  shear_ratio 0.438
 
-ask sz = GyroSpin.bloch_z
-ask purity = GyroSpin.purity
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 354.9
+  length 1.049
+  amplitude 2.498
+  boundary rigid
+  damping 1.751
+  obstacle_sdf "baffle 0.504 0.0 0.504 0.590 0.063; baffle 0.755 0.501 0.755 1.049 0.063"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.139
+
+microphone MicNear
+  target Duct
+  x 0.315
+  y 0.525
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.892
+  y 0.525
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.155
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

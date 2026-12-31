@@ -1,22 +1,53 @@
 scene "2D Navier-Cauchy Elastodynamics in Sandstone (fixed boundary)"
-  description "Isotropic continuum elastic P- and S-wave propagation in Sandstone (rho=2300.0, lam=14000000000.0, mu=10000000000.0) with fixed boundaries."
+  description "Converted to a two-way coupled elastic_solid (aluminum) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "continuum elastodynamics benchmark for Sandstone"
 
 tier 10
 axes 2
-step 4.02e-06 s
-stop at 6.43e-05 s
+step 5.0e-6 s
 
-elastic_solid Slab
+elastic_solid Plate
   nx 16
   ny 16
-  length 1.0
-  density 2300.0
-  lame_lambda 14000000000.0
-  lame_mu 10000000000.0
+  length 1.084
+  material aluminum
   boundary fixed
-  shear_ratio 0.5
+  shear_ratio 0.386
 
-ask c_p = Slab.p_speed
-ask c_s = Slab.s_speed
-ask elastic_energy = Slab.energy
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 354.6
+  length 1.084
+  amplitude 1.994
+  boundary rigid
+  damping 1.423
+  obstacle_sdf "baffle 0.520 0.0 0.520 0.562 0.065; baffle 0.781 0.536 0.781 1.084 0.065"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.086
+
+microphone MicNear
+  target Duct
+  x 0.325
+  y 0.542
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.921
+  y 0.542
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.125
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

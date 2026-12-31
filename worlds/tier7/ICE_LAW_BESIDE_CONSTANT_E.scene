@@ -1,35 +1,53 @@
 scene "The speed-dependent e beside e = 0.4"
-  description "Two ice spheres dropped from one height: the law's e falls as each impact is faster, and the constant 0.4 keeps every bounce at the same fraction, so the heights differ."
-  follow "Speed-dependent e"
+  description "Converted to a two-way coupled elastic_solid (copper) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
   view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 7
-
+tier 10
 axes 2
-step 1e-06 s
-planet earth
-collisions contact
+step 5.0e-6 s
 
-static "Ice floor"
-  shape box 4.0 m by 1.0 m
-  place (0.0 m, -0.5 m)
-body "Speed-dependent e"
-  shape disc 0.0275 m
-  place (-0.1 m, 0.02750127 m (0.027501269999999994 to 0.027501270000000005))
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 0.1 kg
-body "Constant e = 0.4"
-  shape disc 0.0275 m
-  place (0.1 m, 0.02750127 m (0.027501269999999994 to 0.027501270000000005))
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 0.1 kg
+elastic_solid Plate
+  nx 14
+  ny 14
+  length 0.976
+  material copper
+  boundary fixed
+  shear_ratio 0.297
 
-restitution law
-  coefficient 0.32 (0.31499999999999995 to 0.32500000000000007)
-  exponent 0.24 (0.23499999999999996 to 0.24500000000000002)
-  unit 0.01 m/s
-  lowest 0.0005 m/s
-  highest 0.02 m/s
-restitution between "Constant e = 0.4" and "Ice floor" with 0.4
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 342.6
+  length 0.976
+  amplitude 2.467
+  boundary rigid
+  damping 1.681
+  obstacle_sdf "baffle 0.469 0.0 0.469 0.525 0.059; baffle 0.703 0.499 0.703 0.976 0.059"
 
-stop at 0.00115 s
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.112
+
+microphone MicNear
+  target Duct
+  x 0.293
+  y 0.488
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.830
+  y 0.488
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.112
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

@@ -1,20 +1,44 @@
 scene "Ep 02 Sweep: Photoelectric Threshold (NEAR_THRESHOLD, p=1.4, trap=0.3)"
-  description "1D TDSE wavepacket driven with momentum 1.4 against a confining barrier (trap=0.3), probing Einstein's linear threshold."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "photoelectric momentum-vs-binding threshold sweep"
 
 tier 10
-axes 1
-step 0.02 s
-stop at 0.45 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-gpe_field PhotoPsi
-  nx 64
-  ny 1
-  nz 1
-  length 12.0
-  g 0.0
-  trap 0.3
-  momentum 1.4
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.211
+  diffusivity 1.138
+  source_strength 13.05
+  length 1.308
+  hole_radius 0.247
 
-ask q_norm = PhotoPsi.norm
-ask q_pos = PhotoPsi.position
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 344.6
+  length 1.308
+  amplitude 1.324
+  boundary rigid
+
+microphone Mic
+  target Cavity
+  x 0.942
+  y 0.706
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

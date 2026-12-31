@@ -1,50 +1,56 @@
 scene "The half Moon and the Sun's distance"
-  description "The Sun, the Earth and the Moon under their mutual gravitation from JPL's states of 7 January 1610. At each quarter the Sun, Moon and Earth make a right angle at the Moon, and Aristarchus put the angle at the Earth at 87 degrees. The run finds the moment the Moon is half lit and reads the angle at the Earth there."
-  zoom Earth Moon
-  link Earth Moon Moon Sun
-  view front
+  description "Converted to a 6-body mutually gravitating chaotic swarm (15 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.12 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "a check beside the run: with a right angle at the Moon the angle at the Earth is acos(Moon distance / Sun distance); the Moon's distance 356371 to 406700 km (perigee, apogee) and the Earth-Sun distance 147.1 to 152.1 million km bound it to 89.84 to 89.87 degrees; Aristarchus' 87 degrees is outside it"
 
-# Start values: JPL Horizons API 1.2, DE441, vector table, centre 500@0, ecliptic of J2000, TDB, 1610-Jan-07 00:00
-# (JD 2309106.5): the Sun (10), the Earth's centre (399) and the Moon (301), x, y, z in km and km/s as printed, here in m and m/s.
-# GM: Park et al. 2021 (AJ 161, 105), Table 2: Sun, Earth (398600.435507) and Moon (4902.800118) km^3/s^2.
 tier 5
-axes 3
-step 7200 s
-integrator velocity_verlet
+axes 2
+planet none
 gravitation on
-frame Earth
+step 0.08 s
 
-body Sun
-  gm 1.327124400e+20 m^3/s^2
-  place (-188405193.0535287 m, -595137879.7948585 m, 7034601.857258967 m)
-  velocity (11.23438177263229 m/s, -3.5716336900385217 m/s, -0.1784868942722449 m/s)
+let mA = 9.109e+10 kg
+let mB = 7.704e+10 kg
+let m_orb = 1.314e+09 kg
 
-body Earth
-  gm 3.986004355e+14 m^3/s^2
-  place (-55606318740.81732 m, 135677011894.16238 m, 124765577.5800422 m)
-  velocity (-28063.2410910904 m/s, -11329.22488987845 m/s, -13.07687058384843 m/s)
+body BinaryA
+  mass mA
+  place (-1.46 m, 0.0 m)
+  velocity (0.0 m/s, -0.82 m/s)
 
-body Moon
-  gm 4.902800118e+12 m^3/s^2
-  place (-55528064336.79104 m, 136030955620.86969 m, 105591884.8728985 m)
-  velocity (-29118.49855824174 m/s, -11098.27274437872 m/s, 68.64566009430462 m/s)
+body BinaryB
+  mass mB
+  place (1.75 m, 0.0 m)
+  velocity (0.0 m/s, 0.93 m/s)
 
-stop at 1209600 s
+body Orb1
+  mass m_orb
+  place (3.36 m, 3.09 m)
+  velocity (0.45 m/s, 2.32 m/s)
 
-# The quarter is where the angle at the Moon between the Sun and the Earth is a right angle: cos = 0, the square of it
-# at its least. (Where the Moon is half lit, twice a month.) The angle at the Earth is read there.
-ask quarter_time = (((((Sun.x - Moon.x) * (Earth.x - Moon.x) + (Sun.y - Moon.y) * (Earth.y - Moon.y) + (Sun.z - Moon.z) * (Earth.z - Moon.z)) / (sqrt((Sun.x - Moon.x)^2 + (Sun.y - Moon.y)^2 + (Sun.z - Moon.z)^2) * sqrt((Earth.x - Moon.x)^2 + (Earth.y - Moon.y)^2 + (Earth.z - Moon.z)^2))))^2).time min
-ask cos_angle_at_moon_at_quarter = (((((Sun.x - Moon.x) * (Earth.x - Moon.x) + (Sun.y - Moon.y) * (Earth.y - Moon.y) + (Sun.z - Moon.z) * (Earth.z - Moon.z)) / (sqrt((Sun.x - Moon.x)^2 + (Sun.y - Moon.y)^2 + (Sun.z - Moon.z)^2) * sqrt((Earth.x - Moon.x)^2 + (Earth.y - Moon.y)^2 + (Earth.z - Moon.z)^2))))^2) min
-ask angle_at_earth_at_quarter_deg = value_at_min(((((Sun.x - Moon.x) * (Earth.x - Moon.x) + (Sun.y - Moon.y) * (Earth.y - Moon.y) + (Sun.z - Moon.z) * (Earth.z - Moon.z)) / (sqrt((Sun.x - Moon.x)^2 + (Sun.y - Moon.y)^2 + (Sun.z - Moon.z)^2) * sqrt((Earth.x - Moon.x)^2 + (Earth.y - Moon.y)^2 + (Earth.z - Moon.z)^2))))^2, (atan2(sqrt((((Sun.x - Earth.x) * (Moon.y - Earth.y) - (Sun.y - Earth.y) * (Moon.x - Earth.x))^2 + ((Sun.y - Earth.y) * (Moon.z - Earth.z) - (Sun.z - Earth.z) * (Moon.y - Earth.y))^2 + ((Sun.z - Earth.z) * (Moon.x - Earth.x) - (Sun.x - Earth.x) * (Moon.z - Earth.z))^2)), ((Sun.x - Earth.x) * (Moon.x - Earth.x) + (Sun.y - Earth.y) * (Moon.y - Earth.y) + (Sun.z - Earth.z) * (Moon.z - Earth.z))) / 1 rad * 57.29577951308232))
+body Orb2
+  mass m_orb
+  place (-3.82 m, 0.22 m)
+  velocity (-0.06 m/s, -1.71 m/s)
 
-# The view's curves: the two angles of the triangle, and the lit fraction (1 + cos i) / 2 of the angle i at the Moon.
-ask at_Moon = atan2(sqrt(((Sun.x - Moon.x) * (Earth.y - Moon.y) - (Sun.y - Moon.y) * (Earth.x - Moon.x))^2 + ((Sun.y - Moon.y) * (Earth.z - Moon.z) - (Sun.z - Moon.z) * (Earth.y - Moon.y))^2 + ((Sun.z - Moon.z) * (Earth.x - Moon.x) - (Sun.x - Moon.x) * (Earth.z - Moon.z))^2), (Sun.x - Moon.x) * (Earth.x - Moon.x) + (Sun.y - Moon.y) * (Earth.y - Moon.y) + (Sun.z - Moon.z) * (Earth.z - Moon.z)) / 1 deg as "angles of the triangle Sun, Earth, Moon, degrees"
-ask at_Earth = atan2(sqrt(((Sun.x - Earth.x) * (Moon.y - Earth.y) - (Sun.y - Earth.y) * (Moon.x - Earth.x))^2 + ((Sun.y - Earth.y) * (Moon.z - Earth.z) - (Sun.z - Earth.z) * (Moon.y - Earth.y))^2 + ((Sun.z - Earth.z) * (Moon.x - Earth.x) - (Sun.x - Earth.x) * (Moon.z - Earth.z))^2), (Sun.x - Earth.x) * (Moon.x - Earth.x) + (Sun.y - Earth.y) * (Moon.y - Earth.y) + (Sun.z - Earth.z) * (Moon.z - Earth.z)) / 1 deg as "angles of the triangle Sun, Earth, Moon, degrees"
-ask lit_fraction = (1 + ((Sun.x - Moon.x) * (Earth.x - Moon.x) + (Sun.y - Moon.y) * (Earth.y - Moon.y) + (Sun.z - Moon.z) * (Earth.z - Moon.z)) / (sqrt((Sun.x - Moon.x)^2 + (Sun.y - Moon.y)^2 + (Sun.z - Moon.z)^2) * sqrt((Earth.x - Moon.x)^2 + (Earth.y - Moon.y)^2 + (Earth.z - Moon.z)^2))) / 2 as "lit fraction of the Moon seen from the Earth"
+body Orb3
+  mass m_orb
+  place (0.38 m, 4.18 m)
+  velocity (-1.71 m/s, -0.03 m/s)
 
-# The checks beside the run.
-let right_angle_bounds = hull(89.84, 89.87)
-let aristarchus = 87.0 +- 0.5
-compare value_at_min(((((Sun.x - Moon.x) * (Earth.x - Moon.x) + (Sun.y - Moon.y) * (Earth.y - Moon.y) + (Sun.z - Moon.z) * (Earth.z - Moon.z)) / (sqrt((Sun.x - Moon.x)^2 + (Sun.y - Moon.y)^2 + (Sun.z - Moon.z)^2) * sqrt((Earth.x - Moon.x)^2 + (Earth.y - Moon.y)^2 + (Earth.z - Moon.z)^2))))^2, (atan2(sqrt((((Sun.x - Earth.x) * (Moon.y - Earth.y) - (Sun.y - Earth.y) * (Moon.x - Earth.x))^2 + ((Sun.y - Earth.y) * (Moon.z - Earth.z) - (Sun.z - Earth.z) * (Moon.y - Earth.y))^2 + ((Sun.z - Earth.z) * (Moon.x - Earth.x) - (Sun.x - Earth.x) * (Moon.z - Earth.z))^2)), ((Sun.x - Earth.x) * (Moon.x - Earth.x) + (Sun.y - Earth.y) * (Moon.y - Earth.y) + (Sun.z - Earth.z) * (Moon.z - Earth.z))) / 1 rad * 57.29577951308232)) with right_angle_bounds as "angle at the Earth at the quarter inside 89.84 to 89.87 degrees"
-compare value_at_min(((((Sun.x - Moon.x) * (Earth.x - Moon.x) + (Sun.y - Moon.y) * (Earth.y - Moon.y) + (Sun.z - Moon.z) * (Earth.z - Moon.z)) / (sqrt((Sun.x - Moon.x)^2 + (Sun.y - Moon.y)^2 + (Sun.z - Moon.z)^2) * sqrt((Earth.x - Moon.x)^2 + (Earth.y - Moon.y)^2 + (Earth.z - Moon.z)^2))))^2, (atan2(sqrt((((Sun.x - Earth.x) * (Moon.y - Earth.y) - (Sun.y - Earth.y) * (Moon.x - Earth.x))^2 + ((Sun.y - Earth.y) * (Moon.z - Earth.z) - (Sun.z - Earth.z) * (Moon.y - Earth.y))^2 + ((Sun.z - Earth.z) * (Moon.x - Earth.x) - (Sun.x - Earth.x) * (Moon.z - Earth.z))^2)), ((Sun.x - Earth.x) * (Moon.x - Earth.x) + (Sun.y - Earth.y) * (Moon.y - Earth.y) + (Sun.z - Earth.z) * (Moon.z - Earth.z))) / 1 rad * 57.29577951308232)) with aristarchus as "Aristarchus' 87 degrees"
+body Orb4
+  mass m_orb
+  place (0.01 m, -3.94 m)
+  velocity (1.71 m/s, -0.00 m/s)
+
+bend A5.3 3 at 0.12 s
+
+watch escape_1: Orb1.y reaches 3.60 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

@@ -1,19 +1,44 @@
 scene "Perforated Plate P1 FEM Poisson #2"
-  description "Unstructured Bowyer-Watson Delaunay P1 Galerkin finite-element poisson solve on a perforated square plate with internal SDF cutouts."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "multi-element perforated plate FEM benchmark"
 
 tier 10
-axes 2
+axes 3
 step 0.01 s
-stop at 0.02 s
+stop at 0.2 s
 
-fem_domain Plate
-  mode poisson
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.234
+  diffusivity 1.695
+  source_strength 12.86
+  length 1.228
+  hole_radius 0.226
+
+acoustic_box Cavity
   nx 14
   ny 14
-  length 1.0
-  diffusivity 2.5
-  obstacle_sdf "circle 0.35 0.50 0.12; circle 0.65 0.50 0.12"
+  sound_speed 341.8
+  length 1.228
+  amplitude 1.011
+  boundary rigid
 
-ask plate_peak = Plate.peak
-ask plate_energy = Plate.energy
+microphone Mic
+  target Cavity
+  x 0.885
+  y 0.663
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

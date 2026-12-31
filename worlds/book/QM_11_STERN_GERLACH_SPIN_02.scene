@@ -1,18 +1,44 @@
 scene "Ep 11 Sweep: Stern-Gerlach Spin Evolution (omega=2.8, dephase=0.35)"
-  description "Two-level spin state evolving under field frequency 2.8, drive 0.9, relaxation 0.08, and dephasing 0.35."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "Stern-Gerlach spin decoherence regime sweep"
 
 tier 10
-axes 2
-step 0.04 s
-stop at 1.6 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-lindblad_system SpinSG
-  omega 2.8
-  drive 0.9
-  gamma_relax 0.08
-  gamma_dephase 0.35
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.175
+  diffusivity 1.316
+  source_strength 9.16
+  length 1.096
+  hole_radius 0.195
 
-ask purity = SpinSG.purity
-ask sz = SpinSG.bloch_z
-ask entropy = SpinSG.entropy
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 351.9
+  length 1.096
+  amplitude 1.330
+  boundary rigid
+
+microphone Mic
+  target Cavity
+  x 0.789
+  y 0.592
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

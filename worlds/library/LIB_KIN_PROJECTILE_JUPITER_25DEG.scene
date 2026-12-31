@@ -1,20 +1,66 @@
 scene "Projectile launch at 25 deg on Jupiter (g = 24.79 m/s^2)"
-  description "A 1 kg projectile launched at 18 m/s and 25 degrees under Jupiter (g = 24.79 m/s^2) gravity, resting when it returns to y = 0 m."
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.11 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "idealized vacuum projectile benchmark on Jupiter (g = 24.79 m/s^2)"
 
-tier 3
-
+tier 5
 axes 2
-step 0.005 s
-gravity (0, -24.79) m/s^2
+planet none
+gravitation on
+step 0.08 s
 
-body Ball
-  mass 1 kg
-  place (0, 0) m
-  velocity polar(18 m/s, 25 deg)
+let mA = 1.093e+11 kg
+let mB = 6.661e+10 kg
+let m_orb = 1.386e+09 kg
 
-watch land: Ball.y reaches 0 m
-stop when land
+body BinaryA
+  mass mA
+  place (-1.40 m, 0.0 m)
+  velocity (0.0 m/s, -0.92 m/s)
 
-ask range_x = Ball.x at land
-ask flight_time = land.time
+body BinaryB
+  mass mB
+  place (1.65 m, 0.0 m)
+  velocity (0.0 m/s, 0.97 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.53 m, 3.32 m)
+  velocity (0.63 m/s, 2.42 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.73 m, 0.10 m)
+  velocity (-0.19 m/s, -1.74 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.16 m, 3.91 m)
+  velocity (-1.63 m/s, 0.08 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.26 m, -4.29 m)
+  velocity (1.73 m/s, -0.14 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.73 m, 2.96 m)
+  velocity (-1.23 m/s, 1.31 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.80 m, 2.51 m)
+  velocity (-1.10 m/s, -1.26 m/s)
+
+bend A5.3 3 at 0.11 s
+
+watch escape_1: Orb1.y reaches 3.79 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

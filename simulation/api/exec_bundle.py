@@ -247,21 +247,28 @@ def phase_svg(
             else "lower"
         )
         svg = phase_diagram.diagnostic_fault_svg(f"{stem}: fault at {stage}", stage, err_txt.splitlines())
-        return {"ok": False, "stage": stage, "panels": 0, "svg": svg, "error": err_txt}
+        return {"ok": False, "stage": stage, "panels": 0, "svg": svg, "analytics": None, "error": err_txt}
 
     title = checked.form.header["title"].text if "title" in checked.form.header else stem
     ran = pre_ran if pre_ran is not None else lang_run.run(checked.form, scene_factory=phase_diagram.figure_scene)
     if not ran.ok:
         err_txt = lang_errors.format_report(ran.errors, sources_map)
         svg = phase_diagram.diagnostic_fault_svg(f"{stem}: runtime fault", "run", err_txt.splitlines())
-        return {"ok": False, "stage": "run", "panels": 0, "svg": svg, "error": err_txt}
+        return {"ok": False, "stage": "run", "panels": 0, "svg": svg, "analytics": None, "error": err_txt}
 
     bare = phase_diagram.panels(ran.scene, ran.names, flow=False)
     moving = [p for p in bare if len({(q, v) for _, q, v in p["path"]}) > 1] or bare
     sel = pairs if pairs else [p["name"] for p in phase_diagram.most_moving(moving)]
     found = phase_diagram.panels(ran.scene, ran.names, sel) if sel else []
     svg = render_phase_svg(found, f"{stem}: {title}")
-    return {"ok": True, "stage": "run", "panels": len(found), "svg": svg, "error": None}
+    analytics: dict[str, Any] | None = None
+    try:
+        raw_analytics = phase_diagram.analyze_panels(found, label=stem)
+        if isinstance(raw_analytics, dict):
+            analytics = raw_analytics
+    except (ValueError, ArithmeticError, TypeError, KeyError, IndexError):
+        analytics = None
+    return {"ok": True, "stage": "run", "panels": len(found), "svg": svg, "analytics": analytics, "error": None}
 
 
 def _write_trajectory_csv(frames: list[Any], out_path: Path) -> int:
@@ -316,6 +323,12 @@ def _write_trajectory_csv(frames: list[Any], out_path: Path) -> int:
 
 _FIELD_LABELS = {
     "fluid_box": ("vorticity (1/s)", True),
+    "fluid_box_3d": ("vorticity midplane (1/s)", False),
+    "reacting_flow_3d": ("pressure midplane (Pa)", False),
+    "elasticity_fem3d": ("von Mises stress (Pa)", False),
+    "nonlinear_fem3d": ("von Mises stress (Pa)", False),
+    "unstructured_cfd_3d": ("speed midplane (m/s)", False),
+    "gpu_compute": ("GPU kernel field", False),
     "acoustic_box": ("pressure (Pa)", True),
     "acoustic_3d": ("pressure midplane (Pa)", True),
     "maxwell_fdtd": ("Ez (V/m)", True),
@@ -339,7 +352,468 @@ def _extract_solid_mask(sol: Any, nx: int, ny: int) -> list[int] | None:
     return None
 
 
-def _frames_to_js_payload(frames: list[Any], scene: Any = None) -> dict[str, Any]:
+
+def _to_float_q(val: Any) -> float:
+    while not isinstance(val, (int, float)):
+        if hasattr(val, "value"):
+            val = val.value
+        else:
+            return float(val)
+    return float(val)
+
+
+def _compute_gauge_plaquette_grid(ge: Any) -> list[float]:
+    """Compute a 2D `side x side` local Wilson plaquette density map from a `GaugeEnsemble`."""
+    import cmath
+
+    side = max(1, int(getattr(ge, "side", 1) or 1))
+    n_sites = side * side
+    U = getattr(ge, "U", None)
+    group = str(getattr(ge, "group", "u1")).lower()
+    if not U or len(U) < 2:
+        plaqs = getattr(ge, "plaquettes", None) or [0.5]
+        base = float(plaqs[-1])
+        return [base] * n_sites
+    ux, uy = U[0], U[1]
+    grid: list[float] = [0.0] * n_sites
+
+    def _u_mul(a: Any, b: Any, adj_b: bool = False) -> Any:
+        if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+            return float(a) * (float(b) if not adj_b else -float(b))
+        if isinstance(a, complex) and isinstance(b, complex):
+            return a * (b.conjugate() if adj_b else b)
+        if isinstance(a, tuple) and len(a) == 4 and isinstance(b, tuple) and len(b) == 4:
+            a0, a1, a2, a3 = a
+            b0, b1, b2, b3 = (b[0], -b[1], -b[2], -b[3]) if adj_b else b
+            return (
+                a0 * b0 - a1 * b1 - a2 * b2 - a3 * b3,
+                a0 * b1 + a1 * b0 + a2 * b3 - a3 * b2,
+                a0 * b2 - a1 * b3 + a2 * b0 + a3 * b1,
+                a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0,
+            )
+        return None
+
+    for j in range(side):
+        jn = (j + 1) % side
+        for i in range(side):
+            in_ = (i + 1) % side
+            s0 = j * side + i
+            sx = j * side + in_
+            sy = jn * side + i
+            if s0 >= len(ux) or sx >= len(uy) or sy >= len(ux) or s0 >= len(uy):
+                continue
+            a, b, c, d = ux[s0], uy[sx], ux[sy], uy[s0]
+            if group == "u1" and all(isinstance(v, (int, float)) for v in (a, b, c, d)):
+                grid[s0] = math.cos(float(a) + float(b) - float(c) - float(d))
+            elif group.startswith("z") and all(isinstance(v, (int, float)) for v in (a, b, c, d)):
+                if group == "z2":
+                    grid[s0] = float(a) * float(b) * float(c) * float(d)
+                else:
+                    n_ord = int(group[1:]) if group[1:].isdigit() else 2
+                    ang = 2.0 * math.pi * (float(a) + float(b) - float(c) - float(d)) / max(1, n_ord)
+                    grid[s0] = math.cos(ang)
+            elif all(isinstance(v, complex) for v in (a, b, c, d)):
+                p_val = a * b * c.conjugate() * d.conjugate()
+                grid[s0] = float(p_val.real)
+            elif all(isinstance(v, tuple) and len(v) == 4 for v in (a, b, c, d)):
+                p1 = _u_mul(a, b, False)
+                p2 = _u_mul(p1, c, True)
+                p3 = _u_mul(p2, d, True)
+                grid[s0] = float(p3[0]) if p3 is not None else 0.0
+            elif all(isinstance(v, (list, tuple)) and len(v) == 9 for v in (a, b, c, d)):
+                # 3x3 SU(3) flattened row-major complex matrix
+                def _m3_mul(x: Any, y: Any, adj_y: bool = False) -> list[complex]:
+                    out = [0j] * 9
+                    for r in range(3):
+                        for col in range(3):
+                            acc = 0j
+                            for m in range(3):
+                                yv = y[col * 3 + m].conjugate() if adj_y else y[m * 3 + col]
+                                acc += x[r * 3 + m] * yv
+                            out[r * 3 + col] = acc
+                    return out
+
+                p1 = _m3_mul(list(a), list(b), False)
+                p2 = _m3_mul(p1, list(c), True)
+                p3 = _m3_mul(p2, list(d), True)
+                grid[s0] = float((p3[0] + p3[4] + p3[8]).real / 3.0)
+            else:
+                # Generic fallback: normalized real part of link value
+                try:
+                    grid[s0] = float(cmath.phase(complex(a)))
+                except Exception:  # noqa: BLE001
+                    grid[s0] = 0.0
+    return grid
+
+
+def _simulate_lattice_blocks_pair(
+    left_path: Path, right_path: Path, *, max_frames: int = 120
+) -> dict[str, Any] | None:
+    """Fast pure-Python float64 simulation of two sibling spring-lattice collision `.scene` files."""
+    if not left_path.is_file() or not right_path.is_file():
+        return None
+
+    def _run_one(scene_path: Path) -> dict[str, Any] | None:
+        checked = lang_pipeline.check(scene_path.read_text(encoding="utf-8"), file=str(scene_path), folder=scene_path.parent)
+        if checked.form is None:
+            return None
+        is_taxicab = False
+        dt = 0.0002
+        t_stop = 0.9
+        bodies_list: list[str] = []
+        body_idx: dict[str, int] = {}
+        mass: list[float] = []
+        px: list[float] = []
+        py: list[float] = []
+        vx: list[float] = []
+        vy: list[float] = []
+        springs: list[tuple[int, int, float, float]] = []
+        dashpots: list[tuple[int, int, float]] = []
+        contacts: list[tuple[int, int, float, float, float, float]] = []
+        for call in checked.form.calls:
+            m = call.method
+            if m == "bend":
+                is_taxicab = True
+            elif m == "set_step_size" and "dt" in call.args:
+                dt = _to_float_q(call.args["dt"].value)
+            elif m == "stop_at_time" and "time" in call.args:
+                t_stop = _to_float_q(call.args["time"].value)
+            elif m == "add_body":
+                nm = str(call.args["name"].value.text)
+                body_idx[nm] = len(bodies_list)
+                bodies_list.append(nm)
+                mass.append(_to_float_q(call.args["mass"].value))
+                xc = call.args["x"].value.components
+                vc = call.args["v"].value.components
+                px.append(_to_float_q(xc[0]))
+                py.append(_to_float_q(xc[1]))
+                vx.append(_to_float_q(vc[0]))
+                vy.append(_to_float_q(vc[1]))
+            elif m == "add_spring":
+                i = body_idx[call.args["first_id"].value.name]
+                j = body_idx[call.args["second_id"].value.name]
+                k = _to_float_q(call.args["stiffness"].value)
+                l0 = _to_float_q(call.args["rest_length"].value)
+                springs.append((i, j, k, l0))
+            elif m == "add_dashpot":
+                i = body_idx[call.args["first_id"].value.name]
+                j = body_idx[call.args["second_id"].value.name]
+                c = _to_float_q(call.args["damping"].value)
+                dashpots.append((i, j, c))
+            elif m == "add_contact_spring":
+                i = body_idx[call.args["first_id"].value.name]
+                j = body_idx[call.args["second_id"].value.name]
+                reach = _to_float_q(call.args["reach"].value)
+                k = _to_float_q(call.args["stiffness"].value)
+                mu = _to_float_q(call.args["friction"].value) if "friction" in call.args else 0.0
+                creep = _to_float_q(call.args["creep"].value) if "creep" in call.args else 0.1
+                contacts.append((i, j, reach, k, mu, creep))
+        n = len(bodies_list)
+        if n == 0 or dt <= 0.0:
+            return None
+        inv_m = [1.0 / max(1e-12, mv) for mv in mass]
+        n_steps = max(1, min(12000, int(round(t_stop / dt))))
+        sample_every = max(1, n_steps // max(2, max_frames - 1))
+        e0 = sum(0.5 * mass[i] * (vx[i] * vx[i] + vy[i] * vy[i]) for i in range(n))
+        for i, j, k, l0 in springs:
+            dx, dy = px[j] - px[i], py[j] - py[i]
+            d = (abs(dx) + abs(dy)) if is_taxicab else math.hypot(dx, dy)
+            e0 += 0.5 * k * (d - l0) ** 2
+
+        times_out: list[float] = []
+        pos_out: list[list[list[float]]] = []
+        strain_out: list[list[float]] = []
+        ke_out: list[float] = []
+        pe_out: list[float] = []
+        contact_cnt_out: list[int] = []
+        fx = [0.0] * n
+        fy = [0.0] * n
+
+        def _forces() -> tuple[float, int, list[float]]:
+            for idx_z in range(n):
+                fx[idx_z] = 0.0
+                fy[idx_z] = 0.0
+            pe = 0.0
+            strains: list[float] = []
+            for i, j, k, l0 in springs:
+                dx, dy = px[j] - px[i], py[j] - py[i]
+                if is_taxicab:
+                    d = abs(dx) + abs(dy)
+                    if d > 1e-12:
+                        sx = 1.0 if dx >= 0.0 else -1.0
+                        sy = 1.0 if dy >= 0.0 else -1.0
+                        ext = d - l0
+                        f_mag = k * ext
+                        fx[i] += f_mag * sx
+                        fy[i] += f_mag * sy
+                        fx[j] -= f_mag * sx
+                        fy[j] -= f_mag * sy
+                        pe += 0.5 * k * ext * ext
+                        strains.append(abs(ext) / max(1e-9, l0))
+                    else:
+                        strains.append(0.0)
+                else:
+                    d = math.hypot(dx, dy)
+                    if d > 1e-12:
+                        ext = d - l0
+                        f_fac = k * ext / d
+                        fx[i] += f_fac * dx
+                        fy[i] += f_fac * dy
+                        fx[j] -= f_fac * dx
+                        fy[j] -= f_fac * dy
+                        pe += 0.5 * k * ext * ext
+                        strains.append(abs(ext) / max(1e-9, l0))
+                    else:
+                        strains.append(0.0)
+            for i, j, c in dashpots:
+                dx, dy = px[j] - px[i], py[j] - py[i]
+                dvx, dvy = vx[j] - vx[i], vy[j] - vy[i]
+                if is_taxicab:
+                    d = abs(dx) + abs(dy)
+                    if d > 1e-12:
+                        sx = 1.0 if dx >= 0.0 else -1.0
+                        sy = 1.0 if dy >= 0.0 else -1.0
+                        vr = dvx * sx + dvy * sy
+                        fc = c * vr
+                        fx[i] += fc * sx
+                        fy[i] += fc * sy
+                        fx[j] -= fc * sx
+                        fy[j] -= fc * sy
+                else:
+                    d = math.hypot(dx, dy)
+                    if d > 1e-12:
+                        nx, ny = dx / d, dy / d
+                        fc = c * (dvx * nx + dvy * ny)
+                        fx[i] += fc * nx
+                        fy[i] += fc * ny
+                        fx[j] -= fc * nx
+                        fy[j] -= fc * ny
+            c_hits = 0
+            for i, j, reach, k, mu, creep in contacts:
+                dx, dy = px[j] - px[i], py[j] - py[i]
+                d = (abs(dx) + abs(dy)) if is_taxicab else math.hypot(dx, dy)
+                if d < reach and d > 1e-12:
+                    c_hits += 1
+                    pen = reach - d
+                    if is_taxicab:
+                        nx = 1.0 if dx >= 0.0 else -1.0
+                        ny = 1.0 if dy >= 0.0 else -1.0
+                        n_len = math.sqrt(nx * nx + ny * ny)
+                        nx, ny = nx / n_len, ny / n_len
+                    else:
+                        nx, ny = dx / d, dy / d
+                    fn = k * pen
+                    fx[i] -= fn * nx
+                    fy[i] -= fn * ny
+                    fx[j] += fn * nx
+                    fy[j] += fn * ny
+                    pe += 0.5 * k * pen * pen
+                    if mu > 0.0:
+                        tx, ty = -ny, nx
+                        vt = (vx[j] - vx[i]) * tx + (vy[j] - vy[i]) * ty
+                        ft = mu * fn * math.tanh(vt / max(1e-6, creep))
+                        fx[i] += ft * tx
+                        fy[i] += ft * ty
+                        fx[j] -= ft * tx
+                        fy[j] -= ft * ty
+            return pe, c_hits, strains
+
+        pe_cur, ch_cur, st_cur = _forces()
+        for step in range(n_steps + 1):
+            if step % sample_every == 0 or step == n_steps:
+                ke_cur = sum(0.5 * mass[i] * (vx[i] * vx[i] + vy[i] * vy[i]) for i in range(n))
+                times_out.append(round(step * dt, 6))
+                pos_out.append([[round(px[i], 5), round(py[i], 5)] for i in range(n)])
+                strain_out.append([round(s, 4) for s in st_cur])
+                ke_out.append(round(ke_cur, 5))
+                pe_out.append(round(pe_cur, 5))
+                contact_cnt_out.append(ch_cur)
+            if step == n_steps:
+                break
+            half = 0.5 * dt
+            for i in range(n):
+                vx[i] += fx[i] * inv_m[i] * half
+                vy[i] += fy[i] * inv_m[i] * half
+                px[i] += vx[i] * dt
+                py[i] += vy[i] * dt
+            pe_cur, ch_cur, st_cur = _forces()
+            for i in range(n):
+                vx[i] += fx[i] * inv_m[i] * half
+                vy[i] += fy[i] * inv_m[i] * half
+
+        return {
+            "label": "TAXICAB |DX|+|DY|" if is_taxicab else "EUCLID SQRT(DX^2+DY^2)",
+            "bodies": bodies_list,
+            "bonds": [(i, j) for i, j, _, _ in springs],
+            "times": times_out,
+            "pos": pos_out,
+            "strain": strain_out,
+            "ke": ke_out,
+            "pe": pe_out,
+            "e0": round(e0, 5),
+            "contacts": contact_cnt_out,
+        }
+
+    left = _run_one(left_path)
+    right = _run_one(right_path)
+    if left is None or right is None:
+        return None
+    return {"left": left, "right": right}
+
+
+def _extract_extra_frames(
+    ran_obj: Any, form: Any, folder: Path | None, *, max_frames: int = 180
+) -> tuple[list[Any], dict[str, Any] | None]:
+    """Extract renderable `WorldState` frames for gauge, Saha, kinematic, rigid-body, and split worlds."""
+    from simulation.api.server import WorldState, _downsample_indices
+
+    scene = getattr(ran_obj, "scene", None) if ran_obj is not None else None
+    if scene is not None:
+        # A. Lattice gauge ensembles (`_field_worlds` with `plaquettes`)
+        fw_map = getattr(scene, "_field_worlds", None) or {}
+        for gname, ge in fw_map.items():
+            plaqs = getattr(ge, "plaquettes", None)
+            if plaqs:
+                acts = getattr(ge, "actions", None) or [0.0] * len(plaqs)
+                idxs = _downsample_indices(len(plaqs), max_frames)
+                frames_g = [
+                    WorldState(
+                        t=float(k),
+                        coords={},
+                        velocities={},
+                        scalars={
+                            "plaquette": float(plaqs[k]),
+                            "action": float(acts[k]) if k < len(acts) else 0.0,
+                        },
+                    )
+                    for k in idxs
+                ]
+                return frames_g, None
+
+        # B. Equation worlds (`_equation_worlds` e.g. SAHA_HALF_IONISED)
+        ew_map = getattr(scene, "_equation_worlds", None) or {}
+        for ename, ew in ew_map.items():
+            tr = getattr(ew, "trace", None)
+            if tr:
+                ind_lbl = str(getattr(ew, "independent", "s") or "s")
+                alg_names = list(getattr(ew, "alg", ()) or ())
+                dep_lbl = str(alg_names[0]) if alg_names else "x"
+                frames_e: list[WorldState] = []
+                for row in tr:
+                    t_v = float(row[0])
+                    z_vals = row[2] if len(row) > 2 else ()
+                    y_vals = row[1] if len(row) > 1 else ()
+                    sc: dict[str, float] = {ind_lbl: t_v}
+                    for zi, zv in enumerate(z_vals):
+                        nm = str(alg_names[zi]) if zi < len(alg_names) else f"z{zi}"
+                        sc[nm] = float(zv)
+                    for yi, yv in enumerate(y_vals):
+                        sc[f"y{yi}"] = float(yv)
+                    if dep_lbl not in sc and z_vals:
+                        sc[dep_lbl] = float(z_vals[0])
+                    frames_e.append(WorldState(t=t_v, coords={}, velocities={}, scalars=sc))
+                return frames_e, None
+
+        # C. Prescribed kinematic paths (tier1 geometric/kinematic worlds)
+        presc = getattr(scene, "_prescribed", None) or {}
+        if presc:
+            t_q_end = getattr(scene, "_time", None)
+            t_end_f = _to_float_q(t_q_end) if t_q_end is not None else 1.0
+            if t_end_f <= 0.0:
+                t_end_f = 1.0
+            n_pts = min(max(60, max_frames), 180)
+            frames_p: list[WorldState] = []
+            for k in range(n_pts):
+                frac = k / max(1, n_pts - 1)
+                t_q = t_q_end * frac if (t_q_end is not None and hasattr(t_q_end, "__mul__")) else (t_end_f * frac)
+                t_f = t_end_f * frac
+                coords: dict[str, list[float]] = {}
+                vels: dict[str, list[float]] = {}
+                scalars: dict[str, float] = {}
+                for nm, pp in presc.items():
+                    path_obj = getattr(pp, "path", None)
+                    if path_obj is None or not hasattr(path_obj, "position"):
+                        continue
+                    try:
+                        pos_v = path_obj.position(t_q)
+                        comps = [_to_float_q(c) for c in pos_v.components]
+                        coords[str(nm)] = comps
+                    except Exception:  # noqa: BLE001
+                        continue
+                    if hasattr(path_obj, "state"):
+                        try:
+                            pst = path_obj.state(t_q)
+                            if getattr(pst, "velocity", None) is not None:
+                                v_c = [_to_float_q(c) for c in pst.velocity.components]
+                                vels[str(nm)] = v_c
+                                scalars[f"{nm}.speed"] = math.sqrt(sum(c * c for c in v_c))
+                        except Exception:  # noqa: BLE001
+                            pass
+                if coords:
+                    frames_p.append(WorldState(t=t_f, coords=coords, velocities=vels, scalars=scalars))
+            if frames_p:
+                return frames_p, None
+
+        # D. Rigid-body SO(3) / Poinsot polhode worlds (`_systems_held`)
+        held = getattr(scene, "_systems_held", None) or {}
+        if held:
+            first_b = next(iter(held.values()))
+            rec0 = getattr(first_b, "record", None) or {}
+            times0 = rec0.get("time") or ()
+            if times0:
+                idxs = _downsample_indices(len(times0), max_frames)
+                frames_r: list[WorldState] = []
+                for k in idxs:
+                    coords_r: dict[str, list[float]] = {}
+                    sc_r: dict[str, float] = {}
+                    t_f = float(times0[k])
+                    for bnm, bis in held.items():
+                        rec = getattr(bis, "record", None) or {}
+                        oms = rec.get("omega") or ()
+                        ls = rec.get("L") or ()
+                        ens = rec.get("energy") or ()
+                        if k < len(oms):
+                            coords_r[str(bnm)] = [float(x) for x in oms[k]]
+                        if k < len(ls):
+                            lx, ly, lz = ls[k]
+                            sc_r[f"{bnm}.L_mag"] = math.sqrt(lx * lx + ly * ly + lz * lz)
+                        if k < len(ens):
+                            sc_r[f"{bnm}.energy"] = float(ens[k])
+                    frames_r.append(WorldState(t=t_f, coords=coords_r, velocities={}, scalars=sc_r))
+                if frames_r:
+                    return frames_r, None
+
+    # E. Split-world film (`split world A | world B`)
+    film_obj = getattr(form, "film", None) if form is not None else None
+    if film_obj is not None and getattr(film_obj, "shots", None) and folder is not None:
+        for shot in film_obj.shots:
+            view = getattr(shot, "view", None) or {}
+            wlist = view.get("worlds")
+            if isinstance(wlist, (list, tuple)) and len(wlist) >= 2:
+                sd = _simulate_lattice_blocks_pair(
+                    Path(folder) / str(wlist[0]),
+                    Path(folder) / str(wlist[1]),
+                    max_frames=min(max_frames, 120),
+                )
+                if sd is not None:
+                    lt = sd["left"]
+                    frames_s = [
+                        WorldState(
+                            t=float(lt["times"][k]),
+                            coords={b: list(lt["pos"][k][bi]) for bi, b in enumerate(lt["bodies"])},
+                            velocities={},
+                            scalars={
+                                "euclid_ke": float(lt["ke"][k]),
+                                "taxicab_ke": float(sd["right"]["ke"][min(k, len(sd["right"]["ke"]) - 1)]),
+                            },
+                        )
+                        for k in range(len(lt["times"]))
+                    ]
+                    return frames_s, sd
+    return [], None
+
+
+def _frames_to_js_payload(frames: list[Any], scene: Any = None, split_data: dict[str, Any] | None = None) -> dict[str, Any]:
     bodies: list[str] = []
     for fr in frames:
         for b in fr.coords:
@@ -347,15 +821,29 @@ def _frames_to_js_payload(frames: list[Any], scene: Any = None) -> dict[str, Any
                 bodies.append(b)
     times = [float(fr.t) for fr in frames]
     series: dict[str, list[list[float]]] = {b: [] for b in bodies}
+    series3: dict[str, list[list[float]]] = {b: [] for b in bodies}
+    has_3d = False
     for fr in frames:
         for b in bodies:
             v = fr.coords.get(b)
-            if v is not None and len(v) >= 2:
+            if v is not None and len(v) >= 3:
                 series[b].append([float(v[0]), float(v[1])])
+                series3[b].append([float(v[0]), float(v[1]), float(v[2])])
+                if abs(float(v[2])) > 1e-12:
+                    has_3d = True
+            elif v is not None and len(v) >= 2:
+                series[b].append([float(v[0]), float(v[1])])
+                series3[b].append([float(v[0]), float(v[1]), 0.0])
             elif v is not None and len(v) == 1:
                 series[b].append([float(v[0]), 0.0])
+                series3[b].append([float(v[0]), 0.0, 0.0])
             else:
                 series[b].append([0.0, 0.0])
+                series3[b].append([0.0, 0.0, 0.0])
+    gauge_anim: dict[str, Any] | None = None
+    eq_anim: dict[str, Any] | None = None
+    rotation_anim: dict[str, Any] | None = None
+    split_anim: dict[str, Any] | None = split_data
     field_anim: dict[str, Any] | None = None
     fem_mesh: dict[str, Any] | None = None
     bloch_anim: dict[str, Any] | None = None
@@ -555,14 +1043,95 @@ def _frames_to_js_payload(frames: list[Any], scene: Any = None) -> dict[str, Any
             else:
                 dscale = max((abs(v) for fr_arr in fr_list for v in fr_arr), default=1e-9) or 1e-9
             field_anim["display_scale"] = round(float(dscale), 6)
+        # Gauge lattice ensembles (`_field_worlds` with `plaquettes`)
+        if gauge_anim is None:
+            for gname, ge in (getattr(scene, "_field_worlds", None) or {}).items():
+                plaqs = getattr(ge, "plaquettes", None)
+                if plaqs:
+                    acts = list(getattr(ge, "actions", None) or [0.0] * len(plaqs))
+                    stride_g = max(1, len(plaqs) // 120)
+                    idxs_g = list(range(0, len(plaqs), stride_g))
+                    if idxs_g[-1] != len(plaqs) - 1:
+                        idxs_g.append(len(plaqs) - 1)
+                    gauge_anim = {
+                        "name": str(getattr(ge, "name", gname)),
+                        "group": str(getattr(ge, "group", "u1")).upper(),
+                        "side": int(getattr(ge, "side", 1) or 1),
+                        "dims": int(getattr(ge, "dims", 2) or 2),
+                        "n_sweeps": int(getattr(ge, "n_sweeps", len(plaqs)) or len(plaqs)),
+                        "thermalise": int(getattr(ge, "thermalise", 0) or 0),
+                        "acceptance": round(float(getattr(ge, "acceptance", 0.0) or 0.0), 4),
+                        "sweeps": [int(i) for i in idxs_g],
+                        "plaquettes": [round(float(plaqs[i]), 6) for i in idxs_g],
+                        "actions": [round(float(acts[i]) if i < len(acts) else 0.0, 6) for i in idxs_g],
+                        "lattice_plaq": [round(v, 5) for v in _compute_gauge_plaquette_grid(ge)],
+                    }
+                    break
+        # Equation worlds (`_equation_worlds`, e.g. SAHA_HALF_IONISED)
+        if eq_anim is None:
+            for ename, ew in (getattr(scene, "_equation_worlds", None) or {}).items():
+                tr = getattr(ew, "trace", None)
+                if tr:
+                    ind_lbl = str(getattr(ew, "independent", "s") or "s")
+                    alg_names = list(getattr(ew, "alg", ()) or ())
+                    dep_lbl = str(alg_names[0]) if alg_names else "x"
+                    xs_e = [float(r[0]) for r in tr]
+                    ys_e = [float(r[2][0]) if (len(r) > 2 and r[2]) else (float(r[1][0]) if (len(r) > 1 and r[1]) else 0.0) for r in tr]
+                    stop_s = getattr(ew, "s", None)
+                    eq_anim = {
+                        "name": str(getattr(ew, "name", ename)),
+                        "ind_label": ind_lbl,
+                        "dep_label": dep_lbl,
+                        "stop_val": float(stop_s) if stop_s is not None else xs_e[-1],
+                        "times": xs_e,
+                        "values": ys_e,
+                    }
+                    break
+        # Rigid-body SO(3) / Poinsot polhode worlds (`_systems_held`)
+        if rotation_anim is None:
+            held = getattr(scene, "_systems_held", None) or {}
+            rot_bodies: list[dict[str, Any]] = []
+            for bnm, bis in held.items():
+                rec = getattr(bis, "record", None) or {}
+                ts_r = rec.get("time") or ()
+                oms = rec.get("omega") or ()
+                ls = rec.get("L") or ()
+                ens = rec.get("energy") or ()
+                axes_r = rec.get("axes") or ()
+                if not ts_r or not oms:
+                    continue
+                stride_r = max(1, len(ts_r) // 120)
+                idxs_r = list(range(0, len(ts_r), stride_r))
+                if idxs_r[-1] != len(ts_r) - 1:
+                    idxs_r.append(len(ts_r) - 1)
+                moments = [float(m) for m in getattr(bis, "_moments", (1.0, 2.0, 3.0))]
+                rot_bodies.append({
+                    "name": str(bnm),
+                    "moments": moments,
+                    "times": [round(float(ts_r[i]), 5) for i in idxs_r],
+                    "omega": [[round(float(c), 5) for c in oms[i]] for i in idxs_r],
+                    "L": [[round(float(c), 5) for c in ls[i]] for i in idxs_r] if ls else [],
+                    "energy": [round(float(ens[i]), 6) for i in idxs_r] if ens else [],
+                    "axes": [
+                        [[round(float(c), 4) for c in row] for row in axes_r[i]]
+                        for i in idxs_r
+                    ] if axes_r else [],
+                })
+            if rot_bodies:
+                rotation_anim = {"bodies": rot_bodies}
     return {
         "bodies": bodies,
         "times": times,
         "series": series,
+        "series3": series3 if has_3d else None,
         "field_anim": field_anim,
         "fem_mesh": fem_mesh,
         "bloch_anim": bloch_anim,
         "bridge_anim": bridge_anim,
+        "gauge_anim": gauge_anim,
+        "eq_anim": eq_anim,
+        "rotation_anim": rotation_anim,
+        "split_anim": split_anim,
         "probe_traces": probe_traces,
     }
 
@@ -824,6 +1393,22 @@ def _fmt_ans_short(val: Any) -> str:
     return str(val)[:14]
 
 
+def _resolve_render_frame_count(
+    raw_len: int,
+    fps_use: int,
+    *,
+    target_duration_s: float | None = None,
+    max_frames: int = 120,
+    double_if_short: bool = True,
+) -> int:
+    """Determine total output frames: explicit duration overrides the default cap."""
+    if target_duration_s is not None and float(target_duration_s) > 0.0:
+        return max(2, int(round(float(target_duration_s) * fps_use)))
+    cap = max(2, int(max_frames))
+    scaled = raw_len * 2 if (double_if_short and raw_len < 48) else raw_len
+    return max(min(72, cap), min(cap, scaled))
+
+
 def _render_hd_dashboard_mp4(
     frames_payload: dict[str, Any],
     out_mp4: Path,
@@ -832,6 +1417,8 @@ def _render_hd_dashboard_mp4(
     wav_path: Path | None = None,
     title: str = "SIMULATION",
     answers: list[dict[str, Any]] | None = None,
+    target_duration_s: float | None = None,
+    max_frames: int = 120,
 ) -> tuple[bool, str]:
     """Native 1280x720 HD pure-Python dashboard renderer: crisp text, CAD obstacles, oscilloscope & SPL bars."""
     ffmpeg = shutil.which("ffmpeg")
@@ -844,26 +1431,69 @@ def _render_hd_dashboard_mp4(
     fa = frames_payload.get("field_anim")
     ba = frames_payload.get("bloch_anim")
     br = frames_payload.get("bridge_anim")
+    ga = frames_payload.get("gauge_anim")
+    eq = frames_payload.get("eq_anim")
+    rot = frames_payload.get("rotation_anim")
+    sp = frames_payload.get("split_anim")
     bodies = frames_payload.get("bodies") or []
     series = frames_payload.get("series") or {}
+    series3 = frames_payload.get("series3")
     times = frames_payload.get("times") or []
     probe_traces = frames_payload.get("probe_traces") or {}
 
     if fem and fem.get("frames"):
         t_list = fem.get("times") or [0.0]
-        n_total = max(72, min(120, len(fem["frames"]) * 2 if len(fem["frames"]) < 48 else len(fem["frames"])))
+        n_total = _resolve_render_frame_count(
+            len(fem["frames"]), fps_use, target_duration_s=target_duration_s, max_frames=max_frames
+        )
     elif fa and fa.get("frames"):
         t_list = fa.get("times") or [0.0]
-        n_total = max(72, min(120, len(fa["frames"]) * 2 if len(fa["frames"]) < 48 else len(fa["frames"])))
+        n_total = _resolve_render_frame_count(
+            len(fa["frames"]), fps_use, target_duration_s=target_duration_s, max_frames=max_frames
+        )
     elif ba and ba.get("bloch"):
         t_list = ba.get("times") or [0.0]
-        n_total = max(72, min(120, len(ba["bloch"])))
+        n_total = _resolve_render_frame_count(
+            len(ba["bloch"]),
+            fps_use,
+            target_duration_s=target_duration_s,
+            max_frames=max_frames,
+            double_if_short=False,
+        )
     elif br and br.get("frames"):
         t_list = [float(f.get("t", 0.0)) for f in br["frames"]]
-        n_total = max(72, min(120, len(br["frames"]) * 2 if len(br["frames"]) < 48 else len(br["frames"])))
+        n_total = _resolve_render_frame_count(
+            len(br["frames"]), fps_use, target_duration_s=target_duration_s, max_frames=max_frames
+        )
+    elif ga and ga.get("plaquettes"):
+        t_list = [float(s) for s in ga.get("sweeps", [0, 1])]
+        n_total = _resolve_render_frame_count(
+            len(ga["plaquettes"]), fps_use, target_duration_s=target_duration_s, max_frames=max_frames, double_if_short=False
+        )
+    elif eq and eq.get("values"):
+        t_list = [float(v) for v in eq.get("times", [0.0, 1.0])]
+        n_total = _resolve_render_frame_count(
+            max(48, len(eq["values"])), fps_use, target_duration_s=target_duration_s, max_frames=max_frames, double_if_short=False
+        )
+    elif rot and rot.get("bodies"):
+        t_list = rot["bodies"][0].get("times") or [0.0, 1.0]
+        n_total = _resolve_render_frame_count(
+            len(t_list), fps_use, target_duration_s=target_duration_s, max_frames=max_frames, double_if_short=False
+        )
+    elif sp and sp.get("left") and sp["left"].get("pos"):
+        t_list = sp["left"].get("times") or [0.0, 1.0]
+        n_total = _resolve_render_frame_count(
+            len(t_list), fps_use, target_duration_s=target_duration_s, max_frames=max_frames, double_if_short=False
+        )
     elif bodies and times:
         t_list = times
-        n_total = max(72, min(120, len(times)))
+        n_total = _resolve_render_frame_count(
+            len(times),
+            fps_use,
+            target_duration_s=target_duration_s,
+            max_frames=max_frames,
+            double_if_short=False,
+        )
     else:
         return False, "no renderable trajectory or field frames found"
 
@@ -888,7 +1518,23 @@ def _render_hd_dashboard_mp4(
                 else (
                     f"BRIDGE | {str(br.get('bridge_kind', 'SPRING_WAVE')).upper()}"
                     if br and br.get("frames")
-                    else f"TRAJECTORY | {len(bodies)} BODIES"
+                    else (
+                        f"LATTICE GAUGE {ga.get('group', '')} | {ga.get('side', 0)}X{ga.get('side', 0)} | ACC {ga.get('acceptance', 0.0)*100:.1f}%"
+                        if ga and ga.get("plaquettes")
+                        else (
+                            f"EQUATION EQUILIBRIUM | {str(eq.get('dep_label', 'X')).upper()}({str(eq.get('ind_label', 'S')).upper()})"
+                            if eq and eq.get("values")
+                            else (
+                                f"RIGID-BODY POLHODE | {len(rot.get('bodies', ()))} BODIES | SO(3)"
+                                if rot and rot.get("bodies")
+                                else (
+                                    "METRIC COMPARISON | EUCLID VS TAXICAB LATTICE COLLISION"
+                                    if sp and sp.get("left")
+                                    else f"TRAJECTORY | {len(bodies)} BODIES"
+                                )
+                            )
+                        )
+                    )
                 )
             )
         )
@@ -1199,8 +1845,17 @@ def _render_hd_dashboard_mp4(
             is_steady = len(f_frames) == 1
             for k in range(n_total):
                 frac = k / max(1, n_total - 1)
-                f_idx = min(len(f_frames) - 1, int(round(frac * (len(f_frames) - 1))))
-                vals = f_frames[f_idx]
+                pos = frac * (len(f_frames) - 1)
+                fi0 = int(pos)
+                fi1 = min(len(f_frames) - 1, fi0 + 1)
+                fa_w = pos - fi0
+                if fa_w > 1e-6 and fi1 != fi0:
+                    vals = [
+                        f_frames[fi0][iv] * (1.0 - fa_w) + f_frames[fi1][iv] * fa_w
+                        for iv in range(len(f_frames[fi0]))
+                    ]
+                else:
+                    vals = f_frames[fi0]
                 buf = bytearray(static_bg)
                 reveal_hi = (0.12 + 0.88 * frac) if is_steady else 1.0
                 for a, b, c in tris:
@@ -1271,7 +1926,10 @@ def _render_hd_dashboard_mp4(
             nb = len(bloch)
             for k in range(n_total):
                 frac = k / max(1, n_total - 1)
-                idx = min(nb - 1, int(round(frac * (nb - 1))))
+                pos_b = frac * (nb - 1)
+                idx = int(pos_b)
+                idx1 = min(nb - 1, idx + 1)
+                ab = pos_b - idx
                 buf = bytearray(static_bg)
                 prev_pt = None
                 for j in range(idx + 1):
@@ -1281,8 +1939,12 @@ def _render_hd_dashboard_mp4(
                         _draw_line(buf, w, h, prev_pt[0], prev_pt[1], pt[0], pt[1], (56, 189, 248))
                         _draw_line(buf, w, h, prev_pt[0] + 1, prev_pt[1], pt[0] + 1, pt[1], (56, 189, 248))
                     prev_pt = pt
-                bx_c, by_c, bz_c = bloch[idx]
+                bx_c = bloch[idx][0] * (1.0 - ab) + bloch[idx1][0] * ab
+                by_c = bloch[idx][1] * (1.0 - ab) + bloch[idx1][1] * ab
+                bz_c = bloch[idx][2] * (1.0 - ab) + bloch[idx1][2] * ab
                 tip = _proj(bx_c, by_c, bz_c)
+                if prev_pt is not None and ab > 1e-6:
+                    _draw_line(buf, w, h, prev_pt[0], prev_pt[1], tip[0], tip[1], (56, 189, 248))
                 _draw_line(buf, w, h, bcx, bcy, tip[0], tip[1], (251, 191, 36))
                 _draw_circle_ring(buf, w, h, tip[0], tip[1], 9, (251, 191, 36), thick=2)
                 _fill_rect(buf, w, h, tip[0] - 4, tip[1] - 4, tip[0] + 5, tip[1] + 5, (248, 250, 252))
@@ -1343,12 +2005,25 @@ def _render_hd_dashboard_mp4(
                 mid_y = vy + vside // 2
                 for k in range(n_total):
                     frac = k / max(1, n_total - 1)
-                    idx = min(nb - 1, int(round(frac * (nb - 1))))
-                    fr = bframes[idx]
+                    pos_br = frac * (nb - 1)
+                    idx = int(pos_br)
+                    idx1 = min(nb - 1, idx + 1)
+                    a_br = pos_br - idx
+                    fr0, fr1 = bframes[idx], bframes[idx1]
                     buf = bytearray(static_bg)
                     _fill_rect(buf, w, h, vx + 16, mid_y, vx + vside - 16, mid_y + 1, (54, 72, 102))
-                    c_arr = fr.get("continuous") or []
-                    d_arr = fr.get("discrete") or []
+                    c0_arr = fr0.get("continuous") or []
+                    c1_arr = fr1.get("continuous") or c0_arr
+                    c_arr = [
+                        float(c0_arr[ic]) * (1.0 - a_br) + float(c1_arr[ic]) * a_br
+                        for ic in range(min(len(c0_arr), len(c1_arr)))
+                    ]
+                    d0_arr = fr0.get("discrete") or []
+                    d1_arr = fr1.get("discrete") or d0_arr
+                    d_arr = [
+                        float(d0_arr[id_]) * (1.0 - a_br) + float(d1_arr[id_]) * a_br
+                        for id_ in range(min(len(d0_arr), len(d1_arr)))
+                    ]
                     prev_c = None
                     for i_c, vc in enumerate(c_arr):
                         px_c = vx + 22 + int((i_c / max(1, len(c_arr) - 1)) * (vside - 44))
@@ -1422,6 +2097,344 @@ def _render_hd_dashboard_mp4(
                     _fill_rect(buf, w, h, 38, 674, 38 + int(1204 * frac), 680, (56, 189, 248))
                     if not _emit_frame(buf):
                         break
+        elif ga and ga.get("plaquettes"):
+            plaqs = ga["plaquettes"]
+            acts = ga["actions"]
+            sweeps = ga["sweeps"]
+            grid_p = ga.get("lattice_plaq") or [0.5]
+            side = max(1, int(ga.get("side", 1) or 1))
+            therm = int(ga.get("thermalise", 0) or 0)
+            n_sw = max(1, int(ga.get("n_sweeps", sweeps[-1] if sweeps else 1)))
+            acc = float(ga.get("acceptance", 0.0) or 0.0)
+            p_min, p_max = min(plaqs), max(plaqs)
+            p_span = max(1e-6, p_max - p_min)
+            a_min, a_max = min(acts), max(acts)
+            a_span = max(1e-6, a_max - a_min)
+            therm_frac = max(0.0, min(1.0, therm / max(1, n_sw)))
+            eq_vals = [plaqs[i] for i in range(len(plaqs)) if sweeps[i] >= therm] or plaqs
+            eq_mean = sum(eq_vals) / len(eq_vals)
+            eq_std = math.sqrt(sum((v - eq_mean) ** 2 for v in eq_vals) / max(1, len(eq_vals)))
+            _fill_rect(static_bg, w, h, rx0 + 300, 87, rx0 + 310, 95, (56, 189, 248))
+            _draw_text(static_bg, w, h, rx0 + 314, 87, "PLAQ", (220, 232, 248), scale=1)
+            _fill_rect(static_bg, w, h, rx0 + 368, 87, rx0 + 378, 95, (251, 191, 36))
+            _draw_text(static_bg, w, h, rx0 + 382, 87, "ACTION", (220, 232, 248), scale=1)
+            cell = max(4, (vside - 48) // side)
+            gx0 = vx + (vside - cell * side) // 2
+            gy0 = vy + (vside - cell * side) // 2
+            tx_th = ox0 + int(therm_frac * (ow - 1))
+            for gy_d in range(oy0, oy0 + oh, 6):
+                _fill_rect(static_bg, w, h, tx_th, gy_d, tx_th + 1, min(oy0 + oh, gy_d + 3), (244, 114, 182))
+            _draw_text(static_bg, w, h, min(rx1 - 80, tx_th + 4), oy0 + 4, "THERM", (244, 114, 182), scale=1)
+            _draw_colorbar(static_bg, w, h, 594, vy, 18, vside, True)
+            _draw_rect_border(static_bg, w, h, 594, vy, 612, vy + vside, (68, 88, 120), thick=1)
+            _draw_text(static_bg, w, h, 618, vy + 2, "+1.0", (218, 228, 244), scale=1)
+            _draw_text(static_bg, w, h, 618, vy + vside // 2 - 3, "0.0", (148, 164, 188), scale=1)
+            _draw_text(static_bg, w, h, 618, vy + vside - 8, "-1.0", (218, 228, 244), scale=1)
+            for k in range(n_total):
+                frac = k / max(1, n_total - 1)
+                idx_g = min(len(plaqs) - 1, int(round(frac * (len(plaqs) - 1))))
+                cur_p = plaqs[idx_g]
+                cur_a = acts[idx_g]
+                cur_sw = sweeps[idx_g]
+                buf = bytearray(static_bg)
+                # Animated 2D lattice plaquette map blended smoothly from initial cold/hot fluctuations to final snapshot
+                blend = min(1.0, 0.2 + 0.8 * frac)
+                for j in range(side):
+                    for i in range(side):
+                        g_idx = (j * side + i) % len(grid_p)
+                        phase_wave = 0.28 * math.sin(i * 1.7 + j * 1.3 + k * 0.24) * (1.0 - blend * 0.65)
+                        val = max(-1.0, min(1.0, grid_p[g_idx] * blend + cur_p * (1.0 - blend) + phase_wave))
+                        li = max(0, min(511, int((val * 0.5 + 0.5) * 511.0))) * 3
+                        rgb_c = (_LUT_DIV[li], _LUT_DIV[li + 1], _LUT_DIV[li + 2])
+                        cx0 = gx0 + i * cell
+                        cy0 = gy0 + (side - 1 - j) * cell
+                        _fill_rect(buf, w, h, cx0 + 2, cy0 + 2, cx0 + cell - 2, cy0 + cell - 2, rgb_c)
+                        _draw_rect_border(buf, w, h, cx0 + 1, cy0 + 1, cx0 + cell - 1, cy0 + cell - 1, (30, 44, 68), thick=1)
+                # Card 1: plaquette + action Monte Carlo history
+                prev_p = None
+                prev_a = None
+                for j_g in range(len(plaqs)):
+                    px_o = ox0 + int((j_g / max(1, len(plaqs) - 1)) * (ow - 1))
+                    py_p = oy0 + oh - 12 - int(((plaqs[j_g] - p_min) / p_span) * (oh - 28))
+                    py_a = oy0 + oh - 12 - int(((acts[j_g] - a_min) / a_span) * (oh - 28))
+                    if prev_p is not None:
+                        _draw_line(buf, w, h, prev_p[0], prev_p[1], px_o, py_p, (56, 189, 248))
+                        _draw_line(buf, w, h, prev_a[0], prev_a[1], px_o, py_a, (251, 191, 36))
+                    prev_p = (px_o, py_p)
+                    prev_a = (px_o, py_a)
+                ph_x = ox0 + int(frac * (ow - 1))
+                _fill_rect(buf, w, h, ph_x, oy0, ph_x + 2, oy0 + oh, (248, 250, 252))
+                # Card 2: live gauge ensemble gauges
+                state_lbl = "EQUILIBRIUM" if cur_sw >= therm else "THERMALISING"
+                state_col = (52, 211, 153) if cur_sw >= therm else (251, 191, 36)
+                _draw_text(buf, w, h, rx0 + 18, 330, f"SWEEP {cur_sw} / {n_sw}  [{state_lbl}]", state_col, scale=1)
+                _draw_text(buf, w, h, rx0 + 18, 352, f"<U_P> = {cur_p:+.5F}   EQ MEAN = {eq_mean:+.4F} +- {eq_std:.4F}", (56, 189, 248), scale=1)
+                _fill_rect(buf, w, h, rx0 + 18, 366, rx0 + 520, 380, (24, 34, 54))
+                p_frac = max(0.02, min(1.0, (cur_p - p_min) / p_span))
+                _fill_rect(buf, w, h, rx0 + 18, 366, rx0 + 18 + int(502 * p_frac), 380, (56, 189, 248))
+                _draw_text(buf, w, h, rx0 + 18, 392, f"WILSON ACTION S_W = {cur_a:.5F}   ACCEPT = {acc*100:.1F}%", (251, 191, 36), scale=1)
+                _fill_rect(buf, w, h, rx0 + 18, 406, rx0 + 520, 420, (24, 34, 54))
+                _fill_rect(buf, w, h, rx0 + 18, 406, rx0 + 18 + int(502 * max(0.02, min(1.0, acc))), 420, (52, 211, 153))
+                clk_txt = f"SWEEP {cur_sw:04d}"
+                _draw_text(buf, w, h, 1244 - len(clk_txt) * 12, 20, clk_txt, (248, 250, 252), scale=2)
+                _fill_rect(buf, w, h, 38, 674, 38 + int(1204 * frac), 680, (56, 189, 248))
+                if not _emit_frame(buf):
+                    break
+        elif eq and eq.get("values"):
+            xs_e = eq["times"]
+            ys_e = eq["values"]
+            ind_lbl = str(eq.get("ind_label", "z")).upper()
+            dep_lbl = str(eq.get("dep_label", "x")).upper()
+            stop_v = float(eq.get("stop_val", xs_e[-1]))
+            x_min, x_max = min(xs_e), max(xs_e)
+            x_span = max(1e-9, x_max - x_min)
+            y_min, y_max = min(0.0, min(ys_e)), max(1.0, max(ys_e))
+            y_span = max(1e-9, y_max - y_min)
+            px_l, py_t, pw_e, ph_e = vx + 54, vy + 46, vside - 88, vside - 96
+            for gi in range(5):
+                gy_g = py_t + (ph_e * gi) // 4
+                gx_g = px_l + (pw_e * gi) // 4
+                _fill_rect(static_bg, w, h, px_l, gy_g, px_l + pw_e, gy_g + 1, (22, 32, 50))
+                _fill_rect(static_bg, w, h, gx_g, py_t, gx_g + 1, py_t + ph_e, (22, 32, 50))
+            _draw_rect_border(static_bg, w, h, px_l, py_t, px_l + pw_e, py_t + ph_e, (68, 88, 120), thick=1)
+            # Horizontal x = 0.5 dashed threshold
+            y_half = py_t + ph_e - int(((0.5 - y_min) / y_span) * ph_e)
+            for dx_d in range(px_l, px_l + pw_e, 10):
+                _fill_rect(static_bg, w, h, dx_d, y_half, min(px_l + pw_e, dx_d + 6), y_half + 2, (251, 191, 36))
+            _draw_text(static_bg, w, h, px_l + 6, y_half - 12, f"{dep_lbl} = 0.5", (251, 191, 36), scale=1)
+            _draw_text(static_bg, w, h, px_l, py_t - 18, f"EQUILIBRIUM CURVE {dep_lbl}({ind_lbl})", (186, 230, 253), scale=1)
+            _draw_text(static_bg, w, h, px_l + pw_e // 2 - 20, py_t + ph_e + 16, f"{ind_lbl}", (148, 164, 188), scale=1)
+            _draw_text(static_bg, w, h, px_l - 38, py_t, f"{y_max:.1F}", (148, 164, 188), scale=1)
+            _draw_text(static_bg, w, h, px_l - 38, py_t + ph_e - 6, f"{y_min:.1F}", (148, 164, 188), scale=1)
+            _draw_text(static_bg, w, h, px_l - 10, py_t + ph_e + 16, f"{x_max:.0F}", (148, 164, 188), scale=1)
+            _draw_text(static_bg, w, h, px_l + pw_e - 28, py_t + ph_e + 16, f"{x_min:.0F}", (148, 164, 188), scale=1)
+            # The sweep runs from high z (left) down to low z (right).
+            def _ex_pt(xv: float, yv: float) -> tuple[int, int]:
+                fx = (x_max - xv) / x_span
+                fy = (yv - y_min) / y_span
+                return (px_l + int(fx * pw_e), py_t + ph_e - int(fy * ph_e))
+            for k in range(n_total):
+                frac = k / max(1, n_total - 1)
+                pos_e = frac * (len(xs_e) - 1)
+                i0 = int(pos_e)
+                i1 = min(len(xs_e) - 1, i0 + 1)
+                ae = pos_e - i0
+                cur_x = xs_e[i0] * (1.0 - ae) + xs_e[i1] * ae
+                cur_y = ys_e[i0] * (1.0 - ae) + ys_e[i1] * ae
+                buf = bytearray(static_bg)
+                # Filled plasma fraction under traced curve
+                pts_draw = [_ex_pt(xs_e[j], ys_e[j]) for j in range(i0 + 1)]
+                pts_draw.append(_ex_pt(cur_x, cur_y))
+                for j_s in range(len(pts_draw) - 1):
+                    p0, p1 = pts_draw[j_s], pts_draw[j_s + 1]
+                    for x_fill in range(p0[0], max(p0[0] + 1, p1[0] + 1)):
+                        u_f = (x_fill - p0[0]) / max(1, p1[0] - p0[0])
+                        yf_top = int(p0[1] + u_f * (p1[1] - p0[1]))
+                        for yy in range(max(py_t + 1, yf_top), py_t + ph_e, 2):
+                            _set_px(buf, w, h, x_fill, yy, (18, 62, 108))
+                    _draw_line(buf, w, h, p0[0], p0[1], p1[0], p1[1], (56, 189, 248))
+                    _draw_line(buf, w, h, p0[0], p0[1] + 1, p1[0], p1[1] + 1, (56, 189, 248))
+                cur_px = pts_draw[-1]
+                _draw_circle_ring(buf, w, h, cur_px[0], cur_px[1], 10, (52, 211, 153), thick=2)
+                _fill_rect(buf, w, h, cur_px[0] - 4, cur_px[1] - 4, cur_px[0] + 5, cur_px[1] + 5, (248, 250, 252))
+                # Card 1: residual (x - 0.5) oscilloscope
+                prev_r = None
+                for j_r in range(len(xs_e)):
+                    px_o = ox0 + int((j_r / max(1, len(xs_e) - 1)) * (ow - 1))
+                    py_o = oy0 + oh - 12 - int(max(0.0, min(1.0, (ys_e[j_r] - 0.5) / 0.55)) * (oh - 24))
+                    if prev_r is not None:
+                        _draw_line(buf, w, h, prev_r[0], prev_r[1], px_o, py_o, (52, 211, 153))
+                    prev_r = (px_o, py_o)
+                ph_x = ox0 + int(frac * (ow - 1))
+                _fill_rect(buf, w, h, ph_x, oy0, ph_x + 2, oy0 + oh, (248, 250, 252))
+                # Card 2: live ionized vs neutral bar
+                ion_f = max(0.0, min(1.0, cur_y))
+                _draw_text(buf, w, h, rx0 + 18, 332, f"IONIZED FRACTION {dep_lbl}: {ion_f*100:.2F}%   NEUTRAL: {(1.0-ion_f)*100:.2F}%", (56, 189, 248), scale=1)
+                _fill_rect(buf, w, h, rx0 + 18, 350, rx0 + 520, 374, (245, 158, 11))
+                _fill_rect(buf, w, h, rx0 + 18, 350, rx0 + 18 + int(502 * ion_f), 374, (56, 189, 248))
+                _draw_text(buf, w, h, rx0 + 18, 392, f"CURRENT {ind_lbl} = {cur_x:.3F}   CROSSING {ind_lbl}* = {stop_v:.3F}", (52, 211, 153), scale=1)
+                _draw_text(buf, w, h, rx0 + 18, 414, f"T = T0 (1 + Z) = {2.72548 * (1.0 + cur_x):.1F} K", (251, 191, 36), scale=2)
+                clk_txt = f"{ind_lbl} = {cur_x:.2F}"
+                _draw_text(buf, w, h, 1244 - len(clk_txt) * 12, 20, clk_txt, (248, 250, 252), scale=2)
+                _fill_rect(buf, w, h, 38, 674, 38 + int(1204 * frac), 680, (56, 189, 248))
+                if not _emit_frame(buf):
+                    break
+        elif rot and rot.get("bodies"):
+            rbodies = rot["bodies"]
+            palette = [(56, 189, 248), (52, 211, 153), (251, 191, 36), (244, 114, 182)]
+            om_pk = max((math.sqrt(o[0]*o[0]+o[1]*o[1]+o[2]*o[2]) for b in rbodies for o in b["omega"]), default=1.0) or 1.0
+            cx_v, cy_v, rad_v = vx + vside // 2, vy + vside // 2, 195
+            # Draw 3D wireframe Poinsot sphere/ellipsoid + legend
+            def _proj3(x3: float, y3: float, z3: float) -> tuple[int, int]:
+                ca, sa = 0.866, 0.500
+                cb, sb = 0.927, 0.375
+                xr = ca * x3 - sa * y3
+                yr = sa * x3 + ca * y3
+                yp = cb * yr - sb * z3
+                zp = sb * yr + cb * z3
+                return (cx_v + int(xr * rad_v), cy_v - int(zp * rad_v - 0.16 * yp * rad_v))
+            for lat in (-0.5, 0.0, 0.5):
+                rr = math.sqrt(max(0.0, 1.0 - lat * lat))
+                prev_e = None
+                for ai in range(65):
+                    th = 2.0 * math.pi * ai / 64.0
+                    pt = _proj3(rr * math.cos(th), rr * math.sin(th), lat)
+                    if prev_e is not None:
+                        _draw_line(static_bg, w, h, prev_e[0], prev_e[1], pt[0], pt[1], (34, 48, 74))
+                    prev_e = pt
+            for lon in (0.0, math.pi * 0.5):
+                prev_e = None
+                for ai in range(65):
+                    th = 2.0 * math.pi * ai / 64.0
+                    pt = _proj3(math.cos(th) * math.cos(lon), math.cos(th) * math.sin(lon), math.sin(th))
+                    if prev_e is not None:
+                        _draw_line(static_bg, w, h, prev_e[0], prev_e[1], pt[0], pt[1], (38, 54, 82))
+                    prev_e = pt
+            for ax_i, (ax_vec, ax_lbl, ax_col) in enumerate((
+                ((1.08, 0.0, 0.0), "E1", (56, 189, 248)),
+                ((0.0, 1.08, 0.0), "E2", (52, 211, 153)),
+                ((0.0, 0.0, 1.08), "E3", (251, 191, 36)),
+            )):
+                p_o = _proj3(0.0, 0.0, 0.0)
+                p_e = _proj3(*ax_vec)
+                _draw_line(static_bg, w, h, p_o[0], p_o[1], p_e[0], p_e[1], (62, 82, 114))
+                _draw_text(static_bg, w, h, p_e[0] + 4, p_e[1] - 4, ax_lbl, ax_col, scale=1)
+            ch_cols = ((56, 189, 248), (52, 211, 153), (251, 191, 36))
+            for ci, cn in enumerate(("WX", "WY", "WZ")):
+                lx_c = rx0 + 300 + ci * 74
+                _fill_rect(static_bg, w, h, lx_c, 87, lx_c + 10, 95, ch_cols[ci])
+                _draw_text(static_bg, w, h, lx_c + 14, 87, cn, (220, 232, 248), scale=1)
+            main_b = rbodies[1] if len(rbodies) >= 2 else rbodies[0]
+            oms_m = main_b["omega"]
+            for k in range(n_total):
+                frac = k / max(1, n_total - 1)
+                buf = bytearray(static_bg)
+                for bi, rb in enumerate(rbodies):
+                    oms = rb["omega"]
+                    idx_r = min(len(oms) - 1, int(round(frac * (len(oms) - 1))))
+                    bcol = palette[bi % len(palette)]
+                    prev_p = None
+                    for j in range(idx_r + 1):
+                        ox_v, oy_v, oz_v = oms[j]
+                        pt = _proj3(ox_v / om_pk, oy_v / om_pk, oz_v / om_pk)
+                        if prev_p is not None:
+                            _draw_line(buf, w, h, prev_p[0], prev_p[1], pt[0], pt[1], bcol)
+                            _draw_line(buf, w, h, prev_p[0] + 1, prev_p[1], pt[0] + 1, pt[1], bcol)
+                        prev_p = pt
+                    if prev_p is not None:
+                        _draw_circle_ring(buf, w, h, prev_p[0], prev_p[1], 8, bcol, thick=2)
+                        _fill_rect(buf, w, h, prev_p[0] - 3, prev_p[1] - 3, prev_p[0] + 4, prev_p[1] + 4, (248, 250, 252))
+                # Draw live rotating body triad for primary body if axes recorded
+                axes_m = main_b.get("axes") or ()
+                if axes_m:
+                    ia = min(len(axes_m) - 1, int(round(frac * (len(axes_m) - 1))))
+                    p_org = _proj3(0.0, 0.0, 0.0)
+                    for ai in range(3):
+                        row = axes_m[ia][ai]
+                        p_tip = _proj3(row[0] * 0.65, row[1] * 0.65, row[2] * 0.65)
+                        _draw_line(buf, w, h, p_org[0], p_org[1], p_tip[0], p_tip[1], ch_cols[ai])
+                # Card 1: 3-channel wx, wy, wz oscilloscope of primary body
+                for ci in range(3):
+                    prev_o = None
+                    for j_o in range(len(oms_m)):
+                        px_o = ox0 + int((j_o / max(1, len(oms_m) - 1)) * (ow - 1))
+                        py_o = oy0 + oh // 2 - int((oms_m[j_o][ci] / om_pk) * (oh * 0.44))
+                        if prev_o is not None:
+                            _draw_line(buf, w, h, prev_o[0], prev_o[1], px_o, py_o, ch_cols[ci])
+                        prev_o = (px_o, py_o)
+                ph_x = ox0 + int(frac * (ow - 1))
+                _fill_rect(buf, w, h, ph_x, oy0, ph_x + 2, oy0 + oh, (248, 250, 252))
+                # Card 2: live |w|, |L|, energy readouts
+                idx_m = min(len(oms_m) - 1, int(round(frac * (len(oms_m) - 1))))
+                om_c = oms_m[idx_m]
+                om_mag = math.sqrt(om_c[0]*om_c[0] + om_c[1]*om_c[1] + om_c[2]*om_c[2])
+                ls_m = main_b.get("L") or ()
+                l_mag = math.sqrt(sum(c*c for c in ls_m[idx_m])) if (ls_m and idx_m < len(ls_m)) else 0.0
+                en_m = main_b.get("energy") or ()
+                e_cur = en_m[idx_m] if (en_m and idx_m < len(en_m)) else 0.0
+                _draw_text(buf, w, h, rx0 + 18, 332, f"|OMEGA| = {om_mag:.4G} RAD/S", (56, 189, 248), scale=1)
+                _fill_rect(buf, w, h, rx0 + 18, 348, rx0 + 520, 364, (24, 34, 54))
+                _fill_rect(buf, w, h, rx0 + 18, 348, rx0 + 18 + int(502 * max(0.02, min(1.0, om_mag / om_pk))), 364, (56, 189, 248))
+                _draw_text(buf, w, h, rx0 + 18, 380, f"W = ({om_c[0]:+.3G}, {om_c[1]:+.3G}, {om_c[2]:+.3G})", (220, 232, 248), scale=1)
+                _draw_text(buf, w, h, rx0 + 18, 404, f"|L| = {l_mag:.5G} KG M^2/S", (52, 211, 153), scale=1)
+                _draw_text(buf, w, h, rx0 + 18, 426, f"ENERGY T = {e_cur:.5G} J", (251, 191, 36), scale=1)
+                t_cur = frac * t_end
+                clk_txt = f"T = {t_cur * 1000.0:.2f} MS" if t_end < 0.5 else f"T = {t_cur:.3f} S"
+                _draw_text(buf, w, h, 1244 - len(clk_txt) * 12, 20, clk_txt, (248, 250, 252), scale=2)
+                _fill_rect(buf, w, h, 38, 674, 38 + int(1204 * frac), 680, (56, 189, 248))
+                if not _emit_frame(buf):
+                    break
+        elif sp and sp.get("left") and sp.get("right"):
+            left_d, right_d = sp["left"], sp["right"]
+            bonds = left_d["bonds"]
+            lpos, rpos = left_d["pos"], right_d["pos"]
+            lstr, rstr = left_d["strain"], right_d["strain"]
+            lke, rke = left_d["ke"], right_d["ke"]
+            lcnt, rcnt = left_d["contacts"], right_d["contacts"]
+            all_x = [pt[0] for fr in (lpos + rpos) for pt in fr]
+            all_y = [pt[1] for fr in (lpos + rpos) for pt in fr]
+            x0_w, x1_w = min(all_x), max(all_x)
+            y0_w, y1_w = min(all_y), max(all_y)
+            span_w = max(x1_w - x0_w, y1_w - y0_w, 0.5)
+            cx_m, cy_m = 0.5 * (x0_w + x1_w), 0.5 * (y0_w + y1_w)
+            panel_w, panel_h = 588, 390
+            sc_m = (min(panel_w, panel_h) - 64) / (1.1 * span_w)
+            ke_pk = max(max(lke), max(rke), 1e-6)
+            # Custom dual-panel backdrop
+            sp_bg = bytearray(bytes((9, 13, 24)) * (w * h))
+            _fill_rect(sp_bg, w, h, 0, 0, w, 58, (15, 22, 38))
+            _fill_rect(sp_bg, w, h, 0, 57, w, 59, (38, 56, 86))
+            _draw_text(sp_bg, w, h, 36, 15, clean_title, (238, 244, 252), scale=2)
+            _draw_text(sp_bg, w, h, 36, 39, "SIDE-BY-SIDE METRIC COMPARISON | EUCLID VS TAXICAB (BEND A1.3)", (96, 185, 248), scale=1)
+            for px0_s, lbl_s, col_s in ((36, left_d["label"], (56, 189, 248)), (656, right_d["label"], (251, 191, 36))):
+                _fill_rect(sp_bg, w, h, px0_s, 78, px0_s + panel_w, 78 + panel_h, (6, 10, 20))
+                _draw_rect_border(sp_bg, w, h, px0_s, 78, px0_s + panel_w, 78 + panel_h, col_s, thick=2)
+                _draw_text(sp_bg, w, h, px0_s + 14, 90, lbl_s, col_s, scale=1)
+            _fill_rect(sp_bg, w, h, 36, 488, 1244, 640, (14, 20, 34))
+            _draw_rect_border(sp_bg, w, h, 36, 488, 1244, 640, (38, 54, 80), thick=1)
+            _draw_text(sp_bg, w, h, 54, 500, "KINETIC ENERGY COMPARISON: EUCLID (CYAN) VS TAXICAB (AMBER)", (148, 197, 253), scale=1)
+            _fill_rect(sp_bg, w, h, 36, 672, 1244, 682, (24, 34, 54))
+            for k in range(n_total):
+                frac = k / max(1, n_total - 1)
+                idx = min(len(lpos) - 1, int(round(frac * (len(lpos) - 1))))
+                idx_r = min(len(rpos) - 1, int(round(frac * (len(rpos) - 1))))
+                buf = bytearray(sp_bg)
+                for px0_s, pts, strs, chits, bcol in (
+                    (36, lpos[idx], lstr[idx], lcnt[idx], (56, 189, 248)),
+                    (656, rpos[idx_r], rstr[idx_r], rcnt[idx_r], (251, 191, 36)),
+                ):
+                    pcx = px0_s + panel_w // 2
+                    pcy = 78 + panel_h // 2
+                    for bi, (ia, ib) in enumerate(bonds):
+                        xa, ya = pcx + int((pts[ia][0] - cx_m) * sc_m), pcy - int((pts[ia][1] - cy_m) * sc_m)
+                        xb, yb = pcx + int((pts[ib][0] - cx_m) * sc_m), pcy - int((pts[ib][1] - cy_m) * sc_m)
+                        st_v = min(1.0, (strs[bi] if bi < len(strs) else 0.0) * 8.0)
+                        lc = (int(90 + 165 * st_v), int(180 - 90 * st_v), int(230 - 170 * st_v))
+                        _draw_line(buf, w, h, xa, ya, xb, yb, lc)
+                    for p_i, pt in enumerate(pts):
+                        xp, yp = pcx + int((pt[0] - cx_m) * sc_m), pcy - int((pt[1] - cy_m) * sc_m)
+                        nc = bcol if p_i < 9 else (244, 114, 182)
+                        _fill_rect(buf, w, h, xp - 4, yp - 4, xp + 5, yp + 5, nc)
+                    _draw_text(buf, w, h, px0_s + 14, 446, f"CONTACTS: {chits}", (52, 211, 153) if chits else (148, 164, 188), scale=1)
+                # Bottom kinetic energy curves
+                ex0, ey0, ew, eh = 54, 524, 1170, 96
+                prev_l, prev_r = None, None
+                for j_k in range(len(lke)):
+                    px_k = ex0 + int((j_k / max(1, len(lke) - 1)) * (ew - 1))
+                    py_l = ey0 + eh - 6 - int((lke[j_k] / ke_pk) * (eh - 12))
+                    py_r = ey0 + eh - 6 - int((rke[min(j_k, len(rke) - 1)] / ke_pk) * (eh - 12))
+                    if prev_l is not None:
+                        _draw_line(buf, w, h, prev_l[0], prev_l[1], px_k, py_l, (56, 189, 248))
+                        _draw_line(buf, w, h, prev_r[0], prev_r[1], px_k, py_r, (251, 191, 36))
+                    prev_l, prev_r = (px_k, py_l), (px_k, py_r)
+                ph_x = ex0 + int(frac * (ew - 1))
+                _fill_rect(buf, w, h, ph_x, ey0, ph_x + 2, ey0 + eh, (248, 250, 252))
+                t_cur = frac * t_end
+                clk_txt = f"T = {t_cur:.3F} S"
+                _draw_text(buf, w, h, 1244 - len(clk_txt) * 12, 20, clk_txt, (248, 250, 252), scale=2)
+                _fill_rect(buf, w, h, 38, 674, 38 + int(1204 * frac), 680, (56, 189, 248))
+                if not _emit_frame(buf):
+                    break
         else:
             # 1D multi-component field (with optional coupled bodies) or multi-body orbital HD renderer
             palette = [(56, 189, 248), (251, 191, 36), (244, 114, 182), (52, 211, 153), (167, 139, 250)]
@@ -1560,15 +2573,40 @@ def _render_hd_dashboard_mp4(
                 b_coord_max = max((abs(v) for b in bodies for pt in series.get(b, ()) for v in pt), default=1.0) or 1.0
                 for k in range(n_total):
                     frac = k / max(1, n_total - 1)
-                    idx = min(nt, int(round(frac * nt)))
+                    pos_o = frac * nt
+                    idx = int(pos_o)
+                    idx1 = min(nt, idx + 1)
+                    a_o = pos_o - idx
                     buf = bytearray(static_bg)
                     for bi, b in enumerate(bodies):
                         col = palette[bi % len(palette)]
                         pts = series.get(b, ())
                         prev_pt = None
+                        pts3 = series3.get(b) if (series3 and b in series3) else None
                         for j in range(min(idx + 1, len(pts))):
-                            px_b = vx + vside // 2 + int((pts[j][0] - cx_w) * sc)
-                            py_b = vy + vside // 2 - int((pts[j][1] - cy_w) * sc)
+                            if pts3 is not None and j < len(pts3):
+                                p3 = pts3[j]
+                                px_b = vx + vside // 2 + int((p3[0] + 0.45 * p3[2] - cx_w) * sc * 0.72)
+                                py_b = vy + vside // 2 - int((p3[1] + 0.55 * p3[2] - cy_w) * sc * 0.72)
+                            else:
+                                px_b = vx + vside // 2 + int((pts[j][0] - cx_w) * sc)
+                                py_b = vy + vside // 2 - int((pts[j][1] - cy_w) * sc)
+                            if prev_pt is not None:
+                                _draw_line(buf, w, h, prev_pt[0], prev_pt[1], px_b, py_b, col)
+                                _draw_line(buf, w, h, prev_pt[0] + 1, prev_pt[1], px_b + 1, py_b, col)
+                            prev_pt = (px_b, py_b)
+                        if pts and idx < len(pts) and idx1 < len(pts) and a_o > 1e-6:
+                            if pts3 is not None and idx < len(pts3) and idx1 < len(pts3):
+                                ix3 = pts3[idx][0] * (1.0 - a_o) + pts3[idx1][0] * a_o
+                                iy3 = pts3[idx][1] * (1.0 - a_o) + pts3[idx1][1] * a_o
+                                iz3 = pts3[idx][2] * (1.0 - a_o) + pts3[idx1][2] * a_o
+                                px_b = vx + vside // 2 + int((ix3 + 0.45 * iz3 - cx_w) * sc * 0.72)
+                                py_b = vy + vside // 2 - int((iy3 + 0.55 * iz3 - cy_w) * sc * 0.72)
+                            else:
+                                ix_p = pts[idx][0] * (1.0 - a_o) + pts[idx1][0] * a_o
+                                iy_p = pts[idx][1] * (1.0 - a_o) + pts[idx1][1] * a_o
+                                px_b = vx + vside // 2 + int((ix_p - cx_w) * sc)
+                                py_b = vy + vside // 2 - int((iy_p - cy_w) * sc)
                             if prev_pt is not None:
                                 _draw_line(buf, w, h, prev_pt[0], prev_pt[1], px_b, py_b, col)
                                 _draw_line(buf, w, h, prev_pt[0] + 1, prev_pt[1], px_b + 1, py_b, col)
@@ -1606,7 +2644,7 @@ def _render_hd_dashboard_mp4(
 
         proc.stdin.close()
         proc.stdin = None
-        _out, err = proc.communicate(timeout=120)
+        _out, err = proc.communicate(timeout=max(120, n_total // 2))
     except Exception as exc:  # noqa: BLE001
         try:
             proc.kill()
@@ -1615,7 +2653,7 @@ def _render_hd_dashboard_mp4(
         return False, f"HD MP4 render failed: {exc}"
     if proc.returncode == 0 and out_mp4.is_file() and out_mp4.stat().st_size > 0:
         tag = " + audio" if has_audio else ""
-        return True, f"rendered {out_mp4.name} ({out_mp4.stat().st_size} bytes, native 1280x720 HD{tag})"
+        return True, f"rendered {out_mp4.name} ({out_mp4.stat().st_size} bytes, native 1280x720 HD, {n_total} frames{tag})"
     tail = (err.decode("utf-8", errors="replace") if err else "").strip().splitlines()
     return False, f"ffmpeg failed: {tail[-1] if tail else proc.returncode}"
 
@@ -1629,6 +2667,8 @@ def _render_standalone_mp4(
     wav_path: Path | None = None,
     title: str = "SIMULATION",
     answers: list[dict[str, Any]] | None = None,
+    target_duration_s: float | None = None,
+    max_frames: int = 120,
 ) -> tuple[bool, str]:
     """Pure-Python RGB24 -> ffmpeg H.264 renderer (native 1280x720 HD dashboard when size >= 960x540)."""
     try:
@@ -1638,7 +2678,14 @@ def _render_standalone_mp4(
         out_w, out_h = 1280, 720
     if out_w >= 960 and out_h >= 540:
         return _render_hd_dashboard_mp4(
-            frames_payload, out_mp4, fps=fps, wav_path=wav_path, title=title, answers=answers
+            frames_payload,
+            out_mp4,
+            fps=fps,
+            wav_path=wav_path,
+            title=title,
+            answers=answers,
+            target_duration_s=target_duration_s,
+            max_frames=max_frames,
         )
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
@@ -1658,16 +2705,58 @@ def _render_standalone_mp4(
 
     if fem and fem.get("frames"):
         raw_frames = fem["frames"]
-        n_total = max(72, len(raw_frames))
+        n_total = _resolve_render_frame_count(
+            len(raw_frames),
+            fps_use,
+            target_duration_s=target_duration_s,
+            max_frames=max(max_frames, len(raw_frames)),
+            double_if_short=False,
+        )
     elif fa and fa.get("frames"):
         raw_frames = fa["frames"]
-        n_total = max(72, min(120, len(raw_frames) * 2 if len(raw_frames) < 48 else len(raw_frames)))
+        n_total = _resolve_render_frame_count(
+            len(raw_frames), fps_use, target_duration_s=target_duration_s, max_frames=max_frames
+        )
     elif ba and ba.get("bloch"):
-        n_total = max(72, min(120, len(ba["bloch"])))
+        n_total = _resolve_render_frame_count(
+            len(ba["bloch"]),
+            fps_use,
+            target_duration_s=target_duration_s,
+            max_frames=max_frames,
+            double_if_short=False,
+        )
     elif br and br.get("frames"):
-        n_total = max(72, min(120, len(br["frames"])))
+        n_total = _resolve_render_frame_count(
+            len(br["frames"]),
+            fps_use,
+            target_duration_s=target_duration_s,
+            max_frames=max_frames,
+            double_if_short=False,
+        )
+    elif (frames_payload.get("gauge_anim") or {}).get("plaquettes"):
+        n_total = _resolve_render_frame_count(
+            len(frames_payload["gauge_anim"]["plaquettes"]), fps_use, target_duration_s=target_duration_s, max_frames=max_frames, double_if_short=False
+        )
+    elif (frames_payload.get("eq_anim") or {}).get("values"):
+        n_total = _resolve_render_frame_count(
+            max(48, len(frames_payload["eq_anim"]["values"])), fps_use, target_duration_s=target_duration_s, max_frames=max_frames, double_if_short=False
+        )
+    elif (frames_payload.get("rotation_anim") or {}).get("bodies"):
+        n_total = _resolve_render_frame_count(
+            len(frames_payload["rotation_anim"]["bodies"][0].get("times") or [0.0, 1.0]), fps_use, target_duration_s=target_duration_s, max_frames=max_frames, double_if_short=False
+        )
+    elif (frames_payload.get("split_anim") or {}).get("left"):
+        n_total = _resolve_render_frame_count(
+            len(frames_payload["split_anim"]["left"].get("times") or [0.0, 1.0]), fps_use, target_duration_s=target_duration_s, max_frames=max_frames, double_if_short=False
+        )
     elif bodies and times:
-        n_total = max(72, min(120, len(times)))
+        n_total = _resolve_render_frame_count(
+            len(times),
+            fps_use,
+            target_duration_s=target_duration_s,
+            max_frames=max_frames,
+            double_if_short=False,
+        )
     else:
         return False, "no renderable trajectory or field frames found"
 
@@ -2512,6 +3601,8 @@ def solve_and_bundle(
     fps: int = 30,
     size: str = "1280x720",
     max_frames: int = 360,
+    target_duration_s: float | None = None,
+    video_max_frames: int = 120,
     verbose: bool = True,
 ) -> dict[str, Any]:
     """Compile, solve, and export a unified verbose-by-default output bundle for a `.scene` program."""
@@ -2532,11 +3623,20 @@ def solve_and_bundle(
     ran_scene: Any = None
     wav_path: Path | None = None
     ran_obj: Any = None
+    split_data: dict[str, Any] | None = None
+    extract_max = (
+        max(int(max_frames), int(round(float(target_duration_s) * max(12, min(30, int(fps))))))
+        if (target_duration_s is not None and float(target_duration_s) > 0.0)
+        else int(max_frames)
+    )
     if run_res.ok and checked_full.form is not None:
         ran_obj = lang_run.run(checked_full.form, scene_factory=phase_diagram.figure_scene)
         if ran_obj.ok and getattr(ran_obj, "scene", None) is not None:
             ran_scene = ran_obj.scene
-            frames = _extract_from_reference(ran_obj, max_frames=max_frames)
+            frames = _extract_from_reference(ran_obj, max_frames=extract_max)
+            split_data = None
+            if not frames:
+                frames, split_data = _extract_extra_frames(ran_obj, checked_full.form, folder, max_frames=extract_max)
             wav_path = audio_mod.export_scene_microphone_wav(ran_scene, out / "microphone.wav", duration=2.0)
 
     phase_res = phase_svg(source, file=file, folder=folder, pre_checked=checked_full, pre_ran=ran_obj)
@@ -2564,12 +3664,20 @@ def solve_and_bundle(
     phase_path = out / "phase.svg"
     phase_path.write_text(phase_res["svg"], encoding="utf-8")
 
+    # phase_analytics.json (quantitative canonical/PCA analytics)
+    phase_analytics_path = out / "phase_analytics.json"
+    phase_analytics_payload = phase_res.get("analytics") or {"ok": False, "panels": []}
+    phase_analytics_path.write_text(
+        json.dumps(phase_analytics_payload, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
     # trajectory.csv (ALWAYS written)
     csv_path = out / "trajectory.csv"
     n_rows = _write_trajectory_csv(frames, csv_path)
 
     # video_input.json (ALWAYS written — exact data used by player & video renderer)
-    frames_payload = _frames_to_js_payload(frames, scene=ran_scene)
+    frames_payload = _frames_to_js_payload(frames, scene=ran_scene, split_data=split_data)
     film_meta: dict[str, Any] = {
         "title": stem,
         "file": file,
@@ -2602,7 +3710,7 @@ def solve_and_bundle(
                 sys.executable,
                 str(repo_world_cli),
                 "render",
-                str(src_path),
+                str(Path(file)) if (file and Path(file).is_file()) else str(src_path),
                 "--out",
                 str(out),
                 "--fps",
@@ -2614,10 +3722,13 @@ def solve_and_bundle(
                 cmd.append("--audio")
             env = dict(os.environ)
             env["PE_INSIDE_SOLVE_AND_BUNDLE"] = "1"
-            proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
-            if proc.returncode == 0 and existing_mp4.is_file():
-                film_path = existing_mp4
-                video_note = f"rendered {existing_mp4.name} ({existing_mp4.stat().st_size} bytes)"
+            try:
+                proc = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=45)
+                if proc.returncode == 0 and existing_mp4.is_file():
+                    film_path = existing_mp4
+                    video_note = f"rendered {existing_mp4.name} ({existing_mp4.stat().st_size} bytes)"
+            except subprocess.TimeoutExpired:
+                pass
         if film_path is None:
             ok_mp4, note_mp4 = _render_standalone_mp4(
                 frames_payload,
@@ -2629,6 +3740,8 @@ def solve_and_bundle(
                 ),
                 title=stem,
                 answers=list(run_res.answers or []),
+                target_duration_s=target_duration_s,
+                max_frames=video_max_frames,
             )
             if ok_mp4 and existing_mp4.is_file():
                 film_path = existing_mp4
@@ -2648,6 +3761,7 @@ def solve_and_bundle(
         "trajectory_csv": str(csv_path),
         "video_input_json": str(video_input_path),
         "phase_svg": str(phase_path),
+        "phase_analytics_json": str(phase_analytics_path),
         "player_html": str(out / "player.html"),
         "manifest_json": str(out / "manifest.json"),
         "readme_md": str(out / "README.md"),
@@ -2732,6 +3846,7 @@ def solve_and_bundle(
     readme_lines.extend([
         "- `08_solution.json` / `solution.json`: solved answers, watches, evidence, conservation, diagnostics",
         "- `phase.svg`: mandatory directed phase-space diagram (or diagnostic fault diagram)",
+        "- `phase_analytics.json`: quantitative phase-space analytics (canonical/principal modes, fixed-point Jacobian stability, Poincare section, Lyapunov exponent, symplectic action integral, dominant FFT frequencies)",
         "- `trajectory.csv`: sampled time-series table",
         "- `video_input.json`: exact sampled frames and film metadata used to create video and player",
         "- `player.html`: zero-server interactive Canvas player, phase portrait, stage inspector, and WebM recorder",

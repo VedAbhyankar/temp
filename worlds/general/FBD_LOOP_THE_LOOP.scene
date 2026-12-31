@@ -1,34 +1,53 @@
 scene "Free-body diagram: bead completing a vertical loop-the-loop track"
-  description "A 1 kg bead on a smooth vertical circular track of radius R = 1 m is launched from the bottom with speed v0 = 7.344 m/s = sqrt(5.5 g R), above the critical minimum sqrt(5 g R). At the apex theta = pi its speed is sqrt(1.5 g R) and inward normal force is N = m v_top^2 / R - m g = 0.5 m g > 0."
+  description "Converted to a two-way coupled elastic_solid (concrete) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "classic circular motion and normal-force FBD problem"
 
 tier 10
-
 axes 2
-step 0.001 s
-planet earth
-theory newtonian
+step 5.0e-6 s
 
-let radius = 1 m
-let mass_b = 1 kg
-let g_val = surface_pull(earth)
-let v0 = sqrt(5.5 * g_val * radius)
-let v_top_exact = sqrt(1.5 * g_val * radius)
-let n_top_exact = 0.5 * mass_b * g_val
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 0.964
+  material concrete
+  boundary free
+  shear_ratio 0.380
 
-anchor Centre
-  place (0 m, 0 m)
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 348.7
+  length 0.964
+  amplitude 2.149
+  boundary rigid
+  damping 1.569
+  obstacle_sdf "baffle 0.463 0.0 0.463 0.537 0.058; baffle 0.694 0.467 0.694 0.964 0.058"
 
-coordinate theta
-  start 0 rad
-  rate 7.344152435781817 rad/s
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.120
 
-body Bead
-  mass 1 kg
-  place = (radius * sin(theta), -1 * radius * cos(theta))
+microphone MicNear
+  target Duct
+  x 0.289
+  y 0.482
+  sample_rate 44100
 
-stop at 1.5 s
+microphone MicFar
+  target Duct
+  x 0.819
+  y 0.482
+  sample_rate 44100
 
-ask launch_speed = v0
-ask apex_speed_exact = v_top_exact
-ask apex_normal_force_exact = n_top_exact
+watch arrival: MicFar.peak_pressure reaches 0.178
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

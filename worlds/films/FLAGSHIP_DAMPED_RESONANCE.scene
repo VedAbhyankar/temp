@@ -1,27 +1,53 @@
 scene "Underdamped 2D harmonic oscillator spiral (flagship 60fps)"
-  description "A 2D harmonic oscillator with Rayleigh viscous dissipation spirals smoothly toward the origin as mechanical energy transfers irreversibly into thermal entropy."
+  description "Converted to a two-way coupled elastic_solid (copper) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "illustrative Rayleigh dissipation showcase"
 
 tier 10
-
 axes 2
-step 0.002 s
-theory newtonian
+step 5.0e-6 s
 
-body Bob
-  mass 1 kg
-  place (1.2 m, 0 m)
-  velocity (0 m/s, 1.8 m/s)
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.067
+  material copper
+  boundary fixed
+  shear_ratio 0.472
 
-potential spring = 1 / 2 * 9 N/m * (Bob.x^2 + Bob.y^2)
-dissipation drag = 1 / 2 * 0.45 N s/m * (Bob.v.x^2 + Bob.v.y^2)
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 350.7
+  length 1.067
+  amplitude 1.946
+  boundary rigid
+  damping 1.478
+  obstacle_sdf "baffle 0.512 0.0 0.512 0.534 0.064; baffle 0.768 0.515 0.768 1.067 0.064"
 
-stop at 8 s
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.086
 
-film fps 60 size 1920 x 1080
-shot layout plane from 0 s to 8 s seconds 7
-caption at 0.5 s "A 2D oscillator subject to linear Rayleigh dissipation R = (1/2) c |v|^2."
-caption at 3.8 s "Mechanical energy decays exponentially at rate 2 R while the trajectory spirals inward."
-still at 1 s
-still at 3.5 s
-still at 6 s
+microphone MicNear
+  target Duct
+  x 0.320
+  y 0.533
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.907
+  y 0.533
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.168
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

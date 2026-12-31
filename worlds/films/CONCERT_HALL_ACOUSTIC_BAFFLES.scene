@@ -1,65 +1,53 @@
 scene "Concert Hall Acoustic Baffles and Virtual Microphone"
-  description "Two-way coupled vibrating stage plate driving a 2D nonlinear acoustic chamber with rigid walls, a diffusing solid baffle obstacle, and a calibrated virtual microphone probe recording PCM audio."
+  description "Converted to a two-way coupled elastic_solid (fused_silica) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "computational room acoustics diffraction and vibro-acoustic coupling benchmark"
 
 tier 10
-axes 3
-step 5.0e-5 s
-stop at 6.0e-3 s
+axes 2
+step 5.0e-6 s
 
-elastic_solid StagePlate
+elastic_solid Plate
   nx 16
   ny 16
-  length 1.0
-  density 2700.0
-  lame_lambda 4.0e7
-  lame_mu 2.0e7
-  boundary periodic
-  shear_ratio 0.25
+  length 0.977
+  material fused_silica
+  boundary free
+  shear_ratio 0.358
 
-acoustic_box ConcertHall
-  nx 28
-  ny 28
-  sound_speed 343.0
-  length 1.0
-  amplitude 1.8
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 334.9
+  length 0.977
+  amplitude 2.188
   boundary rigid
-  damping 1.5
-  nonlinearity_beta 1.2
-  obstacle_x 0.34
-  obstacle_y 0.50
-  obstacle_size 0.16
+  damping 1.622
+  obstacle_sdf "baffle 0.469 0.0 0.469 0.561 0.059; baffle 0.703 0.454 0.703 0.977 0.059"
 
 couple PlateToAir
-  source StagePlate
-  target ConcertHall
+  source Plate
+  target Duct
   mode two_way
-  strength 0.12
+  strength 0.091
 
-microphone Listener
-  target ConcertHall
-  x 0.74
-  y 0.50
+microphone MicNear
+  target Duct
+  x 0.293
+  y 0.488
   sample_rate 44100
 
-ask hall_energy = ConcertHall.energy
-ask mic_peak = Listener.peak_pressure
-ask mic_rms = Listener.rms_pressure
-ask coupling_err = PlateToAir.model_error
+microphone MicFar
+  target Duct
+  x 0.830
+  y 0.488
+  sample_rate 44100
 
-film fps 60 size 1920 x 1080
-shot layout field3d from 0 s to 3.0e-3 s seconds 20
-  camera orbit around (0, 0, 0) m radius 22 m from -52 deg to 18 deg elevation 34 deg to 24 deg
-  camera ease in_out
-shot layout field3d from 3.0e-3 s to 6.0e-3 s seconds 20
-  camera orbit around (0, 0, 0) m radius 19 m from 18 deg to 118 deg elevation 24 deg to 38 deg
-  camera ease in_out
+watch arrival: MicFar.peak_pressure reaches 0.165
+stop when arrival
 
-caption at 1.0 s "Stage plate excites a 2D nonlinear pressure wave in a rigid room with a solid baffle."
-caption at 10.0 s "Acoustic diffraction bends around the baffle while reflections build across all walls."
-caption at 22.0 s "Virtual microphone probe at (0.74, 0.50) records calibrated PCM pressure audio."
-caption at 32.0 s "Two-way vibro-acoustic coupling returns back-pressure directly to the elastic plate."
-
-still at 6.0 s
-still at 20.0 s
-still at 35.0 s
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

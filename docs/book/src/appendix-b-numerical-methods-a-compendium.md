@@ -447,6 +447,157 @@ When combined in quadrature with parameter uncertainty u_input and experimental 
 Automated three-level refinement, observed-order extraction {{ref:eq:observed-order}}, Roache GCI {{ref:eq:gci}}, energy/invariant drift checks, differential Python-vs-C/GPU parity checks, and standalone HTML/JSON V&V certificate generation live in `simulation/api/engineering.py` (`certify_scene`, `benchmark_solvers(vv20=True)`, `compare_python_vs_c`); pure-Python unstructured Delaunay P1 finite elements live in `simulation/solvers/fem2d.py` (`DelaunayMesh2D`, `FEMSolver2D`, `fem_domain`), and GPU/cluster emitters (Metal, CUDA, MPI) live in `simulation/language/codegen/pde_gpu_emitter.py`.
 :::
 
+## Shared-BVH blind contact and two-way field coupling {#sec:blind-contact}
+
+Heterogeneous multi-physics scenes combine deformable cloth sheets, tetrahedral solids, rigid CAD or sculpted obstacles, discrete mass-spring lattices, and continuum acoustic wave fields in one shared three-dimensional coordinate space. Entities store zero hardcoded obstacle target lists. At each substep, internal mechanics advance independently, and a single global bounding-volume hierarchy (`AABBTree` with leaf size 4) is rebuilt over live triangles and entity bounding boxes.
+
+Broad-phase discovery collects overlapping entity bounding-box pairs padded by twice the maximum contact radius plus 10⁻³ m. Narrow-phase discovery performs sphere-tree queries against the shared hierarchy and evaluates either closest-point barycentric projections onto triangles or signed-distance values with finite-difference surface normals. For a vertex with inverse mass w_p meeting a triangle with barycentric weights (u, v, w) and nodal inverse masses (w_a, w_b, w_c) at separation d below r_eff = r_src + r_dst, the penetration p_pen = r_eff − d is projected along the contact normal 𝐧 weighted by the effective compliance denominator:
+
+D = w_p + w_a u² + w_b v² + w_c w²,  s_corr = p_pen / D.
+
+For approaching motion (relative normal speed v_n < 0), two-way impulse exchange applies normal restitution j_n = −(1 + e) v_n / D with e = min(e_src, e_dst) and Coulomb tangential friction clamped at |j_t| ≤ μ j_n with μ = ½(μ_src + μ_dst), logging every discovered contact with its timestamp, source and target names, point, normal, impulse, and penetration.
+
+A spatial coupler links discrete mechanics and continuum acoustics in both directions through a normalized Gaussian kernel exp(−|Δ𝐱|² / (2 σ²)) truncated at reach 3 σ. Forward coupling deposits contact impulses and discrete lattice or deformable-surface velocities as smooth pressure pulses before advancing the acoustic FDTD grid with CFL-safe substepping. Backward coupling samples central-difference pressure gradients −∇p at discrete vertices to apply back-reaction accelerations, and tracks the live L² velocity discrepancy against the acoustic impedance Z = ρ₀ c₀.
+
+::: sim
+The shared-BVH blind-contact architecture lives in `simulation/solvers/unified_world.py`: `WorldSpatialIndex`, `UnifiedWorld`, `DiscreteContinuumCoupler`, `ContactEvent`, `WorldEntity`, `ClothEntity`, `TetEntity`, `CADSolidEntity`, `DiscreteLatticeEntity`, and `ContinuumAcousticEntity`. Verified in `tests/test_unified_world.py`: swapping unknown CAD/sculpted obstacles under the exact same blind cloth produces distinct discovered targets, contact times, and contact points with zero obstacle lists attached to the cloth mesh.
+:::
+
+## Three-dimensional turbulent and compressible reacting flows {#sec:cfd-3d}
+
+### Staggered-MAC incompressible Navier–Stokes
+
+Three-dimensional incompressible flow evolves velocity 𝐮 = (u, v, w) and kinematic pressure p on a uniform Cartesian staggered Marker-and-Cell (MAC) grid over [0, L_x] × [0, L_y] × [0, L_z]:
+
+∂𝐮/∂t + (𝐮 · ∇)𝐮 = −(1/ρ) ∇p + ∇ · ((ν + ν_t)(∇𝐮 + ∇𝐮ᵀ)) + 𝐟,  ∇ · 𝐮 = 0.
+
+Chorin projection enforces incompressibility by solving the symmetric positive (semi-)definite 3D discrete negative Laplacian for pressure using either Jacobi-preconditioned conjugate gradient (PCG) or Red-Black Gauss–Seidel (RBGS) on periodic, lid-driven cavity, and parabolic-inflow channel domains supporting arbitrary 3D solid obstacle masks.
+
+Two turbulence closures augment molecular kinematic viscosity ν with an eddy viscosity ν_t:
+
+- Smagorinsky large-eddy simulation (LES) uses default constant C_s = 0.17, filter scale Δ, Van Driest near-wall damping with A⁺ = 26.0, and Launder–Spalding log-law wall shear evaluation (κ = 0.41, B = 5.2).
+- Menter's k–ω shear stress transport (SST) model carries standard closure constants β* = 0.09, a₁ = 0.31, σ_{k1} = 0.85, σ_{k2} = 1.0, σ_{ω1} = 0.5, σ_{ω2} = 0.856, β₁ = 0.075, and β₂ = 0.0828. Bounded blending functions F₁, F₂ ∈ [0, 1] transition between near-wall k–ω and free-stream k–ε regimes with ν_t = a₁ k / max(a₁ ω, |S| F₂), enforcing positive floors k ≥ 10⁻¹², ω ≥ 10⁻⁶, and cross-diffusion floor CD_{kω} ≥ 10⁻¹⁰.
+
+Vorticity magnitude, Q-criterion, wall shear stress dictionaries, and ParaView XML `.vtu` hexahedral exports expose coherent 3D structures. On a 6 × 6 × 6 laminar lid-driven cavity (ν = 0.05, 15 steps at Δt = 0.01), PCG maintains max|∇ · 𝐮| < 10⁻⁹, RBGS maintains max|∇ · 𝐮| < 10⁻⁸, and the two velocity fields agree to below 10⁻⁷.
+
+### Unsplit 3D HLLC MUSCL–Hancock compressible reacting flow
+
+Compressible multi-species Euler and Navier–Stokes dynamics advance conserved cell averages (ρ, ρ u, ρ v, ρ w, E, ρ Y) with total energy E = p/(γ − 1) + ½ ρ (u² + v² + w²) + ρ q (1 − Y), where Y tracks reaction progress and q is the heat release per unit mass. Spatial reconstruction applies unsplit 3D MUSCL–Hancock total-variation-diminishing slopes limited by the Van Leer limiter. Interface fluxes are evaluated in local (normal, t₁, t₂) coordinates by the 3D HLLC approximate Riemann solver using pressure-based wave-speed estimates (s_L, s_*, s_R). Viscous runs add Sutherland dynamic viscosity, Fourier heat conduction, and Fickian species diffusion. Exothermic finite-rate Arrhenius kinetics advance via symmetric Strang splitting: a half-step chemistry update (0.5 Δt), a full hydrodynamic update (Δt), and a closing half-step chemistry update (0.5 Δt).
+
+Verified checks on the 3D reacting solver confirm planar Sod shock tube accuracy on an 80 × 3 × 3 grid at t = 0.15 (CFL = 0.3) with density L¹ error below 0.025 and transverse velocity and density variation below 10⁻¹⁴. A 10 × 10 × 10 spherical reacting blast at t = 0.08 (CFL = 0.25) conserves mass, total energy, and octant symmetry to relative error below 10⁻¹².
+
+::: sim
+Pure-Python 3D CFD solvers live in `simulation/solvers/fluid_projection_3d.py` (`FluidProjection3D`, `TURBULENCE_MODELS_3D`) and `simulation/solvers/compressible_reacting_3d.py` (`CompressibleReacting3D`, `hllc_flux_3d`, `sod_shock_3d`, `sod_l1_error_3d`, `reacting_blast_3d`), with turbulence constants shared from `simulation/solvers/fluid_projection.py`. Standalone ISO C99 + OpenMP emitters and drivers live in `simulation/language/codegen/cfd_3d_c_emitter.py`. Verification tests live in `tests/test_cfd_3d.py`.
+:::
+
+## Three-dimensional unstructured P1 tetrahedral elasticity {#sec:elasticity-fem3d}
+
+Linear isotropic Navier–Cauchy elasticity is discretized on unstructured positive-volume tetrahedral meshes (`AdaptiveTetMesh3D`) with three displacement degrees of freedom per node. Young's modulus E > 0 and Poisson's ratio ν ∈ (−1, 0.5) convert to Lamé parameters via μ = E / (2(1 + ν)) and λ = E ν / ((1 + ν)(1 − 2ν)), forming the symmetric 6 × 6 Voigt constitutive matrix D in ordering [xx, yy, zz, yz, xz, xy] with diagonal entries (λ + 2μ, λ + 2μ, λ + 2μ, μ, μ, μ) and off-diagonal normal couplings λ.
+
+On each tetrahedron of volume V_e, the four linear P1 shape-function gradients define the constant 6 × 12 strain-displacement matrix B and the exact symmetric 12 × 12 element stiffness matrix:
+
+K_e = V_e Bᵀ D B.
+
+Global assembly fills a compressed sparse row matrix (`SparseCSR`). Neumann surface tractions integrate over boundary triangles using 3-point symmetric Gauss quadrature (exact through degree 2), and prescribed Dirichlet displacements apply through symmetric static elimination so the reduced system stays symmetric positive definite. Three linear solvers operate on the reduced system: Jacobi-preconditioned conjugate gradient (with true-residual verification), skyline sparse Cholesky factorization, and Ruge–Stüben algebraic multigrid (`RugeStubenAMG`). Post-processing computes per-tetrahedron Voigt strain, 3 × 3 Cauchy stress tensors, elastic strain energy, and von Mises equivalent stress:
+
+σ_vM = √(½[(σ_{xx} − σ_{yy})² + (σ_{yy} − σ_{zz})² + (σ_{zz} − σ_{xx})²] + 3(τ_{yz}² + τ_{xz}² + τ_{xy}²)).
+
+Linear P1 tetrahedra represent constant strain inside each element, which introduces parasitic shear energy during bending (shear locking). On an end-loaded 3D cantilever beam (L = 2.0, width 0.5, height 0.5, E = 7.0 × 10¹⁰, ν = 0.3), the mean tip deflection therefore converges monotonically from below toward Euler–Bernoulli and Timoshenko beam theory as subdivisions refine from (8, 3, 3) to (16, 4, 4), reaching under 22 % discrepancy against Euler–Bernoulli and under 25 % against Timoshenko on the finer grid. On a unit-cube uniaxial tension patch test, PCG and sparse Cholesky reproduce exact analytical displacements, stresses, von Mises stress, and strain energy to relative error below 10⁻¹¹, while Ruge–Stüben AMG matches below 10⁻¹⁰. On a perforated mounting flange carved from a signed-distance function, the solver captures a stress concentration factor above 1.5 and exports ParaView `.vtu` displacement and stress fields.
+
+::: sim
+The 3D P1 elasticity solver lives in `simulation/solvers/elasticity_fem3d.py` (`ElasticityFEM3D`, `ElasticityResult3D`, `lame_from_young_poisson`, `young_poisson_from_lame`, `isotropic_constitutive_matrix`, `element_strain_displacement`, `element_stiffness_matrix`, `jacobi_pcg_solve`, `von_mises_stress`, `emit_elasticity_fem3d_c99`, `compile_and_run_elasticity_c99`). Sparse CSR and multigrid solvers live in `simulation/solvers/sparse_solvers.py` (`SparseCSR`, `RugeStubenAMG`, `sparse_cholesky_solve`). Tests live in `tests/test_elasticity_fem3d.py`.
+:::
+
+## Precondition/postcondition dependency-DAG parallelism {#sec:parallel-dag}
+
+Each solver or scene term declares a static footprint (`TermIO`) comprising its resource read set, write set, lifted-assumption bend set, estimated cost, and barrier flag. Dependency analysis emits four directed hazard edge kinds between terms in program order:
+
+- RAW (read after write): a later term reads a resource written by an earlier term;
+- WAR (write after read): a later term overwrites or bends a resource read since the prior write;
+- WAW (write after write): two terms write or bend the same resource;
+- BARRIER: explicit synchronization boundaries inserted at couplings, stop-condition watches, and mid-run bends.
+
+Topological sorting partitions conflict-free terms into ordered waves, each carrying a deterministic `reduction_order`, backend hint (`serial`, `serial_barrier`, `openmp`, `mpi`, or `mpi_openmp`), total work, critical-path cost, and work-span speedup bound.
+
+To keep concurrent execution isolated under assumption lifting (A0.49), the active enforcement ledger stack is stored as an immutable tuple inside a Python `ContextVar` (`RegimeSnapshot`). Executing a wave runs every term inside a fresh `contextvars.copy_context()` seeded with `snapshot_regime()` and restored via `restore_regime()`, ensuring lifted or bent rules inside one term stay isolated from sibling terms, subsequent waves, and the caller.
+
+Two compiled or multi-process backends preserve fixed deterministic reduction order:
+
+- A standalone ISO C99 + OpenMP DAG emitter places independent terms in parallel waves inside `#pragma omp parallel sections`, accelerates inner term loops with `#pragma omp parallel for schedule(static) reduction(+:...)`, inserts `#pragma omp flush` barriers between waves, and sums wave outputs strictly in `reduction_order`.
+- Coarse independent waves execute across spawned `ProcessPoolExecutor` worker processes, packing and unpacking immutable `RegimeSnapshot` tuples across process boundaries while keeping core solver modules single-threaded.
+
+::: sim
+Dependency analysis and context-isolated execution live in `simulation/language/analysis/parallel_dag.py` (`TermIO`, `DependencyEdge`, `ParallelWave`, `ParallelPlan`, `ParallelExecutionResult`, `analyze_term_dependencies`, `analyze_scene_parallelism`, `execute_parallel_plan`). The C99 + OpenMP DAG emitter lives in `simulation/language/codegen/parallel_dag_c_emitter.py` (`emit_parallel_dag_openmp_c99`, `compile_and_run_openmp_dag`). `ContextVar` regime snapshots live in `mathematics/core/enforcement.py` (`RegimeSnapshot`, `snapshot_regime`, `restore_regime`, `using_regime`). Process-pool coarse-wave and sweep helpers live in `physics_engine/parallel.py` (`execute_coarse_waves_mp`, `parallel_sweep_scenes`).
+:::
+
+## Quantitative phase-space diagnostics {#sec:phase-analytics}
+
+General dynamical trajectories (t_k, 𝐪_k, 𝐩_k) across arbitrary numbers of degrees of freedom admit a standard library suite of phase-space diagnostics:
+
+1. Canonical principal-mode projection. Exact symmetric Jacobi eigendecomposition (`jacobi_symmetric_eigen`) diagonalizes the configuration covariance matrix (or momentum covariance if configuration trace is zero). Applying the same orthogonal eigenvector basis V to both centered 𝐪 and centered 𝐩 produces principal coordinates (𝐐, 𝐏) that preserve the canonical symplectic 2-form Σ_i dp_i ∧ dq_i = Σ_k dP_k ∧ dQ_k to machine precision (orthogonality error below 10⁻¹¹ and symplectic form invariance below 10⁻¹⁰ on the 3-DOF test in `tests/test_phase_analytics_and_theory.py`).
+2. Fixed-point classification. Global ordinary least squares and distance-weighted local fits near trajectory slowdowns fit [q̇, ṗ] = 𝐜 + J [q, p]. From trace tr(J), determinant det(J), and discriminant Δ = tr(J)² − 4 det(J), each equilibrium is classified into center, saddle, stable focus, unstable focus, stable node, or unstable node.
+3. Poincaré sections. Linear interpolation locates upward crossings of q₀ = q_section with p₀ > 0. Momentum dispersion (and transverse dispersion for multi-DOF trajectories) separates periodic (dispersion < 0.02), quasiperiodic (0.02 to 0.15), and chaotic or aperiodic regimes (dispersion ≥ 0.15) once at least three crossings occur.
+4. Rosenstein maximal Lyapunov exponent. Standardized phase-space states pair reference points with nearest neighbors separated in time beyond a Theiler window set by the dominant period. Averaging ½ ln d²(k) over lag k and fitting the initial linear region before saturation (85 % of total rise) yields λ_max and predictability horizon T_p = 1 / λ_max when λ_max > 10⁻⁴.
+5. Symplectic action integral. Between consecutive Poincaré crossings, the shoelace polygon area yields the closed-loop action J = (1 / 2π) ∮ p dq alongside its mean, standard deviation, fractional drift, and end-to-end drift. On a linear harmonic oscillator, J matches E / ω to within 1 %, while the Hénon–Heiles trajectory at chaotic energy E = 1/6 exhibits λ_max > 0.02 and positive section dispersion.
+6. Hann-windowed FFT spectrum. Uniform resampling, mean removal, Hann windowing, zero-padded iterative radix-2 Cooley–Tukey FFT (capped at 4096 points), and quadratic sub-bin peak interpolation extract dominant frequencies and inter-mode winding ratios.
+
+::: sim
+Pure-Python phase-space diagnostics live in `simulation/epistemic/phase_analytics.py` (`jacobi_symmetric_eigen`, `principal_projection`, `classify_jacobian_2x2`, `analyze_phase_space`) and panel prioritization helpers live in `simulation/epistemic/phase_diagram.py` (`principal_panels`, `most_moving`, `analyze_panels`). Verification tests live in `tests/test_phase_analytics_and_theory.py`.
+:::
+
+## Quadratic, hyperelastic, elastoplastic, and contact 3D finite elements {#sec:nonlinear-fem3d}
+
+Linear P1 tetrahedra enforce constant strain inside each element and therefore suffer shear locking on slender beams. Replacing the 4-node element with a 10-node isoparametric quadratic tetrahedron (P2, carrying four corner nodes and six deduplicated mid-edge nodes) allows linear variation of strain inside every element. Volume integrals use symmetric 4-, 5-, and 11-point tetrahedral Gauss quadrature, and Neumann tractions integrate over 6-node quadratic boundary triangles via 7-point symmetric triangle Gauss rules. On a quadratic bending patch test with exact body force and face tractions, the P2 solver reproduces the analytical quadratic displacement field to relative error 3.03 × 10⁻¹⁴ under skyline Cholesky factorization, and on an L/H = 10 slender cantilever it lowers the tip-deflection discrepancy against Timoshenko beam theory to 2.44 %.
+
+Finite-strain compressibility enters through the total Lagrangian Neo-Hookean hyperelastic strain-energy density
+
+Ψ(C) = ½ μ (tr C − 3) − μ ln J + ½ λ (ln J)²,   J = det F = √(det C),
+
+where F = I + ∇_X 𝐮 is the deformation gradient and C = Fᵀ F is the right Cauchy–Green tensor. Differentiating gives the second Piola–Kirchhoff stress S = μ (I − C⁻¹) + λ (ln J) C⁻¹ and the exact fourth-order material tangent ℂ = 2 ∂S / ∂C, assembled alongside the geometric stiffness matrix inside damped Newton–Raphson load stepping. Under 15 % uniaxial stretch with free transverse contraction, the solver matches the exact analytical displacement field to relative error 1.80 × 10⁻¹⁵.
+
+Rate-independent J2 elastoplasticity couples linear isotropic elasticity with the von Mises yield function f(σ, α) = √(3/2) ‖s‖ − (σ_y0 + H α), where s is the deviatoric stress tensor and H ≥ 0 is the isotropic hardening modulus. Each Gauss point executes the exact radial-return mapping: an elastic trial state is projected onto the updated yield surface via plastic multiplier Δγ = f_trial / (3 μ + H), and the consistent algorithmic tangent
+
+ℂ_ep = K (𝟏 ⊗ 𝟏) + 2 μ θ 𝕀_dev − 2 μ θ̄ (𝐧 ⊗ 𝐧)
+
+restores quadratic Newton convergence across load, unload, and reload cycles. On a uniaxial load–unload–reload cycle, peak stress, residual plastic strain, and reload plastic strain agree with the exact solution to relative error 1.46 × 10⁻¹⁴.
+
+Unilateral frictional contact against rigid planes, spheres, analytical signed-distance functions, and BVH-accelerated triangle meshes is enforced through augmented-Lagrangian Signorini–Coulomb iterations. Normal gap g_n = (𝐱 − 𝐱_c) · 𝐧 satisfies g_n ≥ 0, p_n ≤ 0, and g_n p_n = 0, while tangential traction stays inside the Coulomb cone ‖𝐭_t‖ ≤ μ_f |p_n| with slip saturating the bound. On a sliding block with μ_f = 0.3, the summed per-node tangential traction matches μ_f F_n to relative error 1.52 × 10⁻¹⁶ with minimum gap −8.35 × 10⁻¹³ m.
+
+::: sim
+The 3D P2 quadratic, Neo-Hookean, J2 elastoplastic, and Signorini–Coulomb contact FEM solvers live in `simulation/solvers/nonlinear_fem3d.py` (`TetMeshP2`, `QuadraticElasticityFEM3D`, `NeoHookeanFEM3D`, `ElastoplasticFEM3D`, `ContactFEM3D`, `PlaneObstacle`, `SphereObstacle`, `SDFObstacle`, `TriMeshObstacle`, `emit_nonlinear_fem3d_c99`, `compile_and_run_nonlinear_fem3d_c99`). Exported ParaView XML files use cell type `VTK_QUADRATIC_TETRA = 24`. The standalone ISO C99 + OpenMP sparse CSR Jacobi-PCG emitter reproduces the Python reference solution to relative error 6.42 × 10⁻¹⁴ with zero compiler warnings. Tests live in `tests/test_nonlinear_fem3d.py`.
+:::
+
+## Unstructured body-fitted 3D finite-volume CFD {#sec:unstructured-fvm3d}
+
+To eliminate staircasing around curved geometries, arbitrary positive-volume tetrahedral meshes convert directly into face-based unstructured polyhedral meshes storing strict upper-triangular internal face connectivity (owner < neighbour) and contiguous boundary patches. Every cell satisfies geometric vector closure Σ_f 𝐒_f = 𝟎; on both skewed interior boxes and curved SDF-projected perforated ducts, the normalized closure residual stays at 1.30 × 10⁻¹⁴.
+
+Each internal face area vector 𝐒_f decomposes by the over-relaxed non-orthogonal split 𝐒_f = 𝐄_f + 𝐓_f with 𝐄_f parallel to the owner-to-neighbour centroid vector 𝐝_PN and 𝐒_f · 𝐓_f = 0. Cell-centered gradients come from weighted least squares or skewness-corrected Green–Gauss reconstruction. Implicit diffusive flux combines an orthogonal matrix contribution with a deferred non-orthogonal cross-diffusion correction using BiCGSTAB; on a skewed non-orthogonal tetrahedral mesh, the linear patch test recovers the exact field to relative L₂ error 7.53 × 10⁻¹⁴.
+
+Incompressible steady flow on collocated cell-centered grids couples velocity and pressure through the SIMPLE algorithm with Rhie–Chow face-flux interpolation to suppress checkerboard pressure oscillations. Momentum under-relaxation α_u = 0.7 and pressure under-relaxation α_p = 0.3 combine with non-orthogonal pressure-correction passes. On a curved SDF cylindrical duct containing an internal spherical obstacle, SIMPLE converges to continuity mass residual 9.59 × 10⁻¹¹ with exact zero normal flux across every wall face.
+
+Compressible inviscid flow evolves conservative density, momentum, and total energy via the face-normal HLLC approximate Riemann solver rotated into each face's local orthonormal frame (𝐧_f, 𝐭_1, 𝐭_2). On skewed unstructured tetrahedral meshes, uniform freestream preservation holds to relative residual 1.77 × 10⁻¹⁴, and closed-box pulse evolution conserves total mass to 4.18 × 10⁻¹⁶ and total energy to 3.08 × 10⁻¹⁶.
+
+::: sim
+Unstructured body-fitted 3D FVM solvers live in `simulation/solvers/unstructured_fvm3d.py` (`UnstructuredMesh3D`, `green_gauss_gradient`, `least_squares_gradient`, `UnstructuredDiffusionFVM3D`, `UnstructuredIncompressibleFVM3D`, `UnstructuredCompressibleFVM3D`, `exact_sod_solution`, `export_openfoam_case`, `emit_unstructured_fvm3d_c99`, `compile_and_run_unstructured_fvm3d_c99`). Meshes export to ParaView `.vtu` and native OpenFOAM ASCII `polyMesh` cases. The standalone ISO C99 + OpenMP face-loop emitter matches Python HLLC residuals to relative error 1.19 × 10⁻¹⁵ with zero compiler warnings. Tests live in `tests/test_unstructured_fvm3d.py`.
+:::
+
+## Live Apple Metal GPU compute runtime and CUDA/WGSL codegen {#sec:metal-gpu}
+
+Alongside ISO C99 and OpenMP CPU backends, compute kernels compile directly at runtime against Apple Metal via Objective-C and Metal Shading Language while remaining zero-dependency pure Python in the repository (zero stored `.c`, `.h`, `.m`, `.metal`, or `ctypes` files). Device probing reports hardware name, unified memory status, recommended working-set size, and maximum threads per threadgroup with zero compiler warnings.
+
+Four live GPU kernels run in float32 with explicit CPU parity checks on Apple M1 Pro hardware:
+
+1. Acoustic 3D FDTD wave propagation: explicit 7-point leapfrog pressure stencil with CFL validation. On a 24³ grid over 40 steps, maximum relative difference against the CPU reference is 1.15 × 10⁻⁶; on a 64³ grid over 60 steps, throughput reaches 3,774 Mcell·steps/s.
+2. Sparse CSR SpMV and Jacobi-PCG: row-parallel matrix-vector product driving a conjugate-gradient Poisson solver. On a 10³ 3D Poisson matrix (1,000 unknowns), PCG converges to relative residual 3.05 × 10⁻⁶.
+3. Incompressible 3D MAC fluid projection: lid-driven cavity velocity advection, viscosity, Jacobi pressure projection, and divergence-free correction. On a 10³ grid over 5 steps, maximum divergence reaches 8.92 × 10⁻⁷ and maximum u-velocity difference against the CPU reference is 2.48 × 10⁻⁸.
+4. Physically based path tracing: Monte Carlo Cornell-box global illumination producing direct PNG output. At 160 × 120 resolution and 16 samples per pixel, mean luminance is 0.5496, peak channel value is 253, and primary ray throughput reaches 19.56 Mrays/s.
+
+Portability emitters translate the same 3D stencil and sparse-kernel families into standalone CUDA (`__global__` kernels) and WebGPU Shading Language (`@compute @workgroup_size(...)`) source strings.
+
+::: sim
+The live Apple Metal runtime and CUDA/WGSL kernel emitters live in `simulation/language/codegen/metal_gpu_emitter.py` (`detect_metal_gpu`, `run_metal_acoustic_fdtd_3d`, `run_metal_csr_spmv_pcg`, `run_metal_fluid_mac_3d`, `run_metal_path_tracer`, `emit_cuda_kernel_3d`, `emit_wgsl_kernel_3d`). Tests live in `tests/test_metal_gpu_runtime.py` and the public benchmark runner entry lives at `B11` in `tools/bench/public_suite/run_suite.py`.
+:::
+
 ## Conclusion {-}
 
 Euler's sentence of 1768 holds for every method here: the errors of the steps join and add. The engine's methods answer it in three ways. Some make the step exact for what they hold, the exponential of a ring, the hyperbola of a constant force, the straight flight of a gas between collisions, so that the truncation is what the hold leaves out and can be bounded. Some keep a structure exactly while the errors join, the area of symplectic Euler, Verlet and the implicit midpoint rule, the speed of Boris's turn, the momentum of sequential impulses, so that the errors cannot drift where the structure forbids it. And the rest bound or estimate the joined error: Richardson's estimate from a shadow at half the step, labelled estimated; the proven bound of a linear oscillator; the bracket of the arithmetic-geometric mean. Dual numbers and the series with bounded tails supply the slopes and the functions every method needs, with no truncation of their own. The appendix grows as the tiers do.

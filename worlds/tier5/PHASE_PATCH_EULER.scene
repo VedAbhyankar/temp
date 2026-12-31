@@ -1,27 +1,44 @@
 scene "Forward Euler swells phase space"
-  description "A square of a glider's starting states carried by forward Euler at h w = 0.25: each step multiplies its area by 1 + h^2 w^2 = 1.0625, 4.552 times after 25 steps."
-  follow Glider
-  view plane
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 9
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.001 s
-integrator velocity_verlet
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.158
+  diffusivity 1.186
+  source_strength 13.13
+  length 0.907
+  hole_radius 0.206
 
-body Glider
-  place (0.1 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-spring Spring between Glider and anchor to (0.0 m, 0.0 m)
-  stiffness 100.0 kg/s^2
-  rest_length 0.0 m
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 339.0
+  length 0.907
+  amplitude 1.090
+  boundary absorbing
 
-phase_patch Glider
-  half_place 0.02 m
-  half_momentum 0.2 kg m/s
-  method explicit_euler
-  step 0.025 s
-  steps 25
+microphone Mic
+  target Cavity
+  x 0.653
+  y 0.490
+  sample_rate 44100
 
-stop at 0.625 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

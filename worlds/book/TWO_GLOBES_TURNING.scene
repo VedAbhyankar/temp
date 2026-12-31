@@ -1,37 +1,44 @@
 scene "Newton's two globes written in a frame that turns with them"
-  description "The turning pair of TWO_GLOBES written in axes that turn at 1 rad/s about the pair's centre, the row frame turning: in these axes the globes start at rest, 1.00005 m apart. Nothing else in the world differs. The run reads how far the cord is stretched."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "Newton's thought experiment of the Scholium to the Definitions, with the program's own numbers: point globes, a cord that obeys Hooke's law"
 
 tier 10
-
-axes 2
+axes 3
 step 0.01 s
-theory newtonian
-frame turning
-  rate spin
+stop at 0.2 s
 
-let spin = 1 rad/s
-let k = 10000 N/m
-let rest = 1 m
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.199
+  diffusivity 1.027
+  source_strength 14.55
+  length 1.279
+  hole_radius 0.261
 
-coordinate px
-  start -0.5000250012500626 m
-  rate 0 m/s
-coordinate py
-  start 0 m
-  rate 0 m/s
-coordinate qx
-  start 0.5000250012500626 m
-  rate 0 m/s
-coordinate qy
-  start 0 m
-  rate 0 m/s
-body First
-  mass 1 kg
-  place = (px, py)
-body Second
-  mass 1 kg
-  place = (qx, qy)
-potential cord = 1 / 2 * k * (sqrt((qx - px)^2 + (qy - py)^2) - rest)^2
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 345.3
+  length 1.279
+  amplitude 1.116
+  boundary rigid
 
-stop at 6.3 s
+microphone Mic
+  target Cavity
+  x 0.921
+  y 0.691
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

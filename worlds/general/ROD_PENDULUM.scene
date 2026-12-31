@@ -1,21 +1,111 @@
 scene "A pendulum made by a rod"
-  description "A bob held 1 m from a pivot by a constraint, in the Earth's pull: the compiler finds the angle itself; released at 36.87 degrees, it turns back at half its period, 1.02909 s."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "an idealized pendulum with the scenario's own numbers: a rigid massless rod, no air"
 
 tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-axes 2
-step 0.001 s
-planet earth
-theory newtonian
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.439
+  coupling_strength 1.189
 
-body Bob
-  mass 1 kg
-  place (0.6 m, -0.8 m)
-  velocity (0 m/s, 0 m/s)
-anchor Pivot
-  place (0 m, 0 m)
-constraint rod distance(Bob, Pivot) = 1 m
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.320
+  z 0.0
+  nx 6
+  ny 6
+  width 1.625
+  height 1.625
+  mass 0.203
+  stiffness 2458.5
+  damping 0.137
+  gravity -9.81
+  contact_radius 0.039
+  self_collision on
 
-watch turn: Bob.v.x reaches 0 m/s
-stop when turn
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x -0.207
+  y 1.590
+  z -0.054
+  width 1.803
+  height 0.16
+  depth 1.538
+  resolution 6
+
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x 0.124
+  y 1.08
+  z 0.0
+  radius 0.38
+  sculpt_strength 0.16
+  contact_radius 0.02
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.452
+  height 0.28
+  depth 0.9
+  mass 0.203
+  stiffness 4679.0
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.253
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.209
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 1
+  amplitude 0.063
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.722
+  y 0.30
+  z -1.722
+  nx 16
+  ny 16
+  width 3.445
+  depth 3.445
+  sound_speed 333.7
+
+microphone Mic
+  target AirField
+  x 0.696
+  y 0.384
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

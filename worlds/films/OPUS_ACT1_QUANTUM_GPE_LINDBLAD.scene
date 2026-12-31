@@ -1,27 +1,111 @@
 scene "Opus Act I: 2D Gross-Pitaevskii Quantum Condensate & Lindblad Decoherence"
-  description "Two-dimensional nonlinear Gross-Pitaevskii quantum condensate evolving beside an open-system GKSL Lindblad qubit with live purity and Bloch-sphere decoherence."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_anvil, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "frontier multi-physics quantum showcase combining unitary GPE and open-system Lindblad dynamics"
 
 tier 10
-axes 2
-step 0.025 s
-stop at 2.5 s
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-gpe_field Condensate
-  nx 28
-  ny 28
-  nz 1
-  length 10.0
-  g 3.5
-  trap 0.45
-  momentum 1.15
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.326
+  coupling_strength 1.121
 
-lindblad_system Qubit
-  omega 2.8
-  drive 0.9
-  gamma_relax 0.22
-  gamma_dephase 0.35
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.412
+  z 0.0
+  nx 6
+  ny 6
+  width 1.489
+  height 1.489
+  mass 0.194
+  stiffness 2459.9
+  damping 0.132
+  gravity -9.81
+  contact_radius 0.042
+  self_collision on
 
-ask norm_end = Condensate.norm
-ask purity_end = Qubit.purity
-ask entropy_end = Qubit.entropy
+world_entity Anvil
+  world Arena
+  kind cad_anvil
+  x 0.176
+  y 1.712
+  z 0.134
+  radius 0.295
+  height 0.372
+  resolution 6
+
+world_entity BaseFlange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.10
+  z 0.0
+  width 2.104
+  height 0.15
+  depth 1.45
+  resolution 6
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.646
+  height 0.28
+  depth 0.9
+  mass 0.310
+  stiffness 4681.5
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.208
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.201
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 3
+  amplitude 0.053
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.939
+  y 0.30
+  z -1.939
+  nx 16
+  ny 16
+  width 3.878
+  depth 3.878
+  sound_speed 333.4
+
+microphone Mic
+  target AirField
+  x 0.690
+  y 0.674
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

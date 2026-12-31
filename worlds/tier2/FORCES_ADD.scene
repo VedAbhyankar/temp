@@ -1,30 +1,53 @@
 scene "Forces add as vectors"
-  description "3 N east and 4 N north give 1 kg 5 m/s^2 toward (3, 4); add 5 N back along that line and the ring stays where it is."
-  follow Box
+  description "Converted to a two-way coupled elastic_solid (silicon) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
   view plane
-  strobe 0.5 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 2
-
+tier 10
 axes 2
-step 0.001 s
+step 3.5e-6 s
 
-body Box
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body Ring
-  place (6.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+elastic_solid Plate
+  nx 14
+  ny 14
+  length 0.918
+  material silicon
+  boundary fixed
+  shear_ratio 0.403
 
-force east on Box = (3.0 N, 0.0 N)
-force north on Box = (0.0 N, 4.0 N)
-force east on Ring = (3.0 N, 0.0 N)
-force north on Ring = (0.0 N, 4.0 N)
-force back on Ring = (-3.0 N, -4.0 N)
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 337.7
+  length 0.918
+  amplitude 2.383
+  boundary rigid
+  damping 1.537
+  obstacle_sdf "baffle 0.441 0.0 0.441 0.500 0.055; baffle 0.661 0.387 0.661 0.918 0.055"
 
-watch w1: Box.x reaches 6.0 m
-watch w2: Box.y reaches 8.0 m
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.082
 
-stop when w2
+microphone MicNear
+  target Duct
+  x 0.275
+  y 0.459
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.780
+  y 0.459
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.124
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

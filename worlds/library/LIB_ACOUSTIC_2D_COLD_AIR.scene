@@ -1,20 +1,53 @@
 scene "2D FDTD acoustic cavity pulse in cold_air (c_s = 331.0 m/s)"
-  description "2D linear acoustic wave equation in a 1 m reflective cavity at sound speed 331.0 m/s."
+  description "Converted to a two-way coupled elastic_solid (steel_304) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "2D acoustic cavity benchmark"
 
 tier 10
-
 axes 2
-step 2.00e-05 s
+step 5.0e-6 s
 
-acoustic_box Cavity
-  nx 16
-  ny 16
-  sound_speed 331.0
-  length 1.0
-  amplitude 1.0
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 1.017
+  material steel_304
+  boundary free
+  shear_ratio 0.460
 
-stop at 4.00e-04 s
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 337.4
+  length 1.017
+  amplitude 2.184
+  boundary rigid
+  damping 0.828
+  obstacle_sdf "baffle 0.488 0.0 0.488 0.588 0.061; baffle 0.732 0.452 0.732 1.017 0.061"
 
-ask p_probe = Cavity.pressure
-ask energy_ac = Cavity.energy
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.142
+
+microphone MicNear
+  target Duct
+  x 0.305
+  y 0.509
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.865
+  y 0.509
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.154
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

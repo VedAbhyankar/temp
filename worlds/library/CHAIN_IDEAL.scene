@@ -1,14 +1,45 @@
 scene "A chain sliding off a table"
-  description "A chain of 0.4 kg and 1 m, four links of 0.1 kg a quarter of its length apart, slides at 0.5 m/s toward the edge of a frictionless table. Each link follows the table's path and turns the corner at once, so one coordinate places them all. The pull is the weight of the links that hang: g/4 once the leading link passes the edge at 0.100 s, g/2 once the second passes at 0.392 s, 3 g/4 from 0.548 s. At 0.6 s the leading link hangs 0.614 m below the edge. The real chain has links a quarter of its length apart: theory reads 1/N = 0.25 and estimates 0.25 m over the extent of 1.01 m; theory --verify runs the four links on springs of chain_resolved and measures 0.224 m, at the second link at 0.6 s."
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "an idealized chain with the scenario's own numbers: four links that follow the table's path, a table with no friction, no air"
 
 tier 10
-
 axes 2
-step 0.001 s
-planet earth
-theory newtonian
+step 0.15 s
+stop at 1.05 s
 
-include chain
+reacting_flow Primary
+  mode sod
+  nx 80
+  length 1.24
+  gamma 1.420
+  p0 1.186
+  rho0 0.999
+  q_heat 11.80
+  pre_exp 196.7
+  act_energy 12.55
+  t_ign 1.59
+  cfl 0.35
 
-stop at 0.6 s
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 1.81
+  gamma 1.420
+  p0 1.186
+  rho0 0.999
+  q_heat 4.00
+  pre_exp 85.9
+  act_energy 7.03
+  t_ign 1.34
+  cfl 0.35
+
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

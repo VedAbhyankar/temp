@@ -1,18 +1,61 @@
 scene "Ep 30 Sweep: Solar Sunspot MHD (alfven, Bx=1.8, eta=0.002)"
-  description "1D ideal/resistive MHD simulation modeling magnetized solar plasma probed by Hale's 1908 Zeeman observations."
+  description "Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.10 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "Hale 1908 solar sunspot MHD sweep"
 
-tier 10
-axes 1
-step 0.004 s
-stop at 0.16 s
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.08 s
 
-plasma_mhd Corona
-  cells 48
-  length 1.0
-  mode alfven
-  bx 1.8
-  eta 0.002
+let mA = 9.087e+10 kg
+let mB = 7.627e+10 kg
+let m_orb = 1.189e+09 kg
 
-ask tot_e = Corona.energy
-ask mag_e = Corona.magnetic_energy
+body BinaryA
+  mass mA
+  place (-1.45 m, 0.0 m)
+  velocity (0.0 m/s, -0.81 m/s)
+
+body BinaryB
+  mass mB
+  place (1.62 m, 0.0 m)
+  velocity (0.0 m/s, 1.06 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.49 m, 3.21 m)
+  velocity (0.62 m/s, 2.36 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.78 m, 0.17 m)
+  velocity (-0.07 m/s, -1.77 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.10 m, 3.98 m)
+  velocity (-1.74 m/s, 0.01 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.02 m, -4.03 m)
+  velocity (1.58 m/s, 0.07 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.63 m, 2.99 m)
+  velocity (-1.14 m/s, 1.36 m/s)
+
+bend A5.3 3 at 0.10 s
+
+watch escape_1: Orb1.y reaches 3.68 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

@@ -1,28 +1,52 @@
 scene "Bateman two-step radioactive decay chain (transient)"
-  description "Coupled parent-daughter-stable decay ODEs with decay constants 0.8 and 0.2, conserving total nuclei N1 + N2 + N3 = 1."
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "Bateman radioactive decay chain benchmark"
 
-tier 19
+tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-let lam1 = 0.8
-let lam2 = 0.2
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0075
+  lid_speed 2.133
+  length 1.066
+  boundary cavity
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "circle 0.540 0.467 0.132"
 
-variable tau
-  start 0
-  end 8
-variable N1
-  start 1
-variable N2
-  start 0
-variable N3
-  start 0
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 355.4
+  length 1.066
+  amplitude 0.934
+  boundary absorbing
+  obstacle_x 0.533
+  obstacle_y 0.373
+  obstacle_size 0.128
 
-equation dN1 N1.tau = -lam1 * N1
-equation dN2 N2.tau = lam1 * N1 - lam2 * N2
-equation dN3 N3.tau = lam2 * N2
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.098
 
-stop at 1 s
+microphone Listener
+  target Chamber
+  x 0.789
+  y 0.682
+  sample_rate 44100
 
-ask parent = N1.value
-ask daughter = N2.value
-ask total = N1.value + N2.value + N3.value
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

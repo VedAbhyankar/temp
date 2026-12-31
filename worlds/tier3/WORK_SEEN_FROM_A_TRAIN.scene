@@ -1,28 +1,45 @@
 scene "Work seen from a train"
-  description "One 100 N push for 0.2 s on a 2 kg ball at rest and on one riding a train at 30 m/s: it does 100 J on the first and 700 J on the second, each gains exactly that, and the train the thrower stands on gives up the 600 J between them."
-  follow "Ball thrown on the train"
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
   view plane
-  strobe 0.1 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 3
-
+tier 10
 axes 2
-step 0.001 s
+step 0.15 s
+stop at 1.05 s
 
-body "Ball thrown on the platform"
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 2.0 kg
-body "Ball thrown on the train"
-  place (0.0 m, 3.0 m)
-  velocity (30.0 m/s, 0.0 m/s)
-  mass 2.0 kg
-body Train
-  place (0.0 m, 6.0 m)
-  velocity (30.0 m/s, 0.0 m/s)
-  mass 40000.0 kg
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 14.86
+  gamma 1.547
+  p0 1.215
+  rho0 1.209
+  q_heat 8.52
+  pre_exp 205.7
+  act_energy 9.94
+  t_ign 1.63
+  cfl 0.35
 
-force hand on "Ball thrown on the platform" = (100.0 N, 0.0 N) to 0.2 s
-pair hand between "Ball thrown on the train" and Train = (100.0 N, 0.0 N) to 0.2 s
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.16
+  gamma 1.547
+  p0 1.215
+  rho0 1.209
+  q_heat 4.43
+  pre_exp 104.5
+  act_energy 6.97
+  t_ign 1.17
+  cfl 0.35
 
-stop at 1.0 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

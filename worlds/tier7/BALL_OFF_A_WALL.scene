@@ -1,29 +1,52 @@
 scene "A ball off a wall"
-  description "Two 0.2 kg balls meet a wall at 2 m/s, 30° from its normal: the one with e = 1 leaves at 30°, the one with e = 0.5 at 49.1°, its speed across the wall halved and its speed along the wall kept."
-  follow "Soft ball"
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
   view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 7
-
+tier 10
 axes 2
-step 0.0001 s
-collisions contact
+step 0.005 s
+stop at 0.04 s
 
-static Wall
-  shape box 0.5 m by 4.0 m
-  place (1.25 m, 0.0 m)
-body "Elastic ball"
-  shape disc 0.1 m
-  place (0.0 m, 0.6 m)
-  velocity (1.7320508075688772 m/s (1.7320508075688759 to 1.732050807568879), 0.9999999999999999 m/s (0.9999999999999989 to 1.000000000000001))
-  mass 0.2 kg
-body "Soft ball"
-  shape disc 0.1 m
-  place (0.0 m, -0.6 m)
-  velocity (1.7320508075688772 m/s (1.7320508075688759 to 1.732050807568879), 0.9999999999999999 m/s (0.9999999999999989 to 1.000000000000001))
-  mass 0.2 kg
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0072
+  lid_speed 2.275
+  length 0.986
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.467 0.0 0.467 0.450 0.069"
 
-restitution 1.0
-restitution between "Soft ball" and Wall with 0.5
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 352.7
+  length 0.986
+  amplitude 0.876
+  boundary rigid
+  obstacle_x 0.493
+  obstacle_y 0.345
+  obstacle_size 0.118
 
-stop at 1.0 s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.060
+
+microphone Listener
+  target Chamber
+  x 0.730
+  y 0.631
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

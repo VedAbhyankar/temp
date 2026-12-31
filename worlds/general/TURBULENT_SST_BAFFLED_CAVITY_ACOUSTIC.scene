@@ -1,0 +1,51 @@
+scene "Turbulent k-omega SST baffled cavity with wall functions and acoustic monitoring"
+  description "Solves a 2D baffled lid-driven cavity with Menter k-omega SST turbulence closure and log-law wall functions, coupled to an absorbing acoustic chamber monitored by a virtual microphone."
+  no_evidence "first-principles turbulent RANS baffled cavity and acoustic monitoring benchmark"
+
+tier 10
+axes 2
+step 0.004 s
+stop at 0.06 s
+
+fluid_box Cavity
+  nx 20
+  ny 20
+  viscosity 0.004
+  lid_speed 1.5
+  length 1.0
+  boundary cavity
+  turbulence k_omega_sst
+  wall_function on
+  obstacle_sdf "baffle 0.5 0.35 0.08 0.45"
+
+acoustic_box Chamber
+  nx 20
+  ny 20
+  sound_speed 343.0
+  length 1.0
+  amplitude 1.0
+  boundary absorbing
+  obstacle_x 0.5
+  obstacle_y 0.35
+  obstacle_size 0.12
+
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.08
+
+microphone Listener
+  target Chamber
+  x 0.75
+  y 0.65
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

@@ -1,14 +1,111 @@
 scene "A rigid box on a frictionless incline"
-  description "A 2 kg box of side 0.2 m slides down a frictionless plane of 30 degrees, starting at 0.5 m/s. The box does not deform: one coordinate along the slope carries its four corners. It gains g sin 30 = 4.91 m/s^2 and has slid 1.553 m at 0.7 s, at 3.94 m/s. The real box has edges and diagonals of 2 x 10^4 N/m, so sound crosses it at c_s = side sqrt(k/m) = 20 m/s: theory reads v/c_s = 0.197 at the end and estimates 0.38 m over the extent of 1.93 m; theory --verify runs the four corners on springs of box_resolved and measures 0.00032 m. The estimate is first order in v/c_s, the error of a push that crosses the box; a uniform pull deforms the box only by its weight across the face."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown sculpted_ridge, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "an idealized box with the scenario's own numbers: a block that does not deform, a plane with no friction, no air"
 
 tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-axes 2
-step 0.001 s
-planet earth
-theory newtonian
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.372
+  coupling_strength 1.121
 
-include box
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.430
+  z 0.0
+  nx 6
+  ny 6
+  width 1.588
+  height 1.588
+  mass 0.189
+  stiffness 2232.6
+  damping 0.185
+  gravity -9.81
+  contact_radius 0.040
+  self_collision on
 
-stop at 0.7 s
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x -0.042
+  y 1.560
+  z -0.137
+  radius 0.367
+  sculpt_strength 0.156
+  contact_radius 0.02
+
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.12
+  z 0.0
+  width 1.900
+  height 0.16
+  depth 1.406
+  resolution 6
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.440
+  height 0.28
+  depth 0.9
+  mass 0.299
+  stiffness 4060.2
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.326
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.221
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 2
+  amplitude 0.047
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.890
+  y 0.30
+  z -1.890
+  nx 16
+  ny 16
+  width 3.781
+  depth 3.781
+  sound_speed 344.5
+
+microphone Mic
+  target AirField
+  x 0.591
+  y 0.449
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

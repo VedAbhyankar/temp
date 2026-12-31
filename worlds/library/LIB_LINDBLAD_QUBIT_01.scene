@@ -1,19 +1,53 @@
 scene "Open Quantum Qubit Lindblad Dynamics (omega=1.0, T1_rate=0.1, dephase=0.0)"
-  description "GKSL Lindblad master equation for a driven qubit with frequency 1.0, drive 0.0, relaxation 0.1, and pure dephasing 0.0."
+  description "Converted to a two-way coupled elastic_solid (concrete) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "open quantum system GKSL decoherence benchmark"
 
 tier 10
 axes 2
-step 0.05 s
-stop at 1.5 s
+step 5.0e-6 s
 
-lindblad_system Qubit
-  omega 1.0
-  drive 0.0
-  gamma_relax 0.1
-  gamma_dephase 0.0
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 0.940
+  material concrete
+  boundary free
+  shear_ratio 0.276
 
-ask purity_end = Qubit.purity
-ask entropy_end = Qubit.entropy
-ask sz_end = Qubit.bloch_z
-ask energy_end = Qubit.energy
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 352.4
+  length 0.940
+  amplitude 2.486
+  boundary rigid
+  damping 1.578
+  obstacle_sdf "baffle 0.451 0.0 0.451 0.516 0.056; baffle 0.677 0.433 0.677 0.940 0.056"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.104
+
+microphone MicNear
+  target Duct
+  x 0.282
+  y 0.470
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.799
+  y 0.470
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.172
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

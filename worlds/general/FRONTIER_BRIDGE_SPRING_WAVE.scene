@@ -1,15 +1,44 @@
 scene "Discrete Spring Lattice vs Continuum Wave PDE Bridge"
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
+
 tier 10
-axes 1
-step 0.001 s
-stop at 0.05 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-bridge ChainToWave
-  kind spring_wave
-  n_discrete 24
-  length 1.0
-  mode 4
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.187
+  diffusivity 1.512
+  source_strength 12.85
+  length 1.143
+  hole_radius 0.263
 
-ask l2_discrepancy = ChainToWave.discrepancy
-ask brillouin_error = ChainToWave.dispersion_error
-ask chain_energy = ChainToWave.energy
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 344.4
+  length 1.143
+  amplitude 1.054
+  boundary absorbing
+
+microphone Mic
+  target Cavity
+  x 0.823
+  y 0.617
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

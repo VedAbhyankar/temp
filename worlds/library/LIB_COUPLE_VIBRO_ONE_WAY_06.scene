@@ -1,42 +1,53 @@
 scene "Coupled Elastic-Acoustic Cavity (one_way, strength=0.2)"
-  description "Multi-physics elastic plate coupled to 2D acoustic cavity in one_way mode with virtual microphone and explicit model error audit."
+  description "Converted to a two-way coupled elastic_solid (copper) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "multi-physics one_way vibro-acoustic coupling benchmark"
 
 tier 10
 axes 2
-step 5.0e-5 s
-stop at 1.2e-3 s
+step 5.0e-6 s
 
 elastic_solid Plate
+  nx 14
+  ny 14
+  length 0.937
+  material copper
+  boundary free
+  shear_ratio 0.343
+
+acoustic_box Duct
   nx 16
   ny 16
-  length 1.0
-  density 2700.0
-  lame_lambda 4.0e7
-  lame_mu 2.0e7
-  boundary periodic
-  shear_ratio 0.2
-
-acoustic_box Air
-  nx 20
-  ny 20
-  sound_speed 343.0
-  length 1.0
-  amplitude 1.2
+  sound_speed 341.5
+  length 0.937
+  amplitude 1.913
   boundary rigid
+  damping 1.560
+  obstacle_sdf "baffle 0.450 0.0 0.450 0.522 0.056; baffle 0.675 0.480 0.675 0.937 0.056"
 
-couple PlateAir
+couple PlateToAir
   source Plate
-  target Air
-  mode one_way
-  strength 0.2
+  target Duct
+  mode two_way
+  strength 0.083
 
-microphone MicOut
-  target Air
-  x 0.72
-  y 0.5
+microphone MicNear
+  target Duct
+  x 0.281
+  y 0.469
   sample_rate 44100
 
-ask air_energy = Air.energy
-ask mic_rms = MicOut.rms_pressure
-ask coupling_err = PlateAir.model_error
+microphone MicFar
+  target Duct
+  x 0.797
+  y 0.469
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.160
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

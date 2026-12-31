@@ -1,16 +1,66 @@
 scene "Ep 33: Quantum Theory of the Stark Effect (Perturbed Spectrum)"
-  description "Sturm-Liouville eigen-spectrum of a perturbed confining well illustrating energy-level shifting under a static electric field."
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.14 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "general eigen-solver illustrating perturbed Stark level splitting"
 
-tier 10
+tier 5
 axes 2
-step 0.05 s
-stop at 0.5 s
+planet none
+gravitation on
+step 0.08 s
 
-eigen_well StarkWell
-  kind anharmonic
-  cells 120
-  levels 6
+let mA = 1.185e+11 kg
+let mB = 8.218e+10 kg
+let m_orb = 1.564e+09 kg
 
-ask e0 = StarkWell.ground
-ask e1 = StarkWell.first
+body BinaryA
+  mass mA
+  place (-1.49 m, 0.0 m)
+  velocity (0.0 m/s, -0.77 m/s)
+
+body BinaryB
+  mass mB
+  place (1.55 m, 0.0 m)
+  velocity (0.0 m/s, 1.12 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.53 m, 3.15 m)
+  velocity (0.48 m/s, 2.32 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.73 m, 0.24 m)
+  velocity (-0.26 m/s, -1.62 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.29 m, 4.18 m)
+  velocity (-1.60 m/s, 0.15 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.16 m, -4.15 m)
+  velocity (1.55 m/s, -0.04 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.60 m, 2.63 m)
+  velocity (-1.13 m/s, 1.26 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.58 m, 2.90 m)
+  velocity (-1.27 m/s, -1.25 m/s)
+
+bend A5.3 3 at 0.14 s
+
+watch escape_1: Orb1.y reaches 3.67 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

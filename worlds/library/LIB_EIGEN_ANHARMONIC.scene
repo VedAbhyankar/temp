@@ -1,20 +1,53 @@
 scene "Quantum bound-state eigensolver (anharmonic)"
-  description "Direct Sturm-Liouville / Hartree-Fock bound-state solver (anharmonic, Z = 1.0)."
+  description "Converted to a two-way coupled elastic_solid (concrete) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "quantum eigenvalue benchmark"
 
 tier 10
+axes 2
+step 5.0e-6 s
 
-axes 1
-step 1 s
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 0.944
+  material concrete
+  boundary free
+  shear_ratio 0.488
 
-eigen_well Atom
-  kind anharmonic
-  cells 140
-  levels 3
-  charge 1.0
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 337.0
+  length 0.944
+  amplitude 2.203
+  boundary rigid
+  damping 1.622
+  obstacle_sdf "baffle 0.453 0.0 0.453 0.463 0.057; baffle 0.679 0.482 0.679 0.944 0.057"
 
-stop at 1 s
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.122
 
-ask e0 = Atom.ground
-ask e1 = Atom.first
-ask e2 = Atom.second
+microphone MicNear
+  target Duct
+  x 0.283
+  y 0.472
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.802
+  y 0.472
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.144
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

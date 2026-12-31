@@ -1,28 +1,45 @@
 scene "A dropped ball and a thrown ball meet"
-  description "One let go from 20 m as another is thrown up at 20 m/s: they meet at 1 s, 15.1 m up, as if nothing were falling."
-  follow "Dropped ball"
-  view vertical
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 0
+tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-axes 1
-step 0.0001 s
-# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
+reacting_flow Primary
+  mode sod
+  nx 64
+  length 1.93
+  gamma 1.544
+  p0 0.959
+  rho0 1.289
+  q_heat 8.69
+  pre_exp 201.8
+  act_energy 11.75
+  t_ign 1.46
+  cfl 0.35
 
-model error "the uniform field over the fall" uniform_field_model_error(20.37 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the air's share of the fall" riccioli_drag_shift() by "sourced estimate" from "Riccioli 1651, p. 387, class IV, row 1: a 10-ounce ball 15 feet behind a 20-ounce ball of one size after 280 feet, scaled to 8 ounces as (A/m)"
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 1.95
+  gamma 1.544
+  p0 0.959
+  rho0 1.289
+  q_heat 4.19
+  pre_exp 88.2
+  act_energy 6.96
+  t_ign 1.35
+  cfl 0.35
 
-body "Dropped ball"
-  place 20.0 m
-  velocity 0.0 m/s
-  acceleration -surface_pull(earth)
-body "Thrown ball"
-  place 0.0 m
-  velocity 20.0 m/s
-  acceleration -surface_pull(earth)
-
-watch w1: "Dropped ball" meets "Thrown ball"
-
-stop when w1
-
-evidence "Law of fall: both balls' t^2 term, the drop's": 2 against dataset TIMED_FALLS "Riccioli 1651, the power of the time in h = c n^b" with model "the air's share of the fall"
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

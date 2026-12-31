@@ -1,36 +1,53 @@
 scene "Ep 22 Sweep: Kramers Virtual Orchestra (k_couple=1.5 N/m)"
-  description "Four coupled transition-analog oscillators exchanging energy across normal modes (coupling 1.5 N/m)."
+  description "Converted to a two-way coupled elastic_solid (fused_silica) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "Kramers virtual oscillator normal-mode beating sweep"
 
 tier 10
 axes 2
-step 0.005 s
-stop at 2.2 s
+step 5.0e-6 s
 
-body M1
-  mass 1.0 kg
-  place (-2.0 m, 0.45 m)
-  velocity (0 m/s, 0 m/s)
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 1.118
+  material fused_silica
+  boundary fixed
+  shear_ratio 0.426
 
-body M2
-  mass 1.0 kg
-  place (-0.6 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 341.2
+  length 1.118
+  amplitude 2.351
+  boundary rigid
+  damping 1.461
+  obstacle_sdf "baffle 0.537 0.0 0.537 0.569 0.067; baffle 0.805 0.518 0.805 1.118 0.067"
 
-body M3
-  mass 1.0 kg
-  place (0.6 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.128
 
-body M4
-  mass 1.0 kg
-  place (2.0 m, -0.45 m)
-  velocity (0 m/s, 0 m/s)
+microphone MicNear
+  target Duct
+  x 0.335
+  y 0.559
+  sample_rate 44100
 
-potential kw1 = 0.5 * 8.0 N/m * M1.y^2
-potential kc1 = 0.5 * 1.5 N/m * (M2.y - M1.y)^2
-potential kc2 = 0.5 * 1.5 N/m * (M3.y - M2.y)^2
-potential kc3 = 0.5 * 1.5 N/m * (M4.y - M3.y)^2
-potential kw2 = 0.5 * 8.0 N/m * M4.y^2
+microphone MicFar
+  target Duct
+  x 0.950
+  y 0.559
+  sample_rate 44100
 
-ask y3_end = M3.y at 2.2 s
+watch arrival: MicFar.peak_pressure reaches 0.153
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

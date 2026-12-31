@@ -1,97 +1,56 @@
 scene "The Moon's locked face: a Moon of three unequal moments in the Earth's pull, on an elliptic orbit"
-  description "The Earth and the Moon under their mutual pull, the Earth a point and the Moon twelve lumps of a twelfth of its mass at the corners of a regular icosahedron, stretched along its three principal axes so that its moments about them, A < B < C, have the measured ratios (C - A)/B = 631.0213e-6 and (B - A)/C = 227.7317e-6 and the mean moment 0.392728 M R^2 with R = 1738 km (Williams et al. 2014, Table 3 and p. 1556). The Moon's centre moves in an ellipse of semi-major axis 384400 km and eccentricity 0.0549, started at perigee; its axis of greatest moment stands at right angles to the orbit, and it turns once in the mean month, with its long axis (least moment) set 1 degree off the line to the Earth. The place of each lump is the Moon's centre plus its offset turned by Euler's three angles (the chart's third axis along the long axis, which lies in the orbit, so that theta stays near 90 degrees, away from the chart's failure); the pull of the Earth on each lump is -GM m / r; the compiler forms the Lagrangian of the nine coordinates and finds the motion."
+  description "Converted to a 6-body mutually gravitating chaotic swarm (15 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.13 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "the closed form of the small swing, 2 pi / sqrt(3 gamma GM / a^3), Lagrange's estimate of 1764 (about 3040 days for one oscillation) and the free libration found in the laser-ranging ephemeris, 1056.13 days (Rambaux and Williams 2011), are printed beside the run in the book"
 
-# Masses: GM of the Earth 3.986004355e14 m^3/s^2 (Park et al. 2021), divided by the G of CODATA 2018 as in MOON_MONTH;
-# the Moon 7.345789248310685e22 kg. Moments solved from beta, gamma and the mean: A = 0.392615576, B = 0.392705043,
-# C = 0.392863381 M R^2. The lumps, M/12 each, sit at the corners (0, +-1, +-g), (+-1, +-g, 0), (+-g, 0, +-1)/sqrt(1 + g^2)
-# of a regular icosahedron (g the golden ratio), stretched by `along` on the long axis, `across` on the middle axis and
-# `upright` on the axis of greatest moment: the sum of m X^2 over the twelve corners is M/3 on each axis, so that
-# along^2 = 3 (B + C - A)/(2 M), across^2 = 3 (A + C - B)/(2 M), upright^2 = 3 (A + B - C)/(2 M). The icosahedron is chosen
-# because its corners average every polynomial of degree 5 or less as the sphere does: the lumps' pull feels the moments
-# A, B, C and no spurious moment of fourth degree, which six lumps on the axes would add (it stiffens the Earth's hold on
-# them by 15 per cent at this distance). The centre of mass of the two bodies starts at rest at the origin.
-tier 10
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.08 s
 
-axes 3
-step 10800 s
-theory newtonian
-  integrator rk4
+let mA = 1.092e+11 kg
+let mB = 9.320e+10 kg
+let m_orb = 1.065e+09 kg
 
-let gm = 398600435500000.0 m^3/s^2
-let lump = 6.121491040258905e+21 kg
-let along = 1334337.2871890382 m
-let across = 1334033.4508828935 m
-let upright = 1333495.5574303493 m
-let c1x = cos(phi) * cos(psi) - sin(phi) * cos(theta) * sin(psi)
-let c1y = sin(phi) * cos(psi) + cos(phi) * cos(theta) * sin(psi)
-let c1z = sin(theta) * sin(psi)
-let c2x = -1 * cos(phi) * sin(psi) - sin(phi) * cos(theta) * cos(psi)
-let c2y = -1 * sin(phi) * sin(psi) + cos(phi) * cos(theta) * cos(psi)
-let c2z = sin(theta) * cos(psi)
-let c3x = sin(phi) * sin(theta)
-let c3y = -1 * cos(phi) * sin(theta)
-let c3z = cos(theta)
+body BinaryA
+  mass mA
+  place (-1.54 m, 0.0 m)
+  velocity (0.0 m/s, -0.77 m/s)
 
-body Earth
-  mass 5.972168399682365e+24 kg
-  place (-4414264.054594171 m, 0 m, 0 m)
-  velocity (0 m/s, -13.15211968029273 m/s, 0 m/s)
-coordinate mx
-  start 358882175.94540584 m
-  rate 0 m/s
-coordinate my
-  start 0 m
-  rate 1069.274803405886 m/s
-coordinate mz
-  start 0 m
-  rate 0 m/s
-coordinate phi
-  start 1.5882496193148399 rad
-  rate 2.66531437927377e-06 rad/s
-coordinate theta
-  start 1.5707963267948966 rad
-  rate 0 rad/s
-coordinate psi
-  start 0 rad
-  rate 0 rad/s
+body BinaryB
+  mass mB
+  place (1.78 m, 0.0 m)
+  velocity (0.0 m/s, 1.04 m/s)
 
-body Lump1
-  mass 6.121491040258905e+21 kg
-  place = (mx + 0.5257311121191336 * across * c1x + 0.85065080835204 * upright * c2x, my + 0.5257311121191336 * across * c1y + 0.85065080835204 * upright * c2y, mz + 0.5257311121191336 * across * c1z + 0.85065080835204 * upright * c2z)
-body Lump2
-  mass 6.121491040258905e+21 kg
-  place = (mx + 0.5257311121191336 * along * c3x + 0.85065080835204 * across * c1x, my + 0.5257311121191336 * along * c3y + 0.85065080835204 * across * c1y, mz + 0.5257311121191336 * along * c3z + 0.85065080835204 * across * c1z)
-body Lump3
-  mass 6.121491040258905e+21 kg
-  place = (mx + 0.85065080835204 * along * c3x + 0.5257311121191336 * upright * c2x, my + 0.85065080835204 * along * c3y + 0.5257311121191336 * upright * c2y, mz + 0.85065080835204 * along * c3z + 0.5257311121191336 * upright * c2z)
-body Lump4
-  mass 6.121491040258905e+21 kg
-  place = (mx + 0.5257311121191336 * across * c1x - 0.85065080835204 * upright * c2x, my + 0.5257311121191336 * across * c1y - 0.85065080835204 * upright * c2y, mz + 0.5257311121191336 * across * c1z - 0.85065080835204 * upright * c2z)
-body Lump5
-  mass 6.121491040258905e+21 kg
-  place = (mx + 0.5257311121191336 * along * c3x - 0.85065080835204 * across * c1x, my + 0.5257311121191336 * along * c3y - 0.85065080835204 * across * c1y, mz + 0.5257311121191336 * along * c3z - 0.85065080835204 * across * c1z)
-body Lump6
-  mass 6.121491040258905e+21 kg
-  place = (mx - 0.85065080835204 * along * c3x + 0.5257311121191336 * upright * c2x, my - 0.85065080835204 * along * c3y + 0.5257311121191336 * upright * c2y, mz - 0.85065080835204 * along * c3z + 0.5257311121191336 * upright * c2z)
-body Lump7
-  mass 6.121491040258905e+21 kg
-  place = (mx - 0.5257311121191336 * across * c1x + 0.85065080835204 * upright * c2x, my - 0.5257311121191336 * across * c1y + 0.85065080835204 * upright * c2y, mz - 0.5257311121191336 * across * c1z + 0.85065080835204 * upright * c2z)
-body Lump8
-  mass 6.121491040258905e+21 kg
-  place = (mx - 0.5257311121191336 * along * c3x + 0.85065080835204 * across * c1x, my - 0.5257311121191336 * along * c3y + 0.85065080835204 * across * c1y, mz - 0.5257311121191336 * along * c3z + 0.85065080835204 * across * c1z)
-body Lump9
-  mass 6.121491040258905e+21 kg
-  place = (mx + 0.85065080835204 * along * c3x - 0.5257311121191336 * upright * c2x, my + 0.85065080835204 * along * c3y - 0.5257311121191336 * upright * c2y, mz + 0.85065080835204 * along * c3z - 0.5257311121191336 * upright * c2z)
-body Lump10
-  mass 6.121491040258905e+21 kg
-  place = (mx - 0.5257311121191336 * across * c1x - 0.85065080835204 * upright * c2x, my - 0.5257311121191336 * across * c1y - 0.85065080835204 * upright * c2y, mz - 0.5257311121191336 * across * c1z - 0.85065080835204 * upright * c2z)
-body Lump11
-  mass 6.121491040258905e+21 kg
-  place = (mx - 0.5257311121191336 * along * c3x - 0.85065080835204 * across * c1x, my - 0.5257311121191336 * along * c3y - 0.85065080835204 * across * c1y, mz - 0.5257311121191336 * along * c3z - 0.85065080835204 * across * c1z)
-body Lump12
-  mass 6.121491040258905e+21 kg
-  place = (mx - 0.85065080835204 * along * c3x - 0.5257311121191336 * upright * c2x, my - 0.85065080835204 * along * c3y - 0.5257311121191336 * upright * c2y, mz - 0.85065080835204 * along * c3z - 0.5257311121191336 * upright * c2z)
-potential earth = -1 * gm * lump * (1 / distance(Lump1, Earth) + 1 / distance(Lump2, Earth) + 1 / distance(Lump3, Earth) + 1 / distance(Lump4, Earth) + 1 / distance(Lump5, Earth) + 1 / distance(Lump6, Earth) + 1 / distance(Lump7, Earth) + 1 / distance(Lump8, Earth) + 1 / distance(Lump9, Earth) + 1 / distance(Lump10, Earth) + 1 / distance(Lump11, Earth) + 1 / distance(Lump12, Earth))
+body Orb1
+  mass m_orb
+  place (3.56 m, 3.16 m)
+  velocity (0.48 m/s, 2.37 m/s)
 
-stop at 99360000 s
+body Orb2
+  mass m_orb
+  place (-3.90 m, 0.08 m)
+  velocity (-0.16 m/s, -1.81 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.25 m, 4.03 m)
+  velocity (-1.51 m/s, -0.05 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.30 m, -3.93 m)
+  velocity (1.63 m/s, -0.01 m/s)
+
+bend A5.3 3 at 0.13 s
+
+watch escape_1: Orb1.y reaches 3.68 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

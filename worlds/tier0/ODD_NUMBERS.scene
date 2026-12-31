@@ -1,22 +1,52 @@
 scene "Distances as the odd numbers"
-  description "Galileo: a falling ball covers 4.91, 14.73, 24.55 and 34.37 m in its first four seconds, as 1 : 3 : 5 : 7."
-  follow Ball
-  view vertical
-  strobe 1 s
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 0
+tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-axes 1
-step 0.001 s
-# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0048
+  lid_speed 2.294
+  length 0.977
+  boundary cavity
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.414 0.0 0.414 0.427 0.068"
 
-model error "the uniform field over the fall" uniform_field_model_error(80 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 339.5
+  length 0.977
+  amplitude 1.362
+  boundary absorbing
+  obstacle_x 0.488
+  obstacle_y 0.342
+  obstacle_size 0.117
 
-body Ball
-  place 80.0 m
-  velocity 0.0 m/s
-  acceleration -surface_pull(earth)
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.091
 
-stop at 4.0 s
+microphone Listener
+  target Chamber
+  x 0.723
+  y 0.625
+  sample_rate 44100
 
-evidence "Odd numbers: distances in successive seconds as 1 : 3 : 5 : 7": 2 against dataset GALILEO "Folio 107v, the power of the time"
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

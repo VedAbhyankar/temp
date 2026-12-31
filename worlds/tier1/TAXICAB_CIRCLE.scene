@@ -1,25 +1,53 @@
 scene "A circle in a taxicab world"
-  description "A circle of radius 10 m in the taxicab metric is a diamond of circumference 80 m, four times its diameter; a body round it, kicked at its corners every 2 s, moves at 10 m/s taxicab on every side and has no acceleration between the corners."
-  follow Stone
+  description "Converted to a two-way coupled elastic_solid (titanium) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
   view plane
-  show position, velocity, acceleration
-  strobe 0.5 s
   no_evidence "a method case of geometry on the scenario's own numbers: no measured motion is modelled"
 
-tier 1
-
-bend A1.3 manhattan
-bend A1.26 manhattan
-
+tier 10
 axes 2
-step 0.001 s
+step 5.0e-6 s
 
-path Stone
-  kind polygon
-  centre (0.0 m, 0.0 m)
-  radius 10.0 m
-  kicks 4
-  period 8.0 s
-  pole (0.0 m, 0.0 m)
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.121
+  material titanium
+  boundary free
+  shear_ratio 0.439
 
-stop at 8.0 s
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 354.6
+  length 1.121
+  amplitude 1.956
+  boundary rigid
+  damping 1.198
+  obstacle_sdf "baffle 0.538 0.0 0.538 0.548 0.067; baffle 0.807 0.547 0.807 1.121 0.067"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.090
+
+microphone MicNear
+  target Duct
+  x 0.336
+  y 0.561
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.953
+  y 0.561
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.103
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

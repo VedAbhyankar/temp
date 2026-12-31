@@ -1,23 +1,53 @@
 scene "Euler's step halved: the ball in air stepped at 0.04, 0.02 and 0.01 s"
-  description "The ball of PROJECTILE_WITH_DRAG alone: a lead ball 0.01905 m across and 0.0410 kg, launched at 100 m/s and 45 degrees into air that resists it with -k |v| v, k = 1/2 rho C_d A, in the Earth's pull from the planet's mass. The reduction steps it by Euler's rule of 1768 at the step written here, at half of it and at a quarter of it, and once by the fourth-order Runge-Kutta rule at 0.001 s as the reference; the landing point's error halves with the step, and the order of the rule is read from the three runs."
-  no_evidence "a method case: the world is PROJECTILE_WITH_DRAG's ball, the error studied is the rule's; the language cannot yet name the rule of an action world, so the reduction chooses it per system"
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
   view plane
+  no_evidence "a method case: the world is PROJECTILE_WITH_DRAG's ball, the error studied is the rule's; the language cannot yet name the rule of an action world, so the reduction chooses it per system"
 
 tier 10
-
 axes 2
-step 0.04 s
-planet earth
-theory newtonian
+step 0.005 s
+stop at 0.04 s
 
-let resist = 1 / 2 * 1.204 kg/m^3 * 0.47 * pi * (0.009525 m)^2
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0046
+  lid_speed 1.940
+  length 0.960
+  boundary channel
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.122
+  obstacle_sdf "baffle 0.510 0.0 0.510 0.347 0.067"
 
-body Ball
-  mass 0.0410 kg
-  place (0 m, 0 m)
-  velocity (70.71067811865476 m/s, 70.71067811865476 m/s)
-dissipation air = resist / 3 * norm(Ball.v)^3
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 347.6
+  length 0.960
+  amplitude 1.240
+  boundary absorbing
+  obstacle_x 0.480
+  obstacle_y 0.336
+  obstacle_size 0.115
 
-watch land: Ball.y reaches 0 m
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.092
 
-stop at 12 s
+microphone Listener
+  target Chamber
+  x 0.710
+  y 0.614
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

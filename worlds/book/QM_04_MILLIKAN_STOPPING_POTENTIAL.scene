@@ -1,20 +1,45 @@
 scene "Ep 04: Millikan Photoelectric High-Momentum Wavepacket"
-  description "Higher-momentum photo-electron wavepacket testing Einstein's linear stopping-potential relation against a harmonic retarding trap."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "TDSE stopping-potential test for Millikan 1916 photoelectric confirmation"
 
 tier 10
-axes 1
-step 0.02 s
-stop at 0.4 s
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-gpe_field PhotoElectron
-  nx 64
-  ny 1
-  nz 1
-  length 12.0
-  g 0.0
-  trap 0.45
-  momentum 3.4
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 16.28
+  gamma 1.484
+  p0 1.031
+  rho0 1.017
+  q_heat 8.91
+  pre_exp 211.7
+  act_energy 9.34
+  t_ign 1.59
+  cfl 0.35
 
-ask q_norm = PhotoElectron.norm
-ask q_pos = PhotoElectron.position
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.09
+  gamma 1.484
+  p0 1.031
+  rho0 1.017
+  q_heat 4.57
+  pre_exp 71.8
+  act_energy 6.31
+  t_ign 1.38
+  cfl 0.35
+
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

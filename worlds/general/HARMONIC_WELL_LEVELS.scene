@@ -1,31 +1,45 @@
 scene "Schrodinger's density in a harmonic well: the run's levels"
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 14b
+tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-let me = 9.1093837139e-31 kg
-let hbar = 1.054571817e-34 J s
-let w = 1.519267447e15 1/s
-let a = 2.76e-10 m
-let volume = 1 m^3
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 17.19
+  gamma 1.444
+  p0 0.877
+  rho0 1.241
+  q_heat 11.45
+  pre_exp 216.8
+  act_energy 9.96
+  t_ign 1.55
+  cfl 0.35
 
-axes 1
-step 3.3e-18 s
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.14
+  gamma 1.444
+  p0 0.877
+  rho0 1.241
+  q_heat 3.57
+  pre_exp 70.8
+  act_energy 6.47
+  t_ign 1.38
+  cfl 0.35
 
-grid line
-  domain from -3.3e-9 m to 3.3e-9 m
-  cells 240
-  boundary fixed
-  section 1 m^2
-field re on line
-  start exp(-(x - 1.5 * a)^2 / (2 * a^2))
-field im on line
-  start 0
-density schrodinger = (hbar * (im * re.t - re * im.t) - hbar^2 / (2 * me) * (re.x^2 + im.x^2) - 1 / 2 * me * w^2 * x^2 * (re^2 + im^2)) / volume
-
-stop at 3.95e-14 s
-
-ask re.spectrum
-ask ground = 0.5 * w
-ask first = 1.5 * w
-ask second = 2.5 * w
-ask third = 3.5 * w
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

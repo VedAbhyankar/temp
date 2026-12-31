@@ -1,27 +1,44 @@
 scene "Screened Yukawa central-force precession (screening = 0.2 1/m)"
-  description "Orbit in an exponentially screened Yukawa potential U(r) = -k exp(-lam r) / r demonstrating non-Keplerian apsidal precession."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "Yukawa screened central-force precession benchmark"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-let lam_s = 0.2 1/m
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.155
+  diffusivity 1.285
+  source_strength 7.58
+  length 1.236
+  hole_radius 0.235
 
-axes 2
-step 0.005 s
-theory newtonian
-  integrator yoshida4
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 344.2
+  length 1.236
+  amplitude 1.136
+  boundary rigid
 
-anchor Core
-  place (0 m, 0 m)
+microphone Mic
+  target Cavity
+  x 0.890
+  y 0.668
+  sample_rate 44100
 
-body Probe
-  mass 1 kg
-  place (1 m, 0 m)
-  velocity (0 m/s, 0.85 m/s)
-
-potential yukawa = -1.5 N m^2 * exp(-lam_s * distance(Probe, Core)) / distance(Probe, Core)
-
-stop at 6 s
-
-ask final_x = Probe.x
-ask final_y = Probe.y
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

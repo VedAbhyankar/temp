@@ -1,20 +1,44 @@
 scene "1D Quantum / Gross-Pitaevskii Wavepacket (g=-2.0, trap=0.0)"
-  description "Unitary Crank-Nicolson / split-step 1D quantum evolution with interaction g=-2.0, harmonic trap 0.0, and initial momentum 0.8."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "general 1D TDSE / Gross-Pitaevskii benchmark"
 
 tier 10
-axes 1
-step 0.025 s
-stop at 0.3 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-gpe_field Psi
-  nx 40
-  ny 1
-  nz 1
-  length 8.0
-  g -2.0
-  trap 0.0
-  momentum 0.8
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.231
+  diffusivity 0.902
+  source_strength 6.91
+  length 0.989
+  hole_radius 0.271
 
-ask q_norm = Psi.norm
-ask centroid = Psi.position
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 352.5
+  length 0.989
+  amplitude 0.861
+  boundary absorbing
+
+microphone Mic
+  target Cavity
+  x 0.712
+  y 0.534
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

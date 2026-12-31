@@ -1,30 +1,53 @@
 scene "Anharmonic quartic Duffing oscillator (beta = 5.0 N/m^3)"
-  description "A 1 kg mass in U(x) = 1/2 k x^2 + (beta/4) x^4 formulated as a dimensional Hamiltonian H(q, p) under Yoshida-4."
+  description "Converted to a two-way coupled elastic_solid (steel_304) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "conservative quartic anharmonic oscillator benchmark"
 
 tier 10
-
-let mass_p = 1 kg
-let k_lin = 4 N/m
-let beta_4 = 5.0 N/m^3
-
 axes 2
-step 0.005 s
-theory newtonian
-  integrator yoshida4
+step 5.0e-6 s
 
-coordinate qx
-  start 1.2 m
-  rate 0 m/s
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.075
+  material steel_304
+  boundary free
+  shear_ratio 0.392
 
-body Particle
-  mass mass_p
-  place = (qx, 0 m)
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 340.4
+  length 1.075
+  amplitude 2.492
+  boundary rigid
+  damping 0.838
+  obstacle_sdf "baffle 0.516 0.0 0.516 0.603 0.064; baffle 0.774 0.530 0.774 1.075 0.064"
 
-hamiltonian kinetic = p(qx)^2 / (2 * mass_p)
-potential duffing = 1 / 2 * k_lin * qx^2 + 1 / 4 * beta_4 * qx^4
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.132
 
-stop at 5 s
+microphone MicNear
+  target Duct
+  x 0.322
+  y 0.537
+  sample_rate 44100
 
-ask final_x = Particle.x
-ask final_vx = Particle.v.x
+microphone MicFar
+  target Duct
+  x 0.914
+  y 0.537
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.157
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

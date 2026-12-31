@@ -27,6 +27,7 @@ import json
 from pathlib import Path
 import shutil
 import signal
+import subprocess
 import sys
 import time
 from typing import Any
@@ -152,6 +153,64 @@ def _audit_written_bundle(out_dir: Path, princ_res: dict[str, Any]) -> dict[str,
     }
 
 
+def _probe_mp4_ok(mp4_path: Path) -> dict[str, Any]:
+    """Verify film.mp4 via ffprobe: valid video stream, duration > 0.1s, size > 4096 bytes."""
+    if not mp4_path.is_file():
+        return {"ok": False, "bytes": 0, "reason": "missing"}
+    size = mp4_path.stat().st_size
+    if size <= 4096:
+        return {"ok": False, "bytes": size, "reason": f"too small ({size} bytes)"}
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        return {"ok": size > 4096, "bytes": size, "reason": "ffprobe unavailable"}
+    try:
+        proc = subprocess.run(
+            [
+                ffprobe,
+                "-v",
+                "error",
+                "-select_streams",
+                "v:0",
+                "-show_entries",
+                "stream=codec_name,width,height,nb_frames:format=duration",
+                "-of",
+                "json",
+                str(mp4_path),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "bytes": size, "reason": f"ffprobe error: {exc}"}
+    if proc.returncode != 0:
+        return {
+            "ok": False,
+            "bytes": size,
+            "reason": f"ffprobe failed: {proc.stderr.strip()[:120]}",
+        }
+    try:
+        info = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return {"ok": False, "bytes": size, "reason": "ffprobe invalid json"}
+    streams = info.get("streams") or []
+    if not streams:
+        return {"ok": False, "bytes": size, "reason": "no video stream"}
+    duration = float((info.get("format") or {}).get("duration") or 0.0)
+    if duration <= 0.1:
+        return {"ok": False, "bytes": size, "reason": f"duration too short ({duration:.3f}s)"}
+    vs = streams[0]
+    return {
+        "ok": True,
+        "bytes": size,
+        "width": vs.get("width"),
+        "height": vs.get("height"),
+        "duration_s": round(duration, 3),
+        "reason": "",
+    }
+
+
 def _process_one(job: tuple[str, str, int, bool, int, str]) -> dict[str, Any]:
     rel_s, out_root_s, timeout_s, do_video, fps, size = job
     from simulation.api import exec_bundle
@@ -203,6 +262,10 @@ def _process_one(job: tuple[str, str, int, bool, int, str]) -> dict[str, Any]:
     lang_pipeline.check = _cached_check
     lang_run.run = _cached_run
     try:
+        if do_video:
+            stale_mp4 = out_dir / "film.mp4"
+            if stale_mp4.is_file():
+                stale_mp4.unlink()
         src = wp.read_text(encoding="utf-8")
         res = exec_bundle.solve_and_bundle(
             src,
@@ -219,6 +282,9 @@ def _process_one(job: tuple[str, str, int, bool, int, str]) -> dict[str, Any]:
         em_path = (res.get("artifacts") or {}).get("07_emitted")
         mp4 = out_dir / "film.mp4"
         mic = out_dir / "microphone.wav"
+        mp4_probe = (
+            _probe_mp4_ok(mp4) if mp4.is_file() else {"ok": False, "bytes": 0, "reason": "missing"}
+        )
         audit = _audit_written_bundle(out_dir, pr)
         return {
             "world": rel_s,
@@ -237,11 +303,18 @@ def _process_one(job: tuple[str, str, int, bool, int, str]) -> dict[str, Any]:
             "audit_ok": audit["audit_ok"],
             "audit_errors": audit["audit_errors"],
             "emitted": audit["emitted"] or (Path(em_path).name if em_path else None),
-            "mp4_bytes": mp4.stat().st_size if mp4.is_file() else 0,
+            "mp4_bytes": mp4_probe["bytes"],
+            "mp4_ok": bool(mp4_probe["ok"]),
+            "mp4_width": mp4_probe.get("width"),
+            "mp4_height": mp4_probe.get("height"),
+            "mp4_duration_s": mp4_probe.get("duration_s"),
+            "mp4_error": mp4_probe.get("reason") or None,
             "has_mic_wav": mic.is_file() and mic.stat().st_size > 44,
             "elapsed_s": round(time.perf_counter() - t0, 2),
             "error": (
-                None if res.get("ok") else str((res.get("run") or {}).get("diagnostics") or "")[:240]
+                None
+                if res.get("ok")
+                else str((res.get("run") or {}).get("diagnostics") or "")[:240]
             ),
         }
     except _WorldTimeout:
@@ -264,6 +337,8 @@ def _process_one(job: tuple[str, str, int, bool, int, str]) -> dict[str, Any]:
             "audit_errors": ["TIMEOUT"],
             "emitted": None,
             "mp4_bytes": 0,
+            "mp4_ok": False,
+            "mp4_error": "TIMEOUT",
             "has_mic_wav": False,
             "elapsed_s": round(time.perf_counter() - t0, 2),
             "error": "TIMEOUT",
@@ -288,6 +363,8 @@ def _process_one(job: tuple[str, str, int, bool, int, str]) -> dict[str, Any]:
             "audit_errors": [f"{type(exc).__name__}: {exc}"[:240]],
             "emitted": None,
             "mp4_bytes": 0,
+            "mp4_ok": False,
+            "mp4_error": f"{type(exc).__name__}: {exc}"[:160],
             "has_mic_wav": False,
             "elapsed_s": round(time.perf_counter() - t0, 2),
             "error": f"{type(exc).__name__}: {exc}"[:240],
@@ -299,7 +376,7 @@ def _process_one(job: tuple[str, str, int, bool, int, str]) -> dict[str, Any]:
         signal.signal(signal.SIGALRM, prev_handler)
 
 
-def _prune_stale_categories(out_root: Path) -> list[str]:
+def _prune_stale_categories(out_root: Path, valid_bundle_rels: set[str] | None = None) -> list[str]:
     removed: list[str] = []
     allowed = set(CONSOLIDATED_CATEGORIES)
     if not out_root.is_dir():
@@ -308,6 +385,29 @@ def _prune_stale_categories(out_root: Path) -> list[str]:
         if entry.is_dir() and entry.name not in allowed:
             shutil.rmtree(entry)
             removed.append(entry.name)
+    if valid_bundle_rels is not None:
+        ancestors: set[str] = set()
+        for rel in valid_bundle_rels:
+            parts = Path(rel).parts
+            for i in range(1, len(parts)):
+                ancestors.add(Path(*parts[:i]).as_posix())
+
+        def _walk_prune(cur: Path) -> None:
+            for child in sorted(cur.iterdir()):
+                if not child.is_dir():
+                    continue
+                rel = child.relative_to(out_root).as_posix()
+                if rel in valid_bundle_rels:
+                    continue
+                if rel in ancestors:
+                    _walk_prune(child)
+                    continue
+                shutil.rmtree(child)
+                removed.append(rel)
+
+        for entry in sorted(out_root.iterdir()):
+            if entry.is_dir() and entry.name in allowed:
+                _walk_prune(entry)
     return removed
 
 
@@ -332,6 +432,7 @@ def _write_index(
             "phase_ok": 0,
             "audit_ok": 0,
             "mp4": 0,
+            "mp4_ok": 0,
             "timeout": 0,
         }
     )
@@ -357,6 +458,8 @@ def _write_index(
             c["audit_ok"] += 1
         if r["mp4_bytes"] > 1000:
             c["mp4"] += 1
+        if r.get("mp4_ok"):
+            c["mp4_ok"] += 1
         if r.get("error") == "TIMEOUT":
             c["timeout"] += 1
         if r.get("emitted"):
@@ -377,6 +480,7 @@ def _write_index(
         "phase_ok": sum(bool(r.get("phase_svg_ok")) for r in results),
         "audit_ok": sum(bool(r.get("audit_ok")) for r in results),
         "mp4_gt_1kb": sum(r["mp4_bytes"] > 1000 for r in results),
+        "film_mp4_ok": sum(bool(r.get("mp4_ok")) for r in results),
         "mic_wav": sum(r["has_mic_wav"] for r in results),
         "timeouts": sum(r.get("error") == "TIMEOUT" for r in results),
         "emitted_kinds": dict(sorted(em_counts.items())),
@@ -400,7 +504,7 @@ def _write_index(
         f"- Finite numbers: **{summary['finite_ok']}**",
         f"- Non-degenerate `phase.svg`: **{summary['phase_ok']}**",
         f"- Full bundle audit `ok`: **{summary['audit_ok']}**",
-        f"- Rendered `film.mp4` (> 1 KB): **{summary['mp4_gt_1kb']}**",
+        f"- Rendered `film.mp4` (> 1 KB): **{summary['mp4_gt_1kb']}** (ffprobe verified: **{summary['film_mp4_ok']}**)",
         f"- Calibrated `microphone.wav`: **{summary['mic_wav']}**",
         f"- Timeouts: **{summary['timeouts']}**",
         f"- `07_emitted` breakdown: `{json.dumps(summary['emitted_kinds'])}`",
@@ -452,12 +556,17 @@ def main() -> int:
     out_root.mkdir(parents=True, exist_ok=True)
     do_video = not args.no_video
 
-    if args.prune_stale and not args.category:
-        removed = _prune_stale_categories(out_root)
-        if removed:
-            print(f"Pruned {len(removed)} stale category dirs: {', '.join(removed)}", flush=True)
-
     all_scenes = sorted((ROOT / "worlds").rglob("*.scene"))
+    valid_bundle_rels = {
+        Path(*wp.relative_to(ROOT).parts[1:]).with_suffix("").as_posix()
+        for wp in all_scenes
+        if len(wp.relative_to(ROOT).parts) > 2 and wp.relative_to(ROOT).parts[1] != "parts"
+    }
+    if args.prune_stale and not args.category:
+        removed = _prune_stale_categories(out_root, valid_bundle_rels)
+        if removed:
+            print(f"Pruned {len(removed)} stale dirs: {', '.join(removed)}", flush=True)
+
     jobs: list[tuple[str, str, int, bool, int, str]] = []
     skipped_parts = 0
     unknown_cats: set[str] = set()
@@ -477,7 +586,14 @@ def main() -> int:
             if (out_root / sub / "solution.json").is_file():
                 continue
         jobs.append(
-            (rel.as_posix(), str(out_root), int(args.timeout), do_video, int(args.fps), str(args.size))
+            (
+                rel.as_posix(),
+                str(out_root),
+                int(args.timeout),
+                do_video,
+                int(args.fps),
+                str(args.size),
+            )
         )
 
     if unknown_cats:
@@ -514,6 +630,7 @@ def main() -> int:
                             "phase_ok": sum(bool(x.get("phase_svg_ok")) for x in results),
                             "bad_princ": sum(bool(x.get("bad_princ")) for x in results),
                             "mp4": sum(x["mp4_bytes"] > 1000 for x in results),
+                            "mp4_ok": sum(bool(x.get("mp4_ok")) for x in results),
                             "timeouts": sum(x.get("error") == "TIMEOUT" for x in results),
                             "elapsed_s": round(elapsed, 1),
                             "eta_s": round(eta_s, 1),
@@ -545,7 +662,9 @@ def main() -> int:
     print(f"Wrote {out_root / 'INDEX.json'} and {out_root / 'README.md'}", flush=True)
 
     if args.also_refresh_films:
-        film_dirs = sorted(p.parent for p in (ROOT / "artifacts" / "films").rglob("00_source.scene"))
+        film_dirs = sorted(
+            p.parent for p in (ROOT / "artifacts" / "films").rglob("00_source.scene")
+        )
         print(
             f"Refreshing {len(film_dirs)} artifacts/films/ bundles (preserving cinema MP4s)...",
             flush=True,

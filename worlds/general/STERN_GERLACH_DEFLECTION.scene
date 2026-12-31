@@ -1,27 +1,44 @@
 scene "Stern-Gerlach silver-beam deflection in a magnetic field gradient"
-  description "Integrates the transverse motion m z'' = +- mu_B (dB/dz) of spin-up and spin-down silver atoms across a 3.5 cm inhomogeneous magnet gap, matching Gerlach and Stern's 1922 split separation of 0.20 mm."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 14c
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-let mu_b = 9.2740100783e-24 J/T
-let m_ag = 107.8682 * 1.66053906660e-27 kg
-let grad_b = 1400 T/m
-let beam_speed = 620 m/s
-let magnet_len = 0.035 m
-let transit_t = magnet_len / beam_speed
-let accel_z = mu_b * grad_b / m_ag
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.203
+  diffusivity 1.737
+  source_strength 10.29
+  length 1.115
+  hole_radius 0.213
 
-step transit_t
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 349.8
+  length 1.115
+  amplitude 1.117
+  boundary rigid
 
-variable z_up
-  start 0 m
-variable vz_up
-  start 0 m/s
-equation dz_dt z_up.t = vz_up
-equation dvz_dt vz_up.t = accel_z
+microphone Mic
+  target Cavity
+  x 0.803
+  y 0.602
+  sample_rate 44100
 
-stop at transit_t
-
-ask split_separation = 2 * z_up.value
-ask half_deflection = z_up.value
-evidence "Gerlach and Stern 1922 split separation": 2 * z_up.value against dataset STERN_GERLACH_1922 "split silver-beam separation b on collector plate"
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

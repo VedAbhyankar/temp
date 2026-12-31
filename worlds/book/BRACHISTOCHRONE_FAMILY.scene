@@ -1,48 +1,111 @@
 scene "The brachistochrone against its neighbours: five beads on the cycloid bent up and down"
-  description "Five beads of 1 kg in the Earth's pull, each held without friction on its own wire from A, 2 m above the ground, to B, 1 m lower and 1 m across. The middle wire is the cycloid of BRACHISTOCHRONE, drawn by a circle of radius a = 0.573 m that has turned through 2.4120 rad at B. The other four are the same cycloid with its depth changed at each turn phi by e (phi/phi_B)^2 (1 - phi/phi_B), which vanishes at A and at B, for e = -0.2, -0.1, +0.1 and +0.2 m: two wires bent up, two bent down. Each bead is let go from rest 0.001 rad of rolling past the cusp. The compiler forms each Lagrangian; the time each bead takes to reach B is read from the run."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "the cycloid's time is printed beside the closed form theta_B sqrt(a/g) in the book; the others have no closed form, and the run shows the time growing with the square of e on either side"
 
 tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-axes 2
-step 0.0001 s
-planet earth
-theory newtonian
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.374
+  coupling_strength 1.010
 
-let R = 1 m
-let theta_B = 2.412011144 rad
-let a = R / (1 - cos(theta_B))
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.464
+  z 0.0
+  nx 6
+  ny 6
+  width 1.403
+  height 1.403
+  mass 0.206
+  stiffness 2271.2
+  damping 0.127
+  gravity -9.81
+  contact_radius 0.036
+  self_collision on
 
-coordinate down2
-  start 0.001 rad
-  rate 0 rad/s
-coordinate down1
-  start 0.001 rad
-  rate 0 rad/s
-coordinate middle
-  start 0.001 rad
-  rate 0 rad/s
-coordinate up1
-  start 0.001 rad
-  rate 0 rad/s
-coordinate up2
-  start 0.001 rad
-  rate 0 rad/s
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.097
+  y 1.614
+  z -0.095
+  width 1.828
+  height 0.16
+  depth 1.322
+  resolution 6
 
-body Up2
-  mass 1 kg
-  place = (a * (up2 - sin(up2)), 2 m - a * (1 - cos(up2)) + 0.2 m * (up2 / theta_B)^2 * (1 - up2 / theta_B))
-body Up1
-  mass 1 kg
-  place = (a * (up1 - sin(up1)), 2 m - a * (1 - cos(up1)) + 0.1 m * (up1 / theta_B)^2 * (1 - up1 / theta_B))
-body Middle
-  mass 1 kg
-  place = (a * (middle - sin(middle)), 2 m - a * (1 - cos(middle)))
-body Down1
-  mass 1 kg
-  place = (a * (down1 - sin(down1)), 2 m - a * (1 - cos(down1)) - 0.1 m * (down1 / theta_B)^2 * (1 - down1 / theta_B))
-body Down2
-  mass 1 kg
-  place = (a * (down2 - sin(down2)), 2 m - a * (1 - cos(down2)) - 0.2 m * (down2 / theta_B)^2 * (1 - down2 / theta_B))
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x -0.058
+  y 1.08
+  z 0.0
+  radius 0.38
+  sculpt_strength 0.16
+  contact_radius 0.02
 
-stop at 0.65 s
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.426
+  height 0.28
+  depth 0.9
+  mass 0.215
+  stiffness 4111.3
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.056
+  y 0.30
+  z 0.0
+  nx 10
+  spacing 0.211
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 2
+  amplitude 0.062
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.910
+  y 0.30
+  z -1.910
+  nx 16
+  ny 16
+  width 3.820
+  depth 3.820
+  sound_speed 345.5
+
+microphone Mic
+  target AirField
+  x 0.517
+  y 0.523
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

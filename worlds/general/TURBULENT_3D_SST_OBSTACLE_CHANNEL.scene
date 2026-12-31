@@ -1,0 +1,28 @@
+scene "3D turbulent k-omega SST obstacle channel flow"
+  description "Solves 3D incompressible Navier-Stokes flow around a spherical obstacle in a rectangular duct using a staggered MAC grid, Chorin projection, Menter k-omega SST turbulence closure, and log-law wall functions."
+  no_evidence "first-principles 3D turbulent obstacle channel CFD benchmark"
+
+tier 10
+axes 3
+step 0.015 s
+stop at 0.36 s
+
+fluid_box_3d Channel
+  nx 12
+  ny 8
+  nz 8
+  length 1.5
+  viscosity 0.02
+  density 1.0
+  turbulence k_omega_sst
+  boundary channel
+  inflow_speed 1.0
+  obstacle sphere
+  steps 24
+  step 0.015
+
+ask max_speed = Channel.max_speed
+ask max_vorticity = Channel.max_vorticity
+ask max_q_criterion = Channel.max_q_criterion
+ask mean_eddy_viscosity = Channel.mean_eddy_viscosity
+ask mass_flux_error = Channel.mass_flux_error

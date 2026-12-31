@@ -1,0 +1,80 @@
+scene "3D LES Sod shock cantilever coupled world"
+  description "Combines 3D Smagorinsky LES channel flow, a 3D compressible Sod shock tube, a 3D elasticity FEM cantilever, and a two-way coupled elastic_solid and acoustic_box chamber monitored by a virtual microphone."
+  no_evidence "first-principles multi-physics 3D LES, Sod shock, cantilever FEM, and two-way vibro-acoustics"
+
+tier 10
+axes 3
+step 0.01 s
+stop at 0.30 s
+
+fluid_box_3d LesChannel
+  nx 10
+  ny 6
+  nz 6
+  length 1.5
+  viscosity 0.02
+  density 1.0
+  turbulence smagorinsky_les
+  boundary channel
+  inflow_speed 1.0
+  obstacle box
+  steps 20
+  step 0.015
+
+reacting_flow_3d SodTube
+  nx 8
+  ny 6
+  nz 6
+  length 2.0
+  case sod_3d
+  cfl 0.35
+  steps 20
+
+elasticity_fem3d Cantilever
+  geometry cantilever
+  nx 8
+  ny 3
+  nz 2
+  length 4.0
+  width 1.0
+  height 0.5
+  young_modulus 2.1e11
+  poisson 0.3
+  traction 1.0e7
+  solver pcg
+
+elastic_solid Plate
+  nx 10
+  ny 10
+  length 1.0
+  density 1000.0
+  lame_lambda 20.0
+  lame_mu 10.0
+  boundary free
+
+acoustic_box Duct
+  nx 10
+  ny 10
+  sound_speed 4.0
+  length 1.0
+  amplitude 1.0
+  boundary rigid
+
+couple VibroAcoustic
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.05
+
+microphone MicTip
+  target Duct
+  x 0.72
+  y 0.5
+  sample_rate 44100
+
+ask les_speed = LesChannel.max_speed
+ask sod_pressure = SodTube.peak_pressure
+ask tip_disp = Cantilever.max_displacement
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask mic_peak = MicTip.peak_pressure

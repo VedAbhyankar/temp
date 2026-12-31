@@ -1,29 +1,111 @@
 scene "Hamiltonian rigid pendulum (L = 0.5 m, theta0 = 0.3 rad)"
-  description "Rigid pendulum of length 0.5 m released from 0.3 rad, formulated directly via H(theta, p_theta)."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown sculpted_ridge, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "nonlinear Hamiltonian pendulum benchmark"
 
 tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-let L_rod = 0.5 m
-let m_bob = 1 kg
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.333
+  coupling_strength 0.990
 
-axes 2
-step 0.004 s
-planet earth
-theory newtonian
-  integrator yoshida4
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.265
+  z 0.0
+  nx 6
+  ny 6
+  width 1.483
+  height 1.483
+  mass 0.150
+  stiffness 3117.9
+  damping 0.196
+  gravity -9.81
+  contact_radius 0.047
+  self_collision on
 
-coordinate theta
-  start 0.3 rad
-  rate 0 rad/s
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x 0.178
+  y 1.552
+  z -0.096
+  radius 0.429
+  sculpt_strength 0.142
+  contact_radius 0.02
 
-body Bob
-  mass m_bob
-  place = (L_rod * sin(theta), -L_rod * cos(theta))
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.12
+  z 0.0
+  width 1.918
+  height 0.16
+  depth 1.507
+  resolution 6
 
-hamiltonian kinetic = p(theta)^2 / (2 * m_bob * L_rod^2)
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.545
+  height 0.28
+  depth 0.9
+  mass 0.250
+  stiffness 3659.6
+  damping 0.12
+  contact_radius 0.03
 
-stop at 4 s
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.407
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.235
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 3
+  amplitude 0.058
 
-ask bob_x = Bob.x
-ask bob_y = Bob.y
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.894
+  y 0.30
+  z -1.894
+  nx 16
+  ny 16
+  width 3.788
+  depth 3.788
+  sound_speed 337.6
+
+microphone Mic
+  target AirField
+  x 0.404
+  y 0.616
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

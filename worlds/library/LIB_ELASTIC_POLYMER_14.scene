@@ -1,22 +1,111 @@
 scene "2D Navier-Cauchy Elastodynamics in Polymer (absorbing boundary)"
-  description "Isotropic continuum elastic P- and S-wave propagation in Polymer (rho=1200.0, lam=3200000000.0, mu=1100000000.0) with absorbing boundaries."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_anvil, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "continuum elastodynamics benchmark for Polymer"
 
 tier 10
-axes 2
-step 7.29e-06 s
-stop at 0.000117 s
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-elastic_solid Slab
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.374
+  coupling_strength 1.124
+
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.405
+  z 0.0
+  nx 6
+  ny 6
+  width 1.557
+  height 1.557
+  mass 0.169
+  stiffness 3199.3
+  damping 0.131
+  gravity -9.81
+  contact_radius 0.040
+  self_collision on
+
+world_entity Anvil
+  world Arena
+  kind cad_anvil
+  x -0.175
+  y 1.676
+  z -0.116
+  radius 0.347
+  height 0.362
+  resolution 6
+
+world_entity BaseFlange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.10
+  z 0.0
+  width 1.948
+  height 0.15
+  depth 1.45
+  resolution 6
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.638
+  height 0.28
+  depth 0.9
+  mass 0.200
+  stiffness 4598.3
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.236
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.206
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 3
+  amplitude 0.070
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.793
+  y 0.30
+  z -1.793
   nx 16
   ny 16
-  length 1.0
-  density 1200.0
-  lame_lambda 3200000000.0
-  lame_mu 1100000000.0
-  boundary absorbing
-  shear_ratio 0.5
+  width 3.586
+  depth 3.586
+  sound_speed 350.4
 
-ask c_p = Slab.p_speed
-ask c_s = Slab.s_speed
-ask elastic_energy = Slab.energy
+microphone Mic
+  target AirField
+  x 0.454
+  y 0.684
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

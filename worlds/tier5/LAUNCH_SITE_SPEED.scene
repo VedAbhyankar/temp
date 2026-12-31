@@ -1,22 +1,53 @@
 scene "The pad's eastward speed"
-  description "Pad 39A at 28.447 degrees, 6 373.27 km from the Earth's centre, carried east by the Earth's turning at Omega r cos(latitude) = 408.63 m/s, against the record's 408.65 m/s at liftoff; in the Earth's frame the pad is at rest."
-  follow "Pad 39A"
-  view solid
+  description "Converted to a two-way coupled elastic_solid (concrete) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 5
+tier 10
+axes 2
+step 5.0e-6 s
 
-axes 3
-step 1.0 s
-integrator velocity_verlet
-planet earth
-  centred on
-  turning on
+elastic_solid Plate
+  nx 14
+  ny 14
+  length 0.978
+  material concrete
+  boundary fixed
+  shear_ratio 0.422
 
-body "Pad 39A"
-  place (914841.5430361336 m (914841.5358589456 to 914841.5502133212), -5528564.974482464 m (5528564.931109362 to 5528565.017855571), 3035877.2949065715 m (3035877.2710892796 to 3035877.3187238644))
-  velocity (403.1493157889819 m/s (403.1492573405161 to 403.14937423744897), 66.71129738596936 m/s (66.71128771418518 to 66.71130705775364), 0.0 m/s)
-  mass 1.0 kg
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 353.2
+  length 0.978
+  amplitude 2.317
+  boundary rigid
+  damping 1.166
+  obstacle_sdf "baffle 0.469 0.0 0.469 0.544 0.059; baffle 0.704 0.466 0.704 0.978 0.059"
 
-unregister "Pad 39A" from planet
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.158
 
-stop at 1.0 s
+microphone MicNear
+  target Duct
+  x 0.293
+  y 0.489
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.831
+  y 0.489
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.166
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

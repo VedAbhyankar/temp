@@ -1,24 +1,45 @@
 scene "Accelerate, cruise, brake"
-  description "2 m/s^2 for 10 s, 20 s at 20 m/s, then 4 m/s^2 of braking: stopped at 35 s, 550 m on."
-  follow Car
-  view horizontal
-  show time_graphs
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "an idealized journey with scheduled accelerations: no measured journey is modelled"
 
-tier 0
+tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-axes 1
-step 0.01 s
-# A prescribed acceleration (A0.14): a scheduled push adds to it (item 58).
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 15.37
+  gamma 1.474
+  p0 0.939
+  rho0 0.956
+  q_heat 9.98
+  pre_exp 257.3
+  act_energy 12.60
+  t_ign 1.38
+  cfl 0.35
 
-body Car
-  place 0.0 m
-  velocity 0.0 m/s
-  acceleration 2.0 m/s^2
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.01
+  gamma 1.474
+  p0 0.939
+  rho0 0.956
+  q_heat 3.80
+  pre_exp 60.5
+  act_energy 5.23
+  t_ign 1.44
+  cfl 0.35
 
-accelerate Car by -2.0 m/s^2 from 10.0 s
-accelerate Car by -4.0 m/s^2 from 30.0 s
-
-watch w1: Car.v.x reaches 0.0 m/s
-
-stop when w1
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

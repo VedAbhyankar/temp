@@ -1,22 +1,44 @@
 scene "A spring stepped near the edge: the oscillator whose steps decide stability"
-  description "A body of 1 kg on a spring of stiffness 1 N/m about a fixed anchor, so that omega = 1 rad/s and the period is 2 pi s, started 1 m from the anchor at rest. The reduction steps it by each rule the solver's action systems provide at steps near the limits of stability, omega h from 0.5 to 3, and reads the size of the oscillation step by step."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "a method case: the harmonic oscillator in chosen units, the model of every motion near a stable equilibrium"
-  view plane
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.5 s
-theory newtonian
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.192
+  diffusivity 1.270
+  source_strength 7.90
+  length 1.219
+  hole_radius 0.209
 
-let k = 1 N/m
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 335.2
+  length 1.219
+  amplitude 1.351
+  boundary absorbing
 
-anchor Anchor
-  place (0 m, 0 m)
-body Bob
-  mass 1 kg
-  place (1 m, 0 m)
-  velocity (0 m/s, 0 m/s)
-potential spring = 1 / 2 * k * (Bob.x^2 + Bob.y^2)
+microphone Mic
+  target Cavity
+  x 0.878
+  y 0.658
+  sample_rate 44100
 
-stop at 30 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

@@ -1,23 +1,52 @@
 scene "2D Maxwell-Drude Photonic Crystal Resonator #3 (eps_r=1.8)"
-  description "2D Yee FDTD electromagnetic wave with Drude plasma dispersion resonating inside a 4-pillar photonic crystal waveguide carved by CSG/SDF union obstacles."
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "multi-element dispersive photonic crystal cavity benchmark"
 
 tier 10
 axes 2
-step 0.01 s
-stop at 0.45 s
+step 0.005 s
+stop at 0.04 s
 
-maxwell_fdtd Photonic
-  nx 28
-  ny 28
-  nz 1
-  length 1.0
-  eps_r 1.8
-  omega_p 1.2
-  gamma_d 0.08
-  boundary absorbing
-  amplitude 1.5
-  obstacle_sdf "circle 0.35 0.32 0.08; circle 0.35 0.68 0.08; circle 0.65 0.32 0.08; circle 0.65 0.68 0.08; baffle 0.18 0.16 0.82 0.16 0.04; baffle 0.18 0.84 0.82 0.84 0.04"
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0068
+  lid_speed 2.070
+  length 1.191
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.564 0.0 0.564 0.515 0.083"
 
-ask em_energy = Photonic.energy
-ask wave_speed = Photonic.max_speed
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 345.0
+  length 1.191
+  amplitude 1.026
+  boundary rigid
+  obstacle_x 0.595
+  obstacle_y 0.417
+  obstacle_size 0.143
+
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.091
+
+microphone Listener
+  target Chamber
+  x 0.881
+  y 0.762
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

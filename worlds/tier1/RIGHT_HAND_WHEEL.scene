@@ -1,21 +1,45 @@
 scene "The right-hand rule on a wheel"
-  description "A valve on a 0.5 m wheel turning at 2 rad/s counterclockwise seen from +z: its r × v is 0.5 m²/s along the axle, and ω = r × v / r² is 2 rad/s along +z."
-  follow Valve
-  view solid
-  show position, velocity, handedness
-  strobe 0.25 s
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "a method case of vector algebra on the scenario's own numbers: no measured motion is modelled"
 
-tier 1
+tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-axes 3
-step 0.001 s
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 15.01
+  gamma 1.523
+  p0 1.303
+  rho0 0.956
+  q_heat 7.28
+  pre_exp 208.9
+  act_energy 13.16
+  t_ign 1.57
+  cfl 0.35
 
-path Valve
-  kind helix
-  radius 0.5 m
-  rate 2.0 rad/s
-  climb 0.0 m/s
-  pole (0.0 m, 0.0 m, 0.0 m)
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.35
+  gamma 1.523
+  p0 1.303
+  rho0 0.956
+  q_heat 5.08
+  pre_exp 73.0
+  act_energy 5.57
+  t_ign 1.27
+  cfl 0.35
 
-stop at 3.0 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

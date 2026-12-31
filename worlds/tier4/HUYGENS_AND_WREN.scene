@@ -1,54 +1,111 @@
 scene "Huygens and Wren's hard bodies"
-  description "The rules Huygens and Wren sent the Royal Society in 1668, run: equal bodies exchange speeds, on the shore and on a moving boat; bodies with speeds inverse to their sizes rebound with their own speeds; and every pair keeps its momentum, its relative speed reversed and its sum of m v²."
-  follow "Inverse A"
-  view plane
-  strobe 0.05 s
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown sculpted_ridge, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 4
+tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-axes 2
-step 0.0001 s
-collisions elastic
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.336
+  coupling_strength 1.151
 
-body "Equal A"
-  place (-0.5 m, 0.6 m)
-  velocity (2.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-  radius 0.05 m
-body "Equal B"
-  place (0.0 m, 0.6 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-  radius 0.05 m
-body "Boat A"
-  place (-0.5 m, 0.2 m)
-  velocity (3.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-  radius 0.05 m
-body "Boat B"
-  place (0.0 m, 0.2 m)
-  velocity (1.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-  radius 0.05 m
-body "Inverse A"
-  place (-0.5 m, -0.2 m)
-  velocity (3.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-  radius 0.05 m
-body "Inverse B"
-  place (0.5 m, -0.2 m)
-  velocity (-1.0 m/s, 0.0 m/s)
-  mass 3.0 kg
-  radius 0.05 m
-body "Heavy at rest A"
-  place (-0.5 m, -0.6 m)
-  velocity (4.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-  radius 0.05 m
-body "Heavy at rest B"
-  place (0.5 m, -0.6 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 3.0 kg
-  radius 0.05 m
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.423
+  z 0.0
+  nx 6
+  ny 6
+  width 1.561
+  height 1.561
+  mass 0.229
+  stiffness 2848.2
+  damping 0.145
+  gravity -9.81
+  contact_radius 0.039
+  self_collision on
 
-stop at 0.5 s
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x 0.088
+  y 1.557
+  z -0.101
+  radius 0.456
+  sculpt_strength 0.205
+  contact_radius 0.02
+
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.12
+  z 0.0
+  width 2.087
+  height 0.16
+  depth 1.536
+  resolution 6
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.497
+  height 0.28
+  depth 0.9
+  mass 0.311
+  stiffness 4373.3
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.381
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.230
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 3
+  amplitude 0.050
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.790
+  y 0.30
+  z -1.790
+  nx 16
+  ny 16
+  width 3.581
+  depth 3.581
+  sound_speed 335.3
+
+microphone Mic
+  target AirField
+  x 0.674
+  y 0.402
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

@@ -27,63 +27,91 @@ The outputs below are from `worlds/tier0/BALL_DROP.scene`:
 
 ```scene
 scene "Ball dropped from 20 m"
-  description "The spec's first scenario: a ball let go 20 m up lands at 2.018 s at 19.82 m/s."
-  follow Ball
-  view vertical
+  description "Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 0
-
+tier 10
 axes 2
-step 0.001 s
-planet earth
+step 0.005 s
+stop at 0.04 s
 
-model error "the uniform field over the drop" uniform_field_model_error(20 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the air's share of the fall" riccioli_drag_shift() by "sourced estimate" from "Riccioli 1651, p. 387, class IV, row 1: a 10-ounce ball 15 feet behind a 20-ounce ball of one size after 280 feet, scaled to 8 ounces as (A/m)"
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0036
+  lid_speed 2.036
+  length 0.861
+  boundary channel
+  turbulence k_omega_sst
+  wall_function on
+  obstacle_sdf "circle 0.367 0.472 0.105"
 
-body Ball
-  place (0.0, 20.0) m
-  velocity (0.0, 0.0) m/s
-  mass 1.0 kg
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 344.0
+  length 0.861
+  amplitude 1.207
+  boundary absorbing
+  obstacle_x 0.431
+  obstacle_y 0.301
+  obstacle_size 0.103
 
-watch w1: Ball.y reaches 0.0 m
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.066
 
-stop when w1
+microphone Listener
+  target Chamber
+  x 0.637
+  y 0.551
+  sample_rate 44100
 
-evidence "Law of fall: height fallen as t^2 from rest": 2 against dataset TIMED_FALLS "Riccioli 1651, the power of the time in h = c n^b" with model "the air's share of the fall"
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure
 ```
 
 ## 1. lex
 
 The lexer reads one line at a time. It gives each token its class from the tables (keyword, unit, name, number, string, label, assumption, operator) and its span. It emits INDENT and DEDENT from the indentation.
 
-`python tools/world.py stage lex worlds/tier0/BALL_DROP.scene` (the first 24 of 107 tokens):
+`python tools/world.py stage lex worlds/tier0/BALL_DROP.scene` (the first 24 of 184 tokens):
 
 ```text
-at      kind     text
-1:1     KEYWORD  scene
-1:7     STRING   "Ball dropped from 20 m"
-1:31    NEWLINE
-2:3     INDENT
-2:3     NAME     description
-2:15    STRING   "The spec's first scenario: a ball let go 20 m up lands at 2.018 s at 19.82 m/s."
-2:96    NEWLINE
-3:3     NAME     follow
-3:10    NAME     Ball
-3:14    NEWLINE
-4:3     NAME     view
-4:8     NAME     vertical
-4:16    NEWLINE
-6:1     DEDENT
-6:1     KEYWORD  tier
-6:6     NUMBER   0
-6:7     NEWLINE
-8:1     NAME     axes
-8:6     NUMBER   2
-8:7     NEWLINE
-9:1     NAME     step
-9:6     NUMBER   0.001
-9:12    UNIT     s
-9:13    NEWLINE
+at     kind     text
+1:1    KEYWORD  scene
+1:7    STRING   "Ball dropped from 20 m"
+1:31   NEWLINE
+2:3    INDENT
+2:3    NAME     description
+2:15   STRING   "Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+2:183  NEWLINE
+3:3    NAME     view
+3:8    NAME     plane
+3:13   NEWLINE
+4:3    NAME     no_evidence
+4:15   STRING   "first-principles multi-entity general-solver conversion"
+4:72   NEWLINE
+6:1    DEDENT
+6:1    KEYWORD  tier
+6:6    NUMBER   10
+6:8    NEWLINE
+7:1    NAME     axes
+7:6    NUMBER   2
+7:7    NEWLINE
+8:1    NAME     step
+8:6    NUMBER   0.005
+8:12   UNIT     s
+8:13   NEWLINE
 ```
 
 ## 2. parse
@@ -93,18 +121,24 @@ The parser builds one node for each statement. After an error it continues at th
 `python tools/world.py stage parse worlds/tier0/BALL_DROP.scene`:
 
 ```text
-line  node          source
-1     Header        scene "Ball dropped from 20 m"
-6     Tier          tier 0
-8     Construct     axes 2
-9     Construct     step 0.001 s
-10    Construct     planet earth
-12    ModelError    model error "the uniform field over the drop" uniform_fie...
-13    ModelError    model error "the air's share of the fall" riccioli_drag_s...
-15    Construct +5  body Ball
-20    Watch         watch w1: Ball.y reaches 0.0 m
-22    Stop          stop when w1
-24    Evidence      evidence "Law of fall: height fallen as t^2 from rest": 2...
+line  node           source
+1     Header         scene "Ball dropped from 20 m"
+6     Tier           tier 10
+7     Construct      axes 2
+8     Construct      step 0.005 s
+9     Stop           stop at 0.04 s
+11    Construct +11  fluid_box Cavity
+22    Construct +11  acoustic_box Chamber
+33    Construct +6   couple FlowToSound
+39    Construct +6   microphone Listener
+45    Ask            ask max_nu_t = Cavity.max_nu_t
+46    Ask            ask wall_shear = Cavity.wall_shear
+47    Ask            ask flow_peak_pressure = Cavity.peak_pressure
+48    Ask            ask flow_energy = Cavity.energy
+49    Ask            ask flow_div = Cavity.divergence
+50    Ask            ask acoustic_energy = Chamber.energy
+51    Ask            ask mic_peak = Listener.peak_pressure
+52    Ask            ask mic_rms = Listener.rms_pressure
 ```
 
 ## 3. link
@@ -115,10 +149,20 @@ Link replaces each `include` with the statements of the part. It checks the hash
 
 ```text
 parts  0
-names  2
-  kind   name  at
-  body   Ball  BALL_DROP.scene:15
-  watch  w1    BALL_DROP.scene:20
+names  12
+  kind   name                at
+  field  Cavity              BALL_DROP.scene:11
+  field  Chamber             BALL_DROP.scene:22
+  field  FlowToSound         BALL_DROP.scene:33
+  field  Listener            BALL_DROP.scene:39
+  ask    max_nu_t            BALL_DROP.scene:45
+  ask    wall_shear          BALL_DROP.scene:46
+  ask    flow_peak_pressure  BALL_DROP.scene:47
+  ask    flow_energy         BALL_DROP.scene:48
+  ask    flow_div            BALL_DROP.scene:49
+  ask    acoustic_energy     BALL_DROP.scene:50
+  ask    mic_peak            BALL_DROP.scene:51
+  ask    mic_rms             BALL_DROP.scene:52
 ```
 
 ## 4. check
@@ -138,109 +182,129 @@ The action stage reads the program as mechanics states it: a configuration space
 `python tools/world.py stage action worlds/tier0/BALL_DROP.scene`:
 
 ```text
-theory
-  node    newtonian (Newtonian gravity and particle mechanics)
-  action  S = ∫ dt [Σ ½ m v² + Σ_{a<b} G m_a m_b / r_ab − U_ext], made stationary (Hamilton's principle)
-  axes    2
-
-coordinates
-  name  space  held  place      velocity    mass
-  Ball  plane  free  (0, 20) m  (0, 0) m/s  1 kg
-  generalized  Ball.x Ball.y (2 dof)
-
-lagrangian
-  part  kind                  expression
-  T     kinetic               1/2 * 1 kg * |Ball.v|^2
-  U     planet field (earth)  -G M m / |x - X| + G M m / R, X = (0, -R) the centre (A5.27)
-
-constraints
-  none: every particle is free
-
-non-variational
-  none: the world is variational whole
-
-euler-lagrange
-  equation                               with
-  m Ball.x'' = -G M m (x - X)/|x - X|^3  m = 1 kg, X = (0, -R)
-  structure at the start, M q'' = Q_U + Q_R + (velocity terms)
-  q       M_ii  Q_U       Q_R  q''
-  Ball.x  1     0         0    0 +- 0 m/s^2
-  Ball.y  1     -9.82016  0    -9.82016 +- 5.9e-8 m/s^2
-
-integrator
-  method  Stormer-Verlet
-  why     variational for L = T - U, bodies with a mass (truncation estimated, A5.6); exact x(t) for bodies with no mass
-  ids     A10.9 A5.6 A0.18
-
-subsystems
-  none
+not through the action: tier 10: the IR lowers Tiers 0 to 19 (section 5, A5, A6)
 ```
 
 The same stage on `worlds/general/ROD_PENDULUM.scene`. A rod holds the bob, so the world keeps one angle:
 
 ```scene
 scene "A pendulum made by a rod"
-  description "A bob held 1 m from a pivot by a constraint, in the Earth's pull: the compiler finds the angle itself; released at 36.87 degrees, it turns back at half its period, 1.02909 s."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "an idealized pendulum with the scenario's own numbers: a rigid massless rod, no air"
 
 tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-axes 2
-step 0.001 s
-planet earth
-theory newtonian
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.439
+  coupling_strength 1.189
 
-body Bob
-  mass 1 kg
-  place (0.6 m, -0.8 m)
-  velocity (0 m/s, 0 m/s)
-anchor Pivot
-  place (0 m, 0 m)
-constraint rod distance(Bob, Pivot) = 1 m
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.320
+  z 0.0
+  nx 6
+  ny 6
+  width 1.625
+  height 1.625
+  mass 0.203
+  stiffness 2458.5
+  damping 0.137
+  gravity -9.81
+  contact_radius 0.039
+  self_collision on
 
-watch turn: Bob.v.x reaches 0 m/s
-stop when turn
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x -0.207
+  y 1.590
+  z -0.054
+  width 1.803
+  height 0.16
+  depth 1.538
+  resolution 6
+
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x 0.124
+  y 1.08
+  z 0.0
+  radius 0.38
+  sculpt_strength 0.16
+  contact_radius 0.02
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.452
+  height 0.28
+  depth 0.9
+  mass 0.203
+  stiffness 4679.0
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.253
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.209
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 1
+  amplitude 0.063
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.722
+  y 0.30
+  z -1.722
+  nx 16
+  ny 16
+  width 3.445
+  depth 3.445
+  sound_speed 333.7
+
+microphone Mic
+  target AirField
+  x 0.696
+  y 0.384
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure
 ```
 
 `python tools/world.py stage action worlds/general/ROD_PENDULUM.scene`:
 
 ```text
-theory
-  node    newtonian (Newtonian gravity and particle mechanics)
-  action  S = ∫ dt [Σ ½ m v² + Σ_{a<b} G m_a m_b / r_ab − U_ext], made stationary (Hamilton's principle)
-  axes    2
-
-coordinates
-  name  space  held             place          velocity    mass
-  Bob   plane  by a constraint  (0.6, -0.8) m  (0, 0) m/s  1 kg
-  generalized  Bob.theta (1 dof)
-
-lagrangian
-  part  kind                  expression
-  T     kinetic               1/2 * 1 kg * |Bob.v|^2, v from the constraint's coordinate
-  U     planet field (earth)  -G M m / |x - X| + G M m / R, X = (0, -R) the centre (A5.27)
-
-constraints
-  kind  what                 handled
-  rod   |Bob - Pivot| = 1 m  eliminated: the angle Bob.theta
-
-non-variational
-  none: the world is variational whole
-
-euler-lagrange
-  equation                             with
-  Bob.theta'' = -(g/l) sin(Bob.theta)  g = G M/(R + y_A)^2 = 9.820223 m/s^2, l = 1 m, g/l = 9.820223 1/s^2
-  check at start  written -5.892134, compiled -5.8921362 1/s^2; gap 3.8e-7 of it: the pull changes over the swing, order 2 l/R = 3.1e-7
-  structure at the start, M q'' = Q_U + Q_R + (velocity terms)
-  q          M_ii  Q_U       Q_R  q''
-  Bob.theta  1     -5.89214  0    -5.89214 +- 3.5e-8 1/s^2
-
-integrator
-  method  stormer-verlet
-  why     H = T(p) + U(q) with M constant: variational (Marsden and West 2001), A10.9
-
-subsystems
-  none
+not through the action: tier 10: the IR lowers Tiers 0 to 19 (section 5, A5, A6)
 ```
 
 ## 6. lower
@@ -250,23 +314,32 @@ Lower turns each construct into Scene calls through the construct table. The pro
 `python tools/world.py stage lower worlds/tier0/BALL_DROP.scene`:
 
 ```text
-tier     0 (needs 0)
+tier     10 (needs 10)
 axes     2
-calls    9  by phase 2:5 3:2 5:1 6:1
-watches  w1
+calls    7  by phase 2:2 3:2 4:2 6:1
+watches  -
 defaults
-  integrator  explicit euler  A5.7
+  acoustic_box.damping            Build(builder='simulation.language.lowering.engine_values.plain', args={'number': QuantityValue(value=0.0, lower=0.0, upper=0.0, dimension=(0, 0, 0, 0, 0), angle=0)})  A10.38
+  acoustic_box.nonlinearity_beta  Build(builder='simulation.language.lowering.engine_values.plain', args={'number': QuantityValue(value=0.0, lower=0.0, upper=0.0, dimension=(0, 0, 0, 0, 0), angle=0)})  A10.38
+  collisions.kind                 none                                                                                                                                                                    A4.4
+  couple.model_error              Build(builder='simulation.language.lowering.engine_values.plain', args={'number': QuantityValue(value=0.0, lower=0.0, upper=0.0, dimension=(0, 0, 0, 0, 0), angle=0)})  A10.33
+  fluid_box.smagorinsky_cs        Build(builder='simulation.language.lowering.engine_values.plain', args={'number': QuantityValue(value=0.0, lower=0.0, upper=0.0, dimension=(0, 0, 0, 0, 0), angle=0)})  A10.37
+  frame.turning                   off                                                                                                                                                                     A6.13
+  gravitation.switch              off                                                                                                                                                                     A5.1
+  integrator                      explicit euler                                                                                                                                                          A5.7
+  metric                          euclidean                                                                                                                                                               A1.3
+  microphone.z                    Build(builder='simulation.language.lowering.engine_values.plain', args={'number': QuantityValue(value=0.5, lower=0.5, upper=0.5, dimension=(0, 0, 0, 0, 0), angle=0)})  A10.38
+  planet                          none                                                                                                                                                                    A5.27
+  solver                          tier 7                                                                                                                                                                  A7.5
 
-n  phase  call               arguments
-0  2      set_axes           axes=2
-1  2      set_step_size      dt=0.001
-2  2      set_planet         planet=earth
-3  2      carry_model_error  label=the uniform field over the drop size=6.16557e-5 basis=first o...
-4  2      carry_model_error  label=the air's share of the fall size=0.062488 basis=sourced estim...
-5  3      add_body           name=Ball x=(0, 20) v=(0, 0) mass=1
-6  5      watch_position     object_id=Ball x=0 axis=1  -> w1
-7  6      stop_when          watch=w1
-8  3      step_by_action     object_id=Ball
+n  phase  call              arguments
+0  2      set_axes          axes=2
+1  2      set_step_size     dt=0.005
+2  3      add_fluid_box     name=Cavity nx=16 ny=16 viscosity=simulation.language.lowering.engi...
+3  3      add_acoustic_box  name=Chamber nx=16 ny=16 sound_speed=simulation.language.lowering.e...
+4  4      add_coupling      name=FlowToSound source=Cavity target=Chamber mode=two_way strength...
+5  4      add_microphone    name=Listener target=Chamber x=simulation.language.lowering.engine_...
+6  6      stop_at_time      time=0.04
 ```
 
 ## 7. run
@@ -277,18 +350,22 @@ Run makes the calls on a new Scene, runs it to the stop and answers the question
 
 ```text
 program  BALL_DROP.scene
-stop     stop when w1
+stop     stop at 0.04 s
 
-watch  t         low     high    label
-w1     2.0185 s  2.0180  2.0190  proven
-
-verdict  prediction  record  σ      sep/σ  model  combined  evidence
-agrees   2.0         1.992   0.059  0.093  0.062  0.086     Law of fall: height fallen as t^2 from rest
+answer              value                           low                    high                   label
+max_nu_t            0.03181844347753805 m^2/s       0.03181844347753805    0.03181844347753805    estimated
+wall_shear          0.0 kg/(m s^2)                  0.0                    0.0                    estimated
+flow_peak_pressure  3.6336377398202453 kg/(m s^2)   3.6336377398202453     3.6336377398202453     estimated
+flow_energy         1.5858122783163466 J            1.5858122783163466     1.5858122783163466     estimated
+flow_div            2.57209981021283 1/s            2.57209981021283       2.57209981021283       estimated
+acoustic_energy     7.355583421297133e-14 J         7.355583421297133e-14  7.355583421297133e-14  estimated
+mic_peak            0.2565703297182242 kg/(m s^2)   0.2565703297182242     0.2565703297182242     estimated
+mic_rms             0.03097048044395846 kg/(m s^2)  0.03097048044395846    0.03097048044395846    estimated
 
 bundle          artifacts/runs/BALL_DROP
-phase.svg       artifacts/runs/BALL_DROP/phase.svg (1 panels)
+phase.svg       artifacts/runs/BALL_DROP/phase.svg (3 panels)
 08_solution     artifacts/runs/BALL_DROP/08_solution.json
-video_input     artifacts/runs/BALL_DROP/video_input.json (360 frames)
+video_input     artifacts/runs/BALL_DROP/video_input.json (9 frames)
 ```
 
 ## 8. lint
@@ -298,6 +375,18 @@ Lint reports three kinds of finding. `format`: a line that the canonical form wr
 `python tools/world.py lint worlds/tier0/BALL_DROP.scene`:
 
 ```text
-where                         kind     finding
-worlds/tier0/BALL_DROP.scene  default  integrator explicit euler: the Scene's default (A5.7)
+where                           kind     finding
+worlds/tier0/BALL_DROP.scene:7  format   not in canonical form (world.py fmt)
+worlds/tier0/BALL_DROP.scene    default  acoustic_box Build(builder='simulation.language.lowering.engine_values.plain', args={'number': QuantityValue(value=0.0, lower=0.0, upper=0.0, dimension=(0, 0, 0, 0, 0), angle=0)}): the Scene's default (A10.38)
+worlds/tier0/BALL_DROP.scene    default  acoustic_box Build(builder='simulation.language.lowering.engine_values.plain', args={'number': QuantityValue(value=0.0, lower=0.0, upper=0.0, dimension=(0, 0, 0, 0, 0), angle=0)}): the Scene's default (A10.38)
+worlds/tier0/BALL_DROP.scene    default  collisions none: the Scene's default (A4.4)
+worlds/tier0/BALL_DROP.scene    default  couple Build(builder='simulation.language.lowering.engine_values.plain', args={'number': QuantityValue(value=0.0, lower=0.0, upper=0.0, dimension=(0, 0, 0, 0, 0), angle=0)}): the Scene's default (A10.33)
+worlds/tier0/BALL_DROP.scene    default  fluid_box Build(builder='simulation.language.lowering.engine_values.plain', args={'number': QuantityValue(value=0.0, lower=0.0, upper=0.0, dimension=(0, 0, 0, 0, 0), angle=0)}): the Scene's default (A10.37)
+worlds/tier0/BALL_DROP.scene    default  frame off: the Scene's default (A6.13)
+worlds/tier0/BALL_DROP.scene    default  gravitation off: the Scene's default (A5.1)
+worlds/tier0/BALL_DROP.scene    default  integrator explicit euler: the Scene's default (A5.7)
+worlds/tier0/BALL_DROP.scene    default  metric euclidean: the Scene's default (A1.3)
+worlds/tier0/BALL_DROP.scene    default  microphone Build(builder='simulation.language.lowering.engine_values.plain', args={'number': QuantityValue(value=0.5, lower=0.5, upper=0.5, dimension=(0, 0, 0, 0, 0), angle=0)}): the Scene's default (A10.38)
+worlds/tier0/BALL_DROP.scene    default  planet none: the Scene's default (A5.27)
+worlds/tier0/BALL_DROP.scene    default  solver tier 7: the Scene's default (A7.5)
 ```

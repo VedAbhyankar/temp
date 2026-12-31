@@ -1,33 +1,44 @@
 scene "A superball in a closed box"
-  description "A superball with e = 1 thrown inside a box of four walls on the Earth bounces off floor, walls and ceiling, and its energy stays where it began."
-  follow Superball
-  view plane
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 7
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.0005 s
-planet earth
-collisions contact
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.161
+  diffusivity 0.708
+  source_strength 11.87
+  length 1.234
+  hole_radius 0.195
 
-static Floor
-  shape box 3.4 m by 0.5 m
-  place (0.0 m, -0.25 m)
-static Ceiling
-  shape box 3.4 m by 0.5 m
-  place (0.0 m, 1.45 m)
-static "Left wall"
-  shape box 0.5 m by 1.7 m
-  place (-1.75 m, 0.6 m)
-static "Right wall"
-  shape box 0.5 m by 1.7 m
-  place (1.75 m, 0.6 m)
-body Superball
-  shape disc 0.1 m
-  place (-1.0 m, 0.5 m)
-  velocity (4.0 m/s, 4.0 m/s)
-  mass 0.1 kg
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 334.2
+  length 1.234
+  amplitude 1.029
+  boundary rigid
 
-restitution 1.0
+microphone Mic
+  target Cavity
+  x 0.889
+  y 0.666
+  sample_rate 44100
 
-stop at 2.0 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

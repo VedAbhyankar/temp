@@ -1,42 +1,44 @@
 scene "A pendulum driven past chaos"
-  description "Three pendulums of 1 m, each pivot shaken sideways as X = -A cos(pi rad/s t), the period 2 s near the free period: A = 5 mm, 6 cm and 30 cm. Each is written as H(theta, p) in the pivot's frame, where the shaking is the field m A omega^2 cos(omega t) along x. The section samples each at every 2 s, 60 periods: a closed curve for 5 mm, its energy E = p^2/(2 m l^2) - m g l cos(theta) spread by 0.11 J; a wider, doubled curve for 6 cm, spread by 1.5 J; a scattered sea for 30 cm, spread by 24 J, from -4.2 J past the separatrix m g l = 9.82 J to 19.5 J, the pendulum turning over."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "an idealized pendulum with the scenario's own numbers: a rigid massless rod, no air, a pivot moved exactly"
-  show section
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.005 s
-planet earth
-theory newtonian
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.162
+  diffusivity 1.091
+  source_strength 11.92
+  length 1.242
+  hole_radius 0.261
 
-let length = 1 m
-let bob = 1 kg
-let omega = pi * 1 rad/s
-let pull = bob * omega^2
-let inertia = bob * length^2
-let drive = pull * cos(omega * t)
-let sway = 0.005 m * Small.x + 0.06 m * Middle.x + 0.3 m * Large.x
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 348.5
+  length 1.242
+  amplitude 1.326
+  boundary absorbing
 
-coordinate small
-  start 2.5 rad
-  rate 0 rad/s
-coordinate middle
-  start 2.5 rad
-  rate 0 rad/s
-coordinate large
-  start 2.5 rad
-  rate 0 rad/s
-body Small
-  mass bob
-  place = (length * sin(small), -length * cos(small))
-body Middle
-  mass bob
-  place = (length * sin(middle), -length * cos(middle))
-body Large
-  mass bob
-  place = (length * sin(large), -length * cos(large))
-hamiltonian kinetic = p(small)^2 / (2 * inertia) + p(middle)^2 / (2 * inertia) + p(large)^2 / (2 * inertia)
-potential shake = drive * sway
+microphone Mic
+  target Cavity
+  x 0.894
+  y 0.670
+  sample_rate 44100
 
-stop at 120 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

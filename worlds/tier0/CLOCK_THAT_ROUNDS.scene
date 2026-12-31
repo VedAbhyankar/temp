@@ -1,22 +1,53 @@
 scene "A clock that rounds"
-  description "A register that rounds a tenth of a second to the nearest of 23 binary places runs ahead by a quarter of the cut register's lag: after 100 hours the range gate leads the Scud by 143.887 m, where the cut register's trails it by 575.546 m."
-  follow "Range gate"
-  view horizontal
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "an alternate universe: a switch of the scene changes the register; the Patriot's measured gate belongs to PATRIOT_CLOCK, and this world keeps its own register"
 
-tier 0
+tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-bend A0.44 nearest
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0073
+  lid_speed 1.282
+  length 1.068
+  boundary cavity
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.160
+  obstacle_sdf "baffle 0.533 0.0 0.533 0.536 0.075"
 
-axes 1
-step 360.0 s
-clock register 0.1 s places 23
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 335.8
+  length 1.068
+  amplitude 1.377
+  boundary absorbing
+  obstacle_x 0.534
+  obstacle_y 0.374
+  obstacle_size 0.128
 
-body Scud
-  place 0.0 m
-  velocity 3750 * 1609.344 m / 3600 s
-body "Range gate"
-  place 0.0 m
-  velocity 3750 * 1609.344 m / 3600 s * (1 + 0.5^22)
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.093
 
-stop at 360000.0 s
+microphone Listener
+  target Chamber
+  x 0.790
+  y 0.683
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

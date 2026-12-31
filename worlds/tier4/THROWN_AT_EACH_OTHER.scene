@@ -1,28 +1,52 @@
 scene "Balls thrown at each other"
-  description "A basketball and a softball thrown at each other on the Earth collide in the air: the basketball drops straight down and the softball flies back at 10 m/s. The collision keeps momentum; the Earth's pull changes it between collisions."
-  follow Softball
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
   view plane
-  strobe 0.1 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 4
-
+tier 10
 axes 2
-step 0.0001 s
-planet earth
-collisions elastic
+step 0.005 s
+stop at 0.04 s
 
-body Basketball
-  place (-5.0 m, 2.0 m)
-  velocity (5.0 m/s, 5.0 m/s)
-  mass 0.6 kg
-  radius 0.12 m
-body Softball
-  place (5.0 m, 2.0 m)
-  velocity (-5.0 m/s, 5.0 m/s)
-  mass 0.2 kg
-  radius 0.048 m
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0028
+  lid_speed 1.379
+  length 1.192
+  boundary cavity
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "circle 0.578 0.739 0.137"
 
-watch w1: Softball.y reaches 0.0 m
-watch w2: Basketball.y reaches 0.0 m
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 349.9
+  length 1.192
+  amplitude 1.110
+  boundary absorbing
+  obstacle_x 0.596
+  obstacle_y 0.417
+  obstacle_size 0.143
 
-stop when w2
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.061
+
+microphone Listener
+  target Chamber
+  x 0.882
+  y 0.763
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

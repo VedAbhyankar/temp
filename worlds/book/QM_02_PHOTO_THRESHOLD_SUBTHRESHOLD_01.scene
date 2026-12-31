@@ -1,20 +1,53 @@
 scene "Ep 02 Sweep: Photoelectric Threshold (SUBTHRESHOLD, p=0.6, trap=0.4)"
-  description "1D TDSE wavepacket driven with momentum 0.6 against a confining barrier (trap=0.4), probing Einstein's linear threshold."
+  description "Converted to a two-way coupled elastic_solid (bk7_glass) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "photoelectric momentum-vs-binding threshold sweep"
 
 tier 10
-axes 1
-step 0.02 s
-stop at 0.45 s
+axes 2
+step 5.0e-6 s
 
-gpe_field PhotoPsi
-  nx 64
-  ny 1
-  nz 1
-  length 12.0
-  g 0.0
-  trap 0.4
-  momentum 0.6
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 1.005
+  material bk7_glass
+  boundary fixed
+  shear_ratio 0.291
 
-ask q_norm = PhotoPsi.norm
-ask q_pos = PhotoPsi.position
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 335.7
+  length 1.005
+  amplitude 2.311
+  boundary rigid
+  damping 1.548
+  obstacle_sdf "baffle 0.482 0.0 0.482 0.577 0.060; baffle 0.724 0.454 0.724 1.005 0.060"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.119
+
+microphone MicNear
+  target Duct
+  x 0.302
+  y 0.503
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.854
+  y 0.503
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.124
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

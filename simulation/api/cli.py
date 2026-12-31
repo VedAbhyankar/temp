@@ -18,6 +18,7 @@ from simulation.api import (
     exec_bundle as bundle_mod,
     exporters as exporters_mod,
     fitting as fitting_mod,
+    interop as interop_mod,
     sdk,
     sweep as sweep_mod,
     verifier as verifier_mod,
@@ -251,6 +252,37 @@ def main(argv: list[str] | None = None) -> int:
     p_fmu.add_argument("--name", default="PhysicsEngineModel", help="FMI modelName identifier.")
     p_fmu.add_argument("--json", action="store_true")
 
+    p_imp = sub.add_parser(
+        "import-artifact",
+        help="Import Gmsh .msh, VTK/VTU, OpenFOAM field, MJCF, URDF, glTF/GLB, or STEP artifacts.",
+    )
+    p_imp.add_argument("input", help="Path to input artifact file.")
+    p_imp.add_argument(
+        "--format",
+        choices=("gmsh", "vtk", "vtu", "openfoam-field", "mjcf", "urdf", "glb", "gltf", "step"),
+        default=None,
+        help="Artifact format (auto-detected from extension or header when omitted).",
+    )
+    p_imp.add_argument("-o", "--out", default=None, help="Optional output file path (JSON or .scene).")
+    p_imp.add_argument("--stop-time", type=float, default=2.0, help="Simulation stop time for imported MJCF/URDF scenes.")
+    p_imp.add_argument("--dim", type=int, default=2, choices=(2, 3), help="Mesh dimension for STEP CAD import (2 or 3).")
+    p_imp.add_argument("--lc", type=float, default=None, help="Optional maximum element size for STEP CAD meshing.")
+    p_imp.add_argument("--json", action="store_true", help="Emit JSON output.")
+
+    p_exp = sub.add_parser(
+        "export-artifact",
+        help="Export to Gmsh .msh (v2.2/v4.1), ParaView .vtu, OpenFOAM case, MJCF, URDF, or glTF/GLB.",
+    )
+    p_exp.add_argument("input", help="Path to input .scene or JSON mesh/fluid config file.")
+    p_exp.add_argument(
+        "--format",
+        required=True,
+        choices=("gmsh-2.2", "gmsh-4.1", "vtu", "openfoam", "mjcf", "urdf", "glb", "gltf"),
+        help="Target production format.",
+    )
+    p_exp.add_argument("-o", "--out", required=True, help="Output file or directory path.")
+    p_exp.add_argument("--json", action="store_true", help="Emit JSON metadata.")
+
     p_ask = sub.add_parser(
         "ask",
         help="Generate, self-repair, solve, and render a .scene physics world from natural language.",
@@ -427,6 +459,166 @@ def main(argv: list[str] | None = None) -> int:
             _print_json(rep)
         else:
             print(f"grade batch {args.file}: {rep['passed']}/{rep['submissions']} passed, mean={rep['mean_score']}")
+        return 0
+
+    if args.cmd == "import-artifact":
+        in_path = Path(args.input)
+        if not in_path.exists():
+            print(f"no such file: {args.input}", file=sys.stderr)
+            return 2
+        try:
+            fmt = args.format or interop_mod.detect_artifact_format(in_path)
+            if fmt == "gmsh":
+                data = interop_mod.import_gmsh_msh(in_path)
+                payload_text = interop_mod.mesh_dict_to_json(data)
+            elif fmt in ("vtk", "vtu"):
+                data = interop_mod.import_vtu_mesh(in_path) if fmt == "vtu" else interop_mod.import_vtk_ascii(in_path)
+                payload_text = interop_mod.mesh_dict_to_json(data)
+            elif fmt == "openfoam-field":
+                data = interop_mod.import_openfoam_field(in_path)
+                payload_text = interop_mod.mesh_dict_to_json(data)
+            elif fmt == "mjcf":
+                scene_text = interop_mod.import_mujoco_mjcf(in_path, stop_time=args.stop_time)
+                data = {"format": "mjcf", "source": scene_text}
+                payload_text = scene_text
+            elif fmt == "urdf":
+                scene_text = interop_mod.import_urdf(in_path, stop_time=args.stop_time)
+                data = {"format": "urdf", "source": scene_text}
+                payload_text = scene_text
+            elif fmt in ("glb", "gltf"):
+                data = interop_mod.import_glb_mesh(in_path)
+                payload_text = interop_mod.mesh_dict_to_json(data)
+            elif fmt == "step":
+                data = interop_mod.import_step_cad(in_path, dim=args.dim, lc=args.lc)
+                payload_text = interop_mod.mesh_dict_to_json(data)
+            else:
+                raise ValueError(f"unsupported import format: {fmt}")
+        except (ValueError, KeyError, FileNotFoundError, RuntimeError) as err:
+            print(f"import-artifact failed: {err}", file=sys.stderr)
+            return 1
+        if args.out:
+            out_p = Path(args.out)
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+            out_p.write_text(payload_text, encoding="utf-8")
+            summary = {"ok": True, "format": fmt, "input": str(in_path), "out": str(out_p)}
+            if args.json:
+                _print_json(summary)
+            else:
+                print(f"import-artifact [{fmt}] {in_path} -> {out_p}")
+        elif args.json:
+            _print_json({"ok": True, "format": fmt, "input": str(in_path), "data": data})
+        else:
+            print(payload_text, end="" if payload_text.endswith("\n") else "\n")
+        return 0
+
+    if args.cmd == "export-artifact":
+        in_path = Path(args.input)
+        if not in_path.exists():
+            print(f"no such file: {args.input}", file=sys.stderr)
+            return 2
+        fmt = args.format
+        try:
+            if fmt in ("gmsh-2.2", "gmsh-4.1"):
+                ver = "2.2" if fmt == "gmsh-2.2" else "4.1"
+                if in_path.suffix.lower() == ".json":
+                    mesh_obj = json.loads(in_path.read_text(encoding="utf-8"))
+                else:
+                    src_txt = in_path.read_text(encoding="utf-8")
+                    ran = sdk.run_scene(src_txt, file=str(in_path), folder=in_path.parent)
+                    if not ran.ok:
+                        raise ValueError(f"scene run failed: {ran.report}")
+                    raw_scene = getattr(getattr(ran, "_run", None), "scene", None)
+                    gs_map = getattr(raw_scene, "_general_solvers", None) or {}
+                    mesh_obj = next(
+                        (gs.mesh for gs in gs_map.values() if getattr(gs, "kind", "") == "fem_domain"),
+                        None,
+                    )
+                    if mesh_obj is None:
+                        raise ValueError("scene contains no fem_domain mesh to export")
+                out_p = interop_mod.export_gmsh_msh(mesh_obj, args.out, version=ver)
+                result = {"ok": True, "format": fmt, "out": str(out_p)}
+            elif fmt == "vtu":
+                if in_path.suffix.lower() == ".json":
+                    spec = json.loads(in_path.read_text(encoding="utf-8"))
+                    out_p = interop_mod.export_vtu_mesh(
+                        spec["vertices"],
+                        spec["cells"],
+                        spec["cell_types"],
+                        spec.get("point_data"),
+                        spec.get("cell_data"),
+                        args.out,
+                    )
+                else:
+                    src_txt = in_path.read_text(encoding="utf-8")
+                    ran = sdk.run_scene(src_txt, file=str(in_path), folder=in_path.parent)
+                    if not ran.ok:
+                        raise ValueError(f"scene run failed: {ran.report}")
+                    raw_scene = getattr(getattr(ran, "_run", None), "scene", None)
+                    gs_map = getattr(raw_scene, "_general_solvers", None) or {}
+                    fem_gs = next(
+                        (gs for gs in gs_map.values() if getattr(gs, "kind", "") == "fem_domain"),
+                        None,
+                    )
+                    if fem_gs is None:
+                        raise ValueError("scene contains no fem_domain mesh to export as .vtu")
+                    out_p = interop_mod.export_vtu_mesh(
+                        fem_gs.mesh.nodes,
+                        fem_gs.mesh.triangles,
+                        [interop_mod.VTK_TRIANGLE] * len(fem_gs.mesh.triangles),
+                        {"u": list(fem_gs.u)},
+                        None,
+                        args.out,
+                    )
+                result = {"ok": True, "format": fmt, "out": str(out_p)}
+            elif fmt == "openfoam":
+                if in_path.suffix.lower() == ".json":
+                    cfg = json.loads(in_path.read_text(encoding="utf-8"))
+                    result = interop_mod.export_openfoam_case(cfg, args.out)
+                else:
+                    result = interop_mod.export_openfoam_case(in_path, args.out)
+                result["format"] = fmt
+            elif fmt == "mjcf":
+                out_p = interop_mod.export_mujoco_mjcf(in_path, args.out)
+                result = {"ok": True, "format": fmt, "out": str(out_p)}
+            elif fmt == "urdf":
+                out_p = interop_mod.export_urdf(in_path, args.out)
+                result = {"ok": True, "format": fmt, "out": str(out_p)}
+            elif fmt in ("glb", "gltf"):
+                if in_path.suffix.lower() == ".json":
+                    mesh_obj = json.loads(in_path.read_text(encoding="utf-8"))
+                else:
+                    src_txt = in_path.read_text(encoding="utf-8")
+                    ran = sdk.run_scene(src_txt, file=str(in_path), folder=in_path.parent)
+                    if not ran.ok:
+                        raise ValueError(f"scene run failed: {ran.report}")
+                    raw_scene = getattr(getattr(ran, "_run", None), "scene", None)
+                    gs_map = getattr(raw_scene, "_general_solvers", None) or {}
+                    fem_gs = next(
+                        (gs for gs in gs_map.values() if getattr(gs, "kind", "") == "fem_domain"),
+                        None,
+                    )
+                    if fem_gs is None:
+                        raise ValueError(f"scene contains no fem_domain mesh to export as .{fmt}")
+                    mesh_obj = {
+                        "vertices": list(fem_gs.mesh.nodes),
+                        "triangles": list(fem_gs.mesh.triangles),
+                        "stress": list(fem_gs.u),
+                    }
+                out_target = Path(args.out)
+                if fmt == "gltf" and out_target.suffix.lower() != ".gltf":
+                    out_target = out_target.with_suffix(".gltf")
+                out_p = interop_mod.export_glb_mesh(mesh_obj, out_target)
+                result = {"ok": True, "format": fmt, "out": str(out_p)}
+            else:
+                raise ValueError(f"unsupported export format: {fmt}")
+        except (ValueError, KeyError, TypeError) as err:
+            print(f"export-artifact failed: {err}", file=sys.stderr)
+            return 1
+        if args.json:
+            _print_json(result)
+        else:
+            target_str = result.get("out") or result.get("out_dir")
+            print(f"export-artifact [{fmt}] {in_path} -> {target_str}")
         return 0
 
     try:

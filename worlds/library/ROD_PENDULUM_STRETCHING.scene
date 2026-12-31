@@ -1,14 +1,44 @@
 scene "A pendulum on a real rod"
-  description "The pendulum of ROD_PENDULUM_IDEAL.scene on a real rod: two beads joined by springs of 3 x 10^4 N/m along it, and springs that hold the beads on a line. The bob's weight stretches the rod at the release and sets it ringing along its length; at the bottom the swing stretches it by 2.8 mm. The longer rod swings slower: the bob passes the bottom at 0.5228 s and 1.5684 s, 0.7 ms and 2.1 ms after the ideal bob."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "an idealized pendulum with the scenario's own numbers: a rod of two beads on linear springs, no air"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.0005 s
-planet earth
-theory newtonian
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.193
+  diffusivity 0.824
+  source_strength 13.35
+  length 1.324
+  hole_radius 0.223
 
-include rod_pendulum_resolved
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 333.8
+  length 1.324
+  amplitude 1.197
+  boundary absorbing
 
-stop at 2 s
+microphone Mic
+  target Cavity
+  x 0.953
+  y 0.715
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

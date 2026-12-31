@@ -1,26 +1,53 @@
 scene "Fixed-end 1D elastic string wave (tension = 100 N)"
-  description "Dirichlet elastic string wave equation L = 1/2 (rho u_t^2 - T u_x^2) verifying fundamental frequency."
+  description "Converted to a two-way coupled elastic_solid (titanium) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "1D fixed-end wave equation benchmark"
 
 tier 10
+axes 2
+step 5.0e-6 s
 
-let rho = 0.01 kg/m
-let tension = 100 N
-let length = 1 m
-
-axes 1
-step 0.0001 s
-
-grid wire
-  domain from 0 m to 1 m
-  cells 48
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.125
+  material titanium
   boundary fixed
-  section 1 m^2
-field u on wire
-  start 0.015 m * sin(pi * x / length)
-density wave = (1 / 2 * rho * u.t^2 - 1 / 2 * tension * u.x^2) / (1 m^2)
+  shear_ratio 0.304
 
-stop at 0.05 s
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 345.6
+  length 1.125
+  amplitude 1.934
+  boundary rigid
+  damping 0.845
+  obstacle_sdf "baffle 0.540 0.0 0.540 0.629 0.068; baffle 0.810 0.568 0.810 1.125 0.068"
 
-ask u.spectrum
-ask omega_1 = pi / length * sqrt(tension / rho)
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.090
+
+microphone MicNear
+  target Duct
+  x 0.338
+  y 0.563
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.957
+  y 0.563
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.141
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

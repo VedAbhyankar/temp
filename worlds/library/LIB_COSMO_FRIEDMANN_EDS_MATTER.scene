@@ -1,20 +1,45 @@
 scene "Flat Friedmann cosmology (eds_matter: Omega_m = 1.0, Omega_L = 0.0)"
-  description "Integrates flat Friedmann expansion da/dtau = a sqrt(Omega_m a^-3 + Omega_L) in Hubble time units."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "flat FRW cosmology expansion benchmark"
 
-tier 19
+tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-let om_m = 1.0
-let om_L = 0.0
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 13.56
+  gamma 1.389
+  p0 1.082
+  rho0 0.881
+  q_heat 8.46
+  pre_exp 241.5
+  act_energy 10.67
+  t_ign 1.52
+  cfl 0.35
 
-variable tau
-  start 0.002
-  end 0.65
-variable a_scale
-  start 0.02
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.21
+  gamma 1.389
+  p0 1.082
+  rho0 0.881
+  q_heat 3.59
+  pre_exp 64.8
+  act_energy 5.25
+  t_ign 1.32
+  cfl 0.35
 
-equation friedmann a_scale.tau = a_scale * sqrt(om_m / a_scale^3 + om_L)
-
-stop at 1 s
-
-ask scale_factor = a_scale.value
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

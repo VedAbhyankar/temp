@@ -1,23 +1,61 @@
 scene "Ep 06 Sweep: Bohr Atom Orbit (ELLIPTICAL, r0=10.0 m)"
-  description "Central Coulomb trajectory starting at r0=10.0 m, v0=0.65 m/s contrasting circular and elliptical quantized shells."
+  description "Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.11 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "Bohr 1913 orbital radius and eccentricity sweep"
 
 tier 5
 axes 2
 planet none
 gravitation on
-step 0.01 s
-stop at 3.0 s
+step 0.08 s
 
-body Proton
-  mass 1.0e11 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+let mA = 1.108e+11 kg
+let mB = 6.578e+10 kg
+let m_orb = 8.851e+08 kg
 
-body Electron
-  mass 1.0 kg
-  place (10.0 m, 0 m)
-  velocity (0 m/s, 0.65 m/s)
+body BinaryA
+  mass mA
+  place (-1.49 m, 0.0 m)
+  velocity (0.0 m/s, -0.81 m/s)
 
-ask fx = Electron.x at 3.0 s
-ask fy = Electron.y at 3.0 s
+body BinaryB
+  mass mB
+  place (1.87 m, 0.0 m)
+  velocity (0.0 m/s, 1.12 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.58 m, 3.11 m)
+  velocity (0.36 m/s, 2.43 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.60 m, 0.32 m)
+  velocity (-0.20 m/s, -1.71 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.13 m, 3.97 m)
+  velocity (-1.62 m/s, 0.00 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.03 m, -4.16 m)
+  velocity (1.48 m/s, -0.09 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.73 m, 2.75 m)
+  velocity (-1.30 m/s, 1.47 m/s)
+
+bend A5.3 3 at 0.11 s
+
+watch escape_1: Orb1.y reaches 3.57 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

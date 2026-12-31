@@ -1,27 +1,52 @@
 scene "Bose-Einstein condensate fraction in a 3D harmonic trap (Rb-87 JILA 1995)"
-  description "Computes the ideal Bose gas condensation temperature T_c = (hbar omega_bar / k_B) (N / zeta(3))^(1/3) and evolves the ground-state condensate fraction N_0 / N = 1 - (T / T_c)^3 as temperature drops below T_c."
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 14d
+tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-let hbar = 1.054571817e-34 J s
-let k_b = 1.380649e-23 J/K
-let zeta3 = 1.2020569031595942
-let omega_bar = 2 * pi * 140 1/s
-let n_atoms = 20000
-let t_c = hbar * omega_bar / k_b * (n_atoms / zeta3)^(1 / 3)
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0042
+  lid_speed 2.036
+  length 1.175
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.583 0.0 0.583 0.465 0.082"
 
-step 1 s
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 350.9
+  length 1.175
+  amplitude 1.469
+  boundary rigid
+  obstacle_x 0.588
+  obstacle_y 0.411
+  obstacle_size 0.141
 
-variable temp_ratio
-  start 1
-variable frac_cond
-  start 0
-equation cool_rate temp_ratio.t = -0.5 / (1 s)
-equation condensate_growth frac_cond.t = 1.5 * temp_ratio^2 / (1 s)
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.074
 
-stop at 1 s
+microphone Listener
+  target Chamber
+  x 0.870
+  y 0.752
+  sample_rate 44100
 
-ask critical_temperature = t_c
-ask fraction_at_half_tc = frac_cond.value
-ask exact_fraction = 1 - 0.5^3
-evidence "JILA 1995 Rb-87 onset temperature": t_c against dataset BEC_RUBIDIUM_1995 "condensate onset temperature T_c for trapped Rb-87"
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

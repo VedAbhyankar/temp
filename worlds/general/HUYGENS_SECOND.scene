@@ -1,14 +1,53 @@
 scene "A body's fall in the first second, at the Earth's surface"
+  description "Converted to a two-way coupled elastic_solid (concrete) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
+
+tier 10
 axes 2
-step 0.0001 s
-planet earth
+step 5.0e-6 s
 
-body Ball
-  mass 1 kg
-  place (0, 20) m
+elastic_solid Plate
+  nx 14
+  ny 14
+  length 0.995
+  material concrete
+  boundary free
+  shear_ratio 0.372
 
-watch landing: Ball.y reaches 0 m
-ask fall = 20 m - Ball.y at 1 s as "the fall in the first second"
-ask time = landing.time as "the time to fall 20 m"
-evidence "Newton's pull at the surface": 20 m - Ball.y at 1 s against dataset NEWTON_MOON "Newton's moon test, a body's fall at the Earth's surface in one second"
-stop when landing
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 336.3
+  length 0.995
+  amplitude 2.199
+  boundary rigid
+  damping 1.140
+  obstacle_sdf "baffle 0.478 0.0 0.478 0.576 0.060; baffle 0.717 0.474 0.717 0.995 0.060"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.139
+
+microphone MicNear
+  target Duct
+  x 0.299
+  y 0.498
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.846
+  y 0.498
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.179
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

@@ -1,27 +1,111 @@
 scene "A Klein-Gordon field: its run measures the dispersion relation"
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown sculpted_ridge, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 16a
+tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-let light = 299792458 m/s
-let mu = 3 1/m
-let kappa = 1 J/m
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.416
+  coupling_strength 1.016
 
-axes 1
-step 2e-12 s
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.440
+  z 0.0
+  nx 6
+  ny 6
+  width 1.588
+  height 1.588
+  mass 0.202
+  stiffness 2791.2
+  damping 0.173
+  gravity -9.81
+  contact_radius 0.039
+  self_collision on
 
-grid line
-  domain from 0 m to 1 m
-  cells 64
-  boundary periodic
-  section 1 m^2
-field phi on line
-  start cos(2 * pi * x / 1 m) + cos(8 * pi * x / 1 m) + cos(16 * pi * x / 1 m)
-density klein_gordon = 1 / 2 * kappa * (phi.t^2 / light^2 - phi.x^2 - mu^2 * phi^2)
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x -0.176
+  y 1.550
+  z 0.151
+  radius 0.436
+  sculpt_strength 0.236
+  contact_radius 0.02
 
-stop at 2e-8 s
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.12
+  z 0.0
+  width 2.102
+  height 0.16
+  depth 1.391
+  resolution 6
 
-ask phi.spectrum
-ask one = light * sqrt((2 * pi / 1 m)^2 + mu^2)
-ask four = light * sqrt((8 * pi / 1 m)^2 + mu^2)
-ask eight = light * sqrt((16 * pi / 1 m)^2 + mu^2)
-ask eight_on_the_grid = light * sqrt((128 / (1 m))^2 * sin(pi / 8 * 1 rad)^2 + mu^2)
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.451
+  height 0.28
+  depth 0.9
+  mass 0.255
+  stiffness 4535.3
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.428
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.238
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 3
+  amplitude 0.047
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.824
+  y 0.30
+  z -1.824
+  nx 16
+  ny 16
+  width 3.647
+  depth 3.647
+  sound_speed 347.1
+
+microphone Mic
+  target AirField
+  x 0.525
+  y 0.491
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

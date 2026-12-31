@@ -1,5 +1,5 @@
 """A charge driven round an arc, Lienard and Wiechert's two terms read apart, and the film
-reading of a pair's field (films/pair_light.py; A11.43, A11.53)."""
+reading of a pair's field (tools/film_scripts/pair_light.py; A11.43, A11.53)."""
 
 import math
 

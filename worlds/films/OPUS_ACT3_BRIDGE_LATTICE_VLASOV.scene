@@ -1,24 +1,44 @@
 scene "Opus Act III: Discrete Lattice-to-Continuum Bridge & Vlasov Landau Damping"
-  description "Discrete 28-mass harmonic spring lattice co-evolved beside its continuum wave PDE limit, paired with a 1D1V Cheng-Knorr Vlasov-Poisson kinetic plasma displaying Landau damping phase-space filamentation."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "frontier discrete-to-continuous bridge and kinetic plasma phase-space showcase"
 
 tier 10
-axes 2
-step 0.002 s
-stop at 0.24 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-bridge LatticeWave
-  kind spring_wave
-  n_discrete 28
-  length 1.0
-  mode 3
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.155
+  diffusivity 0.980
+  source_strength 6.80
+  length 1.343
+  hole_radius 0.218
 
-vlasov_plasma Kinetic
-  nx 24
-  nv 24
-  length 12.56637
-  mode landau
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 344.0
+  length 1.343
+  amplitude 1.164
+  boundary absorbing
 
-ask disc_l2 = LatticeWave.discrepancy
-ask disp_err = LatticeWave.dispersion_error
-ask e_field = Kinetic.electric_energy
+microphone Mic
+  target Cavity
+  x 0.967
+  y 0.725
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

@@ -1,36 +1,45 @@
 scene "Ten metres a second at seven headings"
-  description "Seven bodies, each at 10 m/s on a heading from 0 to 90 degrees: at 1 s they stand on a circle of radius 10 m in Euclid's norm."
-  follow "Heading 45"
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
   view plane
-  show velocity, components
-  strobe 0.25 s
   no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
 
-tier 1
-
+tier 10
 axes 2
-step 0.01 s
+step 0.15 s
+stop at 1.05 s
 
-body "Heading 0"
-  place (0.0 m, 0.0 m)
-  velocity (10.0 m/s, 0.0 m/s)
-body "Heading 15"
-  place (0.0 m, 0.0 m)
-  velocity polar(10 m/s, 15 deg)
-body "Heading 30"
-  place (0.0 m, 0.0 m)
-  velocity polar(10 m/s, 30 deg)
-body "Heading 45"
-  place (0.0 m, 0.0 m)
-  velocity polar(10 m/s, 45 deg)
-body "Heading 60"
-  place (0.0 m, 0.0 m)
-  velocity polar(10 m/s, 60 deg)
-body "Heading 75"
-  place (0.0 m, 0.0 m)
-  velocity polar(10 m/s, 75 deg)
-body "Heading 90"
-  place (0.0 m, 0.0 m)
-  velocity polar(10 m/s, 90 deg)
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 14.55
+  gamma 1.521
+  p0 1.127
+  rho0 0.873
+  q_heat 11.72
+  pre_exp 180.4
+  act_energy 9.78
+  t_ign 1.36
+  cfl 0.35
 
-stop at 1.0 s
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.48
+  gamma 1.521
+  p0 1.127
+  rho0 0.873
+  q_heat 3.77
+  pre_exp 65.8
+  act_energy 6.19
+  t_ign 1.26
+  cfl 0.35
+
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

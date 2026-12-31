@@ -1,19 +1,45 @@
 scene "The Patriot's clock at Dhahran"
-  description "A tenth of a second held in 23 binary places loses 0.1 x 2^-20 s a tick: 0.3433 s after 100 hours, every row of the GAO's table to the digit printed; a Scud at 3750 mph moves 575.5 m in that time, and the line is drawn in the Scud's frame, where the gate falls behind by that gap."
-  follow "Range gate"
-  view horizontal
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 0
+tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-axes 1
-step 360.0 s
-clock register 0.1 s places 23
+reacting_flow Primary
+  mode sod
+  nx 80
+  length 1.62
+  gamma 1.336
+  p0 1.153
+  rho0 0.977
+  q_heat 7.03
+  pre_exp 209.0
+  act_energy 12.15
+  t_ign 1.49
+  cfl 0.35
 
-body Scud
-  place 0.0 m
-  velocity 0.0 m/s
-body "Range gate"
-  place 0.0 m
-  velocity 0.0 m/s - 3750 * 1609.344 m / 3600 s * 0.5^20
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.50
+  gamma 1.336
+  p0 1.153
+  rho0 0.977
+  q_heat 3.81
+  pre_exp 71.3
+  act_energy 6.00
+  t_ign 1.24
+  cfl 0.35
 
-stop at 360000.0 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

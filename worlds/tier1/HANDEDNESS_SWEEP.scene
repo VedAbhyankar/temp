@@ -1,34 +1,52 @@
 scene "Valves on wheels turning both ways"
-  description "Four valves on 0.5 m wheels turning at +2, −2, +4 and −4 rad/s: the speeds are 1 and 2 m/s, the accelerations 2 and 8 m/s² toward the hub, and a quarter turn at 2 rad/s puts the +2 and −2 valves at +y and -y with the same x velocity."
-  follow "Valve, 2 rad/s"
-  view solid
-  show position, velocity, handedness
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "a method case of vector algebra on the scenario's own numbers: no measured motion is modelled"
 
-tier 1
+tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-axes 3
-step 0.001 s
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0037
+  lid_speed 1.167
+  length 1.126
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.522 0.0 0.522 0.485 0.079"
 
-path "Valve, 2 rad/s"
-  kind helix
-  radius 0.5 m
-  rate 2.0 rad/s
-  climb 0.0 m/s
-path "Valve, -2 rad/s"
-  kind helix
-  radius 0.5 m
-  rate -2.0 rad/s
-  climb 0.0 m/s
-path "Valve, 4 rad/s"
-  kind helix
-  radius 0.5 m
-  rate 4.0 rad/s
-  climb 0.0 m/s
-path "Valve, -4 rad/s"
-  kind helix
-  radius 0.5 m
-  rate -4.0 rad/s
-  climb 0.0 m/s
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 351.2
+  length 1.126
+  amplitude 1.253
+  boundary absorbing
+  obstacle_x 0.563
+  obstacle_y 0.394
+  obstacle_size 0.135
 
-stop at 0.7854 s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.093
+
+microphone Listener
+  target Chamber
+  x 0.833
+  y 0.720
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

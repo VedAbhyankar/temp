@@ -275,14 +275,44 @@ def voxelize_stl_2d(
     ly: float,
     z_slice: float | None = None,
 ) -> list[int]:
-    """Rasterize STL triangle footprints (optionally sliced at `z_slice`) onto an `nx x ny` solid mask."""
+    """Rasterize STL triangle footprints (or a closed-solid X-ray cross-section at `z_slice`) onto an `nx x ny` mask."""
     dx = lx / max(1, nx)
     dy = ly / max(1, ny)
     out = [0] * (nx * ny)
+    z_eps = 0.0
+    if z_slice is not None and tris:
+        z_lo = min(min(a[2], b[2], c[2]) for a, b, c in tris)
+        z_hi = max(max(a[2], b[2], c[2]) for a, b, c in tris)
+        z_eps = 1e-5 * max(1.0, z_hi - z_lo)
+    # Collect triangle-plane intersection segments for even-odd interior fill when slicing at z.
+    row_hits: list[list[float]] = [[] for _ in range(ny)] if z_slice is not None else []
     for a, b, c in tris:
         if z_slice is not None:
             zmin, zmax = min(a[2], b[2], c[2]), max(a[2], b[2], c[2])
-            if not (zmin <= z_slice <= zmax):
+            if not (zmin - z_eps <= z_slice <= zmax + z_eps):
+                continue
+            # Intersect non-coplanar triangles with the plane z = z_slice to capture solid walls.
+            if zmax - zmin > z_eps:
+                pts_z: list[tuple[float, float]] = []
+                for p, q in ((a, b), (b, c), (c, a)):
+                    zp, zq = p[2] - z_slice, q[2] - z_slice
+                    if (zp < 0.0 and zq >= 0.0) or (zq < 0.0 and zp >= 0.0):
+                        denom = zq - zp
+                        if abs(denom) > 1e-15:
+                            t = -zp / denom
+                            pts_z.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+                if len(pts_z) >= 2:
+                    (x0, y0), (x1, y1) = pts_z[0], pts_z[1]
+                    if abs(y1 - y0) > 1e-15:
+                        ylo, yhi = (y0, y1) if y0 < y1 else (y1, y0)
+                        j0_s = max(0, int(math.floor(ylo / dy)))
+                        j1_s = min(ny - 1, int(math.ceil(yhi / dy)))
+                        for j in range(j0_s, j1_s + 1):
+                            yj = (j + 0.5) * dy
+                            if (y0 <= yj < y1) or (y1 <= yj < y0):
+                                s = (yj - y0) / (y1 - y0)
+                                row_hits[j].append(x0 + s * (x1 - x0))
+                # Only footprint-rasterize triangles close to horizontal caps.
                 continue
         i0 = max(0, int(min(a[0], b[0], c[0]) / dx))
         i1 = min(nx - 1, int(max(a[0], b[0], c[0]) / dx))
@@ -297,6 +327,23 @@ def voxelize_stl_2d(
                     continue
                 if _point_in_tri_2d((i + 0.5) * dx, y, a2, b2, c2):
                     out[row + i] = 1
+    if z_slice is not None and not any(out):
+        for j, xs in enumerate(row_hits):
+            if len(xs) < 2:
+                continue
+            xs.sort()
+            # Deduplicate nearly identical edge vertices shared by adjacent wall triangles.
+            uniq: list[float] = []
+            for x in xs:
+                if not uniq or abs(x - uniq[-1]) > 1e-7 * max(1.0, lx):
+                    uniq.append(x)
+            row = j * nx
+            for k in range(0, len(uniq) - 1, 2):
+                xa, xb = uniq[k], uniq[k + 1]
+                for i in range(nx):
+                    xc = (i + 0.5) * dx
+                    if xa <= xc <= xb:
+                        out[row + i] = 1
     return out
 
 

@@ -1,26 +1,111 @@
 scene "A tennis ball bounces off a basketball"
-  description "A 0.06 kg tennis ball at 10 m/s strikes a 0.54 kg basketball at rest: it bounces back at 8 m/s, and the basketball moves off at 2 m/s."
-  follow "Tennis ball"
-  view plane
-  strobe 0.025 s
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown sculpted_ridge, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 4
+tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-axes 2
-step 0.0001 s
-collisions elastic
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.372
+  coupling_strength 1.150
 
-body "Tennis ball"
-  place (0.0 m, 0.0 m)
-  velocity (10.0 m/s, 0.0 m/s)
-  mass 0.06 kg
-  radius 0.033 m
-body Basketball
-  place (1.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 0.54 kg
-  radius 0.116 m
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.387
+  z 0.0
+  nx 6
+  ny 6
+  width 1.429
+  height 1.429
+  mass 0.140
+  stiffness 2289.5
+  damping 0.155
+  gravity -9.81
+  contact_radius 0.046
+  self_collision on
 
-watch w1: "Tennis ball".x reaches 0.0 m
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x -0.081
+  y 1.597
+  z 0.120
+  radius 0.428
+  sculpt_strength 0.177
+  contact_radius 0.02
 
-stop at 0.3 s
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.12
+  z 0.0
+  width 2.137
+  height 0.16
+  depth 1.550
+  resolution 6
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.770
+  height 0.28
+  depth 0.9
+  mass 0.287
+  stiffness 4177.8
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.269
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.211
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 3
+  amplitude 0.050
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.758
+  y 0.30
+  z -1.758
+  nx 16
+  ny 16
+  width 3.515
+  depth 3.515
+  sound_speed 346.5
+
+microphone Mic
+  target AirField
+  x 0.439
+  y 0.483
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

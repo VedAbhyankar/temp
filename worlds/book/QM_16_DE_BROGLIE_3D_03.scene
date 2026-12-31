@@ -1,19 +1,53 @@
 scene "Ep 16 Sweep: 3D Standing Matter Wave (g=0.0, trap=0.6)"
-  description "3D TDSE / Gross-Pitaevskii standing matter-wave modes inside a harmonic trap (0.6)."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "de Broglie 3D standing-wave confinement sweep"
 
 tier 10
-axes 3
-step 0.04 s
-stop at 0.2 s
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-gpe_field RingPsi
-  nx 8
-  ny 8
-  nz 8
-  length 8.0
-  g 0.0
-  trap 0.6
-  momentum 0.8
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0048
+  lid_speed 1.682
+  length 0.929
+  boundary channel
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.170
+  obstacle_sdf "circle 0.477 0.428 0.100"
 
-ask norm_end = RingPsi.norm
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 340.2
+  length 0.929
+  amplitude 0.968
+  boundary rigid
+  obstacle_x 0.464
+  obstacle_y 0.325
+  obstacle_size 0.111
+
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.065
+
+microphone Listener
+  target Chamber
+  x 0.687
+  y 0.595
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

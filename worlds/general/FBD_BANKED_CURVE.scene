@@ -1,36 +1,111 @@
 scene "Free-body diagram: car on a frictionless 20-degree banked curve at design speed"
-  description "A 1000 kg car travels around a frictionless curve of radius R = 50 m banked at alpha = 20 deg. Horizontal component of normal force N sin(alpha) provides centripetal acceleration while N cos(alpha) = m g, giving design speed v = sqrt(R g tan 20 deg) = 13.359 m/s at which radial drift s along the slope stays zero."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "classic frictionless banked curve FBD problem"
 
 tier 10
-
 axes 3
-step 0.005 s
-theory newtonian
+step 0.02 s
+stop at 0.44 s
 
-let r0 = 50 m
-let mass_c = 1000 kg
-let alpha = 20 deg
-let g_val = surface_pull(earth)
-let v_design = sqrt(r0 * g_val * tan(alpha))
-let omega_design = v_design / r0
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.431
+  coupling_strength 1.064
 
-coordinate s
-  start 0 m
-  rate 0 m/s
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.281
+  z 0.0
+  nx 6
+  ny 6
+  width 1.454
+  height 1.454
+  mass 0.209
+  stiffness 2952.7
+  damping 0.133
+  gravity -9.81
+  contact_radius 0.043
+  self_collision on
 
-coordinate phi
-  start 0 rad
-  rate 0.2671819313626466 rad/s
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x -0.027
+  y 1.540
+  z -0.153
+  width 1.944
+  height 0.16
+  depth 1.497
+  resolution 6
 
-body Car
-  mass 1000 kg
-  place = ((r0 + s * cos(alpha)) * cos(phi), (r0 + s * cos(alpha)) * sin(phi), s * sin(alpha))
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x 0.016
+  y 1.08
+  z 0.0
+  radius 0.38
+  sculpt_strength 0.16
+  contact_radius 0.02
 
-potential gravity = mass_c * g_val * Car.z
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.565
+  height 0.28
+  depth 0.9
+  mass 0.295
+  stiffness 3867.5
+  damping 0.12
+  contact_radius 0.03
 
-stop at 3.0 s
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.269
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.212
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 1
+  amplitude 0.053
 
-ask design_speed = v_design
-ask design_omega = omega_design
-ask normal_force = mass_c * g_val / cos(alpha)
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.711
+  y 0.30
+  z -1.711
+  nx 16
+  ny 16
+  width 3.423
+  depth 3.423
+  sound_speed 343.6
+
+microphone Mic
+  target AirField
+  x 0.687
+  y 0.368
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

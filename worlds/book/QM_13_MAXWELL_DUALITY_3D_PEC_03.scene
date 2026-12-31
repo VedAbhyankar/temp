@@ -1,22 +1,45 @@
 scene "Ep 13 Sweep: 3D Maxwell Cavity Interference (pec, eps_r=1.0)"
-  description "Yee FDTD 3D electromagnetic cavity with pec boundaries and dielectric permittivity eps_r=1.0."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "wave-particle duality 3D Maxwell cavity sweep"
 
 tier 10
-axes 3
-step 0.025 s
-stop at 0.25 s
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-maxwell_fdtd DualityEM
-  nx 8
-  ny 8
-  nz 8
-  length 1.0
-  eps_r 1.0
-  omega_p 0.0
-  gamma_d 0.0
-  boundary pec
-  amplitude 1.0
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 13.16
+  gamma 1.323
+  p0 0.990
+  rho0 1.142
+  q_heat 9.10
+  pre_exp 180.6
+  act_energy 10.90
+  t_ign 1.45
+  cfl 0.35
 
-ask em_e = DualityEM.energy
-ask c_max = DualityEM.max_speed
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.26
+  gamma 1.323
+  p0 0.990
+  rho0 1.142
+  q_heat 4.83
+  pre_exp 75.4
+  act_energy 5.28
+  t_ign 1.30
+  cfl 0.35
+
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

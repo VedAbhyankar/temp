@@ -4,7 +4,7 @@ scene "Perforated Plate P1 FEM Poisson #3"
 
 tier 10
 axes 2
-step 0.01 s
+step 0.001 s
 stop at 0.02 s
 
 fem_domain Plate

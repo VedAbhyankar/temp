@@ -1,22 +1,53 @@
 scene "Maxwell 2D FDTD (periodic, eps_r=1.0, omega_p=0.0)"
-  description "Yee staggered-grid 2D electromagnetic wave with eps_r=1.0, Drude plasma frequency 0.0, damping 0.0, and periodic boundaries."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "general 2D Maxwell FDTD dispersive wave benchmark"
 
 tier 10
 axes 2
-step 0.02 s
-stop at 0.24 s
+step 0.005 s
+stop at 0.04 s
 
-maxwell_fdtd FieldEM
+fluid_box Cavity
   nx 16
   ny 16
-  nz 1
-  length 1.0
-  eps_r 1.0
-  omega_p 0.0
-  gamma_d 0.0
-  boundary periodic
-  amplitude 1.0
+  viscosity 0.0037
+  lid_speed 1.427
+  length 1.103
+  boundary cavity
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.158
+  obstacle_sdf "circle 0.568 0.515 0.118"
 
-ask em_energy = FieldEM.energy
-ask wave_speed = FieldEM.max_speed
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 343.0
+  length 1.103
+  amplitude 1.426
+  boundary absorbing
+  obstacle_x 0.551
+  obstacle_y 0.386
+  obstacle_size 0.132
+
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.089
+
+microphone Listener
+  target Chamber
+  x 0.816
+  y 0.706
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

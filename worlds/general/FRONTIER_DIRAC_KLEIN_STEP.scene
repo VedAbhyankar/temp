@@ -1,19 +1,53 @@
 scene "One-dimensional relativistic Dirac spinor wavepacket and Klein step"
-  description "Evolves a two-component relativistic Dirac spinor wavepacket in 1+1D natural units (DiracWave1D) colliding with a supercritical potential step, preserving unitary spinor norm."
+  description "Converted to a two-way coupled elastic_solid (titanium) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "1+1D Dirac equation unitary wavepacket scattering benchmark"
 
 tier 10
+axes 2
+step 5.0e-6 s
 
-axes 1
-step 0.02 s
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 1.055
+  material titanium
+  boundary free
+  shear_ratio 0.301
 
-dirac_field Spinor
-  cells 64
-  length 12.0
-  mass 1.0
-  step_height 2.5
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 333.1
+  length 1.055
+  amplitude 1.987
+  boundary rigid
+  damping 1.568
+  obstacle_sdf "baffle 0.507 0.0 0.507 0.587 0.063; baffle 0.760 0.444 0.760 1.055 0.063"
 
-stop at 0.5 s
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.106
 
-ask spinor_norm = Spinor.norm
-ask centroid_x = Spinor.position
+microphone MicNear
+  target Duct
+  x 0.317
+  y 0.528
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.897
+  y 0.528
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.164
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

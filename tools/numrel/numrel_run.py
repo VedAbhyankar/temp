@@ -1,6 +1,6 @@
 """Run a numerical-relativity world and write what it shows: a film of a slice, the waves, the horizons, a summary.
 
-    python tools/numrel/numrel_run.py worlds/numrel/head_on.py --out films/numrel/head_on
+    python tools/numrel/numrel_run.py worlds/numrel/head_on.py --out artifacts/films/numrel/head_on
 
 A world is a Python file defining build() -> simulation.numrel.spacetime.Spacetime (with its sources added before
 building) and RUN = {"until": t, "every": dt, "radii": [extraction radii], "slice": {"name", "half_width", "lo", "hi",

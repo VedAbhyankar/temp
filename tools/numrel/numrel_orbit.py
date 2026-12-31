@@ -1,7 +1,7 @@
 """Run a world of moving boxes (simulation.numrel.boxes.Forest) and write its record: the holes' tracks, the
 waves (Psi_4's l = 2 modes on spheres in one fixed box, and the radiated energy), and a plot of each.
 
-    python tools/numrel/numrel_orbit.py worlds/numrel/orbit.py films/numrel/orbit [--until T]
+    python tools/numrel/numrel_orbit.py worlds/numrel/orbit.py artifacts/films/numrel/orbit [--until T]
 
 The record is rewritten at every sample, so a run stopped early leaves what it reached."""
 import argparse

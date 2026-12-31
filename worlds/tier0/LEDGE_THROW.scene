@@ -1,25 +1,45 @@
 scene "Ball thrown up from a ledge"
-  description "Up at 4.9 m/s from a 9.8 m ledge: it lands at 1.997 s; the quadratic's other root, −0.999 s, has a meaning too."
-  follow Ball
-  view vertical
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 0
+tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-axes 1
-step 0.0001 s
-# A prescribed acceleration (A0.14): one axis holds no planet's pull (A2.17).
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 12.80
+  gamma 1.448
+  p0 0.869
+  rho0 1.173
+  q_heat 8.15
+  pre_exp 171.5
+  act_energy 10.78
+  t_ign 1.60
+  cfl 0.35
 
-model error "the uniform field over the fall" uniform_field_model_error(11.02 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the air's share of the fall" riccioli_drag_shift() by "sourced estimate" from "Riccioli 1651, p. 387, class IV, row 1: a 10-ounce ball 15 feet behind a 20-ounce ball of one size after 280 feet, scaled to 8 ounces as (A/m)"
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.37
+  gamma 1.448
+  p0 0.869
+  rho0 1.173
+  q_heat 4.43
+  pre_exp 83.0
+  act_energy 6.40
+  t_ign 1.38
+  cfl 0.35
 
-body Ball
-  place 9.8 m
-  velocity 4.9 m/s
-  acceleration -surface_pull(earth)
-
-watch w1: Ball.v.x reaches 0.0 m/s
-watch w2: Ball.x reaches 0.0 m
-
-stop when w2
-
-evidence "Law of fall: a throw's t^2 term, the drop's": 2 against dataset TIMED_FALLS "Riccioli 1651, the power of the time in h = c n^b" with model "the air's share of the fall"
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

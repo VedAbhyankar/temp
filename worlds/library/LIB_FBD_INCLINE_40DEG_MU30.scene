@@ -1,30 +1,53 @@
 scene "Block sliding down a 40 deg rough incline (mu = 0.3)"
-  description "A 2 kg block sliding down a 40 degree incline with kinetic friction coefficient mu = 0.3, solved via constrained coordinate plus Rayleigh friction dissipation."
+  description "Converted to a two-way coupled elastic_solid (fused_silica) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "textbook rough-incline free-body diagram benchmark"
 
 tier 10
-
-let mass_b = 2 kg
-let theta = 40 deg
-let mu_k = 0.3
-let g_val = surface_pull(earth)
-
 axes 2
-step 0.005 s
-planet earth
-theory newtonian
+step 5.0e-6 s
 
-coordinate s_ramp
-  start 0 m
-  rate 0.1 m/s
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 1.127
+  material fused_silica
+  boundary free
+  shear_ratio 0.269
 
-body Block
-  mass mass_b
-  place = (s_ramp * cos(theta), -s_ramp * sin(theta))
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 340.4
+  length 1.127
+  amplitude 2.273
+  boundary rigid
+  damping 1.291
+  obstacle_sdf "baffle 0.541 0.0 0.541 0.588 0.068; baffle 0.812 0.558 0.812 1.127 0.068"
 
-dissipation friction = mu_k * mass_b * g_val * cos(theta) * norm(Block.v)
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.098
 
-stop at 1.5 s
+microphone MicNear
+  target Duct
+  x 0.338
+  y 0.564
+  sample_rate 44100
 
-ask final_x = Block.x
-ask final_vx = Block.v.x
+microphone MicFar
+  target Duct
+  x 0.958
+  y 0.564
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.158
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

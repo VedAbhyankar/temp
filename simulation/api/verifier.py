@@ -108,15 +108,34 @@ def score_scene_candidate(
         return CandidateScore(
             ok=False,
             reward=0.0,
-            stages={"lex_parse": 0.0, "type_unit_check": 0.0, "lower_run": 0.0, "physics_checks": 0.0},
+            stages={
+                "lex_parse": 0.0,
+                "type_unit_check": 0.0,
+                "lower_run": 0.0,
+                "physics_checks": 0.0,
+            },
             compiled_ok=False,
             ran_ok=False,
             emittable=False,
             diagnostics=[
-                {"code": "TIMEOUT", "file": file, "line": 1, "col_start": 1, "col_end": 1, "message": msg, "help": "reduce grid size, stop time, or increase step size"}
+                {
+                    "code": "TIMEOUT",
+                    "file": file,
+                    "line": 1,
+                    "col_start": 1,
+                    "col_end": 1,
+                    "message": msg,
+                    "help": "reduce grid size, stop time, or increase step size",
+                }
             ],
             repair_feedback=[
-                {"stage": "timeout", "code": "TIMEOUT", "line": 1, "message": msg, "help": "reduce step count or ensure the stop condition is reachable"}
+                {
+                    "stage": "timeout",
+                    "code": "TIMEOUT",
+                    "line": 1,
+                    "message": msg,
+                    "help": "reduce step count or ensure the stop condition is reachable",
+                }
             ],
             summary=msg,
         )
@@ -162,12 +181,25 @@ def _score_scene_candidate_inner(
         return CandidateScore(
             ok=False,
             reward=0.0,
-            stages={"lex_parse": 0.0, "type_unit_check": 0.0, "lower_run": 0.0, "physics_checks": 0.0},
+            stages={
+                "lex_parse": 0.0,
+                "type_unit_check": 0.0,
+                "lower_run": 0.0,
+                "physics_checks": 0.0,
+            },
             compiled_ok=False,
             ran_ok=False,
             emittable=False,
             diagnostics=diags,
-            repair_feedback=[{"stage": "compile", "code": "E100", "line": 1, "message": "empty source", "help": "emit a complete .scene program"}],
+            repair_feedback=[
+                {
+                    "stage": "compile",
+                    "code": "E100",
+                    "line": 1,
+                    "message": "empty source",
+                    "help": "emit a complete .scene program",
+                }
+            ],
             summary="empty candidate source",
         )
 
@@ -212,7 +244,46 @@ def _score_scene_candidate_inner(
     ran_ok = False
     run_res: sdk.RunResult | None = None
     if require_run:
-        run_res = sdk.run_scene(source, file=file, folder=folder, backend=backend)
+        try:
+            run_res = sdk.run_scene(source, file=file, folder=folder, backend=backend)
+        except Exception as exc:  # noqa: BLE001
+            msg = f"runtime error during execution: {type(exc).__name__}: {exc}"
+            return CandidateScore(
+                ok=False,
+                reward=0.0,
+                stages={
+                    "lex_parse": 0.0,
+                    "type_unit_check": 0.0,
+                    "lower_run": 0.0,
+                    "physics_checks": 0.0,
+                },
+                compiled_ok=True,
+                ran_ok=False,
+                emittable=compiled.emittable,
+                diagnostics=[
+                    *diags,
+                    {
+                        "code": "RUNTIME",
+                        "file": file,
+                        "line": 1,
+                        "col_start": 1,
+                        "col_end": 1,
+                        "message": msg,
+                        "help": "check initial conditions, step size, stability, and finite parameters",
+                    },
+                ],
+                repair_feedback=[
+                    *repair,
+                    {
+                        "stage": "run",
+                        "code": "RUNTIME",
+                        "line": 1,
+                        "message": msg,
+                        "help": "check initial conditions, step size, stability, and finite parameters",
+                    },
+                ],
+                summary=msg,
+            )
         ran_ok = bool(run_res.ok)
         if not ran_ok:
             for d in run_res.diagnostics:
@@ -228,7 +299,13 @@ def _score_scene_candidate_inner(
                 )
             if not run_res.diagnostics and run_res.report:
                 repair.append(
-                    {"stage": "run", "code": "RUN", "line": 1, "message": run_res.report, "help": "check initial conditions, step size, and stop condition"}
+                    {
+                        "stage": "run",
+                        "code": "RUN",
+                        "line": 1,
+                        "message": run_res.report,
+                        "help": "check initial conditions, step size, and stop condition",
+                    }
                 )
     else:
         ran_ok = True
@@ -241,7 +318,8 @@ def _score_scene_candidate_inner(
                     "stage": "emit",
                     "code": "EMIT",
                     "line": 1,
-                    "message": compiled.emit_reason or "program cannot emit to straight-line C99/WASM intervals",
+                    "message": compiled.emit_reason
+                    or "program cannot emit to straight-line C99/WASM intervals",
                     "help": "use an emittable action or field formulation",
                 }
             )
@@ -260,7 +338,49 @@ def _score_scene_candidate_inner(
     conservation_ok: bool | None = None
     principles_text = ""
     if require_principles or require_conservation or expected_assumptions:
-        pr = sdk.inspect_principles(source, file=file, folder=folder)
+        try:
+            pr = sdk.inspect_principles(source, file=file, folder=folder)
+        except Exception as exc:  # noqa: BLE001
+            msg = f"runtime error during principles analysis: {type(exc).__name__}: {exc}"
+            return CandidateScore(
+                ok=False,
+                reward=0.0,
+                stages={
+                    "lex_parse": 0.0,
+                    "type_unit_check": 0.0,
+                    "lower_run": 0.0,
+                    "physics_checks": 0.0,
+                },
+                compiled_ok=True,
+                ran_ok=ran_ok,
+                emittable=compiled.emittable,
+                principles_ok=False,
+                conservation_ok=False if require_conservation else None,
+                evidence_verdicts=verdicts,
+                diagnostics=[
+                    *diags,
+                    {
+                        "code": "RUNTIME",
+                        "file": file,
+                        "line": 1,
+                        "col_start": 1,
+                        "col_end": 1,
+                        "message": msg,
+                        "help": "check initial conditions, step size, stability, and finite parameters",
+                    },
+                ],
+                repair_feedback=[
+                    *repair,
+                    {
+                        "stage": "principles",
+                        "code": "RUNTIME",
+                        "line": 1,
+                        "message": msg,
+                        "help": "check initial conditions, step size, stability, and finite parameters",
+                    },
+                ],
+                summary=msg,
+            )
         principles_ok = bool(pr.ok)
         principles_text = pr.text
         if not pr.ok:
@@ -278,7 +398,8 @@ def _score_scene_candidate_inner(
                 phase_lines = "\n".join(pr.sections.get("Phase space (Hamilton)", ())).lower()
                 noether_lines = pr.sections.get("Symmetries and what they keep (Noether)", ())
                 promised_failed = any(
-                    "promised" in line.lower() and ("not kept" in line.lower() or "exceeds" in line.lower())
+                    "promised" in line.lower()
+                    and ("not kept" in line.lower() or "exceeds" in line.lower())
                     for line in noether_lines
                 )
                 hamilton_failed = (
@@ -291,7 +412,9 @@ def _score_scene_candidate_inner(
                     or "symplectic" in phase_lines
                     or any("promised" in line.lower() for line in noether_lines)
                 )
-                conservation_ok = (not promised_failed) and (not hamilton_failed) and has_kept_evidence
+                conservation_ok = (
+                    (not promised_failed) and (not hamilton_failed) and has_kept_evidence
+                )
                 if not conservation_ok:
                     repair.append(
                         {

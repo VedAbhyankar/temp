@@ -1,34 +1,45 @@
 scene "Coupled twin harmonic oscillators (k_coupling = 6.0 N/m)"
-  description "Two 1 kg masses between fixed walls joined by a coupling spring k_c = 6.0 N/m exhibiting normal-mode energy beating."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "coupled two-body normal-mode benchmark"
 
 tier 10
-
-let k_wall = 12 N/m
-let k_c = 6.0 N/m
-
 axes 2
-step 0.005 s
-theory newtonian
-  integrator yoshida4
+step 0.15 s
+stop at 1.05 s
 
-coordinate u1
-  start 0.4 m
-  rate 0 m/s
-coordinate u2
-  start 0 m
-  rate 0 m/s
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 16.67
+  gamma 1.549
+  p0 0.869
+  rho0 1.008
+  q_heat 10.47
+  pre_exp 235.6
+  act_energy 9.21
+  t_ign 1.50
+  cfl 0.35
 
-body Left
-  mass 1 kg
-  place = (-1 m + u1, 0 m)
-body Right
-  mass 1 kg
-  place = (1 m + u2, 0 m)
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.35
+  gamma 1.549
+  p0 0.869
+  rho0 1.008
+  q_heat 5.16
+  pre_exp 60.8
+  act_energy 6.43
+  t_ign 1.22
+  cfl 0.35
 
-potential springs = 1 / 2 * k_wall * (u1^2 + u2^2) + 1 / 2 * k_c * (u2 - u1)^2
-
-stop at 6 s
-
-ask left_x = Left.x
-ask right_x = Right.x
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

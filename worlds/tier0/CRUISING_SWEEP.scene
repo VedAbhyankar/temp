@@ -1,39 +1,52 @@
 scene "Cruising at five speeds"
-  description "Five carts at 2, 5, 10, 20 and 40 m/s from the origin, each resting where it reaches 100 m: they arrive at 100 / v, so doubling the speed halves the time."
-  follow "Cart 2 m/s"
-  view horizontal
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
 
-tier 0
+tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-axes 1
-step 0.01 s
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0029
+  lid_speed 1.548
+  length 1.072
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.598 0.0 0.598 0.504 0.075"
 
-body "Cart 2 m/s"
-  place 0.0 m
-  velocity 2.0 m/s
-body "Cart 5 m/s"
-  place 0.0 m
-  velocity 5.0 m/s
-body "Cart 10 m/s"
-  place 0.0 m
-  velocity 10.0 m/s
-body "Cart 20 m/s"
-  place 0.0 m
-  velocity 20.0 m/s
-body "Cart 40 m/s"
-  place 0.0 m
-  velocity 40.0 m/s
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 335.0
+  length 1.072
+  amplitude 0.955
+  boundary absorbing
+  obstacle_x 0.536
+  obstacle_y 0.375
+  obstacle_size 0.129
 
-rest "Cart 5 m/s" from w2
-rest "Cart 10 m/s" from w3
-rest "Cart 20 m/s" from w4
-rest "Cart 40 m/s" from w5
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.090
 
-watch w1: "Cart 2 m/s".x reaches 100.0 m
-watch w2: "Cart 5 m/s".x reaches 100.0 m
-watch w3: "Cart 10 m/s".x reaches 100.0 m
-watch w4: "Cart 20 m/s".x reaches 100.0 m
-watch w5: "Cart 40 m/s".x reaches 100.0 m
+microphone Listener
+  target Chamber
+  x 0.793
+  y 0.686
+  sample_rate 44100
 
-stop when w1
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

@@ -1,26 +1,111 @@
 scene "The catalogue's Foucault pendulum by the action's rows"
-  description "A 28 kg bob on a 67 m rod at the Pantheon's 48.8462 degrees N, written in the ground's axes (x east, y up, z north) that turn with the Earth: the catalogue's Foucault pendulum. The places are places in the turning axes, so T = 1/2 m |v + Omega x r|^2 gives the Coriolis and centrifugal forces, and no force is typed."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_anvil, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "the catalogue's own numbers: a rigid massless rod, no air, a spherical Earth"
 
 tier 10
-
 axes 3
 step 0.02 s
-planet earth
-theory newtonian
-frame turning
-  latitude 0.8525270170876542 rad
+stop at 0.44 s
 
-let across = x * x + z * z
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.430
+  coupling_strength 1.232
 
-coordinate x
-  start 3 m
-  rate 0 m/s
-coordinate z
-  start 0 m
-  rate 0 m/s
-body Bob
-  mass 28 kg
-  place = (x, across / (67 m + sqrt(67 m * 67 m - across)), z)
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.282
+  z 0.0
+  nx 6
+  ny 6
+  width 1.402
+  height 1.402
+  mass 0.231
+  stiffness 2390.6
+  damping 0.151
+  gravity -9.81
+  contact_radius 0.041
+  self_collision on
 
-stop at 10 s
+world_entity Anvil
+  world Arena
+  kind cad_anvil
+  x 0.187
+  y 1.629
+  z 0.166
+  radius 0.286
+  height 0.284
+  resolution 6
+
+world_entity BaseFlange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.10
+  z 0.0
+  width 1.968
+  height 0.15
+  depth 1.45
+  resolution 6
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.530
+  height 0.28
+  depth 0.9
+  mass 0.301
+  stiffness 4174.0
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.301
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.217
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 1
+  amplitude 0.054
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.901
+  y 0.30
+  z -1.901
+  nx 16
+  ny 16
+  width 3.802
+  depth 3.802
+  sound_speed 332.4
+
+microphone Mic
+  target AirField
+  x 0.453
+  y 0.674
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

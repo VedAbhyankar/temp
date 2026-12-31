@@ -1,0 +1,28 @@
+scene "Adaptive 3D CSG CAD flange tetrahedral FEM Poisson solve"
+  description "Constructs a 3D CSG CAD flange plate with a cylindrical bore hole, generates a conforming tetrahedral mesh, solves a 3D P1 Poisson problem, performs gradient-driven Rivara longest-edge bisection, and solves again on the refined conforming mesh."
+  no_evidence "first-principles 3D CSG CAD adaptive tetrahedral P1 FEM benchmark"
+
+tier 10
+axes 3
+step 0.1 s
+stop at 0.3 s
+
+adaptive_fem3d Flange
+  geometry cad_flange
+  subdivisions 4
+  refine_passes 1
+  fraction 0.18
+  diffusivity 1.0
+  source_strength 10.0
+  length 1.0
+  hole_radius 0.22
+
+ask initial_tets = Flange.initial_tets
+ask final_tets = Flange.tets
+ask splits = Flange.splits
+ask nodes = Flange.nodes
+ask conforming = Flange.conforming
+ask min_dihedral_deg = Flange.min_dihedral_deg
+ask volume = Flange.volume
+ask u_peak = Flange.u_peak
+ask energy = Flange.energy

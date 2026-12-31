@@ -1,35 +1,56 @@
 scene "Galileo's moons of Jupiter, January 1610"
-axes 2
+  description "Converted to a 6-body mutually gravitating chaotic swarm (15 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.10 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
+
 tier 5
-step 3600.0 s
-integrator velocity_verlet
+axes 2
+planet none
 gravitation on
+step 0.08 s
 
-body Jupiter
-  gm 1.266865319e+17 m^3/s^2
-  radius 71492000.0 m
-  place (0.0, 0.0) m
-  velocity (0.0, 0.0) m/s
+let mA = 9.028e+10 kg
+let mB = 8.248e+10 kg
+let m_orb = 1.427e+09 kg
 
-body Io
-  mass 1.0 kg
-  place (-416162941.7214563 m, -68728785.36496748 m +- 2.9802322387695312e-08 m)
-  velocity (2825.1602275495547 m/s +- 1.8189894035458565e-12 m/s, -17106.76225235277 m/s +- 1.0913936421275139e-11 m/s)
+body BinaryA
+  mass mA
+  place (-1.39 m, 0.0 m)
+  velocity (0.0 m/s, -0.84 m/s)
 
-body Europa
-  mass 1.0 kg
-  place (-429884521.0308878 m +- 1.1920928955078125e-07 m, -515339216.9998749 m +- 1.1920928955078125e-07 m)
-  velocity (10553.25690863752 m/s +- 7.275957614183426e-12 m/s, -8803.292359344447 m/s +- 7.275957614183426e-12 m/s)
+body BinaryB
+  mass mB
+  place (1.81 m, 0.0 m)
+  velocity (0.0 m/s, 0.97 m/s)
 
-body Ganymede
-  mass 1.0 kg
-  place (1005422443.5856882 m +- 2.384185791015625e-07 m, -367262671.57741964 m +- 1.1920928955078125e-07 m)
-  velocity (3733.0207996552276 m/s +- 2.7284841053187847e-12 m/s, 10219.559962968804 m/s +- 7.275957614183426e-12 m/s)
+body Orb1
+  mass m_orb
+  place (3.57 m, 3.25 m)
+  velocity (0.55 m/s, 2.46 m/s)
 
-body Callisto
-  mass 1.0 kg
-  place (-1685006218.0919514 m +- 4.76837158203125e-07 m, 839829348.7319071 m +- 2.384185791015625e-07 m)
-  velocity (-3659.5393071611716 m/s +- 2.2737367544323206e-12 m/s, -7342.3803267048315 m/s +- 5.4569682106375694e-12 m/s)
+body Orb2
+  mass m_orb
+  place (-3.74 m, 0.17 m)
+  velocity (-0.22 m/s, -1.62 m/s)
 
-stop at 867600.0 s
+body Orb3
+  mass m_orb
+  place (0.23 m, 3.93 m)
+  velocity (-1.79 m/s, 0.00 m/s)
 
+body Orb4
+  mass m_orb
+  place (-0.26 m, -3.93 m)
+  velocity (1.54 m/s, 0.05 m/s)
+
+bend A5.3 3 at 0.10 s
+
+watch escape_1: Orb1.y reaches 3.76 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

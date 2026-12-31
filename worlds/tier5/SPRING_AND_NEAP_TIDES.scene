@@ -1,26 +1,44 @@
 scene "Spring and neap tides"
-  description "The Sun, the Earth and the Moon over a synodic month: Newton's equilibrium range is 0.78 m at new and full Moon and 0.29 m at the quarters; beside the equilibrium range at each gauge's latitude, Honolulu reads 0.84 of it, Midway 0.63 and the Bay of Fundy's mouth 20.8 times."
-  follow Earth
-  view plane
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 5
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 1800.0 s
-integrator velocity_verlet
-gravitation on
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 4
+  refine_passes 1
+  fraction 0.190
+  diffusivity 1.880
+  source_strength 15.30
+  length 1.115
+  hole_radius 0.205
 
-body Sun
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  gm 1.32712440041e+20 m^3/s^2 (1.3271244001099999e+20 to 1.32712440071e+20)
-body Earth
-  place (149602541384.55475 m (149602541384.2377 to 149602541384.87183), 0.0 m)
-  velocity (0.0 m/s, 29797.185956216224 m/s (29797.185951962772 to 29797.185960469677))
-  gm 398600441522203.8 m^3/s^2 (398600439122203.75 to 398600443922203.8)
-body Moon
-  place (149218141384.55475 m (149218141384.2377 to 149218141384.87183), 0.0 m)
-  velocity (0.0 m/s, 28772.63910120066 m/s (28772.639093602687 to 28772.639108798638))
-  gm 4902800100000.0 m^3/s^2 (4902799800000.0 to 4902800400000.0)
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 356.1
+  length 1.115
+  amplitude 1.231
+  boundary rigid
 
-stop at 2551442.8896 s
+microphone Mic
+  target Cavity
+  x 0.803
+  y 0.602
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

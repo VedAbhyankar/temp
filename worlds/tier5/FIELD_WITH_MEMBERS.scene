@@ -1,24 +1,44 @@
 scene "A field acts on its members alone"
-  description "Two balls thrown level at 3 m/s: the one registered to the Earth's pull falls 19.64 m in 2 s; the one taken out of the pull's set flies straight on at its height."
-  follow "Ball in the field"
-  view plane
-  strobe 0.25 s
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 5
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.001 s
-planet earth
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.161
+  diffusivity 0.929
+  source_strength 9.30
+  length 0.904
+  hole_radius 0.185
 
-body "Ball in the field"
-  place (0.0 m, 20.0 m)
-  velocity (3.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Ball out of it"
-  place (0.0 m, 15.0 m)
-  velocity (3.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 350.4
+  length 0.904
+  amplitude 1.126
+  boundary rigid
 
-unregister "Ball out of it" from planet
+microphone Mic
+  target Cavity
+  x 0.651
+  y 0.488
+  sample_rate 44100
 
-stop at 2.0 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

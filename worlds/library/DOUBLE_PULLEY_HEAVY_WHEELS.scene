@@ -1,14 +1,44 @@
 scene "A load lifted by a movable pulley on heavy wheels"
-  description "The machine of DOUBLE_PULLEY_IDEAL.scene with wheels of 2e-4 kg m^2. The movable wheel rolls up the string at rest beside it and turns at v/r; the fixed wheel carries the string at 2 v and turns at 2 v/r. The wheels move as 5 I/r^2 = 0.4 kg more at the load's speed, so the load rises at 0.546 m/s^2, 0.273 m in 1 s, and the counterweight drops 0.546 m, 0.032 m short of the ideal one."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "an idealized machine with the scenario's own numbers: a string with no mass and no stretch, wheels with no friction, no air"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.001 s
-planet earth
-theory newtonian
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.239
+  diffusivity 1.641
+  source_strength 8.46
+  length 0.911
+  hole_radius 0.266
 
-include double_pulley_resolved
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 352.0
+  length 0.911
+  amplitude 1.383
+  boundary rigid
 
-stop at 1 s
+microphone Mic
+  target Cavity
+  x 0.656
+  y 0.492
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

@@ -1,30 +1,111 @@
 scene "Galileo's chords, 4 chords from 90 degrees: chord 2 of 4, from 67.5 to 45 degrees"
-  description "Two New Sciences, Third Day, Theorem XXII and its scholium: a body that descends from a point of a vertical circle to its lowest point by two chords through a point of the arc arrives sooner than by the one chord, and the more chords, the sooner. Here a bead slides without friction from rest at 90 degrees on a circle of radius 1 m (lowest point at the origin) along 4 equal chords inscribed in the quarter arc, in the Earth's pull computed from the planet's mass at its place. Each chord is a world; each world after the first starts from the one before at its watch corner (rule 6.4.6), which hands on the distance travelled along the chords and its rate, so the bead keeps its speed at each corner as Galileo assumes. A free body, Clock, moving 1 m in each second on its own line, is handed on with it and keeps the time across the hand-overs."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_anvil, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "the turn at each corner loses no speed (Galileo's assumption; a real bead on a bent wire loses some); the bead is a point; the time of one chord to the lowest point is sqrt(4 R / g) = 0.638218 s whatever the chord (GALILEO_CHORDS); the arc from rest at 90 degrees takes sqrt(R/g) K(sin 45 deg) = 0.59168 s, the large-swing pendulum's quarter period"
-  view plane
-  follow Bead
 
-# Written by tools/book_figures/galileo_chords_worlds.py.
 tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-axes 2
-step 0.0002 s
-planet earth
-theory newtonian
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.287
+  coupling_strength 1.047
 
-start from GALILEO_CHORDS_FOUR_1 at corner
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.287
+  z 0.0
+  nx 6
+  ny 6
+  width 1.490
+  height 1.490
+  mass 0.192
+  stiffness 2629.1
+  damping 0.136
+  gravity -9.81
+  contact_radius 0.041
+  self_collision on
 
-coordinate along
-coordinate ticks
-body Bead
-  mass 0.01 kg
-  place = (-0.9238795325112867 m + (along - 0.3901806440322565 m) * 0.5555702330196023, 0.6173165676349102 m + (along - 0.3901806440322565 m) * -0.8314696123025451)
-body Clock
-  mass 1 kg
-  place = (ticks, 2 m)
+world_entity Anvil
+  world Arena
+  kind cad_anvil
+  x 0.097
+  y 1.669
+  z 0.010
+  radius 0.350
+  height 0.285
+  resolution 6
 
-watch corner: Bead.y reaches 0.2928932188134524 m
+world_entity BaseFlange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.10
+  z 0.0
+  width 1.858
+  height 0.15
+  depth 1.45
+  resolution 6
 
-ask this_chord = corner.time
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.807
+  height 0.28
+  depth 0.9
+  mass 0.204
+  stiffness 3602.9
+  damping 0.12
+  contact_radius 0.03
 
-stop when corner
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.193
+  y 0.30
+  z 0.0
+  nx 10
+  spacing 0.239
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 3
+  amplitude 0.061
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.884
+  y 0.30
+  z -1.884
+  nx 16
+  ny 16
+  width 3.769
+  depth 3.769
+  sound_speed 334.5
+
+microphone Mic
+  target AirField
+  x 0.650
+  y 0.699
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

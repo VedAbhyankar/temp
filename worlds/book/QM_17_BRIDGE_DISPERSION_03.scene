@@ -1,17 +1,44 @@
 scene "Ep 17 Sweep: Discrete-Continuous Wave Bridge (N=32, mode=6)"
-  description "Co-evolves a 32-mass lattice against the continuum wave PDE at mode 6 to quantify Brillouin dispersion error."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "Maupertuis-Fermat discrete-to-continuum dispersion sweep"
 
 tier 10
-axes 1
-step 0.001 s
-stop at 0.05 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-bridge WaveBridge
-  kind spring_wave
-  n_discrete 32
-  length 1.0
-  mode 6
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.187
+  diffusivity 1.358
+  source_strength 7.72
+  length 0.925
+  hole_radius 0.175
 
-ask l2_err = WaveBridge.discrepancy
-ask disp = WaveBridge.dispersion_error
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 333.3
+  length 0.925
+  amplitude 1.174
+  boundary absorbing
+
+microphone Mic
+  target Cavity
+  x 0.666
+  y 0.499
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

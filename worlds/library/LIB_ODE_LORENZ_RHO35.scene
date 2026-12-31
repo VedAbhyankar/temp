@@ -1,28 +1,53 @@
 scene "Lorenz convection ODE at Rayleigh parameter rho = 35"
-  description "Three-variable Lorenz atmospheric convection system with sigma = 10, beta = 8/3, rho = 35."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "Lorenz system bifurcation survey"
 
-tier 19
+tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-let sigma = 10
-let rho = 35
-let beta = 8 / 3
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0061
+  lid_speed 1.293
+  length 1.180
+  boundary cavity
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.177
+  obstacle_sdf "baffle 0.639 0.0 0.639 0.431 0.083"
 
-variable tau
-  start 0
-  end 10
-variable x
-  start 1
-variable y
-  start 1
-variable z
-  start 1
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 342.9
+  length 1.180
+  amplitude 0.916
+  boundary rigid
+  obstacle_x 0.590
+  obstacle_y 0.413
+  obstacle_size 0.142
 
-equation dx x.tau = sigma * (y - x)
-equation dy y.tau = x * (rho - z) - y
-equation dz z.tau = x * y - beta * z
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.109
 
-stop at 1 s
+microphone Listener
+  target Chamber
+  x 0.873
+  y 0.755
+  sample_rate 44100
 
-ask x_end = x.value
-ask z_end = z.value
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

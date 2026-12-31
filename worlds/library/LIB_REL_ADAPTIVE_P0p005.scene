@@ -1,21 +1,44 @@
 scene "Adaptive Newtonian-to-SR handover at precision 0.005"
-  description "Constant-thrust relativistic probe under theory adaptive with precision threshold 0.005."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "adaptive theory-tree handover benchmark"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.005 s
-theory adaptive
-  precision 0.005
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.210
+  diffusivity 1.506
+  source_strength 7.89
+  length 0.948
+  hole_radius 0.239
 
-body Probe
-  mass 500 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 353.9
+  length 0.948
+  amplitude 1.437
+  boundary rigid
 
-potential thrust = dot((-6e10 N, 0 N), Probe)
+microphone Mic
+  target Cavity
+  x 0.683
+  y 0.512
+  sample_rate 44100
 
-stop at 2 s
-
-ask final_speed = sqrt(Probe.v.x^2 + Probe.v.y^2)
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

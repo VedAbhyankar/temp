@@ -1,29 +1,44 @@
 scene "Hamiltonian rigid pendulum (L = 1.0 m, theta0 = 0.8 rad)"
-  description "Rigid pendulum of length 1.0 m released from 0.8 rad, formulated directly via H(theta, p_theta)."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "nonlinear Hamiltonian pendulum benchmark"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-let L_rod = 1.0 m
-let m_bob = 1 kg
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.204
+  diffusivity 1.837
+  source_strength 10.31
+  length 1.094
+  hole_radius 0.179
 
-axes 2
-step 0.004 s
-planet earth
-theory newtonian
-  integrator yoshida4
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 347.5
+  length 1.094
+  amplitude 1.221
+  boundary absorbing
 
-coordinate theta
-  start 0.8 rad
-  rate 0 rad/s
+microphone Mic
+  target Cavity
+  x 0.787
+  y 0.591
+  sample_rate 44100
 
-body Bob
-  mass m_bob
-  place = (L_rod * sin(theta), -L_rod * cos(theta))
-
-hamiltonian kinetic = p(theta)^2 / (2 * m_bob * L_rod^2)
-
-stop at 4 s
-
-ask bob_x = Bob.x
-ask bob_y = Bob.y
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

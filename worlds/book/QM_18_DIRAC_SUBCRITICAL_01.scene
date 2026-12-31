@@ -1,17 +1,52 @@
 scene "Ep 18 Sweep: 1D Dirac Spinor (SUBCRITICAL, m=1.0, V0=0.5)"
-  description "Unitary 1D Dirac spinor hitting potential step V0=0.5 with mass m=1.0, resolving Klein tunneling vs reflection."
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "1D Dirac relativistic barrier and Klein paradox sweep"
 
 tier 10
-axes 1
-step 0.02 s
-stop at 0.36 s
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-dirac_field DiracPsi
-  cells 64
-  length 16.0
-  mass 1.0
-  step_height 0.5
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0042
+  lid_speed 1.557
+  length 0.910
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.423 0.0 0.423 0.322 0.064"
 
-ask norm_end = DiracPsi.norm
-ask pos_end = DiracPsi.position
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 352.3
+  length 0.910
+  amplitude 0.950
+  boundary rigid
+  obstacle_x 0.455
+  obstacle_y 0.319
+  obstacle_size 0.109
+
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.091
+
+microphone Listener
+  target Chamber
+  x 0.674
+  y 0.583
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

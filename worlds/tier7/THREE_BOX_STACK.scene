@@ -1,34 +1,45 @@
 scene "Three stacked boxes drift"
-  description "Three 1 kg boxes stacked on a floor should rest. Solved one contact at a time with no memory between steps, the top box sinks 0.5 mm and tilts in 0.2 s, and the ranges grow until the run can no longer place the boxes: Tier 8's trigger."
-  follow "Box 3"
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
   view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 7
-
+tier 10
 axes 2
-step 0.001 s
-planet earth
-collisions contact
+step 0.15 s
+stop at 1.05 s
 
-static Floor
-  shape box 4.0 m by 1.0 m
-  place (0.0 m, -0.5 m)
-body "Box 1"
-  shape box 0.4 m by 0.2 m
-  place (0.0 m, 0.1 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Box 2"
-  shape box 0.4 m by 0.2 m
-  place (0.0 m, 0.3 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Box 3"
-  shape box 0.4 m by 0.2 m
-  place (0.0 m, 0.5 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 12.04
+  gamma 1.472
+  p0 0.891
+  rho0 1.214
+  q_heat 10.36
+  pre_exp 234.2
+  act_energy 13.20
+  t_ign 1.51
+  cfl 0.35
 
-restitution 0.0
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 1.91
+  gamma 1.472
+  p0 0.891
+  rho0 1.214
+  q_heat 5.37
+  pre_exp 67.8
+  act_energy 6.18
+  t_ign 1.24
+  cfl 0.35
 
-stop at 0.2 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

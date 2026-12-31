@@ -664,9 +664,12 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="1225">    middle = <span class="t-b">min</span>(<span class="t-b">max</span>(<span class="t-n">0.5</span> * low + <span class="t-n">0.5</span> * high, low), high)</span>
 <span class="ln" data-n="1226">    <span class="t-k">return</span> _make_from_ends(middle, a.dimension, low, high)</span></code></pre></div></figure>
   <p>The stop shot: the object ball sits 0.5 m away, so the balls first touch when the cue ball's centre is 57 mm short of it, at 0.443 m, which at 2 m/s is 0.2215 s. The cue ball stops there, so a watch on it reaching 0.44 m, 1.5 ms before the touch, asks the scene when it passes a place on the way, and the scene proves a window for it <a class="aid" href="correctness.html#assumption-A0.28">A0.28</a>:</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from simulation.presets import find_preset, load</span>
-<span class="in">&gt;&gt;&gt; shot = load(find_preset("STOP_SHOT"))</span>
-<span class="in">&gt;&gt;&gt; cue, ball = shot.objects()</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from simulation.scene import Scene</span>
+<span class="in">&gt;&gt;&gt; shot = Scene(step_size=decimal("0.0001", SECOND), axes=2)</span>
+<span class="in">&gt;&gt;&gt; shot.set_collisions("elastic")</span>
+<span class="in">&gt;&gt;&gt; cue = shot.add_body("Cue ball", x=here, v=moving("2"), mass=m, radius=r)</span>
+<span class="in">&gt;&gt;&gt; ball = shot.add_body("Object ball", x=at("0.5"), v=still, mass=m, radius=r)</span>
+<span class="in">&gt;&gt;&gt; shot.stop_at_time(decimal("0.5", SECOND))</span>
 <span class="in">&gt;&gt;&gt; first_touch = shot.watch_position(cue.id, decimal("0.44", METRE), axis=0)</span>
 <span class="in">&gt;&gt;&gt; shot.run()</span>
 <span class="out">True</span>

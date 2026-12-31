@@ -1,18 +1,111 @@
 scene "1D Magnetohydrodynamics brio_wu (Bx=1.0, eta=0.0)"
-  description "Conservative 1D ideal/resistive MHD Rusanov simulation in brio_wu configuration with Bx=1.0 and resistivity eta=0.0."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown sculpted_ridge, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "1D plasma MHD finite-volume benchmark"
 
 tier 10
-axes 1
-step 0.0025 s
-stop at 0.08 s
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-plasma_mhd Plasma
-  cells 40
-  length 1.0
-  mode brio_wu
-  bx 1.0
-  eta 0.0
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.302
+  coupling_strength 1.052
 
-ask tot_energy = Plasma.energy
-ask mag_energy = Plasma.magnetic_energy
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.466
+  z 0.0
+  nx 6
+  ny 6
+  width 1.645
+  height 1.645
+  mass 0.142
+  stiffness 3272.3
+  damping 0.115
+  gravity -9.81
+  contact_radius 0.035
+  self_collision on
+
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x 0.067
+  y 1.545
+  z 0.136
+  radius 0.447
+  sculpt_strength 0.179
+  contact_radius 0.02
+
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.12
+  z 0.0
+  width 1.943
+  height 0.16
+  depth 1.356
+  resolution 6
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.566
+  height 0.28
+  depth 0.9
+  mass 0.317
+  stiffness 3938.0
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.003
+  y 0.30
+  z 0.0
+  nx 10
+  spacing 0.201
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 1
+  amplitude 0.060
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.759
+  y 0.30
+  z -1.759
+  nx 16
+  ny 16
+  width 3.517
+  depth 3.517
+  sound_speed 339.2
+
+microphone Mic
+  target AirField
+  x 0.704
+  y 0.613
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

@@ -1,62 +1,45 @@
 scene "Hertz's impact of two steel balls: the time of contact at three speeds"
-  description "Hertz, 'Ueber die Berührung fester elastischer Körper' (1882), last section: two equal balls of steel, 25 mm in radius, meet head-on. Three pairs meet at relative speeds of 0.01, 0.1 and 1 m/s, each pair far from the others. Each ball is a point of mass 0.513781 kg (steel of density 7850 kg/m^3); the pair presses through Hertz's elastic energy V = 8/15 E* sqrt(R* d) d^2 = 8/15 E* sqrt(R*) d^(5/2) of the overlap d of their spheres, with E* = E/(2(1 - nu^2)) for E = 2.0e11 Pa and nu = 0.3, and R* = R/2. Each pair is written by two coordinates, the place of its middle and the gap between its spheres, so that the overlap d is the smooth ramp (sqrt(g^2 + s^2) - g)/2 of the gap g, s = 1e-10 m, read with no subtraction of nearly equal places. No planet pulls. The time each pair stays in contact is read from the run beside Hertz's closed form, 2.9432 (15 m* v^2 / (16 E* sqrt(R*)))^(2/5) / v, and beside Hertz's own figure for 25 mm balls at 10 mm/s, 0.00038 s."
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "Hertz's elastic contact with handbook constants of steel (E = 2.0e11 Pa, nu = 0.3, 7850 kg/m^3), not measured on any particular balls"
 
 tier 10
-
 axes 2
-step 0.00000002 s
-theory newtonian
+step 0.15 s
+stop at 1.05 s
 
-let radius = 0.025 m
-let touch = 0.05 m
-let ball = 0.5137812985558309 kg
-let reduced = 109890109890.1099 Pa
-let soft = 0.0000000001 m
+reacting_flow Primary
+  mode sod
+  nx 64
+  length 1.71
+  gamma 1.439
+  p0 1.279
+  rho0 0.870
+  q_heat 7.96
+  pre_exp 198.8
+  act_energy 10.10
+  t_ign 1.60
+  cfl 0.35
 
-coordinate slow_middle
-  start 0 m
-  rate 0 m/s
-coordinate slow_gap
-  start 0.0000001 m
-  rate -0.01 m/s
-let overlap_slow = 1 / 2 * (sqrt(slow_gap^2 + soft^2) - slow_gap)
-body SlowLeft
-  mass 0.5137812985558309 kg
-  place = (slow_middle - (touch + slow_gap) / 2, 0 m)
-body SlowRight
-  mass 0.5137812985558309 kg
-  place = (slow_middle + (touch + slow_gap) / 2, 0 m)
-potential slow = 8 / 15 * reduced * sqrt(radius / 2 * overlap_slow) * overlap_slow^2
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.42
+  gamma 1.439
+  p0 1.279
+  rho0 0.870
+  q_heat 4.43
+  pre_exp 100.0
+  act_energy 6.61
+  t_ign 1.18
+  cfl 0.35
 
-coordinate mid_middle
-  start 0 m
-  rate 0 m/s
-coordinate mid_gap
-  start 0.000001 m
-  rate -0.1 m/s
-let overlap_mid = 1 / 2 * (sqrt(mid_gap^2 + soft^2) - mid_gap)
-body MidLeft
-  mass 0.5137812985558309 kg
-  place = (mid_middle - (touch + mid_gap) / 2, 1 m)
-body MidRight
-  mass 0.5137812985558309 kg
-  place = (mid_middle + (touch + mid_gap) / 2, 1 m)
-potential mid = 8 / 15 * reduced * sqrt(radius / 2 * overlap_mid) * overlap_mid^2
-
-coordinate fast_middle
-  start 0 m
-  rate 0 m/s
-coordinate fast_gap
-  start 0.00001 m
-  rate -1 m/s
-let overlap_fast = 1 / 2 * (sqrt(fast_gap^2 + soft^2) - fast_gap)
-body FastLeft
-  mass 0.5137812985558309 kg
-  place = (fast_middle - (touch + fast_gap) / 2, 2 m)
-body FastRight
-  mass 0.5137812985558309 kg
-  place = (fast_middle + (touch + fast_gap) / 2, 2 m)
-potential fast = 8 / 15 * reduced * sqrt(radius / 2 * overlap_fast) * overlap_fast^2
-
-stop at 0.0006 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

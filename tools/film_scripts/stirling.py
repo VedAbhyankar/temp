@@ -1,7 +1,7 @@
 """Stirling's engine without a regenerator, filmed: the preset STIRLING_ENGINE on its own clock.
 
 Render with:
-    python tools/film.py films/stirling.py --out ~/Desktop/renderings/2026-10-19_stirling_engine
+    python tools/figures_cli/film.py tools/film_scripts/stirling.py --out ~/Desktop/renderings/2026-10-19_stirling_engine
 """
 
 PRESET = "STIRLING_ENGINE"

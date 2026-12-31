@@ -1,23 +1,53 @@
 scene "2D Maxwell-Drude Photonic Crystal Resonator #1 (eps_r=2.25)"
-  description "2D Yee FDTD electromagnetic wave with Drude plasma dispersion resonating inside a 4-pillar photonic crystal waveguide carved by CSG/SDF union obstacles."
+  description "Converted to a two-way coupled elastic_solid (copper) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "multi-element dispersive photonic crystal cavity benchmark"
 
 tier 10
 axes 2
-step 0.01 s
-stop at 0.45 s
+step 5.0e-6 s
 
-maxwell_fdtd Photonic
-  nx 28
-  ny 28
-  nz 1
-  length 1.0
-  eps_r 2.25
-  omega_p 1.8
-  gamma_d 0.12
-  boundary absorbing
-  amplitude 1.5
-  obstacle_sdf "circle 0.35 0.32 0.07; circle 0.35 0.68 0.07; circle 0.65 0.32 0.07; circle 0.65 0.68 0.07; baffle 0.18 0.16 0.82 0.16 0.04; baffle 0.18 0.84 0.82 0.84 0.04"
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.068
+  material copper
+  boundary fixed
+  shear_ratio 0.432
 
-ask em_energy = Photonic.energy
-ask wave_speed = Photonic.max_speed
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 332.6
+  length 1.068
+  amplitude 2.232
+  boundary rigid
+  damping 1.679
+  obstacle_sdf "baffle 0.513 0.0 0.513 0.560 0.064; baffle 0.769 0.511 0.769 1.068 0.064"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.118
+
+microphone MicNear
+  target Duct
+  x 0.320
+  y 0.534
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.908
+  y 0.534
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.141
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

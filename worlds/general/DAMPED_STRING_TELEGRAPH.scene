@@ -1,27 +1,111 @@
 scene "A string in a viscous medium: the telegraph equation, of second order in time"
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_anvil, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 13b
+tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-let speed = 100 m/s
-let drag = 100 1/s
-let lift = 1e-3 m
-let omega = sqrt(speed^2 * (128 / (1 m))^2 * sin(pi / 64 * 1 rad)^2 - drag^2 / 4)
-let later = 0.01 s
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.346
+  coupling_strength 0.906
 
-axes 1
-step 1e-4 s
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.229
+  z 0.0
+  nx 6
+  ny 6
+  width 1.582
+  height 1.582
+  mass 0.179
+  stiffness 2288.9
+  damping 0.121
+  gravity -9.81
+  contact_radius 0.040
+  self_collision on
 
-grid string
-  domain from 0 m to 1 m
-  cells 64
-  boundary periodic
-  section 1 m^2
-field u on string
-  start lift * cos(2 * pi * x / 1 m)
-equation telegraph u.t.t = speed^2 * u.x.x - drag * u.t
+world_entity Anvil
+  world Arena
+  kind cad_anvil
+  x 0.092
+  y 1.681
+  z 0.058
+  radius 0.358
+  height 0.285
+  resolution 6
 
-stop at 0.01 s
+world_entity BaseFlange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.10
+  z 0.0
+  width 2.014
+  height 0.15
+  depth 1.45
+  resolution 6
 
-ask u.peak
-ask lattice = lift * exp(-drag * later / 2) * (cos(omega * later * 1 rad) + drag / (2 * omega) * sin(omega * later * 1 rad))
-ask continuum = lift * exp(-drag * later / 2) * (cos(sqrt(speed^2 * (2 * pi / 1 m)^2 - drag^2 / 4) * later * 1 rad) + drag / (2 * sqrt(speed^2 * (2 * pi / 1 m)^2 - drag^2 / 4)) * sin(sqrt(speed^2 * (2 * pi / 1 m)^2 - drag^2 / 4) * later * 1 rad))
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.703
+  height 0.28
+  depth 0.9
+  mass 0.258
+  stiffness 4479.3
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.068
+  y 0.30
+  z 0.0
+  nx 10
+  spacing 0.214
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 3
+  amplitude 0.069
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.894
+  y 0.30
+  z -1.894
+  nx 16
+  ny 16
+  width 3.788
+  depth 3.788
+  sound_speed 350.1
+
+microphone Mic
+  target AirField
+  x 0.529
+  y 0.661
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

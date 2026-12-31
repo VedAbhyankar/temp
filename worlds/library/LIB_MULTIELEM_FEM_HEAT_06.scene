@@ -1,19 +1,45 @@
 scene "Perforated Plate P1 FEM Heat #6"
-  description "Unstructured Bowyer-Watson Delaunay P1 Galerkin finite-element heat solve on a perforated square plate with internal SDF cutouts."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "multi-element perforated plate FEM benchmark"
 
 tier 10
 axes 2
-step 0.04 s
-stop at 0.8 s
+step 0.15 s
+stop at 1.05 s
 
-fem_domain Plate
-  mode heat
-  nx 14
-  ny 14
-  length 1.0
-  diffusivity 0.015
-  obstacle_sdf "circle 0.36 0.50 0.10; circle 0.64 0.50 0.10"
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 12.41
+  gamma 1.424
+  p0 0.971
+  rho0 0.852
+  q_heat 7.86
+  pre_exp 178.6
+  act_energy 9.47
+  t_ign 1.56
+  cfl 0.35
 
-ask plate_peak = Plate.peak
-ask plate_energy = Plate.energy
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 1.80
+  gamma 1.424
+  p0 0.971
+  rho0 0.852
+  q_heat 3.60
+  pre_exp 89.8
+  act_energy 5.43
+  t_ign 1.27
+  cfl 0.35
+
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

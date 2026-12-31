@@ -1,21 +1,53 @@
 scene "2D incompressible Navier-Stokes flow (re20_cavity, nu = 0.05)"
-  description "Chorin projection MAC-grid Navier-Stokes solver verifying divergence-free flow and kinetic/enstrophy evolution."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "2D incompressible Navier-Stokes benchmark"
 
 tier 10
-
 axes 2
-step 0.008 s
+step 0.005 s
+stop at 0.04 s
 
-fluid_box Flow
+fluid_box Cavity
   nx 14
   ny 14
-  viscosity 0.05
-  lid_speed 1.0
-  length 1.0
+  viscosity 0.0069
+  lid_speed 1.208
+  length 0.895
+  boundary channel
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.186
+  obstacle_sdf "baffle 0.494 0.0 0.494 0.486 0.063"
 
-stop at 0.12 s
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 341.8
+  length 0.895
+  amplitude 1.066
+  boundary absorbing
+  obstacle_x 0.447
+  obstacle_y 0.313
+  obstacle_size 0.107
 
-ask ke = Flow.energy
-ask enst = Flow.enstrophy
-ask div_max = Flow.divergence
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.096
+
+microphone Listener
+  target Chamber
+  x 0.662
+  y 0.573
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

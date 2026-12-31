@@ -1,20 +1,53 @@
 scene "QFT renormalization group / vacuum energy (casimir_l2)"
-  description "Computes CASIMIR running coupling or Casimir vacuum energy directly from pure-Python QFT RG routines."
+  description "Converted to a two-way coupled elastic_solid (silicon) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "QFT perturbative RG / Casimir benchmark"
 
 tier 10
+axes 2
+step 3.5e-6 s
 
-axes 1
-step 1 s
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.147
+  material silicon
+  boundary fixed
+  shear_ratio 0.471
 
-rg_flow Flow
-  theory casimir
-  coupling 1.0
-  from_scale 2.0
-  to_scale 2.0
-  flavors 1
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 349.6
+  length 1.147
+  amplitude 1.916
+  boundary rigid
+  damping 1.433
+  obstacle_sdf "baffle 0.550 0.0 0.550 0.587 0.069; baffle 0.826 0.483 0.826 1.147 0.069"
 
-stop at 1 s
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.089
 
-ask val = Flow.coupling
-ask rate = Flow.beta
+microphone MicNear
+  target Duct
+  x 0.344
+  y 0.573
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.975
+  y 0.573
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.116
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

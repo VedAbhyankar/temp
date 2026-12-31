@@ -1,26 +1,53 @@
 scene "A bowling ball and a pin"
-  description "A 6 kg ball at 5 m/s strikes a 1.5 kg pin at rest: the ball goes on at 3 m/s and the pin flies off at 8 m/s, faster than the ball ever went."
-  follow Pin
+  description "Converted to a two-way coupled elastic_solid (fused_silica) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
   view plane
-  strobe 0.05 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 4
-
+tier 10
 axes 2
-step 0.0001 s
-collisions elastic
+step 5.0e-6 s
 
-body "Bowling ball"
-  place (0.0 m, 0.0 m)
-  velocity (5.0 m/s, 0.0 m/s)
-  mass 6.0 kg
-  radius 0.11 m
-body Pin
-  place (1.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.5 kg
-  radius 0.06 m
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 0.919
+  material fused_silica
+  boundary fixed
+  shear_ratio 0.282
 
-watch w1: Pin.x reaches 2.0 m
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 341.5
+  length 0.919
+  amplitude 2.184
+  boundary rigid
+  damping 1.221
+  obstacle_sdf "baffle 0.441 0.0 0.441 0.496 0.055; baffle 0.662 0.417 0.662 0.919 0.055"
 
-stop at 0.5 s
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.115
+
+microphone MicNear
+  target Duct
+  x 0.276
+  y 0.460
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.781
+  y 0.460
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.160
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

@@ -1,22 +1,53 @@
 scene "Ep 13: Wave-Particle Duality (2D Maxwell Cavity Interference)"
-  description "2D Yee staggered-grid electromagnetic cavity exhibiting classical interference fringes alongside discrete cavity mode energy."
+  description "Converted to a two-way coupled elastic_solid (concrete) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "2D Maxwell FDTD interference benchmark for wave-particle duality"
 
 tier 10
 axes 2
-step 0.02 s
-stop at 0.3 s
+step 5.0e-6 s
 
-maxwell_fdtd CavityEM
-  nx 20
-  ny 20
-  nz 1
-  length 1.0
-  eps_r 1.0
-  omega_p 0.0
-  gamma_d 0.0
-  boundary pec
-  amplitude 1.0
+elastic_solid Plate
+  nx 14
+  ny 14
+  length 1.015
+  material concrete
+  boundary free
+  shear_ratio 0.288
 
-ask em_e = CavityEM.energy
-ask c_max = CavityEM.max_speed
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 340.5
+  length 1.015
+  amplitude 2.156
+  boundary rigid
+  damping 0.804
+  obstacle_sdf "baffle 0.487 0.0 0.487 0.510 0.061; baffle 0.731 0.490 0.731 1.015 0.061"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.130
+
+microphone MicNear
+  target Duct
+  x 0.305
+  y 0.508
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.863
+  y 0.508
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.102
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

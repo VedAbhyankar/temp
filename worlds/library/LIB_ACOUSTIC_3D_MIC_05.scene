@@ -1,28 +1,53 @@
 scene "3D Acoustic Hall with Virtual Microphone (periodic, c=343.0 m/s)"
-  description "3D staggered-grid FDTD acoustic pressure wave in a periodic hall (c=343.0 m/s, beta=0.5) recorded by a 3D virtual microphone."
+  description "Converted to a two-way coupled elastic_solid (copper) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "3D acoustic hall microphone benchmark"
 
 tier 10
-axes 3
-step 6.73e-05 s
-stop at 0.00108 s
+axes 2
+step 5.0e-6 s
 
-acoustic_3d Hall
-  nx 8
-  ny 8
-  nz 8
-  sound_speed 343.0
-  length 1.0
-  amplitude 2.0
-  boundary periodic
-  nonlinearity_beta 0.5
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 1.074
+  material copper
+  boundary fixed
+  shear_ratio 0.300
 
-microphone Mic3D
-  target Hall
-  x 0.65
-  y 0.5
-  z 0.5
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 357.7
+  length 1.074
+  amplitude 2.188
+  boundary rigid
+  damping 0.910
+  obstacle_sdf "baffle 0.515 0.0 0.515 0.541 0.064; baffle 0.773 0.529 0.773 1.074 0.064"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.090
+
+microphone MicNear
+  target Duct
+  x 0.322
+  y 0.537
   sample_rate 44100
 
-ask hall_energy = Hall.energy
-ask mic_peak = Mic3D.peak_pressure
+microphone MicFar
+  target Duct
+  x 0.913
+  y 0.537
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.174
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

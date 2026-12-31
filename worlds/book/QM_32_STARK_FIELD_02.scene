@@ -1,21 +1,66 @@
 scene "Ep 32 Sweep: Stark Electric Field Shift (F_E=6.0 N)"
-  description "Charged bound oscillator displaced linearly by static electric field force 6.0 N."
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.12 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "Stark 1913 canal-ray electric-field strength sweep"
 
-tier 10
+tier 5
 axes 2
-step 0.005 s
-stop at 1.5 s
+planet none
+gravitation on
+step 0.08 s
 
-body BoundE
-  mass 1.0 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0.35 m/s)
+let mA = 1.043e+11 kg
+let mB = 8.236e+10 kg
+let m_orb = 1.165e+09 kg
 
-anchor Core
-  place (0 m, 0 m)
+body BinaryA
+  mass mA
+  place (-1.27 m, 0.0 m)
+  velocity (0.0 m/s, -0.81 m/s)
 
-potential bind = 0.5 * 14.0 N/m * distance(BoundE, Core)^2
-potential e_ext = -6.0 kg m/s^2 * BoundE.x
+body BinaryB
+  mass mB
+  place (1.61 m, 0.0 m)
+  velocity (0.0 m/s, 1.06 m/s)
 
-ask sx = BoundE.x at 1.5 s
+body Orb1
+  mass m_orb
+  place (3.75 m, 3.29 m)
+  velocity (0.44 m/s, 2.58 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.72 m, 0.08 m)
+  velocity (-0.17 m/s, -1.66 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.35 m, 3.94 m)
+  velocity (-1.70 m/s, 0.16 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.16 m, -3.95 m)
+  velocity (1.69 m/s, -0.16 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.56 m, 3.02 m)
+  velocity (-1.27 m/s, 1.35 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.75 m, 2.90 m)
+  velocity (-1.24 m/s, -1.26 m/s)
+
+bend A5.3 3 at 0.12 s
+
+watch escape_1: Orb1.y reaches 3.81 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

@@ -1,28 +1,66 @@
 scene "A crate on the Moon"
-  description "10 kg weighs 16.24 N on the Moon, yet 50 N still gives it 5 m/s^2, as on the Earth; from 5 m it lands at 2.4813 s."
-  follow "Pushed crate"
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.10 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
   view plane
-  strobe 0.5 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 2
-
+tier 5
 axes 2
-step 0.001 s
-planet moon
+planet none
+gravitation on
+step 0.08 s
 
-body "Pushed crate"
-  place (0.0 m, 5.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 10.0 kg
-body "Dropped crate"
-  place (0.0 m, 5.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 10.0 kg
+let mA = 8.898e+10 kg
+let mB = 8.465e+10 kg
+let m_orb = 1.608e+09 kg
 
-force push on "Pushed crate" = (50.0 N, 0.0 N)
+body BinaryA
+  mass mA
+  place (-1.38 m, 0.0 m)
+  velocity (0.0 m/s, -0.89 m/s)
 
-watch w1: "Pushed crate".v.x reaches 5.0 m/s
-watch w2: "Pushed crate".y reaches 0.0 m
-watch w3: "Dropped crate".y reaches 0.0 m
+body BinaryB
+  mass mB
+  place (1.71 m, 0.0 m)
+  velocity (0.0 m/s, 1.14 m/s)
 
-stop when w3
+body Orb1
+  mass m_orb
+  place (3.65 m, 3.29 m)
+  velocity (0.42 m/s, 2.48 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.93 m, 0.33 m)
+  velocity (-0.20 m/s, -1.72 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.33 m, 4.10 m)
+  velocity (-1.63 m/s, 0.21 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.07 m, -3.95 m)
+  velocity (1.62 m/s, -0.18 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.84 m, 2.76 m)
+  velocity (-1.24 m/s, 1.36 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.52 m, 2.67 m)
+  velocity (-1.02 m/s, -1.18 m/s)
+
+bend A5.3 3 at 0.10 s
+
+watch escape_1: Orb1.y reaches 3.85 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

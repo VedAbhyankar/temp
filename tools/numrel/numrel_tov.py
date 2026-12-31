@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 from simulation.numrel.render import series_svg  # noqa: E402
 
 T_SUN = 4.9255e-6          # G M_sun / c^3 in s (IAU 2015 nominal GM_sun = 1.3271244e20 m^3 s^-2)
-OUT = ROOT / "films" / "numrel" / "tov_star"
+OUT = ROOT / "artifacts" / "films" / "numrel" / "tov_star"
 PUBLISHED = {True: (2.696, 4.534, 6.346), False: (1.442, 3.955, 5.916)}
 
 

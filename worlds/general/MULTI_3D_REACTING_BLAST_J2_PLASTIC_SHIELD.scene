@@ -1,0 +1,71 @@
+scene "3D reacting blast against J2 plastic shield"
+  description "Pairs a 3D compressible reacting spherical blast wave with a J2 elastoplastic shield and a quadratic P2 elastic cantilever under load, plus an acoustic cavity and virtual microphone."
+  no_evidence "first-principles 3D reacting blast, J2 elastoplasticity, P2 elasticity, and acoustics multi-physics world"
+
+tier 10
+axes 3
+step 0.02 s
+stop at 0.50 s
+
+reacting_flow_3d Blast
+  nx 8
+  ny 8
+  nz 8
+  length 2.0
+  case blast_3d
+  cfl 0.35
+  steps 20
+  heat_release 6.0
+  activation_energy 8.0
+  pre_exp 40.0
+  gamma 1.4
+
+nonlinear_fem3d PlasticShield
+  model j2_plastic
+  nx 2
+  ny 1
+  nz 1
+  length 1.0
+  width 0.5
+  height 0.5
+  young_modulus 2.1e11
+  poisson 0.3
+  yield_stress 2.5e8
+  hardening 2.0e10
+  traction 3.5e8
+  load_steps 5
+  solver pcg
+
+nonlinear_fem3d ElasticCantilever
+  model p2_elastic
+  nx 2
+  ny 1
+  nz 1
+  length 2.0
+  width 0.3
+  height 0.3
+  young_modulus 2.1e11
+  poisson 0.3
+  traction 1.0e5
+  solver auto
+
+acoustic_box Cavity
+  nx 12
+  ny 12
+  sound_speed 4.0
+  length 1.0
+  amplitude 1.5
+  boundary rigid
+
+microphone MicShield
+  target Cavity
+  x 0.72
+  y 0.5
+  sample_rate 44100
+
+ask blast_pressure = Blast.peak_pressure
+ask blast_temp = Blast.peak_temperature
+ask shield_stress = PlasticShield.peak_stress
+ask shield_ep = PlasticShield.plastic_strain
+ask beam_disp = ElasticCantilever.max_displacement
+ask mic_peak = MicShield.peak_pressure

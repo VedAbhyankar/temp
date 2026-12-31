@@ -372,6 +372,636 @@ def _emit_fluid_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = Fals
     nu_len = len(uf_init)
     nv_len = len(vf_init)
 
+    mg_levels: list[tuple[int, int]] = [(nx, ny)]
+    lx_mg, ly_mg = nx, ny
+    while lx_mg >= 8 and ly_mg >= 8 and lx_mg % 2 == 0 and ly_mg % 2 == 0 and len(mg_levels) < 10:
+        lx_mg //= 2
+        ly_mg //= 2
+        mg_levels.append((lx_mg, ly_mg))
+    use_mg = len(mg_levels) >= 2
+    coarse_nx, coarse_ny = mg_levels[-1]
+    coarse_needs_pcg = use_mg and (
+        coarse_nx > 8 or coarse_ny > 8 or (coarse_nx % 2 != 0) or (coarse_ny % 2 != 0)
+    )
+    mg_nlevels = len(mg_levels)
+    is_iso = 1 if abs(dx - dy) <= 1e-15 * max(dx, dy) else 0
+    method_name = "staggered-mac-rk2-mgpcg-c99" if use_mg else "staggered-mac-rk2-pcg-c99"
+
+    if use_mg:
+        coarse_pcg_block = ""
+        coarse_solve_block = """    for (int s = 0; s < MG_COARSE_SWEEPS; ++s) {
+      mg_rbgs_color(nx, ny, idx2, idy2, idi, inv_d, u, f, 0);
+      mg_rbgs_color(nx, ny, idx2, idy2, idi, inv_d, u, f, 1);
+    }
+    for (int s = 0; s < MG_COARSE_SWEEPS; ++s) {
+      mg_rbgs_color(nx, ny, idx2, idy2, idi, inv_d, u, f, 1);
+      mg_rbgs_color(nx, ny, idx2, idy2, idi, inv_d, u, f, 0);
+    }
+    double m = 0.0;
+    for (int k = 0; k < n; ++k) m += u[k];
+    m /= (double)n;
+    for (int k = 0; k < n; ++k) u[k] -= m;"""
+        if coarse_needs_pcg:
+            coarse_pcg_block = """static void mg_coarse_pcg(MgState *mg, const MgLevel *lv, double *u, const double *f) {
+  int nx = lv->nx, ny = lv->ny, n = lv->n;
+  double inv_n = 1.0 / (double)n;
+  double idx2 = lv->inv_dx2, idy2 = lv->inv_dy2, idi = lv->inv_diag_int;
+  double *b = mg->cb, *r = mg->cr, *z = mg->cz, *d = mg->cd, *ad = mg->cad;
+  const double *inv_d = lv->inv_d;
+  double mean_f = 0.0;
+  for (int k = 0; k < n; ++k) mean_f += f[k];
+  mean_f *= inv_n;
+  double f_inf = 0.0;
+  for (int k = 0; k < n; ++k) {
+    b[k] = f[k] - mean_f;
+    u[k] = 0.0;
+    double af = fabs(b[k]);
+    if (af > f_inf) f_inf = af;
+  }
+  if (f_inf == 0.0) return;
+  double zm = 0.0;
+  for (int k = 0; k < n; ++k) {
+    r[k] = b[k];
+    z[k] = IS_PERIODIC ? (idi * r[k]) : (inv_d[k] * r[k]);
+    zm += z[k];
+  }
+  zm *= inv_n;
+  double rz = 0.0;
+  for (int k = 0; k < n; ++k) {
+    z[k] -= zm;
+    d[k] = z[k];
+    rz += r[k] * z[k];
+  }
+  double target = 1e-12 * (1.0 + f_inf);
+  int max_it = 4 * (nx + ny) + 32;
+  for (int it = 0; it < max_it; ++it) {
+    double r_inf = 0.0;
+    for (int k = 0; k < n; ++k) {
+      double ar = fabs(r[k]);
+      if (ar > r_inf) r_inf = ar;
+    }
+    if (r_inf <= target) break;
+    double diag_both = 2.0 * (idx2 + idy2);
+    int nx_m1 = nx - 1, ny_m1 = ny - 1;
+    (void)diag_both;
+    for (int j = 0; j < ny; ++j) {
+      int row = j * nx;
+#if IS_PERIODIC
+      int row_m = (j == 0 ? ny_m1 : j - 1) * nx;
+      int row_p = (j == ny_m1 ? 0 : j + 1) * nx;
+      ad[row] = diag_both * d[row] - (d[row + nx_m1] + d[row + 1]) * idx2 - (d[row_m] + d[row_p]) * idy2;
+      for (int i = 1; i < nx_m1; ++i) {
+        int k = row + i;
+        ad[k] = diag_both * d[k] - (d[k - 1] + d[k + 1]) * idx2 - (d[row_m + i] + d[row_p + i]) * idy2;
+      }
+      int ke = row + nx_m1;
+      ad[ke] = diag_both * d[ke] - (d[ke - 1] + d[row]) * idx2 - (d[row_m + nx_m1] + d[row_p + nx_m1]) * idy2;
+#else
+      for (int i = 0; i < nx; ++i) {
+        int k = row + i;
+        double c = d[k], acc = 0.0;
+        if (i > 0) acc += (c - d[k - 1]) * idx2;
+        if (i < nx_m1) acc += (c - d[k + 1]) * idx2;
+        if (j > 0) acc += (c - d[k - nx]) * idy2;
+        if (j < ny_m1) acc += (c - d[k + nx]) * idy2;
+        ad[k] = acc;
+      }
+#endif
+    }
+    double dad = 0.0;
+    for (int k = 0; k < n; ++k) dad += d[k] * ad[k];
+    if (dad <= 0.0) break;
+    double alpha = rz / dad;
+    zm = 0.0;
+    for (int k = 0; k < n; ++k) {
+      u[k] += alpha * d[k];
+      r[k] -= alpha * ad[k];
+      z[k] = IS_PERIODIC ? (idi * r[k]) : (inv_d[k] * r[k]);
+      zm += z[k];
+    }
+    zm *= inv_n;
+    double rz_new = 0.0;
+    for (int k = 0; k < n; ++k) {
+      z[k] -= zm;
+      rz_new += r[k] * z[k];
+    }
+    if (rz == 0.0) break;
+    double beta = rz_new / rz;
+    for (int k = 0; k < n; ++k) d[k] = z[k] + beta * d[k];
+    rz = rz_new;
+  }
+  double mu = 0.0;
+  for (int k = 0; k < n; ++k) mu += u[k];
+  mu *= inv_n;
+  for (int k = 0; k < n; ++k) u[k] -= mu;
+}
+"""
+            coarse_solve_block = "    mg_coarse_pcg(mg, &mg->lv[lv], u, f);"
+
+        mg_coarse_fields = "  double *cb, *cr, *cz, *cd, *cad;\n" if coarse_needs_pcg else ""
+        mg_coarse_alloc = (
+            """  {
+    size_t cn = (size_t)mg->lv[MG_LEVELS - 1].n;
+    mg->cb = (double *)calloc(cn, sizeof(double));
+    mg->cr = (double *)calloc(cn, sizeof(double));
+    mg->cz = (double *)calloc(cn, sizeof(double));
+    mg->cd = (double *)calloc(cn, sizeof(double));
+    mg->cad = (double *)calloc(cn, sizeof(double));
+  }
+"""
+            if coarse_needs_pcg
+            else ""
+        )
+        mg_coarse_free = (
+            "  free(mg->cb); free(mg->cr); free(mg->cz); free(mg->cd); free(mg->cad);\n"
+            if coarse_needs_pcg
+            else ""
+        )
+
+        poisson_block = f"""#define MG_LEVELS {mg_nlevels}
+#define MG_NU 2
+#define MG_COARSE_SWEEPS 4
+#define MG_ISO {is_iso}
+
+typedef struct {{
+  int nx, ny, n;
+  double inv_dx2, inv_dy2, inv_diag_int;
+  double *u, *f, *res, *inv_d;
+}} MgLevel;
+
+typedef struct {{
+  MgLevel lv[MG_LEVELS];
+  double *p_hist[2];
+  double *p_old[2];
+  int hist_cnt[2];
+{mg_coarse_fields}}} MgState;
+
+static void mg_init(MgState *mg) {{
+  int lx = NX, ly = NY;
+  double idx2 = 1.0 / (DX * DX), idy2 = 1.0 / (DY * DY);
+  for (int lv = 0; lv < MG_LEVELS; ++lv) {{
+    mg->lv[lv].nx = lx;
+    mg->lv[lv].ny = ly;
+    mg->lv[lv].n = lx * ly;
+    mg->lv[lv].inv_dx2 = idx2;
+    mg->lv[lv].inv_dy2 = idy2;
+    mg->lv[lv].inv_diag_int = 1.0 / (2.0 * (idx2 + idy2));
+    mg->lv[lv].res = (double *)calloc((size_t)mg->lv[lv].n, sizeof(double));
+    if (lv > 0) {{
+      mg->lv[lv].u = (double *)calloc((size_t)mg->lv[lv].n, sizeof(double));
+      mg->lv[lv].f = (double *)calloc((size_t)mg->lv[lv].n, sizeof(double));
+    }} else {{
+      mg->lv[lv].u = NULL;
+      mg->lv[lv].f = NULL;
+    }}
+#if !IS_PERIODIC
+    mg->lv[lv].inv_d = (double *)calloc((size_t)mg->lv[lv].n, sizeof(double));
+    for (int j = 0; j < ly; ++j) {{
+      double dyt = (j > 0 ? idy2 : 0.0) + (j < ly - 1 ? idy2 : 0.0);
+      for (int i = 0; i < lx; ++i) {{
+        double dg = dyt + (i > 0 ? idx2 : 0.0) + (i < lx - 1 ? idx2 : 0.0);
+        mg->lv[lv].inv_d[j * lx + i] = (dg > 0.0) ? (1.0 / dg) : 0.0;
+      }}
+    }}
+#else
+    mg->lv[lv].inv_d = NULL;
+#endif
+    lx /= 2;
+    ly /= 2;
+    idx2 *= 0.25;
+    idy2 *= 0.25;
+  }}
+  for (int s = 0; s < 2; ++s) {{
+    mg->p_hist[s] = (double *)calloc((size_t)NCELLS, sizeof(double));
+    mg->p_old[s] = (double *)calloc((size_t)NCELLS, sizeof(double));
+    mg->hist_cnt[s] = 0;
+  }}
+{mg_coarse_alloc}}}
+
+static void mg_free(MgState *mg) {{
+  for (int lv = 0; lv < MG_LEVELS; ++lv) {{
+    free(mg->lv[lv].res);
+    free(mg->lv[lv].u);
+    free(mg->lv[lv].f);
+    free(mg->lv[lv].inv_d);
+  }}
+  for (int s = 0; s < 2; ++s) {{
+    free(mg->p_hist[s]);
+    free(mg->p_old[s]);
+  }}
+{mg_coarse_free}}}
+
+static void mg_rbgs_color(int nx, int ny, double inv_dx2, double inv_dy2,
+                          double inv_diag_int, const double * restrict inv_d,
+                          double * restrict u, const double * restrict f, int color) {{
+  int nx_m1 = nx - 1, ny_m1 = ny - 1;
+#if MG_ISO && !IS_PERIODIC
+  (void)inv_dy2;
+  double ih2 = inv_dx2;
+  for (int j = 1; j < ny_m1; ++j) {{
+    int row = j * nx, row_m = row - nx, row_p = row + nx;
+    if ((j & 1) == color) {{
+      int k = row;
+      u[k] = (f[k] + (u[k + 1] + u[row_m] + u[row_p]) * ih2) * inv_d[k];
+    }}
+    int i0 = 1 + ((1 + j + color) & 1);
+    for (int i = i0; i < nx_m1; i += 2) {{
+      int k = row + i;
+      u[k] = (f[k] + (u[k - 1] + u[k + 1] + u[row_m + i] + u[row_p + i]) * ih2) * inv_diag_int;
+    }}
+    if (((nx_m1 + j) & 1) == color) {{
+      int k = row + nx_m1;
+      u[k] = (f[k] + (u[k - 1] + u[row_m + nx_m1] + u[row_p + nx_m1]) * ih2) * inv_d[k];
+    }}
+  }}
+  for (int pass = 0; pass < 2; ++pass) {{
+    int j = (pass == 0) ? 0 : ny_m1;
+    int row = j * nx;
+    int i0 = (j + color) & 1;
+    for (int i = i0; i < nx; i += 2) {{
+      int k = row + i;
+      double s = 0.0;
+      if (i > 0) s += u[k - 1];
+      if (i < nx_m1) s += u[k + 1];
+      if (j > 0) s += u[k - nx];
+      if (j < ny_m1) s += u[k + nx];
+      u[k] = (f[k] + s * ih2) * inv_d[k];
+    }}
+  }}
+#elif IS_PERIODIC
+  (void)inv_d;
+  for (int j = 0; j < ny; ++j) {{
+    int row = j * nx;
+    int row_m = (j == 0 ? ny_m1 : j - 1) * nx;
+    int row_p = (j == ny_m1 ? 0 : j + 1) * nx;
+    if ((j & 1) == color) {{
+      int k = row;
+      u[k] = (f[k] + (u[row + nx_m1] + u[k + 1]) * inv_dx2 + (u[row_m] + u[row_p]) * inv_dy2) * inv_diag_int;
+    }}
+    int i0 = 1 + ((1 + j + color) & 1);
+    for (int i = i0; i < nx_m1; i += 2) {{
+      int k = row + i;
+      u[k] = (f[k] + (u[k - 1] + u[k + 1]) * inv_dx2 + (u[row_m + i] + u[row_p + i]) * inv_dy2) * inv_diag_int;
+    }}
+    if (((nx_m1 + j) & 1) == color) {{
+      int k = row + nx_m1;
+      u[k] = (f[k] + (u[k - 1] + u[row]) * inv_dx2 + (u[row_m + nx_m1] + u[row_p + nx_m1]) * inv_dy2) * inv_diag_int;
+    }}
+  }}
+#else
+  for (int j = 1; j < ny_m1; ++j) {{
+    int row = j * nx, row_m = row - nx, row_p = row + nx;
+    if ((j & 1) == color) {{
+      int k = row;
+      u[k] = (f[k] + u[k + 1] * inv_dx2 + (u[row_m] + u[row_p]) * inv_dy2) * inv_d[k];
+    }}
+    int i0 = 1 + ((1 + j + color) & 1);
+    for (int i = i0; i < nx_m1; i += 2) {{
+      int k = row + i;
+      u[k] = (f[k] + (u[k - 1] + u[k + 1]) * inv_dx2 + (u[row_m + i] + u[row_p + i]) * inv_dy2) * inv_diag_int;
+    }}
+    if (((nx_m1 + j) & 1) == color) {{
+      int k = row + nx_m1;
+      u[k] = (f[k] + u[k - 1] * inv_dx2 + (u[row_m + nx_m1] + u[row_p + nx_m1]) * inv_dy2) * inv_d[k];
+    }}
+  }}
+  for (int pass = 0; pass < 2; ++pass) {{
+    int j = (pass == 0) ? 0 : ny_m1;
+    int row = j * nx;
+    int i0 = (j + color) & 1;
+    for (int i = i0; i < nx; i += 2) {{
+      int k = row + i;
+      double acc = f[k];
+      if (i > 0) acc += u[k - 1] * inv_dx2;
+      if (i < nx_m1) acc += u[k + 1] * inv_dx2;
+      if (j > 0) acc += u[k - nx] * inv_dy2;
+      if (j < ny_m1) acc += u[k + nx] * inv_dy2;
+      u[k] = acc * inv_d[k];
+    }}
+  }}
+#endif
+}}
+
+static void mg_residual(int nx, int ny, double inv_dx2, double inv_dy2,
+                        const double * restrict u, const double * restrict f, double * restrict res) {{
+  int nx_m1 = nx - 1, ny_m1 = ny - 1;
+#if MG_ISO && !IS_PERIODIC
+  (void)inv_dy2;
+  double ih2 = inv_dx2;
+  for (int j = 0; j < ny; ++j) {{
+    int row = j * nx;
+    if (j > 0 && j < ny_m1) {{
+      int row_m = row - nx, row_p = row + nx;
+      res[row] = f[row] - (3.0 * u[row] - u[row + 1] - u[row_m] - u[row_p]) * ih2;
+      for (int i = 1; i < nx_m1; ++i) {{
+        int k = row + i;
+        res[k] = f[k] - (4.0 * u[k] - u[k - 1] - u[k + 1] - u[row_m + i] - u[row_p + i]) * ih2;
+      }}
+      int ke = row + nx_m1;
+      res[ke] = f[ke] - (3.0 * u[ke] - u[ke - 1] - u[row_m + nx_m1] - u[row_p + nx_m1]) * ih2;
+    }} else {{
+      for (int i = 0; i < nx; ++i) {{
+        int k = row + i;
+        double c = u[k], acc = 0.0;
+        if (i > 0) acc += c - u[k - 1];
+        if (i < nx_m1) acc += c - u[k + 1];
+        if (j > 0) acc += c - u[k - nx];
+        if (j < ny_m1) acc += c - u[k + nx];
+        res[k] = f[k] - acc * ih2;
+      }}
+    }}
+  }}
+#elif IS_PERIODIC
+  double diag_both = 2.0 * (inv_dx2 + inv_dy2);
+  for (int j = 0; j < ny; ++j) {{
+    int row = j * nx;
+    int row_m = (j == 0 ? ny_m1 : j - 1) * nx;
+    int row_p = (j == ny_m1 ? 0 : j + 1) * nx;
+    res[row] = f[row] - (diag_both * u[row] - (u[row + nx_m1] + u[row + 1]) * inv_dx2 - (u[row_m] + u[row_p]) * inv_dy2);
+    for (int i = 1; i < nx_m1; ++i) {{
+      int k = row + i;
+      res[k] = f[k] - (diag_both * u[k] - (u[k - 1] + u[k + 1]) * inv_dx2 - (u[row_m + i] + u[row_p + i]) * inv_dy2);
+    }}
+    int ke = row + nx_m1;
+    res[ke] = f[ke] - (diag_both * u[ke] - (u[ke - 1] + u[row]) * inv_dx2 - (u[row_m + nx_m1] + u[row_p + nx_m1]) * inv_dy2);
+  }}
+#else
+  double diag_both = 2.0 * (inv_dx2 + inv_dy2);
+  for (int j = 0; j < ny; ++j) {{
+    int row = j * nx;
+    if (j > 0 && j < ny_m1) {{
+      int row_m = row - nx, row_p = row + nx;
+      res[row] = f[row] - ((u[row] - u[row + 1]) * inv_dx2 + (2.0 * u[row] - u[row_m] - u[row_p]) * inv_dy2);
+      for (int i = 1; i < nx_m1; ++i) {{
+        int k = row + i;
+        res[k] = f[k] - (diag_both * u[k] - (u[k - 1] + u[k + 1]) * inv_dx2 - (u[row_m + i] + u[row_p + i]) * inv_dy2);
+      }}
+      int ke = row + nx_m1;
+      res[ke] = f[ke] - ((u[ke] - u[ke - 1]) * inv_dx2 + (2.0 * u[ke] - u[row_m + nx_m1] - u[row_p + nx_m1]) * inv_dy2);
+    }} else {{
+      for (int i = 0; i < nx; ++i) {{
+        int k = row + i;
+        double c = u[k], acc = 0.0;
+        if (i > 0) acc += (c - u[k - 1]) * inv_dx2;
+        if (i < nx_m1) acc += (c - u[k + 1]) * inv_dx2;
+        if (j > 0) acc += (c - u[k - nx]) * inv_dy2;
+        if (j < ny_m1) acc += (c - u[k + nx]) * inv_dy2;
+        res[k] = f[k] - acc;
+      }}
+    }}
+  }}
+#endif
+}}
+
+static void mg_restrict(int fnx, int fny, const double * restrict rf, int cnx, int cny, double * restrict rc) {{
+  for (int J = 0; J < cny; ++J) {{
+    int j0 = 2 * J, j1 = j0 + 1;
+    int jm = (j0 == 0) ? (IS_PERIODIC ? fny - 1 : 0) : (j0 - 1);
+    int jp = (j1 + 1 == fny) ? (IS_PERIODIC ? 0 : fny - 1) : (j1 + 1);
+    const double *rm = rf + jm * fnx, *r0 = rf + j0 * fnx, *r1 = rf + j1 * fnx, *rp = rf + jp * fnx;
+    double *out = rc + J * cnx;
+    for (int I = 0; I < cnx; ++I) {{
+      int i0 = 2 * I, i1 = i0 + 1;
+      int im = (i0 == 0) ? (IS_PERIODIC ? fnx - 1 : 0) : (i0 - 1);
+      int ip = (i1 + 1 == fnx) ? (IS_PERIODIC ? 0 : fnx - 1) : (i1 + 1);
+      double sxm = 0.125 * (rm[im] + rm[ip]) + 0.375 * (rm[i0] + rm[i1]);
+      double sx0 = 0.125 * (r0[im] + r0[ip]) + 0.375 * (r0[i0] + r0[i1]);
+      double sx1 = 0.125 * (r1[im] + r1[ip]) + 0.375 * (r1[i0] + r1[i1]);
+      double sxp = 0.125 * (rp[im] + rp[ip]) + 0.375 * (rp[i0] + rp[i1]);
+      out[I] = 0.125 * (sxm + sxp) + 0.375 * (sx0 + sx1);
+    }}
+  }}
+}}
+
+static void mg_prolong_add(int cnx, int cny, const double * restrict ec, int fnx, double * restrict uf) {{
+  for (int J = 0; J < cny; ++J) {{
+    int Jm = (J == 0) ? (IS_PERIODIC ? cny - 1 : 0) : (J - 1);
+    int Jp = (J + 1 == cny) ? (IS_PERIODIC ? 0 : cny - 1) : (J + 1);
+    const double *em = ec + Jm * cnx, *e0 = ec + J * cnx, *ep = ec + Jp * cnx;
+    double *u0 = uf + (2 * J) * fnx, *u1 = uf + (2 * J + 1) * fnx;
+    for (int I = 0; I < cnx; ++I) {{
+      int Im = (I == 0) ? (IS_PERIODIC ? cnx - 1 : 0) : (I - 1);
+      int Ip = (I + 1 == cnx) ? (IS_PERIODIC ? 0 : cnx - 1) : (I + 1);
+      double c = e0[I], cl = e0[Im], cr = e0[Ip], cd = em[I], cu = ep[I];
+      double cdl = em[Im], cdr = em[Ip], cul = ep[Im], cur = ep[Ip];
+      u0[2 * I]     += (9.0 * c + 3.0 * (cl + cd) + cdl) * 0.0625;
+      u0[2 * I + 1] += (9.0 * c + 3.0 * (cr + cd) + cdr) * 0.0625;
+      u1[2 * I]     += (9.0 * c + 3.0 * (cl + cu) + cul) * 0.0625;
+      u1[2 * I + 1] += (9.0 * c + 3.0 * (cr + cu) + cur) * 0.0625;
+    }}
+  }}
+}}
+
+{coarse_pcg_block}static void mg_vcycle(MgState *mg, int lv, double *u, const double *f) {{
+  int nx = mg->lv[lv].nx, ny = mg->lv[lv].ny, n = mg->lv[lv].n;
+  double idx2 = mg->lv[lv].inv_dx2, idy2 = mg->lv[lv].inv_dy2, idi = mg->lv[lv].inv_diag_int;
+  const double *inv_d = mg->lv[lv].inv_d;
+  memset(u, 0, (size_t)n * sizeof(double));
+  if (lv == MG_LEVELS - 1) {{
+{coarse_solve_block}
+    return;
+  }}
+  for (int s = 0; s < MG_NU; ++s) {{
+    mg_rbgs_color(nx, ny, idx2, idy2, idi, inv_d, u, f, 0);
+    mg_rbgs_color(nx, ny, idx2, idy2, idi, inv_d, u, f, 1);
+  }}
+  mg_residual(nx, ny, idx2, idy2, u, f, mg->lv[lv].res);
+  int cnx = mg->lv[lv + 1].nx, cny = mg->lv[lv + 1].ny, cn = mg->lv[lv + 1].n;
+  mg_restrict(nx, ny, mg->lv[lv].res, cnx, cny, mg->lv[lv + 1].f);
+  double mc = 0.0;
+  for (int k = 0; k < cn; ++k) mc += mg->lv[lv + 1].f[k];
+  mc /= (double)cn;
+  for (int k = 0; k < cn; ++k) mg->lv[lv + 1].f[k] -= mc;
+  mg_vcycle(mg, lv + 1, mg->lv[lv + 1].u, mg->lv[lv + 1].f);
+  mg_prolong_add(cnx, cny, mg->lv[lv + 1].u, nx, u);
+  for (int s = 0; s < MG_NU; ++s) {{
+    mg_rbgs_color(nx, ny, idx2, idy2, idi, inv_d, u, f, 1);
+    mg_rbgs_color(nx, ny, idx2, idy2, idi, inv_d, u, f, 0);
+  }}
+}}
+
+static void cg_poisson(double scale_div, const double *rhs, double *p,
+                       double *b, double *r, double *z, double *d, double *ad,
+                       const double *inv_diag, MgState *mg, int stage) {{
+  (void)inv_diag;
+  double inv_n = 1.0 / (double)NCELLS;
+  double inv_dx2 = 1.0 / (DX * DX), inv_dy2 = 1.0 / (DY * DY);
+  double mean_b = 0.0;
+  for (int k = 0; k < NCELLS; ++k) mean_b += rhs[k];
+  mean_b *= inv_n;
+  double b_inf = 0.0;
+  for (int k = 0; k < NCELLS; ++k) {{
+    b[k] = rhs[k] - mean_b;
+    double ab = fabs(b[k]);
+    if (ab > b_inf) b_inf = ab;
+  }}
+  if (b_inf == 0.0) {{
+    memset(p, 0, (size_t)NCELLS * sizeof(double));
+    return;
+  }}
+  double res_target = TOL * (1.0 + b_inf);
+  double div_target = (scale_div > 0.0) ? (TOL / scale_div) : TOL;
+  if (div_target < res_target) res_target = div_target;
+
+  if (mg->hist_cnt[stage] >= 2) {{
+    const double *ph = mg->p_hist[stage];
+    const double *po = mg->p_old[stage];
+    for (int k = 0; k < NCELLS; ++k) p[k] = 2.0 * ph[k] - po[k];
+  }}
+  mg_residual(NX, NY, inv_dx2, inv_dy2, p, b, r);
+  double r_inf0 = 0.0;
+  for (int k = 0; k < NCELLS; ++k) {{
+    double ar = fabs(r[k]);
+    if (ar > r_inf0) r_inf0 = ar;
+  }}
+  if (r_inf0 > res_target) {{
+    mg_vcycle(mg, 0, z, r);
+    double z_mean = 0.0;
+    for (int k = 0; k < NCELLS; ++k) z_mean += z[k];
+    z_mean *= inv_n;
+    double rz = 0.0;
+    for (int k = 0; k < NCELLS; ++k) {{
+      z[k] -= z_mean;
+      d[k] = z[k];
+      rz += r[k] * z[k];
+    }}
+    for (int it = 0; it < MAX_CG; ++it) {{
+      apply_neg_lap(inv_dx2, inv_dy2, d, ad);
+      double dad = 0.0;
+      for (int k = 0; k < NCELLS; ++k) dad += d[k] * ad[k];
+      if (dad <= 0.0) break;
+      double alpha = rz / dad;
+      double r_inf = 0.0;
+      for (int k = 0; k < NCELLS; ++k) {{
+        p[k] += alpha * d[k];
+        r[k] -= alpha * ad[k];
+        double ar = fabs(r[k]);
+        if (ar > r_inf) r_inf = ar;
+      }}
+      if (r_inf <= res_target) {{
+        mg_residual(NX, NY, inv_dx2, inv_dy2, p, b, r);
+        double true_inf = 0.0;
+        for (int k = 0; k < NCELLS; ++k) {{
+          double ar = fabs(r[k]);
+          if (ar > true_inf) true_inf = ar;
+        }}
+        if (true_inf <= res_target) break;
+      }}
+      mg_vcycle(mg, 0, z, r);
+      double zm = 0.0;
+      for (int k = 0; k < NCELLS; ++k) zm += z[k];
+      zm *= inv_n;
+      double rz_new = 0.0;
+      for (int k = 0; k < NCELLS; ++k) {{
+        z[k] -= zm;
+        rz_new += r[k] * z[k];
+      }}
+      if (rz == 0.0) break;
+      double beta = rz_new / rz;
+      for (int k = 0; k < NCELLS; ++k) d[k] = z[k] + beta * d[k];
+      rz = rz_new;
+    }}
+  }}
+  if (IS_PERIODIC) {{
+    double mp = 0.0;
+    for (int k = 0; k < NCELLS; ++k) mp += p[k];
+    mp *= inv_n;
+    for (int k = 0; k < NCELLS; ++k) p[k] -= mp;
+  }} else {{
+    double p0 = p[0];
+    for (int k = 0; k < NCELLS; ++k) p[k] -= p0;
+  }}
+  memcpy(mg->p_old[stage], mg->p_hist[stage], (size_t)NCELLS * sizeof(double));
+  memcpy(mg->p_hist[stage], p, (size_t)NCELLS * sizeof(double));
+  if (mg->hist_cnt[stage] < 2) mg->hist_cnt[stage]++;
+}}"""
+        mg_decl_main = "  MgState mg;\n  mg_init(&mg);\n"
+        mg_free_main = "  mg_free(&mg);\n"
+        mg_param_sig = ", MgState *mg, int stage"
+        mg_arg_call_0 = ", &mg, 0"
+        mg_arg_call_1 = ", &mg, 1"
+        mg_pass = ", mg, stage"
+    else:
+        poisson_block = """static void cg_poisson(double scale_div, const double *rhs, double *p,
+                       double *b, double *r, double *z, double *d, double *ad, const double *inv_diag) {
+  double inv_n = 1.0 / (double)NCELLS;
+  double inv_dx2 = 1.0 / (DX * DX), inv_dy2 = 1.0 / (DY * DY);
+  double mean_b = 0.0;
+  for (int k = 0; k < NCELLS; ++k) mean_b += rhs[k];
+  mean_b *= inv_n;
+  double b_inf = 0.0;
+  for (int k = 0; k < NCELLS; ++k) {
+    b[k] = rhs[k] - mean_b;
+    p[k] = 0.0;
+    double ab = fabs(b[k]);
+    if (ab > b_inf) b_inf = ab;
+  }
+  if (b_inf == 0.0) return;
+  double inv_d_scalar = 1.0 / (2.0 * (inv_dx2 + inv_dy2));
+  double z_mean = 0.0;
+  for (int k = 0; k < NCELLS; ++k) {
+    r[k] = b[k];
+    z[k] = IS_PERIODIC ? (inv_d_scalar * r[k]) : (inv_diag[k] * r[k]);
+    z_mean += z[k];
+  }
+  z_mean *= inv_n;
+  double rz = 0.0;
+  for (int k = 0; k < NCELLS; ++k) {
+    z[k] -= z_mean;
+    d[k] = z[k];
+    rz += r[k] * z[k];
+  }
+  double res_target = TOL * (1.0 + b_inf);
+  double div_target = (scale_div > 0.0) ? (TOL / scale_div) : TOL;
+  if (div_target < res_target) res_target = div_target;
+
+  for (int it = 0; it < MAX_CG; ++it) {
+    double r_inf = 0.0;
+    for (int k = 0; k < NCELLS; ++k) {
+      double ar = fabs(r[k]);
+      if (ar > r_inf) r_inf = ar;
+    }
+    if (r_inf <= res_target) break;
+    apply_neg_lap(inv_dx2, inv_dy2, d, ad);
+    double dad = 0.0;
+    for (int k = 0; k < NCELLS; ++k) dad += d[k] * ad[k];
+    if (dad <= 0.0) break;
+    double alpha = rz / dad;
+    double zm = 0.0;
+    for (int k = 0; k < NCELLS; ++k) {
+      p[k] += alpha * d[k];
+      r[k] -= alpha * ad[k];
+      z[k] = IS_PERIODIC ? (inv_d_scalar * r[k]) : (inv_diag[k] * r[k]);
+      zm += z[k];
+    }
+    zm *= inv_n;
+    double rz_new = 0.0;
+    for (int k = 0; k < NCELLS; ++k) {
+      z[k] -= zm;
+      rz_new += r[k] * z[k];
+    }
+    if (rz == 0.0) break;
+    double beta = rz_new / rz;
+    for (int k = 0; k < NCELLS; ++k) d[k] = z[k] + beta * d[k];
+    rz = rz_new;
+  }
+  if (IS_PERIODIC) {
+    double mp = 0.0;
+    for (int k = 0; k < NCELLS; ++k) mp += p[k];
+    mp *= inv_n;
+    for (int k = 0; k < NCELLS; ++k) p[k] -= mp;
+  } else {
+    double p0 = p[0];
+    for (int k = 0; k < NCELLS; ++k) p[k] -= p0;
+  }
+}"""
+        mg_decl_main = ""
+        mg_free_main = ""
+        mg_param_sig = ""
+        mg_arg_call_0 = ""
+        mg_arg_call_1 = ""
+        mg_pass = ""
+
     code = f"""/* Standalone ISO C99 2D Staggered-MAC RK2 + Jacobi-PCG Navier-Stokes kernel for {adapter.name} ({nx}x{ny}) */
 #include <math.h>
 #include <stdint.h>
@@ -499,79 +1129,7 @@ static void apply_neg_lap(double inv_dx2, double inv_dy2, const double *x, doubl
   }}
 }}
 
-static void cg_poisson(double scale_div, const double *rhs, double *p,
-                       double *b, double *r, double *z, double *d, double *ad, const double *inv_diag) {{
-  double inv_n = 1.0 / (double)NCELLS;
-  double inv_dx2 = 1.0 / (DX * DX), inv_dy2 = 1.0 / (DY * DY);
-  double mean_b = 0.0;
-  for (int k = 0; k < NCELLS; ++k) mean_b += rhs[k];
-  mean_b *= inv_n;
-  double b_inf = 0.0;
-  for (int k = 0; k < NCELLS; ++k) {{
-    b[k] = rhs[k] - mean_b;
-    p[k] = 0.0;
-    double ab = fabs(b[k]);
-    if (ab > b_inf) b_inf = ab;
-  }}
-  if (b_inf == 0.0) return;
-  double inv_d_scalar = 1.0 / (2.0 * (inv_dx2 + inv_dy2));
-  double z_mean = 0.0;
-  for (int k = 0; k < NCELLS; ++k) {{
-    r[k] = b[k];
-    z[k] = IS_PERIODIC ? (inv_d_scalar * r[k]) : (inv_diag[k] * r[k]);
-    z_mean += z[k];
-  }}
-  z_mean *= inv_n;
-  double rz = 0.0;
-  for (int k = 0; k < NCELLS; ++k) {{
-    z[k] -= z_mean;
-    d[k] = z[k];
-    rz += r[k] * z[k];
-  }}
-  double res_target = TOL * (1.0 + b_inf);
-  double div_target = (scale_div > 0.0) ? (TOL / scale_div) : TOL;
-  if (div_target < res_target) res_target = div_target;
-
-  for (int it = 0; it < MAX_CG; ++it) {{
-    double r_inf = 0.0;
-    for (int k = 0; k < NCELLS; ++k) {{
-      double ar = fabs(r[k]);
-      if (ar > r_inf) r_inf = ar;
-    }}
-    if (r_inf <= res_target) break;
-    apply_neg_lap(inv_dx2, inv_dy2, d, ad);
-    double dad = 0.0;
-    for (int k = 0; k < NCELLS; ++k) dad += d[k] * ad[k];
-    if (dad <= 0.0) break;
-    double alpha = rz / dad;
-    double zm = 0.0;
-    for (int k = 0; k < NCELLS; ++k) {{
-      p[k] += alpha * d[k];
-      r[k] -= alpha * ad[k];
-      z[k] = IS_PERIODIC ? (inv_d_scalar * r[k]) : (inv_diag[k] * r[k]);
-      zm += z[k];
-    }}
-    zm *= inv_n;
-    double rz_new = 0.0;
-    for (int k = 0; k < NCELLS; ++k) {{
-      z[k] -= zm;
-      rz_new += r[k] * z[k];
-    }}
-    if (rz == 0.0) break;
-    double beta = rz_new / rz;
-    for (int k = 0; k < NCELLS; ++k) d[k] = z[k] + beta * d[k];
-    rz = rz_new;
-  }}
-  if (IS_PERIODIC) {{
-    double mp = 0.0;
-    for (int k = 0; k < NCELLS; ++k) mp += p[k];
-    mp *= inv_n;
-    for (int k = 0; k < NCELLS; ++k) p[k] -= mp;
-  }} else {{
-    double p0 = p[0];
-    for (int k = 0; k < NCELLS; ++k) p[k] -= p0;
-  }}
-}}
+{poisson_block}
 
 static void compute_periodic_cell(int i, int im, int ip, int row, int row_m, int row_p,
                                   double inv_dx, double inv_dy, double inv_dx2, double inv_dy2,
@@ -684,7 +1242,8 @@ static void compute_rhs(const double *uf, const double *vf, double *ru, double *
 }}
 
 static void project(double *uf, double *vf, double *p, double *rhs,
-                    double *b, double *r, double *z, double *d, double *ad, const double *inv_diag) {{
+                    double *b, double *r, double *z, double *d, double *ad,
+                    const double *inv_diag{mg_param_sig}) {{
   double inv_dx = 1.0 / DX, inv_dy = 1.0 / DY;
   double rho_over_dt = RHO / DT, dt_over_rho = DT / RHO;
   if (IS_PERIODIC) {{
@@ -696,7 +1255,7 @@ static void project(double *uf, double *vf, double *p, double *rhs,
         rhs[row + i] = -rho_over_dt * div;
       }}
     }}
-    cg_poisson(dt_over_rho, rhs, p, b, r, z, d, ad, inv_diag);
+    cg_poisson(dt_over_rho, rhs, p, b, r, z, d, ad, inv_diag{mg_pass});
     for (int j = 0; j < NY; ++j) {{
       int jm = (j - 1 + NY) % NY, row = j * NX, row_m = jm * NX;
       for (int i = 0; i < NX; ++i) {{
@@ -715,7 +1274,7 @@ static void project(double *uf, double *vf, double *p, double *rhs,
         rhs[row + i] = -rho_over_dt * div;
       }}
     }}
-    cg_poisson(dt_over_rho, rhs, p, b, r, z, d, ad, inv_diag);
+    cg_poisson(dt_over_rho, rhs, p, b, r, z, d, ad, inv_diag{mg_pass});
     for (int j = 0; j < NY; ++j) {{
       int urow = j * U_STRIDE, row = j * NX;
       for (int i = 1; i < NX; ++i) uf[urow + i] -= dt_over_rho * (p[row + i] - p[row + i - 1]) * inv_dx;
@@ -806,7 +1365,7 @@ int main(int argc, char **argv) {{
   double *uc = (double *)calloc(NCELLS, sizeof(double));
   double *vc = (double *)calloc(NCELLS, sizeof(double));
   double *w = (double *)calloc(NCELLS, sizeof(double));
-
+{mg_decl_main}
   memcpy(uf, UF_INIT, (size_t)NU_LEN * sizeof(double));
   memcpy(vf, VF_INIT, (size_t)NV_LEN * sizeof(double));
   double inv_dx2 = 1.0 / (DX * DX), inv_dy2 = 1.0 / (DY * DY);
@@ -841,14 +1400,14 @@ int main(int argc, char **argv) {{
     for (int k = 0; k < NU_LEN; ++k) u1[k] = uf[k] + DT * ru1[k];
     for (int k = 0; k < NV_LEN; ++k) v1[k] = vf[k] + DT * rv1[k];
     enforce_solid_faces(u1, v1);
-    project(u1, v1, p1, rhs, b, r, z, d, ad, inv_diag);
+    project(u1, v1, p1, rhs, b, r, z, d, ad, inv_diag{mg_arg_call_0});
     enforce_solid_faces(u1, v1);
 
     compute_rhs(u1, v1, ru2, rv2);
     for (int k = 0; k < NU_LEN; ++k) uf[k] = 0.5 * (uf[k] + u1[k] + DT * ru2[k]);
     for (int k = 0; k < NV_LEN; ++k) vf[k] = 0.5 * (vf[k] + v1[k] + DT * rv2[k]);
     enforce_solid_faces(uf, vf);
-    project(uf, vf, p2, rhs, b, r, z, d, ad, inv_diag);
+    project(uf, vf, p2, rhs, b, r, z, d, ad, inv_diag{mg_arg_call_1});
     enforce_solid_faces(uf, vf);
     enforce_channel_fringe(uf, vf);
     for (int k = 0; k < NCELLS; ++k) p[k] = 0.5 * p1[k] + p2[k];
@@ -907,15 +1466,13 @@ int main(int argc, char **argv) {{
     printf("GHIA_SUMMARY u_min=%.10f y_umin=%.6f v_max=%.10f v_min=%.10f max_div=%.3e\\n",
            umin, y_umin, vmax, vmin, max_div);
   }}
-  free(uf); free(vf); free(u1); free(v1); free(ru1); free(rv1); free(ru2); free(rv2);
+{mg_free_main}  free(uf); free(vf); free(u1); free(v1); free(ru1); free(rv1); free(ru2); free(rv2);
   free(p); free(p1); free(p2); free(rhs); free(b); free(r); free(z); free(d); free(ad);
   free(inv_diag); free(uc); free(vc); free(w);
   return 0;
 }}
 """
-    return EmittedPDEC(
-        "fluid_box", adapter.name, "staggered-mac-rk2-pcg-c99", nx, ny, steps, dt, stop_t, code
-    )
+    return EmittedPDEC("fluid_box", adapter.name, method_name, nx, ny, steps, dt, stop_t, code)
 
 
 def _emit_maxwell_c(adapter: Any, dt: float, stop_t: float, *, openmp: bool = False) -> EmittedPDEC:

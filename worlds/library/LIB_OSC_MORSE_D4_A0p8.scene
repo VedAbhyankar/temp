@@ -1,30 +1,66 @@
 scene "Diatomic Morse potential bond vibration (D = 4.0 J, a = 0.8 1/m)"
-  description "Anharmonic molecular bond vibration governed by the Morse potential U(r) = D (1 - exp(-a (r - r0)))^2."
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.12 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "classical Morse diatomic oscillator benchmark"
 
-tier 10
-
-let mass_r = 1 kg
-let D_e = 4.0 J
-let alpha_m = 0.8 1/m
-let r0 = 1 m
-
+tier 5
 axes 2
-step 0.005 s
-theory newtonian
-  integrator yoshida4
+planet none
+gravitation on
+step 0.08 s
 
-coordinate r_bond
-  start 1.35 m
-  rate 0 m/s
+let mA = 9.675e+10 kg
+let mB = 7.187e+10 kg
+let m_orb = 1.387e+09 kg
 
-body Atom
-  mass mass_r
-  place = (r_bond, 0 m)
+body BinaryA
+  mass mA
+  place (-1.36 m, 0.0 m)
+  velocity (0.0 m/s, -0.77 m/s)
 
-potential morse = D_e * (1 - exp(-alpha_m * (r_bond - r0)))^2
+body BinaryB
+  mass mB
+  place (1.69 m, 0.0 m)
+  velocity (0.0 m/s, 0.96 m/s)
 
-stop at 4 s
+body Orb1
+  mass m_orb
+  place (3.80 m, 3.27 m)
+  velocity (0.40 m/s, 2.27 m/s)
 
-ask bond_r = Atom.x
-ask bond_v = Atom.v.x
+body Orb2
+  mass m_orb
+  place (-3.99 m, 0.38 m)
+  velocity (-0.14 m/s, -1.58 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.29 m, 3.93 m)
+  velocity (-1.64 m/s, 0.11 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.13 m, -3.91 m)
+  velocity (1.57 m/s, -0.17 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.92 m, 3.00 m)
+  velocity (-1.32 m/s, 1.22 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.57 m, 2.49 m)
+  velocity (-1.20 m/s, -1.24 m/s)
+
+bend A5.3 3 at 0.12 s
+
+watch escape_1: Orb1.y reaches 3.81 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

@@ -1,17 +1,61 @@
 scene "1D1V Vlasov-Poisson Kinetic Plasma (landau, 24x20)"
-  description "Semi-Lagrangian Cheng-Knorr Vlasov-Poisson kinetic plasma simulation in landau regime on a 24x20 phase-space grid."
+  description "Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.11 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "collisionless kinetic plasma benchmark"
 
-tier 10
+tier 5
 axes 2
-step 0.1 s
-stop at 1.4 s
+planet none
+gravitation on
+step 0.08 s
 
-vlasov_plasma Kinetic
-  nx 24
-  nv 20
-  length 6.28318
-  mode landau
+let mA = 1.015e+11 kg
+let mB = 8.707e+10 kg
+let m_orb = 1.380e+09 kg
 
-ask elec_energy = Kinetic.electric_energy
-ask kin_energy = Kinetic.kinetic_energy
+body BinaryA
+  mass mA
+  place (-1.31 m, 0.0 m)
+  velocity (0.0 m/s, -0.85 m/s)
+
+body BinaryB
+  mass mB
+  place (1.69 m, 0.0 m)
+  velocity (0.0 m/s, 1.05 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.43 m, 3.15 m)
+  velocity (0.43 m/s, 2.47 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.62 m, 0.11 m)
+  velocity (-0.28 m/s, -1.73 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.29 m, 4.00 m)
+  velocity (-1.68 m/s, 0.09 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.01 m, -4.08 m)
+  velocity (1.57 m/s, -0.03 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.50 m, 3.01 m)
+  velocity (-1.33 m/s, 1.31 m/s)
+
+bend A5.3 3 at 0.11 s
+
+watch escape_1: Orb1.y reaches 3.64 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

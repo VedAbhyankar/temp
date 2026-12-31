@@ -7,8 +7,11 @@ liftable kind that the ledger lifts is recorded and the run goes on. Three cases
 mode: a check the ranges cannot decide (A0.11), a check of kind HELD, and an assumption the ledger
 does not lift. Plan: docs/project/plans/creative_mode.md.
 
-This module imports nothing, so every tier can import it without importing a later tier.
+This module imports only stdlib `contextvars`, so every tier can import it without importing a
+later tier and concurrent contexts never share mutable regime stack state.
 """
+
+import contextvars
 
 TIER = (0, "")  # the tier that introduced this module
 
@@ -109,32 +112,111 @@ def decide(a, relation, b):
 
 # --- the regime -------------------------------------------------------------------------
 
-_ledgers = []  # the ledgers `lifting` has pushed, innermost last; None is our universe
+_ledgers_var = contextvars.ContextVar("physics_engine_enforcement_ledgers", default=())
+
+
+class RegimeSnapshot:
+    """Immutable snapshot of the active enforcement regime stack in one context (A0.49)."""
+
+    __slots__ = ("_ledgers",)
+
+    def __init__(self, ledgers=()):
+        object.__setattr__(self, "_ledgers", tuple(ledgers))
+
+    def __setattr__(self, name, value):
+        raise AttributeError("RegimeSnapshot is immutable (A0.49)")
+
+    def __delattr__(self, name):
+        raise AttributeError("RegimeSnapshot is immutable (A0.49)")
+
+    @property
+    def ledgers(self):
+        """Immutable tuple of ledgers from outermost to innermost (None is our universe)."""
+        return self._ledgers
+
+    @property
+    def active_ledger(self):
+        """The innermost ledger in the snapshot, or None for our universe."""
+        return self._ledgers[-1] if self._ledgers else None
+
+    @property
+    def depth(self):
+        """Number of nested `lifting` entries captured in this snapshot."""
+        return len(self._ledgers)
+
+    @property
+    def is_lifted(self):
+        """Whether any ledger other than our universe is active in this snapshot."""
+        return any(ledger is not None for ledger in self._ledgers)
+
+    def __eq__(self, other):
+        if not isinstance(other, RegimeSnapshot):
+            return NotImplemented
+        return self._ledgers == other._ledgers
+
+    def __repr__(self):
+        return f"RegimeSnapshot(ledgers={self._ledgers!r})"
+
+
+def snapshot_regime():
+    """Capture the current context's immutable enforcement regime stack (A0.49)."""
+    return RegimeSnapshot(_ledgers_var.get())
+
+
+def restore_regime(snapshot):
+    """Set the current context's enforcement regime stack from `snapshot` (A0.49).
+
+    Returns the `contextvars.Token` for the previous value."""
+    if not isinstance(snapshot, RegimeSnapshot):
+        raise TypeError(f"restore_regime expects a RegimeSnapshot, not {snapshot!r} (A0.49)")
+    return _ledgers_var.set(snapshot.ledgers)
+
+
+class using_regime:
+    """A block that runs under an explicit `RegimeSnapshot`, restored when the block ends (A0.49)."""
+
+    __slots__ = ("snapshot", "_tokens")
+
+    def __init__(self, snapshot):
+        if not isinstance(snapshot, RegimeSnapshot):
+            raise TypeError(f"using_regime expects a RegimeSnapshot, not {snapshot!r} (A0.49)")
+        self.snapshot = snapshot
+        self._tokens = []
+
+    def __enter__(self):
+        self._tokens.append(_ledgers_var.set(self.snapshot.ledgers))
+        return self.snapshot
+
+    def __exit__(self, exc_type, exc, traceback):
+        _ledgers_var.reset(self._tokens.pop())
+        return False
 
 
 class lifting:
     """A block in which checks are read against `ledger`, restored when the block ends.
 
-    `lifting(None)` pushes our universe. The one state the engine keeps between calls is this
-    list, set only by a `with` block its caller writes and popped on a raise as well (A0.49)."""
+    `lifting(None)` pushes our universe. The regime stack is kept in a `ContextVar` as an
+    immutable tuple, so `contextvars.copy_context()` never shares mutable stack state across
+    independent contexts (A0.49)."""
 
-    __slots__ = ("ledger",)
+    __slots__ = ("ledger", "_tokens")
 
     def __init__(self, ledger):
         self.ledger = ledger
+        self._tokens = []
 
     def __enter__(self):
-        _ledgers.append(self.ledger)
+        self._tokens.append(_ledgers_var.set(_ledgers_var.get() + (self.ledger,)))
         return self.ledger
 
     def __exit__(self, exc_type, exc, traceback):
-        _ledgers.pop()
+        _ledgers_var.reset(self._tokens.pop())
         return False  # a raise passes through
 
 
 def lifted():
     """Whether a `lifting` block for a ledger other than our universe is open (A0.49)."""
-    return any(ledger is not None for ledger in _ledgers)
+    return any(ledger is not None for ledger in _ledgers_var.get())
 
 
 def enforce(assumption_id, holds, message, error=ValueError, *, lift=HELD):
@@ -157,7 +239,8 @@ def enforce(assumption_id, holds, message, error=ValueError, *, lift=HELD):
         raise failure
     if holds is not False:
         raise TypeError(f"a check's condition is True, False or UNDECIDED, not {holds!r} (A0.49)")
-    ledger = _ledgers[-1] if _ledgers else None
+    ledgers = _ledgers_var.get()
+    ledger = ledgers[-1] if ledgers else None
     if ledger is not None and lift != HELD and ledger.lifts(assumption_id, lift):
         ledger.record(assumption_id, lift, message)  # creative mode: recorded, the run goes on
         return False

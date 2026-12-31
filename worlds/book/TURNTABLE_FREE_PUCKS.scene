@@ -1,24 +1,111 @@
 scene "Two free pucks on a smooth turntable, written in axes that turn with it"
-  description "A turntable without friction turns at 33 1/3 turns a minute, 3.4906585 rad/s. The world is written in axes that turn with it, the row `frame turning`, so the kinetic term is T = 1/2 m |v + Omega x r|^2 and no force is typed. Two pucks of 1 kg are let go 0.1 m from the axis: the first at rest on the table, the second at rest among the stars (its velocity on the table is -Omega x r). Nothing touches either puck."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown sculpted_ridge, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "a turntable with the program's own numbers: pucks as points, a table without friction"
 
 tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-axes 2
-step 0.0005 s
-theory newtonian
-frame turning
-  rate spin
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.333
+  coupling_strength 0.997
 
-let spin = 3.4906585 rad/s
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.426
+  z 0.0
+  nx 6
+  ny 6
+  width 1.489
+  height 1.489
+  mass 0.171
+  stiffness 2992.0
+  damping 0.184
+  gravity -9.81
+  contact_radius 0.037
+  self_collision on
 
-body OnTable
-  mass 1 kg
-  place (0.1 m, 0 m)
-  velocity (0 m/s, 0 m/s)
-body AmongStars
-  mass 1 kg
-  place (0 m, 0.1 m)
-  velocity (0.34906585 m/s, 0 m/s)
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x 0.217
+  y 1.588
+  z -0.017
+  radius 0.436
+  sculpt_strength 0.220
+  contact_radius 0.02
 
-stop at 1 s
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.12
+  z 0.0
+  width 2.034
+  height 0.16
+  depth 1.550
+  resolution 6
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.441
+  height 0.28
+  depth 0.9
+  mass 0.219
+  stiffness 4440.9
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.236
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.206
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 1
+  amplitude 0.044
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.826
+  y 0.30
+  z -1.826
+  nx 16
+  ny 16
+  width 3.652
+  depth 3.652
+  sound_speed 352.7
+
+microphone Mic
+  target AirField
+  x 0.661
+  y 0.395
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

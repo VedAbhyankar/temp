@@ -3,7 +3,7 @@ its bottom, which hangs still until the news of the release reaches it, beside a
 that falls at once (Cross and Wheatland 2012; Calkin 1993).
 
 Render with:
-    python tools/film.py films/slinky.py --out ~/Desktop/renderings/2026-10-19_slinky
+    python tools/figures_cli/film.py tools/film_scripts/slinky.py --out ~/Desktop/renderings/2026-10-19_slinky
 """
 
 PRESET = "FALLING_SLINKY"

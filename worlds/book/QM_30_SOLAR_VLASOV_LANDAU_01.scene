@@ -1,17 +1,66 @@
 scene "Ep 30 Sweep: Solar Kinetic Plasma Vlasov-Poisson (landau)"
-  description "1D1V collisionless kinetic plasma simulation capturing landau wave-particle dynamics."
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.12 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "kinetic plasma Vlasov-Poisson companion to solar magnetism"
 
-tier 10
+tier 5
 axes 2
-step 0.1 s
-stop at 1.4 s
+planet none
+gravitation on
+step 0.08 s
 
-vlasov_plasma SolarKin
-  nx 18
-  nv 18
-  length 12.56637
-  mode landau
+let mA = 1.107e+11 kg
+let mB = 7.994e+10 kg
+let m_orb = 1.616e+09 kg
 
-ask ee = SolarKin.electric_energy
-ask ke = SolarKin.kinetic_energy
+body BinaryA
+  mass mA
+  place (-1.49 m, 0.0 m)
+  velocity (0.0 m/s, -0.88 m/s)
+
+body BinaryB
+  mass mB
+  place (1.66 m, 0.0 m)
+  velocity (0.0 m/s, 1.05 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.52 m, 3.07 m)
+  velocity (0.50 m/s, 2.31 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.90 m, 0.28 m)
+  velocity (-0.28 m/s, -1.71 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.19 m, 4.23 m)
+  velocity (-1.65 m/s, 0.04 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.13 m, -4.05 m)
+  velocity (1.53 m/s, -0.12 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.70 m, 2.72 m)
+  velocity (-1.15 m/s, 1.35 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.89 m, 2.77 m)
+  velocity (-1.24 m/s, -1.33 m/s)
+
+bend A5.3 3 at 0.12 s
+
+watch escape_1: Orb1.y reaches 3.59 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

@@ -1,22 +1,111 @@
 scene "2D Navier-Cauchy Elastodynamics in Copper (free boundary)"
-  description "Isotropic continuum elastic P- and S-wave propagation in Copper (rho=8960.0, lam=105000000000.0, mu=48000000000.0) with free boundaries."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_anvil, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "continuum elastodynamics benchmark for Copper"
 
 tier 10
-axes 2
-step 3.27e-06 s
-stop at 5.23e-05 s
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-elastic_solid Slab
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.345
+  coupling_strength 1.128
+
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.227
+  z 0.0
+  nx 6
+  ny 6
+  width 1.627
+  height 1.627
+  mass 0.166
+  stiffness 2874.6
+  damping 0.122
+  gravity -9.81
+  contact_radius 0.031
+  self_collision on
+
+world_entity Anvil
+  world Arena
+  kind cad_anvil
+  x 0.127
+  y 1.649
+  z -0.046
+  radius 0.307
+  height 0.368
+  resolution 6
+
+world_entity BaseFlange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.10
+  z 0.0
+  width 1.873
+  height 0.15
+  depth 1.45
+  resolution 6
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.599
+  height 0.28
+  depth 0.9
+  mass 0.202
+  stiffness 4438.2
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.329
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.222
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 3
+  amplitude 0.058
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.841
+  y 0.30
+  z -1.841
   nx 16
   ny 16
-  length 1.0
-  density 8960.0
-  lame_lambda 105000000000.0
-  lame_mu 48000000000.0
-  boundary free
-  shear_ratio 0.15
+  width 3.683
+  depth 3.683
+  sound_speed 353.3
 
-ask c_p = Slab.p_speed
-ask c_s = Slab.s_speed
-ask elastic_energy = Slab.energy
+microphone Mic
+  target AirField
+  x 0.400
+  y 0.530
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

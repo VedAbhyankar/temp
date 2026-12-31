@@ -1,23 +1,52 @@
 scene "Ep 07 Sweep: Reduced-Mass Recoil (DEUTERIUM_PROXY, M=8.0 kg)"
-  description "Finite nuclear mass 8.0 kg orbiting with an electron under coupling 20.0, capturing Bohr's Pickering reduced-mass shift."
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "isotopic and Z-scaled reduced-mass Coulomb orbit sweep"
 
 tier 10
 axes 2
 step 0.005 s
-stop at 2.4 s
+stop at 0.04 s
 
-body Nucleus
-  mass 8.0 kg
-  place (-0.15 m, 0 m)
-  velocity (0 m/s, -0.12 m/s)
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0030
+  lid_speed 2.088
+  length 1.058
+  boundary cavity
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.535 0.0 0.535 0.483 0.074"
 
-body Electron
-  mass 1.0 kg
-  place (3.2 m, 0 m)
-  velocity (0 m/s, 2.5 m/s)
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 333.1
+  length 1.058
+  amplitude 1.143
+  boundary absorbing
+  obstacle_x 0.529
+  obstacle_y 0.370
+  obstacle_size 0.127
 
-potential coulomb = -20.0 kg m^3/s^2 / distance(Nucleus, Electron)
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.109
 
-ask nuc_y = Nucleus.y at 2.4 s
-ask el_x = Electron.x at 2.4 s
+microphone Listener
+  target Chamber
+  x 0.783
+  y 0.677
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

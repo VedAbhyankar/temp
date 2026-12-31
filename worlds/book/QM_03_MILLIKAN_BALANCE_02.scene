@@ -1,21 +1,111 @@
 scene "Ep 03 Sweep: Millikan Oil Drop Balance (drag=10.0, F_E=5.0)"
-  description "Charged droplet moving under gravity, opposing electric force 5.0 N, and Stokes viscous drag 10.0 kg/s."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "Millikan oil-drop viscous terminal velocity sweep"
 
 tier 10
-axes 2
-step 0.005 s
-stop at 0.8 s
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-body Droplet
-  mass 1.0 kg
-  place (0 m, 0.6 m)
-  velocity (0 m/s, 0 m/s)
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.282
+  coupling_strength 1.162
 
-anchor Origin
-  place (0 m, 0 m)
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.336
+  z 0.0
+  nx 6
+  ny 6
+  width 1.532
+  height 1.532
+  mass 0.209
+  stiffness 2507.1
+  damping 0.126
+  gravity -9.81
+  contact_radius 0.044
+  self_collision on
 
-potential grav_net = 4.81 m/s^2 * 1.0 kg * Droplet.y
-dissipation stokes = 0.5 * 10.0 kg/s * dot(Droplet.v, Droplet.v)
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.177
+  y 1.535
+  z -0.027
+  width 2.054
+  height 0.16
+  depth 1.363
+  resolution 6
 
-ask y_end = Droplet.y at 0.8 s
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x -0.106
+  y 1.08
+  z 0.0
+  radius 0.38
+  sculpt_strength 0.16
+  contact_radius 0.02
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.750
+  height 0.28
+  depth 0.9
+  mass 0.305
+  stiffness 4322.8
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.352
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.225
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 2
+  amplitude 0.060
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.714
+  y 0.30
+  z -1.714
+  nx 16
+  ny 16
+  width 3.429
+  depth 3.429
+  sound_speed 335.1
+
+microphone Mic
+  target AirField
+  x 0.524
+  y 0.561
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

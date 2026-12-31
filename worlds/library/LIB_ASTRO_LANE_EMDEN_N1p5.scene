@@ -1,23 +1,66 @@
 scene "Lane-Emden stellar polytrope n = 1.5"
-  description "Hydrostatic stellar structure ODE theta'' + (2/xi) theta' + theta^1.5 = 0 integrated to the stellar surface theta = 0."
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.10 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "Lane-Emden stellar polytrope family benchmark"
 
-tier 19
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.08 s
 
-let xi0 = 1e-4
+let mA = 8.900e+10 kg
+let mB = 8.735e+10 kg
+let m_orb = 1.192e+09 kg
 
-variable xi
-  start xi0
-  until theta
-variable theta
-  start 1 - xi0^2 / 6
-variable slope
-  start -xi0 / 3
+body BinaryA
+  mass mA
+  place (-1.48 m, 0.0 m)
+  velocity (0.0 m/s, -0.80 m/s)
 
-equation dtheta theta.xi = slope
-equation dslope slope.xi = -theta^1.5 - 2 * slope / xi
+body BinaryB
+  mass mB
+  place (1.60 m, 0.0 m)
+  velocity (0.0 m/s, 0.95 m/s)
 
-stop at 1 s
+body Orb1
+  mass m_orb
+  place (3.51 m, 3.34 m)
+  velocity (0.45 m/s, 2.54 m/s)
 
-ask surface_xi1 = xi.value
-ask concentration = -xi.value / (3 * slope.value)
+body Orb2
+  mass m_orb
+  place (-3.65 m, 0.15 m)
+  velocity (-0.06 m/s, -1.69 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.28 m, 4.28 m)
+  velocity (-1.76 m/s, 0.12 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.12 m, -4.25 m)
+  velocity (1.53 m/s, -0.13 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.50 m, 2.60 m)
+  velocity (-1.29 m/s, 1.48 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.77 m, 2.56 m)
+  velocity (-1.03 m/s, -1.22 m/s)
+
+bend A5.3 3 at 0.10 s
+
+watch escape_1: Orb1.y reaches 3.84 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

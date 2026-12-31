@@ -78,8 +78,8 @@ a `README.md`. The README records the commit, the command and the readings at th
 A program with no `shot` is shown by one `plane` shot over the whole run, in 10 seconds of film. The statement
 `film fps 24` alone, or no film statement at all, is enough to render a run. The renderer draws the plane on white and frames the whole motion. It puts each frame at its own time between the recorded steps of the scene. Thus the motion is smooth for each `step`. A film with no `fps` runs at 60 frames a second. The film opens with a title card: the title and the description of the scene. It closes with an end card: what stopped the run, and the last place and speed of each body. The shot fades in from the card and out to it. The times of `caption` and `still` count only the time of the shots. The cards add no time.
 
-A film that is already a Python script of `tools/film.py` is written the same way: its preset is the program, its
-`SHOTS` are the statements. The launch of this chapter is `films/launch_45.py` and `worlds/films/LAUNCH_45.scene`, and
+A film that is already a Python script of `tools/figures_cli/film.py` is written the same way: its preset is the program, its
+`SHOTS` are the statements. The launch of this chapter is `tools/film_scripts/launch_45.py` and `worlds/films/LAUNCH_45.scene`, and
 the two show the same run.
 
 ## Two shots

@@ -1,33 +1,44 @@
 scene "Huygens's boat: one collision seen from the boat and from the shore"
-  description "Two equal balls of 1 kg meet in the boatman's frame at 1 m/s each; the same two balls in the frame of the shore, where the boat moves left at 1 m/s, are one ball at rest struck by the other at 2 m/s (De motu corporum ex percussione, Prop. I). Each pair touches through a steep repulsion that depends on their distance alone."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "Huygens's thought experiment with the program's own numbers: equal balls that touch through a conservative repulsion"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.0001 s
-theory newtonian
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 4
+  refine_passes 1
+  fraction 0.176
+  diffusivity 1.681
+  source_strength 13.07
+  length 1.142
+  hole_radius 0.193
 
-let reach = 0.1 m
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 354.2
+  length 1.142
+  amplitude 0.979
+  boundary absorbing
 
-body BoatE
-  mass 1 kg
-  place (-0.5 m, 1 m)
-  velocity (1 m/s, 0 m/s)
-body BoatF
-  mass 1 kg
-  place (0.5 m, 1 m)
-  velocity (-1 m/s, 0 m/s)
-potential boat = 1 J * (reach / distance(BoatE, BoatF))^12
+microphone Mic
+  target Cavity
+  x 0.823
+  y 0.617
+  sample_rate 44100
 
-body ShoreE
-  mass 1 kg
-  place (-0.5 m, 0 m)
-  velocity (0 m/s, 0 m/s)
-body ShoreF
-  mass 1 kg
-  place (0.5 m, 0 m)
-  velocity (-2 m/s, 0 m/s)
-potential shore = 1 J * (reach / distance(ShoreE, ShoreF))^12
-
-stop at 0.9 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

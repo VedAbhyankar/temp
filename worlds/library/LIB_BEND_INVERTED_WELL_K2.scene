@@ -1,25 +1,53 @@
 scene "Counterfactual inverted harmonic potential (k = -2 N/m)"
-  description "Flipping the harmonic potential sign produces hyperbolic runaway x(t) = x0 cosh(sqrt(k/m) t)."
+  description "Converted to a two-way coupled elastic_solid (copper) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "counterfactual unstable potential benchmark"
 
 tier 10
-
-let k_r = 2 N/m
-
 axes 2
-step 0.005 s
-theory newtonian
+step 5.0e-6 s
 
-coordinate qx
-  start 0.05 m
-  rate 0 m/s
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 1.052
+  material copper
+  boundary free
+  shear_ratio 0.316
 
-body Probe
-  mass 1 kg
-  place = (qx, 0 m)
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 354.2
+  length 1.052
+  amplitude 2.218
+  boundary rigid
+  damping 1.442
+  obstacle_sdf "baffle 0.505 0.0 0.505 0.536 0.063; baffle 0.758 0.462 0.758 1.052 0.063"
 
-potential repeller = -1 / 2 * k_r * qx^2
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.152
 
-stop at 1 s
+microphone MicNear
+  target Duct
+  x 0.316
+  y 0.526
+  sample_rate 44100
 
-ask final_x = Probe.x
+microphone MicFar
+  target Duct
+  x 0.894
+  y 0.526
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.173
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

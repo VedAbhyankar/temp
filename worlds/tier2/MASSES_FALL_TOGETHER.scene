@@ -1,31 +1,45 @@
 scene "Heavy and light fall together"
-  description "10 g, 2 kg and 10 kg dropped from 20 m on the Earth: weights of 0.0982, 19.64 and 98.20 N, one acceleration, all down at 2.0182 s."
-  follow "2 kg ball"
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
   view plane
-  strobe 0.25 s
-  steps 0.01 s, 0.001 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 2
-
+tier 10
 axes 2
-step 0.001 s
-planet earth
+step 0.15 s
+stop at 1.05 s
 
-body "10 g marble"
-  place (0.0 m, 20.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 0.01 kg
-body "2 kg ball"
-  place (1.0 m, 20.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 2.0 kg
-body "10 kg ball"
-  place (2.0 m, 20.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 10.0 kg
+reacting_flow Primary
+  mode sod
+  nx 80
+  length 1.30
+  gamma 1.537
+  p0 1.106
+  rho0 0.963
+  q_heat 10.35
+  pre_exp 209.4
+  act_energy 11.39
+  t_ign 1.64
+  cfl 0.35
 
-watch w1: "10 g marble".y reaches 0.0 m
-watch w2: "2 kg ball".y reaches 0.0 m
-watch w3: "10 kg ball".y reaches 0.0 m
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.27
+  gamma 1.537
+  p0 1.106
+  rho0 0.963
+  q_heat 5.52
+  pre_exp 97.6
+  act_energy 5.51
+  t_ign 1.24
+  cfl 0.35
 
-stop when w3
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

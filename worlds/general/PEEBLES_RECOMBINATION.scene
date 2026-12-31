@@ -1,46 +1,52 @@
 scene "Peebles's recombination and the last scattering, z where the optical depth is one"
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 18c
+tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-let kB = 1.380649e-23 J/K
-let hP = 6.62607015e-34 J s
-let me = 9.1093837015e-31 kg
-let mp = 1.67262192369e-27 kg
-let light = 299792458 m/s
-let sigma_t = 6.6524587321e-29 m^2
-let chi = 13.605693122994 * 1.602176634e-19 J / (1 + me / mp)
-let T0 = 2.72548 K
-let ob = 0.0224
-let Yp = 0.2449
-let om = 0.3153
-let big_g = 6.67430e-11 N m^2/kg^2
-let mpc = 3.0856775814913673e22 m
-let hubble = 67.36 * 1000 m/s / mpc
-let h100 = 100000 m/s / mpc
-let orad = 2.47282e-5 * (h100 / hubble)^2 * (1 + 0.2271 * 3.046)
-let nh0 = (1 - Yp) * ob * 3 * h100^2 / (8 * pi * big_g) / mp
-let lambda_alpha = 121.567e-9 m
-let two_photon = 8.227 1/s
-let temp = T0 * (1 + z)
-let nh = nh0 * (1 + z)^3
-let rate = hubble * sqrt(om * (1 + z)^3 + orad * (1 + z)^4 + 1 - om - orad)
-let tt = temp / 10000 K
-let alpha_b = 1.14 * 1e-19 m^3/s * 4.309 * exp(-0.6166 * log(tt)) / (1 + 0.6703 * exp(0.53 * log(tt)))
-let beta_b = alpha_b * sqrt(2 * pi * me * kB * temp / hP^2)^3 * exp(-chi / (4 * kB * temp))
-let k_alpha = lambda_alpha^3 / (8 * pi * rate)
-let peebles_c = (1 + k_alpha * two_photon * nh * (1 - x)) / (1 + k_alpha * (two_photon + beta_b) * nh * (1 - x))
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0056
+  lid_speed 1.905
+  length 1.128
+  boundary cavity
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.649 0.0 0.649 0.398 0.079"
 
-variable z
-  start 1800
-  end 1089.92
-variable x
-  start 1
-variable tau
-  start 0
-equation peebles x.z = peebles_c * (alpha_b * nh * x^2 - beta_b * (1 - x) * exp(-3 * chi / (4 * kB * temp))) / ((1 + z) * rate)
-equation depth tau.z = -x * nh * sigma_t * light / ((1 + z) * rate)
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 335.1
+  length 1.128
+  amplitude 0.903
+  boundary absorbing
+  obstacle_x 0.564
+  obstacle_y 0.395
+  obstacle_size 0.135
 
-stop at 1 s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.100
 
-ask z.value
-ask x.value
+microphone Listener
+  target Chamber
+  x 0.834
+  y 0.722
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

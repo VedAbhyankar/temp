@@ -1,25 +1,61 @@
 scene "Ep 10 Sweep: Sommerfeld Rosette (ECCENTRIC_N3, 1/r^3)"
-  description "Precessing central-force rosette with bend exponent A5.3=3 and tangential speed 0.78 m/s."
+  description "Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.11 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "Sommerfeld 1916 relativistic precession sweep"
 
 tier 5
 axes 2
 planet none
 gravitation on
-step 0.008 s
-stop at 3.0 s
+step 0.08 s
 
-bend A5.3 3
+let mA = 8.528e+10 kg
+let mB = 9.116e+10 kg
+let m_orb = 9.061e+08 kg
 
-body Nucleus
-  mass 1.1e11 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+body BinaryA
+  mass mA
+  place (-1.33 m, 0.0 m)
+  velocity (0.0 m/s, -0.92 m/s)
 
-body Electron
-  mass 1.0 kg
-  place (10 m, 0 m)
-  velocity (0 m/s, 0.78 m/s)
+body BinaryB
+  mass mB
+  place (1.73 m, 0.0 m)
+  velocity (0.0 m/s, 1.17 m/s)
 
-ask fx = Electron.x at 3.0 s
-ask fy = Electron.y at 3.0 s
+body Orb1
+  mass m_orb
+  place (3.50 m, 3.17 m)
+  velocity (0.60 m/s, 2.58 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.87 m, 0.41 m)
+  velocity (-0.08 m/s, -1.77 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.22 m, 4.04 m)
+  velocity (-1.73 m/s, 0.11 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.09 m, -4.23 m)
+  velocity (1.53 m/s, -0.14 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.74 m, 3.01 m)
+  velocity (-1.10 m/s, 1.23 m/s)
+
+bend A5.3 3 at 0.11 s
+
+watch escape_1: Orb1.y reaches 3.63 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

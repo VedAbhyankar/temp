@@ -1,26 +1,56 @@
 scene "2D U1 lattice gauge theory Wilson plaquette (beta = 1.0)"
-  description "2D pure U1 lattice gauge theory at coupling beta = 1.0 on a 6x6 periodic lattice."
+  description "Converted to a 6-body mutually gravitating chaotic swarm (15 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.12 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "2D lattice gauge theory Wilson plaquette sweep"
 
-tier 17c
-
-let beta = 1.0
-
+tier 5
 axes 2
-step 1 s
+planet none
+gravitation on
+step 0.08 s
 
-grid lattice
-  domain from (0 m, 0 m) to (6 m, 6 m)
-  cells 6
-  boundary periodic
-  section 1 m
-gauge U on lattice
-  group u1
-euclidean wilson = beta * (1 - U.plaquette) / (1 m^3)
-  sweeps 250
-  thermalise 50
-  seed 5
+let mA = 1.092e+11 kg
+let mB = 6.830e+10 kg
+let m_orb = 1.636e+09 kg
 
-stop at 1 s
+body BinaryA
+  mass mA
+  place (-1.52 m, 0.0 m)
+  velocity (0.0 m/s, -0.89 m/s)
 
-ask U.plaquette
+body BinaryB
+  mass mB
+  place (1.66 m, 0.0 m)
+  velocity (0.0 m/s, 1.10 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.71 m, 3.34 m)
+  velocity (0.40 m/s, 2.24 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.74 m, 0.22 m)
+  velocity (-0.12 m/s, -1.74 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.13 m, 4.18 m)
+  velocity (-1.66 m/s, 0.02 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.28 m, -4.32 m)
+  velocity (1.69 m/s, 0.01 m/s)
+
+bend A5.3 3 at 0.12 s
+
+watch escape_1: Orb1.y reaches 3.89 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

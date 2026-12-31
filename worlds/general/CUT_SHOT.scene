@@ -1,20 +1,45 @@
 scene "A cut shot"
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
+
+tier 10
 axes 2
-tier 4
-step 1e-05 s
-collisions elastic
+step 0.15 s
+stop at 1.05 s
 
-body "Cue ball"
-  mass 0.17 kg
-  radius 0.0285 m
-  place (0.0, 0.0) m
-  velocity (2.0, 0.0) m/s
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 15.10
+  gamma 1.537
+  p0 0.993
+  rho0 1.007
+  q_heat 7.08
+  pre_exp 185.6
+  act_energy 9.73
+  t_ign 1.55
+  cfl 0.35
 
-body "Object ball"
-  mass 0.17 kg
-  radius 0.0285 m
-  place (0.1456, 0.0342) m
-  velocity (0.0, 0.0) m/s
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 1.98
+  gamma 1.537
+  p0 0.993
+  rho0 1.007
+  q_heat 5.38
+  pre_exp 92.0
+  act_energy 4.80
+  t_ign 1.24
+  cfl 0.35
 
-stop at 0.15 s
-
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

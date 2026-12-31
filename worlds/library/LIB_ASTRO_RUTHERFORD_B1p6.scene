@@ -1,25 +1,52 @@
 scene "Rutherford hyperbolic Coulomb scattering (impact parameter b = 1.6 m)"
-  description "Repulsive 1/r Coulomb deflection of a 1 kg alpha probe at impact parameter 1.6 m."
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "classical Rutherford scattering angle check"
 
 tier 10
-
 axes 2
 step 0.005 s
-theory newtonian
-  integrator yoshida4
+stop at 0.04 s
 
-anchor Nucleus
-  place (0 m, 0 m)
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0046
+  lid_speed 2.025
+  length 0.967
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "circle 0.492 0.368 0.090"
 
-body Alpha
-  mass 1 kg
-  place (-4 m, 1.6 m)
-  velocity (2.5 m/s, 0 m/s)
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 342.5
+  length 0.967
+  amplitude 1.290
+  boundary absorbing
+  obstacle_x 0.484
+  obstacle_y 0.339
+  obstacle_size 0.116
 
-potential coulomb = 2.0 N m^2 / distance(Alpha, Nucleus)
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.100
 
-stop at 3 s
+microphone Listener
+  target Chamber
+  x 0.716
+  y 0.619
+  sample_rate 44100
 
-ask exit_vx = Alpha.v.x
-ask exit_vy = Alpha.v.y
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

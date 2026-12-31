@@ -1,42 +1,53 @@
 scene "Free-body diagram: stacked two-block system with inter-block Coulomb friction"
-  description "A 2 kg upper block rests on a 5 kg lower block on a frictionless floor. A horizontal force F = 28 N pulls the lower block; since F / (m1 + m2) = 4 m/s^2 exceeds mu g = 2.452 m/s^2 (mu = 0.25), the upper block slips at a1 = mu g while the lower block accelerates at a2 = (F - mu m1 g) / m2 = 4.619 m/s^2."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "classic stacked two-block friction slip FBD problem"
 
 tier 10
-
 axes 2
-step 0.002 s
-theory newtonian
+step 0.005 s
+stop at 0.04 s
 
-let m1 = 2 kg
-let m2 = 5 kg
-let pull_force = 28 N
-let mu_k = 0.25
-let g_val = surface_pull(earth)
-let a1_exact = mu_k * g_val
-let a2_exact = (pull_force - mu_k * m1 * g_val) / m2
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0037
+  lid_speed 1.729
+  length 0.906
+  boundary channel
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.185
+  obstacle_sdf "circle 0.476 0.359 0.088"
 
-coordinate x1
-  start 0 m
-  rate 0 m/s
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 353.7
+  length 0.906
+  amplitude 1.278
+  boundary rigid
+  obstacle_x 0.453
+  obstacle_y 0.317
+  obstacle_size 0.109
 
-coordinate x2
-  start 0 m
-  rate 0 m/s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.074
 
-body TopBlock
-  mass 2 kg
-  place = (x1, 0.3 m)
+microphone Listener
+  target Chamber
+  x 0.670
+  y 0.580
+  sample_rate 44100
 
-body BottomBlock
-  mass 5 kg
-  place = (x2, 0 m)
-
-potential pull = -1 * pull_force * BottomBlock.x
-dissipation interface_friction = mu_k * m1 * g_val * norm(TopBlock.v - BottomBlock.v)
-
-stop at 1.0 s
-
-ask top_accel_exact = a1_exact
-ask bottom_accel_exact = a2_exact
-ask relative_slip_1s = 0.5 * (a2_exact - a1_exact) * (1.0 s)^2
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

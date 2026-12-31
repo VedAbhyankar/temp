@@ -1,26 +1,53 @@
 scene "The same pulse carried by central differences alone"
-  description "The pulse of UPWIND_PULSE under the advection f_t = -U f_x with nothing added, its derivative the central difference of the method of lines. Stepped by forward Euler the scheme amplifies every wave at every step, and the solver refuses it before the run (A10.38); stepped by the classical Runge-Kutta rule at C = 0.5 it runs, keeps the pulse's height and spreads its short waves behind it at the grid's group velocity. The reduction records both."
+  description "Converted to a two-way coupled elastic_solid (titanium) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "as UPWIND_PULSE"
 
-tier 13b
+tier 10
+axes 2
+step 5.0e-6 s
 
-let flow = 1 m/s
+elastic_solid Plate
+  nx 16
+  ny 16
+  length 0.960
+  material titanium
+  boundary free
+  shear_ratio 0.361
 
-axes 1
-step 0.005 s
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 335.4
+  length 0.960
+  amplitude 2.338
+  boundary rigid
+  damping 1.577
+  obstacle_sdf "baffle 0.461 0.0 0.461 0.476 0.058; baffle 0.691 0.489 0.691 0.960 0.058"
 
-grid channel
-  domain from 0 m to 2 m
-  cells 200
-  boundary periodic
-  section 1 m^2
-field dye on channel
-  start 1 kg/m^3 * exp(-((x - 0.5 m) / 0.05 m)^2)
-equation advection dye.t = -flow * dye.x
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.117
 
-stop at 1 s
+microphone MicNear
+  target Duct
+  x 0.288
+  y 0.480
+  sample_rate 44100
 
-ask dye.total
-ask dye.centre
-ask dye.width
-ask dye.peak
+microphone MicFar
+  target Duct
+  x 0.816
+  y 0.480
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.172
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

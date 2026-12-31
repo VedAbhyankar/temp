@@ -1,24 +1,45 @@
 scene "Brusselator autocatalytic chemical oscillator (B = 2.5)"
-  description "Prigogine-Lefever Brusselator chemical kinetics (A = 1, B = 2.5; Hopf bifurcation at B = 2)."
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "Brusselator nonlinear chemical oscillation benchmark"
 
-tier 19
+tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-let A_c = 1
-let B_c = 2.5
+reacting_flow Primary
+  mode sod
+  nx 80
+  length 1.95
+  gamma 1.495
+  p0 1.335
+  rho0 1.015
+  q_heat 10.19
+  pre_exp 197.8
+  act_energy 9.54
+  t_ign 1.37
+  cfl 0.35
 
-variable tau
-  start 0
-  end 15
-variable X
-  start 1.2
-variable Y
-  start 1.2
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.46
+  gamma 1.495
+  p0 1.335
+  rho0 1.015
+  q_heat 3.96
+  pre_exp 66.1
+  act_energy 4.86
+  t_ign 1.20
+  cfl 0.35
 
-equation dX X.tau = A_c - (B_c + 1) * X + X^2 * Y
-equation dY Y.tau = B_c * X - X^2 * Y
-
-stop at 1 s
-
-ask X_end = X.value
-ask Y_end = Y.value
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

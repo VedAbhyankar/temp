@@ -49,7 +49,7 @@ which Bowen-York data carry a little of (positive, of order 1e-3 here).
   which the area theorem forbids: that drift is the run's truncation error at this resolution (spacing 0.04).
 - One hole of mass 1/2 moving at momentum 0.1 crosses the grid with its horizon mass held to 0.5 percent (0.5025 to
   0.5052 over 0.8 of travel), the error of a spacing of 1/16.
-- Two equal holes from rest, 3 apart (Brill-Lindquist, total mass 1, `films/numrel/head_on/`): they fall together,
+- Two equal holes from rest, 3 apart (Brill-Lindquist, total mass 1, `artifacts/films/numrel/head_on/`): they fall together,
   a common horizon appears at t of about 23, and the l = 2 wave arrives at radii 20, 30 and 40 with the same shape in
   retarded time t - R (it travels at the speed of light), peak R |psi4| = 0.021. The energy in that wave to retarded
   time 60 is 4.3e-4 of the mass at R = 40, about 3.9e-4 extrapolated in 1/R; Sperhake et al. (2011) give 5.32e-4 to 5.56e-4
@@ -64,7 +64,7 @@ which Bowen-York data carry a little of (positive, of order 1e-3 here).
 Two holes of bare mass 1/2 from rest at z = +-5 (Brill-Lindquist, total mass M = 1; coordinate separation 10, against
 10.24 in the published run) on seven fixed nested boxes (`worlds/numrel/head_on_refined.py`, `refine.Hierarchy`,
 axisymmetric), at four coarse spacings h0 = 2.8, 2.4, 2.0 and 1.6 (finest h0/64: 0.044 to 0.025, so m/h = 11 to
-20 per hole). Read by `tools/numrel_head_on.py`; the record is in `films/numrel/head_on_refined/`.
+20 per hole). Read by `tools/numrel_head_on.py`; the record is in `artifacts/films/numrel/head_on_refined/`.
 
 - A common apparent horizon forms at t of about 50; at the end of the finest run M_irr = 0.9955 (the finder's
   tolerance 1e-3 on the expansion).
@@ -90,7 +90,7 @@ The TOV star of Font et al. (2002) (`physics/relativity/general/numerical/tov.py
 rho_c = 1.28e-3; M = 1.40016, R = 9.5856, baryon mass 1.50618; halving the radial step changes M by 1.5e-9) is put on
 the grid as Valencia hydrodynamics (`hydro.c`: HLLE fluxes, MC limiter, an atmosphere of rho = 1e-10) on BSSN, in an
 octant at spacing 0.5 (`worlds/numrel/tov_star.py`, 58 points an axis), and evolved to t = 800 (geometry frozen,
-Cowling) and t = 700 (geometry evolved). Read by `tools/numrel_tov.py`; `films/numrel/tov_star/`.
+Cowling) and t = 700 (geometry evolved). Read by `tools/numrel_tov.py`; `artifacts/films/numrel/tov_star/`.
 
 - The rest mass holds to 1e-7 of 1.506292 in both runs (the scheme conserves it; the baryon mass from the TOV
   integration is 1.50618).
@@ -109,7 +109,7 @@ Cowling) and t = 700 (geometry evolved). Read by `tools/numrel_tov.py`; `films/n
 `worlds/numrel/orbit.py` on moving boxes (`boxes.Forest`): two holes of bare mass 1/2, 6 apart, Bowen-York momenta
 0.133 tangent to the separation, the finest two levels following each hole. A box made by merging two followers
 follows the union of its holes (grows, shrinks, recentres), a box never moves past its parent's evolved points, and
-once the holes meet the finest followers go and the next widen around the final hole (`films/numrel/orbit/`).
+once the holes meet the finest followers go and the next widen around the final hole (`artifacts/films/numrel/orbit/`).
 
 - At m/h = 16 (finest 1/32) the holes plunge and meet at t of about 49 after about half an orbit; the (2,2) wave at
   r = 12 and 16 agrees in retarded time through the merger, peak |r psi4_22| about 0.016.
@@ -139,7 +139,7 @@ Two further faults were measured and fixed:
   outer values from the source's multipoles to the quadrupole, and four passes of defect correction bring it to rest
   under the evolution's own operator (residual 0.57 to 7.5e-5 at h = R/8).
 
-Checks (`tools/numrel_charges.py`, `films/numrel/charges/`), Heaviside-Lorentz units with c = 1:
+Checks (`tools/numrel_charges.py`, `artifacts/films/numrel/charges/`), Heaviside-Lorentz units with c = 1:
 
 - Static pull between q = +-3 clouds of R = 2, 8 apart, against Coulomb q^2 / (4 pi d^2) = 1.11906e-2. The ratios
   are 1.0197 (h = R/4), 1.0004 (R/8), 1.0020 (R/16), and 0.9976 with the outer face at 80 in place of 40. The

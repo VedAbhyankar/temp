@@ -1,34 +1,111 @@
 scene "Multi-Baffle Acoustic Silencer Duct #3 (damp=8.0)"
-  description "2D staggered-baffle inline acoustic silencer carved with CSG/SDF union obstacles and dual upstream/downstream virtual microphones measuring insertion loss."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_anvil, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "multi-element CSG acoustic silencer engineering benchmark"
 
 tier 10
-axes 2
-step 1.5e-5 s
-stop at 0.0045 s
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-acoustic_box Duct
-  nx 32
-  ny 32
-  sound_speed 343.0
-  length 1.0
-  amplitude 2.0
-  boundary rigid
-  damping 8.0
-  obstacle_sdf "baffle 0.38 0.0 0.38 0.55 0.05; baffle 0.62 0.45 0.62 1.0 0.05"
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.433
+  coupling_strength 1.148
 
-microphone MicUpstream
-  target Duct
-  x 0.18
-  y 0.50
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.293
+  z 0.0
+  nx 6
+  ny 6
+  width 1.611
+  height 1.611
+  mass 0.158
+  stiffness 2535.0
+  damping 0.118
+  gravity -9.81
+  contact_radius 0.036
+  self_collision on
+
+world_entity Anvil
+  world Arena
+  kind cad_anvil
+  x -0.162
+  y 1.690
+  z -0.122
+  radius 0.354
+  height 0.294
+  resolution 6
+
+world_entity BaseFlange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.10
+  z 0.0
+  width 1.873
+  height 0.15
+  depth 1.45
+  resolution 6
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.734
+  height 0.28
+  depth 0.9
+  mass 0.318
+  stiffness 4636.1
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.230
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.205
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 3
+  amplitude 0.067
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.929
+  y 0.30
+  z -1.929
+  nx 16
+  ny 16
+  width 3.859
+  depth 3.859
+  sound_speed 344.3
+
+microphone Mic
+  target AirField
+  x 0.443
+  y 0.679
   sample_rate 44100
 
-microphone MicDownstream
-  target Duct
-  x 0.84
-  y 0.50
-  sample_rate 44100
-
-ask duct_energy = Duct.energy
-ask up_rms = MicUpstream.rms_pressure
-ask down_rms = MicDownstream.rms_pressure
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

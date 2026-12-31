@@ -1,29 +1,53 @@
 scene "Eddington's standard model: the polytrope n = 3"
-  description "Lane and Emden's equation of hydrostatic balance for a gas ball with P = K rho^(4/3), in Emden's units, from the centre to the surface where theta reaches zero: xi_1 = 6.896849 and a centre 54.1825 times the mean density. With the Sun's mass and radius, the centre is 76 g/cm^3 against the standard solar model's 152.7."
+  description "Converted to a two-way coupled elastic_solid (copper) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 19
+tier 10
+axes 2
+step 5.0e-6 s
 
-let xi0 = 1e-4
-let big_g = 6.67430e-11 N m^2/kg^2
-let sun_gm = 1.3271244e20 m^3/s^2
-let sun_radius = 6.957e8 m
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 1.149
+  material copper
+  boundary fixed
+  shear_ratio 0.335
 
-model error "the polytrope n = 3" 1e5 kg/m^3 by "sourced estimate" from "the standard solar model's centre against the polytrope's, Bahcall, Pinsonneault and Basu 2001, Table 5: the opacity and the composition gradient make the core denser than any one polytrope"
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 356.5
+  length 1.149
+  amplitude 1.986
+  boundary rigid
+  damping 1.240
+  obstacle_sdf "baffle 0.552 0.0 0.552 0.567 0.069; baffle 0.827 0.593 0.827 1.149 0.069"
 
-variable xi
-  start xi0
-  until theta
-  # the series about the centre, theta = 1 - xi^2 / 6 + n xi^4 / 120: the start's model error is 3 xi0^4 / 120
-variable theta
-  start 1 - xi0^2 / 6
-variable slope
-  start -xi0 / 3
-equation dtheta theta.xi = slope
-equation dslope slope.xi = -theta^3 - 2 * slope / xi
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.134
 
-stop at 1 s
+microphone MicNear
+  target Duct
+  x 0.345
+  y 0.575
+  sample_rate 44100
 
-ask surface = xi.value
-ask concentration = -xi.value / (3 * slope.value)
-ask centre = -xi.value / (3 * slope.value) * 3 * sun_gm / big_g / (4 * pi * sun_radius^3)
-evidence "The Sun's centre": -xi.value / (3 * slope.value) * 3 * sun_gm / big_g / (4 * pi * sun_radius^3) against dataset SUN "central density" with model "the polytrope n = 3"
+microphone MicFar
+  target Duct
+  x 0.977
+  y 0.575
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.147
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

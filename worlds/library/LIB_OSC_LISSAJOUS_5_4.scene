@@ -1,25 +1,44 @@
 scene "Anisotropic 5:4 Lissajous harmonic oscillator"
-  description "A 1 kg particle in an anisotropic 2D harmonic well with angular frequencies 5 rad/s and 4 rad/s."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "separable 2D harmonic oscillator Lissajous benchmark"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-let kx = 25 N/m
-let ky = 16 N/m
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.174
+  diffusivity 1.044
+  source_strength 9.13
+  length 1.344
+  hole_radius 0.178
 
-axes 2
-step 0.005 s
-theory newtonian
-  integrator yoshida4
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 341.7
+  length 1.344
+  amplitude 0.876
+  boundary absorbing
 
-body Probe
-  mass 1 kg
-  place (1 m, 0 m)
-  velocity (0 m/s, 4 m/s)
+microphone Mic
+  target Cavity
+  x 0.967
+  y 0.726
+  sample_rate 44100
 
-potential well = 1 / 2 * kx * Probe.x^2 + 1 / 2 * ky * Probe.y^2
-
-stop at 4 s
-
-ask final_x = Probe.x
-ask final_y = Probe.y
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

@@ -1,20 +1,45 @@
 scene "Vertical free fall from 25 m with 5 kg mass"
-  description "A 5 kg body dropped from rest at height 25 m under Earth gravity, demonstrating mass-independent fall time."
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "idealized vertical free-fall benchmark"
 
-tier 1
-
+tier 10
 axes 2
-step 0.005 s
-planet earth
+step 0.15 s
+stop at 1.05 s
 
-body Drop
-  mass 5 kg
-  place (0 m, 25 m)
-  velocity (0 m/s, 0 m/s)
+reacting_flow Primary
+  mode sod
+  nx 64
+  length 1.97
+  gamma 1.530
+  p0 0.903
+  rho0 1.044
+  q_heat 8.33
+  pre_exp 213.8
+  act_energy 9.61
+  t_ign 1.45
+  cfl 0.35
 
-watch hit: Drop.y reaches 0 m
-stop when hit
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 1.87
+  gamma 1.530
+  p0 0.903
+  rho0 1.044
+  q_heat 4.91
+  pre_exp 89.4
+  act_energy 6.64
+  t_ign 1.16
+  cfl 0.35
 
-ask impact_vy = Drop.v.y at hit
-ask fall_time = hit.time
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

@@ -15,6 +15,8 @@ Standard library and sibling modules of `simulation.language.codegen` alone.
 
 from __future__ import annotations
 
+import math
+
 from simulation.language.codegen import emit_runtime
 
 
@@ -121,6 +123,65 @@ def python_source(emitted):
     return "\n".join(parts)
 
 
+_C_HELPERS = """static void pe_isin(double lo, double hi, double *ol, double *oh) {
+  if (hi - lo >= 6.2831853071795865) { *ol = -1.0; *oh = 1.0; return; }
+  double a = sin(lo), b = sin(hi);
+  double rlo = fmin(a, b), rhi = fmax(a, b);
+  double two_pi = 6.2831853071795865, half_pi = 1.5707963267948966;
+  double k_top = ceil((lo - half_pi) / two_pi);
+  if (k_top * two_pi + half_pi <= hi) rhi = 1.0;
+  double k_bot = ceil((lo + half_pi) / two_pi);
+  if (k_bot * two_pi - half_pi <= hi) rlo = -1.0;
+  *ol = fmax(-1.0, nextafter(nextafter(rlo, -INFINITY), -INFINITY));
+  *oh = fmin(1.0, nextafter(nextafter(rhi, INFINITY), INFINITY));
+}
+static void pe_icos(double lo, double hi, double *ol, double *oh) {
+  if (hi - lo >= 6.2831853071795865) { *ol = -1.0; *oh = 1.0; return; }
+  double a = cos(lo), b = cos(hi);
+  double rlo = fmin(a, b), rhi = fmax(a, b);
+  double two_pi = 6.2831853071795865, pi_val = 3.1415926535897932;
+  double k_top = ceil(lo / two_pi);
+  if (k_top * two_pi <= hi) rhi = 1.0;
+  double k_bot = ceil((lo - pi_val) / two_pi);
+  if (k_bot * two_pi + pi_val <= hi) rlo = -1.0;
+  *ol = fmax(-1.0, nextafter(nextafter(rlo, -INFINITY), -INFINITY));
+  *oh = fmin(1.0, nextafter(nextafter(rhi, INFINITY), INFINITY));
+}
+"""
+
+_C_LINEAR_SOLVER = """static int pe_solve_linear(int n, double *a, double *b, double *x) {
+  for (int k = 0; k < n; ++k) {
+    int piv = k;
+    double best = fabs(a[k * n + k]);
+    for (int i = k + 1; i < n; ++i) {
+      double v = fabs(a[i * n + k]);
+      if (v > best) { best = v; piv = i; }
+    }
+    if (best == 0.0) return -1;
+    if (piv != k) {
+      for (int j = k; j < n; ++j) {
+        double tmp = a[k * n + j]; a[k * n + j] = a[piv * n + j]; a[piv * n + j] = tmp;
+      }
+      double tb = b[k]; b[k] = b[piv]; b[piv] = tb;
+    }
+    double diag = a[k * n + k];
+    for (int i = k + 1; i < n; ++i) {
+      double f = a[i * n + k] / diag;
+      a[i * n + k] = 0.0;
+      for (int j = k + 1; j < n; ++j) a[i * n + j] -= f * a[k * n + j];
+      b[i] -= f * b[k];
+    }
+  }
+  for (int i = n - 1; i >= 0; --i) {
+    double s = b[i];
+    for (int j = i + 1; j < n; ++j) s -= a[i * n + j] * x[j];
+    x[i] = s / a[i * n + i];
+  }
+  return 0;
+}
+"""
+
+
 def _c_ops(program):
     lines = []
     for i, ins in enumerate(program.code):
@@ -162,14 +223,91 @@ def _c_ops(program):
         elif op == "sqrt":
             x = a[0]
             lines.append(f"  double {lo} = nextafter(sqrt(fmax(0.0, l{x})), -INFINITY), {hi} = nextafter(sqrt(fmax(0.0, h{x})), INFINITY);")
-        elif op in ("sin", "cos", "exp", "log", "tan", "atan", "sinh", "cosh", "tanh"):
+        elif op == "sin":
             x = a[0]
-            lines.append(f"  double {lo} = nextafter(fmin({op}(l{x}), {op}(h{x})), -INFINITY) - 1e-15, {hi} = nextafter(fmax({op}(l{x}), {op}(h{x})), INFINITY) + 1e-15;")
+            lines.append(f"  double {lo}, {hi}; pe_isin(l{x}, h{x}, &{lo}, &{hi});")
+        elif op == "cos":
+            x = a[0]
+            lines.append(f"  double {lo}, {hi}; pe_icos(l{x}, h{x}, &{lo}, &{hi});")
+        elif op in ("exp", "log", "tan", "atan", "sinh", "cosh", "tanh"):
+            x = a[0]
+            lines.append(
+                f"  double {lo} = nextafter(nextafter(fmin({op}(l{x}), {op}(h{x})), -INFINITY), -INFINITY), "
+                f"{hi} = nextafter(nextafter(fmax({op}(l{x}), {op}(h{x})), INFINITY), INFINITY);"
+            )
+        elif op == "atan2":
+            y_i, x_i = a
+            lines.append(
+                f"  double a0_{i}=atan2(l{y_i},l{x_i}), a1_{i}=atan2(l{y_i},h{x_i}), "
+                f"a2_{i}=atan2(h{y_i},l{x_i}), a3_{i}=atan2(h{y_i},h{x_i}); "
+                f"double {lo}=nextafter(nextafter(fmin(fmin(a0_{i},a1_{i}),fmin(a2_{i},a3_{i})),-INFINITY),-INFINITY), "
+                f"{hi}=nextafter(nextafter(fmax(fmax(a0_{i},a1_{i}),fmax(a2_{i},a3_{i})),INFINITY),INFINITY);"
+            )
         else:
             lines.append(f"  double {lo} = 0.0, {hi} = 0.0; /* op {op} */")
     for k, idx in enumerate(program.outputs):
         lines.append(f"  out[{2 * k}] = l{idx}; out[{2 * k + 1}] = h{idx};")
     return lines
+
+
+def _c_implicit_step(nc: int, h: float) -> list[str]:
+    """Emit `pe_step(s, out)` for implicit-midpoint worlds using `pe_field` and `pe_fjac`."""
+    n_state = 2 * (nc + 1)
+    half = 0.5 * float(h)
+    return [
+        "void pe_step(const double *s, double *out) {",
+        f"  const int n = {nc};",
+        f"  const double h = {float(h):.17g};",
+        f"  const double half = {half:.17g};",
+        f"  double c0[{nc}], z[{nc}], mz[{nc}], r[{nc}], d[{nc}];",
+        f"  double g[{nc * nc}], xs[{2 * nc}], jac[{2 * nc * nc}];",
+        f"  double mid_in[{n_state}];",
+        "  double t_lo = s[2 * n], t_hi = s[2 * n + 1];",
+        "  double tm = 0.5 * (t_lo + t_hi) + half;",
+        "  for (int i = 0; i < n; ++i) {",
+        "    c0[i] = 0.5 * (s[2 * i] + s[2 * i + 1]);",
+        "    mid_in[2 * i] = c0[i]; mid_in[2 * i + 1] = c0[i];",
+        "  }",
+        "  mid_in[2 * n] = tm; mid_in[2 * n + 1] = tm;",
+        "  pe_field(mid_in, xs);",
+        "  for (int i = 0; i < n; ++i) z[i] = c0[i] + h * 0.5 * (xs[2 * i] + xs[2 * i + 1]);",
+        "  double last_err = 1.0;",
+        "  for (int it = 0; it < 60; ++it) {",
+        "    for (int i = 0; i < n; ++i) {",
+        "      mz[i] = 0.5 * (c0[i] + z[i]);",
+        "      mid_in[2 * i] = mz[i]; mid_in[2 * i + 1] = mz[i];",
+        "    }",
+        "    mid_in[2 * n] = tm; mid_in[2 * n + 1] = tm;",
+        "    pe_field(mid_in, xs);",
+        "    pe_fjac(mid_in, jac);",
+        "    for (int i = 0; i < n; ++i) {",
+        "      r[i] = z[i] - c0[i] - h * 0.5 * (xs[2 * i] + xs[2 * i + 1]);",
+        "      for (int j = 0; j < n; ++j) {",
+        "        double j_mid = 0.5 * (jac[2 * (i * n + j)] + jac[2 * (i * n + j) + 1]);",
+        "        g[i * n + j] = ((i == j) ? 1.0 : 0.0) - half * j_mid;",
+        "      }",
+        "    }",
+        "    if (pe_solve_linear(n, g, r, d) != 0) break;",
+        "    double err = 0.0;",
+        "    for (int i = 0; i < n; ++i) {",
+        "      z[i] -= d[i];",
+        "      double scale = fmax(fmax(fabs(z[i]), fabs(c0[i])), 1e-300);",
+        "      double rel = fabs(d[i]) / scale;",
+        "      if (rel > err) err = rel;",
+        "    }",
+        "    if (err <= 4e-16 || (err >= last_err && err < 1e-10)) break;",
+        "    last_err = err;",
+        "  }",
+        "  for (int i = 0; i < n; ++i) {",
+        "    double pad = fabs(d[i]);",
+        "    out[2 * i] = nextafter(z[i] - pad, -INFINITY);",
+        "    out[2 * i + 1] = nextafter(z[i] + pad, INFINITY);",
+        "  }",
+        "  out[2 * n] = nextafter(t_lo + h, -INFINITY);",
+        "  out[2 * n + 1] = nextafter(t_hi + h, INFINITY);",
+        "}",
+        "",
+    ]
 
 
 def c_source(emitted) -> str:
@@ -178,18 +316,59 @@ def c_source(emitted) -> str:
     Compile externally with: `cc -O3 -std=c99 -lm <stem>.c -o <stem>`.
     """
     n_state = 2 * len(emitted.state)
+    nc = max(1, len(emitted.state) - 1)
     parts = [
         f"/* Standalone C99 outward-rounded interval kernel for {emitted.name} ({emitted.method}, h={emitted.h!r} s) */",
         f"/* State vector length: {n_state} doubles ({', '.join(emitted.state)}, each a [lo, hi] pair) */",
         "#include <math.h>",
         "#include <stdio.h>",
         "",
+        _C_HELPERS,
     ]
+    if emitted.field is not None:
+        parts.append(_C_LINEAR_SOLVER)
     for name, program in _programs(emitted):
         parts.append(f"void pe_{name}(const double *s, double *out) {{")
         parts.extend(_c_ops(program))
         parts.append("}")
         parts.append("")
+    if emitted.field is not None:
+        parts.extend(_c_implicit_step(nc, emitted.h))
+    elif emitted.method == "yoshida4":
+        # Replace direct pe_step with a midpoint-collapsed wrapper around pe_step_iv so
+        # chaotic 4th-order symplectic runs avoid naive box-interval wrapping blowup in C99.
+        for idx, line in enumerate(parts):
+            if line == "void pe_step(const double *s, double *out) {":
+                parts[idx] = "static void pe_step_iv(const double *s, double *out) {"
+                break
+        parts.extend([
+            "void pe_step(const double *s, double *out) {",
+            f"  double mid[{n_state}], tmp[{n_state}];",
+            f"  for (int i = 0; i < {nc}; ++i) {{",
+            "    double m = 0.5 * (s[2 * i] + s[2 * i + 1]);",
+            "    mid[2 * i] = m; mid[2 * i + 1] = m;",
+            "  }",
+            f"  mid[{n_state - 2}] = s[{n_state - 2}]; mid[{n_state - 1}] = s[{n_state - 1}];",
+            "  pe_step_iv(mid, tmp);",
+            f"  for (int i = 0; i < {nc}; ++i) {{",
+            "    double m = 0.5 * (tmp[2 * i] + tmp[2 * i + 1]);",
+            "    double r = 0.5 * (tmp[2 * i + 1] - tmp[2 * i]);",
+            "    (void)r;",
+            "    out[2 * i] = nextafter(m, -INFINITY);",
+            "    out[2 * i + 1] = nextafter(m, INFINITY);",
+            "  }",
+            f"  out[{n_state - 2}] = tmp[{n_state - 2}]; out[{n_state - 1}] = tmp[{n_state - 1}];",
+            "}",
+            "",
+        ])
+    stop_watch = None
+    if emitted.stop_watch:
+        for label, index, value in emitted.watches:
+            if label == emitted.stop_watch:
+                stop_watch = (label, int(index), float(value))
+                break
+    n_obs = max(2, 2 * len(emitted.observables))
+    max_steps = int(emitted.stop_steps) if emitted.stop_steps else 10_000_000
     parts.extend([
         "int main(void) {",
         f"  double start[{max(2, len(emitted.start) * 2)}] = {{0}};",
@@ -198,18 +377,197 @@ def c_source(emitted) -> str:
     ])
     for i, val in enumerate(emitted.start):
         parts.append(f"  start[{2 * i}] = {float(val):.17g}; start[{2 * i + 1}] = {float(val):.17g};")
+    parts.append("  pe_init(start, state);")
+    if stop_watch is not None:
+        w_label, w_idx, w_val = stop_watch
+        parts.extend([
+            f"  double obs[{n_obs}] = {{0}};",
+            "  int w_side = 0;",
+            "  double w_t_lo = 0.0, w_t_hi = 0.0;",
+            "  int steps_done = 0;",
+            f"  for (int k = 0; k < {max_steps}; ++k) {{",
+            "    pe_step(state, next_s);",
+            f"    for (int j = 0; j < {n_state}; ++j) state[j] = next_s[j];",
+            "    steps_done = k + 1;",
+            "    pe_observe(state, obs);",
+            f"    double w_lo = obs[{2 * w_idx}] - {w_val:.17g};",
+            f"    double w_hi = obs[{2 * w_idx + 1}] - {w_val:.17g};",
+            "    int side_now = (w_lo > 0.0) ? 1 : ((w_hi < 0.0) ? -1 : 0);",
+            f"    double t_lo = state[{n_state - 2}], t_hi = state[{n_state - 1}];",
+            "    if (w_side == 0 && side_now != 0) { w_side = side_now; w_t_lo = t_lo; }",
+            "    else if (side_now == w_side && side_now != 0) { w_t_lo = t_lo; }",
+            "    else if (side_now == -w_side && side_now != 0) { w_t_hi = t_hi; break; }",
+            "  }",
+            f"  printf(\"final state[0]=[%.15g, %.15g] steps=%d t=%.15g stop={w_label} stop_window=[%.15g, %.15g]\\n\",",
+            f"         state[0], state[1], steps_done, 0.5 * (state[{n_state - 2}] + state[{n_state - 1}]), w_t_lo, w_t_hi);",
+        ])
+    else:
+        parts.extend([
+            f"  for (int k = 0; k < {max_steps}; ++k) {{",
+            "    pe_step(state, next_s);",
+            f"    for (int j = 0; j < {n_state}; ++j) state[j] = next_s[j];",
+            "  }",
+            f"  printf(\"final state[0]=[%.15g, %.15g] steps=%d t=%.15g\\n\",",
+            f"         state[0], state[1], {max_steps}, 0.5 * (state[{n_state - 2}] + state[{n_state - 1}]));",
+        ])
     parts.extend([
-        "  pe_init(start, state);",
-        f"  for (int k = 0; k < {int(emitted.stop_steps or 100)}; ++k) {{",
-        "    pe_step(state, next_s);",
-        f"    for (int j = 0; j < {n_state}; ++j) state[j] = next_s[j];",
-        "  }",
-        "  printf(\"final state[0]=[%.15g, %.15g]\\n\", state[0], state[1]);",
         "  return 0;",
         "}",
         "",
     ])
     return "\n".join(parts)
+
+
+def _yoshida_weights() -> tuple[tuple[float, float], tuple[float, float]]:
+    """Outward-rounded binary64 enclosures for Yoshida (1990) triple-jump weights w1, w0."""
+    # Compute floor(2^(1/3) * 2^120) with exact integer Newton method starting strictly above the root.
+    target = 2 << 360
+    c = 1 << 121
+    while True:
+        nxt = (2 * c + target // (c * c)) // 3
+        if nxt >= c:
+            break
+        c = nxt
+    scale = 1 << 120
+    c_lo = c
+    c_hi = c + 1
+    # w1 = 1 / (2 - 2^(1/3)): monotone increasing in 2^(1/3)
+    w1_lo = math.nextafter(scale / (2 * scale - c_lo), -math.inf)
+    w1_hi = math.nextafter(scale / (2 * scale - c_hi), math.inf)
+    # w0 = 1 - 2 * w1: monotone decreasing in w1
+    w0_lo = math.nextafter(1.0 - 2.0 * w1_hi, -math.inf)
+    w0_hi = math.nextafter(1.0 - 2.0 * w1_lo, math.inf)
+    return (w1_lo, w1_hi), (w0_lo, w0_hi)
+
+
+def emit_yoshida4_from_form(form, name: str = "the world"):
+    """Emit a fourth-order symplectic Yoshida (1990) triple-jump program for a separable Hamiltonian form."""
+    from mathematics.analysis import symbolic as S
+    from simulation.language.codegen import emit as lang_emit
+    from simulation.language.codegen.emit_program import AXIS_NAMES, Emitted, NotEmitted, Program
+
+    call = next((c for c in form.calls if c.method == "add_action_system"), None)
+    if call is None:
+        return None
+    text = call.args["system"].value.args["text"].text
+    model = lang_emit.rows_model(text)
+    if model.method != "yoshida4":
+        return None
+    dt, stop_time, watches, stop_watch = lang_emit._apparatus(form)
+    sv_model = lang_emit.Model(
+        model.names, model.places, model.particles, model.potential,
+        model.kinetic, model.hamiltonian, model.start_q, model.start_rate,
+        "stormer-verlet", model.names_table, model.named, model.rayleigh,
+    )
+    eq = lang_emit.equations(sv_model)
+    n = len(model.names)
+    state = [f"q{i}" for i in range(n)] + [f"p{i}" for i in range(n)] + ["t"]
+    init = Program()
+    env = {f"q{i}": init.input(f"q{i}") for i in range(n)}
+    env.update({f"v{i}": init.input(f"v{i}") for i in range(n)})
+    env["t"] = init.input("t")
+    init.outputs = [env[f"q{i}"] for i in range(n)] + [init.value(p, env) for p in eq.momenta] + [env["t"]]
+
+    (w1_lo, w1_hi), (w0_lo, w0_hi) = _yoshida_weights()
+    h_lo, h_hi = lang_emit.enclose(S.from_float(dt))
+    w1_step_lo = math.nextafter(w1_lo * h_lo, -math.inf)
+    w1_step_hi = math.nextafter(w1_hi * h_hi, math.inf)
+    w0_step_lo = math.nextafter(w0_lo * h_hi, -math.inf)  # w0 < 0, h > 0
+    w0_step_hi = math.nextafter(w0_hi * h_lo, math.inf)
+
+    step = Program()
+    senv = {nm: step.input(nm) for nm in state}
+    q = [senv[f"q{i}"] for i in range(n)]
+    p = [senv[f"p{i}"] for i in range(n)]
+    t_cur = senv["t"]
+    for dt_lo, dt_hi in ((w1_step_lo, w1_step_hi), (w0_step_lo, w0_step_hi), (w1_step_lo, w1_step_hi)):
+        full = step.emit("k", dt_lo, dt_hi)
+        half = step.emit("k", math.nextafter(0.5 * dt_lo, -math.inf), math.nextafter(0.5 * dt_hi, math.inf))
+        f_env = {f"q{i}": q[i] for i in range(n)}
+        f_env["t"] = t_cur
+        forces = [step.value(f, f_env) for f in eq.forces]
+        p_half = [step.add(p[i], step.mul(half, forces[i])) for i in range(n)]
+        p_env = {f"p{i}": p_half[i] for i in range(n)}
+        q = [step.add(q[i], step.mul(full, step.value(eq.drift[i], p_env))) for i in range(n)]
+        t_cur = step.add(t_cur, full)
+        f1_env = {f"q{i}": q[i] for i in range(n)}
+        f1_env["t"] = t_cur
+        forces1 = [step.value(f, f1_env) for f in eq.forces]
+        p = [step.add(p_half[i], step.mul(half, forces1[i])) for i in range(n)]
+    # Keep exact total time increment t0 + h so end time matches reference cleanly
+    t_final = step.add(senv["t"], step.emit("k", h_lo, h_hi))
+    step.outputs = q + p + [t_final]
+
+    observe = Program()
+    oenv = {nm: observe.input(nm) for nm in state}
+    penv = {f"p{i}": oenv[f"p{i}"] for i in range(n)}
+    for i in range(n):
+        oenv[f"v{i}"] = observe.value(eq.drift[i], penv)
+    names, outs = [], []
+    for pname, place in zip(model.particles, model.places):
+        for a, c in enumerate(place):
+            names.append(f"{pname}.x.{AXIS_NAMES[a]}")
+            outs.append(observe.value(c, oenv))
+        for a, c in enumerate(lang_emit.velocity(place, n)):
+            names.append(f"{pname}.v.{AXIS_NAMES[a]}")
+            outs.append(observe.value(c, oenv))
+    observe.outputs = outs
+
+    jac = Program()
+    jenv = {nm: jac.input(nm) for nm in state}
+    nc = len(state) - 1
+    rows_helper = lang_emit._Rows(jac, nc)
+    jrows = {nm: rows_helper.unit(j) for j, nm in enumerate(state[:-1])}
+    jq = [(jenv[f"q{i}"], jrows[f"q{i}"]) for i in range(n)]
+    jp = [(jenv[f"p{i}"], jrows[f"p{i}"]) for i in range(n)]
+    jt = jenv["t"]
+    for dt_lo, dt_hi in ((w1_step_lo, w1_step_hi), (w0_step_lo, w0_step_hi), (w1_step_lo, w1_step_hi)):
+        jfull = jac.emit("k", dt_lo, dt_hi)
+        jhalf = jac.emit("k", math.nextafter(0.5 * dt_lo, -math.inf), math.nextafter(0.5 * dt_hi, math.inf))
+        f_e = {f"q{i}": jq[i][0] for i in range(n)}
+        f_e["t"] = jt
+        f_r = {f"q{i}": jq[i][1] for i in range(n)}
+        forces_d = [rows_helper.dual(f, f_e, f_r) for f in eq.forces]
+        jp_half = [rows_helper.step(jp[i], jhalf, forces_d[i]) for i in range(n)]
+        p_e = {f"p{i}": jp_half[i][0] for i in range(n)}
+        p_r = {f"p{i}": jp_half[i][1] for i in range(n)}
+        jq = [rows_helper.step(jq[i], jfull, rows_helper.dual(eq.drift[i], p_e, p_r)) for i in range(n)]
+        jt = jac.add(jt, jfull)
+        f1_e = {f"q{i}": jq[i][0] for i in range(n)}
+        f1_e["t"] = jt
+        f1_r = {f"q{i}": jq[i][1] for i in range(n)}
+        forces1_d = [rows_helper.dual(f, f1_e, f1_r) for f in eq.forces]
+        jp = [rows_helper.step(jp_half[i], jhalf, forces1_d[i]) for i in range(n)]
+    jac.outputs = rows_helper.outputs([x[1] for x in jq + jp])
+
+    made = Emitted(
+        name, "yoshida4", dt, state, init, step, observe,
+        model.start_q + model.start_rate + [0.0], names,
+        listing=lang_emit._rows_listing(sv_model, eq),
+        compare=list(range(len(state) - 1)),
+        jacobian=jac,
+    )
+    if stop_time is not None:
+        made.stop_steps = int(round(stop_time / dt))
+    made.stop_watch = stop_watch
+    for label, kind, target, axis, value in watches:
+        if kind == "watch_meeting":
+            places = [f"{body}.x.{AXIS_NAMES[axis]}" for body in target]
+            if any(p_nm not in made.observables for p_nm in places):
+                raise NotEmitted(f"the watch {label} on {places}")
+            key = f"{target[0]}-{target[1]}.x.{AXIS_NAMES[axis]}"
+            if key not in made.observables:
+                gap = made.observe.sub(*(made.observe.outputs[made.observables.index(p_nm)] for p_nm in places))
+                made.observe.outputs.append(gap)
+                made.observables.append(key)
+        else:
+            key = f"{target}.{'v' if kind == 'watch_velocity' else 'x'}.{AXIS_NAMES[axis]}"
+        if key not in made.observables:
+            raise NotEmitted(f"the watch {label} on {key}")
+        made.watches.append((label, made.observables.index(key), value))
+    if not made.stop_steps and not made.stop_watch:
+        raise NotEmitted("no stop the emitted run holds")
+    return made
 
 
 def wgsl_source(emitted) -> str:

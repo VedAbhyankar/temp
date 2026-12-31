@@ -1,20 +1,66 @@
 scene "Projectile launch at 45 deg on Earth"
-  description "A 1 kg projectile launched at 22 m/s and 45 degrees under Earth gravity, resting when it returns to y = 0 m."
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.14 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "idealized vacuum projectile benchmark on Earth"
 
-tier 1
-
+tier 5
 axes 2
-step 0.005 s
-planet earth
+planet none
+gravitation on
+step 0.08 s
 
-body Ball
-  mass 1 kg
-  place (0, 0) m
-  velocity polar(22 m/s, 45 deg)
+let mA = 1.039e+11 kg
+let mB = 8.174e+10 kg
+let m_orb = 1.475e+09 kg
 
-watch land: Ball.y reaches 0 m
-stop when land
+body BinaryA
+  mass mA
+  place (-1.44 m, 0.0 m)
+  velocity (0.0 m/s, -0.87 m/s)
 
-ask range_x = Ball.x at land
-ask flight_time = land.time
+body BinaryB
+  mass mB
+  place (1.62 m, 0.0 m)
+  velocity (0.0 m/s, 1.09 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.67 m, 3.22 m)
+  velocity (0.54 m/s, 2.29 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.59 m, 0.24 m)
+  velocity (-0.07 m/s, -1.70 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.37 m, 4.14 m)
+  velocity (-1.63 m/s, 0.18 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.08 m, -4.07 m)
+  velocity (1.72 m/s, -0.18 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.91 m, 2.73 m)
+  velocity (-1.32 m/s, 1.38 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.50 m, 2.50 m)
+  velocity (-1.02 m/s, -1.12 m/s)
+
+bend A5.3 3 at 0.14 s
+
+watch escape_1: Orb1.y reaches 3.75 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

@@ -1,0 +1,74 @@
+scene "3D unstructured FVM with hyperelastic contact FEM"
+  description "Exercises all three unstructured body-fitted 3D finite-volume CFD modes (incompressible, compressible, and diffusion) alongside P2 Neo-Hookean hyperelasticity and Signorini-Coulomb frictional contact FEM."
+  no_evidence "first-principles unstructured 3D FVM and nonlinear P2 FEM multi-interaction benchmark"
+
+tier 10
+axes 3
+step 0.02 s
+stop at 0.50 s
+
+unstructured_cfd_3d FlowIncomp
+  mode incompressible
+  geometry perforated_channel
+  nx 4
+  ny 3
+  nz 3
+  length 2.0
+  viscosity 0.15
+  inflow_speed 0.5
+  steps 20
+
+unstructured_cfd_3d FlowComp
+  mode compressible
+  geometry duct
+  nx 4
+  ny 2
+  nz 2
+  length 2.0
+  inflow_speed 0.4
+  steps 20
+  cfl 0.4
+
+unstructured_cfd_3d HeatDiff
+  mode diffusion
+  geometry sphere
+  nx 4
+  ny 3
+  nz 3
+  length 1.5
+  viscosity 0.2
+  steps 20
+
+nonlinear_fem3d HyperBlock
+  model neohookean
+  nx 2
+  ny 1
+  nz 1
+  length 1.0
+  width 0.5
+  height 0.5
+  young_modulus 1.0e6
+  poisson 0.35
+  stretch 1.15
+  load_steps 4
+  solver cholesky
+
+nonlinear_fem3d ContactBlock
+  model contact
+  nx 1
+  ny 1
+  nz 1
+  length 1.0
+  width 1.0
+  height 1.0
+  young_modulus 1.0e5
+  poisson 0.0
+  friction 0.3
+  solver auto
+
+ask incomp_speed = FlowIncomp.max_speed
+ask comp_pressure = FlowComp.peak_pressure
+ask diff_closure = HeatDiff.closure_error
+ask hyper_stress = HyperBlock.peak_stress
+ask contact_gap = ContactBlock.min_gap
+ask contact_force = ContactBlock.contact_force

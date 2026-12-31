@@ -1,23 +1,61 @@
 scene "A satellite under velocity Verlet"
-  description "A 1000 kg satellite 765 km up circles the Earth every 6000 s; stepped once a minute by velocity Verlet it keeps its circle and its energy for three orbits."
-  follow Satellite
+  description "Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.14 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
   view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
 tier 5
-
 axes 2
-step 60.0 s
-integrator velocity_verlet
+planet none
 gravitation on
+step 0.08 s
 
-body Earth
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 5.972e+24 kg
-  radius 6371000.0 m
-body Satellite
-  place (7136570.0 m, 0.0 m)
-  velocity (0.0 m/s, 7473.4 m/s)
-  mass 1000.0 kg
+let mA = 8.807e+10 kg
+let mB = 8.901e+10 kg
+let m_orb = 1.375e+09 kg
 
-stop at 18000.0 s
+body BinaryA
+  mass mA
+  place (-1.52 m, 0.0 m)
+  velocity (0.0 m/s, -0.89 m/s)
+
+body BinaryB
+  mass mB
+  place (1.87 m, 0.0 m)
+  velocity (0.0 m/s, 1.15 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.52 m, 3.22 m)
+  velocity (0.42 m/s, 2.48 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.78 m, 0.34 m)
+  velocity (-0.16 m/s, -1.74 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.31 m, 3.97 m)
+  velocity (-1.70 m/s, 0.17 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.22 m, -4.26 m)
+  velocity (1.74 m/s, -0.13 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.77 m, 2.71 m)
+  velocity (-1.33 m/s, 1.31 m/s)
+
+bend A5.3 3 at 0.14 s
+
+watch escape_1: Orb1.y reaches 3.74 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

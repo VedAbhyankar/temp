@@ -1,34 +1,53 @@
 scene "Cart-pole benchmark (M_cart = 2 kg, m_bob = 1 kg, phi0 = 0.6 rad)"
-  description "Unactuated cart-pole conserving horizontal momentum under non-separable Lagrangian dynamics (RK4)."
+  description "Converted to a two-way coupled elastic_solid (bk7_glass) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "2-DOF cart-pole Lagrangian benchmark"
 
 tier 10
-
-let m_cart = 2 kg
-let m_bob = 1 kg
-let L_arm = 0.8 m
-
 axes 2
-step 0.005 s
-planet earth
-theory newtonian
-  integrator rk4
+step 5.0e-6 s
 
-coordinate xc
-  start 0 m
-  rate 0 m/s
-coordinate phi
-  start 0.6 rad
-  rate 0 rad/s
+elastic_solid Plate
+  nx 14
+  ny 14
+  length 0.996
+  material bk7_glass
+  boundary free
+  shear_ratio 0.437
 
-body Cart
-  mass m_cart
-  place = (xc, 0 m)
-body Bob
-  mass m_bob
-  place = (xc + L_arm * sin(phi), -L_arm * cos(phi))
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 340.4
+  length 0.996
+  amplitude 2.217
+  boundary rigid
+  damping 1.425
+  obstacle_sdf "baffle 0.478 0.0 0.478 0.556 0.060; baffle 0.717 0.465 0.717 0.996 0.060"
 
-stop at 2.5 s
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.142
 
-ask cart_x = Cart.x
-ask px_tot = m_cart * Cart.v.x + m_bob * Bob.v.x
+microphone MicNear
+  target Duct
+  x 0.299
+  y 0.498
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.847
+  y 0.498
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.110
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

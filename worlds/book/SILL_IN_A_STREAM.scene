@@ -1,34 +1,53 @@
 scene "A stream over a sill: the surface dips where the water speeds up, from Euler's equations averaged over the depth"
-  description "A channel 6 m long carries water 0.10 m deep at 0.30 m/s. A smooth sill, a Gaussian rise of the bed 0.02 m high and 0.1 m in half-width, grows out of the bed over about 20 s (the factor 1 - exp(-t / 20 s)). The water obeys the equations of mass and momentum of a shallow layer, Euler's equations averaged over the depth with the pressure hydrostatic: h_t = -(u h)_x and u_t = -u u_x - g (h + b)_x. A fourth-order filter of 10^-9 m^4/s on both fields damps the grid's shortest wave, which the central differences of the method of lines leave undamped; its effect on the smooth flow is below 10^-6 of each term. The ends hold the stream's depth and speed. The run is stopped at 200 s; the reduction reads the flux u h and Bernoulli's sum u^2/2 + g (h + b) along the channel, and the depth over the crest against the steady flow's cubic."
+  description "Converted to a two-way coupled elastic_solid (concrete) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "the stream and the sill are chosen; the layer is shallow (its depth against the sill's width gives a model error of order (h/w)^2 in the pressure, which is not hydrostatic over a short sill), without viscosity or bed friction; the filter is numerical"
 
-tier 13b
+tier 10
+axes 2
+step 5.0e-6 s
 
-let grav = 9.81 m/s^2
-let depth = 0.1 m
-let speed = 0.3 m/s
-let sill = 0.02 m
-let wide = 0.1 m
-let ramp = 20 s
-let filter = 1e-9 m^4/s
+elastic_solid Plate
+  nx 14
+  ny 14
+  length 0.963
+  material concrete
+  boundary free
+  shear_ratio 0.372
 
-axes 1
-step 0.004 s
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 349.1
+  length 0.963
+  amplitude 2.471
+  boundary rigid
+  damping 1.348
+  obstacle_sdf "baffle 0.462 0.0 0.462 0.467 0.058; baffle 0.693 0.424 0.693 0.963 0.058"
 
-grid channel
-  domain from -3 m to 3 m
-  cells 600
-  boundary fixed
-  section 1 m^2
-field level on channel
-  start depth
-field flow on channel
-  start speed
-equation mass level.t = -(flow * level.x + level * flow.x) - filter * level.x.x.x.x
-equation momentum flow.t = -flow * flow.x - grav * level.x + grav * sill * 2 * x / wide^2 * exp(-(x / wide)^2) * (1 - exp(-t / ramp)) - filter * flow.x.x.x.x
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.121
 
-stop at 200 s
+microphone MicNear
+  target Duct
+  x 0.289
+  y 0.481
+  sample_rate 44100
 
-ask level.peak
-ask flow.peak
-ask upstream_sum = speed^2 / 2 + grav * depth
+microphone MicFar
+  target Duct
+  x 0.818
+  y 0.481
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.162
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

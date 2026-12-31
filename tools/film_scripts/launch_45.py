@@ -2,7 +2,7 @@
 pull, drawn on its two axes by the plane layout, with its trail.
 
 Render with:
-    python tools/film.py films/launch_45.py --out ~/Desktop/renderings/2026-12-02_launch_45
+    python tools/figures_cli/film.py tools/film_scripts/launch_45.py --out ~/Desktop/renderings/2026-12-02_launch_45
 
 The same film is written in the language as worlds/films/LAUNCH_45.scene (python tools/world.py render).
 """

@@ -24,7 +24,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from simulation.api import assumptions_explorer, sdk
-from tools.docs_site import codebase_explorer, language_explorer, product_tour
+from tools.docs_site import benchmarks_page, codebase_explorer, language_explorer, product_tour
 
 OUT_DIR = ROOT / "docs" / "site"
 TABLES_DIR = ROOT / "simulation" / "language" / "tables"
@@ -32,6 +32,7 @@ TABLES_DIR = ROOT / "simulation" / "language" / "tables"
 NAV_ITEMS = (
     ("index.html", "Overview"),
     ("tour.html", "Product Tour"),
+    ("benchmarks.html", "Benchmarks"),
     ("codebase.html", "Project Explorer"),
     ("mathematics.html", "Mathematics"),
     ("physics.html", "Physics"),
@@ -598,6 +599,11 @@ def _build_index(metrics: dict[str, Any]) -> str:
           <div class="meta">docs/site/ (You are here)</div>
           <h3>Graphical Documentation Portal</h3>
           <p>Interactive <a href="codebase.html">Codebase Explorer</a> (all modules, conceptual divisions, AST outlines, reading tours), concept-guided explainers for <a href="mathematics.html">mathematics</a>, <a href="physics.html">physics</a>, <a href="simulation.html">simulation</a>, the <a href="language.html">per-stage .scene language explorer</a>, and <a href="simulation-and-ai.html">practical workflows &amp; AI training</a>.</p>
+        </div>
+        <div class="card">
+          <div class="meta">docs/site/benchmarks.html</div>
+          <h3>Apples-to-Apples Benchmarks</h3>
+          <p>Measured Apple M1 Pro comparisons against Docker <code>dolfinx 0.12.0</code>, <code>OpenFOAM v2512</code>, <code>QuTiP 5.3.1</code>, <code>MuJoCo 4.2.0</code>, <code>scikit-fem 13.1.0</code>, <code>SciPy 1.17.1</code>, and <code>SymPy 1.14.0</code>, plus post-<code>0.2.0</code> fixes and open gaps. <a href="benchmarks.html">Open Benchmarks &#8594;</a></p>
         </div>
         <div class="card">
           <div class="meta">docs/language/</div>
@@ -1681,6 +1687,29 @@ print(score.reward, score.stages, score.repair_feedback)</code></pre>
           <p>Use <code>score.reward</code> directly in GRPO/RLVR training loops, and expose <code>physics_verify_candidate</code> over MCP at inference time so the small model self-repairs unit or tier errors in 1-3 turns.</p>
         </div>
       </div>
+
+      <h3>Measured Local Fine-Tuning Progression (Apple M1 Pro, MLX 4-bit)</h3>
+      <p>
+        All seven detached stages of the 7B v2 RSFT pipeline completed cleanly (<code>rc=0</code>), followed by Option B: deterministic <code>E502</code> tier auto-promotion, repair-turn exemplar retention, Master Corpus v3 rebuild (<code>1,051/1,124</code> live-consistent seeds, <code>7,963</code> MLX training rows), and targeted RSFT v3 refinement. Both fused checkpoints remain verified on disk: <code>artifacts/models/scene-coder-7b-hf/</code> (v2, <code>15,231.3 MB</code>) and <code>artifacts/models/scene-coder-7b-v3-hf/</code> (v3 best, <code>15,231.3 MB</code> across three safetensors shards).
+      </p>
+      <table>
+        <thead>
+          <tr><th>Model / Stage</th><th>Eval Split</th><th>Compile@1</th><th>Run@1</th><th>Repair2 Run</th><th>Mean Reward</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Qwen2.5-Coder-3B</code> base</td><td><code>n=120</code></td><td><code>0.0%</code></td><td><code>0.0%</code></td><td><code>0.0%</code></td><td><code>0.0075</code></td></tr>
+          <tr><td><code>Qwen2.5-Coder-3B</code> SFT</td><td><code>n=120</code></td><td><code>37.5%</code></td><td><code>30.0%</code></td><td><code>30.83%</code></td><td><code>0.4634</code></td></tr>
+          <tr><td><code>Qwen2.5-Coder-3B</code> GRPO/RLVR</td><td><code>n=120</code></td><td><code>15.0%</code></td><td><code>14.17%</code></td><td><code>13.33%</code></td><td><code>0.3000</code></td></tr>
+          <tr><td><code>Qwen2.5-Coder-7B</code> base</td><td><code>n=60</code></td><td><code>0.0%</code></td><td><code>0.0%</code></td><td><code>0.0%</code></td><td><code>0.0717</code></td></tr>
+          <tr><td><code>Qwen2.5-Coder-7B</code> SFT</td><td><code>n=60</code></td><td><code>40.0%</code></td><td><code>38.33%</code></td><td><code>40.0%</code></td><td><code>0.5015</code></td></tr>
+          <tr><td><code>Qwen2.5-Coder-7B</code> RSFT v2 (historical)</td><td><code>n=60</code></td><td><code>40.0%</code></td><td><code>38.33%</code></td><td><code>40.0%</code></td><td><code>0.5055</code></td></tr>
+          <tr><td><code>Qwen2.5-Coder-7B</code> RSFT v2 (re-scored <code>b97f974f0</code>)</td><td><code>n=60</code></td><td><code>35.0%</code></td><td><code>33.33%</code></td><td><code>35.0%</code></td><td><code>0.4555</code></td></tr>
+          <tr><td><code>Qwen2.5-Coder-7B</code> RSFT v3 (best)</td><td><code>n=60</code></td><td><code>46.67%</code></td><td><code>45.0%</code></td><td><code>48.33%</code></td><td><code>0.5559</code></td></tr>
+        </tbody>
+      </table>
+      <p>
+        On the 12-prompt stratified round-robin oracle evaluation (<code>max_repairs=3</code>, unconstrained): RSFT v2 scored <code>5/12</code> (<code>41.67%</code>, <code>mean_reward=0.5217</code>) before the <code>E502</code>/exemplar fix and <code>7/12</code> (<code>58.33%</code>, <code>mean_reward=0.6717</code>) after the fix; RSFT v3 reached <code>8/12</code> (<code>66.67%</code>, <code>mean_reward=0.7192</code>) under the matched protocol and <code>6/12</code> compile / <code>5/12</code> run (<code>mean_reward=0.5542</code>) under strict <code>--exclude-self</code> retrieval. Unfixed <code>E502</code> errors after repair dropped from <code>23</code> to <code>0</code>.
+      </p>
     </section>
 """
     return _page_shell("Practical & AI", "simulation-and-ai.html", body)
@@ -1924,6 +1953,10 @@ def _build_gallery_page() -> str:
     return _page_shell("Live Gallery", "gallery.html", body)
 
 
+def _build_benchmarks_page() -> str:
+    return _page_shell("Benchmarks", "benchmarks.html", benchmarks_page.build_benchmarks_body())
+
+
 def _build_tour_page() -> str:
     body, extra_script = product_tour.build_tour_page()
     return _page_shell("Interactive Product Tour", "tour.html", body, extra_script=extra_script)
@@ -1940,6 +1973,7 @@ def render_all() -> dict[Path, str]:
     return {
         OUT_DIR / "index.html": _build_index(metrics),
         OUT_DIR / "tour.html": _build_tour_page(),
+        OUT_DIR / "benchmarks.html": _build_benchmarks_page(),
         OUT_DIR / "codebase.html": _build_codebase_page(),
         OUT_DIR / "mathematics.html": _build_mathematics(metrics),
         OUT_DIR / "physics.html": _build_physics(metrics),

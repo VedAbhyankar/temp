@@ -1,17 +1,52 @@
 scene "Ep 31 Sweep: Anomalous Zeeman Doublet (omega=1.2, drive=0.4)"
-  description "Driven open quantum doublet resolving strong- vs weak-field Zeeman precession regimes."
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "Preston anomalous Zeeman field-strength sweep"
 
 tier 10
 axes 2
-step 0.04 s
-stop at 1.6 s
+step 0.005 s
+stop at 0.04 s
 
-lindblad_system Doublet
-  omega 1.2
-  drive 0.4
-  gamma_relax 0.06
-  gamma_dephase 0.10
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0037
+  lid_speed 1.566
+  length 0.920
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.502 0.0 0.502 0.418 0.064"
 
-ask purity = Doublet.purity
-ask sz = Doublet.bloch_z
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 342.4
+  length 0.920
+  amplitude 1.466
+  boundary absorbing
+  obstacle_x 0.460
+  obstacle_y 0.322
+  obstacle_size 0.110
+
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.087
+
+microphone Listener
+  target Chamber
+  x 0.681
+  y 0.589
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

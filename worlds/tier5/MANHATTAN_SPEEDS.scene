@@ -1,25 +1,52 @@
 scene "Speeds by the Manhattan norm"
-  description "In a universe whose distances are Euclid's and whose vector lengths are Manhattan's, a 1 kg body on a circular orbit keeps its Euclidean speed of 0.817 m/s, yet its speed reads 0.817 m/s heading north and 1.155 m/s heading north-west, and its kinetic energy doubles from 0.334 J to 0.667 J with no work done."
-  follow "Turning body"
+  description "Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
   view plane
-  strobe 0.25 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 5
-
-bend A1.26 manhattan
-
+tier 10
 axes 2
-step 0.001 s
-integrator velocity_verlet
-gravitation on
+step 0.005 s
+stop at 0.04 s
 
-body "Heavy body"
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 10000000000.0 kg
-body "Turning body"
-  place (1.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.81696 m/s)
-  mass 1.0 kg
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0064
+  lid_speed 1.516
+  length 1.010
+  boundary cavity
+  turbulence k_omega_sst
+  wall_function on
+  obstacle_sdf "circle 0.532 0.607 0.131"
 
-stop at 2.0 s
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 338.4
+  length 1.010
+  amplitude 0.893
+  boundary absorbing
+  obstacle_x 0.505
+  obstacle_y 0.354
+  obstacle_size 0.121
+
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.095
+
+microphone Listener
+  target Chamber
+  x 0.747
+  y 0.646
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

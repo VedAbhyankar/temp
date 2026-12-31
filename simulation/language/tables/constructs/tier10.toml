@@ -371,13 +371,15 @@ slots.material = { type = "text", required = false, assumption = "A0.40" }
 slots.obstacle_sdf = { type = "text", required = false, assumption = "A10.37" }
 slots.obstacle_stl = { type = "text", required = false, assumption = "A10.37" }
 slots.smagorinsky_cs = { type = "number", required = false, default = "0.0", assumption = "A10.37" }
+slots.turbulence = { type = "word: laminar | smagorinsky_les | k_epsilon | k_omega_sst", required = false, default = "laminar", assumption = "A10.37", words = { laminar = { tier = "10", assumption = "A10.37", engine = "laminar" }, smagorinsky_les = { tier = "10", assumption = "A10.37", engine = "smagorinsky_les" }, k_epsilon = { tier = "10", assumption = "A10.37", engine = "k_epsilon" }, k_omega_sst = { tier = "10", assumption = "A10.37", engine = "k_omega_sst" } } }
+slots.wall_function = { type = "switch", required = false, default = "on", assumption = "A10.37" }
 phase = 3
 once = false
 tier = "10"
 assumption = "A10.37"
 declares = "field"
 calls = [
-  { method = "add_fluid_box", args = { name = "name", nx = "nx", ny = "ny", viscosity = "viscosity", lid_speed = "lid_speed", length = "length", boundary = "boundary", material = "material", obstacle_sdf = "obstacle_sdf", obstacle_stl = "obstacle_stl", smagorinsky_cs = "smagorinsky_cs" } },
+  { method = "add_fluid_box", args = { name = "name", nx = "nx", ny = "ny", viscosity = "viscosity", lid_speed = "lid_speed", length = "length", boundary = "boundary", material = "material", obstacle_sdf = "obstacle_sdf", obstacle_stl = "obstacle_stl", smagorinsky_cs = "smagorinsky_cs", turbulence = "turbulence", wall_function = "wall_function" } },
 ]
 example = "fluid_box Cavity\n  nx 20\n  ny 20\n  viscosity 0.01\n  lid_speed 1.0"
 
@@ -709,3 +711,296 @@ calls = [
   { method = "add_coupling", args = { name = "name", source = "source", target = "target", mode = "mode", strength = "strength", limit_name = "limit_name", model_error = "model_error" } },
 ]
 example = "couple VibroAcoustic\n  source Slab\n  target Room\n  mode two_way\n  strength 0.05"
+
+[[construct]]
+word = "mesh_world"
+forms = ["mesh_world <name>"]
+slots.name = { type = "text", required = true }
+slots.kind = { type = "word: cloth3d | tet3d | tri2d | tesseract4d", required = false, default = "cloth3d", assumption = "A10.38", words = { cloth3d = { tier = "10", assumption = "A10.38", engine = "cloth3d" }, tet3d = { tier = "10", assumption = "A10.38", engine = "tet3d" }, tri2d = { tier = "10", assumption = "A10.38", engine = "tri2d" }, tesseract4d = { tier = "10", assumption = "A10.38", engine = "tesseract4d" } } }
+slots.nx = { type = "count", required = false, default = "10", assumption = "A10.38" }
+slots.ny = { type = "count", required = false, default = "10", assumption = "A10.38" }
+slots.nz = { type = "count", required = false, default = "2", assumption = "A10.38" }
+slots.stiffness = { type = "number", required = false, default = "6000.0", assumption = "A10.38" }
+slots.damping = { type = "number", required = false, default = "0.15", assumption = "A10.38" }
+slots.gravity = { type = "number", required = false, default = "-9.81", assumption = "A10.38" }
+slots.restitution = { type = "number", required = false, default = "0.45", assumption = "A10.38" }
+slots.friction = { type = "number", required = false, default = "0.35", assumption = "A10.38" }
+slots.obstacle_sphere_radius = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
+slots.omega_xw = { type = "number", required = false, default = "0.85", assumption = "A10.38" }
+slots.omega_yz = { type = "number", required = false, default = "0.55", assumption = "A10.38" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.38"
+declares = "field"
+calls = [
+  { method = "add_mesh_world", args = { name = "name", kind = "kind", nx = "nx", ny = "ny", nz = "nz", stiffness = "stiffness", damping = "damping", gravity = "gravity", restitution = "restitution", friction = "friction", obstacle_sphere_radius = "obstacle_sphere_radius", omega_xw = "omega_xw", omega_yz = "omega_yz" } },
+]
+example = "mesh_world Drape\n  kind cloth3d\n  nx 12\n  ny 12\n  stiffness 6500.0\n  damping 0.3"
+
+[[construct]]
+word = "unified_world"
+forms = ["unified_world <name>"]
+slots.name = { type = "text", required = true }
+slots.substeps = { type = "count", required = false, default = "2", assumption = "A10.38" }
+slots.iterations = { type = "count", required = false, default = "3", assumption = "A10.38" }
+slots.kernel_sigma = { type = "number", required = false, default = "0.35", assumption = "A10.33" }
+slots.impulse_to_pressure = { type = "number", required = false, default = "320.0", assumption = "A10.33" }
+slots.velocity_to_pressure = { type = "number", required = false, default = "120.0", assumption = "A10.33" }
+slots.pressure_to_force = { type = "number", required = false, default = "0.00015", assumption = "A10.33" }
+slots.coupling_strength = { type = "number", required = false, default = "1.0", assumption = "A10.33" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.38"
+declares = "field"
+calls = [
+  { method = "add_unified_world", args = { name = "name", substeps = "substeps", iterations = "iterations", kernel_sigma = "kernel_sigma", impulse_to_pressure = "impulse_to_pressure", velocity_to_pressure = "velocity_to_pressure", pressure_to_force = "pressure_to_force", coupling_strength = "coupling_strength" } },
+]
+example = "unified_world Arena\n  substeps 2\n  iterations 3"
+
+[[construct]]
+word = "world_entity"
+forms = ["world_entity <name>"]
+slots.name = { type = "text", required = true }
+slots.world = { type = "text", required = true, assumption = "A10.38" }
+slots.kind = { type = "word: cloth | tet | cad_flange | cad_anvil | sculpted_ridge | mesh_file | lattice | acoustic", required = true, assumption = "A10.38", words = { cloth = { tier = "10", assumption = "A10.38", engine = "cloth" }, tet = { tier = "10", assumption = "A10.38", engine = "tet" }, cad_flange = { tier = "10", assumption = "A10.38", engine = "cad_flange" }, cad_anvil = { tier = "10", assumption = "A10.38", engine = "cad_anvil" }, sculpted_ridge = { tier = "10", assumption = "A10.38", engine = "sculpted_ridge" }, mesh_file = { tier = "10", assumption = "A10.38", engine = "mesh_file" }, lattice = { tier = "10", assumption = "A10.38", engine = "lattice" }, acoustic = { tier = "10", assumption = "A10.38", engine = "acoustic" } } }
+slots.mesh_file = { type = "text", required = false, assumption = "A10.38" }
+slots.x = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
+slots.y = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
+slots.z = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
+slots.nx = { type = "count", required = false, default = "7", assumption = "A10.38" }
+slots.ny = { type = "count", required = false, default = "7", assumption = "A10.38" }
+slots.nz = { type = "count", required = false, default = "2", assumption = "A10.38" }
+slots.width = { type = "number", required = false, default = "1.6", assumption = "A10.38" }
+slots.height = { type = "number", required = false, default = "1.6", assumption = "A10.38" }
+slots.depth = { type = "number", required = false, default = "1.0", assumption = "A10.38" }
+slots.size = { type = "number", required = false, default = "0.0", assumption = "A10.38" }
+slots.radius = { type = "number", required = false, default = "0.35", assumption = "A10.38" }
+slots.mass = { type = "number", required = false, default = "0.18", assumption = "A10.38" }
+slots.stiffness = { type = "number", required = false, default = "2800.0", assumption = "A10.38" }
+slots.damping = { type = "number", required = false, default = "0.15", assumption = "A10.38" }
+slots.gravity = { type = "number", required = false, default = "-9.81", assumption = "A10.38" }
+slots.contact_radius = { type = "number", required = false, default = "0.03", assumption = "A10.38" }
+slots.restitution = { type = "number", required = false, default = "0.12", assumption = "A10.38" }
+slots.friction = { type = "number", required = false, default = "0.45", assumption = "A10.38" }
+slots.sound_speed = { type = "scalar m/s", required = false, default = "343.0", assumption = "A10.38" }
+slots.spacing = { type = "number", required = false, default = "0.22", assumption = "A10.38" }
+slots.amplitude = { type = "number", required = false, default = "0.05", assumption = "A10.38" }
+slots.mode = { type = "count", required = false, default = "2", assumption = "A10.38" }
+slots.sculpt_strength = { type = "number", required = false, default = "0.18", assumption = "A10.38" }
+slots.resolution = { type = "count", required = false, default = "8", assumption = "A10.38" }
+slots.self_collision = { type = "switch", required = false, default = "on", assumption = "A10.38" }
+slots.pin_ends = { type = "switch", required = false, default = "on", assumption = "A10.38" }
+phase = 4
+once = false
+tier = "10"
+assumption = "A10.38"
+declares = "field"
+semantics = """
+Registers an entity inside a `unified_world`. Cloth and tet entities accept no obstacle-list arguments so global BVH contact discovery remains strictly blind. `kind mesh_file` loads an external `.stl`, `.obj`, `.glb`, `.gltf`, or `.step` surface mesh from the `mesh_file` path slot as a static rigid obstacle in `CADSolidEntity`. `pin_ends off` releases a `tet` body so it falls and deforms under `gravity`.
+"""
+calls = [
+  { method = "add_world_entity", args = { name = "name", world = "world", kind = "kind", mesh_file = "mesh_file", x = "x", y = "y", z = "z", nx = "nx", ny = "ny", nz = "nz", width = "width", height = "height", depth = "depth", size = "size", radius = "radius", mass = "mass", stiffness = "stiffness", damping = "damping", gravity = "gravity", contact_radius = "contact_radius", restitution = "restitution", friction = "friction", sound_speed = "sound_speed", spacing = "spacing", amplitude = "amplitude", mode = "mode", sculpt_strength = "sculpt_strength", resolution = "resolution", self_collision = "self_collision", pin_ends = "pin_ends" } },
+]
+example = "world_entity Drape\n  world Arena\n  kind cloth\n  y 2.55\n  nx 7\n  ny 7"
+
+[[construct]]
+word = "reacting_flow"
+forms = ["reacting_flow <name>"]
+slots.name = { type = "text", required = true }
+slots.mode = { type = "word: sod | znd | blast2d", required = false, default = "sod", assumption = "A10.37", words = { sod = { tier = "10", assumption = "A10.37", engine = "sod" }, znd = { tier = "10", assumption = "A10.37", engine = "znd" }, blast2d = { tier = "10", assumption = "A10.37", engine = "blast2d" } } }
+slots.nx = { type = "count", required = false, default = "160", assumption = "A10.37" }
+slots.ny = { type = "count", required = false, default = "24", assumption = "A10.37" }
+slots.length = { type = "scalar m", required = false, default = "1.0", assumption = "A10.37" }
+slots.gamma = { type = "number", required = false, default = "1.4", assumption = "A10.37" }
+slots.q_heat = { type = "number", required = false, default = "10.0", assumption = "A10.37" }
+slots.heat_release = { type = "number", required = false, default = "-1.0", assumption = "A10.37" }
+slots.pre_exp = { type = "number", required = false, default = "250.0", assumption = "A10.37" }
+slots.act_energy = { type = "number", required = false, default = "12.0", assumption = "A10.37" }
+slots.activation_energy = { type = "number", required = false, default = "-1.0", assumption = "A10.37" }
+slots.t_ign = { type = "number", required = false, default = "1.5", assumption = "A10.37" }
+slots.p0 = { type = "number", required = false, default = "1.0", assumption = "A10.37" }
+slots.rho0 = { type = "number", required = false, default = "1.0", assumption = "A10.37" }
+slots.cfl = { type = "number", required = false, default = "0.35", assumption = "A10.37" }
+slots.viscous = { type = "switch", required = false, default = "off", assumption = "A10.37" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.37"
+declares = "field"
+calls = [
+  { method = "add_reacting_flow", args = { name = "name", mode = "mode", nx = "nx", ny = "ny", length = "length", gamma = "gamma", q_heat = "q_heat", heat_release = "heat_release", pre_exp = "pre_exp", act_energy = "act_energy", activation_energy = "activation_energy", t_ign = "t_ign", p0 = "p0", rho0 = "rho0", cfl = "cfl", viscous = "viscous" } },
+]
+example = "reacting_flow Detonation\n  mode znd\n  nx 160\n  length 20.0\n  q_heat 10.0"
+
+[[construct]]
+word = "adaptive_fem3d"
+forms = ["adaptive_fem3d <name>"]
+slots.name = { type = "text", required = true }
+slots.geometry = { type = "word: cad_flange | box", required = false, default = "cad_flange", assumption = "A10.37", words = { cad_flange = { tier = "10", assumption = "A10.37", engine = "cad_flange" }, box = { tier = "10", assumption = "A10.37", engine = "box" } } }
+slots.subdivisions = { type = "count", required = false, default = "4", assumption = "A10.37" }
+slots.refine_passes = { type = "count", required = false, default = "1", assumption = "A10.37" }
+slots.fraction = { type = "number", required = false, default = "0.18", assumption = "A10.37" }
+slots.diffusivity = { type = "number", required = false, default = "1.0", assumption = "A10.37" }
+slots.source_strength = { type = "number", required = false, default = "10.0", assumption = "A10.37" }
+slots.length = { type = "scalar m", required = false, default = "1.0", assumption = "A10.37" }
+slots.hole_radius = { type = "number", required = false, default = "0.22", assumption = "A10.37" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.37"
+declares = "field"
+calls = [
+  { method = "add_adaptive_fem3d", args = { name = "name", geometry = "geometry", subdivisions = "subdivisions", refine_passes = "refine_passes", fraction = "fraction", diffusivity = "diffusivity", source_strength = "source_strength", length = "length", hole_radius = "hole_radius" } },
+]
+example = "adaptive_fem3d Flange\n  geometry cad_flange\n  subdivisions 4\n  refine_passes 1"
+
+[[construct]]
+word = "fluid_box_3d"
+forms = ["fluid_box_3d <name>"]
+slots.name = { type = "text", required = true }
+slots.nx = { type = "count", required = false, default = "12", assumption = "A10.37" }
+slots.ny = { type = "count", required = false, default = "8", assumption = "A10.37" }
+slots.nz = { type = "count", required = false, default = "8", assumption = "A10.37" }
+slots.length = { type = "scalar m", required = false, default = "1.5", assumption = "A10.37" }
+slots.viscosity = { type = "scalar m^2/s", required = false, default = "0.02", assumption = "A10.37" }
+slots.density = { type = "scalar kg/m^3", required = false, default = "1.0", assumption = "A10.37" }
+slots.turbulence = { type = "word: laminar | smagorinsky_les | k_omega_sst", required = false, default = "laminar", assumption = "A10.37", words = { laminar = { tier = "10", assumption = "A10.37", engine = "laminar" }, smagorinsky_les = { tier = "10", assumption = "A10.37", engine = "smagorinsky_les" }, k_omega_sst = { tier = "10", assumption = "A10.37", engine = "k_omega_sst" } } }
+slots.boundary = { type = "word: cavity | periodic | channel", required = false, default = "cavity", assumption = "A10.37", words = { cavity = { tier = "10", assumption = "A10.37", engine = "cavity" }, periodic = { tier = "10", assumption = "A10.37", engine = "periodic" }, channel = { tier = "10", assumption = "A10.37", engine = "channel" } } }
+slots.inflow_speed = { type = "scalar m/s", required = false, default = "1.0", assumption = "A10.37" }
+slots.obstacle = { type = "word: none | box | sphere", required = false, default = "none", assumption = "A10.37", words = { none = { tier = "10", assumption = "A10.37", engine = "none" }, box = { tier = "10", assumption = "A10.37", engine = "box" }, sphere = { tier = "10", assumption = "A10.37", engine = "sphere" } } }
+slots.steps = { type = "count", required = false, default = "0", assumption = "A10.37" }
+slots.step = { type = "scalar s", required = false, default = "0.0", assumption = "A10.37" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.37"
+declares = "field"
+calls = [
+  { method = "add_fluid_box_3d", args = { name = "name", nx = "nx", ny = "ny", nz = "nz", length = "length", viscosity = "viscosity", density = "density", turbulence = "turbulence", boundary = "boundary", inflow_speed = "inflow_speed", obstacle = "obstacle", steps = "steps", step = "step" } },
+]
+example = "fluid_box_3d Channel\n  nx 12\n  ny 8\n  nz 8\n  boundary channel\n  turbulence k_omega_sst\n  obstacle sphere"
+
+[[construct]]
+word = "reacting_flow_3d"
+forms = ["reacting_flow_3d <name>"]
+slots.name = { type = "text", required = true }
+slots.nx = { type = "count", required = false, default = "10", assumption = "A10.37" }
+slots.ny = { type = "count", required = false, default = "10", assumption = "A10.37" }
+slots.nz = { type = "count", required = false, default = "10", assumption = "A10.37" }
+slots.length = { type = "scalar m", required = false, default = "2.0", assumption = "A10.37" }
+slots.case = { type = "word: sod_3d | blast_3d", required = false, default = "blast_3d", assumption = "A10.37", words = { sod_3d = { tier = "10", assumption = "A10.37", engine = "sod_3d" }, blast_3d = { tier = "10", assumption = "A10.37", engine = "blast_3d" } } }
+slots.cfl = { type = "number", required = false, default = "0.35", assumption = "A10.37" }
+slots.steps = { type = "count", required = false, default = "0", assumption = "A10.37" }
+slots.heat_release = { type = "number", required = false, default = "6.0", assumption = "A10.37" }
+slots.activation_energy = { type = "number", required = false, default = "8.0", assumption = "A10.37" }
+slots.pre_exp = { type = "number", required = false, default = "40.0", assumption = "A10.37" }
+slots.gamma = { type = "number", required = false, default = "1.4", assumption = "A10.37" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.37"
+declares = "field"
+calls = [
+  { method = "add_reacting_flow_3d", args = { name = "name", nx = "nx", ny = "ny", nz = "nz", length = "length", case = "case", cfl = "cfl", steps = "steps", heat_release = "heat_release", activation_energy = "activation_energy", pre_exp = "pre_exp", gamma = "gamma" } },
+]
+example = "reacting_flow_3d Blast\n  nx 10\n  ny 10\n  nz 10\n  case blast_3d\n  heat_release 6.0"
+
+[[construct]]
+word = "elasticity_fem3d"
+forms = ["elasticity_fem3d <name>"]
+slots.name = { type = "text", required = true }
+slots.geometry = { type = "word: cube | cantilever | flange", required = false, default = "flange", assumption = "A10.37", words = { cube = { tier = "10", assumption = "A10.37", engine = "cube" }, cantilever = { tier = "10", assumption = "A10.37", engine = "cantilever" }, flange = { tier = "10", assumption = "A10.37", engine = "flange" } } }
+slots.nx = { type = "count", required = false, default = "10", assumption = "A10.37" }
+slots.ny = { type = "count", required = false, default = "5", assumption = "A10.37" }
+slots.nz = { type = "count", required = false, default = "2", assumption = "A10.37" }
+slots.length = { type = "scalar m", required = false, default = "4.0", assumption = "A10.37" }
+slots.width = { type = "scalar m", required = false, default = "2.0", assumption = "A10.37" }
+slots.height = { type = "scalar m", required = false, default = "0.5", assumption = "A10.37" }
+slots.hole_radius = { type = "scalar m", required = false, default = "0.35", assumption = "A10.37" }
+slots.young_modulus = { type = "scalar Pa", required = false, default = "2.1e11", assumption = "A10.37" }
+slots.poisson = { type = "number", required = false, default = "0.3", assumption = "A10.37" }
+slots.traction = { type = "scalar Pa", required = false, default = "1.0e7", assumption = "A10.37" }
+slots.solver = { type = "word: auto | pcg | cholesky | amg", required = false, default = "auto", assumption = "A10.37", words = { auto = { tier = "10", assumption = "A10.37", engine = "auto" }, pcg = { tier = "10", assumption = "A10.37", engine = "pcg" }, cholesky = { tier = "10", assumption = "A10.37", engine = "cholesky" }, amg = { tier = "10", assumption = "A10.37", engine = "amg" } } }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.37"
+declares = "field"
+calls = [
+  { method = "add_elasticity_fem3d", args = { name = "name", geometry = "geometry", nx = "nx", ny = "ny", nz = "nz", length = "length", width = "width", height = "height", hole_radius = "hole_radius", young_modulus = "young_modulus", poisson = "poisson", traction = "traction", solver = "solver" } },
+]
+example = "elasticity_fem3d Flange\n  geometry flange\n  nx 10\n  ny 5\n  nz 2\n  hole_radius 0.35"
+
+[[construct]]
+word = "nonlinear_fem3d"
+forms = ["nonlinear_fem3d <name>"]
+slots.name = { type = "text", required = true }
+slots.model = { type = "word: p2_elastic | neohookean | j2_plastic | contact", required = false, default = "neohookean", assumption = "A10.37", words = { p2_elastic = { tier = "10", assumption = "A10.37", engine = "p2_elastic" }, neohookean = { tier = "10", assumption = "A10.37", engine = "neohookean" }, j2_plastic = { tier = "10", assumption = "A10.37", engine = "j2_plastic" }, contact = { tier = "10", assumption = "A10.37", engine = "contact" } } }
+slots.nx = { type = "count", required = false, default = "4", assumption = "A10.37" }
+slots.ny = { type = "count", required = false, default = "2", assumption = "A10.37" }
+slots.nz = { type = "count", required = false, default = "2", assumption = "A10.37" }
+slots.length = { type = "scalar m", required = false, default = "1.0", assumption = "A10.37" }
+slots.width = { type = "scalar m", required = false, default = "0.5", assumption = "A10.37" }
+slots.height = { type = "scalar m", required = false, default = "0.5", assumption = "A10.37" }
+slots.young_modulus = { type = "scalar Pa", required = false, default = "1.0e6", assumption = "A10.37" }
+slots.poisson = { type = "number", required = false, default = "0.3", assumption = "A10.37" }
+slots.yield_stress = { type = "scalar Pa", required = false, default = "2.5e8", assumption = "A10.37" }
+slots.hardening = { type = "scalar Pa", required = false, default = "2.0e10", assumption = "A10.37" }
+slots.traction = { type = "scalar Pa", required = false, default = "1.0e5", assumption = "A10.37" }
+slots.stretch = { type = "number", required = false, default = "1.15", assumption = "A10.37" }
+slots.friction = { type = "number", required = false, default = "0.3", assumption = "A10.37" }
+slots.load_steps = { type = "count", required = false, default = "5", assumption = "A10.37" }
+slots.solver = { type = "word: auto | pcg | cholesky | amg", required = false, default = "auto", assumption = "A10.37", words = { auto = { tier = "10", assumption = "A10.37", engine = "auto" }, pcg = { tier = "10", assumption = "A10.37", engine = "pcg" }, cholesky = { tier = "10", assumption = "A10.37", engine = "cholesky" }, amg = { tier = "10", assumption = "A10.37", engine = "amg" } } }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.37"
+declares = "field"
+calls = [
+  { method = "add_nonlinear_fem3d", args = { name = "name", model = "model", nx = "nx", ny = "ny", nz = "nz", length = "length", width = "width", height = "height", young_modulus = "young_modulus", poisson = "poisson", yield_stress = "yield_stress", hardening = "hardening", traction = "traction", stretch = "stretch", friction = "friction", load_steps = "load_steps", solver = "solver" } },
+]
+example = "nonlinear_fem3d Block\n  model contact\n  nx 2\n  ny 2\n  nz 2\n  friction 0.3"
+
+[[construct]]
+word = "unstructured_cfd_3d"
+forms = ["unstructured_cfd_3d <name>"]
+slots.name = { type = "text", required = true }
+slots.mode = { type = "word: diffusion | incompressible | compressible", required = false, default = "incompressible", assumption = "A10.37", words = { diffusion = { tier = "10", assumption = "A10.37", engine = "diffusion" }, incompressible = { tier = "10", assumption = "A10.37", engine = "incompressible" }, compressible = { tier = "10", assumption = "A10.37", engine = "compressible" } } }
+slots.geometry = { type = "word: duct | sphere | perforated_channel", required = false, default = "perforated_channel", assumption = "A10.37", words = { duct = { tier = "10", assumption = "A10.37", engine = "duct" }, sphere = { tier = "10", assumption = "A10.37", engine = "sphere" }, perforated_channel = { tier = "10", assumption = "A10.37", engine = "perforated_channel" } } }
+slots.nx = { type = "count", required = false, default = "5", assumption = "A10.37" }
+slots.ny = { type = "count", required = false, default = "3", assumption = "A10.37" }
+slots.nz = { type = "count", required = false, default = "3", assumption = "A10.37" }
+slots.length = { type = "scalar m", required = false, default = "2.0", assumption = "A10.37" }
+slots.viscosity = { type = "scalar m^2/s", required = false, default = "0.15", assumption = "A10.37" }
+slots.inflow_speed = { type = "scalar m/s", required = false, default = "0.5", assumption = "A10.37" }
+slots.steps = { type = "count", required = false, default = "20", assumption = "A10.37" }
+slots.cfl = { type = "number", required = false, default = "0.4", assumption = "A10.37" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.37"
+declares = "field"
+calls = [
+  { method = "add_unstructured_cfd_3d", args = { name = "name", mode = "mode", geometry = "geometry", nx = "nx", ny = "ny", nz = "nz", length = "length", viscosity = "viscosity", inflow_speed = "inflow_speed", steps = "steps", cfl = "cfl" } },
+]
+example = "unstructured_cfd_3d Channel\n  mode incompressible\n  geometry perforated_channel\n  nx 5\n  ny 3\n  nz 3"
+
+[[construct]]
+word = "gpu_compute"
+forms = ["gpu_compute <name>"]
+slots.name = { type = "text", required = true }
+slots.kind = { type = "word: acoustic_fdtd_3d | csr_spmv | fluid_mac_3d | path_tracer", required = false, default = "acoustic_fdtd_3d", assumption = "A10.37", words = { acoustic_fdtd_3d = { tier = "10", assumption = "A10.37", engine = "acoustic_fdtd_3d" }, csr_spmv = { tier = "10", assumption = "A10.37", engine = "csr_spmv" }, fluid_mac_3d = { tier = "10", assumption = "A10.37", engine = "fluid_mac_3d" }, path_tracer = { tier = "10", assumption = "A10.37", engine = "path_tracer" } } }
+slots.n = { type = "count", required = false, default = "16", assumption = "A10.37" }
+slots.steps = { type = "count", required = false, default = "12", assumption = "A10.37" }
+slots.spp = { type = "count", required = false, default = "8", assumption = "A10.37" }
+phase = 3
+once = false
+tier = "10"
+assumption = "A10.37"
+declares = "field"
+calls = [
+  { method = "add_gpu_compute", args = { name = "name", kind = "kind", n = "n", steps = "steps", spp = "spp" } },
+]
+example = "gpu_compute WaveGPU\n  kind acoustic_fdtd_3d\n  n 16\n  steps 12"

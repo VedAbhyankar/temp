@@ -1,22 +1,111 @@
 scene "Maxwell 3D FDTD (periodic, eps_r=2.25, omega_p=1.0)"
-  description "Yee staggered-grid 3D electromagnetic wave with eps_r=2.25, Drude plasma frequency 1.0, damping 0.2, and periodic boundaries."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown sculpted_ridge, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "general 3D Maxwell FDTD dispersive wave benchmark"
 
 tier 10
 axes 3
-step 0.03 s
-stop at 0.24 s
+step 0.02 s
+stop at 0.44 s
 
-maxwell_fdtd FieldEM
-  nx 8
-  ny 8
-  nz 8
-  length 1.0
-  eps_r 2.25
-  omega_p 1.0
-  gamma_d 0.2
-  boundary periodic
-  amplitude 1.0
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.323
+  coupling_strength 1.215
 
-ask em_energy = FieldEM.energy
-ask wave_speed = FieldEM.max_speed
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.304
+  z 0.0
+  nx 6
+  ny 6
+  width 1.569
+  height 1.569
+  mass 0.203
+  stiffness 2406.2
+  damping 0.112
+  gravity -9.81
+  contact_radius 0.044
+  self_collision on
+
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x -0.083
+  y 1.551
+  z -0.022
+  radius 0.448
+  sculpt_strength 0.237
+  contact_radius 0.02
+
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.12
+  z 0.0
+  width 1.956
+  height 0.16
+  depth 1.401
+  resolution 6
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.660
+  height 0.28
+  depth 0.9
+  mass 0.251
+  stiffness 4736.8
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.288
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.215
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 2
+  amplitude 0.057
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.812
+  y 0.30
+  z -1.812
+  nx 16
+  ny 16
+  width 3.624
+  depth 3.624
+  sound_speed 337.2
+
+microphone Mic
+  target AirField
+  x 0.476
+  y 0.364
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

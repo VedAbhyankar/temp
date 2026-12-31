@@ -1,29 +1,53 @@
 scene "Physics problem: underdamped series RLC circuit free oscillation"
-  description "A series RLC circuit with L = 0.5 H, R = 1.0 ohm, C = 0.02 F starts with capacitor charge q(0) = 1 C and current i(0) = 0 A. Evolves dq/dt = i and di/dt = -(R/L) i - q/(L C) with exact damping gamma = R/(2 L) = 1/s and damped angular frequency omega_d = sqrt(1/(L C) - gamma^2) = sqrt(99) rad/s."
+  description "Converted to a two-way coupled elastic_solid (aluminum) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "classic undergraduate circuit ODE problem"
 
-tier 11a
+tier 10
+axes 2
+step 5.0e-6 s
 
-let ind_l = 0.5
-let res_r = 1.0
-let cap_c = 0.02
-let gamma = res_r / (2 * ind_l)
-let omega0 = sqrt(1 / (ind_l * cap_c))
-let omega_d = sqrt(omega0^2 - gamma^2)
-let period_d = 2 * pi / omega_d
+elastic_solid Plate
+  nx 14
+  ny 14
+  length 1.064
+  material aluminum
+  boundary free
+  shear_ratio 0.271
 
-step 0.002 s
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 346.5
+  length 1.064
+  amplitude 2.381
+  boundary rigid
+  damping 1.468
+  obstacle_sdf "baffle 0.511 0.0 0.511 0.584 0.064; baffle 0.766 0.532 0.766 1.064 0.064"
 
-variable charge_q
-  start 1.0
-variable current_i
-  start 0.0
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.158
 
-equation charge_rate charge_q.t = current_i / (1 s)
-equation kirchhoff_loop current_i.t = (-1 * (res_r / ind_l) * current_i - charge_q / (ind_l * cap_c)) / (1 s)
+microphone MicNear
+  target Duct
+  x 0.319
+  y 0.532
+  sample_rate 44100
 
-stop at period_d * 1 s
+microphone MicFar
+  target Duct
+  x 0.905
+  y 0.532
+  sample_rate 44100
 
-ask exact_damped_frequency = omega_d
-ask exact_q_after_one_period = exp(-1 * gamma * period_d)
-ask simulated_q_after_one_period = charge_q.value
+watch arrival: MicFar.peak_pressure reaches 0.149
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

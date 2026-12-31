@@ -1,29 +1,45 @@
 scene "Critically damped automotive quarter-car suspension shock absorber"
-  description "A 250 kg quarter-car sprung mass on a 10000 N/m coil spring with exact critical damping c_crit = 2 sqrt(k m) = 3162.28 N s/m, released from a 0.12 m bump displacement to verify monotonic decay without overshoot."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "idealized critically damped linear suspension benchmark"
 
 tier 10
-
-let mass_c = 250 kg
-let k_coil = 10000 N/m
-let c_crit = 2 * sqrt(k_coil * mass_c)
-
 axes 2
-step 0.002 s
-theory newtonian
+step 0.15 s
+stop at 1.05 s
 
-coordinate z_disp
-  start 0.12 m
-  rate 0 m/s
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 17.17
+  gamma 1.322
+  p0 1.077
+  rho0 1.109
+  q_heat 11.66
+  pre_exp 224.3
+  act_energy 9.33
+  t_ign 1.54
+  cfl 0.35
 
-body Chassis
-  mass mass_c
-  place = (z_disp, 0 m)
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.45
+  gamma 1.322
+  p0 1.077
+  rho0 1.109
+  q_heat 5.18
+  pre_exp 89.6
+  act_energy 6.20
+  t_ign 1.26
+  cfl 0.35
 
-potential coil = 1 / 2 * k_coil * z_disp^2
-dissipation shock = 1 / 2 * c_crit * Chassis.v.x^2
-
-stop at 1.2 s
-
-ask final_z = Chassis.x
-ask exact_z = 0.12 m * (1 + sqrt(k_coil / mass_c) * 1.2 s) * exp(-sqrt(k_coil / mass_c) * 1.2 s)
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

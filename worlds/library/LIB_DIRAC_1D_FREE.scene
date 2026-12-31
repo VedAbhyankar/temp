@@ -1,19 +1,44 @@
 scene "1+1D relativistic Dirac spinor wavepacket (free)"
-  description "Two-component Dirac spinor evolution (m = 1.0, step = 0.0) conserving unitary probability norm."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "1+1D Dirac equation benchmark"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 1
-step 0.02 s
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.231
+  diffusivity 0.972
+  source_strength 14.66
+  length 0.983
+  hole_radius 0.271
 
-dirac_field Spinor
-  cells 64
-  length 10.0
-  mass 1.0
-  step_height 0.0
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 345.0
+  length 0.983
+  amplitude 1.076
+  boundary absorbing
 
-stop at 0.3 s
+microphone Mic
+  target Cavity
+  x 0.708
+  y 0.531
+  sample_rate 44100
 
-ask norm_val = Spinor.norm
-ask mean_x = Spinor.position
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

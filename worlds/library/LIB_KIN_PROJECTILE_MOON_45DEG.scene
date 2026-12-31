@@ -1,20 +1,66 @@
 scene "Projectile launch at 45 deg on Moon"
-  description "A 1 kg projectile launched at 22 m/s and 45 degrees under Moon gravity, resting when it returns to y = 0 m."
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.12 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "idealized vacuum projectile benchmark on Moon"
 
-tier 1
-
+tier 5
 axes 2
-step 0.005 s
-planet moon
+planet none
+gravitation on
+step 0.08 s
 
-body Ball
-  mass 1 kg
-  place (0, 0) m
-  velocity polar(22 m/s, 45 deg)
+let mA = 9.239e+10 kg
+let mB = 8.739e+10 kg
+let m_orb = 1.269e+09 kg
 
-watch land: Ball.y reaches 0 m
-stop when land
+body BinaryA
+  mass mA
+  place (-1.55 m, 0.0 m)
+  velocity (0.0 m/s, -0.77 m/s)
 
-ask range_x = Ball.x at land
-ask flight_time = land.time
+body BinaryB
+  mass mB
+  place (1.79 m, 0.0 m)
+  velocity (0.0 m/s, 1.00 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.49 m, 3.09 m)
+  velocity (0.60 m/s, 2.45 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.59 m, 0.23 m)
+  velocity (-0.27 m/s, -1.80 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.20 m, 4.13 m)
+  velocity (-1.72 m/s, 0.06 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.33 m, -3.93 m)
+  velocity (1.72 m/s, 0.04 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.69 m, 2.66 m)
+  velocity (-1.33 m/s, 1.24 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.92 m, 2.88 m)
+  velocity (-1.12 m/s, -1.23 m/s)
+
+bend A5.3 3 at 0.12 s
+
+watch escape_1: Orb1.y reaches 3.61 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

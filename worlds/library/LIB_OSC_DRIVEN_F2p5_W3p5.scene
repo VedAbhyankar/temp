@@ -1,28 +1,111 @@
 scene "Harmonically driven damped oscillator (F0 = 2.5 N, omega = 3.5 rad/s)"
-  description "A 1 kg damped oscillator (omega_0 = 3 rad/s) driven by F0 sin(omega t) demonstrating forced resonance response."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_anvil, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "forced damped oscillator resonance benchmark"
 
 tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-let F0 = 2.5 N
-let wd = 3.5 rad/s
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.336
+  coupling_strength 1.126
 
-axes 2
-step 0.005 s
-theory newtonian
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.433
+  z 0.0
+  nx 6
+  ny 6
+  width 1.524
+  height 1.524
+  mass 0.168
+  stiffness 2764.4
+  damping 0.138
+  gravity -9.81
+  contact_radius 0.038
+  self_collision on
 
-coordinate qx
-  start 0 m
-  rate 0 m/s
+world_entity Anvil
+  world Arena
+  kind cad_anvil
+  x -0.044
+  y 1.648
+  z 0.166
+  radius 0.289
+  height 0.341
+  resolution 6
 
-body Mass
-  mass 1 kg
-  place = (qx, 0 m)
+world_entity BaseFlange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.10
+  z 0.0
+  width 1.862
+  height 0.15
+  depth 1.45
+  resolution 6
 
-potential spring_drive = 1 / 2 * 9 N/m * qx^2 - F0 * sin(wd * t) * qx
-dissipation damp = 1 / 2 * 0.6 N s/m * Mass.v.x^2
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.704
+  height 0.28
+  depth 0.9
+  mass 0.296
+  stiffness 3715.7
+  damping 0.12
+  contact_radius 0.03
 
-stop at 5 s
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.238
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.206
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 2
+  amplitude 0.042
 
-ask final_x = Mass.x
-ask final_vx = Mass.v.x
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.949
+  y 0.30
+  z -1.949
+  nx 16
+  ny 16
+  width 3.897
+  depth 3.897
+  sound_speed 348.9
+
+microphone Mic
+  target AirField
+  x 0.351
+  y 0.618
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

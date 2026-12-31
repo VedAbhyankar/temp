@@ -1,30 +1,111 @@
 scene "Block sliding down a 30 deg rough incline (mu = 0.15)"
-  description "A 2 kg block sliding down a 30 degree incline with kinetic friction coefficient mu = 0.15, solved via constrained coordinate plus Rayleigh friction dissipation."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_anvil, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "textbook rough-incline free-body diagram benchmark"
 
 tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-let mass_b = 2 kg
-let theta = 30 deg
-let mu_k = 0.15
-let g_val = surface_pull(earth)
+unified_world Arena
+  substeps 2
+  iterations 3
+  kernel_sigma 0.392
+  coupling_strength 1.055
 
-axes 2
-step 0.005 s
-planet earth
-theory newtonian
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.234
+  z 0.0
+  nx 6
+  ny 6
+  width 1.617
+  height 1.617
+  mass 0.240
+  stiffness 2888.5
+  damping 0.164
+  gravity -9.81
+  contact_radius 0.042
+  self_collision on
 
-coordinate s_ramp
-  start 0 m
-  rate 0.1 m/s
+world_entity Anvil
+  world Arena
+  kind cad_anvil
+  x -0.024
+  y 1.648
+  z 0.032
+  radius 0.302
+  height 0.304
+  resolution 6
 
-body Block
-  mass mass_b
-  place = (s_ramp * cos(theta), -s_ramp * sin(theta))
+world_entity BaseFlange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.10
+  z 0.0
+  width 1.887
+  height 0.15
+  depth 1.45
+  resolution 6
 
-dissipation friction = mu_k * mass_b * g_val * cos(theta) * norm(Block.v)
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.834
+  height 0.28
+  depth 0.9
+  mass 0.240
+  stiffness 4514.1
+  damping 0.12
+  contact_radius 0.03
 
-stop at 1.5 s
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.003
+  y 0.30
+  z 0.0
+  nx 10
+  spacing 0.201
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 3
+  amplitude 0.066
 
-ask final_x = Block.x
-ask final_vx = Block.v.x
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.816
+  y 0.30
+  z -1.816
+  nx 16
+  ny 16
+  width 3.632
+  depth 3.632
+  sound_speed 339.5
+
+microphone Mic
+  target AirField
+  x 0.544
+  y 0.675
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

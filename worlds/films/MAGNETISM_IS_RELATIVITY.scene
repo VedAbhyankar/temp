@@ -1,71 +1,61 @@
 scene "Magnetism is relativity: the slow-light world"
-  description "A wire of ions at rest and electrons drifting at 20 km/s, neutral in the lab, and a negative muon flying beside it at the same speed. Light is slowed to 30 km/s, 1.5 times the drift, so gamma = 1.342 and the contraction is plain to see. No magnetic field is given: the muon moves only in the fields of the wire's 3208 charges, Heaviside's (Lienard and Wiechert's) for each. In the lab the wire is neutral and the pull is the magnetic part of the fields; in the muon's frame the ions crowd together, the electrons spread apart, and the same pull is electric."
+  description "Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.13 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "a what-if universe: light slowed to 30 km/s with Coulomb's law kept as ours; a lattice of point charges drawn to scale, not a real metal"
 
-tier 13b
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.08 s
 
-axes 3
-step 2e-12 s
+let mA = 1.170e+11 kg
+let mB = 6.942e+10 kg
+let m_orb = 1.064e+09 kg
 
-bend A13.25 30000 m/s
-field_formulation retarded
+body BinaryA
+  mass mA
+  place (-1.25 m, 0.0 m)
+  velocity (0.0 m/s, -0.78 m/s)
 
-lattice_wire "Wire"
-  charge 1.602176634e-19 C
-  spacing 1e-06 m
-  rings 401
-  around 4
-  radius 4e-07 m
-  drift 20000 m/s
-  centre (0 m, 0 m, 0 m)
+body BinaryB
+  mass mB
+  place (1.80 m, 0.0 m)
+  velocity (0.0 m/s, 1.01 m/s)
 
-body "Muon"
-  sources off
-  charge -1.602176634e-19 C
-  mass 1.883531627e-28 kg
-  place (-2.4e-05 m, 3.2e-06 m, 0 m)
-  velocity (20000 m/s, 0 m/s, 0 m/s)
+body Orb1
+  mass m_orb
+  place (3.55 m, 3.20 m)
+  velocity (0.54 m/s, 2.33 m/s)
 
-stop at 2e-09 s
+body Orb2
+  mass m_orb
+  place (-3.79 m, 0.23 m)
+  velocity (-0.18 m/s, -1.61 m/s)
 
-film fps 60 size 1920 x 1080
+body Orb3
+  mass m_orb
+  place (0.34 m, 3.93 m)
+  velocity (-1.60 m/s, 0.19 m/s)
 
-shot layout space from 0 s to 1e-15 s seconds 4
-  camera orbit around (-6e-06 m, 1e-06 m, 0 m) radius 3.4e-05 m from -70 deg to -60 deg elevation 24 deg to 22 deg
+body Orb4
+  mass m_orb
+  place (-0.11 m, -4.01 m)
+  velocity (1.64 m/s, 0.00 m/s)
 
-shot layout space from 0 s to 2e-09 s seconds 20
-  camera orbit around (-6e-06 m, 1e-06 m, 0 m) radius 2.6e-05 m from -60 deg to 8 deg elevation 22 deg to 9 deg
-  camera ease in_out
+body Orb5
+  mass m_orb
+  place (2.79 m, 2.80 m)
+  velocity (-1.27 m/s, 1.25 m/s)
 
-shot layout space from 0 s to 1e-15 s seconds 3
-  camera follow "Muon" offset (-6e-06 m, 3.2e-06 m, 8.5e-06 m)
-  camera ease in
-  frame lab to rest of "Muon"
+bend A5.3 3 at 0.13 s
 
-shot layout space from 0 s to 1.45e-09 s seconds 18
-  camera follow "Muon" offset (-6e-06 m, 3.2e-06 m, 8.5e-06 m)
-  frame rest of "Muon"
+watch escape_1: Orb1.y reaches 3.66 m
+watch turn_2: Orb2.v.x reaches 0 m/s
 
-shot layout space from 0 s to 1.45e-09 s seconds 16
-  split lab | rest of "Muon"
-  table frames of "Muon"
+stop when escape_1
 
-caption at 4.3 s "A wire: copper ions at rest, and blue electrons drifting along it at 20 km/s."
-caption at 9.2 s "As much plus as minus per metre. In this frame the wire is neutral."
-caption at 14 s "A negative muon flies beside it at the same 20 km/s. Light here is slowed to 30 km/s."
-caption at 19.2 s "No magnetic field is put in. The charges' own fields push the muon in: {Muon.F}."
-caption at 24.3 s "Ride with the muon: in its own frame it starts at rest, so no magnetic force can act on it."
-caption at 28 s "Now the ions move, {Wire.ion_spacing} apart. The electrons stand still, {Wire.electron_spacing} apart."
-caption at 35 s "More plus than minus: the wire carries {Wire.net}, and the pull is electric."
-caption at 42 s "At the start the push is {Muon.F_rest}: gamma = {Muon.gamma} times the push in the lab."
-caption at 45.3 s "One push, told two ways: magnetic in the lab, electric in the muon's frame."
-caption at 52 s "From the run: F' / (gamma F) = {Muon.ratio}. Magnetism is relativity."
-
-still at 2 s
-still at 12 s
-still at 22 s
-still at 25.5 s
-still at 36 s
-still at 44 s
-still at 50 s
-still at 58 s
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

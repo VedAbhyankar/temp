@@ -1,0 +1,50 @@
+scene "GPU Metal 3D acoustic fluid SpMV world"
+  description "Exercises all four gpu_compute modes (acoustic_fdtd_3d, csr_spmv, fluid_mac_3d, and path_tracer) via runtime-compiled GPU kernels with pure-Python CPU verification alongside a room acoustic_box and virtual microphone."
+  no_evidence "first-principles GPU compute kernel verification paired with room acoustics"
+
+tier 10
+axes 3
+step 0.02 s
+stop at 0.50 s
+
+gpu_compute AcousticGPU
+  kind acoustic_fdtd_3d
+  n 16
+  steps 12
+
+gpu_compute SolverGPU
+  kind csr_spmv
+  n 16
+  steps 12
+
+gpu_compute FluidGPU
+  kind fluid_mac_3d
+  n 8
+  steps 8
+
+gpu_compute RenderGPU
+  kind path_tracer
+  n 16
+  spp 4
+
+acoustic_box Chamber
+  nx 12
+  ny 12
+  sound_speed 4.0
+  length 1.0
+  amplitude 1.0
+  boundary rigid
+
+microphone MicGPU
+  target Chamber
+  x 0.68
+  y 0.5
+  sample_rate 44100
+
+ask gpu_up = AcousticGPU.gpu_available
+ask acoustic_rate = AcousticGPU.gpu_mcell_steps_per_s
+ask acoustic_err = AcousticGPU.gpu_rel_err
+ask spmv_err = SolverGPU.gpu_rel_err
+ask fluid_err = FluidGPU.gpu_rel_err
+ask render_ms = RenderGPU.gpu_kernel_ms
+ask mic_peak = MicGPU.peak_pressure

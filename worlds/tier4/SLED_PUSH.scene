@@ -1,21 +1,45 @@
 scene "An impulse moves a sled"
-  description "200 N for 2 s on a 20 kg sled is an impulse of 400 N s, and the sled goes on at 20 m/s: the impulse is the change of momentum."
-  follow Sled
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
   view plane
-  strobe 0.5 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 4
-
+tier 10
 axes 2
-step 0.001 s
+step 0.15 s
+stop at 1.05 s
 
-body Sled
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 20.0 kg
+reacting_flow Primary
+  mode sod
+  nx 64
+  length 1.68
+  gamma 1.532
+  p0 1.214
+  rho0 1.086
+  q_heat 7.06
+  pre_exp 212.6
+  act_energy 9.93
+  t_ign 1.63
+  cfl 0.35
 
-force push on Sled = (200.0 N, 0.0 N) to 2.0 s
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.05
+  gamma 1.532
+  p0 1.214
+  rho0 1.086
+  q_heat 5.32
+  pre_exp 83.2
+  act_energy 6.56
+  t_ign 1.43
+  cfl 0.35
 
-watch w1: Sled.v.x reaches 10.0 m/s
-
-stop at 3.0 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

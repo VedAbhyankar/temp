@@ -1,36 +1,53 @@
 scene "Karman Airfoil Vortex Street (128x128 CFD)"
-  description "High-resolution 128x128 incompressible Navier-Stokes wind tunnel shedding alternating von Karman vortices past a tilted NACA 0016 airfoil obstacle."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "canonical bluff-body and tilted-airfoil von Karman vortex shedding aerodynamics showcase"
 
 tier 10
-axes 3
-step 0.001 s
-stop at 2.4 s
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-fluid_box WindTunnel
-  nx 128
-  ny 128
-  length 1.0
-  viscosity 0.00045
-  lid_speed 1.8
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0052
+  lid_speed 2.042
+  length 1.086
   boundary channel
-  obstacle_sdf "airfoil 0.24 0.50 0.22 0.18 24.0"
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.130
+  obstacle_sdf "baffle 0.527 0.0 0.527 0.484 0.076"
 
-ask flow_energy = WindTunnel.energy
-ask flow_enstrophy = WindTunnel.enstrophy
-ask flow_divergence = WindTunnel.divergence
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 353.1
+  length 1.086
+  amplitude 1.487
+  boundary absorbing
+  obstacle_x 0.543
+  obstacle_y 0.380
+  obstacle_size 0.130
 
-film fps 60 size 1920 x 1080
-shot layout field3d from 0 s to 0.70 s seconds 12
-  camera orbit around (0, 0, 0) m radius 21 m from -55 deg to -10 deg elevation 36 deg to 28 deg
-  camera ease in_out
-shot layout field3d from 0.70 s to 1.60 s seconds 13
-  camera orbit around (0, 0, 0) m radius 17.5 m from -10 deg to 48 deg elevation 28 deg to 22 deg
-  camera ease in_out
-shot layout field3d from 1.60 s to 2.40 s seconds 11
-  camera orbit around (0, 0, 0) m radius 22.5 m from 48 deg to 108 deg elevation 22 deg to 40 deg
-  camera ease in_out
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.084
 
-caption at 1.5 s "Uniform inflow meets a tilted NACA 0018 airfoil at 24 degrees angle of attack (Re ~ 880)."
-caption at 12.5 s "Shear layers roll up from the trailing edge into alternating clockwise and counter-clockwise vortices."
-caption at 25.0 s "A full von Karman vortex street propagates cleanly downstream through the 128x128 MAC grid."
+microphone Listener
+  target Chamber
+  x 0.804
+  y 0.695
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

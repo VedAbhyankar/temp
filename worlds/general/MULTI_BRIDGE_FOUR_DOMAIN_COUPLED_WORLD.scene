@@ -1,0 +1,75 @@
+scene "Bridge four-domain coupled world"
+  description "Integrates Maxwell FDTD electromagnetics, Vlasov-Poisson kinetic plasma, resistive MHD, incompressible fluid_box, two-way coupled elastic_solid and acoustic_box, a discrete-to-continuum gas_fluid bridge, and a virtual microphone."
+  no_evidence "first-principles four-domain coupled EM, plasma, fluid, solid, and acoustic benchmark"
+
+tier 10
+axes 2
+step 0.01 s
+stop at 0.30 s
+
+maxwell_fdtd CavityEM
+  nx 12
+  ny 12
+  nz 1
+  eps_r 2.25
+  omega_p 1.5
+
+vlasov_plasma Landau
+  nx 16
+  nv 16
+  length 12.566370614359172
+  mode landau
+
+plasma_mhd Alfven
+  cells 32
+  length 1.0
+  mode alfven
+  bx 0.75
+
+fluid_box Cavity
+  nx 12
+  ny 12
+  viscosity 0.05
+  lid_speed 1.0
+  length 1.0
+
+elastic_solid Plate
+  nx 12
+  ny 12
+  length 1.0
+  density 1000.0
+  lame_lambda 20.0
+  lame_mu 10.0
+  boundary free
+
+acoustic_box Chamber
+  nx 12
+  ny 12
+  sound_speed 4.0
+  length 1.0
+  amplitude 1.0
+  boundary rigid
+
+couple PlateToAir
+  source Plate
+  target Chamber
+  mode two_way
+  strength 0.05
+
+bridge GasToFluid
+  kind gas_fluid
+  n_discrete 32
+  length 1.0
+
+microphone Mic1
+  target Chamber
+  x 0.65
+  y 0.5
+  sample_rate 44100
+
+ask em_energy = CavityEM.energy
+ask elec_energy = Landau.electric_energy
+ask mag_energy = Alfven.magnetic_energy
+ask fluid_enstrophy = Cavity.enstrophy
+ask bridge_disc = GasToFluid.discrepancy
+ask mic_peak = Mic1.peak_pressure

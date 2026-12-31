@@ -1,0 +1,46 @@
+scene "3D nonlinear hyperelastic and contact finite elements"
+  description "Solves finite-strain Neo-Hookean hyperelasticity under 15 percent uniaxial stretch and augmented-Lagrangian Signorini-Coulomb frictional contact on 10-node P2 quadratic tetrahedral meshes."
+  no_evidence "first-principles 3D P2 Neo-Hookean hyperelastic and Signorini-Coulomb contact FEM benchmark"
+
+tier 10
+axes 3
+step 0.05 s
+stop at 1.0 s
+
+nonlinear_fem3d HyperelasticBlock
+  model neohookean
+  nx 2
+  ny 1
+  nz 1
+  length 1.0
+  width 0.5
+  height 0.5
+  young_modulus 1.0e6
+  poisson 0.35
+  stretch 1.15
+  load_steps 5
+  solver cholesky
+
+nonlinear_fem3d ContactBlock
+  model contact
+  nx 1
+  ny 1
+  nz 1
+  length 1.0
+  width 1.0
+  height 1.0
+  young_modulus 1.0e5
+  poisson 0.0
+  friction 0.3
+  solver auto
+
+ask node_count = HyperelasticBlock.node_count
+ask tet_count = HyperelasticBlock.tet_count
+ask max_displacement = HyperelasticBlock.max_displacement
+ask peak_stress = HyperelasticBlock.peak_stress
+ask strain_energy = HyperelasticBlock.strain_energy
+ask nh_residual = HyperelasticBlock.residual
+ask newton_iters = HyperelasticBlock.newton_iters
+ask min_gap = ContactBlock.min_gap
+ask contact_force = ContactBlock.contact_force
+ask contact_residual = ContactBlock.residual

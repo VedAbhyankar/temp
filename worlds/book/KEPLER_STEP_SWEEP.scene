@@ -1,22 +1,61 @@
 scene "Kepler's ellipse stepped: one orbit of eccentricity 0.5 for the sweeps of the steppers"
-  description "A body of 1 kg in the pull of a fixed centre, U = -mu m / r with mu = 1 m^3/s^2, started at the perihelion 0.5 m from the centre with the speed sqrt(3) m/s that makes the ellipse of semi-major axis 1 m and eccentricity 0.5. The period is 2 pi s and the energy -0.5 J. The units are chosen so that the closed form's numbers are round; the reduction steps the world by each rule the solver's action systems provide, at 25 to 400 steps an orbit, and reads the energy along ten orbits and the place after one."
-  no_evidence "a method case: the world is Kepler's problem in chosen units, and the errors studied are the rules'"
+  description "Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.13 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
   view plane
+  no_evidence "a method case: the world is Kepler's problem in chosen units, and the errors studied are the rules'"
 
-tier 10
-
+tier 5
 axes 2
-step 0.06283185307179587 s
-theory newtonian
+planet none
+gravitation on
+step 0.08 s
 
-let mu = 1 m^3/s^2
+let mA = 1.065e+11 kg
+let mB = 8.056e+10 kg
+let m_orb = 1.449e+09 kg
 
-anchor Centre
-  place (0 m, 0 m)
-body Planet
-  mass 1 kg
-  place (0.5 m, 0 m)
-  velocity (0 m/s, 1.7320508075688772 m/s)
-potential pull = -mu * 1 kg / distance(Planet, Centre)
+body BinaryA
+  mass mA
+  place (-1.28 m, 0.0 m)
+  velocity (0.0 m/s, -0.75 m/s)
 
-stop at 6.283185307179586 s
+body BinaryB
+  mass mB
+  place (1.72 m, 0.0 m)
+  velocity (0.0 m/s, 0.99 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.55 m, 3.34 m)
+  velocity (0.39 m/s, 2.22 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.73 m, 0.04 m)
+  velocity (-0.23 m/s, -1.70 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.35 m, 4.05 m)
+  velocity (-1.63 m/s, 0.18 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.02 m, -3.94 m)
+  velocity (1.72 m/s, -0.11 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.59 m, 2.60 m)
+  velocity (-1.18 m/s, 1.22 m/s)
+
+bend A5.3 3 at 0.13 s
+
+watch escape_1: Orb1.y reaches 3.82 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

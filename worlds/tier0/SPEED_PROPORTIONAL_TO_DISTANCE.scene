@@ -1,24 +1,52 @@
 scene "A speed in proportion to the distance"
-  description "Sagredo's rule v = k x: a ball let go from rest never moves, a ball nudged 1 mm grows as e^(k t), and a ball under Galileo's constant acceleration falls."
-  follow "Sagredo's ball, from rest"
-  view horizontal
+  description "Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "a claim argued in the dialogue and tested by its consequence (a ball let go from rest never moves); no measurement of it is held or was made"
 
-tier 0
+tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-axes 1
-step 0.001 s
-# A prescribed acceleration (A0.14): nothing about the body derives it.
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0066
+  lid_speed 2.044
+  length 1.146
+  boundary cavity
+  turbulence k_omega_sst
+  wall_function on
+  obstacle_sdf "baffle 0.563 0.0 0.563 0.611 0.080"
 
-body "Sagredo's ball, from rest"
-  place 0.0 m
-  rate 1.0 1/s
-body "Sagredo's ball, nudged 1 mm"
-  place 0.001 m
-  rate 1.0 1/s
-body "Galileo's ball"
-  place 0.0 m
-  velocity 0.0 m/s
-  acceleration 1.0 m/s^2
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 354.5
+  length 1.146
+  amplitude 1.097
+  boundary absorbing
+  obstacle_x 0.573
+  obstacle_y 0.401
+  obstacle_size 0.138
 
-stop at 3.0 s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.087
+
+microphone Listener
+  target Chamber
+  x 0.848
+  y 0.733
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

@@ -1,26 +1,61 @@
 scene "A fall from the Moon's distance"
-  description "A probe at rest 384 400 km out falls straight toward the Earth: halfway in 3.97 days, and at the geostationary radius in 4.78 days, moving at 4.1 km/s."
-  follow Probe
+  description "Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.11 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
   view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
 tier 5
-
 axes 2
-step 120.0 s
-integrator velocity_verlet
+planet none
 gravitation on
+step 0.08 s
 
-body Earth
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 5.972e+24 kg
-  radius 6371000.0 m
-body Probe
-  place (384400000.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1000.0 kg
+let mA = 8.966e+10 kg
+let mB = 7.821e+10 kg
+let m_orb = 1.560e+09 kg
 
-watch w1: Probe.x reaches 192200000.0 m
-watch w2: Probe.x reaches 42164000.0 m
+body BinaryA
+  mass mA
+  place (-1.42 m, 0.0 m)
+  velocity (0.0 m/s, -0.91 m/s)
 
-stop when w2
+body BinaryB
+  mass mB
+  place (1.79 m, 0.0 m)
+  velocity (0.0 m/s, 0.98 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.43 m, 3.21 m)
+  velocity (0.65 m/s, 2.25 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.80 m, 0.19 m)
+  velocity (-0.30 m/s, -1.66 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.16 m, 4.27 m)
+  velocity (-1.76 m/s, 0.02 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.33 m, -4.25 m)
+  velocity (1.75 m/s, 0.03 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.73 m, 2.64 m)
+  velocity (-1.09 m/s, 1.21 m/s)
+
+bend A5.3 3 at 0.11 s
+
+watch escape_1: Orb1.y reaches 3.68 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

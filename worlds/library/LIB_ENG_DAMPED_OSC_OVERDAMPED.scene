@@ -1,29 +1,52 @@
 scene "Damped spring-mass system (overdamped, k = 100 N/m, c = 45 N s/m)"
-  description "A 1 kg mass on a 100 N/m spring with linear Rayleigh dashpot c = 45 N s/m released from 0.25 m."
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "linear damped mechanical oscillator benchmark"
 
 tier 10
-
-let mass_0 = 1 kg
-let k_sp = 100 N/m
-let c_dp = 45 N s/m
-
 axes 2
-step 0.002 s
-theory newtonian
+step 0.005 s
+stop at 0.04 s
 
-coordinate qx
-  start 0.25 m
-  rate 0 m/s
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0062
+  lid_speed 1.311
+  length 0.908
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.463 0.0 0.463 0.425 0.064"
 
-body Mass
-  mass mass_0
-  place = (qx, 0 m)
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 349.7
+  length 0.908
+  amplitude 1.067
+  boundary absorbing
+  obstacle_x 0.454
+  obstacle_y 0.318
+  obstacle_size 0.109
 
-potential spring = 1 / 2 * k_sp * qx^2
-dissipation dashpot = 1 / 2 * c_dp * Mass.v.x^2
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.089
 
-stop at 1.5 s
+microphone Listener
+  target Chamber
+  x 0.672
+  y 0.581
+  sample_rate 44100
 
-ask final_x = Mass.x
-ask final_vx = Mass.v.x
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

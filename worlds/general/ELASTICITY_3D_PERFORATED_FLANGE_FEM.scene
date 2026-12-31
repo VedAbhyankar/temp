@@ -1,0 +1,30 @@
+scene "3D linear elasticity FEM on a perforated mounting flange"
+  description "Builds an SDF-conforming 3D tetrahedral mesh for a rectangular plate with a central bore hole and solves isotropic P1 linear elasticity under uniaxial tension to measure the stress concentration factor."
+  no_evidence "first-principles 3D unstructured tetrahedral linear elasticity FEM benchmark"
+
+tier 10
+axes 3
+step 0.05 s
+stop at 1.0 s
+
+elasticity_fem3d Flange
+  geometry flange
+  nx 10
+  ny 5
+  nz 2
+  length 4.0
+  width 2.0
+  height 0.5
+  hole_radius 0.35
+  young_modulus 2.1e11
+  poisson 0.3
+  traction 1.0e7
+  solver pcg
+
+ask node_count = Flange.node_count
+ask tet_count = Flange.tet_count
+ask max_displacement = Flange.max_displacement
+ask max_von_mises = Flange.max_von_mises
+ask scf_gross = Flange.scf_gross
+ask strain_energy = Flange.strain_energy
+ask residual = Flange.residual

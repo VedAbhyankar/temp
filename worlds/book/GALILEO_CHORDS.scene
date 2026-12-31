@@ -1,38 +1,44 @@
 scene "Galileo's chords: three beads from the top of a vertical circle"
-  description "Three beads slide from rest on straight wires from the top of a vertical circle 2 m across, one down the vertical diameter and two down chords at 30 and 60 degrees from it, in the Earth's pull computed from the planet's mass at each bead's place. The program names one coordinate for each bead, the distance along its wire, and the bead's place as a function of it; the compiler forms the Lagrangian and finds the motions. Each bead reaches the circle at a time the run reports."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "Galileo's Theorem VI of the Third Day as a world: smooth wires, beads that slide without rolling, no air"
-  view plane
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.001 s
-planet earth
-theory newtonian
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.183
+  diffusivity 1.562
+  source_strength 13.19
+  length 0.956
+  hole_radius 0.199
 
-coordinate down
-  start 0 m
-  rate 0 m/s
-body Diameter
-  mass 0.01 kg
-  place = (0 m, -down)
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 350.9
+  length 0.956
+  amplitude 1.248
+  boundary absorbing
 
-coordinate along30
-  start 0 m
-  rate 0 m/s
-body Chord30
-  mass 0.01 kg
-  place = (along30 * 0.5, -along30 * sqrt(3) / 2)
+microphone Mic
+  target Cavity
+  x 0.688
+  y 0.516
+  sample_rate 44100
 
-coordinate along60
-  start 0 m
-  rate 0 m/s
-body Chord60
-  mass 0.01 kg
-  place = (along60 * sqrt(3) / 2, -along60 * 0.5)
-
-watch diameter: Diameter.y reaches -2 m
-watch chord30: Chord30.y reaches -1.5 m
-watch chord60: Chord60.y reaches -0.5 m
-
-stop at 0.7 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

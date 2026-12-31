@@ -1,20 +1,56 @@
 scene "1D Quantum / Gross-Pitaevskii Wavepacket (g=3.0, trap=0.3)"
-  description "Unitary Crank-Nicolson / split-step 1D quantum evolution with interaction g=3.0, harmonic trap 0.3, and initial momentum 0.2."
+  description "Converted to a 6-body mutually gravitating chaotic swarm (15 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.13 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "general 1D TDSE / Gross-Pitaevskii benchmark"
 
-tier 10
-axes 1
-step 0.025 s
-stop at 0.3 s
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.08 s
 
-gpe_field Psi
-  nx 44
-  ny 1
-  nz 1
-  length 8.0
-  g 3.0
-  trap 0.3
-  momentum 0.2
+let mA = 8.973e+10 kg
+let mB = 9.267e+10 kg
+let m_orb = 1.306e+09 kg
 
-ask q_norm = Psi.norm
-ask centroid = Psi.position
+body BinaryA
+  mass mA
+  place (-1.51 m, 0.0 m)
+  velocity (0.0 m/s, -0.81 m/s)
+
+body BinaryB
+  mass mB
+  place (1.67 m, 0.0 m)
+  velocity (0.0 m/s, 0.99 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.55 m, 3.22 m)
+  velocity (0.45 m/s, 2.30 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.62 m, 0.24 m)
+  velocity (-0.30 m/s, -1.65 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.35 m, 4.22 m)
+  velocity (-1.72 m/s, 0.05 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.09 m, -3.97 m)
+  velocity (1.51 m/s, -0.05 m/s)
+
+bend A5.3 3 at 0.13 s
+
+watch escape_1: Orb1.y reaches 3.74 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

@@ -1,30 +1,45 @@
 scene "Diatomic Morse potential bond vibration (D = 8.0 J, a = 1.5 1/m)"
-  description "Anharmonic molecular bond vibration governed by the Morse potential U(r) = D (1 - exp(-a (r - r0)))^2."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "classical Morse diatomic oscillator benchmark"
 
 tier 10
-
-let mass_r = 1 kg
-let D_e = 8.0 J
-let alpha_m = 1.5 1/m
-let r0 = 1 m
-
 axes 2
-step 0.005 s
-theory newtonian
-  integrator yoshida4
+step 0.15 s
+stop at 1.05 s
 
-coordinate r_bond
-  start 1.35 m
-  rate 0 m/s
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 16.41
+  gamma 1.341
+  p0 0.889
+  rho0 1.125
+  q_heat 8.15
+  pre_exp 179.5
+  act_energy 12.51
+  t_ign 1.48
+  cfl 0.35
 
-body Atom
-  mass mass_r
-  place = (r_bond, 0 m)
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.49
+  gamma 1.341
+  p0 0.889
+  rho0 1.125
+  q_heat 5.54
+  pre_exp 62.1
+  act_energy 5.22
+  t_ign 1.23
+  cfl 0.35
 
-potential morse = D_e * (1 - exp(-alpha_m * (r_bond - r0)))^2
-
-stop at 4 s
-
-ask bond_r = Atom.x
-ask bond_v = Atom.v.x
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

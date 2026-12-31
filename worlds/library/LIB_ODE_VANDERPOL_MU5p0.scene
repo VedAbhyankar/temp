@@ -1,23 +1,53 @@
 scene "Van der Pol relaxation oscillator (mu = 5.0)"
-  description "Self-sustained Van der Pol limit cycle at nonlinearity parameter mu = 5.0."
+  description "Converted to a two-way coupled elastic_solid (silicon) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "Van der Pol limit cycle parameter sweep"
 
-tier 19
+tier 10
+axes 2
+step 3.5e-6 s
 
-let mu = 5.0
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 0.978
+  material silicon
+  boundary fixed
+  shear_ratio 0.363
 
-variable tau
-  start 0
-  end 12
-variable x
-  start 0.3
-variable v
-  start 0
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 343.3
+  length 0.978
+  amplitude 1.932
+  boundary rigid
+  damping 0.852
+  obstacle_sdf "baffle 0.469 0.0 0.469 0.527 0.059; baffle 0.704 0.477 0.704 0.978 0.059"
 
-equation dx x.tau = v
-equation dv v.tau = mu * (1 - x^2) * v - x
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.106
 
-stop at 1 s
+microphone MicNear
+  target Duct
+  x 0.293
+  y 0.489
+  sample_rate 44100
 
-ask x_end = x.value
-ask v_end = v.value
+microphone MicFar
+  target Duct
+  x 0.831
+  y 0.489
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.163
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

@@ -1,34 +1,53 @@
 scene "Multi-Baffle Acoustic Silencer Duct #5 (damp=18.0)"
-  description "2D staggered-baffle inline acoustic silencer carved with CSG/SDF union obstacles and dual upstream/downstream virtual microphones measuring insertion loss."
+  description "Converted to a two-way coupled elastic_solid (copper) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "multi-element CSG acoustic silencer engineering benchmark"
 
 tier 10
 axes 2
-step 1.5e-5 s
-stop at 0.0045 s
+step 5.0e-6 s
+
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 1.014
+  material copper
+  boundary fixed
+  shear_ratio 0.388
 
 acoustic_box Duct
-  nx 32
-  ny 32
-  sound_speed 330.0
-  length 1.0
-  amplitude 2.0
+  nx 16
+  ny 16
+  sound_speed 339.1
+  length 1.014
+  amplitude 2.133
   boundary rigid
-  damping 18.0
-  obstacle_sdf "baffle 0.38 0.0 0.38 0.6 0.05; baffle 0.62 0.4 0.62 1.0 0.05"
+  damping 1.288
+  obstacle_sdf "baffle 0.487 0.0 0.487 0.551 0.061; baffle 0.730 0.521 0.730 1.014 0.061"
 
-microphone MicUpstream
+couple PlateToAir
+  source Plate
   target Duct
-  x 0.18
-  y 0.50
+  mode two_way
+  strength 0.132
+
+microphone MicNear
+  target Duct
+  x 0.304
+  y 0.507
   sample_rate 44100
 
-microphone MicDownstream
+microphone MicFar
   target Duct
-  x 0.84
-  y 0.50
+  x 0.862
+  y 0.507
   sample_rate 44100
 
+watch arrival: MicFar.peak_pressure reaches 0.161
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
 ask duct_energy = Duct.energy
-ask up_rms = MicUpstream.rms_pressure
-ask down_rms = MicDownstream.rms_pressure
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

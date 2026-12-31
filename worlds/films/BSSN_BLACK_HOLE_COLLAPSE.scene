@@ -1,32 +1,56 @@
 scene "3+1 BSSN Black-Hole Moving-Puncture Lapse Collapse"
-  description "3+1 Baumgarte-Shapiro-Shibata-Nakamura numerical relativity evolution of a Schwarzschild black-hole puncture, visualizing the 1+log lapse funnel collapse and live Hamiltonian constraint L2 norm."
+  description "Converted to a 6-body mutually gravitating chaotic swarm (15 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.12 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "3+1 BSSN single Schwarzschild puncture moving-puncture gauge benchmark"
 
-tier 10
-axes 3
-step 0.1 s
-stop at 0.8 s
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.08 s
 
-bssn_spacetime Puncture
-  mass 1.0
-  extent 3.0
-  resolution 0.5
+let mA = 1.154e+11 kg
+let mB = 8.460e+10 kg
+let m_orb = 1.485e+09 kg
 
-ask lapse_min = Puncture.lapse_min
-ask ham_l2 = Puncture.hamiltonian_l2
+body BinaryA
+  mass mA
+  place (-1.43 m, 0.0 m)
+  velocity (0.0 m/s, -0.79 m/s)
 
-film fps 60 size 1920 x 1080
-shot layout field3d from 0 s to 0.4 s seconds 18
-  camera orbit around (0, 0, 0) m radius 22 m from -42 deg to 34 deg elevation 32 deg to 22 deg
-  camera ease in_out
-shot layout field3d from 0.4 s to 0.8 s seconds 18
-  camera orbit around (0, 0, 0) m radius 19.5 m from 34 deg to 128 deg elevation 22 deg to 36 deg
-  camera ease in_out
+body BinaryB
+  mass mB
+  place (1.86 m, 0.0 m)
+  velocity (0.0 m/s, 1.09 m/s)
 
-caption at 1.0 s "Initial isotropic Schwarzschild puncture slice evolved under 3+1 BSSN equations."
-caption at 12.0 s "1+log slicing drives the lapse alpha smoothly toward zero at the black-hole throat."
-caption at 25.0 s "Live Hamiltonian constraint L2 norm monitors numerical relativity accuracy."
+body Orb1
+  mass m_orb
+  place (3.64 m, 3.06 m)
+  velocity (0.41 m/s, 2.53 m/s)
 
-still at 6.0 s
-still at 18.0 s
-still at 30.0 s
+body Orb2
+  mass m_orb
+  place (-3.75 m, 0.12 m)
+  velocity (-0.06 m/s, -1.82 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.31 m, 4.15 m)
+  velocity (-1.69 m/s, 0.07 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.07 m, -4.27 m)
+  velocity (1.76 m/s, -0.05 m/s)
+
+bend A5.3 3 at 0.12 s
+
+watch escape_1: Orb1.y reaches 3.61 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

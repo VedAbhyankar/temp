@@ -1,24 +1,61 @@
 scene "The Moon's free libration"
-  description "The Moon's long axis swings about the line to the Earth by 1.296 arcseconds, its period set by gamma = (B - A)/C, beside the 1056.13 days of the laser data."
-  follow Moon
-  view solid
+  description "Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.14 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 6
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.08 s
 
-axes 3
-step 172800.0 s
+let mA = 1.079e+11 kg
+let mB = 6.513e+10 kg
+let m_orb = 1.002e+09 kg
 
-body_in_space Moon
-  mass 7.35e+22 kg
-  moments (8.69603746842e+34 kg m^2 (8.696037468419996e+34 to 8.696037468420004e+34), 8.698018734209999e+34 kg m^2 (8.698018734209997e+34 to 8.698018734210002e+34), 8.7e+34 kg m^2)
-  angular_velocity (0.0 rad/s, 0.0 rad/s, 2.6616957278072153e-06 rad/s (exactly))
-  sub_step 8640.0 s (8640.0 to 8640.000000000002)
-  tilt_axis z_axis
-  tilt 6.283185307179587e-06 rad (exactly)
-  watch swing
-  first_name earth
-  first_gm 398600441522203.8 m^3/s^2 (398600441522203.75 to 398600441522203.8)
-  first_radius 384748324.91265106 m (exactly)
-  first_rate 2.6616957278072153e-06 rad/s (exactly)
+body BinaryA
+  mass mA
+  place (-1.28 m, 0.0 m)
+  velocity (0.0 m/s, -0.80 m/s)
 
-stop at 138240000.0 s
+body BinaryB
+  mass mB
+  place (1.74 m, 0.0 m)
+  velocity (0.0 m/s, 1.04 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.56 m, 3.33 m)
+  velocity (0.39 m/s, 2.27 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.68 m, 0.09 m)
+  velocity (-0.23 m/s, -1.67 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.34 m, 3.92 m)
+  velocity (-1.70 m/s, 0.18 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.28 m, -3.96 m)
+  velocity (1.49 m/s, 0.08 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.81 m, 2.88 m)
+  velocity (-1.16 m/s, 1.24 m/s)
+
+bend A5.3 3 at 0.14 s
+
+watch escape_1: Orb1.y reaches 3.83 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

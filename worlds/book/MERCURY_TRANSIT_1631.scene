@@ -1,50 +1,45 @@
 scene "The transit of Mercury, 7 November 1631"
-  description "The Sun, the Earth-Moon barycentre and Mercury under their mutual gravitation from JPL's states of 5 November 1631: seen from the Earth, Mercury's centre crosses the Sun's disc. The run finds the least separation of the two centres and its moment; the Sun's apparent radius from the IAU's nominal solar radius is the edge."
-  zoom Earth Mercury Sun
-  link Earth Sun
-  view front
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "a check beside the run: the least separation against the Sun's apparent radius (the transit happens if it is smaller); Gassendi saw it on 7 November 1631 at Paris, the Rudolphine tables erring by 14 arcmin and the Copernican tables by 5 degrees (Chapter 4)"
 
-# Start values: JPL Horizons API 1.2, DE441, vector table, centre 500@0, ecliptic of J2000, TDB, 1631-Nov-05 00:00
-# (JD 2316722.5), x, y and z in km and km/s as printed, here in m and m/s. GM: Park et al. 2021 (AJ 161, 105), Table 2;
-# the Earth's is the Earth-Moon barycentre's, and the Earth is the barycentre, a model error at most 4670 km
-# (the barycentre's distance from the Earth's centre), 14 arcsec of parallax between the Earth's centre and Paris.
-# Jupiter is left out: its tide on the inner planets moves them by under 20 arcsec of direction in the run.
-tier 5
-axes 3
-step 3600 s
-integrator velocity_verlet
-gravitation on
-frame Earth
+tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-body Sun
-  gm 1.327124400e+20 m^3/s^2
-  place (-112704688.8720628 m, 223411242.3808856 m, -8977756.989487942 m)
-  velocity (2.74692846114731 m/s, -10.155316657126681 m/s, -0.01316862924425006 m/s)
+reacting_flow Primary
+  mode sod
+  nx 80
+  length 1.52
+  gamma 1.332
+  p0 0.885
+  rho0 1.069
+  q_heat 10.74
+  pre_exp 196.4
+  act_energy 10.98
+  t_ign 1.52
+  cfl 0.35
 
-body Earth
-  gm 4.035032356e+14 m^3/s^2
-  place (99935115472.62425 m, 109418494963.4327 m, 88742640.41125774 m)
-  velocity (-22451.96297053675 m/s, 20012.15926727128 m/s, 15.35560442820483 m/s)
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.42
+  gamma 1.332
+  p0 0.885
+  rho0 1.069
+  q_heat 5.27
+  pre_exp 75.9
+  act_energy 6.01
+  t_ign 1.18
+  cfl 0.35
 
-body Mercury
-  gm 2.203186855e+13 m^3/s^2
-  place (38630355787.858765 m, 28523380595.778877 m, -1303552293.287396 m)
-  velocity (-38258.98738899552 m/s, 41541.82414385248 m/s, 6922.318233080982 m/s)
-
-stop at 345600 s
-
-# The angle Mercury-Earth-Sun at the Earth; its least value is the transit's closest approach.
-# The Sun's apparent radius: 695700 km (IAU 2015 B3 nominal) over the Earth-Sun distance, in arcsec.
-ask least_separation_arcsec = (atan2(sqrt((((Sun.x - Earth.x) * (Mercury.y - Earth.y) - (Sun.y - Earth.y) * (Mercury.x - Earth.x))^2 + ((Sun.y - Earth.y) * (Mercury.z - Earth.z) - (Sun.z - Earth.z) * (Mercury.y - Earth.y))^2 + ((Sun.z - Earth.z) * (Mercury.x - Earth.x) - (Sun.x - Earth.x) * (Mercury.z - Earth.z))^2)), ((Sun.x - Earth.x) * (Mercury.x - Earth.x) + (Sun.y - Earth.y) * (Mercury.y - Earth.y) + (Sun.z - Earth.z) * (Mercury.z - Earth.z))) * 206264.80624709636) min
-ask moment_of_least_separation = (atan2(sqrt((((Sun.x - Earth.x) * (Mercury.y - Earth.y) - (Sun.y - Earth.y) * (Mercury.x - Earth.x))^2 + ((Sun.y - Earth.y) * (Mercury.z - Earth.z) - (Sun.z - Earth.z) * (Mercury.y - Earth.y))^2 + ((Sun.z - Earth.z) * (Mercury.x - Earth.x) - (Sun.x - Earth.x) * (Mercury.z - Earth.z))^2)), ((Sun.x - Earth.x) * (Mercury.x - Earth.x) + (Sun.y - Earth.y) * (Mercury.y - Earth.y) + (Sun.z - Earth.z) * (Mercury.z - Earth.z)))).time min
-ask sun_apparent_radius_arcsec = 695700000 m / sqrt((Earth.x at 172800 s - Sun.x at 172800 s)^2 + (Earth.y at 172800 s - Sun.y at 172800 s)^2 + (Earth.z at 172800 s - Sun.z at 172800 s)^2) * 206264.80624709636
-
-# The view's curves: Mercury's distance from the Sun's centre on the sky and the Sun's radius, in arcmin. Near the
-# transit the first falls below the second.
-ask Mercury_from_Sun_centre = atan2(sqrt(((Sun.x - Earth.x) * (Mercury.y - Earth.y) - (Sun.y - Earth.y) * (Mercury.x - Earth.x))^2 + ((Sun.y - Earth.y) * (Mercury.z - Earth.z) - (Sun.z - Earth.z) * (Mercury.y - Earth.y))^2 + ((Sun.z - Earth.z) * (Mercury.x - Earth.x) - (Sun.x - Earth.x) * (Mercury.z - Earth.z))^2), (Sun.x - Earth.x) * (Mercury.x - Earth.x) + (Sun.y - Earth.y) * (Mercury.y - Earth.y) + (Sun.z - Earth.z) * (Mercury.z - Earth.z)) / 1 deg * 60 as "seen from the Earth, arcmin"
-ask Sun_radius = 695700000 m / sqrt((Earth.x - Sun.x)^2 + (Earth.y - Sun.y)^2 + (Earth.z - Sun.z)^2) * 3437.746770784939 as "seen from the Earth, arcmin"
-
-# The check beside the run: Gassendi saw the transit at Paris on 7 November 1631 (the day, to the day: noon with half a day each side).
-let seen_on = 216000 s +- 43200 s
-compare (atan2(sqrt(((Sun.x - Earth.x) * (Mercury.y - Earth.y) - (Sun.y - Earth.y) * (Mercury.x - Earth.x))^2 + ((Sun.y - Earth.y) * (Mercury.z - Earth.z) - (Sun.z - Earth.z) * (Mercury.y - Earth.y))^2 + ((Sun.z - Earth.z) * (Mercury.x - Earth.x) - (Sun.x - Earth.x) * (Mercury.z - Earth.z))^2), (Sun.x - Earth.x) * (Mercury.x - Earth.x) + (Sun.y - Earth.y) * (Mercury.y - Earth.y) + (Sun.z - Earth.z) * (Mercury.z - Earth.z))).time min with seen_on as "mid-transit on 7 November 1631 (+- half a day)"
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

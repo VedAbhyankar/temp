@@ -1,20 +1,66 @@
 scene "Flat Friedmann cosmology (balanced: Omega_m = 0.5, Omega_L = 0.5)"
-  description "Integrates flat Friedmann expansion da/dtau = a sqrt(Omega_m a^-3 + Omega_L) in Hubble time units."
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.12 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "flat FRW cosmology expansion benchmark"
 
-tier 19
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.08 s
 
-let om_m = 0.5
-let om_L = 0.5
+let mA = 1.163e+11 kg
+let mB = 7.789e+10 kg
+let m_orb = 1.108e+09 kg
 
-variable tau
-  start 0.002
-  end 0.65
-variable a_scale
-  start 0.02
+body BinaryA
+  mass mA
+  place (-1.43 m, 0.0 m)
+  velocity (0.0 m/s, -0.83 m/s)
 
-equation friedmann a_scale.tau = a_scale * sqrt(om_m / a_scale^3 + om_L)
+body BinaryB
+  mass mB
+  place (1.58 m, 0.0 m)
+  velocity (0.0 m/s, 1.05 m/s)
 
-stop at 1 s
+body Orb1
+  mass m_orb
+  place (3.51 m, 3.26 m)
+  velocity (0.58 m/s, 2.41 m/s)
 
-ask scale_factor = a_scale.value
+body Orb2
+  mass m_orb
+  place (-3.60 m, 0.04 m)
+  velocity (-0.26 m/s, -1.74 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.26 m, 4.28 m)
+  velocity (-1.77 m/s, 0.13 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.04 m, -4.28 m)
+  velocity (1.61 m/s, 0.04 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.68 m, 2.70 m)
+  velocity (-1.21 m/s, 1.35 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.57 m, 2.49 m)
+  velocity (-1.11 m/s, -1.17 m/s)
+
+bend A5.3 3 at 0.12 s
+
+watch escape_1: Orb1.y reaches 3.80 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

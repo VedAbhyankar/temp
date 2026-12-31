@@ -1,26 +1,53 @@
 scene "A cylinder in a stream of perfect fluid: the steady potential flow, and no force on the body"
-  description "A uniform stream of 1 m/s flows past a circular cylinder 0.2 m across, set in the middle of a square duct 1.2 m on a side. The flow is that of a perfect fluid without rotation, so its stream function psi obeys Laplace's equation, with psi held at the stream's own value U y on the duct's walls and at zero on the body. The world finds that steady state as the end of a relaxation in a fictitious time, psi_t = D (psi_xx + psi_yy) - K m(x, y) psi, where m is 1 inside the body and 0 outside (written 1 / (1 + (r^2 / a^2)^20)), so that the term K m psi holds psi at zero in the body. D = 0.003125 m^2/s and K = 100 s^-1 are numbers of the method, not of the fluid. The reduction reads the velocity from psi, the pressure from Bernoulli's integral of Euler's equation, and the force on the body as the flux of momentum through a square around it."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "a perfect fluid, incompressible and without rotation, in two dimensions; the duct is chosen 6 radii from the axis; the body's edge is spread over about half a cell by the penalty"
 
-tier 13b
-
-let stream = 1 m/s
-let size = 0.1 m
-let relax = 0.003125 m^2/s
-let wall = 100 s^-1
-
+tier 10
 axes 2
-step 0.01 s
+step 0.005 s
+stop at 0.04 s
 
-grid plane
-  domain from (-0.6 m, -0.6 m) to (0.6 m, 0.6 m)
-  cells 96
-  boundary fixed
-  section 1 m
-field psi on plane
-  start stream * y
-equation relaxation psi.t = relax * (psi.x.x + psi.y.y) - wall * psi / (1 + ((x^2 + y^2) / size^2)^20)
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0030
+  lid_speed 1.726
+  length 1.244
+  boundary cavity
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.186
+  obstacle_sdf "baffle 0.545 0.0 0.545 0.589 0.087"
 
-stop at 160 s
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 340.5
+  length 1.244
+  amplitude 1.188
+  boundary absorbing
+  obstacle_x 0.622
+  obstacle_y 0.435
+  obstacle_size 0.149
 
-ask psi.peak
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.087
+
+microphone Listener
+  target Chamber
+  x 0.920
+  y 0.796
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

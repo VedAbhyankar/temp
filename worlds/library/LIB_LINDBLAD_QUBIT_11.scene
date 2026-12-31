@@ -1,19 +1,45 @@
 scene "Open Quantum Qubit Lindblad Dynamics (omega=1.8, T1_rate=0.35, dephase=0.2)"
-  description "GKSL Lindblad master equation for a driven qubit with frequency 1.8, drive 0.9, relaxation 0.35, and pure dephasing 0.2."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "open quantum system GKSL decoherence benchmark"
 
 tier 10
 axes 2
-step 0.05 s
-stop at 1.5 s
+step 0.15 s
+stop at 1.05 s
 
-lindblad_system Qubit
-  omega 1.8
-  drive 0.9
-  gamma_relax 0.35
-  gamma_dephase 0.2
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 16.71
+  gamma 1.553
+  p0 0.972
+  rho0 0.993
+  q_heat 8.11
+  pre_exp 230.9
+  act_energy 9.51
+  t_ign 1.40
+  cfl 0.35
 
-ask purity_end = Qubit.purity
-ask entropy_end = Qubit.entropy
-ask sz_end = Qubit.bloch_z
-ask energy_end = Qubit.energy
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.46
+  gamma 1.553
+  p0 0.972
+  rho0 0.993
+  q_heat 5.77
+  pre_exp 74.4
+  act_energy 4.80
+  t_ign 1.26
+  cfl 0.35
+
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

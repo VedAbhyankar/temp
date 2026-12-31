@@ -1,33 +1,45 @@
 scene "Henon-Heiles Hamiltonian system (chaotic initial energy)"
-  description "2D nonlinear galactic Hamiltonian H = (px^2 + py^2)/(2m) + 1/2 k(x^2 + y^2) + lam(x^2 y - y^3/3) integrated with Yoshida-4."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "Henon-Heiles chaos energy survey"
 
 tier 10
-
-let mass_s = 1 kg
-let k_st = 1 N/m
-let lam = 1 N/m^2
-
 axes 2
-step 0.01 s
-theory newtonian
-  integrator yoshida4
+step 0.15 s
+stop at 1.05 s
 
-coordinate qx
-  start 0.08 m
-  rate 0.42 m/s
-coordinate qy
-  start -0.12 m
-  rate 0.05 m/s
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 13.56
+  gamma 1.541
+  p0 0.951
+  rho0 0.869
+  q_heat 11.33
+  pre_exp 185.9
+  act_energy 13.14
+  t_ign 1.65
+  cfl 0.35
 
-body Star
-  mass mass_s
-  place = (qx, qy)
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.40
+  gamma 1.541
+  p0 0.951
+  rho0 0.869
+  q_heat 3.58
+  pre_exp 82.5
+  act_energy 6.60
+  t_ign 1.38
+  cfl 0.35
 
-hamiltonian kinetic = (p(qx)^2 + p(qy)^2) / (2 * mass_s)
-potential galactic = 1 / 2 * k_st * (qx^2 + qy^2) + lam * (qx^2 * qy - qy^3 / 3)
-
-stop at 8 s
-
-ask final_x = Star.x
-ask final_y = Star.y
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

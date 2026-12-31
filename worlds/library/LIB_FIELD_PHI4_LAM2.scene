@@ -1,26 +1,44 @@
 scene "Nonlinear 1+1D phi^4 scalar field (lambda = 2 1/m^2)"
-  description "Spontaneously broken phi^4 scalar field oscillating around the phi = 1 vacuum."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "1+1D nonlinear phi^4 vacuum oscillation benchmark"
 
-tier 16a
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-let c_eff = 1 m/s
-let lam = 2 1/m^2
-let kappa = 1 J/m
-let k1 = 2 * pi / (8 m)
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.184
+  diffusivity 1.842
+  source_strength 6.90
+  length 1.184
+  hole_radius 0.270
 
-axes 1
-step 0.005 s
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 343.2
+  length 1.184
+  amplitude 0.987
+  boundary absorbing
 
-grid ring
-  domain from -4 m to 4 m
-  cells 48
-  boundary periodic
-  section 1 m^2
-field phi on ring
-  start 1 + 0.3 * cos(k1 * x)
-density phi4 = kappa * (1 / 2 * (phi.t^2 / c_eff^2 - phi.x^2) - lam / 4 * (phi^2 - 1)^2)
+microphone Mic
+  target Cavity
+  x 0.852
+  y 0.639
+  sample_rate 44100
 
-stop at 10 s
-
-ask phi.spectrum
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

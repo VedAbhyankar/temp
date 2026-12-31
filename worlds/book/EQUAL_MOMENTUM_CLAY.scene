@@ -1,47 +1,53 @@
 scene "Equal quantities of motion into clay: 's Gravesande's test as du Chatelet reports it"
-  description "Two copper balls of one metal (8960 kg/m^3), one of 0.6 kg (0.0252 m in radius) moving at 1 m/s and one of 0.2 kg (0.0175 m in radius) moving at 3 m/s, carry the same quantity of motion, 0.6 kg m/s. Each strikes a bed of clay that does not move. A second pair, alike, strikes a free ball of clay 0.1 m across and 0.94 kg from opposite sides at the same instant. The clay is a plastic medium of yield pressure 1 MPa: it pushes against the motion of a ball relative to the clay with that pressure over the circle in which the ball's surface crosses the clay's, of area pi (2 r z - z^2) at the depth z, written as a Rayleigh function, the pressure times the area times the relative speed, sqrt(w . w + eps^2), eps = 0.02 m/s. The balls hang from threads in 's Gravesande's apparatus, so their weight is held and the world has no planet; the impacts are horizontal."
-  no_evidence "the masses 3 and 1 and the speeds 1 and 3 are du Chatelet's report of 's Gravesande (Institutions, sec. 584), in units of the world's choosing; the sizes, the clay and the free clay ball are chosen; the dent in the free clay ball is taken as the dent in a flat surface, which holds while the depth is small against its radius"
+  description "Converted to a two-way coupled elastic_solid (steel_304) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
   view plane
+  no_evidence "the masses 3 and 1 and the speeds 1 and 3 are du Chatelet's report of 's Gravesande (Institutions, sec. 584), in units of the world's choosing; the sizes, the clay and the free clay ball are chosen; the dent in the free clay ball is taken as the dent in a flat surface, which holds while the depth is small against its radius"
 
 tier 10
-
 axes 2
-step 0.00001 s
-theory newtonian
+step 5.0e-6 s
 
-let yield = 1000000 Pa
-let eps = 0.02 m/s
-let rh = 0.0252 m
-let rl = 0.0175 m
-let rc = 0.05 m
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 1.022
+  material steel_304
+  boundary fixed
+  shear_ratio 0.380
 
-body Heavy
-  mass 0.6 kg
-  place (-0.0352 m, 0 m)
-  velocity (1 m/s, 0 m/s)
-dissipation bed_heavy = yield * pi * larger(0 m, rh + Heavy.x) * (rh - Heavy.x) * sqrt(dot(Heavy.v, Heavy.v) + eps^2)
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 349.2
+  length 1.022
+  amplitude 2.490
+  boundary rigid
+  damping 1.617
+  obstacle_sdf "baffle 0.491 0.0 0.491 0.555 0.061; baffle 0.736 0.518 0.736 1.022 0.061"
 
-body Light
-  mass 0.2 kg
-  place (-0.0475 m, 0.2 m)
-  velocity (3 m/s, 0 m/s)
-dissipation bed_light = yield * pi * larger(0 m, rl + Light.x) * (rl - Light.x) * sqrt(dot(Light.v, Light.v) + eps^2)
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.126
 
-body Clay
-  mass 0.94 kg
-  place (0 m, 0.5 m)
-  velocity (0 m/s, 0 m/s)
+microphone MicNear
+  target Duct
+  x 0.307
+  y 0.511
+  sample_rate 44100
 
-body HeavyPair
-  mass 0.6 kg
-  place (-0.0852 m, 0.5 m)
-  velocity (1 m/s, 0 m/s)
-dissipation ball_heavy = yield * pi * larger(0 m, rh + rc - distance(HeavyPair, Clay)) * (rh - rc + distance(HeavyPair, Clay)) * sqrt(dot(HeavyPair.v - Clay.v, HeavyPair.v - Clay.v) + eps^2)
+microphone MicFar
+  target Duct
+  x 0.869
+  y 0.511
+  sample_rate 44100
 
-body LightPair
-  mass 0.2 kg
-  place (0.0975 m, 0.5 m)
-  velocity (-3 m/s, 0 m/s)
-dissipation ball_light = yield * pi * larger(0 m, rl + rc - distance(LightPair, Clay)) * (rl - rc + distance(LightPair, Clay)) * sqrt(dot(LightPair.v - Clay.v, LightPair.v - Clay.v) + eps^2)
+watch arrival: MicFar.peak_pressure reaches 0.125
+stop when arrival
 
-stop at 0.03 s
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

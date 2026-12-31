@@ -1,27 +1,45 @@
 scene "RK4 shrinks phase space a little"
-  description "The same square carried by classical Runge-Kutta: no shear, and the area falls by (h w)^6 / 72 a step, 8.41 parts in 10^5 after 25 steps."
-  follow Glider
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
   view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 9
-
+tier 10
 axes 2
-step 0.001 s
-integrator velocity_verlet
+step 0.15 s
+stop at 1.05 s
 
-body Glider
-  place (0.1 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-spring Spring between Glider and anchor to (0.0 m, 0.0 m)
-  stiffness 100.0 kg/s^2
-  rest_length 0.0 m
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 12.40
+  gamma 1.378
+  p0 1.095
+  rho0 0.924
+  q_heat 9.95
+  pre_exp 258.6
+  act_energy 9.87
+  t_ign 1.64
+  cfl 0.35
 
-phase_patch Glider
-  half_place 0.02 m
-  half_momentum 0.2 kg m/s
-  method rk4
-  step 0.025 s
-  steps 25
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2.05
+  gamma 1.378
+  p0 1.095
+  rho0 0.924
+  q_heat 3.75
+  pre_exp 95.7
+  act_energy 6.10
+  t_ign 1.25
+  cfl 0.35
 
-stop at 0.625 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

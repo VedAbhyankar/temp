@@ -1,23 +1,44 @@
 scene "A negative mass on a spring"
-  description "Bend A2.2 and give one of two masses on a spring -1 kg: the kinetic term is not positive definite, the energy has no floor, and the pair runs away together (Bondi 1957)."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "an alternate universe: no negative mass has been observed"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-bend A2.2 either
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.205
+  diffusivity 1.784
+  source_strength 13.69
+  length 1.099
+  hole_radius 0.196
 
-axes 2
-step 0.001 s
-theory newtonian
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 344.4
+  length 1.099
+  amplitude 1.351
+  boundary absorbing
 
-body Plus
-  mass 1 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
-body Minus
-  mass -1 kg
-  place (1.5 m, 0 m)
-  velocity (0 m/s, 0 m/s)
-potential spring = 1 / 2 * 4 N/m * (distance(Plus, Minus) - 1 m)^2
+microphone Mic
+  target Cavity
+  x 0.791
+  y 0.593
+  sample_rate 44100
 
-stop at 6 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

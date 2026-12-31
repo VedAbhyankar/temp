@@ -1,17 +1,52 @@
 scene "Ep 01 Sweep: Cavity Eigen-Spectrum (harmonic, cells=160, levels=8)"
-  description "Sturm-Liouville cavity mode spectrum resolving discrete energy spacing under harmonic confinement (160 cells)."
+  description "Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "cavity quantization resolution and potential-shape sweep"
 
 tier 10
 axes 2
-step 0.05 s
-stop at 0.5 s
+step 0.005 s
+stop at 0.04 s
 
-eigen_well Cavity_2
-  kind harmonic
-  cells 160
-  levels 8
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0062
+  lid_speed 1.542
+  length 0.897
+  boundary channel
+  turbulence k_omega_sst
+  wall_function on
+  obstacle_sdf "circle 0.498 0.398 0.123"
 
-ask e0 = Cavity_2.ground
-ask e1 = Cavity_2.first
-ask e2 = Cavity_2.second
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 352.9
+  length 0.897
+  amplitude 0.889
+  boundary rigid
+  obstacle_x 0.448
+  obstacle_y 0.314
+  obstacle_size 0.108
+
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.094
+
+microphone Listener
+  target Chamber
+  x 0.664
+  y 0.574
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

@@ -1,39 +1,44 @@
 scene "Coupled oscillators: normal-mode beats (flagship 60fps)"
-  description "Two masses joined by a weak coupling spring between fixed walls exchange energy periodically at the beat frequency (omega_2 - omega_1) / 2."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "illustrative coupled normal-mode acoustic beat showcase"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.002 s
-theory newtonian
-  integrator yoshida4
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 4
+  refine_passes 1
+  fraction 0.227
+  diffusivity 1.631
+  source_strength 9.18
+  length 0.913
+  hole_radius 0.270
 
-anchor WallL
-  place (-2.2 m, 0 m)
-anchor WallR
-  place (2.2 m, 0 m)
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 353.4
+  length 0.913
+  amplitude 0.980
+  boundary rigid
 
-body Left
-  mass 1 kg
-  place (-1.35 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+microphone Mic
+  target Cavity
+  x 0.657
+  y 0.493
+  sample_rate 44100
 
-body Right
-  mass 1 kg
-  place (1.0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
-
-potential wall_left = 1 / 2 * 16 N/m * (distance(Left, WallL) - 1.2 m)^2 + 1 / 2 * 16 N/m * Left.y^2
-potential wall_right = 1 / 2 * 16 N/m * (distance(Right, WallR) - 1.2 m)^2 + 1 / 2 * 16 N/m * Right.y^2
-potential coupling = 1 / 2 * 2 N/m * (distance(Left, Right) - 2 m)^2
-
-stop at 12 s
-
-film fps 60 size 1920 x 1080
-shot layout plane from 0 s to 12 s seconds 8
-caption at 0.5 s "Weakly coupled oscillators between fixed walls: only the left mass is displaced at t = 0."
-caption at 4.0 s "Energy transfers periodically from Left to Right and back at the normal-mode beat frequency."
-still at 1 s
-still at 4 s
-still at 7 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

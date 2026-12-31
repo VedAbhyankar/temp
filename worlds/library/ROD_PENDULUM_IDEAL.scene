@@ -1,14 +1,111 @@
 scene "A pendulum on an ideal rod"
-  description "A 1 kg bob on an ideal rod of 1 m and 0.3 kg, the rod's mass in two beads, released at rest at 60 degrees. The angle is the one coordinate. The bob passes the bottom at 0.5221 s and 1.5663 s and turns at 1.0442 s, at -60 degrees. The real rod has a stiffness of 10^4 N/m along its length, so sound crosses it at c_s = L sqrt(k/m_rod) = 183 m/s: theory reads v/c_s = 0.0177 at the bottom and estimates 0.034 m over the extent of 1.92 m; theory --verify runs the real rod of rod_pendulum_resolved and measures 0.0075 m, at the bob at 1.671 s."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "an idealized pendulum with the scenario's own numbers: a rod that does not stretch or bend, its mass in two beads, no air"
 
 tier 10
+axes 3
+step 0.02 s
+stop at 0.44 s
 
-axes 2
-step 0.0005 s
-planet earth
-theory newtonian
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.434
+  coupling_strength 1.149
 
-include rod_pendulum
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.243
+  z 0.0
+  nx 6
+  ny 6
+  width 1.486
+  height 1.486
+  mass 0.167
+  stiffness 3159.4
+  damping 0.141
+  gravity -9.81
+  contact_radius 0.044
+  self_collision on
 
-stop at 2 s
+world_entity Flange
+  world Arena
+  kind cad_flange
+  x -0.108
+  y 1.576
+  z 0.098
+  width 1.823
+  height 0.16
+  depth 1.524
+  resolution 6
+
+world_entity Ridge
+  world Arena
+  kind sculpted_ridge
+  x 0.065
+  y 1.08
+  z 0.0
+  radius 0.38
+  sculpt_strength 0.16
+  contact_radius 0.02
+
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.707
+  height 0.28
+  depth 0.9
+  mass 0.257
+  stiffness 3768.1
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.419
+  y 0.30
+  z 0.0
+  nx 12
+  spacing 0.237
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 2
+  amplitude 0.040
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.854
+  y 0.30
+  z -1.854
+  nx 16
+  ny 16
+  width 3.708
+  depth 3.708
+  sound_speed 350.3
+
+microphone Mic
+  target AirField
+  x 0.440
+  y 0.510
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

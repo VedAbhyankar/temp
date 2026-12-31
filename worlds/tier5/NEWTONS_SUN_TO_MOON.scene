@@ -1,26 +1,66 @@
 scene "Newton's Sun and Moon"
-  description "Newton weighed the Moon by the tides at Bristol: its force to move the sea 4.4815 times the Sun's. Modern masses give 2.18; his Sun is right to 1 %, his Moon twice too strong."
-  follow Earth
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.12 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
   view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
 tier 5
-
 axes 2
-step 3600.0 s
-integrator velocity_verlet
+planet none
 gravitation on
+step 0.08 s
 
-body Sun
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  gm 1.32712440041e+20 m^3/s^2 (1.3271244001099999e+20 to 1.32712440071e+20)
-body Earth
-  place (149602541384.55475 m (149602541384.2377 to 149602541384.87183), 0.0 m)
-  velocity (0.0 m/s, 29797.185956216224 m/s (29797.185951962772 to 29797.185960469677))
-  gm 398600441522203.8 m^3/s^2 (398600439122203.75 to 398600443922203.8)
-body Moon
-  place (149218141384.55475 m (149218141384.2377 to 149218141384.87183), 0.0 m)
-  velocity (0.0 m/s, 28772.63910120066 m/s (28772.639093602687 to 28772.639108798638))
-  gm 4902800100000.0 m^3/s^2 (4902799800000.0 to 4902800400000.0)
+let mA = 9.385e+10 kg
+let mB = 7.525e+10 kg
+let m_orb = 1.168e+09 kg
 
-stop at 3600.0 s
+body BinaryA
+  mass mA
+  place (-1.49 m, 0.0 m)
+  velocity (0.0 m/s, -0.82 m/s)
+
+body BinaryB
+  mass mB
+  place (1.85 m, 0.0 m)
+  velocity (0.0 m/s, 0.96 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.64 m, 3.09 m)
+  velocity (0.40 m/s, 2.39 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.72 m, 0.44 m)
+  velocity (-0.20 m/s, -1.63 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.31 m, 4.24 m)
+  velocity (-1.64 m/s, 0.07 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.07 m, -3.91 m)
+  velocity (1.74 m/s, -0.00 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.66 m, 2.79 m)
+  velocity (-1.29 m/s, 1.36 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.51 m, 2.72 m)
+  velocity (-1.09 m/s, -1.22 m/s)
+
+bend A5.3 3 at 0.12 s
+
+watch escape_1: Orb1.y reaches 3.59 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

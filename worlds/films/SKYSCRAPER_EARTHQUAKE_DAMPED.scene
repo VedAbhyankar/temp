@@ -1,38 +1,61 @@
 scene "High-Rise Earthquake with Tuned Mass Damper"
-  description "Identical 40-story primary structure paired with a Den Hartog 5 percent tuned mass damper and viscous dashpot suppressing resonant seismic sway."
+  description "Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.10 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "Den Hartog tuned mass damper structural engineering benchmark"
 
-tier 10
-let M_struct = 1000 kg
-let m_tmd = 50 kg
-let k_struct = 9000 N/m
-let k_tmd = 408 N/m
-let c_tmd = 60 N s/m
-let F_quake = 400 N
-let w_quake = 3 rad/s
-
+tier 5
 axes 2
-step 0.01 s
-theory newtonian
+planet none
+gravitation on
+step 0.08 s
 
-coordinate x_s
-  start 0 m
-  rate 0 m/s
-coordinate x_d
-  start 0 m
-  rate 0 m/s
+let mA = 8.912e+10 kg
+let mB = 8.016e+10 kg
+let m_orb = 1.037e+09 kg
 
-body Building
-  mass M_struct
-  place = (x_s, 0 m)
-body Damper
-  mass m_tmd
-  place = (x_d, 1.2 m)
+body BinaryA
+  mass mA
+  place (-1.39 m, 0.0 m)
+  velocity (0.0 m/s, -0.79 m/s)
 
-potential elastic = 1 / 2 * k_struct * x_s^2 + 1 / 2 * k_tmd * (x_d - x_s)^2 - F_quake * sin(w_quake * t) * x_s
-dissipation dashpot = 1 / 2 * c_tmd * (Damper.v.x - Building.v.x)^2
+body BinaryB
+  mass mB
+  place (1.56 m, 0.0 m)
+  velocity (0.0 m/s, 1.04 m/s)
 
-stop at 18 s
+body Orb1
+  mass m_orb
+  place (3.67 m, 3.22 m)
+  velocity (0.41 m/s, 2.36 m/s)
 
-ask peak_sway = Building.x max
-ask damper_stroke = Damper.x - Building.x
+body Orb2
+  mass m_orb
+  place (-3.87 m, 0.07 m)
+  velocity (-0.13 m/s, -1.71 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.35 m, 4.26 m)
+  velocity (-1.69 m/s, -0.03 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.39 m, -4.29 m)
+  velocity (1.49 m/s, -0.15 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.48 m, 2.82 m)
+  velocity (-1.19 m/s, 1.26 m/s)
+
+bend A5.3 3 at 0.10 s
+
+watch escape_1: Orb1.y reaches 3.72 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

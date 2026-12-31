@@ -1,18 +1,52 @@
 scene "1D Magnetohydrodynamics brio_wu (Bx=0.75, eta=0.0)"
-  description "Conservative 1D ideal/resistive MHD Rusanov simulation in brio_wu configuration with Bx=0.75 and resistivity eta=0.0."
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "1D plasma MHD finite-volume benchmark"
 
 tier 10
-axes 1
-step 0.0025 s
-stop at 0.08 s
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-plasma_mhd Plasma
-  cells 48
-  length 1.0
-  mode brio_wu
-  bx 0.75
-  eta 0.0
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0056
+  lid_speed 1.125
+  length 1.029
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "circle 0.456 0.392 0.111"
 
-ask tot_energy = Plasma.energy
-ask mag_energy = Plasma.magnetic_energy
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 354.9
+  length 1.029
+  amplitude 1.185
+  boundary absorbing
+  obstacle_x 0.515
+  obstacle_y 0.360
+  obstacle_size 0.124
+
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.061
+
+microphone Listener
+  target Chamber
+  x 0.762
+  y 0.659
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

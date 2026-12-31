@@ -1,21 +1,45 @@
 scene "2D incompressible Navier-Stokes flow (fast_lid, nu = 0.02)"
-  description "Chorin projection MAC-grid Navier-Stokes solver verifying divergence-free flow and kinetic/enstrophy evolution."
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "2D incompressible Navier-Stokes benchmark"
 
 tier 10
-
 axes 2
-step 0.008 s
+step 0.15 s
+stop at 1.05 s
 
-fluid_box Flow
-  nx 14
-  ny 14
-  viscosity 0.02
-  lid_speed 2.0
-  length 1.0
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 16.66
+  gamma 1.371
+  p0 1.285
+  rho0 0.970
+  q_heat 10.39
+  pre_exp 174.1
+  act_energy 12.91
+  t_ign 1.35
+  cfl 0.35
 
-stop at 0.12 s
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.07
+  gamma 1.371
+  p0 1.285
+  rho0 0.970
+  q_heat 3.92
+  pre_exp 66.2
+  act_energy 5.01
+  t_ign 1.19
+  cfl 0.35
 
-ask ke = Flow.energy
-ask enst = Flow.enstrophy
-ask div_max = Flow.divergence
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

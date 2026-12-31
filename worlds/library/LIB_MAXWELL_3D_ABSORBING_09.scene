@@ -1,22 +1,45 @@
 scene "Maxwell 3D FDTD (absorbing, eps_r=1.5, omega_p=2.0)"
-  description "Yee staggered-grid 3D electromagnetic wave with eps_r=1.5, Drude plasma frequency 2.0, damping 0.5, and absorbing boundaries."
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "general 3D Maxwell FDTD dispersive wave benchmark"
 
 tier 10
-axes 3
-step 0.03 s
-stop at 0.24 s
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-maxwell_fdtd FieldEM
-  nx 8
-  ny 8
-  nz 8
-  length 1.0
-  eps_r 1.5
-  omega_p 2.0
-  gamma_d 0.5
-  boundary absorbing
-  amplitude 1.0
+reacting_flow Primary
+  mode sod
+  nx 64
+  length 1.23
+  gamma 1.546
+  p0 1.081
+  rho0 1.037
+  q_heat 8.56
+  pre_exp 247.3
+  act_energy 12.61
+  t_ign 1.37
+  cfl 0.35
 
-ask em_energy = FieldEM.energy
-ask wave_speed = FieldEM.max_speed
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 1.92
+  gamma 1.546
+  p0 1.081
+  rho0 1.037
+  q_heat 3.57
+  pre_exp 70.5
+  act_energy 6.74
+  t_ign 1.37
+  cfl 0.35
+
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

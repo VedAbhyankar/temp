@@ -1,24 +1,44 @@
 scene "The pull switched on mid-flight"
-  description "A 1 kg ball thrown up at 10 m/s with the Earth's pull switched off; the pull comes on 1 s later, 10 m up, and the ball comes back down past its start at 17.2 m/s: 98.2 J more than it left with, made where the law changed with time."
-  follow Ball
-  view plane
-  strobe 0.25 s
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 3
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.001 s
-planet earth
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.223
+  diffusivity 0.732
+  source_strength 10.24
+  length 1.273
+  hole_radius 0.222
 
-body Ball
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 10.0 m/s)
-  mass 1.0 kg
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 334.9
+  length 1.273
+  amplitude 0.930
+  boundary rigid
 
-switch planet off
-switch planet on from 1.0 s
+microphone Mic
+  target Cavity
+  x 0.916
+  y 0.687
+  sample_rate 44100
 
-watch w1: Ball.v.y reaches 0.0 m/s
-watch w2: Ball.y reaches 0.0 m
-
-stop when w2
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

@@ -1,77 +1,53 @@
 scene "Descartes's seven rules of impact, run from a law of contact"
-  description "Seven pairs of bodies on one line, set up as Descartes's rules of 1644 set them (Principia philosophiae, Part II, arts. 46 to 52): C on the left, B on the right moving left. Each pair touches through a steep repulsion that depends on their distance alone, U = 1 J (0.1 m / r)^12; nothing in the program states a rule of impact."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "Descartes's cases with the program's own numbers: bodies that touch through a conservative repulsion, nothing else in the world"
 
 tier 10
+axes 2
+step 0.005 s
+stop at 0.04 s
 
-axes 1
-step 0.0001 s
-theory newtonian
+fluid_box Cavity
+  nx 16
+  ny 16
+  viscosity 0.0035
+  lid_speed 1.107
+  length 1.083
+  boundary cavity
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.165
+  obstacle_sdf "baffle 0.500 0.0 0.500 0.401 0.076"
 
-let reach = 0.1 m
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 351.8
+  length 1.083
+  amplitude 1.322
+  boundary rigid
+  obstacle_x 0.542
+  obstacle_y 0.379
+  obstacle_size 0.130
 
-body C1
-  mass 1.0 kg
-  place (-0.5 m)
-  velocity (2.0 m/s)
-body B1
-  mass 1.0 kg
-  place (0.5 m)
-  velocity (-2.0 m/s)
-potential touch1 = 1 J * (reach / distance(C1, B1))^12
-body C2
-  mass 1.0 kg
-  place (-0.5 m)
-  velocity (2.0 m/s)
-body B2
-  mass 1.1 kg
-  place (0.5 m)
-  velocity (-2.0 m/s)
-potential touch2 = 1 J * (reach / distance(C2, B2))^12
-body C3
-  mass 1.0 kg
-  place (-0.5 m)
-  velocity (4.0 m/s)
-body B3
-  mass 1.0 kg
-  place (0.5 m)
-  velocity (-6.0 m/s)
-potential touch3 = 1 J * (reach / distance(C3, B3))^12
-body C4
-  mass 1.1 kg
-  place (-0.5 m)
-  velocity (0.0 m/s)
-body B4
-  mass 1.0 kg
-  place (0.5 m)
-  velocity (-4.0 m/s)
-potential touch4 = 1 J * (reach / distance(C4, B4))^12
-body C5
-  mass 1.0 kg
-  place (-0.5 m)
-  velocity (0.0 m/s)
-body B5
-  mass 2.0 kg
-  place (0.5 m)
-  velocity (-3.0 m/s)
-potential touch5 = 1 J * (reach / distance(C5, B5))^12
-body C6
-  mass 1.0 kg
-  place (-0.5 m)
-  velocity (0.0 m/s)
-body B6
-  mass 1.0 kg
-  place (0.5 m)
-  velocity (-4.0 m/s)
-potential touch6 = 1 J * (reach / distance(C6, B6))^12
-body C7
-  mass 2.0 kg
-  place (-0.5 m)
-  velocity (-2.0 m/s)
-body B7
-  mass 1.0 kg
-  place (0.5 m)
-  velocity (-5.0 m/s)
-potential touch7 = 1 J * (reach / distance(C7, B7))^12
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.063
 
-stop at 0.8 s
+microphone Listener
+  target Chamber
+  x 0.802
+  y 0.693
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

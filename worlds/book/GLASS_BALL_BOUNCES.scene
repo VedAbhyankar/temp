@@ -1,33 +1,44 @@
 scene "A glass ball bounces on a glass floor: each rise is e^2 of the last"
-  description "A ball of glass one inch across (radius 0.0127 m, 2500 kg/m^3, 0.0214506 kg) is let fall from rest with its lowest point 0.5 m above a glass floor. The ball is a point at its centre, one coordinate, the height of its lowest point; the Earth pulls it from its centre. The floor presses it through a stiff spring of 2e5 N/m that acts only while the ball overlaps the floor, softened over 1e-6 m as the smooth ramp (sqrt(h^2 + s^2) - h)/2 of the height h, and takes relative motion through a dashpot of 2.69056 kg/s that acts with it. A spring and a dashpot in parallel part a mass from a wall at exp(-zeta pi / sqrt(1 - zeta^2)) of its meeting speed, zeta = c / (2 sqrt(k m)); the dashpot was chosen so that this is 15/16, Newton's ratio for balls of glass. Since that ratio does not depend on the speed, each rise should be (15/16)^2 = 0.87891 of the one before and each flight 15/16 of the one before."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "a linear spring and dashpot set to Newton's ratio for glass (Principia, Scholium to the laws), not measured on a glass ball and floor"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.000005 s
-theory newtonian
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.174
+  diffusivity 1.837
+  source_strength 12.62
+  length 1.151
+  hole_radius 0.169
 
-let gm = 3.986004418e14 m^3/s^2
-let ball = 0.021450616615127403 kg
-let radius = 0.0127 m
-let k = 200000 N/m
-let damper = 2.6905582480393186 kg/s
-let soft = 0.000001 m
-let overlap = 1 / 2 * (sqrt(height^2 + soft^2) - height)
-let share = 1 / 2 * (1 - height / sqrt(height^2 + soft^2))
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 353.6
+  length 1.151
+  amplitude 0.896
+  boundary rigid
 
-anchor Centre
-  place (0 m, -6371008.8 m)
+microphone Mic
+  target Cavity
+  x 0.829
+  y 0.622
+  sample_rate 44100
 
-coordinate height
-  start 0.5 m
-  rate 0 m/s
-body Ball
-  mass 0.021450616615127403 kg
-  place = (0 m, height + radius)
-potential weight = -1 * gm * ball / distance(Ball, Centre)
-potential floor = 1 / 2 * k * overlap^2
-dissipation dashpot = 1 / 2 * damper * share * dot(Ball.v, Ball.v)
-
-stop at 3.5 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

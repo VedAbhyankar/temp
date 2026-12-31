@@ -1,22 +1,53 @@
 scene "A world where the axes talk"
-  description "A 20 m/s ball at 45 degrees where the horizontal acceleration is -0.1 per second times the vertical velocity: the top stays at 10.183 m and the flight at 2.88 s, the range falls from 40.732 m to 38.777 m, and the path is no longer a parabola."
-  follow Ball
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
   view plane
   no_evidence "an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled"
 
-tier 1
-
-bend A1.5 0.1 1/s
-
+tier 10
 axes 2
-step 0.001 s
-# A prescribed acceleration (A0.14): the bent law A1.5 couples the axes of a given acceleration.
+step 0.005 s
+stop at 0.04 s
 
-body Ball
-  place (0.0 m, 0.0 m)
-  velocity polar(20 m/s, 45 deg)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0031
+  lid_speed 1.829
+  length 1.037
+  boundary channel
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.143
+  obstacle_sdf "baffle 0.452 0.0 0.452 0.561 0.073"
 
-watch w1: Ball.y reaches 0.0 m
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 355.1
+  length 1.037
+  amplitude 1.095
+  boundary absorbing
+  obstacle_x 0.519
+  obstacle_y 0.363
+  obstacle_size 0.124
 
-stop when w1
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.075
+
+microphone Listener
+  target Chamber
+  x 0.767
+  y 0.664
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

@@ -1,0 +1,52 @@
+scene "Quantum relativistic gauge ensemble"
+  description "Runs Dirac spinor evolution, 3D Gross-Pitaevskii/Schrodinger wave propagation, open-quantum Lindblad decoherence, bound-state eigen_well spectroscopy, QCD renormalization-group flow, and 3+1 BSSN black-hole puncture evolution together."
+  no_evidence "first-principles multi-domain quantum, RG, and numerical-relativity ensemble"
+
+tier 10
+axes 3
+step 0.02 s
+stop at 0.50 s
+
+dirac_field Spinor
+  cells 32
+  length 10.0
+  mass 1.0
+
+gpe_field Wave3D
+  nx 8
+  ny 8
+  nz 8
+  length 6.0
+  g 0.0
+  trap 0.5
+  momentum 0.3
+
+lindblad_system Qubit
+  omega 2.0
+  drive 0.6
+  gamma_relax 0.2
+  gamma_dephase 0.1
+
+eigen_well Well
+  kind harmonic
+  cells 80
+  levels 3
+
+rg_flow Strong
+  theory qcd
+  coupling 0.118
+  from_scale 91.1876
+  to_scale 1000.0
+  flavors 5
+
+bssn_spacetime Puncture
+  mass 1.0
+  extent 3.0
+  resolution 0.5
+
+ask dirac_norm = Spinor.norm
+ask gpe_norm = Wave3D.norm
+ask qubit_purity = Qubit.purity
+ask well_ground = Well.ground
+ask alpha_s = Strong.coupling
+ask lapse_min = Puncture.lapse_min

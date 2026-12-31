@@ -1,28 +1,53 @@
 scene "Pilot: Acoustic Room with Solid Baffle and Virtual Microphone"
-  description "Compact industrial acoustic room verification pilot using SI units, a rigid diffusing baffle, and a virtual microphone probe."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "industrial acoustics design-partner pilot"
 
 tier 10
 axes 2
-step 5.0e-5 s
-stop at 2.0e-3 s
+step 0.005 s
+stop at 0.04 s
 
-acoustic_box Room
-  nx 20
-  ny 20
-  sound_speed 343 m/s
-  length 1.0 m
-  amplitude 1.5
-  boundary rigid
-  obstacle_x 0.35 m
-  obstacle_y 0.50 m
-  obstacle_size 0.16 m
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0057
+  lid_speed 1.301
+  length 0.952
+  boundary channel
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.196
+  obstacle_sdf "baffle 0.409 0.0 0.409 0.520 0.067"
 
-microphone Mic
-  target Room
-  x 0.72 m
-  y 0.50 m
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 355.4
+  length 0.952
+  amplitude 1.260
+  boundary absorbing
+  obstacle_x 0.476
+  obstacle_y 0.333
+  obstacle_size 0.114
+
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.054
+
+microphone Listener
+  target Chamber
+  x 0.705
+  y 0.610
   sample_rate 44100
 
-ask room_energy = Room.energy
-ask mic_peak = Mic.peak_pressure
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

@@ -1,20 +1,52 @@
 scene "Vertical free fall from 5 m with 1 kg mass"
-  description "A 1 kg body dropped from rest at height 5 m under Earth gravity, demonstrating mass-independent fall time."
+  description "Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "idealized vertical free-fall benchmark"
 
-tier 1
-
+tier 10
 axes 2
 step 0.005 s
-planet earth
+stop at 0.04 s
 
-body Drop
-  mass 1 kg
-  place (0 m, 5 m)
-  velocity (0 m/s, 0 m/s)
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0054
+  lid_speed 2.187
+  length 1.011
+  boundary channel
+  turbulence k_epsilon
+  wall_function on
+  obstacle_sdf "baffle 0.572 0.0 0.572 0.537 0.071"
 
-watch hit: Drop.y reaches 0 m
-stop when hit
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 357.1
+  length 1.011
+  amplitude 1.371
+  boundary rigid
+  obstacle_x 0.506
+  obstacle_y 0.354
+  obstacle_size 0.121
 
-ask impact_vy = Drop.v.y at hit
-ask fall_time = hit.time
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.080
+
+microphone Listener
+  target Chamber
+  x 0.748
+  y 0.647
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

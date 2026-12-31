@@ -1,0 +1,62 @@
+scene "4D tesseract cloth tet acoustic world"
+  description "Steps 2D triangular, 3D cloth, 3D tetrahedral, and 4D rotating tesseract deformable meshes alongside a compliant two-way vibro-acoustic elastic_solid and acoustic_box monitored by a virtual microphone."
+  no_evidence "first-principles multi-dimensional deformable mesh and vibro-acoustic coupling world"
+
+tier 10
+axes 3
+step 0.01 s
+stop at 0.30 s
+
+mesh_world TriPatch
+  kind tri2d
+  nx 5
+  ny 5
+
+mesh_world ClothSheet
+  kind cloth3d
+  nx 6
+  ny 6
+
+mesh_world TetBlock
+  kind tet3d
+  nx 2
+  ny 2
+  nz 2
+
+mesh_world Tesseract4D
+  kind tesseract4d
+
+elastic_solid Plate
+  nx 10
+  ny 10
+  length 1.0
+  density 1000.0
+  lame_lambda 20.0
+  lame_mu 10.0
+  boundary free
+
+acoustic_box Chamber
+  nx 10
+  ny 10
+  sound_speed 4.0
+  length 1.0
+  amplitude 1.0
+  boundary rigid
+
+couple PlateAir
+  source Plate
+  target Chamber
+  mode two_way
+  strength 0.05
+
+microphone Mic1
+  target Chamber
+  x 0.65
+  y 0.5
+  sample_rate 44100
+
+ask tri_e = TriPatch.energy
+ask cloth_e = ClothSheet.energy
+ask tet_e = TetBlock.energy
+ask tess_e = Tesseract4D.energy
+ask mic_peak = Mic1.peak_pressure

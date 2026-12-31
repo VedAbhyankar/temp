@@ -1,20 +1,53 @@
 scene "2D Navier-Cauchy Continuum Elastodynamics P and S Waves"
+  description "Converted to a two-way coupled elastic_solid (steel_304) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
+
 tier 10
 axes 2
-step 5e-6 s
-stop at 1.0e-4 s
+step 5.0e-6 s
 
-elastic_solid Granite
-  nx 18
-  ny 18
-  length 1.0
-  density 2700.0
-  lame_lambda 5.0e10
-  lame_mu 2.6e10
-  boundary periodic
-  shear_ratio 0.35
+elastic_solid Plate
+  nx 14
+  ny 14
+  length 1.009
+  material steel_304
+  boundary fixed
+  shear_ratio 0.447
 
-ask p_wave_speed = Granite.p_speed
-ask s_wave_speed = Granite.s_speed
-ask elastic_energy = Granite.energy
-ask peak_vel = Granite.max_speed
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 354.0
+  length 1.009
+  amplitude 2.358
+  boundary rigid
+  damping 1.402
+  obstacle_sdf "baffle 0.485 0.0 0.485 0.560 0.061; baffle 0.727 0.424 0.727 1.009 0.061"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.154
+
+microphone MicNear
+  target Duct
+  x 0.303
+  y 0.505
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.858
+  y 0.505
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.107
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

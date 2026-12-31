@@ -1,17 +1,45 @@
 scene "Ep 18 Sweep: 1D Dirac Spinor (HEAVY_SPINOR, m=1.6, V0=4.0)"
-  description "Unitary 1D Dirac spinor hitting potential step V0=4.0 with mass m=1.6, resolving Klein tunneling vs reflection."
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "1D Dirac relativistic barrier and Klein paradox sweep"
 
 tier 10
-axes 1
-step 0.02 s
-stop at 0.36 s
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-dirac_field DiracPsi
-  cells 64
-  length 16.0
-  mass 1.6
-  step_height 4.0
+reacting_flow Primary
+  mode sod
+  nx 64
+  length 1.72
+  gamma 1.445
+  p0 1.270
+  rho0 1.104
+  q_heat 7.89
+  pre_exp 198.4
+  act_energy 11.80
+  t_ign 1.60
+  cfl 0.35
 
-ask norm_end = DiracPsi.norm
-ask pos_end = DiracPsi.position
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 1.88
+  gamma 1.445
+  p0 1.270
+  rho0 1.104
+  q_heat 4.16
+  pre_exp 85.4
+  act_energy 6.07
+  t_ign 1.17
+  cfl 0.35
+
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

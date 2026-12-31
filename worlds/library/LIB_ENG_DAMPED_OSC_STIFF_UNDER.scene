@@ -1,29 +1,44 @@
 scene "Damped spring-mass system (stiff_under, k = 250 N/m, c = 5 N s/m)"
-  description "A 1 kg mass on a 250 N/m spring with linear Rayleigh dashpot c = 5 N s/m released from 0.25 m."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "linear damped mechanical oscillator benchmark"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-let mass_0 = 1 kg
-let k_sp = 250 N/m
-let c_dp = 5 N s/m
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.208
+  diffusivity 0.688
+  source_strength 12.41
+  length 1.217
+  hole_radius 0.253
 
-axes 2
-step 0.002 s
-theory newtonian
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 333.1
+  length 1.217
+  amplitude 1.040
+  boundary rigid
 
-coordinate qx
-  start 0.25 m
-  rate 0 m/s
+microphone Mic
+  target Cavity
+  x 0.876
+  y 0.657
+  sample_rate 44100
 
-body Mass
-  mass mass_0
-  place = (qx, 0 m)
-
-potential spring = 1 / 2 * k_sp * qx^2
-dissipation dashpot = 1 / 2 * c_dp * Mass.v.x^2
-
-stop at 1.5 s
-
-ask final_x = Mass.x
-ask final_vx = Mass.v.x
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

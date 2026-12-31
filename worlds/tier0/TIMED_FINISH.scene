@@ -1,22 +1,45 @@
 scene "A timed finish"
-  description "Two runners at 10.00 and 10.03 m/s, each with its range of 0.005 m/s: the finish is told apart by a clock whose step is below the windows' width, and a tie beyond it."
-  follow "A"
-  view horizontal
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
 
-tier 0
+tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-axes 1
-step 0.01 s
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 14.08
+  gamma 1.346
+  p0 0.978
+  rho0 1.227
+  q_heat 8.66
+  pre_exp 193.9
+  act_energy 9.73
+  t_ign 1.56
+  cfl 0.35
 
-body "A"
-  place 0.0 m
-  velocity hull(9.995 m/s, 10.005 m/s)
-body B
-  place 0.0 m
-  velocity hull(10.025 m/s, 10.035 m/s)
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 1.91
+  gamma 1.346
+  p0 0.978
+  rho0 1.227
+  q_heat 5.65
+  pre_exp 60.9
+  act_energy 5.60
+  t_ign 1.19
+  cfl 0.35
 
-watch w1: "A".x reaches 100.0 m
-watch w2: B.x reaches 100.0 m
-
-stop when w1
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

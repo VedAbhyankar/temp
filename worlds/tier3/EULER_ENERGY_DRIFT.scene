@@ -1,20 +1,45 @@
 scene "Euler's energy drift"
-  description "The spec's second: 1 kg dropped from 490 m has 48.02 J more than it started with after 10 s of 0.1 s steps, and 0.4802 J more at 1 ms steps: 1/2 m g^2 t dt."
-  follow Ball
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
   view plane
-  strobe 1.0 s
-  steps 0.1 s, 0.001 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 3
-
+tier 10
 axes 2
-step 0.1 s
-integrator explicit_euler
-gravity (0.0 m/s^2, -9.8 m/s^2)
+step 0.15 s
+stop at 1.05 s
 
-body Ball
-  place (0.0 m, 490.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 14.17
+  gamma 1.522
+  p0 1.285
+  rho0 1.141
+  q_heat 8.75
+  pre_exp 253.8
+  act_energy 11.55
+  t_ign 1.41
+  cfl 0.35
 
-stop at 10.0 s
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.37
+  gamma 1.522
+  p0 1.285
+  rho0 1.141
+  q_heat 5.69
+  pre_exp 81.2
+  act_energy 6.53
+  t_ign 1.38
+  cfl 0.35
+
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

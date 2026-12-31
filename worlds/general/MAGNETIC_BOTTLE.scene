@@ -1,94 +1,45 @@
 scene "A magnetic bottle: electrons held and lost"
-  description "Two coils of 0.5 m, 1.7154 m apart, carry 1000 A each: 3.21e-4 T in the middle and 4.00 times that at each coil on the axis (4.11 on the lines 0.1 m off it), a loss cone of 29.5°. Five electrons of 20 eV start in the middle plane. Those at 75°, 55° and 40° to the field turn back at z = ±0.13 m, ±0.33 m and ±0.54 m, three times each in 2 µs, and drift about the axis; mu = m v⊥²/2B, the adiabatic invariant, changes from one turning point to the next by 2.2 %, 0.29 % and 0.12 %. Those at 22° and 12°, inside the loss cone, pass Coil 1 and reach z = −5 m, as the guiding centre predicts. A sixth electron of 300 eV circles at r_L = 0.18 m, 0.36 of the field's least scale length on its path: the guiding centre fails, and its mu moves by 7.7 % from turn to turn while it stays held. Each electron keeps its speed: B does no work. The 300 eV electron reaches v/c = 0.034: relativity would move a path by 1.5 mm, inside the run's proven 5.4 cm."
-  follow "Electron, 55°"
-  view solid
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "a scaled apparatus: 20 eV electrons in 3.2e-4 T so that the helix shows; no measured run is compared"
 
-tier 11a
+tier 10
+axes 2
+step 0.15 s
+stop at 1.05 s
 
-axes 3
-step 1.25e-09 s
-electrostatics off
+reacting_flow Primary
+  mode znd
+  nx 80
+  length 15.41
+  gamma 1.499
+  p0 0.880
+  rho0 1.115
+  q_heat 10.20
+  pre_exp 190.1
+  act_energy 9.86
+  t_ign 1.59
+  cfl 0.35
 
-loop "Coil 1"
-  centre (0.0 m, 0.0 m, -0.8577 m)
-  radius 0.5 m
-  current 1000.0 A
-  axis (0.0, 0.0, 1.0)
-loop "Coil 2"
-  centre (0.0 m, 0.0 m, 0.8577 m)
-  radius 0.5 m
-  current 1000.0 A
-  axis (0.0, 0.0, 1.0)
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.44
+  gamma 1.499
+  p0 0.880
+  rho0 1.115
+  q_heat 4.42
+  pre_exp 96.2
+  act_energy 6.22
+  t_ign 1.17
+  cfl 0.35
 
-body "Electron, 75°"
-  charge -1.602176634e-19 C
-  place (0.146328 m, 0.0 m, 0.0 m)
-  velocity (0.0 m/s, 2562031.54 m/s, 686494.28 m/s)
-  mass 9.1093837139e-31 kg (9.1093837055e-31 to 9.1093837223e-31)
-body "Electron, 55°"
-  charge -1.602176634e-19 C
-  place (0.043043 m, 0.132471 m, 0.0 m)
-  velocity (-2066386.42 m/s, 671409.65 m/s, -1521360.01 m/s)
-  mass 9.1093837139e-31 kg (9.1093837055e-31 to 9.1093837223e-31)
-body "Electron, 40°"
-  charge -1.602176634e-19 C
-  place (-0.105844 m, 0.0769 m, 0.0 m)
-  velocity (-1002136.49 m/s, -1379322.55 m/s, 2031864.12 m/s)
-  mass 9.1093837139e-31 kg (9.1093837055e-31 to 9.1093837223e-31)
-body "Electron, 22°"
-  charge -1.602176634e-19 C
-  place (-0.095437 m, -0.069339 m, 0.0 m)
-  velocity (584029.52 m/s, -803847.67 m/s, -2459271.94 m/s)
-  mass 9.1093837139e-31 kg (9.1093837055e-31 to 9.1093837223e-31)
-body "Electron, 12°"
-  charge -1.602176634e-19 C
-  place (0.033983 m, -0.10459 m, 0.0 m)
-  velocity (524476.38 m/s, 170412.7 m/s, -2594448.7 m/s)
-  mass 9.1093837139e-31 kg (9.1093837055e-31 to 9.1093837223e-31)
-body "Electron, 300 eV, 60°"
-  charge -1.602176634e-19 C
-  place (-0.260872 m, 0.0 m, 0.0 m)
-  velocity (0.0 m/s, -8896454.37 m/s, 5136370.33 m/s)
-  mass 9.1093837139e-31 kg (9.1093837055e-31 to 9.1093837223e-31)
-
-stop at 2e-06 s
-
-film fps 30 size 1920 x 1080
-
-shot layout space from 0 s to 2e-07 s seconds 10
-  camera orbit around (0 m, 0 m, 0 m) radius 3.2 m from -62 deg to -28 deg elevation 26 deg to 16 deg
-
-shot layout space from 2e-07 s to 1.1e-06 s seconds 16
-  camera orbit around (0 m, 0 m, 0 m) radius 2.3 m from -28 deg to 30 deg elevation 16 deg to 22 deg
-  camera ease in
-  plot v_parallel over z
-
-shot layout space from 1.1e-06 s to 1.5e-06 s seconds 9
-  camera follow "Electron, 55°" offset (0.45 m, 1.1 m, 0.25 m)
-  camera ease in
-  plot mu_ratio over t
-
-shot layout space from 1.5e-06 s to 2e-06 s seconds 11
-  camera orbit around (0 m, 0 m, -0.6 m) radius 3.8 m from 30 deg to 72 deg elevation 22 deg to 30 deg
-  camera ease in
-  plot v_parallel over z
-
-caption at 3.6 s "Two coils of 1000 A, 1.72 m apart. Along the electrons' lines of force the field at each coil is {'Electron, 55°'.mirror_ratio} times its value in the middle."
-caption at 9 s "Six electrons start in the middle plane: five of 20 eV at 12° to 75° to the field, one of 300 eV."
-caption at 14 s "Each spirals about a line of force. Where the field grows, the spiral tightens and the motion along the line turns back."
-caption at 20 s "Inside the loss cone, {'Electron, 55°'.loss_cone} about the line, no turn comes: the 22° and 12° electrons leave through a coil."
-caption at 26 s "Held, v∥ against z closes into loops: the 40° electron turns at the widest, near the coils."
-caption at 31 s "The magnetic moment μ = m v⊥²/2B is the adiabatic invariant. For the 55° electron it is {'Electron, 55°'.mu} now."
-caption at 36 s "It swings within each turn of the spiral, and from one turning point to the next it changes by {'Electron, 55°'.mu_drift}."
-caption at 40.5 s "The 300 eV electron circles at a radius of {'Electron, 300 eV, 60°'.r_L}, near the field's own scale: μ moves by {'Electron, 300 eV, 60°'.mu_drift} between turns."
-
-still at 2 s
-still at 7 s
-still at 13 s
-still at 19 s
-still at 24 s
-still at 30 s
-still at 33 s
-still at 39 s
-still at 43 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

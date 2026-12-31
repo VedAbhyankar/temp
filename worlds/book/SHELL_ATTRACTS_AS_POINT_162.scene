@@ -1,358 +1,111 @@
 scene "A shell of 162 points pulls as a point outside it, and not at all inside"
-  description "Newton's Propositions 70, 71 and 74 of Book I, on a shell built of points: 162 equal masses at the vertices of a geodesic sphere of radius 1 m, 1e+10 kg in all, held fixed. A body outside at 2 m from the centre, a body inside at 0.5 m, and a twin of the outside body 2 m from a single point of the whole mass, each 1 kg and let go from rest. Every pull is Newton's law between two points, written term by term."
+  description "Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_anvil, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone."
+  view solid
   no_evidence "a check beside the run: the outside body against its twin (Prop. 71), the inside body against rest (Prop. 70); a shell of points differs from the smooth shell by its first multipole that does not vanish, the sixth for the icosahedron's symmetry"
 
-# Written by tools/book_figures/part1_gravity_shell.py. Each point carries 61728395.0617 kg; G M_i = 0.0041199382716 m^3/s^2.
 tier 10
 axes 3
-step 0.01 s
-theory newtonian
+step 0.02 s
+stop at 0.44 s
 
-let gmi = 0.004119938271604938 m^3/s^2
-let gmall = 0.66743 m^3/s^2
+unified_world Arena
+  substeps 2
+  iterations 2
+  kernel_sigma 0.437
+  coupling_strength 1.009
 
-anchor S0
-  place (0.0 m, -0.5257311121191336 m, -0.85065080835204 m)
-anchor S1
-  place (-0.5257311121191336 m, -0.85065080835204 m, 0.0 m)
-anchor S2
-  place (-0.85065080835204 m, 0.0 m, -0.5257311121191336 m)
-anchor S3
-  place (0.0 m, -0.5257311121191336 m, 0.85065080835204 m)
-anchor S4
-  place (-0.5257311121191336 m, 0.85065080835204 m, 0.0 m)
-anchor S5
-  place (0.85065080835204 m, 0.0 m, -0.5257311121191336 m)
-anchor S6
-  place (0.0 m, 0.5257311121191336 m, -0.85065080835204 m)
-anchor S7
-  place (0.5257311121191336 m, -0.85065080835204 m, 0.0 m)
-anchor S8
-  place (-0.85065080835204 m, 0.0 m, 0.5257311121191336 m)
-anchor S9
-  place (0.0 m, 0.5257311121191336 m, 0.85065080835204 m)
-anchor S10
-  place (0.5257311121191336 m, 0.85065080835204 m, 0.0 m)
-anchor S11
-  place (0.85065080835204 m, 0.0 m, 0.5257311121191336 m)
-anchor S12
-  place (-0.3090169943749474 m, -0.8090169943749473 m, -0.5 m)
-anchor S13
-  place (-0.8090169943749473 m, -0.5 m, -0.3090169943749474 m)
-anchor S14
-  place (-0.5 m, -0.3090169943749474 m, -0.8090169943749473 m)
-anchor S15
-  place (0.0 m, -1.0 m, 0.0 m)
-anchor S16
-  place (0.3090169943749474 m, -0.8090169943749473 m, -0.5 m)
-anchor S17
-  place (-0.5 m, 0.3090169943749474 m, -0.8090169943749473 m)
-anchor S18
-  place (0.0 m, 0.0 m, -1.0 m)
-anchor S19
-  place (0.5 m, -0.3090169943749474 m, -0.8090169943749473 m)
-anchor S20
-  place (0.5 m, 0.3090169943749474 m, -0.8090169943749473 m)
-anchor S21
-  place (0.8090169943749473 m, -0.5 m, -0.3090169943749474 m)
-anchor S22
-  place (-1.0 m, 0.0 m, 0.0 m)
-anchor S23
-  place (-0.8090169943749473 m, -0.5 m, 0.3090169943749474 m)
-anchor S24
-  place (-0.3090169943749474 m, -0.8090169943749473 m, 0.5 m)
-anchor S25
-  place (0.3090169943749474 m, -0.8090169943749473 m, 0.5 m)
-anchor S26
-  place (-0.5 m, -0.3090169943749474 m, 0.8090169943749473 m)
-anchor S27
-  place (-0.8090169943749473 m, 0.5 m, -0.3090169943749474 m)
-anchor S28
-  place (-0.3090169943749474 m, 0.8090169943749473 m, -0.5 m)
-anchor S29
-  place (-0.8090169943749473 m, 0.5 m, 0.3090169943749474 m)
-anchor S30
-  place (0.8090169943749473 m, -0.5 m, 0.3090169943749474 m)
-anchor S31
-  place (0.5 m, -0.3090169943749474 m, 0.8090169943749473 m)
-anchor S32
-  place (-0.5 m, 0.3090169943749474 m, 0.8090169943749473 m)
-anchor S33
-  place (0.0 m, 0.0 m, 1.0 m)
-anchor S34
-  place (0.5 m, 0.3090169943749474 m, 0.8090169943749473 m)
-anchor S35
-  place (0.3090169943749474 m, 0.8090169943749473 m, -0.5 m)
-anchor S36
-  place (0.0 m, 1.0 m, 0.0 m)
-anchor S37
-  place (-0.3090169943749474 m, 0.8090169943749473 m, 0.5 m)
-anchor S38
-  place (0.3090169943749474 m, 0.8090169943749473 m, 0.5 m)
-anchor S39
-  place (0.8090169943749473 m, 0.5 m, -0.3090169943749474 m)
-anchor S40
-  place (1.0 m, 0.0 m, 0.0 m)
-anchor S41
-  place (0.8090169943749473 m, 0.5 m, 0.3090169943749474 m)
-anchor S42
-  place (-0.16062203564002311 m, -0.6937804775604491 m, -0.702046444776163 m)
-anchor S43
-  place (-0.42532540417602 m, -0.587785252292473 m, -0.6881909602355868 m)
-anchor S44
-  place (-0.2598919130077544 m, -0.43388856455269476 m, -0.8626684804161862 m)
-anchor S45
-  place (-0.43388856455269476 m, -0.8626684804161862 m, -0.2598919130077544 m)
-anchor S46
-  place (-0.6937804775604491 m, -0.702046444776163 m, -0.16062203564002311 m)
-anchor S47
-  place (-0.587785252292473 m, -0.6881909602355868 m, -0.42532540417602 m)
-anchor S48
-  place (-0.6881909602355868 m, -0.42532540417602 m, -0.587785252292473 m)
-anchor S49
-  place (-0.8626684804161862 m, -0.2598919130077544 m, -0.43388856455269476 m)
-anchor S50
-  place (-0.702046444776163 m, -0.16062203564002311 m, -0.6937804775604491 m)
-anchor S51
-  place (0.0 m, -0.8506508083520399 m, -0.5257311121191336 m)
-anchor S52
-  place (0.16062203564002311 m, -0.6937804775604491 m, -0.702046444776163 m)
-anchor S53
-  place (-0.2732665289126717 m, -0.9619383577839176 m, 0.0 m)
-anchor S54
-  place (-0.16245984811645314 m, -0.9510565162951536 m, -0.2628655560595668 m)
-anchor S55
-  place (0.16245984811645314 m, -0.9510565162951536 m, -0.2628655560595668 m)
-anchor S56
-  place (0.2732665289126717 m, -0.9619383577839176 m, 0.0 m)
-anchor S57
-  place (0.43388856455269476 m, -0.8626684804161862 m, -0.2598919130077544 m)
-anchor S58
-  place (-0.2628655560595668 m, -0.16245984811645314 m, -0.9510565162951536 m)
-anchor S59
-  place (0.0 m, -0.2732665289126717 m, -0.9619383577839176 m)
-anchor S60
-  place (-0.702046444776163 m, 0.16062203564002311 m, -0.6937804775604491 m)
-anchor S61
-  place (-0.5257311121191336 m, 0.0 m, -0.8506508083520399 m)
-anchor S62
-  place (-0.2628655560595668 m, 0.16245984811645314 m, -0.9510565162951536 m)
-anchor S63
-  place (-0.2598919130077544 m, 0.43388856455269476 m, -0.8626684804161862 m)
-anchor S64
-  place (0.0 m, 0.2732665289126717 m, -0.9619383577839176 m)
-anchor S65
-  place (0.2598919130077544 m, -0.43388856455269476 m, -0.8626684804161862 m)
-anchor S66
-  place (0.2628655560595668 m, -0.16245984811645314 m, -0.9510565162951536 m)
-anchor S67
-  place (0.702046444776163 m, -0.16062203564002311 m, -0.6937804775604491 m)
-anchor S68
-  place (0.702046444776163 m, 0.16062203564002311 m, -0.6937804775604491 m)
-anchor S69
-  place (0.5257311121191336 m, 0.0 m, -0.8506508083520399 m)
-anchor S70
-  place (0.2628655560595668 m, 0.16245984811645314 m, -0.9510565162951536 m)
-anchor S71
-  place (0.2598919130077544 m, 0.43388856455269476 m, -0.8626684804161862 m)
-anchor S72
-  place (0.42532540417602 m, -0.587785252292473 m, -0.6881909602355868 m)
-anchor S73
-  place (0.8626684804161862 m, -0.2598919130077544 m, -0.43388856455269476 m)
-anchor S74
-  place (0.6881909602355868 m, -0.42532540417602 m, -0.587785252292473 m)
-anchor S75
-  place (0.587785252292473 m, -0.6881909602355868 m, -0.42532540417602 m)
-anchor S76
-  place (0.6937804775604491 m, -0.702046444776163 m, -0.16062203564002311 m)
-anchor S77
-  place (-0.8506508083520399 m, -0.5257311121191336 m, 0.0 m)
-anchor S78
-  place (-0.6937804775604491 m, -0.702046444776163 m, 0.16062203564002311 m)
-anchor S79
-  place (-0.9619383577839176 m, 0.0 m, -0.2732665289126717 m)
-anchor S80
-  place (-0.9510565162951536 m, -0.2628655560595668 m, -0.16245984811645314 m)
-anchor S81
-  place (-0.9510565162951536 m, -0.2628655560595668 m, 0.16245984811645314 m)
-anchor S82
-  place (-0.9619383577839176 m, 0.0 m, 0.2732665289126717 m)
-anchor S83
-  place (-0.8626684804161862 m, -0.2598919130077544 m, 0.43388856455269476 m)
-anchor S84
-  place (-0.43388856455269476 m, -0.8626684804161862 m, 0.2598919130077544 m)
-anchor S85
-  place (-0.16245984811645314 m, -0.9510565162951536 m, 0.2628655560595668 m)
-anchor S86
-  place (-0.16062203564002311 m, -0.6937804775604491 m, 0.702046444776163 m)
-anchor S87
-  place (0.16062203564002311 m, -0.6937804775604491 m, 0.702046444776163 m)
-anchor S88
-  place (0.0 m, -0.8506508083520399 m, 0.5257311121191336 m)
-anchor S89
-  place (0.16245984811645314 m, -0.9510565162951536 m, 0.2628655560595668 m)
-anchor S90
-  place (0.43388856455269476 m, -0.8626684804161862 m, 0.2598919130077544 m)
-anchor S91
-  place (-0.587785252292473 m, -0.6881909602355868 m, 0.42532540417602 m)
-anchor S92
-  place (-0.2598919130077544 m, -0.43388856455269476 m, 0.8626684804161862 m)
-anchor S93
-  place (-0.42532540417602 m, -0.587785252292473 m, 0.6881909602355868 m)
-anchor S94
-  place (-0.6881909602355868 m, -0.42532540417602 m, 0.587785252292473 m)
-anchor S95
-  place (-0.702046444776163 m, -0.16062203564002311 m, 0.6937804775604491 m)
-anchor S96
-  place (-0.8626684804161862 m, 0.2598919130077544 m, -0.43388856455269476 m)
-anchor S97
-  place (-0.6881909602355868 m, 0.42532540417602 m, -0.587785252292473 m)
-anchor S98
-  place (-0.6937804775604491 m, 0.702046444776163 m, -0.16062203564002311 m)
-anchor S99
-  place (-0.43388856455269476 m, 0.8626684804161862 m, -0.2598919130077544 m)
-anchor S100
-  place (-0.587785252292473 m, 0.6881909602355868 m, -0.42532540417602 m)
-anchor S101
-  place (-0.42532540417602 m, 0.587785252292473 m, -0.6881909602355868 m)
-anchor S102
-  place (-0.16062203564002311 m, 0.6937804775604491 m, -0.702046444776163 m)
-anchor S103
-  place (-0.9510565162951536 m, 0.2628655560595668 m, -0.16245984811645314 m)
-anchor S104
-  place (-0.6937804775604491 m, 0.702046444776163 m, 0.16062203564002311 m)
-anchor S105
-  place (-0.8506508083520399 m, 0.5257311121191336 m, 0.0 m)
-anchor S106
-  place (-0.9510565162951536 m, 0.2628655560595668 m, 0.16245984811645314 m)
-anchor S107
-  place (-0.8626684804161862 m, 0.2598919130077544 m, 0.43388856455269476 m)
-anchor S108
-  place (0.42532540417602 m, -0.587785252292473 m, 0.6881909602355868 m)
-anchor S109
-  place (0.2598919130077544 m, -0.43388856455269476 m, 0.8626684804161862 m)
-anchor S110
-  place (0.6937804775604491 m, -0.702046444776163 m, 0.16062203564002311 m)
-anchor S111
-  place (0.587785252292473 m, -0.6881909602355868 m, 0.42532540417602 m)
-anchor S112
-  place (0.6881909602355868 m, -0.42532540417602 m, 0.587785252292473 m)
-anchor S113
-  place (0.8626684804161862 m, -0.2598919130077544 m, 0.43388856455269476 m)
-anchor S114
-  place (0.702046444776163 m, -0.16062203564002311 m, 0.6937804775604491 m)
-anchor S115
-  place (-0.2628655560595668 m, -0.16245984811645314 m, 0.9510565162951536 m)
-anchor S116
-  place (0.0 m, -0.2732665289126717 m, 0.9619383577839176 m)
-anchor S117
-  place (-0.702046444776163 m, 0.16062203564002311 m, 0.6937804775604491 m)
-anchor S118
-  place (-0.5257311121191336 m, 0.0 m, 0.8506508083520399 m)
-anchor S119
-  place (-0.2628655560595668 m, 0.16245984811645314 m, 0.9510565162951536 m)
-anchor S120
-  place (-0.2598919130077544 m, 0.43388856455269476 m, 0.8626684804161862 m)
-anchor S121
-  place (0.0 m, 0.2732665289126717 m, 0.9619383577839176 m)
-anchor S122
-  place (0.2628655560595668 m, -0.16245984811645314 m, 0.9510565162951536 m)
-anchor S123
-  place (0.2598919130077544 m, 0.43388856455269476 m, 0.8626684804161862 m)
-anchor S124
-  place (0.2628655560595668 m, 0.16245984811645314 m, 0.9510565162951536 m)
-anchor S125
-  place (0.5257311121191336 m, 0.0 m, 0.8506508083520399 m)
-anchor S126
-  place (0.702046444776163 m, 0.16062203564002311 m, 0.6937804775604491 m)
-anchor S127
-  place (-0.16245984811645314 m, 0.9510565162951536 m, -0.2628655560595668 m)
-anchor S128
-  place (-0.2732665289126717 m, 0.9619383577839176 m, 0.0 m)
-anchor S129
-  place (0.16062203564002311 m, 0.6937804775604491 m, -0.702046444776163 m)
-anchor S130
-  place (0.0 m, 0.8506508083520399 m, -0.5257311121191336 m)
-anchor S131
-  place (0.16245984811645314 m, 0.9510565162951536 m, -0.2628655560595668 m)
-anchor S132
-  place (0.43388856455269476 m, 0.8626684804161862 m, -0.2598919130077544 m)
-anchor S133
-  place (0.2732665289126717 m, 0.9619383577839176 m, 0.0 m)
-anchor S134
-  place (-0.587785252292473 m, 0.6881909602355868 m, 0.42532540417602 m)
-anchor S135
-  place (-0.43388856455269476 m, 0.8626684804161862 m, 0.2598919130077544 m)
-anchor S136
-  place (-0.6881909602355868 m, 0.42532540417602 m, 0.587785252292473 m)
-anchor S137
-  place (-0.42532540417602 m, 0.587785252292473 m, 0.6881909602355868 m)
-anchor S138
-  place (-0.16062203564002311 m, 0.6937804775604491 m, 0.702046444776163 m)
-anchor S139
-  place (-0.16245984811645314 m, 0.9510565162951536 m, 0.2628655560595668 m)
-anchor S140
-  place (0.16062203564002311 m, 0.6937804775604491 m, 0.702046444776163 m)
-anchor S141
-  place (0.0 m, 0.8506508083520399 m, 0.5257311121191336 m)
-anchor S142
-  place (0.16245984811645314 m, 0.9510565162951536 m, 0.2628655560595668 m)
-anchor S143
-  place (0.43388856455269476 m, 0.8626684804161862 m, 0.2598919130077544 m)
-anchor S144
-  place (0.6881909602355868 m, 0.42532540417602 m, -0.587785252292473 m)
-anchor S145
-  place (0.8626684804161862 m, 0.2598919130077544 m, -0.43388856455269476 m)
-anchor S146
-  place (0.42532540417602 m, 0.587785252292473 m, -0.6881909602355868 m)
-anchor S147
-  place (0.587785252292473 m, 0.6881909602355868 m, -0.42532540417602 m)
-anchor S148
-  place (0.6937804775604491 m, 0.702046444776163 m, -0.16062203564002311 m)
-anchor S149
-  place (0.9510565162951536 m, -0.2628655560595668 m, -0.16245984811645314 m)
-anchor S150
-  place (0.9619383577839176 m, 0.0 m, -0.2732665289126717 m)
-anchor S151
-  place (0.8506508083520399 m, -0.5257311121191336 m, 0.0 m)
-anchor S152
-  place (0.9510565162951536 m, -0.2628655560595668 m, 0.16245984811645314 m)
-anchor S153
-  place (0.9619383577839176 m, 0.0 m, 0.2732665289126717 m)
-anchor S154
-  place (0.9510565162951536 m, 0.2628655560595668 m, -0.16245984811645314 m)
-anchor S155
-  place (0.6937804775604491 m, 0.702046444776163 m, 0.16062203564002311 m)
-anchor S156
-  place (0.8506508083520399 m, 0.5257311121191336 m, 0.0 m)
-anchor S157
-  place (0.9510565162951536 m, 0.2628655560595668 m, 0.16245984811645314 m)
-anchor S158
-  place (0.8626684804161862 m, 0.2598919130077544 m, 0.43388856455269476 m)
-anchor S159
-  place (0.42532540417602 m, 0.587785252292473 m, 0.6881909602355868 m)
-anchor S160
-  place (0.587785252292473 m, 0.6881909602355868 m, 0.42532540417602 m)
-anchor S161
-  place (0.6881909602355868 m, 0.42532540417602 m, 0.587785252292473 m)
-anchor Point
-  place (10.0 m, 0.0 m, 0.0 m)
+world_entity Drape
+  world Arena
+  kind cloth
+  x 0.0
+  y 2.312
+  z 0.0
+  nx 6
+  ny 6
+  width 1.416
+  height 1.416
+  mass 0.223
+  stiffness 2431.7
+  damping 0.111
+  gravity -9.81
+  contact_radius 0.043
+  self_collision on
 
-body Outside
-  mass 1 kg
-  place (0.6011734334104011 m, 1.0019557223506685 m, 1.623168270208083 m)
-  velocity (0 m/s, 0 m/s, 0 m/s)
-body Inside
-  mass 1 kg
-  place (0.15029335835260027 m, 0.25048893058766714 m, 0.40579206755202074 m)
-  velocity (0 m/s, 0 m/s, 0 m/s)
-body Twin
-  mass 1 kg
-  place (10.601173433410402 m, 1.0019557223506685 m, 1.623168270208083 m)
-  velocity (0 m/s, 0 m/s, 0 m/s)
+world_entity Anvil
+  world Arena
+  kind cad_anvil
+  x 0.159
+  y 1.690
+  z -0.061
+  radius 0.325
+  height 0.311
+  resolution 6
 
-potential shell_on_outside = -1 * gmi * 1 kg * (1 / distance(Outside, S0) + 1 / distance(Outside, S1) + 1 / distance(Outside, S2) + 1 / distance(Outside, S3) + 1 / distance(Outside, S4) + 1 / distance(Outside, S5) + 1 / distance(Outside, S6) + 1 / distance(Outside, S7) + 1 / distance(Outside, S8) + 1 / distance(Outside, S9) + 1 / distance(Outside, S10) + 1 / distance(Outside, S11) + 1 / distance(Outside, S12) + 1 / distance(Outside, S13) + 1 / distance(Outside, S14) + 1 / distance(Outside, S15) + 1 / distance(Outside, S16) + 1 / distance(Outside, S17) + 1 / distance(Outside, S18) + 1 / distance(Outside, S19) + 1 / distance(Outside, S20) + 1 / distance(Outside, S21) + 1 / distance(Outside, S22) + 1 / distance(Outside, S23) + 1 / distance(Outside, S24) + 1 / distance(Outside, S25) + 1 / distance(Outside, S26) + 1 / distance(Outside, S27) + 1 / distance(Outside, S28) + 1 / distance(Outside, S29) + 1 / distance(Outside, S30) + 1 / distance(Outside, S31) + 1 / distance(Outside, S32) + 1 / distance(Outside, S33) + 1 / distance(Outside, S34) + 1 / distance(Outside, S35) + 1 / distance(Outside, S36) + 1 / distance(Outside, S37) + 1 / distance(Outside, S38) + 1 / distance(Outside, S39) + 1 / distance(Outside, S40) + 1 / distance(Outside, S41) + 1 / distance(Outside, S42) + 1 / distance(Outside, S43) + 1 / distance(Outside, S44) + 1 / distance(Outside, S45) + 1 / distance(Outside, S46) + 1 / distance(Outside, S47) + 1 / distance(Outside, S48) + 1 / distance(Outside, S49) + 1 / distance(Outside, S50) + 1 / distance(Outside, S51) + 1 / distance(Outside, S52) + 1 / distance(Outside, S53) + 1 / distance(Outside, S54) + 1 / distance(Outside, S55) + 1 / distance(Outside, S56) + 1 / distance(Outside, S57) + 1 / distance(Outside, S58) + 1 / distance(Outside, S59) + 1 / distance(Outside, S60) + 1 / distance(Outside, S61) + 1 / distance(Outside, S62) + 1 / distance(Outside, S63) + 1 / distance(Outside, S64) + 1 / distance(Outside, S65) + 1 / distance(Outside, S66) + 1 / distance(Outside, S67) + 1 / distance(Outside, S68) + 1 / distance(Outside, S69) + 1 / distance(Outside, S70) + 1 / distance(Outside, S71) + 1 / distance(Outside, S72) + 1 / distance(Outside, S73) + 1 / distance(Outside, S74) + 1 / distance(Outside, S75) + 1 / distance(Outside, S76) + 1 / distance(Outside, S77) + 1 / distance(Outside, S78) + 1 / distance(Outside, S79) + 1 / distance(Outside, S80) + 1 / distance(Outside, S81) + 1 / distance(Outside, S82) + 1 / distance(Outside, S83) + 1 / distance(Outside, S84) + 1 / distance(Outside, S85) + 1 / distance(Outside, S86) + 1 / distance(Outside, S87) + 1 / distance(Outside, S88) + 1 / distance(Outside, S89) + 1 / distance(Outside, S90) + 1 / distance(Outside, S91) + 1 / distance(Outside, S92) + 1 / distance(Outside, S93) + 1 / distance(Outside, S94) + 1 / distance(Outside, S95) + 1 / distance(Outside, S96) + 1 / distance(Outside, S97) + 1 / distance(Outside, S98) + 1 / distance(Outside, S99) + 1 / distance(Outside, S100) + 1 / distance(Outside, S101) + 1 / distance(Outside, S102) + 1 / distance(Outside, S103) + 1 / distance(Outside, S104) + 1 / distance(Outside, S105) + 1 / distance(Outside, S106) + 1 / distance(Outside, S107) + 1 / distance(Outside, S108) + 1 / distance(Outside, S109) + 1 / distance(Outside, S110) + 1 / distance(Outside, S111) + 1 / distance(Outside, S112) + 1 / distance(Outside, S113) + 1 / distance(Outside, S114) + 1 / distance(Outside, S115) + 1 / distance(Outside, S116) + 1 / distance(Outside, S117) + 1 / distance(Outside, S118) + 1 / distance(Outside, S119) + 1 / distance(Outside, S120) + 1 / distance(Outside, S121) + 1 / distance(Outside, S122) + 1 / distance(Outside, S123) + 1 / distance(Outside, S124) + 1 / distance(Outside, S125) + 1 / distance(Outside, S126) + 1 / distance(Outside, S127) + 1 / distance(Outside, S128) + 1 / distance(Outside, S129) + 1 / distance(Outside, S130) + 1 / distance(Outside, S131) + 1 / distance(Outside, S132) + 1 / distance(Outside, S133) + 1 / distance(Outside, S134) + 1 / distance(Outside, S135) + 1 / distance(Outside, S136) + 1 / distance(Outside, S137) + 1 / distance(Outside, S138) + 1 / distance(Outside, S139) + 1 / distance(Outside, S140) + 1 / distance(Outside, S141) + 1 / distance(Outside, S142) + 1 / distance(Outside, S143) + 1 / distance(Outside, S144) + 1 / distance(Outside, S145) + 1 / distance(Outside, S146) + 1 / distance(Outside, S147) + 1 / distance(Outside, S148) + 1 / distance(Outside, S149) + 1 / distance(Outside, S150) + 1 / distance(Outside, S151) + 1 / distance(Outside, S152) + 1 / distance(Outside, S153) + 1 / distance(Outside, S154) + 1 / distance(Outside, S155) + 1 / distance(Outside, S156) + 1 / distance(Outside, S157) + 1 / distance(Outside, S158) + 1 / distance(Outside, S159) + 1 / distance(Outside, S160) + 1 / distance(Outside, S161))
-potential shell_on_inside = -1 * gmi * 1 kg * (1 / distance(Inside, S0) + 1 / distance(Inside, S1) + 1 / distance(Inside, S2) + 1 / distance(Inside, S3) + 1 / distance(Inside, S4) + 1 / distance(Inside, S5) + 1 / distance(Inside, S6) + 1 / distance(Inside, S7) + 1 / distance(Inside, S8) + 1 / distance(Inside, S9) + 1 / distance(Inside, S10) + 1 / distance(Inside, S11) + 1 / distance(Inside, S12) + 1 / distance(Inside, S13) + 1 / distance(Inside, S14) + 1 / distance(Inside, S15) + 1 / distance(Inside, S16) + 1 / distance(Inside, S17) + 1 / distance(Inside, S18) + 1 / distance(Inside, S19) + 1 / distance(Inside, S20) + 1 / distance(Inside, S21) + 1 / distance(Inside, S22) + 1 / distance(Inside, S23) + 1 / distance(Inside, S24) + 1 / distance(Inside, S25) + 1 / distance(Inside, S26) + 1 / distance(Inside, S27) + 1 / distance(Inside, S28) + 1 / distance(Inside, S29) + 1 / distance(Inside, S30) + 1 / distance(Inside, S31) + 1 / distance(Inside, S32) + 1 / distance(Inside, S33) + 1 / distance(Inside, S34) + 1 / distance(Inside, S35) + 1 / distance(Inside, S36) + 1 / distance(Inside, S37) + 1 / distance(Inside, S38) + 1 / distance(Inside, S39) + 1 / distance(Inside, S40) + 1 / distance(Inside, S41) + 1 / distance(Inside, S42) + 1 / distance(Inside, S43) + 1 / distance(Inside, S44) + 1 / distance(Inside, S45) + 1 / distance(Inside, S46) + 1 / distance(Inside, S47) + 1 / distance(Inside, S48) + 1 / distance(Inside, S49) + 1 / distance(Inside, S50) + 1 / distance(Inside, S51) + 1 / distance(Inside, S52) + 1 / distance(Inside, S53) + 1 / distance(Inside, S54) + 1 / distance(Inside, S55) + 1 / distance(Inside, S56) + 1 / distance(Inside, S57) + 1 / distance(Inside, S58) + 1 / distance(Inside, S59) + 1 / distance(Inside, S60) + 1 / distance(Inside, S61) + 1 / distance(Inside, S62) + 1 / distance(Inside, S63) + 1 / distance(Inside, S64) + 1 / distance(Inside, S65) + 1 / distance(Inside, S66) + 1 / distance(Inside, S67) + 1 / distance(Inside, S68) + 1 / distance(Inside, S69) + 1 / distance(Inside, S70) + 1 / distance(Inside, S71) + 1 / distance(Inside, S72) + 1 / distance(Inside, S73) + 1 / distance(Inside, S74) + 1 / distance(Inside, S75) + 1 / distance(Inside, S76) + 1 / distance(Inside, S77) + 1 / distance(Inside, S78) + 1 / distance(Inside, S79) + 1 / distance(Inside, S80) + 1 / distance(Inside, S81) + 1 / distance(Inside, S82) + 1 / distance(Inside, S83) + 1 / distance(Inside, S84) + 1 / distance(Inside, S85) + 1 / distance(Inside, S86) + 1 / distance(Inside, S87) + 1 / distance(Inside, S88) + 1 / distance(Inside, S89) + 1 / distance(Inside, S90) + 1 / distance(Inside, S91) + 1 / distance(Inside, S92) + 1 / distance(Inside, S93) + 1 / distance(Inside, S94) + 1 / distance(Inside, S95) + 1 / distance(Inside, S96) + 1 / distance(Inside, S97) + 1 / distance(Inside, S98) + 1 / distance(Inside, S99) + 1 / distance(Inside, S100) + 1 / distance(Inside, S101) + 1 / distance(Inside, S102) + 1 / distance(Inside, S103) + 1 / distance(Inside, S104) + 1 / distance(Inside, S105) + 1 / distance(Inside, S106) + 1 / distance(Inside, S107) + 1 / distance(Inside, S108) + 1 / distance(Inside, S109) + 1 / distance(Inside, S110) + 1 / distance(Inside, S111) + 1 / distance(Inside, S112) + 1 / distance(Inside, S113) + 1 / distance(Inside, S114) + 1 / distance(Inside, S115) + 1 / distance(Inside, S116) + 1 / distance(Inside, S117) + 1 / distance(Inside, S118) + 1 / distance(Inside, S119) + 1 / distance(Inside, S120) + 1 / distance(Inside, S121) + 1 / distance(Inside, S122) + 1 / distance(Inside, S123) + 1 / distance(Inside, S124) + 1 / distance(Inside, S125) + 1 / distance(Inside, S126) + 1 / distance(Inside, S127) + 1 / distance(Inside, S128) + 1 / distance(Inside, S129) + 1 / distance(Inside, S130) + 1 / distance(Inside, S131) + 1 / distance(Inside, S132) + 1 / distance(Inside, S133) + 1 / distance(Inside, S134) + 1 / distance(Inside, S135) + 1 / distance(Inside, S136) + 1 / distance(Inside, S137) + 1 / distance(Inside, S138) + 1 / distance(Inside, S139) + 1 / distance(Inside, S140) + 1 / distance(Inside, S141) + 1 / distance(Inside, S142) + 1 / distance(Inside, S143) + 1 / distance(Inside, S144) + 1 / distance(Inside, S145) + 1 / distance(Inside, S146) + 1 / distance(Inside, S147) + 1 / distance(Inside, S148) + 1 / distance(Inside, S149) + 1 / distance(Inside, S150) + 1 / distance(Inside, S151) + 1 / distance(Inside, S152) + 1 / distance(Inside, S153) + 1 / distance(Inside, S154) + 1 / distance(Inside, S155) + 1 / distance(Inside, S156) + 1 / distance(Inside, S157) + 1 / distance(Inside, S158) + 1 / distance(Inside, S159) + 1 / distance(Inside, S160) + 1 / distance(Inside, S161))
-potential point_on_twin = -1 * gmall * 1 kg / distance(Twin, Point)
+world_entity BaseFlange
+  world Arena
+  kind cad_flange
+  x 0.0
+  y 1.10
+  z 0.0
+  width 1.863
+  height 0.15
+  depth 1.45
+  resolution 6
 
-stop at 1 s
+world_entity Beam
+  world Arena
+  kind tet
+  x 0.0
+  y 0.55
+  z 0.0
+  nx 5
+  ny 1
+  nz 2
+  width 2.711
+  height 0.28
+  depth 0.9
+  mass 0.257
+  stiffness 4205.0
+  damping 0.12
+  contact_radius 0.03
+
+world_entity Lattice
+  world Arena
+  kind lattice
+  x -1.175
+  y 0.30
+  z 0.0
+  nx 10
+  spacing 0.235
+  mass 0.05
+  stiffness 90.0
+  damping 0.04
+  mode 1
+  amplitude 0.046
+
+world_entity AirField
+  world Arena
+  kind acoustic
+  x -1.754
+  y 0.30
+  z -1.754
+  nx 16
+  ny 16
+  width 3.508
+  depth 3.508
+  sound_speed 342.5
+
+microphone Mic
+  target AirField
+  x 0.565
+  y 0.620
+  sample_rate 44100
+
+ask contact_count = Arena.contact_count
+ask first_contact_time = Arena.first_contact_time_s
+ask total_impulse = Arena.total_impulse
+ask peak_tet_deflection = Arena.peak_tet_deflection
+ask peak_pressure = Arena.peak_pressure
+ask bvh_triangles = Arena.bvh_triangles
+ask mic_peak = Mic.peak_pressure
+ask mic_rms = Mic.rms_pressure

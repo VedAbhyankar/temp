@@ -1,18 +1,44 @@
 scene "1D Magnetohydrodynamics alfven (Bx=0.75, eta=0.001)"
-  description "Conservative 1D ideal/resistive MHD Rusanov simulation in alfven configuration with Bx=0.75 and resistivity eta=0.001."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "1D plasma MHD finite-volume benchmark"
 
 tier 10
-axes 1
-step 0.004 s
-stop at 0.16 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-plasma_mhd Plasma
-  cells 48
-  length 1.0
-  mode alfven
-  bx 0.75
-  eta 0.001
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 3
+  refine_passes 1
+  fraction 0.190
+  diffusivity 0.867
+  source_strength 10.84
+  length 1.159
+  hole_radius 0.261
 
-ask tot_energy = Plasma.energy
-ask mag_energy = Plasma.magnetic_energy
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 354.7
+  length 1.159
+  amplitude 1.315
+  boundary absorbing
+
+microphone Mic
+  target Cavity
+  x 0.834
+  y 0.626
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

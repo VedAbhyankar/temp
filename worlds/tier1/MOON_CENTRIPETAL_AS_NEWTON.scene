@@ -1,26 +1,56 @@
 scene "The Moon's centripetal acceleration, as Newton had it"
-  description "60 Earth semidiameters by Picard's radius, once round in 27 d 7 h 43 min: about 1018 m/s and 2.7086 mm/s², 0.54 % below the modern run."
-  follow Moon
+  description "Converted to a 6-body mutually gravitating chaotic swarm (15 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.14 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
   view plane
-  show velocity, acceleration
-  strobe 86400 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 1
-
-let paris_foot = 4500 m / 13853
-let picard_radius = 123249600 * paris_foot * 1 rad / (360 deg)
-let period = 27 day + 7 h + 43 minute
-
+tier 5
 axes 2
-step 3600.0 s
+planet none
+gravitation on
+step 0.08 s
 
-path Moon
-  kind circle
-  centre (0.0 m, 0.0 m)
-  radius 60 * picard_radius
-  phase 0.0 rad
-  rate 360 deg / period
-  rate_change 0.0 rad/s^2
-  pole (0.0 m, 0.0 m)
+let mA = 1.236e+11 kg
+let mB = 8.792e+10 kg
+let m_orb = 1.497e+09 kg
 
-stop at 2361600.0 s
+body BinaryA
+  mass mA
+  place (-1.45 m, 0.0 m)
+  velocity (0.0 m/s, -0.83 m/s)
+
+body BinaryB
+  mass mB
+  place (1.66 m, 0.0 m)
+  velocity (0.0 m/s, 1.13 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.54 m, 3.30 m)
+  velocity (0.47 m/s, 2.55 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.63 m, 0.34 m)
+  velocity (-0.05 m/s, -1.59 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.38 m, 4.20 m)
+  velocity (-1.64 m/s, 0.19 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.26 m, -4.27 m)
+  velocity (1.54 m/s, -0.07 m/s)
+
+bend A5.3 3 at 0.14 s
+
+watch escape_1: Orb1.y reaches 3.83 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

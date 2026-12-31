@@ -1,27 +1,53 @@
 scene "One work, two powers"
-  description "5 N for 2 s and 20 N for 0.5 s each do 50 J on 1 kg: the same work, done four times as fast by the second push."
-  follow "Fast push"
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
   view plane
-  strobe 0.25 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 3
-
+tier 10
 axes 2
-step 0.0005 s
+step 0.005 s
+stop at 0.04 s
 
-body "Slow push"
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Fast push"
-  place (0.0 m, 1.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0033
+  lid_speed 1.858
+  length 1.216
+  boundary channel
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.168
+  obstacle_sdf "baffle 0.537 0.0 0.537 0.483 0.085"
 
-force push on "Slow push" = (5.0 N, 0.0 N) to 2.0 s
-force push on "Fast push" = (20.0 N, 0.0 N) to 0.5 s
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 340.2
+  length 1.216
+  amplitude 1.268
+  boundary absorbing
+  obstacle_x 0.608
+  obstacle_y 0.426
+  obstacle_size 0.146
 
-watch w1: "Slow push".x reaches 5.0 m
-watch w2: "Fast push".x reaches 5.0 m
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.075
 
-stop at 2.0 s
+microphone Listener
+  target Chamber
+  x 0.900
+  y 0.778
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

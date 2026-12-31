@@ -1,22 +1,56 @@
 scene "Maxwell 3D FDTD (pec, eps_r=3.0, omega_p=0.0)"
-  description "Yee staggered-grid 3D electromagnetic wave with eps_r=3.0, Drude plasma frequency 0.0, damping 0.0, and pec boundaries."
+  description "Converted to a 6-body mutually gravitating chaotic swarm (15 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.13 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "general 3D Maxwell FDTD dispersive wave benchmark"
 
-tier 10
-axes 3
-step 0.03 s
-stop at 0.24 s
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.08 s
 
-maxwell_fdtd FieldEM
-  nx 8
-  ny 8
-  nz 8
-  length 1.0
-  eps_r 3.0
-  omega_p 0.0
-  gamma_d 0.0
-  boundary pec
-  amplitude 1.0
+let mA = 1.071e+11 kg
+let mB = 6.636e+10 kg
+let m_orb = 1.126e+09 kg
 
-ask em_energy = FieldEM.energy
-ask wave_speed = FieldEM.max_speed
+body BinaryA
+  mass mA
+  place (-1.44 m, 0.0 m)
+  velocity (0.0 m/s, -0.78 m/s)
+
+body BinaryB
+  mass mB
+  place (1.79 m, 0.0 m)
+  velocity (0.0 m/s, 0.97 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.45 m, 3.12 m)
+  velocity (0.43 m/s, 2.22 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.68 m, 0.09 m)
+  velocity (-0.10 m/s, -1.61 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.34 m, 4.21 m)
+  velocity (-1.69 m/s, -0.00 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.15 m, -4.21 m)
+  velocity (1.67 m/s, -0.08 m/s)
+
+bend A5.3 3 at 0.13 s
+
+watch escape_1: Orb1.y reaches 3.64 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

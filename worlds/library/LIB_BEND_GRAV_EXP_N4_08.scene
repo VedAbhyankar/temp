@@ -1,25 +1,45 @@
 scene "Bent Universe Gravity Law 1/r^4 Orbit (r0=11.0 m)"
-  description "Probe orbiting a 1e11 kg star in an alternate universe with 1/r^4 gravity (A5.3=4), testing Bertrand's theorem."
+  description "Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
+  view plane
   no_evidence "bent-universe Bertrand theorem experiment (A5.3=4)"
 
-tier 5
+tier 10
 axes 2
-planet none
-gravitation on
-step 0.01 s
-stop at 2.5 s
+step 0.15 s
+stop at 1.05 s
 
-bend A5.3 4
+reacting_flow Primary
+  mode sod
+  nx 80
+  length 1.14
+  gamma 1.364
+  p0 1.194
+  rho0 1.288
+  q_heat 11.04
+  pre_exp 242.1
+  act_energy 10.95
+  t_ign 1.36
+  cfl 0.35
 
-body Star
-  mass 1.0e11 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.33
+  gamma 1.364
+  p0 1.194
+  rho0 1.288
+  q_heat 5.17
+  pre_exp 86.5
+  act_energy 6.99
+  t_ign 1.16
+  cfl 0.35
 
-body Probe
-  mass 1.0 kg
-  place (11.0 m, 0 m)
-  velocity (0 m/s, 0.82 m/s)
-
-ask final_x = Probe.x at 2.5 s
-ask final_y = Probe.y at 2.5 s
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

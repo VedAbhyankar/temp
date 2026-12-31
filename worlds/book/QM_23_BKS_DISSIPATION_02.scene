@@ -1,21 +1,52 @@
 scene "Ep 23 Sweep: BKS Conservation Contrast (damping=0.25 kg/s)"
-  description "Compares exact energy conservation (damping=0) against BKS-style statistical dissipation (damping=0.25 kg/s)."
+  description "Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "BKS energy conservation vs dissipation contrast"
 
 tier 10
 axes 2
 step 0.005 s
-stop at 2.0 s
+stop at 0.04 s
 
-body Mode
-  mass 1.0 kg
-  place (0.8 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0066
+  lid_speed 1.122
+  length 1.105
+  boundary cavity
+  turbulence k_omega_sst
+  wall_function on
+  obstacle_sdf "baffle 0.527 0.0 0.527 0.588 0.077"
 
-anchor Origin
-  place (0 m, 0 m)
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 355.3
+  length 1.105
+  amplitude 1.379
+  boundary rigid
+  obstacle_x 0.552
+  obstacle_y 0.387
+  obstacle_size 0.133
 
-potential spring = 0.5 * 14.0 N/m * distance(Mode, Origin)^2
-dissipation loss = 0.5 * 0.25 kg/s * dot(Mode.v, Mode.v)
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.070
 
-ask x_end = Mode.x at 2.0 s
+microphone Listener
+  target Chamber
+  x 0.818
+  y 0.707
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

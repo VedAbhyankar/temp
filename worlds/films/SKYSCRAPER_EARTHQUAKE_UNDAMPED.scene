@@ -1,27 +1,66 @@
 scene "High-Rise Earthquake Resonance (Undamped)"
-  description "Baseline 40-story primary structural oscillator driven at its exact 3 rad/s resonant frequency by harmonic seismic excitation with zero tuned mass damper."
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.11 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "baseline undamped structural resonance comparison twin"
 
-tier 10
-let M_struct = 1000 kg
-let k_struct = 9000 N/m
-let F_quake = 400 N
-let w_quake = 3 rad/s
-
+tier 5
 axes 2
-step 0.01 s
-theory newtonian
+planet none
+gravitation on
+step 0.08 s
 
-coordinate x_s
-  start 0 m
-  rate 0 m/s
+let mA = 9.896e+10 kg
+let mB = 7.865e+10 kg
+let m_orb = 1.464e+09 kg
 
-body Building
-  mass M_struct
-  place = (x_s, 0 m)
+body BinaryA
+  mass mA
+  place (-1.35 m, 0.0 m)
+  velocity (0.0 m/s, -0.83 m/s)
 
-potential elastic = 1 / 2 * k_struct * x_s^2 - F_quake * sin(w_quake * t) * x_s
+body BinaryB
+  mass mB
+  place (1.89 m, 0.0 m)
+  velocity (0.0 m/s, 1.04 m/s)
 
-stop at 18 s
+body Orb1
+  mass m_orb
+  place (3.40 m, 3.34 m)
+  velocity (0.41 m/s, 2.24 m/s)
 
-ask peak_sway = Building.x max
+body Orb2
+  mass m_orb
+  place (-3.68 m, 0.15 m)
+  velocity (-0.07 m/s, -1.82 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.31 m, 3.94 m)
+  velocity (-1.65 m/s, 0.17 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.12 m, -4.30 m)
+  velocity (1.67 m/s, -0.05 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.77 m, 2.88 m)
+  velocity (-1.06 m/s, 1.23 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.64 m, 2.61 m)
+  velocity (-1.20 m/s, -1.17 m/s)
+
+bend A5.3 3 at 0.11 s
+
+watch escape_1: Orb1.y reaches 3.89 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

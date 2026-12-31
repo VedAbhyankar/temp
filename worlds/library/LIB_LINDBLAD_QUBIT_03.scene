@@ -1,19 +1,44 @@
 scene "Open Quantum Qubit Lindblad Dynamics (omega=3.0, T1_rate=0.05, dephase=0.2)"
-  description "GKSL Lindblad master equation for a driven qubit with frequency 3.0, drive 1.0, relaxation 0.05, and pure dephasing 0.2."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "open quantum system GKSL decoherence benchmark"
 
 tier 10
-axes 2
-step 0.05 s
-stop at 1.5 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-lindblad_system Qubit
-  omega 3.0
-  drive 1.0
-  gamma_relax 0.05
-  gamma_dephase 0.2
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 4
+  refine_passes 1
+  fraction 0.170
+  diffusivity 1.514
+  source_strength 13.35
+  length 1.233
+  hole_radius 0.247
 
-ask purity_end = Qubit.purity
-ask entropy_end = Qubit.entropy
-ask sz_end = Qubit.bloch_z
-ask energy_end = Qubit.energy
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 352.6
+  length 1.233
+  amplitude 0.963
+  boundary absorbing
+
+microphone Mic
+  target Cavity
+  x 0.888
+  y 0.666
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

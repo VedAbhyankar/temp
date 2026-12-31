@@ -37,6 +37,25 @@ def _circumcircle_contains(
     return dp2 < r2 - 1e-12 * max(1.0, r2)
 
 
+def _circumcircle_params(
+    ax: float, ay: float, bx: float, by: float, cx: float, cy: float
+) -> tuple[float, float, float, float] | None:
+    """Return `(ux, uy, r2_eff, max_x)` for triangle `(A, B, C)`, or None if degenerate."""
+    d = 2.0 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
+    if abs(d) < 1e-18:
+        return None
+    a2 = ax * ax + ay * ay
+    b2 = bx * bx + by * by
+    c2 = cx * cx + cy * cy
+    ux = (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d
+    uy = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d
+    dx = ax - ux
+    dy = ay - uy
+    r2 = dx * dx + dy * dy
+    r2_eff = r2 - 1e-12 * (1.0 if r2 < 1.0 else r2)
+    return (ux, uy, r2_eff, ux + math.sqrt(r2))
+
+
 class DelaunayMesh2D:
     """2D unstructured triangular mesh built via Bowyer-Watson Delaunay triangulation."""
 
@@ -79,7 +98,7 @@ class DelaunayMesh2D:
         *,
         filter_fn: Callable[[float, float], bool] | None = None,
     ) -> "DelaunayMesh2D":
-        """Triangulate 2D points using Bowyer-Watson, optionally filtering triangle centroids."""
+        """Triangulate 2D points using sweep-line Bowyer-Watson with cached circumcircles."""
         if len(points) < 3:
             raise ValueError("DelaunayMesh2D.triangulate requires at least 3 points")
         pts = [(float(x), float(y)) for x, y in points]
@@ -92,48 +111,84 @@ class DelaunayMesh2D:
         cy = 0.5 * (min_y + max_y)
         n_orig = len(pts)
         # Supertriangle enclosing all points generously
-        pts.extend([
-            (cx - 20.0 * span, cy - 10.0 * span),
-            (cx + 20.0 * span, cy - 10.0 * span),
-            (cx, cy + 25.0 * span),
-        ])
-        tris: list[tuple[int, int, int]] = [(n_orig, n_orig + 1, n_orig + 2)]
+        xs.extend([cx - 20.0 * span, cx + 20.0 * span, cx])
+        ys.extend([cy - 10.0 * span, cy - 10.0 * span, cy + 25.0 * span])
 
-        for p_idx in range(n_orig):
-            px, py = pts[p_idx]
-            bad: list[tuple[int, int, int]] = []
-            for tri in tris:
-                a, b, c = tri
-                if _circumcircle_contains(
-                    pts[a][0], pts[a][1], pts[b][0], pts[b][1], pts[c][0], pts[c][1], px, py
-                ):
-                    bad.append(tri)
+        # Sort point indices by x-coordinate so completed triangles retire permanently
+        order = sorted(range(n_orig), key=lambda i: (xs[i], ys[i]))
+        super_tri = (n_orig, n_orig + 1, n_orig + 2)
+        super_cc = _circumcircle_params(
+            xs[n_orig], ys[n_orig], xs[n_orig + 1], ys[n_orig + 1], xs[n_orig + 2], ys[n_orig + 2]
+        )
+        active_tris: list[tuple[int, int, int]] = [super_tri]
+        active_cc: list[tuple[float, float, float, float] | None] = [super_cc]
+        completed_tris: list[tuple[int, int, int]] = []
+
+        for p_idx in order:
+            px = xs[p_idx]
+            py = ys[p_idx]
+            x_tol = 1e-12 * (1.0 if abs(px) < 1.0 else abs(px))
+            next_tris: list[tuple[int, int, int]] = []
+            next_cc: list[tuple[float, float, float, float] | None] = []
             edge_cnt: dict[tuple[int, int], int] = {}
-            for a, b, c in bad:
-                for u, v in ((a, b), (b, c), (c, a)):
-                    e = (u, v) if u < v else (v, u)
-                    edge_cnt[e] = edge_cnt.get(e, 0) + 1
-            bad_set = set(bad)
-            tris = [t for t in tris if t not in bad_set]
+
+            for t_idx in range(len(active_tris)):
+                tri = active_tris[t_idx]
+                cc = active_cc[t_idx]
+                if cc is None:
+                    continue
+                ux, uy, r2_eff, cc_max_x = cc
+                if cc_max_x < px - x_tol:
+                    if tri[0] < n_orig and tri[1] < n_orig and tri[2] < n_orig:
+                        completed_tris.append(tri)
+                    continue
+                dx = px - ux
+                dy = py - uy
+                if dx * dx + dy * dy < r2_eff:
+                    a, b, c = tri
+                    e0 = (a, b) if a < b else (b, a)
+                    e1 = (b, c) if b < c else (c, b)
+                    e2 = (c, a) if c < a else (a, c)
+                    edge_cnt[e0] = edge_cnt.get(e0, 0) + 1
+                    edge_cnt[e1] = edge_cnt.get(e1, 0) + 1
+                    edge_cnt[e2] = edge_cnt.get(e2, 0) + 1
+                else:
+                    next_tris.append(tri)
+                    next_cc.append(cc)
+
             for (u, v), cnt in edge_cnt.items():
                 if cnt == 1:
-                    a2 = _tri_area2(pts[u][0], pts[u][1], pts[v][0], pts[v][1], px, py)
+                    ux_p, uy_p = xs[u], ys[u]
+                    vx_p, vy_p = xs[v], ys[v]
+                    a2 = (vx_p - ux_p) * (py - uy_p) - (vy_p - uy_p) * (px - ux_p)
                     if a2 > 1e-18:
-                        tris.append((u, v, p_idx))
+                        new_tri = (u, v, p_idx)
+                        new_cc = _circumcircle_params(ux_p, uy_p, vx_p, vy_p, px, py)
                     elif a2 < -1e-18:
-                        tris.append((v, u, p_idx))
+                        new_tri = (v, u, p_idx)
+                        new_cc = _circumcircle_params(vx_p, vy_p, ux_p, uy_p, px, py)
+                    else:
+                        continue
+                    next_tris.append(new_tri)
+                    next_cc.append(new_cc)
 
+            active_tris = next_tris
+            active_cc = next_cc
+
+        all_tris = completed_tris
+        for a, b, c in active_tris:
+            if a < n_orig and b < n_orig and c < n_orig:
+                all_tris.append((a, b, c))
+
+        if filter_fn is None:
+            return cls(pts, all_tris)
         final_tris: list[tuple[int, int, int]] = []
-        for a, b, c in tris:
-            if a >= n_orig or b >= n_orig or c >= n_orig:
-                continue
-            if filter_fn is not None:
-                mx = (pts[a][0] + pts[b][0] + pts[c][0]) / 3.0
-                my = (pts[a][1] + pts[b][1] + pts[c][1]) / 3.0
-                if not filter_fn(mx, my):
-                    continue
-            final_tris.append((a, b, c))
-        return cls(pts[:n_orig], final_tris)
+        for a, b, c in all_tris:
+            mx = (xs[a] + xs[b] + xs[c]) / 3.0
+            my = (ys[a] + ys[b] + ys[c]) / 3.0
+            if filter_fn(mx, my):
+                final_tris.append((a, b, c))
+        return cls(pts, final_tris)
 
     @classmethod
     def rectangle(
@@ -152,24 +207,48 @@ class DelaunayMesh2D:
             raise ValueError("rectangle mesh requires nx, ny >= 2")
         dx = float(lx) / nx
         dy = float(ly) / ny
+        if hole_sdf is None:
+            # Structured regular Delaunay triangulation fast path (exact cocircular quad split)
+            stride = nx + 1
+            nodes: list[tuple[float, float]] = [
+                (x0 + i * dx, y0 + j * dy) for j in range(ny + 1) for i in range(stride)
+            ]
+            triangles: list[tuple[int, int, int]] = []
+            for j in range(ny):
+                row = j * stride
+                nxt = row + stride
+                for i in range(nx):
+                    v00 = row + i
+                    v10 = v00 + 1
+                    v01 = nxt + i
+                    v11 = v01 + 1
+                    triangles.append((v00, v10, v11))
+                    triangles.append((v00, v11, v01))
+            boundary: set[int] = set()
+            for i in range(stride):
+                boundary.add(i)
+                boundary.add(ny * stride + i)
+            for j in range(ny + 1):
+                boundary.add(j * stride)
+                boundary.add(j * stride + nx)
+            return cls(nodes, triangles, boundary_nodes=boundary)
         pts: list[tuple[float, float]] = []
         for j in range(ny + 1):
             y = y0 + j * dy
             for i in range(nx + 1):
                 x = x0 + i * dx
-                if hole_sdf is not None and hole_sdf(x, y) < 0.0:
+                if hole_sdf(x, y) < 0.0:
                     continue
                 # Tiny deterministic interior jitter breaks cocircular degeneracy cleanly
                 if 0 < i < nx and 0 < j < ny:
                     eps = 0.04
                     jx = eps * dx * math.sin(1.7 * i + 2.3 * j)
                     jy = eps * dy * math.cos(2.1 * i - 1.3 * j)
-                    if hole_sdf is None or hole_sdf(x + jx, y + jy) >= 0.0:
+                    if hole_sdf(x + jx, y + jy) >= 0.0:
                         pts.append((x + jx, y + jy))
                         continue
                 pts.append((x, y))
-        filt = (lambda mx, my: hole_sdf(mx, my) >= 0.0) if hole_sdf is not None else None
-        return cls.triangulate(pts, filter_fn=filt)
+        return cls.triangulate(pts, filter_fn=lambda mx, my: hole_sdf(mx, my) >= 0.0)
 
     @classmethod
     def disk(cls, n_rings: int = 4, n_theta: int = 16, *, radius: float = 1.0) -> "DelaunayMesh2D":

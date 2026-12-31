@@ -621,3 +621,66 @@ ask ke = Cavity.energy
     p_sw = Path("worlds/general/EMERGENT_BENT_SWARM_ESCAPE.scene")
     rc = sdk.compile_scene(p_sw.read_text(encoding="utf-8"), file=str(p_sw), folder=p_sw.parent)
     assert rc.ok, rc.diagnostics
+
+
+def test_verifier_runtime_nan_blowup_and_uq_small_scale_precision(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from simulation.api import sdk
+
+    valid_src = """
+scene "Small Acoustic Energy"
+tier 10
+axes 2
+step 5e-5 s
+stop at 2e-4 s
+let amp = 1.0
+acoustic_box Room
+  nx 8
+  ny 8
+  length 1.0
+  sound_speed 343.0
+  amplitude amp
+ask e = Room.energy
+"""
+
+    # 1. uq_scene preserves full precision for ~1e-7 acoustic energies (no round(..., 8) truncation).
+    uq = pe.uq_scene(valid_src, uncertain_params={"amp": (1.0, 0.1)}, samples=6, seed=7)
+    assert uq["ok"] and uq["samples_succeeded"] == 6
+    stats = uq["answers"]["e"]
+    assert 1e-8 < stats["mean"] < 1e-6
+    assert 1e-9 < stats["std"] < 1e-7
+    for key in ("mean", "std", "p05", "p50", "p95"):
+        assert stats[key] != round(stats[key], 8), (key, stats[key])
+
+    # 2. score_scene_candidate handles a NaN ValueError in sdk.run_scene without raising.
+    from mathematics.core.quantity import Quantity
+
+    def _boom_run(*_args: object, **_kwargs: object) -> None:
+        Quantity(float("nan"))
+
+    monkeypatch.setattr(sdk, "run_scene", _boom_run)
+    sc_run = pe.score_scene_candidate(valid_src, timeout_s=5.0)
+    assert not sc_run.ok
+    assert sc_run.reward == 0.0
+    assert not sc_run.ran_ok
+    assert "nan" in sc_run.summary and "A0.2" in sc_run.summary
+    assert any(d["code"] == "RUNTIME" and "nan" in d["message"] for d in sc_run.diagnostics)
+    assert any(
+        r["stage"] == "run" and r["code"] == "RUNTIME" and "nan" in r["message"]
+        for r in sc_run.repair_feedback
+    )
+
+    # 3. score_scene_candidate also handles a NaN ValueError in sdk.inspect_principles.
+    monkeypatch.undo()
+
+    def _boom_principles(*_args: object, **_kwargs: object) -> None:
+        Quantity(float("nan"))
+
+    monkeypatch.setattr(sdk, "inspect_principles", _boom_principles)
+    sc_pr = pe.score_scene_candidate(valid_src, require_principles=True, timeout_s=5.0)
+    assert not sc_pr.ok
+    assert sc_pr.reward == 0.0
+    assert sc_pr.principles_ok is False
+    assert "nan" in sc_pr.summary
+    assert any(r["stage"] == "principles" and r["code"] == "RUNTIME" for r in sc_pr.repair_feedback)

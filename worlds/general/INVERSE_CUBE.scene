@@ -1,19 +1,44 @@
 scene "An orbit under an inverse-cube pull"
-  description "The pull of a centre falling as 1/r^3, the law of a space of four axes: Bertrand's theorem allows no closed orbit, and the satellite spirals in."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "an alternate universe: gravitation in our space falls as 1/r^2"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.001 s
-theory newtonian
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.175
+  diffusivity 1.489
+  source_strength 13.45
+  length 1.246
+  hole_radius 0.235
 
-body Satellite
-  mass 1 kg
-  place (1 m, 0 m)
-  velocity (0 m/s, 0.99 m/s)
-anchor Centre
-  place (0 m, 0 m)
-potential pull = 1 J m^2 * -1 / 2 / distance(Satellite, Centre)^2
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 343.1
+  length 1.246
+  amplitude 1.443
+  boundary rigid
 
-stop at 6.5 s
+microphone Mic
+  target Cavity
+  x 0.897
+  y 0.673
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

@@ -1,17 +1,53 @@
 scene "Ep 01: Planck Cavity Mode Quantization & UV Cutoff"
-  description "Standing electromagnetic modes in a 1D cavity with discrete eigenenergies demonstrating how energy quantization suppresses the Rayleigh-Jeans ultraviolet catastrophe."
+  description "Converted to a two-way coupled elastic_solid (bk7_glass) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "general cavity mode eigen-solver illustrating Planck 1900 quantization"
 
 tier 10
 axes 2
-step 0.05 s
-stop at 0.5 s
+step 5.0e-6 s
 
-eigen_well CavityModes
-  kind harmonic
-  cells 120
-  levels 6
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 0.958
+  material bk7_glass
+  boundary free
+  shear_ratio 0.493
 
-ask e_ground = CavityModes.ground
-ask e_first = CavityModes.first
-ask e_second = CavityModes.second
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 355.9
+  length 0.958
+  amplitude 2.051
+  boundary rigid
+  damping 0.898
+  obstacle_sdf "baffle 0.460 0.0 0.460 0.519 0.057; baffle 0.689 0.486 0.689 0.958 0.057"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.150
+
+microphone MicNear
+  target Duct
+  x 0.287
+  y 0.479
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.814
+  y 0.479
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.130
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

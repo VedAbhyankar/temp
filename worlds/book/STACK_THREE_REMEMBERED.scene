@@ -1,37 +1,44 @@
 scene "Three stacked boxes solved from the last step's impulses"
-  description "The stack of STACK_THREE_FROM_NOTHING, each step's passes started from the impulses of the step before."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "a method case: the stack of a sequential-impulse solver"
-  view plane
 
-tier 8
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.001 s
-planet earth
-collisions contact
-solver tier_8
-warm_starting on
-iterations 10
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 4
+  refine_passes 1
+  fraction 0.188
+  diffusivity 0.926
+  source_strength 6.54
+  length 1.204
+  hole_radius 0.238
 
-static Floor
-  shape box 4.0 m by 1.0 m
-  place (0.0 m, -0.5 m)
-body "Box 1"
-  shape box 0.4 m by 0.2 m
-  place (0.0 m, 0.1 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Box 2"
-  shape box 0.4 m by 0.2 m
-  place (0.0 m, 0.3 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
-body "Box 3"
-  shape box 0.4 m by 0.2 m
-  place (0.0 m, 0.5 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 1.0 kg
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 349.3
+  length 1.204
+  amplitude 1.040
+  boundary absorbing
 
-restitution 0.0
+microphone Mic
+  target Cavity
+  x 0.867
+  y 0.650
+  sample_rate 44100
 
-stop at 1 s
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

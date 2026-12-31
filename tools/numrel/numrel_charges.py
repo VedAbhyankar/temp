@@ -1,10 +1,10 @@
 """Point charges in the field solver: the static pull against Coulomb, the inertia of a moving charged cloud, and the
 radiation of an oscillating dipole against Larmor.
 
-    python tools/numrel/numrel_charges.py static --out films/numrel/charges          # about 6 minutes
-    python tools/numrel/numrel_charges.py pull --out films/numrel/charges            # about 5 minutes
-    python tools/numrel/numrel_charges.py larmor --out films/numrel/charges          # about 9 minutes
-    python tools/numrel/numrel_charges.py report --out films/numrel/charges          # plots and README from the JSON
+    python tools/numrel/numrel_charges.py static --out artifacts/films/numrel/charges          # about 6 minutes
+    python tools/numrel/numrel_charges.py pull --out artifacts/films/numrel/charges            # about 5 minutes
+    python tools/numrel/numrel_charges.py larmor --out artifacts/films/numrel/charges          # about 9 minutes
+    python tools/numrel/numrel_charges.py report --out artifacts/films/numrel/charges          # plots and README from the JSON
 
 Every world is Maxwell's action in the Lorenz gauge with two point bodies (simulation.numrel.Spacetime.add_body),
 on a flat fixed background (gravity off), axisymmetric. The bodies source the field through their current and feel it

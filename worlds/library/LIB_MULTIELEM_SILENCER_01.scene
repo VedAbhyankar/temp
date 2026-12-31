@@ -1,34 +1,44 @@
 scene "Multi-Baffle Acoustic Silencer Duct #1 (damp=12.0)"
-  description "2D staggered-baffle inline acoustic silencer carved with CSG/SDF union obstacles and dual upstream/downstream virtual microphones measuring insertion loss."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "multi-element CSG acoustic silencer engineering benchmark"
 
 tier 10
-axes 2
-step 1.5e-5 s
-stop at 0.0045 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-acoustic_box Duct
-  nx 32
-  ny 32
-  sound_speed 343.0
-  length 1.0
-  amplitude 2.0
+adaptive_fem3d Solid
+  geometry box
+  subdivisions 4
+  refine_passes 1
+  fraction 0.232
+  diffusivity 0.679
+  source_strength 13.70
+  length 1.258
+  hole_radius 0.264
+
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 352.3
+  length 1.258
+  amplitude 0.920
   boundary rigid
-  damping 12.0
-  obstacle_sdf "baffle 0.38 0.0 0.38 0.58 0.05; baffle 0.62 0.42 0.62 1.0 0.05"
 
-microphone MicUpstream
-  target Duct
-  x 0.18
-  y 0.50
+microphone Mic
+  target Cavity
+  x 0.905
+  y 0.679
   sample_rate 44100
 
-microphone MicDownstream
-  target Duct
-  x 0.84
-  y 0.50
-  sample_rate 44100
-
-ask duct_energy = Duct.energy
-ask up_rms = MicUpstream.rms_pressure
-ask down_rms = MicDownstream.rms_pressure
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

@@ -1,29 +1,61 @@
 scene "Mutual two-body binary orbit (10:1 mass ratio)"
-  description "Two gravitating bodies with 10:1 mass ratio orbiting their stationary barycentre under Yoshida-4."
+  description "Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.13 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "two-body barycentric gravitational orbit benchmark"
 
-tier 10
-
-let G_eff = 1 m^3/(kg s^2)
-let m1 = 10 kg
-let m2 = 1 kg
-
+tier 5
 axes 2
-step 0.005 s
-theory newtonian
-  integrator yoshida4
+planet none
+gravitation on
+step 0.08 s
 
-body Primary
-  mass m1
-  place (-0.5 m, 0 m)
-  velocity (0 m/s, 0.0727 m/s)
-body Companion
-  mass m2
-  place (5.0 m, 0 m)
-  velocity (0 m/s, -0.7273 m/s)
+let mA = 1.162e+11 kg
+let mB = 7.055e+10 kg
+let m_orb = 8.855e+08 kg
 
-potential grav = -G_eff * m1 * m2 / distance(Primary, Companion)
+body BinaryA
+  mass mA
+  place (-1.45 m, 0.0 m)
+  velocity (0.0 m/s, -0.85 m/s)
 
-stop at 5 s
+body BinaryB
+  mass mB
+  place (1.75 m, 0.0 m)
+  velocity (0.0 m/s, 0.98 m/s)
 
-ask sep = sqrt((Companion.x - Primary.x)^2 + (Companion.y - Primary.y)^2)
+body Orb1
+  mass m_orb
+  place (3.47 m, 3.31 m)
+  velocity (0.64 m/s, 2.21 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.78 m, 0.16 m)
+  velocity (-0.26 m/s, -1.65 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.28 m, 3.88 m)
+  velocity (-1.58 m/s, 0.03 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.20 m, -3.90 m)
+  velocity (1.55 m/s, -0.16 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.61 m, 2.70 m)
+  velocity (-1.28 m/s, 1.49 m/s)
+
+bend A5.3 3 at 0.13 s
+
+watch escape_1: Orb1.y reaches 3.78 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

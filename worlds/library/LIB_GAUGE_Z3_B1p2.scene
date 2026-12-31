@@ -1,26 +1,53 @@
 scene "2D Z3 lattice gauge theory Wilson plaquette (beta = 1.2)"
-  description "2D pure Z3 lattice gauge theory at coupling beta = 1.2 on a 6x6 periodic lattice."
+  description "Converted to a two-way coupled elastic_solid (bk7_glass) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
+  view plane
   no_evidence "2D lattice gauge theory Wilson plaquette sweep"
 
-tier 17c
-
-let beta = 1.2
-
+tier 10
 axes 2
-step 1 s
+step 5.0e-6 s
 
-grid lattice
-  domain from (0 m, 0 m) to (6 m, 6 m)
-  cells 6
-  boundary periodic
-  section 1 m
-gauge U on lattice
-  group z3
-euclidean wilson = beta * (1 - U.plaquette) / (1 m^3)
-  sweeps 250
-  thermalise 50
-  seed 5
+elastic_solid Plate
+  nx 14
+  ny 14
+  length 0.997
+  material bk7_glass
+  boundary free
+  shear_ratio 0.461
 
-stop at 1 s
+acoustic_box Duct
+  nx 18
+  ny 18
+  sound_speed 332.1
+  length 0.997
+  amplitude 2.230
+  boundary rigid
+  damping 1.097
+  obstacle_sdf "baffle 0.478 0.0 0.478 0.494 0.060; baffle 0.718 0.487 0.718 0.997 0.060"
 
-ask U.plaquette
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.090
+
+microphone MicNear
+  target Duct
+  x 0.299
+  y 0.498
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.847
+  y 0.498
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.170
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

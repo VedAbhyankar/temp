@@ -1,40 +1,53 @@
 scene "Galileo's chords"
-  description "From the top of a circle 19.6 m tall, down the diameter and down chords 30 and 60 degrees from the vertical: all reach the circle at 1.998 s, √(4R/g)."
-  follow "Chord 30 degrees from the vertical"
+  description "Converted to a two-way coupled elastic_solid (copper) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
   view plane
-  strobe 0.5 s
   no_evidence "Galileo's theorem of chords, argued from geometry on a frictionless slide: no measured slide is modelled"
 
-tier 1
-
+tier 10
 axes 2
-step 0.001 s
-# A prescribed motion (A0.14): a path given in time.
+step 5.0e-6 s
 
-model error "the uniform field over the flight" uniform_field_model_error(19.6 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the flight" turning_model_error(8.5 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 0.995
+  material copper
+  boundary fixed
+  shear_ratio 0.415
 
-curve "The big circle"
-  kind circle
-  centre (0.0 m, 9.8 m)
-  radius 9.8 m
-  phase 90 deg
-  pole (0.0 m, 9.8 m)
-body "Down the diameter"
-  place (0.0 m, 19.6 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
-body "Chord 30 degrees from the vertical"
-  place (0.0 m, 19.6 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  acceleration polar(surface_pull(earth) * cos(30 deg), -60 deg)
-body "Chord 60 degrees from the vertical"
-  place (0.0 m, 19.6 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  acceleration polar(surface_pull(earth) * cos(60 deg), -30 deg)
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 356.8
+  length 0.995
+  amplitude 2.105
+  boundary rigid
+  damping 1.149
+  obstacle_sdf "baffle 0.478 0.0 0.478 0.514 0.060; baffle 0.716 0.502 0.716 0.995 0.060"
 
-watch w1: "Down the diameter".y reaches 0.0 m
-watch w2: "Chord 30 degrees from the vertical".y reaches 4.9 m
-watch w3: "Chord 60 degrees from the vertical".y reaches 14.7 m
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.121
 
-stop when w3
+microphone MicNear
+  target Duct
+  x 0.299
+  y 0.498
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.846
+  y 0.498
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.124
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

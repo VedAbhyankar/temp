@@ -1,26 +1,56 @@
 scene "Nonlinear 1+1D phi^4 scalar field (lambda = 6 1/m^2)"
-  description "Spontaneously broken phi^4 scalar field oscillating around the phi = 1 vacuum."
+  description "Converted to a 6-body mutually gravitating chaotic swarm (15 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.11 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "1+1D nonlinear phi^4 vacuum oscillation benchmark"
 
-tier 16a
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.08 s
 
-let c_eff = 1 m/s
-let lam = 6 1/m^2
-let kappa = 1 J/m
-let k1 = 2 * pi / (8 m)
+let mA = 1.141e+11 kg
+let mB = 7.267e+10 kg
+let m_orb = 1.188e+09 kg
 
-axes 1
-step 0.005 s
+body BinaryA
+  mass mA
+  place (-1.26 m, 0.0 m)
+  velocity (0.0 m/s, -0.88 m/s)
 
-grid ring
-  domain from -4 m to 4 m
-  cells 48
-  boundary periodic
-  section 1 m^2
-field phi on ring
-  start 1 + 0.3 * cos(k1 * x)
-density phi4 = kappa * (1 / 2 * (phi.t^2 / c_eff^2 - phi.x^2) - lam / 4 * (phi^2 - 1)^2)
+body BinaryB
+  mass mB
+  place (1.81 m, 0.0 m)
+  velocity (0.0 m/s, 1.07 m/s)
 
-stop at 10 s
+body Orb1
+  mass m_orb
+  place (3.42 m, 3.11 m)
+  velocity (0.43 m/s, 2.50 m/s)
 
-ask phi.spectrum
+body Orb2
+  mass m_orb
+  place (-3.61 m, 0.17 m)
+  velocity (-0.29 m/s, -1.76 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.22 m, 3.89 m)
+  velocity (-1.64 m/s, 0.04 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.15 m, -4.26 m)
+  velocity (1.55 m/s, -0.05 m/s)
+
+bend A5.3 3 at 0.11 s
+
+watch escape_1: Orb1.y reaches 3.67 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

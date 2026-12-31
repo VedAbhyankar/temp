@@ -25,6 +25,7 @@ import math
 import re
 import tempfile
 from dataclasses import asdict, dataclass, field
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -438,6 +439,314 @@ def _serialize_watches(result, form=None) -> dict[str, list[dict[str, Any]]]:
     return watches
 
 
+_DIM_ZERO = (Fraction(0), Fraction(0), Fraction(0), Fraction(0), Fraction(0))
+_DIM_LENGTH = (Fraction(1), Fraction(0), Fraction(0), Fraction(0), Fraction(0))
+_DIM_TIME = (Fraction(0), Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+_DIM_VELOCITY = (Fraction(1), Fraction(-1), Fraction(0), Fraction(0), Fraction(0))
+_DIM_ACTION = (Fraction(2), Fraction(-1), Fraction(1), Fraction(0), Fraction(0))
+_DIM_ENERGY = (Fraction(2), Fraction(-2), Fraction(1), Fraction(0), Fraction(0))
+_DIM_POWER = (Fraction(2), Fraction(-3), Fraction(1), Fraction(0), Fraction(0))
+_DIM_LABELS = ("m", "s", "kg", "K", "A")
+_TRIG_EXP_FUNCS = ("sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "exp", "log")
+
+
+def _fmt_dim(dim: tuple[Fraction, ...]) -> str:
+    parts = []
+    for sym, exp in zip(_DIM_LABELS, dim):
+        if exp == 0:
+            continue
+        parts.append(sym if exp == 1 else f"{sym}^{exp}")
+    return " ".join(parts) if parts else "1"
+
+
+def _dim_op(a: tuple[Fraction, ...], b: tuple[Fraction, ...], sign: int) -> tuple[Fraction, ...]:
+    return tuple(x + sign * y for x, y in zip(a, b))
+
+
+def _dim_scale(a: tuple[Fraction, ...], factor: Fraction) -> tuple[Fraction, ...]:
+    return tuple(x * factor for x in a)
+
+
+def _find_line(source: str, pattern: str) -> int:
+    for idx, line in enumerate(source.splitlines(), start=1):
+        if pattern in line:
+            return idx
+    return 1
+
+
+def _check_action_dimensions(form, source: str, file: str) -> list[DiagnosticRecord]:
+    """Statically verify SI dimensions across lowered `add_action_system` expression trees."""
+    call = next((c for c in form.calls if c.method == "add_action_system"), None)
+    if call is None:
+        return []
+    try:
+        world = json.loads(call.args["system"].value.args["text"].text)
+    except (KeyError, ValueError, TypeError):
+        return []
+
+    diags: list[DiagnosticRecord] = []
+
+    def _err(msg: str, pattern: str = "", help_text: str = "fix the SI units so every term matches dimensionally") -> None:
+        diags.append(
+            DiagnosticRecord(
+                code="E409",
+                file=file,
+                line=_find_line(source, pattern) if pattern else 1,
+                col_start=1,
+                col_end=1,
+                message=msg,
+                help=help_text,
+            )
+        )
+
+    constants: list[tuple[str, Any]] = []
+    for c_obj in world.get("constants", ()):
+        if c_obj is None:
+            constants.append(("unknown", None))
+        elif "vector" in c_obj:
+            comps = c_obj["vector"]
+            cdims = [tuple(Fraction(x) for x in comp["dimension"]) for comp in comps]
+            if any(d != cdims[0] for d in cdims[1:]):
+                _err(f"vector constant components differ in SI dimension: {', '.join(_fmt_dim(d) for d in cdims)}")
+                constants.append(("unknown", None))
+            else:
+                constants.append(("vec", (len(cdims), cdims[0])))
+        elif "dimension" in c_obj:
+            constants.append(("scalar", tuple(Fraction(x) for x in c_obj["dimension"])))
+        else:
+            constants.append(("unknown", None))
+
+    anchors: dict[str, tuple[str, Any]] = {}
+    for a_obj in world.get("anchors", ()):
+        place = a_obj.get("place") or {}
+        if "vector" in place and place["vector"]:
+            d0 = tuple(Fraction(x) for x in place["vector"][0]["dimension"])
+            anchors[a_obj["name"]] = ("vec", (len(place["vector"]), d0))
+        else:
+            anchors[a_obj["name"]] = ("vec", (int(world.get("axes", 2)), _DIM_LENGTH))
+
+    coords: dict[str, tuple[Fraction, ...]] = {}
+    for c_obj in world.get("coordinates", ()):
+        st = c_obj.get("start") or {}
+        if "dimension" in st:
+            coords[c_obj["name"]] = tuple(Fraction(x) for x in st["dimension"])
+
+    particles = {p["name"]: p for p in world.get("particles", ())}
+    axes = int(world.get("axes", 2))
+    visiting: set[str] = set()
+
+    def _infer(tree: Any, context: str, line_hint: str) -> tuple[str, Any]:
+        if not isinstance(tree, dict):
+            return ("unknown", None)
+        if "c" in tree:
+            return constants[tree["c"]]
+        if "t" in tree:
+            return ("scalar", _DIM_TIME)
+        if "coord" in tree:
+            nm = tree["coord"]
+            return ("scalar", coords[nm]) if nm in coords else ("unknown", None)
+        if "mom" in tree:
+            nm = tree["mom"]
+            if nm in coords:
+                return ("scalar", _dim_op(_DIM_ACTION, coords[nm], -1))
+            return ("unknown", None)
+        if "place" in tree:
+            nm = tree["place"]
+            if nm in anchors:
+                return anchors[nm]
+            p_obj = particles.get(nm)
+            if p_obj is not None and p_obj.get("held") == "by" and nm not in visiting:
+                visiting.add(nm)
+                try:
+                    sub = (p_obj.get("data") or {}).get("tree", {}).get("tree")
+                    res = _infer(sub, f"body {nm} place", f"body {nm}")
+                    return res
+                finally:
+                    visiting.discard(nm)
+            return ("vec", (axes, _DIM_LENGTH))
+        if "vel" in tree:
+            return ("vec", (axes, _DIM_VELOCITY))
+        if "neg" in tree:
+            return _infer(tree["neg"], context, line_hint)
+        if "pow" in tree:
+            kind, val = _infer(tree["pow"], context, line_hint)
+            if kind != "scalar":
+                return ("unknown", None)
+            exp = Fraction(int(tree["n"]), int(tree.get("d", 1)))
+            return ("scalar", _dim_scale(val, exp))
+        if "part" in tree:
+            kind, val = _infer(tree["part"], context, line_hint)
+            if kind == "vec":
+                return ("scalar", val[1])
+            return ("unknown", None)
+        if "vec" in tree:
+            items = [_infer(c, context, line_hint) for c in tree["vec"]]
+            if any(k != "scalar" for k, _ in items):
+                return ("vec", (len(items), _DIM_LENGTH))
+            dims = [d for _, d in items]
+            if any(d != dims[0] for d in dims[1:]):
+                _err(
+                    f"a vector's components in {context} differ in SI dimension: ({', '.join(_fmt_dim(d) for d in dims)})",
+                    line_hint,
+                )
+                return ("unknown", None)
+            return ("vec", (len(dims), dims[0]))
+        if "op" in tree:
+            op = tree["op"]
+            ka, va = _infer(tree["a"], context, line_hint)
+            kb, vb = _infer(tree["b"], context, line_hint)
+            if ka == "unknown" or kb == "unknown":
+                return ("unknown", None)
+            if op in ("+", "-"):
+                if ka != kb:
+                    _err(f"cannot apply '{op}' between {ka} and {kb} in {context}", line_hint)
+                    return ("unknown", None)
+                if ka == "scalar":
+                    if va != vb:
+                        _err(
+                            f"incompatible SI dimensions for '{op}' in {context}: {_fmt_dim(va)} and {_fmt_dim(vb)}",
+                            line_hint,
+                        )
+                        return ("unknown", None)
+                    return ("scalar", va)
+                if va != vb:
+                    _err(
+                        f"incompatible vector SI dimensions for '{op}' in {context}: {_fmt_dim(va[1])} and {_fmt_dim(vb[1])}",
+                        line_hint,
+                    )
+                    return ("unknown", None)
+                return ("vec", va)
+            if op == "*":
+                if ka == "scalar" and kb == "scalar":
+                    return ("scalar", _dim_op(va, vb, 1))
+                if ka == "scalar" and kb == "vec":
+                    return ("vec", (vb[0], _dim_op(va, vb[1], 1)))
+                if ka == "vec" and kb == "scalar":
+                    return ("vec", (va[0], _dim_op(va[1], vb, 1)))
+                _err(f"cannot multiply two vectors with '*' in {context}; use dot()", line_hint)
+                return ("unknown", None)
+            if op == "/":
+                if kb == "vec":
+                    _err(f"cannot divide by a vector in {context}", line_hint)
+                    return ("unknown", None)
+                if ka == "scalar":
+                    return ("scalar", _dim_op(va, vb, -1))
+                return ("vec", (va[0], _dim_op(va[1], vb, -1)))
+        if "call" in tree:
+            fn = tree["call"]
+            args = [_infer(a, context, line_hint) for a in tree.get("args", ())]
+            if any(k == "unknown" for k, _ in args):
+                return ("unknown", None)
+            if fn in _TRIG_EXP_FUNCS and args:
+                k0, v0 = args[0]
+                if k0 != "scalar" or v0 != _DIM_ZERO:
+                    _err(
+                        f"{fn}() argument in {context} must be dimensionless, got {_fmt_dim(v0) if k0 == 'scalar' else 'vector'}",
+                        line_hint,
+                    )
+                    return ("unknown", None)
+                return ("scalar", _DIM_ZERO)
+            if fn == "sqrt" and args and args[0][0] == "scalar":
+                return ("scalar", _dim_scale(args[0][1], Fraction(1, 2)))
+            if fn == "atan2" and len(args) == 2:
+                if args[0][0] == "scalar" and args[1][0] == "scalar" and args[0][1] != args[1][1]:
+                    _err(
+                        f"atan2() arguments in {context} differ in SI dimension: {_fmt_dim(args[0][1])} and {_fmt_dim(args[1][1])}",
+                        line_hint,
+                    )
+                    return ("unknown", None)
+                return ("scalar", _DIM_ZERO)
+            if fn == "distance" and len(args) == 2:
+                if args[0][0] == "vec" and args[1][0] == "vec":
+                    if args[0][1][1] != args[1][1][1]:
+                        _err(
+                            f"distance() vectors in {context} differ in SI dimension: {_fmt_dim(args[0][1][1])} and {_fmt_dim(args[1][1][1])}",
+                            line_hint,
+                        )
+                        return ("unknown", None)
+                    return ("scalar", args[0][1][1])
+                return ("unknown", None)
+            if fn == "norm" and len(args) == 1 and args[0][0] == "vec":
+                return ("scalar", args[0][1][1])
+            if fn == "dot" and len(args) == 2 and args[0][0] == "vec" and args[1][0] == "vec":
+                return ("scalar", _dim_op(args[0][1][1], args[1][1][1], 1))
+            if fn in ("larger", "smaller") and args:
+                k0, v0 = args[0]
+                if any(k != k0 or v != v0 for k, v in args[1:]):
+                    _err(f"{fn}() arguments in {context} differ in SI dimension", line_hint)
+                    return ("unknown", None)
+                return args[0]
+        return ("unknown", None)
+
+    for p_obj in world.get("particles", ()):
+        if p_obj.get("held") == "by":
+            nm = p_obj["name"]
+            tree = (p_obj.get("data") or {}).get("tree", {}).get("tree")
+            visiting.add(nm)
+            try:
+                kind, val = _infer(tree, f"body {nm} place", f"body {nm}")
+            finally:
+                visiting.discard(nm)
+            if kind == "vec" and val[1] != _DIM_LENGTH:
+                _err(
+                    f"body {nm} place must have SI dimension m, got {_fmt_dim(val[1])}",
+                    f"body {nm}",
+                )
+            elif kind == "scalar":
+                _err(
+                    f"body {nm} place must be a vector of length m, got scalar {_fmt_dim(val)}",
+                    f"body {nm}",
+                )
+
+    for term in world.get("terms", ()):
+        tkind = term.get("kind")
+        if tkind in ("potential", "hamiltonian", "lagrangian"):
+            tree = (term.get("data") or {}).get("tree", {}).get("tree")
+            lbl = term.get("label") or tkind
+            kind, val = _infer(tree, f"{tkind} {lbl}", f"{tkind} {lbl}")
+            if kind == "scalar" and val != _DIM_ENERGY:
+                _err(
+                    f"{tkind} {lbl} must have SI dimension of energy ({_fmt_dim(_DIM_ENERGY)}), got {_fmt_dim(val)}",
+                    f"{tkind} {lbl}",
+                )
+
+    for part in world.get("nonvariational", ()):
+        if part.get("kind") == "dissipation":
+            tree = (part.get("data") or {}).get("tree", {}).get("tree")
+            lbl = part.get("label") or "dissipation"
+            kind, val = _infer(tree, f"dissipation {lbl}", f"dissipation {lbl}")
+            if kind == "scalar" and val != _DIM_POWER:
+                _err(
+                    f"dissipation {lbl} must have SI dimension of power ({_fmt_dim(_DIM_POWER)}), got {_fmt_dim(val)}",
+                    f"dissipation {lbl}",
+                )
+
+    for cons in world.get("constraints", ()):
+        if cons.get("kind") == "rod":
+            tree = (cons.get("data") or {}).get("length", {}).get("tree")
+            lbl = cons.get("label") or "rod"
+            kind, val = _infer(tree, f"constraint {lbl}", f"constraint {lbl}")
+            if kind == "scalar" and val != _DIM_LENGTH:
+                _err(
+                    f"rod constraint {lbl} length must have SI dimension m, got {_fmt_dim(val)}",
+                    f"constraint {lbl}",
+                )
+
+    return diags
+
+
+def _try_emit_form(form, stem: str):
+    """Emit a lowered form via `language_emit.emit_form`, with `yoshida4` support."""
+    try:
+        return language_emit.emit_form(form, stem)
+    except language_emit.NotEmitted as waiting:
+        if "yoshida4" in str(waiting):
+            made = language_emit_targets.emit_yoshida4_from_form(form, stem)
+            if made is not None:
+                return made
+        raise
+
+
 def compile_scene(source: str, *, file: str = "<inline>.scene", folder: str | Path | None = None) -> CompileResult:
     """Lex, parse, link, dimension/unit/assumption-check, and lower a `.scene` program."""
     use_folder = Path(folder) if folder is not None else (Path(file).parent if Path(file).exists() else WORLDS_DIR)
@@ -453,12 +762,23 @@ def compile_scene(source: str, *, file: str = "<inline>.scene", folder: str | Pa
             _checked=checked,
         )
     form = checked.form
+    dim_diags = _check_action_dimensions(form, source, file)
+    if dim_diags:
+        report = "\n".join(f"{d.code} ({d.file}:{d.line}): {d.message}" for d in dim_diags)
+        return CompileResult(
+            ok=False,
+            file=file,
+            diagnostics=dim_diags,
+            report=report,
+            lowering_reason="",
+            _checked=checked,
+        )
     title = form.header["title"].text if "title" in form.header else ""
     emittable = False
     emit_method = None
     emit_reason = ""
     try:
-        made = language_emit.emit_form(form, Path(file).stem or "world")
+        made = _try_emit_form(form, Path(file).stem or "world")
         emittable = True
         emit_method = made.method
     except language_emit.NotEmitted as waiting:
@@ -564,7 +884,7 @@ def emit_scene(
             reason=f"no supported PDE block for --target {backend_key}",
         )
     try:
-        made = language_emit.emit_form(compiled._checked.form, Path(file).stem or "world")
+        made = _try_emit_form(compiled._checked.form, Path(file).stem or "world")
     except language_emit.NotEmitted as waiting:
         if backend_key in ("c99", "c99-omp"):
             from simulation.language.codegen import pde_c_emitter
@@ -700,7 +1020,7 @@ def run_scene(
             )
     if backend == "emitted-py":
         try:
-            made = language_emit.emit_form(form, Path(file).stem or "world")
+            made = _try_emit_form(form, Path(file).stem or "world")
         except language_emit.NotEmitted as waiting:
             return RunResult(ok=False, file=file, backend=backend, report=f"not emitted: {waiting}")
         try:

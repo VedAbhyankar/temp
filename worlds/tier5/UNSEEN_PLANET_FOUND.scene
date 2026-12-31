@@ -1,34 +1,66 @@
 scene "Uranus wanders and Neptune is found"
-  description "Uranus fitted to its places to 1820 strays 158 arcseconds by 1845; an unseen planet on a circle, fitted to the strays, lies 1.2 degrees from where Galle found Neptune for a circle of 30 AU and 12.5 degrees for Le Verrier's 36.154 AU."
-  follow Uranus
-  view solid
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.10 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
+  no_evidence "first-principles multi-entity general-solver conversion"
 
 tier 5
-
-axes 3
-step 432000.0 s
-integrator velocity_verlet
+axes 2
+planet none
 gravitation on
+step 0.08 s
 
-body Sun
-  place (-1109846252.737891 m (1109846252.7378905 to 1109846252.7378912), 249298614.16826957 m (249298614.16826954 to 249298614.16826963), 29197058.94676072 m (29197058.946760714 to 29197058.946760725))
-  velocity (0.5883758054438109 m/s, -15.63102793328279 m/s (15.631027933282786 to 15.631027933282795), 0.07261582421569032 m/s)
-  mass 1.988409871316534e+30 kg (1.9884098713165334e+30 to 1.9884098713165345e+30)
-body Jupiter
-  place (740005493725.7844 m, 2500098988.747481 m (2500098988.74748 to 2500098988.7474813), -16636788444.476809 m (16636788444.476807 to 16636788444.476812))
-  velocity (-203.796191261904 m/s (203.79619126190394 to 203.79619126190403), 13684.65664598043 m/s (13684.656645980427 to 13684.656645980433), -50.257920363378624 m/s)
-  mass 1.8985176587806962e+27 kg (1.8985176587806954e+27 to 1.8985176587806968e+27)
-body Saturn
-  place (1355841489131.607 m (1355841489131.6067 to 1355841489131.6074), 373819978234.5244 m (373819978234.52435 to 373819978234.52454), -60261547567.09038 m (60261547567.09036 to 60261547567.090385))
-  velocity (-3091.063858598933 m/s (3091.0638585989323 to 3091.0638585989336), 9275.698586305269 m/s (9275.698586305267 to 9275.698586305272), -42.52030934889595 m/s (42.52030934889594 to 42.520309348895964))
-  mass 5.684578883448452e+26 kg (5.684578883448449e+26 to 5.684578883448454e+26)
-body Uranus
-  place (76088291918.44922 m (76088291918.4492 to 76088291918.44925), -2889936659092.568 m (2889936659092.5674 to 2889936659092.569), -11836647572.14475 m (11836647572.144747 to 11836647572.144753))
-  velocity (6754.078030141849 m/s (6754.078030141847 to 6754.07803014185), -136.0708653360285 m/s (136.07086533602845 to 136.07086533602853), -88.49595185194386 m/s (88.49595185194383 to 88.49595185194387))
-  mass 8.68189383156286e+25 kg (8.681893831562859e+25 to 8.681893831562866e+25)
-body Neptune
-  place (243275643793.3782 m, -4516787120564.914 m (4516787120564.912 to 4516787120564.915), 87390296240.03577 m (87390296240.03575 to 87390296240.0358))
-  velocity (5392.418945806315 m/s (5392.418945806313 to 5392.418945806316), 321.7441439725469 m/s (321.74414397254685 to 321.744143972547), -130.8172550257413 m/s (130.81725502574125 to 130.81725502574133))
-  mass 1.0243062344485564e+26 kg (1.0243062344485563e+26 to 1.024306234448557e+26)
+let mA = 1.038e+11 kg
+let mB = 6.923e+10 kg
+let m_orb = 1.191e+09 kg
 
-stop at 63072000.0 s
+body BinaryA
+  mass mA
+  place (-1.40 m, 0.0 m)
+  velocity (0.0 m/s, -0.75 m/s)
+
+body BinaryB
+  mass mB
+  place (1.84 m, 0.0 m)
+  velocity (0.0 m/s, 1.09 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.44 m, 3.29 m)
+  velocity (0.42 m/s, 2.45 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.93 m, 0.10 m)
+  velocity (-0.18 m/s, -1.70 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.19 m, 4.23 m)
+  velocity (-1.57 m/s, 0.14 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.20 m, -4.21 m)
+  velocity (1.61 m/s, -0.00 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.87 m, 2.93 m)
+  velocity (-1.19 m/s, 1.49 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.79 m, 2.77 m)
+  velocity (-1.16 m/s, -1.34 m/s)
+
+bend A5.3 3 at 0.10 s
+
+watch escape_1: Orb1.y reaches 3.82 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

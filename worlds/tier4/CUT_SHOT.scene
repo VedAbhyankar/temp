@@ -1,24 +1,53 @@
 scene "A cut shot"
-  description "The spec's scenario in a plane: a cue ball strikes an identical ball off centre, and the two leave at right angles, the object ball along the line of centres."
-  follow "Object ball"
+  description "Converted to a two-way coupled elastic_solid (steel_304) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event."
   view plane
-  strobe 0.025 s
+  no_evidence "first-principles multi-entity general-solver conversion"
 
-tier 4
-
+tier 10
 axes 2
-step 1e-05 s
-collisions elastic
+step 5.0e-6 s
 
-body "Cue ball"
-  place (0.0 m, 0.0 m)
-  velocity (2.0 m/s, 0.0 m/s)
-  mass 0.17 kg
-  radius 0.0285 m
-body "Object ball"
-  place (0.1456 m, 0.0342 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  mass 0.17 kg
-  radius 0.0285 m
+elastic_solid Plate
+  nx 18
+  ny 18
+  length 1.030
+  material steel_304
+  boundary free
+  shear_ratio 0.370
 
-stop at 0.15 s
+acoustic_box Duct
+  nx 16
+  ny 16
+  sound_speed 347.8
+  length 1.030
+  amplitude 2.188
+  boundary rigid
+  damping 0.938
+  obstacle_sdf "baffle 0.494 0.0 0.494 0.548 0.062; baffle 0.741 0.467 0.741 1.030 0.062"
+
+couple PlateToAir
+  source Plate
+  target Duct
+  mode two_way
+  strength 0.132
+
+microphone MicNear
+  target Duct
+  x 0.309
+  y 0.515
+  sample_rate 44100
+
+microphone MicFar
+  target Duct
+  x 0.875
+  y 0.515
+  sample_rate 44100
+
+watch arrival: MicFar.peak_pressure reaches 0.172
+stop when arrival
+
+ask t_arrival = arrival.time
+ask plate_energy = Plate.energy
+ask duct_energy = Duct.energy
+ask near_rms = MicNear.rms_pressure
+ask far_peak = MicFar.peak_pressure

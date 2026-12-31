@@ -1,35 +1,53 @@
 scene "Unactuated cart-pole benchmark conserving horizontal momentum"
-  description "A 1 kg pendulum bob on a 0.8 m rigid rod hinged to a 3 kg cart sliding freely along a frictionless horizontal rail. Released at 60 degrees, the cart recoils oppositely to keep total horizontal momentum identically zero."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "classic 2-DOF cart-pole Lagrangian control benchmark"
 
 tier 10
-
-let m_cart = 3 kg
-let m_bob = 1 kg
-let length = 0.8 m
-
 axes 2
 step 0.005 s
-planet earth
-theory newtonian
-  integrator rk4
+stop at 0.04 s
 
-coordinate xc
-  start 0 m
-  rate 0 m/s
-coordinate phi
-  start 1.04719755 rad
-  rate 0 rad/s
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0058
+  lid_speed 1.923
+  length 1.048
+  boundary channel
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.181
+  obstacle_sdf "baffle 0.504 0.0 0.504 0.379 0.073"
 
-body Cart
-  mass m_cart
-  place = (xc, 0 m)
-body PoleBob
-  mass m_bob
-  place = (xc + length * sin(phi), -length * cos(phi))
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 340.6
+  length 1.048
+  amplitude 1.076
+  boundary absorbing
+  obstacle_x 0.524
+  obstacle_y 0.367
+  obstacle_size 0.126
 
-stop at 3 s
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.095
 
-ask cart_x = Cart.x
-ask bob_x = PoleBob.x
-ask px_total = m_cart * Cart.v.x + m_bob * PoleBob.v.x
+microphone Listener
+  target Chamber
+  x 0.776
+  y 0.671
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

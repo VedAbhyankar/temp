@@ -1,17 +1,53 @@
 scene "1D1V Vlasov-Poisson Kinetic Plasma (landau, 16x16)"
-  description "Semi-Lagrangian Cheng-Knorr Vlasov-Poisson kinetic plasma simulation in landau regime on a 16x16 phase-space grid."
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
+  view plane
   no_evidence "collisionless kinetic plasma benchmark"
 
 tier 10
 axes 2
-step 0.1 s
-stop at 1.4 s
+step 0.005 s
+stop at 0.04 s
 
-vlasov_plasma Kinetic
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0026
+  lid_speed 1.944
+  length 1.203
+  boundary channel
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.199
+  obstacle_sdf "baffle 0.518 0.0 0.518 0.472 0.084"
+
+acoustic_box Chamber
   nx 16
-  nv 16
-  length 12.56637
-  mode landau
+  ny 16
+  sound_speed 337.8
+  length 1.203
+  amplitude 1.019
+  boundary absorbing
+  obstacle_x 0.601
+  obstacle_y 0.421
+  obstacle_size 0.144
 
-ask elec_energy = Kinetic.electric_energy
-ask kin_energy = Kinetic.kinetic_energy
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.105
+
+microphone Listener
+  target Chamber
+  x 0.890
+  y 0.770
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

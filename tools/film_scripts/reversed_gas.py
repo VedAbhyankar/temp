@@ -2,7 +2,7 @@
 own moment from 10 to 80 ps and stopped at 160 ps, filmed from the preset REVERSED_GAS.
 
 Render with:
-    python tools/film.py films/reversed_gas.py --out ~/Desktop/renderings/2026-10-19_reversed_gas
+    python tools/figures_cli/film.py tools/film_scripts/reversed_gas.py --out ~/Desktop/renderings/2026-10-19_reversed_gas
 """
 
 PRESET = "REVERSED_GAS"

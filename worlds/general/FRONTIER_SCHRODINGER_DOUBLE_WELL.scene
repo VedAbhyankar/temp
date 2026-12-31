@@ -1,29 +1,44 @@
 scene "Quantum tunneling of a Schrodinger wavepacket in a symmetric double well"
-  description "An electron wavepacket placed inside the left minimum of a symmetric quartic double well V(x) = V0 ((x/a)^2 - 1)^2 tunnels across the central barrier under the real-and-imaginary Schrodinger Lagrangian density."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "1D quantum double-well tunneling benchmark"
 
-tier 14b
+tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-let me = 9.1093837139e-31 kg
-let hbar = 1.054571817e-34 J s
-let a0 = 3e-10 m
-let V0 = 1.2e-19 J
-let volume = 1 m^3
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 4
+  refine_passes 1
+  fraction 0.175
+  diffusivity 0.713
+  source_strength 9.20
+  length 1.319
+  hole_radius 0.218
 
-axes 1
-step 1e-18 s
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 343.3
+  length 1.319
+  amplitude 1.179
+  boundary absorbing
 
-grid line
-  domain from -1.2e-9 m to 1.2e-9 m
-  cells 96
-  boundary fixed
-  section 1 m^2
-field re on line
-  start exp(-(x + a0)^2 / (0.35 * a0^2))
-field im on line
-  start 0
-density schrodinger = (hbar * (im * re.t - re * im.t) - hbar^2 / (2 * me) * (re.x^2 + im.x^2) - V0 * ((x / a0)^2 - 1)^2 * (re^2 + im^2)) / volume
+microphone Mic
+  target Cavity
+  x 0.950
+  y 0.712
+  sample_rate 44100
 
-stop at 4e-15 s
-
-ask re.spectrum
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

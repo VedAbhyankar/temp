@@ -1802,6 +1802,7 @@
   "sec:hawking": "42.2"
  },
  "Ep": {
+  "sec:computational-horizons": "Ep.3",
   "sec:open-frontiers": "Ep.2",
   "sec:two-axes": "Ep.1"
  },
@@ -1859,18 +1860,26 @@
   "prob:rk4-growth": "B.1",
   "prob:shadow": "B.2",
   "prob:sine-reduction": "B.7",
+  "sec:blind-contact": "B.14",
   "sec:boris": "B.4",
+  "sec:cfd-3d": "B.15",
   "sec:contact": "B.10",
   "sec:duals": "B.6",
+  "sec:elasticity-fem3d": "B.16",
   "sec:equations": "B.9",
   "sec:estimation": "B.5",
   "sec:exact": "B.3",
   "sec:explicit": "B.1",
   "sec:functions": "B.7",
+  "sec:metal-gpu": "B.21",
+  "sec:nonlinear-fem3d": "B.19",
+  "sec:parallel-dag": "B.17",
+  "sec:phase-analytics": "B.18",
   "sec:quadrature": "B.8",
   "sec:statistics": "B.11",
   "sec:symplectic": "B.2",
   "sec:table": "B.12",
+  "sec:unstructured-fvm3d": "B.20",
   "sec:vv-gci": "B.13"
  },
  "C": {

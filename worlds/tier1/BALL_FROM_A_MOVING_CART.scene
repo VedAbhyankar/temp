@@ -1,29 +1,45 @@
 scene "Thrown up from a moving cart"
-  description "Thrown straight up at 9.8 m/s from a cart doing 2 m/s: top at 0.998 s, 4.89 m up, and back in the cart at 1.996 s, 3.99 m along."
-  follow Ball
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
   view plane
-  strobe 0.25 s
   no_evidence "an idealized motion with the scenario's own numbers: no measured motion is modelled"
 
-tier 1
-
+tier 10
 axes 2
-step 0.0005 s
-# A prescribed acceleration (A0.14): a body held at rest beside the falling ones.
+step 0.15 s
+stop at 1.05 s
 
-model error "the uniform field over the flight" uniform_field_model_error(4.9 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the flight" turning_model_error(4 m, earth) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 13.14
+  gamma 1.329
+  p0 1.246
+  rho0 1.183
+  q_heat 8.79
+  pre_exp 242.0
+  act_energy 12.10
+  t_ign 1.48
+  cfl 0.35
 
-body Cart
-  place (0.0 m, 0.0 m)
-  velocity (2.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, 0.0 m/s^2)
-body Ball
-  place (0.0 m, 0.0 m)
-  velocity (2.0 m/s, 9.8 m/s)
-  acceleration (0.0 m/s^2, -surface_pull(earth))
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.12
+  gamma 1.329
+  p0 1.246
+  rho0 1.183
+  q_heat 5.38
+  pre_exp 97.3
+  act_energy 5.79
+  t_ign 1.44
+  cfl 0.35
 
-watch w1: Ball.v.y reaches 0.0 m/s
-watch w2: Ball.y reaches 0.0 m
-
-stop when w2
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

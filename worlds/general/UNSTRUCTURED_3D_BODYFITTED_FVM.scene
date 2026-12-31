@@ -1,0 +1,27 @@
+scene "Unstructured body-fitted 3D finite-volume CFD"
+  description "Solves collocated incompressible SIMPLE flow with Rhie-Chow interpolation and over-relaxed non-orthogonal diffusion through a body-fitted SDF cylindrical duct with an internal spherical obstacle."
+  no_evidence "first-principles unstructured body-fitted 3D finite-volume SIMPLE CFD benchmark"
+
+tier 10
+axes 3
+step 0.05 s
+stop at 1.0 s
+
+unstructured_cfd_3d PerforatedDuct
+  mode incompressible
+  geometry perforated_channel
+  nx 5
+  ny 3
+  nz 3
+  length 2.0
+  viscosity 0.15
+  inflow_speed 0.5
+  steps 20
+
+ask cell_count = PerforatedDuct.cell_count
+ask face_count = PerforatedDuct.face_count
+ask closure_error = PerforatedDuct.closure_error
+ask mass_residual = PerforatedDuct.mass_residual
+ask mass_flux_error = PerforatedDuct.mass_flux_error
+ask peak_pressure = PerforatedDuct.peak_pressure
+ask max_speed = PerforatedDuct.max_speed

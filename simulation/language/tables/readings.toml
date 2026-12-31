@@ -561,3 +561,513 @@ dimension = {}
 angle = 0
 tier = "10"
 source = "simulation/mixins/general_solvers.py:_FEMDomainAdapter.reading (Dirichlet boundary node count in Delaunay FEM mesh)"
+
+[[reading]]
+owner = "field"
+member = "max_stress"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_MeshWorldAdapter.reading (peak edge stress across deformable mesh)"
+
+[[reading]]
+owner = "field"
+member = "volume_drift"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_MeshWorldAdapter.reading (fractional area/volume/4-volume drift)"
+
+[[reading]]
+owner = "field"
+member = "contact_count"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_MeshWorldAdapter.reading (active obstacle/floor contact count)"
+
+[[reading]]
+owner = "field"
+member = "first_contact_time_s"
+shape = "quantity"
+axes = false
+dimension = { time = 1 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_UnifiedWorldAdapter.reading (first discovered BVH contact time)"
+
+[[reading]]
+owner = "field"
+member = "total_impulse"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_UnifiedWorldAdapter.reading (cumulative contact impulse in N*s)"
+
+[[reading]]
+owner = "field"
+member = "peak_tet_deflection"
+shape = "quantity"
+axes = false
+dimension = { length = 1 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_UnifiedWorldAdapter.reading (peak deformable tet beam deflection)"
+
+[[reading]]
+owner = "field"
+member = "bvh_triangles"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_UnifiedWorldAdapter.reading (triangle count indexed in global BVH)"
+
+[[reading]]
+owner = "field"
+member = "min_y"
+shape = "quantity"
+axes = false
+dimension = { length = 1 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_WorldEntityAdapter.reading (lowest y coordinate on entity mesh)"
+
+[[reading]]
+owner = "field"
+member = "max_nu_t"
+shape = "quantity"
+axes = false
+dimension = { length = 2, time = -1 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_FluidBoxAdapter.reading (peak turbulent eddy viscosity)"
+
+[[reading]]
+owner = "field"
+member = "wall_shear"
+shape = "quantity"
+axes = false
+dimension = { mass = 1, length = -1, time = -2 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_FluidBoxAdapter.reading (peak wall shear stress magnitude)"
+
+[[reading]]
+owner = "field"
+member = "detonation_speed"
+shape = "quantity"
+axes = false
+dimension = { length = 1, time = -1 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ReactingFlowAdapter.reading (measured shock propagation speed)"
+
+[[reading]]
+owner = "field"
+member = "cj_speed"
+shape = "quantity"
+axes = false
+dimension = { length = 1, time = -1 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ReactingFlowAdapter.reading (theoretical Chapman-Jouguet detonation speed)"
+
+[[reading]]
+owner = "field"
+member = "burn_fraction"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ReactingFlowAdapter.reading (mean reaction progress across cells)"
+
+[[reading]]
+owner = "field"
+member = "max_progress"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ReactingFlowAdapter.reading (maximum reaction progress across cells)"
+
+[[reading]]
+owner = "field"
+member = "mass"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ReactingFlowAdapter.reading (integrated conserved fluid mass)"
+
+[[reading]]
+owner = "field"
+member = "initial_tets"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_AdaptiveFEM3DAdapter.reading (initial tetrahedral element count)"
+
+[[reading]]
+owner = "field"
+member = "tets"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_AdaptiveFEM3DAdapter.reading (refined tetrahedral element count)"
+
+[[reading]]
+owner = "field"
+member = "splits"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_AdaptiveFEM3DAdapter.reading (Rivara longest-edge bisection split count)"
+
+[[reading]]
+owner = "field"
+member = "nodes"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_AdaptiveFEM3DAdapter.reading (tetrahedral mesh vertex count)"
+
+[[reading]]
+owner = "field"
+member = "conforming"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_AdaptiveFEM3DAdapter.reading (mesh conformity indicator)"
+
+[[reading]]
+owner = "field"
+member = "min_dihedral_deg"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_AdaptiveFEM3DAdapter.reading (minimum dihedral angle in degrees)"
+
+[[reading]]
+owner = "field"
+member = "volume"
+shape = "quantity"
+axes = false
+dimension = { length = 3 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_AdaptiveFEM3DAdapter.reading (total tetrahedral mesh volume)"
+
+[[reading]]
+owner = "field"
+member = "u_peak"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_AdaptiveFEM3DAdapter.reading (peak nodal P1 Poisson magnitude)"
+
+[[reading]]
+owner = "field"
+member = "max_vorticity"
+shape = "quantity"
+axes = false
+dimension = { time = -1 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_FluidBox3DAdapter.reading (peak 3D vorticity magnitude)"
+
+[[reading]]
+owner = "field"
+member = "max_q_criterion"
+shape = "quantity"
+axes = false
+dimension = { time = -2 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_FluidBox3DAdapter.reading (peak 3D vortex Q-criterion)"
+
+[[reading]]
+owner = "field"
+member = "mean_eddy_viscosity"
+shape = "quantity"
+axes = false
+dimension = { length = 2, time = -1 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_FluidBox3DAdapter.reading (mean 3D turbulent eddy viscosity)"
+
+[[reading]]
+owner = "field"
+member = "mass_flux_error"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_FluidBox3DAdapter.reading (relative inlet/outlet mass flux error)"
+
+[[reading]]
+owner = "field"
+member = "peak_temperature"
+shape = "quantity"
+axes = false
+dimension = { temperature = 1 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ReactingFlow3DAdapter.reading (peak 3D gas temperature)"
+
+[[reading]]
+owner = "field"
+member = "mean_progress"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ReactingFlow3DAdapter.reading (mean 3D reaction progress variable)"
+
+[[reading]]
+owner = "field"
+member = "mass_error"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ReactingFlow3DAdapter.reading (relative total mass conservation error)"
+
+[[reading]]
+owner = "field"
+member = "energy_error"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ReactingFlow3DAdapter.reading (relative total energy conservation error)"
+
+[[reading]]
+owner = "field"
+member = "node_count"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ElasticityFEM3DAdapter.reading (3D elasticity FEM node count)"
+
+[[reading]]
+owner = "field"
+member = "tet_count"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ElasticityFEM3DAdapter.reading (3D elasticity FEM tetrahedron count)"
+
+[[reading]]
+owner = "field"
+member = "max_displacement"
+shape = "quantity"
+axes = false
+dimension = { length = 1 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ElasticityFEM3DAdapter.reading (peak nodal displacement magnitude)"
+
+[[reading]]
+owner = "field"
+member = "max_von_mises"
+shape = "quantity"
+axes = false
+dimension = { mass = 1, length = -1, time = -2 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ElasticityFEM3DAdapter.reading (peak element von Mises stress)"
+
+[[reading]]
+owner = "field"
+member = "scf_gross"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ElasticityFEM3DAdapter.reading (gross stress concentration factor)"
+
+[[reading]]
+owner = "field"
+member = "strain_energy"
+shape = "quantity"
+axes = false
+dimension = { mass = 1, length = 2, time = -2 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ElasticityFEM3DAdapter.reading (total elastic strain energy)"
+
+[[reading]]
+owner = "field"
+member = "residual"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_ElasticityFEM3DAdapter.reading (linear solver relative residual)"
+
+[[reading]]
+owner = "field"
+member = "peak_stress"
+shape = "quantity"
+axes = false
+dimension = { mass = 1, length = -1, time = -2 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_NonlinearFEM3DAdapter.reading (peak normal or von Mises stress)"
+
+[[reading]]
+owner = "field"
+member = "plastic_strain"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_NonlinearFEM3DAdapter.reading (peak equivalent plastic strain)"
+
+[[reading]]
+owner = "field"
+member = "min_gap"
+shape = "quantity"
+axes = false
+dimension = { length = 1 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_NonlinearFEM3DAdapter.reading (minimum Signorini normal gap)"
+
+[[reading]]
+owner = "field"
+member = "contact_force"
+shape = "quantity"
+axes = false
+dimension = { mass = 1, length = 1, time = -2 }
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_NonlinearFEM3DAdapter.reading (total normal contact force)"
+
+[[reading]]
+owner = "field"
+member = "newton_iters"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_NonlinearFEM3DAdapter.reading (total Newton or augmented-Lagrangian iterations)"
+
+[[reading]]
+owner = "field"
+member = "cell_count"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_UnstructuredCFD3DAdapter.reading (unstructured mesh cell count)"
+
+[[reading]]
+owner = "field"
+member = "face_count"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_UnstructuredCFD3DAdapter.reading (unstructured mesh face count)"
+
+[[reading]]
+owner = "field"
+member = "closure_error"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_UnstructuredCFD3DAdapter.reading (maximum normalized cell face-area vector closure residual)"
+
+[[reading]]
+owner = "field"
+member = "mass_residual"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_UnstructuredCFD3DAdapter.reading (SIMPLE continuity mass residual)"
+
+[[reading]]
+owner = "field"
+member = "gpu_available"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_GPUComputeAdapter.reading (live GPU device availability indicator)"
+
+[[reading]]
+owner = "field"
+member = "gpu_mcell_steps_per_s"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_GPUComputeAdapter.reading (GPU kernel throughput in Mcell-steps/s or Mrays/s)"
+
+[[reading]]
+owner = "field"
+member = "gpu_rel_err"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_GPUComputeAdapter.reading (GPU vs pure-Python CPU reference relative error)"
+
+[[reading]]
+owner = "field"
+member = "gpu_kernel_ms"
+shape = "quantity"
+axes = false
+dimension = {}
+angle = 0
+tier = "10"
+source = "simulation/mixins/general_solvers.py:_GPUComputeAdapter.reading (GPU kernel execution time in milliseconds)"

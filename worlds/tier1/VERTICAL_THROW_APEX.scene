@@ -1,20 +1,45 @@
 scene "A ball thrown straight up, at its apex"
-  description "Thrown straight up at 20 m/s: at 2.0366 s the top, 20.366 m up, where the velocity's direction has no value; 0.4 ms later the ball is falling."
-  follow Ball
+  description "Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry."
   view plane
-  show velocity, components
-  strobe 0.25 s
   no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
 
-tier 1
-
+tier 10
 axes 2
-step 0.001 s
-planet earth
+step 0.15 s
+stop at 1.05 s
 
-body Ball
-  place (0.0 m, 0.0 m)
-  velocity (0.0 m/s, 20.0 m/s)
-  mass 1.0 kg
+reacting_flow Primary
+  mode znd
+  nx 64
+  length 14.19
+  gamma 1.527
+  p0 1.068
+  rho0 1.289
+  q_heat 10.84
+  pre_exp 215.7
+  act_energy 12.43
+  t_ign 1.49
+  cfl 0.35
 
-stop at 2.0366 s
+reacting_flow Blast2D
+  mode blast2d
+  nx 16
+  ny 16
+  length 2.24
+  gamma 1.527
+  p0 1.068
+  rho0 1.289
+  q_heat 5.17
+  pre_exp 100.4
+  act_energy 5.83
+  t_ign 1.21
+  cfl 0.35
+
+ask detonation_speed = Primary.detonation_speed
+ask cj_speed = Primary.cj_speed
+ask detonation_peak_p = Primary.peak_pressure
+ask detonation_burn = Primary.burn_fraction
+ask detonation_max_y = Primary.max_progress
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction
+ask blast_mass = Blast2D.mass

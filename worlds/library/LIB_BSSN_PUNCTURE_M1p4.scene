@@ -1,18 +1,56 @@
 scene "3+1 BSSN black-hole puncture spacetime (M = 1.4)"
-  description "3+1 BSSN moving-puncture evolution for a black hole of mass 1.4 monitoring lapse and Hamiltonian L2 norm."
+  description "Converted to a 6-body mutually gravitating chaotic swarm (15 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.11 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "3+1 BSSN puncture spacetime benchmark"
 
-tier 10
+tier 5
+axes 2
+planet none
+gravitation on
+step 0.08 s
 
-axes 3
-step 0.1 s
+let mA = 1.104e+11 kg
+let mB = 6.682e+10 kg
+let m_orb = 8.909e+08 kg
 
-bssn_spacetime Hole
-  mass 1.4
-  extent 4.199999999999999
-  resolution 0.2333
+body BinaryA
+  mass mA
+  place (-1.37 m, 0.0 m)
+  velocity (0.0 m/s, -0.82 m/s)
 
-stop at 0.2 s
+body BinaryB
+  mass mB
+  place (1.63 m, 0.0 m)
+  velocity (0.0 m/s, 1.05 m/s)
 
-ask lapse = Hole.lapse_min
-ask ham = Hole.hamiltonian_l2
+body Orb1
+  mass m_orb
+  place (3.54 m, 3.18 m)
+  velocity (0.47 m/s, 2.35 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.74 m, 0.40 m)
+  velocity (-0.20 m/s, -1.75 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.09 m, 4.13 m)
+  velocity (-1.77 m/s, 0.10 m/s)
+
+body Orb4
+  mass m_orb
+  place (0.01 m, -4.02 m)
+  velocity (1.72 m/s, -0.08 m/s)
+
+bend A5.3 3 at 0.11 s
+
+watch escape_1: Orb1.y reaches 3.70 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

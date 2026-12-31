@@ -1,15 +1,44 @@
 scene "Ep 35 Sweep: Helium Hartree-Fock Eigen-Solver (cells=100)"
-  description "Self-consistent radial Hartree-Fock ground-state solver for two-electron helium beyond Bohr's coplanar ring."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "helium Hartree-Fock self-consistent field sweep"
 
 tier 10
-axes 2
-step 0.05 s
-stop at 0.5 s
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-eigen_well HeliumSCF
-  kind helium_hf
-  cells 100
-  levels 4
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 4
+  refine_passes 1
+  fraction 0.174
+  diffusivity 1.705
+  source_strength 12.11
+  length 1.189
+  hole_radius 0.201
 
-ask e0 = HeliumSCF.ground
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 352.5
+  length 1.189
+  amplitude 1.277
+  boundary absorbing
+
+microphone Mic
+  target Cavity
+  x 0.856
+  y 0.642
+  sample_rate 44100
+
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

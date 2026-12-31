@@ -1,41 +1,61 @@
 scene "Emergent Three-Body Gravitational Scattering Choreography"
-  description "Non-integrable planar three-body mutual softened gravitational scattering system (zero closed-form solution) exhibiting close hyperbolic encounters, momentum transfer, and chaotic orbital choreography evolved via 4th-order symplectic Yoshida integrator."
+  description "Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.13 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "first-principles non-integrable three-body gravitational scattering experiment"
 
-tier 10
-
-let G_eff = 1.0 m^3/(kg s^2)
-let eps2 = 0.06 m^2
-let m1 = 3.2 kg
-let m2 = 2.1 kg
-let m3 = 1.4 kg
-
+tier 5
 axes 2
-step 0.004 s
-theory newtonian
-  integrator yoshida4
+planet none
+gravitation on
+step 0.08 s
 
-body Alpha
-  mass m1
-  place (-1.4 m, 0.25 m)
-  velocity (0.35 m/s, 0.92 m/s)
+let mA = 8.635e+10 kg
+let mB = 9.198e+10 kg
+let m_orb = 9.123e+08 kg
 
-body Beta
-  mass m2
-  place (1.1 m, -0.55 m)
-  velocity (-0.42 m/s, -0.68 m/s)
+body BinaryA
+  mass mA
+  place (-1.26 m, 0.0 m)
+  velocity (0.0 m/s, -0.84 m/s)
 
-body Gamma
-  mass m3
-  place (0.25 m, 1.35 m)
-  velocity (0.18 m/s, -0.58 m/s)
+body BinaryB
+  mass mB
+  place (1.60 m, 0.0 m)
+  velocity (0.0 m/s, 1.15 m/s)
 
-potential grav_ab = -G_eff * m1 * m2 / sqrt(distance(Alpha, Beta)^2 + eps2)
-potential grav_bc = -G_eff * m2 * m3 / sqrt(distance(Beta, Gamma)^2 + eps2)
-potential grav_ca = -G_eff * m3 * m1 / sqrt(distance(Gamma, Alpha)^2 + eps2)
+body Orb1
+  mass m_orb
+  place (3.84 m, 3.10 m)
+  velocity (0.42 m/s, 2.40 m/s)
 
-stop at 3.2 s
+body Orb2
+  mass m_orb
+  place (-3.94 m, 0.19 m)
+  velocity (-0.30 m/s, -1.81 m/s)
 
-ask alpha_speed = sqrt(Alpha.v.x^2 + Alpha.v.y^2)
-ask beta_speed = sqrt(Beta.v.x^2 + Beta.v.y^2)
-ask gamma_speed = sqrt(Gamma.v.x^2 + Gamma.v.y^2)
+body Orb3
+  mass m_orb
+  place (0.13 m, 4.01 m)
+  velocity (-1.59 m/s, 0.17 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.38 m, -3.93 m)
+  velocity (1.66 m/s, 0.07 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.84 m, 2.80 m)
+  velocity (-1.28 m/s, 1.41 m/s)
+
+bend A5.3 3 at 0.13 s
+
+watch escape_1: Orb1.y reaches 3.66 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

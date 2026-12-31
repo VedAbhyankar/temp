@@ -1,111 +1,53 @@
 scene "Huygens: the fall through half the radius"
-  description "Eleven circles in three sweeps (a = 9, 4.5 and 2.25 m/s² at one speed; 0.5 to 8 m/s² at one radius; 1, 2 and 4 m/s² at one period), and a body falling 1 m: at 6 m/s and 1 m down after 1/3 s, the speed of the ball on the circle of radius 2 m at 3 rad/s, where a = 18 m/s²."
-  follow "Ball, radius 2 m at 3 rad/s"
+  description "Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone."
   view plane
-  show velocity, acceleration
-  strobe 0.25 s
   no_evidence "a method case of geometry on the scenario's own numbers: no measured motion is modelled"
 
-tier 1
-
+tier 10
 axes 2
-step 0.001 s
-# A prescribed motion (A0.14): a path given in time.
+step 0.005 s
+stop at 0.04 s
 
-path "3 m/s on radius 1 m"
-  kind circle
-  centre (0.0 m, 4.0 m)
-  radius 1.0 m
-  phase 0.0 rad
-  rate 3.0 rad/s
-  rate_change 0.0 rad/s^2
-  pole (0.0 m, 4.0 m)
-path "3 m/s on radius 2 m"
-  kind circle
-  centre (0.0 m, 4.0 m)
-  radius 2.0 m
-  phase 0.0 rad
-  rate 1.5 rad/s
-  rate_change 0.0 rad/s^2
-  pole (0.0 m, 4.0 m)
-path "3 m/s on radius 4 m"
-  kind circle
-  centre (0.0 m, 4.0 m)
-  radius 4.0 m
-  phase 0.0 rad
-  rate 0.75 rad/s
-  rate_change 0.0 rad/s^2
-  pole (0.0 m, 4.0 m)
-path "radius 2 m at 1 m/s"
-  kind circle
-  centre (0.0 m, 4.0 m)
-  radius 2.0 m
-  phase 0.0 rad
-  rate 0.5 rad/s
-  rate_change 0.0 rad/s^2
-  pole (0.0 m, 4.0 m)
-path "radius 2 m at 2 m/s"
-  kind circle
-  centre (0.0 m, 4.0 m)
-  radius 2.0 m
-  phase 0.0 rad
-  rate 1.0 rad/s
-  rate_change 0.0 rad/s^2
-  pole (0.0 m, 4.0 m)
-path "radius 2 m at 3 m/s"
-  kind circle
-  centre (0.0 m, 4.0 m)
-  radius 2.0 m
-  phase 0.0 rad
-  rate 1.5 rad/s
-  rate_change 0.0 rad/s^2
-  pole (0.0 m, 4.0 m)
-path "radius 2 m at 4 m/s"
-  kind circle
-  centre (0.0 m, 4.0 m)
-  radius 2.0 m
-  phase 0.0 rad
-  rate 2.0 rad/s
-  rate_change 0.0 rad/s^2
-  pole (0.0 m, 4.0 m)
-path "period 2π s, radius 1 m"
-  kind circle
-  centre (0.0 m, 4.0 m)
-  radius 1.0 m
-  phase 0.0 rad
-  rate 1.0 rad/s
-  rate_change 0.0 rad/s^2
-  pole (0.0 m, 4.0 m)
-path "period 2π s, radius 2 m"
-  kind circle
-  centre (0.0 m, 4.0 m)
-  radius 2.0 m
-  phase 0.0 rad
-  rate 1.0 rad/s
-  rate_change 0.0 rad/s^2
-  pole (0.0 m, 4.0 m)
-path "period 2π s, radius 4 m"
-  kind circle
-  centre (0.0 m, 4.0 m)
-  radius 4.0 m
-  phase 0.0 rad
-  rate 1.0 rad/s
-  rate_change 0.0 rad/s^2
-  pole (0.0 m, 4.0 m)
-path "Ball, radius 2 m at 3 rad/s"
-  kind circle
-  centre (0.0 m, 4.0 m)
-  radius 2.0 m
-  phase 0.0 rad
-  rate 3.0 rad/s
-  rate_change 0.0 rad/s^2
-  pole (0.0 m, 4.0 m)
-body Faller
-  place (5.5 m, 5.0 m)
-  velocity (0.0 m/s, 0.0 m/s)
-  acceleration (0.0 m/s^2, -18.0 m/s^2)
+fluid_box Cavity
+  nx 14
+  ny 14
+  viscosity 0.0035
+  lid_speed 1.462
+  length 1.094
+  boundary cavity
+  turbulence smagorinsky_les
+  wall_function on
+  smagorinsky_cs 0.167
+  obstacle_sdf "baffle 0.577 0.0 0.577 0.397 0.077"
 
-watch w1: Faller.v.y reaches -6.0 m/s
-watch w2: Faller.y reaches 4.0 m
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 353.3
+  length 1.094
+  amplitude 1.232
+  boundary absorbing
+  obstacle_x 0.547
+  obstacle_y 0.383
+  obstacle_size 0.131
 
-stop when w2
+couple FlowToSound
+  source Cavity
+  target Chamber
+  mode two_way
+  strength 0.105
+
+microphone Listener
+  target Chamber
+  x 0.809
+  y 0.700
+  sample_rate 44100
+
+ask max_nu_t = Cavity.max_nu_t
+ask wall_shear = Cavity.wall_shear
+ask flow_peak_pressure = Cavity.peak_pressure
+ask flow_energy = Cavity.energy
+ask flow_div = Cavity.divergence
+ask acoustic_energy = Chamber.energy
+ask mic_peak = Listener.peak_pressure
+ask mic_rms = Listener.rms_pressure

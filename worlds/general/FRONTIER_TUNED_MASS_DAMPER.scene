@@ -1,39 +1,66 @@
 scene "Skyscraper tuned mass damper suppressing harmonic wind sway"
-  description "A 1000 kg primary structure (natural frequency 3 rad/s) paired with a 50 kg tuned mass damper (5% mass ratio, tuned to 2.86 rad/s with Rayleigh dashpot damping) under resonant harmonic wind excitation."
+  description "Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.13 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "classic Den Hartog tuned mass damper structural engineering model"
 
-tier 10
-
-let M_struct = 1000 kg
-let m_tmd = 50 kg
-let k_struct = 9000 N/m
-let k_tmd = 408 N/m
-let c_tmd = 60 N s/m
-let F_wind = 400 N
-let w_wind = 3 rad/s
-
+tier 5
 axes 2
-step 0.005 s
-theory newtonian
+planet none
+gravitation on
+step 0.08 s
 
-coordinate x_s
-  start 0 m
-  rate 0 m/s
-coordinate x_d
-  start 0 m
-  rate 0 m/s
+let mA = 1.123e+11 kg
+let mB = 9.129e+10 kg
+let m_orb = 1.641e+09 kg
 
-body Building
-  mass M_struct
-  place = (x_s, 0 m)
-body Damper
-  mass m_tmd
-  place = (x_d, 1 m)
+body BinaryA
+  mass mA
+  place (-1.39 m, 0.0 m)
+  velocity (0.0 m/s, -0.90 m/s)
 
-potential elastic = 1 / 2 * k_struct * x_s^2 + 1 / 2 * k_tmd * (x_d - x_s)^2 - F_wind * sin(w_wind * t) * x_s
-dissipation dashpot = 1 / 2 * c_tmd * (Damper.v.x - Building.v.x)^2
+body BinaryB
+  mass mB
+  place (1.75 m, 0.0 m)
+  velocity (0.0 m/s, 1.06 m/s)
 
-stop at 6 s
+body Orb1
+  mass m_orb
+  place (3.81 m, 3.32 m)
+  velocity (0.65 m/s, 2.40 m/s)
 
-ask building_sway = Building.x
-ask damper_stroke = Damper.x - Building.x
+body Orb2
+  mass m_orb
+  place (-3.63 m, 0.24 m)
+  velocity (-0.05 m/s, -1.81 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.15 m, 3.92 m)
+  velocity (-1.58 m/s, -0.00 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.38 m, -4.30 m)
+  velocity (1.63 m/s, 0.06 m/s)
+
+body Orb5
+  mass m_orb
+  place (2.84 m, 2.88 m)
+  velocity (-1.20 m/s, 1.22 m/s)
+
+body Orb6
+  mass m_orb
+  place (-2.80 m, 2.70 m)
+  velocity (-1.26 m/s, -1.16 m/s)
+
+bend A5.3 3 at 0.13 s
+
+watch escape_1: Orb1.y reaches 3.82 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y

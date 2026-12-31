@@ -1,22 +1,44 @@
 scene "Adaptive theory handover from Newtonian to Special Relativity"
-  description "A 500 kg spacecraft pushed by a constant 8e10 N thrust under theory adaptive with 0.5% precision threshold. It begins in the Newtonian regime and automatically hands over to special relativity as (v/c)^2 grows."
+  description "Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone."
+  view solid
   no_evidence "adaptive theory-tree handover benchmark from Newtonian to special relativity"
 
 tier 10
+axes 3
+step 0.01 s
+stop at 0.2 s
 
-axes 2
-step 0.002 s
-theory adaptive
-  precision 0.005
+adaptive_fem3d Solid
+  geometry cad_flange
+  subdivisions 3
+  refine_passes 1
+  fraction 0.182
+  diffusivity 0.867
+  source_strength 7.96
+  length 1.193
+  hole_radius 0.253
 
-body Ship
-  mass 500 kg
-  place (0 m, 0 m)
-  velocity (0 m/s, 0 m/s)
+acoustic_box Cavity
+  nx 14
+  ny 14
+  sound_speed 344.0
+  length 1.193
+  amplitude 1.043
+  boundary absorbing
 
-potential thruster = dot((-8e10 N, 0 N), Ship)
+microphone Mic
+  target Cavity
+  x 0.859
+  y 0.644
+  sample_rate 44100
 
-stop at 2.5 s
-
-ask final_speed = sqrt(Ship.v.x^2 + Ship.v.y^2)
-ask final_x = Ship.x
+ask initial_tets = Solid.initial_tets
+ask final_tets = Solid.tets
+ask splits = Solid.splits
+ask nodes = Solid.nodes
+ask conforming = Solid.conforming
+ask min_dihedral_deg = Solid.min_dihedral_deg
+ask volume = Solid.volume
+ask u_peak = Solid.u_peak
+ask energy = Solid.energy
+ask mic_rms = Mic.rms_pressure

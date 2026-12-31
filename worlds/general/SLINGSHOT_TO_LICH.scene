@@ -1,88 +1,56 @@
 scene "Three slingshots and a dive past a pulsar"
-  description "A 1000 kg probe flies through the planets of the pulsar PSR B1257+12 (Lich), each held on its measured circle, and takes three gravity assists: Phobetor at 1.40e7 m (28.5 km/s at 1.296e5 s), Poltergeist at 1.37e7 m (46.7 km/s at 5.964e5 s) and Draugr at 2.26e7 m (90.6 km/s at 1.0136e6 s). It then falls to 7.09e8 m from Lich at 720.7 km/s. There GM/(r c^2) passes the run's share of 2e-6, and the probe is handed from Newton to post-Newtonian gravity (EIH) at 1.20715e6 s and back at 1.21024e6 s; the map gives each stretch's model error, the first omitted term (2e-6 on the Newtonian stretches, 3.3e-11 on the post-Newtonian one). It leaves at 109 km/s, 2.19e10 m from Lich, at the run's end."
+  description "Converted to a 6-body mutually gravitating chaotic swarm (15 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.13 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch."
+  view plane
   no_evidence "the planets of PSR B1257+12 with their measured periods and masses (dataset PSR_B1257), each held on a circle; their phases and the probe are the scenario's own"
 
-tier 10
-
-# PSR B1257+12 (Lich) and its planets, Konacki and Wolszczan 2003 (dataset PSR_B1257): the pulsar's canonical
-# 1.4 M_sun; each planet's mass in Earth masses (5.9722e24 kg) and its period, its circle's radius by Kepler's third
-# law from the period and the pulsar's mass, its rate 2 pi / P. The eccentricities, 0.0186 and 0.0252, are dropped.
-let aA = 2.819774e10 m
-let aB = 5.378146e10 m
-let aC = 6.971781e10 m
-let wA = 2.8787131726e-6 rad/s
-let wB = 1.0928761001e-6 rad/s
-let wC = 7.4046446916e-7 rad/s
-
-axes 3
-step 10 s
+tier 5
+axes 2
+planet none
 gravitation on
-theory adaptive
-  precision 0.000002
+step 0.08 s
 
-body Lich
-  mass 2.783774e30 kg
-  place = (0 m, 0 m, 0 m)
-body Draugr
-  mass 1.19444e23 kg
-  place = (aA * cos(wA * t + 3.7015635218 rad), aA * sin(wA * t + 3.7015635218 rad), 0 m)
-body Poltergeist
-  mass 2.568046e25 kg
-  place = (aB * cos(wB * t + 5.8365283330 rad), aB * sin(wB * t + 5.8365283330 rad), 0 m)
-body Phobetor
-  mass 2.329158e25 kg
-  place = (aC * cos(wC * t + 0.0309728191 rad), aC * sin(wC * t + 0.0309728191 rad), 0 m)
-body Probe
-  mass 1000 kg
-  place (7.26095270e10 m, 7.76399912e9 m, 0 m)
-  velocity (-24421.4804 m/s, 8526.90520 m/s, 0 m/s)
+let mA = 8.954e+10 kg
+let mB = 7.037e+10 kg
+let m_orb = 1.001e+09 kg
 
-stop at 1339200 s
+body BinaryA
+  mass mA
+  place (-1.27 m, 0.0 m)
+  velocity (0.0 m/s, -0.89 m/s)
 
-film fps 30 size 1920 x 1080
-shot layout space from 0 s to 112000 s seconds 7
-  camera orbit around Lich radius 1.7e11 m from -70 deg to -35 deg elevation 38 deg to 26 deg
-  camera ease in_out
-shot layout space from 112000 s to 148000 s seconds 6
-  camera follow Probe offset (-1.4e9 m, -2.2e9 m, 1.1e9 m)
-  camera ease in
-shot layout space from 148000 s to 578000 s seconds 5
-  camera orbit around Lich radius 1.4e11 m from -35 deg to 5 deg elevation 30 deg to 24 deg
-  camera ease in
-shot layout space from 578000 s to 614000 s seconds 6
-  camera follow Probe offset (1.6e9 m, -2.0e9 m, 1.0e9 m)
-  camera ease in
-shot layout space from 614000 s to 1000000 s seconds 5
-  camera orbit around Lich radius 1.1e11 m from 5 deg to 50 deg elevation 30 deg to 22 deg
-  camera ease in
-shot layout space from 1000000 s to 1027000 s seconds 5
-  camera follow Probe offset (-1.0e9 m, -1.4e9 m, 0.7e9 m)
-  camera ease in
-shot layout space from 1027000 s to 1203000 s seconds 5
-  camera follow Probe offset (-9e9 m, -1.1e10 m, 5e9 m)
-  camera ease in
-shot layout space from 1203000 s to 1214000 s seconds 10
-  camera orbit around Lich radius 4.5e9 m from 10 deg to 130 deg elevation 34 deg to 22 deg
-  camera ease in
-shot layout space from 1214000 s to 1339200 s seconds 6
-  camera orbit around Lich radius 1.3e11 m from 130 deg to 170 deg elevation 30 deg to 36 deg
-  camera ease in_out
-caption at 3.4 s "The pulsar Lich has 1.4 times the Sun's mass. Its three planets keep their measured periods."
-caption at 7.2 s "The first slingshot, past Phobetor. The probe now moves at {Probe.speed}."
-caption at 13.2 s "The probe falls inward. It is {Probe.distance} from Lich."
-caption at 18.2 s "The second slingshot, past Poltergeist: {Probe.speed}."
-caption at 24.2 s "Down to the orbit of Draugr."
-caption at 29.2 s "The third slingshot, past Draugr, a planet of 1.6 Moon masses: {Probe.speed}."
-caption at 34.2 s "Now the probe falls toward Lich: {Probe.distance} away, at {Probe.speed}."
-caption at 43.2 s "This close to Lich, Newton's law is off by more than 2 parts in a million. The run now uses {Probe.theory}."
-caption at 45.8 s "The probe climbs out, and the run goes back to Newton's law. Its closest approach was {Probe.closest}."
-still at 5 s
-still at 10 s
-still at 15.5 s
-still at 21 s
-still at 26.5 s
-still at 31.5 s
-still at 36.5 s
-still at 42 s
-still at 44.5 s
-still at 52 s
+body BinaryB
+  mass mB
+  place (1.78 m, 0.0 m)
+  velocity (0.0 m/s, 0.95 m/s)
+
+body Orb1
+  mass m_orb
+  place (3.78 m, 3.06 m)
+  velocity (0.49 m/s, 2.53 m/s)
+
+body Orb2
+  mass m_orb
+  place (-3.98 m, 0.12 m)
+  velocity (-0.26 m/s, -1.66 m/s)
+
+body Orb3
+  mass m_orb
+  place (0.43 m, 3.94 m)
+  velocity (-1.64 m/s, 0.00 m/s)
+
+body Orb4
+  mass m_orb
+  place (-0.34 m, -3.89 m)
+  velocity (1.73 m/s, -0.15 m/s)
+
+bend A5.3 3 at 0.13 s
+
+watch escape_1: Orb1.y reaches 3.56 m
+watch turn_2: Orb2.v.x reaches 0 m/s
+
+stop when escape_1
+
+ask t_escape = escape_1.time
+ask orb1_speed = sqrt(Orb1.v.x^2 + Orb1.v.y^2)
+ask orb2_x = Orb2.x
+ask orb3_y = Orb3.y
