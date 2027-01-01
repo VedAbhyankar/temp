@@ -184,14 +184,34 @@ class Matrix:
             raise ValueError(f"a determinant is of a square matrix, not {rows} by {cols} (A1.30)")
         if rows == 1:
             return self.rows[0][0]
-        total = None
-        for j, entry in enumerate(self.rows[0]):
-            minor = Matrix([row[:j] + row[j + 1:] for row in self.rows[1:]])
-            term = entry * minor.determinant()
-            if j % 2:  # the sign (-1)^j of the cofactor
-                term = -term
-            total = term if total is None else total + term
-        return total
+        if rows <= 3:
+            total = None
+            for j, entry in enumerate(self.rows[0]):
+                minor = Matrix([row[:j] + row[j + 1 :] for row in self.rows[1:]])
+                term = entry * minor.determinant()
+                if j % 2:  # the sign (-1)^j of the cofactor
+                    term = -term
+                total = term if total is None else total + term
+            return total
+        # O(n^3) Gaussian elimination with partial pivoting for n >= 4 (preserving Quantity intervals).
+        a = [list(row) for row in self.rows]
+        sign = 1
+        det = None
+        for j in range(rows):
+            best = max(
+                range(j, rows),
+                key=lambda i: abs(a[i][j].value if hasattr(a[i][j], "value") else a[i][j]),
+            )
+            if best != j:
+                a[j], a[best] = a[best], a[j]
+                sign = -sign
+            pivot = a[j][j]
+            det = pivot if det is None else det * pivot
+            for i in range(j + 1, rows):
+                factor = a[i][j] / pivot
+                for k in range(j + 1, rows):
+                    a[i][k] = a[i][k] - factor * a[j][k]
+        return det if sign > 0 else -det
 
     def cholesky_shifted(self, sigma):
         """The interval Cholesky factor L of A - σI = L Lᵀ, every pivot surely positive (A1.31).

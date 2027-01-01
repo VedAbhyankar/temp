@@ -116,11 +116,14 @@ def compile_mpi(
     else:
         base_dir = Path(work_dir)
         base_dir.mkdir(parents=True, exist_ok=True)
-    src_path = base_dir / f"{stem}.c"
-    exe_path = base_dir / stem
+    from simulation.language.codegen._c_common import safe_stem
+
+    safe = safe_stem(stem, "mpi_kernel")
+    src_path = base_dir / f"{safe}.c"
+    exe_path = base_dir / safe
     src_path.write_text(source_code, encoding="utf-8")
 
-    cmd = [mpicc, *cflags, str(src_path), "-o", str(exe_path), "-lm"]
+    cmd = [mpicc, *cflags, "-fno-fast-math", "-ffp-contract=off", str(src_path), "-o", str(exe_path), "-lm"]
     env = _mpi_compile_env(mpicc)
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env, check=False)
     if proc.returncode != 0:

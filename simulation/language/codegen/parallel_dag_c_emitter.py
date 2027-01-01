@@ -454,8 +454,11 @@ def compile_openmp_dag(
         Path(tempfile.mkdtemp(prefix="pe_omp_dag_")) if work_dir is None else Path(work_dir)
     )
     base_dir.mkdir(parents=True, exist_ok=True)
-    src_path = base_dir / f"{stem}.c"
-    exe_path = base_dir / stem
+    from simulation.language.codegen._c_common import safe_stem
+
+    safe = safe_stem(stem, "omp_dag")
+    src_path = base_dir / f"{safe}.c"
+    exe_path = base_dir / safe
     src_path.write_text(source_code, encoding="utf-8")
 
     omp_flags = detect_openmp_flags(compiler)

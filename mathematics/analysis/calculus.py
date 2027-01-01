@@ -206,7 +206,8 @@ def _series(angle, name):
     The turns are taken with pi's own range, so the reduced range holds the exact remainder.
     """
     require(angle, DIMENSIONLESS, "an angle")  # A1.9
-    key = (name, angle.value, angle.radius)
+    outward = q._OUTWARD[0]
+    key = (name, angle.lower, angle.upper, outward)
     if key not in _SERIES:
         if len(_SERIES) > 4096:
             _SERIES.clear()

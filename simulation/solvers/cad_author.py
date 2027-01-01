@@ -1014,7 +1014,7 @@ class CADDocument:
         resolution: tuple[int, int, int] | int = 20,
     ) -> Path:
         """Export active root surface mesh to Wavefront .obj."""
-        from simulation.api.exporters import export_obj_mesh
+        from simulation.solvers._mesh_io import export_obj_mesh
 
         verts, tris = self.extract_surface(resolution=resolution)
         return export_obj_mesh(verts, tris, path, title=self.name)

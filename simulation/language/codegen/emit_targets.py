@@ -244,7 +244,7 @@ def _c_ops(program):
                 f"{hi}=nextafter(nextafter(fmax(fmax(a0_{i},a1_{i}),fmax(a2_{i},a3_{i})),INFINITY),INFINITY);"
             )
         else:
-            lines.append(f"  double {lo} = 0.0, {hi} = 0.0; /* op {op} */")
+            raise NotEmitted(f"C99 interval target does not support IR op {op!r}")
     for k, idx in enumerate(program.outputs):
         lines.append(f"  out[{2 * k}] = l{idx}; out[{2 * k + 1}] = h{idx};")
     return lines
@@ -315,11 +315,14 @@ def c_source(emitted) -> str:
 
     Compile externally with: `cc -O3 -std=c99 -lm <stem>.c -o <stem>`.
     """
+    from simulation.language.codegen._c_common import escape_c_comment
+
     n_state = 2 * len(emitted.state)
     nc = max(1, len(emitted.state) - 1)
+    safe_name = escape_c_comment(emitted.name)
     parts = [
-        f"/* Standalone C99 outward-rounded interval kernel for {emitted.name} ({emitted.method}, h={emitted.h!r} s) */",
-        f"/* State vector length: {n_state} doubles ({', '.join(emitted.state)}, each a [lo, hi] pair) */",
+        f"/* Standalone C99 outward-rounded interval kernel for {safe_name} ({emitted.method}, h={emitted.h!r} s) */",
+        f"/* State vector length: {n_state} doubles ({', '.join(escape_c_comment(s) for s in emitted.state)}, each a [lo, hi] pair) */",
         "#include <math.h>",
         "#include <stdio.h>",
         "",

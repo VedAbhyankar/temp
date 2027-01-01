@@ -76,6 +76,36 @@ def _num(val: Any, default: float) -> float:
     return float(val.value if hasattr(val, "value") else val)
 
 
+def _mesh_allowed_roots(source_dir: Any = None) -> list[Any]:
+    import os
+    from pathlib import Path
+
+    roots = [Path(__file__).resolve().parents[2] / "worlds"]
+    if source_dir is not None:
+        roots.append(Path(source_dir))
+    env_root = os.environ.get("PHYSICS_ENGINE_MESH_ROOT", "").strip()
+    if env_root:
+        roots.append(Path(env_root))
+    return [r.resolve() for r in roots]
+
+
+def _assert_mesh_allowed(path: Any, source_dir: Any = None) -> Any:
+    import os
+
+    if os.environ.get("PHYSICS_ENGINE_ALLOW_ANY_MESH_PATH", "").strip() in ("1", "true", "yes"):
+        return path
+    resolved = path.resolve()
+    for root in _mesh_allowed_roots(source_dir):
+        try:
+            resolved.relative_to(root)
+            return resolved
+        except ValueError:
+            continue
+    raise PermissionError(
+        f"mesh path {str(path)!r} lies outside allowed mesh directories (set PHYSICS_ENGINE_MESH_ROOT to allow)"
+    )
+
+
 def _apply_stl_to_2d(solver: Any, stl_path: str, nx: int, ny: int, length: float) -> int:
     """Load an ASCII or binary STL file and apply its 2D voxelized footprint onto a 2D solver."""
     from pathlib import Path
@@ -86,6 +116,7 @@ def _apply_stl_to_2d(solver: Any, stl_path: str, nx: int, ny: int, length: float
     path = Path(raw_p).expanduser()
     if not path.is_file():
         raise FileNotFoundError(f"obstacle_stl file not found: {raw_p}")
+    path = _assert_mesh_allowed(path)
     tris = geometry_mod.load_stl_triangles(path.read_bytes())
     mask = geometry_mod.voxelize_stl_2d(tris, nx, ny, length, length)
     count = sum(1 for flag in mask if flag)
@@ -118,16 +149,16 @@ def _resolve_external_mesh_path(raw_path: str, source_dir: Any = None) -> Any:
         raise ValueError("world_entity kind mesh_file requires a non-empty mesh_file path")
     candidate = Path(cleaned).expanduser()
     if candidate.is_file():
-        return candidate
+        return _assert_mesh_allowed(candidate, source_dir=source_dir)
     if not candidate.is_absolute():
         if source_dir is not None:
             rel_scene = Path(source_dir) / candidate
             if rel_scene.is_file():
-                return rel_scene
+                return _assert_mesh_allowed(rel_scene, source_dir=source_dir)
         repo_root = Path(__file__).resolve().parents[2]
         rel_repo = repo_root / candidate
         if rel_repo.is_file():
-            return rel_repo
+            return _assert_mesh_allowed(rel_repo, source_dir=source_dir)
     raise FileNotFoundError(f"world_entity mesh_file not found: {cleaned}")
 
 
@@ -3436,13 +3467,9 @@ class _GPUComputeAdapter:
             self.labels = ("pressure_peak", "gpu_rel_err", "1", "1")
 
         peak_val = max((abs(v) for v in base_field), default=0.0)
-        self.trace = []
-        self.field_frames = []
-        for k in range(n_trace + 1):
-            frac = k / n_trace
-            env = math.sin(0.5 * math.pi * frac)
-            self.trace.append((frac, env * peak_val, self._gpu_rel_err))
-            self.field_frames.append((frac, [env * v for v in base_field]))
+        # Store the solved GPU snapshot directly with constant telemetry across the window.
+        self.trace = [(float(k) / n_trace, peak_val, self._gpu_rel_err) for k in range(n_trace + 1)]
+        self.field_frames = [(0.0, list(base_field)), (1.0, list(base_field))]
 
     def advance(self, target_t: float) -> None:
         if target_t > self.t:

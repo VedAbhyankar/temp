@@ -80,11 +80,14 @@ def compile_c99_3d(
         raise RuntimeError("no C99 compiler (clang/gcc) found on PATH")
     out_dir = Path(work_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    src_path = out_dir / f"{emitted.name}.c"
-    bin_path = out_dir / emitted.name
+    from simulation.language.codegen._c_common import safe_stem
+
+    stem = safe_stem(emitted.name)
+    src_path = out_dir / f"{stem}.c"
+    bin_path = out_dir / stem
     src_path.write_text(emitted.source_code, encoding="utf-8")
 
-    cmd = [cc, opt_level, "-std=c99", "-Wall", "-Wextra", str(src_path), "-o", str(bin_path), "-lm"]
+    cmd = [cc, opt_level, "-std=c99", "-fno-fast-math", "-ffp-contract=off", "-Wall", "-Wextra", str(src_path), "-o", str(bin_path), "-lm"]
     if openmp:
         cmd.extend(detect_openmp_flags(cc))
     proc = subprocess.run(cmd, capture_output=True, text=True, check=False)

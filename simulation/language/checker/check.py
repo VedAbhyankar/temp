@@ -205,8 +205,10 @@ def _whole(value) -> bool:
 
 
 def _unit_of(t) -> str:
-    """The unit a quantity type is written in (the messages' `in U`); an angle is written in rad."""
-    return t.text()
+    """The unit a quantity or vector type is written in (the messages' `in U`); an angle is written in rad."""
+    if hasattr(t, "text"):
+        return t.text()
+    return types._written(t)
 
 
 def _factor_words(name_text: str, power: int, plural: bool) -> str:

@@ -99,11 +99,31 @@ def general_solve(matrix, right):
 
 
 def inverse(matrix):
-    """The inverse of a square matrix, column by column (general_solve)."""
+    """The inverse of a square matrix via one O(n^3) LU factorization and n back-substitutions."""
     n = len(matrix)
     zero, one = _unit_entries(matrix)
-    columns = [general_solve(matrix, [one if i == j else zero for i in range(n)]) for j in range(n)]
-    return [[columns[j][i] for j in range(n)] for i in range(n)]
+    # Augmented [matrix | I] eliminated in a single pass.
+    a = [list(matrix[i]) + [one if i == j else zero for j in range(n)] for i in range(n)]
+    for j in range(n):
+        best = max(range(j, n), key=lambda i: abs(_middle(a[i][j])))
+        if best != j:
+            a[j], a[best] = a[best], a[j]
+        pivot = a[j][j]
+        for i in range(j + 1, n):
+            factor = a[i][j] / pivot
+            row_i, row_j = a[i], a[j]
+            for k in range(j + 1, 2 * n):
+                row_i[k] = row_i[k] - factor * row_j[k]
+    inv = [[None] * n for _ in range(n)]
+    for i in reversed(range(n)):
+        pivot = a[i][i]
+        row_i = a[i]
+        for col in range(n):
+            s = row_i[n + col]
+            for k in range(i + 1, n):
+                s = s - row_i[k] * inv[k][col]
+            inv[i][col] = s / pivot
+    return inv
 
 
 def multiply(a, b):

@@ -143,13 +143,54 @@ def sst_eddy_viscosity(k_val: float, omega_val: float, strain_mag: float, f2: fl
 
 
 def _py_apply_neg_laplacian(
-    boundary: int, nx: int, ny: int, inv_dx2: float, inv_dy2: float, x: list[float]
+    boundary: int,
+    nx: int,
+    ny: int,
+    inv_dx2: float,
+    inv_dy2: float,
+    x: list[float],
+    solid: list[bool] | None = None,
 ) -> list[float]:
     """Apply the symmetric positive semi-definite -Laplacian operator on cell centers."""
     out = [0.0] * (nx * ny)
     diag_both = 2.0 * (inv_dx2 + inv_dy2)
     nx_m1 = nx - 1
     ny_m1 = ny - 1
+    if solid is not None:
+        is_per = boundary == _BOUNDARY_PERIODIC
+        for j in range(ny):
+            row = j * nx
+            jm = (j - 1) % ny if is_per else j - 1
+            jp = (j + 1) % ny if is_per else j + 1
+            has_jm_b = is_per or j > 0
+            has_jp_b = is_per or j < ny_m1
+            for i in range(nx):
+                k = row + i
+                if solid[k]:
+                    out[k] = x[k]
+                    continue
+                c = x[k]
+                acc = 0.0
+                if is_per or i > 0:
+                    im = (i - 1) % nx if is_per else i - 1
+                    km = row + im
+                    if not solid[km]:
+                        acc += (c - x[km]) * inv_dx2
+                if is_per or i < nx_m1:
+                    ip = (i + 1) % nx if is_per else i + 1
+                    kp = row + ip
+                    if not solid[kp]:
+                        acc += (c - x[kp]) * inv_dx2
+                if has_jm_b:
+                    kd = jm * nx + i
+                    if not solid[kd]:
+                        acc += (c - x[kd]) * inv_dy2
+                if has_jp_b:
+                    ku = jp * nx + i
+                    if not solid[ku]:
+                        acc += (c - x[ku]) * inv_dy2
+                out[k] = acc
+        return out
     if boundary == _BOUNDARY_PERIODIC:
         for j in range(ny):
             row = j * nx
@@ -221,12 +262,100 @@ def _py_cg_poisson(
     tol: float,
     max_iter: int,
     rhs: list[float],
+    solid: list[bool] | None = None,
 ) -> list[float]:
     """Pure-Python Jacobi-preconditioned Conjugate Gradient Poisson solver."""
     n = nx * ny
     inv_n = 1.0 / n
     inv_dx2 = 1.0 / (dx * dx)
     inv_dy2 = 1.0 / (dy * dy)
+    is_periodic = boundary == _BOUNDARY_PERIODIC
+
+    if solid is not None:
+        fluid_indices = [k for k in range(n) if not solid[k]]
+        n_fluid = len(fluid_indices)
+        p = [0.0] * n
+        if n_fluid == 0:
+            return p
+        mean_b = sum(rhs[k] for k in fluid_indices) / n_fluid
+        b = [0.0] * n
+        for k in fluid_indices:
+            b[k] = rhs[k] - mean_b
+        b_inf = max((abs(b[k]) for k in fluid_indices), default=0.0)
+        if b_inf == 0.0:
+            return p
+        nx_m1 = nx - 1
+        ny_m1 = ny - 1
+        inv_diag = [0.0] * n
+        for j in range(ny):
+            row = j * nx
+            jm = (j - 1) % ny if is_periodic else j - 1
+            jp = (j + 1) % ny if is_periodic else j + 1
+            has_jm_b = is_periodic or j > 0
+            has_jp_b = is_periodic or j < ny_m1
+            for i in range(nx):
+                k = row + i
+                if solid[k]:
+                    inv_diag[k] = 1.0
+                    continue
+                diag = 0.0
+                if is_periodic or i > 0:
+                    im = (i - 1) % nx if is_periodic else i - 1
+                    if not solid[row + im]:
+                        diag += inv_dx2
+                if is_periodic or i < nx_m1:
+                    ip = (i + 1) % nx if is_periodic else i + 1
+                    if not solid[row + ip]:
+                        diag += inv_dx2
+                if has_jm_b and not solid[jm * nx + i]:
+                    diag += inv_dy2
+                if has_jp_b and not solid[jp * nx + i]:
+                    diag += inv_dy2
+                inv_diag[k] = (1.0 / diag) if diag > 0.0 else 0.0
+
+        r = list(b)
+        z = [0.0] * n
+        for k in fluid_indices:
+            z[k] = inv_diag[k] * r[k]
+        z_mean = sum(z[k] for k in fluid_indices) / n_fluid
+        for k in fluid_indices:
+            z[k] -= z_mean
+        d = list(z)
+        rz = sum(r[k] * z[k] for k in fluid_indices)
+
+        res_target = tol * (1.0 + b_inf)
+        div_target = (tol / scale_div) if scale_div > 0.0 else tol
+        if div_target < res_target:
+            res_target = div_target
+
+        for _ in range(max_iter):
+            if max((abs(r[k]) for k in fluid_indices), default=0.0) <= res_target:
+                break
+            ad = _py_apply_neg_laplacian(boundary, nx, ny, inv_dx2, inv_dy2, d, solid=solid)
+            dad = sum(d[k] * ad[k] for k in fluid_indices)
+            if dad <= 0.0:
+                break
+            alpha = rz / dad
+            for k in fluid_indices:
+                p[k] += alpha * d[k]
+                r[k] -= alpha * ad[k]
+            for k in fluid_indices:
+                z[k] = inv_diag[k] * r[k]
+            z_mean = sum(z[k] for k in fluid_indices) / n_fluid
+            for k in fluid_indices:
+                z[k] -= z_mean
+            rz_new = sum(r[k] * z[k] for k in fluid_indices)
+            if rz == 0.0:
+                break
+            beta = rz_new / rz
+            for k in fluid_indices:
+                d[k] = z[k] + beta * d[k]
+            rz = rz_new
+
+        p_mean = sum(p[k] for k in fluid_indices) / n_fluid
+        for k in fluid_indices:
+            p[k] -= p_mean
+        return p
 
     mean_b = sum(rhs) * inv_n
     b = [val - mean_b for val in rhs]
@@ -235,7 +364,6 @@ def _py_cg_poisson(
     if b_inf == 0.0:
         return p
 
-    is_periodic = boundary == _BOUNDARY_PERIODIC
     if is_periodic:
         inv_d_scalar = 1.0 / (2.0 * (inv_dx2 + inv_dy2))
         inv_diag = None
@@ -745,6 +873,7 @@ def _py_project(
     max_iter: int,
     uf: array.array,
     vf: array.array,
+    solid: list[bool] | None = None,
 ) -> list[float]:
     """Project staggered face velocities onto the discrete divergence-free subspace."""
     inv_dx = 1.0 / dx
@@ -759,18 +888,29 @@ def _py_project(
             row = j * nx
             row_p = jp * nx
             for i in range(nx):
+                k = row + i
+                if solid is not None and solid[k]:
+                    rhs[k] = 0.0
+                    continue
                 ip = (i + 1) % nx
-                div = (uf[row + ip] - uf[row + i]) * inv_dx + (vf[row_p + i] - vf[row + i]) * inv_dy
-                rhs[row + i] = -rho_over_dt * div
-        p = _py_cg_poisson(boundary, nx, ny, dx, dy, dt_over_rho, tol, max_iter, rhs)
+                div = (uf[row + ip] - uf[k]) * inv_dx + (vf[row_p + i] - vf[k]) * inv_dy
+                rhs[k] = -rho_over_dt * div
+        p = _py_cg_poisson(boundary, nx, ny, dx, dy, dt_over_rho, tol, max_iter, rhs, solid=solid)
         for j in range(ny):
             jm = (j - 1) % ny
             row = j * nx
             row_m = jm * nx
             for i in range(nx):
+                k = row + i
                 im = (i - 1) % nx
-                uf[row + i] -= dt_over_rho * (p[row + i] - p[row + im]) * inv_dx
-                vf[row + i] -= dt_over_rho * (p[row + i] - p[row_m + i]) * inv_dy
+                if solid is None or (not solid[k] and not solid[row + im]):
+                    uf[k] -= dt_over_rho * (p[k] - p[row + im]) * inv_dx
+                else:
+                    uf[k] = 0.0
+                if solid is None or (not solid[k] and not solid[row_m + i]):
+                    vf[k] -= dt_over_rho * (p[k] - p[row_m + i]) * inv_dy
+                else:
+                    vf[k] = 0.0
         return p
 
     u_stride = nx + 1
@@ -784,18 +924,30 @@ def _py_project(
         urow = j * u_stride
         row = j * nx
         for i in range(nx):
-            div = (uf[urow + i + 1] - uf[urow + i]) * inv_dx + (vf[(j + 1) * nx + i] - vf[row + i]) * inv_dy
-            rhs[row + i] = -rho_over_dt * div
-    p = _py_cg_poisson(boundary, nx, ny, dx, dy, dt_over_rho, tol, max_iter, rhs)
+            k = row + i
+            if solid is not None and solid[k]:
+                rhs[k] = 0.0
+                continue
+            div = (uf[urow + i + 1] - uf[urow + i]) * inv_dx + (vf[(j + 1) * nx + i] - vf[k]) * inv_dy
+            rhs[k] = -rho_over_dt * div
+    p = _py_cg_poisson(boundary, nx, ny, dx, dy, dt_over_rho, tol, max_iter, rhs, solid=solid)
     for j in range(ny):
         urow = j * u_stride
         row = j * nx
         for i in range(1, nx):
-            uf[urow + i] -= dt_over_rho * (p[row + i] - p[row + i - 1]) * inv_dx
+            k = row + i
+            if solid is None or (not solid[k] and not solid[k - 1]):
+                uf[urow + i] -= dt_over_rho * (p[k] - p[k - 1]) * inv_dx
+            else:
+                uf[urow + i] = 0.0
     for j in range(1, ny):
         row = j * nx
         for i in range(nx):
-            vf[row + i] -= dt_over_rho * (p[row + i] - p[row - nx + i]) * inv_dy
+            k = row + i
+            if solid is None or (not solid[k] and not solid[k - nx]):
+                vf[k] -= dt_over_rho * (p[k] - p[k - nx]) * inv_dy
+            else:
+                vf[k] = 0.0
     return p
 
 
@@ -1704,7 +1856,7 @@ class FluidProjection2D:
             self._enforce_solid_faces(u1, v1)
         p1 = _py_project(
             self._bcode, self.nx, self.ny, self.dx, self.dy, dt, self.rho,
-            self.poisson_tol, self.max_cg_iter, u1, v1,
+            self.poisson_tol, self.max_cg_iter, u1, v1, solid=self.solid,
         )
         if self.solid is not None:
             self._enforce_solid_faces(u1, v1)
@@ -1728,7 +1880,7 @@ class FluidProjection2D:
             self._enforce_solid_faces(self._uf, self._vf)
         p2 = _py_project(
             self._bcode, self.nx, self.ny, self.dx, self.dy, dt, self.rho,
-            self.poisson_tol, self.max_cg_iter, self._uf, self._vf,
+            self.poisson_tol, self.max_cg_iter, self._uf, self._vf, solid=self.solid,
         )
         if self.solid is not None:
             self._enforce_solid_faces(self._uf, self._vf)

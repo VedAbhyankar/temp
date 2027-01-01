@@ -643,7 +643,7 @@ class Mesh2D:
 
     def export_obj(self, path: str, *, title: str = "Mesh2D"):
         """Export the current 2D mesh state as a Wavefront `.obj` file."""
-        from simulation.api.exporters import export_obj_mesh
+        from simulation.solvers._mesh_io import export_obj_mesh
 
         return export_obj_mesh([(p[0], p[1]) for p in self.pos], self.triangles, path, title=title)
 
@@ -656,7 +656,7 @@ class Mesh2D:
         fps: int = 30,
     ):
         """Export 2D mesh geometry and stress primvars to pure-ASCII OpenUSD (`.usda`)."""
-        from simulation.api.exporters import export_mesh_dynamics_usda
+        from simulation.solvers._mesh_io import export_mesh_dynamics_usda
 
         if frames is not None:
             pts_f = [(int(fi), [(float(p[0]), float(p[1]), 0.0) for p in pos]) for fi, pos, _ in frames]
@@ -1359,7 +1359,7 @@ class ClothMesh3D(_Mesh3DBase):
 
     def export_obj(self, path: str, *, title: str = "ClothMesh3D"):
         """Export the current 3D cloth surface as a Wavefront `.obj` file."""
-        from simulation.api.exporters import export_obj_mesh
+        from simulation.solvers._mesh_io import export_obj_mesh
 
         return export_obj_mesh(self.positions3(), self.triangles, path, title=title)
 
@@ -1372,7 +1372,7 @@ class ClothMesh3D(_Mesh3DBase):
         fps: int = 30,
     ):
         """Export 3D cloth geometry and stress primvars to pure-ASCII OpenUSD (`.usda`)."""
-        from simulation.api.exporters import export_mesh_dynamics_usda
+        from simulation.solvers._mesh_io import export_mesh_dynamics_usda
 
         if frames is not None:
             pts_f = [(int(fi), list(pos)) for fi, pos, _ in frames]
@@ -1672,7 +1672,7 @@ class TetMesh3D(_Mesh3DBase):
         `surface_triangles` with remapped 1-based indices so downstream importers report
         zero pruned/unused vertices.
         """
-        from simulation.api.exporters import export_obj_mesh
+        from simulation.solvers._mesh_io import export_obj_mesh
 
         if not compact_surface:
             return export_obj_mesh(self.positions3(), self.surface_triangles, path, title=title)
@@ -1702,7 +1702,7 @@ class TetMesh3D(_Mesh3DBase):
         fps: int = 30,
     ):
         """Export 3D tetrahedral boundary geometry and stress primvars to OpenUSD (`.usda`)."""
-        from simulation.api.exporters import export_mesh_dynamics_usda
+        from simulation.solvers._mesh_io import export_mesh_dynamics_usda
 
         if frames is not None:
             pts_f = [(int(fi), list(pos)) for fi, pos, _ in frames]
@@ -2176,7 +2176,7 @@ class Mesh4D:
 
     def export_obj(self, path: str, *, eye_w: float = 3.6, scale: float = 1.0, title: str = "Mesh4D"):
         """Export the stereographically projected 4D mesh surface as a Wavefront `.obj` file."""
-        from simulation.api.exporters import export_obj_mesh
+        from simulation.solvers._mesh_io import export_obj_mesh
 
         verts3, _w_vals, _edges, tris = self.project_stereographic(eye_w=eye_w, scale=scale)
         return export_obj_mesh(verts3, tris, path, title=title)
@@ -2192,7 +2192,7 @@ class Mesh4D:
         fps: int = 30,
     ):
         """Export stereographically projected 4D mesh and `w_coord` primvar to OpenUSD (`.usda`)."""
-        from simulation.api.exporters import export_mesh_dynamics_usda
+        from simulation.solvers._mesh_io import export_mesh_dynamics_usda
 
         if frames is not None:
             pts_f = [(int(fi), list(pos)) for fi, pos, _ in frames]

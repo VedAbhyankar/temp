@@ -28,11 +28,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
-import os
 from pathlib import Path
-import shutil
-import subprocess
-import tempfile
 from typing import Any, Callable, Mapping, Sequence
 
 from simulation.solvers.elasticity_fem3d import (
@@ -659,7 +655,7 @@ class TetMeshP2:
         warp_scale: float = 1.0,
     ) -> Path:
         """Write ParaView XML `.vtu` using `VTK_QUADRATIC_TETRA = 24`."""
-        from simulation.api.interop import export_vtu_mesh
+        from simulation.solvers._mesh_io import export_vtu_mesh
 
         scale = float(warp_scale)
         if displacements is not None:
@@ -2091,8 +2087,23 @@ class ElastoplasticFEM3D(_BaseP2BCMixin):
             if rel_res < tol:
                 break
             sol = _solve_linear_backend(k_ff, r_ff, method, tol=linear_tol, allow_lu_fallback=True)
-            for dof, delta in zip(free_dofs, sol.x):
-                u[dof] += delta
+            res_norm_cur = _vec_norm(r_ff)
+            # Armijo-style backtracking line search to stabilize plastic yield transitions.
+            alpha = 1.0
+            u_cand = u[:]
+            for _ls in range(8):
+                for dof, delta in zip(free_dofs, sol.x):
+                    u_cand[dof] = u[dof] + alpha * delta
+                if _ls == 0 and rel_res < 1e-4:
+                    break
+                f_try, _, _, _, _, _, _ = self._assemble_state_and_tangent(
+                    u_cand, build_tangent=False
+                )
+                r_try = [f_ext[d] - f_try[d] for d in free_dofs]
+                if _vec_norm(r_try) < res_norm_cur * (1.0 - 1e-4 * alpha) or alpha <= 1.0 / 64.0:
+                    break
+                alpha *= 0.5
+            u = u_cand
 
         if rel_res >= tol and last_bundle is not None:
             # Final residual check after last update.
@@ -3038,120 +3049,27 @@ def compile_and_run_nonlinear_fem3d_c99(
     x0: Sequence[float] | None = None,
 ) -> dict[str, Any]:
     """Emit, compile (`-O3 -std=c99 -Wall -Wextra`), and run C99/OpenMP CSR Jacobi-PCG."""
-    compiler_path = shutil.which(compiler)
-    if compiler_path is None:
-        raise NonlinearFEM3DError(f"C compiler {compiler!r} not found on PATH")
+    from simulation.language.codegen.fem_fvm_c_emitter import run_c99_kernel
 
     c_source = emit_nonlinear_fem3d_c99(
         A, b, tol=tol, max_iter=max_iter, bench_repeats=bench_repeats, x0=x0
     )
-    omp_cflags: list[str] = []
-    omp_ldflags: list[str] = []
-    omp_requested = bool(use_openmp)
-    openmp_enabled = False
-    if omp_requested:
-        c_flags, ld_flags, found_libomp = detect_openmp_flags(compiler_path)
-        if found_libomp or "gcc" in Path(compiler_path).name.lower():
-            omp_cflags = c_flags
-            omp_ldflags = ld_flags
-            openmp_enabled = True
-        elif not allow_serial_fallback:
-            raise NonlinearFEM3DError("OpenMP runtime (libomp) not found")
-
-    with tempfile.TemporaryDirectory(prefix="nonlinear_fem3d_c99_") as tmp:
-        tmp_dir = Path(tmp)
-        c_path = tmp_dir / "nonlinear_fem3d_pcg.c"
-        exe_path = tmp_dir / "nonlinear_fem3d_pcg"
-        sol_path = tmp_dir / "solution.txt"
-        c_path.write_text(c_source, encoding="utf-8")
-
-        cmd = [
-            compiler_path,
-            "-O3",
-            "-std=c99",
-            "-Wall",
-            "-Wextra",
-            *omp_cflags,
-            str(c_path),
-            *omp_ldflags,
-            "-lm",
-            "-o",
-            str(exe_path),
-        ]
-        comp = subprocess.run(cmd, capture_output=True, text=True, check=False)
-        if comp.returncode != 0 and omp_requested and allow_serial_fallback and openmp_enabled:
-            openmp_enabled = False
-            omp_cflags = []
-            omp_ldflags = []
-            cmd = [
-                compiler_path,
-                "-O3",
-                "-std=c99",
-                "-Wall",
-                "-Wextra",
-                str(c_path),
-                "-lm",
-                "-o",
-                str(exe_path),
-            ]
-            comp = subprocess.run(cmd, capture_output=True, text=True, check=False)
-        if comp.returncode != 0:
-            raise NonlinearFEM3DError(
-                f"C99 compilation failed (exit {comp.returncode}): {' '.join(cmd)}\n{comp.stderr}"
-            )
-
-        env = os.environ.copy()
-        if num_threads is not None:
-            env["OMP_NUM_THREADS"] = str(max(1, int(num_threads)))
-
-        run_proc = subprocess.run(
-            [str(exe_path), str(sol_path)],
-            capture_output=True,
-            text=True,
-            env=env,
-            check=False,
-        )
-        if run_proc.returncode != 0:
-            raise NonlinearFEM3DError(
-                f"C99 executable failed (exit {run_proc.returncode}): {run_proc.stderr}"
-            )
-
-        meta: dict[str, str] = {}
-        for line in run_proc.stdout.splitlines():
-            if "=" in line:
-                key, val = line.split("=", 1)
-                meta[key.strip()] = val.strip()
-
-        x_out = [float(line) for line in sol_path.read_text(encoding="utf-8").splitlines() if line]
-        elapsed_s = float(meta["ELAPSED_S"])
-        repeats = int(meta.get("REPEATS", str(max(1, int(bench_repeats)))))
-
-        max_abs_diff: float | None = None
-        max_rel_diff: float | None = None
-        if reference_x is not None:
-            if len(reference_x) != len(x_out):
-                raise NonlinearFEM3DError(
-                    f"reference_x length {len(reference_x)} differs from C99 output {len(x_out)}"
-                )
-            max_abs_diff = max(abs(a - b_val) for a, b_val in zip(x_out, reference_x))
-            ref_norm = max(abs(b_val) for b_val in reference_x) if reference_x else 0.0
-            max_rel_diff = max_abs_diff / max(ref_norm, 1e-30)
-
-        return {
-            "x": x_out,
-            "iterations": int(meta["ITERS"]),
-            "relative_residual": float(meta["REL_RES"]),
-            "elapsed_s": elapsed_s,
-            "avg_elapsed_s": elapsed_s / max(1, repeats),
-            "openmp_enabled": meta.get("OPENMP", "0") == "1",
-            "num_threads": int(meta.get("THREADS", "1")),
-            "compiler": compiler_path,
-            "compile_cmd": cmd,
-            "compiler_warnings": comp.stderr.strip(),
-            "c_source": c_source,
-            "max_abs_diff": max_abs_diff,
-            "max_rel_diff": max_rel_diff,
-        }
+    return run_c99_kernel(
+        c_source,
+        prefix="nonlinear_fem3d_c99_",
+        stem="nonlinear_fem3d_pcg",
+        error_cls=NonlinearFEM3DError,
+        use_openmp=use_openmp,
+        num_threads=num_threads,
+        bench_repeats=bench_repeats,
+        compiler=compiler,
+        allow_serial_fallback=allow_serial_fallback,
+        output_key="x",
+        reference=reference_x,
+        include_iterations=True,
+        include_compile_cmd=True,
+        ref_mismatch_msg=lambda nr, nx: f"reference_x length {nr} differs from C99 output {nx}",
+    )
 
 
 __all__ = [

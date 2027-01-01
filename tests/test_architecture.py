@@ -369,3 +369,14 @@ def test_a_preset_of_a_tier_cut_over_has_no_python_build_function():
             homes = [ROOT / "worlds" / f"tier{t}" / f"{preset.key}.scene" for t in presets.CUT_OVER]
             assert preset.program in homes, f"{preset.key} (Tier {tier}, cut over) is built by a Python function"
             assert preset.program.exists(), f"{preset.key}: no program {preset.program.relative_to(ROOT)}"
+
+
+def test_solvers_do_not_import_api_or_subprocess():
+    """Modules under `simulation/solvers/` stay below `simulation.api` and run zero subprocesses."""
+    for path in python_files("simulation/solvers"):
+        found = sorted(
+            name
+            for name in imports_of(path)
+            if name == "subprocess" or name.startswith("subprocess.") or name == "simulation.api" or name.startswith("simulation.api.")
+        )
+        assert not found, f"{path.relative_to(ROOT)} imports forbidden {found}"

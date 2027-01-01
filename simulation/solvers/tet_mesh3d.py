@@ -793,7 +793,7 @@ class AdaptiveTetMesh3D:
         boundary_name: str = "boundary",
     ) -> Path:
         """Export tetrahedral mesh and boundary triangles to ASCII Gmsh .msh (v4.1 or v2.2)."""
-        from simulation.api.interop import export_gmsh_msh
+        from simulation.solvers._mesh_io import export_gmsh_msh
 
         bfaces = self.boundary_faces()
         mesh_dict = {
@@ -817,7 +817,7 @@ class AdaptiveTetMesh3D:
         cell_data: Mapping[str, Sequence[Any]] | None = None,
     ) -> Path:
         """Export tetrahedral mesh and optional fields to ParaView XML .vtu format."""
-        from simulation.api.interop import VTK_TETRA, export_vtu_mesh
+        from simulation.solvers._mesh_io import VTK_TETRA, export_vtu_mesh
 
         return export_vtu_mesh(
             self.nodes,
@@ -830,13 +830,13 @@ class AdaptiveTetMesh3D:
 
     def to_obj(self, path: str | Path, *, title: str = "AdaptiveTetMesh3D") -> Path:
         """Export outward-oriented boundary surface triangles to Wavefront .obj."""
-        from simulation.api.exporters import export_obj_mesh
+        from simulation.solvers._mesh_io import export_obj_mesh
 
         return export_obj_mesh(self.nodes, self.boundary_faces(), path, title=title)
 
     def to_glb(self, path: str | Path) -> Path:
         """Export outward-oriented boundary surface mesh to binary glTF 2.0 (.glb)."""
-        from simulation.api.interop import export_glb_mesh
+        from simulation.solvers._mesh_io import export_glb_mesh
 
         return export_glb_mesh(
             {"vertices": self.nodes, "triangles": self.boundary_faces()},

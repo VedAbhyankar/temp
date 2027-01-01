@@ -50,6 +50,42 @@ def panel(f, a, b):
     return kronrod * half, abs((kronrod - gauss) * half), abs(size * half)
 
 
+def _heap_push(heap, item):
+    """Push `item` onto min-heap `heap` (pure math module, zero extra imports)."""
+    heap.append(item)
+    idx = len(heap) - 1
+    while idx > 0:
+        parent = (idx - 1) >> 1
+        if heap[idx][0] < heap[parent][0]:
+            heap[idx], heap[parent] = heap[parent], heap[idx]
+            idx = parent
+        else:
+            break
+
+
+def _heap_pop(heap):
+    """Pop and return the smallest item from min-heap `heap`."""
+    top = heap[0]
+    last = heap.pop()
+    if heap:
+        heap[0] = last
+        n = len(heap)
+        idx = 0
+        while True:
+            left = (idx << 1) + 1
+            right = left + 1
+            smallest = idx
+            if left < n and heap[left][0] < heap[smallest][0]:
+                smallest = left
+            if right < n and heap[right][0] < heap[smallest][0]:
+                smallest = right
+            if smallest == idx:
+                break
+            heap[idx], heap[smallest] = heap[smallest], heap[idx]
+            idx = smallest
+    return top
+
+
 def integral(f, a, b, rtol=None, atol=0.0):
     """(I, error) of the integral of f from a to b, b < a allowed (the integral's sign turns). A10.45: refused where
     LIMIT panels do not bring the estimate below max(atol, rtol |I|), or where f is not finite at a node."""
@@ -58,7 +94,7 @@ def integral(f, a, b, rtol=None, atol=0.0):
         return 0.0, 0.0
     try:
         value, error, size = panel(f, a, b)
-        heap = [(-error, a, b, value, size)]  # the panels; the one with the largest estimate is split next
+        heap = [(-error, a, b, value, size)]  # min-heap keyed by -error
         total, spread, mass = value, error, size
         count = 1
         # the rounding floor: the sums' own rounding, a few ulps of the integral of |f| (an integral of 0 by
@@ -67,15 +103,12 @@ def integral(f, a, b, rtol=None, atol=0.0):
             if count >= LIMIT:  # A10.45: the panels an integral may use
                 raise QuadratureError(f"the integral from {a:.6g} to {b:.6g} does not reach a relative error of "
                                       f"{rtol:.0e} in {LIMIT} panels (estimate {spread:.3g} of {total:.6g})")
-            k = min(range(len(heap)), key=lambda i: heap[i][0])
-            e, lo, hi, v, m = heap[k]
-            heap[k] = heap[-1]
-            heap.pop()
+            e, lo, hi, v, m = _heap_pop(heap)
             mid = 0.5 * (lo + hi)
             v1, e1, m1 = panel(f, lo, mid)
             v2, e2, m2 = panel(f, mid, hi)
-            heap.append((-e1, lo, mid, v1, m1))
-            heap.append((-e2, mid, hi, v2, m2))
+            _heap_push(heap, (-e1, lo, mid, v1, m1))
+            _heap_push(heap, (-e2, mid, hi, v2, m2))
             total += v1 + v2 - v
             spread += e1 + e2 + e
             mass += m1 + m2 - m

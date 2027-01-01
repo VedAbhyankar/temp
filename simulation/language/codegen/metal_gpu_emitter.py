@@ -377,7 +377,9 @@ int main(int argc, const char** argv) {
 
         NSError* err = nil;
         NSString* msl = @__MSL_LITERAL__;
-        id<MTLLibrary> lib = [dev newLibraryWithSource:msl options:nil error:&err];
+        MTLCompileOptions* msl_opts = [[MTLCompileOptions alloc] init];
+        msl_opts.fastMathEnabled = NO;
+        id<MTLLibrary> lib = [dev newLibraryWithSource:msl options:msl_opts error:&err];
         if (!lib) {
             fprintf(stderr, "MSL compile error: %s\n", err.localizedDescription.UTF8String);
             return 1;
@@ -795,7 +797,9 @@ int main(int argc, const char** argv) {
         id<MTLCommandQueue> queue = [dev newCommandQueue];
         NSError* err = nil;
         NSString* msl = @__MSL_LITERAL__;
-        id<MTLLibrary> lib = [dev newLibraryWithSource:msl options:nil error:&err];
+        MTLCompileOptions* msl_opts = [[MTLCompileOptions alloc] init];
+        msl_opts.fastMathEnabled = NO;
+        id<MTLLibrary> lib = [dev newLibraryWithSource:msl options:msl_opts error:&err];
         if (!lib) {
             fprintf(stderr, "MSL error: %s\n", err.localizedDescription.UTF8String);
             return 1;
@@ -1623,7 +1627,9 @@ int main(int argc, const char** argv) {
         if (!dev) { fprintf(stderr, "no Metal device\n"); return 1; }
         id<MTLCommandQueue> queue = [dev newCommandQueue];
         NSError* err = nil;
-        id<MTLLibrary> lib = [dev newLibraryWithSource:@__MSL_LITERAL__ options:nil error:&err];
+        MTLCompileOptions* msl_opts = [[MTLCompileOptions alloc] init];
+        msl_opts.fastMathEnabled = NO;
+        id<MTLLibrary> lib = [dev newLibraryWithSource:@__MSL_LITERAL__ options:msl_opts error:&err];
         if (!lib) {
             fprintf(stderr, "MSL error: %s\n", err.localizedDescription.UTF8String);
             return 1;
@@ -2346,7 +2352,9 @@ int main(int argc, const char** argv) {
         if (!dev) { fprintf(stderr, "no Metal device\n"); return 1; }
         id<MTLCommandQueue> queue = [dev newCommandQueue];
         NSError* err = nil;
-        id<MTLLibrary> lib = [dev newLibraryWithSource:@__MSL_LITERAL__ options:nil error:&err];
+        MTLCompileOptions* msl_opts = [[MTLCompileOptions alloc] init];
+        msl_opts.fastMathEnabled = NO;
+        id<MTLLibrary> lib = [dev newLibraryWithSource:@__MSL_LITERAL__ options:msl_opts error:&err];
         if (!lib) {
             fprintf(stderr, "MSL error: %s\n", err.localizedDescription.UTF8String);
             return 1;

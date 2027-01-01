@@ -11,12 +11,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from simulation import paths as pe_paths
 from simulation.language.checker import check as check_module
 from simulation.language.frontend import errors, expand, lexer, names, parser
 from simulation.language.lowering import form as F
 from simulation.language.frontend import syntax as S, tables
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = pe_paths.repo_root()
 
 
 class NotLowered(Exception):
@@ -125,10 +126,12 @@ def link_stage(
         return Linked(file, text, text, None, (), parsed, None, _sorted(found), expansion)
     flat, origin, parts, program = text, None, (), parsed
     if not (parsed.errors or expansion.errors):
-        flat, origin, parts = _flatten(text, file=file, folder=folder, root=root)
-        program = parser.parse_program(flat, path=file)
-        if program.tree is None:
-            return Linked(file, text, flat, origin, parts, program, None, _sorted(found + list(program.errors)), expansion)
+        # Skip redundant flatten + re-parse when the program contains no include directives.
+        if "include " in text or "\tinclude" in text:
+            flat, origin, parts = _flatten(text, file=file, folder=folder, root=root)
+            program = parser.parse_program(flat, path=file)
+            if program.tree is None:
+                return Linked(file, text, flat, origin, parts, program, None, _sorted(found + list(program.errors)), expansion)
     declared = tuple(program.declared) + tuple(_Elided(name) for name in elided)
     resolution = names.resolve(program.tree, file=file, source=flat, constructs=table, declared=declared)
     return Linked(file, text, flat, origin, parts, program, resolution, _sorted(found + list(resolution.errors)), expansion)

@@ -920,7 +920,7 @@ class CompressibleReacting3D:
 
     def to_vtu(self, path: str | Path) -> Path:
         """Export the 3D grid and compressible flow fields to ParaView XML .vtu."""
-        from simulation.api.interop import VTK_HEXAHEDRON, export_vtu_mesh
+        from simulation.solvers._mesh_io import VTK_HEXAHEDRON, export_vtu_mesh
 
         nx, ny, nz = self.nx, self.ny, self.nz
         pnx = nx + 1

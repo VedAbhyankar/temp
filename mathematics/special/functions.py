@@ -63,16 +63,18 @@ def exp(x):
         if abs(term).upper < NEGLIGIBLE_TERM:
             break
         total = total + term
-    tail = abs(term).upper / (1.0 - abs(r.value))  # A9.5: everything the series left out
-    # e^(m ± ρ) lies within e^m (e^ρ − 1) of e^m, and e^m ≤ total.upper + tail. For ρ > 0 the
-    # mean value theorem gives e^ρ − 1 = ρ e^ξ, ξ in [0, ρ], so e^ρ − 1 ≤ ρ U with U ≥ e^ρ from
-    # this exp at the exact point ρ, whose radius zero skips this branch and ends the recursion.
-    # The roundings of the products and sums are within _up's 2^-50 in widened_by (A0.8).
-    if r.radius > 0.0:  # A9.5: ρ = 0 spreads nothing, e^0 − 1 = 0
-        spread = (total.upper + tail) * (r.radius * exp(Quantity(r.radius)).upper)  # A9.5
+    shrink_lo = math.nextafter(1.0 - abs(r.value), -math.inf)
+    if shrink_lo <= 0.0:
+        shrink_lo = math.nextafter(0.0, math.inf)
+    tail = math.nextafter(abs(term).upper / shrink_lo, math.inf)  # A9.5: outward-rounded tail
+    if r.radius > 0.0:  # A9.5: rho = 0 spreads nothing, e^0 - 1 = 0
+        e_mid_hi = math.nextafter(total.upper + tail, math.inf)
+        rel_hi = math.nextafter(r.radius * exp(Quantity(r.radius)).upper, math.inf)
+        spread = math.nextafter(e_mid_hi * rel_hi, math.inf)  # A9.5
     else:
         spread = 0.0
-    found = _scaled(total.widened_by(Quantity(tail + spread)), turns)
+    pad = math.nextafter(tail + spread, math.inf)
+    found = _scaled(total.widened_by(Quantity(pad)), turns)
     if found.lower < 0.0:  # A9.5: e^x is positive; among the subnormals the counted rounding reaches past 0
         return Quantity.from_ends(max(found.value, 0.0), 0.0, found.upper)
     return found
@@ -134,13 +136,18 @@ def log(x):
         if abs(term).upper < NEGLIGIBLE_TERM:
             break
         total = total + term
-    shrink = 1.0 - square.upper
-    tail = abs(term).upper / shrink  # A9.5: everything the series left out
-    slope = 2.0 * s.radius / shrink  # how far 2 atanh moves over the range of s
-    found = (2.0 * total).widened_by(Quantity(2.0 * tail + slope))
+    shrink = math.nextafter(1.0 - square.upper, -math.inf)
+    tail = math.nextafter(abs(term).upper / shrink, math.inf)  # A9.5: outward-rounded tail
+    slope = math.nextafter(math.nextafter(2.0 * s.radius, math.inf) / shrink, math.inf)
+    pad = math.nextafter(math.nextafter(2.0 * tail, math.inf) + slope, math.inf)
+    found = (2.0 * total).widened_by(Quantity(pad))
     if e:
         found = found + LN2 * e
-    return found.widened_by(Quantity(x.radius / x.lower)) if x.radius else found
+    if x.radius:
+        x_lo = x.lower if x.lower > 0.0 else math.nextafter(0.0, math.inf)
+        extra = math.nextafter(x.radius / x_lo, math.inf)
+        return found.widened_by(Quantity(extra))
+    return found
 
 
 def _scaled(found, turns):

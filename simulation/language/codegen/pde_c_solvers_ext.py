@@ -1073,17 +1073,8 @@ int main(void) {{
 """
         return "bridge-gas-fluid-c99", code, np_c, 1, steps
 
-    # Generic fallback for charge_pic / lattice_field
-    val0 = float(adapter.trace[0][2]) if adapter.trace else 0.0
-    code = f"""/* Standalone ISO C99 Bridge summary kernel for {adapter.name} ({bkind}) */
-#include <stdio.h>
-int main(void) {{
-  printf("PES_C99 kind=bridge name={adapter.name} steps=%d t=%.15g energy=%.15g metric=%.15g\\n",
-         {steps}, {steps * dt:.17g}, {val0:.17g}, {float(adapter.trace[0][1]) if adapter.trace else 0.0:.17g});
-  return 0;
-}}
-"""
-    return f"bridge-{bkind}-c99", code, 1, 1, steps
+    # Fail closed for unimplemented bridge C99 kernels; emit zero no-op stubs.
+    raise ValueError(f"C99 bridge kernel emitter does not yet implement bridge kind {bkind!r}")
 
 
 def emit_coupled_elastic_acoustic_c(

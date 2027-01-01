@@ -40,16 +40,16 @@ def total(f, low, high=None, rtol=None):
             if last - first + 1 > LIMIT:
                 raise SeriesError(f"a sum of {last - first + 1} terms is past the {LIMIT} a sum may hold (A10.46)")
             return math.fsum(f(float(n)) for n in range(first, last + 1)), 0.0
-        terms, before, n = [], None, first
+        block_sums, before, n = [], None, first
         while n - first < LIMIT:
             block = [f(float(k)) for k in range(n, n + BLOCK)]
             n += BLOCK
-            terms += block
+            block_sums.append(math.fsum(block))
             size = math.fsum(abs(t) for t in block)
             if before is not None and (size < before or size == 0.0):
                 r = size / before if before > 0.0 else 0.0
                 tail = 0.0 if size == 0.0 else size * r / (1.0 - r)
-                partial = math.fsum(terms)
+                partial = math.fsum(block_sums)
                 if tail <= rtol * abs(partial) and (size > 0.0 or before == 0.0):
                     return partial, tail
             before = size

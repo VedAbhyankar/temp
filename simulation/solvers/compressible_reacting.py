@@ -315,8 +315,28 @@ def arrhenius_react_cell(
             if h_t < h:
                 h = h_t
         if h < rem / _MAX_REACT_SUBSTEPS:
-            y = 1.0 - (1.0 - y) * math.exp(-kr * rem)
-            y = min(1.0, max(0.0, y))
+            # Implicit backward-Euler Newton fallback for stiff Arrhenius ignition/burn.
+            y_n = y
+            y_new = min(1.0, max(y_n, 1.0 - (1.0 - y_n) * math.exp(-kr * rem)))
+            for _ in range(16):
+                r_loc = _rate(y_new)
+                f_val = y_new - y_n - rem * r_loc
+                if abs(f_val) <= 1e-12:
+                    break
+                eps = 1e-7 * max(1e-3, 1.0 - y_new)
+                y_p = min(1.0, y_new + eps)
+                dr_dy = (_rate(y_p) - r_loc) / (y_p - y_new) if y_p > y_new else -kr
+                jac = 1.0 - rem * dr_dy
+                if abs(jac) < 1e-15:
+                    break
+                step = f_val / jac
+                y_next = min(1.0, max(y_n, y_new - step))
+                if abs(y_next - y_new) <= 1e-12:
+                    y_new = y_next
+                    break
+                y_new = y_next
+            y = y_new
+            t_loc = dt
             break
         k1 = _rate(y)
         k2 = _rate(min(1.0, max(0.0, y + 0.5 * h * k1)))

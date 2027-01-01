@@ -83,6 +83,34 @@ class SparseCSR:
     def shape(self) -> tuple[int, int]:
         return (self.nrows, self.ncols)
 
+    def update_values_from_coo(
+        self,
+        rows: list[int],
+        cols: list[int],
+        vals: list[float],
+    ) -> None:
+        """Overwrite nonzero entries in-place when reusing an identical CSR sparsity pattern."""
+        for i in range(len(self.data)):
+            self.data[i] = 0.0
+        indptr = self.indptr
+        indices = self.indices
+        data = self.data
+        for r, c, v in zip(rows, cols, vals):
+            lo, hi = indptr[r], indptr[r + 1]
+            # Binary search sorted row slice for O(log nnz_row) update.
+            while lo < hi:
+                mid = (lo + hi) >> 1
+                col_m = indices[mid]
+                if col_m == c:
+                    data[mid] += float(v)
+                    break
+                if col_m < c:
+                    lo = mid + 1
+                else:
+                    hi = mid
+            else:
+                raise SparseSolverError(f"entry ({r}, {c}) missing from fixed CSR sparsity pattern")
+
     @classmethod
     def from_coo(
         cls,

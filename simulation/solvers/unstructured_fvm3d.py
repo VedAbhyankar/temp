@@ -26,14 +26,10 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass
 import math
-import os
 from pathlib import Path
-import shutil
-import subprocess
-import tempfile
 from typing import Any, Callable, Mapping, Sequence
 
-from simulation.api.interop import VTK_TETRA, _foam_header, export_vtu_mesh
+from simulation.solvers._mesh_io import VTK_TETRA, _foam_header, export_vtu_mesh
 from simulation.solvers.elasticity_fem3d import detect_openmp_flags, jacobi_pcg_solve
 from simulation.solvers.sparse_solvers import SparseCSR
 from simulation.solvers.tet_mesh3d import (
@@ -2424,9 +2420,7 @@ def compile_and_run_unstructured_fvm3d_c99(
     allow_serial_fallback: bool = True,
 ) -> dict[str, Any]:
     """Emit, compile (`-O3 -std=c99 -Wall -Wextra`), and run unstructured C99/OpenMP kernel."""
-    compiler_path = shutil.which(compiler)
-    if compiler_path is None:
-        raise UnstructuredFVM3DError(f"C compiler {compiler!r} not found on PATH")
+    from simulation.language.codegen.fem_fvm_c_emitter import run_c99_kernel
 
     c_source = emit_unstructured_fvm3d_c99(
         mesh,
@@ -2438,108 +2432,22 @@ def compile_and_run_unstructured_fvm3d_c99(
         boundary_phi=boundary_phi,
         bench_repeats=bench_repeats,
     )
-
-    omp_cflags: list[str] = []
-    omp_ldflags: list[str] = []
-    openmp_enabled = False
-    if use_openmp:
-        c_flags, ld_flags, found_libomp = detect_openmp_flags(compiler_path)
-        if found_libomp or "gcc" in Path(compiler_path).name.lower():
-            omp_cflags = c_flags
-            omp_ldflags = ld_flags
-            openmp_enabled = True
-        elif not allow_serial_fallback:
-            raise UnstructuredFVM3DError("OpenMP runtime (libomp) not found")
-
-    with tempfile.TemporaryDirectory(prefix="unstructured_fvm3d_c99_") as tmp:
-        tmp_dir = Path(tmp)
-        c_path = tmp_dir / "fvm3d_kernel.c"
-        exe_path = tmp_dir / "fvm3d_kernel"
-        out_path = tmp_dir / "out.txt"
-        c_path.write_text(c_source, encoding="utf-8")
-
-        cmd = [
-            compiler_path,
-            "-O3",
-            "-std=c99",
-            "-Wall",
-            "-Wextra",
-            *omp_cflags,
-            str(c_path),
-            *omp_ldflags,
-            "-lm",
-            "-o",
-            str(exe_path),
-        ]
-        comp = subprocess.run(cmd, capture_output=True, text=True, check=False)
-        if comp.returncode != 0 and use_openmp and allow_serial_fallback and openmp_enabled:
-            openmp_enabled = False
-            cmd = [
-                compiler_path,
-                "-O3",
-                "-std=c99",
-                "-Wall",
-                "-Wextra",
-                str(c_path),
-                "-lm",
-                "-o",
-                str(exe_path),
-            ]
-            comp = subprocess.run(cmd, capture_output=True, text=True, check=False)
-        if comp.returncode != 0:
-            raise UnstructuredFVM3DError(
-                f"C99 compilation failed (exit {comp.returncode}):\n{comp.stderr}"
-            )
-
-        env = os.environ.copy()
-        if num_threads is not None:
-            env["OMP_NUM_THREADS"] = str(max(1, int(num_threads)))
-
-        run_proc = subprocess.run(
-            [str(exe_path), str(out_path)],
-            capture_output=True,
-            text=True,
-            env=env,
-            check=False,
-        )
-        if run_proc.returncode != 0:
-            raise UnstructuredFVM3DError(
-                f"C99 executable failed (exit {run_proc.returncode}): {run_proc.stderr}"
-            )
-
-        meta: dict[str, str] = {}
-        for line in run_proc.stdout.splitlines():
-            if "=" in line:
-                key, val = line.split("=", 1)
-                meta[key.strip()] = val.strip()
-
-        values = [float(line) for line in out_path.read_text(encoding="utf-8").splitlines() if line]
-        elapsed_s = float(meta["ELAPSED_S"])
-        repeats = int(meta.get("REPEATS", str(max(1, int(bench_repeats)))))
-
-        max_abs_diff: float | None = None
-        max_rel_diff: float | None = None
-        if reference is not None:
-            if len(reference) != len(values):
-                raise UnstructuredFVM3DError(
-                    f"reference length {len(reference)} != C99 output length {len(values)}"
-                )
-            max_abs_diff = max(abs(a - b) for a, b in zip(values, reference))
-            ref_scale = max((abs(b) for b in reference), default=0.0)
-            max_rel_diff = max_abs_diff / max(ref_scale, 1e-30)
-
-        return {
-            "values": values,
-            "elapsed_s": elapsed_s,
-            "avg_elapsed_s": elapsed_s / max(1, repeats),
-            "openmp_enabled": meta.get("OPENMP", "0") == "1",
-            "num_threads": int(meta.get("THREADS", "1")),
-            "compiler": compiler_path,
-            "compiler_warnings": comp.stderr.strip(),
-            "c_source": c_source,
-            "max_abs_diff": max_abs_diff,
-            "max_rel_diff": max_rel_diff,
-        }
+    return run_c99_kernel(
+        c_source,
+        prefix="unstructured_fvm3d_c99_",
+        stem="fvm3d_kernel",
+        error_cls=UnstructuredFVM3DError,
+        use_openmp=use_openmp,
+        num_threads=num_threads,
+        bench_repeats=bench_repeats,
+        compiler=compiler,
+        allow_serial_fallback=allow_serial_fallback,
+        output_key="values",
+        reference=reference,
+        include_iterations=False,
+        include_compile_cmd=False,
+        ref_mismatch_msg=lambda nr, nv: f"reference length {nr} != C99 output length {nv}",
+    )
 
 
 def to_vtu(

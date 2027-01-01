@@ -23,12 +23,23 @@ GAMMA_TWIDDLE = 4.3  # the modulus error of a complex product in binary64, first
 GAMMA_SUM = 2.0  # the modulus error of a complex sum in binary64, first order (sqrt 2 times the component's u)
 
 
+_TWIDDLE_CACHE = {}
+_TWIDDLE_FLOAT_CACHE = {}
+
+
 def twiddle(k, n):
     """exp(-2 pi i k / n) as a disc, with PI's range and the angle's (Tier 1's sin and cos, A1.8).
 
     Proof: expi(theta) holds e^(i x) for every x in the range theta, and the angle -2 pi k / n
     lies in the range PI * (-2k/n), whose ends are PI's ends times -2k/n (Quantity's product, A0.8)."""
-    return expi(PI * Quantity(-2.0 * k / n))
+    key = (k, n)
+    found = _TWIDDLE_CACHE.get(key)
+    if found is None:
+        if len(_TWIDDLE_CACHE) > 8192:
+            _TWIDDLE_CACHE.clear()
+        found = expi(PI * Quantity(-2.0 * k / n))
+        _TWIDDLE_CACHE[key] = found
+    return found
 
 
 def _power_of_two(n):
@@ -47,14 +58,24 @@ def _check_length(n):
     )
 
 
+def _bit_reverse_index(j, bits):
+    """Return the `bits`-wide bitwise reversal of integer `j`."""
+    r = 0
+    for _ in range(bits):
+        r = (r << 1) | (j & 1)
+        j >>= 1
+    return r
+
+
 def _bit_reversed(x):
     """The values in bit-reversed order of their indices: a permutation, exact on the discs."""
     n = len(x)
     bits = n.bit_length() - 1
+    if not bits:
+        return list(x)
     out = [None] * n
     for j in range(n):
-        r = int(format(j, f"0{bits}b")[::-1], 2) if bits else 0
-        out[r] = x[j]
+        out[_bit_reverse_index(j, bits)] = x[j]
     return out
 
 
@@ -116,11 +137,19 @@ def fft_float(values):
     _check_length(n)
     a = [complex(values[j]) for j in range(n)]
     bits = n.bit_length() - 1
-    a = [a[int(format(j, f"0{bits}b")[::-1], 2)] for j in range(n)] if bits else a
+    a = [a[_bit_reverse_index(j, bits)] for j in range(n)] if bits else a
     size = 2
     while size <= n:
         half = size // 2
-        w = [complex(math.cos(-2.0 * math.pi * k / size), math.sin(-2.0 * math.pi * k / size)) for k in range(half)]
+        w = _TWIDDLE_FLOAT_CACHE.get(size)
+        if w is None:
+            if len(_TWIDDLE_FLOAT_CACHE) > 64:
+                _TWIDDLE_FLOAT_CACHE.clear()
+            w = [
+                complex(math.cos(-2.0 * math.pi * k / size), math.sin(-2.0 * math.pi * k / size))
+                for k in range(half)
+            ]
+            _TWIDDLE_FLOAT_CACHE[size] = w
         for start in range(0, n, size):
             for k in range(half):
                 t = w[k] * a[start + half + k]

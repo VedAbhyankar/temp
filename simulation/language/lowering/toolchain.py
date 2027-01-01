@@ -17,13 +17,13 @@ from pathlib import Path
 from typing import Optional
 
 from mathematics.core.quantity import Quantity
-from simulation import datasets
+from simulation import datasets, paths as pe_paths
 from simulation.language.frontend import errors, expand, tables
 from simulation.language.lowering import form as F
 from simulation.language import pipeline
 from physics.kinematics.records import Measurement, Source, UpperLimit
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = pe_paths.repo_root()
 ENGINE_PACKAGES = ("mathematics", "physics", "simulation")
 ENGINE_EXCLUDED = ("simulation/language",)
 

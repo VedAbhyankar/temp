@@ -245,8 +245,6 @@ def _power(symbol, exponent):
 
 
 _DIMENSIONS = {}  # (length, time, mass, temperature, current) -> the one Dimension made
-_DIM_MUL = {}  # (Dimension, Dimension) -> Dimension product cache
-_DIM_DIV = {}  # (Dimension, Dimension) -> Dimension quotient cache
 
 
 def _dimension(length, time, mass=0, temperature=0, current=0):
@@ -841,9 +839,25 @@ class Quantity:
             return NotImplemented
         if exponent < 0:
             return 1.0 / (self**-exponent)
+        if exponent == 0:
+            return Quantity(1.0)
+        if exponent == 1:
+            return self
+        if exponent % 2 == 0 and self.lower < 0.0 < self.upper:
+            # Even power of an interval crossing zero is nonnegative: [0, max(|lo|, |hi|)^n].
+            edge = max(abs(self.lower), abs(self.upper))
+            hi_q = Quantity(edge) ** exponent
+            mid_val = self.value**exponent
+            return Quantity.from_ends(mid_val, 0.0, hi_q.upper, self.dimension**exponent)
         result = Quantity(1.0)
-        for _ in range(exponent):
-            result = result * self
+        base = self
+        exp = exponent
+        while exp:
+            if exp & 1:
+                result = result * base
+            exp >>= 1
+            if exp:
+                base = base * base
         return result
 
     # comparison

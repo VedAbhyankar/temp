@@ -362,9 +362,9 @@ def absolute(x):
     if type(x) is Jet:
         return x if _value(x) >= 0.0 else -x
     if isinstance(x, Quantity):
-        if x.value - x.radius > 0.0:
+        if x.lower > 0.0:
             return x
-        if x.value + x.radius < 0.0:
+        if x.upper < 0.0:
             return -x
         raise ValueError(f"|u| has no slope where u may be zero, as {x!r} may (A1.3)")
     return abs(x)
@@ -374,9 +374,11 @@ def larger(a, b):
     """The larger of a and b, the slope of the one taken: refused where the ranges overlap,
     since the slope jumps there (A1.3 bent)."""
     if isinstance(a, Quantity) or isinstance(b, Quantity):
-        if a.value - a.radius > b.value + b.radius:
+        qa = a if isinstance(a, Quantity) else Quantity(float(a))
+        qb = b if isinstance(b, Quantity) else Quantity(float(b))
+        if qa.lower > qb.upper:
             return a
-        if b.value - b.radius > a.value + a.radius:
+        if qb.lower > qa.upper:
             return b
         raise ValueError(f"the larger of {a!r} and {b!r} is not decided by their ranges (A1.3)")
     return a if _value(a) >= _value(b) else b

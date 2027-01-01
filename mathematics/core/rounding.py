@@ -31,7 +31,11 @@ def mul_up(*factors):
     """The product of nonnegative floats, rounded up at each multiplication."""
     product = 1.0
     for factor in factors:
-        product = up(product * factor)
+        raw = product * factor
+        if product > 0.0 and factor > 0.0 and raw == 0.0:
+            product = math.nextafter(0.0, math.inf)
+        else:
+            product = up(raw)
     return product
 
 

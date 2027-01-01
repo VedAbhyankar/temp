@@ -572,7 +572,7 @@ class MeshSculptor:
 
     def export_obj(self, path: str, *, title: str = "SculptedMesh"):
         """Export the sculpted mesh as a Wavefront `.obj` file."""
-        from simulation.api.exporters import export_obj_mesh
+        from simulation.solvers._mesh_io import export_obj_mesh
 
         return export_obj_mesh(self.positions3(), self.triangles, path, title=title)
 
@@ -580,7 +580,7 @@ class MeshSculptor:
         self, path: str, *, name: str = "SculptedMesh", fps: int = 30
     ):
         """Export the sculpted mesh to pure-ASCII OpenUSD (`.usda`)."""
-        from simulation.api.exporters import export_mesh_dynamics_usda
+        from simulation.solvers._mesh_io import export_mesh_dynamics_usda
 
         pts = self.positions3()
         zeros = [0.0] * len(pts)
