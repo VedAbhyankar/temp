@@ -1,10 +1,9 @@
 """Presets built from their programs (language_spec.md 11.4, M14): the tiers cut over read `worlds/tierT/KEY.scene`."""
 
-from pathlib import Path
-
+from simulation import paths as pe_paths
 from simulation.presets.preset import Preset
 
-WORLDS = Path(__file__).resolve().parents[2] / "worlds"
+WORLDS = pe_paths.worlds_dir()
 
 
 def from_programs(tier, keys):
