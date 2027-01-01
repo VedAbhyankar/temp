@@ -1,68 +1,46 @@
-### The question
+## The question
 
-Seven bodies leave the origin at 10 m/s on headings from 0° to 90°. Where are they at 1 s, and how long is each velocity? A norm, the length of a vector, can be chosen. Does the choice change the answer?
+How does the coupled multi-entity world `NORMS_AROUND_THE_CIRCLE` evolve under reacting_flow laws in `worlds/tier1/NORMS_AROUND_THE_CIRCLE.scene`?
 
-### The calculator's answer
+Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry.
 
-With no acceleration, each body is 10 m from the origin on its heading at 1 s:
+## The calculator's answer
 
-$$
-v = (10 m/s)(cos θ, sin θ)
-r(1 s) = (10 m)(cos θ, sin θ)
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-The three norms read the same velocity differently (A1.26):
+## In the scene
 
-$$
-‖v‖₂ = √(v · v) = (10 m/s) √(cos² θ + sin² θ) = 10 m/s
-‖v‖₁ = |v_x| + |v_y| = (10 m/s)(|cos θ| + |sin θ|)
-‖v‖_∞ = max(|v_x|, |v_y|) = (10 m/s) max(|cos θ|, |sin θ|)
-$$
+The program declares Tier 10, step `0.15 s`, and stop `at 1.05 s`. Its active entities are Primary (reacting_flow), Blast2D (reacting_flow).
 
-| norm | on the axes | at 45° |
-|---|---|---|
-| Euclid's | 10 m/s | 10 m/s |
-| taxicab | 10 m/s | 14.14 m/s |
-| max | 10 m/s | 7.07 m/s |
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/NORMS_AROUND_THE_CIRCLE.scene`.
+- At the end of the run (at 1.05 s), the sandbox reports these live readings:
 
-::: figure plot
-xlabel: v_x, m/s
-ylabel: v_y, m/s
-path: Euclid's norm reads 10 m/s: a circle | 10*math.cos(t) | 10*math.sin(t) | 0 | 6.2832
-path: the taxicab norm reads 10 m/s: a diamond | 10*math.cos(t)/(math.fabs(math.cos(t)) + math.fabs(math.sin(t))) | 10*math.sin(t)/(math.fabs(math.cos(t)) + math.fabs(math.sin(t))) | 0 | 6.2832 | 4 3
-path: the max norm reads 10 m/s: a square | 20*math.cos(t)/(math.fabs(math.cos(t)) + math.fabs(math.sin(t)) + math.fabs(math.fabs(math.cos(t)) - math.fabs(math.sin(t)))) | 20*math.sin(t)/(math.fabs(math.cos(t)) + math.fabs(math.sin(t)) + math.fabs(math.fabs(math.cos(t)) - math.fabs(math.sin(t)))) | 0 | 6.2832 | 2 3
-point: the seven velocities' tips | 10 | 0
-point: the seven velocities' tips | 9.66 | 2.59
-point: the seven velocities' tips | 8.66 | 5.00
-point: the seven velocities' tips | 7.07 | 7.07
-point: the seven velocities' tips | 5.00 | 8.66
-point: the seven velocities' tips | 2.59 | 9.66
-point: the seven velocities' tips | 0 | 10
-caption: The velocities each norm reads as 10 m/s: Euclid's circle, the taxicab diamond with its corners on the axes, the max norm's square. The seven velocities' tips lie on the circle.
-:::
+- `detonation_speed` = 6.0625
+- `cj_speed` = 5.88241
+- `detonation_peak_p` = 14.2941
+- `detonation_burn` = 0.500155
+- `detonation_max_y` = 1
+- `blast_peak_p` = 9.016
+- `blast_burn` = 0.999677
+- `blast_mass` = 5.53367
 
-### In the scene
+## What it shows
 
-Seven bodies at the origin, launched by `polar(10 m/s, θ)` at 0°, 15°, …, 90°, in our universe's Euclidean norm. The run stops at 1 s. The step is 10 ms.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### Look
+## Try
 
-At $t = 0 s$, seven arrows of one length fan out from one point in steps of 15°.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/NORMS_AROUND_THE_CIRCLE.scene --out out/NORMS_AROUND_THE_CIRCLE` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 1 s$, the bodies stand on one circle of radius 10 m: $(10, 0)$, $(9.66, 2.59)$, $(8.66, 5.00)$, $(7.07, 7.07)$, $(5.00, 8.66)$, $(2.59, 9.66)$ and $(0, 10) m$. Each reads a speed of 10.000 m/s.
+## The measurement
 
-### What it shows
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-The tips of the seven velocities lie on a circle of radius 10 m/s: the velocities Euclid's norm reads as 10 m/s. Those the taxicab norm reads as 10 m/s lie on a diamond, those the max norm reads as 10 m/s on a square: each set is the unit circle of its norm, scaled by 10. Euclid's norm is the one the dot product gives, so the kinetic energy $½m v · v$ of a body that turns at steady speed is kept only under it (Tier 2).
+## Where the model stops
 
-### Try
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-Bend A1.26 to manhattan: the speeds read 14.14 m/s at 45° and 10 m/s on the axes, while the places stay on the circle, since distances keep Euclid's metric (A1.3). Bend it to chebyshev: 7.07 m/s at 45°.
+## Sources
 
-### Where the model stops
-
-Our universe is Euclidean at these scales (A1.26); TAXICAB_CIRCLE and TWO_NORMS_AT_ONCE run the bent worlds.
-
-### Sources
-
-The norms are the metrics of A1.26 (`simulation/bends.py`, registered with the choices euclidean, manhattan and chebyshev); the places keep A1.3's Euclidean distances. The work-energy statement is the energy passage of `docs/notes/tier_notes/tier1.md`.
+- Program source: `worlds/tier1/NORMS_AROUND_THE_CIRCLE.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

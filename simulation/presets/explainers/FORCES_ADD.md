@@ -1,43 +1,43 @@
-### The question
+## The question
 
-A 1 kg box on frictionless ice is pulled by two ropes at once, 3 N east and 4 N north. Which way does it go, and how quickly does it speed up? Nearby a 1 kg ring is pulled by the same two ropes and a third, of 5 N, pulling back toward the southwest along (−3, −4).
+How does the coupled multi-entity world `FORCES_ADD` evolve under acoustic_box, couple, elastic_solid, microphone laws in `worlds/tier2/FORCES_ADD.scene`?
 
-### The calculator's answer
+Converted to a two-way coupled elastic_solid (silicon) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event.
 
-Forces add as vectors:
+## The calculator's answer
 
-$$
-\vec F = (3, 0) N + (0, 4) N = (3, 4) N, \qquad |\vec F| = \sqrt{3² + 4²} N = 5 N
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-along the diagonal of the rectangle the two ropes make, 53.13° north of east. So $\vec a = \vec F / m = (3, 4) m/s²$, of size $5 m/s²$. From rest, $\vec v = \vec a t$ and $\vec x = ½ \vec a t²$: at 2 s the box moves at (6, 8) m/s, 10 m/s, and is at (6, 8) m, 10 m from where it started. On the ring the three forces sum to $(3, 0) + (0, 4) + (−3, −4) = (0, 0)$ N: it stays where it is.
+## In the scene
 
-::: figure run
-quantity: position
-mark: 2 | t = 2 s: box at (6, 8) m
-caption: The box's position against time, read from the run: each axis a parabola $½ a_i t²$, with $a_x = 3 m/s²$ and $a_y = 4 m/s²$. The ring, at rest, stays at $x = 6 m$, $y = 0$.
-:::
+The program declares Tier 10, step `3.5e-6 s`, and stop `when arrival`. Its active entities are Plate (elastic_solid), Duct (acoustic_box), PlateToAir (couple), MicNear (microphone), MicFar (microphone).
 
-### In the scene
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier2/FORCES_ADD.scene`.
+- At the end of the run (when arrival), the sandbox reports these live readings:
 
-A flat scene seen from above, x east and y north, stepped every 1 ms by Störmer–Verlet on the action, with no field. The Box has a mass of 1 kg. It starts at rest at (0, 0) m, with forces "east" (3, 0) N and "north" (0, 4) N. The Ring, 1 kg, at rest at (6, 0) m, with "east", "north" and "back" (−3, −4) N. Two watches ask when the box reaches x = 6 m and when it reaches y = 8 m; the scene stops at the second.
+- `t_arrival` = 0.00274997
+- `plate_energy` = 0.00226036
+- `duct_energy` = 5.72865e-07
+- `near_rms` = 0.335809
+- `far_peak` = 0.124208
 
-### Look
+## What it shows
 
-At t = 0 s, the box's net force reads (3, 4) N and its acceleration (3, 4) m/s²; the ring's net force reads (0, 0) N exactly.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-At t = 1 s, the box is at (1.5, 2) m, the calculator's, each axis within $3 × 10^{-13} m$. The box moves at (3, 4) m/s, a speed of 5 m/s. Each axis takes its own share of the force, $x_i = ½ a_i t²$, with no lag of the step.
+## Try
 
-At t = 2 s, both of the box's watches answer in the step ending at 2.001 s, two events. The window of each runs from 1.999 s to 2.001 s and holds the calculator's 2 s, so both events are validated. Over it the box is between 5.9940 and 6.0120 m east and between 7.9920 and 8.0160 m north, which holds (6, 8) m. It passes 8 m due north of the ring, which is at (6, 0) m, where it was at every step, exactly. The scene stops.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier2/FORCES_ADD.scene --out out/FORCES_ADD` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### What it shows
+## The measurement
 
-Forces are vectors and add as vectors (A2.4): two pulls at right angles act as one pull along the diagonal, Newton's parallelogram of forces. The box moves along that diagonal, each axis taking its own share of the force. Forces that close a triangle when laid head to tail sum to zero, and a body under them is in equilibrium: the first law again.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Try
+## Where the model stops
 
-Take the ring's back rope away: the ring then moves exactly as the box does, and at 2 s it is 6 m east and 8 m north of where it started, at (12, 8) m.
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-### Sources
+## Sources
 
-Newton, *Principia* (1687), Axioms, or Laws of Motion, Corollary I ("A body by two forces conjoined will describe the diagonal of a parallelogram, in the same time that it would describe the sides, by those forces apart", Motte's translation, 1729); MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws" (F = ma as a vector relationship; for a body at rest the forces along x and along y each sum to zero).
+- Program source: `worlds/tier2/FORCES_ADD.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

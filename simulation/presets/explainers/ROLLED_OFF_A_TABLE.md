@@ -1,61 +1,43 @@
-### The question
+## The question
 
-A ball rolls off a table 1.225 m high at 3 m/s; at the same moment another is let go from the table's edge. Which reaches the floor first?
+How does the coupled multi-entity world `ROLLED_OFF_A_TABLE` evolve under acoustic_box, couple, elastic_solid, microphone laws in `worlds/tier1/ROLLED_OFF_A_TABLE.scene`?
 
-### The calculator's answer
+Converted to a two-way coupled elastic_solid (concrete) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event.
 
-Both leave with no upward speed, so both fall alike:
+## The calculator's answer
 
-$$
-y = 1.225 − 4.910t²
-t = √(2 × 1.225 m / 9.820 m/s²) = 0.4995 s
-v_y = −9.820 m/s² × 0.4995 s = −4.91 m/s
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-They reach the floor together. Along, the rolled ball lands
+## In the scene
 
-$$ x = 3 m/s × 0.4995 s = 1.50 m $$
+The program declares Tier 10, step `5.0e-6 s`, and stop `when arrival`. Its active entities are Plate (elastic_solid), Duct (acoustic_box), PlateToAir (couple), MicNear (microphone), MicFar (microphone).
 
-out, the dropped one directly below the edge.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/ROLLED_OFF_A_TABLE.scene`.
+- At the end of the run (when arrival), the sandbox reports these live readings:
 
-::: figure plot
-xlabel: x, m
-ylabel: y, m
-path: rolled ball | 3*t | 1.225 - 4.910*t*t | 0 | 0.4995
-path: dropped ball | 0*t | 1.225 - 4.910*t*t | 0 | 0.4995 | 4 3
-point: at 0.25 s, one height | 0.75 | 0.918
-point: at 0.25 s, one height | 0 | 0.918
-point: at the floor, 0.4995 s | 1.50 | 0
-point: at the floor, 0.4995 s | 0 | 0
-caption: The two paths from the formulas: at 0.25 s both are 0.918 m up, and both reach the floor at 0.4995 s, the rolled ball 1.50 m out.
-:::
+- `t_arrival` = 0.00129447
+- `plate_energy` = 0.0173129
+- `duct_energy` = 7.48184e-07
+- `near_rms` = 0.520787
+- `far_peak` = 0.144046
 
-### In the scene
+## What it shows
 
-The Rolled ball and the Dropped ball start at the table's edge, $(0, 1.225) m$, at $(3, 0)$ and $(0, 0) m/s$, with the Earth's surface pull. Watches mark each at the floor. The step is 0.1 ms.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### Look
+## Try
 
-At $t = 0 s$, both leave the edge, one moving out at 3 m/s.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/ROLLED_OFF_A_TABLE.scene --out out/ROLLED_OFF_A_TABLE` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 0.25 s$, both are at the same height, falling at 2.46 m/s; the rolled ball is 0.75 m out:
+## The measurement
 
-$$ y = 1.225 m − 4.910 m/s² × (0.25 s)² = 0.918 m $$
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-At $t = 0.4995 s$, both reach the floor together, the rolled ball 1.50 m out, and the run stops.
+## Where the model stops
 
-### What it shows
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-The horizontal motion has no say in the fall: the two balls share one vertical motion at every moment, and differ only in where along they are.
+## Sources
 
-### Try
-
-Roll the ball at 6 m/s: it lands 3.00 m out, at the same 0.4995 s.
-
-### Where the model stops
-
-The ball slides off with no spin and no air (A0.14); a rolling ball's spin plays no part in its flight until air acts on it.
-
-### Sources
-
-MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (the horizontal and vertical motions of a projectile are independent).
+- Program source: `worlds/tier1/ROLLED_OFF_A_TABLE.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

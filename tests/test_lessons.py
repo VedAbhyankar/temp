@@ -592,7 +592,7 @@ def test_the_book_is_read_beside_the_lesson_and_its_preset_links_load_the_scene(
     if not viz.views.book_view.available():
         pytest.skip("QtWebEngine cannot run here")
     opened = []
-    monkeypatch.setattr(viz.book_view, "open_in_browser", opened.append)
+    monkeypatch.setattr(viz.views.book_view, "open_in_browser", opened.append)
     lessons = LessonsWindow()
     lessons.resize(1600, 980)
     lessons.show()

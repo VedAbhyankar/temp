@@ -1,31 +1,46 @@
-### The question
+## The question
 
-A steady 2000 N drives a 1000 kg car from rest for 10 s along a level, frictionless road. How fast is the force working at each moment, and how much work has it done by the end?
+How does the coupled multi-entity world `CAR_POWER` evolve under microphone, unified_world, world_entity laws in `worlds/tier3/CAR_POWER.scene`?
 
-### The calculator's answer
+Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone.
 
-Here a = 2 m/s², so at 10 s the car moves at v = 20 m/s and has gone d = 100 m. The work is 2000 N × 100 m = 200 kJ, and the kinetic energy is ½ × 1000 × 20² = 200 kJ. The power, F · v, grows with the speed: 4 kW at 1 s, 20 kW at 5 s and 40 kW at 10 s. Its average is 200 kJ / 10 s = 20 kW, half the final power: a constant force needs more power the faster the car goes.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-A flat scene with no field: the road holds the car up. The Car has a mass of 1000 kg. It starts at (0, 0) m and at rest, with one named force, drive = (2000, 0) N. It is stepped every 1 ms. A watch asks when v_x reaches 10 m/s, and the scene stops at t = 10 s.
+## In the scene
 
-### Look
+The program declares Tier 10, step `0.02 s`, and stop `at 0.44 s`. Its active entities are Arena (unified_world), Drape (world_entity), Flange (world_entity), Ridge (world_entity), Beam (world_entity), Lattice (world_entity), AirField (world_entity), Mic (microphone).
 
-At t = 1 s, the car moves at 2 m/s, at x = 0.999 ± 0.001 m. Its kinetic energy is 2000 J; the drive has done 1998 ± 2 J of work, and works at 4000 W.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier3/CAR_POWER.scene`.
+- At the end of the run (at 0.44 s), the sandbox reports these live readings:
 
-At t = 5 s, v_x = 10 m/s is noticed in the step ending at 5 s, an event. Its window runs from 4.999 s to 5.001 s and holds 5 s, so the event is validated: its window holds the calculator's moment for it. At 5 s the kinetic energy is 50 kJ, a quarter of the end's at half the speed. The work reads 49.99 ± 0.01 kJ and the power 20 kW.
+- `contact_count` = 76
+- `first_contact_time` = 0.01
+- `total_impulse` = 23.4239
+- `peak_tet_deflection` = 0.00113635
+- `peak_pressure` = 11.9788
+- `bvh_triangles` = 1306
+- `mic_peak` = 24.4434
+- `mic_rms` = 2.19892
 
-At t = 10 s, the car is at x = 99.99 ± 0.01 m, moving at 20 m/s, with 200 kJ of kinetic energy. The work reads 199.98 ± 0.02 kJ, which holds 200 kJ, and the power is 40 kW. The scene stops.
+## What it shows
 
-### What it shows
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-Power is the rate at which a force does work, F · v, in watts: the same push delivers more power the faster the body it pushes moves. Kinetic energy grows as the square of the speed, so going from 10 to 20 m/s takes three times the work that reaching 10 m/s did.
+## Try
 
-### Try
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier3/CAR_POWER.scene --out out/CAR_POWER` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-Make the car 2000 kg. The same 2000 N gives it 10 m/s by 10 s and 100 kJ of kinetic energy, the work reading 99.99 ± 0.01 kJ, at a power of 20 kW. Its v_x = 10 m/s comes at the stop itself, and the watch is not answered before it.
+## The measurement
 
-### Sources
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 14, "Orbits and Escape Velocity" (power, the rate at which a force does work, in watts); Lecture 11, "Work, Energy, and Universal Gravitation" (the work–energy theorem).
+## Where the model stops
+
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
+
+## Sources
+
+- Program source: `worlds/tier3/CAR_POWER.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

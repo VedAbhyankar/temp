@@ -1,48 +1,46 @@
-### The question
+## The question
 
-Achilles and the tortoise both run at 10 m/s, the tortoise 100 m ahead. Does Achilles ever catch it?
+How does the coupled multi-entity world `CHASE_AT_EQUAL_SPEEDS` evolve under reacting_flow laws in `worlds/tier0/CHASE_AT_EQUAL_SPEEDS.scene`?
 
-### The calculator's answer
+Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry.
 
-In metres and seconds the gap is
+## The calculator's answer
 
-$$ (100 + 10t) − 10t = 100 $$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-at every moment, so $10t = 100 + 10t$ has no root. In Zeno's terms every stage takes the same 10 s: the series has ratio 1 and no sum. The meeting time of the general chase,
+## In the scene
 
-$$ t = 100 m / (v_A − v_T) $$
+The program declares Tier 10, step `0.15 s`, and stop `at 1.05 s`. Its active entities are Primary (reacting_flow), Blast2D (reacting_flow).
 
-recedes without end as $v_T$ reaches $v_A$.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier0/CHASE_AT_EQUAL_SPEEDS.scene`.
+- At the end of the run (at 1.05 s), the sandbox reports these live readings:
 
-### In the scene
+- `detonation_speed` = 0
+- `cj_speed` = 0
+- `detonation_peak_p` = 1
+- `detonation_burn` = 0
+- `detonation_max_y` = 0
+- `blast_peak_p` = 8.79572
+- `blast_burn` = 0.963473
+- `blast_mass` = 5.21714
 
-Achilles at $x = 0$ and the Tortoise at 100 m, both at 10 m/s. A watch asks for the meeting; the run stops at 30 s. The step is 0.01 s.
+## What it shows
 
-### Look
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-::: figure run
-mark: 10 | t = 10 s: 100 m and 200 m
-caption: The two runners' positions against time, read from the run: two parallel straight lines, 100 m apart at every moment. Parallel lines have no crossing, and the watch fires no event.
-:::
+## Try
 
-At $t = 0 s$, Achilles is at $x = 0$ and the tortoise at 100 m.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier0/CHASE_AT_EQUAL_SPEEDS.scene --out out/CHASE_AT_EQUAL_SPEEDS` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 10 s$, Achilles is at 100 m, where the tortoise started, and the tortoise at 200 m.
+## The measurement
 
-At $t = 30 s$, Achilles is at 300 m and the tortoise at 400 m. The watch has fired no event.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### What it shows
+## Where the model stops
 
-Two bodies moving as one have no moment of meeting (A0.19): the gap's rate of change is zero, and the 100 m never shrinks.
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-### Try
+## Sources
 
-Set the tortoise to 9 m/s and the stop to 120 s: the meeting comes at $100/(10 − 9) = 100 s$. At 9.99 m/s it is $100/0.01 = 10 000 s$ away.
-
-### Where the model stops
-
-The two speeds are exactly equal forever (A0.13).
-
-### Sources
-
-Zeno's race, Aristotle's *Physics* VI.9; the series' sum is the calculator's, the project's own arithmetic.
+- Program source: `worlds/tier0/CHASE_AT_EQUAL_SPEEDS.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

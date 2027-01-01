@@ -195,7 +195,11 @@ class SolidView(SpaceView):
         if self._side_width():
             self._draw_side_views(painter, bounds, ink)
         self._draw_hovered(painter, ink)
-        if not self._bodies and not any(hasattr(o, "points") and o.points() for o in self.overlays):
+        if not self._bodies and self._general_solvers:
+            from viz.overlays.general_overlay import draw_general_solvers_2d
+
+            draw_general_solvers_2d(painter, main, self._general_solvers, ink)
+        elif not self._bodies and not any(hasattr(o, "points") and o.points() for o in self.overlays):
             painter.setPen(self._quiet(ink, 110))
             painter.drawText(
                 main, Qt.AlignmentFlag.AlignCenter, "No bodies: add one, or load a preset."

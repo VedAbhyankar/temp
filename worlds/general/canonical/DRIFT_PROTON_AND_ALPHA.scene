@@ -1,0 +1,26 @@
+scene "A proton and an alpha particle drift together across crossed fields"
+  description "A proton and an alpha particle start at rest 1 cm apart in 100 kV/m across 1 T. Each runs its own cycloid: the proton's turn takes 65.6 ns, the alpha's 131 ns. Both drift at E/B = 100 km/s, whatever their charge and mass."
+  view plane
+  no_evidence "an idealized pair with the scenario's own numbers: uniform fields, no radiation"
+
+tier 11a
+
+axes 2
+step 6.56e-10 s
+
+body Proton
+  charge 1.602176634e-19 C
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  mass 1.67262192595e-27 kg
+
+body Alpha
+  charge 3.204353268e-19 C
+  place (0.0 m, 0.01 m)
+  velocity (0.0 m/s, 0.0 m/s)
+  mass 6.6446573450e-27 kg
+
+electric_field Plates = (0.0 kg m/(s^3 A), 100000.0 kg m/(s^3 A))
+magnetic_field B = 1.0 T
+
+stop at 2.624e-07 s

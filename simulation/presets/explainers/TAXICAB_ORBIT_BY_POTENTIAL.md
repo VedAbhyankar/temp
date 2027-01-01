@@ -1,57 +1,42 @@
-### The question
+## The question
 
-Measure distance as a taxi drives, |Δx| + |Δy|, and let the potential energy be the fundamental thing: U = −G M m / (|Δx| + |Δy|), the force its negative gradient, F = −∇U. What does the moon do, and which laws hold?
+How does the coupled multi-entity world `TAXICAB_ORBIT_BY_POTENTIAL` evolve under general solver laws in `worlds/tier5/TAXICAB_ORBIT_BY_POTENTIAL.scene`?
 
-### The calculator's answer
+Converted to a 7-body mutually gravitating chaotic swarm (21 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.13 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch.
 
-The places of equal potential are no longer circles round the planet but diamonds, squares standing on a corner. The force −∇U is at right angles to the diamond's side, so it points along (±1, ±1) and misses the planet: from (6, 8) it pulls along (−1, −1), 8° off the line to the planet. A force off that line has a torque about the planet, so angular momentum is not kept: taxicab space looks different turned through 30°, and Noether's theorem ties angular momentum to that symmetry. But the force is still the gradient of an energy, so energy is kept: −1.43021 J, the kinetic 3.33716 J plus −G M m / 14 m = −4.76736 J, the taxicab distance from (6, 8) being 14 m. No calculator follows two pulling bodies (A5.9).
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-A flat scene, Manhattan space, gravitation in the potential formulation. A 1 kg Moon starts at (6, 8) m, 10 m from a 10¹² kg Planet at the origin, moving at (−2.06677, 1.55008) m/s: 2.58347 m/s, √(G M / 10 m), at right angles to the line between them, the speed of a circle in Euclidean space. Both bodies are free and pull each other by gravitation, stepped every 5 ms under *Velocity Verlet*. The live run stops at 16 s, two thirds of a turn of the Euclidean circle, to stay within the two minutes a preset may take (decision 6 of docs/project/plans/decisions.md): each step carries the World's estimate of its error, and the full 73 s, three turns of the Euclidean circle, takes about eight minutes. That full run was made once and saved, with its seed and the content hash of the code that made it; the Readings' Saved run page plays it, and `python tools/run_preset.py TAXICAB_ORBIT_BY_POTENTIAL --saved` prints it. Every reading below is the saved run's.
+## In the scene
 
-### Look
+The program declares Tier 5, step `0.08 s`, and stop `when escape_1`. Its active entities are general solver entities.
 
-At t = 0.005 s, after the first step the Laws table reads angular momentum *changes, as the environment allows*, from t = 0.005 s: the first step already turned it.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier5/TAXICAB_ORBIT_BY_POTENTIAL.scene`.
+- At the end of the run (when escape_1), the sandbox reports these live readings:
 
-At t = 14 to 50 s, the moon does not circle. Weaker here than in Euclidean space (the taxicab distance is the longer), the pull lets it climb to 27.0 m from the planet at about t = 33 s, a long loop with flat sides. Its angular momentum falls to 21.5 kg m²/s near the far end, reads 35.0 at t = 50 s and reaches 36.7 at about t = 50.6 s, as the pull swings either side of the line to the planet.
+- `t_escape` = 0.2
+- `orb1_speed` = None
+- `orb2_x` = None
+- `orb3_y` = None
 
-At t = 66 s, back to 10.1 m from the planet, near its start, and out again on a loop turned from the first: the orbit does not close.
+## What it shows
 
-At t = 73 s, the energy is −1.4298 ± 0.87 J: kept. The ranges have grown, to 0.94 m along and 1.7 m up on the moon's position, because the force jumps each time the moon crosses an axis, where |Δx| or |Δy| has a corner, and the World's estimate of its error grows there. A step exactly on an axis has no force at all and is refused with the reason (A5.17).
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### What it shows
+## Try
 
-A potential guarantees energy and nothing else. Angular momentum comes from the space being the same in every direction, and taxicab space is not.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier5/TAXICAB_ORBIT_BY_POTENTIAL.scene --out out/TAXICAB_ORBIT_BY_POTENTIAL` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### Try
+## The measurement
 
-Set the stop to 73 s and run it live: the saved readings again, to the last digit, in about eight minutes. Switch to *a force* before running: TAXICAB_ORBIT_BY_FORCE, where the laws trade places. Or choose *Chebyshev*, the largest component's size: the diamonds become squares on their sides.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Build it yourself
+## Where the model stops
 
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.005", SECOND))
-scene.set_integrator("velocity verlet")
-scene.set_metric("manhattan")
-scene.set_gravitation(True)
-scene.set_formulation("gravitation", "potential")
-scene.add_body(
-    "Planet",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("1e12", KILOGRAM),
-)
-scene.add_body(
-    "Moon",
-    x=Vector2(decimal("6", METRE), decimal("8", METRE)),
-    v=Vector2(decimal("-2.06677", METRE_PER_SECOND), decimal("1.55008", METRE_PER_SECOND)),
-    mass=decimal("1", KILOGRAM),
-)
-scene.stop_at_time(decimal("16", SECOND))
-```
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-### Sources
+## Sources
 
-E. Noether, "Invariante Variationsprobleme", *Nachr. Ges. Wiss. Göttingen* (1918), 235–257: each symmetry of a law of motion keeps a quantity; J. R. Taylor, *Classical Mechanics* (University Science Books, 2005), §4.2 (when a force has a potential: its curl is zero) and §7.8 (conservation laws and symmetry); E. F. Krause, *Taxicab Geometry* (Dover, 1986), ch. 1; MIT 8.01 Fall 1999 (Lewin), Lecture 14 (orbits).
+- Program source: `worlds/tier5/TAXICAB_ORBIT_BY_POTENTIAL.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

@@ -1,70 +1,46 @@
-### The question
+## The question
 
-A ball leaves the ground at 20 m/s, 45° above level. How high does it go, how far does it fly, and how long is it in the air?
+How does the coupled multi-entity world `LAUNCH_45` evolve under reacting_flow laws in `worlds/tier1/LAUNCH_45.scene`?
 
-### The calculator's answer
+Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry.
 
-It leaves at
+## The calculator's answer
 
-$$ u = (20 cos 45°, 20 sin 45°) m/s = (14.14, 14.14) m/s $$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-Along, nothing acts; up, it is a vertical throw under $g = 9.820 m/s²$:
+## In the scene
 
-$$
-x = 14.14t,   y = 14.14t − 4.910t²
-t_{top} = 14.14/9.820 s = 1.440 s
-y_{top} = 14.14²/(2 × 9.820) m = 10.18 m
-T = 2 t_{top} = 2.880 s
-R = v² sin 2θ / g = 400/9.820 m = 40.73 m
-$$
+The program declares Tier 10, step `0.15 s`, and stop `at 1.05 s`. Its active entities are Primary (reacting_flow), Blast2D (reacting_flow).
 
-landing at $(14.14, −14.14) m/s$.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/LAUNCH_45.scene`.
+- At the end of the run (at 1.05 s), the sandbox reports these live readings:
 
-::: figure plot
-xlabel: x, m
-ylabel: y, m
-path: y = x − 0.0245x² | 14.142*t | 14.142*t - 4.910*t*t | 0 | 2.880
-point: the run at 0.5, 1, 1.44, 2 s and the landing | 7.07 | 5.85
-point: the run at 0.5, 1, 1.44, 2 s and the landing | 14.14 | 9.24
-point: the run at 0.5, 1, 1.44, 2 s and the landing | 20.4 | 10.19
-point: the run at 0.5, 1, 1.44, 2 s and the landing | 28.28 | 8.65
-point: the run at 0.5, 1, 1.44, 2 s and the landing | 40.76 | 0
-caption: The parabola from the formulas, symmetric about its top at half the range, with the run's readings on it.
-:::
+- `detonation_speed` = 3.99609
+- `cj_speed` = 4.06786
+- `detonation_peak_p` = 11.1943
+- `detonation_burn` = 0.283838
+- `detonation_max_y` = 1
+- `blast_peak_p` = 17.284
+- `blast_burn` = 0.998742
+- `blast_mass` = 5.77602
 
-### In the scene
+## What it shows
 
-The Ball leaves the origin at 20 m/s and 45° with the Earth's surface pull. Watches mark the top and the landing; the run stops at the landing. The step is 1 ms.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### Look
+## Try
 
-At $t = 0.5 s$, the ball is 7.07 m along and 5.85 m up, moving at 16.9 m/s.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/LAUNCH_45.scene --out out/LAUNCH_45` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 1 s$, it is 14.14 m along and 9.24 m up, still rising at 4.32 m/s; it has moved along at 14.14 m/s throughout.
+## The measurement
 
-At $t = 1.4401 s$, it is at the top, 10.19 m up and 20.4 m along, moving sideways only.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-At $t = 2 s$, it is 28.28 m along and 8.65 m up, falling at 5.50 m/s.
+## Where the model stops
 
-At $t = 2.882 s$, the run stops at the step past the ground: the ball is 40.76 m along, falling at 14.16 m/s. The watch places the landing between 2.880 s and 2.883 s, around the calculator's 2.880 s at 40.73 m and 14.14 m/s.
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-### What it shows
+## Sources
 
-Two motions at once, each on its own axis: steady along, the thrown ball of Tier 0 up and down, neither reading the other. Eliminating $t = x/14.14$ gives their sum, a parabola symmetric about the top, which comes at half the flight time and half the range:
-
-$$
-y = 14.14 (x/14.14) − 4.910 (x/14.14)²
-  = x − 0.0245x²
-$$
-
-### Try
-
-Launch at 40 m/s: four times the range, 162.9 m, and twice the time, 5.76 s.
-
-### Where the model stops
-
-No air (A0.14): AIR_PREVIEW shows drag cutting this range to about 35 m.
-
-### Sources
-
-MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (vectors; projectile motion as two independent motions); Galileo, *Two New Sciences*, Fourth Day (the range is largest at 45°).
+- Program source: `worlds/tier1/LAUNCH_45.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

@@ -1,55 +1,43 @@
-### The question
+## The question
 
-A 6 kg bowling ball at 5 m/s strikes a 1.5 kg pin at rest. How fast does each go afterwards?
+How does the coupled multi-entity world `BOWLING` evolve under acoustic_box, couple, elastic_solid, microphone laws in `worlds/tier4/BOWLING.scene`?
 
-### The calculator's answer
+Converted to a two-way coupled elastic_solid (fused_silica) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event.
 
-For an elastic collision with the second body at rest, v₁' = (m₁ − m₂)/(m₁ + m₂) · v₁ and v₂' = 2m₁/(m₁ + m₂) · v₁. Here (6 − 1.5)/7.5 × 5 = 3 m/s for the ball and 12/7.5 × 5 = 8 m/s for the pin. Momentum: 6 × 5 = 30 kg m/s before, 6 × 3 + 1.5 × 8 = 30 kg m/s after. Kinetic energy: ½ × 6 × 25 = 75 J before, 27 + 48 = 75 J after. The ball (radius 0.11 m) and the pin (0.06 m) touch when the centres are 0.17 m apart, after the ball has rolled 0.83 m, at t = 0.166 s. The pin then covers the metre to x = 2 m in 0.125 s, by 0.291 s.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-A lane seen from above, stepped every 0.1 ms, collisions elastic. The Bowling ball, 6 kg, at (0, 0) m moving at (5, 0) m/s; the Pin, 1.5 kg, at (1, 0) m at rest. A watch asks when the pin reaches x = 2 m; the scene stops at 0.5 s.
+## In the scene
 
-### Look
+The program declares Tier 10, step `5.0e-6 s`, and stop `when arrival`. Its active entities are Plate (elastic_solid), Duct (acoustic_box), PlateToAir (couple), MicNear (microphone), MicFar (microphone).
 
-At t = 0.1661 s, the collision: (5, 0) and (0, 0) m/s before, (3, 0) and (8, 0) m/s after. Momentum 30 kg m/s and kinetic energy 75 J: kept.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier4/BOWLING.scene`.
+- At the end of the run (when arrival), the sandbox reports these live readings:
 
-At t = 0.2912 s, the pin reaches 2 m: validated.
+- `t_arrival` = 0.00261568
+- `plate_energy` = 0.00460533
+- `duct_energy` = 4.59432e-07
+- `near_rms` = 0.344812
+- `far_peak` = 0.162772
 
-At t = 0.5 s, the ball at 1.8322 m, still rolling at 3 m/s; the pin at 3.6712 m at 8 m/s.
+## What it shows
 
-### What it shows
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-A heavy body striking a light one goes on, slowed, and the light one leaves faster than the striker came: up to twice as fast, in the limit of a very heavy striker. The heavier the striker, the less it slows.
+## Try
 
-### Try
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier4/BOWLING.scene --out out/BOWLING` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-Make the pin 6 kg in the Inspector before running: equal masses, and the ball stops dead.
+## The measurement
 
-### Build it yourself
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.0001", SECOND))
-scene.set_collisions("elastic")
-scene.add_body(
-    "Bowling ball",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(decimal("5", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    mass=decimal("6", KILOGRAM),
-    radius=decimal("0.11", METRE),
-)
-pin = scene.add_body(
-    "Pin",
-    x=Vector2(decimal("1", METRE), 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("1.5", KILOGRAM),
-    radius=decimal("0.06", METRE),
-)
-scene.watch_position(pin.id, decimal("2", METRE), axis=0)
-scene.stop_at_time(decimal("0.5", SECOND))
-```
+## Where the model stops
 
-### Sources
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 15 (momentum and its conservation) and Lecture 16 (elastic and inelastic collisions).
+## Sources
+
+- Program source: `worlds/tier4/BOWLING.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

@@ -1,61 +1,46 @@
-### The question
+## The question
 
-A car accelerates from rest at 2 m/s² for 10 s, cruises at the speed it has reached for 20 s, then brakes at 4 m/s² until it stops. How far does it go, and when does it stop?
+How does the coupled multi-entity world `TRIP` evolve under reacting_flow laws in `worlds/tier0/TRIP.scene`?
 
-### The calculator's answer
+Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry.
 
-The cruising speed is $2 × 10 = 20 m/s$, and the braking takes $20/4 = 5 s$, so the car stops at $t = 35 s$. The distance is the area under the velocity graph, a trapezoid:
+## The calculator's answer
 
-$$
-x = ½ × 10 s × 20 m/s + 20 s × 20 m/s + ½ × 5 s × 20 m/s
-= 100 m + 400 m + 50 m
-= 550 m
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-::: figure run
-quantity: velocity
-mark: 10 | t = 10 s: cruising begins
-mark: 30 | t = 30 s: the brakes go on
-caption: The car's velocity against time, read from the run: a trapezoid, rising for 10 s, flat at 20 m/s for 20 s, falling to zero at 35 s. Its three pieces have the areas 100, 400 and 50 m.
-:::
+## In the scene
 
-### In the scene
+The program declares Tier 10, step `0.15 s`, and stop `at 1.05 s`. Its active entities are Primary (reacting_flow), Blast2D (reacting_flow).
 
-The Car starts at rest with 2 m/s². Scheduled changes add $−2 m/s²$ at 10 s, bringing the sum to zero, and $−4 m/s²$ at 30 s. A watch stops the run when the velocity reaches zero. The step is 0.01 s.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier0/TRIP.scene`.
+- At the end of the run (at 1.05 s), the sandbox reports these live readings:
 
-### Look
+- `detonation_speed` = 4.80312
+- `cj_speed` = 5.12077
+- `detonation_peak_p` = 13.6174
+- `detonation_burn` = 0.402507
+- `detonation_max_y` = 1
+- `blast_peak_p` = 7.512
+- `blast_burn` = 0.986384
+- `blast_mass` = 3.98057
 
-::: figure run
-mark: 10 | t = 10 s: 100 m
-mark: 20 | t = 20 s: 300 m
-mark: 30 | t = 30 s: 500 m
-caption: The car's position against time, read from the run: a parabola, a straight line of slope 20 m/s and a second parabola, joined without corners, ending at 550 m.
-:::
+## What it shows
 
-At $t = 10 s$, the car has gone 100 m and reached 20 m/s.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-At $t = 20 s$, it has gone 300 m, cruising.
+## Try
 
-At $t = 30 s$, it has gone 500 m, and the brakes go on.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier0/TRIP.scene --out out/TRIP` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 35 s$, it stops 550 m from the start, and the run stops.
+## The measurement
 
-### What it shows
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-Distance is the integral of velocity, the area under its graph, as velocity is the slope of the position graph:
+## Where the model stops
 
-$$ x(t) = ∫₀ᵗ v(s) ds,  v = dx/dt $$
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-Piecewise constant acceleration gives a velocity graph of straight pieces and a position graph of parabolas and a straight line joined without corners.
+## Sources
 
-### Try
-
-Brake at 20 s: the car stops at 25 s, 350 m on. Brake at 2 m/s²: it stops at 40 s, 600 m on.
-
-### Where the model stops
-
-The accelerations switch on and off instantly (A0.15); a real car's jerk is finite.
-
-### Sources
-
-MIT 8.01 Fall 1999 (Lewin), Lec. 2; MIT 18.01 Fall 2006 (Jerison), Lec. 1 (the derivative), with the integral as the area under a curve.
+- Program source: `worlds/tier0/TRIP.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

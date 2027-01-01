@@ -48,6 +48,7 @@ from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPen, QPoly
 from viz.chrome import theme
 from viz.focus import draw_links
 from viz.overlays.body_drawing import chip
+from viz.overlays.general_overlay import draw_general_solvers_2d
 from viz.chrome.formatting import figure_text, number, value_with_range
 from viz.overlays import watch_labels
 from viz.views.graph_view import GraphView
@@ -212,7 +213,9 @@ class PlaneView(PlaneAxes, SpaceView):
         self._draw_overlay_legend(painter, ink, scales, self.width())
         self._draw_hint(painter, ink, self._left + 12)
         self._draw_hovered(painter, ink)
-        if not self._bodies and not any(hasattr(o, "points") and o.points() for o in self.overlays):
+        if not self._bodies and self._general_solvers:
+            draw_general_solvers_2d(painter, self.rect(), self._general_solvers, ink)
+        elif not self._bodies and not any(hasattr(o, "points") and o.points() for o in self.overlays):
             painter.setPen(self._quiet(ink, 110))
             painter.drawText(
                 self.rect(), Qt.AlignmentFlag.AlignCenter, "No bodies: add one, or load a preset."

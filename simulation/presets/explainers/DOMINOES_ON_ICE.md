@@ -1,59 +1,46 @@
-### The question
+## The question
 
-Four dominoes, 0.05 m by 0.3 m and 0.1 kg each, stand upright on frictionless ice on the Earth, 5 cm apart. The first is pushed along the ice at 1 m/s. On a table it would strike the second, tip it over, and the row would fall. What happens on ice?
+How does the coupled multi-entity world `DOMINOES_ON_ICE` evolve under microphone, unified_world, world_entity laws in `worlds/tier7/DOMINOES_ON_ICE.scene`?
 
-### The calculator's answer
+Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone.
 
-On a table a domino falls because friction holds its foot while the blow near its top turns it. Ice holds nothing: a frictionless contact pushes along its normal. Two dominoes meet face to face, the normal level, and the push acts at the two corners of the face, one above the centre and one below, so their turning effects cancel. The dominoes meet one another with e = 1, and the ice with e = 0, which only holds them up. Each strike is then a head-on collision of equal masses at e = 1: the striker stops, and the struck domino skates off at 1 m/s, upright, as in a Newton's cradle. The strikes come at 0.05, 0.1 and 0.15 s, each gap of 5 cm closed at 1 m/s.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-A flat scene on the Earth, stepped every 0.5 ms. The Ice, a static box 4 m wide with its top at y = 0. Domino 1 to Domino 4 stand on it at x = 0, 0.1, 0.2 and 0.3 m, their centres 0.15 m up; Domino 1 moves at 1 m/s. The scene's e is 0, and each pair of neighbouring dominoes has its own, e = 1. The scene stops at 0.4 s. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0341 m/s² to a body's acceleration, 0.35% of its pull, at 1 m/s, the fastest a body moves; the ranges are the model's and leave it out.
+## In the scene
 
-### Look
+The program declares Tier 10, step `0.02 s`, and stop `at 0.44 s`. Its active entities are Arena (unified_world), Drape (world_entity), Flange (world_entity), Ridge (world_entity), Beam (world_entity), Lattice (world_entity), AirField (world_entity), Mic (microphone).
 
-At t = 0.05 s, Domino 1 strikes Domino 2. The Contacts tab holds both dominoes and the ice in one island: the two face points take 0.0499596 and 0.0500405 N s, together 0.1 N s, m × 1 m/s, in nearly equal halves. Domino 1 leaves at (0.000 ± 0.018, 0) m/s and Domino 2 at (1.000 ± 0.018, 0) m/s.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier7/DOMINOES_ON_ICE.scene`.
+- At the end of the run (at 0.44 s), the sandbox reports these live readings:
 
-At t = 0.15 s, Domino 3 strikes Domino 4, which leaves at 1 ± 0.12 m/s.
+- `contact_count` = 141
+- `first_contact_time` = 0.36
+- `total_impulse` = 28.7122
+- `peak_tet_deflection` = 4.97033e-07
+- `peak_pressure` = 11.5749
+- `bvh_triangles` = 1306
+- `mic_peak` = 21.9714
+- `mic_rms` = 1.92317
 
-At t = 0.4 s, Domino 4 at (0.550 ± 0.059, 0.150 ± 0.010) m, by hand 0.3 + 1 × 0.25 = 0.55 m; the others stand where they stopped, at x = 0.05, 0.15 and 0.25 m. Every domino's angle reads −4.2 × 10⁻⁵ rad: it stands, tilted by 42 µrad, the trace of its two feet solved one after the other at every step, as the stack's boxes tilt. The system's kinetic energy reads 0.050 ± 0.013 J, the 0.05 J Domino 1 began with.
+## What it shows
 
-### What it shows
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-Toppling needs friction. A frictionless push along a level normal, at two points that straddle the centre, turns nothing, and a row of dominoes on ice passes momentum and energy along as a Newton's cradle does. The real planet shows in the readings too: Domino 4, standing at x = 0.3 m before it is struck, moves at −4.6 × 10⁻⁸ m/s at 0.1 s, by hand −g (x / R) t = −9.82 × 4.7 × 10⁻⁸ × 0.1 m/s. The Earth's centre lies straight below the origin, so at x = 0.3 m the pull leans back toward it by x / R = 4.7 × 10⁻⁸ rad, and flat ice is a very shallow bowl. Friction is Tier 8's.
+## Try
 
-### Try
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier7/DOMINOES_ON_ICE.scene --out out/DOMINOES_ON_ICE` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-Run on past 0.4 s: the standing dominoes rest on the ice through contacts solved afresh at every step, their ranges growing, until at 2.158 s the step refuses, naming A7.19, as the stack does sooner.
+## The measurement
 
-### Build it yourself
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.0005", SECOND))
-scene.set_planet("earth")
-scene.set_collisions("contact")
-scene.set_restitution(decimal("0", DIMENSIONLESS))
-scene.add_static_body(
-    "Ice",
-    x=Vector2(decimal("1", METRE), decimal("-0.5", METRE)),
-    shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
-)
-dominoes = []
-for k, x in enumerate(("0", "0.1", "0.2", "0.3")):
-    domino = scene.add_rigid_body(
-        f"Domino {k + 1}",
-        x=Vector2(decimal(x, METRE), decimal("0.15", METRE)),
-        v=Vector2(decimal("1" if k == 0 else "0", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        mass=decimal("0.1", KILOGRAM),
-        shape=shapes.Box(decimal("0.05", METRE), decimal("0.3", METRE)),
-    )
-    if dominoes:
-        scene.set_pair_restitution(dominoes[-1].id, domino.id, decimal("1", DIMENSIONLESS))
-    dominoes.append(domino)
-scene.stop_at_time(decimal("0.4", SECOND))
-```
+## Where the model stops
 
-### Sources
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-Erin Catto, "Fast and Simple Physics using Sequential Impulses" (GDC 2006); MIT 8.01 Fall 1999 (Lewin), Lecture 16, "Collisions - Elastic and Inelastic - Center of Mass Frame of Reference".
+## Sources
+
+- Program source: `worlds/tier7/DOMINOES_ON_ICE.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

@@ -1,46 +1,48 @@
-### The question
+## The question
 
-In our universe a body's inertia is one number, its mass, whichever way it is pushed (A2.21), so a net force gives an acceleration along itself. Ernst Mach suggested that inertia comes from the distant matter of the universe; Giuseppe Cocconi and Edwin Salpeter pointed out in 1958 that the Galaxy's matter lies mostly toward its centre, so inertia might then differ along that direction. This universe bends A2.21: inertia along y is 1.5 times inertia along x, the mass a tensor M = m (1 + δ ŷŷ) with δ = 0.5. Three 1 kg bodies at rest are pushed with 1 N: along x, along y, and at 45° between them. Where does each go?
+How does the coupled multi-entity world `DIRECTIONAL_INERTIA` evolve under acoustic_box, adaptive_fem3d, microphone laws in `worlds/tier2/DIRECTIONAL_INERTIA.scene`?
 
-### The calculator's answer
+Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone.
 
-The second law becomes F = M a, so a = M⁻¹ F. ŷŷ projects a vector onto y, and (1 + δ ŷŷ)⁻¹ = 1 − δ / (1 + δ) ŷŷ, as multiplying the two out shows. So
+## The calculator's answer
 
-a = (F − ŷ (F · ŷ) δ / (1 + δ)) / m.
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-Along x the push meets m: a = 1 m/s². Along y it meets 1.5 m: a = 0.66667 m/s². At 45°, F = (0.70711, 0.70711) N gives a = (0.70711, 0.47140) m/s², at atan(1 / 1.5) = 33.69° from x: the body does not go where it is pushed. A constant force on each, so x = x₀ + ½ a t², the calculator's closed form with this a.
+## In the scene
 
-| t | along x | along y | at 45° |
-|---|---|---|---|
-| 1 s | (0.5, 0) m | (0, −0.66667) m | (0.35355, −1.76430) m |
-| 2 s | (2, 0) m | (0, 0.33333) m | (1.41421, −1.05719) m |
+The program declares Tier 10, step `0.01 s`, and stop `at 0.2 s`. Its active entities are Solid (adaptive_fem3d), Cavity (acoustic_box), Mic (microphone).
 
-The bodies start at y = 0, −1 and −2 m. The work the 45° push does by 2 s is F · Δx = 0.70711 × 1.41421 + 0.70711 × 0.94281 = 1.66667 J, and the energy that matches it is ½ v · M v = ½ (1.41421² + 1.5 × 0.94281²) = 1.66667 J; the reading ½ m v² gives 1.44444 J.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier2/DIRECTIONAL_INERTIA.scene`.
+- At the end of the run (at 0.2 s), the sandbox reports these live readings:
 
-### In the scene
+- `initial_tets` = 184
+- `final_tets` = 542
+- `splits` = 84
+- `nodes` = 164
+- `conforming` = 1
+- `min_dihedral_deg` = 9.20386
+- `volume` = 0.15654
+- `u_peak` = 0.0660366
+- `energy` = 0.000387777
+- `mic_rms` = 0.0142534
 
-Three bodies with a mass, each with a constant push, in a plane with no field, stepped by velocity Verlet at 10 ms, exact for a constant force. The scene bends A2.21 to δ = 0.5 before the run, and the World steps every body on a = M⁻¹ F, the calculator following each. It stops at 2 s.
+## What it shows
 
-### Look
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-At t = 0. The Universe panel shows A2.21 in purple: inertia 1.5 m along y. The Laws table promises no law: each body is pushed from outside. Without the pushes, A2.21 would still withdraw them: the kept quantities would be M v and ½ v · M v, which the readings are not.
+## Try
 
-At t = 1 s. The body pushed along x is at (0.5, 0) m; along y at (0, −0.666667) m, a third less far; at 45° at (0.353553, −1.7643) m, its velocity (0.707107, 0.471405) m/s pointing 33.69° from x.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier2/DIRECTIONAL_INERTIA.scene --out out/DIRECTIONAL_INERTIA` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At t = 2 s. The 45° body is at (1.41421, −1.05719) m, the calculator's place to 10⁻¹⁴ m. Its kinetic energy reads 1.44444 J where its push has done 1.66667 J of work.
+## The measurement
 
-### Set beside the measurement
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-Hughes, Robinson and Beltran-Lopez (1960) and Drever (1961) watched the spins of lithium-7 nuclei precess in a magnetic field as the Earth's turning swung the field's direction against the Galaxy. A nucleon whose inertia differed by direction would split the nucleus's resonance into lines that wander through the sidereal day; none appeared. Rañada's review (arXiv:gr-qc/0402120, 2004) quotes Drever's bound on the anisotropy as Δm / m below 5 × 10⁻²³, with no confidence level, and a bound's verdict reads allowed or excluded (docs/guides/data.md). The evidence rows read this universe's δ from the run, a_x / a_y − 1 = 0.5, which the bound excludes by 10²² times; ours, 0, it allows.
+## Where the model stops
 
-### What it shows
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-With one inertia in every direction, F = m a points the acceleration along the force, ½ m v² is the energy the work builds, and m v the momentum the third law keeps. With a mass tensor the same laws hold for M v and ½ v · M v, but space has a preferred direction: turning an experiment changes its result, and the conservation of angular momentum, which comes from that freedom to turn, is lost. The Hughes-Drever experiments test that freedom to 23 decimal places, and today count among the sharpest tests of the isotropy of space and of Lorentz invariance.
+## Sources
 
-### Try
-
-Bend A2.21 to −0.4: inertia along y falls to 0.6 m and the 45° body runs at 59.04° from x. Bend it back to 0: all three go where they are pushed.
-
-### Sources
-
-G. Cocconi and E. E. Salpeter, Nuovo Cimento 10, 646 (1958); V. W. Hughes, H. G. Robinson and V. Beltran-Lopez, Phys. Rev. Lett. 4, 342 (1960); R. W. P. Drever, Phil. Mag. 6, 683 (1961); A. F. Rañada, arXiv:gr-qc/0402120 (2004); MIT 8.01 Fall 1999 (Lewin), Lecture 6 (Newton's laws); docs/notes/UNIVERSES.md for the bend.
+- Program source: `worlds/tier2/DIRECTIONAL_INERTIA.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

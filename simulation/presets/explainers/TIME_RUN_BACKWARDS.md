@@ -1,63 +1,46 @@
-### The question
+## The question
 
-The equations of kinematics hold for a negative time step as for a positive one:
+How does the coupled multi-entity world `TIME_RUN_BACKWARDS` evolve under acoustic_box, couple, fluid_box, microphone laws in `worlds/tier0/TIME_RUN_BACKWARDS.scene`?
 
-$$ x(t + h) = x + vh + ½ah² $$
+Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone.
 
-for every real $h$. Does the Euler step, run backward, return a thrown ball to where it began? This world bends A0.17 ("time steps forward") to a universe whose step is negative, and runs a throw back from its end.
+## The calculator's answer
 
-### The calculator's answer
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-Our universe's forward run throws a ball up at 20 m/s and steps it 2000 times by 1 ms, ending at $x = 20.3694 m$, $v = 0.3596 m/s$; the exact motion is at 20.3596 m at 2 s, so Euler overshot by
+## In the scene
 
-$$ ½gTh = ½ × 9.820 m/s² × 2 s × 0.001 s = 0.0098 m $$
+The program declares Tier 10, step `0.005 s`, and stop `at 0.04 s`. Its active entities are Cavity (fluid_box), Chamber (acoustic_box), FlowToSound (couple), Listener (microphone).
 
-Stepping back 2000 times by $−1 ms$, Euler errs by the same amount in the same direction again:
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier0/TIME_RUN_BACKWARDS.scene`.
+- At the end of the run (at 0.04 s), the sandbox reports these live readings:
 
-$$ x_{back} = 0.0098 m + 0.0098 m = gTh = 0.0196 m $$
+- `max_nu_t` = 0.00221635
+- `wall_shear` = 0
+- `flow_peak_pressure` = 6.16101
+- `flow_energy` = 1.94026
+- `flow_div` = 3.78934
+- `acoustic_energy` = 6.24165e-13
+- `mic_peak` = 0.300696
+- `mic_rms` = 0.0400443
 
-missing the ground by twice one leg's error. The velocity comes back to exactly 20 m/s, since the acceleration is constant.
+## What it shows
 
-### In the scene
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-One axis with A0.17 bent backward and a step of $−1 ms$. The Ball starts at the forward run's end, 20.3694 m and 0.3596 m/s, with the Earth's surface pull. The run stops at $t = −2 s$.
+## Try
 
-### Look
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier0/TIME_RUN_BACKWARDS.scene --out out/TIME_RUN_BACKWARDS` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-::: figure run
-calculator: yes
-mark: -1 | t = −1 s: 15.10 m
-caption: The ball's height against time, read from the backward run (solid), from $t = 0$ back to $−2 s$, beside the calculator's motion (dashed). The two parabolas end 0.0098 m apart at $−2 s$.
-:::
+## The measurement
 
-At $t = 0 s$, the ball is at 20.37 m, moving up at 0.36 m/s, near its top.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-At $t = −1 s$, it is back at 15.10 m, moving at 10.18 m/s, a second earlier along the throw.
+## Where the model stops
 
-At $t = −2 s$, the run stops with the ball at 0.0196 m and 20 m/s. The calculator's backward motion ends at 0.0098 m: the loop in the phase portrait fails to close by 2 cm.
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-::: figure plot
-xlabel: velocity, m/s
-ylabel: height, m
-curve: the exact throw, x = (20² − v²)/(2g) | (400 - x*x)/(2*9.820) | 0 | 20
-point: the backward run | 0.3596 | 20.3694
-point: the backward run | 10.18 | 15.10
-point: the backward run | 20 | 0.0196
-caption: The phase portrait: height against velocity. The exact throw is one parabola from $(20 m/s, 0)$ to the top; the backward run starts on the forward run's end and comes back to 20 m/s at 0.0196 m, above the parabola's foot: the loop does not close.
-:::
+## Sources
 
-### What it shows
-
-The equations are reversible; forward Euler is not. It takes the slope at the start of each step, which run backward is the other end of the forward step, so the errors of the two legs add. A method that is its own reverse, velocity Verlet (Tier 5), retraces the throw.
-
-### Try
-
-Halve the step to $−0.5 ms$: the return misses by 0.0098 m, half as much. Unbend A0.17: a negative step is refused, "time only steps forward".
-
-### Where the model stops
-
-An alternate universe (A0.17 bent); the reversibility of mechanics belongs to the equations, and Tier 12 asks why the world's processes still run one way.
-
-### Sources
-
-Newton, *Principia* Corollary to the Laws (the equations hold for time reversed is the later reading, Tier 5's time-reversal); forward Euler and its declared error, `docs/notes/tier_notes/tier0.md`; this bend, entry 38.
+- Program source: `worlds/tier0/TIME_RUN_BACKWARDS.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

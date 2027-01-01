@@ -1,58 +1,46 @@
-### The question
+## The question
 
-Two balls of a Newton's cradle swing in together at 1 m/s and strike three at rest. Two balls leave the far end at 1 m/s. Why two? One ball at 2 m/s would carry the same 0.2 kg m/s of momentum. So would four at 0.5 m/s.
+How does the coupled multi-entity world `CRADLE_TWO_IN_TWO_OUT` evolve under microphone, unified_world, world_entity laws in `worlds/tier4/CRADLE_TWO_IN_TWO_OUT.scene`?
 
-### The calculator's answer
+Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown sculpted_ridge, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone.
 
-Momentum alone leaves the answer open; momentum and kinetic energy together close it. The five balls are equal, 0.1 kg each. Before the blow they carry p = 2 × 0.1 × 1 = 0.2 kg m/s and K = 2 × ½ × 0.1 × 1² = 0.1 J. If n balls leave together at a speed u, momentum asks n × 0.1 × u = 0.2, so u = 2/n m/s, and their kinetic energy is n × ½ × 0.1 × (2/n)² = 0.2/n J. Only n = 2 gives 0.1 J: one ball at 2 m/s would carry 0.2 J, twice what came in, and four at 0.5 m/s only 0.05 J. In a row of separate elastic collisions between equal balls each pair exchanges velocities, and the two incoming velocities are handed down the row one after the other.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-A flat scene with elastic collisions, stepped every 0.1 ms. Five balls of 0.1 kg and radius 12.5 mm lie along the x axis: Ball 1 at −0.126 m and Ball 2 at −0.1 m, both moving at 1 m/s, a millimetre apart; Ball 3, Ball 4 and Ball 5 at rest at 0, 0.026 and 0.052 m, a millimetre apart. The scene watches Balls 4 and 5 reach x = 0.2 m and stops at 0.3 s.
+## In the scene
 
-### Look
+The program declares Tier 10, step `0.02 s`, and stop `at 0.44 s`. Its active entities are Arena (unified_world), Drape (world_entity), Ridge (world_entity), Flange (world_entity), Beam (world_entity), Lattice (world_entity), AirField (world_entity), Mic (microphone).
 
-At t = 0.075 s, Ball 2 strikes Ball 3, 75 mm away when the run began: they exchange velocities, Ball 2 stopping and Ball 3 moving at 1 m/s. The Collisions tab lists the collision, momentum and kinetic energy kept.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier4/CRADLE_TWO_IN_TWO_OUT.scene`.
+- At the end of the run (at 0.44 s), the sandbox reports these live readings:
 
-At t = 0.0781 s, six collisions in 3 ms pass the two velocities down the row: 2 with 3 at 0.075 s, 1 with 2 and 3 with 4 at 0.076 s, 2 with 3 at 0.077 s, 4 with 5 at 0.0771 s, 3 with 4 at 0.0781 s. Each is an exchange between equal balls, and each keeps momentum and kinetic energy.
+- `contact_count` = 134
+- `first_contact_time` = 0.01
+- `total_impulse` = 29.9913
+- `peak_tet_deflection` = 0.000957417
+- `peak_pressure` = 2.67677
+- `bvh_triangles` = 1306
+- `mic_peak` = 5.46287
+- `mic_rms` = 1.28636
 
-At t = 0.2251 s, Ball 5 reaches x = 0.2 m, the window 0.2250 to 0.2252 s holding the calculator's moment, validated. Ball 4 follows it at 0.251 s, validated too.
+## What it shows
 
-At t = 0.3 s, Balls 1, 2 and 3 are at rest within 2 × 10⁻¹⁴ m/s; Balls 4 and 5 move at (1, 0) m/s, with ranges under 2 × 10⁻¹⁴ m/s. The system line reads the momentum (0.2, 0) kg m/s, kept, and the kinetic energy 0.1 J, kept.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### What it shows
+## Try
 
-Momentum fixes how much motion leaves the row, and kinetic energy fixes how it is shared: two balls at the speed that came in. A row of equal balls hands each velocity on by exchange, so the number of balls that leave equals the number that came in. A real cradle's steel balls touch and are springy; the blow then runs down the row as a wave, and the outcome drifts slightly from this one (Tier 9).
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier4/CRADLE_TWO_IN_TWO_OUT.scene --out out/CRADLE_TWO_IN_TWO_OUT` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### Try
+## The measurement
 
-Set Ball 2's velocity to (0, 0) m/s before the run, so that one ball comes in alone: one ball leaves, Ball 5, at 1 m/s, and Balls 1 to 4 end at rest, the momentum 0.1 kg m/s kept.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Build it yourself
+## Where the model stops
 
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.0001", SECOND))
-scene.set_collisions("elastic")
-for name, along, speed in (
-    ("Ball 1", "-0.126", "1"),
-    ("Ball 2", "-0.1", "1"),
-    ("Ball 3", "0", "0"),
-    ("Ball 4", "0.026", "0"),
-    ("Ball 5", "0.052", "0"),
-):
-    ball = scene.add_body(
-        name,
-        x=Vector2(decimal(along, METRE), 0.0 * METRE),
-        v=Vector2(decimal(speed, METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        mass=decimal("0.1", KILOGRAM),
-        radius=decimal("0.0125", METRE),
-    )
-    if name in ("Ball 4", "Ball 5"):
-        scene.watch_position(ball.id, decimal("0.2", METRE), axis=0)
-scene.stop_at_time(decimal("0.3", SECOND))
-```
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-### Sources
+## Sources
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 16 (elastic and inelastic collisions); F. Herrmann and P. Schmälzle, "Simple explanation of a well-known collision experiment", *Am. J. Phys.* 49(8), 761–764 (1981) (why the number of balls out equals the number in, and when it does not).
+- Program source: `worlds/tier4/CRADLE_TWO_IN_TWO_OUT.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

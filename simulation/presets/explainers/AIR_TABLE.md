@@ -1,51 +1,46 @@
-### The question
+## The question
 
-Four pucks of different masses slide on an air table and collide with one another. Does anything stay the same through all the collisions?
+How does the coupled multi-entity world `AIR_TABLE` evolve under microphone, unified_world, world_entity laws in `worlds/tier4/AIR_TABLE.scene`?
 
-### The calculator's answer
+Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone.
 
-With no force from outside, the total momentum never changes. At the start it is 0.2 × (1, 0.5) + 0.1 × (−1, 0.5) + 0.1 × (1, 1) + 0.3 × (0, 0) = (0.2, 0.25) kg m/s. In elastic collisions the total kinetic energy is kept too: ½ × 0.2 × 1.25 + ½ × 0.1 × 1.25 + ½ × 0.1 × 2 = 0.2875 J. Which pucks meet, and when, has no simple closed form; the scene finds each meeting as it steps.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-An air table seen from above, stepped every 0.1 ms, collisions elastic. Puck A, 0.2 kg, at (0.5, 0.1) m moving at (1, 0.5) m/s; Puck B, 0.1 kg, at (1, −0.2) m at (−1, 0.5) m/s; Puck C, 0.1 kg, at (0.6, −0.2) m at (1, 1) m/s; Puck D, 0.3 kg, at (1.1, 0.2) m at rest. All have radius 0.05 m. The scene stops at 2 s.
+## In the scene
 
-### Look
+The program declares Tier 10, step `0.02 s`, and stop `at 0.44 s`. Its active entities are Arena (unified_world), Drape (world_entity), Flange (world_entity), Ridge (world_entity), Beam (world_entity), Lattice (world_entity), AirField (world_entity), Mic (microphone).
 
-At t = 0.1765 s, B and C collide. t = 0.3218. A and C. *t = 0.3986.* C strikes D, which starts to move at (0.610, −0.192) m/s. t = 0.4846. A and C again. Each row in the Collisions tab keeps its pair's momentum and kinetic energy.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier4/AIR_TABLE.scene`.
+- At the end of the run (at 0.44 s), the sandbox reports these live readings:
 
-At t = 2 s, the system's momentum reads (0.2, 0.25) kg m/s, kept, its range about 3 × 10⁻¹¹ kg m/s after four collisions.
+- `contact_count` = 91
+- `first_contact_time` = 0.01
+- `total_impulse` = 31.2161
+- `peak_tet_deflection` = 0.000538432
+- `peak_pressure` = 13.3663
+- `bvh_triangles` = 1306
+- `mic_peak` = 29.8549
+- `mic_rms` = 2.79914
 
-### What it shows
+## What it shows
 
-Conservation of momentum is a statement about the whole isolated system, whatever happens inside it: every collision moves momentum between two pucks and none is lost or made. Puck C, struck three times, ends far from where a single puck would have gone.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### Try
+## Try
 
-Choose *Collide and stick* before running: the pucks clump, the kinetic energy falls at each collision, and the total momentum is still (0.2, 0.25) kg m/s.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier4/AIR_TABLE.scene --out out/AIR_TABLE` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### Build it yourself
+## The measurement
 
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.0001", SECOND))
-scene.set_collisions("elastic")
-for name, mass, x, y, vx, vy in (
-    ("Puck A", "0.2", "0.5", "0.1", "1", "0.5"),
-    ("Puck B", "0.1", "1", "-0.2", "-1", "0.5"),
-    ("Puck C", "0.1", "0.6", "-0.2", "1", "1"),
-    ("Puck D", "0.3", "1.1", "0.2", "0", "0"),
-):
-    scene.add_body(
-        name,
-        x=Vector2(decimal(x, METRE), decimal(y, METRE)),
-        v=Vector2(decimal(vx, METRE_PER_SECOND), decimal(vy, METRE_PER_SECOND)),
-        mass=decimal(mass, KILOGRAM),
-        radius=decimal("0.05", METRE),
-    )
-scene.stop_at_time(decimal("2", SECOND))
-```
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Sources
+## Where the model stops
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 15 (momentum and its conservation) and Lecture 16 (elastic and inelastic collisions).
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
+
+## Sources
+
+- Program source: `worlds/tier4/AIR_TABLE.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

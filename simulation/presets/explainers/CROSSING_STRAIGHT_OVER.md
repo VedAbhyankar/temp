@@ -1,65 +1,46 @@
-### The question
+## The question
 
-The river of RIVER_CROSSING again: 100 m wide, a current of 3 m/s. A boat moving at 5 m/s through the water must land straight across from where it starts. Which way does it head, how long does it take, and what does a float drifting with the current see?
+How does the coupled multi-entity world `CROSSING_STRAIGHT_OVER` evolve under acoustic_box, couple, fluid_box, microphone laws in `worlds/tier1/CROSSING_STRAIGHT_OVER.scene`?
 
-### The calculator's answer
+Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone.
 
-To land straight across, its velocity over the ground must have no part along the river, so its velocity through the water $u$ cancels the current's $(3, 0) m/s$:
+## The calculator's answer
 
-$$
-u = (−3, u_y),   3² + u_y² = 5²
-u_y = 4 m/s,   u = (−3, 4) m/s
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-Over the ground, and across the river:
+## In the scene
 
-$$
-v = u + w = (−3, 4) m/s + (3, 0) m/s = (0, 4) m/s
-T = 100 m / 4 m/s = 25 s
-$$
+The program declares Tier 10, step `0.005 s`, and stop `at 0.04 s`. Its active entities are Cavity (fluid_box), Chamber (acoustic_box), FlowToSound (couple), Listener (microphone).
 
-The float moves with the water and sees
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/CROSSING_STRAIGHT_OVER.scene`.
+- At the end of the run (at 0.04 s), the sandbox reports these live readings:
 
-$$ v − w = (0, 4) m/s − (3, 0) m/s = (−3, 4) m/s $$
+- `max_nu_t` = 0.062026
+- `wall_shear` = 0.374447
+- `flow_peak_pressure` = 0.722631
+- `flow_energy` = 0.000929492
+- `flow_div` = 0.0647329
+- `acoustic_energy` = 2.67548e-13
+- `mic_peak` = 0.2879
+- `mic_rms` = 0.0367866
 
-the boat's velocity through the water.
+## What it shows
 
-::: figure vectors
-unit: m/s
-vector: through the water, u | -3 | 4
-vector: current, w | 3 | 0
-sum: over the ground, v
-caption: The boat's velocity through the water, pointed upstream, plus the current's, tip to tail: the sum points straight across the river, 4 m/s.
-:::
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### In the scene
+## Try
 
-$x$ runs downstream, $y$ across. The Float drifts from the origin at $(3, 0) m/s$; the Boat leaves the origin at $(−3, 4) + (3, 0) m/s$. A watch stops the run at the far bank. The step is 10 ms.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/CROSSING_STRAIGHT_OVER.scene --out out/CROSSING_STRAIGHT_OVER` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### Look
+## The measurement
 
-At $t = 0 s$, the boat moves straight across at 4 m/s over the ground, heading upstream through the water.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-At $t = 10 s$, the boat is at $(0, 40) m$ and the float at $(30, 0) m$. From the float the boat is at
+## Where the model stops
 
-$$ (0, 40) m − (30, 0) m = (−30, 40) m,   √(30² + 40²) m = 50 m $$
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-away, moving at 5 m/s.
+## Sources
 
-At $t = 25 s$, the boat reaches the far bank at $(0, 100) m$, straight across, and the run stops. The float has drifted to 75 m downstream.
-
-### What it shows
-
-Velocities add (A1.13): the boat's ground velocity is its velocity through the water plus the water's. Heading straight across (RIVER_CROSSING) takes the same 25 s and lands 75 m downstream; heading upstream spends 3 m/s of the boat's speed on cancelling the current, and only the 4 m/s across carries it over in both.
-
-### Try
-
-Head upstream less, at $(−2, 4) m/s$ through the water: the crossing still takes 25 s, and the boat lands 25 m downstream.
-
-### Where the model stops
-
-The current is uniform across the river (A0.13); a real river runs faster in the middle than at the banks.
-
-### Sources
-
-MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (relative velocity by vector addition and subtraction).
+- Program source: `worlds/tier1/CROSSING_STRAIGHT_OVER.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

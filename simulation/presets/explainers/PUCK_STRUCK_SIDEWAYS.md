@@ -1,50 +1,43 @@
-### The question
+## The question
 
-A 0.17 kg puck slides at 10 m/s. A stick strikes it sideways with 340 N for 5 ms. Which way does it go?
+How does the coupled multi-entity world `PUCK_STRUCK_SIDEWAYS` evolve under acoustic_box, couple, elastic_solid, microphone laws in `worlds/tier4/PUCK_STRUCK_SIDEWAYS.scene`?
 
-### The calculator's answer
+Converted to a two-way coupled elastic_solid (titanium) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event.
 
-The impulse is (0, 340 × 0.005) = (0, 1.7) N s, all sideways. The puck's momentum, (1.7, 0) kg m/s, becomes (1.7, 1.7) kg m/s, and its velocity (10, 10) m/s: 14.1 m/s at 45°. The forward motion is untouched. During the strike, a_y = 340/0.17 = 2000 m/s², so v_y passes 5 m/s halfway through it, at t = 0.1025 s.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-Ice seen from above, stepped every 0.1 ms. The Puck, 0.17 kg, at (0, 0) m moving at (10, 0) m/s. A force "stick" of (0, 340) N begins at 0.1 s and ends at 0.105 s. A watch asks when v_y reaches 5 m/s. The scene stops at 0.3 s.
+## In the scene
 
-### Look
+The program declares Tier 10, step `5.0e-6 s`, and stop `when arrival`. Its active entities are Plate (elastic_solid), Duct (acoustic_box), PlateToAir (couple), MicNear (microphone), MicFar (microphone).
 
-At t = 0.1 s, the stick strikes. t = 0.1025. v_y = 5 m/s: validated.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier4/PUCK_STRUCK_SIDEWAYS.scene`.
+- At the end of the run (when arrival), the sandbox reports these live readings:
 
-At t = 0.105 s, the strike is over: velocity (10, 10) m/s, momentum (1.7, 1.7) kg m/s. In 5 ms the puck moved only 2.5 cm sideways.
+- `t_arrival` = 0.00262371
+- `plate_energy` = 0.00245415
+- `duct_energy` = 4.60917e-07
+- `near_rms` = 0.326524
+- `far_peak` = 0.172679
 
-At t = 0.3 s, the puck at (3, 1.9745) m, against the calculator's 1.975 m.
+## What it shows
 
-### What it shows
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-An impulse changes momentum in its own direction only. A short, hard blow and a long, gentle push of the same impulse give the same final velocity; the blow does it before the puck has moved.
+## Try
 
-### Try
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier4/PUCK_STRUCK_SIDEWAYS.scene --out out/PUCK_STRUCK_SIDEWAYS` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-Make the stick's force (0, −340) N: the puck leaves at 45° the other way.
+## The measurement
 
-### Build it yourself
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.0001", SECOND))
-puck = scene.add_body(
-    "Puck",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(decimal("10", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    mass=decimal("0.17", KILOGRAM),
-)
-scene.schedule_force(
-    puck.id, decimal("0.1", SECOND), "stick", Vector2(0.0 * NEWTON, decimal("340", NEWTON))
-)
-scene.schedule_force(puck.id, decimal("0.105", SECOND), "stick", None)
-scene.watch_velocity(puck.id, decimal("5", METRE_PER_SECOND), axis=1)
-scene.stop_at_time(decimal("0.3", SECOND))
-```
+## Where the model stops
 
-### Sources
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 17 (impulse) and Lecture 15 (momentum and its conservation).
+## Sources
+
+- Program source: `worlds/tier4/PUCK_STRUCK_SIDEWAYS.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

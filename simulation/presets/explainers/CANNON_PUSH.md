@@ -1,41 +1,48 @@
-### The question
+## The question
 
-Tier 1 launched a ball by giving it 20 m/s at 45° at the start. A cannon does it by pushing. Push a 5 kg cannonball, at rest, along a barrel at 45° for one step of 1 ms, then leave it to its weight. How hard must the cannon push, and does the ball then fly as Tier 1's launched ball does?
+How does the coupled multi-entity world `CANNON_PUSH` evolve under acoustic_box, adaptive_fem3d, microphone laws in `worlds/tier2/CANNON_PUSH.scene`?
 
-### The calculator's answer
+Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone.
 
-To give 20 m/s in $Δt = 0.001 s$ the push must be
+## The calculator's answer
 
-$$
-F = \frac{m Δv}{Δt} = \frac{5 kg × 20 m/s}{0.001 s} = 100\,000 N
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-along the barrel, (70 710.678, 70 710.678) N. The weight in the Earth's real pull, 5 × 9.82022 = 49.1011 N at the ground, acts during the push too, so for that millisecond the net force is (70 710.678, 70 661.577) N and a = (14 142.136, 14 132.315) m/s². After it the ball moves at (14.1421, 14.1323) m/s: exactly the velocity a ball launched at 20 m/s has after falling for 1 ms. From then on both fall, so their velocities keep together, and both are at the top at t = 1.44010 s, 14.1421/9.82022 s after the launch. But during the push the ball, starting from rest, averaged 10 m/s and moved $½ × 20 m/s × 0.001 s = 1 cm$ up the barrel, while the launched ball moved 2 cm. So the cannonball flies the launched ball's path 1 cm behind it along the barrel: its top is (20.359, 10.176) m, 7 mm lower than the launched ball's 10.183 m, and it lands at t = 2.87971 s, 40.718 m away, 1.4 cm short of the launched ball's 40.732 m and half a millisecond earlier.
+## In the scene
 
-### In the scene
+The program declares Tier 10, step `0.01 s`, and stop `at 0.2 s`. Its active entities are Solid (adaptive_fem3d), Cavity (acoustic_box), Mic (microphone).
 
-A flat scene, x along and y up, stepped every 1 ms, standing on the Earth: its real pull, $GM/r²$ toward its centre below the origin, 9.82022 m/s² at the ground. The Launched ball is Tier 1's: a body without a mass, whose acceleration is given directly. It starts at (0, 0) m and is given `polar(20 m/s, 45°)` and, as its acceleration, the Earth's pull where it starts (`field_at` the origin), (0, −9.82022) m/s². The pull does not act on it, since it has no mass to pull (A2.14); its acceleration is given, and stays that of the ground. The Launched ball, without a mass, steps by Tier 1's forward Euler; the Cannonball has a mass of 5 kg and steps by Störmer–Verlet on the action. It starts at rest at (0, 0) m with a force "cannon" of `polar(100 000 N, 45°)`, scheduled to end at 0.001 s, the end of the first step. Three watches ask when the cannonball's v_y reaches 0, when it reaches y = 0, and when the launched ball does; the scene stops at the last. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0368 m/s² to a body's acceleration, 0.38% of its pull, at 20 m/s, the fastest a body moves; the ranges are the model's and leave it out.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier2/CANNON_PUSH.scene`.
+- At the end of the run (at 0.2 s), the sandbox reports these live readings:
 
-### Look
+- `initial_tets` = 184
+- `final_tets` = 526
+- `splits` = 80
+- `nodes` = 160
+- `conforming` = 1
+- `min_dihedral_deg` = 8.6201
+- `volume` = 0.338191
+- `u_peak` = 0.0781384
+- `energy` = 0.000479525
+- `mic_rms` = 0.181198
 
-At t = 0 s, the cannonball's net force is the cannon's push plus its weight, (70 710.7, 70 661.6) N, and its acceleration (14 142.1, 14 132.3) m/s². The launched ball has no forces and no weight: it has no mass.
+## What it shows
 
-At t = 0.001 s, the push is over. The schedule has ended it, and the forces gathered for the step were cleared after it (A2.5): from now on only the weight is applied. The cannonball moves at (14.1421, 14.1323) m/s, the launched ball's velocity to every digit shown. It is at (0.00707107, 0.00706616) m, the calculator's 1 cm up the barrel: the action's step moves it through the step at the mean of its velocities at the step's two ends, $½ a dt²$, where forward Euler left it at the origin. The launched ball is at (0.0141421, 0.0141421) m, twice as far, 2 cm up the barrel; its range, 4.9 × 10⁻⁶ m, is Tier 1's Euler error, while the cannonball's is rounding, 5 × 10⁻¹⁴ m.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-At t = 1.4405 s, the cannonball's top is noticed, an event. Its window runs from 1.4400 s to 1.4410 s and holds the calculator's 1.44010 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 20.3576 and 20.3717 m along and at 10.1760 m up, which holds (20.3591, 10.1760) m. Both balls move at 14.1421 m/s along; the cannonball falls at 0.008776 m/s at the window's end, the launched ball at 0.008806 m/s. The real pull, 10 m up, is weaker than the ground's by 3 × 10⁻⁵ m/s², and the launched ball, given the ground's pull, has gained 3 × 10⁻⁵ m/s more speed downward.
+## Try
 
-At t = 2.8795 s, the cannonball's landing is noticed. The window, 2.8790 s to 2.8800 s, holds 2.87971 s: validated. Over it the ball is between 40.7081 and 40.7222 m along, which holds 40.7181 m.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier2/CANNON_PUSH.scene --out out/CANNON_PUSH` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At t = 2.881 s, the launched ball lands. Its window, 2.880 s to 2.883 s, holds 2.88021 s: validated, between 40.7294 and 40.7718 m along, which holds 40.7323 m. Both move at 14.1421 and 14.1420 m/s along: 40 m along, the real pull leans back toward the Earth's centre by $x/R$ of itself, 6 × 10⁻⁵ m/s², and has slowed the cannonball along by 9 × 10⁻⁵ m/s. The scene stops.
+## The measurement
 
-### What it shows
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-A force acting for a time changes a velocity, by $FΔt/m$, and the spec's accumulate-and-clear pattern does it: the cannon's push and the weight are gathered for one step, act through it, and are cleared, and after that the motion is Tier 1's. What a push cannot do is give its velocity instantly: the ball speeds up through the push and trails a ball that had its speed from the start by $½ v Δt$, 1 cm here. The shorter the push, the smaller the gap. Beside it, the launched ball's given acceleration, the ground's pull held fixed, is Tier 1's uniform stand-in for the Earth's pull: over this 10 m high, 40 m long flight it parts from the real pull by a tenth of a millimetre.
+## Where the model stops
 
-### Try
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-Spread the same push over 10 ms: a force of 10 000 N, its end scheduled at 0.01 s. The ball still leaves at 20 m/s and still tops out at 1.44010 s, but it now trails by ½ × 20 × 0.01 = 10 cm: its top is (20.295, 10.112) m, and it lands at 2.87520 s, 40.591 m away.
+## Sources
 
-### Sources
-
-The spec's third Tier 2 scenario; Newton, *Principia* (1687), Law II ("The alteration of motion is ever proportional to the motive force impress'd", Motte's translation, 1729); Shiffman, *The Nature of Code*, Chapter 2, "Forces" ("Force Accumulation": the forces are summed and the acceleration cleared before each update); MIT 8.01 Fall 1999 (Lewin), Lecture 4, "The Motion of Projectiles" (the launched ball's flight); G. Petit and B. Luzum (eds.), IERS Conventions (2010), table 1.1 (the Earth's G M).
+- Program source: `worlds/tier2/CANNON_PUSH.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

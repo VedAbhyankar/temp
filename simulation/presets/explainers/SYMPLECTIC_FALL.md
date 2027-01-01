@@ -1,48 +1,43 @@
-### The question
+## The question
 
-Symplectic Euler is forward Euler with the two updates in the other order: first the velocity, v + a dt, then the position with the new velocity. What does that change do to a falling ball?
+How does the coupled multi-entity world `SYMPLECTIC_FALL` evolve under acoustic_box, couple, elastic_solid, microphone laws in `worlds/tier5/SYMPLECTIC_FALL.scene`?
 
-### The calculator's answer
+Converted to a two-way coupled elastic_solid (aluminum) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event.
 
-The true ball falls 490 m in 10 s. Symplectic Euler's ball moves each step at the velocity the step ends with, so it runs ahead of the true one: after n steps it has fallen a dt² (1 + 2 + … + n) = ½ g t (t + dt), ½ g t dt farther than the truth, the mirror image of forward Euler, which falls short by the same amount. At 10 s that is ½ × 9.8 × 10 × 0.1 = 4.9 m, and its energy is low by ½ m g² t dt = 48.02 J. The engine declares ½ |a| dt² per step in the position's range, so the range still holds the truth (A5.6).
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-The ball of *Verlet keeps the ball's energy*, dropped from 490 m in a uniform field, (0, −9.8) m/s², stepped every 0.1 s, under *Symplectic Euler*. On the Earth's real pull (`set_planet("earth")`) the ball starts with 4811.54 J and ends 48.21 J low, at 4763.33 ± 96 J: the same mirror image of forward Euler. The uniform field is the limit of that pull near the ground: over the 490 m it leaves out at most g h²/R = 0.37 J of the ball's potential energy (A5.21). A watch asks when the ball reaches y = 0. The scene stops at 10 s.
+## In the scene
 
-### Look
+The program declares Tier 10, step `5.0e-6 s`, and stop `when arrival`. Its active entities are Plate (elastic_solid), Duct (acoustic_box), PlateToAir (couple), MicNear (microphone), MicFar (microphone).
 
-At t = 0.1 s, the ball is at 489.902 ± 0.049 m: Euler-with-the-new-velocity moved it 0.098 m, twice the true 0.049 m.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier5/SYMPLECTIC_FALL.scene`.
+- At the end of the run (when arrival), the sandbox reports these live readings:
 
-At t = 10 s, the ball crosses y = 0 in the last step: the watch's window holds the calculator's 10 s, validated. The ball is at −4.9 ± 4.9 m, and the system's mechanical energy reads 4753.98 ± 48 J against 4802 J at the start: low by 48.02 J, inside its range.
+- `t_arrival` = 0.00299307
+- `plate_energy` = 0.00447859
+- `duct_energy` = 5.81985e-07
+- `near_rms` = 0.31029
+- `far_peak` = 0.170195
 
-### What it shows
+## What it shows
 
-Under a constant force symplectic Euler is no better than forward Euler; its error is the same size, the other way. Its virtue shows in an orbit, where forward Euler's error compounds and symplectic Euler's does not (*A satellite under symplectic Euler*).
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### Try
+## Try
 
-Set the step to 0.01 s before running: the energy at 10 s is low by 4.802 J, a tenth as much.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier5/SYMPLECTIC_FALL.scene --out out/SYMPLECTIC_FALL` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### Build it yourself
+## The measurement
 
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.1", SECOND))
-scene.set_integrator("symplectic euler")
-scene.set_gravity(
-    Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-)
-ball = scene.add_body(
-    "Ball",
-    x=Vector2(0.0 * METRE, decimal("490", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("1", KILOGRAM),
-)
-scene.watch_position(ball.id, 0.0 * METRE, axis=1)
-scene.stop_at_time(decimal("10", SECOND))
-```
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Sources
+## Where the model stops
 
-MIT 18.03 Spring 2010 (Mattuck), Lecture 2 (Euler's method and its error); Hairer, Lubich and Wanner, *Geometric Numerical Integration* (2nd ed., Springer, 2006), §I.1 (the symplectic Euler method and the Störmer–Verlet scheme).
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
+
+## Sources
+
+- Program source: `worlds/tier5/SYMPLECTIC_FALL.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

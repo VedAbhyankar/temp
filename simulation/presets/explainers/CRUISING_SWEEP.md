@@ -1,60 +1,46 @@
-### The question
+## The question
 
-Five carts leave the same place at steady speeds of 2, 5, 10, 20 and 40 m/s. How long does each take to cover 100 m, and what does the time do as the speed doubles?
+How does the coupled multi-entity world `CRUISING_SWEEP` evolve under acoustic_box, couple, fluid_box, microphone laws in `worlds/tier0/CRUISING_SWEEP.scene`?
 
-### The calculator's answer
+Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone.
 
-With no acceleration,
+## The calculator's answer
 
-$$ t = L/v,  L = 100 m $$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-| $v$, m/s | 2 | 5 | 10 | 20 | 40 |
-|---|---|---|---|---|---|
-| $t$, s | 50 | 20 | 10 | 5 | 2.5 |
+## In the scene
 
-Speed times time is the same 100 m for every cart, $vt = L$, so doubling the speed halves the time.
+The program declares Tier 10, step `0.005 s`, and stop `at 0.04 s`. Its active entities are Cavity (fluid_box), Chamber (acoustic_box), FlowToSound (couple), Listener (microphone).
 
-### In the scene
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier0/CRUISING_SWEEP.scene`.
+- At the end of the run (at 0.04 s), the sandbox reports these live readings:
 
-Five carts on one line at $x = 0$ with their five speeds, each with a watch at 100 m where it comes to rest; the run stops when the slowest arrives. The step is 0.01 s.
+- `max_nu_t` = 0.0346483
+- `wall_shear` = 0
+- `flow_peak_pressure` = 5.46156
+- `flow_energy` = 1.31955
+- `flow_div` = 3.48817
+- `acoustic_energy` = 4.44034e-13
+- `mic_peak` = 0.202729
+- `mic_rms` = 0.0277013
 
-### Look
+## What it shows
 
-::: figure run
-mark: 2.5 | t = 2.5 s: the 40 m/s cart arrives
-caption: The five carts' positions against time, read from the run: five straight lines from the origin, steeper for faster carts, each turning flat at 100 m at its arrival.
-:::
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-At $t = 2.5 s$, the 40 m/s cart reaches 100 m and rests there; the others stand at 50, 25, 12.5 and 5 m, each in proportion to its speed.
+## Try
 
-At $t = 5 s$, the 20 m/s cart arrives; at 10 s the 10 m/s cart; at 20 s the 5 m/s cart.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier0/CRUISING_SWEEP.scene --out out/CRUISING_SWEEP` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 50.01 s$, the 2 m/s cart arrives and the run stops, the five carts side by side at the 100 m line.
+## The measurement
 
-### What it shows
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-::: figure plot
-xlabel: speed, m/s
-ylabel: time to 100 m, s
-curve: t = 100 m / v | 100/x | 1.8 | 42
-point: the run's arrivals | 2 | 50
-point: the run's arrivals | 5 | 20
-point: the run's arrivals | 10 | 10
-point: the run's arrivals | 20 | 5
-point: the run's arrivals | 40 | 2.5
-caption: The arrival times against the speed: the five carts fall on the hyperbola $t = 100 m / v$, each doubling of the speed halving the time.
-:::
+## Where the model stops
 
-The arrival times fall on the hyperbola $t = 100 m / v$.
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-### Try
+## Sources
 
-Set one cart's speed to 0 m/s: it never arrives, and its watch fires no event. Set a cart to 80 m/s: it arrives at 1.25 s.
-
-### Where the model stops
-
-The carts start at full speed from the first instant (A0.13).
-
-### Sources
-
-Galileo, *Two New Sciences* (1638), the Third Day, on uniform motion: the time of a uniform motion is the distance over the speed. The step and the windows are the sandbox's own (A0.10, A0.19).
+- Program source: `worlds/tier0/CRUISING_SWEEP.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

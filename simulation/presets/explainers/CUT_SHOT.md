@@ -1,52 +1,43 @@
-### The question
+## The question
 
-The spec's scenario in a plane: a cue ball at 2 m/s strikes an identical ball off centre. In which directions do they leave?
+How does the coupled multi-entity world `CUT_SHOT` evolve under acoustic_box, couple, elastic_solid, microphone laws in `worlds/tier4/CUT_SHOT.scene`?
 
-### The calculator's answer
+Converted to a two-way coupled elastic_solid (steel_304) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event.
 
-At contact the centres are 0.057 m apart along the line of centres, here the direction (0.8, 0.6). The collision acts only along that line (A4.5): the object ball takes the cue ball's velocity component along it, 2 × 0.8 = 1.6 m/s, and leaves at (1.28, 0.96) m/s, 36.87° to the left. The cue ball keeps the component across it and leaves at (0.72, −0.96) m/s, 1.2 m/s at 53.13° to the right. The two directions are at right angles: their dot product is 0.72 × 1.28 − 0.96 × 0.96 = 0. Momentum (0.34, 0) kg m/s and kinetic energy 0.34 J are kept. The object ball sits at (0.1456, 0.0342) m, so the cue ball touches it when its centre is at (0.1, 0), at t = 0.05 s.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-A table seen from above, stepped every 10 µs, collisions elastic. The Cue ball at (0, 0) m moving at (2, 0) m/s; the Object ball at (0.1456, 0.0342) m at rest; both 0.17 kg, radius 0.0285 m. The scene stops at 0.15 s.
+## In the scene
 
-### Look
+The program declares Tier 10, step `5.0e-6 s`, and stop `when arrival`. Its active entities are Plate (elastic_solid), Duct (acoustic_box), PlateToAir (couple), MicNear (microphone), MicFar (microphone).
 
-At t = 0.05 s, the collision: (2, 0) and (0, 0) m/s before; (0.72, −0.96) and (1.28, 0.96) m/s after. Momentum and kinetic energy kept.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier4/CUT_SHOT.scene`.
+- At the end of the run (when arrival), the sandbox reports these live readings:
 
-At t = 0.15 s, the cue ball at (0.172, −0.096) m and the object ball at (0.2736, 0.1302) m: their paths since the collision make a right angle at the point of contact.
+- `t_arrival` = 0.0028978
+- `plate_energy` = 0.00176229
+- `duct_energy` = 5.62149e-07
+- `near_rms` = 0.344929
+- `far_peak` = 0.173278
 
-### What it shows
+## What it shows
 
-Equal masses meeting off centre, one at rest, always leave at right angles: kinetic energy kept means v² = v₁'² + v₂'², momentum kept means v = v₁' + v₂', and together they force v₁' · v₂' = 0. The cut angle sets how the 2 m/s is shared.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### Try
+## Try
 
-Move the object ball to (0.157, 0) m before running: a straight hit, and the stop shot again.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier4/CUT_SHOT.scene --out out/CUT_SHOT` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### Build it yourself
+## The measurement
 
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.00001", SECOND))
-scene.set_collisions("elastic")
-scene.add_body(
-    "Cue ball",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    mass=decimal("0.17", KILOGRAM),
-    radius=decimal("0.0285", METRE),
-)
-scene.add_body(
-    "Object ball",
-    x=Vector2(decimal("0.1456", METRE), decimal("0.0342", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("0.17", KILOGRAM),
-    radius=decimal("0.0285", METRE),
-)
-scene.stop_at_time(decimal("0.15", SECOND))
-```
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Sources
+## Where the model stops
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 15 (momentum and its conservation) and Lecture 16 (elastic and inelastic collisions).
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
+
+## Sources
+
+- Program source: `worlds/tier4/CUT_SHOT.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

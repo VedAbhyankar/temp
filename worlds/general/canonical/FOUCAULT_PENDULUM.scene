@@ -1,0 +1,26 @@
+scene "The catalogue's Foucault pendulum by the action's rows"
+  description "A 28 kg bob on a 67 m rod at the Pantheon's 48.8462 degrees N, written in the ground's axes (x east, y up, z north) that turn with the Earth: the catalogue's Foucault pendulum. The places are places in the turning axes, so T = 1/2 m |v + Omega x r|^2 gives the Coriolis and centrifugal forces, and no force is typed."
+  no_evidence "the catalogue's own numbers: a rigid massless rod, no air, a spherical Earth"
+
+tier 10
+
+axes 3
+step 0.02 s
+planet earth
+theory newtonian
+frame turning
+  latitude 0.8525270170876542 rad
+
+let across = x * x + z * z
+
+coordinate x
+  start 3 m
+  rate 0 m/s
+coordinate z
+  start 0 m
+  rate 0 m/s
+body Bob
+  mass 28 kg
+  place = (x, across / (67 m + sqrt(67 m * 67 m - across)), z)
+
+stop at 10 s

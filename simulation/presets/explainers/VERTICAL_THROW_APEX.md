@@ -1,57 +1,46 @@
-### The question
+## The question
 
-A ball is thrown straight up at 20 m/s. How high does it go, when does it stop, and what does its direction do at the top, where its velocity is zero?
+How does the coupled multi-entity world `VERTICAL_THROW_APEX` evolve under reacting_flow laws in `worlds/tier1/VERTICAL_THROW_APEX.scene`?
 
-### The calculator's answer
+Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry.
 
-Along $y$ it is a vertical throw:
+## The calculator's answer
 
-$$
-v_y = 20 − 9.820t,   y = 20t − 4.910t²
-t_{top} = 20/9.820 s = 2.037 s
-y_{top} = v₀²/2g = 400/19.64 m = 20.37 m
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-Its direction is the unit tangent (A1.21)
+## In the scene
 
-$$ T = v / |v|,   |v| > 0 $$
+The program declares Tier 10, step `0.15 s`, and stop `at 1.05 s`. Its active entities are Primary (reacting_flow), Blast2D (reacting_flow).
 
-which exists only where $|v|$ is above zero: at the apex it has no value.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/VERTICAL_THROW_APEX.scene`.
+- At the end of the run (at 1.05 s), the sandbox reports these live readings:
 
-::: figure plot
-xlabel: time, s
-ylabel: v_y, m/s
-curve: v_y = 20 − 9.820t | 20 - 9.820*x | 0 | 2.2
-curve: T = +1, up | 0*x + 1 | 0 | 2.0366 | 4 3
-curve: T = −1, down | 0*x - 1 | 2.0366 | 2.2 | 4 3
-point: the apex, where T has no value | 2.0366 | 0
-caption: The velocity falls through zero smoothly at 2.0366 s; the direction, its sign, is +1 before and −1 after, and at that one moment has no value.
-:::
+- `detonation_speed` = 5.54297
+- `cj_speed` = 5.59922
+- `detonation_peak_p` = 20.5264
+- `detonation_burn` = 0.471496
+- `detonation_max_y` = 1
+- `blast_peak_p` = 14.8662
+- `blast_burn` = 0.999777
+- `blast_mass` = 6.61927
 
-### In the scene
+## What it shows
 
-The Ball leaves the origin at $(0, 20) m/s$ with the Earth's surface pull. The run stops at the first step past the apex, 2.037 s. The step is 1 ms.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### Look
+## Try
 
-At $t = 0 s$, the velocity arrow is 20 m/s straight up.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/VERTICAL_THROW_APEX.scene --out out/VERTICAL_THROW_APEX` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 1 s$, the ball is at 15.09 m, still rising at 10.18 m/s: the arrow is half its starting length.
+## The measurement
 
-At $t = 2.037 s$, 0.4 ms past the apex, the ball is at the top, 20.37 m up, and its velocity reads $−0.0038 m/s$. Its range lies wholly below zero, so the direction is defined and points down; at the apex itself, 2.0366 s, which no step lands on, it would have no value.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### What it shows
+## Where the model stops
 
-The arrow shrinks as the ball rises, becomes a point at the top and reappears pointing down. The direction is defined from the velocity alone, so for that one moment it has no value, while the components pass smoothly through zero.
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-### Try
+## Sources
 
-Throw at 45°, `polar(20 m/s, 45°)`: at the top the velocity is (14.14, 0) m/s and the direction is (1, 0); the arrow shrinks to its horizontal part and keeps a length of 14.14 m/s. Throw straight up at 30 m/s: the apex comes at 3.055 s, 45.82 m up.
-
-### Where the model stops
-
-No air (A0.14).
-
-### Sources
-
-The uniform field's model error is the first omitted term of the Earth's pull expanded about its surface (`simulation/uniform_field.py`). The apex is the closed form of Tier 0: v = 20 m/s, g = 9.82022 m/s^2 (`surface_pull(earth)`, A5.27). The direction's definition and its refusal at a stop are A1.21 (`docs/notes/tier_notes/tier1.md`).
+- Program source: `worlds/tier1/VERTICAL_THROW_APEX.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

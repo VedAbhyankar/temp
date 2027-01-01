@@ -139,7 +139,7 @@ def test_sdk_assumptions_and_datasets_catalogue():
 
 
 def test_emit_unlocks_idealization_and_gravitation_worlds():
-    for rel in ("worlds/library/ROD_PENDULUM_IDEAL.scene", "worlds/book/MOON_MONTH.scene"):
+    for rel in ("worlds/general/canonical/ROD_PENDULUM_IDEAL.scene", "worlds/book/MOON_MONTH.scene"):
         res = sdk.compile_file(sdk.ROOT / rel)
         assert res.ok
         assert res.emittable, f"{rel} should emit, got: {res.emit_reason}"
@@ -276,7 +276,7 @@ def test_stiff_implicit_pde_python_emit_and_binary_world_state():
     assert abs(max(fe.values("u")) - exact_cn) < 1e-10
 
     # Turning frame and log emission + Python source target
-    for rel in ("worlds/book/CENTRAL_FORCES.scene", "worlds/general/FOUCAULT_PENDULUM.scene"):
+    for rel in ("worlds/book/CENTRAL_FORCES.scene", "worlds/general/canonical/FOUCAULT_PENDULUM.scene"):
         res = sdk.compile_file(sdk.ROOT / rel)
         assert res.ok and res.emittable, (rel, res.emit_reason)
     py_out = sdk.emit_scene(HARMONIC_SCENE, target="python")

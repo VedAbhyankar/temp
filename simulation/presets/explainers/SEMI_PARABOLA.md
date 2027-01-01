@@ -1,65 +1,46 @@
-### The question
+## The question
 
-A ball leaves a 44.1 m tower moving level at 10 m/s. What path does it trace, and where does it land?
+How does the coupled multi-entity world `SEMI_PARABOLA` evolve under acoustic_box, couple, fluid_box, microphone laws in `worlds/tier1/SEMI_PARABOLA.scene`?
 
-### The calculator's answer
+Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone.
 
-Along, the ball covers 10 m each second. Down, it falls from rest under $g = 9.820 m/s²$, as the squares of the times:
+## The calculator's answer
 
-$$
-x = 10t
-44.1 − y = ½gt² = 4.91, 19.64, 44.19 m   at t = 1, 2, 3 s
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-Eliminating $t = x/10$, the distance fallen goes as the square of the distance along:
+## In the scene
 
-$$
-y = 44.1 − 4.910 (x/10)²
-  = 44.1 − 0.0491x²
-$$
+The program declares Tier 10, step `0.005 s`, and stop `at 0.04 s`. Its active entities are Cavity (fluid_box), Chamber (acoustic_box), FlowToSound (couple), Listener (microphone).
 
-half a parabola with its vertex at the launch. It lands at
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/SEMI_PARABOLA.scene`.
+- At the end of the run (at 0.04 s), the sandbox reports these live readings:
 
-$$
-t = √(2 × 44.1 m / 9.820 m/s²) = 2.997 s
-x = 10 m/s × 2.997 s = 29.97 m
-$$
+- `max_nu_t` = 0.0500171
+- `wall_shear` = 0.182275
+- `flow_peak_pressure` = 0.335637
+- `flow_energy` = 0.000276305
+- `flow_div` = 0.0117486
+- `acoustic_energy` = 7.95583e-13
+- `mic_peak` = 0.274338
+- `mic_rms` = 0.0374704
 
-::: figure plot
-xlabel: x, m
-ylabel: y, m
-curve: y = 44.1 − 0.0491x² | 44.1 - 0.0491*x*x | 0 | 29.97
-point: the strobe, once a second | 0 | 44.1
-point: the strobe, once a second | 10 | 39.19
-point: the strobe, once a second | 20 | 24.46
-point: the landing | 29.97 | 0
-caption: The semi-parabola from its formula, with the strobe marks: equally spaced along, falling 4.9, 14.7 and 24.5 m in the successive seconds, as 1 : 3 : 5.
-:::
+## What it shows
 
-### In the scene
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-The Ball leaves $(0, 44.1) m$ at $(10, 0) m/s$ with the Earth's surface pull. A watch stops the run at the ground; the strobe marks the ball once a second. The step is 1 ms.
+## Try
 
-### Look
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/SEMI_PARABOLA.scene --out out/SEMI_PARABOLA` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 1 s$, the ball is 10 m along and 4.9 m down, at 39.19 m.
+## The measurement
 
-At $t = 2 s$, it is 20 m along and 19.64 m down, at 24.46 m: twice as far along, four times as far down.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-At $t = 2.997 s$, it lands 29.97 m out, moving at $(10, −29.43) m/s$; the run stops at the next step, 2.998 s.
+## Where the model stops
 
-### What it shows
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-Galileo's first theorem of projectile motion (*Two New Sciences*, Fourth Day, Prop. 1): a uniform motion along combined with a naturally accelerated motion down traces a semi-parabola. The strobe marks are equally spaced along and spaced as 1 : 3 : 5 down, Tier 0's odd numbers drawn sideways.
+## Sources
 
-### Try
-
-Launch at 20 m/s: the fall still takes 2.997 s, and the ball lands 59.9 m out on a parabola twice as wide.
-
-### Where the model stops
-
-No air (A0.14).
-
-### Sources
-
-Galileo, *Two New Sciences*, Fourth Day, Theorem I, Proposition I (the path of a projectile is a semi-parabola); MIT 8.01 Fall 1999 (Lewin), Lec. 3–4.
+- Program source: `worlds/tier1/SEMI_PARABOLA.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

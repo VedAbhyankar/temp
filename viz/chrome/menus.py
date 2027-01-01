@@ -194,6 +194,10 @@ class Menus:
         self._fill(view_menu, self.show_items() + [None, self.slopes_action, None, self.fit_action])
         gpu_item = QAction("Open the 3D view (GPU, prototype)", self)
         gpu_item.triggered.connect(lambda _=False: self.open_gpu3d())
+        cad_item = QAction("CAD Studio...", self)
+        cad_item.triggered.connect(lambda _=False: self.open_cad_studio())
+        sculpt_item = QAction("Sculpt Studio...", self)
+        sculpt_item.triggered.connect(lambda _=False: self.open_sculpt_studio())
         solid_menu = QMenu("Turn the solid view", self)
         for text, (azimuth, elevation) in SOLID_VIEWS:
             item = solid_menu.addAction(text)
@@ -204,6 +208,8 @@ class Menus:
         else:
             view_menu.addMenu(solid_menu)
             view_menu.addAction(gpu_item)
+        view_menu.addAction(cad_item)
+        view_menu.addAction(sculpt_item)
         self._fill(
             view_menu, [None, self.drawer_action, self.remove_action, None] + self.tab_actions
         )
@@ -234,6 +240,30 @@ class Menus:
         self.gpu3d.raise_()
         self.refresh()
         return self.gpu3d
+
+    def open_cad_studio(self):
+        """Open the parametric CSG CAD Studio window."""
+        from viz.views.cad_studio import CADStudioWidget
+
+        if getattr(self, "cad_studio", None) is None:
+            self.cad_studio = CADStudioWidget()
+            self.cad_studio.setWindowTitle("CAD Studio")
+            self.cad_studio.resize(1100, 720)
+        self.cad_studio.show()
+        self.cad_studio.raise_()
+        return self.cad_studio
+
+    def open_sculpt_studio(self):
+        """Open the 3D mesh Sculpt Studio window."""
+        from viz.views.sculpt_studio import SculptStudioWidget
+
+        if getattr(self, "sculpt_studio", None) is None:
+            self.sculpt_studio = SculptStudioWidget()
+            self.sculpt_studio.setWindowTitle("Sculpt Studio")
+            self.sculpt_studio.resize(1040, 700)
+        self.sculpt_studio.show()
+        self.sculpt_studio.raise_()
+        return self.sculpt_studio
 
     # --- files and dialogs ------------------------------------------------------------
 

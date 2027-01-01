@@ -1,76 +1,43 @@
-### The question
+## The question
 
-A shot at 45° over level ground lands $R = v²/g$ away when the Earth's pull is the same everywhere. Shots to 1, 10 and 100 km: how far can that uniform field be trusted?
+How does the coupled multi-entity world `LONG_SHOT` evolve under acoustic_box, couple, elastic_solid, microphone laws in `worlds/tier1/LONG_SHOT.scene`?
 
-### The calculator's answer
+Converted to a two-way coupled elastic_solid (aluminum) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event.
 
-For a 45° launch the speed and the time in the air are
+## The calculator's answer
 
-$$
-v = √(Rg),   T = √2 v / g
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-| range | 1 km | 10 km | 100 km |
-|---|---|---|---|
-| $v$, m/s | 99.1 | 313.4 | 991.0 |
-| $T$, s | 14.27 | 45.13 | 142.71 |
+## In the scene
 
-The true pull points at the Earth's centre, $R⊕ = 6371 km$ away, so over a ground distance $d$ its direction turns, and the uniform field misses a sideways part of it:
+The program declares Tier 10, step `5.0e-6 s`, and stop `when arrival`. Its active entities are Plate (elastic_solid), Duct (acoustic_box), PlateToAir (couple), MicNear (microphone), MicFar (microphone).
 
-$$
-Δθ = d / R⊕
-δa_{turn} ≈ g Δθ = g d / R⊕
-$$
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/LONG_SHOT.scene`.
+- At the end of the run (when arrival), the sandbox reports these live readings:
 
-Each shot's top, $h = R/4$ up, adds the pull's weakening with height:
+- `t_arrival` = 0.00286805
+- `plate_energy` = 0.00342814
+- `duct_energy` = 5.90102e-07
+- `near_rms` = 0.314956
+- `far_peak` = 0.166443
 
-$$ δa_{height} ≈ 2g h / R⊕ $$
+## What it shows
 
-| range | 1 km | 10 km | 100 km |
-|---|---|---|---|
-| $δa_{turn}$, m/s² | 0.0015 | 0.015 | 0.15 |
-| as part of $g$ | 0.016 % | 0.16 % | 1.6 % |
-| $δa_{height}$, m/s² | 0.0008 | 0.008 | 0.08 |
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-::: figure plot
-xlabel: range d, km
-ylabel: model error, m/s²
-curve: turning of the pull, g d / R⊕ | 9.82*x/6371 | 0 | 105
-curve: weakening at the top, 2g (d/4) / R⊕ | 2*9.82*(x/4)/6371 | 0 | 105 | 4 3
-point: the three shots | 1 | 0.0015
-point: the three shots | 10 | 0.015
-point: the three shots | 100 | 0.15
-caption: The uniform field's two model errors against the range: both straight lines through the origin, the turning twice the weakening, 0.15 m/s² at 100 km.
-:::
+## Try
 
-### In the scene
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/LONG_SHOT.scene --out out/LONG_SHOT` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-Three shots leave the origin at their speeds and 45° with the Earth's surface pull, each carrying its two model errors. Watches mark the landings; the run stops when the 100 km shot lands. The step is 1 ms.
+## The measurement
 
-### Look
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-At $t = 14.27 s$, the 1 km shot lands 1000 m out. The 10 km shot is 2.16 km up, the 100 km shot 9 km up.
+## Where the model stops
 
-At $t = 45.13 s$, the 10 km shot lands 10 km out. The 100 km shot is still climbing, 21.6 km up.
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-At $t = 142.71 s$, the 100 km shot lands 100 km out, falling at 991 m/s. It rose to 25 km, a quarter of its range, where the air's pressure is about 2.5 kPa: above some 97 % of the atmosphere.
+## Sources
 
-### What it shows
-
-The model error of the uniform field grows in proportion to the distance: one part in 6000 of $g$ over 1 km, 1.6 % over 100 km. The landings above are the uniform field's by construction, since each speed was chosen from it; the carried error says how far the true Earth's pull would move them, and at 100 km that is no longer small.
-
-### Try
-
-Ask at what range the turning reaches 10 % of $g$:
-
-$$ g d / R⊕ = 0.1 g,   d = 0.1 × 6371 km = 637 km $$
-
-Launch the 100 km shot's speed at 30°: it lands $v² sin 60°/g = 86.6 km$ out, and the turning error, which goes with the ground covered, falls from 0.15 to 0.13 m/s².
-
-### Where the model stops
-
-The uniform field (A0.14) and no air: a 991 m/s shell in real air loses most of its range to drag; the planet's own pull, pointing at its centre, is Tier 5's.
-
-### Sources
-
-The turning error is g_R d / R and the height error is 2 g_R dh / R, the first omitted terms of the uniform field (`simulation/uniform_field.py`, A0.14 and A0.15). The Earth's radius and pull are the planet record's (A5.27). The ranges, 1 km, 10 km and 100 km, are choices made in the spec (`docs/project/stops/stop01_specs.md`, T1-04) and carry no measurement.
+- Program source: `worlds/tier1/LONG_SHOT.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

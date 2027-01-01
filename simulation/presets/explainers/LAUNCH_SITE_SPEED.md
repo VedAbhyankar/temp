@@ -1,59 +1,43 @@
-### The question
+## The question
 
-Apollo 11 stood on Pad 39A at 28.4470° N geocentric, 80.6041° W (Orloff, *Apollo by the Numbers*, liftoff row). The record gives its space-fixed speed at liftoff as 1 340.7 ft/s, 408.645 m/s, before the engines had moved it more than a few centimetres. Where does a rocket on its pad get 409 m/s?
+How does the coupled multi-entity world `LAUNCH_SITE_SPEED` evolve under acoustic_box, couple, elastic_solid, microphone laws in `worlds/tier5/LAUNCH_SITE_SPEED.scene`?
 
-### The calculator's answer
+Converted to a two-way coupled elastic_solid (concrete) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event.
 
-The Earth turns about its pole at Ω = 7.292115 × 10⁻⁵ rad/s (IERS 2010), and every place on it moves at Ω k × x, x its place from the centre and k the pole's direction. The size is Ω r cos ψ, r the distance from the centre and ψ the geocentric latitude, since |k × x| is the distance from the axis. On the WGS 84 ellipsoid the pad's r is a b / √(b² cos² ψ + a² sin² ψ) = 6 373 265.8 m, so
+## The calculator's answer
 
-v = 7.292115 × 10⁻⁵ × 6 373 265.8 m × cos 28.4470° = 408.632 m/s, eastward.
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-### In the scene
+## In the scene
 
-Three axes, the Earth centred at the origin and turning about z (`set_planet("earth", turning=True, centred=True)`, A5.45). `Scene.ground_place` puts a 1 kg body at the pad's latitude and longitude, at the ellipsoid's radius, and gives it the velocity the turning carries it at. The body is taken out of the Earth's pull and has no ground under it, so after its first moment it moves in a straight line. The run lasts 1 s at a step of 1 s.
+The program declares Tier 10, step `5.0e-6 s`, and stop `when arrival`. Its active entities are Plate (elastic_solid), Duct (acoustic_box), PlateToAir (couple), MicNear (microphone), MicFar (microphone).
 
-### Look
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier5/LAUNCH_SITE_SPEED.scene`.
+- At the end of the run (when arrival), the sandbox reports these live readings:
 
-At t = 0 s, the body is at (914 842, −5 528 565, 3 035 877) m and moves at (403.149, 66.711, 0) m/s, 408.632 m/s along the ground, at right angles to its place. `planet_fixed` reads it in the Earth's frame at rest, its velocity zero within 1.1 × 10⁻⁴ m/s; the frame adds the centrifugal pull Ω² r cos ψ = 0.0298 m/s², straight out from the axis, and no Coriolis pull.
+- `t_arrival` = 0.0026852
+- `plate_energy` = 0.0137531
+- `duct_energy` = 5.49413e-07
+- `near_rms` = 0.36606
+- `far_peak` = 0.169162
 
-At t = 1 s, the body has gone 408.6 m in a straight line. The Earth's frame now reads it moving at 0.0298 m/s outward from the axis, the centrifugal pull times one second, with a Coriolis pull of 4.3 × 10⁻⁶ m/s² from that small speed: the ground that held it is gone, and the turning frame sees it drift off.
+## What it shows
 
-The evidence row sets 408.632 ± 0.0001 m/s beside the record's 408.645 m/s, σ 0.0088 m/s from the printed digits (a lower bound on the true σ): 1.5σ apart, they agree.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### What it shows
+## Try
 
-The pad's speed is the frame change itself: v = Ω k × x, and in the frame that turns with the Earth it is zero. A rocket launched east keeps it, so a parking orbit needs 7 800 m/s less 409 m/s from the engines. A pad nearer the equator gains more: at 5.2° N (Kourou) Ω r cos ψ = 463 m/s.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier5/LAUNCH_SITE_SPEED.scene --out out/LAUNCH_SITE_SPEED` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### Try
+## The measurement
 
-Stop the Earth turning (`set_planet("earth", centred=True)`): the pad has no speed, and the launch needs 409 m/s more. Move the pad to the equator, latitude 0: 465.1 m/s on the equatorial radius.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Build it yourself
+## Where the model stops
 
-```python
-import math
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-from mathematics import angles
-from mathematics.core.units_dynamics import KILOGRAM
-from physics.gravitation.units import EARTH_RADIUS
+## Sources
 
-a, b = 6378137.0, 6378137.0 * (1.0 - 1.0 / 298.257223563)  # WGS 84
-psi = math.radians(28.4470)
-reach = a * b / math.sqrt((b * math.cos(psi)) ** 2 + (a * math.sin(psi)) ** 2)
-scene.set_axes(3)
-scene.set_step_size(decimal("1", SECOND))
-scene.set_integrator("velocity verlet")
-scene.set_planet("earth", turning=True, centred=True)
-x, v = scene.ground_place(
-    angles.degrees(decimal("28.4470", DIMENSIONLESS)),
-    angles.degrees(decimal("-80.6041", DIMENSIONLESS)),
-    Quantity(reach, METRE, radius=0.05) - EARTH_RADIUS,
-)
-pad = scene.add_body("Pad 39A", x=x, v=v, mass=decimal("1", KILOGRAM))
-scene.unregister("planet", pad.id)
-scene.stop_at_time(decimal("1", SECOND))
-```
-
-### Sources
-
-R. W. Orloff, *Apollo by the Numbers*, NASA SP-2000-4029 (2000), Apollo 11 Ascent table; IERS Conventions (2010), Table 1.2; NIMA TR8350.2 (2000), WGS 84. Derivation: `docs/notes/tier_notes/tier5.md`, "The turning Earth: a frame centred on the planet".
+- Program source: `worlds/tier5/LAUNCH_SITE_SPEED.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

@@ -1,75 +1,46 @@
-### The question
+## The question
 
-A ball is let go from rest 20 m above the ground. When does it land, and how fast is it going then?
+How does the coupled multi-entity world `BALL_DROP` evolve under acoustic_box, couple, fluid_box, microphone laws in `worlds/tier0/BALL_DROP.scene`?
 
-### The calculator's answer
+Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone.
 
-Near the ground the Earth's pull is
+## The calculator's answer
 
-$$ g = G M / R² = 9.820 m/s² $$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-from the Earth's $G M = 3.986004418 × 10¹⁴ m³/s²$ and mean radius $R = 6 371 008.8 m$. With $g$ constant the height is $y(t) = h − ½gt²$, and the ball lands when $y = 0$:
+## In the scene
 
-$$
-t = √(2h/g)
-= √(40 m / 9.820 m/s²)
-= 2.018 s
-$$
+The program declares Tier 10, step `0.005 s`, and stop `at 0.04 s`. Its active entities are Cavity (fluid_box), Chamber (acoustic_box), FlowToSound (couple), Listener (microphone).
 
-$$ v = √(2gh) = 19.82 m/s $$
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier0/BALL_DROP.scene`.
+- At the end of the run (at 0.04 s), the sandbox reports these live readings:
 
-### In the scene
+- `max_nu_t` = 0.0318184
+- `wall_shear` = 0
+- `flow_peak_pressure` = 3.63364
+- `flow_energy` = 1.58581
+- `flow_div` = 2.5721
+- `acoustic_energy` = 7.35558e-14
+- `mic_peak` = 0.25657
+- `mic_rms` = 0.0309705
 
-The 1 kg Ball is let go at $y = 20 m$ with the Earth's real pull on: the scene pulls it with $G M / r²$ toward the Earth's centre, $r$ its distance from the centre. A watch stops the run at the ground. The step is 1 ms.
+## What it shows
 
-### Look
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-::: figure run
-mark: 1 | t = 1 s: 4.9 m fallen
-mark: 2 | t = 2 s: 19.6 m fallen
-caption: The ball's height against time, read from the run: the parabola $y = h − ½gt²$, ending at the landing, 2.019 s. The dots mark 1 s and 2 s; the second second's drop, 14.7 m, is three times the first's 4.9 m.
-:::
+## Try
 
-At $t = 0 s$, the ball hangs at $y = 20 m$, at rest.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier0/BALL_DROP.scene --out out/BALL_DROP` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 1 s$, $y = 15.09 m$: it has fallen 4.9 m and moves down at 9.82 m/s.
+## The measurement
 
-At $t = 2 s$, $y = 0.37 m$, moving at 19.64 m/s. It fell 14.7 m in this second, three times the 4.9 m of the first.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-At $t = 2.019 s$ the watch notices the landing and the run stops. The landing lies in
+## Where the model stops
 
-$$ 2.018 s ≤ t ≤ 2.020 s $$
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-around the calculator's 2.018 s, where the ball moves at 19.82 m/s.
+## Sources
 
-### What it shows
-
-Uniformly accelerated fall: $v ∝ t$ and the distance fallen $∝ t²$, so the distances in successive seconds go as 1 : 3. The scene's inverse-square pull weakens over the 20 m by
-
-$$
-g(h)/g(0) = R²/(R + h)²
-≈ 1 − 2h/R
-= 1 − 6 × 10⁻⁶
-$$
-
-too little to move the landing by a microsecond, so the constant $g$ of the calculator holds. The ball's 1 kg plays no part.
-
-### Try
-
-Start the ball at 80 m: it lands at 4.04 s, twice the time for four times the height. Set the planet to the Moon, $g = 1.62 m/s²$: the 20 m drop takes 4.96 s and ends at 8.06 m/s.
-
-### The measurement
-
-Riccioli and Grimaldi timed balls dropped from the towers of Bologna with a pendulum beating sixths of a second (*Almagestum Novum*, 1651, p. 387). Fitted as $h ∝ t^b$, their heights give $b = 1.992 ± 0.059$ (one standard uncertainty). With the air's share of their falls, 0.06 in $b$, added to the uncertainty, the distance from the law's 2 is
-
-$$ (2 − 1.992) / √(0.059² + 0.06²) = 0.09 $$
-
-standard uncertainties. They agree.
-
-### Where the model stops
-
-No air, every body falling alike (A0.14), and a still Earth: its turning, left out, would add up to 0.034 m/s² at the equator (A2.10).
-
-### Sources
-
-MIT 8.01 Fall 1999 (Lewin), Lec. 1 (units, measurement, dimensional analysis) and Lec. 2 (one-dimensional kinematics); MIT 18.01 Fall 2006 (Jerison), Lec. 1 (velocity as the derivative of position). The Earth's G M and radius: physics/gravitation/units.py, from the sources in docs/notes/tier_notes/tier5.md. G. B. Riccioli, *Almagestum Novum*, tomus I, pars posterior, Bologna (1651), liber IX, sectio IV, caput XXVI, pp. 384-387, the table "Ordo experimentorum".
+- Program source: `worlds/tier0/BALL_DROP.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

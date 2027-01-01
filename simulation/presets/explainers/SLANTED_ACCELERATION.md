@@ -1,63 +1,46 @@
-### The question
+## The question
 
-A ball leaves the origin at $(10, 14.7) m/s$ with a given acceleration of $(−5, −9.820) m/s²$, slanting back as well as down. When does it stop rising, when does it stop moving forward, and where does it come back to $y = 0$?
+How does the coupled multi-entity world `SLANTED_ACCELERATION` evolve under reacting_flow laws in `worlds/tier1/SLANTED_ACCELERATION.scene`?
 
-### The calculator's answer
+Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry.
 
-Each axis is a motion of its own:
+## The calculator's answer
 
-$$
-x = 10t − 2.5t²,   v_x = 10 − 5t
-y = 14.7t − 4.910t²,   v_y = 14.7 − 9.820t
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-It stops rising, stops moving forward, and comes back to $y = 0$ at
+## In the scene
 
-$$
-v_y = 0:   t = 1.497 s,   r = (9.37, 11.00) m,   v_x = 2.5 m/s
-v_x = 0:   t = 2 s,   r = (10, 9.76) m
-y = 0:   t = 2 × 1.497 s = 2.994 s,   x = 10 × 2.994 − 2.5 × 2.994² m = 7.53 m
-$$
+The program declares Tier 10, step `0.15 s`, and stop `at 1.05 s`. Its active entities are Primary (reacting_flow), Blast2D (reacting_flow).
 
-The farthest point along is $x = 10 m$ at 2 s, and the ball lands 2.47 m short of it.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/SLANTED_ACCELERATION.scene`.
+- At the end of the run (at 1.05 s), the sandbox reports these live readings:
 
-::: figure plot
-xlabel: x, m
-ylabel: y, m
-path: the path | 10*t - 2.5*t*t | 14.7*t - 4.910*t*t | 0 | 2.994
-path: a line along a | -5*t | -9.820*t | -1 | 0 | 4 3
-point: the top, 1.497 s | 9.37 | 11.00
-point: farthest along, 2 s | 10 | 9.76
-point: landing, 2.994 s | 7.53 | 0
-caption: The path from the formulas: a parabola whose axis is tilted back along a; the dashed line through the origin shows a's slant. The top and the farthest point come at different moments, and the ball lands short of its farthest point.
-:::
+- `detonation_speed` = 4.23667
+- `cj_speed` = 4.37039
+- `detonation_peak_p` = 9.89311
+- `detonation_burn` = 0.432125
+- `detonation_max_y` = 1
+- `blast_peak_p` = 9.13804
+- `blast_burn` = 0.997215
+- `blast_mass` = 4.01182
 
-### In the scene
+## What it shows
 
-The Ball leaves the origin at $(10, 14.7) m/s$ with $a = (−5, −9.820) m/s²$. Watches mark $v_y = 0$, $v_x = 0$ and $y = 0$; the run stops at the third. The step is 1 ms.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### Look
+## Try
 
-At $t = 1 s$, the ball is at $(7.50, 9.79) m$, moving at $(5, 4.88) m/s$.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/SLANTED_ACCELERATION.scene --out out/SLANTED_ACCELERATION` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 2 s$, it has stopped moving forward at 10.0 m along, 9.76 m up, falling at 4.94 m/s; it passed its top half a second earlier.
+## The measurement
 
-At $t = 2.5 s$, it is at $(9.38, 6.06) m$, moving back at 2.5 m/s.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-At $t = 2.995 s$, it lands 7.53 m out, moving at $(−4.98, −14.71) m/s$, and the run stops.
+## Where the model stops
 
-### What it shows
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-The velocity need not lie along the acceleration. Each axis still moves on its own and the path is still a parabola, but its axis is tilted back along a, so the top and the farthest point come at different moments and the ball lands short of its farthest point.
+## Sources
 
-### Try
-
-Give it a = (−10, −9.82) m/s²: the top still comes at 1.497 s, forward motion stops at 1 s, 5 m along, and the ball lands at x = −14.9 m, behind where it started.
-
-### Where the model stops
-
-The slanted acceleration is given outright (A0.14); a steady headwind's drag would give a backward push, but one that falls as the ball slows.
-
-### Sources
-
-MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (motion in two dimensions with constant acceleration, axis by axis).
+- Program source: `worlds/tier1/SLANTED_ACCELERATION.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

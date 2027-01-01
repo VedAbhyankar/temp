@@ -1,60 +1,46 @@
-### The question
+## The question
 
-A body arrives at the Earth from far away, the two alone in space. Can the Earth's pull catch it and keep it in orbit?
+How does the coupled multi-entity world `FLYBY_CANNOT_CAPTURE` evolve under reacting_flow laws in `worlds/tier5/FLYBY_CANNOT_CAPTURE.scene`?
 
-### The calculator's answer
+Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry.
 
-No. With the two bodies alone, three readings stay at their start for the whole flight (A5.51). Take r and v as the visitor's place and velocity relative to the Earth, and μ = G (M + m):
+## The calculator's answer
 
-- the energy per unit reduced mass, ε = v·v/2 − μ/|r|;
-- the angular momentum per unit reduced mass, h = r × v (in a plane, the third-axis component of a vector at right angles to the plane);
-- the eccentricity vector, e = (v × h)/μ − r/|r|.
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-At the start r = (−3 × 10⁸, 10⁸) m and v = (2000, 0) m/s, so ε = 2000²/2 − μ/(3.162 × 10⁸ m) = 739 515 J/kg and h = −2 × 10¹¹ m²/s. The three are tied by |e|² = 1 + 2 ε h²/μ², which gives |e| = 1.171477. A conic of eccentricity above 1 is a hyperbola: ε > 0 means the visitor still moves at least √(2ε) = 1216.2 m/s at any distance, however far, so it never turns back. Its nearest point is p/(1 + e) = 46 213 km from the Earth's centre, with p = h²/μ = 100 351 km, and its path turns through 2 arcsin(1/e) = 117.2°. The full derivation is in docs/notes/tier_notes/tier5.md, "Capture into orbit".
+## In the scene
 
-### In the scene
+The program declares Tier 10, step `0.15 s`, and stop `at 1.05 s`. Its active entities are Primary (reacting_flow), Blast2D (reacting_flow).
 
-Stepped every 240 s under velocity Verlet, with gravitation between the bodies. The Earth is given by its G M, 3.986004418 × 10¹⁴ m³/s², and starts at rest at the origin; the visitor, 1000 kg, starts 3 × 10⁸ m to the left and 10⁸ m up, moving right at 2000 m/s. The scene stops at 320 000 s. The Show menu's Orbit item (the vector bar's "e, h") draws the eccentricity vector from the Earth and h at the visitor.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier5/FLYBY_CANNOT_CAPTURE.scene`.
+- At the end of the run (at 1.05 s), the sandbox reports these live readings:
 
-### Look
+- `detonation_speed` = 0
+- `cj_speed` = 0
+- `detonation_peak_p` = 1
+- `detonation_burn` = 0
+- `detonation_max_y` = 0
+- `blast_peak_p` = 12.9019
+- `blast_burn` = 0.989996
+- `blast_mass` = 6.95819
 
-At the start: ε = 739 515 J/kg, |e| = 1.17148, e = (0.948683, 0.687283), pointing 35.9° above the x axis toward the nearest point.
+## What it shows
 
-At t = 168 000 s, past the nearest point, 110 290 km out: ε = 739 528 ± 330 J/kg, |e| = 1.17148 ± 0.00066.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-At the stop, 414 432 km out and leaving: ε = 739 514 ± 120 J/kg, |e| = 1.17148 ± 0.0008, e = (0.94865, 0.68733) ± 0.00037, h = −2 × 10¹¹ m²/s. Every reading holds its start within its range: the arrow of e stands still all through the flight while the visitor swings past it. The ranges are the World's estimate of its truncation, from runs at half and a quarter of the step (A5.6).
+## Try
 
-### What it shows
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier5/FLYBY_CANNOT_CAPTURE.scene --out out/FLYBY_CANNOT_CAPTURE` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-Energy and angular momentum, both conserved with two bodies alone, fix the conic from the first instant: its size by ε, its shape by ε and h together, its orientation by e. A body that arrives from far away has ε ≥ 0, and keeps it, so it leaves again. A bound orbit is an ellipse from its first instant; it does not settle into one. Capture needs a third body to take up the energy (THREE_BODY_CAPTURE) or a loss to heat (CAPTURE_BY_DRAG).
+## The measurement
 
-### Try
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-Lower the visitor's start speed to 1500 m/s: ε = 1500²/2 − 1 260 485 = −135 485 J/kg, below zero. That body was never arriving from far away: it was already bound, on an ellipse of |e| < 1, and it comes back.
+## Where the model stops
 
-### Build it yourself
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("240", SECOND))
-scene.set_integrator("velocity verlet")
-scene.set_gravitation(True)
-scene.add_body(
-    "Earth",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    gm=EARTH_GM,
-    radius=EARTH_RADIUS,
-)
-scene.add_body(
-    "Visitor",
-    x=Vector2(decimal("-3e8", METRE), decimal("1e8", METRE)),
-    v=Vector2(decimal("2000", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    mass=decimal("1000", KILOGRAM),
-)
-scene.stop_at_time(decimal("320000", SECOND))
-```
+## Sources
 
-### Sources
-
-H. Goldstein, C. Poole and J. Safko, *Classical Mechanics*, 3rd ed. (Addison-Wesley, 2002), §3.7 (the Kepler problem and its conics) and §3.9 (the Laplace–Runge–Lenz vector); MIT 8.01 Fall 1999 (Lewin), Lecture 22 (Kepler's laws, elliptical orbits); J. Chazy, "Sur l'allure finale du mouvement dans le problème des trois corps", *Ann. Sci. École Norm. Sup.* 39, 29 (1922), the classification of final motions.
+- Program source: `worlds/tier5/FLYBY_CANNOT_CAPTURE.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

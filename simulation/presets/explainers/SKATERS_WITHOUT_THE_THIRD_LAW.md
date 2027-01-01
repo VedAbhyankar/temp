@@ -1,33 +1,43 @@
-### The question
+## The question
 
-The skaters of the preset before this one, 50 kg and 100 kg, push apart with 200 N for half a second. This time Newton's third law is switched off: the light skater pushes the heavy one, and nothing pushes back. Where does each go, and what becomes of their total momentum?
+How does the coupled multi-entity world `SKATERS_WITHOUT_THE_THIRD_LAW` evolve under acoustic_box, couple, elastic_solid, microphone laws in `worlds/tier2/SKATERS_WITHOUT_THE_THIRD_LAW.scene`?
 
-### The calculator's answer
+Converted to a two-way coupled elastic_solid (concrete) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event.
 
-With the law on, the push has two ends: (200, 0) N on the heavy skater and (−200, 0) N on the light one, and the pair's momentum stays at zero. With the law off, the push acts on its first body alone. The heavy skater's acceleration is a = F / m = 200 / 100 = 2 m/s², so after 0.5 s it moves at v = a t = 1 m/s and has gone ½ a t² = 0.25 m. The light skater feels nothing and stays at the origin. The pair's momentum, p = m₁ v₁ + m₂ v₂, starts at zero and ends at 100 × 1 = 100 kg m/s: the push's impulse, F Δt = 200 × 0.5 = 100 N s, on one body with no reaction to cancel it. From 0.5 s the heavy skater glides on at 1 m/s and reaches 1.25 + 1 × 1.5 = 2.75 m at 2 s.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-A flat scene seen from above, stepped every 0.25 ms, with no field. The Light skater, 50 kg, starts at rest at (0, 0) m and the Heavy skater, 100 kg, at rest at (1, 0) m. The scene turns the third law off before the run (`set_third_law(False)`, A2.19). The push is set as a pair, as in the preset before, and its end is scheduled at 0.5 s; the bent law makes no reaction, so the light skater's "push" is never set. A watch asks when the heavy skater reaches v_x = 0.5 m/s. The scene stops at 2 s.
+## In the scene
 
-### Look
+The program declares Tier 10, step `5.0e-6 s`, and stop `when arrival`. Its active entities are Plate (elastic_solid), Duct (acoustic_box), PlateToAir (couple), MicNear (microphone), MicFar (microphone).
 
-At t = 0 s, the heavy skater's push reads (200, 0) N. The light skater has no force at all. The Laws table already says why it promises no momentum: the third law is off, a push between two bodies acts on the first alone, and the two bodies' total momentum changes by its impulse.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier2/SKATERS_WITHOUT_THE_THIRD_LAW.scene`.
+- At the end of the run (when arrival), the sandbox reports these live readings:
 
-At t = 0.25 s, the watch answers: the heavy skater reaches 0.5 m/s, validated. The momentum's verdict turned from "kept" to "changes, as the environment allows" in the first step, at 0.25 ms.
+- `t_arrival` = 0.00126916
+- `plate_energy` = 0.0145238
+- `duct_energy` = 7.01367e-07
+- `near_rms` = 0.605301
+- `far_peak` = 0.137132
 
-At t = 0.5 s, the push ends. The heavy skater is at (1.24987 ± 0.00013, 0) m against the calculator's 1.25 m, moving at (1, 0) m/s. The light skater has not moved. The system's momentum reads (100 ± 5.6 × 10⁻¹², 0) kg m/s and its kinetic energy 50 J, ½ × 100 × 1².
+## What it shows
 
-At t = 2 s, the heavy skater is at (2.74987 ± 0.00013, 0) m against 2.75 m; the momentum still reads 100 kg m/s. The scene stops.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### What it shows
+## Try
 
-Take the reaction away and two bodies alone on the ice can give themselves momentum from nothing. In our universe the 100 kg m/s the heavy skater carries off is matched by −100 kg m/s on the light one, and the pair's total stays at zero; that cancellation is the whole of momentum's conservation for two bodies (Tier 4). The step's check holds the bent law to its own word: a reaction found on the second body fails the step (A2.19).
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier2/SKATERS_WITHOUT_THE_THIRD_LAW.scene --out out/SKATERS_WITHOUT_THE_THIRD_LAW` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### Try
+## The measurement
 
-Untick "third law" in the toolbar of the preset before this one, Skaters push apart, and run it: it becomes this scene. Tick it again after a Reset and the light skater leaves at −2 m/s once more.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Sources
+## Where the model stops
 
-Newton, Principia (1687), Law III ("To every Action there is always opposed an equal Reaction", Motte's translation, 1729), and Corollary III, the quantity of motion kept by bodies acting on one another; MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws".
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
+
+## Sources
+
+- Program source: `worlds/tier2/SKATERS_WITHOUT_THE_THIRD_LAW.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

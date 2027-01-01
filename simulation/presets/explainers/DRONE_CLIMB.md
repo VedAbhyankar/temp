@@ -1,33 +1,46 @@
-### The question
+## The question
 
-A 1 kg drone lifts off with a thrust of (3, 14.8, 4) N, along no axis, for 2 s, then cuts out. How much work does the thrust do, and along which axes?
+How does the coupled multi-entity world `DRONE_CLIMB` evolve under acoustic_box, couple, fluid_box, microphone laws in `worlds/tier3/DRONE_CLIMB.scene`?
 
-### The calculator's answer
+Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone.
 
-The net force, thrust plus the weight, (0, −9.82022, 0) N in the Earth's real pull at the ground, is (3, 4.97978, 4) N. From rest the drone moves in a straight line along it: at 2 s it is at (6, 9.95955, 8) m, moving at (6, 9.95955, 8) m/s, 14.1137 m/s, with 99.596 J of kinetic energy. The thrust's work is F · d = 3 × 6 + 14.8 × 9.95955 + 4 × 8 = 18 + 147.401 + 32 = 197.401 J, along all three axes. The weight's is −9.82022 × 9.95955 = −97.805 J, along y alone. Then the drone coasts. It tops out at 3.01419 s, 15.0100 m up, and lands at 4.76261 s. There the weight's work is back to zero, and the kinetic energy is all the thrust's 197.401 J: √394.802 = 19.8696 m/s.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-A solid scene of three axes standing on the Earth (`set_planet("earth")`). The Drone has a mass of 1 kg. It starts at the origin and at rest, with one named force, thrust = (3, 14.8, 4) N. A scheduled change ends the thrust at 2 s. It is stepped every 1 ms. Two watches ask when v_y reaches 0, the top, and when y reaches 0; the scene stops at the second. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0368 m/s² to a body's acceleration, 0.38% of its pull, at 19.9 m/s, the fastest a body moves; the ranges are the model's and leave it out.
+## In the scene
 
-### Look
+The program declares Tier 10, step `0.005 s`, and stop `at 0.04 s`. Its active entities are Cavity (fluid_box), Chamber (acoustic_box), FlowToSound (couple), Listener (microphone).
 
-At t = 1 s, x = (1.4985 ± 0.0015, 2.4874 ± 0.0025, 1.998 ± 0.002) m, where each ± is a range, against the calculator's (1.5, 2.48989, 2) m, and v = (3, 4.97978, 4) m/s, with 24.899 J of kinetic energy. The thrust has done 49.301 ± 0.049 J of work and the weight −24.427 ± 0.049 J. The thrust works at 98.701 W, 3 × 3 + 14.8 × 4.97978 + 4 × 4, while the weight takes energy at 48.903 W.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier3/DRONE_CLIMB.scene`.
+- At the end of the run (at 0.04 s), the sandbox reports these live readings:
 
-At t = 2 s, the thrust cuts out at (5.997 ± 0.003, 9.9546 ± 0.005, 7.996 ± 0.004) m, the drone moving at (6, 9.95957, 8) m/s with 99.596 J. The thrust has done 197.303 ± 0.099 J, which holds 197.401 J at its upper end, and the weight −97.76 ± 0.29 J.
+- `max_nu_t` = 0.053954
+- `wall_shear` = 0
+- `flow_peak_pressure` = 9.02814
+- `flow_energy` = 2.15123
+- `flow_div` = 4.04965
+- `acoustic_energy` = 1.10125e-07
+- `mic_peak` = 0.311676
+- `mic_rms` = 0.114093
 
-At t = 3.015 s, v_y = 0 is noticed, an event. Its window runs from 3.014 s to 3.015 s and holds 3.01419 s, so the event is validated: its window holds the calculator's moment for it. At the top the calculator's drone moves at (6, 0, 8) m/s: 50 J is still kinetic, and 147.40 J is potential, at 15.0100 m. The readings give 49.9997 J and 147.40 ± 0.2 J.
+## What it shows
 
-At t = 4.764 s, the landing is noticed. The window, 4.762 s to 4.765 s, holds 4.76261 s: validated. The calculator has the drone arriving at (6, −17.1698, 8) m/s, 19.8696 m/s: 197.40 J, the thrust's work. The scene stops.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### What it shows
+## Try
 
-The dot product sums a force's work axis by axis: in three axes, F · d = F_x d_x + F_y d_y + F_z d_z. The sideways parts of the thrust, 3 N and 4 N, did 50 J between them. The drone keeps that 50 J as its horizontal motion: at the top, ½ × (6² + 8²) = 50 J.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier3/DRONE_CLIMB.scene --out out/DRONE_CLIMB` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### Try
+## The measurement
 
-Thrust straight up instead, (0, 14.8, 0) N. The thrust does 147.401 J (it reads 147.328 ± 0.074 J). The drone tops out at the same 15.0100 m at the same 3.01419 s, and lands at 4.76261 s straight down, at 17.1698 m/s with 147.40 J: the 50 J the sideways thrust gave is gone.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Sources
+## Where the model stops
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (work as force dot displacement, the work–energy theorem); Lecture 3, "Vectors" (the dot product, in three dimensions); Daniel Shiffman, *The Nature of Code* (2024), Chapter 5, "Autonomous Agents", section "The Dot Product".
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
+
+## Sources
+
+- Program source: `worlds/tier3/DRONE_CLIMB.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

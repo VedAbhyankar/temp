@@ -1,31 +1,46 @@
-### The question
+## The question
 
-On frictionless ice, one team pulls a 100 kg crate east with 520 N while another pulls it west with 500 N. How does it move? Beside it, an identical crate is pulled east by a single rope with 20 N.
+How does the coupled multi-entity world `TUG_OF_WAR` evolve under reacting_flow laws in `worlds/tier2/TUG_OF_WAR.scene`?
 
-### The calculator's answer
+Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry.
 
-The net force on the first crate is 520 − 500 = 20 N east, so a = 20/100 = 0.2 m/s²: 1 m/s at t = 5 s, 2.5 m along, and 2 m/s at t = 10 s, 10 m along. The second crate has the same 20 N and the same mass: the same motion.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-A flat scene seen from above, stepped every 1 ms, with no field. The Crate pulled both ways, 100 kg, a body with a mass (its acceleration is the net force over its mass), starts at rest at (0, 0) m, with "east team" (520, 0) N and "west team" (−500, 0) N. The Crate pulled by 20 N, 100 kg, at rest at (0, 3) m, with "rope" (20, 0) N. Two watches ask when the first crate reaches v_x = 1 m/s and when it reaches x = 10 m; the scene stops at the second.
+## In the scene
 
-### Look
+The program declares Tier 10, step `0.15 s`, and stop `at 1.05 s`. Its active entities are Primary (reacting_flow), Blast2D (reacting_flow).
 
-At t = 0 s, both crates read a net force of (20, 0) N and an acceleration of (0.2, 0) m/s²; the first carries 1020 N of pulling to get there.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier2/TUG_OF_WAR.scene`.
+- At the end of the run (at 1.05 s), the sandbox reports these live readings:
 
-At t = 5.001 s, the 1 m/s is noticed in the step ending at 5.001 s, an event. Its window runs from 4.999 s to 5.001 s and holds the calculator's 5 s, so the event is validated: its window holds the calculator's moment for it. Over it the crate is between 2.4980 and 2.5010 m along, which holds 2.5 m.
+- `detonation_speed` = 0
+- `cj_speed` = 0
+- `detonation_peak_p` = 1
+- `detonation_burn` = 0
+- `detonation_max_y` = 0
+- `blast_peak_p` = 19.2331
+- `blast_burn` = 1
+- `blast_mass` = 3.74852
 
-At t = 10.001 s, the 10 m is noticed. The window, 9.999 s to 10.002 s, holds 10 s: validated. Over it the crate is between 9.9960 and 10.0040 m along, moving between 1.9998 and 2.0004 m/s, which holds 2 m/s. The two crates have been level at every step, bit for bit, each position and each range. The scene stops.
+## What it shows
 
-### What it shows
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-Only the net force accelerates a body. Two large forces that nearly cancel leave a small one, and the crate cannot tell 520 N against 500 N from 20 N alone. The engine adds the forces first and divides by the mass once (A2.3, A2.4), so the two crates are the same arithmetic to the last bit.
+## Try
 
-### Try
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier2/TUG_OF_WAR.scene --out out/TUG_OF_WAR` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-Let both teams pull 1000 N harder, 1520 N against 1500 N: nothing changes, and the crates stay level bit for bit.
+## The measurement
 
-### Sources
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-Newton, *Principia* (1687), Law II and Corollary I (Motte's translation, 1729); MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws".
+## Where the model stops
+
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
+
+## Sources
+
+- Program source: `worlds/tier2/TUG_OF_WAR.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

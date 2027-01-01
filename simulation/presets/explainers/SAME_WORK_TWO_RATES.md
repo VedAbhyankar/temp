@@ -1,33 +1,46 @@
-### The question
+## The question
 
-Two 1 kg blocks rest on a frictionless floor. One is pushed with 5 N for 2 s, the other with 20 N for 0.5 s. Which push does more work, and which is more powerful?
+How does the coupled multi-entity world `SAME_WORK_TWO_RATES` evolve under acoustic_box, couple, fluid_box, microphone laws in `worlds/tier3/SAME_WORK_TWO_RATES.scene`?
 
-### The calculator's answer
+Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone.
 
-The slow push moves its block ½ × 5 × 2² = 10 m, doing 5 N × 10 m = 50 J. The fast push moves its block ½ × 20 × 0.5² = 2.5 m, doing 20 N × 2.5 m = 50 J. The work is the same, and each block ends moving at 10 m/s with 50 J. But the fast push did it in a quarter of the time. On average it delivered 100 W against the slow push's 25 W. At its end it delivers 20 N × 10 m/s = 200 W, against 5 N × 10 m/s = 50 W.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-A flat scene with no field. Two blocks of 1 kg at rest, side by side, each a body with a mass (its acceleration is the net force over its mass): the Slow push at (0, 0) m, pushed by (5, 0) N until 2 s, and the Fast push at (0, 1) m, pushed by (20, 0) N until 0.5 s. Each has a watch for x = 5 m. The scene stops at t = 2 s. It is stepped every 0.5 ms.
+## In the scene
 
-### Look
+The program declares Tier 10, step `0.005 s`, and stop `at 0.04 s`. Its active entities are Cavity (fluid_box), Chamber (acoustic_box), FlowToSound (couple), Listener (microphone).
 
-At t = 0.5 s, the fast push ends. Its block moves at 10 m/s with 50 J, its push having done 49.95 ± 0.05 J of work (the ± is its range). The slow push's block moves at 2.5 m/s with 3.125 J, and is pushed at 12.5 W.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier3/SAME_WORK_TWO_RATES.scene`.
+- At the end of the run (at 0.04 s), the sandbox reports these live readings:
 
-At t = 0.7505 s, the fast block reaches x = 5 m, an event. Its window runs from 0.7495 s to 0.751 s and holds 0.75 s, so the event is validated: its window holds the calculator's moment for it.
+- `max_nu_t` = 0.00256765
+- `wall_shear` = 0
+- `flow_peak_pressure` = 5.25357
+- `flow_energy` = 2.67125
+- `flow_div` = 1.95378
+- `acoustic_energy` = 1.96971e-12
+- `mic_peak` = 0.268972
+- `mic_rms` = 0.0388677
 
-At t = 1.4145 s, the slow block reaches x = 5 m. The window, 1.414 s to 1.415 s, holds √2 = 1.414214 s: validated.
+## What it shows
 
-At t = 2 s, the slow push ends. Its block moves at 10 m/s with 50 J, its push having done 49.9875 ± 0.013 J. The fast block, gliding since 0.5 s, is 17.4975 ± 0.0025 m along with its 50 J. The scene stops.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### What it shows
+## Try
 
-Work and power answer different questions: how much energy a force hands over, and how fast. Here it is the same 50 J, delivered in a quarter of the time at four times the power.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier3/SAME_WORK_TWO_RATES.scene --out out/SAME_WORK_TWO_RATES` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### Try
+## The measurement
 
-Make the fast push 40 N for 0.25 s. It still does 50 J (it reads 49.9 ± 0.1 J), and its block reaches 10 m/s at 0.25 s, when its power is 40 N × 10 m/s = 400 W. The block reaches x = 5 m at 0.625 s.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Sources
+## Where the model stops
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 14, "Orbits and Escape Velocity" (power as the rate of doing work); Lecture 11, "Work, Energy, and Universal Gravitation" (work by a constant force).
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
+
+## Sources
+
+- Program source: `worlds/tier3/SAME_WORK_TWO_RATES.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

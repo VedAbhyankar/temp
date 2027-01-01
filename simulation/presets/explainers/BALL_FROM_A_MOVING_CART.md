@@ -1,56 +1,46 @@
-### The question
+## The question
 
-A cart rolls along level ground at 2 m/s. Someone on it throws a ball straight up at 9.8 m/s, as they see it. Does the ball come down behind the cart, or back in it?
+How does the coupled multi-entity world `BALL_FROM_A_MOVING_CART` evolve under reacting_flow laws in `worlds/tier1/BALL_FROM_A_MOVING_CART.scene`?
 
-### The calculator's answer
+Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry.
 
-Over the ground the ball's velocity is the throw plus the cart's:
+## The calculator's answer
 
-$$ v = (0, 9.8) m/s + (2, 0) m/s = (2, 9.8) m/s $$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-::: figure vectors
-unit: m/s
-vector: cart | 2 | 0
-vector: throw | 0 | 9.8
-sum: v
-caption: The ball's velocity over the ground as the sum of the cart's velocity and the throw's, tip to tail.
-:::
+## In the scene
 
-Vertically it is a throw at 9.8 m/s, with $g = 9.820 m/s²$:
+The program declares Tier 10, step `0.15 s`, and stop `at 1.05 s`. Its active entities are Primary (reacting_flow), Blast2D (reacting_flow).
 
-$$
-t_{top} = 9.8/9.820 s = 0.998 s,  y_{top} = 9.8²/(2 × 9.820) m = 4.89 m
-t_{land} = 2 × 0.998 s = 1.996 s
-$$
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/BALL_FROM_A_MOVING_CART.scene`.
+- At the end of the run (at 1.05 s), the sandbox reports these live readings:
 
-Horizontally it moves at 2 m/s, as the cart does, so at every moment it is directly above the cart, and it lands in it $2 × 1.996 = 3.99 m$ along.
+- `detonation_speed` = 3.42187
+- `cj_speed` = 4.01855
+- `detonation_peak_p` = 12.0481
+- `detonation_burn` = 0.354382
+- `detonation_max_y` = 1
+- `blast_peak_p` = 14.6015
+- `blast_burn` = 0.99642
+- `blast_mass` = 5.44149
 
-### In the scene
+## What it shows
 
-The Cart moves along at 2 m/s; the Ball leaves it at $(2, 9.8) m/s$ with the Earth's surface pull. Watches mark the top and the landing; the run stops at the landing. The step is 0.5 ms.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### Look
+## Try
 
-At $t = 0 s$, the cart and the ball are together at the origin, the ball moving at $(2, 9.8) m/s$.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/BALL_FROM_A_MOVING_CART.scene --out out/BALL_FROM_A_MOVING_CART` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 1 s$, the ball has just passed its top, 4.89 m above the cart, which is 2 m along; both read $x = 2 m$. The strobe marks, every 0.25 s, stand in pairs one above the other: the ball's and the cart's $x$ agree at every mark.
+## The measurement
 
-At $t = 1.9965 s$, the ball lands back in the cart at 3.99 m along, moving at $(2, −9.81) m/s$, and the run stops.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### What it shows
+## Where the model stops
 
-Galileo's ship: a body thrown up on a moving carrier shares its motion and comes down where it went up. From the ground the ball traces a parabola 3.99 m long; from the cart, a straight line up and down. Both are one motion, and the two views differ by the cart's $(2, 0) m/s$:
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-$$ r_{cart frame}(t) = r_{ground}(t) − (2 m/s × t, 0) $$
+## Sources
 
-### Try
-
-Brake the cart at $−1 m/s²$: it comes nearly to rest at 2 m along, and the ball, still moving across at 2 m/s, lands 3.99 m along, about 2 m ahead of it.
-
-### Where the model stops
-
-No air (A0.14), and a perfectly steady cart (A0.13): a jolt of the cart while the ball is aloft leaves it behind or ahead.
-
-### Sources
-
-Galileo, *Dialogue Concerning the Two Chief World Systems*, Second Day (the stone let fall from the mast of a moving ship lands at its foot); MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (relative velocity by vector subtraction).
+- Program source: `worlds/tier1/BALL_FROM_A_MOVING_CART.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

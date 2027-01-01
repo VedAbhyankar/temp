@@ -1,67 +1,46 @@
-### The question
+## The question
 
-A hunter aims a dart straight at a monkey hanging 20 m away and 10 m up. The monkey lets go at the instant of the shot. The dart leaves at $(20, 10) m/s$, along the line of aim. Does it hit?
+How does the coupled multi-entity world `MONKEY_AND_HUNTER` evolve under acoustic_box, couple, fluid_box, microphone laws in `worlds/tier1/MONKEY_AND_HUNTER.scene`?
 
-### The calculator's answer
+Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone.
 
-Each moves as it would without gravity, less the same fall:
+## The calculator's answer
 
-$$
-r_{dart} = (20t, 10t) − (0, ½gt²)
-r_{monkey} = (20, 10) − (0, ½gt²)
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-The dart reaches the monkey's $x$ when $20t = 20$, at $t = 1 s$. Both have then fallen
+## In the scene
 
-$$ ½g (1 s)² = ½ × 9.82 m/s² × 1 s² = 4.91 m $$
+The program declares Tier 10, step `0.005 s`, and stop `at 0.04 s`. Its active entities are Cavity (fluid_box), Chamber (acoustic_box), FlowToSound (couple), Listener (microphone).
 
-below where they would have been, so both are at
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/MONKEY_AND_HUNTER.scene`.
+- At the end of the run (at 0.04 s), the sandbox reports these live readings:
 
-$$ y = 10 m − 4.91 m = 5.09 m $$
+- `max_nu_t` = 0.0626507
+- `wall_shear` = 0
+- `flow_peak_pressure` = 1.80787
+- `flow_energy` = 0.757935
+- `flow_div` = 1.10818
+- `acoustic_energy` = 1.6527e-08
+- `mic_peak` = 0.187019
+- `mic_rms` = 0.0650053
 
-::: figure plot
-xlabel: x, m
-ylabel: y, m
-path: line of aim | 20*t | 10*t | 0 | 1 | 4 3
-path: dart | 20*t | 10*t - 4.91*t*t | 0 | 1
-path: monkey | 20 + 0*t | 10 - 4.91*t*t | 0 | 1
-point: at 0.5 s | 10 | 3.77
-point: at 0.5 s | 20 | 8.77
-point: the meeting at 1 s | 20 | 5.09
-caption: The dart's parabola and the monkey's drop, from the formulas. At 0.5 s each lies 1.23 m below its gravity-free place, and the line between them is parallel to the line of aim; at 1 s they meet 5.09 m up.
-:::
+## What it shows
 
-### In the scene
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-The Dart leaves the origin at $(20, 10) m/s$; the Monkey hangs at $(20, 10) m$ and lets go. Both have the Earth's surface pull. A watch stops the run when they meet along $x$; no watch looks at the heights, which are the experiment. The step is 0.1 ms.
+## Try
 
-### Look
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/MONKEY_AND_HUNTER.scene --out out/MONKEY_AND_HUNTER` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 0 s$, the dart leaves the origin aimed at the monkey.
+## The measurement
 
-At $t = 0.5 s$, the dart is at $(10, 3.77) m$ and the monkey at $(20, 8.77) m$: each has fallen 1.23 m. The gap and the monkey's velocity relative to the dart:
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-$$
-r_{monkey} − r_{dart} = (10, 5) m,   √(10² + 5²) m = 11.18 m
-v_{monkey} − v_{dart} = (−20, −10) m/s,   √(20² + 10²) m/s = 22.36 m/s
-$$
+## Where the model stops
 
-The gap lies along the line of aim and the relative velocity points straight back along it: the gap shrinks without turning.
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-At $t = 1 s$, the dart reaches the monkey at 5.09 m up, and the run stops.
+## Sources
 
-### What it shows
-
-Seen from the monkey the dart has no acceleration, since both have the same: relative to the monkey it flies straight along the line of aim at (20, 10) m/s. Aiming at the monkey hits it at any launch speed, provided the dart arrives before the monkey reaches the ground.
-
-### Try
-
-Fire at (10, 5) m/s: the meeting comes at 2 s, 9.64 m below the launch, after the monkey passed the ground at 1.43 s. Aim high at (20, 12) m/s: at 1 s the dart is 2 m above the monkey, the 2 m/s its aim was off.
-
-### Where the model stops
-
-No air (A0.14): drag slows the dart more than the monkey, and the dart passes below it.
-
-### Sources
-
-MIT 8.01 Fall 1999 (Lewin), Lec. 4, "The Motion of Projectiles" (the monkey and the hunter, shown in the lecture hall).
+- Program source: `worlds/tier1/MONKEY_AND_HUNTER.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

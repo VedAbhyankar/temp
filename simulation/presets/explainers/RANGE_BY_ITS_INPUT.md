@@ -1,53 +1,46 @@
-### The question
+## The question
 
-Four carts start from the same place at the same speed with the same acceleration of 2 m/s², each acceleration known to a different least count: 0, 0.05, 0.1 and 0.2 m/s². How does the spread of the place at 5 s depend on the least count of the acceleration?
+How does the coupled multi-entity world `RANGE_BY_ITS_INPUT` evolve under acoustic_box, couple, fluid_box, microphone laws in `worlds/tier0/RANGE_BY_ITS_INPUT.scene`?
 
-### The calculator's answer
+Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone.
 
-From $x = x₀ + v₀t + ½at²$, an uncertainty in each input spreads the place by
+## The calculator's answer
 
-$$
-r_x = r₀ + r_v t + ½ r_a t²
-r_x(5 s) = 0.01 + 0.25 + 12.5 r_a  (metres, r_a in m/s²)
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-| $r_a$, m/s² | 0 | 0.05 | 0.1 | 0.2 |
-|---|---|---|---|---|
-| $r_x(5 s)$, m | 0.26 | 0.885 | 1.51 | 2.76 |
+## In the scene
 
-a straight line in $r_a$ of slope $½t² = 12.5 m per m/s²$.
+The program declares Tier 10, step `0.005 s`, and stop `at 0.04 s`. Its active entities are Cavity (fluid_box), Chamber (acoustic_box), FlowToSound (couple), Listener (microphone).
 
-::: figure plot
-xlabel: least count of the acceleration, m/s²
-ylabel: half-width of the place at 5 s, m
-curve: r_x = 0.26 + 12.5 r_a | 0.26 + 12.5*x | 0 | 0.2
-point: the run | 0 | 0.27
-point: the run | 0.05 | 0.9
-point: the run | 0.1 | 1.6
-point: the run | 0.2 | 2.8
-caption: The spread of the place at 5 s against the acceleration's least count: the calculator's straight line of slope 12.5 m per m/s², and the run's four half-widths, each a little above it from the step's declared error and the rounding up of a radius to two figures.
-:::
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier0/RANGE_BY_ITS_INPUT.scene`.
+- At the end of the run (at 0.04 s), the sandbox reports these live readings:
 
-### In the scene
+- `max_nu_t` = 5.92817e-05
+- `wall_shear` = 0.175335
+- `flow_peak_pressure` = 0.335799
+- `flow_energy` = 0.000267831
+- `flow_div` = 0.0198345
+- `acoustic_energy` = 1.41389e-12
+- `mic_peak` = 0.288449
+- `mic_rms` = 0.0405068
 
-Four carts at $0.0 ± 0.01 m$, moving at $3.0 ± 0.05 m/s$, with $a = 2.0 m/s²$ and its own range. The run stops at 5 s. The step is 1 ms.
+## What it shows
 
-### Look
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-At $t = 5 s$, the four bands stand side by side around 40 m, with half-widths of 0.27, 0.9, 1.6 and 2.8 m; the speeds' half-widths, $0.05 m/s + 5 s × r_a$, are 0.05, 0.3, 0.55 and 1.05 m/s.
+## Try
 
-### What it shows
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier0/RANGE_BY_ITS_INPUT.scene --out out/RANGE_BY_ITS_INPUT` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-The acceleration enters the place through $½t²$, so its least count is magnified by 12.5 m per m/s² at 5 s and by $t²$ as time runs on: for a long run, the acceleration's precision sets the precision of the place.
+## The measurement
 
-### Try
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-Stop the run at 1 s: the slope falls to $½ × 1² = 0.5 m per m/s²$, and the half-widths, 0.062, 0.087, 0.12 and 0.17 m, owe as much to the place's and the speed's least counts (0.06 m together) as to the acceleration's.
+## Where the model stops
 
-### Where the model stops
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-Each acceleration is one fixed value inside its range (A0.14); an acceleration that wanders within the range moves the place by less.
+## Sources
 
-### Sources
-
-The kinematic formula of the Third Day; the ranges are the labelled least counts of the acceleration (A0.8, A0.10).
+- Program source: `worlds/tier0/RANGE_BY_ITS_INPUT.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

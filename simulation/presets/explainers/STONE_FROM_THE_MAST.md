@@ -1,59 +1,43 @@
-### The question
+## The question
 
-A ship sails at a steady speed, and a stone is let go from the masthead, 20 m above the deck. Where does it land? Simplicio's expectation, as the notes record it, is that the stone falls about 10 m behind the mast's foot. Galileo's *Dialogue* (1632, Second Day, p. 148) gives two figures, each marked "v.g." (*verbi gratia*, for example) as an illustration: Sagredo lets the stone take "due battute di polso", two beats of the pulse, to fall from the masthead, and the ship go "venti braccia", twenty braccia, in that time. Read with a braccio of 0.5506 to 0.5836 m and a pulse of 60 to 120 beats a minute (a range chosen here; the page gives no rate), two beats last 1 to 2 s, and
+How does the coupled multi-entity world `STONE_FROM_THE_MAST` evolve under acoustic_box, couple, elastic_solid, microphone laws in `worlds/tier1/STONE_FROM_THE_MAST.scene`?
 
-$$
-u = 20 braccia / (2 beats) = 20 × 0.5506 m / 2 s  to  20 × 0.5836 m / 1 s = 5.506  to  11.672 m/s
-h = ½gt² = ½ × 9.82 m/s² × (1 s)²  to  ½ × 9.82 m/s² × (2 s)² = 4.9  to  19.6 m
-$$
+Converted to a two-way coupled elastic_solid (bk7_glass) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event.
 
-a ship's speed and a mast under the Earth's pull. The page gives no mast's height and no ship's speed. The 5 m/s and the 20 m here are chosen, each a little outside those ranges.
+## The calculator's answer
 
-### The calculator's answer
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-The stone leaves with the ship's velocity, $(5, 0) m/s$, and falls the 20 m under $g = 9.820 m/s²$:
+## In the scene
 
-$$
-t = √(2 × 20 m / 9.820 m/s²) = 2.018 s
-x_{stone} = 5 m/s × 2.018 s = 10.09 m
-x_{foot} = 5 m/s × 2.018 s = 10.09 m
-$$
+The program declares Tier 10, step `5.0e-6 s`, and stop `when arrival`. Its active entities are Plate (elastic_solid), Duct (acoustic_box), PlateToAir (couple), MicNear (microphone), MicFar (microphone).
 
-The mast's foot moves with the ship and covers the same 10.09 m: the stone lands at the foot.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/STONE_FROM_THE_MAST.scene`.
+- At the end of the run (when arrival), the sandbox reports these live readings:
 
-::: figure plot
-xlabel: x, along the shore, m
-ylabel: y, above the deck, m
-path: the stone, seen from the shore | 5*t | 20 - 4.910*t*t | 0 | 2.018
-path: the mast at the start | 0*t | 20*t | 0 | 1 | 4 3
-path: the mast at the landing | 10.09 + 0*t | 20*t | 0 | 1 | 4 3
-point: Simplicio's landing, 10 m behind the foot | 0.09 | 0
-point: the landing, at the foot | 10.09 | 0
-caption: The stone's half parabola seen from the shore, with the mast where it stood at the release and at the landing: the stone ends at the foot, 10.09 m along. Simplicio's stone would land near where the foot started.
-:::
+- `t_arrival` = 0.00112657
+- `plate_energy` = 0.00666118
+- `duct_energy` = 6.81231e-07
+- `near_rms` = 0.438972
+- `far_peak` = 0.103261
 
-### In the scene
+## What it shows
 
-The Earth's real pull is on. The Ship's mast foot is a path moving at 5 m/s from the origin; the Stone from the masthead, 1 kg, is let go at $(0, 20) m$ with the ship's velocity. A watch marks its landing; the run stops at the landing. The step is 1 ms.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### Look
+## Try
 
-At $t = 0 s$, the stone and the foot move together at 5 m/s, the stone 20 m above.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/STONE_FROM_THE_MAST.scene --out out/STONE_FROM_THE_MAST` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 2.019 s$, the stone reaches the deck at $x = 10.095 m$, where the foot is, falling at 19.83 m/s, and the run stops.
+## The measurement
 
-### What it shows
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-Nothing acts on the stone along the course, so it keeps the ship's velocity; seen from the ship it drops straight down as from a mast at rest. The 10.09 m is the distance the ship covered during the fall, a fact about the shore.
+## Where the model stops
 
-### Try
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-Set the ship to 10 m/s: the stone lands 20.18 m along the shore, still at the foot. Raise the mast to 80 m: the fall takes 4.04 s, and the stone still lands at the foot.
+## Sources
 
-### Where the model stops
-
-No air (A0.14), and a ship that neither pitches nor speeds up (A0.13): SHIP_THAT_FLUTTERS shows what an accelerating deck does.
-
-### Sources
-
-Galileo Galilei, *Dialogo sopra i due massimi sistemi del mondo* (Florence, 1632), Second Day, p. 148 (Sagredo): the argument and the two illustrative figures, two beats of the pulse and twenty braccia, read on the page image of the first edition (archive.org `bub_gb_IikMx4fMvi4C`, 2026-12-01); the mast's 20 m and the ship's 5 m/s are chosen (`historical_presets.md`, row for the ship and the stone). The Earth's pull is that of `physics.gravitation.units`. Simplicio's 10.1 m behind is recorded in the notes (`tier1.md`); it is unverified against Galileo's text in this session.
+- Program source: `worlds/tier1/STONE_FROM_THE_MAST.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

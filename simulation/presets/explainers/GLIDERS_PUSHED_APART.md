@@ -1,58 +1,48 @@
-### The question
+## The question
 
-Two gliders, 1 kg and 2 kg, sit together at rest on an air track. A push between them acts for 0.1 s with 60 N. How do they move off, and what is their total momentum?
+How does the coupled multi-entity world `GLIDERS_PUSHED_APART` evolve under acoustic_box, adaptive_fem3d, microphone laws in `worlds/tier4/GLIDERS_PUSHED_APART.scene`?
 
-### The calculator's answer
+Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone.
 
-The push is a pair: 60 N on the heavy glider, −60 N on the light one. The impulses are equal and opposite, ±6 N s, so the light glider leaves at −6/1 = −6 m/s and the heavy one at 6/2 = 3 m/s. The total momentum was zero and stays zero: 1 × (−6) + 2 × 3 = 0. Each reaches half its final speed halfway through the push, at 0.05 s.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-An air track, stepped every 0.1 ms, collisions elastic. The Light glider, 1 kg, at (0, 0) m and the Heavy glider, 2 kg, at (0.1, 0) m, both at rest, radius 0.05 m: touching, and parting, so they do not collide. A pair "push" of (60, 0) N on the heavy glider and its opposite on the light one ends at 0.1 s. Two watches ask when the light glider reaches −3 m/s and the heavy one 1.5 m/s. The scene stops at 0.5 s.
+## In the scene
 
-### Look
+The program declares Tier 10, step `0.01 s`, and stop `at 0.2 s`. Its active entities are Solid (adaptive_fem3d), Cavity (acoustic_box), Mic (microphone).
 
-At t = 0.0501 s, both watches answer: validated.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier4/GLIDERS_PUSHED_APART.scene`.
+- At the end of the run (at 0.2 s), the sandbox reports these live readings:
 
-At t = 0.1 s, the push ends: velocities −6 and 3 m/s, momenta −6 and 6 kg m/s, the system's momentum (0, 0).
+- `initial_tets` = 532
+- `final_tets` = 812
+- `splits` = 70
+- `nodes` = 251
+- `conforming` = 1
+- `min_dihedral_deg` = 10.0074
+- `volume` = 0.319778
+- `u_peak` = 0.0780391
+- `energy` = 0.000133361
+- `mic_rms` = 0.136543
 
-At t = 0.5 s, the light glider at −2.6997 m, the heavy one at 1.44985 m. The system's momentum is still zero: kept.
+## What it shows
 
-### What it shows
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-An internal force cannot change a system's momentum, because it comes as an equal and opposite pair. An explosion is this preset: the pieces fly apart with momenta that add to the momentum before. The lighter piece moves faster, in the inverse ratio of the masses.
+## Try
 
-### Try
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier4/GLIDERS_PUSHED_APART.scene --out out/GLIDERS_PUSHED_APART` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-Make both gliders 1 kg: each leaves at 6 m/s, in opposite directions.
+## The measurement
 
-### Build it yourself
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.0001", SECOND))
-scene.set_collisions("elastic")
-light = scene.add_body(
-    "Light glider",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("1", KILOGRAM),
-    radius=decimal("0.05", METRE),
-)
-heavy = scene.add_body(
-    "Heavy glider",
-    x=Vector2(decimal("0.1", METRE), 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("2", KILOGRAM),
-    radius=decimal("0.05", METRE),
-)
-scene.set_force_pair(heavy.id, light.id, "push", Vector2(decimal("60", NEWTON), 0.0 * NEWTON))
-scene.schedule_force_pair(heavy.id, light.id, decimal("0.1", SECOND), "push", None)
-scene.watch_velocity(light.id, decimal("-3", METRE_PER_SECOND), axis=0)
-scene.watch_velocity(heavy.id, decimal("1.5", METRE_PER_SECOND), axis=0)
-scene.stop_at_time(decimal("0.5", SECOND))
-```
+## Where the model stops
 
-### Sources
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 17 (impulse) and Lecture 15 (momentum and its conservation).
+## Sources
+
+- Program source: `worlds/tier4/GLIDERS_PUSHED_APART.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

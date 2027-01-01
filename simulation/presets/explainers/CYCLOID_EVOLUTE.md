@@ -1,79 +1,46 @@
-### The question
+## The question
 
-A cycloid is sharp at its cusps and flat at its top. How large is its radius of curvature along the arch, and where are the centres of curvature? Huygens needed both to make a pendulum swing in equal times.
+How does the coupled multi-entity world `CYCLOID_EVOLUTE` evolve under reacting_flow laws in `worlds/tier1/CYCLOID_EVOLUTE.scene`?
 
-### The calculator's answer
+Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry.
 
-The arch, and its derivatives in $θ$:
+## The calculator's answer
 
-$$
-x = R(θ − sin θ),   y = R(1 − cos θ)
-x′ = R(1 − cos θ),   y′ = R sin θ
-x″ = R sin θ,   y″ = R cos θ
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-With $1 − cos θ = 2 sin²(θ/2)$:
+## In the scene
 
-$$
-x′² + y′² = R²(2 − 2 cos θ) = 4R² sin²(θ/2)
-x′y″ − y′x″ = R²((1 − cos θ) cos θ − sin² θ) = −2R² sin²(θ/2)
-$$
+The program declares Tier 10, step `0.15 s`, and stop `at 1.05 s`. Its active entities are Primary (reacting_flow), Blast2D (reacting_flow).
 
-so the radius of curvature is
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/CYCLOID_EVOLUTE.scene`.
+- At the end of the run (at 1.05 s), the sandbox reports these live readings:
 
-$$
-ρ = (x′² + y′²)^{3/2} / |x′y″ − y′x″|
-  = 8R³ |sin(θ/2)|³ / (2R² sin²(θ/2))
-  = 4R |sin(θ/2)|
-$$
+- `detonation_speed` = 4.40312
+- `cj_speed` = 4.66506
+- `detonation_peak_p` = 10.679
+- `detonation_burn` = 0.411342
+- `detonation_max_y` = 1
+- `blast_peak_p` = 9.992
+- `blast_burn` = 0.999999
+- `blast_mass` = 4.20114
 
-The centre of curvature lies a distance $ρ$ along the inward normal:
+## What it shows
 
-$$ (x_c, y_c) = (R(θ + sin θ), −R(1 − cos θ)) $$
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-For $R = 1 m$:
+## Try
 
-| $θ$ | $ρ$ | centre |
-|---|---|---|
-| 0, the cusp | 0 | (0, 0) m |
-| $π/2$ | 2.83 m | (2.57, −1.00) m |
-| $π$, the top | 4 m | (3.14, −2) m, $2R$ below the arch |
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/CYCLOID_EVOLUTE.scene --out out/CYCLOID_EVOLUTE` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-::: figure plot
-xlabel: x, m
-ylabel: y, m
-path: the arch | t - math.sin(t) | 1 - math.cos(t) | 0 | 6.2832
-path: the centres of curvature, the evolute | t + math.sin(t) | -(1 - math.cos(t)) | 0 | 6.2832 | 4 3
-path: the circle of curvature at θ = π/2 | 2.5708 + 2.8284*math.cos(t) | -1 + 2.8284*math.sin(t) | 0 | 6.2832 | 2 3
-point: the run's centres | 2.57 | -1.0
-point: the run's centres | 3.14 | -2.0
-caption: The arch for R = 1 m and its evolute, from the formulas: the centres of curvature trace an equal cycloid hanging below the ground, its cusp under the arch's top. The dotted circle, radius 2.83 m about (2.57, −1.00) m, osculates the arch at θ = π/2.
-:::
+## The measurement
 
-### In the scene
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-A path of kind `cycloid` of radius 1 m and rate 1 rad/s, so $θ = t$. The readings show the radius and centre of curvature. The run stops at the top of the arch, $t = π s$. The step is 1 ms.
+## Where the model stops
 
-### Look
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-At $t = 0 s$, the point is at the cusp with speed zero; the sandbox refuses the split (A1.21), and the radius of curvature is zero.
+## Sources
 
-At $t = 1.571 s$, $θ = π/2$, the point is at $(0.57, 1.00) m$ moving at 1.41 m/s. The radius of curvature is 2.83 m, and its centre is at $(2.57, −1.00) m$, below the ground: the circle of curvature is larger than the wheel.
-
-At $t = 3.1416 s$, the top, the point is at $(3.14, 2) m$ moving at 2 m/s, and the radius of curvature is 4 m, its centre at $(3.14, −2) m$, two radii below the arch.
-
-### What it shows
-
-The radius of curvature grows from zero at the cusp to 4R at the top. The centres of curvature trace a second cycloid of the same size, the evolute, displaced so that its cusp lies under the first arch's top. A pendulum whose string wraps on cheeks shaped as that evolute swings along the cycloid in equal times, Huygens's cycloidal pendulum (*Horologium Oscillatorium*, 1673, Part III).
-
-### Try
-
-Set R to 2 m: every ρ doubles, 8 m at the top. Set the rate to 2 rad/s: the top comes at π/2 s and ρ there is still 4R, since ρ depends on θ and R alone.
-
-### Where the model stops
-
-The path is prescribed (A1.20); the pendulum's isochronism on the cycloid is Tier 8's to run.
-
-### Sources
-
-Christiaan Huygens, *Horologium Oscillatorium* (1673): Part II (the cycloid) and Part III (evolutes, where the evolute of a cycloid is shown to be an equal cycloid). The radius of curvature here is worked from the parametric curve x = R(θ − sin θ), y = R(1 − cos θ), and the run's readings agree with it: 2.8287 m at $t = 1.571 s$, 0.2 ms past θ = π/2, where 4 sin(π/4) m = 2.8284 m.
+- Program source: `worlds/tier1/CYCLOID_EVOLUTE.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

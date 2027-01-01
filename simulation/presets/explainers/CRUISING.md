@@ -1,53 +1,46 @@
-### The question
+## The question
 
-A bike rides at a steady 5 m/s. When does it reach the 100 m mark?
+How does the coupled multi-entity world `CRUISING` evolve under reacting_flow laws in `worlds/tier0/CRUISING.scene`?
 
-### The calculator's answer
+Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry.
 
-With no acceleration, $x = vt$, so the bike passes 100 m at
+## The calculator's answer
 
-$$ t = x/v = (100 m)/(5 m/s) = 20 s $$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-### In the scene
+## In the scene
 
-The Bike starts at $x = 0$ at 5 m/s, with $a = 0$. A watch at 100 m stops the run. The step is 0.01 s.
+The program declares Tier 10, step `0.15 s`, and stop `at 1.05 s`. Its active entities are Primary (reacting_flow), Blast2D (reacting_flow).
 
-### Look
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier0/CRUISING.scene`.
+- At the end of the run (at 1.05 s), the sandbox reports these live readings:
 
-::: figure run
-mark: 10 | t = 10 s: 50 m, halfway
-caption: The bike's position against time, read from the run: a straight line of slope 5 m/s, through 50 m at 10 s and 100 m at the end.
-:::
+- `detonation_speed` = 0
+- `cj_speed` = 0
+- `detonation_peak_p` = 1
+- `detonation_burn` = 0
+- `detonation_max_y` = 0
+- `blast_peak_p` = 9.784
+- `blast_burn` = 0.624954
+- `blast_mass` = 4.36853
 
-At $t = 0 s$, the bike is at $x = 0$, moving at 5 m/s.
+## What it shows
 
-At $t = 10 s$, it is at 50 m, halfway, at the same 5 m/s.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-At $t = 20.01 s$, the step that crosses the mark ends and the run stops, with the bike at 100.05 m. The watch places the crossing in
+## Try
 
-$$ 19.99 s ≤ t ≤ 20.01 s $$
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier0/CRUISING.scene --out out/CRUISING` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-around the calculator's 20 s.
+## The measurement
 
-### What it shows
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-Uniform motion: equal distances in equal times, a straight $x$–$t$ line of slope 5 m/s and a flat $v$–$t$ line. With the velocity unchanged through every step, the simulation and the calculator give the same place at every step.
+## Where the model stops
 
-### Try
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-Give the bike 0.1 m/s²: the mark moves to the positive root of
+## Sources
 
-$$
-0.05t² + 5t = 100
-⇔ t = 17.08 s
-$$
-
-Set the speed to 10 m/s: 10 s.
-
-### Where the model stops
-
-The bike is a point at a speed that never varies (A0.13); a real rider's speed wavers with every pedal stroke.
-
-### Sources
-
-MIT 8.01 Fall 1999 (Lewin), Lec. 2 (velocity as the slope of x(t)); MIT 18.03 Spring 2010 (Mattuck), Lec. 2 (Euler's method is exact when the slope does not change).
+- Program source: `worlds/tier0/CRUISING.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

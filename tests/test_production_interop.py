@@ -286,7 +286,7 @@ def test_openfoam_case_export_from_dict_solver_and_scene(tmp_path: Path) -> None
     assert "inlet" in bm2 and "outlet" in bm2
 
     # 3. From canonical .scene file
-    scene_path = ROOT / "worlds" / "general" / "FRONTIER_NAVIER_STOKES_CAVITY.scene"
+    scene_path = ROOT / "worlds" / "general" / "canonical" / "FRONTIER_NAVIER_STOKES_CAVITY.scene"
     case3 = tmp_path / "case_scene"
     res3 = interop.export_openfoam_case(scene_path, case3)
     assert res3["ok"] is True
@@ -323,7 +323,7 @@ def test_openfoam_nonuniform_field_round_trip(tmp_path: Path) -> None:
     [
         "worlds/general/PENDULUM.scene",
         "worlds/general/DOUBLE_PENDULUM.scene",
-        "worlds/general/BALL_DROP.scene",
+        "worlds/general/canonical/BALL_DROP.scene",
     ],
 )
 def test_mujoco_mjcf_round_trip_compiles_and_runs(tmp_path: Path, scene_rel: str) -> None:
@@ -497,7 +497,7 @@ def test_cli_export_and_import_artifact(tmp_path: Path, capsys: pytest.CaptureFi
 
 def test_mujoco_export_handles_si_unit_suffixes_in_place_tuple(tmp_path: Path) -> None:
     """`export_mujoco_mjcf` parses SI length units and converts distance constraints to hinge joints."""
-    rod_scene = ROOT / "worlds" / "general" / "ROD_PENDULUM.scene"
+    rod_scene = ROOT / "worlds" / "general" / "canonical" / "ROD_PENDULUM.scene"
     mjcf_out = tmp_path / "rod_pendulum.xml"
     interop.export_mujoco_mjcf(rod_scene, mjcf_out)
     text = mjcf_out.read_text(encoding="utf-8")
@@ -661,8 +661,8 @@ def test_openfoam_polymesh_invariants(tmp_path: Path, boundary: str) -> None:
     [
         "worlds/general/PENDULUM.scene",
         "worlds/general/DOUBLE_PENDULUM.scene",
-        "worlds/general/ROD_PENDULUM.scene",
-        "worlds/general/BALL_DROP.scene",
+        "worlds/general/canonical/ROD_PENDULUM.scene",
+        "worlds/general/canonical/BALL_DROP.scene",
     ],
 )
 def test_urdf_round_trip_compiles_and_runs(tmp_path: Path, scene_rel: str) -> None:

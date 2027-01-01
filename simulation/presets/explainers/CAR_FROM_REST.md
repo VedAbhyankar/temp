@@ -1,61 +1,46 @@
-### The question
+## The question
 
-A car pulls away from a standstill, gaining 2 m/s of speed every second. How fast is it going after 10 s, and how far has it gone?
+How does the coupled multi-entity world `CAR_FROM_REST` evolve under acoustic_box, couple, fluid_box, microphone laws in `worlds/tier0/CAR_FROM_REST.scene`?
 
-### The calculator's answer
+Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone.
 
-From rest at $a = 2 m/s²$, at $t = 10 s$:
+## The calculator's answer
 
-$$
-v = at = 20 m/s
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-$$
-x = ½at² = 100 m
-$$
+## In the scene
 
-the area of the triangle under the velocity line, $½ × 10 s × 20 m/s$.
+The program declares Tier 10, step `0.005 s`, and stop `at 0.04 s`. Its active entities are Cavity (fluid_box), Chamber (acoustic_box), FlowToSound (couple), Listener (microphone).
 
-::: figure run
-quantity: velocity
-mark: 10 | t = 10 s: 20 m/s
-caption: The car's velocity against time, read from the run: a straight line of slope $a = 2 m/s²$. The triangle under it, base 10 s and height 20 m/s, has the area $½ × 10 s × 20 m/s = 100 m$, the distance gone.
-:::
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier0/CAR_FROM_REST.scene`.
+- At the end of the run (at 0.04 s), the sandbox reports these live readings:
 
-### In the scene
+- `max_nu_t` = 0.0370178
+- `wall_shear` = 0.133142
+- `flow_peak_pressure` = 0.271828
+- `flow_energy` = 0.000148393
+- `flow_div` = 0.0230946
+- `acoustic_energy` = 8.45252e-13
+- `mic_peak` = 0.298367
+- `mic_rms` = 0.0404554
 
-The Car starts at $x = 0$, at rest, with $a = 2 m/s²$. The run stops at 10 s. The step is 1 ms.
+## What it shows
 
-### Look
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-::: figure run
-mark: 1 | t = 1 s: 1 m
-mark: 5 | t = 5 s: 25 m
-caption: The car's position against time, read from the run: the parabola $x = ½at²$, through 1 m at 1 s, 25 m at 5 s and 100 m at 10 s.
-:::
+## Try
 
-At $t = 0 s$, the car stands at $x = 0$.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier0/CAR_FROM_REST.scene --out out/CAR_FROM_REST` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 1 s$, $x = 1 m$ and $v = 2 m/s$.
+## The measurement
 
-At $t = 5 s$, $x = 25 m$ and $v = 10 m/s$: five times the time, twenty-five times the distance.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-At $t = 10 s$, $x = 100 m$ and $v = 20 m/s$, and the run stops. The simulation reads 99.99 m: each 1 ms step moves the car at the speed the step began with, and the shortfall sums to
+## Where the model stops
 
-$$ ½ a t dt = ½ × 2 m/s² × 10 s × 0.001 s = 1 cm $$
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-### What it shows
+## Sources
 
-Constant acceleration: the velocity graph is a straight line of slope 2 m/s², the position graph a parabola. With $v ∝ t$ and $x ∝ t²$, doubling the time doubles the speed and quadruples the distance.
-
-### Try
-
-Set the acceleration to 4 m/s²: 40 m/s and 200 m at 10 s.
-
-### Where the model stops
-
-The acceleration is given outright and holds at every speed (A0.14); a real car's falls as its speed rises.
-
-### Sources
-
-MIT 8.01 Fall 1999 (Lewin), Lec. 2 (one-dimensional kinematics, motion under constant acceleration); MIT 18.01 Fall 2006 (Jerison), Lec. 1.
+- Program source: `worlds/tier0/CAR_FROM_REST.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

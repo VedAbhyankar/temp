@@ -1,48 +1,46 @@
-### The question
+## The question
 
-A 20 kg sled at rest is pushed with 200 N for 2 s and then let go on frictionless ice. How fast does it go on?
+How does the coupled multi-entity world `SLED_PUSH` evolve under reacting_flow laws in `worlds/tier4/SLED_PUSH.scene`?
 
-### The calculator's answer
+Converted to a dual compressible reacting flow world pairing a 1D sod wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry.
 
-A force acting for a time gives an impulse, J = F Δt = 200 × 2 = 400 N s, and the impulse is the change of momentum (A4.2): the sled gains 400 kg m/s, so it moves at 400/20 = 20 m/s. On the way, a = 10 m/s², so it reaches 10 m/s at t = 1 s and 20 m at 2 s; coasting, it covers 20 m more by 3 s, 40 m in all.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-Ice seen from above, stepped every 1 ms, no field. The Sled, 20 kg, at rest at (0, 0) m, with a force "push" of (200, 0) N, scheduled to end at 2 s. A watch asks when v_x reaches 10 m/s. The scene stops at 3 s.
+## In the scene
 
-### Look
+The program declares Tier 10, step `0.15 s`, and stop `at 1.05 s`. Its active entities are Primary (reacting_flow), Blast2D (reacting_flow).
 
-At t = 1.001 s, v_x = 10 m/s is noticed: validated. The momentum reads (200, 0) kg m/s: half the impulse, half the time.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier4/SLED_PUSH.scene`.
+- At the end of the run (at 1.05 s), the sandbox reports these live readings:
 
-At t = 2 s, the push ends; the momentum reads (400, 0) kg m/s, which is F Δt.
+- `detonation_speed` = 0
+- `cj_speed` = 0
+- `detonation_peak_p` = 1
+- `detonation_burn` = 0
+- `detonation_max_y` = 0
+- `blast_peak_p` = 17.4654
+- `blast_burn` = 0.999619
+- `blast_mass` = 4.67088
 
-At t = 3 s, the sled at 39.99 ± 0.01 m, against the calculator's 40 m (Euler's declared lag, ½ a t dt over the push), moving at 20 m/s.
+## What it shows
 
-### What it shows
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-Impulse and momentum are the same kind of quantity, newton seconds and kilogram metres per second: the impulse measures what a force does over a time, the momentum what the body carries. A smaller force for longer gives the same impulse: 100 N for 4 s ends at 20 m/s too.
+## Try
 
-### Try
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier4/SLED_PUSH.scene --out out/SLED_PUSH` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-Schedule the push's end at 4 s and make it 100 N: the same 400 N s, the same 20 m/s, reached later.
+## The measurement
 
-### Build it yourself
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-sled = scene.add_body(
-    "Sled",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("20", KILOGRAM),
-)
-scene.set_force(sled.id, "push", Vector2(decimal("200", NEWTON), 0.0 * NEWTON))
-scene.schedule_force(sled.id, decimal("2", SECOND), "push", None)
-scene.watch_velocity(sled.id, decimal("10", METRE_PER_SECOND), axis=0)
-scene.stop_at_time(decimal("3", SECOND))
-```
+## Where the model stops
 
-### Sources
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 17 (impulse) and Lecture 15 (momentum and its conservation).
+## Sources
+
+- Program source: `worlds/tier4/SLED_PUSH.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

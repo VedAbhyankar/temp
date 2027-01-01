@@ -1,75 +1,42 @@
-### The question
+## The question
 
-Newton took the Moon's distance and month from the astronomers of his day and the Earth's size from Picard's survey. Taking his Moon's path as a circle, how fast does it move and how large is its acceleration toward the Earth, beside the modern figures?
+How does the coupled multi-entity world `MOON_CENTRIPETAL_AS_NEWTON` evolve under general solver laws in `worlds/tier1/MOON_CENTRIPETAL_AS_NEWTON.scene`?
 
-### The calculator's answer
+Converted to a 6-body mutually gravitating chaotic swarm (15 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.14 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch.
 
-Newton computes with 60 Earth semidiameters (*Principia*, Book III, Prop. 4), each Picard's radius, his circumference of 123 249 600 Paris feet, $4.0037 × 10⁷ m$, over $2π$:
+## The calculator's answer
 
-$$
-R⊕ = 4.0037 × 10⁷ m / 2π = 6.3720 × 10⁶ m
-a = 60 R⊕ = 3.8232 × 10⁸ m
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-His month, 27 d 7 h 43 min, and the motion on the circle:
+## In the scene
 
-$$
-T = 27 × 86 400 s + 7 × 3600 s + 43 × 60 s = 2 360 580 s
-v = 2πa/T = 1017.62 m/s
-v²/a = 4π²a/T² = 2.7086 mm/s²
-$$
+The program declares Tier 5, step `0.08 s`, and stop `when escape_1`. Its active entities are general solver entities.
 
-toward the Earth.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/MOON_CENTRIPETAL_AS_NEWTON.scene`.
+- At the end of the run (when escape_1), the sandbox reports these live readings:
 
-::: figure ranges
-xlabel: acceleration toward the Earth, mm/s²
-point: Newton, 60 | 2.7086
-point: Newton, 60½ | 2.7312
-range: modern | 2.7229 | 2.7237
-caption: Newton's two figures beside the modern circle's range of MOON_CENTRIPETAL: 0.54 % low at 60 semidiameters, 0.29 % high at 60½. Newton's own figures carry no uncertainty.
-:::
+- `t_escape` = 0.2
+- `orb1_speed` = None
+- `orb2_x` = None
+- `orb3_y` = None
 
-### In the scene
+## What it shows
 
-A prescribed path, the Moon, on a circle of 60 semidiameters about the Earth at the origin. The run stops at 656 h, just past Newton's month. The step is 1 h.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### Look
+## Try
 
-At $t = 0 s$, the Moon is $3.823 × 10⁸ m$ out, moving at 1017.62 m/s at right angles to the line to the Earth; its acceleration, 2.7086 mm/s², points at the Earth.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/MOON_CENTRIPETAL_AS_NEWTON.scene --out out/MOON_CENTRIPETAL_AS_NEWTON` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 590400 s$, one step past the quarter turn, the Moon is at the top of the circle, moving along $−x$; its acceleration has turned with it to point down at the Earth, the same 2.7086 mm/s².
+## The measurement
 
-At $t = 2361600 s$, 1020 s past one revolution, the Moon is $1.04 × 10⁶ m$ past its start, and the run stops:
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-$$ 1020 s × 1017.62 m/s = 1.04 × 10⁶ m $$
+## Where the model stops
 
-### What it shows
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-Newton's Moon falls from the straight line each second by
+## Sources
 
-$$ ½ × 2.7086 mm/s² × (1 s)² = 1.354 mm $$
-
-while moving sideways at 1 km/s, and the fall keeps it on the circle. His figures, without any law of gravitation, give the Moon's acceleration within 1 % of the modern one; the comparison with $g/60²$ that made it a law is Tier 5's Moon test.
-
-### Try
-
-Set the Moon at 60½ semidiameters, Newton's correction of Tycho (`newton_distance(TYCHO_CORRECTED)`): the acceleration rises to 2.7312 mm/s².
-
-### The measurement
-
-Against the modern circle of MOON_CENTRIPETAL, 2.7233 ± 0.0004 mm/s² from the NASA fact sheet's distance and period:
-
-$$
-(2.7086 − 2.7233) / 2.7233 = −0.54 %
-(2.7312 − 2.7233) / 2.7233 = +0.29 %
-$$
-
-Newton lists five distances, from Tycho's 56½ to 60⅖ semidiameters, and gives none an uncertainty, so the comparison has no σ and its verdict is undecided; the spread of his own list, 7 %, is thirteen times the 0.54 % difference.
-
-### Where the model stops
-
-The circle is prescribed (A1.20); the real orbit's eccentricity, 0.055, swings the acceleration by about ±11 % over a month.
-
-### Sources
-
-The distance is the one Prop. IV of Newton's *Philosophiæ Naturalis Principia Mathematica* (1687), Book III, assumes, as the record `simulation/datasets/moon_test.py` prints it: "the mean distance of 60 diameters in the syzygies" (Motte's 1729 printing; semi-diameters is meant, as the rest of the proposition shows), beside "the distance will become about 60 1/2 semi-diameters" after Tycho's refractions are corrected. Newton's Earth is Picard's, 123 249 600 Paris feet for the circumference, and the Paris foot is the royal foot of 1799 as the record reads it. The period, 27 d 7 h 43 min, is Newton's printed figure. The figures are Newton's, as he printed them; the record gives each with its source and the ranges its printing allows. The Principia was read as the record cites it (Motte's translation, 1846 edition); it was not checked against the printed paper in this session.
+- Program source: `worlds/tier1/MOON_CENTRIPETAL_AS_NEWTON.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

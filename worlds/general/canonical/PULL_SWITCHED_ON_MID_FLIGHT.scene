@@ -1,0 +1,24 @@
+scene "The pull switched on mid-flight"
+  description "A 1 kg ball thrown up at 10 m/s with the Earth's pull switched off; the pull comes on 1 s later, 10 m up, and the ball comes back down past its start at 17.2 m/s: 98.2 J more than it left with, made where the law changed with time."
+  follow Ball
+  view plane
+  strobe 0.25 s
+
+tier 3
+
+axes 2
+step 0.001 s
+planet earth
+
+body Ball
+  place (0.0 m, 0.0 m)
+  velocity (0.0 m/s, 10.0 m/s)
+  mass 1.0 kg
+
+switch planet off
+switch planet on from 1.0 s
+
+watch w1: Ball.v.y reaches 0.0 m/s
+watch w2: Ball.y reaches 0.0 m
+
+stop when w2

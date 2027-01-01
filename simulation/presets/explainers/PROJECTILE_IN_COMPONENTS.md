@@ -1,81 +1,46 @@
-### The question
+## The question
 
-A ball leaves the ground at $v = (15, 20) m/s$ under $(0, −9.82) m/s²$. Its path in the plane is a parabola that hides when the ball was where. What do $v$, $a$ and the displacement $Δr$ do along it, and what does each component do against time?
+How does the coupled multi-entity world `PROJECTILE_IN_COMPONENTS` evolve under acoustic_box, couple, fluid_box, microphone laws in `worlds/tier1/PROJECTILE_IN_COMPONENTS.scene`?
 
-### The calculator's answer
+Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone.
 
-Along $x$ nothing acts; up, it is a vertical throw:
+## The calculator's answer
 
-$$
-x = 15t,   v_x = 15 m/s
-y = 20t − 4.910t²,   v_y = 20 − 9.820t
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-It tops out and lands at
+## In the scene
 
-$$
-t_{top} = 20/9.820 s = 2.037 s,   r_{top} = (30.55, 20.37) m
-T = 2 t_{top} = 4.073 s,   x(T) = 61.10 m
-$$
+The program declares Tier 10, step `0.005 s`, and stop `at 0.04 s`. Its active entities are Cavity (fluid_box), Chamber (acoustic_box), FlowToSound (couple), Listener (microphone).
 
-The vector binds the two components; at 1 s:
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/PROJECTILE_IN_COMPONENTS.scene`.
+- At the end of the run (at 0.04 s), the sandbox reports these live readings:
 
-$$
-v = v_x x̂ + v_y ŷ = (15 x̂ + 10.18 ŷ) m/s
-|v| = √(15² + 10.18²) m/s = 18.13 m/s,   arctan(10.18/15) = 34.2°
-$$
+- `max_nu_t` = 0.0540002
+- `wall_shear` = 0.210695
+- `flow_peak_pressure` = 0.386432
+- `flow_energy` = 0.00030796
+- `flow_div` = 0.0263278
+- `acoustic_energy` = 1.15446e-13
+- `mic_peak` = 0.269562
+- `mic_rms` = 0.0331859
 
-The acceleration, $(−9.82 m/s²) ŷ$, is one arrow throughout. The displacement needs no origin; from 1 s to 3 s:
+## What it shows
 
-$$
-Δr = r(3 s) − r(1 s) = (45, 15.82) m − (15, 15.09) m = (30 x̂ + 0.73 ŷ) m
-$$
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-::: figure plot
-xlabel: time, s
-ylabel: x(t) and y(t), m
-curve: x(t) = 15t | 15*x | 0 | 4.073
-curve: y(t) = 20t − 4.910t² | 20*x - 4.910*x*x | 0 | 4.073 | 4 3
-point: the top, at 2.037 s | 2.037 | 20.37
-point: the top, at 2.037 s | 2.037 | 30.55
-caption: The two components against time, from the formulas: x(t) a straight line of slope 15 m/s, y(t) a parabola symmetric about 2.037 s. Read at one moment, the two give one point of the path.
-:::
+## Try
 
-::: figure plot
-xlabel: x, m
-ylabel: y, m
-path: the path | 15*t | 20*t - 4.910*t*t | 0 | 4.073
-path: Δr from 1 s to 3 s | 15 + 30*t | 15.09 + 0.73*t | 0 | 1 | 4 3
-path: r at 3 s | 45*t | 15.82*t | 0 | 1 | 2 3
-point: the ball at 1 s and 3 s | 15 | 15.09
-point: the ball at 1 s and 3 s | 45 | 15.82
-caption: The path in the plane: the displacement from 1 s to 3 s, dashed, runs between the ball's two places; the position at 3 s, dotted, runs from the origin. The two arrows differ.
-:::
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/PROJECTILE_IN_COMPONENTS.scene --out out/PROJECTILE_IN_COMPONENTS` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### In the scene
+## The measurement
 
-The Ball leaves the origin at $(15, 20) m/s$ with the Earth's surface pull. Watches mark the top and the landing. The preset opens with $v$ and $a$ as arrows, the displacement from a start time, each arrow's components along the axes, and $x(t)$ above $y(t)$ beside the path. The step is 1 ms.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Look
+## Where the model stops
 
-At $t = 1 s$, the ball is at $(15, 15.09) m$. The velocity arrow's components are 15 m/s along and 10.18 m/s up; $x(t)$ is a straight line and $y(t)$ a curve still rising.
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-At $t = 2.04 s$, the ball is at the top, $(30.6, 20.37) m$: the velocity arrow lies along $x$, its up component gone, and the slope of $y(t)$ is zero while $x(t)$ keeps its slope of 15 m/s.
+## Sources
 
-At $t = 3 s$, the ball is at $(45, 15.82) m$, moving at 17.7 m/s, 32° below level. With the start at 1 s, $Δr$ runs from the ball's place then to its place now, $(30, 0.73) m$; $r$ runs from the origin to $(45, 15.8) m$.
-
-### What it shows
-
-The path gives the shape; the two graphs put the clock on an axis. x(t) shows equal distances in equal times, y(t) a rise and fall symmetric about 2.04 s, and read at one moment they give the one point of the path. The velocity arrow turns and changes length, the acceleration arrow stays one arrow, and the speed is least at the top, 15 m/s, where v_y vanishes.
-
-### Try
-
-Set the start of Δr to 2.04 s and watch the arrow shrink to nothing at that moment and grow again. Throw at (30, 20) m/s: y(t) is unchanged, x(t) twice as steep, and the ball lands at 122.2 m at the same 4.073 s.
-
-### Where the model stops
-
-No air (A0.14).
-
-### Sources
-
-MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (vectors; projectile motion as two independent motions); Galileo, Two New Sciences, Fourth Day (the parabola as the sum of a uniform motion and a falling one).
+- Program source: `worlds/tier1/PROJECTILE_IN_COMPONENTS.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

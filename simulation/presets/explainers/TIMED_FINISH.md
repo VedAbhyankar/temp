@@ -1,56 +1,46 @@
-### The question
+## The question
 
-Two runners start together. A runs at 10.00 m/s and B at 10.03 m/s, each speed known to ±0.005 m/s. Who reaches 100 m first, and can the clock's step decide it?
+How does the coupled multi-entity world `TIMED_FINISH` evolve under reacting_flow laws in `worlds/tier0/TIMED_FINISH.scene`?
 
-### The calculator's answer
+Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry.
 
-$t = L/v$ over each speed's range:
+## The calculator's answer
 
-$$
-t_A = 100 m / (10.00 ± 0.005 m/s) ∈ [9.995 s, 10.005 s]
-t_B = 100 m / (10.03 ± 0.005 m/s) ∈ [9.965 s, 9.975 s]
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-The ranges do not overlap, so B wins by 0.020 to 0.040 s. A watch can only report that verdict if its window, widened by the step, stays apart from the other's.
+## In the scene
 
-### In the scene
+The program declares Tier 10, step `0.15 s`, and stop `at 1.05 s`. Its active entities are Primary (reacting_flow), Blast2D (reacting_flow).
 
-A at $10.00 ± 0.005 m/s$ and B at $10.03 ± 0.005 m/s$ start at the origin, each with a watch at 100 m; the run stops when A finishes. The step is 0.01 s.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier0/TIMED_FINISH.scene`.
+- At the end of the run (at 1.05 s), the sandbox reports these live readings:
 
-### Look
+- `detonation_speed` = 3.66667
+- `cj_speed` = 4.01663
+- `detonation_peak_p` = 12.1439
+- `detonation_burn` = 0.335331
+- `detonation_max_y` = 1
+- `blast_peak_p` = 7.824
+- `blast_burn` = 0.533446
+- `blast_mass` = 4.61325
 
-At $t = 9.97 s$, B crosses 100 m, the watch placing it at $9.970 ± 0.011 s$.
+## What it shows
 
-At $t = 10.00 s$, A crosses, at $10.000 ± 0.011 s$. B's window ends at 9.980 s and A's begins at 9.990 s, 0.010 s later: B wins.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-::: figure ranges
-unit: s
-xlabel: finish, s
-range: B, step 0.01 s | 9.959 | 9.981
-range: A, step 0.01 s | 9.989 | 10.011
-range: B, step 0.05 s | 9.949 | 10.001
-range: A, step 0.05 s | 9.949 | 10.051
-caption: The two finishes on a line of time, as the watches place them: at a step of 0.01 s the windows stand 0.010 s apart and B wins; at 0.05 s they overlap and the run names no winner.
-:::
+## Try
 
-### What it shows
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier0/TIMED_FINISH.scene --out out/TIMED_FINISH` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-Here the ranges decide the verdict. Each finish is a stretch of time, set by the speeds' least counts and the step, and a winner exists only while the two stretches stay apart:
+## The measurement
 
-| step, s | B's window, s | A's window, s | verdict |
-|---|---|---|---|
-| 0.001 | 9.9705 ± 0.0056 | 10.0005 ± 0.0056 | B wins |
-| 0.01 | 9.970 ± 0.011 | 10.000 ± 0.011 | B wins |
-| 0.05 | 9.975 ± 0.026 | 10.000 ± 0.051 | none |
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Try
+## Where the model stops
 
-Set the step to 0.05 s and read the two windows; set it back to 0.001 s and compare.
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-### Where the model stops
+## Sources
 
-The runners keep steady speeds from the gun (A0.13); a real sprint's start and its timing at the line add their own hundredths.
-
-### Sources
-
-The speeds 10.00 and 10.03 m/s and their ranges are labelled assumptions: the range is the half-unit of the last digit of the speed. The 0.03 s gap between the two finishes is a chosen margin of a close race, set by hand.
+- Program source: `worlds/tier0/TIMED_FINISH.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

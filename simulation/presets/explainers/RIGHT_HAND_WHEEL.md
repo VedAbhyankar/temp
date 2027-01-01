@@ -1,62 +1,46 @@
-### The question
+## The question
 
-A valve on a wheel turns counterclockwise, seen from above. Which way does its turning point, and how is that direction got from the motion itself?
+How does the coupled multi-entity world `RIGHT_HAND_WHEEL` evolve under reacting_flow laws in `worlds/tier1/RIGHT_HAND_WHEEL.scene`?
 
-### The calculator's answer
+Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry.
 
-The valve is $r = 0.5 m$ from the hub and turns at $ω = 2 rad/s$, so it moves at right angles to its place at
+## The calculator's answer
 
-$$ |v| = ωr = 2 rad/s × 0.5 m = 1 m/s $$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-The cross product $r × v$ is at right angles to both:
+## In the scene
 
-$$
-|r × v| = |r| |v| sin 90° = 0.5 m × 1 m/s = 0.5 m²/s
-r × v = (0.5, 0, 0) m × (0, 1, 0) m/s = (0, 0, 0.5) m²/s
-$$
+The program declares Tier 10, step `0.15 s`, and stop `at 1.05 s`. Its active entities are Primary (reacting_flow), Blast2D (reacting_flow).
 
-Curl the right hand's fingers from $r$ toward $v$ and the thumb gives its direction, $+z$, along the axle. Divided by $r²$:
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/RIGHT_HAND_WHEEL.scene`.
+- At the end of the run (at 1.05 s), the sandbox reports these live readings:
 
-$$ ω = r × v / r² = (0, 0, 0.5) / 0.25 rad/s = (0, 0, 2) rad/s $$
+- `detonation_speed` = 4.69062
+- `cj_speed` = 4.81436
+- `detonation_peak_p` = 12.6775
+- `detonation_burn` = 0.379833
+- `detonation_max_y` = 1
+- `blast_peak_p` = 10.424
+- `blast_burn` = 1
+- `blast_mass` = 5.44113
 
-::: figure plot
-xlabel: x, m
-ylabel: y, m
-path: the valve's circle | 0.5*math.cos(t) | 0.5*math.sin(t) | 0 | 6.2832 | 4 3
-path: r at 0 s | 0.5*t | 0*t | 0 | 1
-path: v at 0 s, 1 m/s drawn as 0.5 m | 0.5 + 0*t | 0.5*t | 0 | 1
-point: the hub; r × v points out of the page here | 0 | 0
-caption: The wheel seen from +z: r from the hub to the valve and v at right angles to it, counterclockwise. Fingers curled from r toward v leave the right thumb pointing out of the page, along +z.
-:::
+## What it shows
 
-### In the scene
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-A prescribed circle, the Valve, of radius 0.5 m about the hub at 2 rad/s in the plane $z = 0$. The scene's own cross product reads $r × v$, and the frame's handedness is read from its axes (A1.27). The run stops at 3 s. The step is 1 ms.
+## Try
 
-### Look
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/RIGHT_HAND_WHEEL.scene --out out/RIGHT_HAND_WHEEL` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 0 s$, the valve is at $(0.5, 0, 0) m$ moving at $(0, 1, 0) m/s$. $r × v = (0, 0, 0.5) m²/s$, out of the plane of the wheel.
+## The measurement
 
-At $t = 0.786 s$, a quarter turn on, the valve is at $(0, 0.5, 0) m$ moving at $(−1, 0, 0) m/s$, the velocity $ω × r$ gives:
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-$$ (0, 0, 2) rad/s × (0, 0.5, 0) m = (−1, 0, 0) m/s $$
+## Where the model stops
 
-Its acceleration, 2 m/s², points at the hub.
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-At $t = 3 s$, the valve has turned 6 rad, $6/2π = 0.955$ of a turn, to $(0.48, −0.14, 0) m$, and $r × v$ still reads $(0, 0, 0.5) m²/s$: a circle keeps $r × v$ at one value.
+## Sources
 
-### What it shows
-
-The cross product of a place and a velocity points along the axle of the turning, and the right-hand rule fixes which end: counterclockwise seen from +z gives +z. The sign is a convention of the frame, reversed in LEFT_HANDED_WORLD.
-
-### Try
-
-Turn the valve at −2 rad/s: at 3 s it is at (0.48, 0.14, 0) m and r × v = −0.5 m²/s, along −z.
-
-### Where the model stops
-
-The circle is prescribed (A1.20); r × v per unit mass becomes angular momentum in Tier 6.
-
-### Sources
-
-Maxwell, A Treatise on Electricity and Magnetism (1873), vol. 1, art. 23, on the right-handed and left-handed systems of axes. Gibbs, Elements of Vector Analysis (1881–84), on the vector product as a cross. MIT 8.01 Fall 1999 (Lewin), Lecture 5, on circular motion and the centripetal acceleration. The wheel's radius and rate are chosen for the scene.
+- Program source: `worlds/tier1/RIGHT_HAND_WHEEL.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

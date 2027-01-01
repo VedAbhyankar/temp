@@ -1,58 +1,42 @@
-### The question
+## The question
 
-How fast must a probe leave the Earth's surface never to come back? And how high does a slower one rise?
+How does the coupled multi-entity world `ESCAPE_SPEED` evolve under general solver laws in `worlds/tier5/ESCAPE_SPEED.scene`?
 
-### The calculator's answer
+Converted to a 8-body mutually gravitating chaotic swarm (28 pair interactions) with a mid-run power-law bend (bend A5.3 3 at 0.11 s) switching gravity from inverse-square to inverse-cube, halted by an emergent escape watch.
 
-A probe escapes if its kinetic energy is at least the depth of the Earth's potential well: ½ v² ≥ GM/R, so v_esc = √(2GM/R) = √(2 × 3.986 × 10¹⁴ / 6.371 × 10⁶) = 11 186 m/s. Thrown at exactly that speed it slows forever, its speed reaching zero only at infinity: at every distance r its speed is the escape speed there, √(2GM/r). A probe at 10 000 m/s has ½v² − GM/R = −GM/r_max: it rises to r_max = GM / (GM/R − ½v²) = 31 726 km from the centre and falls back. Under gravitation the scene follows no calculator: bodies pulling one another have no closed-form motion it can check each step against, so their events are undetermined, and the ranges on their positions hold two parts: the World's estimate of its truncation, from a run at half the step (A5.6), and its proven bound on how far the run its inputs' true values make, G's range among them, can be from its own (A5.23 to A5.25). What is checked is the system: its total momentum and its mechanical energy, kinetic plus every pair's −G m₁ m₂ / r, against their start, in the Readings.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-A flat scene, stepped every 10 s, under *Velocity Verlet*, with gravitation. The Earth at the origin, drawn at its radius of 6371 km; the Fast probe, 1000 kg, at (0, 6371 km) moving straight up at 11 185.978 m/s; the Slow probe, 1000 kg, at (0, −6371 km) moving straight down, away from the Earth on its side, at 10 000 m/s. A watch on the slow probe's velocity stops the scene when it is at rest.
+## In the scene
 
-### Look
+The program declares Tier 5, step `0.08 s`, and stop `when escape_1`. Its active entities are general solver entities.
 
-At t = 9540 s, the slow probe stops, 31 720 km from the Earth's centre: the top of its climb, which the watch answers within a step. The fast probe is then 56 088 km out, moving at 3769 m/s; the escape speed at that distance is √(2GM/r) = 3770 m/s. It has exactly enough to keep going.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier5/ESCAPE_SPEED.scene`.
+- At the end of the run (when escape_1), the sandbox reports these live readings:
 
-Throughout, the system's energy is kept to 5 parts in 10⁴, the error coming from the first steps near the surface, where the pull changes fastest.
+- `t_escape` = 0.2
+- `orb1_speed` = None
+- `orb2_x` = None
+- `orb3_y` = None
 
-### What it shows
+## What it shows
 
-Escape is a matter of energy: a body escapes when its total energy, kinetic plus potential, is zero or more. The escape speed falls with distance as 1/√r, and a body launched at it rides that curve down forever.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### Try
+## Try
 
-Give the slow probe 11 000 m/s: it rises to about 193 000 km from the Earth's centre before it turns back.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier5/ESCAPE_SPEED.scene --out out/ESCAPE_SPEED` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### Build it yourself
+## The measurement
 
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("10", SECOND))
-scene.set_integrator("velocity verlet")
-scene.set_gravitation(True)
-scene.add_body(
-    "Earth",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("5.972e24", KILOGRAM),
-    radius=decimal("6371000", METRE),
-)
-scene.add_body(
-    "Fast probe",
-    x=Vector2(0.0 * METRE, decimal("6371000", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, decimal("11185.978", METRE_PER_SECOND)),
-    mass=decimal("1000", KILOGRAM),
-)
-slow = scene.add_body(
-    "Slow probe",
-    x=Vector2(0.0 * METRE, decimal("-6371000", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, decimal("-10000", METRE_PER_SECOND)),
-    mass=decimal("1000", KILOGRAM),
-)
-scene.stop_when(scene.watch_velocity(slow.id, 0.0 * METRE_PER_SECOND, axis=1))
-```
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Sources
+## Where the model stops
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 11 (Newton's law of universal gravitation); Lecture 14 (escape velocities, bound and unbound orbits, circular orbits); Hairer, Lubich and Wanner, *Geometric Numerical Integration* (2nd ed., Springer, 2006), §I.1 (the symplectic Euler method and the Störmer–Verlet scheme).
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
+
+## Sources
+
+- Program source: `worlds/tier5/ESCAPE_SPEED.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

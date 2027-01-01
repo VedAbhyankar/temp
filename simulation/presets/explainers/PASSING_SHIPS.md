@@ -1,68 +1,43 @@
-### The question
+## The question
 
-Two ships steam at 6 m/s on parallel, opposite courses 30 m apart: Ship A from $(0, 0) m$ along $+x$, Ship B from $(120, 30) m$ along $−x$. When are they level, and how close do they come?
+How does the coupled multi-entity world `PASSING_SHIPS` evolve under acoustic_box, couple, elastic_solid, microphone laws in `worlds/tier1/PASSING_SHIPS.scene`?
 
-### The calculator's answer
+Converted to a two-way coupled elastic_solid (aluminum) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event.
 
-They are level along $x$ when
+## The calculator's answer
 
-$$
-6t = 120 − 6t
-t = 10 s,   x_A = x_B = 60 m
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-30 m apart across. Seen from A, B moves at
+## In the scene
 
-$$
-v_B − v_A = (−6, 0) m/s − (6, 0) m/s = (−12, 0) m/s
-r_B − r_A = (120 − 12t, 30) m
-$$
+The program declares Tier 10, step `5.0e-6 s`, and stop `when arrival`. Its active entities are Plate (elastic_solid), Duct (acoustic_box), PlateToAir (couple), MicNear (microphone), MicFar (microphone).
 
-Its along part shrinks to zero at 10 s while the across part stays 30 m, so 10 s is also the closest moment.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/PASSING_SHIPS.scene`.
+- At the end of the run (when arrival), the sandbox reports these live readings:
 
-::: figure plot
-xlabel: x, m
-ylabel: y, m
-path: Ship A | 120*t | 0*t | 0 | 1
-path: Ship B | 120 - 120*t | 30 + 0*t | 0 | 1
-path: the line between them at 5 s | 30 + 60*t | 30*t | 0 | 1 | 4 3
-path: level at 10 s | 60 + 0*t | 30*t | 0 | 1 | 2 3
-point: at 5 s | 30 | 0
-point: at 5 s | 90 | 30
-caption: The two courses over 20 s. At 5 s the line from A to B, dashed, is slanted, 67.1 m long; at 10 s it stands across the courses, dotted, 30 m long: level and closest at once.
-:::
+- `t_arrival` = 0.000991322
+- `plate_energy` = 0.00351249
+- `duct_energy` = 4.13032e-07
+- `near_rms` = 0.421591
+- `far_peak` = 0.120149
 
-### In the scene
+## What it shows
 
-Ship A and Ship B on their courses, neither accelerating. A watch asks when they meet along $x$; the run goes on to 20 s. The step is 10 ms.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### Look
+## Try
 
-At $t = 5 s$, A is at $(30, 0) m$ and B at $(90, 30) m$; from A, B moves at 12 m/s along $−x$. The distance and its rate of change, the part of the relative velocity along the line from A to B:
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/PASSING_SHIPS.scene --out out/PASSING_SHIPS` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-$$
-|r_B − r_A| = √(60² + 30²) m = 67.1 m
-d|r_B − r_A|/dt = (−12 × 60 + 0 × 30)/67.1 m/s = −10.7 m/s
-$$
+## The measurement
 
-At $t = 10 s$, the ships are level at $x = 60 m$, 30 m apart: the closest they come.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-At $t = 20 s$, they have changed places, A at $(120, 0) m$ and B at $(0, 30) m$, as far apart as at the start:
+## Where the model stops
 
-$$ √(120² + 30²) m = 123.7 m $$
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-### What it shows
+## Sources
 
-A watch along one axis asks about one component: level along x says nothing of y, and these ships never share a place. Here the relative velocity lies along x, so level and closest coincide; in general the closest moment comes when the relative velocity is square to the line between them, which needs the dot product (A1.6, Tier 3).
-
-### Try
-
-Turn Ship B toward A's course, at (−6, −1) m/s: they are still level at 10 s, 20 m apart, but the closest moment is later, about 10.14 s, at 19.93 m.
-
-### Where the model stops
-
-The ships are points on straight courses (A0.13); real ships passing close feel each other's bow waves.
-
-### Sources
-
-MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (relative velocity by vector subtraction; the dot product, shown there and deliberately not built here).
+- Program source: `worlds/tier1/PASSING_SHIPS.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

@@ -1,63 +1,46 @@
-### The question
+## The question
 
-The 20 m drop of BALL_DROP, stepped every 0.1 s and every 0.05 s. Does the landing a simulation reports depend on its step?
+How does the coupled multi-entity world `HALVING_THE_STEP` evolve under acoustic_box, couple, fluid_box, microphone laws in `worlds/tier0/HALVING_THE_STEP.scene`?
 
-### The calculator's answer
+Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone.
 
-The ball lands at $t = √(2h/g) = 2.018 s$ whatever the step. Forward Euler moves the ball through each step at the speed the step began with, so a ball speeding up lags the true one by
+## The calculator's answer
 
-$$
-½ g t dt = ½ × 9.820 m/s² × 1 s × 0.1 s
-= 0.49 m
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-at 1 s with $dt = 0.1 s$, a hundred times the lag of the 1 ms run. The lag is $∝ dt$: halving $dt$ halves it.
+## In the scene
 
-### In the scene
+The program declares Tier 10, step `0.005 s`, and stop `at 0.04 s`. Its active entities are Cavity (fluid_box), Chamber (acoustic_box), FlowToSound (couple), Listener (microphone).
 
-The Ball from 20 m, at rest, with the Earth's surface pull, $−9.820 m/s²$, stepped every 0.1 s. A watch stops the run at the ground. Compare runs the scene again at 0.1 s and 0.05 s side by side.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier0/HALVING_THE_STEP.scene`.
+- At the end of the run (at 0.04 s), the sandbox reports these live readings:
 
-### Look
+- `max_nu_t` = 0.0260081
+- `wall_shear` = 0.172287
+- `flow_peak_pressure` = 0.339012
+- `flow_energy` = 0.00024921
+- `flow_div` = 0.0245159
+- `acoustic_energy` = 4.66151e-08
+- `mic_peak` = 0.215481
+- `mic_rms` = 0.0784833
 
-::: figure run
-calculator: yes
-mark: 1 | t = 1 s: 15.58 m, true 15.09 m
-mark: 2 | t = 2 s: 1.34 m, true 0.36 m
-caption: The ball's height against time at $dt = 0.1 s$, read from the run (solid), beside the calculator's $y = h − ½gt²$ (dashed). The stepped ball runs above the true one, half a metre behind at 1 s, and is still in the air at 2 s.
-:::
+## What it shows
 
-At $t = 1 s$, the ball reads 15.58 m against the true 15.09 m: half a metre behind.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-At $t = 2 s$, it reads 1.34 m, still in the air, where the true ball is 0.36 m up.
+## Try
 
-At $t = 2.1 s$, the landing is noticed, at 20.62 m/s. The watch places it in
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier0/HALVING_THE_STEP.scene --out out/HALVING_THE_STEP` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-$$ 2.0 s ≤ t ≤ 2.2 s $$
+## The measurement
 
-a window wide enough to hold the true 2.018 s. In Compare, the 0.05 s run notices it at 2.05 s.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-::: figure ranges
-unit: s
-xlabel: time of landing, s
-range: the 0.1 s run's window | 2.0 | 2.2
-point: noticed, dt = 0.1 s | 2.1
-point: noticed, dt = 0.05 s | 2.05
-point: the calculator | 2.018
-caption: The landing on a line of time: the 0.1 s run's window holds the calculator's 2.018 s; the noticed landings, 2.1 s and 2.05 s, both lie above it and close in as the step halves.
-:::
+## Where the model stops
 
-### What it shows
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-Halving the step moved the noticed landing from 2.10 s to 2.05 s. Euler's error is in proportion to $dt$, a first-order method, and both runs land late, as Euler must for a body speeding up. However coarse the step, the window holds the true landing.
+## Sources
 
-### Try
-
-In Compare, add 0.025 s and 0.0125 s: the noticed landings close in on 2.018 s from above. Set the scene's own step to 0.5 s: the ball is noticed at 2.5 s.
-
-### Where the model stops
-
-Forward Euler holds the acceleration fixed through each step (A0.15, A0.16); the higher-order integrators that shrink this error faster arrive in Tier 5.
-
-### Sources
-
-MIT 18.03 Spring 2010 (Mattuck), Lec. 2 (Euler's numerical method and its error); MIT 8.01 Fall 1999 (Lewin), Lec. 2.
+- Program source: `worlds/tier0/HALVING_THE_STEP.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

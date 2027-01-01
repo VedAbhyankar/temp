@@ -1,65 +1,43 @@
-### The question
+## The question
 
-A plane flies through the air at 40 m/s along $z$, climbing at 3 m/s, while the air drifts across its path at 9 m/s along $x$. How fast does the plane move over the ground, where is it when it is 300 m up, and what does a balloon drifting with the wind see?
+How does the coupled multi-entity world `CLIMB_IN_A_CROSSWIND` evolve under acoustic_box, couple, elastic_solid, microphone laws in `worlds/tier1/CLIMB_IN_A_CROSSWIND.scene`?
 
-### The calculator's answer
+Converted to a two-way coupled elastic_solid (copper) and baffled acoustic_box duct with staggered CSG baffles, dual virtual microphones, and an emergent watch/stop when threshold arrival event.
 
-Over the ground the plane moves at its velocity through the air plus the air's:
+## The calculator's answer
 
-$$
-v = (0, 3, 40) m/s + (9, 0, 0) m/s = (9, 3, 40) m/s
-|v| = √(9² + 3² + 40²) m/s = √1690 m/s = 41.11 m/s
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-It is 300 m up when
+## In the scene
 
-$$
-3 m/s × t = 300 m,   t = 100 s
-r(100 s) = (9, 3, 40) m/s × 100 s = (900, 300, 4000) m
-$$
+The program declares Tier 10, step `5.0e-6 s`, and stop `when arrival`. Its active entities are Plate (elastic_solid), Duct (acoustic_box), PlateToAir (couple), MicNear (microphone), MicFar (microphone).
 
-carried 900 m sideways. The balloon moves with the air, so it sees
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/CLIMB_IN_A_CROSSWIND.scene`.
+- At the end of the run (when arrival), the sandbox reports these live readings:
 
-$$
-v − v_{air} = (9, 3, 40) m/s − (9, 0, 0) m/s = (0, 3, 40) m/s
-|v − v_{air}| = √(3² + 40²) m/s = 40.11 m/s
-$$
+- `t_arrival` = 0.00281629
+- `plate_energy` = 0.00272137
+- `duct_energy` = 6.5806e-07
+- `near_rms` = 0.347881
+- `far_peak` = 0.160257
 
-the plane's velocity through the air.
+## What it shows
 
-::: figure vectors
-unit: m/s
-vector: wind, along x | 9 | 0
-vector: through the air, along z | 0 | 40
-sum: over the ground
-components: yes
-caption: The plane's velocity seen from above, in the plane of x (across) and z (ahead): the wind's 9 m/s and the plane's 40 m/s through the air, tip to tail; the 3 m/s climb points out of the page.
-:::
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### In the scene
+## Try
 
-Three axes: $x$ along the wind, $y$ up, $z$ along the plane's heading. The Balloon drifts from the origin at $(9, 0, 0) m/s$; the Plane leaves the origin at $(9, 3, 40) m/s$. Watches mark the plane at $z = 2000 m$ and at $y = 300 m$; the run stops at the second. The step is 0.1 s.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/CLIMB_IN_A_CROSSWIND.scene --out out/CLIMB_IN_A_CROSSWIND` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### Look
+## The measurement
 
-At $t = 50 s$, the plane is at $(450, 150, 2000) m$ and the balloon at $(450, 0, 0) m$, on the same $x$. From the balloon the plane is at $(0, 150, 2000) m$, moving at $(0, 3, 40) m/s$:
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-$$ √(150² + 2000²) m = 2005.6 m $$
+## Where the model stops
 
-At $t = 100 s$, the plane is 300 m up at $(900, 300, 4000) m$, moving at 41.11 m/s over the ground, and the run stops. From the balloon it is at $(0, 300, 4000) m$ and still moves at 40.11 m/s: the 900 m of drift does not show from the balloon.
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-### What it shows
+## Sources
 
-Relative velocity in three axes is the difference of the two velocities, as in two. The wind carries the balloon and the plane alike, so from the balloon the drift vanishes and only the plane's motion through the air remains.
-
-### Try
-
-Double the wind to 18 m/s for both: the plane is still 300 m up at 100 s, now at $(1800, 300, 4000) m$, and the balloon still sees $(0, 3, 40) m/s$.
-
-### Where the model stops
-
-The wind is uniform and steady and carries the plane exactly (A0.13); real wind varies with height and gusts.
-
-### Sources
-
-MIT 8.01 Fall 1999 (Lewin), Lec. 3 (vectors in three dimensions, by components) and Lec. 3–4 (relative velocity by vector subtraction).
+- Program source: `worlds/tier1/CLIMB_IN_A_CROSSWIND.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

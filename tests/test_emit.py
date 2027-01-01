@@ -55,7 +55,7 @@ def test_the_emitted_rod_encloses_the_reference_and_its_turn():
     import sys
     sys.path.insert(0, str(ROOT / "tools"))
     from tools.language import emit_check
-    form, made = _emitted("worlds/general/ROD_PENDULUM.scene")
+    form, made = _emitted("worlds/general/canonical/ROD_PENDULUM.scene")
     done = emit_targets.run(made, "emitted-py")
     steps = len(done.states) - 1
     reference = emit_check.reference_states(form, steps, made)
@@ -68,7 +68,7 @@ def test_the_emitted_rod_encloses_the_reference_and_its_turn():
 
 
 def test_the_emitted_python_back_end_encloses_boris_drift():
-    made, done = _holds("worlds/general/DRIFT_PROTON_AND_ALPHA.scene")
+    made, done = _holds("worlds/general/canonical/DRIFT_PROTON_AND_ALPHA.scene")
     assert list(emit_targets.BACKENDS) == ["emitted-py"]
     assert made.method == "boris"
     assert len(done.states) > 1
@@ -89,7 +89,7 @@ def test_lohner_keeps_the_orbit_narrow_where_the_box_wraps():
 
 
 def test_the_chaotic_pendulum_loses_its_frame_and_the_regular_ones_keep_theirs():
-    _, made = _emitted("worlds/general/DRIVEN_PENDULUM.scene")
+    _, made = _emitted("worlds/general/canonical/DRIVEN_PENDULUM.scene")
     assert made.blocks() == [[0, 3], [1, 4], [2, 5]]
     found = emit_targets.run(made, "emitted-py").lyapunov()
     assert [lost is None for _, _, lost in found] == [True, True, False]
@@ -100,7 +100,7 @@ def test_the_implicit_hoop_encloses_the_reference_by_krawczyk():
     import sys
     sys.path.insert(0, str(ROOT / "tools"))
     from tools.language import emit_check
-    form, made = _emitted("worlds/general/BEAD_ON_A_HOOP.scene")
+    form, made = _emitted("worlds/general/canonical/BEAD_ON_A_HOOP.scene")
     assert made.method == "implicit-midpoint" and made.step is None
     made.stop_steps = 40
     done = emit_targets.run(made, "emitted-py")
@@ -134,7 +134,7 @@ def test_a_body_with_no_mass_steps_by_euler_inside_the_emitted_step():
 
 
 def test_a_body_with_a_mass_steps_by_its_action_inside_the_emitted_step():
-    made, _ = _holds("worlds/tier2/CRATE_ON_THE_MOON.scene")
+    made, _ = _holds("worlds/general/canonical/CRATE_ON_THE_MOON.scene")
     assert any("by its action" in line for line in made.listing)
 
 
@@ -179,7 +179,7 @@ def test_planets_with_a_radius_carry_a_guard_on_their_separation():
 
 
 def test_a_meeting_is_watched_on_the_gap_between_two_bodies():
-    _, made = _emitted("worlds/tier0/ACHILLES_AND_THE_TORTOISE.scene")
+    _, made = _emitted("worlds/general/canonical/ACHILLES_AND_THE_TORTOISE.scene")
     done = emit_targets.run(made, "emitted-py")
     assert all(window is not None for window in done.windows.values())
     assert any("-" in name for name in made.observables)
@@ -188,7 +188,7 @@ def test_a_meeting_is_watched_on_the_gap_between_two_bodies():
 def test_gravitation_bent_to_an_inverse_cube_and_four_axes_hold_the_reference():
     made = _first_steps_hold("worlds/general/THIRD_LAW_INVERSE_CUBE.scene")
     assert any("|^4" in line for line in made.listing)  # a = -G m d / r^4 for n = 3
-    made = _first_steps_hold("worlds/tier5/FOUR_AXES_ORBITS.scene")
+    made = _first_steps_hold("worlds/general/canonical/FOUR_AXES_ORBITS.scene")
     assert any(".x.w" in name for name in made.state)
 
 
@@ -199,16 +199,16 @@ def test_a_force_that_ends_at_a_moment_starts_a_new_phase_of_the_step():
 
 
 def test_a_scheduled_acceleration_adds_to_the_given_one_from_its_moment():
-    made, done = _holds("worlds/tier0/TRIP.scene")
+    made, done = _holds("worlds/general/canonical/TRIP.scene")
     assert [first for first, _ in made.phases] == [0, 1000, 3000]  # -2 m/s^2 from 10 s and -4 m/s^2 from 30 s
     low, high = done.windows["w1"]
     assert low <= 34.999 and 35.001 <= high  # 20 m/s at 30 s, then 2 - 2 - 4 = -4 m/s^2: at rest at 35 s
-    made = _first_steps_hold("worlds/tier0/ROCKET.scene", 1100)  # 29.82 m/s^2 added until 10 s, then taken away
+    made = _first_steps_hold("worlds/general/canonical/ROCKET.scene", 1100)  # 29.82 m/s^2 added until 10 s, then taken away
     assert [first for first, _ in made.phases] == [0, 1000]
 
 
 def test_the_planet_switched_on_or_off_begins_a_phase_of_the_action_s_step():
-    made, done = _holds("worlds/tier3/PULL_SWITCHED_ON_MID_FLIGHT.scene")
+    made, done = _holds("worlds/general/canonical/PULL_SWITCHED_ON_MID_FLIGHT.scene")
     assert [first for first, _ in made.phases] == [0, 1000]  # off from the start, on from 1 s after 1000 steps
     low, high = done.windows["w1"]
     assert low <= 2.0185 <= high  # rising at 10 m/s, free for 1 s, then 10 / g = 1.018 s more
@@ -217,7 +217,7 @@ def test_the_planet_switched_on_or_off_begins_a_phase_of_the_action_s_step():
 def test_the_uniform_field_steps_by_the_action_and_by_the_world_s_named_integrator():
     made = _first_steps_hold("worlds/tier3/ZERO_OF_POTENTIAL.scene")
     assert any("by its action" in line for line in made.listing)
-    made = _first_steps_hold("worlds/tier5/SYMPLECTIC_FALL.scene")
+    made = _first_steps_hold("worlds/general/canonical/SYMPLECTIC_FALL.scene")
     assert any("stepped by the World (symplectic euler)" in line for line in made.listing)
 
 

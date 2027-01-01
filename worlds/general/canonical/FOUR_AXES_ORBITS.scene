@@ -1,0 +1,29 @@
+scene "A space of four axes: no orbit holds"
+  description "In a universe of four axes Gauss's law makes gravitation fall as 1 / r³. Two bodies launched 1 m from 10¹⁰ kg at 99% and 101% of the circular speed, in the x-y and z-w planes, part for good: by 6 s one has spiralled in to 0.723 m and the other out to 1.217 m. No bound orbit is stable, as Ehrenfest showed in 1917."
+  follow "Slow body, x-y plane"
+  view plane
+  strobe 0.25 s
+
+tier 5
+
+bend A1.14 4
+
+axes 4
+step 0.01 s
+integrator velocity_verlet
+gravitation on
+
+body "Heavy body"
+  place (0.0 m, 0.0 m, 0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s, 0.0 m/s)
+  mass 10000000000.0 kg
+body "Slow body, x-y plane"
+  place (1.0 m, 0.0 m, 0.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.8088 m/s, 0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Fast body, z-w plane"
+  place (0.0 m, 0.0 m, 1.0 m, 0.0 m)
+  velocity (0.0 m/s, 0.0 m/s, 0.0 m/s, 0.8251 m/s)
+  mass 1.0 kg
+
+stop at 6.0 s

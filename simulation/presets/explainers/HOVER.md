@@ -1,42 +1,46 @@
-### The question
+## The question
 
-A 2 kg drone's rotors push up with its weight at 10 m, in the Earth's real pull. What does it do? At 2 s they push 5 N more for 2 s, then its weight at 10 m again. Where is it at 6 s?
+How does the coupled multi-entity world `HOVER` evolve under acoustic_box, couple, fluid_box, microphone laws in `worlds/tier2/HOVER.scene`?
 
-### The calculator's answer
+Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone.
 
-At 10 m the Earth's pull is $9.82019 m/s²$, so the drone weighs $2 kg × 9.82019 m/s² = 19.6404 N$, and its rotors are set to push exactly that, the weight read from the scene and turned round (`hold = -scene.weight(drone.id)`). Up to 2 s the rotors and the weight cancel: no net force, no acceleration, and the drone stays at 10 m, at rest. From 2 s the net force is 5 N up, $a = 5 N / 2 kg = 2.5 m/s²$:
+## The calculator's answer
 
-$$
-\begin{aligned}
-t = 3 s &: \; v = 2.5 m/s, \quad y = 10 m + ½ × 2.5 m/s² × (1 s)² = 11.25 m\\
-t = 4 s &: \; v = 5 m/s, \quad y = 10 m + ½ × 2.5 m/s² × (2 s)² = 15 m
-\end{aligned}
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-Then the rotors push its weight at 10 m again, and by the first law it keeps its 5 m/s: 25 m up at 6 s. Up there the pull is weaker than at 10 m, by $2h/R$ of itself for each height $h$ above 10 m, so the rotors push 3 × 10⁻⁵ N more than its weight at 15 m and 9 × 10⁻⁵ N more at 25 m: the drone gains 6 × 10⁻⁵ m/s in the last 2 s.
+## In the scene
 
-### In the scene
+The program declares Tier 10, step `0.005 s`, and stop `at 0.04 s`. Its active entities are Cavity (fluid_box), Chamber (acoustic_box), FlowToSound (couple), Listener (microphone).
 
-A flat scene, stepped every 1 ms by Störmer–Verlet on the action, standing on the Earth: its real pull, $GM/r²$ toward its centre below the origin. The Drone, 2 kg, a body with a mass (its acceleration is the net force over its mass), starts at (0, 10) m, at rest, with a named force "rotors" of its weight turned round, (0, 19.6404) N, scheduled to become 5 N more at 2 s and (0, 19.6404) N again at 4 s. A watch asks when v_y reaches 2.5 m/s. The scene stops at t = 6 s. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0346 m/s² to a body's acceleration, 0.35% of its pull, at 5 m/s, the fastest a body moves; the ranges are the model's and leave it out.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier2/HOVER.scene`.
+- At the end of the run (at 0.04 s), the sandbox reports these live readings:
 
-### Look
+- `max_nu_t` = 3.53917e-05
+- `wall_shear` = 0.3101
+- `flow_peak_pressure` = 0.579435
+- `flow_energy` = 0.000804062
+- `flow_div` = 0.0402994
+- `acoustic_energy` = 1.09362e-07
+- `mic_peak` = 0.301744
+- `mic_rms` = 0.111294
 
-At t = 1 s, the drone is at (0, 10) m, within 1.2 × 10⁻⁷ m, at rest. Its net force reads (0, 0) ± 2.4 × 10⁻⁷ N: the rotors' push and the weight are one number with opposite signs, and the weight carries the range of the Earth's G M, six parts in a billion (three standard uncertainties), so the sum is zero with a range on both sides of it. The calculator will not say when the velocity reaches 2.5 m/s while the acceleration may be zero (A0.11), and the log records the refusal.
+## What it shows
 
-At t = 3 s, the 2.5 m/s is noticed, an event. Its window runs from 2.999 s to 3.000 s and holds the calculator's 3 s, so the event is validated: its window holds the calculator's moment for it. Over it the drone is between 11.2475 and 11.25 m up, which holds 11.25 m.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-At t = 4 s, 15 m up, the calculator's, moving at 5.00001 m/s: the step is exact for the 5 N held through it, and the 10⁻⁵ m/s over 5 m/s is the pull weakening on the climb. The rotors push its weight at 10 m again; at 15 m that leaves a net force of 3.08 × 10⁻⁵ N up.
+## Try
 
-At t = 6 s, 25.000077 ± 2.9 × 10⁻⁶ m up, 77 µm above the calculator's 25 m, at 5.00007 m/s: the pull weakened on the climb, and the drone gained the speed that 77 µm needs. The net force has grown to 9.25 × 10⁻⁵ N up as the pull weakened with the climb. The scene stops.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier2/HOVER.scene --out out/HOVER` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### What it shows
+## The measurement
 
-Hovering and climbing at a steady speed are the same thing to Newton's first law: no net force, no change of velocity, whatever the velocity is. Only during the 2 s burst, with 5 N to spare, does the velocity change. In the real pull a thrust that holds the drone at one height is not quite its weight at another: 15 m higher the drone weighs 5 parts in a million less, and a drone that keeps its rotors steady speeds up by 6 × 10⁻⁵ m/s in 2 s. The calculator's refusal while the drone hovers is the engine declining to guess, which is no failure: it cannot tell a body that never accelerates from one that accelerates by less than its rounding.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Try
+## Where the model stops
 
-Make the burst 5 N less in place of 5 N more (`hold - Vector2(0.0 * NEWTON, decimal("5", NEWTON))`): the drone sinks at 2.5 m/s² for 2 s, then, the forces balanced again, goes on down at a steady 5 m/s, passing y = 0 at 5 s and 5 m below it at 6 s, with nothing to stop it until Tier 7. Its 2.5 m/s watch is never answered.
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-### Sources
+## Sources
 
-Newton, *Principia* (1687), Law I (Motte's translation, 1729); MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws"; G. Petit and B. Luzum (eds.), IERS Conventions (2010), table 1.1 (the Earth's G M).
+- Program source: `worlds/tier2/HOVER.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

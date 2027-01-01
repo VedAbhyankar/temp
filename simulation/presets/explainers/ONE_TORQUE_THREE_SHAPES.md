@@ -1,50 +1,48 @@
-### The question
+## The question
 
-The same torque, 1 N m, twists three bodies of the same mass, 6 kg: a disc of radius 0.5 m, a square 1 m on a side, and a rod 1 m long. Which turns fastest?
+How does the coupled multi-entity world `ONE_TORQUE_THREE_SHAPES` evolve under acoustic_box, adaptive_fem3d, microphone laws in `worlds/tier6/ONE_TORQUE_THREE_SHAPES.scene`?
 
-### The calculator's answer
+Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone.
 
-Their moments of inertia differ with how far the mass lies from the centre. The disc: ½ m r² = 0.75 kg m². The square: m (w² + h²)/12 = 6 × 2/12 = 1 kg m². The rod: m L²/12 = 0.5 kg m². So α = τ / I is 1.333, 1 and 2 rad/s², and after 2 s the spins are 2.667, 2 and 4 rad/s. Each has gained the same angular momentum, τ t = 2 kg m²/s: the torque fixes the angular momentum, and the shape decides how fast that is.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-Seen from above, stepped every 1 ms. The Disc at (−2, 0) m, the Square at the origin and the Rod at (2, 0) m, each 6 kg, each with a torque "twist" of 1 N m. The scene stops at 2 s.
+## In the scene
 
-### Look
+The program declares Tier 10, step `0.01 s`, and stop `at 0.2 s`. Its active entities are Solid (adaptive_fem3d), Cavity (acoustic_box), Mic (microphone).
 
-At t = 1 s, the spins read 1.333, 1 and 2 rad/s; the angles 0.6660, 0.4995 and 0.999 rad, each a little behind the calculator's ½ α t² by Euler's ½ α t dt.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier6/ONE_TORQUE_THREE_SHAPES.scene`.
+- At the end of the run (at 0.2 s), the sandbox reports these live readings:
 
-At t = 2 s, the spins read 2.667, 2 and 4 rad/s, and the Inspector gives each the same angular momentum, 2 kg m²/s. The rod has turned 4 rad, the square 2 rad.
+- `initial_tets` = 532
+- `final_tets` = 788
+- `splits` = 64
+- `nodes` = 245
+- `conforming` = 1
+- `min_dihedral_deg` = 9.96108
+- `volume` = 0.27799
+- `u_peak` = 0.0476202
+- `energy` = 4.80918e-05
+- `mic_rms` = 0.139879
 
-### What it shows
+## What it shows
 
-The moment of inertia is the rotational mass, and it depends on the shape: the same mass farther from the axis resists turning more. The square's corners put mass farther out than the disc's rim, and the rod's mass lies along one line only.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### Try
+## Try
 
-Make the disc's radius 0.2 m before running: I falls to 0.12 kg m² and it spins at 16.7 rad/s after 2 s.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier6/ONE_TORQUE_THREE_SHAPES.scene --out out/ONE_TORQUE_THREE_SHAPES` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### Build it yourself
+## The measurement
 
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-for name, x, shape in (
-    ("Disc", "-2", shapes.Disc(decimal("0.5", METRE))),
-    ("Square", "0", shapes.Box(decimal("1", METRE), decimal("1", METRE))),
-    ("Rod", "2", shapes.Box(decimal("1", METRE), 0.0 * METRE)),
-):
-    body = scene.add_rigid_body(
-        name,
-        x=Vector2(decimal(x, METRE), 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("6", KILOGRAM),
-        shape=shape,
-    )
-    scene.set_torque(body.id, "twist", decimal("1", NEWTON_METRE))
-scene.stop_at_time(decimal("2", SECOND))
-```
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Sources
+## Where the model stops
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 19 (rotating rigid bodies, moment of inertia, rotational kinetic energy); Lecture 20 (angular momentum, torques, conservation of angular momentum).
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
+
+## Sources
+
+- Program source: `worlds/tier6/ONE_TORQUE_THREE_SHAPES.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

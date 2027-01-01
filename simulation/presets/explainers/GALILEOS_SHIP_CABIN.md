@@ -1,56 +1,46 @@
-### The question
+## The question
 
-Salviati, in Galileo's *Dialogo* of 1632 (Second Day, pp. 180 to 182), says that a man shut in the cabin of a ship cannot tell by any experiment whether the ship moves, provided it moves uniformly. Can a jump with the feet together show it?
+How does the coupled multi-entity world `GALILEOS_SHIP_CABIN` evolve under reacting_flow laws in `worlds/tier0/GALILEOS_SHIP_CABIN.scene`?
 
-### The calculator's answer
+Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry.
 
-A jumper's place on the deck is his place on the shore less the ship's:
+## The calculator's answer
 
-$$ x_{deck} = x_{shore} − ut $$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-A jump forward and a jump aft at the same speed $w$ relative to the deck cover equal distances on the deck, whatever $u$:
+## In the scene
 
-$$
-x_{deck, forward} = (u + w)t − ut = wt
-x_{deck, aft} = (u − w)t − ut = −wt
-$$
+The program declares Tier 10, step `0.15 s`, and stop `at 1.05 s`. Its active entities are Primary (reacting_flow), Blast2D (reacting_flow).
 
-the ship's $ut$ subtracted from both.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier0/GALILEOS_SHIP_CABIN.scene`.
+- At the end of the run (at 1.05 s), the sandbox reports these live readings:
 
-### In the scene
+- `detonation_speed` = 5.52979
+- `cj_speed` = 5.59333
+- `detonation_peak_p` = 17.9689
+- `detonation_burn` = 0.497497
+- `detonation_max_y` = 1
+- `blast_peak_p` = 18.2321
+- `blast_burn` = 0.999743
+- `blast_mass` = 6.49513
 
-Three bodies on one line start together at $x = 0$: the Mark on the deck at 5 m/s, the ship's speed; "Jumper, forward" at 7 m/s and "Jumper, aft" at 3 m/s, jumps of 2 m/s relative to the deck. The run stops at 0.8 s, a jump's hang time. The step is 1 ms.
+## What it shows
 
-### Look
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-::: figure run
-mark: 0.4 | t = 0.4 s: 2.8, 2.0 and 1.2 m
-caption: The three bodies' positions against time seen from the shore, read from the run: the mark's line between the two jumpers', which fan out from it symmetrically, $±1.6 m$ at 0.8 s.
-:::
+## Try
 
-At $t = 0.4 s$, the forward jumper is at 2.8 m, the aft one at 1.2 m and the mark at 2.0 m: ±0.8 m from the mark.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier0/GALILEOS_SHIP_CABIN.scene --out out/GALILEOS_SHIP_CABIN` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 0.8 s$, the forward jumper is at 5.6 m, the aft one at 2.4 m and the mark at 4.0 m. On the deck and from the shore:
+## The measurement
 
-$$
-deck: 5.6 − 4.0 = +1.6 m,  2.4 − 4.0 = −1.6 m
-shore: 5.6 m,  2.4 m
-$$
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-equal on the deck, unequal from the shore.
+## Where the model stops
 
-### What it shows
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-The ship's uniform motion is invisible in the cabin because it shifts every body in the cabin by the same $ut$: relative to the deck, the two jumps are mirror images (A1.13 subtracts the velocities). Only the shore sees the ship's share.
+## Sources
 
-### Try
-
-Set the ship to 20 m/s: the deck jumps stay ±1.6 m and the shore jumps become 17.6 and 14.4 m. Give the deck an acceleration of 0.5 m/s² (SHIP_THAT_FLUTTERS): the jumps stop being equal.
-
-### Where the model stops
-
-The ship moves at an exactly steady speed (A0.13); Galileo's text gives the speed only as "con quanta si voglia velocità", and the 5 m/s and the jump of 2 m/s are labelled choices.
-
-### Sources
-
-Galileo, *Dialogo sopra i due massimi sistemi del mondo* (Florence, 1632), Second Day, pp. 180 to 182 (the cabin, the flies, the fish, the throw, the jump); Crew and de Salvio's translation (1914), and the first edition read as OCR (`docs/project/stops/stop01_specs.md`, section 1.3). The ship's 5 m/s and the jumper's 2 m/s are labelled assumptions.
+- Program source: `worlds/tier0/GALILEOS_SHIP_CABIN.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

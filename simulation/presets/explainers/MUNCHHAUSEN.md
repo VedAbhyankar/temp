@@ -1,62 +1,46 @@
-### The question
+## The question
 
-Baron Munchhausen, in the tale, sank into a swamp on his horse and pulled himself and the horse out by his own pigtail. Here the Baron, beneath his horse as both fall, heaves it up with 6000 N for 0.2 s. The horse rises. Can the pair of them climb, or slow their fall, by a push between them?
+How does the coupled multi-entity world `MUNCHHAUSEN` evolve under acoustic_box, couple, fluid_box, microphone laws in `worlds/tier4/MUNCHHAUSEN.scene`?
 
-### The calculator's answer
+Converted to a turbulent fluid_box (smagorinsky_les, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone.
 
-No. The heave is a pair of forces inside the system, 6000 N up on the horse and 6000 N down on the Baron (A2.18), and a pair changes the two momenta by equal and opposite amounts. Only the planet's pull acts from outside, so the centre of mass falls as a stone does, M a_cm = M g. Each body's motion is worked from its own forces with the pull at the ground, g = 9.82022 m/s². During the heave the horse, 500 kg, accelerates at 6000/500 − 9.82 = 2.18 m/s² upward and the Baron, 80 kg, at 6000/80 + 9.82 = 84.82 m/s² downward. Their centre of mass starts at (500 × 3 + 80 × 1.55)/580 = 2.8 m, the height of the stone beside them, and at 0.6 s both are at 2.8 − ½ × 9.82022 × 0.6² = 1.0324 m, falling at 9.82022 × 0.6 = 5.8921 m/s.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-A flat scene in the Earth's real pull, stepped every millisecond. The Horse, 500 kg, starts at rest at (0, 3) m; the Baron, 80 kg, at rest at (0, 1.55) m beneath it; the Stone, 10 kg, at rest at (2, 2.8) m, level with the pair's centre of mass. A pair of forces *heave*, (0, 6000) N on the horse and (0, −6000) N on the Baron, acts until 0.2 s. The scene stops at 0.6 s.
+## In the scene
 
-### Look
+The program declares Tier 10, step `0.005 s`, and stop `at 0.04 s`. Its active entities are Cavity (fluid_box), Chamber (acoustic_box), FlowToSound (couple), Listener (microphone).
 
-At t = 0.001 s, the Laws table reads momentum *changes, as the environment allows*, its reason "the planet's pull pulls from outside the bodies": nothing promises the system's momentum here, and the heave does not change it.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier4/MUNCHHAUSEN.scene`.
+- At the end of the run (at 0.04 s), the sandbox reports these live readings:
 
-At t = 0.2 s, the heave ends. The horse moves up at 2.17978 × 0.2 = 0.436 m/s; the Baron down at 84.82022 × 0.2 = 16.96 m/s.
+- `max_nu_t` = 0.00252585
+- `wall_shear` = 0
+- `flow_peak_pressure` = 5.36212
+- `flow_energy` = 1.64766
+- `flow_div` = 2.70625
+- `acoustic_energy` = 4.48175e-08
+- `mic_peak` = 0.213114
+- `mic_rms` = 0.0775662
 
-At t = 0.6 s, the horse is at (0, 2.43411 ± 0.0022) m, falling again at 3.49213 m/s; the Baron, hurled down, at (0, −7.70719 ± 0.01) m, falling at 20.8921 m/s; the stone at (2, 1.03531 ± 0.0029) m, falling at 5.89213 m/s. Their centre of mass: (500 × 2.43411 + 80 × (−7.70719))/580 = 1.03531 m, and its velocity (500 × −3.49213 + 80 × −20.8921)/580 = −5.89213 m/s: exactly the stone's. The hand-worked 1.0324 m lies within the stone's range: forward Euler moves each body at the velocity its step begins with, so the bodies lag the true fall by ½ g t dt = ½ × 9.82 × 0.6 × 0.001 = 0.0029 m, an error it declares (A1.7). The stone's level drift, −1.8 × 10⁻⁶ m/s, is the slant of the pull toward the Earth's centre, 2 m to the side of the pair: 9.82 × 2 / 6 371 008.8 × 0.6 = 1.85 × 10⁻⁶ m/s.
+## What it shows
 
-### What it shows
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-No push inside a system moves its centre of mass. The Baron can throw his horse up only by throwing himself down, and their centre of mass keeps falling as though the heave had never been. A rocket in flight obeys the same law: its centre of mass, exhaust included, moves as the outside forces alone decide.
+## Try
 
-### Try
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier4/MUNCHHAUSEN.scene --out out/MUNCHHAUSEN` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-Heave with 12 000 N, `scene.set_force_pair(horse.id, baron.id, "heave", Vector2(0.0 * NEWTON, decimal("12000", NEWTON)))`: the horse rises higher and the Baron falls faster, and their centre of mass is still at the stone's 1.03531 m at 0.6 s.
+## The measurement
 
-### Build it yourself
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-at_rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
-horse = scene.add_body(
-    "Horse",
-    x=Vector2(0.0 * METRE, decimal("3", METRE)),
-    v=at_rest,
-    mass=decimal("500", KILOGRAM),
-)
-baron = scene.add_body(
-    "Baron",
-    x=Vector2(0.0 * METRE, decimal("1.55", METRE)),
-    v=at_rest,
-    mass=decimal("80", KILOGRAM),
-)
-scene.add_body(
-    "Stone",
-    x=Vector2(decimal("2", METRE), decimal("2.8", METRE)),
-    v=at_rest,
-    mass=decimal("10", KILOGRAM),
-)
-heave = Vector2(0.0 * NEWTON, decimal("6000", NEWTON))
-scene.set_force_pair(horse.id, baron.id, "heave", heave)
-scene.schedule_force_pair(horse.id, baron.id, decimal("0.2", SECOND), "heave", None)
-scene.stop_at_time(decimal("0.6", SECOND))
-```
+## Where the model stops
 
-### Sources
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-R. E. Raspe, *Baron Munchausen's Narrative of his Marvellous Travels and Campaigns in Russia* (1785) (the swamp and the pigtail); MIT 8.01 Fall 1999 (Lewin), Lecture 15 (the centre of mass, moved by outside forces alone).
+## Sources
+
+- Program source: `worlds/tier4/MUNCHHAUSEN.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

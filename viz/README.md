@@ -11,6 +11,8 @@ Holds:
 - `clock.py`: the clock that runs a scene.
 - `film/`: the films rendered from scenes.
 - `gpu3d/`: the prototype GPU 3D view in Qt Quick 3D (`python3 -m viz --gpu3d`), and its benchmark (`python3 -m viz.gpu3d.benchmark`); see `docs/project/plans/gpu_3d_view.md`.
+- `views/cad_studio.py`, `views/sculpt_studio.py`: parametric CSG CAD Studio and 3D mesh Sculpt Studio, wired into the `View` menu of `viz/chrome/menus.py`.
+- `overlays/general_overlay.py`: multi-entity field, cavity, acoustic, and sensor overlay across sandbox views.
 
 Reading order: `app.py`, then one panel, then `body_drawing.py`.
 

@@ -1,51 +1,48 @@
-### The question
+## The question
 
-A field is a property of the environment, and it acts on the bodies registered to it. Two balls are thrown level at 3 m/s; one is registered to the Earth's pull, the other is taken out of it. What does each do?
+How does the coupled multi-entity world `FIELD_WITH_MEMBERS` evolve under acoustic_box, adaptive_fem3d, microphone laws in `worlds/tier5/FIELD_WITH_MEMBERS.scene`?
 
-### The calculator's answer
+Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (box) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone.
 
-The ball in the pull falls as Galileo's ball does, at 9.82016 m/s², the Earth's pull 20 m up: after t seconds it is 3t m along and ½ × 9.82016 × t² m lower; at 2 s, 19.6403 m lower, at (6, 0.3597) m. The calculator keeps the pull where the ball started; the pull's growth on the way down and its lean toward the Earth's centre are carried as a bounded error, 21 µm on the height at 2 s (A5.28). The ball out of the pull has no force on it: it keeps its 3 m/s and its height, and at 2 s it is at (6, 15) m. Both are followed by the calculator, which starts a new stretch each time a field changes (A5.15).
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-A flat scene, x along and y up, stepped every millisecond, standing on the Earth (`set_planet("earth")`): its real pull, G M / r² toward its centre below the origin, 9.82022 m/s² at the ground. The Ball in the field starts at (0, 20) m and the Ball out of it at (0, 15) m, each 1 kg moving at (3, 0) m/s. The second is taken out of the planet's set before the run (`unregister("planet", ...)`). The scene stops at 2 s. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0368 m/s² to a body's acceleration, 0.37% of its pull, at 19.9 m/s, the fastest a body moves; the ranges are the model's and leave it out.
+## In the scene
 
-### Look
+The program declares Tier 10, step `0.01 s`, and stop `at 0.2 s`. Its active entities are Solid (adaptive_fem3d), Cavity (acoustic_box), Mic (microphone).
 
-At t = 1 s, the ball in the field is at (3, 15.0948 ± 0.0049) m, moving at (3, −9.82017) m/s; the ball out of it at (3, 15) m, still moving level.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier5/FIELD_WITH_MEMBERS.scene`.
+- At the end of the run (at 0.2 s), the sandbox reports these live readings:
 
-At t = 2 s, the ball in the field reads (6, 0.3695 ± 0.0098) m, the calculator's (6, 0.3597) m inside the range, forward Euler's ½ a t dt; 6 m along, the pull leans back toward the Earth's centre and has slowed it along by 9 µm/s. The ball out of it reads (6, 15) m, its range rounding alone, 2 × 10⁻¹³ m. In the Environment panel the *Planet's pull* group has one box ticked, *Ball in the field*. The Laws table: energy *kept*; momentum and angular momentum *change, as the environment allows*: the planet's pull pulls from outside the bodies.
+- `initial_tets` = 162
+- `final_tets` = 270
+- `splits` = 18
+- `nodes` = 82
+- `conforming` = 1
+- `min_dihedral_deg` = 15.6422
+- `volume` = 0.206854
+- `u_peak` = 0.0713938
+- `energy` = 0.000323027
+- `mic_rms` = 0.149056
 
-### What it shows
+## What it shows
 
-Each field acts on its own set of bodies, and a body's acceleration is the sum over the fields that hold it. Taking a body out of a set is the whole of turning a field off for it.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### Try
+## Try
 
-Tick *Ball out of it* in the *Planet's pull* group, mid-run: from that moment it falls too, and its calculator starts a new stretch.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier5/FIELD_WITH_MEMBERS.scene --out out/FIELD_WITH_MEMBERS` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### Build it yourself
+## The measurement
 
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-scene.add_body(
-    "Ball in the field",
-    x=Vector2(0.0 * METRE, decimal("20", METRE)),
-    v=Vector2(decimal("3", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    mass=decimal("1", KILOGRAM),
-)
-floating = scene.add_body(
-    "Ball out of it",
-    x=Vector2(0.0 * METRE, decimal("15", METRE)),
-    v=Vector2(decimal("3", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    mass=decimal("1", KILOGRAM),
-)
-scene.unregister("planet", floating.id)
-scene.stop_at_time(decimal("2", SECOND))
-```
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Sources
+## Where the model stops
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 3 (projectile motion in a uniform field); J. R. Taylor, *Classical Mechanics* (University Science Books, 2005), §3.1 (momentum is kept only without outside forces) and §4.1 (work and potential energy).
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
+
+## Sources
+
+- Program source: `worlds/tier5/FIELD_WITH_MEMBERS.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

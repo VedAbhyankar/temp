@@ -1,71 +1,46 @@
-### The question
+## The question
 
-A rocket rises from the pad at a steady 20 m/s² for 10 s, then its engine cuts out and it coasts under −9.82 m/s². How high does it get, when, and when does it come back down?
+How does the coupled multi-entity world `ROCKET` evolve under reacting_flow laws in `worlds/tier0/ROCKET.scene`?
 
-### The calculator's answer
+Converted to a dual compressible reacting flow world pairing a 1D znd wave tube with a 2D reacting circular blast chamber using HLLC fluxes, MUSCL-Hancock reconstruction, and Arrhenius chemistry.
 
-At burnout, $t = 10 s$:
+## The calculator's answer
 
-$$
-v₁ = 20 × 10 = 200 m/s
-y₁ = ½ × 20 × 10² = 1000 m
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-Coasting with $g = 9.820 m/s²$, it rises a further
+## In the scene
 
-$$ v₁²/(2g) = 200²/(2 × 9.820) m = 2036.6 m $$
+The program declares Tier 10, step `0.15 s`, and stop `at 1.05 s`. Its active entities are Primary (reacting_flow), Blast2D (reacting_flow).
 
-in $200/9.820 = 20.37 s$: the top is 3036.6 m at $t = 30.37 s$. It then falls for
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier0/ROCKET.scene`.
+- At the end of the run (at 1.05 s), the sandbox reports these live readings:
 
-$$ √(2 × 3036.6 / 9.820) s = 24.87 s $$
+- `detonation_speed` = 4.38802
+- `cj_speed` = 4.75255
+- `detonation_peak_p` = 15.246
+- `detonation_burn` = 0.340715
+- `detonation_max_y` = 1
+- `blast_peak_p` = 7.136
+- `blast_burn` = 0.426942
+- `blast_mass` = 5.5316
 
-and is back at the pad at $t = 55.23 s$, moving at $√(2 × 9.820 × 3036.6) = 244.2 m/s$.
+## What it shows
 
-### In the scene
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-The Rocket starts on the pad at rest under the Earth's surface pull, $−9.820 m/s²$, which acts throughout. A scheduled change adds the engine's 29.820 m/s² from 0 to 10 s, the burn, so that the climb's net acceleration is
+## Try
 
-$$ 29.820 m/s² − 9.820 m/s² = 20 m/s² $$
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier0/ROCKET.scene --out out/ROCKET` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-from 10 s the pull acts alone, the coast. Watches mark the top ($v = 0$) and the return to the pad; the run stops at the return. The step is 0.01 s.
+## The measurement
 
-### Look
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-::: figure run
-quantity: velocity
-mark: 10 | t = 10 s: burnout, 200 m/s
-mark: 30.365 | t = 30.365 s: the top, v = 0
-caption: The rocket's velocity against time, read from the run: two straight lines, slope $+20 m/s²$ through the burn and $−9.82 m/s²$ after, with a corner at burnout. The area above the axis is the height gained, 3037 m; the area below it, to the return at 55.24 s, the same height lost.
-:::
+## Where the model stops
 
-At $t = 10 s$, the engine cuts out with the rocket 1 km up at 200 m/s.
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-At $t = 20 s$, it is at 2508 m, still climbing at 101.8 m/s.
+## Sources
 
-At $t = 30.4 s$, it is at the top, 3037 m, its velocity just turned to −0.33 m/s; the watch places the top at 30.365 s.
-
-At $t = 55.24 s$, it is back at the pad, falling at 244.3 m/s, and the run stops.
-
-::: figure run
-mark: 10 | t = 10 s: burnout, 1000 m
-mark: 30.365 | t = 30.365 s: the top, 3037 m
-caption: The rocket's height against time, read from the run: two parabolas joined without a corner at burnout, since the velocity carries over.
-:::
-
-### What it shows
-
-Two stretches of constant acceleration, joined where position and velocity carry over and only the acceleration jumps. Two thirds of the height is gained after the engine stops:
-
-$$ 2037 m / 3037 m = 0.67 $$
-
-### Try
-
-Move the cutout to 5 s: burnout at 100 m/s and 250 m, and the top falls to 759 m. Burn at 40 m/s² for 5 s, the same 200 m/s at burnout: lower at burnout, 500 m, and the top at 2537 m.
-
-### Where the model stops
-
-No air, a constant thrust and the surface pull held up to 3 km (A0.14): over 3 km the Earth's pull weakens by 0.009 m/s², the model error the scene carries.
-
-### Sources
-
-MIT 8.01 Fall 1999 (Lewin), Lec. 2 (motion in stages of constant acceleration).
+- Program source: `worlds/tier0/ROCKET.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

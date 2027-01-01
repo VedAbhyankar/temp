@@ -94,6 +94,7 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         self.force_arrows = {}  # {id: [(kind, name, figure)]}, as force_arrows_of reads them
         self._force_reference = 0.0
         self._bodies = []
+        self._general_solvers = []
         self._watches = []
         self._paths = {}
         self._calculator_paths = {}
@@ -135,6 +136,7 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         extents: {id: [(low, high) per axis]}, where the run previewed to its
         stop goes, so a fitted view shows the whole run from its start."""
         self._bodies = snapshot["objects"]
+        self._general_solvers = snapshot.get("general_solvers") or []
         self.drawn_in = snapshot.get("drawn_in")  # the frame the scene is drawn from; None: its own
         self.projected = snapshot.get("projection")  # a space of four axes' plane, else None
         # A ground is drawn where something falls toward it: a field, or a body without a

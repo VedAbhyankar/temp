@@ -81,6 +81,7 @@ class TrackView(QWidget):
         self.show_calculator = True
         self.show_ranges = True
         self._bodies = []
+        self._general_solvers = []
         self._watches = []
         self._watch_lines = {}  # {pixel along the line: [full labels]}, as last painted
         self._strobe = {}
@@ -100,6 +101,7 @@ class TrackView(QWidget):
         lowest and highest recorded position, so the fitted view shows the whole
         run."""
         self._bodies = snapshot["objects"]
+        self._general_solvers = snapshot.get("general_solvers") or []
         self._watches = [w for w in watch_rows if w["kind"] == "position"]
         self._strobe = strobe or {}
         self._extents = extents or {}
@@ -226,7 +228,11 @@ class TrackView(QWidget):
         if self._bodies:
             painter.setPen(quiet)
             painter.drawText(QPointF(6, self.height() - 6), HINT)
-        if not self._bodies:
+        if not self._bodies and self._general_solvers:
+            from viz.overlays.general_overlay import draw_general_solvers_2d
+
+            draw_general_solvers_2d(painter, self.rect(), self._general_solvers, ink)
+        elif not self._bodies:
             painter.setPen(quiet)
             painter.drawText(
                 self.rect(), Qt.AlignmentFlag.AlignCenter, "No bodies: add one, or load a preset."

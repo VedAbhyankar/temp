@@ -1,0 +1,22 @@
+scene "Two-dimensional incompressible Navier-Stokes lid-driven cavity"
+  description "Solves the 2D incompressible Navier-Stokes equations on a staggered MAC grid via Chorin projection (FluidProjection2D) driven by a unit-speed upper lid, tracking kinetic energy, enstrophy, and discrete divergence."
+  no_evidence "2D incompressible lid-driven cavity Navier-Stokes benchmark"
+
+tier 10
+
+axes 2
+step 0.01 s
+
+fluid_box Cavity
+  nx 20
+  ny 20
+  viscosity 0.02
+  lid_speed 1.0
+  length 1.0
+
+stop at 2.0 s
+
+ask cavity_energy = Cavity.energy
+ask cavity_enstrophy = Cavity.enstrophy
+ask cavity_divergence = Cavity.divergence
+ask cavity_max_speed = Cavity.max_speed

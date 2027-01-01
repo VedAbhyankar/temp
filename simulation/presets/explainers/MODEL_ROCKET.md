@@ -1,39 +1,46 @@
-### The question
+## The question
 
-A 2 kg rocket stands on the ground. Its motor pushes it straight up with 50 N for 2 s and then burns out. How fast and how high is it at burnout, how high does it go, and when does it come down?
+How does the coupled multi-entity world `MODEL_ROCKET` evolve under microphone, unified_world, world_entity laws in `worlds/tier2/MODEL_ROCKET.scene`?
 
-### The calculator's answer
+Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown sculpted_ridge, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone.
 
-The Earth's real pull is 9.82022 m/s² at the ground, so the rocket weighs 2 × 9.82022 = 19.6404 N there. While the motor burns, the net force is the thrust less the weight, 50 − 19.6404 = 30.3596 N up, so a = 30.3596/2 = 15.1798 m/s². At burnout, t = 2 s, it moves at 30.3596 m/s, 30.3596 m up: at 2 s, ½·a·t² and a·t are one number. After that only its weight acts, with the pull at 30.36 m, 9.82013 m/s²: it coasts up for 30.3596/9.82013 = 3.09156 s more, to its top at t = 5.09156 s, 30.3596 + 30.3596²/(2 × 9.82013) = 77.289 m up. It falls back past 30.36 m at t = 8.18311 s, as fast as it went up past it, and lands at t = 9.05904 s, moving down at 38.961 m/s. Over the coast the pull varies by 2 parts in 10⁵, weaker at the top and stronger near the ground than at 30 m; the calculator keeps the pull where the coast began and carries what that leaves out as a bounded error, 0.14 ms on the landing's moment (A5.28).
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-A flat scene, x along and y up, stepped every 1 ms, standing on the Earth: its real pull, G M / r² toward its centre below the origin. The Rocket, 2 kg, a body with a mass (its acceleration is the net force over its mass), starts at rest at (0, 0) m, with a force "thrust" of (0, 50) N, scheduled to end at 2 s. Three watches ask when it reaches y = 30.36 m, its height at burnout to the centimetre (twice: going up and coming down), when v_y reaches 0 and when it reaches y = 0; the scene stops at the landing. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0396 m/s² to a body's acceleration, 0.40% of its pull, at 39 m/s, the fastest a body moves; the ranges are the model's and leave it out.
+## In the scene
 
-### Look
+The program declares Tier 10, step `0.02 s`, and stop `at 0.44 s`. Its active entities are Arena (unified_world), Drape (world_entity), Ridge (world_entity), Flange (world_entity), Beam (world_entity), Lattice (world_entity), AirField (world_entity), Mic (microphone).
 
-At t = 0 s, the net force reads (0, 30.3596) N, the thrust's 50 N up less the weight's 19.6404 N down, and the acceleration (0, 15.1798) m/s².
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier2/MODEL_ROCKET.scene`.
+- At the end of the run (at 0.44 s), the sandbox reports these live readings:
 
-At t = 1 s, it is at 7.5823 ± 0.0076 m, against the calculator's 7.58989 m, rising at 15.1798 m/s.
+- `contact_count` = 125
+- `first_contact_time` = 0.25
+- `total_impulse` = 36.7854
+- `peak_tet_deflection` = 2.98064e-07
+- `peak_pressure` = 3.61809
+- `bvh_triangles` = 1306
+- `mic_peak` = 7.08687
+- `mic_rms` = 1.26226
 
-At t = 2 s, Burnout. It is at 30.3444 ± 0.015 m against the calculator's 30.3596 m, rising at 30.3596 m/s. The thrust ends; the net force is now the weight alone, (0, −19.6403) N, and the acceleration (0, −9.82013) m/s².
+## What it shows
 
-At t = 2.001 s, the way up past 30.36 m is noticed, an event. Its window runs from 2.000 s to 2.002 s and holds the calculator's 2.00001 s, so the event is validated: its window holds the calculator's moment for it. Over it the rocket is between 30.3292 and 30.4203 m up.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-At t = 5.092 s, the top is noticed. The window, 5.091 s to 5.092 s, holds 5.09156 s: validated. Over it the rocket is between 77.259 and 77.3197 m up, which holds 77.2888 m.
+## Try
 
-At t = 8.184 s, the way down past 30.36 m: the window, 8.182 s to 8.186 s, holds 8.18311 s: validated. Over it it falls at 30.3478 to 30.3871 m/s, which holds 30.3594 m/s.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier2/MODEL_ROCKET.scene --out out/MODEL_ROCKET` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At t = 9.06 s, the landing is noticed. The window, 9.058 s to 9.061 s, holds 9.05904 s: validated. Over it it falls at 38.9503 to 38.9798 m/s, which holds 38.9612 m/s. The scene stops.
+## The measurement
 
-### What it shows
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-Two forces, one of them switched off. While the motor burns, the rocket's acceleration is the net of thrust and weight over its mass; after burnout it is a thrown ball, Tier 0's rocket now with a cause. A real rocket gets lighter as it burns its fuel; here its mass never changes (A2.1), so the burn is the simplest one there is. The thrust itself is the third law: the motor pushes the exhaust down and the exhaust pushes the rocket up.
+## Where the model stops
 
-### Try
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-Make the rocket 4 kg: the same motor now gives only 50/4 − 9.82022 = 2.67978 m/s², and the rocket tops out at 6.822 m at 2.54577 s and is down again at 3.72450 s, and so stays below 30.36 m.
+## Sources
 
-### Sources
-
-MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws" (F = ma; the third law's jet action, air let out of a balloon); Newton, *Principia* (1687), Law II (Motte's translation, 1729); G. Petit and B. Luzum (eds.), IERS Conventions (2010), table 1.1 (the Earth's G M).
+- Program source: `worlds/tier2/MODEL_ROCKET.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

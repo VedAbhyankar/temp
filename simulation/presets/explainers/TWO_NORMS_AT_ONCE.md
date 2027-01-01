@@ -1,58 +1,46 @@
-### The question
+## The question
 
-In our universe a vector has one length: the distance between two places (A1.3) and the length of a velocity (A1.26) are both Euclid's. Bend them apart, the distance Euclid's and a velocity's length taxicab, $|v_x| + |v_y|$. Is the closing speed of two bodies then the rate at which their gap shrinks?
+How does the coupled multi-entity world `TWO_NORMS_AT_ONCE` evolve under acoustic_box, couple, fluid_box, microphone laws in `worlds/tier1/TWO_NORMS_AT_ONCE.scene`?
 
-### The calculator's answer
+Converted to a turbulent fluid_box (k_omega_sst, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone.
 
-A starts at the origin at $(6, 0) m/s$; B at $(30, 40) m$ at $(0, −8) m/s$. The gap and the velocity of A relative to B:
+## The calculator's answer
 
-$$
-d = r_B − r_A = (30, 40) m,   |d|₂ = √(30² + 40²) m = 50 m
-u = v_A − v_B = (6, 8) m/s
-|u|₁ = (6 + 8) m/s = 14 m/s,   |u|₂ = √(6² + 8²) m/s = 10 m/s
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-The Euclid distance falls at the part of $u$ along the gap, whatever norm reads the velocity:
+## In the scene
 
-$$ −(d/dt) |d|₂ = (d · u) / |d|₂ = (30 × 6 + 40 × 8)/50 m/s = 10 m/s $$
+The program declares Tier 10, step `0.005 s`, and stop `at 0.04 s`. Its active entities are Cavity (fluid_box), Chamber (acoustic_box), FlowToSound (couple), Listener (microphone).
 
-and the bodies meet at 5 s at $(30, 0) m$.
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/TWO_NORMS_AT_ONCE.scene`.
+- At the end of the run (at 0.04 s), the sandbox reports these live readings:
 
-::: figure plot
-xlabel: x, m
-ylabel: y, m
-path: A | 30*t | 0*t | 0 | 1
-path: B | 30 + 0*t | 40 - 40*t | 0 | 1
-path: the gap at 0 s, 50 m | 30*t | 40*t | 0 | 1 | 4 3
-path: the gap at 2.5 s, 25 m | 15 + 15*t | 20*t | 0 | 1 | 4 3
-point: the meeting at 5 s | 30 | 0
-caption: The two paths and the gap at 0 s and 2.5 s: the gap keeps its direction and falls 25 m in 2.5 s, 10 m/s, while the taxicab norm reads the relative velocity as 14 m/s.
-:::
+- `max_nu_t` = 0.0469941
+- `wall_shear` = 0.237899
+- `flow_peak_pressure` = 0.407255
+- `flow_energy` = 0.000404809
+- `flow_div` = 4.51028e-15
+- `acoustic_energy` = 3.66746e-13
+- `mic_peak` = 0.283136
+- `mic_rms` = 0.0368242
 
-### In the scene
+## What it shows
 
-A plane with A1.26 bent to the taxicab norm and A1.3 left Euclid's. Watches mark A at $x = 30 m$ and B at $y = 0$; the run stops at 5 s. The step is 1 ms.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-### Look
+## Try
 
-At $t = 0 s$, the gap reads 50 m and the relative speed 14 m/s.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/TWO_NORMS_AT_ONCE.scene --out out/TWO_NORMS_AT_ONCE` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-At $t = 2.5 s$, A is at $(15, 0) m$ and B at $(30, 20) m$: the gap is 25 m, fallen 25 m in 2.5 s, 10 m/s, while the relative speed still reads 14 m/s.
+## The measurement
 
-At $t = 5 s$, both bodies are at $(30, 0) m$.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### What it shows
+## Where the model stops
 
-The closing speed equals the rate at which the distance falls only when the velocity and the distance are read by one norm. The taxicab 14 m/s measures the velocity's length, the 10 m/s the separation's change; our universe's law makes the two agree by taking both from Euclid's.
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-### Try
+## Sources
 
-Set A1.26 back to Euclid's: the relative speed reads 10 m/s, the rate the gap falls. Bend A1.3 to taxicab too: the gap reads 70 m at the start and falls at 14 m/s.
-
-### Where the model stops
-
-An alternate universe (A1.26 bent); the bodies' motion is ours, and only the readings change.
-
-### Sources
-
-The numbers are labelled: a 3-4-5 triangle scaled by ten, so that the gap and the speeds are whole (`[label]`). The lengths and the closing rate are worked by hand from the vector formulas (`[hand]`), and the run's readings are read at the moments above. The norms are the assumptions A1.3 (the metric) and A1.26 (the norm of a vector's length), registered in `docs/notes/tier_notes/tier1.md`, Stop 1, entry 37.
+- Program source: `worlds/tier1/TWO_NORMS_AT_ONCE.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

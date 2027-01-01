@@ -1,55 +1,46 @@
-### The question
+## The question
 
-Zeno cuts Achilles's catch-up into endless stages, each a tenth of the one before: in our universe infinitely many, their times summing to 11.1111 s. What becomes of the stages if space is a lattice of 1 mm cells and time ticks every 1 ms (A0.2 bent)?
+How does the coupled multi-entity world `ZENO_ON_A_LATTICE` evolve under microphone, unified_world, world_entity laws in `worlds/tier0/ZENO_ON_A_LATTICE.scene`?
 
-### The calculator's answer
+Converted to a multi-entity unified_world with blind global-BVH contact discovery: self-colliding cloth with zero obstacle lists drops onto an unknown cad_flange, a deformable 3D tet beam, a discrete spring lattice, and a continuum 2D acoustic field monitored by a virtual microphone.
 
-Achilles at 10 m/s starts at $x = 0$; the tortoise at 1 m/s at 100 m. The stage gaps are 100, 10, 1, 0.1, 0.01 and 0.001 m; the next, 0.1 mm, is a tenth of a cell and has no place on the lattice. In cells, Achilles gains 9 cells a tick on a gap of 100 000:
+## The calculator's answer
 
-$$
-gap(n) = 100 000 − 9n cells
-gap(11 111) = 1 cell
-gap(11 112) = −8 cells
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-They never share a cell, and the meeting falls in the tick from 11.111 s to 11.112 s, which holds $100/9 s = 11.1111 s$.
+## In the scene
 
-::: figure plot
-xlabel: tick, n
-ylabel: gap, cells
-curve: gap(n) = 100 000 − 9n | 100000 - 9*x | 11108 | 11112.6 | 4 3
-point: the lattice's gaps | 11108 | 28
-point: the lattice's gaps | 11109 | 19
-point: the lattice's gaps | 11110 | 10
-point: the lattice's gaps | 11111 | 1
-point: the lattice's gaps | 11112 | -8
-caption: The gap in cells over the last ticks before the passing. On the lattice it exists only at whole ticks, the dots, and jumps from +1 to −8 cells; the dashed line of the continuum crosses zero between them, at $n = 11 111.1$.
-:::
+The program declares Tier 10, step `0.02 s`, and stop `at 0.44 s`. Its active entities are Arena (unified_world), Drape (world_entity), Flange (world_entity), Ridge (world_entity), Beam (world_entity), Lattice (world_entity), AirField (world_entity), Mic (microphone).
 
-### In the scene
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier0/ZENO_ON_A_LATTICE.scene`.
+- At the end of the run (at 0.44 s), the sandbox reports these live readings:
 
-One axis, cell 1 mm, step 1 ms. Achilles at $x = 0$ at 10 m/s, the Tortoise at 100 m at 1 m/s, and a meeting watch that stops the run.
+- `contact_count` = 210
+- `first_contact_time` = 0.32
+- `total_impulse` = 30.3087
+- `peak_tet_deflection` = 3.05493e-07
+- `peak_pressure` = 12.5146
+- `bvh_triangles` = 1306
+- `mic_peak` = 26.4104
+- `mic_rms` = 2.43714
 
-### Look
+## What it shows
 
-At $t = 10 s$, the first stage ends with the tortoise at 110 m; at 11 s the gap is 1.1 m, at 11.1 s 1.1 cm, at 11.11 s 1.1 mm.
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-At $t = 11.111 s$, the gap is one cell.
+## Try
 
-At $t = 11.112 s$, Achilles is 8 cells past the tortoise, at 111.12 m to its 111.112 m, and the run stops.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier0/ZENO_ON_A_LATTICE.scene --out out/ZENO_ON_A_LATTICE` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-### What it shows
+## The measurement
 
-On the lattice Zeno's stages are finite in number: six of them, then a single tick in which Achilles passes. The count of ticks, 11 112, reaches the continuum's 11.1111 s to within the tick, so the lattice and the continuum agree on the meeting and differ in whether the stages end.
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-### Try
+## Where the model stops
 
-Halve the cell and the tick together: the meeting's window halves. Give the tortoise 0.5 m/s: refused as it is added, half a cell a tick (A0.2).
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-### Where the model stops
+## Sources
 
-An alternate universe (A0.2 bent); no experiment has found a least length of space.
-
-### Sources
-
-Zeno's Achilles and the tortoise (Aristotle, *Physics* VI.9, 239b); the stage table of ACHILLES_AND_THE_TORTOISE beside the lattice's six stages; the lattice is this project's labelled choice (A0.2 bent), logged in `docs/notes/tier_notes/tier0.md`, entry 37.
+- Program source: `worlds/tier0/ZENO_ON_A_LATTICE.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

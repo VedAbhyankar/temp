@@ -1,76 +1,46 @@
-### The question
+## The question
 
-Two friends play catch in a train running at a steady 30 m/s. The thrower lobs the ball to a catcher 4 m ahead at 4 m/s forward and 4.91 m/s up, measured in the train. On the platform two others make the same throw. Seen from the platform, the train's ball crosses 34 m of track in the air. Does the catch on the train go any differently?
+How does the coupled multi-entity world `CATCH_ON_A_TRAIN` evolve under acoustic_box, couple, fluid_box, microphone laws in `worlds/tier1/CATCH_ON_A_TRAIN.scene`?
 
-### The calculator's answer
+Converted to a turbulent fluid_box (k_epsilon, wall_function on) with CSG obstacle geometry, coupled with an acoustic_box chamber monitored by a virtual microphone.
 
-On the platform, with $g = 9.82 m/s²$, the ball leaves at $u = (4, 4.91) m/s$ and is back at hand height when
+## The calculator's answer
 
-$$
-y(t) = 4.91t − 4.91t² = 4.91t (1 − t) = 0
-t = 1 s,   x(1 s) = 4 m/s × 1 s = 4 m
-$$
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-in the catcher's hands. On the train the ground velocity is the throw plus the train's:
+## In the scene
 
-$$ v = (30, 0) m/s + (4, 4.91) m/s = (34, 4.91) m/s $$
+The program declares Tier 10, step `0.005 s`, and stop `at 0.04 s`. Its active entities are Cavity (fluid_box), Chamber (acoustic_box), FlowToSound (couple), Listener (microphone).
 
-::: figure vectors
-unit: m/s
-vector: train | 30 | 0
-vector: throw | 4 | 4.91
-sum: v
-caption: The train ball's velocity over the platform as the train's velocity plus the throw's, tip to tail; the vertical part, 4.91 m/s, is the platform ball's.
-:::
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier1/CATCH_ON_A_TRAIN.scene`.
+- At the end of the run (at 0.04 s), the sandbox reports these live readings:
 
-The height is the platform ball's, so the train ball too is at hand height at 1 s. Along the track:
+- `max_nu_t` = 0.0647744
+- `wall_shear` = 0
+- `flow_peak_pressure` = 4.61842
+- `flow_energy` = 1.02378
+- `flow_div` = 3.20304
+- `acoustic_energy` = 5.63722e-08
+- `mic_peak` = 0.260365
+- `mic_rms` = 0.0932585
 
-$$
-x_{ball}(1 s) = 34 m/s × 1 s = 34 m
-x_{catcher}(1 s) = 4 m + 30 m/s × 1 s = 34 m
-$$
+## What it shows
 
-From the train's thrower the ball is at
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-$$
-r(t) = (34t, 4.91t − 4.91t²) − (30t, 0)
-     = (4t, 4.91t − 4.91t²)
-$$
+## Try
 
-the platform's lob.
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier1/CATCH_ON_A_TRAIN.scene --out out/CATCH_ON_A_TRAIN` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-::: figure plot
-xlabel: x, m
-ylabel: y, m
-path: platform ball | 4*t | 4.91*t - 4.91*t*t | 0 | 1
-path: train ball, seen from the platform | 34*t | 4.91*t - 4.91*t*t | 0 | 1 | 4 3
-point: the catchers at 1 s | 4 | 0
-point: the catchers at 1 s | 34 | 0
-caption: The two paths over the platform, from the formulas above: the lob of 4 m and the long flat arc of 34 m, both 1.23 m high at the top and both ending in a catcher's hands at 1 s.
-:::
+## The measurement
 
-### In the scene
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-On the platform, a Thrower at the origin, a Catcher at 4 m and a Ball thrown at $(4, 4.91) m/s$. On the train the same three, all carried at 30 m/s along $x$. Each ball falls with the Earth's surface pull, 9.82 m/s². The plane draws $y$ five times taller than $x$, so the 1.23 m lob shows beside the 34 m of track. Watches mark when each ball is level with its catcher; the run stops when the train ball reaches its catcher. The step is 1 ms.
+## Where the model stops
 
-### Look
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
 
-At $t = 0 s$, both balls leave hands at the origin, the platform ball at $(4, 4.91) m/s$ and the train ball at $(34, 4.91) m/s$, with the same vertical velocity.
+## Sources
 
-At $t = 1 s$, both balls reach their catchers at hand height: the platform ball 4 m from the throw, the train ball 34 m along the track, where the train's catcher now stands. Both are falling at 4.91 m/s, and the run stops.
-
-### What it shows
-
-Velocities add. The catch on the train is the catch on the platform carried along the track at 30 m/s, with the catcher carried too, so the catch holds. The vertical motion is the same in both frames, as the train moves only along $x$.
-
-### Try
-
-Set the train to 10 m/s for its thrower, catcher and ball: both catches still come at 1 s, the train's now 14 m along the track.
-
-### Where the model stops
-
-The train runs at an exactly steady velocity (A0.13) and the balls meet no air (A0.14); a train braking during the throw sends its ball ahead of the catcher.
-
-### Sources
-
-Galileo Galilei, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day (the cabin below decks, and things thrown to a friend); MIT 8.01 Fall 1999 (Lewin), Lec. 4 (projectiles; free-falling reference frames).
+- Program source: `worlds/tier1/CATCH_ON_A_TRAIN.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`

@@ -121,17 +121,28 @@ def _values(value):
     return [c.value for c in value] if isinstance(value, Vector) else value.value
 
 
+def _object_label(scene, object_id):
+    """Display name for a body id, or a general-solver adapter name when present."""
+    try:
+        return scene.get_object(object_id).name
+    except KeyError:
+        adapters = getattr(scene, "_general_solvers", {}) or {}
+        if object_id in adapters:
+            return getattr(adapters[object_id], "name", str(object_id))
+        return str(object_id)
+
+
 def watch_label(scene, watch):
     """What a watch asks, in words: "Ball reaches x = 0 m"; in two or three
     axes, naming the axis: "Ball reaches y = 0 m", "Dart reaches v_z = 0 m/s",
     "Dart meets Monkey along x"."""
     if hasattr(watch, "part"):  # an action world's watch: a particle or a coordinate, its target a float in SI
         return _action_watch_label(watch)
-    first = scene.get_object(watch.object_ids[0]).name
+    first = _object_label(scene, watch.object_ids[0])
     axis = None if watch.axis is None else AXIS_NAMES[watch.axis]
     if watch.kind == "meeting":
         along = "" if axis is None else f" along {axis}"
-        return f"{first} meets {scene.get_object(watch.object_ids[1]).name}{along}"
+        return f"{first} meets {_object_label(scene, watch.object_ids[1])}{along}"
     if watch.kind == "proper time":  # A13.20: the body's own clock
         return f"{first}'s clock reads {watch.target.value:g} {watch.target.dimension}"
     if watch.kind.endswith(("maximum", "minimum")):  # B6: an extremum has no target
@@ -449,7 +460,73 @@ def _snapshot(scene, kept):
         "paths": prescribed.rows(scene, figure),  # A1.25: each prescribed path, split
         "handedness": frame_sense.snapshot(scene, figure),  # A1.27: the axes and cross products
         "events": event_rows(scene),
+        "general_solvers": general_solver_views(scene),
     } | ({} if kept is None else {"slow_read_at": kept.get("slow_read_at", kept["time"])})
+
+
+def general_solver_views(scene):
+    """Plain-data visual summaries of general-solver adapters attached to `scene`."""
+    adapters = getattr(scene, "_general_solvers", None) or {}
+    rows = []
+    for name, adapter in adapters.items():
+        kind = str(getattr(adapter, "kind", type(adapter).__name__))
+        row = {"name": str(getattr(adapter, "name", name)), "kind": kind}
+        nx = getattr(adapter, "nx", None)
+        ny = getattr(adapter, "ny", None)
+        length = getattr(adapter, "length", None)
+        if isinstance(nx, int) and nx > 0:
+            row["nx"] = nx
+        if isinstance(ny, int) and ny > 0:
+            row["ny"] = ny
+        if isinstance(length, (int, float)):
+            row["length"] = float(length)
+        frames = getattr(adapter, "field_frames", None)
+        if frames:
+            t_val, raw = frames[-1]
+            vals = [float(v) for v in raw]
+            finite = [v for v in vals if v == v and abs(v) < 1e300]
+            if finite:
+                row["frame_time"] = float(t_val)
+                row["vmin"] = min(finite)
+                row["vmax"] = max(finite)
+                if len(vals) <= 4096:
+                    row["field"] = vals
+                else:
+                    stride = max(1, len(vals) // 2048)
+                    row["field"] = vals[::stride]
+        for attr in ("x", "y", "obstacle_x", "obstacle_y", "obstacle_size", "target", "source"):
+            val = getattr(adapter, attr, None)
+            if val is not None:
+                row[attr] = float(val) if isinstance(val, (int, float)) else str(val)
+        metrics = {}
+        for metric_name in (
+            "energy",
+            "peak_pressure",
+            "rms_pressure",
+            "divergence",
+            "max_nu_t",
+            "wall_shear",
+            "contact_count",
+            "bvh_triangles",
+            "total_impulse",
+            "peak_tet_deflection",
+            "max_von_mises",
+            "cell_count",
+        ):
+            try:
+                val = adapter.reading(metric_name) if hasattr(adapter, "reading") else None
+            except Exception:
+                val = None
+            if val is None:
+                continue
+            if hasattr(val, "value"):
+                metrics[metric_name] = float(val.value)
+            elif isinstance(val, (int, float)):
+                metrics[metric_name] = float(val)
+        if metrics:
+            row["metrics"] = metrics
+        rows.append(row)
+    return rows
 
 
 def charge_page(scene):

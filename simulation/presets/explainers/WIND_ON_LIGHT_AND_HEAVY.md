@@ -1,31 +1,48 @@
-### The question
+## The question
 
-A 0.5 kg ball and a 5 kg ball are let go together from 20 m up while a steady wind pushes each sideways with 1 N. Which lands first, and where?
+How does the coupled multi-entity world `WIND_ON_LIGHT_AND_HEAVY` evolve under acoustic_box, adaptive_fem3d, microphone laws in `worlds/tier2/WIND_ON_LIGHT_AND_HEAVY.scene`?
 
-### The calculator's answer
+Converted to a 3D adaptive CSG CAD tetrahedral P1 FEM solve (cad_flange) with gradient-driven Rivara longest-edge bisection paired with an acoustic_box cavity and virtual microphone.
 
-Down, each is pulled by its weight, m g, in the Earth's real pull, 9.82016 m/s² 20 m up, and falls at that acceleration: both land at t = 2.01823 s, as any dropped ball from 20 m does. Along, the same 1 N gives the light ball 1/0.5 = 2 m/s² and the heavy one 1/5 = 0.2 m/s². In 2.01823 s the light ball drifts ½ × 2 × t² = 4.0733 m and the heavy one 0.40733 m: ten times less, for ten times the mass.
+## The calculator's answer
 
-### In the scene
+This multi-entity program uses the numerical general solver path. The reference values come directly from stepping the discrete fields, meshes, or coupled domains forward in time.
 
-A flat scene, x along and y up, stepped every 1 ms, standing on the Earth: its real pull, G M / r² toward its centre below the origin. The 0.5 kg ball and the 5 kg ball both start at rest at (0, 20) m, each with a force "wind" of (1, 0) N that lasts through the whole run. A watch asks when each reaches y = 0; the scene stops at the 5 kg ball's. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| = 0.0368 m/s² to a body's acceleration, 0.38% of its pull, at 20.2 m/s, the fastest a body moves; the ranges are the model's and leave it out.
+## In the scene
 
-### Look
+The program declares Tier 10, step `0.01 s`, and stop `at 0.2 s`. Its active entities are Solid (adaptive_fem3d), Cavity (acoustic_box), Mic (microphone).
 
-At t = 0 s, the light ball's net force is (1, −4.91008) N and its acceleration (2, −9.82016) m/s²; the heavy ball's are (1, −49.1008) N and (0.2, −9.82016) m/s².
+- At t = 0 s, the engine initializes every field grid, mesh, coupling, and sensor from `worlds/tier2/WIND_ON_LIGHT_AND_HEAVY.scene`.
+- At the end of the run (at 0.2 s), the sandbox reports these live readings:
 
-At t = 1 s, the light ball is at (0.999 ± 0.001, 15.0948 ± 0.0049) m, where each ± is its range, against the calculator's (1, 15.0899) m; the heavy one at (0.0999 ± 0.0001, 15.0948 ± 0.0049) m against (0.1, 15.0899) m. Their heights agree to 10⁻¹² m at every step: the light ball, blown farther along, feels the pull leaning a little more toward the Earth's centre, and a little less of it downward.
+- `initial_tets` = 208
+- `final_tets` = 532
+- `splits` = 71
+- `nodes` = 154
+- `conforming` = 1
+- `min_dihedral_deg` = 10.0041
+- `volume` = 0.40409
+- `u_peak` = 0.0406984
+- `energy` = 7.34374e-05
+- `mic_rms` = 0.150045
 
-At t = 2.019 s, both landings are events, noticed in the same step. The window of each runs from 2.018 s to 2.020 s and holds the calculator's 2.01823 s, so both events are validated. Over it the light ball is between 4.06829 and 4.0804 m along, which holds 4.07325 m, and the heavy one between 0.406829 and 0.40804 m, which holds 0.407325 m. The scene stops.
+## What it shows
 
-### What it shows
+The sandbox plots each live field grid beside its colour bar, obstacle silhouette, and sensor markers. The coupling chips connect source and target domains inside the same run clock. Every reported value stays tied to its solver telemetry and discrete grid resolution.
 
-Two forces on one body, on two axes, each doing its own work: the wind changes nothing in the fall (A1.5, A2.4). And the difference between a planet's pull and a push: the pull is in proportion to the mass, so every body falls alike, while the wind pushes every body alike, so the light one is blown ten times as far. A real wind's push depends on the body's speed through the air, its shape and its size; here the wind is the spec's constant force, given from outside (A2.9), and drag waits for a later tier.
+## Try
 
-### Try
+Change `step` or the grid dimensions (`nx`, `ny`) to check numerical sensitivity. Switch the coupling strength or boundary condition to watch the sensor readings and phase portrait move together. Run `world exec worlds/tier2/WIND_ON_LIGHT_AND_HEAVY.scene --out out/WIND_ON_LIGHT_AND_HEAVY` to inspect the full bundle (`00_source.scene` through `08_solution.json`, `phase.svg`, `player.html`, and `film.mp4`).
 
-Blow 10 N on the 5 kg ball instead: ten times the force on ten times the mass, and it drifts 4.0733 m, landing beside the light ball.
+## The measurement
 
-### Sources
+This world carries `no_evidence` because it serves as a general-solver numerical model. Compare any field or sensor output against a refined grid or a peer solver before using it in a regulated report.
 
-Shiffman, *The Nature of Code*, Chapter 2, "Forces" (a wind and gravity applied to bodies of different mass; gravity scaled by the mass, so its effect cancels); MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws"; G. Petit and B. Luzum (eds.), IERS Conventions (2010), table 1.1 (the Earth's G M).
+## Where the model stops
+
+Discrete grid spacing, finite time steps, and explicit float64 field kernels bound the accuracy of this run. The field and mesh adapters report labelled numerical estimates (A0.7, A0.49).
+
+## Sources
+
+- Program source: `worlds/tier2/WIND_ON_LIGHT_AND_HEAVY.scene`
+- Compiler and runtime bundle: `simulation/language/pipeline.py`, `simulation/mixins/general_solvers.py`
