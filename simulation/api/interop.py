@@ -1975,6 +1975,18 @@ def _parse_scene_for_mjcf(source: str) -> dict[str, Any]:
             cur_body = {"name": cur_name, "mass": 1.0, "place_expr": "", "place_vec": None}
             bodies.append(cur_body)
             continue
+        if line.startswith("world_entity "):
+            cur_kind = "world_entity"
+            cur_name = line.split()[1]
+            cur_body = {
+                "name": cur_name,
+                "mass": 1.0,
+                "place_expr": "",
+                "place_vec": [0.0, 0.0, 0.0],
+                "kind": "body",
+            }
+            bodies.append(cur_body)
+            continue
         if line.startswith("anchor "):
             cur_kind = "anchor"
             cur_name = line.split()[1]
@@ -2030,6 +2042,27 @@ def _parse_scene_for_mjcf(source: str) -> dict[str, Any]:
                 m = re.search(r"place\s*\(([^)]+)\)", line)
                 if m:
                     cur_body["place_vec"] = _parse_place_tuple(m.group(1))
+        elif cur_kind == "world_entity" and cur_body is not None:
+            pv = list(cur_body["place_vec"] or [0.0, 0.0, 0.0])
+            if line.startswith("mass "):
+                m = re.search(r"mass\s+([0-9.eE+-]+)", line)
+                if m:
+                    cur_body["mass"] = max(1e-6, float(m.group(1)))
+            elif line.startswith("x "):
+                m = re.search(r"x\s+([0-9.eE+-]+)", line)
+                if m:
+                    pv[0] = float(m.group(1))
+            elif line.startswith("y "):
+                m = re.search(r"y\s+([0-9.eE+-]+)", line)
+                if m:
+                    pv[1] = float(m.group(1))
+            elif line.startswith("z "):
+                m = re.search(r"z\s+([0-9.eE+-]+)", line)
+                if m:
+                    pv[2] = float(m.group(1))
+            elif line.startswith("kind "):
+                cur_body["kind"] = line.split()[1]
+            cur_body["place_vec"] = tuple(pv)
 
     return {
         "title": title,

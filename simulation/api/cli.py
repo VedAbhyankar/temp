@@ -277,7 +277,19 @@ def main(argv: list[str] | None = None) -> int:
     p_exp.add_argument(
         "--format",
         required=True,
-        choices=("gmsh-2.2", "gmsh-4.1", "vtu", "openfoam", "mjcf", "urdf", "glb", "gltf"),
+        choices=(
+            "gmsh-2.2",
+            "gmsh-4.1",
+            "gmsh-binary",
+            "vtu",
+            "vtu-binary",
+            "xdmf",
+            "openfoam",
+            "mjcf",
+            "urdf",
+            "glb",
+            "gltf",
+        ),
         help="Target production format.",
     )
     p_exp.add_argument("-o", "--out", required=True, help="Output file or directory path.")
@@ -568,6 +580,105 @@ def main(argv: list[str] | None = None) -> int:
                         {"u": list(fem_gs.u)},
                         None,
                         args.out,
+                    )
+                result = {"ok": True, "format": fmt, "out": str(out_p)}
+            elif fmt == "gmsh-binary":
+                from simulation.api import enterprise_interop as ei_mod
+
+                if in_path.suffix.lower() == ".json":
+                    spec = json.loads(in_path.read_text(encoding="utf-8"))
+                    out_p = ei_mod.export_gmsh_msh41_binary(
+                        args.out,
+                        spec["vertices"],
+                        triangles=spec.get("triangles") or (),
+                        tets=spec.get("tets") or spec.get("tetrahedra") or (),
+                    )
+                else:
+                    src_txt = in_path.read_text(encoding="utf-8")
+                    ran = sdk.run_scene(src_txt, file=str(in_path), folder=in_path.parent)
+                    if not ran.ok:
+                        raise ValueError(f"scene run failed: {ran.report}")
+                    raw_scene = getattr(getattr(ran, "_run", None), "scene", None)
+                    gs_map = getattr(raw_scene, "_general_solvers", None) or {}
+                    fem_gs = next(
+                        (gs for gs in gs_map.values() if getattr(gs, "kind", "") == "fem_domain"),
+                        None,
+                    )
+                    if fem_gs is None:
+                        raise ValueError("scene contains no fem_domain mesh to export as gmsh-binary")
+                    out_p = ei_mod.export_gmsh_msh41_binary(
+                        args.out,
+                        fem_gs.mesh.nodes,
+                        triangles=fem_gs.mesh.triangles,
+                    )
+                result = {"ok": True, "format": fmt, "out": str(out_p)}
+            elif fmt == "vtu-binary":
+                from simulation.api import enterprise_interop as ei_mod
+
+                if in_path.suffix.lower() == ".json":
+                    spec = json.loads(in_path.read_text(encoding="utf-8"))
+                    out_p = ei_mod.export_vtu_binary(
+                        args.out,
+                        spec["vertices"],
+                        spec["cells"],
+                        spec["cell_types"],
+                        point_data=spec.get("point_data"),
+                        cell_data=spec.get("cell_data"),
+                        compressed=True,
+                    )
+                else:
+                    src_txt = in_path.read_text(encoding="utf-8")
+                    ran = sdk.run_scene(src_txt, file=str(in_path), folder=in_path.parent)
+                    if not ran.ok:
+                        raise ValueError(f"scene run failed: {ran.report}")
+                    raw_scene = getattr(getattr(ran, "_run", None), "scene", None)
+                    gs_map = getattr(raw_scene, "_general_solvers", None) or {}
+                    fem_gs = next(
+                        (gs for gs in gs_map.values() if getattr(gs, "kind", "") == "fem_domain"),
+                        None,
+                    )
+                    if fem_gs is None:
+                        raise ValueError("scene contains no fem_domain mesh to export as vtu-binary")
+                    out_p = ei_mod.export_vtu_binary(
+                        args.out,
+                        fem_gs.mesh.nodes,
+                        fem_gs.mesh.triangles,
+                        [ei_mod.VTK_TRIANGLE] * len(fem_gs.mesh.triangles),
+                        point_data={"u": list(fem_gs.u)},
+                        compressed=True,
+                    )
+                result = {"ok": True, "format": fmt, "out": str(out_p)}
+            elif fmt == "xdmf":
+                from simulation.api import enterprise_interop as ei_mod
+
+                if in_path.suffix.lower() == ".json":
+                    spec = json.loads(in_path.read_text(encoding="utf-8"))
+                    out_p = ei_mod.export_xdmf_bundle(
+                        args.out,
+                        spec["vertices"],
+                        spec["cells"],
+                        topology_type=spec.get("topology_type", "Tetrahedron"),
+                        point_data=spec.get("point_data"),
+                    )
+                else:
+                    src_txt = in_path.read_text(encoding="utf-8")
+                    ran = sdk.run_scene(src_txt, file=str(in_path), folder=in_path.parent)
+                    if not ran.ok:
+                        raise ValueError(f"scene run failed: {ran.report}")
+                    raw_scene = getattr(getattr(ran, "_run", None), "scene", None)
+                    gs_map = getattr(raw_scene, "_general_solvers", None) or {}
+                    fem_gs = next(
+                        (gs for gs in gs_map.values() if getattr(gs, "kind", "") == "fem_domain"),
+                        None,
+                    )
+                    if fem_gs is None:
+                        raise ValueError("scene contains no fem_domain mesh to export as xdmf")
+                    out_p = ei_mod.export_xdmf_bundle(
+                        args.out,
+                        fem_gs.mesh.nodes,
+                        fem_gs.mesh.triangles,
+                        topology_type="Triangle",
+                        point_data={"u": list(fem_gs.u)},
                     )
                 result = {"ok": True, "format": fmt, "out": str(out_p)}
             elif fmt == "openfoam":

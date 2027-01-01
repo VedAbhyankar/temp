@@ -1,17 +1,26 @@
 {
-  "name": "physics-engine-scene",
+  "name": "physics-scene",
   "displayName": "Physics Engine (.scene)",
-  "description": "Syntax highlighting, snippets, and one-click `world exec` execution for Physics Engine .scene programs.",
+  "description": "Syntax highlighting, snippets, and one-click world exec execution for verified .scene physics programs.",
   "version": "0.2.0",
   "publisher": "physics-engine",
-  "engines": { "vscode": "^1.85.0" },
-  "categories": ["Programming Languages", "Snippets"],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:scene"
+  ],
+  "categories": [
+    "Programming Languages",
+    "Science"
+  ],
   "contributes": {
     "languages": [
       {
         "id": "scene",
         "aliases": ["Physics Scene", "scene"],
-        "extensions": [".scene", ".part"],
+        "extensions": [".scene"],
         "configuration": "./language-configuration.json"
       }
     ],
@@ -27,6 +36,17 @@
         "language": "scene",
         "path": "./snippets/scene.json"
       }
-    ]
+    ],
+    "commands": [
+      { "command": "scene.check", "title": "Physics Engine: Check .scene" },
+      { "command": "scene.run", "title": "Physics Engine: Run .scene" },
+      { "command": "scene.exec", "title": "Physics Engine: Execute Full Bundle (world exec)" },
+      { "command": "scene.phase", "title": "Physics Engine: Plot Phase Portrait" }
+    ],
+    "menus": {
+      "editor/title": [
+        { "when": "resourceExtname == .scene", "command": "scene.exec", "group": "navigation" }
+      ]
+    }
   }
 }

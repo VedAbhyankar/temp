@@ -63,8 +63,10 @@ from simulation.solvers.state import (
     WorldState,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
-WORLDS_DIR = ROOT / "worlds"
+from simulation import paths as pe_paths
+
+ROOT = pe_paths.repo_root()
+WORLDS_DIR = pe_paths.worlds_dir()
 
 __all__ = [
     "ActionTerm",

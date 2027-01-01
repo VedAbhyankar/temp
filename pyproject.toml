@@ -18,9 +18,10 @@ all = ["PySide6>=6.10", "pytest>=8.0", "black>=24.0"]
 [project.scripts]
 world = "simulation.api.cli:main"
 physics-mcp = "simulation.api.mcp_server:main"
+scenec = "simulation.api.scenec:main"
 
 [tool.setuptools.packages.find]
-include = ["physics_engine*", "mathematics*", "physics*", "simulation*"]
+include = ["physics_engine*", "mathematics*", "physics*", "simulation*", "viz*"]
 
 [tool.setuptools.package-data]
 "simulation.language" = ["tables/*.toml", "tables/*.ebnf", "tables/constructs/*.toml"]

@@ -1,13 +1,46 @@
 {
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
   "name": "Physics Scene",
   "scopeName": "source.scene",
   "patterns": [
-    { "name": "comment.line.number-sign.scene", "match": "#.*$" },
-    { "name": "string.quoted.double.scene", "begin": "\"", "end": "\"", "patterns": [{ "name": "constant.character.escape.scene", "match": "\\\\." }] },
-    { "name": "keyword.control.scene", "match": "\\b(scene|part|tier|let|param|include|bend|model|error|laws|axes|step|integrator|planet|theory|precision|metric|gravitation|electrostatics|field_formulation|body|particle|anchor|coordinate|constraint|potential|kinetic|hamiltonian|dissipation|grid|field|density|variable|equation|gauge|euclidean|fluid_box|acoustic_box|acoustic_3d|maxwell_fdtd|gpe_field|lindblad_system|elastic_solid|plasma_mhd|vlasov_plasma|dirac_field|eigen_well|rg_flow|bssn_spacetime|bridge|microphone|couple|watch|stop|when|at|ask|evidence|compare|film|shot|layout|camera|frame|split|table|plot|caption|still|start|rate|mass|charge|place|velocity|domain|cells|boundary|section|group|sweeps|thermalise|seed|until|end|description|no_evidence|from|to|on|off|between|and|with|in|by|least|mode|target|source|strength|sample_rate)\\b" },
-    { "name": "support.function.scene", "match": "\\b(sin|cos|tan|exp|log|sqrt|abs|dot|norm|distance|surface_pull|p)\\b" },
-    { "name": "constant.numeric.scene", "match": "\\b[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?\\b" },
-    { "name": "constant.other.assumption.scene", "match": "\\bA[0-9]+[a-z]?\\.[0-9]+\\b" },
-    { "name": "entity.name.type.unit.scene", "match": "\\b(kg|m|s|N|J|W|C|A|V|T|K|Hz|rad|deg|eV|Pa)\\b" }
+    {
+      "name": "comment.line.number-sign.scene",
+      "match": "#.*$"
+    },
+    {
+      "name": "string.quoted.double.scene",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.scene",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "constant.language.assumption.scene",
+      "match": "\\bA\\d+[a-z]?\\.\\d+\\b"
+    },
+    {
+      "name": "constant.numeric.scene",
+      "match": "\\b[-+]?\\d+(?:\\.\\d+)?(?:[eE][-+]?\\d+)?\\b"
+    },
+    {
+      "name": "keyword.control.scene",
+      "match": "\\b(a|a_prime|accelerate|acceleration|acoustic_3d|acoustic_box|across|act_energy|activation_energy|adaptive_fem3d|age|air_celsius|algorithm|along|ambient|amplitude|anchor|and|angle|angular_frequency|aperture|apex|arithmetic|around|ask|at|atom|atoms|axes|axis|axle|b|b_prime|ball_radius|bar_on_rails|batch|beam|bench|bend|block_medium|body|body_in_space|boundary|box_height|box_width|bridge|brownian_grains|bssn_spacetime|bx|capacity|caption|carried_by|carry_magnet|case|cell|cells|centre|centred|cfl|chain|charge|charge_magnetism|charged_wire|climb|clock|coating|coefficient|cold|collisions|colour|comoving_galaxy|compare|component|conductivity|constraint|contact_radius|contact_spring|coordinate|copper_tube|count|couple|coupling|coupling_mode|coupling_strength|courant|creep|critical_pressure|critical_temperature|cubic|current|curve|cycle|damping|dark_energy|dashpot|delay|density|depth|description|design_wavelength|diameter|diffusivity|dirac_field|direction|disc|disc_radius|dissipation|distance|domain|double_slit|drag|drift|drive|drive_ring|drop|dry_mass|dumbbell_length|duration|dye_grid|e|edge|eigen_well|einstein_pairs|einstein_solids|elastic_solid|elasticity_fem3d|electric_field|electrostatics|emf|end|ends|energy|eps_r|equation|erase|error_frame|eta|euclidean|event|evidence|exhaust_speed|exponent|extent|false|fem_domain|fermat_path|field|field_formulation|field_from|field_grid|field_source|field_to|film|film_wedge|fine_structure_constant|finish|first|first_gm|first_name|first_offset|first_radius|first_rate|first_speed|flavors|flow|fluid_box|fluid_box_3d|force|formulation|fraction|frame|frequencies|friction|from_scale|g|gamma|gamma_d|gamma_dephase|gamma_relax|gap|gap_medium|gaps|gas|gauge|geodesic|geometry|ghz_triples|glass|gm|gpe_field|gpu_compute|grain|gravitation|gravitational_mass|gravity|gravity_at_light_speed|grid|group|half_momentum|half_place|half_screen|hamiltonian|hardening|hbar|heat_bath|heat_engine|heat_release|heavy_diameter|heavy_mass|height|high|highest|hole|hole_radius|hops|horizon|hot|hot_road|hubble|hue|idealization|impulse_to_pressure|in|in_first|incident|include|index|inflow_speed|inner|integrator|interval|into|iterations|joint|kac_ring|kernel_sigma|kicks|kind|kinetic|lagrangian|lame_lambda|lame_mu|latitude|lattice|law|layer|layer_index|layers|left|legs|length|lens|lenz_sign|let|levels|lid|lid_speed|lifetime|lift|light_clock|light_count|light_diameter|light_mass|light_ray|limit_name|lindblad_system|liquid_density|load_steps|longest|loop|low|lowest|magnet|magnet_axis|magnetic_field|marked_share|mass|mass_per_length|material|matter|maxwell_fdtd|medium|meets|mesh_file|mesh_world|method|metric|microphone|mirror|mode|model|model_error|modulus|moment|moments|momentum|monopole|motion|moves|moving_charge|n|n_discrete|name|newtons_rings|no_evidence|nonlinear_fem3d|nonlinearity_beta|normal|not|number|nv|nx|ny|nz|oblateness|obstacle|obstacle_sdf|obstacle_size|obstacle_sphere_radius|obstacle_stl|obstacle_x|obstacle_y|off|omega|omega_p|omega_xw|omega_yz|on|optical_table|or|origin|outer|p0|packet|paint_field|pair|pairs|param|particle|path|payload|per_wavelength|period|phase|phase_patch|pin_ends|piston|piston_speed|place|place_by|places|plane_packet|plane_wall|planet|plasma_mhd|plates|pluck|point|point_charge|points|poisson|polarization|pole|position_correction|potential|pre_exp|precision|pressure_to_force|prism|probe|propellant|pulley|q_heat|quanta_first|quanta_second|radiation|radius|radius_of_curvature|ramp_spin_field|rate|rate_change|ray|reach|reaches|reacting_flow|reacting_flow_3d|refine_passes|relativity|relaxation|release_diffusivity|release_field|released|remove_spring|repose_from|repose_time|repose_to|resistance|resistivity|resolution|resolved|rest|rest_age|rest_length|restitution|reverse_gas|reverse_ring|reynolds|rg_flow|rho0|right|ring|ring_radius|rings|road_celsius|rocket|rod_count|rod_length|rope|sample_rate|scene|scheme|sculpt_strength|second|second_gm|second_name|second_offset|second_radius|second_rate|second_speed|section|seed|self_collision|semi_axes|separation|settle|shape|share|share_charge|shear_ratio|shell|shortest|shot|side|sigma|sign|since|sites|size|size_from|size_to|slab|slinky|slip|slit|slop|smagorinsky_cs|small|snapshots|solver|sound_speed|source|source_strength|sources|spacetime|spacing|speed|speed_of_light|spin|spin_beam|spin_lattice|spin_pairs|split|spp|spring|stage|start|start_redshift|state|static|step|step_height|steps|stiffness|still|stokes_drag|stop|stored|strength|stretch|stretches|strike|string|sub_step|subdivisions|substeps|substrate|subsystem|surface|sweep_time|sweeps|swirl|switch|szilard_engine|t_ign|table|target|temperature|term|test_charge|theory|thermalise|thickest|thickness|third_law|thrust_turning|tick|tick_time|tier|tilt|tilt_axis|time|to_scale|tolerance|top|torque|traction|trap|triples|true|turbulence|turning|unified_world|unit|universe|unregister|unstructured_cfd_3d|until|urns|v|value|van_der_waals|variable|velocity|velocity_to_pressure|view|viscosity|viscous|vlasov_plasma|volume|wake_charge|wall|wall_function|wall_temperature|walls|warm_starting|watch|wave|wave_bench|wave_function|wave_plane|wave_speed|wavelength|wavelengths|wavenumber|what|what_if|wheel_mass|when|widest|width|wire|wire_radius|with|world|world_entity|x|y|yield_stress|young_modulus|z)\\b"
+    },
+    {
+      "name": "support.function.builtin.scene",
+      "match": "\\b(sin|cos|tan|atan|atan2|sinh|cosh|tanh|sqrt|exp|log|ln|abs|norm|dot|cross|integral|sum)\\b"
+    },
+    {
+      "name": "keyword.operator.scene",
+      "match": "[+\\-*/^=<>!]+"
+    },
+    {
+      "name": "entity.name.type.scene",
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+    }
   ]
 }

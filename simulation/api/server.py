@@ -17,15 +17,16 @@ import struct
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+from simulation import paths as pe_paths
 from simulation.api import assumptions_explorer as explorer_mod, fitting as fitting_mod, sdk
 from simulation.epistemic import phase_diagram
 from simulation.language import pipeline as lang_pipeline
 from simulation.language.analysis import run as lang_run
 from simulation.solvers.state import FieldSlot, WorldState
 
-ROOT = Path(__file__).resolve().parents[2]
-WORKBENCH_HTML = ROOT / "web" / "workbench" / "index.html"
-WORLDS_DIR = ROOT / "worlds"
+ROOT = pe_paths.repo_root()
+WORKBENCH_HTML = pe_paths.workbench_html()
+WORLDS_DIR = pe_paths.worlds_dir()
 
 
 def _as_float(val: Any) -> float:
@@ -316,11 +317,30 @@ def _resolve_folder(file_hint: str) -> Path:
     return WORLDS_DIR
 
 
+MAX_BODY_BYTES = 1_048_576
+MAX_SWEEP_EVALS = 256
+MAX_UQ_SAMPLES = 512
+
+
+def _native_codegen_allowed() -> bool:
+    import os
+
+    return os.environ.get("PHYSICS_HTTP_ALLOW_NATIVE", "").strip() in ("1", "true", "yes")
+
+
 def _run_payload(body: dict[str, Any], *, raw_pes1: bool = False) -> tuple[int, str, bytes]:
     source = str(body.get("source", ""))
     file_hint = str(body.get("file", "<workbench>.scene"))
     backend = str(body.get("backend", "reference"))
-    max_frames = int(body.get("max_frames", 240))
+    if backend in ("c99", "c99-omp") and not _native_codegen_allowed():
+        return _json_response(
+            403,
+            {
+                "ok": False,
+                "error": f"backend {backend!r} is disabled over HTTP (set PHYSICS_HTTP_ALLOW_NATIVE=1 to opt in)",
+            },
+        )
+    max_frames = max(1, min(1000, int(body.get("max_frames", 240))))
     folder = _resolve_folder(file_hint)
     try:
         res = sdk.run_scene(source, file=file_hint, folder=folder, backend=backend)
@@ -592,6 +612,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
     """
 
     def _authorized(self) -> bool:
+        import hmac
         import os
 
         token = os.environ.get("PHYSICS_API_TOKEN", "").strip()
@@ -599,7 +620,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             return True
         auth = (self.headers.get("Authorization") or "").strip()
         api_key = (self.headers.get("X-API-Key") or "").strip()
-        return auth == f"Bearer {token}" or api_key == token
+        return hmac.compare_digest(auth, f"Bearer {token}") or hmac.compare_digest(api_key, token)
 
     def _audit(self, method: str, status: int, started: float) -> None:
         import os
@@ -644,7 +665,21 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         import time
 
         t0 = time.perf_counter()
-        length = int(self.headers.get("Content-Length", "0"))
+        raw_len = self.headers.get("Content-Length", "0")
+        try:
+            length = int(raw_len)
+        except ValueError:
+            status, ctype, payload = _json_response(400, {"ok": False, "error": "invalid Content-Length"})
+            self._finish(status, ctype, payload)
+            self._audit("POST", status, t0)
+            return
+        if length < 0 or length > MAX_BODY_BYTES:
+            status, ctype, payload = _json_response(
+                413, {"ok": False, "error": f"request body exceeds {MAX_BODY_BYTES} bytes"}
+            )
+            self._finish(status, ctype, payload)
+            self._audit("POST", status, t0)
+            return
         body = self.rfile.read(length) if length > 0 else b""
         if not self._authorized():
             status, ctype, payload = _json_response(401, {"ok": False, "error": "unauthorized"})

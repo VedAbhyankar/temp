@@ -411,15 +411,47 @@ class MCPServer:
         text = json.dumps(data, indent=2, ensure_ascii=False)
         return {"content": [{"type": "text", "text": text}], "isError": is_error}
 
+    @staticmethod
+    def _validate_backend(backend: str) -> str:
+        import os
+
+        b = str(backend or "reference")
+        allowed = {"reference", "emitted-py"}
+        if os.environ.get("PHYSICS_MCP_ALLOW_NATIVE", "").strip() in ("1", "true", "yes"):
+            allowed.update({"c99", "c99-omp"})
+        if b not in allowed:
+            raise ValueError(
+                f"backend {b!r} is not permitted via MCP (allowed: {sorted(allowed)})"
+            )
+        return b
+
+    @staticmethod
+    def _safe_bundle_dir(raw_dir: str) -> Path:
+        import os
+
+        env_root = os.environ.get("PHYSICS_MCP_BUNDLE_ROOT", "").strip()
+        root = Path(env_root).resolve() if env_root else (Path.cwd() / "artifacts" / "mcp_bundles").resolve()
+        root.mkdir(parents=True, exist_ok=True)
+        cand = Path(str(raw_dir))
+        target = cand.resolve() if cand.is_absolute() else (root / cand).resolve()
+        try:
+            target.relative_to(root)
+        except ValueError as err:
+            raise ValueError(
+                f"out_dir {raw_dir!r} escapes allowed MCP bundle root {root}"
+            ) from err
+        return target
+
     def _call_tool(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
         if name == "physics_check":
             res = sdk.compile_scene(args["source"], file=args.get("file", "<inline>.scene"))
             return self._tool_payload(res.to_dict(), is_error=not res.ok)
         if name == "physics_run":
+            backend = self._validate_backend(args.get("backend", "reference"))
             res = sdk.run_scene(
                 args["source"],
                 file=args.get("file", "<inline>.scene"),
-                backend=args.get("backend", "reference"),
+                backend=backend,
             )
             return self._tool_payload(res.to_dict(), is_error=not res.ok)
         if name == "physics_principles":
@@ -466,19 +498,21 @@ class MCPServer:
         if name == "physics_theory_tree":
             return self._tool_payload(sdk.theory_tree())
         if name == "physics_sweep":
+            backend = self._validate_backend(args.get("backend", "reference"))
             rep = sweep_mod.sweep_scene(
                 args["source"],
                 args["parameter"],
                 args["values"],
-                backend=args.get("backend", "reference"),
+                backend=backend,
                 file=args.get("file", "<sweep>.scene"),
             )
             return self._tool_payload(rep.to_dict(), is_error=not rep.ok)
         if name == "physics_verify_candidate":
+            backend = self._validate_backend(args.get("backend", "reference"))
             score = verifier_mod.score_scene_candidate(
                 args["source"],
                 file=args.get("file", "<candidate>.scene"),
-                backend=args.get("backend", "reference"),
+                backend=backend,
                 expected_keywords=args.get("expected_keywords") or (),
                 expected_assumptions=args.get("expected_assumptions") or (),
                 expected_dataset=args.get("expected_dataset"),
@@ -486,6 +520,7 @@ class MCPServer:
                 require_principles=bool(args.get("require_principles", False)),
                 require_conservation=bool(args.get("require_conservation", False)),
                 require_emittable=bool(args.get("require_emittable", False)),
+                timeout_s=float(args.get("timeout_s", 30.0)),
             )
             return self._tool_payload(score.to_dict(), is_error=False)
         if name == "physics_assumption_space":
@@ -504,18 +539,20 @@ class MCPServer:
             )
             return self._tool_payload(res, is_error=not res.get("ok"))
         if name == "physics_fit_scene":
+            backend = self._validate_backend(args.get("backend", "reference"))
             res = fitting_mod.fit_scene(
                 args["source"],
                 args["parameters"],
                 args["targets"],
-                backend=args.get("backend", "reference"),
-                max_evals=int(args.get("max_evals", 60)),
+                backend=backend,
+                max_evals=max(1, min(500, int(args.get("max_evals", 60)))),
             )
             return self._tool_payload(res.to_dict(), is_error=not res.ok)
         if name == "physics_exec_bundle":
+            out_dir = self._safe_bundle_dir(args["out_dir"])
             res = bundle_mod.solve_and_bundle(
                 args["source"],
-                args["out_dir"],
+                str(out_dir),
                 video=bool(args.get("video", False)),
                 audio=bool(args.get("audio", False)),
             )
@@ -539,6 +576,9 @@ class MCPServer:
         raise KeyError(f"unknown resource URI: {uri!r}")
 
 
+MAX_STDIO_MESSAGE_BYTES = 10_485_760
+
+
 def _read_stdio_message(stream) -> tuple[dict[str, Any] | None, str]:
     """Read one JSON-RPC message in either Content-Length framed mode or NDJSON line mode."""
     while True:
@@ -550,6 +590,8 @@ def _read_stdio_message(stream) -> tuple[dict[str, Any] | None, str]:
             continue
         if stripped.lower().startswith(b"content-length:"):
             length = int(stripped.split(b":", 1)[1].strip())
+            if length < 0 or length > MAX_STDIO_MESSAGE_BYTES:
+                raise ValueError(f"Content-Length {length} exceeds {MAX_STDIO_MESSAGE_BYTES}")
             while True:
                 hdr = stream.readline()
                 if not hdr or hdr in (b"\r\n", b"\n"):
