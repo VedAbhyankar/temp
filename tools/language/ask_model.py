@@ -47,6 +47,10 @@ from simulation.api import exec_bundle, fitting
 from simulation.api.verifier import score_scene_candidate
 from physics import tiers as tier_ladder
 
+DEFAULT_HF_MODEL_7B_V4 = ROOT / "artifacts" / "models" / "scene-coder-7b-v4-hf"
+DEFAULT_MLX_RSFT_7B_V4 = ROOT / "artifacts" / "models" / "scene-coder-7b-rsft-v4"
+DEFAULT_HF_MODEL_7B_V3 = ROOT / "artifacts" / "models" / "scene-coder-7b-v3-hf"
+DEFAULT_MLX_RSFT_7B_V3 = ROOT / "artifacts" / "models" / "scene-coder-7b-rsft-v3"
 DEFAULT_HF_MODEL_7B = ROOT / "artifacts" / "models" / "scene-coder-7b-hf"
 DEFAULT_MLX_BASE_7B = "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit"
 DEFAULT_MLX_RSFT_7B = ROOT / "artifacts" / "models" / "scene-coder-7b-rsft"
@@ -193,6 +197,14 @@ def _select_best_mlx_model_and_adapter() -> tuple[str, Path | None]:
         ev = json.loads(ev_path.read_text(encoding="utf-8"))
         return (float(ev.get("run_at_1", 0.0)), float(ev.get("mean_reward", 0.0)))
 
+    if (DEFAULT_HF_MODEL_7B_V4 / "config.json").is_file() and any(DEFAULT_HF_MODEL_7B_V4.glob("*.safetensors")):
+        return (str(DEFAULT_HF_MODEL_7B_V4), None)
+    if (DEFAULT_MLX_RSFT_7B_V4 / "adapters.safetensors").is_file():
+        return (str(DEFAULT_HF_MODEL_7B_V3 if DEFAULT_HF_MODEL_7B_V3.is_dir() else DEFAULT_MLX_BASE_7B), DEFAULT_MLX_RSFT_7B_V4)
+    if (DEFAULT_HF_MODEL_7B_V3 / "config.json").is_file() and any(DEFAULT_HF_MODEL_7B_V3.glob("*.safetensors")):
+        return (str(DEFAULT_HF_MODEL_7B_V3), None)
+    if (DEFAULT_MLX_RSFT_7B_V3 / "adapters.safetensors").is_file():
+        return (DEFAULT_MLX_BASE_7B, DEFAULT_MLX_RSFT_7B_V3)
     if (DEFAULT_HF_MODEL_7B / "config.json").is_file() and any(DEFAULT_HF_MODEL_7B.glob("*.safetensors")):
         return (str(DEFAULT_HF_MODEL_7B), None)
     has_7b_sft = (DEFAULT_MLX_ADAPTER_7B / "adapters.safetensors").is_file()

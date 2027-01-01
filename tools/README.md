@@ -60,3 +60,6 @@ Measured on 2026-10-07, one cloud container, CPython 3.13.16 against PyPy 7.3.23
 
 - `figlib/`: the figure library (composites for free-body diagrams, apparatus, fields, cycles, levels, wave functions, graphs; every label placed by the geometry, drawn at two widths). `python tools/figlib/demo.py` writes `docs/lab/figures.html`; `python tools/figlib/check.py PAGE [OUT]` runs the overlap test and renders at 1000 and 390 px (the phone width through an iframe: headless Chrome lays out no narrower than 500 px).
 - `build_lab.py TIER`: the lab page `docs/lab/tier<N>.html` from the tier's runs (only Tier 0 so far).
+- `build_wheel.py`: builds the self-contained wheel (`dist/physics_engine-0.2.0-py3-none-any.whl`) injecting `worlds/`, `web/workbench/index.html`, and `viz/` assets with SHA-256 `RECORD` entries.
+- `bench/peers/run_peer_benchmarks.py` and `bench/peers/render_benchmark_md.py`: live 8-vertical isolated-child peer benchmark runner (including Docker `dolfinx`, Docker `OpenFOAM`, and Apple Metal 3D GPU) and Markdown table generator for `docs/project/COMMERCIAL_BENCHMARKS.md`.
+- `language/generate_comprehensive_corpus.py`, `language/eval_oracle_nonleaking.py`, `language/train_rsft_v4.py`, `language/generate_vscode_grammar.py`: Corpus v4 generator, non-leaking MLX evaluator, RSFT v4 QLoRA trainer/fuser, and VS Code grammar generator.

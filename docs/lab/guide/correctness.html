@@ -453,91 +453,91 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>A <code>Quantity</code> holds three things: a value, a <code>Dimension</code> and a radius <var>r</var> ≥ 0. The value is a binary64 number in SI units. The radius is a claim about it: the exact real number the quantity stands for lies in [value − <var>r</var>, value + <var>r</var>].</p>
   <p>What "exact" means depends on where the number came from. For a measured figure it is the true measurement. For the result of arithmetic it is what the same formula gives on the exact inputs, with no rounding anywhere. A plain float entering the arithmetic is exact as it stands.</p>
   <p>Making a quantity checks what could make the claim meaningless: the value and the radius are finite real numbers, the radius is not negative, and the dimension is a <code>Dimension</code>. A quantity made by arithmetic skips the checks it cannot fail and keeps the one it can: a result that overflows is refused.</p>
-  <figure class="code"><figcaption><span class="code-name">Quantity.__init__</span><span class="code-where">mathematics/core/quantity.py · lines 406–464</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="406" data-last="464"><span class="ln" data-n="406">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, value, dimension=DIMENSIONLESS, radius=<span class="t-n">0.0</span>):</span>
-<span class="ln" data-n="407">        <span class="t-k">if</span> <span class="t-b">type</span>(value) <span class="t-k">is</span> <span class="t-b">float</span> <span class="t-k">and</span> radius == <span class="t-n">0.0</span> <span class="t-k">and</span> <span class="t-b">type</span>(dimension) <span class="t-k">is</span> Dimension:</span>
-<span class="ln" data-n="408">            <span class="t-k">if</span> value - value != <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="409">                <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
-<span class="ln" data-n="410">                    <span class="t-s">f"a quantity's value and radius must be finite, not {value!r} ± {radius!r} (A0.2)"</span></span>
-<span class="ln" data-n="411">                )</span>
-<span class="ln" data-n="412">            v = value + <span class="t-n">0.0</span></span>
-<span class="ln" data-n="413">            _set_val(self, v)</span>
-<span class="ln" data-n="414">            _set_dim(self, dimension)</span>
-<span class="ln" data-n="415">            _set_lo(self, v)</span>
-<span class="ln" data-n="416">            _set_hi(self, v)</span>
-<span class="ln" data-n="417">            <span class="t-k">return</span></span>
-<span class="ln" data-n="418">        <span class="t-k">if</span> <span class="t-k">not</span> _is_number(value):</span>
-<span class="ln" data-n="419">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a quantity's value is a real number, not {value!r}"</span>)</span>
-<span class="ln" data-n="420">        below = above = <span class="t-n">0.0</span>  <span class="t-c"># an integer binary64 cannot hold: how far the exact integer may lie</span></span>
-<span class="ln" data-n="421">        <span class="t-k">if</span> <span class="t-b">isinstance</span>(value, <span class="t-b">int</span>):</span>
-<span class="ln" data-n="422">            <span class="t-c"># A0.10, A0.8: an integer binary64 holds exactly, 2**60 among them, is taken as it is;</span></span>
-<span class="ln" data-n="423">            <span class="t-c"># one it does not, 2**53 + 1 among them, is a range holding it: the nominal value is</span></span>
-<span class="ln" data-n="424">            <span class="t-c"># the nearest float f, and the integer lies on one side of f by the exact integer</span></span>
-<span class="ln" data-n="425">            <span class="t-c"># difference, rounded up to a float, so the range reaches that far on that side only</span></span>
-<span class="ln" data-n="426">            <span class="t-k">try</span>:</span>
-<span class="ln" data-n="427">                nearest = <span class="t-b">float</span>(value)</span>
-<span class="ln" data-n="428">            <span class="t-k">except</span> <span class="t-b">OverflowError</span>:</span>
-<span class="ln" data-n="429">                <span class="t-k">raise</span> <span class="t-b">OverflowError</span>(<span class="t-s">f"{value} is beyond binary64's largest number (A0.2)"</span>) <span class="t-k">from</span> <span class="t-k">None</span></span>
-<span class="ln" data-n="430">            gap = <span class="t-b">int</span>(nearest) - value</span>
-<span class="ln" data-n="431">            <span class="t-k">if</span> gap != <span class="t-n">0</span>:</span>
-<span class="ln" data-n="432">                reach = _float_up(<span class="t-b">abs</span>(gap))</span>
-<span class="ln" data-n="433">                below, above = (reach, <span class="t-n">0.0</span>) <span class="t-k">if</span> gap &gt; <span class="t-n">0</span> <span class="t-k">else</span> (<span class="t-n">0.0</span>, reach)</span>
-<span class="ln" data-n="434">            value = nearest</span>
-<span class="ln" data-n="435">        <span class="t-k">if</span> <span class="t-k">not</span> _is_number(radius):</span>
-<span class="ln" data-n="436">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a radius is a real number, not {radius!r}"</span>)</span>
-<span class="ln" data-n="437">        <span class="t-k">if</span> <span class="t-b">isinstance</span>(radius, <span class="t-b">int</span>):</span>
-<span class="ln" data-n="438">            <span class="t-c"># A0.10, A0.8: an integer radius is rounded to the float at or above it, since int to</span></span>
-<span class="ln" data-n="439">            <span class="t-c"># float rounds to nearest: when the float lies below the integer, the integer lies</span></span>
-<span class="ln" data-n="440">            <span class="t-c"># between that float and the next one up, and the next one up holds it</span></span>
-<span class="ln" data-n="441">            radius = _float_up(radius)</span>
-<span class="ln" data-n="442">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(dimension, Dimension):</span>
-<span class="ln" data-n="443">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a quantity's dimension is a Dimension, not {dimension!r}"</span>)</span>
-<span class="ln" data-n="444">        <span class="t-k">if</span> <span class="t-k">not</span> (math.isfinite(value) <span class="t-k">and</span> math.isfinite(radius)):</span>
-<span class="ln" data-n="445">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
-<span class="ln" data-n="446">                <span class="t-s">"space and time hold no infinite or undefined values (assumption A0.2)"</span></span>
-<span class="ln" data-n="447">            )</span>
-<span class="ln" data-n="448">        <span class="t-k">if</span> radius &lt; <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="449">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a radius cannot be negative: {radius!r}"</span>)</span>
-<span class="ln" data-n="450">        value = <span class="t-b">float</span>(value)</span>
-<span class="ln" data-n="451">        radius = <span class="t-b">float</span>(radius)</span>
-<span class="ln" data-n="452">        <span class="t-c"># A0.8: the ends value ∓ radius, rounded outward by the sign of TwoSum's exact error; the</span></span>
-<span class="ln" data-n="453">        <span class="t-c"># radius grows on the side an inexact integer lies, by its gap to the float, rounded up</span></span>
-<span class="ln" data-n="454">        reach_below, reach_above = _sum_up(radius, below), _sum_up(radius, above)</span>
-<span class="ln" data-n="455">        s_lower, e_lower = _two_sum(value, -reach_below)</span>
-<span class="ln" data-n="456">        lower = _out(s_lower, -math.inf) <span class="t-k">if</span> e_lower &lt; <span class="t-n">0.0</span> <span class="t-k">else</span> s_lower</span>
-<span class="ln" data-n="457">        s_upper, e_upper = _two_sum(value, reach_above)</span>
-<span class="ln" data-n="458">        upper = _out(s_upper, math.inf) <span class="t-k">if</span> e_upper &gt; <span class="t-n">0.0</span> <span class="t-k">else</span> s_upper</span>
-<span class="ln" data-n="459">        <span class="t-k">if</span> <span class="t-k">not</span> (math.isfinite(lower) <span class="t-k">and</span> math.isfinite(upper)):  <span class="t-c"># A0.2: an end past binary64</span></span>
-<span class="ln" data-n="460">            <span class="t-k">raise</span> <span class="t-b">OverflowError</span>(</span>
-<span class="ln" data-n="461">                <span class="t-s">f"the range {value!r} ± {radius!r} reaches beyond binary64: space and time hold "</span></span>
-<span class="ln" data-n="462">                <span class="t-s">"no infinite values (A0.2)"</span></span>
-<span class="ln" data-n="463">            )</span>
-<span class="ln" data-n="464">        _set(self, value, dimension, lower, upper)</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">_make</span><span class="code-where">mathematics/core/quantity.py · lines 1041–1066</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1041" data-last="1066"><span class="ln" data-n="1041"><span class="t-k">def</span> <span class="t-f">_make</span>(value, dimension, radius):</span>
-<span class="ln" data-n="1042">    <span class="t-d">"""A result of arithmetic: checked for overflow, otherwise trusted.</span></span>
-<span class="ln" data-n="1043"></span>
-<span class="ln" data-n="1044"><span class="t-d">    Takes a nominal value and radius, and computes the proven bounds (A0.8)."""</span></span>
-<span class="ln" data-n="1045">    <span class="t-c"># The ends: value ∓ radius rounded outward by the sign of TwoSum's exact error (A0.8),</span></span>
-<span class="ln" data-n="1046">    <span class="t-c"># written out in place as in _two_sum, since every product and quotient comes through here</span></span>
-<span class="ln" data-n="1047">    lower = value - radius</span>
-<span class="ln" data-n="1048">    t = lower - value</span>
-<span class="ln" data-n="1049">    <span class="t-k">if</span> (value - (lower - t)) - (radius + t) &lt; <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="1050">        lower = _out(lower, -math.inf)</span>
-<span class="ln" data-n="1051">    upper = value + radius</span>
-<span class="ln" data-n="1052">    t = upper - value</span>
-<span class="ln" data-n="1053">    <span class="t-k">if</span> (value - (upper - t)) + (radius - t) &gt; <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="1054">        upper = _out(upper, math.inf)</span>
-<span class="ln" data-n="1055">    <span class="t-c"># A0.2: an infinite or undefined value or radius, or an end past binary64, leaves an end</span></span>
-<span class="ln" data-n="1056">    <span class="t-c"># infinite or undefined, so checking the two ends checks all four</span></span>
-<span class="ln" data-n="1057">    <span class="t-k">if</span> <span class="t-k">not</span> (math.isfinite(lower) <span class="t-k">and</span> math.isfinite(upper)):</span>
-<span class="ln" data-n="1058">        <span class="t-k">raise</span> <span class="t-b">OverflowError</span>(</span>
-<span class="ln" data-n="1059">            <span class="t-s">"a result left the range of binary64: space and time hold no infinite values (A0.2)"</span></span>
-<span class="ln" data-n="1060">        )</span>
-<span class="ln" data-n="1061">    quantity = _new_q(Quantity)</span>
-<span class="ln" data-n="1062">    _set_val(quantity, value + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="1063">    _set_dim(quantity, dimension)</span>
-<span class="ln" data-n="1064">    _set_lo(quantity, lower + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="1065">    _set_hi(quantity, upper + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="1066">    <span class="t-k">return</span> quantity</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Quantity.__init__</span><span class="code-where">mathematics/core/quantity.py · lines 404–462</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="404" data-last="462"><span class="ln" data-n="404">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, value, dimension=DIMENSIONLESS, radius=<span class="t-n">0.0</span>):</span>
+<span class="ln" data-n="405">        <span class="t-k">if</span> <span class="t-b">type</span>(value) <span class="t-k">is</span> <span class="t-b">float</span> <span class="t-k">and</span> radius == <span class="t-n">0.0</span> <span class="t-k">and</span> <span class="t-b">type</span>(dimension) <span class="t-k">is</span> Dimension:</span>
+<span class="ln" data-n="406">            <span class="t-k">if</span> value - value != <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="407">                <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
+<span class="ln" data-n="408">                    <span class="t-s">f"a quantity's value and radius must be finite, not {value!r} ± {radius!r} (A0.2)"</span></span>
+<span class="ln" data-n="409">                )</span>
+<span class="ln" data-n="410">            v = value + <span class="t-n">0.0</span></span>
+<span class="ln" data-n="411">            _set_val(self, v)</span>
+<span class="ln" data-n="412">            _set_dim(self, dimension)</span>
+<span class="ln" data-n="413">            _set_lo(self, v)</span>
+<span class="ln" data-n="414">            _set_hi(self, v)</span>
+<span class="ln" data-n="415">            <span class="t-k">return</span></span>
+<span class="ln" data-n="416">        <span class="t-k">if</span> <span class="t-k">not</span> _is_number(value):</span>
+<span class="ln" data-n="417">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a quantity's value is a real number, not {value!r}"</span>)</span>
+<span class="ln" data-n="418">        below = above = <span class="t-n">0.0</span>  <span class="t-c"># an integer binary64 cannot hold: how far the exact integer may lie</span></span>
+<span class="ln" data-n="419">        <span class="t-k">if</span> <span class="t-b">isinstance</span>(value, <span class="t-b">int</span>):</span>
+<span class="ln" data-n="420">            <span class="t-c"># A0.10, A0.8: an integer binary64 holds exactly, 2**60 among them, is taken as it is;</span></span>
+<span class="ln" data-n="421">            <span class="t-c"># one it does not, 2**53 + 1 among them, is a range holding it: the nominal value is</span></span>
+<span class="ln" data-n="422">            <span class="t-c"># the nearest float f, and the integer lies on one side of f by the exact integer</span></span>
+<span class="ln" data-n="423">            <span class="t-c"># difference, rounded up to a float, so the range reaches that far on that side only</span></span>
+<span class="ln" data-n="424">            <span class="t-k">try</span>:</span>
+<span class="ln" data-n="425">                nearest = <span class="t-b">float</span>(value)</span>
+<span class="ln" data-n="426">            <span class="t-k">except</span> <span class="t-b">OverflowError</span>:</span>
+<span class="ln" data-n="427">                <span class="t-k">raise</span> <span class="t-b">OverflowError</span>(<span class="t-s">f"{value} is beyond binary64's largest number (A0.2)"</span>) <span class="t-k">from</span> <span class="t-k">None</span></span>
+<span class="ln" data-n="428">            gap = <span class="t-b">int</span>(nearest) - value</span>
+<span class="ln" data-n="429">            <span class="t-k">if</span> gap != <span class="t-n">0</span>:</span>
+<span class="ln" data-n="430">                reach = _float_up(<span class="t-b">abs</span>(gap))</span>
+<span class="ln" data-n="431">                below, above = (reach, <span class="t-n">0.0</span>) <span class="t-k">if</span> gap &gt; <span class="t-n">0</span> <span class="t-k">else</span> (<span class="t-n">0.0</span>, reach)</span>
+<span class="ln" data-n="432">            value = nearest</span>
+<span class="ln" data-n="433">        <span class="t-k">if</span> <span class="t-k">not</span> _is_number(radius):</span>
+<span class="ln" data-n="434">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a radius is a real number, not {radius!r}"</span>)</span>
+<span class="ln" data-n="435">        <span class="t-k">if</span> <span class="t-b">isinstance</span>(radius, <span class="t-b">int</span>):</span>
+<span class="ln" data-n="436">            <span class="t-c"># A0.10, A0.8: an integer radius is rounded to the float at or above it, since int to</span></span>
+<span class="ln" data-n="437">            <span class="t-c"># float rounds to nearest: when the float lies below the integer, the integer lies</span></span>
+<span class="ln" data-n="438">            <span class="t-c"># between that float and the next one up, and the next one up holds it</span></span>
+<span class="ln" data-n="439">            radius = _float_up(radius)</span>
+<span class="ln" data-n="440">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(dimension, Dimension):</span>
+<span class="ln" data-n="441">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a quantity's dimension is a Dimension, not {dimension!r}"</span>)</span>
+<span class="ln" data-n="442">        <span class="t-k">if</span> <span class="t-k">not</span> (math.isfinite(value) <span class="t-k">and</span> math.isfinite(radius)):</span>
+<span class="ln" data-n="443">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
+<span class="ln" data-n="444">                <span class="t-s">"space and time hold no infinite or undefined values (assumption A0.2)"</span></span>
+<span class="ln" data-n="445">            )</span>
+<span class="ln" data-n="446">        <span class="t-k">if</span> radius &lt; <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="447">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a radius cannot be negative: {radius!r}"</span>)</span>
+<span class="ln" data-n="448">        value = <span class="t-b">float</span>(value)</span>
+<span class="ln" data-n="449">        radius = <span class="t-b">float</span>(radius)</span>
+<span class="ln" data-n="450">        <span class="t-c"># A0.8: the ends value ∓ radius, rounded outward by the sign of TwoSum's exact error; the</span></span>
+<span class="ln" data-n="451">        <span class="t-c"># radius grows on the side an inexact integer lies, by its gap to the float, rounded up</span></span>
+<span class="ln" data-n="452">        reach_below, reach_above = _sum_up(radius, below), _sum_up(radius, above)</span>
+<span class="ln" data-n="453">        s_lower, e_lower = _two_sum(value, -reach_below)</span>
+<span class="ln" data-n="454">        lower = _out(s_lower, -math.inf) <span class="t-k">if</span> e_lower &lt; <span class="t-n">0.0</span> <span class="t-k">else</span> s_lower</span>
+<span class="ln" data-n="455">        s_upper, e_upper = _two_sum(value, reach_above)</span>
+<span class="ln" data-n="456">        upper = _out(s_upper, math.inf) <span class="t-k">if</span> e_upper &gt; <span class="t-n">0.0</span> <span class="t-k">else</span> s_upper</span>
+<span class="ln" data-n="457">        <span class="t-k">if</span> <span class="t-k">not</span> (math.isfinite(lower) <span class="t-k">and</span> math.isfinite(upper)):  <span class="t-c"># A0.2: an end past binary64</span></span>
+<span class="ln" data-n="458">            <span class="t-k">raise</span> <span class="t-b">OverflowError</span>(</span>
+<span class="ln" data-n="459">                <span class="t-s">f"the range {value!r} ± {radius!r} reaches beyond binary64: space and time hold "</span></span>
+<span class="ln" data-n="460">                <span class="t-s">"no infinite values (A0.2)"</span></span>
+<span class="ln" data-n="461">            )</span>
+<span class="ln" data-n="462">        _set(self, value, dimension, lower, upper)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_make</span><span class="code-where">mathematics/core/quantity.py · lines 1055–1080</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1055" data-last="1080"><span class="ln" data-n="1055"><span class="t-k">def</span> <span class="t-f">_make</span>(value, dimension, radius):</span>
+<span class="ln" data-n="1056">    <span class="t-d">"""A result of arithmetic: checked for overflow, otherwise trusted.</span></span>
+<span class="ln" data-n="1057"></span>
+<span class="ln" data-n="1058"><span class="t-d">    Takes a nominal value and radius, and computes the proven bounds (A0.8)."""</span></span>
+<span class="ln" data-n="1059">    <span class="t-c"># The ends: value ∓ radius rounded outward by the sign of TwoSum's exact error (A0.8),</span></span>
+<span class="ln" data-n="1060">    <span class="t-c"># written out in place as in _two_sum, since every product and quotient comes through here</span></span>
+<span class="ln" data-n="1061">    lower = value - radius</span>
+<span class="ln" data-n="1062">    t = lower - value</span>
+<span class="ln" data-n="1063">    <span class="t-k">if</span> (value - (lower - t)) - (radius + t) &lt; <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="1064">        lower = _out(lower, -math.inf)</span>
+<span class="ln" data-n="1065">    upper = value + radius</span>
+<span class="ln" data-n="1066">    t = upper - value</span>
+<span class="ln" data-n="1067">    <span class="t-k">if</span> (value - (upper - t)) + (radius - t) &gt; <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="1068">        upper = _out(upper, math.inf)</span>
+<span class="ln" data-n="1069">    <span class="t-c"># A0.2: an infinite or undefined value or radius, or an end past binary64, leaves an end</span></span>
+<span class="ln" data-n="1070">    <span class="t-c"># infinite or undefined, so checking the two ends checks all four</span></span>
+<span class="ln" data-n="1071">    <span class="t-k">if</span> <span class="t-k">not</span> (math.isfinite(lower) <span class="t-k">and</span> math.isfinite(upper)):</span>
+<span class="ln" data-n="1072">        <span class="t-k">raise</span> <span class="t-b">OverflowError</span>(</span>
+<span class="ln" data-n="1073">            <span class="t-s">"a result left the range of binary64: space and time hold no infinite values (A0.2)"</span></span>
+<span class="ln" data-n="1074">        )</span>
+<span class="ln" data-n="1075">    quantity = _new_q(Quantity)</span>
+<span class="ln" data-n="1076">    _set_val(quantity, value + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="1077">    _set_dim(quantity, dimension)</span>
+<span class="ln" data-n="1078">    _set_lo(quantity, lower + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="1079">    _set_hi(quantity, upper + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="1080">    <span class="t-k">return</span> quantity</span></code></pre></div></figure>
   <p>The two promises above are assumptions <a class="aid" href="#assumption-A0.5">A0.5</a> and <a class="aid" href="#assumption-A0.8">A0.8</a>, stated in code, enforced where the registry says, and checked by the tests it names. All of them are in <a href="#assumptions">§12</a>.</p>
 </section>
 
@@ -627,11 +627,11 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="242">    <span class="t-k">if</span> exponent &lt;= <span class="t-n">0</span>:</span>
 <span class="ln" data-n="243">        <span class="t-k">return</span> <span class="t-s">""</span></span>
 <span class="ln" data-n="244">    <span class="t-k">return</span> symbol <span class="t-k">if</span> exponent == <span class="t-n">1</span> <span class="t-k">else</span> <span class="t-s">f"{symbol}^{exponent}"</span></span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">DIMENSIONLESS to METRE_PER_SECOND_SQUARED</span><span class="code-where">mathematics/core/quantity.py · lines 263–267</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="263" data-last="267"><span class="ln" data-n="263">DIMENSIONLESS = _dimension(<span class="t-n">0</span>, <span class="t-n">0</span>)</span>
-<span class="ln" data-n="264">METRE = _dimension(<span class="t-n">1</span>, <span class="t-n">0</span>)  <span class="t-c"># the SI unit of length, and the dimension it measures</span></span>
-<span class="ln" data-n="265">SECOND = _dimension(<span class="t-n">0</span>, <span class="t-n">1</span>)  <span class="t-c"># the SI unit of time, and the dimension it measures</span></span>
-<span class="ln" data-n="266">METRE_PER_SECOND = METRE / SECOND  <span class="t-c"># velocity</span></span>
-<span class="ln" data-n="267">METRE_PER_SECOND_SQUARED = METRE / SECOND**<span class="t-n">2</span>  <span class="t-c"># acceleration</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">DIMENSIONLESS to METRE_PER_SECOND_SQUARED</span><span class="code-where">mathematics/core/quantity.py · lines 261–265</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="261" data-last="265"><span class="ln" data-n="261">DIMENSIONLESS = _dimension(<span class="t-n">0</span>, <span class="t-n">0</span>)</span>
+<span class="ln" data-n="262">METRE = _dimension(<span class="t-n">1</span>, <span class="t-n">0</span>)  <span class="t-c"># the SI unit of length, and the dimension it measures</span></span>
+<span class="ln" data-n="263">SECOND = _dimension(<span class="t-n">0</span>, <span class="t-n">1</span>)  <span class="t-c"># the SI unit of time, and the dimension it measures</span></span>
+<span class="ln" data-n="264">METRE_PER_SECOND = METRE / SECOND  <span class="t-c"># velocity</span></span>
+<span class="ln" data-n="265">METRE_PER_SECOND_SQUARED = METRE / SECOND**<span class="t-n">2</span>  <span class="t-c"># acceleration</span></span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; METRE / SECOND**2</span>
 <span class="out">Dimension(length=1, time=-2)</span>
 <span class="in">&gt;&gt;&gt; print(METRE / SECOND**2)</span>
@@ -661,33 +661,33 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
   <h3>Refusals</h3>
   <p>Adding, subtracting and comparing check the dimensions first. Each physical role checks its own at the door with <code>require</code>: a position must be a length, a time step a time. A length has no square root among dimensions, since its exponent is odd. Each refusal raises <code>DimensionError</code> with a message that names what was wrong.</p>
-  <figure class="code"><figcaption><span class="code-name">_same_dimension</span><span class="code-where">mathematics/core/quantity.py · lines 1109–1112</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1109" data-last="1112"><span class="ln" data-n="1109"><span class="t-k">def</span> <span class="t-f">_same_dimension</span>(a, b, verb):</span>
-<span class="ln" data-n="1110">    <span class="t-d">"""Only quantities of one dimension add, subtract or compare (A0.5)."""</span></span>
-<span class="ln" data-n="1111">    <span class="t-k">if</span> a.dimension != b.dimension:</span>
-<span class="ln" data-n="1112">        <span class="t-k">raise</span> DimensionError(<span class="t-s">f"cannot {verb} {a} and {b}: {a.dimension} is not {b.dimension}"</span>)</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">require</span><span class="code-where">mathematics/core/quantity.py · lines 1128–1136</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1128" data-last="1136"><span class="ln" data-n="1128"><span class="t-k">def</span> <span class="t-f">require</span>(quantity, dimension, role):</span>
-<span class="ln" data-n="1129">    <span class="t-d">"""`quantity`, checked to be a Quantity of `dimension`.</span></span>
-<span class="ln" data-n="1130"></span>
-<span class="ln" data-n="1131"><span class="t-d">    role: the physical role it enters, named in a refusal, such as "a position x" (A0.5)."""</span></span>
-<span class="ln" data-n="1132">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(quantity, Quantity):</span>
-<span class="ln" data-n="1133">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"{role} must be a quantity in {dimension}, not {quantity!r}"</span>)</span>
-<span class="ln" data-n="1134">    <span class="t-k">if</span> quantity.dimension != dimension:</span>
-<span class="ln" data-n="1135">        <span class="t-k">raise</span> DimensionError(<span class="t-s">f"{role} must be in {dimension}, not {quantity.dimension}: {quantity}"</span>)</span>
-<span class="ln" data-n="1136">    <span class="t-k">return</span> quantity</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Quantity.__float__</span><span class="code-where">mathematics/core/quantity.py · lines 900–913</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="900" data-last="913"><span class="ln" data-n="900">    <span class="t-k">def</span> <span class="t-f">__float__</span>(self):</span>
-<span class="ln" data-n="901">        <span class="t-k">if</span> self.dimension != DIMENSIONLESS:</span>
-<span class="ln" data-n="902">            <span class="t-k">raise</span> DimensionError(</span>
-<span class="ln" data-n="903">                <span class="t-s">f"{self} is a quantity of dimension {self.dimension}; a plain number has none"</span></span>
-<span class="ln" data-n="904">            )</span>
-<span class="ln" data-n="905">        <span class="t-c"># A0.48: a quantity of radius 0 has its value as the exact value (A0.8), so the float is</span></span>
-<span class="ln" data-n="906">        <span class="t-c"># the number itself; with a radius above 0 the exact value is any member of an interval</span></span>
-<span class="ln" data-n="907">        <span class="t-c"># of positive width, and a single float would state one of them without proof</span></span>
-<span class="ln" data-n="908">        <span class="t-k">if</span> self.lower != self.upper:</span>
-<span class="ln" data-n="909">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(</span>
-<span class="ln" data-n="910">                <span class="t-s">f"{self} is a range: no single number stands for it; read .value as the "</span></span>
-<span class="ln" data-n="911">                <span class="t-s">"nominal midpoint, or .lower and .upper as the proven ends (A0.48)"</span></span>
-<span class="ln" data-n="912">            )</span>
-<span class="ln" data-n="913">        <span class="t-k">return</span> self.value</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_same_dimension</span><span class="code-where">mathematics/core/quantity.py · lines 1123–1126</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1123" data-last="1126"><span class="ln" data-n="1123"><span class="t-k">def</span> <span class="t-f">_same_dimension</span>(a, b, verb):</span>
+<span class="ln" data-n="1124">    <span class="t-d">"""Only quantities of one dimension add, subtract or compare (A0.5)."""</span></span>
+<span class="ln" data-n="1125">    <span class="t-k">if</span> a.dimension != b.dimension:</span>
+<span class="ln" data-n="1126">        <span class="t-k">raise</span> DimensionError(<span class="t-s">f"cannot {verb} {a} and {b}: {a.dimension} is not {b.dimension}"</span>)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">require</span><span class="code-where">mathematics/core/quantity.py · lines 1142–1150</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1142" data-last="1150"><span class="ln" data-n="1142"><span class="t-k">def</span> <span class="t-f">require</span>(quantity, dimension, role):</span>
+<span class="ln" data-n="1143">    <span class="t-d">"""`quantity`, checked to be a Quantity of `dimension`.</span></span>
+<span class="ln" data-n="1144"></span>
+<span class="ln" data-n="1145"><span class="t-d">    role: the physical role it enters, named in a refusal, such as "a position x" (A0.5)."""</span></span>
+<span class="ln" data-n="1146">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(quantity, Quantity):</span>
+<span class="ln" data-n="1147">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"{role} must be a quantity in {dimension}, not {quantity!r}"</span>)</span>
+<span class="ln" data-n="1148">    <span class="t-k">if</span> quantity.dimension != dimension:</span>
+<span class="ln" data-n="1149">        <span class="t-k">raise</span> DimensionError(<span class="t-s">f"{role} must be in {dimension}, not {quantity.dimension}: {quantity}"</span>)</span>
+<span class="ln" data-n="1150">    <span class="t-k">return</span> quantity</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Quantity.__float__</span><span class="code-where">mathematics/core/quantity.py · lines 914–927</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="914" data-last="927"><span class="ln" data-n="914">    <span class="t-k">def</span> <span class="t-f">__float__</span>(self):</span>
+<span class="ln" data-n="915">        <span class="t-k">if</span> self.dimension != DIMENSIONLESS:</span>
+<span class="ln" data-n="916">            <span class="t-k">raise</span> DimensionError(</span>
+<span class="ln" data-n="917">                <span class="t-s">f"{self} is a quantity of dimension {self.dimension}; a plain number has none"</span></span>
+<span class="ln" data-n="918">            )</span>
+<span class="ln" data-n="919">        <span class="t-c"># A0.48: a quantity of radius 0 has its value as the exact value (A0.8), so the float is</span></span>
+<span class="ln" data-n="920">        <span class="t-c"># the number itself; with a radius above 0 the exact value is any member of an interval</span></span>
+<span class="ln" data-n="921">        <span class="t-c"># of positive width, and a single float would state one of them without proof</span></span>
+<span class="ln" data-n="922">        <span class="t-k">if</span> self.lower != self.upper:</span>
+<span class="ln" data-n="923">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(</span>
+<span class="ln" data-n="924">                <span class="t-s">f"{self} is a range: no single number stands for it; read .value as the "</span></span>
+<span class="ln" data-n="925">                <span class="t-s">"nominal midpoint, or .lower and .upper as the proven ends (A0.48)"</span></span>
+<span class="ln" data-n="926">            )</span>
+<span class="ln" data-n="927">        <span class="t-k">return</span> self.value</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; 20.0 * METRE + 2.0 * SECOND</span>
 <span class="out err">DimensionError: cannot add 20 m and 2 s: m is not s</span>
 <span class="in">&gt;&gt;&gt; 20.0 * METRE + 1.0</span>
@@ -810,11 +810,11 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
   <h3>TwoSum</h3>
   <p>Knuth's TwoSum computes <var>s</var> = fl(<var>a</var> + <var>b</var>) and then the exact error <var>e</var> with five more operations: <var>t</var> = <var>s</var> − <var>a</var>, then <var>e</var> = (<var>a</var> − (<var>s</var> − <var>t</var>)) + (<var>b</var> − <var>t</var>). Under rounding to nearest each of those five is exact, so <var>s</var> + <var>e</var> = <var>a</var> + <var>b</var> with nothing rounded (Knuth, <cite>The Art of Computer Programming</cite>, vol. 2, §4.2.2). It needs no ordering of <var>a</var> and <var>b</var> by size, and holds whenever nothing overflows.</p>
-  <figure class="code"><figcaption><span class="code-name">_two_sum</span><span class="code-where">mathematics/core/quantity.py · lines 273–277</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="273" data-last="277"><span class="ln" data-n="273"><span class="t-k">def</span> <span class="t-f">_two_sum</span>(a, b):</span>
-<span class="ln" data-n="274">    <span class="t-d">"""s = fl(a + b) and the exact error e, with s + e == a + b (Knuth)."""</span></span>
-<span class="ln" data-n="275">    s = a + b</span>
-<span class="ln" data-n="276">    t = s - a</span>
-<span class="ln" data-n="277">    <span class="t-k">return</span> s, (a - (s - t)) + (b - t)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_two_sum</span><span class="code-where">mathematics/core/quantity.py · lines 271–275</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="271" data-last="275"><span class="ln" data-n="271"><span class="t-k">def</span> <span class="t-f">_two_sum</span>(a, b):</span>
+<span class="ln" data-n="272">    <span class="t-d">"""s = fl(a + b) and the exact error e, with s + e == a + b (Knuth)."""</span></span>
+<span class="ln" data-n="273">    s = a + b</span>
+<span class="ln" data-n="274">    t = s - a</span>
+<span class="ln" data-n="275">    <span class="t-k">return</span> s, (a - (s - t)) + (b - t)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.core.quantity import _two_sum, _two_product, _SPLITTER</span>
 <span class="in">&gt;&gt;&gt; s, e = _two_sum(0.1, 0.2)</span>
 <span class="in">&gt;&gt;&gt; s, e</span>
@@ -836,23 +836,23 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
   <h3>Dekker's TwoProduct</h3>
   <p>For a product, Dekker splits each operand in two (Veltkamp's split). Multiplying by 2<sup>27</sup> + 1 and subtracting back leaves <var>a</var><sub>high</sub> with at most 26 significant bits, and <var>a</var><sub>low</sub> = <var>a</var> − <var>a</var><sub>high</sub> with at most 26 more, its sign standing for the 53rd. Each product of two halves then has at most 52 significant bits and is exact in binary64. Subtracting <var>p</var> and adding the cross products in the order the code shows cancels <var>p</var>'s leading bits exactly, and what is left is <var>e</var> = <var>ab</var> − <var>p</var>, exactly (Dekker, <cite>Numerische Mathematik</cite> 18(3), 1971, 224–242).</p>
-  <figure class="code"><figcaption><span class="code-name">_two_product</span><span class="code-where">mathematics/core/quantity.py · lines 280–296</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="280" data-last="296"><span class="ln" data-n="280"><span class="t-k">def</span> <span class="t-f">_two_product</span>(a, b):</span>
-<span class="ln" data-n="281">    <span class="t-d">"""p = fl(a * b) and its exact error e, with p + e == a * b (Dekker).</span></span>
-<span class="ln" data-n="282"></span>
-<span class="ln" data-n="283"><span class="t-d">    e is None for an operand outside 2**-450 to 2**450, where the split may overflow or</span></span>
-<span class="ln" data-n="284"><span class="t-d">    the error underflow."""</span></span>
-<span class="ln" data-n="285">    p = a * b</span>
-<span class="ln" data-n="286">    <span class="t-k">if</span> a == <span class="t-n">0.0</span> <span class="t-k">or</span> b == <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="287">        <span class="t-k">return</span> p, <span class="t-n">0.0</span></span>
-<span class="ln" data-n="288">    <span class="t-k">if</span> <span class="t-k">not</span> (_SAFE_LOW &lt; <span class="t-b">abs</span>(a) &lt; _SAFE_HIGH <span class="t-k">and</span> _SAFE_LOW &lt; <span class="t-b">abs</span>(b) &lt; _SAFE_HIGH):</span>
-<span class="ln" data-n="289">        <span class="t-k">return</span> p, <span class="t-k">None</span></span>
-<span class="ln" data-n="290">    c = _SPLITTER * a</span>
-<span class="ln" data-n="291">    a_high = c - (c - a)</span>
-<span class="ln" data-n="292">    a_low = a - a_high</span>
-<span class="ln" data-n="293">    c = _SPLITTER * b</span>
-<span class="ln" data-n="294">    b_high = c - (c - b)</span>
-<span class="ln" data-n="295">    b_low = b - b_high</span>
-<span class="ln" data-n="296">    <span class="t-k">return</span> p, ((a_high * b_high - p) + a_high * b_low + a_low * b_high) + a_low * b_low</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_two_product</span><span class="code-where">mathematics/core/quantity.py · lines 278–294</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="278" data-last="294"><span class="ln" data-n="278"><span class="t-k">def</span> <span class="t-f">_two_product</span>(a, b):</span>
+<span class="ln" data-n="279">    <span class="t-d">"""p = fl(a * b) and its exact error e, with p + e == a * b (Dekker).</span></span>
+<span class="ln" data-n="280"></span>
+<span class="ln" data-n="281"><span class="t-d">    e is None for an operand outside 2**-450 to 2**450, where the split may overflow or</span></span>
+<span class="ln" data-n="282"><span class="t-d">    the error underflow."""</span></span>
+<span class="ln" data-n="283">    p = a * b</span>
+<span class="ln" data-n="284">    <span class="t-k">if</span> a == <span class="t-n">0.0</span> <span class="t-k">or</span> b == <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="285">        <span class="t-k">return</span> p, <span class="t-n">0.0</span></span>
+<span class="ln" data-n="286">    <span class="t-k">if</span> <span class="t-k">not</span> (_SAFE_LOW &lt; <span class="t-b">abs</span>(a) &lt; _SAFE_HIGH <span class="t-k">and</span> _SAFE_LOW &lt; <span class="t-b">abs</span>(b) &lt; _SAFE_HIGH):</span>
+<span class="ln" data-n="287">        <span class="t-k">return</span> p, <span class="t-k">None</span></span>
+<span class="ln" data-n="288">    c = _SPLITTER * a</span>
+<span class="ln" data-n="289">    a_high = c - (c - a)</span>
+<span class="ln" data-n="290">    a_low = a - a_high</span>
+<span class="ln" data-n="291">    c = _SPLITTER * b</span>
+<span class="ln" data-n="292">    b_high = c - (c - b)</span>
+<span class="ln" data-n="293">    b_low = b - b_high</span>
+<span class="ln" data-n="294">    <span class="t-k">return</span> p, ((a_high * b_high - p) + a_high * b_low + a_low * b_high) + a_low * b_low</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; c = _SPLITTER * 0.1</span>
 <span class="in">&gt;&gt;&gt; high = c - (c - 0.1); low = 0.1 - high</span>
 <span class="in">&gt;&gt;&gt; high, low, high + low == 0.1</span>
@@ -863,15 +863,15 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; Fraction(p) + Fraction(e) == Fraction(0.1) ** 2</span>
 <span class="out">True</span></code></pre></div></div>
   <p>The split needs room. (2<sup>27</sup> + 1)<var>a</var> must not overflow, and the smallest partial product, about 2<sup>−106</sup> of <var>ab</var>, must stay in the normal range, where rounding is relative and the proof holds. The engine keeps both operands between 2<sup>−450</sup> and 2<sup>450</sup>, so every product lies between 2<sup>−900</sup> and 2<sup>900</sup>, far from both ends. Outside that range it does not claim exactness: <var>e</var> is <code>None</code>. A product rounded to nearest is then off by less than one step, so the next number outward bounds it (<code>_corner_low</code>, <code>_corner_high</code>, §5). Other results outside the range are bounded by <code>_half_ulp</code>: half an ulp of the result, except where the result is subnormal or has underflowed to zero: there half an ulp would itself round to zero, and the bound is 2<sup>−1074</sup>, the smallest positive number, which is at least the rounding error of any result that small <a class="aid" href="#assumption-A0.8">A0.8</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">_half_ulp</span><span class="code-where">mathematics/core/quantity.py · lines 299–307</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="299" data-last="307"><span class="ln" data-n="299"><span class="t-k">def</span> <span class="t-f">_half_ulp</span>(x):</span>
-<span class="ln" data-n="300">    <span class="t-d">"""A bound on the rounding error of a result x rounded to nearest.</span></span>
+  <figure class="code"><figcaption><span class="code-name">_half_ulp</span><span class="code-where">mathematics/core/quantity.py · lines 297–305</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="297" data-last="305"><span class="ln" data-n="297"><span class="t-k">def</span> <span class="t-f">_half_ulp</span>(x):</span>
+<span class="ln" data-n="298">    <span class="t-d">"""A bound on the rounding error of a result x rounded to nearest.</span></span>
+<span class="ln" data-n="299"></span>
+<span class="ln" data-n="300"><span class="t-d">        max(ulp(x) / 2, 2**-1074)</span></span>
 <span class="ln" data-n="301"></span>
-<span class="ln" data-n="302"><span class="t-d">        max(ulp(x) / 2, 2**-1074)</span></span>
-<span class="ln" data-n="303"></span>
-<span class="ln" data-n="304"><span class="t-d">    The floor holds where x is subnormal and half an ulp would round to zero (A0.8)."""</span></span>
-<span class="ln" data-n="305">    <span class="t-k">if</span> <span class="t-k">not</span> _OUTWARD[<span class="t-n">0</span>]:  <span class="t-c"># A0.8 bent: the rounding error is not counted</span></span>
-<span class="ln" data-n="306">        <span class="t-k">return</span> <span class="t-n">0.0</span></span>
-<span class="ln" data-n="307">    <span class="t-k">return</span> <span class="t-b">max</span>(<span class="t-n">0.5</span> * math.ulp(x), _SMALLEST)</span></code></pre></div></figure>
+<span class="ln" data-n="302"><span class="t-d">    The floor holds where x is subnormal and half an ulp would round to zero (A0.8)."""</span></span>
+<span class="ln" data-n="303">    <span class="t-k">if</span> <span class="t-k">not</span> _OUTWARD[<span class="t-n">0</span>]:  <span class="t-c"># A0.8 bent: the rounding error is not counted</span></span>
+<span class="ln" data-n="304">        <span class="t-k">return</span> <span class="t-n">0.0</span></span>
+<span class="ln" data-n="305">    <span class="t-k">return</span> <span class="t-b">max</span>(<span class="t-n">0.5</span> * math.ulp(x), _SMALLEST)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; _two_product(1e-300, 1e-10)</span>
 <span class="out">(1e-310, None)</span></code></pre></div></div>
 
@@ -893,325 +893,325 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p class="formula">(<var>a</var> + <var>δ</var><sub>a</sub>) + (<var>b</var> + <var>δ</var><sub>b</sub>) − <var>s</var> = <var>e</var> + <var>δ</var><sub>a</sub> + <var>δ</var><sub>b</sub></p>
   <p class="formula"><var>r</var> = |<var>e</var>| + <var>r</var><sub>a</sub> + <var>r</var><sub>b</sub></p>
   <p>TwoSum gives <var>e</var> exactly, so a sum's radius is as small as the operands allow. Subtraction is addition of the negation, which is exact and keeps the radius. The one exception, a quantity less itself, is §7's.</p>
-  <figure class="code"><figcaption><span class="code-name">Quantity.__add__</span><span class="code-where">mathematics/core/quantity.py · lines 554–588</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="554" data-last="588"><span class="ln" data-n="554">    <span class="t-k">def</span> <span class="t-f">__add__</span>(self, other, _nextafter=math.nextafter, _inf=math.inf, _ninf=-math.inf, _outward=_OUTWARD):</span>
-<span class="ln" data-n="555">        <span class="t-k">if</span> <span class="t-b">type</span>(other) <span class="t-k">is</span> <span class="t-k">not</span> Quantity:</span>
-<span class="ln" data-n="556">            other = _coerce(other)</span>
-<span class="ln" data-n="557">            <span class="t-k">if</span> other <span class="t-k">is</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="558">                <span class="t-k">return</span> <span class="t-b">NotImplemented</span></span>
-<span class="ln" data-n="559">        dim = self.dimension</span>
-<span class="ln" data-n="560">        <span class="t-k">if</span> dim <span class="t-k">is</span> <span class="t-k">not</span> other.dimension <span class="t-k">and</span> dim != other.dimension:</span>
-<span class="ln" data-n="561">            <span class="t-k">raise</span> DimensionError(<span class="t-s">f"cannot add {self} and {other}: {dim} is not {other.dimension}"</span>)</span>
-<span class="ln" data-n="562">        <span class="t-c"># A0.8: x + y lies in [la + lb, ua + ub]. Each end sum is rounded to nearest, s, with</span></span>
-<span class="ln" data-n="563">        <span class="t-c"># TwoSum's exact error e (written out in place, as in _two_sum); |e| is at most half the</span></span>
-<span class="ln" data-n="564">        <span class="t-c"># gap beside s, so s itself holds when e has the outward sign or is zero, and the next</span></span>
-<span class="ln" data-n="565">        <span class="t-c"># number outward holds otherwise. The nominal value is the sum rounded once (A0.4).</span></span>
-<span class="ln" data-n="566">        a = self.lower</span>
-<span class="ln" data-n="567">        b = other.lower</span>
-<span class="ln" data-n="568">        lower = a + b</span>
-<span class="ln" data-n="569">        t = lower - a</span>
-<span class="ln" data-n="570">        <span class="t-k">if</span> (a - (lower - t)) + (b - t) &lt; <span class="t-n">0.0</span> <span class="t-k">and</span> _outward[<span class="t-n">0</span>]:</span>
-<span class="ln" data-n="571">            lower = _nextafter(lower, _ninf)</span>
-<span class="ln" data-n="572">        a = self.upper</span>
-<span class="ln" data-n="573">        b = other.upper</span>
-<span class="ln" data-n="574">        upper = a + b</span>
-<span class="ln" data-n="575">        t = upper - a</span>
-<span class="ln" data-n="576">        <span class="t-k">if</span> (a - (upper - t)) + (b - t) &gt; <span class="t-n">0.0</span> <span class="t-k">and</span> _outward[<span class="t-n">0</span>]:</span>
-<span class="ln" data-n="577">            upper = _nextafter(upper, _inf)</span>
-<span class="ln" data-n="578">        val = self.value + other.value</span>
-<span class="ln" data-n="579">        <span class="t-k">if</span> val - val != <span class="t-n">0.0</span> <span class="t-k">or</span> lower - lower != <span class="t-n">0.0</span> <span class="t-k">or</span> upper - upper != <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="580">            <span class="t-k">raise</span> <span class="t-b">OverflowError</span>(</span>
-<span class="ln" data-n="581">                <span class="t-s">"a result left the range of binary64: space and time hold no infinite values (A0.2)"</span></span>
-<span class="ln" data-n="582">            )</span>
-<span class="ln" data-n="583">        q = _new_q(Quantity)</span>
-<span class="ln" data-n="584">        _set_val(q, val + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="585">        _set_dim(q, dim)</span>
-<span class="ln" data-n="586">        _set_lo(q, lower + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="587">        _set_hi(q, upper + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="588">        <span class="t-k">return</span> q</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Quantity.__sub__ to Quantity.__abs__</span><span class="code-where">mathematics/core/quantity.py · lines 592–666</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="592" data-last="666"><span class="ln" data-n="592">    <span class="t-k">def</span> <span class="t-f">__sub__</span>(self, other, _nextafter=math.nextafter, _inf=math.inf, _ninf=-math.inf, _outward=_OUTWARD):</span>
-<span class="ln" data-n="593">        <span class="t-k">if</span> other <span class="t-k">is</span> self:  <span class="t-c"># A0.20: one number, less itself, is exactly zero</span></span>
-<span class="ln" data-n="594">            q = _new_q(Quantity)</span>
-<span class="ln" data-n="595">            _set_val(q, <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="596">            _set_dim(q, self.dimension)</span>
-<span class="ln" data-n="597">            _set_lo(q, <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="598">            _set_hi(q, <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="599">            <span class="t-k">return</span> q</span>
-<span class="ln" data-n="600">        <span class="t-k">if</span> <span class="t-b">type</span>(other) <span class="t-k">is</span> <span class="t-k">not</span> Quantity:</span>
-<span class="ln" data-n="601">            other = _coerce(other)</span>
-<span class="ln" data-n="602">            <span class="t-k">if</span> other <span class="t-k">is</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="603">                <span class="t-k">return</span> <span class="t-b">NotImplemented</span></span>
-<span class="ln" data-n="604">        dim = self.dimension</span>
-<span class="ln" data-n="605">        <span class="t-k">if</span> dim <span class="t-k">is</span> <span class="t-k">not</span> other.dimension <span class="t-k">and</span> dim != other.dimension:</span>
-<span class="ln" data-n="606">            <span class="t-k">raise</span> DimensionError(<span class="t-s">f"cannot add {self} and {-other}: {dim} is not {other.dimension}"</span>)</span>
-<span class="ln" data-n="607">        a = self.lower</span>
-<span class="ln" data-n="608">        b = -other.upper + <span class="t-n">0.0</span></span>
-<span class="ln" data-n="609">        lower = a + b</span>
-<span class="ln" data-n="610">        t = lower - a</span>
-<span class="ln" data-n="611">        <span class="t-k">if</span> (a - (lower - t)) + (b - t) &lt; <span class="t-n">0.0</span> <span class="t-k">and</span> _outward[<span class="t-n">0</span>]:</span>
-<span class="ln" data-n="612">            lower = _nextafter(lower, _ninf)</span>
-<span class="ln" data-n="613">        a = self.upper</span>
-<span class="ln" data-n="614">        b = -other.lower + <span class="t-n">0.0</span></span>
-<span class="ln" data-n="615">        upper = a + b</span>
-<span class="ln" data-n="616">        t = upper - a</span>
-<span class="ln" data-n="617">        <span class="t-k">if</span> (a - (upper - t)) + (b - t) &gt; <span class="t-n">0.0</span> <span class="t-k">and</span> _outward[<span class="t-n">0</span>]:</span>
-<span class="ln" data-n="618">            upper = _nextafter(upper, _inf)</span>
-<span class="ln" data-n="619">        val = self.value + (-other.value + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="620">        <span class="t-k">if</span> val - val != <span class="t-n">0.0</span> <span class="t-k">or</span> lower - lower != <span class="t-n">0.0</span> <span class="t-k">or</span> upper - upper != <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="621">            <span class="t-k">raise</span> <span class="t-b">OverflowError</span>(</span>
-<span class="ln" data-n="622">                <span class="t-s">"a result left the range of binary64: space and time hold no infinite values (A0.2)"</span></span>
-<span class="ln" data-n="623">            )</span>
-<span class="ln" data-n="624">        q = _new_q(Quantity)</span>
-<span class="ln" data-n="625">        _set_val(q, val + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="626">        _set_dim(q, dim)</span>
-<span class="ln" data-n="627">        _set_lo(q, lower + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="628">        _set_hi(q, upper + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="629">        <span class="t-k">return</span> q</span>
-<span class="ln" data-n="630"></span>
-<span class="ln" data-n="631">    <span class="t-k">def</span> <span class="t-f">__rsub__</span>(self, other):</span>
-<span class="ln" data-n="632">        other = _coerce(other)</span>
-<span class="ln" data-n="633">        <span class="t-k">if</span> other <span class="t-k">is</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="634">            <span class="t-k">return</span> <span class="t-b">NotImplemented</span></span>
-<span class="ln" data-n="635">        <span class="t-k">return</span> other.__sub__(self)</span>
-<span class="ln" data-n="636"></span>
-<span class="ln" data-n="637">    <span class="t-k">def</span> <span class="t-f">__pos__</span>(self):</span>
-<span class="ln" data-n="638">        <span class="t-k">return</span> self  <span class="t-c"># a quantity is immutable, and +x is x</span></span>
-<span class="ln" data-n="639"></span>
-<span class="ln" data-n="640">    <span class="t-k">def</span> <span class="t-f">__neg__</span>(self):</span>
-<span class="ln" data-n="641">        <span class="t-c"># A0.8: -x lies in [-upper, -lower], exactly, since negation never rounds</span></span>
-<span class="ln" data-n="642">        q = _new_q(Quantity)</span>
-<span class="ln" data-n="643">        _set_val(q, -self.value + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="644">        _set_dim(q, self.dimension)</span>
-<span class="ln" data-n="645">        _set_lo(q, -self.upper + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="646">        _set_hi(q, -self.lower + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="647">        <span class="t-k">return</span> q</span>
-<span class="ln" data-n="648"></span>
-<span class="ln" data-n="649">    <span class="t-k">def</span> <span class="t-f">__abs__</span>(self):</span>
-<span class="ln" data-n="650">        <span class="t-c"># A0.8: |x| for x in [lower, upper] lies in [0, max(|lower|, |upper|)] when the range holds</span></span>
-<span class="ln" data-n="651">        <span class="t-c"># zero, and between the ends' magnitudes, in order, otherwise; abs never rounds</span></span>
-<span class="ln" data-n="652">        abs_lower = <span class="t-b">abs</span>(self.lower)</span>
-<span class="ln" data-n="653">        abs_upper = <span class="t-b">abs</span>(self.upper)</span>
-<span class="ln" data-n="654">        <span class="t-k">if</span> self.lower &lt;= <span class="t-n">0.0</span> &lt;= self.upper:</span>
-<span class="ln" data-n="655">            <span class="t-c"># Range spans zero</span></span>
-<span class="ln" data-n="656">            new_lower = <span class="t-n">0.0</span></span>
-<span class="ln" data-n="657">            new_upper = <span class="t-b">max</span>(abs_lower, abs_upper)</span>
-<span class="ln" data-n="658">        <span class="t-k">elif</span> self.lower &gt;= <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="659">            <span class="t-c"># Range is entirely positive</span></span>
-<span class="ln" data-n="660">            new_lower = abs_lower</span>
-<span class="ln" data-n="661">            new_upper = abs_upper</span>
-<span class="ln" data-n="662">        <span class="t-k">else</span>:</span>
-<span class="ln" data-n="663">            <span class="t-c"># Range is entirely negative</span></span>
-<span class="ln" data-n="664">            new_lower = abs_upper</span>
-<span class="ln" data-n="665">            new_upper = abs_lower</span>
-<span class="ln" data-n="666">        <span class="t-k">return</span> _make_from_ends(<span class="t-b">abs</span>(self.value), self.dimension, new_lower, new_upper)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Quantity.__add__</span><span class="code-where">mathematics/core/quantity.py · lines 552–586</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="552" data-last="586"><span class="ln" data-n="552">    <span class="t-k">def</span> <span class="t-f">__add__</span>(self, other, _nextafter=math.nextafter, _inf=math.inf, _ninf=-math.inf, _outward=_OUTWARD):</span>
+<span class="ln" data-n="553">        <span class="t-k">if</span> <span class="t-b">type</span>(other) <span class="t-k">is</span> <span class="t-k">not</span> Quantity:</span>
+<span class="ln" data-n="554">            other = _coerce(other)</span>
+<span class="ln" data-n="555">            <span class="t-k">if</span> other <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="556">                <span class="t-k">return</span> <span class="t-b">NotImplemented</span></span>
+<span class="ln" data-n="557">        dim = self.dimension</span>
+<span class="ln" data-n="558">        <span class="t-k">if</span> dim <span class="t-k">is</span> <span class="t-k">not</span> other.dimension <span class="t-k">and</span> dim != other.dimension:</span>
+<span class="ln" data-n="559">            <span class="t-k">raise</span> DimensionError(<span class="t-s">f"cannot add {self} and {other}: {dim} is not {other.dimension}"</span>)</span>
+<span class="ln" data-n="560">        <span class="t-c"># A0.8: x + y lies in [la + lb, ua + ub]. Each end sum is rounded to nearest, s, with</span></span>
+<span class="ln" data-n="561">        <span class="t-c"># TwoSum's exact error e (written out in place, as in _two_sum); |e| is at most half the</span></span>
+<span class="ln" data-n="562">        <span class="t-c"># gap beside s, so s itself holds when e has the outward sign or is zero, and the next</span></span>
+<span class="ln" data-n="563">        <span class="t-c"># number outward holds otherwise. The nominal value is the sum rounded once (A0.4).</span></span>
+<span class="ln" data-n="564">        a = self.lower</span>
+<span class="ln" data-n="565">        b = other.lower</span>
+<span class="ln" data-n="566">        lower = a + b</span>
+<span class="ln" data-n="567">        t = lower - a</span>
+<span class="ln" data-n="568">        <span class="t-k">if</span> (a - (lower - t)) + (b - t) &lt; <span class="t-n">0.0</span> <span class="t-k">and</span> _outward[<span class="t-n">0</span>]:</span>
+<span class="ln" data-n="569">            lower = _nextafter(lower, _ninf)</span>
+<span class="ln" data-n="570">        a = self.upper</span>
+<span class="ln" data-n="571">        b = other.upper</span>
+<span class="ln" data-n="572">        upper = a + b</span>
+<span class="ln" data-n="573">        t = upper - a</span>
+<span class="ln" data-n="574">        <span class="t-k">if</span> (a - (upper - t)) + (b - t) &gt; <span class="t-n">0.0</span> <span class="t-k">and</span> _outward[<span class="t-n">0</span>]:</span>
+<span class="ln" data-n="575">            upper = _nextafter(upper, _inf)</span>
+<span class="ln" data-n="576">        val = self.value + other.value</span>
+<span class="ln" data-n="577">        <span class="t-k">if</span> val - val != <span class="t-n">0.0</span> <span class="t-k">or</span> lower - lower != <span class="t-n">0.0</span> <span class="t-k">or</span> upper - upper != <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="578">            <span class="t-k">raise</span> <span class="t-b">OverflowError</span>(</span>
+<span class="ln" data-n="579">                <span class="t-s">"a result left the range of binary64: space and time hold no infinite values (A0.2)"</span></span>
+<span class="ln" data-n="580">            )</span>
+<span class="ln" data-n="581">        q = _new_q(Quantity)</span>
+<span class="ln" data-n="582">        _set_val(q, val + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="583">        _set_dim(q, dim)</span>
+<span class="ln" data-n="584">        _set_lo(q, lower + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="585">        _set_hi(q, upper + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="586">        <span class="t-k">return</span> q</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Quantity.__sub__ to Quantity.__abs__</span><span class="code-where">mathematics/core/quantity.py · lines 590–664</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="590" data-last="664"><span class="ln" data-n="590">    <span class="t-k">def</span> <span class="t-f">__sub__</span>(self, other, _nextafter=math.nextafter, _inf=math.inf, _ninf=-math.inf, _outward=_OUTWARD):</span>
+<span class="ln" data-n="591">        <span class="t-k">if</span> other <span class="t-k">is</span> self:  <span class="t-c"># A0.20: one number, less itself, is exactly zero</span></span>
+<span class="ln" data-n="592">            q = _new_q(Quantity)</span>
+<span class="ln" data-n="593">            _set_val(q, <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="594">            _set_dim(q, self.dimension)</span>
+<span class="ln" data-n="595">            _set_lo(q, <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="596">            _set_hi(q, <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="597">            <span class="t-k">return</span> q</span>
+<span class="ln" data-n="598">        <span class="t-k">if</span> <span class="t-b">type</span>(other) <span class="t-k">is</span> <span class="t-k">not</span> Quantity:</span>
+<span class="ln" data-n="599">            other = _coerce(other)</span>
+<span class="ln" data-n="600">            <span class="t-k">if</span> other <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="601">                <span class="t-k">return</span> <span class="t-b">NotImplemented</span></span>
+<span class="ln" data-n="602">        dim = self.dimension</span>
+<span class="ln" data-n="603">        <span class="t-k">if</span> dim <span class="t-k">is</span> <span class="t-k">not</span> other.dimension <span class="t-k">and</span> dim != other.dimension:</span>
+<span class="ln" data-n="604">            <span class="t-k">raise</span> DimensionError(<span class="t-s">f"cannot add {self} and {-other}: {dim} is not {other.dimension}"</span>)</span>
+<span class="ln" data-n="605">        a = self.lower</span>
+<span class="ln" data-n="606">        b = -other.upper + <span class="t-n">0.0</span></span>
+<span class="ln" data-n="607">        lower = a + b</span>
+<span class="ln" data-n="608">        t = lower - a</span>
+<span class="ln" data-n="609">        <span class="t-k">if</span> (a - (lower - t)) + (b - t) &lt; <span class="t-n">0.0</span> <span class="t-k">and</span> _outward[<span class="t-n">0</span>]:</span>
+<span class="ln" data-n="610">            lower = _nextafter(lower, _ninf)</span>
+<span class="ln" data-n="611">        a = self.upper</span>
+<span class="ln" data-n="612">        b = -other.lower + <span class="t-n">0.0</span></span>
+<span class="ln" data-n="613">        upper = a + b</span>
+<span class="ln" data-n="614">        t = upper - a</span>
+<span class="ln" data-n="615">        <span class="t-k">if</span> (a - (upper - t)) + (b - t) &gt; <span class="t-n">0.0</span> <span class="t-k">and</span> _outward[<span class="t-n">0</span>]:</span>
+<span class="ln" data-n="616">            upper = _nextafter(upper, _inf)</span>
+<span class="ln" data-n="617">        val = self.value + (-other.value + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="618">        <span class="t-k">if</span> val - val != <span class="t-n">0.0</span> <span class="t-k">or</span> lower - lower != <span class="t-n">0.0</span> <span class="t-k">or</span> upper - upper != <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="619">            <span class="t-k">raise</span> <span class="t-b">OverflowError</span>(</span>
+<span class="ln" data-n="620">                <span class="t-s">"a result left the range of binary64: space and time hold no infinite values (A0.2)"</span></span>
+<span class="ln" data-n="621">            )</span>
+<span class="ln" data-n="622">        q = _new_q(Quantity)</span>
+<span class="ln" data-n="623">        _set_val(q, val + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="624">        _set_dim(q, dim)</span>
+<span class="ln" data-n="625">        _set_lo(q, lower + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="626">        _set_hi(q, upper + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="627">        <span class="t-k">return</span> q</span>
+<span class="ln" data-n="628"></span>
+<span class="ln" data-n="629">    <span class="t-k">def</span> <span class="t-f">__rsub__</span>(self, other):</span>
+<span class="ln" data-n="630">        other = _coerce(other)</span>
+<span class="ln" data-n="631">        <span class="t-k">if</span> other <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="632">            <span class="t-k">return</span> <span class="t-b">NotImplemented</span></span>
+<span class="ln" data-n="633">        <span class="t-k">return</span> other.__sub__(self)</span>
+<span class="ln" data-n="634"></span>
+<span class="ln" data-n="635">    <span class="t-k">def</span> <span class="t-f">__pos__</span>(self):</span>
+<span class="ln" data-n="636">        <span class="t-k">return</span> self  <span class="t-c"># a quantity is immutable, and +x is x</span></span>
+<span class="ln" data-n="637"></span>
+<span class="ln" data-n="638">    <span class="t-k">def</span> <span class="t-f">__neg__</span>(self):</span>
+<span class="ln" data-n="639">        <span class="t-c"># A0.8: -x lies in [-upper, -lower], exactly, since negation never rounds</span></span>
+<span class="ln" data-n="640">        q = _new_q(Quantity)</span>
+<span class="ln" data-n="641">        _set_val(q, -self.value + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="642">        _set_dim(q, self.dimension)</span>
+<span class="ln" data-n="643">        _set_lo(q, -self.upper + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="644">        _set_hi(q, -self.lower + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="645">        <span class="t-k">return</span> q</span>
+<span class="ln" data-n="646"></span>
+<span class="ln" data-n="647">    <span class="t-k">def</span> <span class="t-f">__abs__</span>(self):</span>
+<span class="ln" data-n="648">        <span class="t-c"># A0.8: |x| for x in [lower, upper] lies in [0, max(|lower|, |upper|)] when the range holds</span></span>
+<span class="ln" data-n="649">        <span class="t-c"># zero, and between the ends' magnitudes, in order, otherwise; abs never rounds</span></span>
+<span class="ln" data-n="650">        abs_lower = <span class="t-b">abs</span>(self.lower)</span>
+<span class="ln" data-n="651">        abs_upper = <span class="t-b">abs</span>(self.upper)</span>
+<span class="ln" data-n="652">        <span class="t-k">if</span> self.lower &lt;= <span class="t-n">0.0</span> &lt;= self.upper:</span>
+<span class="ln" data-n="653">            <span class="t-c"># Range spans zero</span></span>
+<span class="ln" data-n="654">            new_lower = <span class="t-n">0.0</span></span>
+<span class="ln" data-n="655">            new_upper = <span class="t-b">max</span>(abs_lower, abs_upper)</span>
+<span class="ln" data-n="656">        <span class="t-k">elif</span> self.lower &gt;= <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="657">            <span class="t-c"># Range is entirely positive</span></span>
+<span class="ln" data-n="658">            new_lower = abs_lower</span>
+<span class="ln" data-n="659">            new_upper = abs_upper</span>
+<span class="ln" data-n="660">        <span class="t-k">else</span>:</span>
+<span class="ln" data-n="661">            <span class="t-c"># Range is entirely negative</span></span>
+<span class="ln" data-n="662">            new_lower = abs_upper</span>
+<span class="ln" data-n="663">            new_upper = abs_lower</span>
+<span class="ln" data-n="664">        <span class="t-k">return</span> _make_from_ends(<span class="t-b">abs</span>(self.value), self.dimension, new_lower, new_upper)</span></code></pre></div></figure>
 
   <h3>Multiplication</h3>
   <p class="formula"><var>x</var> ∈ [<var>l</var><sub>a</sub>, <var>u</var><sub>a</sub>], <var>y</var> ∈ [<var>l</var><sub>b</sub>, <var>u</var><sub>b</sub>] ⟹ <var>xy</var> ∈ [min, max] of <var>l</var><sub>a</sub><var>l</var><sub>b</sub>, <var>l</var><sub>a</sub><var>u</var><sub>b</sub>, <var>u</var><sub>a</sub><var>l</var><sub>b</sub>, <var>u</var><sub>a</sub><var>u</var><sub>b</sub></p>
   <p>For fixed <var>y</var>, <var>xy</var> is linear in <var>x</var>, so its extremes over the range of <var>x</var> lie at <var>l</var><sub>a</sub> or <var>u</var><sub>a</sub>; the same holds for <var>y</var>, so the extremes over the box lie at its four corners. Each corner product is rounded to <var>p</var> with TwoProduct's exact error <var>e</var>, <var>p</var> + <var>e</var> = <var>ab</var>. For the lower end <var>p</var> holds when <var>e</var> ≥ 0, and the next number below when <var>e</var> &lt; 0 or <var>e</var> is unknown; the upper end is the mirror. The lower end of the result is the least corner and the upper end the greatest. A range of 1 ± (1 − 2<sup>−53</sup>), squared, keeps its lower end 2<sup>−106</sup>, which a value and a radius lose <a class="aid" href="#assumption-A0.8">A0.8</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">_corner_low</span><span class="code-where">mathematics/core/quantity.py · lines 370–378</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="370" data-last="378"><span class="ln" data-n="370"><span class="t-k">def</span> <span class="t-f">_corner_low</span>(p, e):</span>
-<span class="ln" data-n="371">    <span class="t-d">"""A lower bound on the exact product a*b, whose float product is p and exact error e (A0.8).</span></span>
-<span class="ln" data-n="372"></span>
-<span class="ln" data-n="373"><span class="t-d">    p + e = a*b exactly, so p is a lower bound when e ≥ 0; otherwise, or where e is unavailable</span></span>
-<span class="ln" data-n="374"><span class="t-d">    (outside 2**-450 to 2**450), the float below p is (the error of rounding to nearest is under</span></span>
-<span class="ln" data-n="375"><span class="t-d">    one step)."""</span></span>
-<span class="ln" data-n="376">    <span class="t-k">if</span> e <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> e &lt; <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="377">        <span class="t-k">return</span> _out(p, -math.inf)</span>
-<span class="ln" data-n="378">    <span class="t-k">return</span> p</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">_corner_high</span><span class="code-where">mathematics/core/quantity.py · lines 381–385</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="381" data-last="385"><span class="ln" data-n="381"><span class="t-k">def</span> <span class="t-f">_corner_high</span>(p, e):</span>
-<span class="ln" data-n="382">    <span class="t-d">"""An upper bound on the exact product a*b, the mirror of _corner_low (A0.8)."""</span></span>
-<span class="ln" data-n="383">    <span class="t-k">if</span> e <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> e &gt; <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="384">        <span class="t-k">return</span> _out(p, math.inf)</span>
-<span class="ln" data-n="385">    <span class="t-k">return</span> p</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Quantity.__mul__</span><span class="code-where">mathematics/core/quantity.py · lines 668–759</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="668" data-last="759"><span class="ln" data-n="668">    <span class="t-k">def</span> <span class="t-f">__mul__</span>(</span>
-<span class="ln" data-n="669">        self,</span>
-<span class="ln" data-n="670">        other,</span>
-<span class="ln" data-n="671">        _nextafter=math.nextafter,</span>
-<span class="ln" data-n="672">        _inf=math.inf,</span>
-<span class="ln" data-n="673">        _ninf=-math.inf,</span>
-<span class="ln" data-n="674">        _outward=_OUTWARD,</span>
-<span class="ln" data-n="675">        _splitter=_SPLITTER,</span>
-<span class="ln" data-n="676">        _safe_lo=_SAFE_LOW,</span>
-<span class="ln" data-n="677">        _safe_hi=_SAFE_HIGH,</span>
-<span class="ln" data-n="678">    ):</span>
-<span class="ln" data-n="679">        <span class="t-k">if</span> <span class="t-b">type</span>(other) <span class="t-k">is</span> <span class="t-k">not</span> Quantity:</span>
-<span class="ln" data-n="680">            <span class="t-k">if</span> <span class="t-b">type</span>(other) <span class="t-k">is</span> Dimension:  <span class="t-c"># A0.8: a unit changes no number; the ends are kept</span></span>
-<span class="ln" data-n="681">                <span class="t-k">return</span> _make_from_ends(self.value, self.dimension * other, self.lower, self.upper)</span>
-<span class="ln" data-n="682">            other = _coerce(other)</span>
-<span class="ln" data-n="683">            <span class="t-k">if</span> other <span class="t-k">is</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="684">                <span class="t-k">return</span> <span class="t-b">NotImplemented</span></span>
-<span class="ln" data-n="685">        <span class="t-c"># A0.8: x·y is bilinear, so on the box [la, ua] × [lb, ub] (every x and y of the ranges)</span></span>
-<span class="ln" data-n="686">        <span class="t-c"># it is monotone in each operand and its extremes lie at the four corners. Each corner</span></span>
-<span class="ln" data-n="687">        <span class="t-c"># product p + e = a·b is rounded outward by the sign of its exact error e (the lower end</span></span>
-<span class="ln" data-n="688">        <span class="t-c"># p when e ≥ 0, else the float below; the upper end the mirror), and by one step where e</span></span>
-<span class="ln" data-n="689">        <span class="t-c"># is unavailable (outside 2**-450 to 2**450, where the error is under one step). The lower</span></span>
-<span class="ln" data-n="690">        <span class="t-c"># end is the least corner and the upper end the greatest. The nominal value is the float</span></span>
-<span class="ln" data-n="691">        <span class="t-c"># product of the nominal values (A0.4), which lies in the box and so in [lower, upper].</span></span>
-<span class="ln" data-n="692">        la, ua = self.lower, self.upper</span>
-<span class="ln" data-n="693">        lb, ub = other.lower, other.upper</span>
-<span class="ln" data-n="694">        out = _outward[<span class="t-n">0</span>]</span>
-<span class="ln" data-n="695">        <span class="t-k">if</span> la == ua <span class="t-k">and</span> lb == ub:</span>
-<span class="ln" data-n="696">            p = la * lb</span>
-<span class="ln" data-n="697">            <span class="t-k">if</span> la == <span class="t-n">0.0</span> <span class="t-k">or</span> lb == <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="698">                lower = upper = p</span>
-<span class="ln" data-n="699">            <span class="t-k">elif</span> _safe_lo &lt; (la <span class="t-k">if</span> la &gt;= <span class="t-n">0.0</span> <span class="t-k">else</span> -la) &lt; _safe_hi <span class="t-k">and</span> _safe_lo &lt; (lb <span class="t-k">if</span> lb &gt;= <span class="t-n">0.0</span> <span class="t-k">else</span> -lb) &lt; _safe_hi:</span>
-<span class="ln" data-n="700">                c = _splitter * la</span>
-<span class="ln" data-n="701">                ah = c - (c - la)</span>
-<span class="ln" data-n="702">                al = la - ah</span>
-<span class="ln" data-n="703">                c = _splitter * lb</span>
-<span class="ln" data-n="704">                bh = c - (c - lb)</span>
-<span class="ln" data-n="705">                bl = lb - bh</span>
-<span class="ln" data-n="706">                e = ((ah * bh - p) + ah * bl + al * bh) + al * bl</span>
-<span class="ln" data-n="707">                lower = _nextafter(p, _ninf) <span class="t-k">if</span> (e &lt; <span class="t-n">0.0</span> <span class="t-k">and</span> out) <span class="t-k">else</span> p</span>
-<span class="ln" data-n="708">                upper = _nextafter(p, _inf) <span class="t-k">if</span> (e &gt; <span class="t-n">0.0</span> <span class="t-k">and</span> out) <span class="t-k">else</span> p</span>
-<span class="ln" data-n="709">            <span class="t-k">else</span>:</span>
-<span class="ln" data-n="710">                lower = _nextafter(p, _ninf) <span class="t-k">if</span> out <span class="t-k">else</span> p</span>
-<span class="ln" data-n="711">                upper = _nextafter(p, _inf) <span class="t-k">if</span> out <span class="t-k">else</span> p</span>
-<span class="ln" data-n="712">        <span class="t-k">else</span>:</span>
-<span class="ln" data-n="713">            <span class="t-k">if</span> la == ua:</span>
-<span class="ln" data-n="714">                pairs = ((la, lb), (la, ub))</span>
-<span class="ln" data-n="715">            <span class="t-k">elif</span> lb == ub:</span>
-<span class="ln" data-n="716">                pairs = ((la, lb), (ua, lb))</span>
-<span class="ln" data-n="717">            <span class="t-k">else</span>:</span>
-<span class="ln" data-n="718">                pairs = ((la, lb), (la, ub), (ua, lb), (ua, ub))</span>
-<span class="ln" data-n="719">            lower = upper = <span class="t-k">None</span></span>
-<span class="ln" data-n="720">            <span class="t-k">for</span> a, b <span class="t-k">in</span> pairs:</span>
-<span class="ln" data-n="721">                p = a * b</span>
-<span class="ln" data-n="722">                <span class="t-k">if</span> a == <span class="t-n">0.0</span> <span class="t-k">or</span> b == <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="723">                    low = high = p</span>
-<span class="ln" data-n="724">                <span class="t-k">elif</span> _safe_lo &lt; (a <span class="t-k">if</span> a &gt;= <span class="t-n">0.0</span> <span class="t-k">else</span> -a) &lt; _safe_hi <span class="t-k">and</span> _safe_lo &lt; (b <span class="t-k">if</span> b &gt;= <span class="t-n">0.0</span> <span class="t-k">else</span> -b) &lt; _safe_hi:</span>
-<span class="ln" data-n="725">                    c = _splitter * a</span>
-<span class="ln" data-n="726">                    ah = c - (c - a)</span>
-<span class="ln" data-n="727">                    al = a - ah</span>
-<span class="ln" data-n="728">                    c = _splitter * b</span>
-<span class="ln" data-n="729">                    bh = c - (c - b)</span>
-<span class="ln" data-n="730">                    bl = b - bh</span>
-<span class="ln" data-n="731">                    e = ((ah * bh - p) + ah * bl + al * bh) + al * bl</span>
-<span class="ln" data-n="732">                    low = _nextafter(p, _ninf) <span class="t-k">if</span> (e &lt; <span class="t-n">0.0</span> <span class="t-k">and</span> out) <span class="t-k">else</span> p</span>
-<span class="ln" data-n="733">                    high = _nextafter(p, _inf) <span class="t-k">if</span> (e &gt; <span class="t-n">0.0</span> <span class="t-k">and</span> out) <span class="t-k">else</span> p</span>
-<span class="ln" data-n="734">                <span class="t-k">else</span>:</span>
-<span class="ln" data-n="735">                    low = _nextafter(p, _ninf) <span class="t-k">if</span> out <span class="t-k">else</span> p</span>
-<span class="ln" data-n="736">                    high = _nextafter(p, _inf) <span class="t-k">if</span> out <span class="t-k">else</span> p</span>
-<span class="ln" data-n="737">                <span class="t-k">if</span> lower <span class="t-k">is</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="738">                    lower = low</span>
-<span class="ln" data-n="739">                    upper = high</span>
-<span class="ln" data-n="740">                <span class="t-k">else</span>:</span>
-<span class="ln" data-n="741">                    <span class="t-k">if</span> low &lt; lower:</span>
-<span class="ln" data-n="742">                        lower = low</span>
-<span class="ln" data-n="743">                    <span class="t-k">if</span> high &gt; upper:</span>
-<span class="ln" data-n="744">                        upper = high</span>
-<span class="ln" data-n="745">        val = self.value * other.value</span>
-<span class="ln" data-n="746">        <span class="t-k">if</span> val - val != <span class="t-n">0.0</span> <span class="t-k">or</span> lower - lower != <span class="t-n">0.0</span> <span class="t-k">or</span> upper - upper != <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="747">            <span class="t-k">raise</span> <span class="t-b">OverflowError</span>(</span>
-<span class="ln" data-n="748">                <span class="t-s">"a result left the range of binary64: space and time hold no infinite values (A0.2)"</span></span>
-<span class="ln" data-n="749">            )</span>
-<span class="ln" data-n="750">        sd, od = self.dimension, other.dimension</span>
-<span class="ln" data-n="751">        dim = sd._mul.get(od)</span>
-<span class="ln" data-n="752">        <span class="t-k">if</span> dim <span class="t-k">is</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="753">            dim = sd * od</span>
-<span class="ln" data-n="754">        q = _new_q(Quantity)</span>
-<span class="ln" data-n="755">        _set_val(q, val + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="756">        _set_dim(q, dim)</span>
-<span class="ln" data-n="757">        _set_lo(q, lower + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="758">        _set_hi(q, upper + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="759">        <span class="t-k">return</span> q</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_corner_low</span><span class="code-where">mathematics/core/quantity.py · lines 368–376</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="368" data-last="376"><span class="ln" data-n="368"><span class="t-k">def</span> <span class="t-f">_corner_low</span>(p, e):</span>
+<span class="ln" data-n="369">    <span class="t-d">"""A lower bound on the exact product a*b, whose float product is p and exact error e (A0.8).</span></span>
+<span class="ln" data-n="370"></span>
+<span class="ln" data-n="371"><span class="t-d">    p + e = a*b exactly, so p is a lower bound when e ≥ 0; otherwise, or where e is unavailable</span></span>
+<span class="ln" data-n="372"><span class="t-d">    (outside 2**-450 to 2**450), the float below p is (the error of rounding to nearest is under</span></span>
+<span class="ln" data-n="373"><span class="t-d">    one step)."""</span></span>
+<span class="ln" data-n="374">    <span class="t-k">if</span> e <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> e &lt; <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="375">        <span class="t-k">return</span> _out(p, -math.inf)</span>
+<span class="ln" data-n="376">    <span class="t-k">return</span> p</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_corner_high</span><span class="code-where">mathematics/core/quantity.py · lines 379–383</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="379" data-last="383"><span class="ln" data-n="379"><span class="t-k">def</span> <span class="t-f">_corner_high</span>(p, e):</span>
+<span class="ln" data-n="380">    <span class="t-d">"""An upper bound on the exact product a*b, the mirror of _corner_low (A0.8)."""</span></span>
+<span class="ln" data-n="381">    <span class="t-k">if</span> e <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> e &gt; <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="382">        <span class="t-k">return</span> _out(p, math.inf)</span>
+<span class="ln" data-n="383">    <span class="t-k">return</span> p</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Quantity.__mul__</span><span class="code-where">mathematics/core/quantity.py · lines 666–757</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="666" data-last="757"><span class="ln" data-n="666">    <span class="t-k">def</span> <span class="t-f">__mul__</span>(</span>
+<span class="ln" data-n="667">        self,</span>
+<span class="ln" data-n="668">        other,</span>
+<span class="ln" data-n="669">        _nextafter=math.nextafter,</span>
+<span class="ln" data-n="670">        _inf=math.inf,</span>
+<span class="ln" data-n="671">        _ninf=-math.inf,</span>
+<span class="ln" data-n="672">        _outward=_OUTWARD,</span>
+<span class="ln" data-n="673">        _splitter=_SPLITTER,</span>
+<span class="ln" data-n="674">        _safe_lo=_SAFE_LOW,</span>
+<span class="ln" data-n="675">        _safe_hi=_SAFE_HIGH,</span>
+<span class="ln" data-n="676">    ):</span>
+<span class="ln" data-n="677">        <span class="t-k">if</span> <span class="t-b">type</span>(other) <span class="t-k">is</span> <span class="t-k">not</span> Quantity:</span>
+<span class="ln" data-n="678">            <span class="t-k">if</span> <span class="t-b">type</span>(other) <span class="t-k">is</span> Dimension:  <span class="t-c"># A0.8: a unit changes no number; the ends are kept</span></span>
+<span class="ln" data-n="679">                <span class="t-k">return</span> _make_from_ends(self.value, self.dimension * other, self.lower, self.upper)</span>
+<span class="ln" data-n="680">            other = _coerce(other)</span>
+<span class="ln" data-n="681">            <span class="t-k">if</span> other <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="682">                <span class="t-k">return</span> <span class="t-b">NotImplemented</span></span>
+<span class="ln" data-n="683">        <span class="t-c"># A0.8: x·y is bilinear, so on the box [la, ua] × [lb, ub] (every x and y of the ranges)</span></span>
+<span class="ln" data-n="684">        <span class="t-c"># it is monotone in each operand and its extremes lie at the four corners. Each corner</span></span>
+<span class="ln" data-n="685">        <span class="t-c"># product p + e = a·b is rounded outward by the sign of its exact error e (the lower end</span></span>
+<span class="ln" data-n="686">        <span class="t-c"># p when e ≥ 0, else the float below; the upper end the mirror), and by one step where e</span></span>
+<span class="ln" data-n="687">        <span class="t-c"># is unavailable (outside 2**-450 to 2**450, where the error is under one step). The lower</span></span>
+<span class="ln" data-n="688">        <span class="t-c"># end is the least corner and the upper end the greatest. The nominal value is the float</span></span>
+<span class="ln" data-n="689">        <span class="t-c"># product of the nominal values (A0.4), which lies in the box and so in [lower, upper].</span></span>
+<span class="ln" data-n="690">        la, ua = self.lower, self.upper</span>
+<span class="ln" data-n="691">        lb, ub = other.lower, other.upper</span>
+<span class="ln" data-n="692">        out = _outward[<span class="t-n">0</span>]</span>
+<span class="ln" data-n="693">        <span class="t-k">if</span> la == ua <span class="t-k">and</span> lb == ub:</span>
+<span class="ln" data-n="694">            p = la * lb</span>
+<span class="ln" data-n="695">            <span class="t-k">if</span> la == <span class="t-n">0.0</span> <span class="t-k">or</span> lb == <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="696">                lower = upper = p</span>
+<span class="ln" data-n="697">            <span class="t-k">elif</span> _safe_lo &lt; (la <span class="t-k">if</span> la &gt;= <span class="t-n">0.0</span> <span class="t-k">else</span> -la) &lt; _safe_hi <span class="t-k">and</span> _safe_lo &lt; (lb <span class="t-k">if</span> lb &gt;= <span class="t-n">0.0</span> <span class="t-k">else</span> -lb) &lt; _safe_hi:</span>
+<span class="ln" data-n="698">                c = _splitter * la</span>
+<span class="ln" data-n="699">                ah = c - (c - la)</span>
+<span class="ln" data-n="700">                al = la - ah</span>
+<span class="ln" data-n="701">                c = _splitter * lb</span>
+<span class="ln" data-n="702">                bh = c - (c - lb)</span>
+<span class="ln" data-n="703">                bl = lb - bh</span>
+<span class="ln" data-n="704">                e = ((ah * bh - p) + ah * bl + al * bh) + al * bl</span>
+<span class="ln" data-n="705">                lower = _nextafter(p, _ninf) <span class="t-k">if</span> (e &lt; <span class="t-n">0.0</span> <span class="t-k">and</span> out) <span class="t-k">else</span> p</span>
+<span class="ln" data-n="706">                upper = _nextafter(p, _inf) <span class="t-k">if</span> (e &gt; <span class="t-n">0.0</span> <span class="t-k">and</span> out) <span class="t-k">else</span> p</span>
+<span class="ln" data-n="707">            <span class="t-k">else</span>:</span>
+<span class="ln" data-n="708">                lower = _nextafter(p, _ninf) <span class="t-k">if</span> out <span class="t-k">else</span> p</span>
+<span class="ln" data-n="709">                upper = _nextafter(p, _inf) <span class="t-k">if</span> out <span class="t-k">else</span> p</span>
+<span class="ln" data-n="710">        <span class="t-k">else</span>:</span>
+<span class="ln" data-n="711">            <span class="t-k">if</span> la == ua:</span>
+<span class="ln" data-n="712">                pairs = ((la, lb), (la, ub))</span>
+<span class="ln" data-n="713">            <span class="t-k">elif</span> lb == ub:</span>
+<span class="ln" data-n="714">                pairs = ((la, lb), (ua, lb))</span>
+<span class="ln" data-n="715">            <span class="t-k">else</span>:</span>
+<span class="ln" data-n="716">                pairs = ((la, lb), (la, ub), (ua, lb), (ua, ub))</span>
+<span class="ln" data-n="717">            lower = upper = <span class="t-k">None</span></span>
+<span class="ln" data-n="718">            <span class="t-k">for</span> a, b <span class="t-k">in</span> pairs:</span>
+<span class="ln" data-n="719">                p = a * b</span>
+<span class="ln" data-n="720">                <span class="t-k">if</span> a == <span class="t-n">0.0</span> <span class="t-k">or</span> b == <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="721">                    low = high = p</span>
+<span class="ln" data-n="722">                <span class="t-k">elif</span> _safe_lo &lt; (a <span class="t-k">if</span> a &gt;= <span class="t-n">0.0</span> <span class="t-k">else</span> -a) &lt; _safe_hi <span class="t-k">and</span> _safe_lo &lt; (b <span class="t-k">if</span> b &gt;= <span class="t-n">0.0</span> <span class="t-k">else</span> -b) &lt; _safe_hi:</span>
+<span class="ln" data-n="723">                    c = _splitter * a</span>
+<span class="ln" data-n="724">                    ah = c - (c - a)</span>
+<span class="ln" data-n="725">                    al = a - ah</span>
+<span class="ln" data-n="726">                    c = _splitter * b</span>
+<span class="ln" data-n="727">                    bh = c - (c - b)</span>
+<span class="ln" data-n="728">                    bl = b - bh</span>
+<span class="ln" data-n="729">                    e = ((ah * bh - p) + ah * bl + al * bh) + al * bl</span>
+<span class="ln" data-n="730">                    low = _nextafter(p, _ninf) <span class="t-k">if</span> (e &lt; <span class="t-n">0.0</span> <span class="t-k">and</span> out) <span class="t-k">else</span> p</span>
+<span class="ln" data-n="731">                    high = _nextafter(p, _inf) <span class="t-k">if</span> (e &gt; <span class="t-n">0.0</span> <span class="t-k">and</span> out) <span class="t-k">else</span> p</span>
+<span class="ln" data-n="732">                <span class="t-k">else</span>:</span>
+<span class="ln" data-n="733">                    low = _nextafter(p, _ninf) <span class="t-k">if</span> out <span class="t-k">else</span> p</span>
+<span class="ln" data-n="734">                    high = _nextafter(p, _inf) <span class="t-k">if</span> out <span class="t-k">else</span> p</span>
+<span class="ln" data-n="735">                <span class="t-k">if</span> lower <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="736">                    lower = low</span>
+<span class="ln" data-n="737">                    upper = high</span>
+<span class="ln" data-n="738">                <span class="t-k">else</span>:</span>
+<span class="ln" data-n="739">                    <span class="t-k">if</span> low &lt; lower:</span>
+<span class="ln" data-n="740">                        lower = low</span>
+<span class="ln" data-n="741">                    <span class="t-k">if</span> high &gt; upper:</span>
+<span class="ln" data-n="742">                        upper = high</span>
+<span class="ln" data-n="743">        val = self.value * other.value</span>
+<span class="ln" data-n="744">        <span class="t-k">if</span> val - val != <span class="t-n">0.0</span> <span class="t-k">or</span> lower - lower != <span class="t-n">0.0</span> <span class="t-k">or</span> upper - upper != <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="745">            <span class="t-k">raise</span> <span class="t-b">OverflowError</span>(</span>
+<span class="ln" data-n="746">                <span class="t-s">"a result left the range of binary64: space and time hold no infinite values (A0.2)"</span></span>
+<span class="ln" data-n="747">            )</span>
+<span class="ln" data-n="748">        sd, od = self.dimension, other.dimension</span>
+<span class="ln" data-n="749">        dim = sd._mul.get(od)</span>
+<span class="ln" data-n="750">        <span class="t-k">if</span> dim <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="751">            dim = sd * od</span>
+<span class="ln" data-n="752">        q = _new_q(Quantity)</span>
+<span class="ln" data-n="753">        _set_val(q, val + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="754">        _set_dim(q, dim)</span>
+<span class="ln" data-n="755">        _set_lo(q, lower + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="756">        _set_hi(q, upper + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="757">        <span class="t-k">return</span> q</span></code></pre></div></figure>
 
   <h3>Division</h3>
   <p class="formula">0 ∉ [<var>l</var><sub>b</sub>, <var>u</var><sub>b</sub>] ⟹ <var>x</var>/<var>y</var> ∈ [min, max] of <var>l</var><sub>a</sub>/<var>l</var><sub>b</sub>, <var>l</var><sub>a</sub>/<var>u</var><sub>b</sub>, <var>u</var><sub>a</sub>/<var>l</var><sub>b</sub>, <var>u</var><sub>a</sub>/<var>u</var><sub>b</sub></p>
   <p>On a range that excludes zero, 1/<var>y</var> is monotone, and for fixed <var>y</var> the quotient is linear in <var>x</var>; so the extremes over the box lie at its four corners. Each corner quotient <var>q</var> is off by less than one step, so the next number below and the next above hold it, unless <var>q</var> × <var>b</var> gives <var>a</var> back exactly by TwoProduct, when <var>q</var> itself is the corner. A divisor whose ends hold zero bounds no quotient at all, and the engine refuses it with <code>IndeterminateError</code> and does not guess <a class="aid" href="#assumption-A0.11">A0.11</a>; the test reads the ends, so a divisor whose ends exclude zero is divided.</p>
-  <figure class="code"><figcaption><span class="code-name">Quantity.__truediv__</span><span class="code-where">mathematics/core/quantity.py · lines 763–831</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="763" data-last="831"><span class="ln" data-n="763">    <span class="t-k">def</span> <span class="t-f">__truediv__</span>(</span>
-<span class="ln" data-n="764">        self,</span>
-<span class="ln" data-n="765">        other,</span>
-<span class="ln" data-n="766">        _nextafter=math.nextafter,</span>
-<span class="ln" data-n="767">        _inf=math.inf,</span>
-<span class="ln" data-n="768">        _ninf=-math.inf,</span>
-<span class="ln" data-n="769">        _outward=_OUTWARD,</span>
-<span class="ln" data-n="770">    ):</span>
-<span class="ln" data-n="771">        <span class="t-k">if</span> <span class="t-b">type</span>(other) <span class="t-k">is</span> <span class="t-k">not</span> Quantity:</span>
-<span class="ln" data-n="772">            <span class="t-k">if</span> <span class="t-b">type</span>(other) <span class="t-k">is</span> Dimension:  <span class="t-c"># A0.8: a unit changes no number; the ends are kept</span></span>
-<span class="ln" data-n="773">                <span class="t-k">return</span> _make_from_ends(self.value, self.dimension / other, self.lower, self.upper)</span>
-<span class="ln" data-n="774">            other = _coerce(other)</span>
-<span class="ln" data-n="775">            <span class="t-k">if</span> other <span class="t-k">is</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="776">                <span class="t-k">return</span> <span class="t-b">NotImplemented</span></span>
-<span class="ln" data-n="777">        lb, ub = other.lower, other.upper</span>
-<span class="ln" data-n="778">        <span class="t-k">if</span> lb == ub == <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="779">            <span class="t-k">raise</span> <span class="t-b">ZeroDivisionError</span>(<span class="t-s">f"{self} divided by exactly zero"</span>)</span>
-<span class="ln" data-n="780">        <span class="t-k">if</span> lb &lt;= <span class="t-n">0.0</span> &lt;= ub:  <span class="t-c"># A0.11</span></span>
-<span class="ln" data-n="781">            <span class="t-k">raise</span> IndeterminateError(</span>
-<span class="ln" data-n="782">                <span class="t-s">f"the divisor {other!r} may be zero within its error range (A0.11)"</span></span>
-<span class="ln" data-n="783">            )</span>
-<span class="ln" data-n="784">        <span class="t-c"># A0.8: on the box [la, ua] x [lb, ub] with 0 outside [lb, ub], x / y is monotone in each</span></span>
-<span class="ln" data-n="785">        <span class="t-c"># operand (in y on each side of zero, in x for fixed y), so its extremes lie at the four</span></span>
-<span class="ln" data-n="786">        <span class="t-c"># corners. A corner's quotient q = fl(x/y) is off by under one step (half an ulp, or</span></span>
-<span class="ln" data-n="787">        <span class="t-c"># 2**-1075 where subnormal), so the float one step below q is below x/y and the one step</span></span>
-<span class="ln" data-n="788">        <span class="t-c"># above is above it; the corner is q itself where q*y == x exactly (TwoProduct: the error is</span></span>
-<span class="ln" data-n="789">        <span class="t-c"># zero and the product is x). The lower end is the least corner and the upper end the</span></span>
-<span class="ln" data-n="790">        <span class="t-c"># greatest. The nominal value is the float quotient (A0.4), which lies in the box and so in</span></span>
-<span class="ln" data-n="791">        <span class="t-c"># [lower, upper].</span></span>
-<span class="ln" data-n="792">        la, ua = self.lower, self.upper</span>
-<span class="ln" data-n="793">        <span class="t-k">if</span> la == ua <span class="t-k">and</span> lb == ub:</span>
-<span class="ln" data-n="794">            pairs = ((la, lb),)</span>
-<span class="ln" data-n="795">        <span class="t-k">elif</span> la == ua:</span>
-<span class="ln" data-n="796">            pairs = ((la, lb), (la, ub))</span>
-<span class="ln" data-n="797">        <span class="t-k">elif</span> lb == ub:</span>
-<span class="ln" data-n="798">            pairs = ((la, lb), (ua, lb))</span>
-<span class="ln" data-n="799">        <span class="t-k">else</span>:</span>
-<span class="ln" data-n="800">            pairs = ((la, lb), (la, ub), (ua, lb), (ua, ub))</span>
-<span class="ln" data-n="801">        out = _outward[<span class="t-n">0</span>]</span>
-<span class="ln" data-n="802">        lower = upper = <span class="t-k">None</span></span>
-<span class="ln" data-n="803">        <span class="t-k">for</span> a, b <span class="t-k">in</span> pairs:</span>
-<span class="ln" data-n="804">            q = a / b</span>
-<span class="ln" data-n="805">            p, e = _two_product(q, b)</span>
-<span class="ln" data-n="806">            exact = e <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span> <span class="t-k">and</span> p == a <span class="t-k">and</span> e == <span class="t-n">0.0</span></span>
-<span class="ln" data-n="807">            low = q <span class="t-k">if</span> (exact <span class="t-k">or</span> <span class="t-k">not</span> out) <span class="t-k">else</span> _nextafter(q, _ninf)</span>
-<span class="ln" data-n="808">            high = q <span class="t-k">if</span> (exact <span class="t-k">or</span> <span class="t-k">not</span> out) <span class="t-k">else</span> _nextafter(q, _inf)</span>
-<span class="ln" data-n="809">            <span class="t-k">if</span> lower <span class="t-k">is</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="810">                lower = low</span>
-<span class="ln" data-n="811">                upper = high</span>
-<span class="ln" data-n="812">            <span class="t-k">else</span>:</span>
-<span class="ln" data-n="813">                <span class="t-k">if</span> low &lt; lower:</span>
-<span class="ln" data-n="814">                    lower = low</span>
-<span class="ln" data-n="815">                <span class="t-k">if</span> high &gt; upper:</span>
-<span class="ln" data-n="816">                    upper = high</span>
-<span class="ln" data-n="817">        val = self.value / other.value</span>
-<span class="ln" data-n="818">        <span class="t-k">if</span> val - val != <span class="t-n">0.0</span> <span class="t-k">or</span> lower - lower != <span class="t-n">0.0</span> <span class="t-k">or</span> upper - upper != <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="819">            <span class="t-k">raise</span> <span class="t-b">OverflowError</span>(</span>
-<span class="ln" data-n="820">                <span class="t-s">"a result left the range of binary64: space and time hold no infinite values (A0.2)"</span></span>
-<span class="ln" data-n="821">            )</span>
-<span class="ln" data-n="822">        sd, od = self.dimension, other.dimension</span>
-<span class="ln" data-n="823">        dim = sd._div.get(od)</span>
-<span class="ln" data-n="824">        <span class="t-k">if</span> dim <span class="t-k">is</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="825">            dim = sd / od</span>
-<span class="ln" data-n="826">        res = _new_q(Quantity)</span>
-<span class="ln" data-n="827">        _set_val(res, val + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="828">        _set_dim(res, dim)</span>
-<span class="ln" data-n="829">        _set_lo(res, lower + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="830">        _set_hi(res, upper + <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="831">        <span class="t-k">return</span> res</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Quantity.__truediv__</span><span class="code-where">mathematics/core/quantity.py · lines 761–829</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="761" data-last="829"><span class="ln" data-n="761">    <span class="t-k">def</span> <span class="t-f">__truediv__</span>(</span>
+<span class="ln" data-n="762">        self,</span>
+<span class="ln" data-n="763">        other,</span>
+<span class="ln" data-n="764">        _nextafter=math.nextafter,</span>
+<span class="ln" data-n="765">        _inf=math.inf,</span>
+<span class="ln" data-n="766">        _ninf=-math.inf,</span>
+<span class="ln" data-n="767">        _outward=_OUTWARD,</span>
+<span class="ln" data-n="768">    ):</span>
+<span class="ln" data-n="769">        <span class="t-k">if</span> <span class="t-b">type</span>(other) <span class="t-k">is</span> <span class="t-k">not</span> Quantity:</span>
+<span class="ln" data-n="770">            <span class="t-k">if</span> <span class="t-b">type</span>(other) <span class="t-k">is</span> Dimension:  <span class="t-c"># A0.8: a unit changes no number; the ends are kept</span></span>
+<span class="ln" data-n="771">                <span class="t-k">return</span> _make_from_ends(self.value, self.dimension / other, self.lower, self.upper)</span>
+<span class="ln" data-n="772">            other = _coerce(other)</span>
+<span class="ln" data-n="773">            <span class="t-k">if</span> other <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="774">                <span class="t-k">return</span> <span class="t-b">NotImplemented</span></span>
+<span class="ln" data-n="775">        lb, ub = other.lower, other.upper</span>
+<span class="ln" data-n="776">        <span class="t-k">if</span> lb == ub == <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="777">            <span class="t-k">raise</span> <span class="t-b">ZeroDivisionError</span>(<span class="t-s">f"{self} divided by exactly zero"</span>)</span>
+<span class="ln" data-n="778">        <span class="t-k">if</span> lb &lt;= <span class="t-n">0.0</span> &lt;= ub:  <span class="t-c"># A0.11</span></span>
+<span class="ln" data-n="779">            <span class="t-k">raise</span> IndeterminateError(</span>
+<span class="ln" data-n="780">                <span class="t-s">f"the divisor {other!r} may be zero within its error range (A0.11)"</span></span>
+<span class="ln" data-n="781">            )</span>
+<span class="ln" data-n="782">        <span class="t-c"># A0.8: on the box [la, ua] x [lb, ub] with 0 outside [lb, ub], x / y is monotone in each</span></span>
+<span class="ln" data-n="783">        <span class="t-c"># operand (in y on each side of zero, in x for fixed y), so its extremes lie at the four</span></span>
+<span class="ln" data-n="784">        <span class="t-c"># corners. A corner's quotient q = fl(x/y) is off by under one step (half an ulp, or</span></span>
+<span class="ln" data-n="785">        <span class="t-c"># 2**-1075 where subnormal), so the float one step below q is below x/y and the one step</span></span>
+<span class="ln" data-n="786">        <span class="t-c"># above is above it; the corner is q itself where q*y == x exactly (TwoProduct: the error is</span></span>
+<span class="ln" data-n="787">        <span class="t-c"># zero and the product is x). The lower end is the least corner and the upper end the</span></span>
+<span class="ln" data-n="788">        <span class="t-c"># greatest. The nominal value is the float quotient (A0.4), which lies in the box and so in</span></span>
+<span class="ln" data-n="789">        <span class="t-c"># [lower, upper].</span></span>
+<span class="ln" data-n="790">        la, ua = self.lower, self.upper</span>
+<span class="ln" data-n="791">        <span class="t-k">if</span> la == ua <span class="t-k">and</span> lb == ub:</span>
+<span class="ln" data-n="792">            pairs = ((la, lb),)</span>
+<span class="ln" data-n="793">        <span class="t-k">elif</span> la == ua:</span>
+<span class="ln" data-n="794">            pairs = ((la, lb), (la, ub))</span>
+<span class="ln" data-n="795">        <span class="t-k">elif</span> lb == ub:</span>
+<span class="ln" data-n="796">            pairs = ((la, lb), (ua, lb))</span>
+<span class="ln" data-n="797">        <span class="t-k">else</span>:</span>
+<span class="ln" data-n="798">            pairs = ((la, lb), (la, ub), (ua, lb), (ua, ub))</span>
+<span class="ln" data-n="799">        out = _outward[<span class="t-n">0</span>]</span>
+<span class="ln" data-n="800">        lower = upper = <span class="t-k">None</span></span>
+<span class="ln" data-n="801">        <span class="t-k">for</span> a, b <span class="t-k">in</span> pairs:</span>
+<span class="ln" data-n="802">            q = a / b</span>
+<span class="ln" data-n="803">            p, e = _two_product(q, b)</span>
+<span class="ln" data-n="804">            exact = e <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span> <span class="t-k">and</span> p == a <span class="t-k">and</span> e == <span class="t-n">0.0</span></span>
+<span class="ln" data-n="805">            low = q <span class="t-k">if</span> (exact <span class="t-k">or</span> <span class="t-k">not</span> out) <span class="t-k">else</span> _nextafter(q, _ninf)</span>
+<span class="ln" data-n="806">            high = q <span class="t-k">if</span> (exact <span class="t-k">or</span> <span class="t-k">not</span> out) <span class="t-k">else</span> _nextafter(q, _inf)</span>
+<span class="ln" data-n="807">            <span class="t-k">if</span> lower <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="808">                lower = low</span>
+<span class="ln" data-n="809">                upper = high</span>
+<span class="ln" data-n="810">            <span class="t-k">else</span>:</span>
+<span class="ln" data-n="811">                <span class="t-k">if</span> low &lt; lower:</span>
+<span class="ln" data-n="812">                    lower = low</span>
+<span class="ln" data-n="813">                <span class="t-k">if</span> high &gt; upper:</span>
+<span class="ln" data-n="814">                    upper = high</span>
+<span class="ln" data-n="815">        val = self.value / other.value</span>
+<span class="ln" data-n="816">        <span class="t-k">if</span> val - val != <span class="t-n">0.0</span> <span class="t-k">or</span> lower - lower != <span class="t-n">0.0</span> <span class="t-k">or</span> upper - upper != <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="817">            <span class="t-k">raise</span> <span class="t-b">OverflowError</span>(</span>
+<span class="ln" data-n="818">                <span class="t-s">"a result left the range of binary64: space and time hold no infinite values (A0.2)"</span></span>
+<span class="ln" data-n="819">            )</span>
+<span class="ln" data-n="820">        sd, od = self.dimension, other.dimension</span>
+<span class="ln" data-n="821">        dim = sd._div.get(od)</span>
+<span class="ln" data-n="822">        <span class="t-k">if</span> dim <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="823">            dim = sd / od</span>
+<span class="ln" data-n="824">        res = _new_q(Quantity)</span>
+<span class="ln" data-n="825">        _set_val(res, val + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="826">        _set_dim(res, dim)</span>
+<span class="ln" data-n="827">        _set_lo(res, lower + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="828">        _set_hi(res, upper + <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="829">        <span class="t-k">return</span> res</span></code></pre></div></figure>
 
   <h3>Square root</h3>
   <p class="formula">√(<var>v</var> + <var>δ</var>) − √<var>v</var> = <var>δ</var> / (√(<var>v</var> + <var>δ</var>) + √<var>v</var>)</p>
   <p class="formula"><var>r</var> = (0 if exact, else <code>_half_ulp</code>(<var>s</var>)) + <var>r</var><sub>v</sub> / √<var>v</var></p>
   <p>Since √(<var>v</var> + <var>δ</var>) ≥ 0, the spread is at most <var>r</var><sub>v</sub>/√<var>v</var>; at <var>v</var> = 0 it is √<var>r</var><sub>v</sub> instead. For small <var>r</var><sub>v</sub> the true spread is close to <var>r</var><sub>v</sub>/(2√<var>v</var>), so this bound is up to twice as wide as it needs to be; it is simpler, and it always holds. A range wholly below zero raises <code>ValueError</code>; one that only reaches below zero raises <code>IndeterminateError</code>. The result's dimension is the root of the operand's, so a length has none.</p>
-  <figure class="code"><figcaption><span class="code-name">sqrt</span><span class="code-where">mathematics/core/quantity.py · lines 1168–1188</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1168" data-last="1188"><span class="ln" data-n="1168"><span class="t-k">def</span> <span class="t-f">sqrt</span>(quantity):</span>
-<span class="ln" data-n="1169">    <span class="t-d">"""The square root, its range holding the root of every value the argument allows (A0.8).</span></span>
-<span class="ln" data-n="1170"></span>
-<span class="ln" data-n="1171"><span class="t-d">    An argument that may be negative is refused (A0.11).</span></span>
-<span class="ln" data-n="1172"></span>
-<span class="ln" data-n="1173"><span class="t-d">    Proof (A0.8): the root is increasing on [0, inf), so for x in [lower, upper] with lower &gt;= 0,</span></span>
-<span class="ln" data-n="1174"><span class="t-d">    sqrt(lower) &lt;= sqrt(x) &lt;= sqrt(upper); _root_low and _root_high round those two roots</span></span>
-<span class="ln" data-n="1175"><span class="t-d">    outward. The nominal value is math.sqrt(value), the correctly rounded root of the nominal</span></span>
-<span class="ln" data-n="1176"><span class="t-d">    value (A0.4); rounding is monotone and value lies in [lower, upper], so it lies in the</span></span>
-<span class="ln" data-n="1177"><span class="t-d">    outward-rounded range."""</span></span>
-<span class="ln" data-n="1178">    _quantity_argument(quantity, <span class="t-s">"sqrt"</span>)  <span class="t-c"># A0.10</span></span>
-<span class="ln" data-n="1179">    dimension = quantity.dimension.root()</span>
-<span class="ln" data-n="1180">    <span class="t-k">if</span> quantity.upper &lt; <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="1181">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"{quantity!r} has no real square root"</span>)</span>
-<span class="ln" data-n="1182">    <span class="t-k">if</span> quantity.lower &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A0.11: the argument may be negative, so the root may not exist</span></span>
-<span class="ln" data-n="1183">        <span class="t-k">raise</span> IndeterminateError(</span>
-<span class="ln" data-n="1184">            <span class="t-s">f"{quantity!r} may be negative within its error range (A0.11)"</span></span>
-<span class="ln" data-n="1185">        )</span>
-<span class="ln" data-n="1186">    <span class="t-k">return</span> _make_from_ends(</span>
-<span class="ln" data-n="1187">        math.sqrt(quantity.value), dimension, _root_low(quantity.lower), _root_high(quantity.upper)</span>
-<span class="ln" data-n="1188">    )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">sqrt</span><span class="code-where">mathematics/core/quantity.py · lines 1182–1202</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1182" data-last="1202"><span class="ln" data-n="1182"><span class="t-k">def</span> <span class="t-f">sqrt</span>(quantity):</span>
+<span class="ln" data-n="1183">    <span class="t-d">"""The square root, its range holding the root of every value the argument allows (A0.8).</span></span>
+<span class="ln" data-n="1184"></span>
+<span class="ln" data-n="1185"><span class="t-d">    An argument that may be negative is refused (A0.11).</span></span>
+<span class="ln" data-n="1186"></span>
+<span class="ln" data-n="1187"><span class="t-d">    Proof (A0.8): the root is increasing on [0, inf), so for x in [lower, upper] with lower &gt;= 0,</span></span>
+<span class="ln" data-n="1188"><span class="t-d">    sqrt(lower) &lt;= sqrt(x) &lt;= sqrt(upper); _root_low and _root_high round those two roots</span></span>
+<span class="ln" data-n="1189"><span class="t-d">    outward. The nominal value is math.sqrt(value), the correctly rounded root of the nominal</span></span>
+<span class="ln" data-n="1190"><span class="t-d">    value (A0.4); rounding is monotone and value lies in [lower, upper], so it lies in the</span></span>
+<span class="ln" data-n="1191"><span class="t-d">    outward-rounded range."""</span></span>
+<span class="ln" data-n="1192">    _quantity_argument(quantity, <span class="t-s">"sqrt"</span>)  <span class="t-c"># A0.10</span></span>
+<span class="ln" data-n="1193">    dimension = quantity.dimension.root()</span>
+<span class="ln" data-n="1194">    <span class="t-k">if</span> quantity.upper &lt; <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="1195">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"{quantity!r} has no real square root"</span>)</span>
+<span class="ln" data-n="1196">    <span class="t-k">if</span> quantity.lower &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A0.11: the argument may be negative, so the root may not exist</span></span>
+<span class="ln" data-n="1197">        <span class="t-k">raise</span> IndeterminateError(</span>
+<span class="ln" data-n="1198">            <span class="t-s">f"{quantity!r} may be negative within its error range (A0.11)"</span></span>
+<span class="ln" data-n="1199">        )</span>
+<span class="ln" data-n="1200">    <span class="t-k">return</span> _make_from_ends(</span>
+<span class="ln" data-n="1201">        math.sqrt(quantity.value), dimension, _root_low(quantity.lower), _root_high(quantity.upper)</span>
+<span class="ln" data-n="1202">    )</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; a = Quantity(2.0, METRE, radius=0.1)</span>
 <span class="in">&gt;&gt;&gt; b = Quantity(3.0, SECOND, radius=0.2)</span>
 <span class="in">&gt;&gt;&gt; a * b</span>
@@ -1229,18 +1229,18 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
   <h3>Rounding the radius up</h3>
   <p>Each radius formula is computed in floating point too, so it is rounded, and rounding can go down. The engine computes it to nearest and then moves it up by more than any rounding could have taken away.</p>
-  <figure class="code"><figcaption><span class="code-name">_up</span><span class="code-where">mathematics/core/quantity.py · lines 335–341</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="335" data-last="341"><span class="ln" data-n="335"><span class="t-k">def</span> <span class="t-f">_up</span>(radius):</span>
-<span class="ln" data-n="336">    <span class="t-d">"""An upper bound on a nonnegative radius formula's exact value, from its rounded result.</span></span>
-<span class="ln" data-n="337"></span>
-<span class="ln" data-n="338"><span class="t-d">    Zero stays zero: a radius formula gives zero only when every term is zero (A0.8)."""</span></span>
-<span class="ln" data-n="339">    <span class="t-k">if</span> radius == <span class="t-n">0.0</span> <span class="t-k">or</span> <span class="t-k">not</span> _OUTWARD[<span class="t-n">0</span>]:  <span class="t-c"># A0.8 bent: the radius is not grown to hold the rounding</span></span>
-<span class="ln" data-n="340">        <span class="t-k">return</span> radius</span>
-<span class="ln" data-n="341">    <span class="t-k">return</span> _out(radius * _GROWTH + _TINY, math.inf)</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">_down</span><span class="code-where">mathematics/core/quantity.py · lines 344–348</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="344" data-last="348"><span class="ln" data-n="344"><span class="t-k">def</span> <span class="t-f">_down</span>(positive):</span>
-<span class="ln" data-n="345">    <span class="t-d">"""A lower bound on the exact value of a positive result rounded once or twice."""</span></span>
-<span class="ln" data-n="346">    <span class="t-k">if</span> <span class="t-k">not</span> _OUTWARD[<span class="t-n">0</span>]:  <span class="t-c"># A0.8 bent</span></span>
-<span class="ln" data-n="347">        <span class="t-k">return</span> positive</span>
-<span class="ln" data-n="348">    <span class="t-k">return</span> _out(positive * _SHRINK, <span class="t-n">0.0</span>)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_up</span><span class="code-where">mathematics/core/quantity.py · lines 333–339</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="333" data-last="339"><span class="ln" data-n="333"><span class="t-k">def</span> <span class="t-f">_up</span>(radius):</span>
+<span class="ln" data-n="334">    <span class="t-d">"""An upper bound on a nonnegative radius formula's exact value, from its rounded result.</span></span>
+<span class="ln" data-n="335"></span>
+<span class="ln" data-n="336"><span class="t-d">    Zero stays zero: a radius formula gives zero only when every term is zero (A0.8)."""</span></span>
+<span class="ln" data-n="337">    <span class="t-k">if</span> radius == <span class="t-n">0.0</span> <span class="t-k">or</span> <span class="t-k">not</span> _OUTWARD[<span class="t-n">0</span>]:  <span class="t-c"># A0.8 bent: the radius is not grown to hold the rounding</span></span>
+<span class="ln" data-n="338">        <span class="t-k">return</span> radius</span>
+<span class="ln" data-n="339">    <span class="t-k">return</span> _out(radius * _GROWTH + _TINY, math.inf)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_down</span><span class="code-where">mathematics/core/quantity.py · lines 342–346</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="342" data-last="346"><span class="ln" data-n="342"><span class="t-k">def</span> <span class="t-f">_down</span>(positive):</span>
+<span class="ln" data-n="343">    <span class="t-d">"""A lower bound on the exact value of a positive result rounded once or twice."""</span></span>
+<span class="ln" data-n="344">    <span class="t-k">if</span> <span class="t-k">not</span> _OUTWARD[<span class="t-n">0</span>]:  <span class="t-c"># A0.8 bent</span></span>
+<span class="ln" data-n="345">        <span class="t-k">return</span> positive</span>
+<span class="ln" data-n="346">    <span class="t-k">return</span> _out(positive * _SHRINK, <span class="t-n">0.0</span>)</span></code></pre></div></figure>
   <p>A radius formula has at most seven operations, all on numbers that are not negative. While its results stay in the normal range, each rounding multiplies by a factor within 1 ± 2<sup>−53</sup>, so the exact radius is at most the computed one times (1 − 2<sup>−53</sup>)<sup>−7</sup>, a little more than 1 + 7 × 2<sup>−53</sup>. <code>_GROWTH</code>, 1 + 2<sup>−50</sup> = 1 + 8 × 2<sup>−53</sup>, covers it. Below the normal range rounding errors are absolute, at most 2<sup>−1075</sup> each, and seven of them are less than <code>_TINY</code>, 2<sup>−1072</sup>. The multiplication and the addition inside <code>_up</code> round as well, so the result moves one more step up with <code>nextafter</code>. <code>_down</code> does the same toward zero for a number that must be a lower bound.</p>
 
   <h3>Why zero stays zero</h3>
@@ -1252,46 +1252,46 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
   <h3>The ends of a range</h3>
   <p>A quantity stores three numbers: its value, the number the simulation steps, and the ends <code>lower</code> and <code>upper</code>, with the exact value and the value both between them (A0.8). The constructor and every operation that finds a value and a radius <var>r</var> store value − <var>r</var> and value + <var>r</var>, rounded outward: TwoSum finds the rounding of each, and if it went inward, the end moves one step out. A sum adds the operands' ends, each sum rounded outward in the same way, and negation swaps the ends. The radius is read from the ends, the larger of value − <code>lower</code> and <code>upper</code> − value, each rounded up. So <code>lower</code> is at or below, and <code>upper</code> at or above, every value the range allows. A method that knows its own error adds it with <code>widened_by</code>, through the same upward rounding.</p>
-  <figure class="code"><figcaption><span class="code-name">Quantity.radius</span><span class="code-where">mathematics/core/quantity.py · lines 510–526</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="510" data-last="526"><span class="ln" data-n="510">    @<span class="t-b">property</span></span>
-<span class="ln" data-n="511">    <span class="t-k">def</span> <span class="t-f">radius</span>(self):</span>
-<span class="ln" data-n="512">        <span class="t-d">"""A number at or above max(value - lower, upper - value): the range's half-width (A0.8).</span></span>
-<span class="ln" data-n="513"></span>
-<span class="ln" data-n="514"><span class="t-d">        Each difference is rounded up by its exact TwoSum error, so a difference that is</span></span>
-<span class="ln" data-n="515"><span class="t-d">        exact, as every one below the normal range is, stays as it is. TwoSum is written out</span></span>
-<span class="ln" data-n="516"><span class="t-d">        in place, since every product and quotient reads the radius twice."""</span></span>
-<span class="ln" data-n="517">        value, lower, upper = self.value, self.lower, self.upper</span>
-<span class="ln" data-n="518">        below = value - lower  <span class="t-c"># TwoSum(value, -lower), as in _two_sum</span></span>
-<span class="ln" data-n="519">        t = below - value</span>
-<span class="ln" data-n="520">        <span class="t-k">if</span> (value - (below - t)) - (lower + t) &gt; <span class="t-n">0.0</span>:  <span class="t-c"># A0.8: rounded down; one step up holds it</span></span>
-<span class="ln" data-n="521">            below = _out(below, math.inf)</span>
-<span class="ln" data-n="522">        above = upper - value  <span class="t-c"># TwoSum(upper, -value)</span></span>
-<span class="ln" data-n="523">        t = above - upper</span>
-<span class="ln" data-n="524">        <span class="t-k">if</span> (upper - (above - t)) - (value + t) &gt; <span class="t-n">0.0</span>:  <span class="t-c"># A0.8</span></span>
-<span class="ln" data-n="525">            above = _out(above, math.inf)</span>
-<span class="ln" data-n="526">        <span class="t-k">return</span> below <span class="t-k">if</span> below &gt; above <span class="t-k">else</span> above</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Quantity.widened_by</span><span class="code-where">mathematics/core/quantity.py · lines 528–550</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="528" data-last="550"><span class="ln" data-n="528">    <span class="t-k">def</span> <span class="t-f">widened_by</span>(self, bound):</span>
-<span class="ln" data-n="529">        <span class="t-d">"""The same value with each end moved outward by `bound`: how a method declares its own error.</span></span>
-<span class="ln" data-n="530"></span>
-<span class="ln" data-n="531"><span class="t-d">        bound: a quantity of the same dimension, such as Euler's 0.5*|a|*dt**2.</span></span>
-<span class="ln" data-n="532"><span class="t-d">        The ends move by the bound's upper end, since a bound's range may reach below</span></span>
-<span class="ln" data-n="533"><span class="t-d">        zero when forces balance within rounding. One surely below zero is refused (A0.16).</span></span>
-<span class="ln" data-n="534"></span>
-<span class="ln" data-n="535"><span class="t-d">        Proof (A0.8): every exact x in [lower, upper] and every error e in [0, bound.upper]</span></span>
-<span class="ln" data-n="536"><span class="t-d">        have x - e &gt;= lower - bound.upper and x + e &lt;= upper + bound.upper. TwoSum gives</span></span>
-<span class="ln" data-n="537"><span class="t-d">        s + err = lower - bound.upper exactly; s is a lower bound when err &gt;= 0, and the float</span></span>
-<span class="ln" data-n="538"><span class="t-d">        below s otherwise (the error of rounding to nearest is under one step). The upper end</span></span>
-<span class="ln" data-n="539"><span class="t-d">        is the mirror. The nominal value is unchanged, so it stays in the wider range."""</span></span>
-<span class="ln" data-n="540">        _quantity_argument(bound, <span class="t-s">"widened_by"</span>)  <span class="t-c"># A0.10</span></span>
-<span class="ln" data-n="541">        _same_dimension(self, bound, <span class="t-s">"widen"</span>)</span>
-<span class="ln" data-n="542">        <span class="t-k">if</span> bound.upper &lt; <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="543">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"an error bound cannot be negative (A0.16): {bound!r}"</span>)</span>
-<span class="ln" data-n="544">        lower, e_lower = _two_sum(self.lower, -bound.upper)</span>
-<span class="ln" data-n="545">        <span class="t-k">if</span> e_lower &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A0.8: rounded up; one step down holds the exact difference</span></span>
-<span class="ln" data-n="546">            lower = _out(lower, -math.inf)</span>
-<span class="ln" data-n="547">        upper, e_upper = _two_sum(self.upper, bound.upper)</span>
-<span class="ln" data-n="548">        <span class="t-k">if</span> e_upper &gt; <span class="t-n">0.0</span>:  <span class="t-c"># A0.8: rounded down; one step up holds the exact sum</span></span>
-<span class="ln" data-n="549">            upper = _out(upper, math.inf)</span>
-<span class="ln" data-n="550">        <span class="t-k">return</span> _make_from_ends(self.value, self.dimension, lower, upper)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Quantity.radius</span><span class="code-where">mathematics/core/quantity.py · lines 508–524</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="508" data-last="524"><span class="ln" data-n="508">    @<span class="t-b">property</span></span>
+<span class="ln" data-n="509">    <span class="t-k">def</span> <span class="t-f">radius</span>(self):</span>
+<span class="ln" data-n="510">        <span class="t-d">"""A number at or above max(value - lower, upper - value): the range's half-width (A0.8).</span></span>
+<span class="ln" data-n="511"></span>
+<span class="ln" data-n="512"><span class="t-d">        Each difference is rounded up by its exact TwoSum error, so a difference that is</span></span>
+<span class="ln" data-n="513"><span class="t-d">        exact, as every one below the normal range is, stays as it is. TwoSum is written out</span></span>
+<span class="ln" data-n="514"><span class="t-d">        in place, since every product and quotient reads the radius twice."""</span></span>
+<span class="ln" data-n="515">        value, lower, upper = self.value, self.lower, self.upper</span>
+<span class="ln" data-n="516">        below = value - lower  <span class="t-c"># TwoSum(value, -lower), as in _two_sum</span></span>
+<span class="ln" data-n="517">        t = below - value</span>
+<span class="ln" data-n="518">        <span class="t-k">if</span> (value - (below - t)) - (lower + t) &gt; <span class="t-n">0.0</span>:  <span class="t-c"># A0.8: rounded down; one step up holds it</span></span>
+<span class="ln" data-n="519">            below = _out(below, math.inf)</span>
+<span class="ln" data-n="520">        above = upper - value  <span class="t-c"># TwoSum(upper, -value)</span></span>
+<span class="ln" data-n="521">        t = above - upper</span>
+<span class="ln" data-n="522">        <span class="t-k">if</span> (upper - (above - t)) - (value + t) &gt; <span class="t-n">0.0</span>:  <span class="t-c"># A0.8</span></span>
+<span class="ln" data-n="523">            above = _out(above, math.inf)</span>
+<span class="ln" data-n="524">        <span class="t-k">return</span> below <span class="t-k">if</span> below &gt; above <span class="t-k">else</span> above</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Quantity.widened_by</span><span class="code-where">mathematics/core/quantity.py · lines 526–548</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="526" data-last="548"><span class="ln" data-n="526">    <span class="t-k">def</span> <span class="t-f">widened_by</span>(self, bound):</span>
+<span class="ln" data-n="527">        <span class="t-d">"""The same value with each end moved outward by `bound`: how a method declares its own error.</span></span>
+<span class="ln" data-n="528"></span>
+<span class="ln" data-n="529"><span class="t-d">        bound: a quantity of the same dimension, such as Euler's 0.5*|a|*dt**2.</span></span>
+<span class="ln" data-n="530"><span class="t-d">        The ends move by the bound's upper end, since a bound's range may reach below</span></span>
+<span class="ln" data-n="531"><span class="t-d">        zero when forces balance within rounding. One surely below zero is refused (A0.16).</span></span>
+<span class="ln" data-n="532"></span>
+<span class="ln" data-n="533"><span class="t-d">        Proof (A0.8): every exact x in [lower, upper] and every error e in [0, bound.upper]</span></span>
+<span class="ln" data-n="534"><span class="t-d">        have x - e &gt;= lower - bound.upper and x + e &lt;= upper + bound.upper. TwoSum gives</span></span>
+<span class="ln" data-n="535"><span class="t-d">        s + err = lower - bound.upper exactly; s is a lower bound when err &gt;= 0, and the float</span></span>
+<span class="ln" data-n="536"><span class="t-d">        below s otherwise (the error of rounding to nearest is under one step). The upper end</span></span>
+<span class="ln" data-n="537"><span class="t-d">        is the mirror. The nominal value is unchanged, so it stays in the wider range."""</span></span>
+<span class="ln" data-n="538">        _quantity_argument(bound, <span class="t-s">"widened_by"</span>)  <span class="t-c"># A0.10</span></span>
+<span class="ln" data-n="539">        _same_dimension(self, bound, <span class="t-s">"widen"</span>)</span>
+<span class="ln" data-n="540">        <span class="t-k">if</span> bound.upper &lt; <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="541">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"an error bound cannot be negative (A0.16): {bound!r}"</span>)</span>
+<span class="ln" data-n="542">        lower, e_lower = _two_sum(self.lower, -bound.upper)</span>
+<span class="ln" data-n="543">        <span class="t-k">if</span> e_lower &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A0.8: rounded up; one step down holds the exact difference</span></span>
+<span class="ln" data-n="544">            lower = _out(lower, -math.inf)</span>
+<span class="ln" data-n="545">        upper, e_upper = _two_sum(self.upper, bound.upper)</span>
+<span class="ln" data-n="546">        <span class="t-k">if</span> e_upper &gt; <span class="t-n">0.0</span>:  <span class="t-c"># A0.8: rounded down; one step up holds the exact sum</span></span>
+<span class="ln" data-n="547">            upper = _out(upper, math.inf)</span>
+<span class="ln" data-n="548">        <span class="t-k">return</span> _make_from_ends(self.value, self.dimension, lower, upper)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; total.lower, total.upper</span>
 <span class="out">(0.3, 0.30000000000000004)</span></code></pre></div></div>
 
@@ -1381,51 +1381,51 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="agreement">
   <h2><span class="sec">§6</span>Agreement</h2>
   <p>Two quantities agree when their ranges overlap, which is when the range of their difference holds zero. The difference's range holds every exact difference, so two quantities whose exact values are equal always agree. Agreement can be wrong in one direction only: it may find two ranges overlapping where a finer computation would separate them. A phenomenon is validated when its range agrees with the reference's <a class="aid" href="#assumption-A0.9">A0.9</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">agrees</span><span class="code-where">mathematics/core/quantity.py · lines 1203–1209</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1203" data-last="1209"><span class="ln" data-n="1203"><span class="t-k">def</span> <span class="t-f">agrees</span>(a, b):</span>
-<span class="ln" data-n="1204">    <span class="t-d">"""Whether the ranges of a and b overlap, the one test of equality for quantities (A0.9)."""</span></span>
-<span class="ln" data-n="1205">    _quantity_argument(a, <span class="t-s">"agrees"</span>)  <span class="t-c"># A0.10</span></span>
-<span class="ln" data-n="1206">    _quantity_argument(b, <span class="t-s">"agrees"</span>)</span>
-<span class="ln" data-n="1207">    _same_dimension(a, b, <span class="t-s">"compare"</span>)</span>
-<span class="ln" data-n="1208">    difference = a - b</span>
-<span class="ln" data-n="1209">    <span class="t-k">return</span> difference.lower &lt;= <span class="t-n">0.0</span> &lt;= difference.upper</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">agrees</span><span class="code-where">mathematics/core/quantity.py · lines 1217–1223</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1217" data-last="1223"><span class="ln" data-n="1217"><span class="t-k">def</span> <span class="t-f">agrees</span>(a, b):</span>
+<span class="ln" data-n="1218">    <span class="t-d">"""Whether the ranges of a and b overlap, the one test of equality for quantities (A0.9)."""</span></span>
+<span class="ln" data-n="1219">    _quantity_argument(a, <span class="t-s">"agrees"</span>)  <span class="t-c"># A0.10</span></span>
+<span class="ln" data-n="1220">    _quantity_argument(b, <span class="t-s">"agrees"</span>)</span>
+<span class="ln" data-n="1221">    _same_dimension(a, b, <span class="t-s">"compare"</span>)</span>
+<span class="ln" data-n="1222">    difference = a - b</span>
+<span class="ln" data-n="1223">    <span class="t-k">return</span> difference.lower &lt;= <span class="t-n">0.0</span> &lt;= difference.upper</span></code></pre></div></figure>
   <p><code>between(a, b)</code> is a quantity known only to lie somewhere from <var>a</var> to <var>b</var>, their own ranges included: the hull of two ranges, centred, its radius rounded up. A moment bracketed by two steps becomes a quantity this way (§10).</p>
-  <figure class="code"><figcaption><span class="code-name">between</span><span class="code-where">mathematics/core/quantity.py · lines 1212–1226</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1212" data-last="1226"><span class="ln" data-n="1212"><span class="t-k">def</span> <span class="t-f">between</span>(a, b):</span>
-<span class="ln" data-n="1213">    <span class="t-d">"""The range from a to b, either way round, their own ranges included.</span></span>
-<span class="ln" data-n="1214"></span>
-<span class="ln" data-n="1215"><span class="t-d">    It is an event's window: by continuity, the event lies between a moment surely</span></span>
-<span class="ln" data-n="1216"><span class="t-d">    before it and one surely after (A0.21).</span></span>
-<span class="ln" data-n="1217"></span>
-<span class="ln" data-n="1218"><span class="t-d">    Proof (A0.8): a window holding both ranges has the lesser lower end and the greater upper</span></span>
-<span class="ln" data-n="1219"><span class="t-d">    end, neither rounded. The nominal value is the midpoint of the two ends, held to the</span></span>
-<span class="ln" data-n="1220"><span class="t-d">    window (halving is exact except below the normal range, where the clamp holds it)."""</span></span>
-<span class="ln" data-n="1221">    _quantity_argument(a, <span class="t-s">"between"</span>)  <span class="t-c"># A0.10</span></span>
-<span class="ln" data-n="1222">    _quantity_argument(b, <span class="t-s">"between"</span>)</span>
-<span class="ln" data-n="1223">    _same_dimension(a, b, <span class="t-s">"span"</span>)</span>
-<span class="ln" data-n="1224">    low, high = <span class="t-b">min</span>(a.lower, b.lower), <span class="t-b">max</span>(a.upper, b.upper)</span>
-<span class="ln" data-n="1225">    middle = <span class="t-b">min</span>(<span class="t-b">max</span>(<span class="t-n">0.5</span> * low + <span class="t-n">0.5</span> * high, low), high)</span>
-<span class="ln" data-n="1226">    <span class="t-k">return</span> _make_from_ends(middle, a.dimension, low, high)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">between</span><span class="code-where">mathematics/core/quantity.py · lines 1226–1240</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1226" data-last="1240"><span class="ln" data-n="1226"><span class="t-k">def</span> <span class="t-f">between</span>(a, b):</span>
+<span class="ln" data-n="1227">    <span class="t-d">"""The range from a to b, either way round, their own ranges included.</span></span>
+<span class="ln" data-n="1228"></span>
+<span class="ln" data-n="1229"><span class="t-d">    It is an event's window: by continuity, the event lies between a moment surely</span></span>
+<span class="ln" data-n="1230"><span class="t-d">    before it and one surely after (A0.21).</span></span>
+<span class="ln" data-n="1231"></span>
+<span class="ln" data-n="1232"><span class="t-d">    Proof (A0.8): a window holding both ranges has the lesser lower end and the greater upper</span></span>
+<span class="ln" data-n="1233"><span class="t-d">    end, neither rounded. The nominal value is the midpoint of the two ends, held to the</span></span>
+<span class="ln" data-n="1234"><span class="t-d">    window (halving is exact except below the normal range, where the clamp holds it)."""</span></span>
+<span class="ln" data-n="1235">    _quantity_argument(a, <span class="t-s">"between"</span>)  <span class="t-c"># A0.10</span></span>
+<span class="ln" data-n="1236">    _quantity_argument(b, <span class="t-s">"between"</span>)</span>
+<span class="ln" data-n="1237">    _same_dimension(a, b, <span class="t-s">"span"</span>)</span>
+<span class="ln" data-n="1238">    low, high = <span class="t-b">min</span>(a.lower, b.lower), <span class="t-b">max</span>(a.upper, b.upper)</span>
+<span class="ln" data-n="1239">    middle = <span class="t-b">min</span>(<span class="t-b">max</span>(<span class="t-n">0.5</span> * low + <span class="t-n">0.5</span> * high, low), high)</span>
+<span class="ln" data-n="1240">    <span class="t-k">return</span> _make_from_ends(middle, a.dimension, low, high)</span></code></pre></div></figure>
 
   <h3>No ==, no truth value, no change</h3>
   <p><code>==</code> on two quantities raises: equality of floats is the wrong question for numbers with ranges. A quantity has no truth value, so <code>if speed:</code> cannot quietly mean "if the nominal value is not zero". And a quantity never changes once made <a class="aid" href="#assumption-A0.12">A0.12</a>: motion gives a particle new quantities, so a range proven once stays proven, and a copy of a quantity is the quantity itself.</p>
-  <figure class="code"><figcaption><span class="code-name">Quantity.__eq__ to Quantity.__bool__</span><span class="code-where">mathematics/core/quantity.py · lines 888–898</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="888" data-last="898"><span class="ln" data-n="888">    <span class="t-k">def</span> <span class="t-f">__eq__</span>(self, other):  <span class="t-c"># A0.9</span></span>
-<span class="ln" data-n="889">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(</span>
-<span class="ln" data-n="890">            <span class="t-s">"physical quantities are never compared with ==: "</span></span>
-<span class="ln" data-n="891">            <span class="t-s">"use agrees(), which counts their error ranges"</span></span>
-<span class="ln" data-n="892">        )</span>
-<span class="ln" data-n="893"></span>
-<span class="ln" data-n="894">    __ne__ = __eq__</span>
-<span class="ln" data-n="895">    __hash__ = <span class="t-k">None</span></span>
-<span class="ln" data-n="896"></span>
-<span class="ln" data-n="897">    <span class="t-k">def</span> <span class="t-f">__bool__</span>(self):</span>
-<span class="ln" data-n="898">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">"a quantity has no truth value; compare it with another quantity"</span>)</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Quantity.__setattr__ to Quantity.__deepcopy__</span><span class="code-where">mathematics/core/quantity.py · lines 492–499</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="492" data-last="499"><span class="ln" data-n="492">    <span class="t-k">def</span> <span class="t-f">__setattr__</span>(self, name, value):</span>
-<span class="ln" data-n="493">        <span class="t-k">raise</span> <span class="t-b">AttributeError</span>(<span class="t-s">"a Quantity cannot be changed once made"</span>)  <span class="t-c"># A0.12</span></span>
-<span class="ln" data-n="494"></span>
-<span class="ln" data-n="495">    <span class="t-k">def</span> <span class="t-f">__copy__</span>(self):</span>
-<span class="ln" data-n="496">        <span class="t-k">return</span> self  <span class="t-c"># it never changes, so a copy is itself (A0.12)</span></span>
-<span class="ln" data-n="497"></span>
-<span class="ln" data-n="498">    <span class="t-k">def</span> <span class="t-f">__deepcopy__</span>(self, memo):</span>
-<span class="ln" data-n="499">        <span class="t-k">return</span> self</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Quantity.__eq__ to Quantity.__bool__</span><span class="code-where">mathematics/core/quantity.py · lines 902–912</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="902" data-last="912"><span class="ln" data-n="902">    <span class="t-k">def</span> <span class="t-f">__eq__</span>(self, other):  <span class="t-c"># A0.9</span></span>
+<span class="ln" data-n="903">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(</span>
+<span class="ln" data-n="904">            <span class="t-s">"physical quantities are never compared with ==: "</span></span>
+<span class="ln" data-n="905">            <span class="t-s">"use agrees(), which counts their error ranges"</span></span>
+<span class="ln" data-n="906">        )</span>
+<span class="ln" data-n="907"></span>
+<span class="ln" data-n="908">    __ne__ = __eq__</span>
+<span class="ln" data-n="909">    __hash__ = <span class="t-k">None</span></span>
+<span class="ln" data-n="910"></span>
+<span class="ln" data-n="911">    <span class="t-k">def</span> <span class="t-f">__bool__</span>(self):</span>
+<span class="ln" data-n="912">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">"a quantity has no truth value; compare it with another quantity"</span>)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Quantity.__setattr__ to Quantity.__deepcopy__</span><span class="code-where">mathematics/core/quantity.py · lines 490–497</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="490" data-last="497"><span class="ln" data-n="490">    <span class="t-k">def</span> <span class="t-f">__setattr__</span>(self, name, value):</span>
+<span class="ln" data-n="491">        <span class="t-k">raise</span> <span class="t-b">AttributeError</span>(<span class="t-s">"a Quantity cannot be changed once made"</span>)  <span class="t-c"># A0.12</span></span>
+<span class="ln" data-n="492"></span>
+<span class="ln" data-n="493">    <span class="t-k">def</span> <span class="t-f">__copy__</span>(self):</span>
+<span class="ln" data-n="494">        <span class="t-k">return</span> self  <span class="t-c"># it never changes, so a copy is itself (A0.12)</span></span>
+<span class="ln" data-n="495"></span>
+<span class="ln" data-n="496">    <span class="t-k">def</span> <span class="t-f">__deepcopy__</span>(self, memo):</span>
+<span class="ln" data-n="497">        <span class="t-k">return</span> self</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; landing = 2.0203050891044216 * SECOND</span>
 <span class="in">&gt;&gt;&gt; agrees(Quantity(2.0205, SECOND, radius=0.0005), landing)</span>
 <span class="out">True</span>
@@ -1450,91 +1450,91 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
   <h3>Plain numbers are exact</h3>
   <p>A float is the binary64 number it is, exactly, with radius 0. <code>0.1 * SECOND</code> is the binary number nearest a tenth, taken as exact: a little more than 0.1 s.</p>
-  <figure class="code"><figcaption><span class="code-name">_coerce</span><span class="code-where">mathematics/core/quantity.py · lines 1085–1106</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1085" data-last="1106"><span class="ln" data-n="1085"><span class="t-k">def</span> <span class="t-f">_coerce</span>(other):</span>
-<span class="ln" data-n="1086">    <span class="t-d">"""A plain number joins the arithmetic as itself, exact and dimensionless (A0.10)."""</span></span>
-<span class="ln" data-n="1087">    t = <span class="t-b">type</span>(other)</span>
-<span class="ln" data-n="1088">    <span class="t-k">if</span> t <span class="t-k">is</span> Quantity:</span>
-<span class="ln" data-n="1089">        <span class="t-k">return</span> other</span>
-<span class="ln" data-n="1090">    <span class="t-k">if</span> t <span class="t-k">is</span> <span class="t-b">float</span>:</span>
-<span class="ln" data-n="1091">        <span class="t-k">if</span> other - other != <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="1092">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a quantity's value is finite, not {other!r} (A0.2)"</span>)</span>
-<span class="ln" data-n="1093">        q = _new_q(Quantity)</span>
-<span class="ln" data-n="1094">        v = other + <span class="t-n">0.0</span></span>
-<span class="ln" data-n="1095">        _set_val(q, v)</span>
-<span class="ln" data-n="1096">        _set_dim(q, DIMENSIONLESS)</span>
-<span class="ln" data-n="1097">        _set_lo(q, v)</span>
-<span class="ln" data-n="1098">        _set_hi(q, v)</span>
-<span class="ln" data-n="1099">        <span class="t-k">return</span> q</span>
-<span class="ln" data-n="1100">    <span class="t-k">if</span> t <span class="t-k">is</span> <span class="t-b">int</span>:</span>
-<span class="ln" data-n="1101">        <span class="t-k">return</span> Quantity(other)</span>
-<span class="ln" data-n="1102">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(other, Quantity):</span>
+  <figure class="code"><figcaption><span class="code-name">_coerce</span><span class="code-where">mathematics/core/quantity.py · lines 1099–1120</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1099" data-last="1120"><span class="ln" data-n="1099"><span class="t-k">def</span> <span class="t-f">_coerce</span>(other):</span>
+<span class="ln" data-n="1100">    <span class="t-d">"""A plain number joins the arithmetic as itself, exact and dimensionless (A0.10)."""</span></span>
+<span class="ln" data-n="1101">    t = <span class="t-b">type</span>(other)</span>
+<span class="ln" data-n="1102">    <span class="t-k">if</span> t <span class="t-k">is</span> Quantity:</span>
 <span class="ln" data-n="1103">        <span class="t-k">return</span> other</span>
-<span class="ln" data-n="1104">    <span class="t-k">if</span> _is_number(other):</span>
-<span class="ln" data-n="1105">        <span class="t-k">return</span> Quantity(other)</span>
-<span class="ln" data-n="1106">    <span class="t-k">return</span> <span class="t-k">None</span></span></code></pre></div></figure>
+<span class="ln" data-n="1104">    <span class="t-k">if</span> t <span class="t-k">is</span> <span class="t-b">float</span>:</span>
+<span class="ln" data-n="1105">        <span class="t-k">if</span> other - other != <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="1106">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a quantity's value is finite, not {other!r} (A0.2)"</span>)</span>
+<span class="ln" data-n="1107">        q = _new_q(Quantity)</span>
+<span class="ln" data-n="1108">        v = other + <span class="t-n">0.0</span></span>
+<span class="ln" data-n="1109">        _set_val(q, v)</span>
+<span class="ln" data-n="1110">        _set_dim(q, DIMENSIONLESS)</span>
+<span class="ln" data-n="1111">        _set_lo(q, v)</span>
+<span class="ln" data-n="1112">        _set_hi(q, v)</span>
+<span class="ln" data-n="1113">        <span class="t-k">return</span> q</span>
+<span class="ln" data-n="1114">    <span class="t-k">if</span> t <span class="t-k">is</span> <span class="t-b">int</span>:</span>
+<span class="ln" data-n="1115">        <span class="t-k">return</span> Quantity(other)</span>
+<span class="ln" data-n="1116">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(other, Quantity):</span>
+<span class="ln" data-n="1117">        <span class="t-k">return</span> other</span>
+<span class="ln" data-n="1118">    <span class="t-k">if</span> _is_number(other):</span>
+<span class="ln" data-n="1119">        <span class="t-k">return</span> Quantity(other)</span>
+<span class="ln" data-n="1120">    <span class="t-k">return</span> <span class="t-k">None</span></span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; 0.1 * SECOND</span>
 <span class="out">Quantity(0.1, s, radius=0.0)</span></code></pre></div></div>
 
   <h3>decimal(): the decimal as written</h3>
   <p><code>decimal("14.7", unit)</code> stands for 14.7 exactly. The engine parses the text into a whole-number significand and a power of ten, reads the nearest binary64 number, and compares the two exactly as fractions. The gap is zero when binary64 holds the decimal: when the decimal, in lowest terms, has a power of two for its denominator and fits in 53 bits, as 20, 0.5 and −225 do. Otherwise Python's <code>float()</code>, which rounds correctly, is within half an ulp of it, and the radius is <code>_half_ulp</code> of the value: half an ulp, or 2<sup>−1074</sup> for a decimal that binary64 holds only as a subnormal number.</p>
   <p>Before any of that, the parser checks the whole figure: one optional sign, ASCII digits with at most one point, and an optional exponent with a sign and digits of its own. Text that is no decimal figure, such as <code>"1e"</code> or <code>"+-1"</code>, is refused, whatever was written before it <a class="aid" href="#assumption-A0.10">A0.10</a>. §13 shows why that sentence ends as it does.</p>
-  <figure class="code"><figcaption><span class="code-name">decimal</span><span class="code-where">mathematics/core/quantity.py · lines 1232–1247</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1232" data-last="1247"><span class="ln" data-n="1232"><span class="t-k">def</span> <span class="t-f">decimal</span>(text, dimension):</span>
-<span class="ln" data-n="1233">    <span class="t-d">"""The decimal as written, "14.7", taken as exact, in units of `dimension`.</span></span>
-<span class="ln" data-n="1234"></span>
-<span class="ln" data-n="1235"><span class="t-d">    Its radius is the gap to the nearest binary64 value, zero for 20 or 0.5 (A0.10).</span></span>
-<span class="ln" data-n="1236"><span class="t-d">    One decimal gives one quantity however it is written, "-9.8" or "-9.80", so two</span></span>
-<span class="ln" data-n="1237"><span class="t-d">    bodies given it fall at one rate (A0.20)."""</span></span>
-<span class="ln" data-n="1238">    significand, place = _parse_decimal(text)</span>
-<span class="ln" data-n="1239">    <span class="t-k">while</span> significand <span class="t-k">and</span> significand % <span class="t-n">10</span> == <span class="t-n">0</span>:</span>
-<span class="ln" data-n="1240">        significand, place = significand // <span class="t-n">10</span>, place + <span class="t-n">1</span></span>
-<span class="ln" data-n="1241">    key = (significand, place <span class="t-k">if</span> significand <span class="t-k">else</span> <span class="t-n">0</span>, dimension)</span>
-<span class="ln" data-n="1242">    <span class="t-k">if</span> key <span class="t-k">not</span> <span class="t-k">in</span> _DECIMALS:</span>
-<span class="ln" data-n="1243">        value = _finite_float(text)</span>
-<span class="ln" data-n="1244">        <span class="t-k">if</span> significand == <span class="t-n">0</span>:</span>
-<span class="ln" data-n="1245">            value = <span class="t-n">0.0</span>  <span class="t-c"># A0.20: "-0" and "0" denote the real number 0, and +0.0 is exact for it</span></span>
-<span class="ln" data-n="1246">        _DECIMALS[key] = Quantity(value, dimension, _representation_gap(value, significand, place))</span>
-<span class="ln" data-n="1247">    <span class="t-k">return</span> _DECIMALS[key]</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">_parse_decimal</span><span class="code-where">mathematics/core/quantity.py · lines 1305–1327</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1305" data-last="1327"><span class="ln" data-n="1305"><span class="t-k">def</span> <span class="t-f">_parse_decimal</span>(text):</span>
-<span class="ln" data-n="1306">    <span class="t-d">"""(significand, place) of a decimal figure: "-2.25e2" gives (-225, 0).</span></span>
-<span class="ln" data-n="1307"></span>
-<span class="ln" data-n="1308"><span class="t-d">    place: the power of ten of the last digit.</span></span>
-<span class="ln" data-n="1309"><span class="t-d">    Text that is no decimal figure, "1e" or "+-1", is refused, even where its</span></span>
-<span class="ln" data-n="1310"><span class="t-d">    number was seen before (A0.10)."""</span></span>
-<span class="ln" data-n="1311">    mantissa, marker, exponent = text.strip().lower().partition(<span class="t-s">"e"</span>)</span>
-<span class="ln" data-n="1312">    sign = -<span class="t-n">1</span> <span class="t-k">if</span> mantissa[:<span class="t-n">1</span>] == <span class="t-s">"-"</span> <span class="t-k">else</span> <span class="t-n">1</span></span>
-<span class="ln" data-n="1313">    <span class="t-k">if</span> mantissa[:<span class="t-n">1</span>] <span class="t-k">in</span> (<span class="t-s">"+"</span>, <span class="t-s">"-"</span>):</span>
-<span class="ln" data-n="1314">        mantissa = mantissa[<span class="t-n">1</span>:]</span>
-<span class="ln" data-n="1315">    whole, _, decimals = mantissa.partition(<span class="t-s">"."</span>)</span>
-<span class="ln" data-n="1316">    <span class="t-k">if</span> exponent[:<span class="t-n">1</span>] <span class="t-k">in</span> (<span class="t-s">"+"</span>, <span class="t-s">"-"</span>):</span>
-<span class="ln" data-n="1317">        exponent_digits = exponent[<span class="t-n">1</span>:]</span>
-<span class="ln" data-n="1318">    <span class="t-k">else</span>:</span>
-<span class="ln" data-n="1319">        exponent_digits = exponent</span>
-<span class="ln" data-n="1320">    <span class="t-k">if</span> <span class="t-k">not</span> (</span>
-<span class="ln" data-n="1321">        _is_digits(whole, empty_allowed=<span class="t-k">True</span>)</span>
-<span class="ln" data-n="1322">        <span class="t-k">and</span> _is_digits(decimals, empty_allowed=<span class="t-k">True</span>)</span>
-<span class="ln" data-n="1323">        <span class="t-k">and</span> (whole <span class="t-k">or</span> decimals)</span>
-<span class="ln" data-n="1324">        <span class="t-k">and</span> (<span class="t-k">not</span> marker <span class="t-k">or</span> _is_digits(exponent_digits))</span>
-<span class="ln" data-n="1325">    ):</span>
-<span class="ln" data-n="1326">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"{text!r} is not a decimal figure"</span>)</span>
-<span class="ln" data-n="1327">    <span class="t-k">return</span> sign * <span class="t-b">int</span>(whole + decimals), (<span class="t-b">int</span>(exponent) <span class="t-k">if</span> marker <span class="t-k">else</span> <span class="t-n">0</span>) - <span class="t-b">len</span>(decimals)</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">_representation_gap</span><span class="code-where">mathematics/core/quantity.py · lines 1330–1347</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1330" data-last="1347"><span class="ln" data-n="1330"><span class="t-k">def</span> <span class="t-f">_representation_gap</span>(value, significand, place):</span>
-<span class="ln" data-n="1331">    <span class="t-d">"""The gap between binary64 `value` and the decimal significand * 10**place.</span></span>
-<span class="ln" data-n="1332"></span>
-<span class="ln" data-n="1333"><span class="t-d">    It is 0 where the two are equal, else half an ulp, the bound for a correctly rounded parse.</span></span>
-<span class="ln" data-n="1334"></span>
-<span class="ln" data-n="1335"><span class="t-d">    Proof (A0.10): a nonzero decimal s * 10^p is a nonzero real, and binary 0 equals it only when</span></span>
-<span class="ln" data-n="1336"><span class="t-d">    s = 0. Python's float() rounds correctly, so a parse to 0.0 proves |s * 10^p| &lt;= 2^-1075,</span></span>
-<span class="ln" data-n="1337"><span class="t-d">    and the gap is at most 2^-1074, which is _half_ulp(0.0); no power of ten is computed, so a</span></span>
-<span class="ln" data-n="1338"><span class="t-d">    decimal such as 1e-999999999 costs nothing. A zero significand is the real 0 at any place, and</span></span>
-<span class="ln" data-n="1339"><span class="t-d">    binary 0 holds it exactly, so "0e-999999999" costs nothing either (review of F8)."""</span></span>
-<span class="ln" data-n="1340">    <span class="t-k">if</span> value == <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="1341">        <span class="t-k">return</span> <span class="t-n">0.0</span> <span class="t-k">if</span> significand == <span class="t-n">0</span> <span class="t-k">else</span> _half_ulp(<span class="t-n">0.0</span>)  <span class="t-c"># A0.10</span></span>
-<span class="ln" data-n="1342">    numerator, denominator = value.as_integer_ratio()</span>
-<span class="ln" data-n="1343">    <span class="t-k">if</span> place &gt;= <span class="t-n">0</span>:</span>
-<span class="ln" data-n="1344">        exact = denominator == <span class="t-n">1</span> <span class="t-k">and</span> numerator == significand * <span class="t-n">10</span>**place</span>
-<span class="ln" data-n="1345">    <span class="t-k">else</span>:</span>
-<span class="ln" data-n="1346">        exact = numerator * <span class="t-n">10</span>**-place == significand * denominator</span>
-<span class="ln" data-n="1347">    <span class="t-k">return</span> <span class="t-n">0.0</span> <span class="t-k">if</span> exact <span class="t-k">else</span> _half_ulp(value)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">decimal</span><span class="code-where">mathematics/core/quantity.py · lines 1246–1261</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1246" data-last="1261"><span class="ln" data-n="1246"><span class="t-k">def</span> <span class="t-f">decimal</span>(text, dimension):</span>
+<span class="ln" data-n="1247">    <span class="t-d">"""The decimal as written, "14.7", taken as exact, in units of `dimension`.</span></span>
+<span class="ln" data-n="1248"></span>
+<span class="ln" data-n="1249"><span class="t-d">    Its radius is the gap to the nearest binary64 value, zero for 20 or 0.5 (A0.10).</span></span>
+<span class="ln" data-n="1250"><span class="t-d">    One decimal gives one quantity however it is written, "-9.8" or "-9.80", so two</span></span>
+<span class="ln" data-n="1251"><span class="t-d">    bodies given it fall at one rate (A0.20)."""</span></span>
+<span class="ln" data-n="1252">    significand, place = _parse_decimal(text)</span>
+<span class="ln" data-n="1253">    <span class="t-k">while</span> significand <span class="t-k">and</span> significand % <span class="t-n">10</span> == <span class="t-n">0</span>:</span>
+<span class="ln" data-n="1254">        significand, place = significand // <span class="t-n">10</span>, place + <span class="t-n">1</span></span>
+<span class="ln" data-n="1255">    key = (significand, place <span class="t-k">if</span> significand <span class="t-k">else</span> <span class="t-n">0</span>, dimension)</span>
+<span class="ln" data-n="1256">    <span class="t-k">if</span> key <span class="t-k">not</span> <span class="t-k">in</span> _DECIMALS:</span>
+<span class="ln" data-n="1257">        value = _finite_float(text)</span>
+<span class="ln" data-n="1258">        <span class="t-k">if</span> significand == <span class="t-n">0</span>:</span>
+<span class="ln" data-n="1259">            value = <span class="t-n">0.0</span>  <span class="t-c"># A0.20: "-0" and "0" denote the real number 0, and +0.0 is exact for it</span></span>
+<span class="ln" data-n="1260">        _DECIMALS[key] = Quantity(value, dimension, _representation_gap(value, significand, place))</span>
+<span class="ln" data-n="1261">    <span class="t-k">return</span> _DECIMALS[key]</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_parse_decimal</span><span class="code-where">mathematics/core/quantity.py · lines 1319–1341</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1319" data-last="1341"><span class="ln" data-n="1319"><span class="t-k">def</span> <span class="t-f">_parse_decimal</span>(text):</span>
+<span class="ln" data-n="1320">    <span class="t-d">"""(significand, place) of a decimal figure: "-2.25e2" gives (-225, 0).</span></span>
+<span class="ln" data-n="1321"></span>
+<span class="ln" data-n="1322"><span class="t-d">    place: the power of ten of the last digit.</span></span>
+<span class="ln" data-n="1323"><span class="t-d">    Text that is no decimal figure, "1e" or "+-1", is refused, even where its</span></span>
+<span class="ln" data-n="1324"><span class="t-d">    number was seen before (A0.10)."""</span></span>
+<span class="ln" data-n="1325">    mantissa, marker, exponent = text.strip().lower().partition(<span class="t-s">"e"</span>)</span>
+<span class="ln" data-n="1326">    sign = -<span class="t-n">1</span> <span class="t-k">if</span> mantissa[:<span class="t-n">1</span>] == <span class="t-s">"-"</span> <span class="t-k">else</span> <span class="t-n">1</span></span>
+<span class="ln" data-n="1327">    <span class="t-k">if</span> mantissa[:<span class="t-n">1</span>] <span class="t-k">in</span> (<span class="t-s">"+"</span>, <span class="t-s">"-"</span>):</span>
+<span class="ln" data-n="1328">        mantissa = mantissa[<span class="t-n">1</span>:]</span>
+<span class="ln" data-n="1329">    whole, _, decimals = mantissa.partition(<span class="t-s">"."</span>)</span>
+<span class="ln" data-n="1330">    <span class="t-k">if</span> exponent[:<span class="t-n">1</span>] <span class="t-k">in</span> (<span class="t-s">"+"</span>, <span class="t-s">"-"</span>):</span>
+<span class="ln" data-n="1331">        exponent_digits = exponent[<span class="t-n">1</span>:]</span>
+<span class="ln" data-n="1332">    <span class="t-k">else</span>:</span>
+<span class="ln" data-n="1333">        exponent_digits = exponent</span>
+<span class="ln" data-n="1334">    <span class="t-k">if</span> <span class="t-k">not</span> (</span>
+<span class="ln" data-n="1335">        _is_digits(whole, empty_allowed=<span class="t-k">True</span>)</span>
+<span class="ln" data-n="1336">        <span class="t-k">and</span> _is_digits(decimals, empty_allowed=<span class="t-k">True</span>)</span>
+<span class="ln" data-n="1337">        <span class="t-k">and</span> (whole <span class="t-k">or</span> decimals)</span>
+<span class="ln" data-n="1338">        <span class="t-k">and</span> (<span class="t-k">not</span> marker <span class="t-k">or</span> _is_digits(exponent_digits))</span>
+<span class="ln" data-n="1339">    ):</span>
+<span class="ln" data-n="1340">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"{text!r} is not a decimal figure"</span>)</span>
+<span class="ln" data-n="1341">    <span class="t-k">return</span> sign * <span class="t-b">int</span>(whole + decimals), (<span class="t-b">int</span>(exponent) <span class="t-k">if</span> marker <span class="t-k">else</span> <span class="t-n">0</span>) - <span class="t-b">len</span>(decimals)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_representation_gap</span><span class="code-where">mathematics/core/quantity.py · lines 1344–1361</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1344" data-last="1361"><span class="ln" data-n="1344"><span class="t-k">def</span> <span class="t-f">_representation_gap</span>(value, significand, place):</span>
+<span class="ln" data-n="1345">    <span class="t-d">"""The gap between binary64 `value` and the decimal significand * 10**place.</span></span>
+<span class="ln" data-n="1346"></span>
+<span class="ln" data-n="1347"><span class="t-d">    It is 0 where the two are equal, else half an ulp, the bound for a correctly rounded parse.</span></span>
+<span class="ln" data-n="1348"></span>
+<span class="ln" data-n="1349"><span class="t-d">    Proof (A0.10): a nonzero decimal s * 10^p is a nonzero real, and binary 0 equals it only when</span></span>
+<span class="ln" data-n="1350"><span class="t-d">    s = 0. Python's float() rounds correctly, so a parse to 0.0 proves |s * 10^p| &lt;= 2^-1075,</span></span>
+<span class="ln" data-n="1351"><span class="t-d">    and the gap is at most 2^-1074, which is _half_ulp(0.0); no power of ten is computed, so a</span></span>
+<span class="ln" data-n="1352"><span class="t-d">    decimal such as 1e-999999999 costs nothing. A zero significand is the real 0 at any place, and</span></span>
+<span class="ln" data-n="1353"><span class="t-d">    binary 0 holds it exactly, so "0e-999999999" costs nothing either (review of F8)."""</span></span>
+<span class="ln" data-n="1354">    <span class="t-k">if</span> value == <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="1355">        <span class="t-k">return</span> <span class="t-n">0.0</span> <span class="t-k">if</span> significand == <span class="t-n">0</span> <span class="t-k">else</span> _half_ulp(<span class="t-n">0.0</span>)  <span class="t-c"># A0.10</span></span>
+<span class="ln" data-n="1356">    numerator, denominator = value.as_integer_ratio()</span>
+<span class="ln" data-n="1357">    <span class="t-k">if</span> place &gt;= <span class="t-n">0</span>:</span>
+<span class="ln" data-n="1358">        exact = denominator == <span class="t-n">1</span> <span class="t-k">and</span> numerator == significand * <span class="t-n">10</span>**place</span>
+<span class="ln" data-n="1359">    <span class="t-k">else</span>:</span>
+<span class="ln" data-n="1360">        exact = numerator * <span class="t-n">10</span>**-place == significand * denominator</span>
+<span class="ln" data-n="1361">    <span class="t-k">return</span> <span class="t-n">0.0</span> <span class="t-k">if</span> exact <span class="t-k">else</span> _half_ulp(value)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; decimal("20", METRE), decimal("0.5", SECOND), decimal("-2.25e2", METRE)</span>
 <span class="out">(Quantity(20.0, m, radius=0.0), Quantity(0.5, s, radius=0.0), Quantity(-225.0, m, radius=0.0))</span>
 <span class="in">&gt;&gt;&gt; decimal("14.7", METRE_PER_SECOND)</span>
@@ -1544,19 +1544,19 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
   <h3>quoted(): a measured figure</h3>
   <p><code>quoted("2.02", SECOND)</code> is a figure as a measurement is written: it stands for everything that rounds to 2.02, half a unit of its last digit either way, from 2.015 s to 2.025 s. The half unit, 0.5 × 10<sup>place</sup>, is moved one step up, and the decimal's own gap is added.</p>
-  <figure class="code"><figcaption><span class="code-name">quoted</span><span class="code-where">mathematics/core/quantity.py · lines 1250–1262</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1250" data-last="1262"><span class="ln" data-n="1250"><span class="t-k">def</span> <span class="t-f">quoted</span>(text, dimension):</span>
-<span class="ln" data-n="1251">    <span class="t-d">"""A measured figure as written, "2.02", standing for 2.015 to 2.025 (A0.10).</span></span>
-<span class="ln" data-n="1252"></span>
-<span class="ln" data-n="1253"><span class="t-d">    Its range holds every value within half a unit of its last digit, in units of `dimension`.</span></span>
-<span class="ln" data-n="1254"><span class="t-d">    """</span></span>
-<span class="ln" data-n="1255">    significand, place = _parse_decimal(text)</span>
-<span class="ln" data-n="1256">    value = _finite_float(text)</span>
-<span class="ln" data-n="1257">    <span class="t-k">if</span> significand == <span class="t-n">0</span>:</span>
-<span class="ln" data-n="1258">        value = <span class="t-n">0.0</span>  <span class="t-c"># A0.20: the real number 0 has one binary64 value, +0.0</span></span>
-<span class="ln" data-n="1259">    half_unit = _out(<span class="t-n">0.5</span> * _power_of_ten(place), math.inf)</span>
-<span class="ln" data-n="1260">    <span class="t-k">return</span> Quantity(</span>
-<span class="ln" data-n="1261">        value, dimension, _up(half_unit + _representation_gap(value, significand, place))</span>
-<span class="ln" data-n="1262">    )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">quoted</span><span class="code-where">mathematics/core/quantity.py · lines 1264–1276</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1264" data-last="1276"><span class="ln" data-n="1264"><span class="t-k">def</span> <span class="t-f">quoted</span>(text, dimension):</span>
+<span class="ln" data-n="1265">    <span class="t-d">"""A measured figure as written, "2.02", standing for 2.015 to 2.025 (A0.10).</span></span>
+<span class="ln" data-n="1266"></span>
+<span class="ln" data-n="1267"><span class="t-d">    Its range holds every value within half a unit of its last digit, in units of `dimension`.</span></span>
+<span class="ln" data-n="1268"><span class="t-d">    """</span></span>
+<span class="ln" data-n="1269">    significand, place = _parse_decimal(text)</span>
+<span class="ln" data-n="1270">    value = _finite_float(text)</span>
+<span class="ln" data-n="1271">    <span class="t-k">if</span> significand == <span class="t-n">0</span>:</span>
+<span class="ln" data-n="1272">        value = <span class="t-n">0.0</span>  <span class="t-c"># A0.20: the real number 0 has one binary64 value, +0.0</span></span>
+<span class="ln" data-n="1273">    half_unit = _out(<span class="t-n">0.5</span> * _power_of_ten(place), math.inf)</span>
+<span class="ln" data-n="1274">    <span class="t-k">return</span> Quantity(</span>
+<span class="ln" data-n="1275">        value, dimension, _up(half_unit + _representation_gap(value, significand, place))</span>
+<span class="ln" data-n="1276">    )</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; figure = quoted("2.02", SECOND)</span>
 <span class="in">&gt;&gt;&gt; figure</span>
 <span class="out">Quantity(2.02, s, radius=0.0050000000000003375)</span>
@@ -1566,7 +1566,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h3>One number is one number</h3>
   <p><a class="aid" href="#assumption-A0.20">A0.20</a> A quantity less itself is exactly zero however wide its range, and a decimal written twice is one quantity: two bodies at -9.8 m/s^2 share one acceleration. Long text: docs/notes/tier_notes/tier0.md, A0.20.</p>
   <p>Interval arithmetic has a known weakness, the dependency problem: it treats every appearance of a number as independent of the others. <var>x</var> − <var>x</var>, for <var>x</var> anywhere in 1 ± 0.1, comes out anywhere in 0 ± 0.2, because as far as the arithmetic knows the two <var>x</var>s could be different numbers in the range. The engine fixes the case that matters most. A quantity less itself is exactly zero (the first lines of <code>__sub__</code>, in §5), and <code>decimal()</code> keeps one quantity per decimal, so two bodies given −9.8 m/s² hold the same object.</p>
-  <figure class="code"><figcaption><span class="code-name">_DECIMALS</span><span class="code-where">mathematics/core/quantity.py · line 1229</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1229" data-last="1229"><span class="ln" data-n="1229">_DECIMALS = {}  <span class="t-c"># (significand, place, dimension) -&gt; the one quantity for that decimal</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_DECIMALS</span><span class="code-where">mathematics/core/quantity.py · line 1243</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1243" data-last="1243"><span class="ln" data-n="1243">_DECIMALS = {}  <span class="t-c"># (significand, place, dimension) -&gt; the one quantity for that decimal</span></span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; fall = decimal("-9.8", METRE_PER_SECOND_SQUARED)</span>
 <span class="in">&gt;&gt;&gt; fall - fall</span>
 <span class="out">Quantity(0.0, m/s^2, radius=0.0)</span>

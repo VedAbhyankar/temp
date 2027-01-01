@@ -1,0 +1,31 @@
+scene "Coupled Masses 5"
+  no_evidence "two-body coupled normal modes"
+
+tier 10
+axes 2
+step 0.01 s
+let mass0 = 3.21 kg
+let k_wall = 13.47 N/m
+let k_cpl = 4.97 N/m
+stop at 1.2 s
+
+coordinate q1
+  start 2.1 m
+  rate 0 m/s
+
+coordinate q2
+  start 0 m
+  rate 0 m/s
+
+body A
+  mass mass0
+  place = (q1, 0 m)
+
+body B
+  mass mass0
+  place = (q2 + 1 m, 0 m)
+
+potential springs = 0.5 * k_wall * (q1^2 + q2^2) + 0.5 * k_cpl * (q2 - q1)^2
+
+ask x1 = A.x
+ask x2 = B.x

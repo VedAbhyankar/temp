@@ -648,21 +648,21 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§7</span>The moment of contact, bracketed</h2>
   <p>A scene looks for contacts after each step: every pair of bodies with a radius that touch while closing collides there and then, by the closed form, pair after pair. Each body's calculator starts a new stretch from its new velocity <a class="aid" href="correctness.html#assumption-A4.9">A4.9</a>. The true moment of first contact lies somewhere within the step that found them touching, and the engine does not search inside the step for it; that is Tier 7's.</p>
   <p>It can be bracketed all the same. Motion is continuous, and by the intermediate value theorem a body surely short of a place at one moment and surely past it at a later one reached it in between. The moment lies in the span of the two, their own ranges included <a class="aid" href="correctness.html#assumption-A0.21">A0.21</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">between</span><span class="code-where">mathematics/core/quantity.py · lines 1212–1226</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1212" data-last="1226"><span class="ln" data-n="1212"><span class="t-k">def</span> <span class="t-f">between</span>(a, b):</span>
-<span class="ln" data-n="1213">    <span class="t-d">"""The range from a to b, either way round, their own ranges included.</span></span>
-<span class="ln" data-n="1214"></span>
-<span class="ln" data-n="1215"><span class="t-d">    It is an event's window: by continuity, the event lies between a moment surely</span></span>
-<span class="ln" data-n="1216"><span class="t-d">    before it and one surely after (A0.21).</span></span>
-<span class="ln" data-n="1217"></span>
-<span class="ln" data-n="1218"><span class="t-d">    Proof (A0.8): a window holding both ranges has the lesser lower end and the greater upper</span></span>
-<span class="ln" data-n="1219"><span class="t-d">    end, neither rounded. The nominal value is the midpoint of the two ends, held to the</span></span>
-<span class="ln" data-n="1220"><span class="t-d">    window (halving is exact except below the normal range, where the clamp holds it)."""</span></span>
-<span class="ln" data-n="1221">    _quantity_argument(a, <span class="t-s">"between"</span>)  <span class="t-c"># A0.10</span></span>
-<span class="ln" data-n="1222">    _quantity_argument(b, <span class="t-s">"between"</span>)</span>
-<span class="ln" data-n="1223">    _same_dimension(a, b, <span class="t-s">"span"</span>)</span>
-<span class="ln" data-n="1224">    low, high = <span class="t-b">min</span>(a.lower, b.lower), <span class="t-b">max</span>(a.upper, b.upper)</span>
-<span class="ln" data-n="1225">    middle = <span class="t-b">min</span>(<span class="t-b">max</span>(<span class="t-n">0.5</span> * low + <span class="t-n">0.5</span> * high, low), high)</span>
-<span class="ln" data-n="1226">    <span class="t-k">return</span> _make_from_ends(middle, a.dimension, low, high)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">between</span><span class="code-where">mathematics/core/quantity.py · lines 1226–1240</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/core/quantity.py" data-first="1226" data-last="1240"><span class="ln" data-n="1226"><span class="t-k">def</span> <span class="t-f">between</span>(a, b):</span>
+<span class="ln" data-n="1227">    <span class="t-d">"""The range from a to b, either way round, their own ranges included.</span></span>
+<span class="ln" data-n="1228"></span>
+<span class="ln" data-n="1229"><span class="t-d">    It is an event's window: by continuity, the event lies between a moment surely</span></span>
+<span class="ln" data-n="1230"><span class="t-d">    before it and one surely after (A0.21).</span></span>
+<span class="ln" data-n="1231"></span>
+<span class="ln" data-n="1232"><span class="t-d">    Proof (A0.8): a window holding both ranges has the lesser lower end and the greater upper</span></span>
+<span class="ln" data-n="1233"><span class="t-d">    end, neither rounded. The nominal value is the midpoint of the two ends, held to the</span></span>
+<span class="ln" data-n="1234"><span class="t-d">    window (halving is exact except below the normal range, where the clamp holds it)."""</span></span>
+<span class="ln" data-n="1235">    _quantity_argument(a, <span class="t-s">"between"</span>)  <span class="t-c"># A0.10</span></span>
+<span class="ln" data-n="1236">    _quantity_argument(b, <span class="t-s">"between"</span>)</span>
+<span class="ln" data-n="1237">    _same_dimension(a, b, <span class="t-s">"span"</span>)</span>
+<span class="ln" data-n="1238">    low, high = <span class="t-b">min</span>(a.lower, b.lower), <span class="t-b">max</span>(a.upper, b.upper)</span>
+<span class="ln" data-n="1239">    middle = <span class="t-b">min</span>(<span class="t-b">max</span>(<span class="t-n">0.5</span> * low + <span class="t-n">0.5</span> * high, low), high)</span>
+<span class="ln" data-n="1240">    <span class="t-k">return</span> _make_from_ends(middle, a.dimension, low, high)</span></code></pre></div></figure>
   <p>The stop shot: the object ball sits 0.5 m away, so the balls first touch when the cue ball's centre is 57 mm short of it, at 0.443 m, which at 2 m/s is 0.2215 s. The cue ball stops there, so a watch on it reaching 0.44 m, 1.5 ms before the touch, asks the scene when it passes a place on the way, and the scene proves a window for it <a class="aid" href="correctness.html#assumption-A0.28">A0.28</a>:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from simulation.scene import Scene</span>
 <span class="in">&gt;&gt;&gt; shot = Scene(step_size=decimal("0.0001", SECOND), axes=2)</span>

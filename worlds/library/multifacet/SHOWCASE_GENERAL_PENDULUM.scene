@@ -1,0 +1,23 @@
+scene "Pendulum 2"
+  no_evidence "synthetic parametric rod pendulum"
+
+tier 10
+axes 2
+step 0.005 s
+let len0 = 1.99 m
+let mass0 = 3.28 kg
+let grav_g = 9.80665 m/s^2
+stop at 1.2 s
+
+coordinate theta
+  start 0.43 rad
+  rate 0 rad/s
+
+body Bob
+  mass mass0
+  place = (len0 * sin(theta), 0 m - len0 * cos(theta))
+
+potential grav = mass0 * grav_g * Bob.y
+
+ask final_x = Bob.x
+ask final_y = Bob.y

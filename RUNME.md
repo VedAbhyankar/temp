@@ -7,8 +7,11 @@ Exact copy-paste commands for every interface, solver workflow, mesh export, cin
 ```bash
 pip install -e .                        # pure stdlib core + `world` and `physics-mcp` CLIs
 pip install -e ".[viz,dev]"             # add PySide6, pytest, black
-python3 -m pip wheel --no-deps --no-build-isolation -w dist/ .
-# Produces zero-dependency dist/physics_engine-0.2.0-py3-none-any.whl (6.6 MB)
+python3 tools/build_wheel.py
+# Produces self-contained dist/physics_engine-0.2.0-py3-none-any.whl (8.4 MB, +1,197 bundled assets)
+python3 -m simulation.api.scenec worlds/general/canonical/ROD_PENDULUM.scene --bundle-pyz dist/physics_engine_showcase.pyz
+python3 -m simulation.api.scenec worlds/general/canonical/ROD_PENDULUM.scene --emit-lib dist/cpp_sdk_demo --name rod_pendulum
+python3 -m simulation.api.scenec worlds/general/canonical/ROD_PENDULUM.scene --emit-fmu dist/RodPendulum_v3.fmu --fmi-version 3 --name RodPendulum3
 ```
 
 ## 2. Core `.scene` CLI (`world`)
@@ -30,6 +33,9 @@ world export-conditioning worlds/films/KARMAN_AIRFOIL_VORTEX_STREET.scene --out 
 world materials --category metal
 world benchmark --vv20
 world fmu worlds/general/ROD_PENDULUM.scene --out out/rod_fmu --name RodPendulum
+world export-artifact worlds/general/canonical/ROD_PENDULUM.scene --format vtu-binary -o out/mesh.vtu
+world export-artifact worlds/general/canonical/ROD_PENDULUM.scene --format xdmf -o out/field.xdmf
+world export-artifact worlds/general/canonical/ROD_PENDULUM.scene --format gmsh-binary -o out/mesh.msh
 ```
 
 ## 3. Deformable Meshes (`mesh_world`), OpenMP C99 & OpenUSD

@@ -1,0 +1,22 @@
+scene "Anharmonic 3"
+  no_evidence "general anharmonic first-principles potential"
+
+tier 10
+axes 2
+step 0.005 s
+let mass0 = 4.4 kg
+let k_stiff = 15.38 N/m
+let eps_q = 0.373 N/m^3
+stop at 1.2 s
+
+coordinate q
+  start 0.56 m
+  rate 0 m/s
+
+body Probe
+  mass mass0
+  place = (q, 0 m)
+
+potential quartic = 0.5 * k_stiff * q^2 + 0.25 * eps_q * q^4
+
+ask final_x = Probe.x

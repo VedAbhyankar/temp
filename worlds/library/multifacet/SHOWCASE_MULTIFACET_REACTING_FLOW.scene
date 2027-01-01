@@ -1,0 +1,40 @@
+scene "MF Reacting Flow 5"
+  description "Simulate a dual compressible reacting_flow combining a 1D Sod tube and 2D blast chamber (gamma=1.523, q_heat=5.42). Ask for detonation_peak_p, blast_peak_p, and blast_burn."
+  view plane
+  no_evidence "dual reacting compressible flow benchmark"
+
+tier 10
+axes 2
+step 0.15 s
+stop at 0.6 s
+
+reacting_flow Primary
+  mode sod
+  nx 60
+  length 1.5
+  gamma 1.523
+  p0 1.2
+  rho0 1.15
+  q_heat 5.42
+  pre_exp 140
+  act_energy 9.5
+  t_ign 1.3
+  cfl 0.35
+
+reacting_flow Blast2D
+  mode blast2d
+  nx 14
+  ny 14
+  length 2
+  gamma 1.523
+  p0 1.2
+  rho0 1.15
+  q_heat 2.71
+  pre_exp 70
+  act_energy 7
+  t_ign 1.3
+  cfl 0.35
+
+ask detonation_peak_p = Primary.peak_pressure
+ask blast_peak_p = Blast2D.peak_pressure
+ask blast_burn = Blast2D.burn_fraction

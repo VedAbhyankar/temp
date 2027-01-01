@@ -27,4 +27,8 @@ Snapshot date: 2026-12-30 (Release `v0.2.0` Commercial Launch Candidate). Govern
 | 6-shard fast suite (`tools/test.sh --fast 6`) | 10,971 passed, 0 collection errors (core/infra/path/C99-removal stale failures fixed & verified; legacy preset-explainer/Qt-panel tests remain noted) |
 | Standalone `.scene` worlds (`judge_scenes.py`) | 1,079 worlds, 0 errors (931 PASS, 22 PASS_STATIC, 9 INTENTIONAL_WRAP, 117 SLOW at 15s cap) |
 | Rendered MP4 videos | 35 MP4s total (32 `.scene` unified bundles + 3 script films); 2 new 1080p60 HDR flagships visually verified |
-| Pure-Python wheel (`dist/`) | `physics_engine-0.2.0-py3-none-any.whl` (6.84 MB) |
+| Pure-Python wheel (`dist/`) | `physics_engine-0.2.0-py3-none-any.whl` (`8.4 MB`, `+1,197` bundled `worlds/`, `web/workbench/index.html`, and `viz/` files); see `docs/project/DELIVERABLES.md` |
+| Standalone `.pyz`, C++17 SDK, FMI 2/3 | `dist/physics_engine_showcase.pyz` (`6.8 MB`), `dist/cpp_sdk_demo/` (`librod_pendulum.a/.dylib`), `dist/RodPendulum_v2.fmu` (`23 KB`), `dist/RodPendulum_v3.fmu` (`25 KB`) |
+| Live 8-vertical peer benchmarks | `artifacts/benchmarks/peer_suite_live.json` -> `docs/project/COMMERCIAL_BENCHMARKS.md` and `docs/site/benchmarks.html` (all 8 verticals pass live including Docker `dolfinx`, Docker `OpenFOAM`, and Apple Metal 3D GPU) |
+| Corpus v4 & showcases | `artifacts/training_corpus_v4/` (`744` rows: `544` verified worlds + `200` repair pairs across `18` families); `5/5` multi-facet showcases with `phase.svg` + `film.mp4` |
+| Live `scene-coder-7b` v3 vs v4 eval | Non-leaking (`exclude_self=True`, `n=20` stratified `benchmark_v4.jsonl`): `repair@2` `0.60 -> 0.75` (`+15 pp`), `regular_tier` repair `1/8 -> 5/8`, `compile@1`/`run@1` `0.60 -> 0.60`, latency `37.82 s -> 29.60 s`; `ask_model.py` prefers `scene-coder-7b-v4-hf` |

@@ -382,7 +382,7 @@ def _prepare_b3_sparse_amg() -> _PreparedBench:
 
 
 def _prepare_b4_path_tracer_c99() -> _PreparedBench:
-    from viz.film.path_tracer import Material, PathTracerScene, render_path_traced_c99
+    from viz.film.path_tracer import Material, PathTracerScene, _detect_omp_flags, emit_path_tracer_c99, write_png
 
     tmp = tempfile.TemporaryDirectory(prefix="pe_pub_b4_")
     td = Path(tmp.name)
@@ -404,20 +404,39 @@ def _prepare_b4_path_tracer_c99() -> _PreparedBench:
     scene.add_mesh(bverts, btris, flange_m, smooth_normals=True, crease_angle_deg=35.0)
     scene.add_sphere((0.95, 0.5, 0.1), 0.5, ball_m, stacks=12, slices=20)
     scene.build_bvh()
+    code = emit_path_tracer_c99(scene, 160, 120, samples_per_pixel=8, max_depth=4, openmp=True, seed=7)
+    src_c = td / "pt.c"
+    exe = td / "pt"
+    raw_out = td / "frame.rgb"
+    src_c.write_text(code, encoding="utf-8")
+    cmd = ["clang", "-O3", "-std=c99", "-Wall", "-Wextra"]
+    omp_flags = _detect_omp_flags("clang")
+    if omp_flags is not None:
+        cmd.extend(omp_flags)
+    cmd.extend([str(src_c), "-lm", "-o", str(exe)])
+    tc0 = time.perf_counter()
+    comp = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    compile_s = time.perf_counter() - tc0
+    if comp.returncode != 0:
+        raise RuntimeError(f"path tracer C99 compile failed: {comp.stderr}")
     setup_s = time.perf_counter() - t0
     out_png = td / "render.png"
 
     def run_once() -> tuple[float, dict[str, Any]]:
         t1 = time.perf_counter()
-        res = render_path_traced_c99(
-            scene, out_png, width=160, height=120, samples_per_pixel=8, max_depth=4, seed=7
-        )
-        wall = time.perf_counter() - t1
+        run_proc = subprocess.run([str(exe), "--out", str(raw_out)], capture_output=True, text=True, check=False)
+        render_s = time.perf_counter() - t1
+        if run_proc.returncode != 0:
+            raise RuntimeError(f"path tracer C99 run failed: {run_proc.stderr}")
+        rgb = raw_out.read_bytes()
+        write_png(out_png, 160, 120, rgb)
+        mean_luma = (sum(rgb[0::3]) * 0.2126 + sum(rgb[1::3]) * 0.7152 + sum(rgb[2::3]) * 0.0722) / (160 * 120)
         hdr_ok = out_png.is_file() and out_png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
-        return wall, {
-            "render_s": float(res["render_s"]),
-            "mean_luma": float(res["mean_luma"]),
-            "warnings": str(res["warnings"]),
+        return render_s, {
+            "render_s": float(render_s),
+            "compile_s": float(compile_s),
+            "mean_luma": float(mean_luma),
+            "warnings": comp.stderr.strip(),
             "png_ok": hdr_ok,
         }
 

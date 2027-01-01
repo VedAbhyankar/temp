@@ -63,7 +63,7 @@ from simulation.solvers.quantum import GrossPitaevskii2D
 
 W, H = 1280, 720
 FPS = 30
-DEFAULT_OUT_ROOT = Path("/Users/brokencryptex/Desktop/physics-engine/artifacts/films")
+DEFAULT_OUT_ROOT = ROOT / "artifacts" / "films"
 
 # Published Table I u-velocity along vertical centerline x = 0.5 at Re = 100
 # (Ghia, Ghia & Shin, J. Comput. Phys. 48, 387-411, 1982).

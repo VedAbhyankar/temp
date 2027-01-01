@@ -1,0 +1,26 @@
+scene "MF Nonlinear FEM3D 9"
+  description "Set up a 3D nonlinear neohookean FEM beam (E=834427.0 Pa, traction=79172.0 Pa) and ask for max_vm, energy, and iters."
+  view solid
+  no_evidence "3D nonlinear hyperelastic FEM benchmark"
+
+tier 10
+axes 3
+step 0.01 s
+stop at 0.02 s
+
+nonlinear_fem3d Beam
+  model neohookean
+  nx 3
+  ny 2
+  nz 2
+  length 1
+  width 0.5
+  height 0.5
+  young_modulus 834427
+  poisson 0.3
+  traction 79172
+  load_steps 2
+
+ask max_vm = Beam.max_von_mises
+ask energy = Beam.strain_energy
+ask iters = Beam.newton_iters

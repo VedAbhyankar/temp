@@ -1,0 +1,55 @@
+scene "MF Fluid Acoustic 1"
+  description "Create a two-way coupled turbulent fluid_box (laminar, cavity, nu=0.0157, lid_speed=1.095) with circular obstacle at (0.325, 0.587) driving an absorbing acoustic_box monitored by two microphones."
+  view plane
+  no_evidence "multi-entity fluid-acoustic benchmark"
+
+tier 10
+axes 2
+step 0.005 s
+stop at 0.03 s
+
+fluid_box Flow
+  nx 16
+  ny 16
+  viscosity 0.0157
+  lid_speed 1.095
+  length 1
+  boundary cavity
+  turbulence laminar
+  wall_function on
+  obstacle_sdf "circle 0.325 0.587 0.1"
+
+acoustic_box Chamber
+  nx 16
+  ny 16
+  sound_speed 343.2
+  length 1
+  amplitude 1.1
+  boundary absorbing
+  obstacle_x 0.5
+  obstacle_y 0.35
+  obstacle_size 0.1
+
+couple FlowToSound
+  source Flow
+  target Chamber
+  mode two_way
+  strength 0.06
+
+microphone MicNear
+  target Chamber
+  x 0.3
+  y 0.5
+  sample_rate 44100
+
+microphone MicFar
+  target Chamber
+  x 0.75
+  y 0.55
+  sample_rate 44100
+
+ask flow_energy = Flow.energy
+ask flow_peak_p = Flow.peak_pressure
+ask acoustic_energy = Chamber.energy
+ask mic_near_peak = MicNear.peak_pressure
+ask mic_far_peak = MicFar.peak_pressure
